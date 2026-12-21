@@ -10,12 +10,15 @@
 // - LoadSlot 98.9% (scheduling around the gItemModels index; slot*2 lands in
 //   r0 not r6). Tried: a pointer/reference to the entry, int model, the
 //   mSlotItems store before/after both loads, --item; declorder and tricks.
-// - UpdateTrail 97.6% (register choice: root r29 not r25, loop registers
-//   shifted; the tip/base subtractions are scheduled x,y,z where the original
-//   interleaves tip.x, base.x, ...). All 720 orders of the six subtractions
-//   tried (none better); grouping by component gives the original order but
-//   reverses tip's FP registers. Aggregate initialisers, hoisting the clamps
-//   out of the k loop, clamping in place: all worse.
+// - UpdateTrail 97.9% (register choice: root r29 not r25, vertices r19 not
+//   r26, after/after2 r27/r26 not r30/r31; the tip/base subtractions are
+//   scheduled x,y,z where the original interleaves tip.x, base.x, ...).
+//   Writing the clamps inline in the k loop (no before/after locals) and the
+//   vertex index inline raised it from 97.6. All 720 orders of the six
+//   subtractions tried (none better); grouping by component gives the
+//   original order but reverses tip's FP registers. Aggregate initialisers,
+//   clamps hoisted out of the k loop or done in place, min/max inline
+//   helpers, an int k, a TrailGeometry local for the vertices: no better.
 #include "game/CCreature.h"
 #include "game/main/CellArray.h"
 #include "game/main/TFHFCurve.h"
@@ -522,18 +525,14 @@ void AppearanceCPlayer::UpdateTrail() {
     TrailPoint* vertices = ((TrailGeometry*)mEffect->GetNode(1))->mVertices;
     for (u32 seg = 0; seg < 8; seg++) {
         f32 t = 0.0f;
-        int before = seg - 1;
-        int after = seg + 1;
-        int after2 = seg + 2;
         for (u32 k = 0; k < 4; k++) {
-            int prev = before > 0 ? before : 0;
-            int next = after >= 8 ? 8 : after;
-            int next2 = after2 >= 8 ? 8 : after2;
-            u32 v = k + seg * 4;
-            fn_800091C0(&mTrailTip[prev], &mTrailTip[seg], &mTrailTip[next], &mTrailTip[next2], &vertices[v * 2],
-                        t);
+            int prev = (int)seg - 1 > 0 ? (int)seg - 1 : 0;
+            int next = (int)seg + 1 >= 8 ? 8 : (int)seg + 1;
+            int next2 = (int)seg + 2 >= 8 ? 8 : (int)seg + 2;
+            fn_800091C0(&mTrailTip[prev], &mTrailTip[seg], &mTrailTip[next], &mTrailTip[next2],
+                        &vertices[(k + seg * 4) * 2], t);
             fn_800091C0(&mTrailBase[prev], &mTrailBase[seg], &mTrailBase[next], &mTrailBase[next2],
-                        &vertices[v * 2 + 1], t);
+                        &vertices[(k + seg * 4) * 2 + 1], t);
             t += 0.25f;
         }
     }
