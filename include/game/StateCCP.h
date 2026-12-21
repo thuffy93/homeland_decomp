@@ -359,7 +359,7 @@ public:
     /* 0x440 */ u8 mBumps;           // placeholder
     /* 0x441 */ u8 mControlDelay;  // placeholder
     /* 0x442 */ u8 m442;           // placeholder
-    /* 0x443 */ u8 mWarping;
+    /* 0x443 */ s8 mWarping;
     /* 0x444 */ s8 m444;           // placeholder
     /* 0x445 */ u8 unk445[3];
     /* 0x448 */ TechniqueArray mTechs;      // the techniques known
