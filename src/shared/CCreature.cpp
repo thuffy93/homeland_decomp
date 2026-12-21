@@ -1949,11 +1949,17 @@ void CCreature::SetFlagPair(int index, int on) {
     mModel->UpdateBind(0);
 }
 
-// Whether the creature can be led (a free-standing monster).
-extern "C" u8 fn_3_2324C(CCreature* c) {
-    u8 led, boss, still, notMonster, ok;
-    still = boss = led = 0;
-    ok = notMonster = 1;
+// Whether the creature can be led (a free-standing monster; placeholder
+// name). The body is an inline: the original copies its zero and one
+// between the flag registers (li, then mr), which MWCC gives for an
+// inlined function and not for the same code written in fn_3_2324C.
+static inline u8 CanBeLed(CCreature* c) {
+    u8 ok, notMonster, still, boss, led;
+    led = 0;
+    notMonster = 1;
+    boss = 0;
+    still = 0;
+    ok = 1;
     if (((u8*)c->V4C())[2] != 3 && ((u8*)c->V4C())[0xB] != 0x10) {
         ok = 0;
     }
@@ -1976,6 +1982,10 @@ extern "C" u8 fn_3_2324C(CCreature* c) {
         }
     }
     return led;
+}
+
+extern "C" u8 fn_3_2324C(CCreature* c) {
+    return CanBeLed(c);
 }
 
 f32 CreatureDistance(CCreature* a, CCreature* b);
@@ -2337,12 +2347,26 @@ static inline CCreature* const& BinderAt(const BinderList& list, int i) {
     return list.mItems[i];
 }
 
+// Whether a creature of the list is of the kind (placeholder name).
+static inline u8 HasKind(const BinderList& list, int kind) {
+    for (int i = 0; i < list.mCount; i++) {
+        if (kind == BinderAt(list, i)->unk2) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 // Whether a creature of the kind binds it.
 u8 CCreature::V68(int kind) {
-    const BinderList& binders = VA4(1);
-    for (int i = 0; i < binders.mCount; i++) {
-        if (kind == BinderAt(binders, i)->unk2) {
-            return 1;
+    return HasKind(VA4(1), kind);
+}
+
+// The creature of the kind in the list (placeholder name).
+static inline CCreature* FindKind(const BinderList& list, int kind) {
+    for (int i = 0; i < list.mCount; i++) {
+        if (kind == BinderAt(list, i)->unk2) {
+            return BinderAt(list, i);
         }
     }
     return 0;
@@ -2350,13 +2374,7 @@ u8 CCreature::V68(int kind) {
 
 // The binder of the kind.
 extern "C" CCreature* fn_3_24074(CCreature* c, int kind) {
-    const BinderList& binders = c->VA4(1);
-    for (int i = 0; i < binders.mCount; i++) {
-        if (kind == BinderAt(binders, i)->unk2) {
-            return BinderAt(binders, i);
-        }
-    }
-    return 0;
+    return FindKind(c->VA4(1), kind);
 }
 
 extern "C" void fn_3_1F928(CCreature* c, s16 hp, int frames);
@@ -2482,12 +2500,15 @@ void CCreature::StartEffect(const EffectParam* param) {
 }
 
 // Whether the creature can warp out with its own motion (alive, and not
-// of kinds 3 or 4).
+// of kinds 3 or 4; placeholder name). An inline for the same reason as
+// CanBeLed: can is set to 0 and alive copied from it (li, then mr).
 #pragma push
 #pragma opt_propagation off
-extern "C" u8 fn_3_2469C(CCreature* c) {
-    u8 can = 0;
-    u8 alive = 0;
+static inline u8 CanWarpOut(CCreature* c) {
+    u8 alive;
+    u8 can;
+    can = 0;
+    alive = 0;
     bool dead = c->mHp <= 0;
     if (!dead && ((u8*)c->V4C())[2] != 4) {
         alive = 1;
@@ -2496,6 +2517,10 @@ extern "C" u8 fn_3_2469C(CCreature* c) {
         can = 1;
     }
     return can;
+}
+
+extern "C" u8 fn_3_2469C(CCreature* c) {
+    return CanWarpOut(c);
 }
 #pragma pop
 
