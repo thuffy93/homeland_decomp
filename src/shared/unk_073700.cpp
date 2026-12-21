@@ -1,7 +1,12 @@
 // The text that floats over a creature (client and alone): three lines
 // that fade, a new one pushing the others up; numbers pop in bigger; drawn
 // for the creatures near the player. Placeholder names.
-// NONMATCHING: draft.
+// NONMATCHING: fn_3_73F64 (99.9%): only the float registers around the two
+// __fabs calls differ (the original puts dz in the register of the loaded
+// mPos.y and takes the fabs of dx in place). Tried without effect or worse:
+// __fabsf, fabs folded into the declarations, separate names for the absolute
+// values, dz first, a Dist(a, b) inline (fabs inside or outside), e->mText
+// first, declaration orders (declorder.py), tricks.py and rsearch.py.
 #include "types.h"
 
 // Unreferenced in this unit; kept as in the original (see HostRodata.h).
