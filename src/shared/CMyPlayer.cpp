@@ -306,11 +306,14 @@ CCreature* CreateNetPlayer(u16 id, int a, int b, int c, int d, s16 e, s16 f, u8 
     return new CNetPlayer(id, a, b, c, d, e, f, g, h, i, j, k, l);
 }
 
-CCreature* CreateMonster(u16 id, int a, int b, int c, int d, s16 e, f32 f) {
+// The float's place among the int parameters doesn't show in the registers;
+// the spawn handlers (PsOn_017F, PsOn_0180) evaluate it before the int that
+// follows it here, so it comes before that int.
+CCreature* CreateMonster(u16 id, int a, int b, int c, f32 f, int d, s16 e) {
     return new CMonster(id, a, b, c, d, e, f);
 }
 
-CCreature* CreateCitizen(u16 id, int name, int a, int b, int c, s16 d, f32 e) {
+CCreature* CreateCitizen(u16 id, int name, int a, int b, f32 e, int c, s16 d) {
     return new CCitizen(id, name, a, b, c, d, e);
 }
 
@@ -782,7 +785,7 @@ int* CNetPlayer::GetCharge() {
 // Creates a monster from the host's message.
 extern "C" void PsOn_017F(const u8* msg) {
     CCreature* m = CreateMonster(*(const u16*)msg, *(const u16*)(msg + 0x14), (int)(msg + 4), (int)(msg + 0xC),
-                                 *(const int*)(msg + 0x18), *(const s16*)(msg + 0x2A), *(const f32*)(msg + 0x10));
+                                 *(const f32*)(msg + 0x10), *(const int*)(msg + 0x18), *(const s16*)(msg + 0x2A));
     if (!m) {
         while (true) {
         }
@@ -804,7 +807,7 @@ extern "C" void PsOn_017F(const u8* msg) {
 // Creates a citizen from the host's message.
 extern "C" void PsOn_0180(const u8* msg) {
     CCreature* c = CreateCitizen(*(const u16*)msg, *(const u16*)(msg + 0x14), (int)(msg + 4), (int)(msg + 0xC),
-                                 *(const int*)(msg + 0x18), *(const s16*)(msg + 0x2A), *(const f32*)(msg + 0x10));
+                                 *(const f32*)(msg + 0x10), *(const int*)(msg + 0x18), *(const s16*)(msg + 0x2A));
     if (!c) {
         while (true) {
         }
