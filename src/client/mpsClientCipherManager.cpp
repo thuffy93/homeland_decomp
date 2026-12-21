@@ -810,7 +810,7 @@ extern "C" u8 fn_3_A036C(const MpsConfig* config) {
     MpsNetDefaults d;
     mpsNetGetDefaults((mpsNetDefaults*)&d);
     d.mOnline = sMgr.mMode != 0;
-    d.mLocal = sMgr.mMode <= 1;
+    d.mLocal = sMgr.mMode == 0 || sMgr.mMode == 1;
     d.m2 = 1;
     d.mSessions = sCount >= 2 ? sCount : 2;
     d.mHeapSize = c->mHeapSize;
@@ -1020,38 +1020,33 @@ u8 mpsClientCipherManager::Matches(const MpsCipherConfig* config) {
     if (config->mHeaderLength != mHeaderLength) {
         return 0;
     }
-    const u16* ids = config->mPlainIds;
-    if (ids) {
-        if (config->mPlainIdCount) {
-            if (!mPlain) {
+    if (config->mPlainIds && config->mPlainIdCount) {
+        if (!mPlain) {
+            return 0;
+        }
+        for (int id = mMinId; id <= mMaxId; id++) {
+            if (mPlain[id - mMinId]) {
+                int j;
+                for (j = 0; j < config->mPlainIdCount; j++) {
+                    if (id == config->mPlainIds[j]) {
+                        break;
+                    }
+                }
+                if (j == config->mPlainIdCount) {
+                    return 0;
+                }
+            }
+        }
+        for (int j = 0; j < config->mPlainIdCount; j++) {
+            u16 id = config->mPlainIds[j];
+            if (id < mMinId || mMaxId < id) {
                 return 0;
             }
-            for (int id = mMinId; id <= mMaxId; id++) {
-                if (mPlain[id - mMinId]) {
-                    int j;
-                    for (j = 0; j < config->mPlainIdCount; j++) {
-                        if (id == ids[j]) {
-                            break;
-                        }
-                    }
-                    if (j == config->mPlainIdCount) {
-                        return 0;
-                    }
-                }
+            if (!mPlain[id - mMinId]) {
+                return 0;
             }
-            for (int j = 0; j < config->mPlainIdCount; j++) {
-                u16 id = ids[j];
-                if (id < mMinId || mMaxId < id) {
-                    return 0;
-                }
-                if (!mPlain[id - mMinId]) {
-                    return 0;
-                }
-            }
-            return 1;
         }
-    }
-    if (mPlain) {
+    } else if (mPlain) {
         return 0;
     }
     return 1;
