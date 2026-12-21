@@ -8,17 +8,6 @@
 #define fn_3_29200 fn_2_449F8
 #define fn_3_29248 fn_2_44A40
 #define fn_3_292A8 fn_2_44AA0
-#define fn_3_29804 fn_2_44FFC
-#define fn_3_29B20 fn_2_45318
-#define fn_3_29C0C fn_2_45404
-#define fn_3_2A088 fn_2_45880
-#define fn_3_2A16C fn_2_45964
-#define fn_3_2A234 fn_2_45A2C
-#define fn_3_2A2A4 fn_2_45A9C
-#define fn_3_2A328 fn_2_45B20
-#define fn_3_2A3C4 fn_2_45BBC
-#define fn_3_2A470 fn_2_45C68
-#define fn_3_2A51C fn_2_45D14
 #define fn_3_55D5C fn_2_71044
 #define fn_3_59D98 fn_2_759F0
 #define lbl_3_bss_5BB68 lbl_2_bss_49750

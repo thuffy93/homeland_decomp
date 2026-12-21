@@ -308,13 +308,13 @@ extern "C" void fn_3_8029C(int on) {
 
 #pragma push
 #pragma optimization_level 3 // the byte copy reuses r3, as in the original
-extern "C" void fn_3_802E8(const void* msg) {
+extern "C" void PsOn_0279(const void* msg) {
     lbl_3_data_1B0F0 = M(u8, 0);
 }
 #pragma pop
 
 // A map's door: the players are reset to it in a field mode.
-extern "C" void fn_3_802F8(const void* msg) {
+extern "C" void PsOn_027A(const void* msg) {
     if (M(s8, 2)) {
         ModeHeader* mode = *(int*)gCurrentMode == 0xB ? gCurrentMode : 0;
         if (mode) {
@@ -330,7 +330,7 @@ extern "C" void fn_3_802F8(const void* msg) {
     }
 }
 
-extern "C" void fn_3_803D0(const void* msg) {
+extern "C" void PsOn_027B(const void* msg) {
     if (gCamera.GetField()) {
         if (M(u16, 0) != 0xFFFF) {
             fn_3_158C8(MAP, M(u16, 0), 0, 0);
@@ -350,7 +350,7 @@ extern "C" void fn_3_803D0(const void* msg) {
     }
 }
 
-extern "C" void fn_3_804C0(const void* msg) {
+extern "C" void PsOn_027C(const void* msg) {
     if (gCamera.GetField()) {
         fn_3_15764(MAP, M(u16, 0));
         if (gLocalPlayer) {
@@ -364,7 +364,7 @@ extern "C" void fn_3_804C0(const void* msg) {
     }
 }
 
-extern "C" void fn_3_8052C(const void* msg) {
+extern "C" void PsOn_027D(const void* msg) {
     if (gCamera.GetField()) {
         void* map = MAP;
         fn_3_15764(map, M(u16, 2));
@@ -380,21 +380,21 @@ extern "C" void fn_3_8052C(const void* msg) {
     }
 }
 
-extern "C" void fn_3_805B8(const void* msg) {
+extern "C" void PsOn_027E(const void* msg) {
     CameraField* field = gCamera.GetField();
     if (field) {
         FieldSetAnimSpeed__FP11CameraFieldUsf(field, M(u16, 0), M(f32, 4));
     }
 }
 
-extern "C" void fn_3_80600(const void* msg) {
+extern "C" void PsOn_027F(const void* msg) {
     CameraField* field = gCamera.GetField();
     if (field) {
         FieldSetAnimSpeeds__FP11CameraFieldf(field, M(f32, 0));
     }
 }
 
-extern "C" void fn_3_80644(const void* msg) {
+extern "C" void PsOn_0280(const void* msg) {
     CameraField* field = gCamera.GetField();
     if (field) {
         Vec2 p;
@@ -408,55 +408,55 @@ extern "C" void fn_3_80644(const void* msg) {
     }
 }
 
-extern "C" void fn_3_806C4(const void* msg) {
+extern "C" void PsOn_0281(const void* msg) {
     fn_3_BC48(&gCamera, M(u16, 0));
 }
 
-extern "C" void fn_3_806F0(const void* msg) {
+extern "C" void PsOn_0282(const void* msg) {
     fn_3_BCE4(&gCamera, M(u16, 0), M(u8, 2) != 0, M(u8, 3));
 }
 
-extern "C" void fn_3_80734() {
+extern "C" void PsOn_0283() {
     fn_3_BD2C(&gCamera);
 }
 
-extern "C" void fn_3_8075C() {
+extern "C" void PsOn_0284() {
     fn_3_7FF10();
 }
 
-extern "C" void fn_3_8077C(const void* msg) {
+extern "C" void PsOn_0285(const void* msg) {
     fn_3_7FFC0(M(s8, 0) != 0, M(s8, 1));
 }
 
-extern "C" void fn_3_807B8(const void* msg) {
+extern "C" void PsOn_0286(const void* msg) {
     fn_3_80100(M(u8, 0));
 }
 
-extern "C" void fn_3_807DC(const void* msg) {
+extern "C" void PsOn_0287(const void* msg) {
     fn_3_801A0(M(u8, 0), M(u16, 2));
 }
 
 // The camera looks at a point (its height added).
-extern "C" void fn_3_80808(const void* msg) {
+extern "C" void PsOn_0295(const void* msg) {
     CameraFollow* f = FOLLOW;
     f->Hold();
     Vec3 at(M(f32, 0), M(f32, 4) + f->mHeight, M(f32, 8));
     fn_3_17B30(f, &at);
 }
 
-extern "C" void fn_3_80878(const void* msg) {
+extern "C" void PsOn_0288(const void* msg) {
     if (gCamera.GetField()) {
         fn_3_17C84(FOLLOW, M(f32, 0), (const Vec3*)((const u8*)msg + 4), (const Vec3*)((const u8*)msg + 0x10));
     }
 }
 
-extern "C" void fn_3_808D0(const void* msg) {
+extern "C" void PsOn_0289(const void* msg) {
     if (gCamera.GetField()) {
         FOLLOW->MoveTo((const Vec3*)msg, M(int, 0xC), M(int, 0x10));
     }
 }
 
-extern "C" void fn_3_80928(const void* msg) {
+extern "C" void PsOn_028A(const void* msg) {
     if (gCamera.GetField()) {
         CameraFollow* f = FOLLOW;
         Vec3 to(f->mCur.mTarget.x + M(f32, 0), f->mCur.mTarget.y + M(f32, 4), f->mCur.mTarget.z + M(f32, 8));
@@ -465,7 +465,7 @@ extern "C" void fn_3_80928(const void* msg) {
 }
 
 // The camera follows a creature.
-extern "C" void fn_3_809B0(const void* msg) {
+extern "C" void PsOn_028B(const void* msg) {
     CameraFollow* f;
     CCreature* c = FindCreature(M(u16, 0));
     if (!c) {
@@ -482,7 +482,7 @@ extern "C" void fn_3_809B0(const void* msg) {
     }
 }
 
-extern "C" void fn_3_80A78(const void* msg) {
+extern "C" void PsOn_028C(const void* msg) {
     CCreature* me = gLocalPlayer;
     if (gCamera.GetField()) {
         f32 z = me->mPos.y;
@@ -494,30 +494,30 @@ extern "C" void fn_3_80A78(const void* msg) {
     }
 }
 
-extern "C" void fn_3_80B34(const void* msg) {
+extern "C" void PsOn_028D(const void* msg) {
     FOLLOW->SetPitch(M(f32, 0), M(int, 4), M(int, 8));
 }
 
-extern "C" void fn_3_80B70(const void* msg) {
+extern "C" void PsOn_028E(const void* msg) {
     CameraFollow* f = FOLLOW;
     f->SetPitch(f->mSaved.mPitch, M(int, 0), M(int, 4));
 }
 
-extern "C" void fn_3_80BAC(const void* msg) {
+extern "C" void PsOn_028F(const void* msg) {
     FOLLOW->SetDistance(M(f32, 0), M(int, 4), M(int, 8));
 }
 
-extern "C" void fn_3_80BE8(const void* msg) {
+extern "C" void PsOn_0290(const void* msg) {
     CameraFollow* f = FOLLOW;
     f->SetDistance(f->mSaved.mDistance, M(int, 0), M(int, 4));
 }
 
-extern "C" void fn_3_80C24(const void* msg) {
+extern "C" void PsOn_0292(const void* msg) {
     fn_3_178B4(FOLLOW, M(f32, 0));
 }
 
 // A camera move: pitch, distance, roll and the target together.
-extern "C" void fn_3_80C54(const void* msg) {
+extern "C" void PsOn_0293(const void* msg) {
     if (gCamera.GetField()) {
         CameraFollow* f = FOLLOW;
         f->SetPitch(M(f32, 0xC), M(int, 0x18), M(int, 0x1C));
@@ -530,7 +530,7 @@ extern "C" void fn_3_80C54(const void* msg) {
 // The camera back on the local player, as it was.
 // NONMATCHING (96.9%): one addi (Position's return slot) is scheduled three instructions early.
 // Not it: the target in one expression or by members, a shared inline, f first.
-extern "C" void fn_3_80CF4(const void* msg) {
+extern "C" void PsOn_0294(const void* msg) {
     if (gCamera.GetField()) {
         CCreature* const me = gLocalPlayer;
         CameraFollow* f = FOLLOW;
@@ -546,7 +546,7 @@ extern "C" void fn_3_80CF4(const void* msg) {
     }
 }
 
-extern "C" void fn_3_80DF4(const void* msg) {
+extern "C" void PsOn_0296(const void* msg) {
     f32 shake = M(f32, 0);
     CameraFollow* f = FOLLOW;
     if (shake < 0.0001f) {
@@ -557,19 +557,19 @@ extern "C" void fn_3_80DF4(const void* msg) {
     f->mShaking = 1;
 }
 
-extern "C" void fn_3_80E2C() {
+extern "C" void PsOn_0297() {
     FOLLOW->Release();
 }
 
-extern "C" void fn_3_80E58(const void* msg) {
+extern "C" void PsOn_0291(const void* msg) {
     FOLLOW->SetRoll(M(f32, 0), M(int, 4), M(int, 8));
 }
 
-extern "C" void fn_3_80E94(const void* msg) {
+extern "C" void PsOn_0298(const void* msg) {
     fn_3_182C0(FOLLOW, M(f32, 0));
 }
 
-extern "C" void fn_3_80EC4(const void* msg) {
+extern "C" void PsOn_0299(const void* msg) {
     gLocalPlayer->GetBalloon();
     fn_3_80F14(M(s8, 0) != 0);
 }
@@ -578,7 +578,7 @@ extern "C" void fn_3_80F14(u8 on) {
     lbl_3_data_5000 = on;
 }
 
-extern "C" void fn_3_80F20(const void* msg) {
+extern "C" void PsOn_029A(const void* msg) {
     gLocalPlayer->GetBalloon();
     fn_3_80F70(M(s8, 0) != 0);
 }
@@ -587,7 +587,7 @@ extern "C" void fn_3_80F70(u8 on) {
     lbl_3_bss_20F1 = on;
 }
 
-extern "C" void fn_3_80F7C(const void* msg) {
+extern "C" void PsOn_02A4(const void* msg) {
     int v = M(int, 0);
     if (v > 3) {
         while (true) {
@@ -596,7 +596,7 @@ extern "C" void fn_3_80F7C(const void* msg) {
     lbl_804605AC.m4 = v;
 }
 
-extern "C" void fn_3_80F9C() {
+extern "C" void PsOn_029B() {
     fn_800318A8();
 }
 
@@ -609,57 +609,57 @@ static inline void SetTextWait(u16 a, u16 b) {
     lbl_804D7DA6 = b == 0 ? 0 : a;
 }
 
-extern "C" void fn_3_80FBC(const void* msg) {
+extern "C" void PsOn_029C(const void* msg) {
     SetTextWait(M(int, 0), M(int, 4));
 }
 
-extern "C" void fn_3_80FFC(const void* msg) {
+extern "C" void PsOn_029D(const void* msg) {
     lbl_804D7D94 = M(int, 0) != 0;
 }
 
-extern "C" void fn_3_81014(const void* msg) {
+extern "C" void PsOn_029E(const void* msg) {
     fn_800320F4(M(int, 0) != 0, M(int, 4) != 0, M(int, 8), M(int, 0xC));
 }
 
-extern "C" void fn_3_81058(const void* msg) {
+extern "C" void PsOn_029F(const void* msg) {
     u16 v = M(u16, 0);
     lbl_804D7D95 = 1;
     lbl_804D7DA6 = v;
     lbl_804D7DB2 = v;
 }
 
-extern "C" void fn_3_8107C(const void* msg) {
+extern "C" void PsOn_02A0(const void* msg) {
     lbl_804D7DAC = M(int, 0);
 }
 
-extern "C" void fn_3_8108C(const void* msg) {
+extern "C" void PsOn_02A1(const void* msg) {
     lbl_804D7DA0[1] = M(int, 4);
     lbl_804D7DA0[0] = M(int, 0);
 }
 
-extern "C" void fn_3_810A8(const void* msg) {
+extern "C" void PsOn_02A2(const void* msg) {
     // Returned in r3 as a plain word (our Color has a constructor, so it would
     // come back through a hidden pointer).
     u32 c = ((u32 (*)(u16))fn_8002E7E0)(M(int, 0));
     lbl_804D7DA8 = *(Color*)&c;
 }
 
-extern "C" void fn_3_810FC(mpsStream* s) {
+extern "C" void PsOn_02A3(mpsStream* s) {
     u32 size;
     s->ReadU32(&size);
     fn_8001878C(s, lbl_3_bss_5B794, size);
     fn_800318E0(lbl_3_bss_5B794);
 }
 
-extern "C" void fn_3_8114C(const void* msg) {
+extern "C" void PsOn_02A5(const void* msg) {
     fn_80030A38(0, M(int, 0));
 }
 
-extern "C" void fn_3_8117C(const void* msg) {
+extern "C" void PsOn_02A6(const void* msg) {
     fn_80030E50(0, 1, M(int, 0));
 }
 
-extern "C" void fn_3_811B0(const void* msg) {
+extern "C" void PsOn_02A7(const void* msg) {
     if ((u32)(lbl_804605AC.mMode - 1) <= 1) {
         return;
     }
@@ -672,11 +672,11 @@ extern "C" void fn_3_811B0(const void* msg) {
     fn_80030E50(0, 0, M(int, 0));
 }
 
-extern "C" void fn_3_81248(const void* msg) {
+extern "C" void PsOn_02A8(const void* msg) {
     fn_80030F70(0, 1, M(int, 0));
 }
 
-extern "C" void fn_3_8127C(const void* msg) {
+extern "C" void PsOn_02A9(const void* msg) {
     if ((u32)(lbl_804605AC.mMode - 1) <= 1) {
         return;
     }
@@ -689,7 +689,7 @@ extern "C" void fn_3_8127C(const void* msg) {
     fn_80030F70(0, 0, M(int, 0));
 }
 
-extern "C" void fn_3_81314(const void* msg) {
+extern "C" void PsOn_02AA(const void* msg) {
     u32 layer = M(u8, 6);
     if (layer > 3) {
         while (true) {
@@ -700,7 +700,7 @@ extern "C" void fn_3_81314(const void* msg) {
     ((void (*)(int, const Color&, s16))fn_80031090)(1, Color(M(u8, 2), M(u8, 3), M(u8, 4), M(u8, 5)), M(s16, 0));
 }
 
-extern "C" void fn_3_81380(const void* msg) {
+extern "C" void PsOn_02AB(const void* msg) {
     TexPoint p;
     p.x = M(u16, 0xA);
     p.y = M(u16, 0xC);
@@ -708,7 +708,7 @@ extern "C" void fn_3_81380(const void* msg) {
     fn_800313DC(0, 1, M(int, 0), M(u8, 8), at, M(f32, 4));
 }
 
-extern "C" void fn_3_813D8(const void* msg) {
+extern "C" void PsOn_02AC(const void* msg) {
     TexPoint p;
     p.x = M(u16, 0xA);
     p.y = M(u16, 0xC);
@@ -716,10 +716,10 @@ extern "C" void fn_3_813D8(const void* msg) {
     fn_800313DC(0, 0, M(int, 0), M(u8, 8), at, M(f32, 4));
 }
 
-// NONMATCHING (fn_3_81430, fn_3_814D4 95.1%; fn_3_81578, fn_3_81640 96.0%): one swap, the
+// NONMATCHING (PsOn_02AD, PsOn_02AE 95.1%; PsOn_02AF, PsOn_02B0 96.0%): one swap, the
 // original loads the scale before it sign-extends the duration. Not it: locals for the
 // duration, texture or scale, the point from an inline, an inline taking them in message order.
-extern "C" void fn_3_81430(const void* msg) {
+extern "C" void PsOn_02AD(const void* msg) {
     CCreature* c = FindCreature(M(u16, 0xA));
     AppearanceCCreature* model = c->mModel;
     if (!c) {
@@ -733,7 +733,7 @@ extern "C" void fn_3_81430(const void* msg) {
     fn_800313DC(0, 1, M(int, 0), M(u8, 8), at, M(f32, 4));
 }
 
-extern "C" void fn_3_814D4(const void* msg) {
+extern "C" void PsOn_02AE(const void* msg) {
     CCreature* c = FindCreature(M(u16, 0xA));
     AppearanceCCreature* model = c->mModel;
     if (!c) {
@@ -747,7 +747,7 @@ extern "C" void fn_3_814D4(const void* msg) {
     fn_800313DC(0, 0, M(int, 0), M(u8, 8), at, M(f32, 4));
 }
 
-extern "C" void fn_3_81578(const void* msg) {
+extern "C" void PsOn_02AF(const void* msg) {
     Vec2 p;
     RoutePoint__FP11CameraFieldUsP4Vec2(gCamera.GetField(), M(u16, 0xA), &p);
     EffectScale w = {p.x, 0.0f, p.y}; // (plain data: its template is in .rodata)
@@ -756,7 +756,7 @@ extern "C" void fn_3_81578(const void* msg) {
     fn_800313DC(0, 1, M(int, 0), M(u8, 8), at, M(f32, 4));
 }
 
-extern "C" void fn_3_81640(const void* msg) {
+extern "C" void PsOn_02B0(const void* msg) {
     Vec2 p;
     RoutePoint__FP11CameraFieldUsP4Vec2(gCamera.GetField(), M(u16, 0xA), &p);
     EffectScale w = {p.x, 0.0f, p.y}; // (plain data: its template is in .rodata)
@@ -765,7 +765,7 @@ extern "C" void fn_3_81640(const void* msg) {
     fn_800313DC(0, 0, M(int, 0), M(u8, 8), at, M(f32, 4));
 }
 
-extern "C" void fn_3_81708(const void* msg) {
+extern "C" void PsOn_02B1(const void* msg) {
     s8 v = M(s8, 0);
     lbl_3_bss_5B78A = v;
     *(bool*)&lbl_3_data_1452C = v == 0;
@@ -773,28 +773,28 @@ extern "C" void fn_3_81708(const void* msg) {
 
 #pragma push
 #pragma optimization_level 3 // the byte copy reuses r3, as in the original
-extern "C" void fn_3_8172C(const void* msg) {
+extern "C" void PsOn_02B2(const void* msg) {
     lbl_3_bss_5B78B = M(u8, 0);
 }
 #pragma pop
 
-extern "C" void fn_3_8173C() {
+extern "C" void PsOn_02B3() {
     fn_80030964(0);
 }
 
-extern "C" void fn_3_81760() {
+extern "C" void PsOn_02B4() {
     fn_800309AC(0);
 }
 
-extern "C" void fn_3_81784() {
+extern "C" void PsOn_02B5() {
     fn_800309F4(0);
 }
 
-extern "C" void fn_3_817A8(const void* msg) {
+extern "C" void PsOn_02B6(const void* msg) {
     lbl_3_bss_5F5B0 = M(s8, 0) != 0;
 }
 
-extern "C" void fn_3_817C4(const void* msg) {
+extern "C" void PsOn_02B7(const void* msg) {
     fn_3_8029C(M(s8, 0) != 0);
 }
 
@@ -822,11 +822,11 @@ extern "C" void fn_3_817C4(const void* msg) {
         lbl_3_bss_5B754[first + 1].mFrames = 0;                                                               \
     }
 
-extern "C" void fn_3_817F8(const void* msg) {
+extern "C" void PsOn_02B8(const void* msg) {
     FADE_PAIR(0, fn_3_16FE4, fn_3_17008, fn_3_16EE4, fn_3_16F24)
 }
 
-extern "C" void fn_3_819C8(const void* msg) {
+extern "C" void PsOn_02B9(const void* msg) {
     FADE_PAIR(2, fn_3_1702C, fn_3_17050, fn_3_16F64, fn_3_16FA4)
 }
 
@@ -839,9 +839,9 @@ static inline void StartEffect(const EffectStdSpec* spec) {
 }
 
 // An effect at a point.
-// NONMATCHING (99.1%; fn_3_81CAC below 99.5%): only registers differ, the original has
+// NONMATCHING (99.1%; PsOn_02BB below 99.5%): only registers differ, the original has
 // the flag in r0. Not it: brace-initialised specs, a setter or spawn inline, s8/bool/int/const.
-extern "C" void fn_3_81B98(const void* msg) {
+extern "C" void PsOn_02BA(const void* msg) {
     EffectStdSpec spec = {0};
     u8 flag = M(u8, 0x19); // (read first in the original)
     spec.mId = M(int, 0);
@@ -862,7 +862,7 @@ static inline CameraField* FieldOf(Camera* c) {
     return c->GetField();
 }
 
-extern "C" void fn_3_81CAC(const void* msg) {
+extern "C" void PsOn_02BB(const void* msg) {
     Vec2 p;
     if (!RoutePoint__FP11CameraFieldUsP4Vec2(gCamera.GetField(), M(u16, 8), &p)) {
         while (true) {
@@ -902,7 +902,7 @@ static inline void DropDead(Effect* e) {
     }
 }
 
-extern "C" void fn_3_81E2C(const void* msg) {
+extern "C" void PsOn_02BC(const void* msg) {
     Spec9B8C4 spec = {0};
     spec.mId = M(int, 0);
     spec.m4 = M(s16, 4);
@@ -911,31 +911,31 @@ extern "C" void fn_3_81E2C(const void* msg) {
     DropDead(new (4) EffectScreen((const EffectScreenSpec*)&spec));
 }
 
-extern "C" void fn_3_81EDC(const void* msg) {
+extern "C" void PsOn_02BD(const void* msg) {
     Spec94480 spec = {0};
     spec.mId = M(int, 0);
     spec.m4 = M(s16, 4);
     DropDead(new (4) EffectCamera((const EffectSpec*)&spec));
 }
 
-extern "C" void fn_3_81F70() {
+extern "C" void PsOn_02BE() {
     fn_3_93E70();
 }
 
-extern "C" void fn_3_81F90() {
+extern "C" void PsOn_02BF() {
     fn_3_5A7D4();
 }
 
 #pragma push
 #pragma optimization_level 3 // the byte copy reuses r3, as in the original
-extern "C" void fn_3_81FB0(const void* msg) {
+extern "C" void PsOn_02C0(const void* msg) {
     lbl_3_bss_5B78C = M(u8, 0);
 }
 #pragma pop
 
 #pragma push
 #pragma optimization_level 3 // the byte copy reuses r3, as in the original
-extern "C" void fn_3_81FC0(const void* msg) {
+extern "C" void PsOn_02C1(const void* msg) {
     lbl_3_bss_5B78D = M(u8, 0);
 }
 #pragma pop

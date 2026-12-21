@@ -96,7 +96,7 @@ extern "C" void fn_3_8310C() {
     }
 }
 
-extern "C" void fn_3_831BC(const int* msg) {
+extern "C" void PsOn_02E6(const int* msg) {
     if (lbl_3_bss_5BC14 == 1) {
         sTimer = msg[0];
         if (!sFrame) {
@@ -105,7 +105,7 @@ extern "C" void fn_3_831BC(const int* msg) {
     }
 }
 
-extern "C" void fn_3_83248() {
+extern "C" void PsOn_02E7() {
     fn_3_83484();
     lbl_3_bss_5BC14 = 2;
 }
@@ -143,7 +143,7 @@ struct CountMsg {
     int mFrames;
 };
 
-extern "C" void fn_3_83350(const CountMsg* msg) {
+extern "C" void PsOn_02E8(const CountMsg* msg) {
     sShown = msg->mShow;
     sTimer = msg->mFrames;
     fn_3_83484();
@@ -163,7 +163,7 @@ extern "C" void fn_3_833E4() {
     }
 }
 
-extern "C" void fn_3_8344C() {
+extern "C" void PsOn_02E9() {
     fn_3_5E62C(fn_3_5EB6C(), 11, 1);
     lbl_3_bss_5BC14 = 0;
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""rename_fn.py [--block-file LIST] [--dry-run] OLD=NEW ...
+"""rename_fn.py [--block-file LIST] [--dry-run] OLD=NEW ... | @PAIRS_FILE
 
 Renames C-linkage placeholder functions (fn_...) everywhere at once:
 - every whole-word use in src/ and include/ (CRLF kept);
@@ -8,14 +8,18 @@ Renames C-linkage placeholder functions (fn_...) everywhere at once:
 - the old name and its alias targets in config/GHEE91/*/symbols.txt.
 
 It refuses NEW names already used in any symbols.txt or source, and refuses
-to edit any file listed (whitespace-separated) in --block-file (files another session is working in).
+to edit any file listed (whitespace-separated) in --block-file (files another
+session is working in). Pairs can also be read from a file (@file).
 Function scores are keyed by address, so the gate is unaffected by renames;
 run it anyway (it rebuilds and checks the five SHA-1s).
 """
-import argparse, re, sys
+import argparse, collections, re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+WORD = re.compile(rb'\b[A-Za-z_]\w*\b')
+DEFINE = re.compile(rb'^#define (fn_\w+) (\w+)[ \t]*\r?\n', re.M)
+SYMBOL = re.compile(rb'^(\w+)( = )', re.M)
 
 
 def files():
@@ -31,49 +35,58 @@ def main():
     ap.add_argument('--block-file')
     ap.add_argument('--dry-run', action='store_true')
     a = ap.parse_args()
-    pairs = [p.split('=') for p in a.pairs]
+    args = []
+    for x in a.pairs:
+        args += open(x[1:]).read().split() if x.startswith('@') else [x]
+    pairs = [p.split('=') for p in args]
     block = {(ROOT / b).resolve() for b in (open(a.block_file).read().split() if a.block_file else [])}
     srcs = {p: p.read_bytes() for p in files()}
     syms = {p: p.read_bytes() for p in (ROOT / 'config/GHEE91').glob('*/symbols.txt')}
 
-    names = {}  # every old name (client name and alias targets) -> new
+    twice = [n for n, k in collections.Counter(n for _, n in pairs).items() if k > 1]
+    if twice:
+        sys.exit('NEW names given twice: ' + ', '.join(twice))
+    names = {}  # every old name (client name and alias targets) -> new, as bytes
     for old, new in pairs:
         assert re.fullmatch(r'fn_\w+', old), old
         assert re.fullmatch(r'[A-Za-z_]\w*', new), new
-        names[old] = new
-        for p, t in srcs.items():
-            for m in re.finditer(rb'^#define %s (\w+)\s*$' % old.encode(), t, re.M):
-                names[m.group(1).decode()] = new
-    used = []
-    for new in sorted(set(names.values())):
-        w = re.compile(rb'\b%s\b' % new.encode())
-        hit = [str(p.relative_to(ROOT)) for p, t in list(srcs.items()) + list(syms.items()) if w.search(t)]
-        if hit:
-            used.append(f'{new} already used in {hit[:3]}')
+        names[old.encode()] = new.encode()
+    for t in srcs.values():
+        for m in DEFINE.finditer(t):
+            if m.group(1) in names:
+                names[m.group(2)] = names[m.group(1)]
+    news = set(names.values())
+    used = {}
+    for p, t in list(srcs.items()) + list(syms.items()):
+        for w in set(WORD.findall(t)) & news:
+            used.setdefault(w, p)
     if used:
-        sys.exit('\n'.join(used))
+        sys.exit('\n'.join(f'{w.decode()} already used in {p.relative_to(ROOT)}' for w, p in sorted(used.items())))
 
     changed = {}
     for p, t in srcs.items():
-        u = t
-        for old in names:
-            u = re.sub(rb'^#define %s \w+[ \t]*\r?\n' % old.encode(), b'', u, flags=re.M)
-        for old, new in names.items():
-            u = re.sub(rb'\b%s\b' % old.encode(), new.encode(), u)
+        u = DEFINE.sub(lambda m: b'' if m.group(1) in names else m.group(0), t)
+        u = WORD.sub(lambda m: names.get(m.group(0), m.group(0)), u)
         if u != t:
             changed[p] = u
+    count = collections.Counter()
     for p, t in syms.items():
-        u = t
-        for old, new in names.items():
-            u, n = re.subn(rb'^%s = ' % old.encode(), new.encode() + b' = ', u, flags=re.M)
+        def s(m):
+            if m.group(1) in names:
+                count[m.group(1)] += 1
+                return names[m.group(1)] + m.group(2)
+            return m.group(0)
+        u = SYMBOL.sub(s, t)
         if u != t:
             changed[p] = u
     bad = [str(p.relative_to(ROOT)) for p in changed if p.resolve() in block]
     if bad:
         sys.exit('blocked files would change: ' + ', '.join(bad))
     for old, new in names.items():
-        n = sum(len(re.findall(rb'^%s = ' % new.encode(), changed.get(p, t), re.M)) for p, t in syms.items())
-        print(f'{old} -> {new}: {n} symbols.txt entries')
+        print(f'{old.decode()} -> {new.decode()}: {count[old]} symbols.txt entries')
+    missing = [o.decode() for o in names if not count[o]]
+    if missing:
+        print('WARNING: not in any symbols.txt:', ', '.join(missing))
     for p in sorted(changed):
         print('  ', p.relative_to(ROOT))
         if not a.dry_run:

@@ -10,7 +10,7 @@
 // PreBindsMonster and HoldsMonster (like SPlayer's V130) differ only in an
 // lhzu and in scheduling the template load before the frame; named-local,
 // by-pointer, while/for and pragma forms of FindBinder didn't help.
-// fn_3_369C0 reads msg bytes 4 and 5 before the template's last word is
+// PsOn_020D reads msg bytes 4 and 5 before the template's last word is
 // stored; u8 fields at EffectSpec+0x10/0x11 didn't do it.
 // VA0/VA4 are const along the CCreature chain (as SPlayer's V114): VA0
 // exact, VA4 96%. Tried 2026-12-20: BindsMonster and its twins index
@@ -798,7 +798,7 @@ struct MsgPosition {
     Vec2 mPos;
     f32 mAngle;
 };
-extern "C" void fn_3_35B80(CPlayer* player, const MsgPosition* msg) {
+extern "C" void PsOn_0203(CPlayer* player, const MsgPosition* msg) {
     player->mPos = msg->mPos;
     if (!(player->mFlags23 & 0x10)) {
         player->mFacing = msg->mAngle;
@@ -841,7 +841,7 @@ static inline bool IsMyPlayerType(CCreature* c) {
     return is;
 }
 
-extern "C" void fn_3_35C84(CControllablePlayer* player, const MsgTechnique* msg) {
+extern "C" void PsOn_0204(CControllablePlayer* player, const MsgTechnique* msg) {
     if (!msg->mForget) {
         char buf[0x100];
         sprintf(buf, lbl_3_rodata_26C90, AbioName(msg->mId));
@@ -878,7 +878,7 @@ struct MsgTechniques {
 };
 #pragma push
 #pragma opt_dead_assignments off
-extern "C" void fn_3_35DCC(CControllablePlayer* player, const MsgTechniques* msg) {
+extern "C" void PsOn_0205(CControllablePlayer* player, const MsgTechniques* msg) {
     if (msg->mAnnounce && !msg->mForget) {
         for (int i = 0; i < msg->mCount; i++) {
             char buf[0x100];
@@ -908,7 +908,7 @@ struct MsgBuffs {
     u8 mData[0x13];
     s8 mAnnounce;
 };
-extern "C" void fn_3_35F30(CControllablePlayer* player, const MsgBuffs* msg) {
+extern "C" void PsOn_0211(CControllablePlayer* player, const MsgBuffs* msg) {
     static const char* sItemMsgs[6] = {lbl_3_rodata_26B68, lbl_3_rodata_26B6C, lbl_3_rodata_26B70,
                                        lbl_3_rodata_26B74, lbl_3_rodata_26B78, lbl_3_rodata_26B7C};
     static const char* sSkillMsgs[12] = {lbl_3_rodata_26B80, lbl_3_rodata_26B84, lbl_3_rodata_26B88,
@@ -963,7 +963,7 @@ struct MsgPreBind {
     f32 mMonsterAngle;
     u8 mFlags;
 };
-extern "C" void fn_3_36278(CPlayer* player, const MsgPreBind* msg) {
+extern "C" void PsOn_0206(CPlayer* player, const MsgPreBind* msg) {
     CCreature* c = FindCreature(msg->mMonster);
     if (!(c->mType & 0x20)) {
         while (true) {
@@ -975,7 +975,7 @@ extern "C" void fn_3_36278(CPlayer* player, const MsgPreBind* msg) {
 }
 
 // A monster starts binding a chain of players (message 0x207).
-extern "C" void fn_3_36300(CPlayer* player, mpsStream* stream) {
+extern "C" void PsOn_0207(CPlayer* player, mpsStream* stream) {
     u16 unused;
     u8 flags;
     u16 id;
@@ -1017,7 +1017,7 @@ extern "C" void fn_3_36300(CPlayer* player, mpsStream* stream) {
 }
 
 // A monster binds the player (message 0x208).
-extern "C" void fn_3_364F4(CPlayer* player, const u16* msg) {
+extern "C" void PsOn_0208(CPlayer* player, const u16* msg) {
     CCreature* monster = FindCreature(msg[1]);
     if (!monster) {
         while (true) {
@@ -1031,12 +1031,12 @@ extern "C" void fn_3_364F4(CPlayer* player, const u16* msg) {
 }
 
 // The binders let go (message 0x209).
-extern "C" void fn_3_3654C(CPlayer* player) {
+extern "C" void PsOn_0209(CPlayer* player) {
     player->VF4();
 }
 
 // message 0x20A
-extern "C" void fn_3_36578(CPlayer* player, const u16* msg) {
+extern "C" void PsOn_020A(CPlayer* player, const u16* msg) {
     CCreature* target = FindCreature(msg[1]);
     if (!fn_3_875F4(player, target)) {
         { FloatText* ft = &player->mFloatText; ft->ShowColored(lbl_3_rodata_26B08, gFloatTextColor); }
@@ -1051,7 +1051,7 @@ struct MsgEquip {
     s8 mEquip;
     s8 mAnnounce;
 };
-extern "C" void fn_3_365F4(CControllablePlayer* player, const MsgEquip* msg) {
+extern "C" void PsOn_020B(CControllablePlayer* player, const MsgEquip* msg) {
     int kind = msg->mKind;
     if (player->mType == 0x4011) {
         CMyPlayer* me = ToMyPlayer(player);
@@ -1109,7 +1109,7 @@ struct MsgEffect {
     f32 mScale;
     u8 mBytes[6];
 };
-extern "C" void fn_3_369C0(CCreature* player, const MsgEffect* msg) {
+extern "C" void PsOn_020D(CCreature* player, const MsgEffect* msg) {
     EffectSpec spec = {0, 0, 0, 0.0f, 0, 0, 0, 0, 0, 0};
     spec.mId = msg->mId;
     spec.unk4 = msg->unk4;
@@ -1125,39 +1125,39 @@ extern "C" void fn_3_369C0(CCreature* player, const MsgEffect* msg) {
 }
 
 // message 0x20E
-extern "C" void fn_3_36AC4(CCreature* player) {
+extern "C" void PsOn_020E(CCreature* player) {
     { FloatText* ft = &player->mFloatText; ft->ShowColored(lbl_3_rodata_26CC8, gFloatTextColor); }
 }
 
 // Shows or hides the weapon (message 0x20C).
-extern "C" void fn_3_36B10(CCreature* player, const u8* msg) {
+extern "C" void PsOn_020C(CCreature* player, const u8* msg) {
     ((AppearanceCPlayer*)player->mModel)->SetWeaponShow(msg[2]);
 }
 
 // Starts holding a monster (message 0x20F).
-extern "C" void fn_3_36B38(CPlayer* player, const u8* msg) {
+extern "C" void PsOn_020F(CPlayer* player, const u8* msg) {
     player->VFC((const f32*)(msg + 4));
 }
 
 // Lets go of a monster (message 0x210).
-extern "C" void fn_3_36B68(CPlayer* player, const u8* msg) {
+extern "C" void PsOn_0210(CPlayer* player, const u8* msg) {
     player->V100(msg[2]);
 }
 
 // Warps (message 0x214).
-extern "C" void fn_3_36B98(CCreature* player, const u8* msg) {
+extern "C" void PsOn_0214(CCreature* player, const u8* msg) {
     player->ChangeMotion(new (player) MotionStateCCPWarp(*(const Vec3*)(msg + 4)));
 }
 
 // message 0x215
-extern "C" void fn_3_36C24(CCreature* player, const u8* msg) {
+extern "C" void PsOn_0215(CCreature* player, const u8* msg) {
     if (player->GetCharge()) {
         *player->GetCharge() = *(const int*)(msg + 4);
     }
 }
 
 // Status changes as action targets (message 0x216).
-extern "C" void fn_3_36C8C(CCreature* player, const u8* msg) {
+extern "C" void PsOn_0216(CCreature* player, const u8* msg) {
     ActionTarget target;
     ActionTargetReader reader((void*)(msg + 8), *(const u32*)(msg + 4));
     reader.Next(&target);
@@ -1167,7 +1167,7 @@ extern "C" void fn_3_36C8C(CCreature* player, const u8* msg) {
 }
 
 // Flashes (message 0x218).
-extern "C" void fn_3_36D18(CCreature* player, const u8* msg) {
+extern "C" void PsOn_0218(CCreature* player, const u8* msg) {
     if (((const s8*)msg)[2]) {
         player->unk2 = 0x12;
         ((AppearanceCPlayer*)player->mModel)->StartFlash(1);
@@ -1203,7 +1203,7 @@ struct MsgThrow {
     u16 mMonster;
     Vec2 mMonsterTo;
 };
-extern "C" void fn_3_36F14(CCreature* player, const MsgThrow* msg) {
+extern "C" void PsOn_0212(CCreature* player, const MsgThrow* msg) {
     player->mMover.Start(player, &msg->mTo, &msg->mAngle, 1, 0, 0, 0.5f);
     CCreature* monster = FindCreature(msg->mMonster);
     if (!monster) {
@@ -1220,7 +1220,7 @@ extern "C" void fn_3_36F14(CCreature* player, const MsgThrow* msg) {
 }
 
 // message 0x213
-extern "C" void fn_3_3702C(CCreature* player) {
+extern "C" void PsOn_0213(CCreature* player) {
     CControllablePlayer* local = IsMyPlayerType(player) ? (CControllablePlayer*)player : 0;
     if (local && local->GetInputMode() == 8) {
         local->ReturnToNormal();
@@ -1228,7 +1228,7 @@ extern "C" void fn_3_3702C(CCreature* player) {
 }
 
 // The charge (message 0x219).
-extern "C" void fn_3_370A0(CCreature* player, const u8* msg) {
+extern "C" void PsOn_0219(CCreature* player, const u8* msg) {
     if (!player->V88()) {
         while (true) {
         }
@@ -1246,7 +1246,7 @@ extern "C" void fn_3_370A0(CCreature* player, const u8* msg) {
 }
 
 // message 0x21A
-extern "C" void fn_3_37134(CCreature* player) {
+extern "C" void PsOn_021A(CCreature* player) {
     if (!player->V88()) {
         while (true) {
         }
@@ -1257,7 +1257,7 @@ extern "C" void fn_3_37134(CCreature* player) {
 }
 
 // message 0x21B
-extern "C" void fn_3_3719C(CCreature* player, const u16* msg) {
+extern "C" void PsOn_021B(CCreature* player, const u16* msg) {
     if (!player->V88()) {
         while (true) {
         }
@@ -1266,7 +1266,7 @@ extern "C" void fn_3_3719C(CCreature* player, const u16* msg) {
 }
 
 // message 0x217
-extern "C" void fn_3_37208() {
+extern "C" void PsOn_0217() {
 }
 
 CControllablePlayer* ControllerOf(CCreature* creature) {

@@ -15,7 +15,7 @@
 //   rodata constant.
 // - CMyPlayer::CMyPlayer: an extra extsh on the s16 passed as int, and the
 //   sUnkRelPrefixData+0x24 address is not folded into the lbz.
-// - fn_3_30F00: ItemListFree's result is narrowed to u8 before the call
+// - PsOn_0228: ItemListFree's result is narrowed to u8 before the call
 //   (clrlwi in the argument registers); an inline u8 helper does not help.
 // - fn_3_2C22C (alone): from/to registers swap; declaration orders tried.
 // Dead ends (2026-12-20):
@@ -27,7 +27,7 @@
 // - MIRingAme::Run, TmiSpiral::GetLabel: the original schedules a load ahead
 //   of a prologue store; local, order and optimization-level forms don't.
 // - fn_3_2C880: the facing is copied as a word (lwz/stw), like GetColor.
-// - StateCCPEvent (fn_3_317D4): the flag's two registers swap; member reads,
+// - StateCCPEvent (PsOn_0240): the flag's two registers swap; member reads,
 //   a bool parameter and call-site locals are worse.
 #ifdef MODULE_ALONE
 #include "alone/CMyPlayer_2.h"
@@ -742,7 +742,7 @@ public:
 };
 
 // The host's answer to a wait: wait for its message, or carry on.
-extern "C" void fn_3_2C9A8(CMyPlayer* p, const u8* msg) {
+extern "C" void PsOn_021C(CMyPlayer* p, const u8* msg) {
     if (((const s8*)msg)[2]) {
         ChangeState(p, new (p) StateCCPWaitMessage);
     } else {
@@ -754,7 +754,7 @@ extern "C" void fn_3_2C9A8(CMyPlayer* p, const u8* msg) {
 }
 
 // Ends a scripted control mode for both local players.
-extern "C" void fn_3_2CA5C(CMyPlayer* p) {
+extern "C" void PsOn_021D(CMyPlayer* p) {
     if (p->GetInputMode() == 8) {
         p->ReturnToNormal();
     }
@@ -793,17 +793,17 @@ static inline CameraFollow* Follow() {
     return &gCamera.mFollow;
 }
 
-extern "C" void fn_3_2CAC0(CMyPlayer* p, const CameraMoveMsg* msg) {
+extern "C" void PsOn_024C(CMyPlayer* p, const CameraMoveMsg* msg) {
     Follow()->MoveTo(&msg->mPos, msg->mFrames, msg->mA);
 }
 
-extern "C" void fn_3_2CAF8(CMyPlayer* p, const CameraMoveMsg* msg) {
+extern "C" void PsOn_024D(CMyPlayer* p, const CameraMoveMsg* msg) {
     CameraFollow* f = Follow();
     Vec3 to(f->mCur.mTarget.x + msg->mPos.x, f->mCur.mTarget.y + msg->mPos.y, f->mCur.mTarget.z + msg->mPos.z);
     f->MoveTo(&to, msg->mFrames, msg->mA);
 }
 
-extern "C" void fn_3_2CB64(CMyPlayer* p, const CameraFollowMsg* msg) {
+extern "C" void PsOn_024E(CMyPlayer* p, const CameraFollowMsg* msg) {
     CameraFollow* f = Follow();
     CCreature* c = FindCreature(msg->mTarget);
     f32 z = c->mPos.y;
@@ -816,29 +816,29 @@ extern "C" void fn_3_2CB64(CMyPlayer* p, const CameraFollowMsg* msg) {
     f->Follow(FindCreature(msg->mTarget), &focus, msg->mFrames, msg->mA);
 }
 
-extern "C" void fn_3_2CC18(CMyPlayer* p, const CameraValueMsg* msg) {
+extern "C" void PsOn_024F(CMyPlayer* p, const CameraValueMsg* msg) {
     Follow()->SetDistance(msg->mValue, msg->mFrames, msg->mA);
 }
 
-extern "C" void fn_3_2CC54(CMyPlayer* p, const CameraResetMsg* msg) {
+extern "C" void PsOn_0250(CMyPlayer* p, const CameraResetMsg* msg) {
     CameraFollow* f = Follow();
     f->SetDistance(f->mSaved.mDistance, msg->mFrames, msg->mA);
 }
 
-extern "C" void fn_3_2CC90(CMyPlayer* p, const CameraValueMsg* msg) {
+extern "C" void PsOn_0251(CMyPlayer* p, const CameraValueMsg* msg) {
     Follow()->SetPitch(msg->mValue, msg->mFrames, msg->mA);
 }
 
-extern "C" void fn_3_2CCCC(CMyPlayer* p, const CameraResetMsg* msg) {
+extern "C" void PsOn_0252(CMyPlayer* p, const CameraResetMsg* msg) {
     CameraFollow* f = Follow();
     f->SetPitch(f->mSaved.mPitch, msg->mFrames, msg->mA);
 }
 
-extern "C" void fn_3_2CD08(CMyPlayer* p, const CameraValueMsg* msg) {
+extern "C" void PsOn_0253(CMyPlayer* p, const CameraValueMsg* msg) {
     Follow()->SetRoll(msg->mValue, msg->mFrames, msg->mA);
 }
 
-extern "C" void fn_3_2CD44(CMyPlayer* p, const CameraResetMsg* msg) {
+extern "C" void PsOn_0254(CMyPlayer* p, const CameraResetMsg* msg) {
     Follow()->SetRoll(0.0f, msg->mFrames, msg->mA);
 }
 
@@ -846,13 +846,13 @@ extern "C" void fn_3_178B4(CameraFollow* follow, f32 value); // (placeholder)
 
 extern "C" u16 fn_3_16AB0(CameraField* field, const Vec2* pos); // the area at pos (placeholder)
 
-extern "C" void fn_3_2CD84(CMyPlayer* p, const CameraValueMsg* msg) {
+extern "C" void PsOn_0255(CMyPlayer* p, const CameraValueMsg* msg) {
     fn_3_178B4(Follow(), msg->mValue);
 }
 
 extern "C" void fn_80029D18(int sound); // plays a system sound (main.dol)
 
-extern "C" void fn_3_2CDB4(CMyPlayer* p, const s16* msg) {
+extern "C" void PsOn_025D(CMyPlayer* p, const s16* msg) {
     fn_80029D18(msg[1]);
 }
 
@@ -2668,7 +2668,7 @@ Item* fn_3_5B640(u16 netId, u16 id); // creates an item (placeholder)
 void SortItems(const ItemList* list); // (Item.cpp)
 CItem* FindItem(u16 id);              // (placeholder)
 
-// Deletes the bag and clears the pointer. fn_3_30720 tests the pointer
+// Deletes the bag and clears the pointer. PsOn_021F tests the pointer
 // three times (its own check, this one and delete's), so it calls an inline.
 static inline void DeleteBag(CMyPlayer* p) {
     if (p->mBag) {
@@ -2678,7 +2678,7 @@ static inline void DeleteBag(CMyPlayer* p) {
 }
 
 // The backpack, as the host sends it.
-extern "C" void fn_3_30720(CMyPlayer* p, const BackpackMsg* msg) {
+extern "C" void PsOn_021F(CMyPlayer* p, const BackpackMsg* msg) {
     if (p->mBag) {
         DeleteBag(p);
     }
@@ -2709,14 +2709,14 @@ extern "C" void fn_3_30720(CMyPlayer* p, const BackpackMsg* msg) {
     }
 }
 
-extern "C" void fn_3_3087C(CMyPlayer* p) {
+extern "C" void PsOn_0220(CMyPlayer* p) {
     SortItems(&((Backpack*)p->mBag)->mList);
     if (p->mBagObserver) {
         p->mBagObserver->OnChanged();
     }
 }
 
-extern "C" void fn_3_308CC(CMyPlayer* p, const u16* msg) {
+extern "C" void PsOn_0221(CMyPlayer* p, const u16* msg) {
     CItem* item = FindItem(msg[1]);
     if (item) {
         ItemListMoveToSecond(&((Backpack*)p->mBag)->mList, item);
@@ -2726,7 +2726,7 @@ extern "C" void fn_3_308CC(CMyPlayer* p, const u16* msg) {
     }
 }
 
-extern "C" void fn_3_30934(CMyPlayer* p, const u8* msg) {
+extern "C" void PsOn_021E(CMyPlayer* p, const u8* msg) {
     if (!msg[2]) {
         p->ReturnToNormal();
     }
@@ -2747,7 +2747,7 @@ static char sTalkText[0x7D0];
 static char sTalkCaption[0x7C];
 
 // Opens the talk window with the host's text.
-extern "C" void fn_3_30960(CMyPlayer* p, mpsStream* s) {
+extern "C" void PsOn_0222(CMyPlayer* p, mpsStream* s) {
     u16 id;
     f32 timeout;
     u32 x;
@@ -2807,7 +2807,7 @@ static MenuLayout sTextRingLayout = {{0, 0, 0, 0, 0, 0, 0, 0}, (void*)fn_3_2FA68
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #endif
 
-extern "C" void fn_3_30AF4(CMyPlayer* p, mpsStream* s) {
+extern "C" void PsOn_0223(CMyPlayer* p, mpsStream* s) {
     u16 id;
     u32 x;
     u32 y;
@@ -2856,7 +2856,7 @@ extern "C" void fn_3_30AF4(CMyPlayer* p, mpsStream* s) {
 
 extern "C" void fn_3_32234(CMyPlayer* p);
 
-extern "C" void fn_3_30D64(CMyPlayer* a) {
+extern "C" void PsOn_0227(CMyPlayer* a) {
     fn_3_32234(a);
 }
 
@@ -2874,7 +2874,7 @@ struct QuestionMsg {
     /* 0x0C */ char mText[1];
 };
 
-extern "C" void fn_3_30D84(CMyPlayer* p, const QuestionMsg* msg) {
+extern "C" void PsOn_0225(CMyPlayer* p, const QuestionMsg* msg) {
     strncpy(sQuestion, msg->mText, msg->mLength);
     sQuestion[msg->mLength] = 0;
     MenuPoint pos(msg->mX, msg->mY);
@@ -2898,7 +2898,7 @@ int fn_3_2FBE4(Menu* menu, CMyPlayer* p);
 static MoneySpec sShopMoney = {0x10, 8, (int (*)(MenuMoney*, CMyPlayer*))fn_3_2FB88, (int (*)())fn_3_2FBE4};
 
 // Asks the player for an amount of money.
-extern "C" void fn_3_30E58(CMyPlayer* p, const PosMsg* msg) {
+extern "C" void PsOn_0226(CMyPlayer* p, const PosMsg* msg) {
     MenuMoney* m = new MenuMoney(MenuPoint(msg->mX, msg->mY), p, PlayerRemoteMenu(p), &sShopMoney, 0, p->GetMoney());
     if (lbl_804D6DA4) {
         m->SetTimeout(300, 0);
@@ -2933,7 +2933,7 @@ struct ShopMsg {
     /* 0x24 */ int mPrices[16];
 };
 
-extern "C" void fn_3_30F00(CMyPlayer* p, const ShopMsg* msg) {
+extern "C" void PsOn_0228(CMyPlayer* p, const ShopMsg* msg) {
     Menu* m = new MenuShopBuy((BackpackOwner*)p, (MenuStack*)p->mRemoteMenu, msg->mCount, msg->mIds, msg->mPrices,
                               (u8)ItemListFree(&((Backpack*)p->mBag)->mList));
     if (lbl_804D6DA4) {
@@ -2941,7 +2941,7 @@ extern "C" void fn_3_30F00(CMyPlayer* p, const ShopMsg* msg) {
     }
 }
 
-extern "C" void fn_3_30F9C(CMyPlayer* p) {
+extern "C" void PsOn_0229(CMyPlayer* p) {
     Menu* m = new MenuShopSell((BackpackOwner*)p, PlayerRemoteMenu(p));
     if (lbl_804D6DA4) {
         m->SetTimeout(300, 0);
@@ -2961,7 +2961,7 @@ void fn_3_2FF50(BackpackOwner* owner);
 void fn_3_2FF9C(BackpackOwner* owner);
 }
 
-extern "C" void fn_3_31004(CMyPlayer* p, const MasterMsg* msg) {
+extern "C" void PsOn_022A(CMyPlayer* p, const MasterMsg* msg) {
     Menu* m = new MenuMasterTechList(p, PlayerRemoteMenu(p), msg->mCount, msg->mIds,
                                      (MenuMasterTechList::Handler)fn_3_2FF04, (MenuMasterTechList::Handler)fn_3_2FF50,
                                      (MenuMasterTechList::Handler)fn_3_2FF9C);
@@ -3018,7 +3018,7 @@ static inline int Digits(int n) {
     return (int)l + 1;
 }
 
-extern "C" void fn_3_31114(CMyPlayer* p, const NumberMsg* msg) {
+extern "C" void PsOn_022C(CMyPlayer* p, const NumberMsg* msg) {
     int digits = Digits(msg->mMin);
     int maxDigits = Digits(msg->mMax);
     if (digits < maxDigits) {
@@ -3048,7 +3048,7 @@ struct EntryMsg {
     /* 0xD1 */ u8 mA;
 };
 
-extern "C" void fn_3_31290(CMyPlayer* p, const EntryMsg* msg) {
+extern "C" void PsOn_022B(CMyPlayer* p, const EntryMsg* msg) {
     MenuPoint pos(msg->mX, msg->mY);
     PlayerPad pad = *(PlayerPad*)((u8*)p->mRemoteMenu + 0x7C);
     TextEntryOpen(&pos, (const u8*)&pad, (TextEntryCallback)fn_3_31098, p, msg->mCaption, sEntered, msg->mMaxLength,
@@ -3060,11 +3060,11 @@ extern "C" void fn_3_31290(CMyPlayer* p, const EntryMsg* msg) {
     }
 }
 
-extern "C" void fn_3_31364(CMyPlayer* p, const PosMsg* msg) {
+extern "C" void PsOn_022D(CMyPlayer* p, const PosMsg* msg) {
     fn_3_6F644(p->m788, msg->mX, msg->mY, (const u8*)msg + 0xC);
 }
 
-extern "C" void fn_3_31398(CMyPlayer* p) {
+extern "C" void PsOn_022E(CMyPlayer* p) {
     fn_3_6F6AC(p->m788);
 }
 
@@ -3079,7 +3079,7 @@ struct TextMsg {
 
 extern "C" int fn_3_2FC40(CMyPlayer* p, int choice);
 
-extern "C" void fn_3_313BC(CMyPlayer* p, const TextMsg* msg) {
+extern "C" void PsOn_022F(CMyPlayer* p, const TextMsg* msg) {
     MenuPoint pos = PlaceCentred(msg->mText);
     if (msg->mX >= 0) {
         pos.x = msg->mX;
@@ -3111,7 +3111,7 @@ public:
     /* 0x10 */ u8 mStrategy[0x18];
 };
 
-extern "C" void fn_3_314E8(CMyPlayer* p, const PosMsg* msg) {
+extern "C" void PsOn_0230(CMyPlayer* p, const PosMsg* msg) {
     Menu* m = new MenuMap(p, PlayerMenu(p), msg->mX, msg->mY, (int (*)(void*, int))fn_3_2FC40);
     if (!m) {
         while (true) {
@@ -3138,11 +3138,11 @@ static inline void SetFlag(BitArray<N>& flags, u32 i) {
     flags.Set(i, 1);
 }
 
-extern "C" void fn_3_3157C(CMyPlayer* p, const u8* msg) {
+extern "C" void PsOn_0231(CMyPlayer* p, const u8* msg) {
     SetFlag(lbl_804D6DF4, msg[2]);
 }
 
-extern "C" void fn_3_315BC(CMyPlayer* p, const u8* msg) {
+extern "C" void PsOn_0232(CMyPlayer* p, const u8* msg) {
     u8 i = msg[2];
     SetFlag(lbl_804D6DE8, i);
     lbl_804D6DE0.Set(i, 1);
@@ -3156,38 +3156,38 @@ void* fn_2_884F8(void* menu, void* stack, CMyPlayer* p);
 void* fn_2_88F0C(void* menu, void* stack, CMyPlayer* p);
 }
 
-extern "C" void fn_3_31618(CMyPlayer* p) {
+extern "C" void PsOn_0233(CMyPlayer* p) {
     void* m = fn_80013694(0x64);
     if (m) {
         fn_2_87BAC(m, p->mRemoteMenu, p);
     }
 }
 
-extern "C" void fn_3_3161C(CMyPlayer* p) {
+extern "C" void PsOn_0234(CMyPlayer* p) {
     void* m = fn_80013694(0x64);
     if (m) {
         fn_2_884F8(m, p->mRemoteMenu, p);
     }
 }
 
-extern "C" void fn_3_31620(CMyPlayer* p) {
+extern "C" void PsOn_0235(CMyPlayer* p) {
     void* m = fn_80013694(0x84);
     if (m) {
         fn_2_88F0C(m, p->mRemoteMenu, p);
     }
 }
 #else
-extern "C" void fn_3_31618() {}
+extern "C" void PsOn_0233() {}
 
-extern "C" void fn_3_3161C() {}
+extern "C" void PsOn_0234() {}
 
-extern "C" void fn_3_31620() {}
+extern "C" void PsOn_0235() {}
 #endif
 
 extern "C" s8 lbl_3_bss_5B78A;  // (placeholder)
 extern u8 lbl_3_data_1452C;     // the draw setup flag (TaskDrawManager.cpp)
 
-extern "C" void fn_3_31624(CMyPlayer* p, const u8* msg) {
+extern "C" void PsOn_0236(CMyPlayer* p, const u8* msg) {
     u8 on = 0;
     if (((const s8*)msg)[2] && !lbl_3_bss_5B78A) {
         on = 1;
@@ -3203,7 +3203,7 @@ struct NewItemMsg {
     /* 0x6 */ u8 mState;
 };
 
-extern "C" void fn_3_31654(CMyPlayer* p, const NewItemMsg* msg) {
+extern "C" void PsOn_0237(CMyPlayer* p, const NewItemMsg* msg) {
     Item* item = fn_3_5B640(msg->mNetId, msg->mId);
     if (!item) {
         while (true) {
@@ -3227,7 +3227,7 @@ struct EquipMsg {
     /* 0x4 */ s8 mOk;
 };
 
-extern "C" void fn_3_316D8(CMyPlayer* p, const EquipMsg* msg) {
+extern "C" void PsOn_0238(CMyPlayer* p, const EquipMsg* msg) {
     if (msg->mOk) {
         CItem* item = FindItem(msg->mNetId);
         if (item) {
@@ -3244,7 +3244,7 @@ extern "C" void fn_3_316D8(CMyPlayer* p, const EquipMsg* msg) {
 
 extern "C" void fn_3_5BAF8(Backpack* bag); // (placeholder)
 
-extern "C" void fn_3_31764(CMyPlayer* p) {
+extern "C" void PsOn_0239(CMyPlayer* p) {
     fn_3_5BAF8((Backpack*)p->mBag);
     if (p->mBagObserver) {
         p->mBagObserver->OnChanged();
@@ -3256,7 +3256,7 @@ struct MoneyMsg {
     /* 0x4 */ int mAmount;
 };
 
-extern "C" void fn_3_317B0(CMyPlayer* p, const MoneyMsg* msg) {
+extern "C" void PsOn_023A(CMyPlayer* p, const MoneyMsg* msg) {
     fn_3_2C544(p, msg->mAmount);
 }
 
@@ -3287,21 +3287,21 @@ struct EventMsg {
     /* 0x4 */ s8 mSkippable;
 };
 
-extern "C" void fn_3_317D4(CMyPlayer* p, const EventMsg* msg) {
+extern "C" void PsOn_0240(CMyPlayer* p, const EventMsg* msg) {
     ChangeState(p, new (p) StateCCPEvent(msg->mEvent, msg->mSkippable != 0));
 }
 
-extern "C" void fn_3_31888(CMyPlayer* p) {
+extern "C" void PsOn_0241(CMyPlayer* p) {
     p->ReturnToNormal();
 }
 
-extern "C" void fn_3_318A8(CMyPlayer* p, const u8* msg) {
+extern "C" void PsOn_0242(CMyPlayer* p, const u8* msg) {
     if (p->GetInputMode() == 7) {
         ((StateCCPEvent*)p->mStates.Get())->SetSkippable(((const s8*)msg)[2] != 0);
     }
 }
 
-extern "C" void fn_3_31914(CMyPlayer* p, const u8* msg) {
+extern "C" void PsOn_0243(CMyPlayer* p, const u8* msg) {
     if (p->GetInputMode() == 7) {
         u8 on = ((const s8*)msg)[2] != 0;
         ((StateCCPEvent*)p->mStates.Get())->unk7 = on;
@@ -3314,12 +3314,12 @@ struct VoiceMsg {
     /* 0x8 */ s16 m8;
 };
 
-extern "C" void fn_3_31980(CMyPlayer* p, const VoiceMsg* msg) {
+extern "C" void PsOn_023B(CMyPlayer* p, const VoiceMsg* msg) {
     p->m77C = msg->m4;
     p->m780 = msg->m8;
 }
 
-extern "C" void fn_3_31994(CMyPlayer* p, const u8* msg) {
+extern "C" void PsOn_023C(CMyPlayer* p, const u8* msg) {
     p->m782 = msg[2];
 }
 
@@ -3333,7 +3333,7 @@ public:
 };
 
 // The host's tele-transport list, while waiting for it.
-extern "C" void fn_3_319A0(CMyPlayer* p, mpsStream* s) {
+extern "C" void PsOn_0244(CMyPlayer* p, mpsStream* s) {
     if (((ActionStateCCP*)p->mStates.Get())->GetId() == 12) {
         void* state = p->mStates.Get();
         u16 id;
@@ -3363,7 +3363,7 @@ public:
     /* 0x10 */ u8 unk10[0x38 - 0x10]; // the strategy (see its unit)
 };
 
-extern "C" void fn_3_31A34(CMyPlayer* p) {
+extern "C" void PsOn_0245(CMyPlayer* p) {
     MenuGrid grid = {((Backpack*)p->mBag)->mList.mCount, 0x14, 0xEC, 0x124, 0xC, 1};
     Menu* m = new MenuBackpackValuables(MenuPoint(20, 0x56), (BackpackOwner*)p, PlayerRemoteMenu(p), &grid);
     if (lbl_804D6DA4) {
@@ -3371,7 +3371,7 @@ extern "C" void fn_3_31A34(CMyPlayer* p) {
     }
 }
 
-extern "C" void fn_3_31AE0(CMyPlayer* p, const u8* msg) {
+extern "C" void PsOn_0246(CMyPlayer* p, const u8* msg) {
     MenuGrid grid = {((Backpack*)p->mBag)->mList.mCount, 0x14, 0xEC, 0xF6, 0xA, 1};
     Menu* m = new MenuItemKeeperValuables(MenuPoint(20, 0x56), (BackpackOwner*)p, PlayerRemoteMenu(p), &grid,
                                           msg + 2);
@@ -3380,7 +3380,7 @@ extern "C" void fn_3_31AE0(CMyPlayer* p, const u8* msg) {
     }
 }
 
-extern "C" void fn_3_31B9C(CMyPlayer* p, const u8* msg) {
+extern "C" void PsOn_0247(CMyPlayer* p, const u8* msg) {
     MenuGrid grid = {((Backpack*)p->mBag)->mList.mCount, 0x14, 0xEC, 0x124, 0xC, 1};
     Menu* m = new MenuBackpackDrop(MenuPoint(20, 0x56), (BackpackOwner*)p, PlayerRemoteMenu(p), &grid,
                                    ((const s8*)msg)[2]);
@@ -3389,13 +3389,13 @@ extern "C" void fn_3_31B9C(CMyPlayer* p, const u8* msg) {
     }
 }
 
-extern "C" void fn_3_31C5C() {
+extern "C" void PsOn_024A() {
     fn_3_2D98C();
 }
 
 extern "C" u8 lbl_804D6DF9; // (main.dol)
 
-extern "C" void fn_3_31C7C() {
+extern "C" void PsOn_024B() {
     if ((int)lbl_804D6DF9 == 0) {
         lbl_804D6DF9 = 1;
     }
@@ -3408,7 +3408,7 @@ struct GiftMsg {
 };
 
 // Shows a gift from another creature.
-extern "C" void fn_3_31C98(CMyPlayer* p, const GiftMsg* msg) {
+extern "C" void PsOn_0248(CMyPlayer* p, const GiftMsg* msg) {
     if (p->GetInputMode() == 7) {
         while (true) {
         }
@@ -3427,7 +3427,7 @@ extern "C" void fn_3_31C98(CMyPlayer* p, const GiftMsg* msg) {
     }
 }
 
-extern "C" void fn_3_31D6C(CMyPlayer* p) {
+extern "C" void PsOn_0249(CMyPlayer* p) {
     p->ReturnToNormal();
 }
 
@@ -3437,7 +3437,7 @@ public:
     void Receive(mpsStream* stream);
 };
 
-extern "C" void fn_3_31D8C(CMyPlayer* p, mpsStream* s) {
+extern "C" void PsOn_023D(CMyPlayer* p, mpsStream* s) {
     if (p->mBondMenu) {
         ((BondItemStrategy*)((u8*)p->mBondMenu + 0x10))->Receive(s);
     }
@@ -3460,7 +3460,7 @@ public:
 };
 
 // The god technique chase: the players to chase.
-extern "C" void fn_3_31DBC(CMyPlayer* p, mpsStream* s) {
+extern "C" void PsOn_023E(CMyPlayer* p, mpsStream* s) {
 #ifndef MODULE_ALONE
     u16 id;
     s16 count;
@@ -3489,7 +3489,7 @@ public:
 };
 
 // The team's members.
-extern "C" void fn_3_31EB0(CMyPlayer* p, mpsStream* s) {
+extern "C" void PsOn_023F(CMyPlayer* p, mpsStream* s) {
     u16 id;
     s16 count;
     s16 timeout;
@@ -3535,7 +3535,7 @@ static const MenuGrid sSheetGrid = {0, 0x14, 0x22C, 0, 0, 1};
 #endif
 
 // Opens the charge sheet at its last line.
-extern "C" void fn_3_31F90(CMyPlayer* p, const s16* msg) {
+extern "C" void PsOn_0256(CMyPlayer* p, const s16* msg) {
 #ifndef MODULE_ALONE
     int count = msg[1];
     fn_80015854(p->mMenu);
@@ -3553,7 +3553,7 @@ extern "C" void fn_3_31F90(CMyPlayer* p, const s16* msg) {
 #endif
 }
 
-extern "C" void fn_3_32090(CMyPlayer* p, const s16* msg) {
+extern "C" void PsOn_0257(CMyPlayer* p, const s16* msg) {
 #ifndef MODULE_ALONE
     gWorldChargeSheet.AddLine(msg[1] - 1, (const char*)(msg + 2));
 #endif
@@ -3568,7 +3568,7 @@ struct SheetStateMsg {
     /* 0x4 */ s16 m4;
 };
 
-extern "C" void fn_3_320C4(CMyPlayer* p, const SheetStateMsg* msg) {
+extern "C" void PsOn_0258(CMyPlayer* p, const SheetStateMsg* msg) {
 #ifndef MODULE_ALONE
     if (!msg->mState) {
         fn_8000C728(lbl_804D6FB8, lbl_3_rodata_26F00, 1);
@@ -3583,7 +3583,7 @@ extern "C" void fn_3_5E9FC(ModeHeader* mode); // (placeholder)
 
 // Asks to leave: in mode 11 the mode leaves by itself, otherwise the host
 // is asked.
-extern "C" void fn_3_32150(CMyPlayer* p) {
+extern "C" void PsOn_0259(CMyPlayer* p) {
 #ifndef MODULE_ALONE
     u8 send = 0;
     if (!p->unk48) {
@@ -3610,11 +3610,11 @@ extern "C" void fn_3_32150(CMyPlayer* p) {
 #endif
 }
 
-extern "C" void fn_3_32228() {}
+extern "C" void PsOn_025A() {}
 
-extern "C" void fn_3_3222C() {}
+extern "C" void PsOn_025B() {}
 
-extern "C" void fn_3_32230() {}
+extern "C" void PsOn_025C() {}
 
 extern "C" void fn_3_6F4B8(void* window); // (placeholder)
 
@@ -3628,7 +3628,7 @@ extern "C" void fn_3_32234(CMyPlayer* p) {
 
 void OpenZoneMenu(int zone, const MenuPoint& pos, void* user, MenuStack* stack); // (unk_06F7C0.cpp)
 
-extern "C" void fn_3_32278(CMyPlayer* p) {
+extern "C" void PsOn_0224(CMyPlayer* p) {
     OpenZoneMenu((int)p->m78C, MenuPoint(100, 100), p, (MenuStack*)p->mMenu);
 }
 

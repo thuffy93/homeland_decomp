@@ -2587,21 +2587,21 @@ void CCreature::EndFieldReflect() {
 
 extern "C" void DeleteCreature(CCreature* c);
 
-extern "C" void fn_3_24988(CCreature* c) {
+extern "C" void PsOn_0187(CCreature* c) {
     DeleteCreature(c);
 }
 
 // The host's move messages: to a point with a facing (+4, +0xC).
-extern "C" void fn_3_249A8(CCreature* c, const u8* msg) {
+extern "C" void PsOn_0188(CCreature* c, const u8* msg) {
     c->mMover.Start(c, (const Vec2*)(msg + 4), (const f32*)(msg + 0xC), 0, 0, msg[2], 0.0f);
 }
 
-extern "C" void fn_3_249F0(CCreature* c, const u8* msg) {
+extern "C" void PsOn_018C(CCreature* c, const u8* msg) {
     c->mMover.Start(c, (const Vec2*)(msg + 4), (const f32*)(msg + 0xC), ((const s8*)msg)[0x14] != 0, 0, 0,
                     *(const f32*)(msg + 0x10));
 }
 
-extern "C" void fn_3_24A44(CCreature* c, const u8* msg) {
+extern "C" void PsOn_018A(CCreature* c, const u8* msg) {
     c->mMover.Start(c, (const Vec2*)(msg + 4), (const f32*)(msg + 0xC), 0, 1, msg[2], 0.0f);
 }
 
@@ -2611,7 +2611,7 @@ f32 fn_8000874C(const Vec2* a, const Vec2* b);                  // the distance
 }
 
 // Walks to a point, facing it.
-extern "C" void fn_3_24A8C(CCreature* c, const u8* msg) {
+extern "C" void PsOn_018D(CCreature* c, const u8* msg) {
     f32 facing;
     f32 angle;
     fn_800087E0(&angle, &c->mPos, (const Vec2*)(msg + 4));
@@ -2620,7 +2620,7 @@ extern "C" void fn_3_24A8C(CCreature* c, const u8* msg) {
 }
 
 // Slides to a point (at most a tenth of a frame's... the speed by distance).
-extern "C" void fn_3_24B04(CCreature* c, const u8* msg) {
+extern "C" void PsOn_018E(CCreature* c, const u8* msg) {
     f32 speed = fn_8000874C(&c->mPos, (const Vec2*)(msg + 4)) / 9.0f;
     if (speed > 1.0) {
         speed = 1.0f;
@@ -2628,16 +2628,16 @@ extern "C" void fn_3_24B04(CCreature* c, const u8* msg) {
     c->mMover.Start(c, (const Vec2*)(msg + 4), (const f32*)(msg + 0xC), 1, 1, 0, speed);
 }
 
-extern "C" void fn_3_24B84(CCreature* c, const u8* msg) {
+extern "C" void PsOn_018F(CCreature* c, const u8* msg) {
     c->mMover.Start(c, (const Vec2*)(msg + 4), (const f32*)(msg + 0xC), 1, 1, 1, 0.0f);
 }
 
-extern "C" void fn_3_24BCC(CCreature* c, const u8* msg) {
+extern "C" void PsOn_0190(CCreature* c, const u8* msg) {
     c->mMover.Start(c, (const Vec2*)(msg + 4), (const f32*)(msg + 0xC), 1, 1, 2, 0.0f);
 }
 
 // A chain's move: each member to its point, all arriving together.
-extern "C" void fn_3_24C14(CCreature* c, mpsStream* s) {
+extern "C" void PsOn_0189(CCreature* c, mpsStream* s) {
     u16 id;
     s->ReadU16(&id);
     u8 mode;
@@ -2668,7 +2668,7 @@ extern "C" void fn_3_24C14(CCreature* c, mpsStream* s) {
     }
 }
 
-extern "C" void fn_3_24D78(CCreature* c, mpsStream* s) {
+extern "C" void PsOn_018B(CCreature* c, mpsStream* s) {
     u16 id;
     s->ReadU16(&id);
     u8 mode;
@@ -2699,12 +2699,12 @@ extern "C" void fn_3_24D78(CCreature* c, mpsStream* s) {
     }
 }
 
-extern "C" void fn_3_24EDC(CCreature* c, const u8* msg) {
+extern "C" void PsOn_0191(CCreature* c, const u8* msg) {
     c->mMover.Start(c, (const Vec2*)(msg + 4), (const f32*)(msg + 0xC), 1, 0, 0, 2.0f);
 }
 
 // A chain's quick move (each member at speed 2).
-extern "C" void fn_3_24F24(CCreature* c, mpsStream* s) {
+extern "C" void PsOn_0192(CCreature* c, mpsStream* s) {
     u16 id;
     s->ReadU16(&id);
     u32 count;
@@ -2722,11 +2722,11 @@ extern "C" void fn_3_24F24(CCreature* c, mpsStream* s) {
     }
 }
 
-extern "C" void fn_3_24FFC(CCreature* c, const u8* msg) {
+extern "C" void PsOn_0193(CCreature* c, const u8* msg) {
 }
 
 // The host's flag messages (msg[2]: on).
-extern "C" void fn_3_25000(CCreature* c, const u8* msg) {
+extern "C" void PsOn_0194(CCreature* c, const u8* msg) {
     if (((const s8*)msg)[2]) {
         c->mFlags22 |= 4;
     } else {
@@ -2734,7 +2734,7 @@ extern "C" void fn_3_25000(CCreature* c, const u8* msg) {
     }
 }
 
-extern "C" void fn_3_2502C(CCreature* c, const u8* msg) {
+extern "C" void PsOn_0195(CCreature* c, const u8* msg) {
     if (((const s8*)msg)[2]) {
         c->mFlags22 |= 8;
     } else {
@@ -2745,7 +2745,7 @@ extern "C" void fn_3_2502C(CCreature* c, const u8* msg) {
 extern const char* const lbl_3_rodata_26CBC; // (placeholders)
 extern const char* const lbl_3_rodata_26CC0;
 
-extern "C" void fn_3_25058(CCreature* c, const u8* msg) {
+extern "C" void PsOn_0196(CCreature* c, const u8* msg) {
     if (((const s8*)msg)[2]) {
         c->mFlags22 |= 0x10;
     } else {
@@ -2758,7 +2758,7 @@ extern "C" void fn_3_25058(CCreature* c, const u8* msg) {
     }
 }
 
-extern "C" void fn_3_2510C(CCreature* c, const u8* msg) {
+extern "C" void PsOn_0197(CCreature* c, const u8* msg) {
     if (((const s8*)msg)[2]) {
         c->mFlags22 |= 0x20;
     } else {
@@ -2768,11 +2768,11 @@ extern "C" void fn_3_2510C(CCreature* c, const u8* msg) {
 
 extern "C" void fn_3_206C0(CCreature* c, u8 value);
 
-extern "C" void fn_3_25138(CCreature* c, const u8* msg) {
+extern "C" void PsOn_0198(CCreature* c, const u8* msg) {
     fn_3_206C0(c, ((const s8*)msg)[2] != 0);
 }
 
-extern "C" void fn_3_2516C(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01A6(CCreature* c, const u8* msg) {
 }
 
 extern "C" {
@@ -2782,41 +2782,41 @@ void fn_3_AF70(Balloon* balloon, int kind, const void* text, int a, u8 b, u8 d);
 }
 
 // The host's balloon messages.
-extern "C" void fn_3_25170(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01A7(CCreature* c, const u8* msg) {
     Balloon* balloon = c->GetBalloon();
     fn_3_B0A0(balloon);
     balloon->Set(msg + 8);
 }
 
-extern "C" void fn_3_251B8(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01A8(CCreature* c, const u8* msg) {
     fn_3_AF70(c->GetBalloon(), *(const int*)(msg + 4), msg + 8, 1, 0, ((const s8*)msg)[0x9E] != 0);
 }
 
-extern "C" void fn_3_2520C(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01A9(CCreature* c, const u8* msg) {
     int other = *(const u16*)(msg + 0x9E) != gLocalPlayer->mId ? 1 : 0;
     fn_3_AF70(c->GetBalloon(), *(const int*)(msg + 4), msg + 8, other, ((const s8*)msg)[0xA0] != 0, ((const s8*)msg)[0xA1] != 0);
 }
 
-extern "C" void fn_3_25298(CCreature* c) {
+extern "C" void PsOn_01AB(CCreature* c) {
     fn_3_AE88(c->GetBalloon());
 }
 
-extern "C" void fn_3_252BC(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01AA(CCreature* c, const u8* msg) {
     fn_3_AF70(c->GetBalloon(), *(const int*)(msg + 4), msg + 8, 2, 0, 0);
 }
 
-extern "C" void fn_3_25300(CCreature* c) {
+extern "C" void PsOn_01AC(CCreature* c) {
     fn_3_B0A0(c->GetBalloon());
 }
 
-extern "C" void fn_3_25324(CCreature* c) {
+extern "C" void PsOn_01AD(CCreature* c) {
     Balloon* b = c->GetBalloon();
     b->unk100 = 0;
 }
 
 static char sEmptyMessage[4] = ""; // an empty balloon message
 
-extern "C" void fn_3_2534C(CCreature* c) {
+extern "C" void PsOn_01AE(CCreature* c) {
     Balloon* balloon = c->GetBalloon();
     balloon->Set(sEmptyMessage);
     balloon->unk104 = 0;
@@ -2828,7 +2828,7 @@ void fn_3_877A0(CCreature* c, u8 talking);
 }
 
 // Talking: the window shows the creature's name.
-extern "C" void fn_3_2538C(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01AF(CCreature* c, const u8* msg) {
     fn_3_8C00((NameLabel*)lbl_3_bss_5C12C);
     if (((const s8*)msg)[3]) {
         ((NameLabel*)lbl_3_bss_5C12C)->SetText(c->GetName());
@@ -2838,43 +2838,43 @@ extern "C" void fn_3_2538C(CCreature* c, const u8* msg) {
 #endif
 }
 
-extern "C" void fn_3_25418(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01B0(CCreature* c, const u8* msg) {
     { FloatText* ft = &c->mFloatText; ft->ShowDefault((const char*)(msg + 8)); }
 }
 
 extern const char* const lbl_3_rodata_26CC4; // (placeholder)
 
-extern "C" void fn_3_25458(CCreature* c) {
+extern "C" void PsOn_01B1(CCreature* c) {
     { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26CC4); }
 }
 
-extern "C" void fn_3_254A4(CCreature* c) {
+extern "C" void PsOn_01B2(CCreature* c) {
     c->VA8();
 }
 
-extern "C" void fn_3_254D0(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01B3(CCreature* c, const u8* msg) {
     c->VAC(*(const s16*)(msg + 2), *(const s16*)(msg + 4));
 }
 
-extern "C" void fn_3_25508(CCreature* c, const u8* msg) {
+extern "C" void PsOn_019A(CCreature* c, const u8* msg) {
     c->SetHp(*(const s16*)(msg + 2));
 }
 
 extern "C" void fn_3_85F64(CCreature* c, s16 power);
 
-extern "C" void fn_3_25538(CCreature* c, const u8* msg) {
+extern "C" void PsOn_019B(CCreature* c, const u8* msg) {
     fn_3_85F64(c, *(const s16*)(msg + 2));
 }
 
 extern "C" void SetExpNow(CCreature* c, int exp);
 
-extern "C" void fn_3_2555C(CCreature* c, const u8* msg) {
+extern "C" void PsOn_019C(CCreature* c, const u8* msg) {
     SetExpNow(c, *(const int*)(msg + 4));
     c->SetHp(*(const s16*)(msg + 8));
     fn_3_85F64(c, *(const s16*)(msg + 0xA));
 }
 
-extern "C" void fn_3_255BC(CCreature* c, const u8* msg) {
+extern "C" void PsOn_0199(CCreature* c, const u8* msg) {
     c->m30 = *(const f32*)(msg + 4);
 }
 
@@ -2882,7 +2882,7 @@ class CControllablePlayer;
 extern "C" CControllablePlayer* fn_3_1EFB0(CCreature* c);
 
 // Facing messages: at once, turning fully, or at a speed.
-extern "C" void fn_3_255C8(CCreature* c, const u8* msg) {
+extern "C" void PsOn_019D(CCreature* c, const u8* msg) {
     if (!(c->mFlags23 & 0x10)) {
         c->mFacing = *(const f32*)(msg + 4);
     }
@@ -2894,7 +2894,7 @@ extern "C" void fn_3_255C8(CCreature* c, const u8* msg) {
     }
 }
 
-extern "C" void fn_3_25648(CCreature* c, const u8* msg) {
+extern "C" void PsOn_019E(CCreature* c, const u8* msg) {
     if (!(c->mFlags23 & 0x10)) {
         c->mFacing = *(const f32*)(msg + 4);
     }
@@ -2906,7 +2906,7 @@ extern "C" void fn_3_25648(CCreature* c, const u8* msg) {
     }
 }
 
-extern "C" void fn_3_256C8(CCreature* c, const u8* msg) {
+extern "C" void PsOn_019F(CCreature* c, const u8* msg) {
     if (!(c->mFlags23 & 0x10)) {
         c->mFacing = *(const f32*)(msg + 4);
     }
@@ -2923,7 +2923,7 @@ static inline int Abs(int x) {
 }
 
 // Spins round a number of times on the way to a facing (-1: for ever).
-extern "C" void fn_3_25744(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01A0(CCreature* c, const u8* msg) {
     if (!(c->mFlags23 & 0x10)) {
         c->mFacing = *(const f32*)(msg + 4);
     }
@@ -2960,16 +2960,16 @@ extern "C" void fn_3_25744(CCreature* c, const u8* msg) {
 
 extern "C" void FaceAndLock(CCreature* c, const f32* angle);
 
-extern "C" void fn_3_25838(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01A1(CCreature* c, const u8* msg) {
     FaceAndLock(c, (const f32*)(msg + 4));
 }
 
-extern "C" void fn_3_2585C(CCreature* c) {
+extern "C" void PsOn_01A2(CCreature* c) {
     c->mFlags23 &= ~0x10;
 }
 
 // Put at a point.
-extern "C" void fn_3_2586C(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01A3(CCreature* c, const u8* msg) {
     c->mMover.Stop(c);
     c->mPos = *(const Vec2*)(msg + 4);
     if (!(c->mFlags23 & 0x10)) {
@@ -2978,7 +2978,7 @@ extern "C" void fn_3_2586C(CCreature* c, const u8* msg) {
 }
 
 // Two creatures moved together.
-extern "C" void fn_3_258D0(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01A4(CCreature* c, const u8* msg) {
     c->mMover.Start(c, (const Vec2*)(msg + 4), (const f32*)(msg + 0xC), 1, 0, 0, 0.5f);
     CCreature* other = FindCreature(*(const u16*)(msg + 0x10));
     if (other) {
@@ -2986,7 +2986,7 @@ extern "C" void fn_3_258D0(CCreature* c, const u8* msg) {
     }
 }
 
-extern "C" void fn_3_25958(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01A5(CCreature* c, const u8* msg) {
     PF(c, u16, 0xA0) = *(const u16*)(msg + 2);
 }
 
@@ -3003,7 +3003,7 @@ extern "C" int sprintf(char* buf, const char* format, ...);
 extern "C" void fn_3_48028(MotionStateCCTechniqueOpMsg* state, const char* message); // sets its message
 
 // An item used (kind 0), or failing to be (with a message).
-extern "C" void fn_3_25964(CCreature* c, mpsStream* s) {
+extern "C" void PsOn_01BE(CCreature* c, mpsStream* s) {
     u16 id;
     s->ReadU16(&id);
     ActionTargetList unused;
@@ -3042,7 +3042,7 @@ extern "C" void fn_3_25964(CCreature* c, mpsStream* s) {
 }
 
 // A technique done; one aimed at the local player pulls the camera in.
-extern "C" void fn_3_25BCC(CCreature* c, mpsStream* s) {
+extern "C" void PsOn_01BF(CCreature* c, mpsStream* s) {
     u16 id;
     s->ReadU16(&id);
     ActionTargetList targets;
@@ -3081,7 +3081,7 @@ public:
 };
 
 // A technique failed.
-extern "C" void fn_3_25D34(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01C0(CCreature* c, const u8* msg) {
     fn_3_85F64(c, *(const s16*)(msg + 2));
     c->ChangeMotion(new (c) MotionStateCCMissCast(0x89, msg[4], msg[5]));
 }
@@ -3095,7 +3095,7 @@ extern const char* const lbl_3_rodata_26B30;
 extern const char* const lbl_3_rodata_26B34;
 
 // Why the local player's action failed, over its head.
-extern "C" void fn_3_25DA0(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01C1(CCreature* c, const u8* msg) {
     if (c->mType != 0x4011) {
         return;
     }
@@ -3123,11 +3123,11 @@ extern "C" void fn_3_25DA0(CCreature* c, const u8* msg) {
     }
 }
 
-extern "C" void fn_3_25F60(CCreature* c) {
+extern "C" void PsOn_01C2(CCreature* c) {
     c->VD4();
 }
 
-extern "C" void fn_3_25F8C(CCreature* c) {
+extern "C" void PsOn_01C3(CCreature* c) {
     c->VD8();
 }
 
@@ -3165,7 +3165,7 @@ int fn_8001A938(Random* r, int lo, int hi);
 extern const char* const lbl_3_rodata_26C80; // (placeholder)
 
 // A reaction the host shows.
-extern "C" void fn_3_25FB8(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01C4(CCreature* c, const u8* msg) {
     MotionStateCCreature* state;
     u8 reaction;
     int hurt;
@@ -3225,7 +3225,7 @@ extern const char* const lbl_3_rodata_26A0C; // (placeholders)
 extern const char* const lbl_3_rodata_26A10;
 
 // Looked at (by msg+2); a message names the looker.
-extern "C" void fn_3_261F4(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01C5(CCreature* c, const u8* msg) {
     CCreature* other = FindCreature(*(const u16*)(msg + 2));
     if (other) {
         const Vec2* to = &other->mPos;
@@ -3270,7 +3270,7 @@ public:
 };
 
 // Attacks the one target in the message.
-extern "C" void fn_3_26360(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01B4(CCreature* c, const u8* msg) {
     fn_3_85F64(c, *(const s16*)(msg + 4));
     if (!FindCreature(*(const u16*)(msg + 2))) {
         while (true) {
@@ -3297,7 +3297,7 @@ extern const char* const lbl_3_rodata_26908;
 extern const char* const lbl_3_rodata_2690C;
 
 // Why a technique can't be used (8: no word).
-extern "C" void fn_3_266D0(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01B7(CCreature* c, const u8* msg) {
     static const char* sReasons[] = {
         lbl_3_rodata_268E4, lbl_3_rodata_268E8, lbl_3_rodata_268EC, lbl_3_rodata_26908,
         gMsgMissCast4,      gMsgMissCast5,      lbl_3_rodata_2690C,
@@ -3311,7 +3311,7 @@ extern "C" void fn_3_266D0(CCreature* c, const u8* msg) {
 extern "C" void fn_80029A78(int sound, int volume, int pan, int a, int b, int d); // plays a sound
 
 // Moved (with a sound) or turned by the host.
-extern "C" void fn_3_267C0(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01B8(CCreature* c, const u8* msg) {
     if (((const s8*)msg)[2]) {
         c->VB0((const Vec2*)(msg + 4));
         fn_80029A78(0x67, 100, 0x40, 0, 0, 0);
@@ -3327,7 +3327,7 @@ public:
 };
 
 // A sentinel's shield reflects the attack.
-extern "C" void fn_3_26830(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01B9(CCreature* c, const u8* msg) {
     ActionTarget target;
     ActionTargetReader reader((void*)(msg + 8), *(const u32*)(msg + 4));
     reader.Next(&target);
@@ -3339,7 +3339,7 @@ extern "C" void fn_3_26830(CCreature* c, const u8* msg) {
 void PlaySoundAt(int sound, const Vec3& pos, int volume, int delay);
 
 // A shield blocks the attack.
-extern "C" void fn_3_268F4(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01BA(CCreature* c, const u8* msg) {
     ActionTarget target;
     ActionTargetReader reader((void*)(msg + 8), *(const u32*)(msg + 4));
     reader.Next(&target);
@@ -3357,7 +3357,7 @@ extern "C" void fn_3_268F4(CCreature* c, const u8* msg) {
 // NONMATCHING (95.8%): register and scheduling differences remain. Until
 // 2026-12-16 3 and 4 shared case 6, which scored 96.1% but ran the gas effect
 // for them; the behaviour fix was taken over the score (maintainer approved).
-extern "C" void fn_3_269BC(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01BB(CCreature* c, const u8* msg) {
     EffectParam param;
     int kind = msg[2];
     param.unk4 = *(const s16*)(msg + 4);
@@ -3413,7 +3413,7 @@ extern "C" void fn_3_269BC(CCreature* c, const u8* msg) {
 }
 
 // A guard broken by the host.
-extern "C" void fn_3_26D60(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01BC(CCreature* c, const u8* msg) {
     c->mBlockLevel = 0;
     c->mModel->ClearFlag69();
     if (msg[2]) {
@@ -3432,7 +3432,7 @@ public:
 };
 
 // A field reflect starts.
-extern "C" void fn_3_26E44(CCreature* c, mpsStream* s) {
+extern "C" void PsOn_01BD(CCreature* c, mpsStream* s) {
     u16 id;
     s->ReadU16(&id);
     ActionTargetList targets;
@@ -3449,7 +3449,7 @@ extern "C" void fn_3_26E44(CCreature* c, mpsStream* s) {
 }
 
 // Elements and conditions the host sets.
-extern "C" void fn_3_26F08(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01C6(CCreature* c, const u8* msg) {
     fn_3_20310(c, msg[2], 0);
     c->mCondition.Play(msg[2], 0);
 }
@@ -3461,7 +3461,7 @@ static inline void CheckLevelKind(u32 kind) {
     }
 }
 
-extern "C" void fn_3_26F58(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01C7(CCreature* c, const u8* msg) {
     CheckLevelKind(msg[2]);
     CCondition* reaction = &c->mCondition;
     reaction->Add(msg[2]);
@@ -3476,13 +3476,13 @@ extern "C" void fn_3_26F58(CCreature* c, const u8* msg) {
 }
 
 
-extern "C" void fn_3_26FE4(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01C8(CCreature* c, const u8* msg) {
     CCondition* reaction = &c->mCondition;
     reaction->Drop(msg[2]);
     reaction->PlayEnd(msg[2]);
 }
 
-extern "C" void fn_3_27030(CCreature* c) {
+extern "C" void PsOn_01C9(CCreature* c) {
     c->mCondition.DropAll();
 }
 
@@ -3495,7 +3495,7 @@ extern const char* const lbl_3_rodata_268FC;
 extern const u32 lbl_3_rodata_367D0; // the healing colour (placeholder)
 
 // Healed (0xB: HP, 0xC: power).
-extern "C" void fn_3_27054(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01CA(CCreature* c, const u8* msg) {
     c->SetHp(*(const s16*)(msg + 4));
     char count[0xC];
     fn_8001B56C(*(const s16*)(msg + 6), count);
@@ -3521,7 +3521,7 @@ extern "C" void fn_3_27054(CCreature* c, const u8* msg) {
 }
 
 // Hurt by a condition (poison 0xA, ...), with its motion.
-extern "C" void fn_3_27184(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01CB(CCreature* c, const u8* msg) {
     const char* format;
     int motion;
     switch (msg[6]) {
@@ -3556,11 +3556,11 @@ extern "C" void fn_3_27184(CCreature* c, const u8* msg) {
     fn_3_10944(msg[7], c, 0);
 }
 
-extern "C" void fn_3_272B4(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01CC(CCreature* c, const u8* msg) {
     fn_3_10944(msg[2], c, 0);
 }
 
-extern "C" void fn_3_272E4(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01CD(CCreature* c, const u8* msg) {
     if (((const s8*)msg)[2]) {
         c->mFlags21 |= 0x10;
     } else {
@@ -3568,12 +3568,12 @@ extern "C" void fn_3_272E4(CCreature* c, const u8* msg) {
     }
 }
 
-extern "C" void fn_3_27310(CCreature* c) {
+extern "C" void PsOn_01CE(CCreature* c) {
     c->mFlags21 |= 0x40;
 }
 
 // More flags the host sets.
-extern "C" void fn_3_27320(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01CF(CCreature* c, const u8* msg) {
     if (((const s8*)msg)[2]) {
         c->mFlags23 |= 0x20;
     } else {
@@ -3581,7 +3581,7 @@ extern "C" void fn_3_27320(CCreature* c, const u8* msg) {
     }
 }
 
-extern "C" void fn_3_2734C(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01D0(CCreature* c, const u8* msg) {
     if (((const s8*)msg)[2]) {
         *(s8*)&c->mFlags22 |= 1;
     } else {
@@ -3589,7 +3589,7 @@ extern "C" void fn_3_2734C(CCreature* c, const u8* msg) {
     }
 }
 
-extern "C" void fn_3_27378(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01D1(CCreature* c, const u8* msg) {
     if (((const s8*)msg)[2]) {
         c->mFlags22 |= 2;
     } else {
@@ -3597,7 +3597,7 @@ extern "C" void fn_3_27378(CCreature* c, const u8* msg) {
     }
 }
 
-extern "C" void fn_3_273A4(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01D2(CCreature* c, const u8* msg) {
     if (((const s8*)msg)[2]) {
         c->mFlags21 |= 0x80;
     } else {
@@ -3609,7 +3609,7 @@ extern "C" void fn_3_273A4(CCreature* c, const u8* msg) {
 extern const char* const lbl_3_rodata_26C48; // (placeholders)
 extern const char* const lbl_3_rodata_26C4C;
 
-extern "C" void fn_3_273F4(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01D3(CCreature* c, const u8* msg) {
     if (((const s8*)msg)[2]) {
         c->mFlags22 |= 0x40;
     } else {
@@ -3622,7 +3622,7 @@ extern "C" void fn_3_273F4(CCreature* c, const u8* msg) {
     }
 }
 
-extern "C" void fn_3_2748C(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01D4(CCreature* c, const u8* msg) {
     if (((const s8*)msg)[2]) {
         *(s8*)&c->mFlags22 |= 0x80;
     } else {
@@ -3630,7 +3630,7 @@ extern "C" void fn_3_2748C(CCreature* c, const u8* msg) {
     }
 }
 
-extern "C" void fn_3_274B8(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01D5(CCreature* c, const u8* msg) {
     if (((const s8*)msg)[2]) {
         c->mFlags23 |= 1;
     } else {
@@ -3649,7 +3649,7 @@ static inline void MarkMoved(CCreature* c, const Vec2* to) {
 }
 
 // Picks a creature up: both move into place, then hold.
-extern "C" void fn_3_274E4(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01D6(CCreature* c, const u8* msg) {
     CCreature* other = FindCreature(*(const u16*)(msg + 0x10));
     if (!other) {
         while (true) {
@@ -3668,7 +3668,7 @@ extern const char* const lbl_3_rodata_269B8; // (placeholders)
 extern const char* const lbl_3_rodata_269BC;
 
 // Let go (bit 0: of its holder, bit 1: of what it holds).
-extern "C" void fn_3_27624(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01D7(CCreature* c, const u8* msg) {
     fn_3_23068(c, msg[8] & 1, (msg[8] >> 1) & 1);
     if (!(c->mFlags23 & 0x10)) {
         c->mFacing = *(const f32*)(msg + 4);
@@ -3692,7 +3692,7 @@ struct ChainFacingMsg {
     u32 mCount;
     f32 mFacings[1];
 };
-extern "C" void fn_3_27720(CCreature* c, const ChainFacingMsg* msg) {
+extern "C" void PsOn_01D8(CCreature* c, const ChainFacingMsg* msg) {
     CCreature* m = c;
     for (u32 i = 0; m && i < msg->mCount; i++) {
         CCreature* next = fn_3_22EC0(m, 1);
@@ -3722,7 +3722,7 @@ struct AngleSlot {
 #define CHAIN_MAX 0x41
 #endif
 
-extern "C" void fn_3_2784C(CCreature* c, mpsStream* s) {
+extern "C" void PsOn_01D9(CCreature* c, mpsStream* s) {
     Vec2 to[CHAIN_MAX];
     CCreature* chain[CHAIN_MAX];
     AngleSlot facing[CHAIN_MAX];
@@ -3758,7 +3758,7 @@ extern const char* const lbl_3_rodata_269C0; // (placeholder)
 extern const u32 lbl_3_rodata_367D8;         // (placeholder colour)
 
 // A word over each creature listed.
-extern "C" void fn_3_27A54(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01DA(CCreature* c, const u8* msg) {
     u32 color = lbl_3_rodata_367D8;
     for (u32 i = 0; i < *(const u32*)(msg + 4); i++) {
         CCreature* other = FindCreature(((const u16*)msg)[i + 4]);
@@ -3769,7 +3769,7 @@ extern "C" void fn_3_27A54(CCreature* c, const u8* msg) {
     }
 }
 
-extern "C" void fn_3_27AE8(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01DB(CCreature* c, const u8* msg) {
     c->m3E = *(const u16*)(msg + 2);
     if (((const s8*)msg)[4]) {
         c->mFlags21 |= 1;
@@ -3782,7 +3782,7 @@ extern "C" void fn_3_1F99C(CCreature* c, s16 power, int frames);
 extern const char* const lbl_3_rodata_26B58; // (placeholder)
 
 // A new level (the local player is told when it rises).
-extern "C" void fn_3_27B1C(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01DC(CCreature* c, const u8* msg) {
     // (A volatile read reproduces the original's load order; the original
     // source likely read it some other way.)
     int old = (s8)*(volatile s8*)&c->m20;
@@ -3794,18 +3794,18 @@ extern "C" void fn_3_27B1C(CCreature* c, const u8* msg) {
     }
 }
 
-extern "C" void fn_3_27BF0(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01DD(CCreature* c, const u8* msg) {
     SetSunk(c, 1, ((const s8*)msg)[2] != 0);
 }
 
-extern "C" void fn_3_27C2C(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01DE(CCreature* c, const u8* msg) {
     SetSunk(c, 0, ((const s8*)msg)[2] != 0);
 }
 
 extern const char* const lbl_3_rodata_26BE8; // (placeholder)
 
 // An item found.
-extern "C" void fn_3_27C68(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01DF(CCreature* c, const u8* msg) {
     char text[0x80];
     sprintf(text, lbl_3_rodata_26BE8, gItemNames[*(const u16*)(msg + 2)]);
     { FloatText* ft = &c->mFloatText; ft->ShowDefault(text); }
@@ -3817,16 +3817,16 @@ struct ExpressionMsg {
     s8 mExpression;
     s16 mFrames;
 };
-extern "C" void fn_3_27D00(CCreature* c, const ExpressionMsg* msg) {
+extern "C" void PsOn_01E0(CCreature* c, const ExpressionMsg* msg) {
     c->SetExpression(msg->mExpression, msg->mFrames);
 }
 
-extern "C" void fn_3_27D30(CCreature* c) {
+extern "C" void PsOn_01E1(CCreature* c) {
     fn_3_248D0(c);
 }
 
 // An animation, or an effect while it lasts.
-extern "C" void fn_3_27D50(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01E2(CCreature* c, const u8* msg) {
     int frames = *(const s16*)(msg + 4);
     if (frames != 0) {
         EffectParam param;
@@ -3841,18 +3841,18 @@ extern "C" void fn_3_27D50(CCreature* c, const u8* msg) {
     }
 }
 
-extern "C" void fn_3_27DD0(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01E3(CCreature* c, const u8* msg) {
     c->mAnimOverride = msg[2];
     c->StopMotionEffect();
 }
 
 extern "C" void fn_3_3D8C0(void* effects);
 
-extern "C" void fn_3_27DF8(CCreature* c) {
+extern "C" void PsOn_01E4(CCreature* c) {
     fn_3_3D8C0(c->m3AC);
 }
 
-extern "C" void fn_3_27E1C(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01E5(CCreature* c, const u8* msg) {
     if (((const s8*)msg)[2]) {
         c->mFlags23 |= 4;
     } else {
@@ -3866,12 +3866,12 @@ public:
     u8 unk4[4];
 };
 
-extern "C" void fn_3_27E48(CCreature* c) {
+extern "C" void PsOn_01E6(CCreature* c) {
     c->ChangeMotion(new (c) MotionStateCCVanish);
 }
 
 // An effect the host puts on the creature (following it).
-extern "C" void fn_3_27E94(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01E7(CCreature* c, const u8* msg) {
     EffectSpec spec = {0, 0, 0, 0.0f, 0, 0, 0, 0, 0, 0};
     u8 a = msg[0x14];
     u8 b = msg[0x15];
@@ -3913,11 +3913,11 @@ public:
     u8 unk4[0x14];
 };
 
-extern "C" void fn_3_27FB8(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01EA(CCreature* c, const u8* msg) {
     c->ChangeMotion(new (c) MotionStateCCGrow(*(const f32*)(msg + 4)));
 }
 
-extern "C" void fn_3_28014(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01EB(CCreature* c, const u8* msg) {
     c->ChangeMotion(new (c) MotionStateCCChangeSize(*(const int*)(msg + 4), *(const f32*)(msg + 8),
                                                      *(const f32*)(msg + 0xC)));
 }
@@ -3939,7 +3939,7 @@ struct JumpMsg {
 };
 
 // Jumps to a point (facing it, if told).
-extern "C" void fn_3_28078(CCreature* c, const JumpMsg* msg) {
+extern "C" void PsOn_01E8(CCreature* c, const JumpMsg* msg) {
     c->mMover.Stop(c);
     if (msg->mFace && Differs(c->mPos, msg->mTo)) {
         const Vec2* pos = &c->mPos;
@@ -3960,20 +3960,20 @@ extern "C" void fn_3_28184(CCreature* c, const u8* msg) {
                                                 msg[0x15], *(const f32*)(msg + 0xC), *(const f32*)(msg + 0x10)));
 }
 
-extern "C" void fn_3_28210(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01EC(CCreature* c, const u8* msg) {
     c->Knockback(1, *(const s16*)(msg + 0xC), *(const f32*)(msg + 4), *(const f32*)(msg + 8));
 }
 
-extern "C" void fn_3_28244(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01ED(CCreature* c, const u8* msg) {
     c->Knockback(2, *(const s16*)(msg + 0xC), *(const f32*)(msg + 4), *(const f32*)(msg + 8));
 }
 
-extern "C" void fn_3_28278(CCreature* c) {
+extern "C" void PsOn_01EE(CCreature* c) {
     fn_3_2492C(c);
 }
 
 // Jumps out where it stands (never a monster).
-extern "C" void fn_3_28298(CCreature* c) {
+extern "C" void PsOn_01EF(CCreature* c) {
     c->ChangeMotion(new (c) MotionStateCCJumpOut(Vec2(c->mPos), Vec2(c->mPos)));
     if (c->mType & 0x20) {
         while (true) {
@@ -3982,20 +3982,20 @@ extern "C" void fn_3_28298(CCreature* c) {
 }
 
 // Thrown to a point.
-extern "C" void fn_3_28314(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01F0(CCreature* c, const u8* msg) {
     c->ChangeMotion(new (c) MotionStateCCThrow(c, *(const int*)(msg + 4), *(const Vec2*)(msg + 8),
                                                 *(const f32*)(msg + 0x10), -1));
 }
 
-extern "C" void fn_3_28380(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01F1(CCreature* c, const u8* msg) {
     ArriveByEntrance(c, msg[2]);
 }
 
-extern "C" void fn_3_283A4(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01F2(CCreature* c, const u8* msg) {
     LeaveByExit(c, msg[2]);
 }
 
-extern "C" void fn_3_283C8(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01F3(CCreature* c, const u8* msg) {
     u8 volume = msg[8];
     s16 delay = *(const s16*)(msg + 0xA);
     PlaySoundAt(*(const int*)(msg + 4), c->GetPosition(), volume, delay);
@@ -4003,13 +4003,13 @@ extern "C" void fn_3_283C8(CCreature* c, const u8* msg) {
 
 #pragma push
 #pragma peephole off
-extern "C" void fn_3_28410(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01F4(CCreature* c, const u8* msg) {
     c->m4C = ((const s8*)msg)[2];
 }
 #pragma pop
 
 // An action the host applies at once.
-extern "C" void fn_3_28420(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01F5(CCreature* c, const u8* msg) {
     ActionTarget target;
     ActionTargetReader reader((void*)(msg + 0xC), *(const u32*)(msg + 8));
     reader.Next(&target);
@@ -4020,20 +4020,20 @@ extern "C" void fn_3_28420(CCreature* c, const u8* msg) {
 }
 
 // Hidden and shown again.
-extern "C" void fn_3_284AC(CCreature* c) {
+extern "C" void PsOn_01F6(CCreature* c) {
     c->mActive49 = 0;
     c->m4B = 1;
     c->mModel->SetVisible(0);
 }
 
-extern "C" void fn_3_284E4(CCreature* c) {
+extern "C" void PsOn_01F7(CCreature* c) {
     c->mActive49 = 0;
     c->m4B = 0;
     c->mModel->SetVisible(1);
 }
 
 // Back to normal (flags, size, animation and expression).
-extern "C" void fn_3_28518(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01F8(CCreature* c, const u8* msg) {
     c->mFlags22 &= ~4;
     c->mFlags21 &= ~0x80;
     c->mModel->UpdateBind(0);
@@ -4043,7 +4043,7 @@ extern "C" void fn_3_28518(CCreature* c, const u8* msg) {
     fn_3_248D0(c);
 }
 
-extern "C" void fn_3_28590(CCreature* c, const u8* msg) {
+extern "C" void PsOn_01F9(CCreature* c, const u8* msg) {
     fn_3_1F928(c, *(const s16*)(msg + 2), 0);
 }
 

@@ -5,15 +5,6 @@
 #define fn_3_33318 fn_2_4E5C4
 #define fn_3_333A0 fn_2_4E6B8
 #define fn_3_333AC fn_2_4E6C4
-#define fn_3_33458 fn_2_4E7B0
-#define fn_3_3347C fn_2_4E7D4
-#define fn_3_334A8 fn_2_4E800
-#define fn_3_33530 fn_2_4E888
-#define fn_3_3353C fn_2_4E894
-#define fn_3_3358C fn_2_4E8E4
-#define fn_3_335B0 fn_2_4E908
-#define fn_3_335D4 fn_2_4E92C
-#define fn_3_33630 fn_2_4E988
 #define fn_3_33654 fn_2_4E9AC
 #define fn_3_35ACC fn_2_50AC0
 #define fn_3_35B14 fn_2_50B08

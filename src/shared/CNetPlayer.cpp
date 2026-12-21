@@ -133,11 +133,11 @@ void CNetPlayer::VDC() {
     UpdateModel();
 }
 
-extern "C" void fn_3_33458(CNetPlayer* p, const u8* msg) {
+extern "C" void PsOn_01FA(CNetPlayer* p, const u8* msg) {
     fn_3_3325C(p, (const char*)msg + 2);
 }
 
-extern "C" void fn_3_3347C(CNetPlayer* p, const u8* msg) {
+extern "C" void PsOn_01FB(CNetPlayer* p, const u8* msg) {
     if (((const s8*)msg)[2]) {
         p->unk48 |= 2;
     } else {
@@ -146,7 +146,7 @@ extern "C" void fn_3_3347C(CNetPlayer* p, const u8* msg) {
 }
 
 // Shows or hides the name label.
-extern "C" void fn_3_334A8(CNetPlayer* p, const u8* msg) {
+extern "C" void PsOn_01FC(CNetPlayer* p, const u8* msg) {
     p->mShowName = !((const s8*)msg)[2];
     int style;
     if (((const s8*)msg)[2]) {
@@ -161,12 +161,12 @@ extern "C" void fn_3_334A8(CNetPlayer* p, const u8* msg) {
     }
 }
 
-extern "C" void fn_3_33530(CNetPlayer* p, const u8* msg) {
+extern "C" void PsOn_01FD(CNetPlayer* p, const u8* msg) {
     p->mShowLevelUp = msg[2];
 }
 
 // The player opened the keyboard.
-extern "C" void fn_3_3353C(CNetPlayer* p) {
+extern "C" void PsOn_01FE(CNetPlayer* p) {
     Balloon* b = (Balloon*)&p->mLabel;
     b->unk104 = 1;
     b->unk100 = 0;
@@ -180,16 +180,16 @@ void fn_3_35B14(CCreature* player, const u16* text); // (CPlayer.cpp)
 void fn_3_AE54(Balloon* b); // (placeholder)
 }
 
-extern "C" void fn_3_3358C(CNetPlayer* p, const u16* msg) {
+extern "C" void PsOn_01FF(CNetPlayer* p, const u16* msg) {
     fn_3_35ACC(p, msg[1]);
 }
 
-extern "C" void fn_3_335B0(CNetPlayer* p, const u8* msg) {
+extern "C" void PsOn_0200(CNetPlayer* p, const u8* msg) {
     fn_3_35B14(p, (const u16*)(msg + 4));
 }
 
 // The text typed so far.
-extern "C" void fn_3_335D4(CNetPlayer* p, const u8* msg) {
+extern "C" void PsOn_0201(CNetPlayer* p, const u8* msg) {
     Balloon* b = (Balloon*)&p->mLabel;
     b->Clear();
     b->unk104 = 1;
@@ -197,7 +197,7 @@ extern "C" void fn_3_335D4(CNetPlayer* p, const u8* msg) {
     fn_3_35B14(p, (const u16*)(msg + 4));
 }
 
-extern "C" void fn_3_33630(CNetPlayer* p) {
+extern "C" void PsOn_0202(CNetPlayer* p) {
     fn_3_AE54((Balloon*)&p->mLabel);
 }
 

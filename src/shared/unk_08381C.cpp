@@ -150,26 +150,26 @@ extern "C" void fn_3_83958(int id) {
 
 extern "C" void fn_3_83D74(MusicSlot* s, int slot, int id, u8 volume, int fade);
 
-extern "C" void fn_3_83998(const MusicMsg* msg) {
+extern "C" void PsOn_02D0(const MusicMsg* msg) {
     fn_3_83D74(&sField, 0, msg->mId, msg->mVolume, msg->mFade);
     fn_3_83E94();
 }
 
-extern "C" void fn_3_839D8(const MusicMsg* msg) {
+extern "C" void PsOn_02D1(const MusicMsg* msg) {
     fn_3_83D74(&sBattle, 1, msg->mId, msg->mVolume, msg->mFade);
     fn_3_83E94();
 }
 
-extern "C" void fn_3_83A18(const MusicMsg* msg) {
+extern "C" void PsOn_02D2(const MusicMsg* msg) {
     fn_3_83D74(&sDanger, 2, msg->mId, msg->mVolume, msg->mFade);
     fn_3_83E94();
 }
 
-extern "C" void fn_3_83A58(const u8* msg) {
+extern "C" void PsOn_02D3(const u8* msg) {
     fn_3_83958(msg[0]);
 }
 
-extern "C" void fn_3_83A7C(const MusicMsg* msg) {
+extern "C" void PsOn_02D4(const MusicMsg* msg) {
     sMuted = 0;
     fn_3_83D74(&sEvent, 3, msg->mId, msg->mVolume, msg->mFade);
     fn_3_83E94();
@@ -190,7 +190,7 @@ struct MusicAllMsg {
     /* 0x23 */ s8 mQuiet;
 };
 
-extern "C" void fn_3_83AC8(const MusicAllMsg* msg) {
+extern "C" void PsOn_02CF(const MusicAllMsg* msg) {
     sDangerOn = msg->mDangerOn;
     sMuted = msg->mMuted;
     sQuiet = msg->mQuiet;
@@ -210,7 +210,7 @@ struct VolumeMsg {
     int mFade;
 };
 
-extern "C" void fn_3_83BA4(const VolumeMsg* msg) {
+extern "C" void PsOn_02D5(const VolumeMsg* msg) {
     if (sPlaying == sEvent.mId) {
         u8 volume = msg->mVolume;
         int fade = msg->mFade / 50;
@@ -219,7 +219,7 @@ extern "C" void fn_3_83BA4(const VolumeMsg* msg) {
     }
 }
 
-extern "C" void fn_3_83C0C(const int* msg) {
+extern "C" void PsOn_02D6(const int* msg) {
     if (sEvent.mId != 0xFF) {
         if (sPlaying == sEvent.mId) {
             fn_8002998C(sPlaying, msg[0] / 50);
@@ -231,22 +231,22 @@ extern "C" void fn_3_83C0C(const int* msg) {
     fn_3_83E94();
 }
 
-extern "C" void fn_3_83C80(const s8* msg) {
+extern "C" void PsOn_02D7(const s8* msg) {
     sDangerOn = msg[0];
     fn_3_83E94();
 }
 
-extern "C" void fn_3_83CAC(const int* msg) {
+extern "C" void PsOn_02D8(const int* msg) {
     sMuted = 1;
     fn_3_8387C(msg[0]);
 }
 
-extern "C" void fn_3_83CDC() {
+extern "C" void PsOn_02D9() {
     sMuted = 0;
     fn_3_83E94();
 }
 
-extern "C" void fn_3_83D08(const s8* msg) {
+extern "C" void PsOn_02DA(const s8* msg) {
     if ((sQuiet = msg[0]) != 0) {
         if (sEvent.mId == 0xFF || sEvent.mId != sPlaying) {
             fn_3_8387C(2000);
@@ -280,11 +280,11 @@ extern "C" void fn_3_83D74(MusicSlot* s, int slot, int id, u8 volume, int fade) 
 extern "C" void fn_3_844CC(int volume, int fade);
 extern "C" void fn_3_84514(int fade);
 
-extern "C" void fn_3_83E44(const VolumeMsg* msg) {
+extern "C" void PsOn_02DB(const VolumeMsg* msg) {
     fn_3_844CC(msg->mVolume, msg->mFade);
 }
 
-extern "C" void fn_3_83E70(const int* msg) {
+extern "C" void PsOn_02DC(const int* msg) {
     fn_3_84514(msg[0]);
 }
 
@@ -442,15 +442,15 @@ struct SoundMsg {
     /* 0x6 */ s8 mE;
 };
 
-extern "C" void fn_3_84304(const SoundMsg* msg) {
+extern "C" void PsOn_02DD(const SoundMsg* msg) {
     fn_3_84218(msg->mId, msg->mA, msg->mB, 0, msg->mD, msg->mE != 0);
 }
 
-extern "C" void fn_3_8434C(const u16* msg) {
+extern "C" void PsOn_02DE(const u16* msg) {
     fn_3_84268(msg[0]);
 }
 
-extern "C" void fn_3_84370() {
+extern "C" void PsOn_02DF() {
     fn_80029DE0();
 }
 
@@ -462,20 +462,20 @@ struct SoundMsg2 {
     /* 0x6 */ s16 mD;
 };
 
-extern "C" void fn_3_84390(const SoundMsg2* msg) {
+extern "C" void PsOn_02E0(const SoundMsg2* msg) {
     fn_3_84218(msg->mId, msg->mA, msg->mB, msg->mC, msg->mD, 0);
 }
 
-extern "C" void fn_3_843C8(const SoundMsg* msg) {
+extern "C" void PsOn_02E1(const SoundMsg* msg) {
     fn_8002A0E8(msg->mId, msg->mA);
 }
 
-extern "C" void fn_3_843F4(const SoundMsg* msg) {
+extern "C" void PsOn_02E2(const SoundMsg* msg) {
     u8 a = msg->mA;
     fn_8002A048(msg->mId, a, msg->mB);
 }
 
-extern "C" void fn_3_84424(const u8* msg) {
+extern "C" void PsOn_02E3(const u8* msg) {
     sSoundVolume = msg[0];
 }
 
@@ -485,7 +485,7 @@ struct SoundListMsg {
     u16 mIds[6];
 };
 
-extern "C" void fn_3_84434(const SoundListMsg* msg) {
+extern "C" void PsOn_02E4(const SoundListMsg* msg) {
     int ids[6];
     int n = msg->mCount;
     for (int i = 0; i < n; i++) {
@@ -496,7 +496,7 @@ extern "C" void fn_3_84434(const SoundListMsg* msg) {
     lbl_804D78C2 = 0;
 }
 
-extern "C" void fn_3_844AC() {
+extern "C" void PsOn_02E5() {
     fn_80029400();
 }
 

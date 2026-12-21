@@ -117,19 +117,19 @@ public:
 };
 
 // Broken: it vanishes.
-extern "C" void fn_3_1969C(CAbio* c) {
+extern "C" void PsOn_0270(CAbio* c) {
     c->m4B = 1;
     c->mFlags22 |= 1;
     c->ChangeMotion(new (c) MotionStateCCVanish);
 }
 
-extern "C" void fn_3_196FC(CAbio* c) {
+extern "C" void PsOn_0271(CAbio* c) {
     FloatText* text = &c->mFloatText;
     text->ShowDefault(lbl_3_rodata_26C30);
 }
 
 // The host's answer to using an item on it.
-extern "C" void fn_3_19748(CAbio* c, const u8* msg) {
+extern "C" void PsOn_0272(CAbio* c, const u8* msg) {
     CCreature* user = FindCreature(*(const u16*)(msg + 2));
     char text[0x80];
     switch (msg[6]) {
@@ -152,7 +152,7 @@ extern "C" void fn_3_19748(CAbio* c, const u8* msg) {
     }
 }
 
-extern "C" void fn_3_198C4(CAbio* c, const u8* msg) {
+extern "C" void PsOn_0273(CAbio* c, const u8* msg) {
     if (((const s8*)msg)[4]) {
         { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26C0C); }
     } else {
@@ -162,7 +162,7 @@ extern "C" void fn_3_198C4(CAbio* c, const u8* msg) {
     fn_3_195E4(c);
 }
 
-extern "C" void fn_3_1996C(CAbio* c, const u8* msg) {
+extern "C" void PsOn_0274(CAbio* c, const u8* msg) {
     char count[0xC];
     fn_8001B56C(*(const u16*)(msg + 4), count);
     CCreature* user = FindCreature(*(const u16*)(msg + 2));
@@ -179,7 +179,7 @@ struct ActionTargetRaw {
 };
 
 // A technique done on it: a word by kind, then (with one target) its effect.
-extern "C" void fn_3_19A00(CAbio* c, mpsStream* s) {
+extern "C" void PsOn_0275(CAbio* c, mpsStream* s) {
     u16 id;
     s->ReadU16(&id);
     ActionTargetList targets;
@@ -298,7 +298,7 @@ extern "C" void fn_3_19BC4(ActionTarget* dst, const ActionTarget* src) {
 #undef COPY
 
 // Talked to: a balloon or a word.
-extern "C" void fn_3_19DD4(CAbio* c, const u8* msg) {
+extern "C" void PsOn_0276(CAbio* c, const u8* msg) {
     char text[0x40];
     const char* words = text;
     CCreature* other = FindCreature(*(const u16*)(msg + 2));
@@ -336,7 +336,7 @@ extern "C" void fn_3_19DD4(CAbio* c, const u8* msg) {
 }
 
 // Put at a point, facing a way, and held there.
-extern "C" void fn_3_19EE4(CAbio* c, const u8* msg) {
+extern "C" void PsOn_0277(CAbio* c, const u8* msg) {
     c->mPos = *(const Vec2*)(msg + 4);
     FaceAndLock(c, (const f32*)(msg + 0xC));
     c->mFlags23 |= 8;

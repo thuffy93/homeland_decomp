@@ -13,17 +13,6 @@
 #define fn_3_1DE74 fn_2_3997C
 #define fn_3_1E288 fn_2_39D90
 #define fn_3_1E460 fn_2_39F68
-#define fn_3_1E7DC fn_2_3A2E4
-#define fn_3_1E804 fn_2_3A30C
-#define fn_3_1E8D8 fn_2_3A3E0
-#define fn_3_1E8E4 fn_2_3A3EC
-#define fn_3_1E990 fn_2_3A498
-#define fn_3_1EAD8 fn_2_3A5E0
-#define fn_3_1EBB0 fn_2_3A6B8
-#define fn_3_1EC18 fn_2_3A720
-#define fn_3_1EC3C fn_2_3A744
-#define fn_3_1ED68 fn_2_3A870
-#define fn_3_1EDB8 fn_2_3A8C0
 #define fn_3_1EDF4 fn_2_3A8FC
 #define fn_3_1EEE8 fn_2_3A9F0
 #define fn_3_1EF14 fn_2_3AA1C

@@ -25,7 +25,7 @@ MotionStateCCFeatRemoteAttack::MotionStateCCFeatRemoteAttack(int technique, cons
 
 // NONMATCHING: Enter (98.9%): the original narrows the frame to s16 at the
 // call, after the other arguments (as if ActionTarget::Apply took an s16).
-// Declaring Apply(CCreature*, s16, ...) makes this and CCreature fn_2_420EC
+// Declaring Apply(CCreature*, s16, ...) makes this and CCreature PsOn_01BA
 // exact but breaks ~25 matching callers that pass ints; a (s16) cast or an
 // inline taking s16 narrows before the argument moves instead.
 // Also tried: Apply(s16) with every caller's `int frame` local made s16 (8 up,

@@ -197,7 +197,7 @@ u8 CSubPlayer::IsActing() {
 #ifdef MODULE_ALONE
 #define SubPlayerVanish fn_2_527A8
 #else
-#define SubPlayerVanish fn_3_377B4
+#define SubPlayerVanish PsOn_0269
 #endif
 extern "C" void SubPlayerVanish(CSubPlayer* player) {
     player->mActive49 = 0;

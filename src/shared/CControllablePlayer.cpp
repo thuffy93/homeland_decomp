@@ -41,7 +41,7 @@
 //   locals did not give it ((u8)mLevel, an identity cast, gets 96.95).
 // - BmiRingEscape::IsEnabled: the original copies usable's zero into
 //   held (mr); CanStruggle(player) and chained assignments do not.
-// - fn_3_1D470, fn_3_1EAD8: register order only; declaration orders,
+// - fn_3_1D470, PsOn_0263: register order only; declaration orders,
 //   a pair pointer and an s8 count tried.
 #ifdef MODULE_ALONE
 #ifdef MODULE_ALONE
@@ -1897,11 +1897,11 @@ void CControllablePlayer::V130() {
     }
 }
 
-extern "C" void fn_3_1E7DC(CCreature* player, const u8* msg) {
+extern "C" void PsOn_025E(CCreature* player, const u8* msg) {
     fn_3_1F99C(player, *(const s16*)(msg + 2), 0);
 }
 
-extern "C" void fn_3_1E804(CControllablePlayer* player) {
+extern "C" void PsOn_025F(CControllablePlayer* player) {
     player->m444 = 0;
     if (player->GetInputMode() != 13) {
         if (player->VC0()) {
@@ -1912,12 +1912,12 @@ extern "C" void fn_3_1E804(CControllablePlayer* player) {
     }
 }
 
-extern "C" void fn_3_1E8D8(CControllablePlayer* player, const u8* msg) {
+extern "C" void PsOn_0260(CControllablePlayer* player, const u8* msg) {
     player->m444 = msg[2];
 }
 
 // A message about the party (0x10-0x12) for the log.
-extern "C" void fn_3_1E8E4(CControllablePlayer* player, const u8* msg) {
+extern "C" void PsOn_0264(CControllablePlayer* player, const u8* msg) {
     switch (msg[2]) {
     case 0x10:
         fn_8000C728(lbl_804D6FB8, lbl_3_rodata_269C8, 1);
@@ -1932,7 +1932,7 @@ extern "C" void fn_3_1E8E4(CControllablePlayer* player, const u8* msg) {
 }
 
 // The wind migration destinations.
-extern "C" void fn_3_1E990(CControllablePlayer* player, const u8* msg) {
+extern "C" void PsOn_0262(CControllablePlayer* player, const u8* msg) {
     if (((const s8*)msg)[2]) {
         CMyPlayer* me = player->mType == 0x4011 ? (CMyPlayer*)player : 0;
         if (!me) {
@@ -1959,7 +1959,7 @@ extern "C" void fn_3_1E990(CControllablePlayer* player, const u8* msg) {
 #pragma optimization_level 2
 #pragma push
 #pragma opt_common_subs off
-extern "C" void fn_3_1EAD8(CControllablePlayer* player, const u8* msg) {
+extern "C" void PsOn_0263(CControllablePlayer* player, const u8* msg) {
     int count = (s8)msg[2];
     if (count > 13) {
         while (true) {
@@ -1979,16 +1979,16 @@ extern "C" void fn_3_1EAD8(CControllablePlayer* player, const u8* msg) {
 #pragma pop
 #pragma pop
 
-extern "C" void fn_3_1EBB0(CControllablePlayer* player) {
+extern "C" void PsOn_0261(CControllablePlayer* player) {
     ChangeState(player, new (player) StateCCPEscaped);
 }
 
-extern "C" void fn_3_1EC18(CControllablePlayer* player, const u8* msg) {
+extern "C" void PsOn_0265(CControllablePlayer* player, const u8* msg) {
     fn_3_1E460(player, *(const u32*)(msg + 4));
 }
 
 // The event is over.
-extern "C" void fn_3_1EC3C(CControllablePlayer* player, const u8* msg) {
+extern "C" void PsOn_0266(CControllablePlayer* player, const u8* msg) {
     if (player->GetInputMode() == 7 && ((const s8*)msg)[2]) {
         StateCCPEvent* event = (StateCCPEvent*)player->mStates.Get();
         event->mKeepCamera = 1;
@@ -2002,13 +2002,13 @@ extern "C" void fn_3_1EC3C(CControllablePlayer* player, const u8* msg) {
     }
 }
 
-extern "C" void fn_3_1ED68(CControllablePlayer* player, const u8* msg) {
+extern "C" void PsOn_0267(CControllablePlayer* player, const u8* msg) {
     u8 on = ((const s8*)msg)[2] != 0;
     // mHud.mEnabled, stored by offset (a field access codes differently)
     ((u8*)player->GetData())[0x820 + sizeof(PlayerDataTargeting) + 0x1E] = on;
 }
 
-extern "C" void fn_3_1EDB8(CControllablePlayer* player) {
+extern "C" void PsOn_0268(CControllablePlayer* player) {
     if (player->GetInputMode() == 8) {
         player->ReturnToNormal();
     }

@@ -2,15 +2,15 @@
 // creatures. RTTI and the table's name call it CCreatureManager; the unit
 // keeps the splitter's name. Placeholder names.
 // NONMATCHING: all 41 functions written; 33 match. CreateMyPlayer and the
-// spawn handlers (fn_3_29804 to fn_3_2A2A4) differ mostly in the order the
+// spawn handlers (PsOn_017C to PsOn_0182) differ mostly in the order the
 // Create* arguments are loaded: the original loads the narrow ones (the
 // id, hp, power, level, CAbio's flags) first, which it does when the
 // Create* parameters are u16/s16/u8. Typing them so means typing the
 // constructors the same way down to CCreature (else Create* gains a
 // clrlwi/extsh), a change across ten units and their symbols; measured,
-// not landed (makes CreateMyPlayer, fn_3_29804, fn_3_29B20, fn_3_2A2A4
+// not landed (makes CreateMyPlayer, PsOn_017C, PsOn_017D, PsOn_0182
 // and the CNetPlayer constructor exact). The remote player spawn
-// (fn_3_29C0C) also differs: the original tests FindCreature's result
+// (PsOn_017E) also differs: the original tests FindCreature's result
 // with an unreachable hang (beq and bne to the same place), left out
 // here; and each FlagReader::Next branches with beq/b where ours has bne.
 // Tried for the branch: == 0, an empty then (alone or with else r =
@@ -608,7 +608,7 @@ static inline int PartOf(int i) {
 }
 
 // Creates the local player from the host's message.
-extern "C" void fn_3_29804(const u8* msg) {
+extern "C" void PsOn_017C(const u8* msg) {
     CMyPlayer* p = (CMyPlayer*)CreateMyPlayer(*(const u16*)msg, *(const u16*)(msg + 0x10), (int)(msg + 4),
                                               (int)(msg + 0xC), *(const int*)(msg + 0x14), *(const s16*)(msg + 0x24),
                                               *(const s16*)(msg + 0x26), msg[0x28], *(const int*)(msg + 0x2C),
@@ -683,7 +683,7 @@ int* CMyPlayer::GetCharge() {
 }
 
 // Creates the sub player.
-extern "C" void fn_3_29B20(const u8* msg) {
+extern "C" void PsOn_017D(const u8* msg) {
     CControllablePlayer* p = (CControllablePlayer*)CreateSubPlayer(
         *(const u16*)msg, *(const u16*)(msg + 0x10), (int)(msg + 4), (int)(msg + 0xC), *(const int*)(msg + 0x14),
         *(const s16*)(msg + 0x24), *(const s16*)(msg + 0x26), msg[0x28], (int)(msg + 0x29));
@@ -718,7 +718,7 @@ struct FlagReader {
 };
 
 // Creates a remote player from the host's message.
-extern "C" void fn_3_29C0C(const u8* msg) {
+extern "C" void PsOn_017E(const u8* msg) {
     // The original tests the result but goes on either way (its hang is unreachable).
     FindCreature(*(const u16*)msg);
     FlagReader flags;
@@ -780,7 +780,7 @@ int* CNetPlayer::GetCharge() {
 }
 
 // Creates a monster from the host's message.
-extern "C" void fn_3_2A088(const u8* msg) {
+extern "C" void PsOn_017F(const u8* msg) {
     CCreature* m = CreateMonster(*(const u16*)msg, *(const u16*)(msg + 0x14), (int)(msg + 4), (int)(msg + 0xC),
                                  *(const int*)(msg + 0x18), *(const s16*)(msg + 0x2A), *(const f32*)(msg + 0x10));
     if (!m) {
@@ -802,7 +802,7 @@ extern "C" void fn_3_2A088(const u8* msg) {
 }
 
 // Creates a citizen from the host's message.
-extern "C" void fn_3_2A16C(const u8* msg) {
+extern "C" void PsOn_0180(const u8* msg) {
     CCreature* c = CreateCitizen(*(const u16*)msg, *(const u16*)(msg + 0x14), (int)(msg + 4), (int)(msg + 0xC),
                                  *(const int*)(msg + 0x18), *(const s16*)(msg + 0x2A), *(const f32*)(msg + 0x10));
     if (!c) {
@@ -823,7 +823,7 @@ CCreature* ToCreature(void* object); // (CCreature.cpp)
 CControllablePlayer* ControllerOf(CCreature* creature); // (CPlayer.cpp)
 
 // Creates a thought being from the host's message.
-extern "C" void fn_3_2A234(const u8* msg) {
+extern "C" void PsOn_0181(const u8* msg) {
     CCreature* t = CreateThoughtBeing(*(const u16*)msg, *(const u16*)(msg + 0x10), (int)(msg + 4), (int)(msg + 0xC),
                                       *(const int*)(msg + 0x14));
     if (!t) {
@@ -834,7 +834,7 @@ extern "C" void fn_3_2A234(const u8* msg) {
 }
 
 // Creates an abio from the host's message.
-extern "C" void fn_3_2A2A4(const u8* msg) {
+extern "C" void PsOn_0182(const u8* msg) {
     CCreature* a = CreateAbio(*(const u16*)msg, *(const u16*)(msg + 0x10), (int)(msg + 4), (int)(msg + 0xC),
                               *(const int*)(msg + 0x14), *(const u16*)(msg + 0x28));
     if (!a) {
@@ -846,7 +846,7 @@ extern "C" void fn_3_2A2A4(const u8* msg) {
 }
 
 // Links pairs of creatures, up to an 0xFFFF.
-extern "C" void fn_3_2A328(mpsStream* stream) {
+extern "C" void PsOn_0183(mpsStream* stream) {
     while (true) {
         u16 a;
         stream->ReadU16(&a);
@@ -864,7 +864,7 @@ extern "C" void fn_3_2A328(mpsStream* stream) {
 }
 
 // Players and the monsters binding them, each list ending in 0xFFFF.
-extern "C" void fn_3_2A3C4(mpsStream* stream) {
+extern "C" void PsOn_0184(mpsStream* stream) {
     while (true) {
         u16 id;
         stream->ReadU16(&id);
@@ -895,7 +895,7 @@ extern "C" void fn_3_2A3C4(mpsStream* stream) {
 }
 
 // Players and the monsters binding them from afar.
-extern "C" void fn_3_2A470(mpsStream* stream) {
+extern "C" void PsOn_0185(mpsStream* stream) {
     while (true) {
         u16 id;
         stream->ReadU16(&id);
@@ -926,7 +926,7 @@ extern "C" void fn_3_2A470(mpsStream* stream) {
 }
 
 // Monsters marked by the host.
-extern "C" void fn_3_2A51C(mpsStream* stream) {
+extern "C" void PsOn_0186(mpsStream* stream) {
     while (true) {
         u16 id;
         stream->ReadU16(&id);
