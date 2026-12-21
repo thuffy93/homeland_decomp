@@ -14,6 +14,18 @@
 // the n < 2 test in the original (lhz before n - 2 < 2); doing that gives
 // the target's structure but costs registers (97.5 -> 93.9) while the loop
 // still differs, so it is left out for now.
+// 2026-12-20: hoisting the locals to the top in other orders (all 120 or a
+// 400 sample) helps only Respond; Decrypt, Accept, CheckEcho and MakeHello
+// don't move. CheckEcho's early checksum read stays at 93.9 in every order.
+// Lead, not landed: an identity wrapper around MakeHello's `total - 2`
+// argument gives 97.56 -> 98.62 (scheduling only); no natural form found
+// (keyLength + 6, computing total later: worse).
+// Loop forms also tried then, all worse: i != words / i <= words up-counts,
+// int i >= 1, i-- > 0, while (words--), if + do/while (--words), and a
+// const u32* walking pointer (helps three functions, costs three others).
+// Decrypt reads checksum and seq before the n - 8 test in the original;
+// reading them after it gives 93.6 -> 95.2 but not the original's order,
+// so it is not used.
 #define MPSCOMM_STATES_DECL_ONLY
 #include "types.h"
 #include "game/mtStream.h"
@@ -156,7 +168,7 @@ u8 mpsCipherManager::Accept(const u8* in, u32 size, u8* out, u32* outSize) {
     if (n < 2) {
         return 0;
     }
-    u16 checksum = *(u16*)p;
+    const u16 checksum = *(u16*)p;
     if (n - 2 < 2) {
         return 0;
     }
