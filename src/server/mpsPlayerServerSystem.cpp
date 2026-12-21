@@ -4,7 +4,16 @@
 // their messages to the game (an mpsGameObject), while keeping its own link
 // to the master server. This unit: setup, teardown and the update loop.
 // Placeholder names.
-// NONMATCHING: draft.
+// NONMATCHING: Update (a saved-register permutation) and Init (one zero-extension in
+// the plain-id range loop) are near; fn_4_E9654 lacks the original's copy of
+// &gServerConfig (addi r30,r31,0) that every later non-zero-offset field access goes
+// through, so all its saved registers are off by one. GC/1.3 never keeps such a copy
+// (mpsClientCipherManager.cpp's fn_3_A0030 note); GC/1.3.2 keeps it, and with it
+// fn_4_E9654 comes out exact from this source with every other function here
+// unchanged (2026-12-20). Under 1.3.2 the parameter must not be const: with a const
+// pointer it hoists all the copy's loads above its stores. Not switched (configure.py
+// change left for review): mpsPlayerServerSystem_2's NetStart/NetStartBlocking fall
+// to 41/49% under 1.3.2 (their settings loads get hoisted the same way).
 #include "types.h"
 #define MPSCOMM_STATES_OUT_OF_CLASS
 #include "game/mpsServerSystem.h"
@@ -403,7 +412,7 @@ u8 mpsPlayerServerSystem::Init() {
         }
         u16 helloSize = gServerConfig.mSendKeyLength + 10 + gServerConfig.mRecvKeyLength;
         if (helloSize % 8) {
-            helloSize = ((helloSize >> 3) + 1) << 3;
+            helloSize = (helloSize / 8 + 1) * 8;
         }
         helloSize += 2;
         for (i = 0; i < gServerConfig.mMaxClients; i++) {
@@ -476,7 +485,7 @@ u8 mpsPlayerServerSystem::Init() {
         if (gServerConfig.mLinkPlainIds && gServerConfig.mLinkPlainCount) {
             mLinkPlainMin = 0xFFFF;
             mLinkPlainMax = 0;
-            for (i = 0; i < gServerConfig.mLinkPlainCount; i++) {
+            for (int i = 0; i < gServerConfig.mLinkPlainCount; i++) {
                 u16 id = gServerConfig.mLinkPlainIds[i];
                 if (id < mLinkPlainMin) {
                     mLinkPlainMin = id;
@@ -541,9 +550,7 @@ extern "C" u32 fn_4_E9634() {
     return mtHeapGetSize();
 }
 
-#pragma push
-#pragma opt_common_subs off
-extern "C" u8 fn_4_E9654(const mpsServerConfig* config) {
+extern "C" u8 fn_4_E9654(mpsServerConfig* config) {
     if (gServerConfigured) {
         return 0;
     }
@@ -586,8 +593,16 @@ extern "C" u8 fn_4_E9654(const mpsServerConfig* config) {
     }
     u32 maxMessage = gServerConfig.mMaxMessage;
     if (gServerConfig.mCipher) {
-        maxMessage = Align8(maxMessage + 8) + 4;
-        u32 n = Align8((u16)(gServerConfig.mSendKeyLength + gServerConfig.mRecvKeyLength + 10)) + 2;
+        maxMessage += 8;
+        if (maxMessage & 7) {
+            maxMessage = ((maxMessage >> 3) + 1) << 3;
+        }
+        maxMessage += 4;
+        u32 n = gServerConfig.mSendKeyLength + 10 + gServerConfig.mRecvKeyLength;
+        if (n & 7) {
+            n = (u16)(((n >> 3) + 1) << 3);
+        }
+        n += 2;
         if (maxMessage < n) {
             maxMessage = n;
         }
@@ -600,8 +615,12 @@ extern "C" u8 fn_4_E9654(const mpsServerConfig* config) {
     }
     u32 linkMaxMessage = gServerConfig.mLinkMaxMessage;
     if (gServerConfig.mLinkCipher) {
-        linkMaxMessage = Align8(linkMaxMessage + 8) + 2;
-        u32 n = Align8(gServerConfig.mLinkSendKeyLength + gServerConfig.mLinkRecvKeyLength + 10) + 2;
+        linkMaxMessage += 8;
+        if (linkMaxMessage & 7) {
+            linkMaxMessage = ((linkMaxMessage >> 3) + 1) << 3;
+        }
+        linkMaxMessage += 2;
+        u32 n = Align8(gServerConfig.mLinkSendKeyLength + 10 + gServerConfig.mLinkRecvKeyLength) + 2;
         if (linkMaxMessage < n) {
             linkMaxMessage = n;
         }
@@ -634,7 +653,10 @@ extern "C" u8 fn_4_E9654(const mpsServerConfig* config) {
         mtHeapReserve(sizeof(mpsPSCipherManager));
         mtHeapReserve(maxMessage);
         mtHeapReserve(gServerConfig.mMaxClients * 4);
-        u32 helloSize = Align8(gServerConfig.mSendKeyLength + gServerConfig.mRecvKeyLength + 10);
+        u32 helloSize = gServerConfig.mSendKeyLength + 10 + gServerConfig.mRecvKeyLength;
+        if (helloSize & 7) {
+            helloSize = (u16)(((helloSize >> 3) + 1) << 3);
+        }
         for (int i = 0; i < gServerConfig.mMaxClients; i++) {
             mtHeapReserve(helloSize + 2);
         }
@@ -661,9 +683,11 @@ extern "C" u8 fn_4_E9654(const mpsServerConfig* config) {
             u16 lo = 0xFFFF;
             u16 hi = 0;
             for (int i = 0; i < gServerConfig.mLinkPlainCount; i++) {
+                // (the low bound is tested on the table entry, the high bound on the
+                // local: the original zero-extends the local again for the second test)
                 u16 id = gServerConfig.mLinkPlainIds[i];
-                if (id < lo) {
-                    lo = id;
+                if (gServerConfig.mLinkPlainIds[i] < lo) {
+                    lo = gServerConfig.mLinkPlainIds[i];
                 }
                 if (hi < id) {
                     hi = id;
@@ -677,7 +701,6 @@ extern "C" u8 fn_4_E9654(const mpsServerConfig* config) {
     gServerConfigured = 1;
     return 1;
 }
-#pragma pop
 
 extern "C" void fn_4_E9C6C(mpsServerConfig* out) {
     if (!gServerConfigSet) {
