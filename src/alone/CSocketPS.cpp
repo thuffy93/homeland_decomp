@@ -2105,7 +2105,7 @@ void PsOn_0274();
 void PsOn_0275();
 void PsOn_0276();
 void PsOn_0277();
-void fn_2_361E4();
+void SetNameFrom__8CCitizenFPCc(); // CCitizen::SetNameFrom (CCitizen.cpp), by its mangled name
 void PsOn_025E();
 void PsOn_025F();
 void PsOn_0260();
@@ -2243,12 +2243,13 @@ void PsOn_0183();
 void PsOn_0184();
 void PsOn_0185();
 void PsOn_0186();
-void fn_2_46EA8();
-void fn_2_46FC0();
-void fn_2_46FE0();
-void fn_2_4702C();
-void fn_2_47078();
-void fn_2_471F0();
+// The monster handlers (CMonster.cpp, C++), by their mangled names.
+void OnMonsterAttack__FP8CMonsterPC10MonsterMsg();
+void OnMonsterBinders__FP8CMonsterPC10MonsterMsg();
+void OnMonsterBindStart__FP8CMonsterPC10MonsterMsg();
+void OnMonsterBindEnd__FP8CMonsterPC10MonsterMsg();
+void OnMonsterHit__FP8CMonsterP9mpsStream();
+void OnMonsterVanish__FP8CMonsterPC10MonsterMsg();
 void PsOn_021C();
 void PsOn_021D();
 void PsOn_024C();
@@ -2736,12 +2737,12 @@ PsMessageEntry sPsMessages[384] = {
     {6, PsRead_0267, (PsHandler)PsOn_0267}, // 0x267
     {6, PsRead_0268, (PsHandler)PsOn_0268}, // 0x268
     {7, PsRead_0269, (PsHandler)fn_2_527A8}, // 0x269
-    {8, PsRead_026A, (PsHandler)fn_2_46EA8}, // 0x26a
-    {8, PsRead_026B, (PsHandler)fn_2_46FC0}, // 0x26b
-    {8, PsRead_026C, (PsHandler)fn_2_46FE0}, // 0x26c
-    {8, PsRead_026D, (PsHandler)fn_2_4702C}, // 0x26d
-    {8, 0, (PsHandler)fn_2_47078}, // 0x26e
-    {8, PsRead_026F, (PsHandler)fn_2_471F0}, // 0x26f
+    {8, PsRead_026A, (PsHandler)OnMonsterAttack__FP8CMonsterPC10MonsterMsg}, // 0x26a
+    {8, PsRead_026B, (PsHandler)OnMonsterBinders__FP8CMonsterPC10MonsterMsg}, // 0x26b
+    {8, PsRead_026C, (PsHandler)OnMonsterBindStart__FP8CMonsterPC10MonsterMsg}, // 0x26c
+    {8, PsRead_026D, (PsHandler)OnMonsterBindEnd__FP8CMonsterPC10MonsterMsg}, // 0x26d
+    {8, 0, (PsHandler)OnMonsterHit__FP8CMonsterP9mpsStream}, // 0x26e
+    {8, PsRead_026F, (PsHandler)OnMonsterVanish__FP8CMonsterPC10MonsterMsg}, // 0x26f
     {9, PsRead_0270, (PsHandler)PsOn_0270}, // 0x270
     {9, PsRead_0271, (PsHandler)PsOn_0271}, // 0x271
     {9, PsRead_0272, (PsHandler)PsOn_0272}, // 0x272
@@ -2750,7 +2751,7 @@ PsMessageEntry sPsMessages[384] = {
     {9, 0, (PsHandler)PsOn_0275}, // 0x275
     {9, PsRead_0276, (PsHandler)PsOn_0276}, // 0x276
     {9, PsRead_0277, (PsHandler)PsOn_0277}, // 0x277
-    {10, PsRead_0278, (PsHandler)fn_2_361E4}, // 0x278
+    {10, PsRead_0278, (PsHandler)SetNameFrom__8CCitizenFPCc}, // 0x278
     {11, PsRead_0279, (PsHandler)PsOn_0279}, // 0x279
     {11, PsRead_027A, (PsHandler)PsOn_027A}, // 0x27a
     {11, PsRead_027B, (PsHandler)PsOn_027B}, // 0x27b
