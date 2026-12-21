@@ -2,8 +2,10 @@
 // to the master server, follow the 0x2009 redirect, log in, then run the
 // requests the game has queued. Protocol notes: docs/NETWORK.md.
 //
-// NONMATCHING draft: 41/50 functions match. Open differences:
-// - Start/StartJoin: the epilogue's `addi r11` is scheduled earlier.
+// NONMATCHING draft: 42/50 functions match. Open differences:
+// - Start (and the server's StartNoAnnounce): the epilogue's `addi r11` is
+//   scheduled earlier. Not it: chained or copied callback stores, the
+//   direct-IP flag read directly.
 // - OnJoin, On2012: the original loads every reply field before storing
 //   (struct copy vs. our interleaved copy).
 // - OnMatchingServer: register choice (reply->result is loaded first).

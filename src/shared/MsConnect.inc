@@ -210,7 +210,8 @@ void MsConnect::Start(void* ctx, void (*cb)(void*, int), s8 login) {
 // As Start, without the login announcement (the host).
 void MsConnect::StartNoAnnounce(void* ctx, void (*cb)(void*, int), s8 login) {
     s32 account = lbl_804D6DBC;
-    if (account != fn_80005F9C()) {
+    s32 saved = fn_80005F9C();
+    if (saved != account) {
         HANG();
     }
     if (IsDirectIPMode() != 0) {
@@ -229,7 +230,8 @@ void MsConnect::StartNoAnnounce(void* ctx, void (*cb)(void*, int), s8 login) {
 #else
 void MsConnect::StartJoin(void* ctx, void (*cb)(void*, int), s32 world, u16 token) {
     s32 account = lbl_804D6DBC;
-    if (account != fn_80005F9C()) {
+    s32 saved = fn_80005F9C();
+    if (saved != account) {
         HANG();
     }
     if (IsDirectIPMode() != 0) {
