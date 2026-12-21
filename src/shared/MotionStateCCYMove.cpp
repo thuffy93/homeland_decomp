@@ -25,7 +25,7 @@ static const u32 sYMoveUnk[2] = {0xEBEBEBE6, 0x10101010};
 
 class MotionStateCCYMove : public MotionStateCCreature {
 public:
-    MotionStateCCYMove(f32 height, s16 frames, u8 loop, int motion, f32 speed, f32 gravity);
+    MotionStateCCYMove(f32 height, s16 frames, f32 speed, f32 gravity, u8 loop, int motion);
     virtual void Update(CCreature* owner);
     virtual void Enter(CCreature* owner);
     virtual void Exit(CCreature* owner);
@@ -40,7 +40,7 @@ public:
     /* 0x14 */ f32 mGravity;
 };
 
-MotionStateCCYMove::MotionStateCCYMove(f32 height, s16 frames, u8 loop, int motion, f32 speed, f32 gravity) {
+MotionStateCCYMove::MotionStateCCYMove(f32 height, s16 frames, f32 speed, f32 gravity, u8 loop, int motion) {
     mHeight = height;
     mFrames = frames;
     mLoop = loop;

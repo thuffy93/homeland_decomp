@@ -75,7 +75,7 @@ public:
 };
 class MotionStateCCDamagedZapWidely : public MotionStateCCMES {
 public:
-    MotionStateCCDamagedZapWidely(int motion, int damage, int reaction, s16 frames, f32 a, f32 b);
+    MotionStateCCDamagedZapWidely(int motion, int damage, int reaction, f32 a, f32 b, s16 frames);
     u8 unk98[0x14];
 };
 class MotionStateCCDodged : public MotionStateCCMES {
@@ -134,7 +134,7 @@ public:
 };
 class MotionStateCCYMove : public MotionStateCCreature {
 public:
-    MotionStateCCYMove(f32 height, s16 frames, u8 a, int b, f32 c, f32 d);
+    MotionStateCCYMove(f32 height, s16 frames, f32 c, f32 d, u8 a, int b);
     u8 unk4[0x14];
 };
 class MotionStateCCSpellAbsorbReflected : public MotionStateCCreature {
@@ -202,8 +202,7 @@ extern "C" MotionStateCCreature* fn_3_3DAB8(CCreature* c, int kind, void* params
     case 0x61:
         return new (c) MotionStateCCDamaged(P(int, 0), P(int, 4), P(int, 8));
     case 0x69:
-        return new (c) MotionStateCCDamagedZapWidely(P(int, 0), P(int, 4), P(int, 8), P(s16, 0x14), P(f32, 0xC),
-                                                     P(f32, 0x10));
+        return new (c) MotionStateCCDamagedZapWidely(P(int, 0), P(int, 4), P(int, 8), P(f32, 0xC), P(f32, 0x10), P(s16, 0x14));
     case 0x62:
         return new (c) MotionStateCCDodged(P(f32, 0));
     case 0x63:
@@ -219,7 +218,7 @@ extern "C" MotionStateCCreature* fn_3_3DAB8(CCreature* c, int kind, void* params
     case 0x1C:
         return new (c) MotionStateCSPReturn;
     case 3:
-        return new (c) MotionStateCCYMove(P(f32, 0), P(s16, 4), P(u8, 0x10), P(int, 0x14), P(f32, 8), P(f32, 0xC));
+        return new (c) MotionStateCCYMove(P(f32, 0), P(s16, 4), P(f32, 8), P(f32, 0xC), P(u8, 0x10), P(int, 0x14));
     case 0x6A:
         return new (c) MotionStateCCSpellAbsorbReflected(P(int, 0), P(u8, 4));
     case 0x5E:

@@ -12,7 +12,7 @@ void MotionEffectSound(int motion, CCreature* creature); // fn_3_5AD54 (placehol
 
 class MotionStateCCDamagedZapWidely : public MotionStateCCMES {
 public:
-    MotionStateCCDamagedZapWidely(int motion, int damage, int reaction, s16 knockFrames, f32 knock, f32 knockPower);
+    MotionStateCCDamagedZapWidely(int motion, int damage, int reaction, f32 knock, f32 knockPower, s16 knockFrames);
     virtual void Update(CCreature* owner);
     virtual void Enter(CCreature* owner);
     virtual void Exit(CCreature* owner);
@@ -27,8 +27,8 @@ public:
     /* 0xA8 */ s16 mKnockFrames;
 };
 
-MotionStateCCDamagedZapWidely::MotionStateCCDamagedZapWidely(int motion, int damage, int reaction, s16 knockFrames,
-                                                             f32 knock, f32 knockPower)
+MotionStateCCDamagedZapWidely::MotionStateCCDamagedZapWidely(int motion, int damage, int reaction, f32 knock,
+                                                             f32 knockPower, s16 knockFrames)
     : MotionStateCCMES(motion) {
     mDamage = damage;
     mReaction = reaction;

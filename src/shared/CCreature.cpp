@@ -3909,7 +3909,7 @@ public:
 };
 class MotionStateCCYMove : public MotionStateCCreature {
 public:
-    MotionStateCCYMove(f32 height, s16 frames, u8 a, int b, f32 c, f32 d);
+    MotionStateCCYMove(f32 height, s16 frames, f32 c, f32 d, u8 a, int b);
     u8 unk4[0x14];
 };
 
@@ -3956,8 +3956,8 @@ extern "C" void PsOn_01E8(CCreature* c, const JumpMsg* msg) {
 
 extern "C" void fn_3_28184(CCreature* c, const u8* msg) {
     c->mMover.Stop(c);
-    c->ChangeMotion(new (c) MotionStateCCYMove(*(const f32*)(msg + 4), *(const s16*)(msg + 8), ((const s8*)msg)[0x14] != 0,
-                                                msg[0x15], *(const f32*)(msg + 0xC), *(const f32*)(msg + 0x10)));
+    c->ChangeMotion(new (c) MotionStateCCYMove(*(const f32*)(msg + 4), *(const s16*)(msg + 8), *(const f32*)(msg + 0xC),
+                                                *(const f32*)(msg + 0x10), ((const s8*)msg)[0x14] != 0, msg[0x15]));
 }
 
 extern "C" void PsOn_01EC(CCreature* c, const u8* msg) {
