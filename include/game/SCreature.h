@@ -1318,8 +1318,8 @@ public:
     virtual int V168() = 0;                                         // slot 0x168
 
     void Init();
-    void Setup(s8 kind, u16 count);
-    void Configure(s8 kind, u16 lo, u16 hi);
+    void Setup(int kind, u16 count);
+    void Configure(int kind, u16 lo, u16 hi);
     u8 TryOpen(SCreature* asker);
     u8 HasOpened(SCreature* asker);
 
@@ -1327,7 +1327,7 @@ public:
     /* 0x490 */ u8 mLeft;        // kind 2: openings left
     /* 0x491 */ u8 unk491;
     /* 0x492 */ u8 mState;       // 0: shut (sent with message 0x182)
-    /* 0x493 */ s8 mKind;
+    /* 0x493 */ u8 mKind;
 };
 
 // A stable box (SAbioBoxStable.cpp): one of 250 boxes whose state (0 shut
@@ -1336,7 +1336,7 @@ public:
 // Placeholder names.
 class SAbioBoxStable : public SAbioBox {
 public:
-    SAbioBoxStable(int a, u8 box, s8 kind, u16 count);
+    SAbioBoxStable(int a, u8 box, int kind, u16 count);
     virtual ~SAbioBoxStable() {}
     virtual void V98();
     virtual void OnOpen(SCreature* by);

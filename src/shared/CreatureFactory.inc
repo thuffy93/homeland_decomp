@@ -250,7 +250,7 @@ SCreature* MakeBoxUnstable(int a, int kind) {
     return new SAbioBoxUnstable(a, kind);
 }
 
-SCreature* MakeBoxStable(int a, u8 box, s8 kind, u16 count) {
+SCreature* MakeBoxStable(int a, u8 box, int kind, u16 count) {
     if (gBoxStates[box] != 2) {
         return new SAbioBoxStable(a, box, kind, count);
     }

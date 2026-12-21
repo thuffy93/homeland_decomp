@@ -147,11 +147,11 @@ void SAbioBox::Init() {
     m30 = 1.0f;
 }
 
-void SAbioBox::Setup(s8 kind, u16 count) {
+void SAbioBox::Setup(int kind, u16 count) {
     Configure(kind, count, count);
 }
 
-void SAbioBox::Configure(s8 kind, u16 lo, u16 hi) {
+void SAbioBox::Configure(int kind, u16 lo, u16 hi) {
     mKind = kind;
     switch (kind) {
     case 1:

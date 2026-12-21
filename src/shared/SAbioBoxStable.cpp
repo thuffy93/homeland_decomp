@@ -22,7 +22,7 @@ int ScriptRawOf(void* p);
 
 u8 gBoxStates[250]; // (CreatureFactory.inc reads it)
 
-SAbioBoxStable::SAbioBoxStable(int a, u8 box, s8 kind, u16 count) : SAbioBox(a) {
+SAbioBoxStable::SAbioBoxStable(int a, u8 box, int kind, u16 count) : SAbioBox(a) {
     if (box >= 250) {
         HANG();
     }
