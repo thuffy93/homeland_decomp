@@ -4,7 +4,11 @@
 // distance and pitch, shows a marker model at the target, darkens the
 // screen in two gradient bands, and lets the camera go again when its
 // frames are up. Placeholder names.
-// NONMATCHING: draft.
+// NONMATCHING: every function is exact (client and alone), but .rodata
+// lacks the original's last object: 8 bytes {0x000000FF, 0} after
+// PlaceBindViewMarker's constants (client lbl_3_rodata_4FBB8, alone
+// lbl_2_rodata_36B28), referenced by nothing here; perhaps a 4-byte colour
+// {0, 0, 0, 255} plus padding. Without it the next unit's .rodata moves.
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/unk_09D98C.h"
@@ -17,7 +21,11 @@ static const u32 sRodataHead[2] = {0, 0};
 static const u32 sRodataHead6[2] = {6, 0};
 
 #include "game/common.h"
-#define fabs(x) __fabs(x) // (the intrinsic, as libc/math.h)
+// fabs as MSL's <cmath> has it, an inline rather than libc/math.h's macro
+// (as e_pow.c): the difference shows in PlaceBindViewMarker's registers.
+inline double fabs(double x) {
+    return __fabs(x);
+}
 #include "game/CCreature.h"
 #include "game/Camera.h"
 
