@@ -6,9 +6,15 @@
 // (0x183-0x185 in chunked messages), the sounds and the script's
 // _onAfterClientSoundInit. Other units call these by their address names
 // (server; alone/SerLoader_3.h maps them).
-// NONMATCHING: ZoneSendLinks (93.8%) differs in registers, ZoneSendState
-// (99%+) in one load's place. Alone's .data also holds weak SerLoader RTTI
-// this source does not emit.
+// NONMATCHING: ZoneSendLinks (99.4%) differs only in registers: the
+// original gives filter r31 and s and n r30/r29 in all three blocks; ours
+// gives the later blocks' s and n r31/r30 and the first block's r24/r25.
+// Scoped s/n per block, other declaration orders, the filter test as an
+// inline and the blocks as inlines (96-97%) didn't help. ZoneSendState
+// (99.4-99.6%) schedules the jump-kind table's lbzx after li r3,0x279, where
+// the original has it before; an s8 table, a named kind or map local, an
+// inline lookup and other index forms didn't move it. Alone's .data also
+// holds weak SerLoader RTTI this source does not emit.
 #include "game/MaxPlayers.h"
 #include "types.h"
 #ifdef MODULE_ALONE
@@ -211,16 +217,39 @@ static inline void SendFlag(u16 id, s8 on) {
     }
 }
 
+// The cell and route node messages are inlines like the ones above: the
+// original allocates their values as inline temporaries (before the named
+// locals), and reads the arguments right to left.
+static inline void SendCell(u16 id, f32 a, f32 b) {
+    if (BeginHostMsg(0x280)) {
+        HostWriteU16(id);
+        HostWriteFloat(a);
+        HostWriteFloat(b);
+        EndHostMsg();
+    }
+}
+
+static inline void SendNode(u16 id, u8 used, u8 kind) {
+    if (BeginHostMsg(0x282)) {
+        HostWriteU16(id);
+        HostWriteU8(used);
+        HostWriteU8(kind);
+        EndHostMsg();
+    }
+}
+
 void ZoneSendState(SZone* zone) {
     CameraState* cam = &zone->mLoader.mHead.mFollow.mCur;
     if (cam->mMode == 2) {
-        f32 bx = cam->mTarget.x;
-        f32 by = cam->mTarget.y;
-        f32 bz = cam->mTarget.z;
-        f32 ax = cam->mFocus.x;
-        f32 ay = cam->mFocus.y;
-        f32 az = cam->mFocus.z;
-        f32 f = cam->mFov;
+        // (f declared first: the original colours it right after bx.)
+        f32 f, bx, by, bz, ax, ay, az;
+        bx = cam->mTarget.x;
+        by = cam->mTarget.y;
+        bz = cam->mTarget.z;
+        ax = cam->mFocus.x;
+        ay = cam->mFocus.y;
+        az = cam->mFocus.z;
+        f = cam->mFov;
         if (BeginHostMsg(0x288)) {
             HostWriteFloat(f);
             HostWriteFloat(ax);
@@ -233,27 +262,12 @@ void ZoneSendState(SZone* zone) {
         }
     }
     for (int i = 0; i < zone->m4CC; i++) {
-        f32 b = zone->mCells[i].m10;
-        f32 a = zone->mCells[i].m4;
-        u16 id = zone->mCells[i].mC;
-        if (BeginHostMsg(0x280)) {
-            HostWriteU16(id);
-            HostWriteFloat(a);
-            HostWriteFloat(b);
-            EndHostMsg();
-        }
+        SendCell(zone->mCells[i].mC, zone->mCells[i].m4, zone->mCells[i].m10);
     }
     CameraField* field = ((Camera*)zone)->GetField();
-    for (u32 i = 0; i < (u32)(field->mRoute.mPointCount + (field->mRoute.mMarkerCount + field->mRoute.mAreaCount + field->mRoute.mSpotCount)); i++) {
+    for (u32 i = 0; i < field->mRoute.mPointCount + field->mRoute.mMarkerCount + field->mRoute.mAreaCount + field->mRoute.mSpotCount; i++) {
         RouteNode* node = &field->mRoute.mNodes[(u16)i];
-        u8 a = node->mUsed;
-        u8 b = node->mKind;
-        if (BeginHostMsg(0x282)) {
-            HostWriteU16((u16)i);
-            HostWriteU8(a);
-            HostWriteU8(b);
-            EndHostMsg();
-        }
+        SendNode(i, node->mUsed, node->mKind);
     }
     SendColors(0x2B8, zone->mColor0.r, zone->mColor0.g, zone->mColor0.b, zone->mColor1.r, zone->mColor1.g, zone->mColor1.b, 0);
     SendColors(0x2B9, zone->mColor2.r, zone->mColor2.g, zone->mColor2.b, zone->mColor3.r, zone->mColor3.g, zone->mColor3.b, 0);
@@ -291,7 +305,7 @@ void ZoneSendLinks(SZone* zone, SAccountPlayer* player, void* filter) {
     mpsStream* s = (mpsStream*)gSManualMsgSender.Begin(0x183);
     int n = 0;
     for (ObjectRange r = ObjectRange((Camera*)zone); r.mCur < r.mEnd; r.Next()) {
-        SCreature* c = AsCreature(*r.mCur);
+        SCreature* c = (SCreature*)*r.mCur;
         if (filter == NULL || !(c->mType & 0x10) || !RangeFilterRejects(filter, WorldKeyB(c))) {
             u16 id = c->LinkId(1);
             if (id != 0xFFFF) {
@@ -311,10 +325,10 @@ void ZoneSendLinks(SZone* zone, SAccountPlayer* player, void* filter) {
     for (ObjectRange r = ObjectRange((Camera*)zone); r.mCur < r.mEnd; r.Next()) {
         SPlayer* p = AsPlayer(AsCreature(*r.mCur));
         if (p != NULL && (filter == NULL || !RangeFilterRejects(filter, p))) {
-            BindList* list = &p->mBinders;
-            if (list->mCount > 0) {
+            BindIter it(&p->mBinders);
+            if (!it.IsEnd()) {
                 s->WriteS16(((SCreature*)p)->mId);
-                for (BindIter it(list); !it.IsEnd(); ++it) {
+                for (; !it.IsEnd(); ++it) {
                     BindEntry e = *it;
                     if (e.mKind != 2) {
                         BindEntry f = *it;
@@ -336,10 +350,10 @@ void ZoneSendLinks(SZone* zone, SAccountPlayer* player, void* filter) {
     for (ObjectRange r = ObjectRange((Camera*)zone); r.mCur < r.mEnd; r.Next()) {
         SPlayer* p = AsPlayer(AsCreature(*r.mCur));
         if (p != NULL && (filter == NULL || !RangeFilterRejects(filter, p))) {
-            BindList* list = &p->mBinders;
-            if (list->mCount > 0) {
+            BindIter it(&p->mBinders);
+            if (!it.IsEnd()) {
                 s->WriteS16(((SCreature*)p)->mId);
-                for (BindIter it(list); !it.IsEnd(); ++it) {
+                for (; !it.IsEnd(); ++it) {
                     BindEntry e = *it;
                     if (e.mKind == 2) {
                         BindEntry f = *it;
