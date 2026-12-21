@@ -9,10 +9,19 @@
 // - V90: the original passes m162 to HostWriteS8 unextended from a plain lbz,
 //   so the field is an s8 (a header change; with it and an s8 local, alone
 //   99.5%, server 96.4%). An s8 view of the u8 field adds an extsb instead.
+//   The locals are declared first in SAbioBox's order (gives the original's
+//   registers), read in alone's order: alone 99.52 (only that extsb left),
+//   server 96.37. The server reads kind and id right after m44 (id in its
+//   own register): that order gives server 97.23, alone 95.62, and the
+//   server's facing store still lands early. Without the pragma: both drop.
 // - WorldObjectUse13C's 0x277 block: alone loads the id last, the server
 //   first. Id last gives alone 99.9% but drops the server to 97.9%; sending
 //   through an inline does the same.
 // - LetOutOfJail: only the 0x212/0x213 blocks' load order and registers.
+//   Same split: alone reads who's id last (into who's register), the server
+//   both ids early. 35 orders of the seven 0x212 locals tried; facing, wx,
+//   ax, aid, wy, ay, wid gives alone 99.79 but server 97.95; none beats
+//   both of the kept order's (alone 99.31, server 99.01).
 // - The server's weak Creature::GetName and V60 come from SCreature.h.
 #include "types.h"
 #include "game/HostRodata.h"
@@ -107,20 +116,31 @@ void TState<SCreature>::Update(SCreature*) {}
 #pragma push
 #pragma optimization_level 1
 void SAbio::V90(int noWarp) {
+    u16 kind;
+    u32 lookWord;
+    u8 m44;
+    s8 d;
+    u8 c;
+    u16 m3E;
+    f32 a;
+    f32 b;
+    f32 x;
+    f32 y;
+    u16 id;
     u32 look = 0;
     memcpy(&look, &unk21, 3);
-    u8 m44 = this->m44;
+    m44 = this->m44;
     Facing facing = *(const Facing*)&mFacing;
-    u16 m3E = this->m3EU;
-    f32 a = m58;
-    f32 b = m5C;
-    u8 c = m162;
-    s8 d = m161;
-    u32 lookWord = look;
-    u16 kind = unk2;
-    f32 x = mPos.x;
-    f32 y = mPos.y;
-    u16 id = mId;
+    m3E = this->m3EU;
+    b = m5C;
+    a = m58;
+    c = m162;
+    d = m161;
+    lookWord = look;
+    kind = unk2;
+    x = mPos.x;
+    y = mPos.y;
+    id = mId;
     if (BeginHostMsg(0x182)) {
         HostWriteU16(id);
         HostWriteFloat(x);
