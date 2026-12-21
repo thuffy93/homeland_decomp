@@ -6,32 +6,18 @@
 // unmapped: fn_3_84288 (alone fn_2_9FD3C)
 // unmapped: fn_3_842C8 (alone fn_2_9FD7C)
 #define fn_3_8C00 fn_4_823C
-#define fn_3_8D24 fn_4_8360
-#define fn_3_99D4 fn_4_83DC
-#define fn_3_9D1C fn_4_8724
 // unmapped: fn_3_9E24 (alone fn_2_90A0)
 // unmapped: fn_3_9EA0 (alone fn_2_911C)
 // unmapped: fn_3_A328 (alone fn_2_95A4)
 // unmapped: fn_3_A48C (alone fn_2_9708)
-#define fn_3_A4B8 fn_4_882C
-#define fn_3_A580 fn_4_8940
-#define fn_3_ABF4 fn_4_8FC8
 #define fn_3_AC68 fn_4_903C
-#define fn_3_ADA4 fn_4_918C
 #define fn_3_AE54 fn_4_923C
-#define fn_3_AE88 fn_4_9270
 // unmapped: fn_3_AEDC (alone fn_2_A1A4)
-#define fn_3_AF70 fn_4_92C4
 #define fn_3_B0A0 fn_4_93F4
-#define fn_3_B0E4 fn_4_9438
 // fn_3_B3A4: not in the server
 #define fn_3_B598 fn_4_963C
 #define fn_3_B5C8 fn_4_966C
 // unmapped: fn_3_B5F8 (alone fn_2_A8CC)
-#define fn_3_B714 fn_4_969C
-#define fn_3_B9C0 fn_4_9948
-#define fn_3_BA28 fn_4_99B0
-#define fn_3_BA9C fn_4_9A24
 // unmapped: fn_3_BADC (alone fn_2_ADB0)
 #define lbl_3_bss_20A0 lbl_4_bss_2110
 // unmapped: lbl_3_bss_5B748 (alone lbl_2_bss_49334)
@@ -47,4 +33,3 @@
 #define lbl_3_rodata_9734 lbl_4_rodata_9A56
 #define lbl_3_rodata_9736 lbl_4_rodata_9A58
 #define lbl_3_rodata_9738 lbl_4_rodata_9A5A
-#define fn_2_97B8 fn_4_88B0

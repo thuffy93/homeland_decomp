@@ -45,7 +45,7 @@ extern "C" int fn_2_1A9AC(LocalClient* c) {
 static int sFrame = -1;
 
 // Runs the host once a frame.
-extern "C" void fn_2_1A9BC(LocalClient* c) {
+extern "C" void RunLocalHostFrame(LocalClient* c) {
     int frame = GetModeFrameCount();
     if (sFrame != frame) {
         sFrame = frame;
@@ -54,7 +54,7 @@ extern "C" void fn_2_1A9BC(LocalClient* c) {
 }
 
 extern "C" void fn_2_1A9F4(LocalClient* c) {
-    fn_2_1A9BC(c);
+    RunLocalHostFrame(c);
 }
 
 extern "C" int fn_2_1AA14(LocalClient* c) {
@@ -92,7 +92,7 @@ u8 mpsEndSend(u32 session) {
 }
 
 // The next message from the host, or null.
-extern "C" NetMessage* fn_2_1AAD4(LocalClient* c) {
+extern "C" NetMessage* NextLocalHostMessage(LocalClient* c) {
     u32 size;
     lbl_2_bss_69F4.BeginRead((MemReader**)&sIn, &size);
     if (sIn) {

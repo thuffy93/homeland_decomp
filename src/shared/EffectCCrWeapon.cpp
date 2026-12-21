@@ -9,7 +9,7 @@
 #include "game/Effect.h"
 #include "game/StateCC.h"
 
-extern "C" void fn_8003A9B4(EffectModel* model, int node, f32 out[3][4]); // node world matrix (main.dol)
+extern "C" void SubstanceNodeWorldMatrix(EffectModel* model, int node, f32 out[3][4]); // node world matrix (main.dol)
 extern "C" void PSVECScale(const Vec3* src, Vec3* dst, f32 scale);
 
 EffectCCrWeapon::EffectCCrWeapon(const EffectSpec* spec, CCreature* on) : EffectCCr(spec, on) {
@@ -46,8 +46,8 @@ void EffectCCrWeapon::GetWeaponPos(Vec3* out) {
     if (weapon) {
         f32 b[3][4];
         f32 a[3][4];
-        fn_8003A9B4(weapon, 2, b);
-        fn_8003A9B4(weapon, 1, a);
+        SubstanceNodeWorldMatrix(weapon, 2, b);
+        SubstanceNodeWorldMatrix(weapon, 1, a);
         Vec3 mid(a[0][3] + b[0][3], a[1][3] + b[1][3], a[2][3] + b[2][3]);
         PSVECScale(&mid, out, 0.5f);
     }

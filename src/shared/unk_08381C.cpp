@@ -73,7 +73,7 @@ static u8 sSoundVolume;
 static volatile int sPlaying;
 static u8 sPlayingVolume;
 
-extern "C" void fn_3_83E94();
+extern "C" void PlaySituationTune();
 
 extern "C" void fn_3_8381C() {
     sField.mId = 0xFF;
@@ -93,7 +93,7 @@ extern "C" void fn_3_8381C() {
 extern "C" void fn_3_83878() {}
 
 // Fades the music out over frames (in 1/50 steps).
-extern "C" void fn_3_8387C(int frames) {
+extern "C" void FadeOutMusic(int frames) {
     if (sPlaying != 0xFF) {
         fn_8002998C(sPlaying, frames / 50);
         sPlaying = 0xFF;
@@ -111,7 +111,7 @@ extern "C" void fn_3_838D8(int id, int volume, int frames, int a) {
 extern "C" void fn_3_83D74(MusicSlot* s, int slot, int id, u8 volume, int fade);
 
 // Sets the event tune and plays it at once.
-extern "C" void fn_2_9F260(int id, u8 volume, int fade) {
+extern "C" void PlayEventTune(int id, u8 volume, int fade) {
     sMuted = 0;
     fn_3_83D74(&sEvent, 3, id, volume, fade);
     if (sPaused || id == 0xFF) {
@@ -120,7 +120,7 @@ extern "C" void fn_2_9F260(int id, u8 volume, int fade) {
         fn_800297D8(id, volume, fade / 50);
         sPlayingVolume = volume;
     } else {
-        fn_3_8387C(2000);
+        FadeOutMusic(2000);
         sPlaying = id;
         sPlayingVolume = volume;
         fn_80028E1C();
@@ -152,17 +152,17 @@ extern "C" void fn_3_83D74(MusicSlot* s, int slot, int id, u8 volume, int fade);
 
 extern "C" void PsOn_02D0(const MusicMsg* msg) {
     fn_3_83D74(&sField, 0, msg->mId, msg->mVolume, msg->mFade);
-    fn_3_83E94();
+    PlaySituationTune();
 }
 
 extern "C" void PsOn_02D1(const MusicMsg* msg) {
     fn_3_83D74(&sBattle, 1, msg->mId, msg->mVolume, msg->mFade);
-    fn_3_83E94();
+    PlaySituationTune();
 }
 
 extern "C" void PsOn_02D2(const MusicMsg* msg) {
     fn_3_83D74(&sDanger, 2, msg->mId, msg->mVolume, msg->mFade);
-    fn_3_83E94();
+    PlaySituationTune();
 }
 
 extern "C" void PsOn_02D3(const u8* msg) {
@@ -172,7 +172,7 @@ extern "C" void PsOn_02D3(const u8* msg) {
 extern "C" void PsOn_02D4(const MusicMsg* msg) {
     sMuted = 0;
     fn_3_83D74(&sEvent, 3, msg->mId, msg->mVolume, msg->mFade);
-    fn_3_83E94();
+    PlaySituationTune();
 }
 
 // All the music at once (on entering a zone).
@@ -201,7 +201,7 @@ extern "C" void PsOn_02CF(const MusicAllMsg* msg) {
     fn_3_83D74(&sEvent, 3, msg->mEventId, msg->mEventVolume, msg->mEventFade);
     fn_3_83958(msg->mJingle);
     fn_800295C0(sQuiet != 0);
-    fn_3_83E94();
+    PlaySituationTune();
 }
 
 // The event tune's volume.
@@ -228,40 +228,40 @@ extern "C" void PsOn_02D6(const int* msg) {
         }
         sEvent.mId = 0xFF;
     }
-    fn_3_83E94();
+    PlaySituationTune();
 }
 
 extern "C" void PsOn_02D7(const s8* msg) {
     sDangerOn = msg[0];
-    fn_3_83E94();
+    PlaySituationTune();
 }
 
 extern "C" void PsOn_02D8(const int* msg) {
     sMuted = 1;
-    fn_3_8387C(msg[0]);
+    FadeOutMusic(msg[0]);
 }
 
 extern "C" void PsOn_02D9() {
     sMuted = 0;
-    fn_3_83E94();
+    PlaySituationTune();
 }
 
 extern "C" void PsOn_02DA(const s8* msg) {
     if ((sQuiet = msg[0]) != 0) {
         if (sEvent.mId == 0xFF || sEvent.mId != sPlaying) {
-            fn_3_8387C(2000);
+            FadeOutMusic(2000);
         }
         fn_800295C0(1);
     } else {
         fn_800295C0(0);
-        fn_3_83E94();
+        PlaySituationTune();
     }
 }
 
 extern "C" void fn_3_83D74(MusicSlot* s, int slot, int id, u8 volume, int fade) {
     if (s->mId != id) {
         if (sPlaying == s->mId) {
-            fn_3_8387C(2000);
+            FadeOutMusic(2000);
         }
         s->mId = id;
         if (slot >= 0 && id != 0xFF) {
@@ -289,7 +289,7 @@ extern "C" void PsOn_02DC(const int* msg) {
 }
 
 // Plays the tune for the player's situation.
-extern "C" void fn_3_83E94() {
+extern "C" void PlaySituationTune() {
     CCreature* p = gLocalPlayer;
     if (sPaused) {
         fn_80029764();
@@ -298,11 +298,11 @@ extern "C" void fn_3_83E94() {
         return;
     }
     if (sMuted) {
-        fn_3_8387C(2000);
+        FadeOutMusic(2000);
         return;
     }
     if (p && p->mActive49 && sPlaying != 0x3F) {
-        fn_3_8387C(2000);
+        FadeOutMusic(2000);
         return;
     }
     if (sEvent.mId != 0xFF) {
@@ -311,7 +311,7 @@ extern "C" void fn_3_83E94() {
             fn_800297D8(sEvent.mId, s->mVolume, s->mFade / 50);
             sPlayingVolume = s->mVolume;
         } else {
-            fn_3_8387C(2000);
+            FadeOutMusic(2000);
             MusicSlot* s = &sEvent;
             sPlaying = sEvent.mId;
             sPlayingVolume = s->mVolume;
@@ -321,7 +321,7 @@ extern "C" void fn_3_83E94() {
         return;
     }
     if (sQuiet) {
-        fn_3_8387C(2000);
+        FadeOutMusic(2000);
         return;
     }
     u8 danger;
@@ -384,7 +384,7 @@ extern "C" void fn_3_83E94() {
             fn_800297D8(s->mId, s->mVolume, s->mFade / 50);
             sPlayingVolume = s->mVolume;
         } else {
-            fn_3_8387C(2000);
+            FadeOutMusic(2000);
             sPlaying = s->mId;
             sPlayingVolume = s->mVolume;
             fn_80028E1C();
@@ -398,7 +398,7 @@ extern "C" void fn_3_83E94() {
 }
 
 // Stops the music while paused.
-extern "C" void fn_3_8418C() {
+extern "C" void UpdateMusicPause() {
     u8 resume = 0;
     if (fn_80023DD4()) {
         if (!sPaused) {
@@ -410,7 +410,7 @@ extern "C" void fn_3_8418C() {
         resume = 1;
     }
     if (resume) {
-        fn_3_83E94();
+        PlaySituationTune();
     }
 }
 

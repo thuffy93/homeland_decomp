@@ -11,7 +11,7 @@
 extern "C" f32 fn_8000874C(const Vec2* from, const Vec2* to);           // distance
 extern "C" void fn_800088D0(Vec2* pos, const f32* angle, f32 distance); // move along an angle
 extern "C" void fn_80008E84(Vec3* out, const Vec2* in);                 // (x, 0, y) from a Vec2
-extern "C" void fn_80008F8C(Vec3* pos, const f32* angle, f32 distance); // move along an angle
+extern "C" void MovePointAlongAngle(Vec3* pos, const f32* angle, f32 distance); // move along an angle
 
 static inline Vec3 operator-(const Vec3& a, const Vec3& b) {
     return Vec3(a.x - b.x, a.y - b.y, a.z - b.z);
@@ -113,7 +113,7 @@ void MotionStateCCPlasmaDash::Update(CCreature* owner) {
             Vec3 from;
             fn_80008E84(&from, &mFrom);
             focus = from;
-            fn_80008F8C(&focus, &owner->mFacing, 2.0f * moved);
+            MovePointAlongAngle(&focus, &owner->mFacing, 2.0f * moved);
         } else {
             Vec3 to;
             fn_80008E84(&to, &mTo);

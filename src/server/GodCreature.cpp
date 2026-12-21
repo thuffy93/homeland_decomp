@@ -17,11 +17,11 @@ extern "C" {
 f32 fn_8000874C(const Vec2* from, const Vec2* to);              // the distance
 void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to); // the angle from one point to another
 void fn_800088D0(Vec2* pos, const f32* angle, f32 distance);    // moves pos along an angle
-void fn_4_8724(Balloon* b, SCreature* owner);                   // the server balloon's update
-void fn_4_8FC8(Balloon* b);
+void UpdateBalloonTimers(Balloon* b, SCreature* owner);                   // the server balloon's update
+void ClearBalloonLog(Balloon* b);
 void fn_4_923C(Balloon* b);
-void fn_4_9270(Balloon* b);
-void fn_4_92C4(Balloon* b, s16 a, const void* msg, int c, int d, u8 e);
+void FinishBalloonTyping(Balloon* b);
+void StartBalloonMessage(Balloon* b, s16 a, const void* msg, int c, int d, u8 e);
 void fn_4_93F4(Balloon* b);
 }
 void GodDrawCreature(SCreature* c, ScreenPos* at); // unk_0A4860
@@ -118,7 +118,7 @@ void GodCreature::Update() {
     if (p != 0) {
         mBalloon.mWidth = p->m4EC != 0 ? 0x14 : mBalloon.Width();
     }
-    fn_4_8724(&mBalloon, mCreature);
+    UpdateBalloonTimers(&mBalloon, mCreature);
 }
 
 void GodCreature::Say(const void* msg, int unused) {
@@ -137,12 +137,12 @@ void GodCreature::SetIcons(const u16* ids) {
 }
 
 void GodCreature::Balloon8FC8() {
-    fn_4_8FC8(&mBalloon);
+    ClearBalloonLog(&mBalloon);
 }
 
 // A bool cast (not `!= 0`) gives the original's subic/subfe + clrlwi.
 void GodCreature::Show(const void* msg, int a, int b) {
-    fn_4_92C4(&mBalloon, (s16)a, msg, 1, 0, (bool)(s8)b);
+    StartBalloonMessage(&mBalloon, (s16)a, msg, 1, 0, (bool)(s8)b);
 }
 
 void GodCreature::Open() {
@@ -157,7 +157,7 @@ void GodCreature::Balloon923C() {
 }
 
 void GodCreature::Balloon9270() {
-    fn_4_9270(&mBalloon);
+    FinishBalloonTyping(&mBalloon);
 }
 
 void GodCreature::Balloon93F4() {

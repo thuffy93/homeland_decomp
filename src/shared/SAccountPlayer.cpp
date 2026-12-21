@@ -311,11 +311,11 @@ public:
     void SetArgs(int a, int b, SCreature* player);
 };
 #ifdef MODULE_SERVER
-#define PlayerSendState fn_4_2D93C
+#define PlayerSendState SendEquipCharge
 #define PlayerSet490 fn_4_E7538
 #define kSlotGivenText lbl_4_rodata_26404
 #else
-#define PlayerSendState fn_2_BC208
+#define PlayerSendState SendEquipCharge
 #define PlayerSet490 fn_2_22760
 #define kSlotGivenText lbl_2_rodata_5EE14
 #endif
@@ -1200,7 +1200,7 @@ void SAccountPlayer::SetHomePoint() {
 #ifdef MODULE_SERVER
 extern "C" {
 extern const char* const lbl_4_rodata_263FC[]; // (placeholder)
-void fn_4_2AD28(SAccountPlayer* p);            // (SPlayer.cpp; placeholder)
+void StopFollowingLeader(SAccountPlayer* p);            // (SPlayer.cpp; placeholder)
 }
 static inline const char* Label263FC() { return lbl_4_rodata_263FC[0]; }
 #endif
@@ -1225,7 +1225,7 @@ void SAccountPlayer::Rejoin() {
             EndHostMsg();
         }
     }
-    fn_4_2AD28(this);
+    StopFollowingLeader(this);
     Halt(1, 0);
     if (m165) {
         EndActing(1);
@@ -1878,7 +1878,7 @@ int SAccountPlayer::FreeAllSlots() {
 extern "C" {
 void fn_4_13540(int account);                  // (unk_013160.cpp; placeholder)
 void fn_4_EB34C(void* net, u16 id);            // drops a connection (StateClientNone.cpp's NetDisconnect)
-void fn_8001BA64(char** out, long value);      // formats a number (main.dol)
+void FormatFullWidthLetters(char** out, long value);      // formats a number (main.dol)
 }
 extern void* gClientsActive;                   // the network connection set
 extern const char* const lbl_4_rodata_263B8[]; // "%s (%s) was kicked" (unk_094DC4.cpp)
@@ -1893,7 +1893,7 @@ extern "C" u8 fn_4_33750(SAccountPlayer* p) {
     fn_4_13540(p->m5B8);
     fn_4_EB34C(gClientsActive, *(u16*)p->m4EC);
     char* out = id;
-    fn_8001BA64(&out, p->m5B8);
+    FormatFullWidthLetters(&out, p->m5B8);
     sprintf(buf, lbl_4_rodata_263B8[0], p->GetName(), id);
     fn_4_139B0(buf, 0, 0, 1);
     return 1;
@@ -2383,7 +2383,7 @@ void fn_80029A04(int a);                // (main.dol; placeholder)
 void fn_800295EC(int a, int b, int c);  // (main.dol; placeholder)
 }
 #else
-extern "C" void fn_2_9F260(int a, int b, int c); // a jingle (placeholder)
+extern "C" void PlayEventTune(int a, int b, int c); // a jingle (placeholder)
 #endif
 
 // The return-home event ended: tells the client and sends the player home.
@@ -2444,7 +2444,7 @@ void SAccountPlayer::Recv114(const void* msg) {
         fn_80029A04(4);
         fn_800295EC(0x3F, 100, 1);
 #else
-        fn_2_9F260(0x3F, 100, 0);
+        PlayEventTune(0x3F, 100, 0);
 #endif
         return;
     }

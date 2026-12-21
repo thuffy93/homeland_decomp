@@ -19,7 +19,7 @@ EffectModelGroup* CreateAnimGroup(u32 id, int a, int b, int c); // create a mode
 void fn_8003238C(EffectModelGroup* group);
 void StartAnimGroup(EffectModelGroup* group);
 void fn_8003A418(EffectModel* model, int layer);
-void fn_8003A8D0(EffectModel* model, Color* color, int additive);
+void TintSubstanceMaterials(EffectModel* model, Color* color, int additive);
 }
 
 static const u8 sUnused[8] = {0xEB, 0xEB, 0xEB, 0xE6, 0x10, 0x10, 0x10, 0x10};
@@ -137,7 +137,7 @@ u8 EffectCCr::Draw(void* scene) {
         fn_8003A418(model, mLayer);
         s8 add = mAdditive;
         model->mFlag15 = add != 0;
-        fn_8003A8D0(model, &mColor, add);
+        TintSubstanceMaterials(model, &mColor, add);
     }
     return 1;
 }

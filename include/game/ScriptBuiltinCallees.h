@@ -178,8 +178,8 @@ int IsUndead__9CCreatureFv(int);
 #define SBC_2088C IsUndead__9CCreatureFv
 int ZoneMonsterCount__FP4Zone(int);
 #define SBC_20CF4 ZoneMonsterCount__FP4Zone
-void fn_4_E6DEC(void*);
-#define SBC_20EC0 fn_4_E6DEC
+void IdSet18DropMissing(void*);
+#define SBC_20EC0 IdSet18DropMissing
 #ifdef SBD_DECLARE
 extern int __vt__16PlayerNetIDArray;
 #endif
@@ -376,8 +376,8 @@ u8 Room__6ClientFv(void*);
 #define SBC_A3EA0 Room__6ClientFv
 int UpdateClients__Fv(void);
 #define SBC_A44B8 UpdateClients__Fv
-int fn_4_15764(void);
-#define SBC_A5788 fn_4_15764
+int TrackJailCells(void);
+#define SBC_A5788 TrackJailCells
 void* WorldObject13C__FPv(void*);
 #define SBC_A5DC0 WorldObject13C__FPv
 void fn_4_16720(void);
@@ -630,8 +630,8 @@ int SetBusyDone__14SAccountPlayerFv(int);
 #define SBC_C15D8 SetBusyDone__14SAccountPlayerFv
 int ToAccountPlayer__FP9SCreature(int);
 #define SBC_C388C ToAccountPlayer__FP9SCreature
-int fn_4_36A7C(s8*, void*, f32*, f32*);
-#define SBC_C4A0C fn_4_36A7C
+int PlaceFellowInZone(s8*, void*, f32*, f32*);
+#define SBC_C4A0C PlaceFellowInZone
 void* WorldAccountPlayer__FPv(void*);
 #define SBC_C4B74 WorldAccountPlayer__FPv
 int fn_4_39DD4(void*, int, int);
@@ -646,8 +646,8 @@ int fn_4_3AB9C(void*);
 #define SBC_C7B00 fn_4_3AB9C
 int BrainKind__FPv(void*);
 #define SBC_C7B7C BrainKind__FPv
-int fn_4_3750C(void*);
-#define SBC_C8428 fn_4_3750C
+int FreeCitizen(void*);
+#define SBC_C8428 FreeCitizen
 void* fn_4_13F3C(void);
 #define SBC_C8F48 fn_4_13F3C
 void fn_4_13F78(void);
@@ -3139,9 +3139,9 @@ int fn_8001B72C(void*, const void*, int);
 #endif
 #define SBC_8001B72C fn_8001B72C
 #ifdef SBD_DECLARE
-int fn_8001C32C(int);
+int KatakanaToHiragana(int);
 #endif
-#define SBC_8001C32C fn_8001C32C
+#define SBC_8001C32C KatakanaToHiragana
 #ifdef SBD_DECLARE
 void* __ct__8PlayTimeFv(void*);
 #endif
@@ -3347,8 +3347,8 @@ int IsUndead__9CCreatureFv(int);
 #define SBC_2088C IsUndead__9CCreatureFv
 int ZoneMonsterCount__FP4Zone(int);
 #define SBC_20CF4 ZoneMonsterCount__FP4Zone
-void fn_2_20EC0(void*);
-#define SBC_20EC0 fn_2_20EC0
+void IdSet18DropMissing(void*);
+#define SBC_20EC0 IdSet18DropMissing
 #ifdef SBD_DECLARE
 extern int __vt__16PlayerNetIDArray;
 #endif
@@ -3545,8 +3545,8 @@ u8 Room__6ClientFv(void*);
 #define SBC_A3EA0 Room__6ClientFv
 int UpdateClients__Fv(void);
 #define SBC_A44B8 UpdateClients__Fv
-int fn_2_A5788(void);
-#define SBC_A5788 fn_2_A5788
+int TrackJailCells(void);
+#define SBC_A5788 TrackJailCells
 void* WorldObject13C__FPv(void*);
 #define SBC_A5DC0 WorldObject13C__FPv
 void fn_2_A6254(void);
@@ -3799,8 +3799,8 @@ int SetBusyDone__14SAccountPlayerFv(int);
 #define SBC_C15D8 SetBusyDone__14SAccountPlayerFv
 int ToAccountPlayer__FP9SCreature(int);
 #define SBC_C388C ToAccountPlayer__FP9SCreature
-int fn_2_C4A0C(s8*, void*, f32*, f32*);
-#define SBC_C4A0C fn_2_C4A0C
+int PlaceFellowInZone(s8*, void*, f32*, f32*);
+#define SBC_C4A0C PlaceFellowInZone
 void* WorldAccountPlayer__FPv(void*);
 #define SBC_C4B74 WorldAccountPlayer__FPv
 int fn_2_C6D84(void*, int, int);
@@ -3815,8 +3815,8 @@ int fn_2_C7B00(void*);
 #define SBC_C7B00 fn_2_C7B00
 int BrainKind__FPv(void*);
 #define SBC_C7B7C BrainKind__FPv
-int fn_2_C8428(void*);
-#define SBC_C8428 fn_2_C8428
+int FreeCitizen(void*);
+#define SBC_C8428 FreeCitizen
 void* fn_2_C8F48(void);
 #define SBC_C8F48 fn_2_C8F48
 void fn_2_C8F84(void);
@@ -6308,9 +6308,9 @@ int fn_8001B72C(void*, const void*, int);
 #endif
 #define SBC_8001B72C fn_8001B72C
 #ifdef SBD_DECLARE
-int fn_8001C32C(int);
+int KatakanaToHiragana(int);
 #endif
-#define SBC_8001C32C fn_8001C32C
+#define SBC_8001C32C KatakanaToHiragana
 #ifdef SBD_DECLARE
 void* __ct__8PlayTimeFv(void*);
 #endif

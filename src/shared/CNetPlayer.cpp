@@ -175,17 +175,17 @@ extern "C" void PsOn_01FE(CNetPlayer* p) {
 }
 
 extern "C" {
-void fn_3_35ACC(CCreature* player, u16 a); // (CPlayer.cpp)
-void fn_3_35B14(CCreature* player, const u16* text); // (CPlayer.cpp)
+void ShowPlayerIcon(CCreature* player, u16 a); // (CPlayer.cpp)
+void ShowPlayerIcons(CCreature* player, const u16* text); // (CPlayer.cpp)
 void fn_3_AE54(Balloon* b); // (placeholder)
 }
 
 extern "C" void PsOn_01FF(CNetPlayer* p, const u16* msg) {
-    fn_3_35ACC(p, msg[1]);
+    ShowPlayerIcon(p, msg[1]);
 }
 
 extern "C" void PsOn_0200(CNetPlayer* p, const u8* msg) {
-    fn_3_35B14(p, (const u16*)(msg + 4));
+    ShowPlayerIcons(p, (const u16*)(msg + 4));
 }
 
 // The text typed so far.
@@ -194,7 +194,7 @@ extern "C" void PsOn_0201(CNetPlayer* p, const u8* msg) {
     b->Clear();
     b->unk104 = 1;
     b->unk100 = 0;
-    fn_3_35B14(p, (const u16*)(msg + 4));
+    ShowPlayerIcons(p, (const u16*)(msg + 4));
 }
 
 extern "C" void PsOn_0202(CNetPlayer* p) {

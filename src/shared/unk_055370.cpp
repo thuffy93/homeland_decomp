@@ -72,7 +72,7 @@ void StartAnimGroup(void* anim);
 void DestroyAnimGroup(void* anim);                                   // frees an animation
 void fn_800322AC(void* anim, ModelSkeleton* model);
 void fn_8003A888(ModelSkeleton* model, int mode);
-void fn_8003A8D0(ModelSkeleton* model, const Color& color);
+void TintSubstanceMaterials(ModelSkeleton* model, const Color& color);
 void* fn_8001983C(void* table, u16 id); // the object with an ID (main.dol)
 f32 fn_800227C8(s8 x, s8 y);            // the stick's angle (main.dol)
 f32 fn_80022840(s8 x, s8 y);            // how far the stick is pushed (main.dol)
@@ -281,7 +281,7 @@ extern "C" void fn_3_553C4(TechniqueTargeting* t, CCreature* actor, const int* t
         t->mMarkers[i] = m;
         Root(m)->mVisible = 0;
         fn_8003A888(m, 1);
-        fn_8003A8D0(m, color);
+        TintSubstanceMaterials(m, color);
     }
     t->mCursor = CreateModuleInstance(0x69C, t->mCursorBuffer, 0x400, 4);
     t->mCursorAnim = CreateAnimGroup(0x69D, t->mCursorAnimBuffer, 0x400, 4);
@@ -577,7 +577,7 @@ extern "C" void fn_3_55E64(TechniqueTargeting* t, TargetList* list, u8 ease) {
             {
                 Color c;
                 *(u32*)&c = *(const u32*)&sOnTarget;
-                fn_8003A8D0(t->mAimModel, c);
+                TintSubstanceMaterials(t->mAimModel, c);
             }
             t->mFrom = t->mTarget->mPos;
         } else {
@@ -599,7 +599,7 @@ extern "C" void fn_3_55E64(TechniqueTargeting* t, TargetList* list, u8 ease) {
             {
                 Color c;
                 *(u32*)&c = *(const u32*)&sOffTarget;
-                fn_8003A8D0(t->mAimModel, c);
+                TintSubstanceMaterials(t->mAimModel, c);
             }
         }
         NodeVec cur = Root(t->mAimModel)->mPos;
@@ -708,7 +708,7 @@ extern "C" void fn_3_568D0(TechniqueTargeting* t) {
         NodeVec at = *(NodeVec*)&w;
         root->mPos = at;
         root->mVisible = 1;
-        fn_8003A8D0(m, color);
+        TintSubstanceMaterials(m, color);
     }
     t->mSpin = t->mSpin + 6.2831855f * speed / 360.0f;
     f32 spin = t->mSpin;

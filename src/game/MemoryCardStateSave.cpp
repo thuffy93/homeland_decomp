@@ -15,13 +15,13 @@ extern int lbl_804D79D8; // the last asynchronous result
 void fn_8002501C(void);
 void fn_800257D8(void);
 void fn_80025B28(const char* fileName, int offset, u32 length, void* buffer);
-int fn_80025B88(void);
+int WriteSaveFile(void);
 void fn_800260B8(int result);
-int fn_800260C8(int a);
+int ReportCardResult(int a);
 // save_buffer.cpp: the save data buffer.
 extern u8 lbl_8031CF80[];
 extern s8 lbl_804D79F4; // the system area changed
-void fn_80026414(void* p, u32 size);
+void StoreSaveChecksum(void* p, u32 size);
 }
 
 // The last result, with -124 counted as success.
@@ -45,10 +45,10 @@ MemoryCardStateSave::~MemoryCardStateSave() {
 void MemoryCardStateSave::Update() {
     switch (mStep) {
     case 0: {
-        int result = fn_80025660();
+        int result = MountMemoryCard();
         if (result == 0) {
             u8* slots = lbl_8031CF80 + 0x6000;
-            fn_80026414(slots, 0x1A000);
+            StoreSaveChecksum(slots, 0x1A000);
             fn_80025B28(mFileName, 0x6000, 0x1A000, slots);
             mStep = 1;
         } else {
@@ -57,7 +57,7 @@ void MemoryCardStateSave::Update() {
         break;
     }
     case 1: {
-        int result = fn_80025B88();
+        int result = WriteSaveFile();
         if (result == 0) {
             fn_80025B28(mFileName, 0x20000, 0x1A000, lbl_8031CF80 + 0x6000);
             mStep = 2;
@@ -67,9 +67,9 @@ void MemoryCardStateSave::Update() {
         break;
     }
     case 2: {
-        int result = fn_80025B88();
+        int result = WriteSaveFile();
         if (result == 0 && lbl_804D79F4) {
-            fn_80026414(lbl_8031CF80, 0x6000);
+            StoreSaveChecksum(lbl_8031CF80, 0x6000);
             fn_80025B28(mFileName, 0, 0x6000, lbl_8031CF80);
             mStep = 3;
         } else {
@@ -78,10 +78,10 @@ void MemoryCardStateSave::Update() {
         break;
     }
     case 3:
-        Finish(fn_80025B88());
+        Finish(WriteSaveFile());
         break;
     case 4:
-        if (fn_800260C8(1) != 0) {
+        if (ReportCardResult(1) != 0) {
             break;
         }
         fn_8002501C();

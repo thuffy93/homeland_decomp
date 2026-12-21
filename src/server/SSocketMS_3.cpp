@@ -4,7 +4,7 @@
 #include "game/SSocketMS.h"
 
 extern "C" {
-int fn_800214A8(int result);                     // result code -> error code
+int MasterResultToNetError(int result);                     // result code -> error code
 char* __copy(char* dst, const char* src, u32 n); // strncpy
 }
 
@@ -54,7 +54,7 @@ void WorldPublisher::OnRegistered(WorldPublisher* self, int result) {
     if (result == 0) {
         self->OnPublished();
     } else {
-        self->mSocket->OnError(fn_800214A8(result));
+        self->mSocket->OnError(MasterResultToNetError(result));
     }
 }
 

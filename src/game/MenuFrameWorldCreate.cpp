@@ -11,9 +11,9 @@ long labs(long x);
 void GXSetScissor(u32 left, u32 top, u32 width, u32 height);
 void GXSetScissorBoxOffset(s32 x, s32 y);
 // Draws a window background (Frame.cpp).
-void fn_8000AF08(int a, const Color& color, int style, const int* rect);
+void DrawWindowBack(int a, const Color& color, int style, const int* rect);
 // Text (Font.cpp).
-int fn_8002D72C(const char* text); // width
+int TextPixelWidth(const char* text); // width
 extern s16 lbl_804D7CDC;
 extern s16 lbl_804D7CE6;
 extern TextColor lbl_804D5C90;
@@ -147,7 +147,7 @@ static inline int LeftOf(const Frame* f) {
 void MenuFrameWorldCreate::Draw() {
     DrawWindow();
     SetTextSize(mFontSize + 4);
-    int width = fn_8002D72C(lbl_8017CCD0);
+    int width = TextPixelWidth(lbl_8017CCD0);
     SetColor(lbl_804D5C90);
     fn_8002DF28(mX + (mRight - mX) / 2 - width / 2, mY + 8, 0, lbl_8017CCD0);
     SetColor(lbl_804D5C8C);
@@ -227,11 +227,11 @@ void MenuFrameWorldCreate::DrawWindow() {
             rect[1] = rect[1] + t * (mY - rect[1]) / 3;
             rect[2] = rect[2] + t * (mRight - rect[2]) / 3;
             rect[3] = rect[3] + t * (mBottom + 35 - rect[3]) / 3;
-            fn_8000AF08(0, Color(0xFF, 0xF0, 0xD8, 0xFF), mStyle, rect);
+            DrawWindowBack(0, Color(0xFF, 0xF0, 0xD8, 0xFF), mStyle, rect);
             return;
         }
         WindowRect rect(mX, mY, mRight, mBottom + 35);
-        fn_8000AF08(0, Color(0xFF, 0xF0, 0xD8, 0xFF), mStyle, rect.v);
+        DrawWindowBack(0, Color(0xFF, 0xF0, 0xD8, 0xFF), mStyle, rect.v);
         if (mShowArrow) {
             s16 x = (rect.v[0] + rect.v[2]) / 2;
             s16 y = rect.v[3] + 4;

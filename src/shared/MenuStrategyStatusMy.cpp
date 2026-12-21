@@ -718,11 +718,11 @@ extern "C" void fn_3_6CF00(const MenuStrategyStatusMy* s, const MenuPoint& pos) 
 #define PF(p, T, off) (*(T*)((u8*)(p) + (off)))
 
 extern "C" {
-void fn_8001B68C(int value, char* out, int digits); // a number as text, padded (main.dol)
+void FormatNumberRight(int value, char* out, int digits); // a number as text, padded (main.dol)
 void fn_8001B56C(int value, char* out);            // a level as text (main.dol)
 int fn_8001B514(int value, char* out);             // a number as text: its length (main.dol)
-int fn_8002D72C(const char* text);                 // its width (main.dol)
-int fn_8002D8B0(int length);                       // the width of length digits (main.dol)
+int TextPixelWidth(const char* text);                 // its width (main.dol)
+int FullWidthCharsWidth(int length);                       // the width of length digits (main.dol)
 int sprintf(char* out, const char* format, ...);
 int fn_3_85644(CCreature* c);                      // how hurt (Creature_2.cpp)
 void fn_3_59D98(int x, int y, CCreature* c, int alpha, MenuFrame* frame); // an HP bar
@@ -758,19 +758,19 @@ extern "C" void fn_3_6CFD4(const MenuStrategyStatusMy* s, const MenuPoint& pos) 
     lbl_804D7CE6 = 2;
     char text[0x20];
     int v = s->mPlayer->GetForce();
-    fn_8001B68C(v & 0xFF, text, 3);
+    FormatNumberRight(v & 0xFF, text, 3);
     base->CompareStat(v, s->mPlayer->GetBaseForce());
-    fn_8002DF28(pos.x + 10 + fn_8002D72C("   Force:"), pos.y + 0x50, 0, text);
+    fn_8002DF28(pos.x + 10 + TextPixelWidth("   Force:"), pos.y + 0x50, 0, text);
     CheckText(text);
     v = s->mPlayer->GetAgility();
-    fn_8001B68C(v & 0xFF, text, 3);
+    FormatNumberRight(v & 0xFF, text, 3);
     base->CompareStat(v, s->mPlayer->GetBaseAgility());
-    fn_8002DF28(pos.x + 10 + fn_8002D72C(" Agility:"), pos.y + 0x64, 0, text);
+    fn_8002DF28(pos.x + 10 + TextPixelWidth(" Agility:"), pos.y + 0x64, 0, text);
     CheckText(text);
     v = s->mPlayer->GetMind();
-    fn_8001B68C(v & 0xFF, text, 3);
+    FormatNumberRight(v & 0xFF, text, 3);
     base->CompareStat(v, s->mPlayer->GetBaseMind());
-    fn_8002DF28(pos.x + 10 + fn_8002D72C("    Mind:"), pos.y + 0x78, 0, text);
+    fn_8002DF28(pos.x + 10 + TextPixelWidth("    Mind:"), pos.y + 0x78, 0, text);
     CheckText(text);
     base->SetColor(lbl_804D5C8C);
     fn_8002DF28(pos.x + 10, pos.y + 0x50, 0, "   Force:");
@@ -780,34 +780,34 @@ extern "C" void fn_3_6CFD4(const MenuStrategyStatusMy* s, const MenuPoint& pos) 
     fn_8002DF28(pos.x + 0xA0, pos.y + 0x50, 0, text);
     s16 before = s->mPlayer->GetAttack(1);
     base->SetCompareColor((s16)s->mPlayer->GetAttack(0), before);
-    fn_8001B68C((s16)s->mPlayer->GetAttack(0), text, 3);
-    fn_8002DF28(pos.x + 0xA0 + fn_8002D72C("  Attack:"), pos.y + 0x50, 0, text);
+    FormatNumberRight((s16)s->mPlayer->GetAttack(0), text, 3);
+    fn_8002DF28(pos.x + 0xA0 + TextPixelWidth("  Attack:"), pos.y + 0x50, 0, text);
     base->SetColor(lbl_804D5C8C);
     CheckText(text);
     strcpy(text, " Defense:");
-    fn_8001B68C((s16)s->mPlayer->GetDefense(), text + 9, 3);
+    FormatNumberRight((s16)s->mPlayer->GetDefense(), text + 9, 3);
     fn_8002DF28(pos.x + 0xA0, pos.y + 0x64, 0, text);
     CheckText(text);
     strcpy(text, STR_POWER1);
     char* number = text + 7;
-    fn_8001B68C(PF(s->mPlayer, s16, 0x334), number, 3);
+    FormatNumberRight(PF(s->mPlayer, s16, 0x334), number, 3);
     fn_8002DF28(pos.x + 0x1B, pos.y + 0x1E, 0, text);
     CheckText(text);
     strcpy(text, STR_POWER2);
-    fn_8001B68C(PF(s->mPlayer, s16, 0x338), number, 3);
+    FormatNumberRight(PF(s->mPlayer, s16, 0x338), number, 3);
     fn_8002DF28(pos.x + 0x1B, pos.y + 0x32, 0, text);
     CheckText(text);
     strcpy(text, STR_OF);
     int w = fn_8002DF28(pos.x + 0x8E, pos.y + 0x1E, 0, text);
     base->SetCompareColor(PF(s->mPlayer, s16, 0x336), PF(s->mPlayer, s16, 0xC));
-    fn_8001B68C(PF(s->mPlayer, s16, 0x336), text, 3);
+    FormatNumberRight(PF(s->mPlayer, s16, 0x336), text, 3);
     fn_8002DF28(pos.x + 0x8E + w, pos.y + 0x1E, 0, text);
     CheckText(text);
     base->SetColor(lbl_804D5C8C);
     strcpy(text, STR_OF);
     w = fn_8002DF28(pos.x + 0x8E, pos.y + 0x32, 0, text);
     base->SetCompareColor(PF(s->mPlayer, s16, 0x33A), PF(s->mPlayer, s16, 0x18));
-    fn_8001B68C(PF(s->mPlayer, s16, 0x33A), text, 3);
+    FormatNumberRight(PF(s->mPlayer, s16, 0x33A), text, 3);
     fn_8002DF28(pos.x + 0x8E + w, pos.y + 0x32, 0, text);
     CheckText(text);
 }
@@ -852,14 +852,14 @@ extern "C" void fn_3_6D5B4(const MenuStrategyStatusMy* s, const MenuPoint& pos) 
         u32 exp = p->mExp;
         left = NextLevelExp(p->unk2, p->mLevel) - exp;
     }
-    fn_8001B68C(left, text, 8);
-    fn_8002DF28(pos.x + 0x118 - fn_8002D72C(text), pos.y + 0x1E, 0, text);
+    FormatNumberRight(left, text, 8);
+    fn_8002DF28(pos.x + 0x118 - TextPixelWidth(text), pos.y + 0x1E, 0, text);
     CheckText(text);
     strcpy(text, STR_COMPLETION);
     fn_8002DF28(pos.x + 0x12, pos.y + 0x32, 0, text);
     fn_8001B600(PF(s->mPlayer, s16, 0x780), text, 6);
     strcpy(text + 6, "\x81\x93");
-    fn_8002DF28(pos.x + 0x118 - fn_8002D72C(text), pos.y + 0x32, 0, text);
+    fn_8002DF28(pos.x + 0x118 - TextPixelWidth(text), pos.y + 0x32, 0, text);
     CheckText(text);
     fn_3_6D830(s, MenuPoint(pos.x, pos.y + 0x50));
     if (lbl_3_bss_5B78D) {
@@ -950,12 +950,12 @@ extern "C" void fn_3_6DB3C(const MenuStrategyStatusMy* s, const MenuPoint& pos) 
     fn_8002DF28(pos.x + 10, pos.y, 0, text);
     CheckText(text);
     int length = fn_8001B514(PF(s->mPlayer, int, 0x340), text);
-    fn_8002DF28(pos.x + 0x118 - fn_8002D8B0(length) / 2, pos.y, 0, text);
+    fn_8002DF28(pos.x + 0x118 - FullWidthCharsWidth(length) / 2, pos.y, 0, text);
     CheckText(text);
     if (length < 3) {
         length = 3;
     }
-    fn_8002DF28(pos.x + 0x118 - fn_8002D8B0(length + 9) / 2, pos.y, 0, STR_EXP);
+    fn_8002DF28(pos.x + 0x118 - FullWidthCharsWidth(length + 9) / 2, pos.y, 0, STR_EXP);
 }
 
 // A party member's row: the name (dark red when badly hurt), the level

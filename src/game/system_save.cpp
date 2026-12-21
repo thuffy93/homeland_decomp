@@ -30,7 +30,7 @@ void fn_8001C0D4();
 void fn_8001C70C(mpsStream* s); // KtieEditor data
 void fn_8001C750(mpsStream* s);
 u32 fn_8001AC88(void* rng);
-s8 fn_800214EC();
+s8 LoginVersionByte();
 void fn_80028354();
 void fn_8002836C(char* name);
 // Reads size raw bytes (MemReader.cpp).
@@ -162,7 +162,7 @@ struct SaveBlock28 {
         m08 = 0;
         m0C = 0;
         m10 = 0;
-        m14 = fn_800214EC();
+        m14 = LoginVersionByte();
         m18 = 0;
         m1A = 0;
     }

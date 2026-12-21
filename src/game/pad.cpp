@@ -106,7 +106,7 @@ void fn_80021FB8(PlayerPad* pad);
 void fn_8002200C(PlayerPad* pad);
 void fn_8002205C();
 void fn_80022204(PADStatus* s);
-u32 fn_800225F0(u32 buttons, u32 prev);
+u32 ResolveOppositeDirections(u32 buttons, u32 prev);
 u32 fn_80022680(s8 x, s8 y);
 int fn_80022728(s8 x, s8 y);
 f32 fn_800227C8(s8 x, s8 y);
@@ -260,10 +260,10 @@ extern "C" void fn_80021C50(PadState* p) {
     u32 dirL = fn_80022680(p->mStatus.stickX, p->mStatus.stickY);
     u32 dirR = fn_80022680(p->mStatus.substickX, p->mStatus.substickY);
     if (p->mMode == 0 || p->mMode == 2) {
-        p->mButtons = fn_800225F0(p->mButtons, p->mPrev);
-        dirL = fn_800225F0(dirL, p->mPrev >> 16);
-        dirR = fn_800225F0(dirR, p->mPrev >> 20);
-        prev = fn_800225F0(p->mPrev, p->mButtons);
+        p->mButtons = ResolveOppositeDirections(p->mButtons, p->mPrev);
+        dirL = ResolveOppositeDirections(dirL, p->mPrev >> 16);
+        dirR = ResolveOppositeDirections(dirR, p->mPrev >> 20);
+        prev = ResolveOppositeDirections(p->mPrev, p->mButtons);
     }
     p->mButtons |= dirL << 16;
     p->mButtons |= dirR << 20;
@@ -417,7 +417,7 @@ extern "C" void fn_80022204(PADStatus* s) {
 }
 
 // Of two opposite directions held at once, keeps the newer one.
-extern "C" u32 fn_800225F0(u32 b, u32 prev) {
+extern "C" u32 ResolveOppositeDirections(u32 b, u32 prev) {
     if ((b & 0xA) == 0xA) {
         if (prev & 8) {
             b &= ~2;

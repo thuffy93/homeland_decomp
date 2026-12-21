@@ -57,7 +57,7 @@ void OSYieldThread(void);
 void* fn_80019178(CellArray* cells, int index); // ObjArray::Get
 int fn_800197F8(CellArray* cells, void* p);     // ObjArray's id of a cell
 void fn_8001878C(mpsStream* s, void* data, u32 size); // reads a block
-void fn_4_15764();
+void TrackJailCells();
 extern s32 lbl_804D6DA4; // the number of players
 extern s32 lbl_804D6D48; // the game kind
 extern const ZoneEntrySource lbl_4_rodata_26420; // the start zone: no players
@@ -154,7 +154,7 @@ void ZoneManagerInit() {
         sEntryPos[i].x = 0.0f;
         sEntryPos[i].y = 0.0f;
     }
-    fn_4_15764();
+    TrackJailCells();
 }
 
 void ZoneManagerTerm() {

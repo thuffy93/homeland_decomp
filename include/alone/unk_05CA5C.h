@@ -12,7 +12,6 @@
 #define fn_3_9E530 fn_2_34830
 #define fn_3_5B594 fn_2_771EC
 #define fn_3_9E56C fn_2_3486C
-#define fn_3_61568 fn_2_91D0C
 #define fn_3_74360 fn_2_9253C
 #define fn_3_80260 fn_2_9C118
 #define fn_3_93CB0 fn_2_29FA0

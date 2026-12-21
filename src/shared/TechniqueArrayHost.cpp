@@ -17,9 +17,8 @@
 #define fn_2_225F0 fn_4_E7390
 #define fn_2_226CC fn_4_E74A4
 #define fn_2_22760 fn_4_E7538
-#define fn_2_22838 fn_4_E76CC
 #define fn_2_22884 fn_4_E7718
-#define fn_2_22904 TechniquesBetweenLevels // stripped by the server link
+#define TechniquesLearnedBetween TechniquesBetweenLevels // stripped by the server link
 #define fn_2_229F8 fn_4_E7798
 #define fn_2_22A54 fn_4_E77C4
 #define fn_2_22ACC fn_4_E783C
@@ -212,7 +211,7 @@ void fn_4_E7648(TechniqueArray* a, SPlayer* owner) {
 #endif
 
 // Forgets the 19 techniques 0x9D-0xAF.
-void fn_2_22838(TechniqueArray* a) {
+void ForgetTechniques9DToAF(TechniqueArray* a) {
     u8 ids[0x13];
     for (int i = 0; i < 0x13; i++) {
         ids[i] = 0x9D + i;
@@ -247,7 +246,7 @@ int fn_2_22884(TechniqueArray* a, u8* out) {
 // The server link stripped this (nothing calls it there), and the server has
 // no SortTechniques/CompareTechniques, so the full-source build leaves it out.
 #if !(defined(MODULE_SERVER) && defined(LINK_ALL))
-int fn_2_22904(u8* out, int kind, u8 from, u8 to) {
+int TechniquesLearnedBetween(u8* out, int kind, u8 from, u8 to) {
     if (kind < 1 || kind > 0x26) {
         while (true) {
         }

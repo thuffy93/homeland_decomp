@@ -42,7 +42,7 @@ HudMarker* fn_3_18F54(HudMarker* m);                   // its constructor
 HudMarker* fn_3_19100(HudMarker* m, s16 flags);        // its destructor
 void fn_3_19160(HudMarker* m, class CCreature* c);     // over a creature (0: hidden)
 void fn_3_191C8(HudMarker* m, const struct Vec3* pos); // over a point
-void fn_3_19254(HudMarker* m);                         // hidden
+void HideHudMarker(HudMarker* m);                         // hidden
 }
 
 // The local player's HUD tracker (unk_039810.cpp): picks the creature or

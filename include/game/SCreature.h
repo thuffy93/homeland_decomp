@@ -1668,7 +1668,7 @@ public:
     /* 0x480 */ char mName[0xD]; // GetName (placeholder)
     /* 0x48D */ u8 m48D;
     /* 0x48E */ u8 unk48E[0x490 - 0x48E];
-    // The techniques it knows (ids[0x30] and a count at +0x30; fn_2_22838
+    // The techniques it knows (ids[0x30] and a count at +0x30; ForgetTechniques9DToAF
     // clears it, fn_2_2255C sets it; STechniqueList in STechniqueFeatAbsorb).
     /* 0x490 */ u8 m490[0x4C4 - 0x490];
     /* 0x4C4 */ int m4C4;

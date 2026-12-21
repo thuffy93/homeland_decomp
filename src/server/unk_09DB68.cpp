@@ -16,11 +16,11 @@ static const u32 sRodataHead6[2] = {6, 0};
 
 extern "C" {
 void fn_4_A5CDC(const Vec2* pos, ScreenPos* out); // a map point on the screen (unk_0A4860)
-int fn_4_9948(Balloon* b);                        // its line count (the server's Balloon)
-u16 fn_4_969C(f32* x, f32* y, u8* visible);       // keeps a point on the screen
-void fn_4_83DC(int x, int y, u32 width, u32 height, u8 tail, const TextColor* color, int tabW, int tabH,
+int BalloonLinesInUse(Balloon* b);                        // its line count (the server's Balloon)
+u16 ClampBalloonToScreen(f32* x, f32* y, u8* visible);       // keeps a point on the screen
+void DrawBalloonFrame(int x, int y, u32 width, u32 height, u8 tail, const TextColor* color, int tabW, int tabH,
                int tailX);                        // draws the box
-int fn_8002D72C(const char* text);                // a text's width
+int TextPixelWidth(const char* text);                // a text's width
 void fn_8002FF78(void);
 void fn_8002F36C(void);
 void fn_8002F108(void);
@@ -87,7 +87,7 @@ void DrawMapBalloon(Balloon* b, const Vec2* pos, SCreature* owner) {
     GXSetTevOp(0, 0);
     GXSetAlphaCompare(7, 0, 0, 7, 0);
     fn_8002F36C();
-    int lines = fn_4_9948(b);
+    int lines = BalloonLinesInUse(b);
     int logs = 0;
     for (int i = 0; i < 3; i++) {
         if (b->mLog[i][0]) {
@@ -120,7 +120,7 @@ void DrawMapBalloon(Balloon* b, const Vec2* pos, SCreature* owner) {
         if (!b->mLines[line][0]) {
             break;
         }
-        int w = fn_8002D72C(b->mLines[line]);
+        int w = TextPixelWidth(b->mLines[line]);
         if (width < w) {
             width = w;
         }
@@ -129,7 +129,7 @@ void DrawMapBalloon(Balloon* b, const Vec2* pos, SCreature* owner) {
     for (int i = 0; i < 3; i++) {
         char* l = b->mLog[i];
         if (l[0]) {
-            int w = fn_8002D72C(l);
+            int w = TextPixelWidth(l);
             if (width < w) {
                 width = w;
             }
@@ -139,7 +139,7 @@ void DrawMapBalloon(Balloon* b, const Vec2* pos, SCreature* owner) {
     u8 visible;
     f32 sx = at.x;
     f32 sy = at.y;
-    fn_4_969C(&sx, &sy, &visible);
+    ClampBalloonToScreen(&sx, &sy, &visible);
     int lineH = rows + 2;
     f32 bx = (f32)at.x - (f32)(rows * 2);
     f32 by = (f32)at.y - (f32)(lineH * 3);
@@ -151,7 +151,7 @@ void DrawMapBalloon(Balloon* b, const Vec2* pos, SCreature* owner) {
     }
     f32 boxWidth = boxW + 16;
     f32 boxHeight = (line + logCount) * lineH + 16;
-    u16 edges = fn_4_969C(&bx, &by, &visible);
+    u16 edges = ClampBalloonToScreen(&bx, &by, &visible);
     f32 left = bx;
     f32 top = by;
     if (b->unk104 || logCount != 0) {
@@ -185,7 +185,7 @@ void DrawMapBalloon(Balloon* b, const Vec2* pos, SCreature* owner) {
         }
         u32 boxH = boxHeight;
         u32 boxWW = boxWidth;
-        fn_4_83DC((int)(left - 8.0f), (int)(top - 8.0f), boxWW, boxH, 0, &color, 0, 0, tailX);
+        DrawBalloonFrame((int)(left - 8.0f), (int)(top - 8.0f), boxWW, boxH, 0, &color, 0, 0, tailX);
     }
     fn_8002FFD4();
     GXSetChanMatColor(4, lbl_804D5C8C);

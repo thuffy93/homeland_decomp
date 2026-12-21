@@ -4,7 +4,7 @@
 #include "game/WorldWithdrawer.h"
 
 extern "C" {
-int fn_800214A8(int result); // result code -> error code
+int MasterResultToNetError(int result); // result code -> error code
 }
 
 WorldWithdrawer::WorldWithdrawer(SSocketMS* socket, ISocketMS* ms) {
@@ -48,7 +48,7 @@ void WorldWithdrawer::OnWithdrawn(WorldWithdrawer* self, int result) {
     if (result == 0) {
         self->OnDone();
     } else {
-        self->mSocket->OnError(fn_800214A8(result));
+        self->mSocket->OnError(MasterResultToNetError(result));
     }
 }
 

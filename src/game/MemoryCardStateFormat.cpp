@@ -17,7 +17,7 @@ void fn_8000D984(int a, int b);
 MenuStack* fn_80015538(int player);
 // memory_card.cpp: the card driver.
 void fn_80025DF0(void); // starts formatting
-int fn_80025DFC(void);  // -1 while busy, else the result
+int FormatMemoryCard(void);  // -1 while busy, else the result
 }
 
 // A MenuPoint built at run time.
@@ -54,7 +54,7 @@ void MemoryCardStateFormat::Update() {
     case 3:
         break;
     case 4: {
-        int result = fn_80025DFC();
+        int result = FormatMemoryCard();
         if (result != -1) {
             mStep = 5;
             ShowResult(result);

@@ -4,4 +4,3 @@
 #define fn_3_19100 fn_2_1A62C
 #define fn_3_19160 fn_2_1A68C
 #define fn_3_191C8 fn_2_1A6F4
-#define fn_3_19254 fn_2_1A780

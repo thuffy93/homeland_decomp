@@ -67,14 +67,14 @@ extern s32 lbl_804D6DA4; // nonzero: two players
 extern s8 lbl_804D78C3;  // set while nothing is loading
 
 #ifdef MODULE_SERVER
-extern "C" void fn_4_12E54(void* p, int a, void* b);
+extern "C" void SetScriptedView(void* p, int a, void* b);
 extern "C" void LoadScript__5SZoneFPUc(SZone* zone, void* data);
-#define ZoneReadName fn_4_12E54
+#define ZoneReadName SetScriptedView
 #define ZoneReadFile1 LoadScript__5SZoneFPUc
 #else
-extern "C" void fn_2_18E2C(void* p, int a, void* b);
+extern "C" void SetScriptedView(void* p, int a, void* b);
 extern "C" void LoadScript__5SZoneFPUc(SZone* zone, void* data);
-#define ZoneReadName fn_2_18E2C
+#define ZoneReadName SetScriptedView
 #define ZoneReadFile1 LoadScript__5SZoneFPUc
 #endif
 

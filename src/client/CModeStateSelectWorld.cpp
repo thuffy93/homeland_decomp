@@ -178,15 +178,15 @@ static Point sListPos = Point(10, 0x19);
 static Point sCommentPos = Point(10, 0x186);
 
 extern "C" {
-void fn_3_5F114(void* user, const WorldFilter* filter);
-void fn_3_5F1F4(void* user);
-void fn_3_5F20C(void* ctx, const WorldList* list);
+void OnWorldFilterApplied(void* user, const WorldFilter* filter);
+void OnWorldFilterLeft(void* user);
+void OnWorldListArrived(void* ctx, const WorldList* list);
 void fn_3_5F388();
 void fn_3_5F3B4();
-void fn_3_5F418(int result);
-void fn_3_5F514(CModeStateSelectWorld* state, int sel);
+void OnWorldPasswordEntered(int result);
+void OnWorldChosen(CModeStateSelectWorld* state, int sel);
 void fn_3_5F57C(CModeStateSelectWorld* state);
-void fn_3_5F588(CModeStateSelectWorld* state);
+void OpenWorldList(CModeStateSelectWorld* state);
 void fn_3_5F810();
 }
 
@@ -237,25 +237,25 @@ int CModeStateSelectWorld::GetStatus() {
 }
 
 void CModeStateSelectWorld::OpenFilter() {
-    new MenuWorldFilter(this, fn_80015538(0), fn_3_5F114, fn_3_5F1F4, &lbl_8017CC88);
+    new MenuWorldFilter(this, fn_80015538(0), OnWorldFilterApplied, OnWorldFilterLeft, &lbl_8017CC88);
     mState = 4;
 }
 
 // The filter is applied: ask for its worlds.
-extern "C" void fn_3_5F114(void* user, const WorldFilter* filter) {
+extern "C" void OnWorldFilterApplied(void* user, const WorldFilter* filter) {
     WorldFilter f = *filter;
     lbl_8017CC88 = *filter;
-    sCurrent->mQuery.Request(user, (void (*)(void*, WorldList*))fn_3_5F20C, &f);
+    sCurrent->mQuery.Request(user, (void (*)(void*, WorldList*))OnWorldListArrived, &f);
     sCurrent->mState = 4;
 }
 
 // The filter is left: back.
-extern "C" void fn_3_5F1F4(void* user) {
+extern "C" void OnWorldFilterLeft(void* user) {
     sCurrent->mState = 6;
 }
 
 // The world list arrived.
-extern "C" void fn_3_5F20C(void* ctx, const WorldList* list) {
+extern "C" void OnWorldListArrived(void* ctx, const WorldList* list) {
     if (list->mResult == 0) {
         if (list->mCount <= 0) {
             fn_8000D6F4(lbl_3_rodata_26ED4, 3, sCurrent, fn_3_5F3B4);
@@ -280,7 +280,7 @@ extern "C" void fn_3_5F20C(void* ctx, const WorldList* list) {
 }
 
 extern "C" void fn_3_5F388() {
-    fn_3_5F588(sCurrent);
+    OpenWorldList(sCurrent);
 }
 
 extern "C" void fn_3_5F3B4() {
@@ -295,7 +295,7 @@ void CModeStateSelectWorld::UpdatePassword() {
 }
 
 // The password was entered (3: cancelled).
-extern "C" void fn_3_5F418(int result) {
+extern "C" void OnWorldPasswordEntered(int result) {
     if (result == 3) {
         sCurrent->mState = 4;
         fn_8001BF98(0);
@@ -303,7 +303,7 @@ extern "C" void fn_3_5F418(int result) {
         const char* entered = fn_8001C28C();
         strcpy(sList.mWorlds[sSelected].mPassword, entered);
         fn_80015854(fn_80015538(0));
-        fn_3_5F514(sCurrent, sSelected);
+        OnWorldChosen(sCurrent, sSelected);
         fn_8001BF98(0);
     }
     if (sCurrent->mPassword) {
@@ -317,7 +317,7 @@ extern "C" void fn_3_5F418(int result) {
 }
 
 // A world is chosen.
-extern "C" void fn_3_5F514(CModeStateSelectWorld* state, int sel) {
+extern "C" void OnWorldChosen(CModeStateSelectWorld* state, int sel) {
     if (state->mComment) {
         CloseFrame(state->mComment);
         state->mComment = 0;
@@ -335,7 +335,7 @@ extern "C" void fn_3_5F57C(CModeStateSelectWorld* state) {
 }
 
 // Opens the world list.
-extern "C" void fn_3_5F588(CModeStateSelectWorld* state) {
+extern "C" void OpenWorldList(CModeStateSelectWorld* state) {
     sDesc.mGrid.mCount = sList.mCount;
     new MenuSwitchScroll((const MenuPoint&)sListPos, state, fn_80015538(0), &sDesc, 0, 0, 40.0f);
     state->mComment = new FrameText(sCommentPos.x, sCommentPos.y, 0x26C, 0x3C, sEmpty);
@@ -351,7 +351,7 @@ static int ChooseWorld(MenuSwitch* menu, void* user, int sel) {
     }
     sSelected = sel;
     if (sList.mWorlds[sel].mPassword[0]) {
-        fn_8001BCF4(8, 0, 0, fn_3_5F418, 0, 0, -1, 3);
+        fn_8001BCF4(8, 0, 0, OnWorldPasswordEntered, 0, 0, -1, 3);
         lbl_804D58A8 = 0x108;
         lbl_804D58AA = 0xF2;
         lbl_804D7639 = 1;
@@ -360,7 +360,7 @@ static int ChooseWorld(MenuSwitch* menu, void* user, int sel) {
         state->mState = 1;
         return 0;
     }
-    fn_3_5F514(state, sel);
+    OnWorldChosen(state, sel);
     return 1;
 }
 

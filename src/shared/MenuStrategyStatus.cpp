@@ -7,7 +7,7 @@
 
 extern "C" {
 int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
-int fn_8002D72C(const char* text); // text width (main.dol)
+int TextPixelWidth(const char* text); // text width (main.dol)
 void GXSetChanMatColor(int chan, TextColor color);
 void fn_8002F36C();
 void fn_8002FFD4();
@@ -58,7 +58,7 @@ void MenuStrategyStatus::DrawLabel(const char* text, const MenuPoint& pos) {
     static Color sBox(0, 0, 0x40, 0x80);
     lbl_804D7CDC = 0x140;
     lbl_804D7CE6 = 2;
-    int width = fn_8002D72C(text);
+    int width = TextPixelWidth(text);
     fn_8002F36C();
     fn_8002F674(pos.x, pos.y, 0, width, 0x14, 8, &sBox);
     fn_8002FFD4();

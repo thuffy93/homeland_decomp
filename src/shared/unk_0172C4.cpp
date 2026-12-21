@@ -166,7 +166,7 @@ extern "C" void fn_3_1758C(CameraFollow* f) {
 #endif
 
 // Uses a model's camera (one whose camera node is of kind 2).
-extern "C" void fn_3_1761C(CameraFollow* f, ModelSkeleton* model) {
+extern "C" void UseModelCamera(CameraFollow* f, ModelSkeleton* model) {
     if (!model) {
         return;
     }
@@ -272,7 +272,7 @@ static inline void SetSafePitch(f32& out, f32 pitch) {
 }
 
 // A scripted view (or the default one) that the camera keeps.
-extern "C" void fn_3_17900(CameraFollow* f, u8 mode, const Vec3* view) {
+extern "C" void SetScriptedView(CameraFollow* f, u8 mode, const Vec3* view) {
     f32 fov;
     f32 distance;
     f32 pitch;
@@ -357,7 +357,7 @@ void CameraFollow::Hold() {
 }
 
 // A fixed view: the eye and the target.
-extern "C" void fn_3_17C84(CameraFollow* f, f32 fov, const Vec3* eye, const Vec3* target) {
+extern "C" void SetFixedView(CameraFollow* f, f32 fov, const Vec3* eye, const Vec3* target) {
     f->Hold();
     fn_3_178B4(f, fov);
     f->mCur.mFocus = *eye;

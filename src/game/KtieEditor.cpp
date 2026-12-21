@@ -9,7 +9,7 @@
 // passed a named u16 local (IsSentenceEnd in fn_8001C5B0 and fn_8001E178).
 // Dead ends: the KPadPressed/KPadRepeat pad address (base + port * 0x28)
 // colours its two registers the other way round in fn_8001CCF4, fn_8001D22C
-// and fn_8001D470 (typed KPad indexing and a pad-pointer parameter change
+// and UpdateKtieReelInput (typed KPad indexing and a pad-pointer parameter change
 // nothing). fn_8001C8E0/fn_800200D4 merge the 0xFD/0xFE checks into a range
 // that the original keeps as two compares (a u32 helper doesn't help there).
 // fn_8001EB9C: the original keeps &t.e[0].v in a saved register (frame 112,
@@ -74,13 +74,13 @@ extern "C" {
 // prototypes of the m2c drafts
 void fn_8001BCF0();
 void fn_8001C1D4();
-u16 fn_8001C37C(u16 arg0, u16 arg1);
-void fn_8001F4D4(void* ctx);
+u16 ApplyKanaMark(u16 arg0, u16 arg1);
+void DrawKtieWordCursor(void* ctx);
 void fn_800202E0();
 s32 fn_80021F5C(u8 *);
-s32 fn_8002D59C(s16, s16, s32, u16);
-s32 fn_8002D9D8(s16, s16, s32, const char*);
-s32 fn_8002E0D4(s32);
+s32 DrawCharCode(s16, s16, s32, u16);
+s32 PutFontText(s16, s16, s32, const char*);
+s32 SetFontBlendMode(s32);
 s32 fn_8002F36C();
 struct KGXColor;
 s32 fn_8002F5A4(s16 x, s16 y, s32 z, s32 w, s32 h, const KGXColor* color); // a filled box
@@ -99,8 +99,8 @@ void fn_8001C254(void);
 const char* fn_8001C28C(void);
 void fn_8001C2A8(u16* c);
 void fn_8001C2DC(u16* c, int n);
-s32 fn_8001C40C(u16 c);
-u16 fn_8001C478(u16 c);
+s32 KanaFormCount(u16 c);
+u16 KanaMarkOf(u16 c);
 u8 fn_8001C508(u8* s);
 u8 fn_8001C54C(void);
 u8 fn_8001C574(u8* s);
@@ -109,13 +109,13 @@ void fn_8001C794(void);
 void fn_8001C840(u8* text);
 void fn_8001C8E0(u16* s);
 u16* fn_8001C9F4(u16* p, u8* out);
-void fn_8001CA6C(u16 c, u16 n);
+void AddKtieCharScore(u16 c, u16 n);
 void fn_8001CAD8(void);
 void fn_8001CB2C(void* ctx);
 void fn_8001CC48(void* ctx);
 void fn_8001CCF4(void* ctx);
 void fn_8001D22C(void* ctx);
-void fn_8001D470(void* ctx);
+void UpdateKtieReelInput(void* ctx);
 void fn_8001D998(void* ctx);
 u8 fn_8001DA78(void* ctx, u16 c);
 void fn_8001DB24(void* ctx, u16 c, u8 flag);
@@ -142,7 +142,7 @@ void fn_8001E61C(void);
 void fn_8001E628(void* ctx);
 int fn_8001E634(KtieEditor* ed);
 void fn_8001E708(void* ctx);
-void fn_8001E83C(void* ctx);
+void DrawKtieFrame(void* ctx);
 void fn_8001EB9C(void* ctx);
 void fn_8001EDC8(void* ctx);
 s16 fn_8001EEBC(void* ctx);
@@ -150,12 +150,12 @@ s16 fn_8001EED0(void* ctx);
 void fn_8001EEE4(void* ctx, s16* x, s16* y);
 void fn_8001EF98(void* ctx, s16* x, s16* y);
 void fn_8001F010(void* ctx, s16* x, s16* y);
-void fn_8001F158(void* ctx);
-void fn_8001F310(void* ctx);
-void fn_8001F6AC(void* ctx);
-void fn_8001F8D0(void* ctx);
-void fn_8001FA4C(void* ctx);
-void fn_8001FB54(void* ctx);
+void DrawKtieReelCells(void* ctx);
+void DrawKtieWordRows(void* ctx);
+void DrawKtieColumnBacks(void* ctx);
+void DrawKtieReelChars(void* ctx);
+void DrawKtieReelWords(void* ctx);
+void DrawKtieColumnChars(void* ctx);
 void fn_8001FC88(void* ctx, s16* x, s16* y);
 void fn_8001FD24(void* ctx, s16* x, s16* y);
 void fn_8001FDFC(void* ctx, u16 c);
@@ -171,7 +171,7 @@ void fn_80022D50(u8* pad);
 void fn_80022D90(u8* pad);
 u8 fn_80022DE0(u8* pad);
 void fn_80029D18(int sound);
-int fn_8002D8B0(int n);
+int FullWidthCharsWidth(int n);
 void fn_8002F108(void);
 void fn_8002FBA4(int a, Color color);
 void fn_8002FC08(int a);
@@ -736,7 +736,7 @@ void fn_8001C2DC(u16* c, int n) {
     }
 }
 // Katakana to hiragana (SJIS); other characters are returned as they are.
-int fn_8001C32C(int c) {
+int KatakanaToHiragana(int c) {
     if ((u16)c >= 0x8340 && (u16)c <= 0x837E) {
         return c - 0xA1;
     }
@@ -751,7 +751,7 @@ int fn_8001C32C(int c) {
 // A character with a mark applied (0x814A dakuten, 0x814B handakuten,
 // 0x81A0 the plain form): the matching member of its group in the form
 // table; the character itself if it has no such form.
-u16 fn_8001C37C(u16 c, u16 mark) {
+u16 ApplyKanaMark(u16 c, u16 mark) {
     u16* p;
     u16* group = 0;
     for (p = lbl_804D9458; *p != 0x8140; p++) {
@@ -773,7 +773,7 @@ u16 fn_8001C37C(u16 c, u16 mark) {
 }
 // The number of forms of a character: its group in the form table (groups
 // start with 0xFFFF, the table ends with 0x8140) less one; 1 if it has none.
-s32 fn_8001C40C(u16 c) {
+s32 KanaFormCount(u16 c) {
     u16* p;
     u16* group = 0;
     for (p = lbl_804D9458; *p != 0x8140; p++) {
@@ -793,7 +793,7 @@ s32 fn_8001C40C(u16 c) {
 }
 // The mark a character carries (its position in its group of the form
 // table): 0x81A0 plain, 0x814A dakuten, 0x814B handakuten.
-u16 fn_8001C478(u16 c) {
+u16 KanaMarkOf(u16 c) {
     u16* p;
     int k = 0;
     for (p = lbl_804D9458; *p != 0x8140; k++, p++) {
@@ -988,7 +988,7 @@ struct KScore {
 
 // Adds n to c's score (taking the first free entry if it has none; the
 // score saturates at 0xFFFF).
-void fn_8001CA6C(u16 c, u16 n) {
+void AddKtieCharScore(u16 c, u16 n) {
     KScore* scores = (KScore*)lbl_80309B70;
     for (int i = 0; i < 0x96; i++) {
         u16 v = scores[i].c;
@@ -1044,7 +1044,7 @@ void fn_8001CB2C(void* ctx) {
         if (!KLayerType4to8(lbl_804605AC[0].mType)) {
             fn_80021EEC(2, lbl_804D58B4);
             if (lbl_804D7638) {
-                fn_8001D470(ctx);
+                UpdateKtieReelInput(ctx);
             } else {
                 fn_8001CCF4(ctx);
             }
@@ -1205,7 +1205,7 @@ void fn_8001CCF4(void* ctx) {
     } else if (KPadPressed(10)) {
         fn_8001C1D4();
         if (lbl_804D7644 == 0) {
-            if (lbl_804D7636 == 0 || fn_8001C40C(lbl_80304B4C[lbl_804D7636 - 1]) < 2) {
+            if (lbl_804D7636 == 0 || KanaFormCount(lbl_80304B4C[lbl_804D7636 - 1]) < 2) {
                 fn_800202E0();
             } else {
                 fn_8001DE58(ctx);
@@ -1290,7 +1290,7 @@ void fn_8001D22C(void* ctx) {
 // The input while a reel is open: A picks the character, the other buttons
 // close the reel, delete or change the character's form, and the D-pad picks
 // the character (up/down, wrapping) and its alternative (left/right).
-void fn_8001D470(void* ctx) {
+void UpdateKtieReelInput(void* ctx) {
     s8 index0 = lbl_804D7634;
     s8 alt0 = lbl_804D7635;
     if (KPadPressed(8) && lbl_804D7644 == 0) {
@@ -1345,8 +1345,8 @@ void fn_8001D470(void* ctx) {
         fn_8001C1D4();
         if (((KtieEditor*)ctx)->GetReelWidth() == 1) {
             if (lbl_804D7635 < 0) {
-                lbl_804D7635 = fn_8001C40C(((KtieEditor*)ctx)->GetChar(gKtieCol, gKtieRow, lbl_804D7634)) - 1;
-            } else if (lbl_804D7635 >= fn_8001C40C(((KtieEditor*)ctx)->GetChar(gKtieCol, gKtieRow, lbl_804D7634))) {
+                lbl_804D7635 = KanaFormCount(((KtieEditor*)ctx)->GetChar(gKtieCol, gKtieRow, lbl_804D7634)) - 1;
+            } else if (lbl_804D7635 >= KanaFormCount(((KtieEditor*)ctx)->GetChar(gKtieCol, gKtieRow, lbl_804D7634))) {
                 lbl_804D7635 = 0;
             }
         } else {
@@ -1358,8 +1358,8 @@ void fn_8001D470(void* ctx) {
         }
     }
     if (lbl_804D7634 != index0) {
-        if (lbl_804D7635 >= fn_8001C40C(((KtieEditor*)ctx)->GetChar(gKtieCol, gKtieRow, lbl_804D7634))) {
-            lbl_804D7635 = fn_8001C40C(((KtieEditor*)ctx)->GetChar(gKtieCol, gKtieRow, lbl_804D7634)) - 1;
+        if (lbl_804D7635 >= KanaFormCount(((KtieEditor*)ctx)->GetChar(gKtieCol, gKtieRow, lbl_804D7634))) {
+            lbl_804D7635 = KanaFormCount(((KtieEditor*)ctx)->GetChar(gKtieCol, gKtieRow, lbl_804D7634)) - 1;
         }
         lbl_804D7644 = 3;
         fn_80029D18(4);
@@ -1394,7 +1394,7 @@ u8 fn_8001DA78(void* ctx, u16 c) {
             }
         }
         u16* buf = lbl_80304B4C - 1;
-        buf[lbl_804D7636] = fn_8001C37C(buf[lbl_804D7636], c);
+        buf[lbl_804D7636] = ApplyKanaMark(buf[lbl_804D7636], c);
     } else {
         if (lbl_804D7636 >= lbl_804D7630) {
             return 0;
@@ -1488,9 +1488,9 @@ void fn_8001DE04(void* ctx) {
     }
 }
 void fn_8001DE58(void* ctx) {
-    if (fn_8001C40C(fn_8001DEEC(ctx)) > 1) {
+    if (KanaFormCount(fn_8001DEEC(ctx)) > 1) {
         fn_8001C2A8(&lbl_80304B4C[lbl_804D7636 - 1]);
-        u16 m = fn_8001C478(lbl_80304B4C[lbl_804D7636 - 1]);
+        u16 m = KanaMarkOf(lbl_80304B4C[lbl_804D7636 - 1]);
         fn_8001FDFC(ctx, m);
         if (lbl_804D58B3) {
             fn_8001E4C0(ctx);
@@ -1538,7 +1538,7 @@ void fn_8001DFDC(void* ctx) {
             if (lbl_804D7634 >= fn_8001E634(ed)) {
                 lbl_804D7634 = fn_8001E634(ed) - 1;
             }
-            int n = fn_8001C40C(ed->GetChar(gKtieCol, gKtieRow, lbl_804D7634));
+            int n = KanaFormCount(ed->GetChar(gKtieCol, gKtieRow, lbl_804D7634));
             if (ed->GetReelWidth() == 1) {
                 if (lbl_804D7635 >= n) {
                     lbl_804D7635 = n - 1;
@@ -1616,7 +1616,7 @@ void fn_8001E218(void* ctx, u16* text) {
         }
         u32 wlen = (u32)strlen(lbl_80309DC8) >> 1;
         if (last == 0) {
-            fn_8001CA6C(*(u16*)lbl_80309DC8, 50);
+            AddKtieCharScore(*(u16*)lbl_80309DC8, 50);
             continue;
         }
         for (int i = 0, io = 0; i < (int)(wlen - 1); i++, io += 2) {
@@ -1631,14 +1631,14 @@ void fn_8001E218(void* ctx, u16* text) {
                     }
                     matched++;
                     if (i == j && len == i + 1) {
-                        fn_8001CA6C(next, 50);
+                        AddKtieCharScore(next, 50);
                     }
                 }
                 if (matched > 5) {
                     while (true) {
                     }
                 }
-                fn_8001CA6C(next, lbl_800F8310[matched]);
+                AddKtieCharScore(next, lbl_800F8310[matched]);
             }
         }
     }
@@ -1724,7 +1724,7 @@ u16 KtieEditor::ComposeChar(s8 col, s8 row, s8 index) {
     u16 c = GetChar(col, row, index);
     if ((u32)c == 0x814A || (u32)c == 0x814B || (u32)c == 0x81A0) {
         if (lbl_804D7636 > 0) {
-            return fn_8001C37C(lbl_80304B4C[lbl_804D7636 - 1], c);
+            return ApplyKanaMark(lbl_80304B4C[lbl_804D7636 - 1], c);
         }
         while (true) {
         }
@@ -1738,7 +1738,7 @@ void ComposeChar__10KtieEditorFScScSc(KEd *this, s8 arg0, s8 arg1, s8 arg2) {
     temp_r3 = this->vtable0->unkC();
     if ((temp_r3 == -0x7EB6U) || (temp_r3 == -0x7EB5U) || (temp_r3 == -0x7E60U)) {
         if ((s16) lbl_804D7636 > 0) {
-            fn_8001C37C((lbl_80304B4C + (lbl_804D7636 * 2))->unk-2);
+            ApplyKanaMark((lbl_80304B4C + (lbl_804D7636 * 2))->unk-2);
             return;
         }
 loop_5:
@@ -1752,32 +1752,32 @@ void fn_8001E708(void* ctx) {
     fn_8002FBA4(4, Color(0xFF, 0xFF, 0xFF, 0xFF));
     lbl_804D7CDC = 0x180;
     lbl_804D7CE6 = 2;
-    fn_8001E83C(ctx);
+    DrawKtieFrame(ctx);
     if (!lbl_804D7638) {
-        fn_8001F6AC(ctx);
+        DrawKtieColumnBacks(ctx);
     }
     if (!lbl_804D7638) {
         fn_8001EDC8(ctx);
     }
     fn_8001EB9C(ctx);
     if (!lbl_804D7638) {
-        fn_8001FB54(ctx);
+        DrawKtieColumnChars(ctx);
     }
     fn_8002F108();
     fn_8002FBA4(4, Color(0xFF, 0xFF, 0xFF, 0xFF));
     if (lbl_804D7638) {
         if (((KtieEditor*)ctx)->GetReelWidth() == 1) {
-            fn_8001F158(ctx);
-            fn_8001F8D0(ctx);
+            DrawKtieReelCells(ctx);
+            DrawKtieReelChars(ctx);
         } else {
-            fn_8001F310(ctx);
-            fn_8001FA4C(ctx);
+            DrawKtieWordRows(ctx);
+            DrawKtieReelWords(ctx);
         }
     }
 }
 // Draws the editor's frame: the face, sides and corner boxes in the current
 // mode's colours, then the top and bottom strips.
-void fn_8001E83C(void* ctx) {
+void DrawKtieFrame(void* ctx) {
     u32 face[4];
     u32 side[4];
     u32 corner[4];
@@ -1923,7 +1923,7 @@ void fn_8001F010(void* ctx, s16* x, s16* y) {
     }
 }
 // Draws the cursor mark over the selected reel.
-void fn_8001F044(void* ctx) {
+void DrawKtieReelCursor(void* ctx) {
     KTexRect uv = {0.75f, 0.8125f, 0.875f, 0.9375f};
     s16 x;
     s16 y;
@@ -1940,7 +1940,7 @@ void fn_8001F044(void* ctx) {
 }
 // Draws the selected reel's cells (the first one highlighted), then the
 // cells of the selected character's alternatives, then the cursor.
-void fn_8001F158(void* ctx) {
+void DrawKtieReelCells(void* ctx) {
     int n = fn_8001E634((KtieEditor*)ctx);
     fn_8002F108();
     fn_8002FBA4(4, sTextColor);
@@ -1961,7 +1961,7 @@ void fn_8001F158(void* ctx) {
         fn_8002FC3C(&uv, x, top, x + 0x20, top + 0x20, 0);
     }
     fn_8002FC38();
-    n = fn_8001C40C(((KtieEditor*)ctx)->GetChar(gKtieCol, gKtieRow, lbl_804D7634));
+    n = KanaFormCount(((KtieEditor*)ctx)->GetChar(gKtieCol, gKtieRow, lbl_804D7634));
     if (n > 1) {
         uv.v0 = 0.25f;
         uv.v1 = 0.375f;
@@ -1974,14 +1974,14 @@ void fn_8001F158(void* ctx) {
         }
         fn_8002FC38();
     }
-    fn_8001F044(ctx);
+    DrawKtieReelCursor(ctx);
 }
 // Draws the word list's rows: each a left cap, a middle stretched to the
 // reel width and a right cap (the first row highlighted), then the words.
-void fn_8001F310(void* ctx) {
+void DrawKtieWordRows(void* ctx) {
     const KTexRect* rects = (const KTexRect*)((u8*)&lbl_800E2888 + 0x60);
     int n = fn_8001E634((KtieEditor*)ctx);
-    int width = fn_8002D8B0(((KtieEditor*)ctx)->GetReelWidth());
+    int width = FullWidthCharsWidth(((KtieEditor*)ctx)->GetReelWidth());
     KTexRect left = rects[0];
     KTexRect mid = rects[1];
     KTexRect right = rects[2];
@@ -2002,15 +2002,15 @@ void fn_8001F310(void* ctx) {
         y += 0x18;
     }
     fn_8002FC38();
-    fn_8001F4D4(ctx);
+    DrawKtieWordCursor(ctx);
 }
 // Draws the frame over the selected word (left cap, middle, right cap).
-void fn_8001F4D4(void* ctx) {
+void DrawKtieWordCursor(void* ctx) {
     const KTexRect* rects = (const KTexRect*)((u8*)&lbl_800E2888 + 0x90);
     KTexRect left = rects[0];
     KTexRect mid = rects[1];
     KTexRect right = rects[2];
-    int width = fn_8002D8B0(((KtieEditor*)ctx)->GetReelWidth());
+    int width = FullWidthCharsWidth(((KtieEditor*)ctx)->GetReelWidth());
     s16 x;
     s16 y;
     fn_8001FD24(ctx, &x, &y);
@@ -2028,7 +2028,7 @@ void fn_8001F4D4(void* ctx) {
 }
 // Draws the backgrounds of the history column (beside the selected row while
 // it has the cursor) and of the frequency column, one cell per word.
-void fn_8001F6AC(void* ctx) {
+void DrawKtieColumnBacks(void* ctx) {
     fn_8002F108();
     fn_8002FBA4(4, sTextColor);
     s16 x = lbl_804D58A8;
@@ -2091,10 +2091,10 @@ void fn_8001F6AC(void* ctx) {
 }
 // Draws the selected reel's characters, then the selected character's
 // alternatives to its right.
-void fn_8001F8D0(void* ctx) {
+void DrawKtieReelChars(void* ctx) {
     int n = fn_8001E634((KtieEditor*)ctx);
     fn_8002FFD4();
-    fn_8002E0D4(1);
+    SetFontBlendMode(1);
     KGXColor black = (const KGXColor&)Color(0, 0, 0, 0xFF);
     GXSetChanMatColor(4, black);
     s16 x;
@@ -2104,22 +2104,22 @@ void fn_8001F8D0(void* ctx) {
     x += 4;
     y += 4;
     for (int i = 0, dy = 0; i < n; i++, dy += 0x18) {
-        fn_8002D59C(x, y + dy, 0, ((KtieEditor*)ctx)->GetChar(gKtieCol, gKtieRow, i));
+        DrawCharCode(x, y + dy, 0, ((KtieEditor*)ctx)->GetChar(gKtieCol, gKtieRow, i));
     }
-    n = fn_8001C40C(c = ((KtieEditor*)ctx)->GetChar(gKtieCol, gKtieRow, lbl_804D7634));
+    n = KanaFormCount(c = ((KtieEditor*)ctx)->GetChar(gKtieCol, gKtieRow, lbl_804D7634));
     if (n > 1) {
         for (int i = 1, dx = 0x18; i < n; i++, dx += 0x18) {
             fn_8001C2A8(&c);
-            fn_8002D59C(x + dx, y + lbl_804D7634 * 0x18, 0, c);
+            DrawCharCode(x + dx, y + lbl_804D7634 * 0x18, 0, c);
         }
     }
 }
 // Draws the selected reel's words.
-void fn_8001FA4C(void* ctx) {
+void DrawKtieReelWords(void* ctx) {
     int n = fn_8001E634((KtieEditor*)ctx);
     ((KtieEditor*)ctx)->GetReelWidth();
     fn_8002FFD4();
-    fn_8002E0D4(1);
+    SetFontBlendMode(1);
     KGXColor black = (const KGXColor&)Color(0, 0, 0, 0xFF);
     GXSetChanMatColor(4, black);
     s16 x;
@@ -2129,14 +2129,14 @@ void fn_8001FA4C(void* ctx) {
     y += 4;
     for (int i = 0; i < n; i++) {
         const char* s = ((KtieEditor*)ctx)->GetString(gKtieCol, gKtieRow, i);
-        fn_8002D9D8(x, y, 0, s);
+        PutFontText(x, y, 0, s);
         y += 0x18;
     }
 }
 // Draws the history and frequency columns' characters.
-void fn_8001FB54(void* ctx) {
+void DrawKtieColumnChars(void* ctx) {
     fn_8002FFD4();
-    fn_8002E0D4(1);
+    SetFontBlendMode(1);
     KGXColor black = (const KGXColor&)Color(0, 0, 0, 0xFF);
     GXSetChanMatColor(4, black);
     s16 y = lbl_804D58AA + 0xB;
@@ -2150,7 +2150,7 @@ void fn_8001FB54(void* ctx) {
         if (c == 0) {
             break;
         }
-        fn_8002D59C(x, y, 0, c);
+        DrawCharCode(x, y, 0, c);
         i++;
         y += 0x18;
     } while (i < 4);
@@ -2162,7 +2162,7 @@ void fn_8001FB54(void* ctx) {
         if (c == 0) {
             break;
         }
-        fn_8002D59C(x2, y2, 0, c);
+        DrawCharCode(x2, y2, 0, c);
         i++;
         y2 += 0x18;
     } while (i < 4);
@@ -2181,7 +2181,7 @@ void fn_8001FD24(void* ctx, s16* x, s16* y) {
     s16 px = gKtieCol * 0x18 + 7 + lbl_804D58A8;
     s16 py = gKtieRow * 0x18 + 7 + lbl_804D58AA;
     int len = fn_8001E634((KtieEditor*)ctx);
-    int width = fn_8002D8B0(((KtieEditor*)ctx)->GetReelWidth());
+    int width = FullWidthCharsWidth(((KtieEditor*)ctx)->GetReelWidth());
     s16 w = width + 8;
     s16 h = (len - 1) * 0x18 + 0x20;
     if (px + w > 0x280) {

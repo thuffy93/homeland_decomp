@@ -11,14 +11,14 @@ typedef void (*MessageCallback)(void* arg);
 extern "C" {
 char* strcpy(char* dst, const char* src);
 // Draws a window background (Frame.cpp).
-void fn_8000AF08(int a, const TextColor& color, int style, const int* rect);
+void DrawWindowBack(int a, const TextColor& color, int style, const int* rect);
 // Pad focus (pad.cpp).
 void fn_80021F5C(PlayerPad* pad);
 void fn_80022D50(PlayerPad* pad);
 void fn_80022D90(PlayerPad* pad);
 // Text (Font.cpp).
-int fn_8002D72C(const char* text); // width
-int fn_8002D8DC(const char* text); // line count
+int TextPixelWidth(const char* text); // width
+int TextLineCount(const char* text); // line count
 void fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
 // 2D drawing (unk_8002EF60).
 void fn_8002F108();
@@ -104,9 +104,9 @@ extern "C" void fn_8000D5B8(const char* text, int priority, int type, s16 timer,
     sCallback = cb;
     lbl_804D70B0 = 1;
     SetTextSize(20);
-    int width = fn_8002D72C(sText) + 16;
+    int width = TextPixelWidth(sText) + 16;
     int x = (640 - width) / 2;
-    int lines = fn_8002D8DC(sText);
+    int lines = TextLineCount(sText);
     sRect[0] = x;
     sRect[2] = x + width;
     sRect[1] = 200;
@@ -151,7 +151,7 @@ extern "C" void fn_8000D818() {
     }
     fn_8002FF78();
     fn_8002F108();
-    fn_8000AF08(0, sWindowColor, 0, sRect);
+    DrawWindowBack(0, sWindowColor, 0, sRect);
     fn_8002FFD4();
     SetColor(lbl_804D5C8C);
     SetTextSize(20);

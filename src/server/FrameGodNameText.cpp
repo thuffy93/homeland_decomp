@@ -1,7 +1,7 @@
 // The god view's creature name frame (server): the name tinted by the
 // creature's condition, with an icon when it is a player. Names are
 // placeholders.
-// fn_8000AF08's colour is passed by reference here (the same ABI as by
+// DrawWindowBack's colour is passed by reference here (the same ABI as by
 // value): the original passes the switch's local without a copy.
 #include "types.h"
 static const u32 sRodataMask[2] = {0xEBEBEBE6, 0x10101010}; // its first word is the icon's tint
@@ -19,7 +19,7 @@ extern const TexRect lbl_800F47E8;   // the player icons
 extern const TexRect lbl_800F47F8;
 extern "C" {
 void fn_8002FF78(void);
-void fn_8000AF08(int a, const TextColor& color, int style, const int* rect);
+void DrawWindowBack(int a, const TextColor& color, int style, const int* rect);
 void fn_8002F108(void);
 void fn_8002FAA4(int n, int texture, TextColor color);
 void fn_8002FC3C(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, int flags);
@@ -61,7 +61,7 @@ void FrameGodNameText::Draw() {
         color = red;
         break;
     }
-    fn_8000AF08(0, color, 0, &mX);
+    DrawWindowBack(0, color, 0, &mX);
     DrawText(8, 8, mText, lbl_804D5C8C, 0x14);
     SCreature* c = (mCreature->mType & 0x10) ? mCreature : 0;
     if (c != 0) {

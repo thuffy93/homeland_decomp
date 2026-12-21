@@ -13,7 +13,7 @@ unsigned long strlen(const char* s);
 char* strcpy(char* dst, const char* src);
 int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
 void GXSetChanMatColor(int chan, TextColor color);
-int fn_800214EC(); // the default region (main.dol)
+int LoginVersionByte(); // the default region (main.dol)
 void fn_8001BCF4(int kind, int port, void (*onChange)(), void (*onDone)(int result), int a, char* text, int c,
                  int d);       // start text entry (main.dol)
 void fn_8001BF98(int port);    // end text entry (main.dol)
@@ -192,7 +192,7 @@ void WorldFilter::Clear() {
     mC = 0;
     mD = 0;
     mE = 0;
-    mRegion = (s8)fn_800214EC();
+    mRegion = (s8)LoginVersionByte();
     mWorld = 0;
     mName[0] = 0;
 }

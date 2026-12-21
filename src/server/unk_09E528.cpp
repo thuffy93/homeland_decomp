@@ -149,7 +149,7 @@ char* strcpy(char* dst, const char* src);
 int strcmp(const char* a, const char* b);
 void* memcpy(void* dst, const void* src, u32 n);
 void fn_4_99890(GodState* s, const char* text);
-void fn_4_2BFD8(SCreature* c);
+void AttractWanderingMonsters(SCreature* c);
 int fn_8001AB0C(Random* r, int range);
 int fn_8001BCF4(int a, int port, void (*change)(void), void (*done)(void), int b, int c, int d, int e);
 const char* fn_8001C28C(void);
@@ -597,7 +597,7 @@ int CastBless() {
     if (!CanTarget(sMiracle)) {
         return 2;
     }
-    fn_4_2BFD8(player);
+    AttractWanderingMonsters(player);
     Vec2 at = c->mPos;
     StartEffect(9, &at);
     fn_80029A78(0x214, 0x64, 0x40, 0, 0, 0);

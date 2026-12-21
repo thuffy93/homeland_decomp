@@ -24,7 +24,7 @@ void fn_8001BCF4(int kind, int port, void (*onChange)(), void (*onDone)(int resu
                  int d);       // start text entry (main.dol)
 void fn_8001BF98(int port);    // end text entry (main.dol)
 const char* fn_8001C28C();     // the text entered so far (main.dol)
-void fn_8001B854(char** lines, int count, int width, const char* text); // splits text into lines (main.dol)
+void SplitTextLines(char** lines, int count, int width, const char* text); // splits text into lines (main.dol)
 extern s16 lbl_804D58A8;       // text entry window position (main.dol)
 extern s16 lbl_804D58AA;
 extern u8 lbl_804D7639;
@@ -285,7 +285,7 @@ void MenuWorldCreateStrategy::DrawItem(int index, const MenuPoint& pos, MenuFram
         for (int i = 0; i < 2; i++) {
             ptrs[i] = lines[i];
         }
-        fn_8001B854(ptrs, 2, 0x33, sWorld.comment);
+        SplitTextLines(ptrs, 2, 0x33, sWorld.comment);
         if (index == 2) {
             sprintf(buf, "%s", lines[0]);
         } else {

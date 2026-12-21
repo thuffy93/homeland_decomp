@@ -21,11 +21,11 @@ TFHModelSubstance* CreateModuleInstance(u32 id, void* buffer, int size, int alig
 void AddToDrawList(TFHModelSubstance* model);                                 // (main.dol)
 void DestroyInstance(TFHModelSubstance* model);                                 // frees a model (main.dol)
 void fn_8003A934(TFHModelSubstance* model, int anim);
-void fn_8003A570(TFHModelSubstance* model, ModelSkeleton* parent, u32 flags);
-void fn_8003A4E8(ModelSkeleton* model, u32 flags, int anim, TFHSubstNodeTransform* node);
-void fn_8003A9B4(TFHModelSubstance* model, int joint, Mtx out); // a joint's world matrix
+void ResolveSubstanceRefs(TFHModelSubstance* model, ModelSkeleton* parent, u32 flags);
+void BindSubstanceNodes(ModelSkeleton* model, u32 flags, int anim, TFHSubstNodeTransform* node);
+void SubstanceNodeWorldMatrix(TFHModelSubstance* model, int joint, Mtx out); // a joint's world matrix
 void fn_8003A888(TFHModelSubstance* model, int on);
-void fn_8003A8D0(TFHModelSubstance* model, const Color* color);
+void TintSubstanceMaterials(TFHModelSubstance* model, const Color* color);
 void fn_8003A418(ModelSkeleton* model, u8 variant);
 void fn_800091C0(const void* p0, const void* p1, const void* p2, const void* p3, void* out,
                  f32 t); // a Catmull-Rom point (main.dol)
@@ -338,7 +338,7 @@ void AppearanceCPlayer::LoadSlot(int item) {
     }
     AddToDrawList(mSlotModels[slot]);
     fn_8003A934(mSlotModels[slot], anim);
-    fn_8003A570(mSlotModels[slot], mSkeleton, 0x80000003);
+    ResolveSubstanceRefs(mSlotModels[slot], mSkeleton, 0x80000003);
     int kind = gCreatureKindTable[mKind];
     const f32* pose;
     switch (slot) {
@@ -444,7 +444,7 @@ void Appearance::EffectOn() {
     self->mEffect = CreateModuleInstance(id, 0, 0, 4);
     if (self->mEffect) {
         AddToDrawList(self->mEffect);
-        fn_8003A8D0(self->mEffect, &trail->mColor);
+        TintSubstanceMaterials(self->mEffect, &trail->mColor);
     }
 }
 
@@ -506,8 +506,8 @@ void AppearanceCPlayer::UpdateTrail() {
     TFHSubstNodeTransform* root = Root(mSkeleton);
     Mtx tipMtx;
     Mtx baseMtx;
-    fn_8003A9B4(weapon, 2, tipMtx);
-    fn_8003A9B4(weapon, 1, baseMtx);
+    SubstanceNodeWorldMatrix(weapon, 2, tipMtx);
+    SubstanceNodeWorldMatrix(weapon, 1, baseMtx);
     TrailPoint tip;
     TrailPoint base;
     tip.z = tipMtx[2][3] - root->mPos.z;
@@ -592,7 +592,7 @@ void AppearanceCPlayer::UpdateTint() {
     }
     color.a = 200.0f * glow;
     fn_8003A888(weapon, 1);
-    fn_8003A8D0(weapon, (const Color*)&color);
+    TintSubstanceMaterials(weapon, (const Color*)&color);
 }
 
 void AppearanceCPlayer::SetMotionModel(int slot, int motion) {
@@ -609,7 +609,7 @@ void AppearanceCPlayer::SetMotionModel(int slot, int motion) {
         return;
     }
     AddToDrawList(mMotionModels[slot]);
-    fn_8003A570(mMotionModels[slot], mSkeleton, 0x80000003);
+    ResolveSubstanceRefs(mMotionModels[slot], mSkeleton, 0x80000003);
     const PlayerMotionPose* pose = GetPlayerMotionPose(motion, mKind);
     TFHModelSubstance* model = mMotionModels[slot];
     TFHSubstNodeTransform* root = Root(model);
@@ -650,7 +650,7 @@ void AppearanceCPlayer::Hold(u8 which) {
     mHeld = CreateModuleInstance(0x70000009, mHeldBuffer, 0x400, 4);
     AddToDrawList(mHeld);
     mHeldKind = which;
-    fn_8003A4E8(mSkeleton, 0x80000000, anim, Root(mHeld));
+    BindSubstanceNodes(mSkeleton, 0x80000000, anim, Root(mHeld));
     hand->SetAnimated(0);
     hand->ResetPose();
 }
@@ -674,7 +674,7 @@ void AppearanceCPlayer::Release() {
     default:
         return;
     }
-    fn_8003A4E8(mSkeleton, 0x80000000, anim, 0);
+    BindSubstanceNodes(mSkeleton, 0x80000000, anim, 0);
     hand->SetAnimated(1);
     hand->ResetPose();
     mHeldKind = 0xFF;

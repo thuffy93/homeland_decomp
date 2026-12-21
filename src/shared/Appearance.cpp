@@ -5,7 +5,7 @@
 extern "C" {
 void DestroyInstance(ModelSkeleton* skeleton);                     // frees a skeleton (main.dol)
 void fn_8003A888(ModelSkeleton* skeleton);                     // (main.dol)
-void fn_8003A8D0(ModelSkeleton* skeleton, const Color* color); // tints a skeleton (main.dol)
+void TintSubstanceMaterials(ModelSkeleton* skeleton, const Color* color); // tints a skeleton (main.dol)
 }
 
 static inline f32 WrapAngle(f32 a) {
@@ -57,7 +57,7 @@ void Appearance::SetAngle(f32 angle) {
 
 void Appearance::SetColor(int on, const Color* color) {
     fn_8003A888(mSkeleton);
-    fn_8003A8D0(mSkeleton, color);
+    TintSubstanceMaterials(mSkeleton, color);
     if (on == 0 && color->r == 0xFF && color->g == 0xFF && color->b == 0xFF && color->a == 0xFF) {
         mTinted = 0;
     } else {

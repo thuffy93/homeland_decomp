@@ -15,10 +15,10 @@ bool fn_8000A534(Frame* frame);
 bool fn_8000A5EC(Frame* frame);
 
 // Text (Font.cpp).
-int fn_8002D72C(const char* text); // width
-int fn_8002D8B0(int cols);         // width of cols characters
-int fn_8002D980(int lines);        // height of lines lines
-int fn_8002D9B4(const char* text); // height
+int TextPixelWidth(const char* text); // width
+int FullWidthCharsWidth(int cols);         // width of cols characters
+int TextLinesHeight(int lines);        // height of lines lines
+int TextPixelHeight(const char* text); // height
 void fn_8002DF28(s16 x, s16 y, s16 z, const char* format, ...);
 extern s16 lbl_804D7CDC;
 extern s16 lbl_804D7CE6;
@@ -52,9 +52,9 @@ void fn_8002FFD4();
 void GXSetChanMatColor(u32 chan, TextColor color);
 
 void fn_8000ABFC(int x, int y, int z, const char* text, TextColor color, int size);
-int fn_8000AE2C(const char* text);
-int fn_8000AED0(const char* text, int size);
-void fn_8000AF08(int a, const TextColor& color, int style, const int* rect);
+int TextWindowWidth(const char* text);
+int TextWindowHeight(const char* text, int size);
+void DrawWindowBack(int a, const TextColor& color, int style, const int* rect);
 }
 
 static inline void SetFontSize(s16 size) {
@@ -81,7 +81,7 @@ void Frame::Init(s16 x, s16 y, s16 id, u16 width, u16 height, int centered) {
 }
 
 // Centered on the screen.
-extern "C" void fn_8000A9C4(Frame* frame, s16 id, u16 width, u16 height) {
+extern "C" void InitFrameCentered(Frame* frame, s16 id, u16 width, u16 height) {
     frame->Init(320, 240, id, width, height, 1);
 }
 
@@ -107,7 +107,7 @@ void Frame::Move(s16 x, s16 y) {
 }
 
 // Centers the window horizontally.
-extern "C" void fn_8000AAE0(Frame* frame) {
+extern "C" void CenterFrameX(Frame* frame) {
     s16 width = frame->mRight - frame->mX;
     frame->mX = 320 - width / 2;
     frame->mRight = frame->mX + width;
@@ -127,7 +127,7 @@ void Frame::SetSize(u16 width, u16 height) {
 
 void Frame::BeginDraw() {
     fn_8002FF78();
-    fn_8000AF08(0, sWindowColor, 0, &mX);
+    DrawWindowBack(0, sWindowColor, 0, &mX);
 }
 
 void Frame::DrawText(int x, int y, const char* text, TextColor color, int size) {
@@ -142,17 +142,17 @@ extern "C" void fn_8000ABFC(int x, int y, int z, const char* text, TextColor col
 }
 
 // Draws text centered across the window.
-extern "C" void fn_8000AC84(Frame* frame, int y, const char* text, TextColor color, int size) {
+extern "C" void DrawFrameTextCentered(Frame* frame, int y, const char* text, TextColor color, int size) {
     SetFontSize(size);
     int width = labs(frame->mRight - frame->mX);
-    int half = fn_8002D72C(text) / 2;
+    int half = TextPixelWidth(text) / 2;
     frame->DrawText(width / 2 - half, y, text, color, size);
 }
 
 // Draws text in a window of its size centered at (x, y).
-extern "C" void fn_8000AD28(int x, int y, const char* text, TextColor color, int size) {
-    int width = fn_8000AE2C(text);
-    int height = fn_8000AED0(text, 20);
+extern "C" void DrawTextWindowAt(int x, int y, const char* text, TextColor color, int size) {
+    int width = TextWindowWidth(text);
+    int height = TextWindowHeight(text, 20);
     int rect[4];
     x -= width / 2;
     y -= height / 2;
@@ -162,38 +162,38 @@ extern "C" void fn_8000AD28(int x, int y, const char* text, TextColor color, int
     rect[3] = y + height;
     fn_8002FF78();
     fn_8002F108();
-    fn_8000AF08(0, sWindowColor, 0, rect);
+    DrawWindowBack(0, sWindowColor, 0, rect);
     fn_8000ABFC(x + 8, y + 8, 0, text, color, size);
 }
 
 extern "C" void fn_8000ADF0(const char* text, TextColor color, int size) {
-    fn_8000AD28(320, 240, text, color, size);
+    DrawTextWindowAt(320, 240, text, color, size);
 }
 
 // The window width for text.
-extern "C" int fn_8000AE2C(const char* text) {
+extern "C" int TextWindowWidth(const char* text) {
     SetFontSize(20);
-    return fn_8002D72C(text) + 16;
+    return TextPixelWidth(text) + 16;
 }
 
 extern "C" int fn_8000AE60(int cols, int size) {
     SetFontSize(size);
-    return fn_8002D8B0(cols) + 16;
+    return FullWidthCharsWidth(cols) + 16;
 }
 
 extern "C" int fn_8000AE98(int lines, int size) {
     SetFontSize(size);
-    return fn_8002D980(lines) + 16;
+    return TextLinesHeight(lines) + 16;
 }
 
 // The window height for text.
-extern "C" int fn_8000AED0(const char* text, int size) {
+extern "C" int TextWindowHeight(const char* text, int size) {
     SetFontSize(size);
-    return fn_8002D9B4(text) + 16;
+    return TextPixelHeight(text) + 16;
 }
 
 // Draws a window background over rect.
-extern "C" void fn_8000AF08(int a, const TextColor& color, int style, const int* rect) {
+extern "C" void DrawWindowBack(int a, const TextColor& color, int style, const int* rect) {
     s16 y0 = rect[1];
     s16 y1 = rect[3];
     s16 x0 = rect[0];
@@ -221,7 +221,7 @@ extern "C" void fn_8000AF08(int a, const TextColor& color, int style, const int*
 
 // Draws a window background over rect scaled by scale about its center
 // (nothing while smaller than 16 pixels both ways).
-extern "C" void fn_8000B180(int a, const TextColor& color, int style, const int* rect, f32 scale) {
+extern "C" void DrawWindowBackScaled(int a, const TextColor& color, int style, const int* rect, f32 scale) {
     f32 width = scale * labs(rect[2] - rect[0]);
     f32 height = scale * labs(rect[3] - rect[1]);
     f32 cx = 0.5f * (rect[0] + rect[2]);
@@ -242,13 +242,13 @@ extern "C" void fn_8000B180(int a, const TextColor& color, int style, const int*
         r[1] = y;
         r[2] = x + w;
         r[3] = y + h;
-        fn_8000AF08(a, color, style, r);
+        DrawWindowBack(a, color, style, r);
     }
 }
 
 // Draws a scroll bar along the right edge of rect: rows visible of total,
 // from top.
-extern "C" void fn_8000B338(s16 visible, s16 total, s16 top, u8 arrows, const int* rect, TextColor color) {
+extern "C" void DrawWindowScrollBar(s16 visible, s16 total, s16 top, u8 arrows, const int* rect, TextColor color) {
     int end;
     int left;
     int right;

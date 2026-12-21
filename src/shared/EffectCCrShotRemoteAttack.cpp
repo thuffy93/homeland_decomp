@@ -12,7 +12,7 @@ double __frsqrte(double);
 double ceil(double x);
 double atan2(double y, double x);
 void fn_80008E84(Vec3* out, const Vec2* in); // (x, 0, y) from a Vec2
-void fn_8003A8D0(EffectModel* model, void* color);
+void TintSubstanceMaterials(EffectModel* model, void* color);
 }
 f32 CreatureDistance(CCreature* a, CCreature* b);
 f32 NormalizeAngle(f32 angle);
@@ -225,10 +225,10 @@ void EffectCCrShotRemoteAttack::Place(const EffectScale* pos, const EffectScale*
 
 void EffectCCrShotRemoteAttack::SetColor(void* color) {
     if (mPlain) {
-        fn_8003A8D0(mPlain, color);
+        TintSubstanceMaterials(mPlain, color);
     } else if (mModel) {
         for (u32 i = 0; i < mModel->mCount; i++) {
-            fn_8003A8D0(mModel->Part(i), color);
+            TintSubstanceMaterials(mModel->Part(i), color);
         }
     }
 }

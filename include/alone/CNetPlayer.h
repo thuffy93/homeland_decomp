@@ -6,8 +6,6 @@
 #define fn_3_333A0 fn_2_4E6B8
 #define fn_3_333AC fn_2_4E6C4
 #define fn_3_33654 fn_2_4E9AC
-#define fn_3_35ACC fn_2_50AC0
-#define fn_3_35B14 fn_2_50B08
 #define fn_3_85440 fn_2_1D610
 #define fn_3_AE54 fn_2_A11C
 #define lbl_3_data_8F20 lbl_2_data_F3C8

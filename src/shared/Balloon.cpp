@@ -5,7 +5,7 @@
 // typing sounds or talk input: those are left out under MODULE_SERVER
 // (include/server/Balloon.h maps the client names).
 // NONMATCHING: draft. Notes (2026-12-14):
-// - fn_3_B714: the original adds the pool's 0.0f at three compares (ax vs
+// - ClampBalloonToScreen: the original adds the pool's 0.0f at three compares (ax vs
 //   304, *y vs 440, *x vs 624); mwcc folds a literal `+ 0.0f` in every
 //   spelling. A zero passed through an inline parameter survives (95.6 ->
 //   97.1) but nothing shows what the zero was, so it is not used. A local
@@ -20,7 +20,7 @@
 //   still permuted (this r30/owner r26 where the original has r31/r27).
 //   304.0f and 5.0f sit in the other order in the constant
 //   pool (5.0f lands first in every spelling of the shift expression tried,
-//   with the compare's 304.0f as written); this also moves fn_3_B714's
+//   with the compare's 304.0f as written); this also moves ClampBalloonToScreen's
 //   304.0f loads. The wait mark's colour copy sits above the other colour
 //   temporaries in the original (36(r1)); a named local or a DrawQuad inline
 //   for the mark doesn't put it there. `(int)owner->unk2 == 0x249` gives the
@@ -39,7 +39,7 @@
 //   original adds before taking 2 off the voicing pointer (`at -= 2` as its
 //   own statement), but puts the length before the pointer in the add;
 //   `&at[n]`, `n + at` and `at + n` all give the pointer first.
-// - fn_3_A4B8: the original's IsLead tests read the byte and the u16 copy
+// - NextMessageChar: the original's IsLead tests read the byte and the u16 copy
 //   from different registers; `IsLead(c)` and naming orders score lower.
 #include "types.h"
 
@@ -101,21 +101,21 @@ unsigned long strlen(const char* s);
 void* memcpy(void* dst, const void* src, unsigned long n);
 
 void fn_3_8C00(Balloon* b);
-void fn_3_8D24(Balloon* b);
-void fn_3_ABF4(Balloon* b);
-void fn_3_A580(Balloon* b, const char* message);
+void ClearBalloonLines(Balloon* b);
+void ClearBalloonLog(Balloon* b);
+void ShowBalloonMessageNow(Balloon* b, const char* message);
 void fn_3_AC68(Balloon* b, const char* text);
-void fn_3_ADA4(Balloon* b);
-void fn_3_AE88(Balloon* b);
-void fn_3_B0E4(Balloon* b, CCreature* owner);
+void DropOldestBalloonLogLine(Balloon* b);
+void FinishBalloonTyping(Balloon* b);
+void TypeBalloonMessage(Balloon* b, CCreature* owner);
 void fn_3_B3A4(Balloon* b, CCreature* owner);
 void fn_3_B598(Balloon* b, u8 on);
 void fn_3_B5C8(Balloon* b, u8 on);
 u8 fn_3_B5F8(Balloon* b, u16 c);
-u32 fn_3_B9C0(Balloon* b);
-int fn_3_BA28(Balloon* b, int line);
-void fn_3_BA9C(Balloon* b);
-u16 fn_8001C37C(u16 c, u16 mark); // a character with a voicing mark (main.dol)
+u32 BalloonLinesInUse(Balloon* b);
+int BalloonLineLength(Balloon* b, int line);
+void HideEmptyBalloon(Balloon* b);
+u16 ApplyKanaMark(u16 c, u16 mark); // a character with a voicing mark (main.dol)
 u8 fn_3_2D8F8(CCreature* player);
 void fn_3_84288();
 void fn_3_842C8(const Vec3* pos, u8 a);
@@ -147,8 +147,8 @@ extern "C" void fn_3_8C00(Balloon* b) {
     b->mLogPos = 0;
     b->unk104 = 0;
     b->mName[0] = 0;
-    fn_3_8D24(b);
-    fn_3_ABF4(b);
+    ClearBalloonLines(b);
+    ClearBalloonLog(b);
     char* buf = b->Buffer();
     buf[0] = 0;
     b->mPending = 0;
@@ -172,8 +172,8 @@ char* Balloon::Buffer() {
 void Balloon::Clear() {
     mLogPos = 0;
     unk104 = 0;
-    fn_3_8D24(this);
-    fn_3_ABF4(this);
+    ClearBalloonLines(this);
+    ClearBalloonLog(this);
     char* buf = Buffer();
     buf[0] = 0;
     mPending = 0;
@@ -185,7 +185,7 @@ void Balloon::Clear() {
 }
 
 // Empties the lines.
-extern "C" void fn_3_8D24(Balloon* b) {
+extern "C" void ClearBalloonLines(Balloon* b) {
     for (int i = 0; i < 3; i++) {
         b->SetLineChar(i, 0, 0);
     }
@@ -226,7 +226,7 @@ void fn_8002FFD4();
 void fn_8002FAA4(int count, int a, TextColor color);
 void fn_8002FC3C(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z);
 void fn_8002FC38();
-int fn_8002D72C(const char* text); // its width
+int TextPixelWidth(const char* text); // its width
 int fn_8002DF28(s16 x, int y, int color, const char* format, ...);
 void GXSetTevOp(int stage, int mode);
 void GXSetAlphaCompare(int comp0, u8 ref0, int op, int comp1, u8 ref1);
@@ -235,7 +235,7 @@ void GXProject(f32 x, f32 y, f32 z, const f32 mtx[3][4], const f32* pm, const f3
 void PSVECScale(const void* src, void* dst, f32 scale);
 u8 WearsAreaCostume(CCreature* c);
 int HurtLook(CCreature* c); // its side: 0 neutral, 1 enemy, 2 other
-u16 fn_3_B714(f32* x, f32* y, u8* visible);
+u16 ClampBalloonToScreen(f32* x, f32* y, u8* visible);
 extern s16 lbl_804D7CDC; // text size (main.dol)
 extern s16 lbl_804D7CE6;
 extern TextColor lbl_804D5C8C; // the text colours (main.dol)
@@ -245,7 +245,7 @@ extern TextColor lbl_804D5C9C;
 extern const TexRect lbl_800F47C8; // the wait mark
 }
 extern f32 gTFHViewMtx[3][4];
-extern "C" void fn_3_99D4(int x, int y, int w, int h, bool tail, const TextColor* color, int tabW, int tabH,
+extern "C" void DrawBalloonFrame(int x, int y, int w, int h, bool tail, const TextColor* color, int tabW, int tabH,
                           u32 tailX);
 #define CAM(T, off) (*(T*)((u8*)&gCamera + CAM_OFS(off)))
 #ifndef MODULE_SERVER // (not in the server's copy)
@@ -256,7 +256,7 @@ void Balloon::Draw(CCreature* owner, int height) {
     GXSetTevOp(0, 0);
     GXSetAlphaCompare(7, 0, 0, 7, 0);
     fn_8002F36C();
-    int lines = fn_3_B9C0(this);
+    int lines = BalloonLinesInUse(this);
     int logs = 0;
     for (int i = 0; i < 3; i++) {
         if (LogLine(i)[0]) {
@@ -291,7 +291,7 @@ void Balloon::Draw(CCreature* owner, int height) {
         if (!Line(line)[0]) {
             break;
         }
-        int w = fn_8002D72C(Line(line));
+        int w = TextPixelWidth(Line(line));
         if (width < w) {
             width = w;
         }
@@ -300,7 +300,7 @@ void Balloon::Draw(CCreature* owner, int height) {
     for (int i = 0; i < 3; i++) {
         char* l = LogLine(i);
         if (l[0]) {
-            int w = fn_8002D72C(l);
+            int w = TextPixelWidth(l);
             if (width < w) {
                 width = w;
             }
@@ -312,7 +312,7 @@ void Balloon::Draw(CCreature* owner, int height) {
     f32 sz;
     GXProject(mPos18[0], mPos18[1], mPos18[2], gTFHViewMtx, sProjection, sViewport, &sx, &sy, &sz);
     u8 visible = 1;
-    u16 off = fn_3_B714(&sx, &sy, &visible);
+    u16 off = ClampBalloonToScreen(&sx, &sy, &visible);
     u8 behind = 0;
     if (off) {
         f32 side = mPos18[0] * sPlane[0] + mPos18[1] * sPlane[1] + mPos18[2] * sPlane[2] +
@@ -352,7 +352,7 @@ void Balloon::Draw(CCreature* owner, int height) {
     if (!mHideName && mName[0]) {
         lbl_804D7CDC = (s16)nameSize * 16;
         lbl_804D7CE6 = 2;
-        tabW = fn_8002D72C(mName) + 16;
+        tabW = TextPixelWidth(mName) + 16;
         tabH = nameSize + 1;
         if (tabW > boxWidth) {
             boxWidth = tabW + 8;
@@ -362,7 +362,7 @@ void Balloon::Draw(CCreature* owner, int height) {
         bx = bx - rows * (5.0f * ((bx - 304.0f) / 320.0f));
     }
     visible = 1;
-    u16 edges = fn_3_B714(&bx, &by, &visible);
+    u16 edges = ClampBalloonToScreen(&bx, &by, &visible);
     u16 offScreen = edges;
     f32 inner = boxHeight - 16.0f;
     if (by < 38.0f) {
@@ -423,7 +423,7 @@ void Balloon::Draw(CCreature* owner, int height) {
         }
         u32 boxH = boxHeight;
         u32 boxWW = boxWidth;
-        fn_3_99D4((int)(left - 8.0f), (int)(top - 8.0f), boxWW, boxH, visible && !offScreen && line < 3, &color,
+        DrawBalloonFrame((int)(left - 8.0f), (int)(top - 8.0f), boxWW, boxH, visible && !offScreen && line < 3, &color,
                   tabW, tabH, tailX);
     }
     fn_8002FFD4();
@@ -487,7 +487,7 @@ extern const TexRect lbl_800F4A78; // inside
 }
 
 // The balloon's frame, with the name's tab on top and the tail below.
-extern "C" void fn_3_99D4(int x, int y, int w, int h, bool tail, const TextColor* color, int tabW, int tabH,
+extern "C" void DrawBalloonFrame(int x, int y, int w, int h, bool tail, const TextColor* color, int tabW, int tabH,
                           u32 tailX) {
     int count = 9;
     if (tail) {
@@ -541,15 +541,15 @@ extern "C" void fn_3_99D4(int x, int y, int w, int h, bool tail, const TextColor
 
 // Counts down the shown time and the log's, blinks the wait mark, and
 // types on.
-extern "C" void fn_3_9D1C(Balloon* b, CCreature* owner) {
+extern "C" void UpdateBalloonTimers(Balloon* b, CCreature* owner) {
     if (b->unk104 && !b->mPending && b->unk100 > 0 && --b->unk100 <= 0) {
-        fn_3_8D24(b);
+        ClearBalloonLines(b);
         b->mLogPos = 0;
-        fn_3_ABF4(b);
-        fn_3_BA9C(b);
+        ClearBalloonLog(b);
+        HideEmptyBalloon(b);
     }
     if (b->mLogTimer > 0 && --b->mLogTimer <= 0) {
-        fn_3_ADA4(b);
+        DropOldestBalloonLogLine(b);
         b->mLogTimer = 300;
     }
     if (b->unk104 && (b->mFlags & 1)) {
@@ -560,7 +560,7 @@ extern "C" void fn_3_9D1C(Balloon* b, CCreature* owner) {
             }
         }
     }
-    fn_3_B0E4(b, owner);
+    TypeBalloonMessage(b, owner);
 }
 
 struct ObjectRange {
@@ -578,7 +578,7 @@ extern "C" void fn_3_9E24() {
     for (ObjectRange r = ObjectRange(&gCamera); r.mCur < r.mEnd;) {
         CCreature* c = *r.mCur;
         r.Next();
-        fn_3_9D1C(c->GetBalloon(), c);
+        UpdateBalloonTimers(c->GetBalloon(), c);
     }
 }
 #endif
@@ -775,7 +775,7 @@ extern "C" void fn_3_A328() {
 #endif
 
 // The next character of a message (two bytes for a lead byte or '#').
-extern "C" u16 fn_3_A4B8(const char* s, const char** next) {
+extern "C" u16 NextMessageChar(const char* s, const char** next) {
     u8 b = *(const u8*)s++;
     u16 c = b;
     if (IsLead(b) || c == '#') { // a two-byte character or a #-code
@@ -788,10 +788,10 @@ extern "C" u16 fn_3_A4B8(const char* s, const char** next) {
 
 #if defined(MODULE_ALONE) || defined(MODULE_SERVER)
 // Skips past the next page mark.
-extern "C" const char* fn_2_97B8(const char* s) {
+extern "C" const char* SkipPastPageMark(const char* s) {
     const char* next;
     while (*s) {
-        u16 c = fn_3_A4B8(s, &next);
+        u16 c = NextMessageChar(s, &next);
         s = next;
         // (two tests: the original does not fold them into a range)
         if (c == 0x81A4) {
@@ -806,15 +806,15 @@ extern "C" const char* fn_2_97B8(const char* s) {
 #endif
 
 void Balloon::Set(const void* message) {
-    fn_3_8D24(this);
-    fn_3_A580(this, (const char*)message);
+    ClearBalloonLines(this);
+    ShowBalloonMessageNow(this, (const char*)message);
 }
 
 // Shows a message at once: its characters, and whether it stays.
-extern "C" void fn_3_A580(Balloon* b, const char* message) {
+extern "C" void ShowBalloonMessageNow(Balloon* b, const char* message) {
     u16 mark = 0;
     const char* next;
-    u16 c = fn_3_A4B8(message, &next);
+    u16 c = NextMessageChar(message, &next);
     while (c) {
         if (c == 0x81A1 || c == 0x819A) {
             mark = c;
@@ -826,7 +826,7 @@ extern "C" void fn_3_A580(Balloon* b, const char* message) {
         } else if (c == 0x81A5) {
             b->mRestart = 1;
         }
-        c = fn_3_A4B8(next, &next);
+        c = NextMessageChar(next, &next);
     }
     if (mark == 0x819A) {
         b->unk100 = 0;
@@ -843,11 +843,11 @@ void Balloon::AddIcon(u16 c) {
     int col;
     unk100 = 0;
     if (mRestart) {
-        fn_3_8D24(this);
+        ClearBalloonLines(this);
         mLogPos = 0;
         col = 0;
         line = 0;
-        fn_3_ABF4(this);
+        ClearBalloonLog(this);
     } else {
         for (line = 0; line < 2; line++) {
             if (!Line(line + 1)[0]) {
@@ -891,14 +891,14 @@ void Balloon::AddIcon(u16 c) {
         if (col == 0) {
             at = Line(line - 1);
             if (line > 0) {
-                at += fn_3_BA28(this, line - 1);
+                at += BalloonLineLength(this, line - 1);
                 at -= 2;
             } else {
                 at = 0;
             }
         } else if (line >= 3) {
             at = Line(2);
-            at += fn_3_BA28(this, 2);
+            at += BalloonLineLength(this, 2);
             at -= 2;
         } else {
             at = Line(line) + col;
@@ -910,7 +910,7 @@ void Balloon::AddIcon(u16 c) {
                 while (true) {
                 }
             }
-            c = fn_8001C37C(prev, c);
+            c = ApplyKanaMark(prev, c);
         }
     } else {
         if (line >= 3) {
@@ -987,7 +987,7 @@ void Balloon::ClearIcon() {
 }
 
 // Empties the log.
-extern "C" void fn_3_ABF4(Balloon* b) {
+extern "C" void ClearBalloonLog(Balloon* b) {
     for (int i = 0; i < 3; i++) {
         b->SetLogChar(i, 0, 0);
     }
@@ -1042,7 +1042,7 @@ s16 Balloon::LogWidth() {
 }
 
 // Drops the oldest log line.
-extern "C" void fn_3_ADA4(Balloon* b) {
+extern "C" void DropOldestBalloonLogLine(Balloon* b) {
     int i = b->mLogPos;
     for (int left = 2; left > 0; left--) {
         if (!b->LogLine(i)[0]) {
@@ -1055,14 +1055,14 @@ extern "C" void fn_3_ADA4(Balloon* b) {
 }
 
 extern "C" void fn_3_AE54(Balloon* b) {
-    fn_3_AE88(b);
+    FinishBalloonTyping(b);
     b->unk100 = 90;
 }
 
 // Shows the rest of the pending message at once.
-extern "C" void fn_3_AE88(Balloon* b) {
+extern "C" void FinishBalloonTyping(Balloon* b) {
     if (b->mPending) {
-        fn_3_A580(b, b->mPending);
+        ShowBalloonMessageNow(b, b->mPending);
         b->mPending = 0;
     }
     fn_3_B598(b, 0);
@@ -1083,21 +1083,21 @@ extern "C" void fn_3_AEDC(Balloon* b, char* out) {
 #endif
 
 // Starts typing a message (mode 0 talking, 1, 2 free).
-extern "C" void fn_3_AF70(Balloon* b, int length, const char* text, int mode, u8 flag2, u8 keep) {
+extern "C" void StartBalloonMessage(Balloon* b, int length, const char* text, int mode, u8 flag2, u8 keep) {
     if (b->mPending) {
         if (mode == 2 && b->mMode != 2) {
             return;
         }
         if (*b->mPending) {
-            fn_3_A580(b, b->mPending);
+            ShowBalloonMessageNow(b, b->mPending);
         }
     }
     b->mMode = mode;
     if (!keep) {
-        fn_3_8D24(b);
+        ClearBalloonLines(b);
         b->mSpeed = 1;
         b->mLogPos = 0;
-        fn_3_ABF4(b);
+        ClearBalloonLog(b);
     }
     char* buffer = b->Buffer();
     if (length >= b->BufferSize()) {
@@ -1126,7 +1126,7 @@ extern "C" void fn_3_B0A0(Balloon* b) {
 }
 
 // Types the pending message on: control codes, then one character.
-extern "C" void fn_3_B0E4(Balloon* b, CCreature* owner) {
+extern "C" void TypeBalloonMessage(Balloon* b, CCreature* owner) {
     if (!b->mPending) {
         return;
     }
@@ -1152,7 +1152,7 @@ extern "C" void fn_3_B0E4(Balloon* b, CCreature* owner) {
     u8 quiet = 0;
     while (true) {
         const char* next;
-        u16 ch = fn_3_A4B8(b->mPending, &next);
+        u16 ch = NextMessageChar(b->mPending, &next);
         c = ch;
         if (c == 0) {
 #ifndef MODULE_SERVER
@@ -1179,9 +1179,9 @@ extern "C" void fn_3_B0E4(Balloon* b, CCreature* owner) {
         b->m19A = 0;
         switch (c) {
         case 0x81A1:
-            fn_3_8D24(b);
+            ClearBalloonLines(b);
             b->mLogPos = 0;
-            fn_3_ABF4(b);
+            ClearBalloonLog(b);
             quiet = 0;
             b->unk104 = 0;
             continue;
@@ -1364,7 +1364,7 @@ extern const u16 sEdgeRight;
 
 // Keeps a balloon's point on screen: which edges it was past. A point off
 // screen is moved along the line from the centre (and is not visible).
-extern "C" u16 fn_3_B714(f32* x, f32* y, u8* visible) {
+extern "C" u16 ClampBalloonToScreen(f32* x, f32* y, u8* visible) {
     u16 edges = 0;
     if (*y < 38.0f) {
         edges = 1;
@@ -1446,7 +1446,7 @@ extern "C" u16 fn_3_B714(f32* x, f32* y, u8* visible) {
 }
 
 // The lines in use.
-extern "C" u32 fn_3_B9C0(Balloon* b) {
+extern "C" u32 BalloonLinesInUse(Balloon* b) {
     int i;
     for (i = 0; i < 3; i++) {
         if (!b->Line(i)[0]) {
@@ -1457,7 +1457,7 @@ extern "C" u32 fn_3_B9C0(Balloon* b) {
 }
 
 // A line's length.
-extern "C" int fn_3_BA28(Balloon* b, int line) {
+extern "C" int BalloonLineLength(Balloon* b, int line) {
     char* s = b->Line(line);
     int max = b->mWidth + 1;
     int n = 0;
@@ -1476,8 +1476,8 @@ extern "C" int fn_3_BA28(Balloon* b, int line) {
 }
 
 // Hides an empty balloon.
-extern "C" void fn_3_BA9C(Balloon* b) {
-    if (fn_3_B9C0(b) == 0) {
+extern "C" void HideEmptyBalloon(Balloon* b) {
+    if (BalloonLinesInUse(b) == 0) {
         b->unk104 = 0;
         b->unk100 = 0;
     }

@@ -12,7 +12,7 @@
 // because the instruction count matched.)
 // Open (2026-12-16): SendJumpPoints sign-extends its s8 argument again
 // before HostWriteS8, and the server copy keeps id/data in the other
-// registers (declaring data first fixes server, breaks alone). fn_2_BC208's
+// registers (declaring data first fixes server, breaks alone). SendEquipCharge's
 // alone copy and Recv13C want a different local order per module. The
 // ChainRing loops re-read the index for At's check but keep the count
 // (getters on ChainIter: More/Get/Next, an At taking const int&: no change;
@@ -122,24 +122,15 @@ static const u32 sZoneSizes[8] = {0x6000, 0x6000, 0xC000, 0x4000, 0x10000, 0x400
 #define fn_2_1E580 fn_4_E48E4
 #define fn_2_223B8 fn_4_E7110
 #define fn_2_2255C fn_4_E72FC
-#define fn_2_22838 fn_4_E76CC
 #define fn_2_22884 fn_4_E7718
 #define fn_2_229F8 fn_4_E7798
 #define fn_2_A01CC fn_4_13234
-#define fn_2_A59D4 fn_4_159E0
-#define fn_2_B3938 fn_4_249A0
 #define fn_2_B5118 fn_4_26404
 #define fn_2_B53A8 fn_4_26694
 #define fn_2_B5D0C fn_4_27040
-#define fn_2_B5D20 fn_4_27054
 #define fn_2_B7DA8 fn_4_290FC
 #define fn_2_B7EDC fn_4_29230
 #define fn_2_B98EC fn_4_2ACD8
-#define fn_2_B993C fn_4_2AD28
-#define fn_2_B9C38 fn_4_2B03C
-#define fn_2_B9EAC fn_4_2B34C
-#define fn_2_BC208 fn_4_2D93C
-#define fn_2_BCD7C fn_4_2E67C
 #define fn_2_BDB0 fn_4_A970
 #define fn_2_C9CD0 fn_4_14C78
 #define fn_2_CA5B4 fn_4_3B85C
@@ -169,7 +160,7 @@ void* memcpy(void* dst, const void* src, u32 n);
 void fn_8001B72C(char* dst, const char* src, int size); // a bounded copy (main.dol)
 void qsort(void* base, u32 count, u32 size, int (*cmp)(const void*, const void*));
 int fn_2_C9CD0(SPlayer* p);                 // its slot in the zone (placeholder)
-void fn_2_22838(void* list);                // clears a technique list
+void ForgetTechniques9DToAF(void* list);                // clears a technique list
 void fn_2_2255C(void* list, int n, const u8* ids); // sets it
 Vec3* fn_80008E84(Vec3* out, const Vec2* pos);
 int fn_2_476BC(int id); // the equipment stats (CMyPlayer_2.cpp)
@@ -180,10 +171,10 @@ int fn_2_4781C(int id);
 int fn_2_47874(int id);
 int fn_2_478C8(int id);
 int fn_2_4791C(int id);
-void fn_2_BC208(SPlayer* p);
+void SendEquipCharge(SPlayer* p);
 void fn_2_B98EC(SPlayer* p);
-void fn_2_B993C(SPlayer* p);
-void fn_2_B9EAC(SPlayer* p);
+void StopFollowingLeader(SPlayer* p);
+void StopSecondRingFollowers(SPlayer* p);
 }
 void HostBD28(void* p, u16 a);
 u8 WorldQuery1();
@@ -355,9 +346,9 @@ SPlayer::~SPlayer() {
     if (mFollowers.mCount > 0) {
         fn_2_B98EC(this);
     } else if (mLeader) {
-        fn_2_B993C(this);
+        StopFollowingLeader(this);
     }
-    fn_2_B9EAC(this);
+    StopSecondRingFollowers(this);
     if (m4C8) {
         delete m4C8;
         m4C8 = 0;
@@ -472,7 +463,7 @@ void SPlayer::V90(int noWarp) {
             EndHostMsg();
         }
     }
-    fn_2_BC208(p);
+    SendEquipCharge(p);
 }
 
 #ifndef MODULE_SERVER
@@ -558,7 +549,7 @@ void PlayerStop(SCreature* c, int result) {
 
 // Lets go of the hands it holds: the fallen in the chain are named (0x1DA),
 // or the chain is rejoined in place (0x1D9).
-extern "C" void fn_2_B3938(SCreature* c) {
+extern "C" void ReleaseHeldHands(SCreature* c) {
     if (c->V74()) {
         HANG();
     }
@@ -722,7 +713,7 @@ void TellPlayer(SCreature* c, int cause) {
     for (SCreature* m = c; m; m = m->GetLinked(1)) {
         SPlayer* p = (m->mType & 0x10) ? (SPlayer*)m : 0;
         if (p) {
-            fn_2_22838(p->m490);
+            ForgetTechniques9DToAF(p->m490);
             if (c == p) {
                 fn_2_2255C(p->m490, n, ids);
             }
@@ -864,7 +855,7 @@ SCreature* SPlayer::MoveFollowers(SCreature* ahead) {
 
 // Whether a creature is free to walk after another: able to act, alive,
 // not bound or holding hands, not busy and not a statue. CollectFollowers
-// and the server's fn_4_2BFD8 both inline it (placeholder name).
+// and the server's AttractWanderingMonsters both inline it (placeholder name).
 static inline bool CanWalkAfter(SCreature* c) {
     bool ok = !c->V4C()->IsActionBlocked();
     if (ok) {
@@ -1482,7 +1473,7 @@ int CircleIntersect(Vec2* out1, Vec2* out2, const Vec2* c1, const Vec2* c2, f32 
 extern "C" {
 f32 fn_8000874C(const Vec2* a, const Vec2* b); // distance (main.dol)
 void fn_800088D0(Vec2* pos, const f32* angle, f32 distance);
-void fn_2_BCD7C(SPlayer* p, SMonster* m);
+void SendEncounter(SPlayer* p, SMonster* m);
 }
 f32 NormalizeAngle(f32 angle);
 
@@ -1604,7 +1595,7 @@ static inline void AddTo(SCreatureList* list, SCreature* c) {
 
 // A and b meet: if they can be placed side by side they bind, and the
 // others near each that are free join in.
-extern "C" void fn_2_B5D20(SCreature* a, SCreature* b) {
+extern "C" void BindOnMeet(SCreature* a, SCreature* b) {
     if (!b) {
         HANG();
     }
@@ -1627,10 +1618,10 @@ extern "C" void fn_2_B5D20(SCreature* a, SCreature* b) {
         }
         for (int i = 0; i < withA.mCount; i++) {
             SMonster* monster = CreatureCallC7BAC(withA[i]->Base());
-            fn_2_BCD7C((SPlayer*)a, monster);
+            SendEncounter((SPlayer*)a, monster);
         }
         for (int i = 0; i < withB.mCount; i++) {
-            fn_2_BCD7C(WorldKeyB(withB[i]), (SMonster*)b);
+            SendEncounter(WorldKeyB(withB[i]), (SMonster*)b);
         }
     }
 }
@@ -1958,7 +1949,7 @@ void SPlayer::FindEncounter() {
             it.Next();
         }
         if (found) {
-            fn_2_B5D20(this, found);
+            BindOnMeet(this, found);
         }
     }
 }
@@ -2563,7 +2554,7 @@ void SPlayer::V15C(List10C* list) {
     m4FC = 1;
     SCreature* leader = mLeader;
     if (leader && !RangeFilterRejects(list, leader)) {
-        fn_2_B993C(this);
+        StopFollowingLeader(this);
     }
     SCreature* c = GetLinked(1);
     if (c && !RangeFilterRejects(list, c)) {
@@ -2600,7 +2591,7 @@ void SPlayer::V15C(List10C* list) {
     if (kind == 3) {
         SetAction(0);
     }
-    fn_2_B9EAC(this);
+    StopSecondRingFollowers(this);
 }
 
 void SPlayer::V160(List10C* list) {
@@ -2692,14 +2683,14 @@ static inline u8 RingRemove(SCreatureRing4* ring, SCreature* c) {
     return 1;
 }
 
-extern "C" void fn_2_B9C38(SPlayer* follower, SPlayer* leader);
+extern "C" void LeaveLeader(SPlayer* follower, SPlayer* leader);
 
 // A follower stops following it (0x1FD).
 void SPlayer::RemoveFollower(SCreature* c) {
     if (!RingRemove(&mFollowers, c)) {
         HANG();
     }
-    fn_2_B9C38((SPlayer*)c, this);
+    LeaveLeader((SPlayer*)c, this);
     HostSendEscaped(this);
     u16 id = c->mId;
     if (BeginHostMsg(0x1FD)) {
@@ -2716,7 +2707,7 @@ extern "C" void fn_2_B98EC(SPlayer* p) {
 }
 
 // It stops following its leader.
-extern "C" void fn_2_B993C(SPlayer* p) {
+extern "C" void StopFollowingLeader(SPlayer* p) {
     if (p->mLeader) {
         p->StartMove(new (p) MoveAlgorithmNull(p));
         ((SPlayer*)p->mLeader)->EraseFollower(p);
@@ -2774,7 +2765,7 @@ u8 SPlayer::V170(SCreature* leader) {
 }
 
 // It stops following leader (and may open its gift).
-extern "C" void fn_2_B9C38(SPlayer* follower, SPlayer* leader) {
+extern "C" void LeaveLeader(SPlayer* follower, SPlayer* leader) {
     if (follower->mLeader == leader) {
         if (ActionId(follower) == 1 && !follower->CanGuard()) {
             SAccountPlayer* account = follower->mType == 0x8011 ? (SAccountPlayer*)follower : 0;
@@ -2837,7 +2828,7 @@ void EraseFollower(SCreature* leader, SCreature* c) {
 #pragma pop
 
 // Its second-ring followers stop.
-extern "C" void fn_2_B9EAC(SPlayer* p) {
+extern "C" void StopSecondRingFollowers(SPlayer* p) {
     while (p->mFollowers2.mCount > 0) {
         SCreature* c = p->mFollowers2.mItems[p->mFollowers2.mHead];
         c->SetMove(new (p) MoveAlgorithmNull(p));
@@ -3127,7 +3118,7 @@ u8 SPlayer::TellTrouble() {
 
 #ifdef MODULE_SERVER
 // The monsters near it that are wandering walk toward it (unk_09E528).
-extern "C" void fn_4_2BFD8(SPlayer* p) {
+extern "C" void AttractWanderingMonsters(SPlayer* p) {
     KindIter it = KindIter(p->mZone, MONSTER_FROM, MONSTER_COUNT, 0x8020);
     while (it.mCur < it.mEnd) {
         SCreature* m = *it.mCur;
@@ -3209,7 +3200,7 @@ void SPlayer::V174(mpsStream* s) {
     u8 techniques[0x2E];
     fn_800187B8(s, techniques, 0x2E);
     fn_2_2255C(m490, fn_2_229F8(techniques), techniques);
-    fn_2_22838(m490);
+    ForgetTechniques9DToAF(m490);
     s->ReadU32(&mResistFlags);
     u8 look4[4];
     fn_800187B8(s, look4, 4);
@@ -3743,7 +3734,7 @@ u16 HostBD80(void* charge);
 void HostAddressParty(SCreature* c);
 
 // Its equipment charge (0x219).
-extern "C" void fn_2_BC208(SPlayer* p) {
+extern "C" void SendEquipCharge(SPlayer* p) {
     if (p->V88()) {
         u16 value;
         if (HostBD10((u8*)p->V88())) {
@@ -4136,7 +4127,7 @@ extern "C" void Recv143(SPlayer* p, const PsMoveTo* msg) {
                 }
             }
             if (near) {
-                fn_2_B5D20(p, m);
+                BindOnMeet(p, m);
             }
         }
     }
@@ -4146,7 +4137,7 @@ static const u8 sEncounterBound[1] = {1};
 static const u8 sEncounterMonsterFirst[1] = {2};
 
 // The encounter, told to the clients (0x207 for a chain, 0x206).
-extern "C" void fn_2_BCD7C(SPlayer* p, SMonster* m) {
+extern "C" void SendEncounter(SPlayer* p, SMonster* m) {
     if (p->V74()) {
         HANG();
     }
@@ -4296,13 +4287,13 @@ extern "C" void Recv14D(SPlayer* p) {
     SendTeamList(p);
 }
 
-extern "C" void fn_2_A59D4(SCreature* c, SPlayer* by); // (placeholder)
+extern "C" void LetOutOfJail(SCreature* c, SPlayer* by); // (placeholder)
 
 extern "C" void Recv14E(SPlayer* p, const PsU16* msg) {
     SCreature* c = p->mZone->Find(msg->mValue);
     c = (c->mType & 0x80) ? c : 0;
     if (c) {
-        fn_2_A59D4(c, p);
+        LetOutOfJail(c, p);
     }
 }
 
@@ -4356,7 +4347,7 @@ extern "C" void Recv150(SPlayer* p) {
 }
 
 extern "C" void Recv151(SPlayer* p) {
-    fn_2_B3938(p);
+    ReleaseHeldHands(p);
 }
 
 extern "C" void Recv152(SPlayer* p) {

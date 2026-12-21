@@ -26,12 +26,12 @@ extern s8 lbl_804D6DFB;   // (the music is on)
 extern u8 lbl_804D79DD;   // the game runs
 void fn_8000586C(int, int);
 void fn_800309F4(int a);
-void fn_80030A38(int a, int b);
+void FadeLayerOut(int a, int b);
 s32 fn_800081DC(MsWorldRecord* world); // the world's time limit
 void fn_80029D50(int id);
 void fn_80029A78(int id, int a, int b, int c, int d, int e);
 void fn_8000A0E4();
-int fn_800214A8(int result); // result code -> error code
+int MasterResultToNetError(int result); // result code -> error code
 void fn_4_6A12C(); // the network layer's frame (SNetStartupTask.cpp)
 void fn_4_6A220(void* ctx, void (*callback)(void* ctx, bool ok)); // starts it
 void fn_4_6A268(); // stops it
@@ -98,7 +98,7 @@ void SModeGame::Enter() {
     gTaskDrawManager.SetState(1, 1);
     gTaskProcessManager.SetState(6, 2);
     gTaskDrawManager.SetState(5, 2);
-    fn_80030A38(0, 0x2D);
+    FadeLayerOut(0, 0x2D);
 }
 
 void SModeGame::Exit() {
@@ -209,7 +209,7 @@ void SModeGame::OnReported(void* ctx, int result) {
         return;
     }
     if (result == 2) {
-        self->mSocket->OnError(fn_800214A8(result));
+        self->mSocket->OnError(MasterResultToNetError(result));
         return;
     }
     self->mSocket->OnError(0);

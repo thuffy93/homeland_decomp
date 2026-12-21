@@ -20,7 +20,7 @@ void AddToDrawList(EffectModel* model);
 EffectModelGroup* CreateAnimGroup(u32 id, int a, int b, int heap); // create a model group
 void StartAnimGroup(EffectModelGroup* group);
 void fn_8003238C(EffectModelGroup* group);
-void fn_3_1761C(CameraFollow* f, EffectModel* model); // look through the model's camera
+void UseModelCamera(CameraFollow* f, EffectModel* model); // look through the model's camera
 void fn_3_17664(CameraFollow* f, EffectModel* model); // stop looking through it
 }
 
@@ -87,7 +87,7 @@ void EffectCamera::Start() {
         while (true) {
         }
     }
-    fn_3_1761C(&gCamera.mFollow, it.Get());
+    UseModelCamera(&gCamera.mFollow, it.Get());
 }
 
 u8 EffectCamera::Finished() {

@@ -19,7 +19,7 @@
 // pointer, reference and field-compare forms don't. A FindIter with field
 // or swapped compares, other pragma sets for VEC/UpdateBind/UpdatePreBind,
 // a reference to mTechs in the 0x204/0x205 handlers, and the key declared
-// first or in an inline in fn_3_34F54 (its stack slots are key, entry,
+// first or in an inline in DropIdlePreBinders (its stack slots are key, entry,
 // binder from the top) all scored lower.
 #include "game/MaxPlayers.h"
 #ifdef MODULE_ALONE
@@ -215,8 +215,8 @@ extern u8 lbl_801ACAA4[];                         // the game's random generator
 
 BindIter RemovePreBinder(CCreature* player, const BindIter& it); // fn_3_34894 (placeholder)
 BindIter RemoveNearBinder(CCreature* player, const BindIter& it); // fn_3_34C40 (placeholder)
-extern "C" void fn_3_83E94(); // (unk_083xxx)
-extern "C" void fn_3_34F54(CPlayer* player);         // (placeholder)
+extern "C" void PlaySituationTune(); // (unk_083xxx)
+extern "C" void DropIdlePreBinders(CPlayer* player);         // (placeholder)
 u8 HasBinderKind(const CPlayer* player, int mask);          // fn_3_3464C (placeholder)
 void ReleasePreBinders(CPlayer* player);              // fn_3_34E90 (placeholder)
 bool BindsMonster(CCreature* obj, const CMonster* monster);
@@ -258,7 +258,7 @@ void* CPlayer::operator new(unsigned long size) {
 
 void CPlayer::VDC() {
     if (((CControllablePlayer*)this)->IsBusy()) {
-        fn_3_34F54(this);
+        DropIdlePreBinders(this);
     }
     if (mWarn) {
         if (--mWarnTimer <= 0) {
@@ -489,7 +489,7 @@ void CPlayer::VF0(CCreature* other) {
     if (AddBinder(player->mBinders, key)) {
         monster->StartBind(player);
     }
-    fn_3_83E94();
+    PlaySituationTune();
 }
 
 #pragma push
@@ -535,7 +535,7 @@ BindIter RemoveNearBinder(CCreature* obj, const BindIter& it) {
     next.mIndex = it.mIndex;
     if (!((CPlayer*)obj)->CanGuard()) {
         ((CPlayer*)obj)->VF8();
-        fn_3_83E94();
+        PlaySituationTune();
     }
     monster->EndBind((CPlayer*)obj);
     return next;
@@ -570,7 +570,7 @@ void ReleasePreBinders(CPlayer* player) {
 }
 
 // Drops the pre-binders that have stopped walking.
-extern "C" void fn_3_34F54(CPlayer* player) {
+extern "C" void DropIdlePreBinders(CPlayer* player) {
     if (player->mMover.mActive) {
         return;
     }
@@ -771,7 +771,7 @@ void CPlayer::V10C() {
 }
 
 // Shows an icon over the player (0xFFFF: none).
-extern "C" void fn_3_35ACC(CCreature* player, u16 id) {
+extern "C" void ShowPlayerIcon(CCreature* player, u16 id) {
     Balloon* balloon = player->GetBalloon();
     if (id == 0xFFFF) {
         balloon->ClearIcon();
@@ -781,7 +781,7 @@ extern "C" void fn_3_35ACC(CCreature* player, u16 id) {
 }
 
 // Shows icons over the player, up to a zero.
-extern "C" void fn_3_35B14(CCreature* player, const u16* ids) {
+extern "C" void ShowPlayerIcons(CCreature* player, const u16* ids) {
     Balloon* balloon = player->GetBalloon();
     for (int i = 0; ids[i]; i++) {
         if (ids[i] == 0xFFFF) {

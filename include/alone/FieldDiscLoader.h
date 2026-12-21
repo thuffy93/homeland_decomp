@@ -1,6 +1,5 @@
 // The alone names of the client names src/shared/FieldDiscLoader.cpp uses.
 #define fn_3_17340 fn_2_1886C
-#define fn_3_17900 fn_2_18E2C
 #define fn_3_7FEF4 fn_2_9BDAC
 #define fn_3_9C720 fn_2_32A20
 #define fn_3_9CA70 fn_2_32D70

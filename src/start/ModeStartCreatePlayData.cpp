@@ -170,7 +170,7 @@ void fn_800322AC(SceneModelGroup* group, SceneModel* model);
 void fn_80036EAC(int heap);
 void fn_8003A888(SceneModel* model, int a);
 void fn_8003A9F4(SceneModel* model, int a);
-void fn_8003A8D0(SceneModel* model, RGBA* color);
+void TintSubstanceMaterials(SceneModel* model, RGBA* color);
 void ProjectToScreen(void* pos); // to the screen
 Color fn_80007D08(const Color& a, const Color& b, f32 t); // colour lerp
 void fn_8003052C(int texture, const void* uv, f32 x, f32 y, f32 z);
@@ -180,7 +180,7 @@ void fn_8002FFD4();
 void fn_8002F36C();
 void fn_8002F674(int x, int y, int z, u16 width, int height, int r, RGBA* color);
 int fn_8002DF28(int x, int y, int color, const char* format, ...);
-int fn_8002D72C(const char* text); // text width
+int TextPixelWidth(const char* text); // text width
 void GXSetChanMatColor(int chan, RGBA color);
 void PSMTXRotRad(f32 m[3][4], char axis, f32 rad);
 void PSMTXConcat(const f32 a[3][4], const f32 b[3][4], f32 ab[3][4]);
@@ -372,7 +372,7 @@ void ModeStartCreatePlayData::Draw() {
 
 // The "boy"/"girl" label and the name over the picked character (a draw
 // task).
-extern "C" void fn_1_35F8() {
+extern "C" void DrawPickedCharLabel() {
     static UvRect sBoyUv(200, 96, 224, 120);
     static UvRect sGirlUv(216, 120, 240, 144);
     static RGBA sNameBack = {0x00, 0x00, 0x64, 0xFF};
@@ -397,7 +397,7 @@ extern "C" void fn_1_35F8() {
         fn_8002FF78();
         lbl_804D7CDC = 320;
         lbl_804D7CE6 = 2;
-        int w = fn_8002D72C(lbl_8017CCD0);
+        int w = TextPixelWidth(lbl_8017CCD0);
         sNameBack.a = 0.5019608f * alpha;
         fn_8002F36C();
         int half = w / 2;
@@ -749,7 +749,7 @@ void ModeStartCreatePlayData::UpdateScene() {
             f32 a = 2.0f * w - 1.0f;
             RGBA c = *(RGBA*)&COLOR_WHITE;
             c.a = 255.0f * FMax(a, 0.0f);
-            fn_8003A8D0(mStands[i], &c);
+            TintSubstanceMaterials(mStands[i], &c);
         }
         f32 ang = (6.2831855f * (-17.5f + mCamYaw)) / 360.0f;
         Pos3 pos = sChars[mGender].mPos;

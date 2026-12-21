@@ -12,7 +12,7 @@
 #define fn_4_A1AEC __ct__15MenuWorldCreateFPvP9MenuStackPFPvPC13MsWorldRecord_vPFPv_vPC13MsWorldRecord
 extern "C" {
 void fn_4_6A12C(); // the network layer's frame (placeholder)
-void fn_80030A38(int a, int b);
+void FadeLayerOut(int a, int b);
 void fn_8000C980(void* a);
 void* fn_80013694(u32 size); // allocates (placeholder)
 int fn_80015538(int a);
@@ -75,7 +75,7 @@ void SModeStateServerWorldCreate::Enter() {
         return;
     }
     mStep = 0;
-    fn_80030A38(0, 0x1E);
+    FadeLayerOut(0, 0x1E);
 }
 
 void SModeStateServerWorldCreate::Exit() {

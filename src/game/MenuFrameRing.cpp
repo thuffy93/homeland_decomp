@@ -44,7 +44,7 @@ void GXSetChanMatColor(u32 chan, TextColor color);
 void GXSetTevOp(int stage, int mode);
 extern TextColor lbl_804D5C8C; // the text color
 s8 fn_80022A9C(s8 dir); // the stick's direction (with repeat), -1 if none
-int fn_8002D72C(const char* text); // a text's width
+int TextPixelWidth(const char* text); // a text's width
 extern s16 lbl_804D7CDC;  // the text size
 extern s16 lbl_804D7CE6;  // the text spacing
 void fn_800123F4(MenuFrameRing* frame, u8 paused);
@@ -72,7 +72,7 @@ typedef f32 RingMtx[3][4];
 extern "C" {
 TexRect fn_80030228(int texture, const PixRect* rect);
 void fn_8002FA24(int n, int texture);
-void fn_8000B180(int a, const TextColor& color, int style, const int* rect, f32 scale); // a box
+void DrawWindowBackScaled(int a, const TextColor& color, int style, const int* rect, f32 scale); // a box
 void fn_80030388(const TexRect* pos, int texture, const PixRect* rect, f32 z); // a sprite
 void fn_8003040C(int texture, const PixRect* rect, f32 x, f32 y, f32 z, f32 sx, f32 sy);
 void GXSetTevColorIn(int stage, int a, int b, int c, int d);
@@ -393,7 +393,7 @@ void MenuFrameRing::Draw() {
         }
         lbl_804D7CDC = 0x140;
         lbl_804D7CE6 = 2;
-        f32 w = fn_8002D72C(help) + 16;
+        f32 w = TextPixelWidth(help) + 16;
         f32 h = 36.0f;
         int rect[4];
         int x;
@@ -405,7 +405,7 @@ void MenuFrameRing::Draw() {
         rect[2] = x + (int)w;
         rect[3] = y + (int)h;
         fn_8002F108();
-        fn_8000B180(0, box, 0, rect, t);
+        DrawWindowBackScaled(0, box, 0, rect, t);
         if (t == 1.0f) {
             fn_8002FFD4();
             GXSetChanMatColor(4, text);
@@ -427,7 +427,7 @@ void MenuFrameRing::Draw() {
         }
         lbl_804D7CDC = 0x140;
         lbl_804D7CE6 = 2;
-        f32 w = fn_8002D72C(mText) + 16;
+        f32 w = TextPixelWidth(mText) + 16;
         f32 h = 36.0f;
         for (u32 i = 0; i < len; i++) {
             if (mText[i] == '\n') {
@@ -444,7 +444,7 @@ void MenuFrameRing::Draw() {
         rect[2] = x + (int)w;
         rect[3] = y + (int)h;
         fn_8002F108();
-        fn_8000B180(0, box, 0, rect, t);
+        DrawWindowBackScaled(0, box, 0, rect, t);
         if (t == 1.0f) {
             fn_8002FFD4();
             GXSetChanMatColor(4, text);
@@ -475,7 +475,7 @@ void MenuFrameRing::SetCenter(const MenuPoint& center) {
 extern "C" void fn_80012418(MenuFrameRing* frame) {
     lbl_804D7CDC = 0x140;
     lbl_804D7CE6 = 2;
-    frame->mCaptionPos.x = frame->mX - fn_8002D72C(frame->mText) / 2 - 8;
+    frame->mCaptionPos.x = frame->mX - TextPixelWidth(frame->mText) / 2 - 8;
     frame->mCaptionPos.y = (int)((f32)frame->mY - 44.0f - 16.0f - 20.0f - 16.0f);
 }
 
@@ -592,7 +592,7 @@ extern "C" void fn_800124D8(MenuFrameRing* frame, u32 index) {
     lbl_804D7CDC = size * 16;
     lbl_804D7CE6 = 2;
     GXSetChanMatColor(4, text);
-    int w = fn_8002D72C(label);
+    int w = TextPixelWidth(label);
     fn_8002DF28((int)(x - w / 2.0f), (int)(y - 0.5f * size), 0, label);
 }
 

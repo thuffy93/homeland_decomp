@@ -7,11 +7,7 @@
 #define fn_3_332B4 fn_2_4E560
 #define fn_3_33318 fn_2_4E5C4
 #define fn_3_33654 fn_2_4E9AC
-#define fn_3_34F54 fn_2_4FF48
-#define fn_3_35ACC fn_2_50AC0
-#define fn_3_35B14 fn_2_50B08
 #define fn_3_3D8C0 fn_2_58BB0
-#define fn_3_83E94 fn_2_9F8C0
 #define fn_3_871F0 fn_2_20310
 #define fn_3_875F4 IsNearCreature__FP9SCreatureP9SCreature
 #define lbl_3_data_8F20 lbl_2_data_F3C8

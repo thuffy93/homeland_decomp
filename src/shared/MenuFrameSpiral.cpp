@@ -47,8 +47,8 @@ void fn_8002FFD4();
 void fn_8002FC38();
 void fn_8002FA24(int a, int b);
 void fn_80030228(f32* uv, int a, const void* rect); // a texture rectangle's UVs
-void fn_8000B180(int a, const void* style, int b, const void* rect, f32 t); // a window (Frame.cpp)
-int fn_8002D72C(const char* text);
+void DrawWindowBackScaled(int a, const void* style, int b, const void* rect, f32 t); // a window (Frame.cpp)
+int TextPixelWidth(const char* text);
 int fn_8002DF28(int x, int y, int color, const char* format, ...);
 void GXSetVtxAttrFmt(int fmt, int attr, int cnt, int type, int frac);
 void GXSetBlendMode(int type, int src, int dst, int op);
@@ -131,7 +131,7 @@ public:
 
 extern "C" {
 void fn_3_7A18(MenuFrameSpiral* f, u32 i);
-int fn_3_8530(u32 from, u32 to);
+int SpiralSlotDelta(u32 from, u32 to);
 }
 
 static inline u32 Slot(int k) {
@@ -207,7 +207,7 @@ int MenuFrameSpiral::Input(PlayerPad* pad) {
                 }
             }
             if (dir != -1) {
-                u32 step = fn_3_8530(mSel, (12 - dir / 2) & 7);
+                u32 step = SpiralSlotDelta(mSel, (12 - dir / 2) & 7);
                 u32 sel = mSel;
                 int to = sel + step;
                 if (step != 4 && to >= -1 && to <= (int)mCount) {
@@ -470,10 +470,10 @@ void MenuFrameSpiral::Draw() {
         }
         lbl_804D7CDC = 0x140;
         lbl_804D7CE6 = 2;
-        f32 w = fn_8002D72C(help) + 0x10;
+        f32 w = TextPixelWidth(help) + 0x10;
         HelpBox box(mHelpX, mHelpY, w, 36.0f);
         fn_8002F108();
-        fn_8000B180(0, sHelpStyle, 0, &box, shown);
+        DrawWindowBackScaled(0, sHelpStyle, 0, &box, shown);
         if (1.0f == shown) {
             fn_8002FFD4();
             GXSetChanMatColor(4, lbl_804D5C8C);
@@ -682,7 +682,7 @@ extern "C" void fn_3_7A18(MenuFrameSpiral* f, u32 i) {
     const char* label = f->mItems[i]->GetLabel(f->mUser);
     fn_8002FFD4();
     GXSetChanMatColor(4, *(Color*)&text);
-    int w = fn_8002D72C(label);
+    int w = TextPixelWidth(label);
     fn_8002DF28((int)(x - w / 2.0f), (int)(y - 0.5f * (s16)font), 0, label);
 }
 
@@ -691,7 +691,7 @@ SpiralColor MenuItemSpiral::GetColor(void* user) {
 }
 
 // The shortest way round from one slot to another (-3..4).
-extern "C" int fn_3_8530(u32 from, u32 to) {
+extern "C" int SpiralSlotDelta(u32 from, u32 to) {
     int d = (to & 7) - (from & 7);
     int adj = d <= -4 ? 8 : (d > 4 ? -8 : 0);
     d += adj;

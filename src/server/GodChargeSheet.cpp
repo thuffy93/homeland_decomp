@@ -9,7 +9,7 @@
 struct PlayTime;
 extern PlayTime lbl_4_bss_2F20; // the play time
 extern "C" {
-void fn_80017004(ChargeSheet* sheet, u16 len, const char* text, PlayTime* time);
+void AppendChargeText(ChargeSheet* sheet, u16 len, const char* text, PlayTime* time);
 void fn_80029A78(int screen, int a, int b, int c, int d, int e);
 }
 
@@ -25,7 +25,7 @@ public:
 };
 
 void AddSheetLine(ChargeSheet* sheet, u16 len, const char* text) {
-    fn_80017004(sheet, len, text, &lbl_4_bss_2F20);
+    AppendChargeText(sheet, len, text, &lbl_4_bss_2F20);
     fn_80029A78(13, 100, 0x40, 0, 0, 0);
 }
 

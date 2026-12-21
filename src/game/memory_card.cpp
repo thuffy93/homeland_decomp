@@ -13,7 +13,7 @@ void* memset(void* dst, int c, unsigned long n);
 extern u8 lbl_8031CF80[]; // the save data buffer (save_buffer.cpp)
 extern u8 lbl_804D79DC;   // memory_card_driver.cpp
 void fn_800255B4(void);
-void fn_80025F34(int a, int b, u8* save);
+void FillSaveHeader(int a, int b, u8* save);
 void fn_80028368(int slot);
 }
 
@@ -125,7 +125,7 @@ extern "C" void fn_80025084(const char* name, MemoryCardStateCreate::Callback cb
 }
 
 extern "C" MsgWriter fn_800250F0(int a, int b) {
-    fn_80025F34(a, b, lbl_8031CF80);
+    FillSaveHeader(a, b, lbl_8031CF80);
     return fn_8002513C(0);
 }
 

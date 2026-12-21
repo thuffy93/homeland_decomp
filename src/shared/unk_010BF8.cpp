@@ -9,8 +9,8 @@
 
 extern "C" {
 unsigned long strlen(const char* s);
-u16 fn_8001C32C(u16 c);         // a letter's full-width form (main.dol; placeholder)
-u16 fn_8001C37C(u16 c, u16 mark); // a character with a voicing mark (main.dol)
+u16 KatakanaToHiragana(u16 c);         // a letter's full-width form (main.dol; placeholder)
+u16 ApplyKanaMark(u16 c, u16 mark); // a character with a voicing mark (main.dol)
 }
 
 // The slot of each condition.
@@ -65,7 +65,7 @@ void Condition::ClearLetters() {
 }
 
 u16 Condition::Seal(u16 letter) {
-    u16 c = fn_8001C37C(fn_8001C32C(letter), 0x81A0);
+    u16 c = ApplyKanaMark(KatakanaToHiragana(letter), 0x81A0);
     for (int i = 0; i < 8; i++) {
         if (mLetters[i] == 0) {
             mLetters[i] = c;
@@ -77,7 +77,7 @@ u16 Condition::Seal(u16 letter) {
 
 u8 Condition::IsSealed(u16 letter) {
     if (mSlots[6] == 9) {
-        u16 c = fn_8001C37C(fn_8001C32C(letter), 0x81A0);
+        u16 c = ApplyKanaMark(KatakanaToHiragana(letter), 0x81A0);
         for (int i = 0; i < 8; i++) {
             if (mLetters[i] == c) {
                 return 1;

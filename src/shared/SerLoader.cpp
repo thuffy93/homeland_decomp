@@ -807,7 +807,7 @@ struct FieldAnim {
 
 extern "C" {
 ResEntry* FindModule(u32 id);
-TFHSubstNode* fn_8003AA38(TFHModelSubstance* m, int type);
+TFHSubstNode* FindSubstanceNode(TFHModelSubstance* m, int type);
 void fn_8003A9F4(TFHModelSubstance* m, int a);
 FieldAnim* CreateAnimGroup(u32 id, void* buffer, u32 size, int align);
 void StartAnimGroup(FieldAnim* anim);
@@ -943,7 +943,7 @@ void CameraField::LoadObjects(SerLoader* loader, int heap) {
         o->mAnimId = anim;
         o->mModel = CreateModuleInstance(model, 0, 0, 5);
         u8 animated = 0;
-        if (o->mModel != 0 && fn_8003AA38(o->mModel, 2) != 0) {
+        if (o->mModel != 0 && FindSubstanceNode(o->mModel, 2) != 0) {
             animated = 1;
         }
         bool newModel = o->mModel != 0;
@@ -1034,13 +1034,13 @@ void CameraField::LoadObjects(SerLoader* loader, int heap) {
 
 // The following camera's model list (unk_0172C4.cpp).
 #if defined(MODULE_ALONE)
-#define FollowAdd fn_2_18B48
+#define FollowAdd UseModelCamera
 #define FollowRemove fn_2_18B90
 #elif defined(MODULE_CLIENT)
-#define FollowAdd fn_3_1761C
+#define FollowAdd UseModelCamera
 #define FollowRemove fn_3_17664
 #else
-#define FollowAdd fn_4_12D64
+#define FollowAdd UseModelCamera
 #define FollowRemove fn_4_12DAC
 #endif
 extern "C" {
@@ -1326,7 +1326,7 @@ void FieldHideObject(CameraField* f, u16 i) {
     }
     if (o->mModel != 0) {
         lbl_80461DEC.Remove(o->mModel);
-        if (fn_8003AA38(o->mModel, 2) != 0) {
+        if (FindSubstanceNode(o->mModel, 2) != 0) {
             FollowRemove(&f->mHead.mFollow, o->mModel);
         }
     }
@@ -1344,7 +1344,7 @@ void FieldShowObject(CameraField* f, u16 i, u8 setTime, int time) {
     }
     if (o->mModel != 0) {
         AddToDrawList(o->mModel);
-        if (fn_8003AA38(o->mModel, 2) != 0) {
+        if (FindSubstanceNode(o->mModel, 2) != 0) {
             FollowAdd(&f->mHead.mFollow, o->mModel);
         }
     }

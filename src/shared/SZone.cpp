@@ -311,9 +311,8 @@ void Host106C88(ZoneTask* task, int unused, int result); // unk_106A78.cpp (plac
     }
 
 #ifdef MODULE_SERVER
-#define fn_2_191B0 fn_4_12F98
 #endif
-extern "C" void fn_2_191B0(void* obj, Vec3* a, Vec3* b, f32 c); // (placeholder)
+extern "C" void SetFixedView(void* obj, Vec3* a, Vec3* b, f32 c); // (placeholder)
 
 
 
@@ -1224,7 +1223,7 @@ void SZone::Send287(int on, SCreature* except) {
     }
 }
 void SZone::Send288(Vec3* a, Vec3* b, f32 f) {
-    fn_2_191B0((u8*)&mLoader + 8, a, b, f);
+    SetFixedView((u8*)&mLoader + 8, a, b, f);
     Touch();
     f32 bx = b->x;
     f32 by = b->y;

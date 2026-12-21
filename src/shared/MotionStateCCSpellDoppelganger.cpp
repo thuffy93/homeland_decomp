@@ -18,7 +18,7 @@ struct Model* CreateModuleInstance(int id, void* block, u32 size, int a); // loa
 void AddToDrawList(struct Model* model);                         // (main.dol)
 void DestroyInstance(struct Model* model);                         // destroy a model (main.dol)
 void fn_8003A888(struct Model* model, int a);                  // (main.dol)
-void fn_8003A8D0(struct Model* model, const struct Rgba* color);     // tint (main.dol)
+void TintSubstanceMaterials(struct Model* model, const struct Rgba* color);     // tint (main.dol)
 void fn_80031090(int layer, const Color* color, int frames);   // screen tint (main.dol)
 void fn_800088D0(Vec2* pos, const f32* angle, f32 distance);   // move along an angle
 void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
@@ -241,7 +241,7 @@ void MotionStateCCSpellDoppelganger::CreateModels(CCreature* owner) {
         sModels[i] = model;
         model->Instance()->mShown = 0;
         fn_8003A888(model, 1);
-        fn_8003A8D0(model, &tint);
+        TintSubstanceMaterials(model, &tint);
     }
     sMainModel = CreateModuleInstance(0x69C, sMainBlock, 0x400, 4);
     if (!sMainModel) {
@@ -299,7 +299,7 @@ void MotionStateCCSpellDoppelganger::Spin(const Vec2& center) {
             at.y += 1.5f;
             SetInstancePos(inst, at);
             inst->mShown = 1;
-            fn_8003A8D0(model, &tint);
+            TintSubstanceMaterials(model, &tint);
         }
     }
     sSpin += 2.0f;

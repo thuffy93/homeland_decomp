@@ -65,7 +65,7 @@ void fn_80023694(int file, void (*done)(int a, int b, void* data));
 void fn_8002EA54(int slot, void* data);
 void fn_8002EAC8(int slot);
 void fn_80031268(void);
-void fn_80031240(int a);
+void StartSpecialFade(int a);
 void fn_80030E50(int a, int b, int c);
 u32 fn_80015A68(int a);
 void fn_80021EEC(int a, PlayerPad* pad);
@@ -347,7 +347,7 @@ void OnCancelDone(int a, int b, void* data);
 // Back to the map the zone is on.
 void GodStateDetailView::Cancel() {
     FadeOut(OnCancelDone);
-    fn_80031240(5);
+    StartSpecialFade(5);
     mNext = 5;
 }
 

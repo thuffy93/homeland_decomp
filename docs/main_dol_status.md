@@ -31,7 +31,7 @@ These differ only in register allocation or scheduling unless noted.
 | `comp_decompress.cpp` | COMP decompressor | one `li`/`lwz` pair scheduled differently |
 | `loading_screen.cpp` | loading screen | a callee-saved permutation from strength-reduced temporaries |
 | `message_log.cpp` | message log | regalloc in 3 functions |
-| `Font.cpp` | Font.cpp | 14/22; mostly regalloc, plus structural differences in fn_8002D9D8, fn_8002DD7C and fn_8002E5A0 |
+| `Font.cpp` | Font.cpp | 14/22; mostly regalloc, plus structural differences in PutFontText, NextRomFontGlyph and NextGameFontGlyph |
 | `color.cpp`, `catmull_rom.cpp` | colour lerp, spline point | float register and scheduling differences (sound_3d.cpp matched in batch 60: `dx -= c` in place keeps the offset's FPR) |
 | `TFHSubstNodeMaterial.cpp`, `TFHSubstNodeMaterialStandard.cpp`, `TFHSubstNodeMaterialEx.cpp`, `TFHSubstNodeObjectPolygon.cpp`, `TFHSubstNodeTransform.cpp` | TFH material, transform and polygon substances | the Vfunc18 link-binding loop keeps link fields in compiler temporaries in the original |
 
@@ -44,7 +44,7 @@ Found with `tools/mwcc_debug.sh`:
 - **Coloring order:** named variables first, then temporaries from the highest virtual register down. Values the front end's CSE reused are colored last.
 - **CSE'd values:** a swap involving a CSE'd value needs a source change that stops the CSE. Reordering declarations won't fix it.
 - **Leaf functions:** the first-declared local gets the lowest volatile register.
-- **Declaration-order search (2026-11-27):** `tools/codegen/declfit.py <unit> <symbol> [--perm N] [--dry]` reorders a function's leading plain declarations (swap hill-climb, or every order of the last N) and keeps the best odiff score. It works for any module's unit and follows wrappers and `source=` to the shared file; it skips declarations whose initializer calls a function. Run on 163 near-misses (90–99.99%) in main.dol, the server god units and the shared SerLoader/FieldDiscLoader/Host115628 sources: only 21 had two or more reorderable declarations. TFH renderer `LoadMaskSpecularLights` (98.75 -> 100%) and `SortByLayer` (98.33 -> 100%) became exact; KtieEditor `fn_8001D22C` and `fn_8001E3A0` rose slightly. The other 17 (FrameSystemMessage::Draw, fn_80025928, fn_80029A78, GodAreaTile::Draw, CastSummon/CastBox, OnHeader, ...) are not declaration-order misses.
+- **Declaration-order search (2026-11-27):** `tools/codegen/declfit.py <unit> <symbol> [--perm N] [--dry]` reorders a function's leading plain declarations (swap hill-climb, or every order of the last N) and keeps the best odiff score. It works for any module's unit and follows wrappers and `source=` to the shared file; it skips declarations whose initializer calls a function. Run on 163 near-misses (90–99.99%) in main.dol, the server god units and the shared SerLoader/FieldDiscLoader/Host115628 sources: only 21 had two or more reorderable declarations. TFH renderer `LoadMaskSpecularLights` (98.75 -> 100%) and `SortByLayer` (98.33 -> 100%) became exact; KtieEditor `fn_8001D22C` and `fn_8001E3A0` rose slightly. The other 17 (FrameSystemMessage::Draw, CreateSaveFile, fn_80029A78, GodAreaTile::Draw, CastSummon/CastBox, OnHeader, ...) are not declaration-order misses.
 
 ### Codegen patterns from batch 45 (2026-11-28)
 - `c == 0x814A || c == 0x814B` is merged into a range check by our compiler but not in the original: compare `(u32)c`.

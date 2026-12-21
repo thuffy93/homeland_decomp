@@ -40,7 +40,7 @@ int fn_2_1AA58(u32 s);
 int fn_2_1AA48(u32 s);
 void fn_2_1AB58(u32 s, int (*cb)(void* x, CSocket* sock), CSocket* sock, int kind);
 void fn_2_1AB5C(u32 s, int key);
-NetMessage* fn_2_1AAD4(u32 s);
+NetMessage* NextLocalHostMessage(u32 s);
 void fn_2_1AB24(u32 s);
 void fn_2_1A9F4(u32 s);
 void fn_2_1AA38(u32 s);
@@ -52,7 +52,7 @@ void fn_2_1AA1C(u32 s);
 #define MPS_STATUS fn_2_1AA48
 #define MPS_SETCB fn_2_1AB58
 #define MPS_SETKEY fn_2_1AB5C
-#define MPS_RECV fn_2_1AAD4
+#define MPS_RECV NextLocalHostMessage
 #define MPS_RELEASE fn_2_1AB24
 #define MPS_POLL fn_2_1A9F4
 #define MPS_DISCONNECT fn_2_1AA38

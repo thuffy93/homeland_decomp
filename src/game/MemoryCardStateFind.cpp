@@ -33,7 +33,7 @@ MemoryCardStateFind::MemoryCardStateFind(int chan, const char* fileName, Callbac
 void MemoryCardStateFind::Update() {
     switch (mStep) {
     case 0:
-        int result = fn_80025660();
+        int result = MountMemoryCard();
         if (result == -1) {
             return;
         }

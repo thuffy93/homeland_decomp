@@ -20,8 +20,8 @@
 
 class CMyPlayer;
 extern "C" {
-void fn_80030A38(int a, s16 b);
-void fn_80031240(int frames);
+void FadeLayerOut(int a, s16 b);
+void StartSpecialFade(int frames);
 void fn_3_5A7D4();
 void fn_3_60F74(ModeState* state);
 void fn_3_5E794(Mode* mode);
@@ -64,7 +64,7 @@ ZoneCell::ZoneCell() {}
 // offline. Its Assign is called by its symbol.
 #ifdef MODULE_ALONE
 #define PLAYER_ID_MAX 18
-#define IdSetAssign fn_2_20E34
+#define IdSetAssign IdSet18Assign
 #else
 #define PLAYER_ID_MAX 35
 #define IdSetAssign Assign__7IdSet35FPCUsi
@@ -165,7 +165,7 @@ extern "C" void PsOn_02C2() {
 extern "C" void PsOn_02C3(const u8* msg) {
     PlayMode(11);
     if ((lbl_3_bss_5BBB8 = msg[0]) == 0) {
-        fn_80030A38(0, 0x1E);
+        FadeLayerOut(0, 0x1E);
         fn_3_5A7D4();
     }
     gInputLocked = 5;
@@ -215,7 +215,7 @@ extern "C" void PsOn_02C6() {
     if ((u32)(mode - 1) <= 1 || mode == 8) {
         fn_3_82900();
     } else {
-        fn_80031240(0x1E);
+        StartSpecialFade(0x1E);
         lbl_3_bss_5BBBC = gClientFrame;
         gInputLocked = 4;
     }
@@ -254,7 +254,7 @@ extern "C" void PsOn_02C8(const KindMsg* msg) {
     if ((lbl_3_bss_5BBB8 = msg->mKind) == 11) {
         gInputLocked = 2;
     } else {
-        fn_80030A38(0, 0x1E);
+        FadeLayerOut(0, 0x1E);
         fn_3_5A7D4();
         fn_3_82B0C();
     }

@@ -26,7 +26,7 @@ void fn_800088D0(Vec2* pos, const f32* angle, f32 distance); // move along an an
 f32 Distance__5AngleCFRC5Angle(const f32* a, const f32* b);
 f32 ReachDistance__FP9CCreatureP9CCreature(CCreature* a, CCreature* b);
 f32 NormalizeAngle__Ff(f32 angle);
-u8 fn_3_7FDF0(const Vec2* from, const f32* angle, f32 length, s16 cell); // clear ground ahead
+u8 IsLineClearGround(const Vec2* from, const f32* angle, f32 length, s16 cell); // clear ground ahead
 void fn_3_39B58(PlayerHud* hud, struct HudCandidate* best);
 void fn_3_39D74(PlayerHud* hud, struct HudCandidate* best);
 void fn_3_39EE8(PlayerHud* hud, const HudTarget* target, struct HudCandidate* best, f32 distance, f32 angle);
@@ -143,7 +143,7 @@ void PlayerHud::Update() {
 }
 
 void PlayerHud::Close() {
-    fn_3_19254(&mMarker);
+    HideHudMarker(&mMarker);
     fn_3_39FB8(this);
     mTarget.mMode = 0;
 }
@@ -189,7 +189,7 @@ extern "C" void fn_3_39B58(PlayerHud* hud, HudCandidate* best) {
         if (d > 1.0f && d >= 2.0f) {
             Vec2 pos = hud->mOwner->mPos;
             fn_800088D0(&pos, &angle, hud->mOwner->mRadius);
-            if (!fn_3_7FDF0(&pos, &angle, d, hud->mOwner->mCells[0])) {
+            if (!IsLineClearGround(&pos, &angle, d, hud->mOwner->mCells[0])) {
                 continue;
             }
         }

@@ -9,7 +9,7 @@
 
 extern "C" CCreature* fn_8001983C(void* objects, u16 id); // object by ID (main.dol)
 extern u8 gObjectTable[];
-extern "C" void fn_8003A8D0(EffectModel* model, const void* color); // tint (main.dol)
+extern "C" void TintSubstanceMaterials(EffectModel* model, const void* color); // tint (main.dol)
 f32 CreatureDistance(CCreature* from, CCreature* to);
 
 struct Rgba8 {
@@ -80,7 +80,7 @@ u8 EffectCCrShotHeal::IsDone() {
             inst->mScale.x = s;
             inst->mScale.y = s;
             inst->mScale.z = s;
-            fn_8003A8D0(it.Get(), &color);
+            TintSubstanceMaterials(it.Get(), &color);
         }
         target->mModel->GetJoint((Vec3*)&pos, (u8)mJoint);
     } else {

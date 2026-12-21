@@ -140,7 +140,7 @@ extern "C" HudMarker* fn_3_18F54(HudMarker* m) {
 
 extern "C" HudMarker* fn_3_19100(HudMarker* m, s16 flags) {
     if (m) {
-        fn_3_19254(m);
+        HideHudMarker(m);
         DestroyInstance(m->mModel);
         DestroyAnimGroup(m->mAnim);
         if (flags > 0) {
@@ -151,8 +151,8 @@ extern "C" HudMarker* fn_3_19100(HudMarker* m, s16 flags) {
 }
 
 // (The next three are written last first: deferred inlining emits them in
-// reverse, and the original has fn_3_19160, fn_3_191C8, fn_3_19254.)
-extern "C" void fn_3_19254(HudMarker* m) {
+// reverse, and the original has fn_3_19160, fn_3_191C8, HideHudMarker.)
+extern "C" void HideHudMarker(HudMarker* m) {
     if (m->mShown) {
         StopAnimGroup(m->mAnim);
         lbl_80461DEC.Remove(m->mModel);
@@ -177,6 +177,6 @@ extern "C" void fn_3_19160(HudMarker* m, CCreature* c) {
         Vec3 at = head;
         fn_3_191C8(m, &at);
     } else {
-        fn_3_19254(m);
+        HideHudMarker(m);
     }
 }

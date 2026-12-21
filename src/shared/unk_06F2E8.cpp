@@ -15,7 +15,7 @@
 extern "C" {
 void* memcpy(void* dst, const void* src, u32 n);
 u32 strlen(const char* s);
-int fn_8000AE2C(const char* text); // the text's width (main.dol)
+int TextWindowWidth(const char* text); // the text's width (main.dol)
 u8 fn_80009B68(Menu* menu);        // whether the menu is still open
 }
 
@@ -94,7 +94,7 @@ extern "C" void fn_3_6F2E8(TalkWindow* w, const MenuPoint* pos, void* user, Menu
         }
         w->mLines[n] = i;
         w->mItems[n].mLabel = p;
-        int textWidth = fn_8000AE2C(p);
+        int textWidth = TextWindowWidth(p);
         if (textWidth > width) {
             width = textWidth;
         }

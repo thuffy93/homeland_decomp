@@ -1,7 +1,7 @@
 // SAbio (alone; server SAbio_2.cpp; type flag 0x80): a still creature, the
 // base of the boxes. Announced with message 0x182. One can be locked into a
 // jail cell (WorldObjectUse13C): it then holds the creature linked to it
-// (halting it after 300 frames), and fn_4_159E0 lets a creature out through
+// (halting it after 300 frames), and LetOutOfJail lets a creature out through
 // the cell's exit in the direction it comes from (0x212, 0x213). Also the
 // weak copies of SCreature's inline virtuals live here (SCreature.h).
 // Placeholder names.
@@ -12,7 +12,7 @@
 // - WorldObjectUse13C's 0x277 block: alone loads the id last, the server
 //   first. Id last gives alone 99.9% but drops the server to 97.9%; sending
 //   through an inline does the same.
-// - fn_4_159E0: only the 0x212/0x213 blocks' load order and registers.
+// - LetOutOfJail: only the 0x212/0x213 blocks' load order and registers.
 // - The server's weak Creature::GetName and V60 come from SCreature.h.
 #include "types.h"
 #include "game/HostRodata.h"
@@ -21,8 +21,6 @@
 #include "game/HostMsg.h"
 
 #ifdef MODULE_ALONE
-#define fn_4_15764 fn_2_A5788
-#define fn_4_159E0 fn_2_A59D4
 #endif
 
 extern "C" {
@@ -168,7 +166,7 @@ void SAbio::VB0(int side, SCreature* other) {
 }
 
 // Tracks every jail's current cell.
-extern "C" void fn_4_15764() {
+extern "C" void TrackJailCells() {
     const Jail* jail = sJail604CC;
     for (u32 i = 0; i < 22; i++, jail++) {
         if (jail->mIndex >= jail->mCount) {
@@ -247,7 +245,7 @@ static inline u8 IsNear(f32 ax, f32 ay, f32 x, f32 y) {
 
 // A creature asks a jailer to be let out: it steps out through the cell's
 // exit on its side (0x212), and the clients are told it is done (0x213).
-extern "C" void fn_4_159E0(SAbio* a, SCreature* who) {
+extern "C" void LetOutOfJail(SAbio* a, SCreature* who) {
     if (!(a->mFlags23 & 8)) {
         HANG();
     }

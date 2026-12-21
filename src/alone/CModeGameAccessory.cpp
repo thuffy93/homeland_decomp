@@ -30,8 +30,8 @@ void fn_8002FF78();
 void fn_8002F36C();
 void fn_8002F230();
 void fn_8002FFD4();
-void fn_8000B180(int a, const void* style, int b, const void* rect, f32 t); // a window
-int fn_8002D72C(const char* text); // text width
+void DrawWindowBackScaled(int a, const void* style, int b, const void* rect, f32 t); // a window
+int TextPixelWidth(const char* text); // text width
 void fn_8002F5A4(s16 x, s16 y, s16 z, u16 width, u16 height, const void* color); // a filled box
 void fn_8003061C(int texture, f32 x, f32 y, f32 z);                            // a whole texture
 void fn_8003052C(int texture, const void* uv, f32 x, f32 y, f32 z);             // a texture piece
@@ -53,7 +53,7 @@ void StartAnimGroup(EffectModelGroup* group);
 void DestroyAnimGroup(EffectModelGroup* group); // free a model group
 void fn_800322AC(EffectModelGroup* group, EffectModel* model); // animate the model
 void fn_80036EAC(int heap);
-void fn_8003A570(EffectModel* model, EffectModel* parent, u32 flags); // attach to a skeleton
+void ResolveSubstanceRefs(EffectModel* model, EffectModel* parent, u32 flags); // attach to a skeleton
 void fn_8003A934(EffectModel* model, int anim);
 void* fn_80015A68(MenuStack* menus); // the menu open on top, if any
 MenuStack* fn_80015538(int player);
@@ -384,7 +384,7 @@ void CModeGameAccessory::Draw() {
 #define GX_FIFO_U32 (*(volatile u32*)0xCC008000)
 
 // The backdrop: a full-screen blue fade (a draw task).
-extern "C" void fn_2_8E6BC() {
+extern "C" void DrawAccessoryBackdrop() {
     fn_8002FF78();
     fn_8002F36C();
     static ScreenRect sScreen(0, 0, 640, 480);
@@ -408,7 +408,7 @@ extern "C" void fn_2_8E6BC() {
 }
 
 // The screen (a draw task).
-extern "C" void fn_2_8E794() {
+extern "C" void DrawAccessoryScreenTask() {
     Mode* m = gCurrentMode;
     m = m->mId == 14 ? m : NULL;
     if (!m) {
@@ -512,9 +512,9 @@ void CModeGameAccessory::DrawScreen() {
         const char* name = Accessory(mLabelItem).mName;
         lbl_804D7CDC = 320;
         lbl_804D7CE6 = 2;
-        f32 w = fn_8002D72C(name) + 16;
+        f32 w = TextPixelWidth(name) + 16;
         Rect box(p.x - 0.5f * w, p.y - 18.0f, w, 36.0f);
-        fn_8000B180(0, sWindowStyle, 0, &box, mLabelFade);
+        DrawWindowBackScaled(0, sWindowStyle, 0, &box, mLabelFade);
         if (1.0f == mLabelFade) {
             fn_8002FFD4();
             GXSetChanMatColor(4, lbl_804D5C8C);
@@ -888,7 +888,7 @@ void CModeGameAccessory::UpdateView(u8 a) {
                         }
                     }
                     AddToDrawList(mParts[i]);
-                    fn_8003A570(mParts[i], mFigure, 0x80000003);
+                    ResolveSubstanceRefs(mParts[i], mFigure, 0x80000003);
                     const PlayerMotionPose* pose = GetPlayerMotionPose(mShown[i], FigureKind(lbl_804D6DD8));
                     EffectModel* model = mParts[i];
                     EffectModelInstance* node = model->Instance()->Child(0);

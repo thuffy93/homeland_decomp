@@ -11,15 +11,15 @@ void* memcpy(void* dst, const void* src, unsigned long n);
 void* memset(void* dst, int c, unsigned long n);
 int sprintf(char* s, const char* format, ...);
 
-int fn_8001B4AC(u32 n, u8* digits);
+int DecimalDigits(u32 n, u8* digits);
 int fn_8001B514(u32 n, char* buf);
 void fn_8001B56C(int n, char* out);
 void fn_8001B600(int n, char* buf, int size);
-void fn_8001B68C(u32 n, char* buf, int size);
+void FormatNumberRight(u32 n, char* buf, int size);
 void fn_8001B72C(char* dst, const char* src, int size);
-void fn_8001B77C(char* dst, const char* src, int size);
-int fn_8001B854(char** lines, u32 count, u32 width, const char* text);
-void fn_8001BA64(char** out, long value);
+void SjisStrncpy(char* dst, const char* src, int size);
+int SplitTextLines(char** lines, u32 count, u32 width, const char* text);
+void FormatFullWidthLetters(char** out, long value);
 }
 
 // Ａ to Ｋ (no Ｉ), for the digits 0 to 9.
@@ -44,17 +44,17 @@ static inline bool IsLeadByte(u16 c) {
     }
 
 // The decimal digits (0-9, most significant first); returns their count.
-extern "C" int fn_8001B4AC(u32 n, u8* digits) {
+extern "C" int DecimalDigits(u32 n, u8* digits) {
     int pos = 0;
     if (n >= 10) {
-        pos = fn_8001B4AC(n / 10, digits);
+        pos = DecimalDigits(n / 10, digits);
     }
     digits[pos] = n % 10;
     return pos + 1;
 }
 
 extern "C" int fn_8001B514(u32 n, char* buf) {
-    int len = fn_8001B4AC(n, (u8*)buf);
+    int len = DecimalDigits(n, (u8*)buf);
     buf[len] = 0;
     for (int i = 0; i < len; i++) {
         buf[i] += '0';
@@ -71,7 +71,7 @@ extern "C" void fn_8001B56C(int n, char* out) {
         n = -n;
         out += 2;
     }
-    int len = fn_8001B4AC(n, digits);
+    int len = DecimalDigits(n, digits);
     for (int i = 0; i < len; i++) {
         out[0] = sZero[0];
         out[1] = sZero[1] + digits[i];
@@ -102,8 +102,8 @@ extern "C" void fn_8001B600(int n, char* buf, int size) {
 }
 
 // n right-aligned in size bytes (padded with spaces).
-extern "C" void fn_8001B68C(u32 n, char* buf, int size) {
-    int len = fn_8001B4AC(n, (u8*)buf);
+extern "C" void FormatNumberRight(u32 n, char* buf, int size) {
+    int len = DecimalDigits(n, (u8*)buf);
     ASSERT(size >= len);
     char* dst = buf + size;
     const char* src = buf + len - 1;
@@ -128,7 +128,7 @@ extern "C" void fn_8001B72C(char* dst, const char* src, int size) {
 }
 
 // Copies at most size - 1 bytes without splitting a two-byte character.
-extern "C" void fn_8001B77C(char* dst, const char* src, int size) {
+extern "C" void SjisStrncpy(char* dst, const char* src, int size) {
     ASSERT(dst != 0);
     ASSERT(src != 0);
     ASSERT(size >= 1);
@@ -154,7 +154,7 @@ extern "C" void fn_8001B77C(char* dst, const char* src, int size) {
 // Splits text into at most count lines of fewer than width bytes (at
 // newlines and where full); clears the unused lines. Returns the line count,
 // or -1 if the text doesn't fit.
-extern "C" int fn_8001B854(char** lines, u32 count, u32 width, const char* text) {
+extern "C" int SplitTextLines(char** lines, u32 count, u32 width, const char* text) {
     bool lead;
     u32 len;
     u32 i;
@@ -222,7 +222,7 @@ extern "C" int fn_8001B854(char** lines, u32 count, u32 width, const char* text)
 }
 
 // value spelled with full-width letters (Ａ for 0 and so on).
-extern "C" void fn_8001BA64(char** out, long value) {
+extern "C" void FormatFullWidthLetters(char** out, long value) {
     char num[0x28];
     char buf[0x21];
     sprintf(num, "%ld", value);

@@ -75,8 +75,8 @@ struct Bgm {
 
 extern "C" {
 void fn_8002ACF4(Bgm* bgm, const char* name, u8 volume, int fade);
-void fn_8002AE68(Bgm* bgm, const char* name, u8 volume, int fade);
-void fn_8002AEB4(Bgm* bgm);
+void QueueBgm(Bgm* bgm, const char* name, u8 volume, int fade);
+void StopBgmStreams(Bgm* bgm);
 }
 
 char* lbl_804D5C68 = "sound/BGM/";
@@ -84,7 +84,7 @@ char* lbl_804D5C74 = "_L.dsp";
 char* lbl_804D5C80 = "_R.dsp";
 
 // Builds the paths of a tune's two streams.
-extern "C" void fn_8002A8CC(const char* name, char* left, char* right) {
+extern "C" void BuildBgmStreamPaths(const char* name, char* left, char* right) {
     strcpy(left, lbl_804D5C68);
     strcat(left, name);
     strcat(left, lbl_804D5C74);
@@ -116,18 +116,18 @@ extern "C" void fn_8002A9C8(Bgm* bgm) {
 }
 
 // Plays a tune.
-extern "C" void fn_8002AA00(Bgm* bgm, const char* name, u8 volume) {
+extern "C" void PlayBgm(Bgm* bgm, const char* name, u8 volume) {
     fn_8002ACF4(bgm, name, volume, 0);
 }
 
 // Stops the music (and drops the queued tune).
-extern "C" void fn_8002AA24(Bgm* bgm) {
+extern "C" void StopBgm(Bgm* bgm) {
     bgm->mNext[0] = 0;
-    fn_8002AEB4(bgm);
+    StopBgmStreams(bgm);
 }
 
 // Sets the volume.
-extern "C" void fn_8002AA4C(Bgm* bgm, u8 volume) {
+extern "C" void SetBgmVolume(Bgm* bgm, u8 volume) {
     if (bgm->mNext[0]) {
         bgm->mNextVolume = volume;
         bgm->mNextFade = 0;
@@ -141,15 +141,15 @@ extern "C" void fn_8002AA4C(Bgm* bgm, u8 volume) {
     }
 }
 
-extern "C" void fn_8002AB70(Bgm* bgm, const char* name, u8 volume, int fade);
+extern "C" void PlayBgmFadeIn(Bgm* bgm, const char* name, u8 volume, int fade);
 
 // Fades the volume to volume over fade frames.
-extern "C" void fn_8002AAF4(Bgm* bgm, u8 volume, int fade) {
+extern "C" void FadeBgmVolume(Bgm* bgm, u8 volume, int fade) {
     if (bgm->mNext[0]) {
         bgm->mNextVolume = volume;
         bgm->mNextFade = fade;
     } else if (bgm->mState == 5 || bgm->mState == 6) {
-        fn_8002AB70(bgm, bgm->mName, volume, fade);
+        PlayBgmFadeIn(bgm, bgm->mName, volume, fade);
     } else {
         if (volume) {
             bgm->mStopAfterFade = 0;
@@ -159,12 +159,12 @@ extern "C" void fn_8002AAF4(Bgm* bgm, u8 volume, int fade) {
 }
 
 // Plays a tune, fading it in over fade frames.
-extern "C" void fn_8002AB70(Bgm* bgm, const char* name, u8 volume, int fade) {
+extern "C" void PlayBgmFadeIn(Bgm* bgm, const char* name, u8 volume, int fade) {
     fn_8002ACF4(bgm, name, volume, fade);
 }
 
 // Fades out over fade frames, then stops.
-extern "C" void fn_8002AB90(Bgm* bgm, int fade) {
+extern "C" void FadeOutBgm(Bgm* bgm, int fade) {
     bgm->mNext[0] = 0;
     bgm->mStopAfterFade = 1;
     fn_8002CA60(&bgm->mVolume, 0, fade);
@@ -185,7 +185,7 @@ extern "C" void fn_8002ABD0(Bgm* bgm) {
         }
         if (bgm->mVolume.mLeft == 0) {
             if (volume == 0 && bgm->mStopAfterFade) {
-                fn_8002AEB4(bgm);
+                StopBgmStreams(bgm);
             }
             bgm->mStopAfterFade = 0;
         }
@@ -206,8 +206,8 @@ extern "C" void fn_8002ACF4(Bgm* bgm, const char* name, u8 volume, int fade) {
     char left[0x40];
     if (bgm->mState != 0) {
         fn_8001B364();
-        fn_8002AE68(bgm, name, volume, fade);
-        fn_8002AEB4(bgm);
+        QueueBgm(bgm, name, volume, fade);
+        StopBgmStreams(bgm);
         fn_8001B3A4();
         return;
     }
@@ -228,7 +228,7 @@ extern "C" void fn_8002ACF4(Bgm* bgm, const char* name, u8 volume, int fade) {
     }
     bgm->mStopAfterFade = 0;
     char* r = right;
-    fn_8002A8CC(name, left, r);
+    BuildBgmStreamPaths(name, left, r);
     bgm->mNext[0] = 0;
     bgm->mState = 1;
     if (fn_8002B330(&bgm->mLeft, bgm, left, volume, 0)) {
@@ -242,14 +242,14 @@ extern "C" void fn_8002ACF4(Bgm* bgm, const char* name, u8 volume, int fade) {
 }
 
 // Queues a tune.
-extern "C" void fn_8002AE68(Bgm* bgm, const char* name, u8 volume, int fade) {
+extern "C" void QueueBgm(Bgm* bgm, const char* name, u8 volume, int fade) {
     strncpy(bgm->mNext, name, 0x40);
     bgm->mNextVolume = volume;
     bgm->mNextFade = fade;
 }
 
 // Stops the streams; once both have stopped, plays the queued tune.
-extern "C" void fn_8002AEB4(Bgm* bgm) {
+extern "C" void StopBgmStreams(Bgm* bgm) {
     if (bgm->mState != 0 && bgm->mState != 6) {
         bgm->mState = 5;
         fn_8001B364();
@@ -265,7 +265,7 @@ extern "C" void fn_8002AEB4(Bgm* bgm) {
 }
 
 // Called by a stream when its state changes.
-extern "C" u8 fn_8002AF58(Bgm* bgm, BgmStream* stream, int state) {
+extern "C" u8 OnBgmStreamState(Bgm* bgm, BgmStream* stream, int state) {
     BgmStream* other;
     if (stream == &bgm->mLeft) {
         other = &bgm->mRight;

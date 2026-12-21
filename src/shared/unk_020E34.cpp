@@ -6,8 +6,7 @@
 
 #ifdef MODULE_SERVER
 #define ID_SET_SIZE 36
-#define fn_2_20E34 IdSetAssign36 // stripped by the server link
-#define fn_2_20EC0 fn_4_E6DEC
+#define IdSet18Assign IdSetAssign36 // stripped by the server link
 #else
 #define ID_SET_SIZE 18
 #endif
@@ -32,7 +31,7 @@ struct IdSet18 {
 };
 
 // Rebuilds the set from ids (CZone.cpp's IdSetAssign).
-extern "C" void fn_2_20E34(IdSet18* set, const u16* ids, int count) {
+extern "C" void IdSet18Assign(IdSet18* set, const u16* ids, int count) {
     set->mCount = 0;
     for (int i = 0; i < count; i++) {
         u16 id = ids[i];
@@ -43,7 +42,7 @@ extern "C" void fn_2_20E34(IdSet18* set, const u16* ids, int count) {
 }
 
 // Drops the IDs whose creature is not found.
-extern "C" void fn_2_20EC0(IdSet18* set) {
+extern "C" void IdSet18DropMissing(IdSet18* set) {
     for (int i = 0; i < set->mCount;) {
         if (!set->FindCreature(set->mIds[i])) {
             set->mCount--;

@@ -44,7 +44,7 @@ void fn_3_5B594();
 void fn_3_9E530(); // unk_09E530.cpp
 void fn_3_9E56C();
 void fn_3_9E5DC();
-void fn_3_61568(); // CStaticDiscLoader.cpp
+void FreeStaticPack(); // CStaticDiscLoader.cpp
 void fn_3_93CB0(); // unk_093C34.cpp
 extern int lbl_804D6FB8;
 extern u8 lbl_804D6E00;
@@ -139,7 +139,7 @@ extern "C" void fn_3_5CB18() {
     ReleaseCreatures();
     fn_3_5B594();
     fn_3_9E56C();
-    fn_3_61568();
+    FreeStaticPack();
 #ifndef MODULE_ALONE
     WaitNetError();
 #endif

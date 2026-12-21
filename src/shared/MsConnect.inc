@@ -109,7 +109,7 @@ extern const char* const lbl_804D968C;
 extern int lbl_804D784C;
 extern const int lbl_804D9580;    // request timeout, seconds
 s32 fn_80005F9C();                // saved account ID
-int fn_800214A8(int result);      // result code -> error code
+int MasterResultToNetError(int result);      // result code -> error code
 void fn_800073A4(Pending2007* p);
 void fn_8000777C(StatLog* log);
 void fn_80006350(void (*cb)(int));
@@ -365,7 +365,7 @@ void MsConnect::OnMatchingServer(MsConnect* self, MsMatchReplyData* reply) {
         self->mServerPort = reply->port;
         self->mState = 6;
     } else {
-        self->mSocket->OnError(fn_800214A8(reply->result));
+        self->mSocket->OnError(MasterResultToNetError(reply->result));
     }
 }
 
@@ -450,7 +450,7 @@ void MsConnect::OnLogin(MsConnect* self, const MsLoginReplyData* reply) {
         break;
     default:
     error:
-        self->mSocket->OnError(fn_800214A8(reply->result));
+        self->mSocket->OnError(MasterResultToNetError(reply->result));
         break;
     }
 }
@@ -880,7 +880,7 @@ void MsConnect::OnRelogin(MsConnect* self, const MsLoginReplyData* reply) {
         self->Finish(0);
 #endif
     } else {
-        self->mSocket->OnError(fn_800214A8(reply->result));
+        self->mSocket->OnError(MasterResultToNetError(reply->result));
     }
 }
 #pragma pop

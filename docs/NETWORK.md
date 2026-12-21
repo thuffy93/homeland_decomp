@@ -315,7 +315,7 @@ What this shows about the protocol:
 - **Login (0x2000) is shared.** The host and the client send the same
   layout. The u8 after the 16-byte data block is 0 from a client and 1 from
   a host, so it marks the role. The last s8 comes from main.dol
-  `fn_800214EC`, which returns 6 or 2 depending on a byte set at boot
+  `LoginVersionByte`, which returns 6 or 2 depending on a byte set at boot
   (`lbl_804D6D59`); probably a version or region code.
 - **Some messages are common to both roles:** 0x2005, 0x2006, 0x2007,
   0x2009, 0x2011 and 0x2012 have the same request layouts on the host and
@@ -357,7 +357,7 @@ Message fields:
 | 8 | s8 | registered player count (`fn_4_145F4` counts every player entry; `fn_4_14688` counts only connected ones, and the status screen shows connected/registered) |
 | 9 | s32 | main.dol `0x804D6DB8`, shown as みちびきすう ("guidance count") on the world-status screen |
 | 10 | s8 | repeat flag (+0x7C != 0) |
-| 11 | u8 | `fn_800214EC` (same byte as in login) |
+| 11 | u8 | `LoginVersionByte` (same byte as in login) |
 
 Field 2 being the host's own address suggests the master server hands that
 address to clients as-is, which would break behind NAT; a replacement
@@ -428,7 +428,7 @@ where noted below.
 | 0x201B | HomeLandUpdateComment | string; answered 0x0E if the world is not published |
 | 0x701D | UrgentAnnouncement | **their sample sends the text alone**, but the host's handler (`6FFB4`) reads s16 kind and s32 length first, so that sample would not display |
 
-Result codes (the s8 that starts most replies). main.dol `fn_800214A8`
+Result codes (the s8 that starts most replies). main.dol `MasterResultToNetError`
 (`src/game/net_constants.cpp`) maps each to a network error, and the error
 texts (`src/shared/ErrorTexts.inc`) give the game's own meaning. The player
 sees 20000 + the error. HomeLandServer's code list matches this table.
@@ -463,7 +463,7 @@ shows as 21050, "disconnected from the matching server".
 Other facts from it:
 
 - **Version byte** (the last field of login, registration and search;
-  `fn_800214EC`): the retail game always sends 6 (its init sets
+  `LoginVersionByte`): the retail game always sends 6 (its init sets
   `lbl_804D6D59` to 2), otherwise 2, a test disc according to
   HomeLandServer. It also treats 3 and 7 as overseas, which the translation uses, and then maps the location
   index 0-8 onto world regions 2933-2941 (the end of the decomp's

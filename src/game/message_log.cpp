@@ -15,8 +15,8 @@ void GXSetTevColorIn(int stage, int a, int b, int c, int d);
 void GXSetTevColorOp(int stage, int op, int bias, int scale, int clamp, int reg);
 void GXSetBlendMode(int type, int src, int dst, int op);
 // Text (Font.cpp).
-int fn_8002D72C(const char* text); // width
-int fn_8002D9D8(s16 x, s16 y, int color, const char* text);
+int TextPixelWidth(const char* text); // width
+int PutFontText(s16 x, s16 y, int color, const char* text);
 extern s16 lbl_804D7CDC;
 extern s16 lbl_804D7CE6;
 // 2D drawing (unk_8002EF60).
@@ -239,7 +239,7 @@ extern "C" void fn_80031D18() {
         if (text[0]) {
             SetTextSize(lbl_804D7DAC);
             if (lbl_804D7D88) {
-                int w = fn_8002D72C(text);
+                int w = TextPixelWidth(text);
                 if (w < 640) {
                     x = (640 - w) / 2;
                 }
@@ -287,11 +287,11 @@ extern "C" void fn_80031D18() {
                     strcpy(buf, text);
                 }
             }
-            int w = fn_8002D9D8(x, y, 0, buf);
+            int w = PutFontText(x, y, 0, buf);
             if (lead[0]) {
                 lbl_804D7DA8.a = lbl_804D7DAE;
                 GXSetChanMatColor(4, lbl_804D7DA8);
-                fn_8002D9D8(x + w, y, 0, lead);
+                PutFontText(x + w, y, 0, lead);
             }
             n++;
             y = y + lbl_804D7D90 + lbl_804D7DAC;

@@ -20,7 +20,7 @@ extern const TexRect lbl_800F4968;   // the bar's left end
 extern const TexRect lbl_800F4978;   // its right end
 extern const TexRect lbl_800F4988;   // its middle
 extern const TexRect lbl_800F49A8;   // its fill
-int fn_8001B4AC(u32 value, s8* digits); // a number's digits (their count)
+int DecimalDigits(u32 value, s8* digits); // a number's digits (their count)
 void fn_8002FF78(void);
 void fn_8002F108(void);
 void GXSetTevOp(int stage, int mode);
@@ -63,7 +63,7 @@ void DrawGodPoints() {
         return;
     }
     s8 digits[0x10];
-    int n = fn_8001B4AC(gActingList.mPoints, digits);
+    int n = DecimalDigits(gActingList.mPoints, digits);
     int length = PointsBarLength(gActingList.mPoints);
     fn_8002FF78();
     fn_8002F108();

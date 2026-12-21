@@ -25,12 +25,12 @@ void fn_8002531C(const char* name, MemoryCardStateFind::Callback cb); // lists t
 void fn_80025260(const char* name, int slot, void (*cb)(int result, mpsStream* s)); // reads a save file
 void fn_800253F8(CardCallback cb);   // formats the card
 u8 fn_80025620(s32 chan);            // a card is in the slot
-u8 fn_80025F04(s32 bytes);           // the card has room for bytes
+u8 HasRoomForSaveFile(s32 bytes);           // the card has room for bytes
 u8 fn_80006728(mpsStream* s);        // reads the save data's summary
 void fn_80006AFC(const char* name);  // picks the save file
 void fn_80005D5C();
 void fn_80005F60();
-void fn_80030A38(int i, s16 duration);
+void FadeLayerOut(int i, s16 duration);
 void fn_8002EEC0(int texture);
 void fn_80030E50(int a, int b, int frames); // starts a fade
 extern int lbl_804605AC;             // the fade state
@@ -183,7 +183,7 @@ void ModeStartSelectPlayData::Enter() {
     mMenu = 0;
     lbl_804D798C = 1;
     if (lbl_804605AC != 0) {
-        fn_80030A38(0, 30);
+        FadeLayerOut(0, 30);
     }
     fn_8002EEC0(14);
 }
@@ -317,7 +317,7 @@ void ModeStartSelectPlayData::Update() {
         break;
     case 11:
         if (fn_80025620(lbl_804D7988)) {
-            if (fn_80025F04(0x3A000)) {
+            if (HasRoomForSaveFile(0x3A000)) {
                 mCreate = 1;
                 Finish(1);
             } else {

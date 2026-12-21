@@ -67,7 +67,7 @@ void CStaticDiscLoader::Start() {
 }
 
 // Frees the static pack (leaving the game).
-extern "C" void fn_3_61568() {
+extern "C" void FreeStaticPack() {
     AppearanceCCreature::ReleaseHeaps();
     UnloadNonFieldModules();
     sLoaded = 0;

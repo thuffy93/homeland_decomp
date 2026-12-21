@@ -10,7 +10,7 @@ void fn_80029A04(int);
 void fn_80029DE0(void);
 void fn_80028AA8(void);
 void fn_8001B09C(void);
-void fn_80031240(int);
+void StartSpecialFade(int);
 void fn_80031268(void);
 extern int lbl_804605AC;
 #if defined(MODULE_START)
@@ -64,7 +64,7 @@ void ModeReset::Update() {
     switch (mStep) {
     case 1:
         if (lbl_804605AC != 1 && lbl_804605AC != 8) {
-            fn_80031240(5);
+            StartSpecialFade(5);
         }
         mStep = 2;
     case 2:

@@ -59,7 +59,7 @@ void* fn_8001983C(void* objects, u16 id);
 void fn_8000586C(int a, int b);
 void fn_4_99890(GodState* s, const char* text); // shows a message
 void fn_4_956A4(GodStateHandler* h);
-void fn_4_95890(void);
+void UpdateGodSystemTask(void);
 void fn_4_96490(GodStateHandler* h, mpsStream* s);
 void fn_4_964F0(GodStateHandler* h, mpsStream* s);
 }
@@ -132,7 +132,7 @@ void GodStateHandler::Shutdown() {
 }
 
 // A frame of the god system (a task).
-void fn_4_95890(void) {
+void UpdateGodSystemTask(void) {
     gGodLogSender.Tick();
     if (lbl_804D7984 == 0 && !gActingList.TickShutdown()) {
         gActingList.AutoSave();

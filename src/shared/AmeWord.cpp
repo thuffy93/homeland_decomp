@@ -17,7 +17,7 @@ extern "C" {
 char* strcpy(char* dst, const char* src);
 int strcmp(const char* a, const char* b);
 int strlen(const char* s);
-void fn_8001B77C(char* dst, const char* src, int size); // a bounded copy
+void SjisStrncpy(char* dst, const char* src, int size); // a bounded copy
 }
 
 class AmeWord : public AmeInstance {
@@ -41,7 +41,7 @@ void AmeWord::Init(const char* text) {
         HANG();
     }
     SetScriptClass((ScriptObject*)this, cls);
-    fn_8001B77C(mText, text, 0x29);
+    SjisStrncpy(mText, text, 0x29);
 }
 
 // The word equals text (an empty word equals nothing).

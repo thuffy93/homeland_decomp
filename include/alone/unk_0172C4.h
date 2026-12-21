@@ -4,13 +4,10 @@
 #define fn_3_17424 fn_2_18950
 #define fn_3_17478 fn_2_189A4
 #define fn_3_1758C fn_2_18AB8
-#define fn_3_1761C fn_2_18B48
 #define fn_3_17664 fn_2_18B90
 #define fn_3_176C0 fn_2_18BEC
 #define fn_3_178B4 fn_2_18DE0
-#define fn_3_17900 fn_2_18E2C
 #define fn_3_17B30 fn_2_1905C
-#define fn_3_17C84 fn_2_191B0
 #define fn_3_182C0 fn_2_197EC
 #define fn_3_182DC fn_2_19808
 #define fn_3_183B0 fn_2_198DC

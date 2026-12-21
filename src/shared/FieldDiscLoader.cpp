@@ -81,7 +81,7 @@ void fn_3_9CA70(void* data);
 void fn_3_9CAC4(void* data);
 void fn_3_9CEE0(u32 size);
 void fn_3_17340(CameraFollow* f);
-void fn_3_17900(CameraFollow* f, u8 mode, const Vec3* view);
+void SetScriptedView(CameraFollow* f, u8 mode, const Vec3* view);
 extern FileRange lbl_800E2EF8[];
 extern s32 lbl_804D6DA4; // nonzero: two players
 extern s8 lbl_804D78C3;  // set while nothing is loading
@@ -231,7 +231,7 @@ void OnHeader(int file, int b, void* data) {
     fn_3_9CA70(hdr->m3C);
     CameraFollow* follow = &f->mHead.mFollow;
     fn_3_17340(follow);
-    fn_3_17900(follow, hdr->mCameraMode, &hdr->mCameraView);
+    SetScriptedView(follow, hdr->mCameraMode, &hdr->mCameraView);
     lbl_3_bss_5B789 = hdr->m60;
     gAppearanceModelId = hdr->mModelId;
     gAppearanceAnimId = hdr->mAnimId;

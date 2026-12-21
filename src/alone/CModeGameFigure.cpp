@@ -17,7 +17,7 @@
 //   position, and range-checks it twice before the tint's mOwned.Get (one
 //   compare, two branches). A file-local IsOwned inline with its own check
 //   gives the double check (98.0 -> 98.8) but has no evidence, so it is
-//   not used. A by-value TFHColor argument for fn_8003A8D0 is worse.
+//   not used. A by-value TFHColor argument for TintSubstanceMaterials is worse.
 // - DrawLabels: the Rect constructor's float-to-int temporaries take y's
 //   slot below x's in the original; reordering the constructor's stores,
 //   b[] initialisation or the x/y locals doesn't move them.
@@ -62,9 +62,9 @@ void fn_8002FF78();
 void fn_8002F36C();
 void fn_8002F230();
 void fn_8002FFD4();
-void fn_8000B180(int a, const void* style, int b, const void* rect, f32 t); // a window
+void DrawWindowBackScaled(int a, const void* style, int b, const void* rect, f32 t); // a window
 int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
-int fn_8002D72C(const char* text); // text width
+int TextPixelWidth(const char* text); // text width
 void GXBegin(int prim, int fmt, u16 count);
 void GXSetChanMatColor(int chan, Color color);
 void PSMTXRotRad(f32 m[3][4], char axis, f32 rad);
@@ -81,7 +81,7 @@ void DestroyAnimGroup(EffectModelGroup* group); // free a model group
 void fn_8003238C(EffectModelGroup* group);
 void fn_800322AC(EffectModelGroup* group, EffectModel* model); // animate the model
 void fn_80036EAC(int heap);
-void fn_8003A8D0(EffectModel* model, TFHColor* color); // tint (TFHModelSubstance.cpp)
+void TintSubstanceMaterials(EffectModel* model, TFHColor* color); // tint (TFHModelSubstance.cpp)
 void fn_80029D18(int sound);
 extern s16 lbl_804D7CDC;
 extern s16 lbl_804D7CE6;
@@ -97,7 +97,7 @@ void SetNextMode(Mode* mode);
 extern Mode* gCurrentMode;
 f32 GetDirAngle(s8 dir);
 f32 NormalizeAngle(f32 angle);
-extern "C" f32 fn_80008F34(const Vec3* from, const Vec3* to); // angle from one point to another
+extern "C" f32 FacingAngleTo(const Vec3* from, const Vec3* to); // angle from one point to another
 f32 GroundDistance(const Vec3* a, const Vec3* b);
 
 // A creature model's kind info (AppearanceCCreature.cpp); 0x78 is the
@@ -106,7 +106,7 @@ struct FigureKindInfo {
     u8 unk0[0x78];
     f32 mHeadY;
 };
-extern "C" const FigureKindInfo* fn_2_26F4C(int model);
+extern "C" const FigureKindInfo* CreatureKindInfoOf(int model);
 
 // The figure names, comments and prices (main.dol strings, unk_002BC8.cpp).
 extern const char* const lbl_2_rodata_420C[];
@@ -437,11 +437,11 @@ void CModeGameFigure::DrawLabels() {
         const char* name = FigureName(mCursor);
         lbl_804D7CDC = 320;
         lbl_804D7CE6 = 2;
-        f32 w = fn_8002D72C(name) + 16;
+        f32 w = TextPixelWidth(name) + 16;
         f32 y = label->y - 18.0f;
         f32 x = label->x - 0.5f * w;
         Rect box(x, y, w, 36.0f);
-        fn_8000B180(0, sWindowStyle, 0, &box, shown);
+        DrawWindowBackScaled(0, sWindowStyle, 0, &box, shown);
         if (1.0f == shown) {
             fn_8002FFD4();
             GXSetChanMatColor(4, lbl_804D5C8C);
@@ -456,7 +456,7 @@ void CModeGameFigure::DrawLabels() {
     f32 by = center[1] - 38.0f;
     f32 bx = center[0] - 268.0f;
     Rect box(bx, by, 536.0f, 76.0f);
-    fn_8000B180(0, sWindowStyle, 0, &box, 1.0f);
+    DrawWindowBackScaled(0, sWindowStyle, 0, &box, 1.0f);
     const char* text = lbl_2_rodata_3AA64[0];
     if (mCursor != 0xFF && fn_80006D30(mCursor)) {
         int i = mCursor;
@@ -833,7 +833,7 @@ void CModeGameFigure::Input() {
                 Angle a;
                 Angle want;
                 want.value = GetDirAngle(dir);
-                a.value = NormalizeAngle(fn_80008F34((Vec3*)&from, (Vec3*)&to));
+                a.value = NormalizeAngle(FacingAngleTo((Vec3*)&from, (Vec3*)&to));
                 if (!(a.Distance(want) > 0.5235988f)) {
                     f32 d = GroundDistance((Vec3*)&from, (Vec3*)&to);
                     if (bestDist < 0.0f || bestDist > d) {
@@ -927,7 +927,7 @@ void CModeGameFigure::UpdateMarker(u8 smooth) {
         x = p->x;
         y = p->y;
         z = p->z;
-        h = sFigures[mCursor].mScale * fn_2_26F4C(model)->mHeadY;
+        h = sFigures[mCursor].mScale * CreatureKindInfoOf(model)->mHeadY;
     } else {
         h = 5.0f;
         Pos3* p = &sFigures[mCursor].mEmpty;
@@ -958,7 +958,7 @@ void CModeGameFigure::UpdateMarker(u8 smooth) {
     if (!mOwned.Get(mCursor)) {
         *(Color*)&c = Color(0x80, 0x80, 0x80, 0xFF);
     }
-    fn_8003A8D0(mMarker, &c);
+    TintSubstanceMaterials(mMarker, &c);
     if (mLabelFigure != 0xFF) {
         if (mLabelDelay == 0) {
             mLabelFade += 0.2f;

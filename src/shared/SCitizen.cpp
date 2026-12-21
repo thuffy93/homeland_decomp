@@ -12,8 +12,6 @@
 
 #ifdef MODULE_ALONE
 #define fn_4_E486C fn_2_1E508
-#define fn_4_374D0 fn_2_C83EC
-#define fn_4_3750C fn_2_C8428
 #endif
 
 extern "C" {
@@ -69,8 +67,8 @@ struct Facing {
 
 void CitizenReset(void* citizen);
 u8 WorldNamesQuery(WorldNames13F* w);
-extern "C" void fn_4_374D0(WorldNames13F* w);
-extern "C" void fn_4_3750C(WorldNames13F* w);
+extern "C" void FreeCitizenIfTaken(WorldNames13F* w);
+extern "C" void FreeCitizen(WorldNames13F* w);
 
 SCitizen::SCitizen(int name) : SCreature(0x8040, name) {
     mCapture = -1;
@@ -216,18 +214,18 @@ void WorldNamesSetB(WorldNames13F* w, void* target) {
     }
     c->mCapture = (int)target;
     c->mCaptureTime = 0;
-    fn_4_374D0(w);
+    FreeCitizenIfTaken(w);
 }
 
 // Frees it if its switch is already taken.
-extern "C" void fn_4_374D0(WorldNames13F* w) {
+extern "C" void FreeCitizenIfTaken(WorldNames13F* w) {
     if (WorldNamesQuery(w)) {
-        fn_4_3750C(w);
+        FreeCitizen(w);
     }
 }
 
 // Frees it: tells the clients it is free (0x1E3) and plays its effect (0x1E7).
-extern "C" void fn_4_3750C(WorldNames13F* w) {
+extern "C" void FreeCitizen(WorldNames13F* w) {
     SCitizen* c = (SCitizen*)w;
     c->mZone->Touch();
     c->m44 = 0x6D;

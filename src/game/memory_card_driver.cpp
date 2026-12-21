@@ -122,13 +122,13 @@ extern u8 lbl_800F9CC0[]; // the icon TPL
 extern u8 lbl_800FB500[]; // the banner TPL
 extern const u8 lbl_800F4340[0x10];
 
-s32 fn_80025834(const char* fileName);
-s32 fn_80025EB8(u8 async, s32 result);
+s32 FindSaveFileNo(const char* fileName);
+s32 CardStepResult(u8 async, s32 result);
 void fn_80025EA4(s32 chan, s32 result);
 void fn_80026020();
 void fn_800262A4(void* arg);
-void fn_80026414(u8* data, u32 size);
-u32 fn_80026484(const u8* data, u32 size);
+void StoreSaveChecksum(u8* data, u32 size);
+u32 SaveCrc16(const u8* data, u32 size);
 }
 
 void SaveClear();
@@ -183,7 +183,7 @@ extern "C" void fn_80025650(s32 chan) {
 }
 
 // Mounts the card.
-extern "C" s32 fn_80025660() {
+extern "C" s32 MountMemoryCard() {
     s32 result = CARD_RESULT_BUSY;
     s32 r;
     s32 memSize;
@@ -197,14 +197,14 @@ extern "C" s32 fn_80025660() {
             }
             lbl_804D79BC++;
         case 10:
-            result = fn_80025EB8(0, r);
+            result = CardStepResult(0, r);
             break;
         case 11:
             CARDMountAsync(lbl_804D79B8, sWorkArea, 0, 0);
             lbl_804D79BC++;
         case 12:
         {
-            s32 r2 = fn_80025EB8(1, 0);
+            s32 r2 = CardStepResult(1, 0);
             result = r2;
             if (r2 == CARD_RESULT_BROKEN) {
                 lbl_804D79BC++;
@@ -216,13 +216,13 @@ extern "C" s32 fn_80025660() {
             CARDCheckAsync(lbl_804D79B8, 0);
             lbl_804D79BC++;
         case 14:
-            result = fn_80025EB8(1, 0);
+            result = CardStepResult(1, 0);
             break;
         case 15:
             r = CARDGetSerialNo(lbl_804D79B8, &lbl_804D79C8);
             lbl_804D79BC++;
         case 16:
-            result = fn_80025EB8(0, r);
+            result = CardStepResult(0, r);
             break;
         case 17:
             CARDFreeBlocks(lbl_804D79B8, &lbl_804D79E0, &lbl_804D79E4);
@@ -245,7 +245,7 @@ extern "C" int fn_800257FC(s32 fileNo, CARDStat* stat) {
 }
 
 // The number of this game's file named fileName (-1 if none).
-extern "C" s32 fn_80025834(const char* fileName) {
+extern "C" s32 FindSaveFileNo(const char* fileName) {
     CARDStat stat;
     for (s32 i = 0; i < 127; i++) {
         if (CARDGetStatus(lbl_804D79B8, i, &stat) == 0 && fn_80023E78(stat.company, stat.gameName) &&
@@ -265,10 +265,10 @@ extern "C" void fn_800258C8(const char* fileName, s32 offset, s32 length, u8* bu
 }
 
 // Polls the pending async card call; on success the state machine moves on.
-static inline s32 PollAsyncStep() { return fn_80025EB8(1, 0); }
+static inline s32 PollAsyncStep() { return CardStepResult(1, 0); }
 
 // Creates the file and writes its system area.
-extern "C" s32 fn_80025928() {
+extern "C" s32 CreateSaveFile() {
     s32 result;
     u32 sectorSize;
     do {
@@ -305,7 +305,7 @@ extern "C" s32 fn_80025928() {
             }
             lbl_804D79BC++;
         case 24:
-            fn_80026414(lbl_804D79E8, 0x6000);
+            StoreSaveChecksum(lbl_804D79E8, 0x6000);
             CARDWriteAsync(&sFileInfo, lbl_804D79E8, lbl_804D79F0, lbl_804D79EC, 0);
             lbl_804D79BC++;
         case 25:
@@ -339,7 +339,7 @@ extern "C" void fn_80025B28(const char* fileName, s32 offset, s32 length, u8* bu
 }
 
 // Writes to the file.
-extern "C" s32 fn_80025B88() {
+extern "C" s32 WriteSaveFile() {
     s32 result;
     do {
         switch (lbl_804D79BC) {
@@ -350,13 +350,13 @@ extern "C" s32 fn_80025B88() {
             }
             lbl_804D79BC++;
         case 31:
-            result = fn_80025EB8(1, 0);
+            result = CardStepResult(1, 0);
             break;
         case 32:
             CARDWriteAsync(&sFileInfo, lbl_804D79E8, lbl_804D79F0, lbl_804D79EC, 0);
             lbl_804D79BC++;
         case 33:
-            result = fn_80025EB8(1, 0);
+            result = CardStepResult(1, 0);
             break;
         case 34:
             CARDClose(&sFileInfo);
@@ -369,7 +369,7 @@ extern "C" s32 fn_80025B88() {
 }
 
 extern "C" void fn_80025C6C(const char* fileName, s32 offset, s32 length, u8* buffer) {
-    lbl_804D79C0 = fn_80025834(fileName);
+    lbl_804D79C0 = FindSaveFileNo(fileName);
     lbl_804D79BC = 35;
     lbl_804D79EC = offset;
     lbl_804D79F0 = length;
@@ -386,7 +386,7 @@ extern "C" void fn_80025CC8(u16 fileNo, s32 offset, s32 length, u8* buffer) {
 }
 
 // Reads from the file.
-extern "C" s32 fn_80025CE8() {
+extern "C" s32 ReadSaveFile() {
     s32 result;
     do {
         switch (lbl_804D79BC) {
@@ -406,7 +406,7 @@ extern "C" s32 fn_80025CE8() {
             CARDReadAsync(&sFileInfo, lbl_804D79E8, lbl_804D79F0, lbl_804D79EC, 0);
             lbl_804D79BC++;
         case 38:
-            result = fn_80025EB8(1, 0);
+            result = CardStepResult(1, 0);
             break;
         case 39:
             CARDClose(&sFileInfo);
@@ -423,7 +423,7 @@ extern "C" void fn_80025DF0() {
 }
 
 // Formats the card.
-extern "C" s32 fn_80025DFC() {
+extern "C" s32 FormatMemoryCard() {
     s32 result = CARD_RESULT_BUSY;
     do {
         switch (lbl_804D79BC) {
@@ -452,7 +452,7 @@ extern "C" void fn_80025EA4(s32 chan, s32 result) {
 
 // The result of a step: with async, the result of the pending operation.
 // Moves to the next state on success.
-extern "C" s32 fn_80025EB8(u8 async, s32 result) {
+extern "C" s32 CardStepResult(u8 async, s32 result) {
     if (async == 1) {
         result = CARDGetResultCode(lbl_804D79B8);
     }
@@ -463,7 +463,7 @@ extern "C" s32 fn_80025EB8(u8 async, s32 result) {
 }
 
 // Whether there is room for a new file of the given size.
-extern "C" int fn_80025F04(s32 bytes) {
+extern "C" int HasRoomForSaveFile(s32 bytes) {
     if (lbl_804D79E0 < bytes) {
         return 0;
     }
@@ -500,7 +500,7 @@ struct SaveHeader {
 };
 
 // Fills in the save file's system area: the titles, icon and banner.
-extern "C" void fn_80025F34(const char* title, const char* comment, SaveHeader* data) {
+extern "C" void FillSaveHeader(const char* title, const char* comment, SaveHeader* data) {
     char buf[0x30];
     strncpy(data->mTitle, title, 0x1F);
     data->mTitle[0x1F] = 0;
@@ -533,7 +533,7 @@ extern "C" void fn_800260B8(s32 result) {
 }
 
 // Reports the result of an operation in the message box.
-extern "C" s32 fn_800260C8(u8 saving) {
+extern "C" s32 ReportCardResult(u8 saving) {
     s32 result = -1;
     u8 wait = 1;
     u8 failed = lbl_804D79DC != 0;
@@ -616,7 +616,7 @@ extern "C" void fn_800262A4(void* arg) {
 }
 
 // The first file that NETCFGIsConfigFile accepts (-1 if none).
-extern "C" s32 fn_800262B0() {
+extern "C" s32 FindNetConfigFile() {
     s32 result = -1;
     for (s32 i = 0; i < 127; i++) {
         CARDStat stat;
@@ -656,21 +656,21 @@ extern "C" u8 fn_800263B0(mpsStream* s) {
 }
 
 // Stores the checksum in the last two bytes of data.
-extern "C" void fn_80026414(u8* data, u32 size) {
+extern "C" void StoreSaveChecksum(u8* data, u32 size) {
     u8* end = data + size;
     end[-2] = 0;
     end[-1] = 0;
-    u32 sum = fn_80026484(data, size);
+    u32 sum = SaveCrc16(data, size);
     end[-2] = sum >> 8;
     end[-1] = sum;
 }
 
 extern "C" u8 fn_80026458(const u8* data, u32 size) {
-    return (u16)fn_80026484(data, size) == 0;
+    return (u16)SaveCrc16(data, size) == 0;
 }
 
 // A 16-bit CRC (polynomial 0x1021).
-extern "C" u32 fn_80026484(const u8* data, u32 size) {
+extern "C" u32 SaveCrc16(const u8* data, u32 size) {
     u32 crc = 0;
     for (u32 i = 0; i < size; i++) {
         crc |= *data++;

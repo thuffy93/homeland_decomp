@@ -1,6 +1,6 @@
 // main.dol 0x80008E84-0x800091C0: small vector helpers on the ground plane
-// (x, z) and in 3D. The REL sources call fn_80008E84, fn_80008F34 and
-// fn_80008F8C by address.
+// (x, z) and in 3D. The REL sources call fn_80008E84, FacingAngleTo and
+// MovePointAlongAngle by address.
 #include "fake_tgmath.h"
 
 extern "C" {
@@ -8,8 +8,8 @@ double atan2(double y, double x);
 double sin(double x);
 double cos(double x);
 void fn_80008E84(Vec3* out, const Vec2* in);
-f32 fn_80008F34(const Vec3* from, const Vec3* to);
-void fn_80008F8C(Vec3* pos, const f32* angle, f32 distance);
+f32 FacingAngleTo(const Vec3* from, const Vec3* to);
+void MovePointAlongAngle(Vec3* pos, const f32* angle, f32 distance);
 }
 
 static inline f32 SinF(double x) {
@@ -35,7 +35,7 @@ f32 GroundDistance(const Vec3* a, const Vec3* b) {
 }
 
 // The facing angle (0 to 2pi) from one point to another.
-extern "C" f32 fn_80008F34(const Vec3* from, const Vec3* to) {
+extern "C" f32 FacingAngleTo(const Vec3* from, const Vec3* to) {
     f32 angle = 1.5707964f - (f32)atan2(to->z - from->z, to->x - from->x);
     if (angle < 0.0f) {
         angle = 6.2831855f + angle;
@@ -44,7 +44,7 @@ extern "C" f32 fn_80008F34(const Vec3* from, const Vec3* to) {
 }
 
 // Moves a point distance along an angle.
-extern "C" void fn_80008F8C(Vec3* pos, const f32* angle, f32 distance) {
+extern "C" void MovePointAlongAngle(Vec3* pos, const f32* angle, f32 distance) {
     f32 s = SinF(*angle);
     pos->x = pos->x + distance * s;
     f32 c = CosF(*angle);

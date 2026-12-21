@@ -6,7 +6,6 @@
 #define fn_3_7A10 fn_2_6C8C
 #define fn_3_7A18 fn_2_6C94
 #define fn_3_8520 fn_2_779C
-#define fn_3_8530 fn_2_77AC
 #define fn_3_8570 fn_2_77EC
 #define fn_3_85D0 fn_2_784C
 #define lbl_3_bss_1F68 lbl_2_bss_1830

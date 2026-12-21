@@ -51,7 +51,7 @@ struct GodPick {
 
 extern "C" {
 void fn_80029A78(int sound, u8 volume, u8 pan, int delay, int fade, s8 force); // plays a sound (main.dol)
-void fn_80031240(int a);
+void StartSpecialFade(int a);
 void fn_80031268(void);
 void fn_80030E50(int a, int b, int c);
 void fn_4_99890(TState<GodSystem>* state, const char* text); // a message on the screen (placeholder)
@@ -276,7 +276,7 @@ int GodCmiRingDown::Run(void* user, Menu* menu) {
     cursor.x = 0;
     cursor.y = 0;
     screen->GetCursor(&cursor);
-    fn_80031240(5);
+    StartSpecialFade(5);
     GodStateDetailView* s = new (&gActingList) GodStateDetailView;
     s->SetZone(((GodAreaTile*)pick)->GetZone());
     s->SetCursor(&cursor);

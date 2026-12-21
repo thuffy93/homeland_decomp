@@ -20,7 +20,7 @@ extern "C" {
 extern const int lbl_804D965C;  // socket error code
 extern const int lbl_804D9580;  // request timeout, seconds
 s64 OSGetTime();
-int fn_800214EC();              // version/region byte (6 or 2)
+int LoginVersionByte();              // version/region byte (6 or 2)
 int strcmp(const char* a, const char* b); // strcmp
 void fn_8001B72C(char* dst, const char* src, int n);
 void* memset(void* p, int c, u32 n);
@@ -168,7 +168,7 @@ void CSocketMS::Login(void* ctx, MsReplyCallback cb, s32 account, void* key, u8 
     msg->WriteS32(account);
     msg->WriteData(key, 0x10);
     msg->WriteU8(0);
-    msg->WriteS8(fn_800214EC());
+    msg->WriteS8(LoginVersionByte());
     mpsEndSend(mSession);
     mPendingId = 0x2000;
     mSentTime = OSGetTime();
@@ -286,7 +286,7 @@ void CSocketMS::SearchWorlds(void* ctx, MsReplyCallback cb, MsWorldSearch* searc
     msg->WriteS8(search->elapsed);
     msg->WriteS8(search->password);
     msg->WriteS8(search->priority);
-    msg->WriteS8(fn_800214EC());
+    msg->WriteS8(LoginVersionByte());
     mpsEndSend(mSession);
     mPendingId = 0x2002;
     mSentTime = OSGetTime();

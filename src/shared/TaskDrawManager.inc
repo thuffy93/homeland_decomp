@@ -4,7 +4,7 @@
 
 #if defined(MODULE_START)
 extern "C" {
-void fn_1_35F8(void);
+void DrawPickedCharLabel(void);
 void fn_1_6A48(void);
 void fn_8000A3AC(void);
 void fn_8000A430(void);
@@ -23,7 +23,7 @@ static TaskEntry sEntries[TASK_COUNT] = {
     {(void*)fn_1_6A48, NULL, 0x6E, 2},
     {(void*)fn_800390B0, NULL, 0x96, 2},
     {(void*)fn_80037E6C, NULL, 0xAA, 2},
-    {(void*)fn_1_35F8, NULL, 0xAC, 2},
+    {(void*)DrawPickedCharLabel, NULL, 0xAC, 2},
     {(void*)fn_8001C254, NULL, 0xDC, 2},
     {(void*)fn_8000A3AC, NULL, 0xD2, 2},
     {(void*)fn_80030BE0, NULL, 0xE6, 2},
@@ -40,8 +40,8 @@ void fn_2_762D0(void);
 void fn_2_8AB7C(void);
 void fn_2_8C35C(void);
 void fn_2_8C534(void);
-void fn_2_8E6BC(void);
-void fn_2_8E794(void);
+void DrawAccessoryBackdrop(void);
+void DrawAccessoryScreenTask(void);
 void fn_2_92640(void);
 void fn_2_95A4(void);
 void fn_2_9DF08(void);
@@ -56,11 +56,11 @@ void fn_80030BE0(void);
 void fn_80031D18(void);
 void fn_80037E6C(void);
 void fn_800390B0(void);
-void fn_2_21500(void*);
+void DrawTakeBackBalloon(void*);
 extern u8 lbl_2_bss_6F0C[];
 extern u8 lbl_2_data_1B05C;
 }
-#define UNK_DRAW_TASK_FN fn_2_21500
+#define UNK_DRAW_TASK_FN DrawTakeBackBalloon
 #define UNK_DRAW_TASK_OBJ lbl_2_bss_6F0C
 #define DRAW_SETUP_FLAG lbl_2_data_1B05C
 static void UnkDrawTask();
@@ -70,7 +70,7 @@ static TaskEntry sEntries[TASK_COUNT] = {
     {(void*)fn_800390B0, NULL, 0x96, 2},
     {(void*)fn_2_9DF08, NULL, 0xA0, 2},
     {(void*)fn_2_8C35C, NULL, 0xA1, 2},
-    {(void*)fn_2_8E6BC, NULL, 0xA1, 2},
+    {(void*)DrawAccessoryBackdrop, NULL, 0xA1, 2},
     {(void*)fn_80037E6C, NULL, 0xAA, 2},
     {(void*)fn_2_349C4, NULL, 0xB6, 2},
     {(void*)fn_2_95A4, NULL, 0xC0, 2},
@@ -78,7 +78,7 @@ static TaskEntry sEntries[TASK_COUNT] = {
     {(void*)DrawNames, NULL, 0xC3, 2},
     {(void*)fn_2_74D58, NULL, 0xBD, 2},
     {(void*)fn_2_8C534, NULL, 0xC9, 2},
-    {(void*)fn_2_8E794, NULL, 0xC9, 2},
+    {(void*)DrawAccessoryScreenTask, NULL, 0xC9, 2},
     {(void*)fn_8001C254, NULL, 0xDC, 2},
     {(void*)UnkDrawTask, NULL, 0xCD, 2},
     {(void*)fn_8000A3AC, NULL, 0xD2, 2},
@@ -113,11 +113,11 @@ void fn_80030BE0(void);
 void fn_80031D18(void);
 void fn_80037E6C(void);
 void fn_800390B0(void);
-void fn_3_87F0C(void*);
+void DrawTakeBackBalloon(void*);
 extern u8 lbl_3_bss_5C12C[];
 extern u8 lbl_3_data_1452C;
 }
-#define UNK_DRAW_TASK_FN fn_3_87F0C
+#define UNK_DRAW_TASK_FN DrawTakeBackBalloon
 #define UNK_DRAW_TASK_OBJ lbl_3_bss_5C12C
 #define DRAW_SETUP_FLAG lbl_3_data_1452C
 static void UnkDrawTask();

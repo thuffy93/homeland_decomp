@@ -188,7 +188,7 @@ void fn_8002FAA4(int n, int texture, GXColor color);
 void fn_8002FB24(int n, int texture, GXColor color);
 void fn_8002FC38(void);
 void fn_8002FC3C(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z);
-int fn_8001B4AC(u32 value, s8* digits); // a number's digits (their count)
+int DecimalDigits(u32 value, s8* digits); // a number's digits (their count)
 #define fn_4_95B54 Draw__15GodStateHandlerFv
 #define fn_4_95F24 GetCursor__15GodStateHandlerFP9ScreenPos
 void fn_4_95B54(ActingList* list);                 // draws the acting list
@@ -333,7 +333,7 @@ void GodDrawMarker(int kind, ScreenPos* pos, u32 level, u8 picked, u8 fade) {
     fn_8002FC38();
     if (level != 0) {
         s8 digits[4];
-        int n = fn_8001B4AC(level, digits);
+        int n = DecimalDigits(level, digits);
         fn_8002FF78();
         fn_8002F108();
         GXSetTevOp(0, 3);

@@ -30,8 +30,8 @@ void DestroyAnimGroup(SceneModelGroup* group);
 void StartAnimGroup(SceneModelGroup* group);
 int fn_800322AC(SceneModelGroup* group, SceneModel* model);
 u32 fn_80032350(SceneModelGroup* group, u32* ids, u32 max);
-int fn_8003A3B0(SceneModel* model);
-void fn_8003A8D0(SceneModel* model, const Color* color);
+int SharedMaterialBlendMode(SceneModel* model);
+void TintSubstanceMaterials(SceneModel* model, const Color* color);
 }
 
 // What the effect looks like (placeholder).
@@ -124,7 +124,7 @@ Particle* fn_3_9D144(Particle* d, const Vec3* pos, const DriftSpec* spec) {
         d->mGroup->m4[0x18] = 1;
         StartAnimGroup(d->mGroup);
     }
-    d->mKind = fn_8003A3B0((SceneModel*)d->mModel);
+    d->mKind = SharedMaterialBlendMode((SceneModel*)d->mModel);
     d->mAlpha = 0;
     AddToDrawList((SceneModel*)d->mModel);
     DriftNode* node = NodeOf(d->mModel);
@@ -215,6 +215,6 @@ void fn_3_9D610(Particle* d) {
     } else {
         c.a = d->mAlpha;
     }
-    fn_8003A8D0((SceneModel*)d->mModel, &c);
+    TintSubstanceMaterials((SceneModel*)d->mModel, &c);
 }
 }

@@ -12,7 +12,7 @@
 extern "C" {
 void fn_4_6A12C(); // the network layer's frame (placeholder)
 void fn_8002D19C();
-int fn_800214A8(int result); // result code -> error code
+int MasterResultToNetError(int result); // result code -> error code
 void* memset(void* p, int c, u32 n);
 char* strcpy(char* dst, const char* src);
 // Shows the test's outcome (placeholder signature).
@@ -165,7 +165,7 @@ void SModeStateConnectTest::OnMatchingServer(void* ctx, void* reply) {
         sInstance->mStep = 4;
         return;
     }
-    sInstance->mSocket->OnError(fn_800214A8(result));
+    sInstance->mSocket->OnError(MasterResultToNetError(result));
 }
 
 void SModeStateConnectTest::CloseMaster() {
@@ -196,7 +196,7 @@ void SModeStateConnectTest::OnServerConnected(void* ctx, int result) {
 }
 
 void SModeStateConnectTest::OnTested(void* ctx, int result) {
-    sInstance->mSocket->OnError(fn_800214A8(result));
+    sInstance->mSocket->OnError(MasterResultToNetError(result));
     if (result == 0) {
         sInstance->mTested = 1;
         sInstance->mStep = 9;

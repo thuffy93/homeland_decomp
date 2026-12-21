@@ -347,7 +347,7 @@ extern "C" void PSMTXMultVecSR(const Mtx m, const void* src, void* dst);
 
 extern "C" {
 void* fn_8001983C(void* table, u16 id); // the object with an ID (main.dol)
-void fn_8003A4E8(ModelSkeleton* model, u32 flags, int anim, TFHSubstNodeTransform* node);
+void BindSubstanceNodes(ModelSkeleton* model, u32 flags, int anim, TFHSubstNodeTransform* node);
 void fn_8003A418(ModelSkeleton* model, int variant);
 void* CreateAnimGroup(int id, void* buffer, int size, int align); // loads an animation (main.dol)
 void StartAnimGroup(void* anim);
@@ -478,9 +478,9 @@ struct JointMarker {
 extern "C" {
 Vec2* fn_80008738(Vec2* out, const Vec3* in);  // (x, z) (main.dol)
 f32 fn_8000874C(const Vec2* a, const Vec2* b); // the distance (main.dol)
-void fn_8003A9B4(ModelSkeleton* model, int index, MtxPtr out); // a node's world matrix (main.dol)
+void SubstanceNodeWorldMatrix(ModelSkeleton* model, int index, MtxPtr out); // a node's world matrix (main.dol)
 void fn_8003A888(ModelSkeleton* model, int mode);
-void fn_8003A8D0(ModelSkeleton* model, const TFHColor& color);
+void TintSubstanceMaterials(ModelSkeleton* model, const TFHColor& color);
 u8 fn_80005C64();
 double acos(double);
 double sin(double);
@@ -1247,11 +1247,11 @@ void AppearanceCCreature::V18() {
             ModelSkeleton* other = held->mModel->mSkeleton;
             Mtx hand;
             Mtx target;
-            fn_8003A9B4(mSkeleton, 7, hand);
+            SubstanceNodeWorldMatrix(mSkeleton, 7, hand);
             if (!(held->mType & 0x80)) {
-                fn_8003A9B4(other, 8, target);
+                SubstanceNodeWorldMatrix(other, 8, target);
             } else {
-                fn_8003A9B4(other, 2, target);
+                SubstanceNodeWorldMatrix(other, 2, target);
                 size = 0.0f;
             }
             Vec d;
@@ -1376,7 +1376,7 @@ void AppearanceCCreature::V18() {
                 mBC54--;
             }
             fn_8003A888(mSkeleton, mode);
-            fn_8003A8D0(mSkeleton, color);
+            TintSubstanceMaterials(mSkeleton, color);
         }
 
         if (mMode != 2 && mEffectModel) {
@@ -1496,10 +1496,10 @@ void AppearanceCCreature::Detach(u16 held) {
         while (true) {
         }
     }
-    fn_8003A4E8(mine, 0x80000000, 4, 0);
+    BindSubstanceNodes(mine, 0x80000000, 4, 0);
     ((TFHSubstNodeTransform*)mine->Bone(7))->SetAnimated(1);
     if (!(other->mType & 0x80)) {
-        fn_8003A4E8(theirs, 0x80000000, 5, 0);
+        BindSubstanceNodes(theirs, 0x80000000, 5, 0);
         ((TFHSubstNodeTransform*)theirs->Bone(8))->SetAnimated(1);
     }
     if (mBC78) {
@@ -1529,7 +1529,7 @@ void AppearanceCCreature::UpdateBind(u8 force) {
                 while (true) {
                 }
             }
-            fn_8003A4E8(mSkeleton, 0x80000000, 5, Root((ModelSkeleton*)holder->mBC78));
+            BindSubstanceNodes(mSkeleton, 0x80000000, 5, Root((ModelSkeleton*)holder->mBC78));
             hand = (TFHSubstNodeTransform*)mSkeleton->Bone(8);
             hand->SetAnimated(0);
             hand->ResetPose();
@@ -1539,18 +1539,18 @@ void AppearanceCCreature::UpdateBind(u8 force) {
                 while (true) {
                 }
             }
-            fn_8003A4E8(mSkeleton, 0x80000000, 4, Root((ModelSkeleton*)mBC78));
+            BindSubstanceNodes(mSkeleton, 0x80000000, 4, Root((ModelSkeleton*)mBC78));
             hand = (TFHSubstNodeTransform*)mSkeleton->Bone(7);
             hand->SetAnimated(0);
             hand->ResetPose();
         }
     } else {
         if (mOwner->V74()) {
-            fn_8003A4E8(mSkeleton, 0x80000000, 5, 0);
+            BindSubstanceNodes(mSkeleton, 0x80000000, 5, 0);
             ((TFHSubstNodeTransform*)mSkeleton->Bone(8))->SetAnimated(1);
         }
         if (mOwner->V78()) {
-            fn_8003A4E8(mSkeleton, 0x80000000, 4, 0);
+            BindSubstanceNodes(mSkeleton, 0x80000000, 4, 0);
             ((TFHSubstNodeTransform*)mSkeleton->Bone(7))->SetAnimated(1);
         }
     }
@@ -1723,7 +1723,7 @@ int AppearanceCCreature::GetWeaponKind() const {
 
 #ifdef MODULE_ALONE
 // A creature kind's info, by kind (alone's figure menu).
-extern "C" const CreatureKindInfo* fn_2_26F4C(int kind) {
+extern "C" const CreatureKindInfo* CreatureKindInfoOf(int kind) {
     return &gCreatureKindInfo[gCreatureKindTable[kind]];
 }
 #endif

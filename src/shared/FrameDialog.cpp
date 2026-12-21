@@ -22,9 +22,9 @@ int sprintf(char* s, const char* format, ...);
 char* strcpy(char* dst, const char* src);
 char* strcat(char* dst, const char* src);
 u32 strlen(const char* s);
-int fn_8000AED0(const char* text, int size); // a text's height (main.dol)
-int fn_8000AE2C(const char* text);           // its width
-void fn_8000A9C4(Frame* frame, int a, u16 width, u16 height);
+int TextWindowHeight(const char* text, int size); // a text's height (main.dol)
+int TextWindowWidth(const char* text);           // its width
+void InitFrameCentered(Frame* frame, int a, u16 width, u16 height);
 void fn_80021EEC(int a, PlayerPad* pad);
 void fn_8002FF78();
 void fn_8002F108();
@@ -113,7 +113,7 @@ extern "C" FrameDialog* fn_3_42EC(const char* text, int a, int delay, void* ctx,
     d->mMode = 0;
     d->mContext = ctx;
     d->mCallback = callback;
-    fn_8000A9C4((Frame*)d, 0, fn_8000AE2C(sText), fn_8000AED0(sText, 0x14));
+    InitFrameCentered((Frame*)d, 0, TextWindowWidth(sText), TextWindowHeight(sText, 0x14));
     ((u8*)d)[2] |= sShownFlag[0];
     return d;
 }
@@ -128,7 +128,7 @@ extern "C" FrameDialog* OpenFormDialog(u8 a, u8 b, const char* c, void* ctx, Dia
     d->mMode = 0;
     d->mContext = ctx;
     d->mCallback = callback;
-    fn_8000A9C4((Frame*)d, 0, 0x15A, 0x52);
+    InitFrameCentered((Frame*)d, 0, 0x15A, 0x52);
     ((u8*)d)[2] |= sShownFlag[0];
     return d;
 }

@@ -420,7 +420,7 @@ static u8 sReflectBuffers[CAMERA_SLOTS][0x168];
 static u8 sStateBuffers[CAMERA_SLOTS][0x20];
 
 // Gives a creature its motion state buffers.
-extern "C" void fn_3_29058(CCreature* c) {
+extern "C" void AttachMotionBuffers(CCreature* c) {
     u8* buf = sMotionBuffers[gObjectTable.IndexOf(c)];
     c->mMotions.mOwner = c;
     c->mMotions.mCurrent = 0;
@@ -436,14 +436,14 @@ extern "C" void fn_3_290B8(CCreature* c) {
 }
 
 // Gives a creature its reflect set.
-extern "C" void fn_3_29108(CCreature* c) {
+extern "C" void CreateReflectSet(CCreature* c) {
     int i = gObjectTable.IndexOf(c);
     c->m3AC = new (sReflectBuffers[i], 0x168) ReflectSet(c);
 }
 
 // Destroys a creature's reflect slots (the member's destructor tests its
 // own address, m3AC + 4, as the original does).
-extern "C" void fn_3_29200(CCreature* c) {
+extern "C" void DestroyReflectSlots(CCreature* c) {
     ReflectSet* set = (ReflectSet*)c->m3AC;
     if (set) {
         set->mSlots.~ReflectSlots();
@@ -451,7 +451,7 @@ extern "C" void fn_3_29200(CCreature* c) {
 }
 
 // Gives a player its action state buffers.
-extern "C" void fn_3_29248(CControllablePlayer* p) {
+extern "C" void AttachStateBuffers(CControllablePlayer* p) {
     u8* buf = sStateBuffers[gObjectTable.IndexOf(p)];
     p->mStates.mOwner = p;
     p->mStates.mState = 0;
@@ -471,7 +471,7 @@ void fn_8002FF78();                     // begins text drawing (main.dol)
 void fn_8002FFD4();                     // (main.dol)
 void fn_8002F36C();                     // begins box drawing (main.dol)
 void fn_8002F674(int x, int y, int a, u16 w, int h, int r, const TextColor* color); // a box (main.dol)
-int fn_8002D72C(const char* text);      // a text's width (main.dol)
+int TextPixelWidth(const char* text);      // a text's width (main.dol)
 void ProjectToScreen(void* pos);            // projects a point to the screen (main.dol)
 void fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
 void GXSetChanMatColor(u32 chan, TextColor color);
@@ -517,7 +517,7 @@ void DrawNames() {
                 pos.z = p.z;
                 ProjectToScreen(&pos);
                 const char* name = c->GetName();
-                int width = fn_8002D72C(name);
+                int width = TextPixelWidth(name);
                 f32 half = 8.0f + 0.5f * width;
                 if (pos.z >= 0.0f) {
                     pos.x = 640.0f - pos.x;

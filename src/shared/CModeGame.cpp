@@ -29,7 +29,7 @@ void fn_80030964(int a);
 void fn_800309AC(int a);
 void fn_800317CC();
 void fn_800318A8();
-void fn_80031240(int a);
+void StartSpecialFade(int a);
 void fn_80031268();
 void fn_8000C980(void* log);
 void fn_8000586C(int mode, int a); // the next mode (main.dol)
@@ -52,7 +52,7 @@ void fn_3_830AC();
 void fn_3_83028();
 void fn_3_83068();           // stops the lobby timer (unk_083008.cpp)
 void fn_3_83330();
-void fn_3_8387C(int time);
+void FadeOutMusic(int time);
 void CloseHostWindows(CCreature* player);
 extern u8 lbl_3_bss_54BE0[]; // the socket, a CSocketPS (NetMsg.cpp)
 extern int lbl_3_bss_5BC14;  // the lobby timer's state (unk_083008.cpp)
@@ -462,7 +462,7 @@ extern "C" void fn_3_5E62C(CModeGame* mode, int next, int save) {
     if (save && lbl_804605AC != 1) {
         fn_8001A830(lbl_801ACAA4, 0, 4);
         if (!fn_80023DD4()) {
-            fn_80031240(0x1E);
+            StartSpecialFade(0x1E);
         }
     }
     mode->mState = 7;
@@ -600,7 +600,7 @@ extern "C" void fn_3_5EAFC(void* ctx, u8 lost) {
             fn_3_83068();
         }
         fn_80031268();
-        fn_3_8387C(2000);
+        FadeOutMusic(2000);
     } else {
         fn_3_5E74C(sCurrent);
     }

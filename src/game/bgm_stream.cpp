@@ -110,7 +110,7 @@ struct BgmStream {
 };
 
 extern "C" {
-u8 fn_8002AF58(Bgm* bgm, BgmStream* stream, int state);
+u8 OnBgmStreamState(Bgm* bgm, BgmStream* stream, int state);
 
 u8 fn_8002B2D0(BgmStream* s, int state);
 void fn_8002B59C(BgmStream* s);
@@ -157,7 +157,7 @@ extern "C" u8 fn_8002B2D0(BgmStream* s, int state) {
     if (state == 0 && s->mReader.mState == 1) {
         fn_8002C6F8(&s->mReader);
     }
-    return fn_8002AF58(s->mOwner, s, state);
+    return OnBgmStreamState(s->mOwner, s, state);
 }
 
 extern "C" u8 fn_8002B330(BgmStream* s, Bgm* owner, const char* path, u8 volume, int pan) {

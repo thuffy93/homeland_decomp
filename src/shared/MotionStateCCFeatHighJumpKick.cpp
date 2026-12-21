@@ -14,7 +14,7 @@ double ceil(double);
 void fn_8002A3F8(int id, const Vec3& pos, int a, int b, int c); // play a positioned effect
 void fn_80008E84(Vec3* out, const Vec2* in);                  // (x, 0, y) from a Vec2
 Vec2* fn_80008738(Vec2* out, const Vec3* in);                 // (x, z) of a Vec3
-f32 fn_80008F34(const Vec3* from, const Vec3* to);            // angle from one point to another
+f32 FacingAngleTo(const Vec3* from, const Vec3* to);            // angle from one point to another
 void fn_800088D0(Vec2* pos, const f32* angle, f32 distance);  // move along an angle
 }
 f32 NormalizeAngle(f32 angle);
@@ -148,7 +148,7 @@ void MotionStateCCFeatHighJumpKick::Update(CCreature* owner) {
             owner->mPos.x = p.x;
             owner->mPos.y = p.y;
             owner->mHeight = at.y - owner->GroundY();
-            f32 facing = NormalizeAngle(fn_80008F34(&land, &at));
+            f32 facing = NormalizeAngle(FacingAngleTo(&land, &at));
             if (!(owner->mFlags23 & 0x10)) {
                 owner->mFacing = facing;
             }

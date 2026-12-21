@@ -200,7 +200,7 @@ void fn_3_37C44(LocalPlayers* list, CControllablePlayer* player); // removes a p
 void* fn_80015538(int player);                                    // a player's menu stack (main.dol)
 void fn_80015854(void* stack);                                    // closes its menus (main.dol)
 const char* fn_80006B54();                                        // the player's name (main.dol)
-void fn_3_9E374(void* object);                                    // (placeholder)
+void CancelBindView(void* object);                                    // (placeholder)
 void fn_3_30244(CMyPlayer* player);
 int fn_3_2BE9C(int id);
 int fn_3_2BEF4(int id);
@@ -307,7 +307,7 @@ CMyPlayer::CMyPlayer(u16 id, int a, int b, int c, int d, s16 e, s16 f, u8 level,
 void CMyPlayer::V90() {
     fn_80015854(mMenu724);
     if (unk72D) {
-        fn_3_9E374(&unk72C);
+        CancelBindView(&unk72C);
     }
     if (mBag) {
         delete (CItem*)mBag;
@@ -1057,11 +1057,11 @@ extern "C" void UseItemOnPointed(CMyPlayer* p, CItem* item) {
     }
 }
 
-extern "C" void fn_3_83E94(); // (placeholder)
+extern "C" void PlaySituationTune(); // (placeholder)
 
 void CMyPlayer::VC8(CCreature* other, int a) {
     CCreature::VC8(other, a);
-    fn_3_83E94();
+    PlaySituationTune();
 }
 
 u8 CControllablePlayer::CanStartTalk() {
@@ -1103,7 +1103,7 @@ static const ChatLine sEmptyLine = {0};
 
 extern "C" {
 void fn_3_AE54(Balloon* b); // (placeholder)
-void fn_3_BA9C(Balloon* b); // (placeholder)
+void HideEmptyBalloon(Balloon* b); // (placeholder)
 void fn_3_AEDC(Balloon* b, ChatLine* line); // the typed text (placeholder)
 u32 strlen(const char* s);
 }
@@ -1122,7 +1122,7 @@ static inline void SendPlayerMsg(CMyPlayer* p, u16 type) {
 extern "C" void SendTypedLine(CMyPlayer* p) {
     Balloon* b = p->GetBalloon();
     fn_3_AE54(b);
-    fn_3_BA9C(b);
+    HideEmptyBalloon(b);
     fn_8001BF98(p->mPad.mPort);
     SendPlayerMsg(p, 0x140);
     ChatLine line = sEmptyLine;
@@ -1157,7 +1157,7 @@ extern "C" void SendTypedLine(CMyPlayer* p) {
     }
 }
 
-extern "C" void fn_3_35B14(CCreature* player, const u16* text); // (CPlayer.cpp)
+extern "C" void ShowPlayerIcons(CCreature* player, const u16* text); // (CPlayer.cpp)
 extern CCreature* gLocalPlayer;
 
 // The keyboard's text changed: show it (and send it) as typed so far.
@@ -1180,7 +1180,7 @@ extern "C" void fn_3_2D7D0(const u16* text) {
     }
     buf[i] = 0;
     n++;
-    fn_3_35B14(me, buf);
+    ShowPlayerIcons(me, buf);
     id = me->mId;
     if (NetMsgBegin(0x13F)) {
         NetMsgWriteU16(id);
@@ -1209,7 +1209,7 @@ extern "C" u8 fn_3_2D8F8(CMyPlayer* p) {
 void CMyPlayer::V108() {
     CControllablePlayer::V108();
     if (unk72D) {
-        fn_3_9E374(&unk72C);
+        CancelBindView(&unk72C);
     }
 }
 
@@ -1324,12 +1324,12 @@ void CMyPlayer::VA8() {
         fn_8000C728(lbl_804D6FB8, text, 1);
     }
     CControllablePlayer::VA8();
-    fn_3_83E94();
+    PlaySituationTune();
 }
 
 void CMyPlayer::VAC(s16 hp, s16 power) {
     CControllablePlayer::VAC(hp, power);
-    fn_3_83E94();
+    PlaySituationTune();
 }
 
 class CControllablePlayer::BmiRingAttack : public MenuItemRing {
@@ -2514,9 +2514,9 @@ struct ScreenLayer {
 };
 extern "C" {
 extern ScreenLayer lbl_804605AC[4];
-Color* fn_80030D2C(int layer);                              // the layer's color
+Color* ScreenLayerColor(int layer);                              // the layer's color
 void fn_80031090(int layer, const Color* to, s16 duration); // fades the layer to a color
-void fn_3_9D98C(void* object);                              // (placeholder)
+void UpdateBindView(void* object);                              // (placeholder)
 }
 void UpdateFieldShown(); // FieldShown.cpp
 extern "C" {
@@ -2562,7 +2562,7 @@ extern "C" void fn_3_302BC(CMyPlayer* p) {
             at[2] = z;
         }
     }
-    fn_3_9D98C(&p->unk72C);
+    UpdateBindView(&p->unk72C);
     fn_3_17478(f);
     if (!f->mOverride) {
         f32 height = f->mRoll;
@@ -2572,7 +2572,7 @@ extern "C" void fn_3_302BC(CMyPlayer* p) {
     if (lbl_804605AC[2].mType != 6) {
         // Copy-constructed colours are copied as words in the original.
         Color cur;
-        *(u32*)&cur = *(const u32*)fn_80030D2C(2);
+        *(u32*)&cur = *(const u32*)ScreenLayerColor(2);
         if (p->mActive49) {
             Color to;
             *(u32*)&to = *(const u32*)&Color(0, 0, 0, 0xA0);
@@ -2594,7 +2594,7 @@ extern "C" void fn_3_302BC(CMyPlayer* p) {
 
 extern "C" {
 const u16* fn_8001C28C(); // the text typed so far (main.dol)
-u32 fn_3_B9C0(Balloon* b); // its line count (Balloon.cpp)
+u32 BalloonLinesInUse(Balloon* b); // its line count (Balloon.cpp)
 }
 
 // The chat line typed so far (n characters with the terminator).
@@ -2639,7 +2639,7 @@ extern "C" void fn_3_30580(CMyPlayer* p) {
     } else if (p->GetBalloon()->unk104) {
         Balloon* b = p->GetBalloon();
         u8 open = 0;
-        if (b->unk104 && fn_3_B9C0(b) == 0) {
+        if (b->unk104 && BalloonLinesInUse(b) == 0) {
             open = 1;
         }
         if (open) {
@@ -2981,7 +2981,7 @@ void TextEntrySetCancel(int a, int b);
 static char sEntered[0x44];
 
 // The text typed for the host.
-extern "C" void fn_3_31098(CMyPlayer* p) {
+extern "C" void SendEnteredText(CMyPlayer* p) {
     TextEntryClose();
     int length = strlen(sEntered);
     u16 id = p->mId;
@@ -3053,7 +3053,7 @@ struct EntryMsg {
 extern "C" void PsOn_022B(CMyPlayer* p, const EntryMsg* msg) {
     MenuPoint pos(msg->mX, msg->mY);
     PlayerPad pad = *(PlayerPad*)((u8*)p->mRemoteMenu + 0x7C);
-    TextEntryOpen(&pos, (const u8*)&pad, (TextEntryCallback)fn_3_31098, p, msg->mCaption, sEntered, msg->mMaxLength,
+    TextEntryOpen(&pos, (const u8*)&pad, (TextEntryCallback)SendEnteredText, p, msg->mCaption, sEntered, msg->mMaxLength,
                   msg->mText, msg->mA);
     if (msg->mTimeout > 0.0f) {
         TextEntrySetCancel((int)(30.0f * msg->mTimeout), 1);

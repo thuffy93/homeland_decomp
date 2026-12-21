@@ -64,7 +64,7 @@ void fn_8002FC38();
 void fn_80030000(int count);
 void fn_80030058(s16 x0, s16 y0, s16 z0, s16 x1, s16 y1, s16 z1, Color color); // a line (main.dol)
 void fn_8002F5A4(s16 x, s16 y, int z, u16 w, u16 h, const Color* color);       // a filled box (main.dol)
-int fn_8001B4AC(int value, s8* digits);                                          // the digits of a number
+int DecimalDigits(int value, s8* digits);                                          // the digits of a number
 void GXSetTevOp(int stage, int mode);
 void GXSetLineWidth(u8 width, int fmt);
 int HurtLook(CCreature* c);  // its side: 0 neutral, 1 enemy, 2 other
@@ -133,9 +133,9 @@ extern "C" void fn_3_59100() {
 extern "C" void fn_3_5919C(CControllablePlayer* p) {
     int maxPower = p->GetDelayedMaxPower();
     s8 hpDigits[4];
-    int hpCount = fn_8001B4AC(p->GetDelayedHp(), hpDigits);
+    int hpCount = DecimalDigits(p->GetDelayedHp(), hpDigits);
     s8 powerDigits[4];
-    int powerCount = fn_8001B4AC(p->GetDelayedPower(), powerDigits);
+    int powerCount = DecimalDigits(p->GetDelayedPower(), powerDigits);
     int i;
     int side = HurtLook(p);
     u8 undead = fn_3_87740(p);
@@ -244,7 +244,7 @@ extern "C" void fn_3_5919C(CControllablePlayer* p) {
         if (charge && Get__12FlagAndValueFv(charge)) {
             int value = ((CMyPlayer*)gLocalPlayer)->m728;
             s8 digits[4];
-            int count = fn_8001B4AC(value, digits);
+            int count = DecimalDigits(value, digits);
             fn_8002FAA4(1, 3, white);
             fn_8002FC3C(&lbl_800F49D8, sChargeIconPos.x, sChargeIconPos.y, sChargeIconPos.x + 0x18,
                         sChargeIconPos.y + 0x18, 0);

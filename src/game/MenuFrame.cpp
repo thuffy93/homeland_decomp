@@ -13,9 +13,9 @@
 extern "C" {
 void* fn_80009DEC(unsigned long size); // the frame heap (FrameManager.cpp)
 // Draws a window background (Frame.cpp).
-void fn_8000AF08(int a, TextColor color, int style, const int* rect);
+void DrawWindowBack(int a, TextColor color, int style, const int* rect);
 // 2D drawing (Font.cpp, unk_8002EF60).
-void fn_8002E174(int a, int width, int height);
+void InitFontCaption(int a, int width, int height);
 void fn_8002F108();
 void fn_8002FAA4(int a, int b, TextColor color);
 void fn_8002FC38();
@@ -94,11 +94,11 @@ void MenuFrame::DrawWindow() {
             rect[1] = rect[1] + t * (mY - rect[1]) / 3;
             rect[2] = rect[2] + t * (mRight - rect[2]) / 3;
             rect[3] = rect[3] + t * (mBottom - rect[3]) / 3;
-            fn_8000AF08(0, WindowColor(this), mStyle, rect);
+            DrawWindowBack(0, WindowColor(this), mStyle, rect);
             return;
         }
         int style = mStyle;
-        fn_8000AF08(0, WindowColor(this), style, &mX);
+        DrawWindowBack(0, WindowColor(this), style, &mX);
         if (mShowArrow) {
             s16 x = (mX + mRight) / 2;
             s16 y = mBottom + 4;
@@ -118,7 +118,7 @@ void MenuFrame::DrawWindow() {
 void MenuFrame::BeginText() const {
     f32 size = mFontSize;
     f32 scale = 24.0f / size;
-    fn_8002E174(1, 640.0f * scale, 480.0f * scale);
+    InitFontCaption(1, 640.0f * scale, 480.0f * scale);
     MenuSetItemColor(mFrameFlags & 1);
 }
 

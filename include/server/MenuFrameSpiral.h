@@ -6,7 +6,6 @@
 // unmapped: fn_3_7A10 (alone fn_2_6C8C)
 #define fn_3_7A18 fn_4_7054
 // unmapped: fn_3_8520 (alone fn_2_779C)
-#define fn_3_8530 fn_4_7B6C
 // unmapped: fn_3_8570 (alone fn_2_77EC)
 // unmapped: fn_3_85D0 (alone fn_2_784C)
 #define lbl_3_bss_1F68 lbl_4_bss_1FD8

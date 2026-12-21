@@ -32,7 +32,7 @@ extern char lbl_8017CCD0[];      // host player name
 extern int lbl_804D6DB8;         // guidance count
 extern s16 gSocketRetryWait;
 s64 OSGetTime();
-int fn_800214EC();               // version/region byte
+int LoginVersionByte();               // version/region byte
 u8 fn_80023CDC();
 void fn_8002D210(int);
 void fn_8000D6F4(const char* text, int buttons, void* ctx, void (*cb)(SSocketMS*));
@@ -474,7 +474,7 @@ void SSocketMS::Login(void* ctx, MsReplyCallback cb, s32 account, void* key, u8 
         w->WriteS32(account);
         mtWriteData(w, key, 0x10, 0, 2);
         w->WriteU8(1);
-        w->WriteS8(fn_800214EC());
+        w->WriteS8(LoginVersionByte());
         mMsg->Finish();
         SendMessage(gServerSystem, mMsg);
         mPendingId = 0x2000;
@@ -604,7 +604,7 @@ void SSocketMS::RegisterWorld(void* ctx, MsResultCallback cb, MsWorldRecord* wor
         w->WriteS8(fn_4_145F4());
         w->WriteS32(lbl_804D6DB8);
         w->WriteS8(world->repeat != 0);
-        w->WriteU8(fn_800214EC());
+        w->WriteU8(LoginVersionByte());
         mMsg->Finish();
         SendMessage(sys, mMsg);
         mPendingId = 0x2001;

@@ -6,8 +6,8 @@
 
 extern "C" {
 int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
-int fn_8002D72C(const char* text); // text width (main.dol)
-int fn_8002D8DC(const char* text); // text line count (main.dol)
+int TextPixelWidth(const char* text); // text width (main.dol)
+int TextLineCount(const char* text); // text line count (main.dol)
 extern s16 lbl_804D7CDC;           // text layout (main.dol), placeholder
 extern s16 lbl_804D7CE6;
 }
@@ -77,12 +77,12 @@ static inline void SetFontSize(s16 size) {
 
 int MenuText::TextWidth(const char* text, int fontSize) {
     SetFontSize(fontSize);
-    return fn_8002D72C(text) + 0x10;
+    return TextPixelWidth(text) + 0x10;
 }
 
 int MenuText::TextHeight(const char* text, int fontSize) {
     SetFontSize(fontSize);
-    return fontSize * fn_8002D8DC(text) + 0x10;
+    return fontSize * TextLineCount(text) + 0x10;
 }
 
 MenuPoint MenuText::Place(MenuPoint pos, const char* text, int fontSize) {

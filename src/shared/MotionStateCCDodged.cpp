@@ -9,7 +9,7 @@
 #include "game/StateCC.h"
 
 f32 NormalizeAngle(f32 angle);
-extern "C" void fn_80008F8C(Vec3* pos, const f32* angle, f32 distance); // move along an angle
+extern "C" void MovePointAlongAngle(Vec3* pos, const f32* angle, f32 distance); // move along an angle
 extern "C" const char* const gMsgDodged; // placeholder name
 
 // Unreferenced in this unit; kept as in the original.
@@ -44,7 +44,7 @@ void MotionStateCCDodged::Update(CCreature* owner) {
         if ((s16)frame >= 0 && (s16)frame < 5) {
             Vec3 pos = owner->GetPosition();
             f32 angle = NormalizeAngle(mAngle + NormalizeAngle(1.5707964f));
-            fn_80008F8C(&pos, &angle, 3.0f * sSway[(s16)frame]);
+            MovePointAlongAngle(&pos, &angle, 3.0f * sSway[(s16)frame]);
             owner->mModel->SetPosition(&pos);
         }
     }

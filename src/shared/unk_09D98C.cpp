@@ -130,11 +130,11 @@ static inline CameraFollow* Follow() {
 }
 
 extern "C" {
-void fn_3_9DE0C(BindView* v, CCreature* source);
-void fn_3_9DED4(BindView* v);
+void EndBindView(BindView* v, CCreature* source);
+void PlaceBindViewMarker(BindView* v);
 
 // A frame.
-void fn_3_9D98C(BindView* v) {
+void UpdateBindView(BindView* v) {
     if (v->mActive) {
         v->mFrame++;
         if (v->mFrame == 4) {
@@ -166,7 +166,7 @@ void fn_3_9D98C(BindView* v) {
             }
             f->mRollTween.mSpinning = 0;
             fn_3_17074(gCamera.GetField(), 360.0f * v->mYaw / 6.2831855f);
-            fn_3_9DED4(v);
+            PlaceBindViewMarker(v);
         }
         if (v->mFrame >= 4 && v->mFrame == v->mLength - 5) {
             v->mGroup->mAnim->mSpeed = 1.0f;
@@ -174,7 +174,7 @@ void fn_3_9D98C(BindView* v) {
         }
         if (v->Running()) {
             if (v->mFrame >= v->mDuration) {
-                fn_3_9DE0C(v, v->mSource);
+                EndBindView(v, v->mSource);
                 return;
             }
             CameraFollow* f = Follow();
@@ -191,7 +191,7 @@ void fn_3_9D98C(BindView* v) {
 }
 
 // Starts it for a binding creature.
-void fn_3_9DBD4(BindView* v, CCreature* source, const f32* eye, const f32* at, s16 frames, s16 length, u32 top,
+void StartBindView(BindView* v, CCreature* source, const f32* eye, const f32* at, s16 frames, s16 length, u32 top,
                 u32 middle, f32 yaw, u32 bottom) {
     if (v->mEnabled && !lbl_3_bss_5B78C) {
         v->mSource = source;
@@ -242,7 +242,7 @@ void fn_3_9DBD4(BindView* v, CCreature* source, const f32* eye, const f32* at, s
 }
 
 // Ends it (for that source).
-void fn_3_9DE0C(BindView* v, CCreature* source) {
+void EndBindView(BindView* v, CCreature* source) {
     if (source == v->mSource) {
         v->mActive = 0;
         DestroyInstance((SceneModel*)v->mModel);
@@ -260,7 +260,7 @@ void fn_3_9DE0C(BindView* v, CCreature* source) {
 }
 
 // The marker model at the target, and the pitch for the two heights.
-void fn_3_9DED4(BindView* v) {
+void PlaceBindViewMarker(BindView* v) {
     CCreature* binder = v->mBinder;
     u32 ids[2] = {0x603, 0x604};
     if (binder) {
@@ -345,7 +345,7 @@ extern s16 lbl_3_bss_5F6C2; // the bands' boundary (set once)
 extern s8 lbl_3_bss_5F6C4;
 
 // Darkens the screen in two gradient bands.
-void fn_3_9E208(BindView* v) {
+void DrawBindViewShade(BindView* v) {
     if (v->Running()) {
         fn_8002FF78();
         fn_8002F36C();
@@ -396,7 +396,7 @@ void fn_3_9E208(BindView* v) {
 }
 
 // Cancels it.
-void fn_3_9E374(BindView* v) {
+void CancelBindView(BindView* v) {
     v->mActive = 0;
     if (v->mModel) {
         DestroyInstance((SceneModel*)v->mModel);
@@ -412,7 +412,7 @@ void fn_3_9E374(BindView* v) {
 }
 
 // Whether a creature shows during it (only the two in it do).
-u8 fn_3_9E3FC(BindView* v, CCreature* c) {
+u8 IsShownInBindView(BindView* v, CCreature* c) {
     if (v->Running() && c != v->mBound && c != v->mBinder) {
         return 0;
     }

@@ -28,7 +28,7 @@ unsigned long strlen(const char* s);
 void* fn_80015A68(MenuStack* stack);  // a menu is open
 void fn_80015854(MenuStack* stack); // closes the menus
 void fn_80021EEC(int a, const PlayerPad* pad);
-void fn_80031240(int frames);      // starts a fade
+void StartSpecialFade(int frames);      // starts a fade
 void fn_80031268(void);
 void fn_80030E50(int a, int b, int c);
 void* fn_4_A1718(void* mem, s16 x, s16 y, const char* text); // the points panel (a FrameText)
@@ -187,7 +187,7 @@ void GodState::UpdateTexts() {
 }
 
 void GodState::FadeOut(void (*done)(int a, int b, void* data)) {
-    fn_80031240(0xF);
+    StartSpecialFade(0xF);
     mNext = 0xF;
     mFadeDone = done;
 }

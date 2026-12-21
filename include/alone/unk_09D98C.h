@@ -5,13 +5,6 @@
 #define fn_3_178B4 fn_2_18DE0
 #define fn_3_183B0 fn_2_198DC
 #define fn_3_82088 fn_2_9DF78
-#define fn_3_9D98C fn_2_33C8C
-#define fn_3_9DBD4 fn_2_33ED4
-#define fn_3_9DE0C fn_2_3410C
-#define fn_3_9DED4 fn_2_341D4
-#define fn_3_9E208 fn_2_34508
-#define fn_3_9E374 fn_2_34674
-#define fn_3_9E3FC fn_2_346FC
 #define lbl_3_bss_5B78C lbl_2_bss_49378
 #define lbl_3_bss_5F6C2 lbl_2_bss_9A62
 #define lbl_3_bss_5F6C4 lbl_2_bss_9A64

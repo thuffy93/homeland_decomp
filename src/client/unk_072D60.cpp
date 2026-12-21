@@ -11,7 +11,7 @@ void fn_3_730C4(void* user);                                               // th
 void fn_3_730E4(MenuSwitch* menu, void* user, int index, const MenuPoint& pos); // drawn
 void fn_3_731F4(MenuSwitch* menu, void* user, int sel, u32 dir);            // moved
 void fn_3_73290();                                                         // applied
-void fn_8000AAE0(void* frame); // brings a frame to the front (main.dol)
+void CenterFrameX(void* frame); // brings a frame to the front (main.dol)
 int fn_8000AE98(int lines, int size); // a text's height
 extern const char* const lbl_3_rodata_26F1C; // the title
 }
@@ -47,9 +47,9 @@ extern "C" void fn_3_72D60(MenuStack* stack, void* user, void (*callback)(int re
     sCallback = callback;
     fn_3_730C4(user);
     MenuSwitch* m = new MenuSwitch(sPos, 0, stack, &sDesc, fn_3_72F90, sEnabled);
-    fn_8000AAE0(m->mFrame);
+    CenterFrameX(m->mFrame);
     sTitle = new FrameText(0, 0xD2 - fn_8000AE98(3, 0x14), lbl_3_rodata_26F1C);
-    fn_8000AAE0(sTitle);
+    CenterFrameX(sTitle);
 }
 
 extern "C" void fn_3_72E30(MenuSwitch* menu, void* user, int index, const MenuPoint& pos) {

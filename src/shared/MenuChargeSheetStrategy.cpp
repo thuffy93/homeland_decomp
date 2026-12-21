@@ -6,7 +6,7 @@
 
 extern "C" {
 int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
-void fn_8002E798(u16 tag); // sets the text colour of a sheet line's tag (main.dol)
+void SetFontColor(u16 tag); // sets the text colour of a sheet line's tag (main.dol)
 }
 
 class MenuChargeSheetStrategy : public MenuStrategy {
@@ -81,7 +81,7 @@ int MenuChargeSheetStrategy::Input(int sel, PlayerPad* pad) {
 void MenuChargeSheetStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const {
     MenuPoint p = pos;
     p.x -= 10;
-    fn_8002E798(mSheet->GetLine2(index));
+    SetFontColor(mSheet->GetLine2(index));
     const char* text = mSheet->GetLine(index);
     fn_8002DF28(p.x, p.y, 0, text);
 }

@@ -868,7 +868,7 @@ s32 __register_global_object(s32 **, void *(*)(void *, s16), s32 *);
 u8 fn_80018224(void *, s32);
 s32 fn_8002FF78();
 s32 fn_800300A0();
-void fn_8003AA7C(u32* size, TFHModule* module);
+void AddSubstanceHeapSize(u32* size, TFHModule* module);
 void qsort(void* base, u32 count, u32 size, int (*cmp)(const void*, const void*));
 double tan(double x);
 double fabs(double x);
@@ -1109,7 +1109,7 @@ u32 InstanceSize(TFHModule* m, u32* sizes) {
     }
     sizes[0] = 0x24;
     sizes[1] = 0;
-    fn_8003AA7C(sizes, m);
+    AddSubstanceHeapSize(sizes, m);
     sizes[0] = (sizes[0] + 0x1F) & ~0x1F;
     return sizes[0] + sizes[1];
 }

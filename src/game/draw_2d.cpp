@@ -86,7 +86,7 @@ u16 GXGetTexObjHeight(const GXTexObj* obj);
 extern GXRenderModeObj lbl_801ACACC; // the render mode (video.cpp)
 
 // Textures (textures_2d.cpp, Font.cpp).
-void fn_8002E174(int a, int width, int height);
+void InitFontCaption(int a, int width, int height);
 void fn_8002EC24(int texture);
 GXTexObj* fn_8002ED08(int texture);
 extern const TexRect lbl_800F4508; // the whole texture (Font.cpp)
@@ -479,7 +479,7 @@ extern "C" void fn_8002FF78(void) {
 }
 
 extern "C" void fn_8002FFD4(void) {
-    fn_8002E174(1, 640, 480);
+    InitFontCaption(1, 640, 480);
 }
 
 extern "C" void fn_80030000(int n) {

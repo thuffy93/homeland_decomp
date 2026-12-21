@@ -7,7 +7,7 @@ extern "C" {
 f32 fn_8000874C(const Vec2* from, const Vec2* to); // distance
 void fn_80008E84(Vec3* out, const Vec2* in);       // (x, 0, y) from a Vec2
 Vec2* fn_80008738(Vec2* out, const Vec3* in);      // (x, z) of a Vec3
-void fn_80008F8C(Vec3* pos, const f32* angle, f32 distance); // move along an angle
+void MovePointAlongAngle(Vec3* pos, const f32* angle, f32 distance); // move along an angle
 }
 
 // Whether a creature of the radius would be blocked at the position (alone
@@ -43,14 +43,14 @@ u8 STechniqueFeatThroughWall::CanUse(SCreature* owner, int arg) {
     CameraField* field = ((Camera*)zone)->GetField();
     Vec3 pos;
     fn_80008E84(&pos, &owner->mPos);
-    fn_80008F8C(&pos, &owner->mFacing, step);
+    MovePointAlongAngle(&pos, &owner->mFacing, step);
     if (FieldBlocked(field, &pos, &owner->mArea, 4, owner->Base()->mRadius)) {
         return 0;
     }
     s16 area = owner->mArea;
     f32 d;
     for (d = step; d < 50.0f; d += step) {
-        fn_80008F8C(&pos, &owner->mFacing, step);
+        MovePointAlongAngle(&pos, &owner->mFacing, step);
         if (FieldBlocked(field, &pos, &area, 4, owner->Base()->mRadius)) {
             Vec2 to;
             fn_80008738(&to, &pos);

@@ -53,7 +53,7 @@ bool TechniqueArray::Remove(int count, const u8* ids) {
 }
 
 // Forgets the 19 techniques 0x9D-0xAF.
-extern "C" void fn_3_8BEEC(TechniqueArray* a) {
+extern "C" void ForgetTechniques9DToAF(TechniqueArray* a) {
     u8 ids[0x13];
     for (int i = 0; i < 0x13; i++) {
         ids[i] = 0x9D + i;
@@ -63,7 +63,7 @@ extern "C" void fn_3_8BEEC(TechniqueArray* a) {
 
 // The techniques kind learns going from level from to level to (or loses
 // going back), sorted; returns how many.
-extern "C" int fn_3_8BF38(u8* out, int kind, u8 from, u8 to) {
+extern "C" int TechniquesLearnedBetween(u8* out, int kind, u8 from, u8 to) {
     if (kind < 1 || kind > 0x26) {
         while (true) {
         }

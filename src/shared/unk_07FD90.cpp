@@ -103,17 +103,17 @@ extern CCreature* gSubPlayer;
 u8 fn_3_13FC4(CameraField* field, const Vec2* pos, s16* cells);
 void fn_800088D0(Vec2* pos, const f32* angle, f32 distance);
 Vec3* fn_80008E84(Vec3* out, const Vec2* pos);
-void fn_3_9E374(void* p);
-void fn_3_9E208(void* p);
+void CancelBindView(void* p);
+void DrawBindViewShade(void* p);
 void fn_80031268();
 void fn_80030964(int a);
 void fn_800309AC(int a);
 void fn_800309F4(int a);
-void fn_80030A38(int a, s16 b);
+void FadeLayerOut(int a, s16 b);
 void fn_80030E50(int a, int b, s16 c);
 void fn_80030F70(int a, int b, s16 c);
 void fn_80031090(int a, const Color* c, s16 b);
-void fn_800313DC(int i, s8 reverse, s16 duration, int texture, TexPoint size, f32 scale); // (fades.cpp)
+void StartIrisWipe(int i, s8 reverse, s16 duration, int texture, TexPoint size, f32 scale); // (fades.cpp)
 void fn_800318A8();
 void fn_800318E0(void* p);
 void fn_8001878C(mpsStream* s, void* out, u32 size);
@@ -145,7 +145,7 @@ void fn_3_16F64(void* map, const Color* c);
 void fn_3_16FA4(void* map, const Color* c);
 void fn_3_178B4(CameraFollow* f, f32 fov);
 void fn_3_17B30(CameraFollow* f, const Vec3* at);
-void fn_3_17C84(CameraFollow* f, f32 fov, const Vec3* eye, const Vec3* target);
+void SetFixedView(CameraFollow* f, f32 fov, const Vec3* eye, const Vec3* target);
 void fn_3_182C0(CameraFollow* f, f32 speed);
 struct Effect9B8C4;
 struct Effect94480;
@@ -154,10 +154,10 @@ Effect* __ct__12EffectScreenFPC16EffectScreenSpec(void* p, const void* spec); //
 Effect* __ct__12EffectCameraFPC10EffectSpec(void* p, const void* spec); // EffectCamera.cpp
 #define fn_3_94480 __ct__12EffectCameraFPC10EffectSpec
 
-void fn_3_7FF10();
-void fn_3_7FFC0(u8 keep, int mode);
+void BeginEventScene();
+void EndEventScene(u8 keep, int mode);
 void fn_3_800E4(Balloon* b);
-void fn_3_80100(u8 hide);
+void SetCreaturesHidden(u8 hide);
 void fn_3_801A0(u8 hide, u16 except);
 void fn_3_8029C(int on);
 void fn_3_80F14(u8 on);
@@ -197,7 +197,7 @@ extern "C" void fn_3_7FD90() {
 }
 
 // Whether a line from a point is clear ground (two misses allowed).
-extern "C" u8 fn_3_7FDF0(const Vec2* from, const f32* angle, f32 length) {
+extern "C" u8 IsLineClearGround(const Vec2* from, const f32* angle, f32 length) {
     Vec2 p = *from;
     s16 cells[4];
     for (int i = 0; i < 4; i++) {
@@ -220,13 +220,13 @@ extern "C" void fn_3_7FEF4(int map) {
 }
 
 // An event starts: the balloons are cleared.
-extern "C" void fn_3_7FF10() {
+extern "C" void BeginEventScene() {
     lbl_3_bss_5B748 = 1;
     for (ObjectRange r = ObjectRange(&gCamera, 0, CAM_PLAYER_SLOTS); r.mCur < r.mEnd; r.Next()) {
         (*r.mCur)->GetBalloon()->Clear();
     }
     if (PF(gLocalPlayer, u8, 0x72D)) {
-        fn_3_9E374((u8*)gLocalPlayer + 0x72C);
+        CancelBindView((u8*)gLocalPlayer + 0x72C);
     }
     lbl_3_data_1452C = 0;
 }
@@ -238,7 +238,7 @@ static inline bool FadedTo(int mode) {
 }
 
 // An event ends (keeping the camera where it is, or giving it back).
-extern "C" void fn_3_7FFC0(u8 keep, int mode) {
+extern "C" void EndEventScene(u8 keep, int mode) {
     if (lbl_804605AC.mMode == 8) {
         fn_80031268();
     } else if (FadedTo(4)) {
@@ -248,7 +248,7 @@ extern "C" void fn_3_7FFC0(u8 keep, int mode) {
     }
     lbl_3_bss_5B748 = 0;
     if (!keep) {
-        fn_3_80100(0);
+        SetCreaturesHidden(0);
         FOLLOW->Release();
     }
     if (gLocalPlayer) {
@@ -265,7 +265,7 @@ extern "C" void fn_3_800E4(Balloon* b) {
 }
 
 // Hides (or shows) every creature.
-extern "C" void fn_3_80100(u8 hide) {
+extern "C" void SetCreaturesHidden(u8 hide) {
     for (ObjectRange r = ObjectRange(&gCamera, 0, CAM_PLAYER_SLOTS); r.mCur < r.mEnd; r.Next()) {
         CCreature* c = *r.mCur;
         if (hide) {
@@ -292,7 +292,7 @@ extern "C" void fn_3_801A0(u8 hide, u16 except) {
 
 extern "C" void fn_3_80260() {
     if (lbl_3_bss_5B748) {
-        fn_3_7FFC0(0, 2);
+        EndEventScene(0, 2);
     }
     fn_3_81FD0();
 }
@@ -421,15 +421,15 @@ extern "C" void PsOn_0283() {
 }
 
 extern "C" void PsOn_0284() {
-    fn_3_7FF10();
+    BeginEventScene();
 }
 
 extern "C" void PsOn_0285(const void* msg) {
-    fn_3_7FFC0(M(s8, 0) != 0, M(s8, 1));
+    EndEventScene(M(s8, 0) != 0, M(s8, 1));
 }
 
 extern "C" void PsOn_0286(const void* msg) {
-    fn_3_80100(M(u8, 0));
+    SetCreaturesHidden(M(u8, 0));
 }
 
 extern "C" void PsOn_0287(const void* msg) {
@@ -446,7 +446,7 @@ extern "C" void PsOn_0295(const void* msg) {
 
 extern "C" void PsOn_0288(const void* msg) {
     if (gCamera.GetField()) {
-        fn_3_17C84(FOLLOW, M(f32, 0), (const Vec3*)((const u8*)msg + 4), (const Vec3*)((const u8*)msg + 0x10));
+        SetFixedView(FOLLOW, M(f32, 0), (const Vec3*)((const u8*)msg + 4), (const Vec3*)((const u8*)msg + 0x10));
     }
 }
 
@@ -652,7 +652,7 @@ extern "C" void PsOn_02A3(mpsStream* s) {
 }
 
 extern "C" void PsOn_02A5(const void* msg) {
-    fn_80030A38(0, M(int, 0));
+    FadeLayerOut(0, M(int, 0));
 }
 
 extern "C" void PsOn_02A6(const void* msg) {
@@ -705,7 +705,7 @@ extern "C" void PsOn_02AB(const void* msg) {
     p.x = M(u16, 0xA);
     p.y = M(u16, 0xC);
     TexPoint at = p;
-    fn_800313DC(0, 1, M(int, 0), M(u8, 8), at, M(f32, 4));
+    StartIrisWipe(0, 1, M(int, 0), M(u8, 8), at, M(f32, 4));
 }
 
 extern "C" void PsOn_02AC(const void* msg) {
@@ -713,7 +713,7 @@ extern "C" void PsOn_02AC(const void* msg) {
     p.x = M(u16, 0xA);
     p.y = M(u16, 0xC);
     TexPoint at = p;
-    fn_800313DC(0, 0, M(int, 0), M(u8, 8), at, M(f32, 4));
+    StartIrisWipe(0, 0, M(int, 0), M(u8, 8), at, M(f32, 4));
 }
 
 // NONMATCHING (PsOn_02AD, PsOn_02AE 95.1%; PsOn_02AF, PsOn_02B0 96.0%): one swap, the
@@ -730,7 +730,7 @@ extern "C" void PsOn_02AD(const void* msg) {
     model->GetJoint(&joint, M(u8, 0xC));
     ProjectToScreen(&joint);
     TexPoint at((int)joint.x, (int)joint.y);
-    fn_800313DC(0, 1, M(int, 0), M(u8, 8), at, M(f32, 4));
+    StartIrisWipe(0, 1, M(int, 0), M(u8, 8), at, M(f32, 4));
 }
 
 extern "C" void PsOn_02AE(const void* msg) {
@@ -744,7 +744,7 @@ extern "C" void PsOn_02AE(const void* msg) {
     model->GetJoint(&joint, M(u8, 0xC));
     ProjectToScreen(&joint);
     TexPoint at((int)joint.x, (int)joint.y);
-    fn_800313DC(0, 0, M(int, 0), M(u8, 8), at, M(f32, 4));
+    StartIrisWipe(0, 0, M(int, 0), M(u8, 8), at, M(f32, 4));
 }
 
 extern "C" void PsOn_02AF(const void* msg) {
@@ -753,7 +753,7 @@ extern "C" void PsOn_02AF(const void* msg) {
     EffectScale w = {p.x, 0.0f, p.y}; // (plain data: its template is in .rodata)
     ProjectToScreen((Vec3*)&w);
     TexPoint at((int)w.x, (int)w.y);
-    fn_800313DC(0, 1, M(int, 0), M(u8, 8), at, M(f32, 4));
+    StartIrisWipe(0, 1, M(int, 0), M(u8, 8), at, M(f32, 4));
 }
 
 extern "C" void PsOn_02B0(const void* msg) {
@@ -762,7 +762,7 @@ extern "C" void PsOn_02B0(const void* msg) {
     EffectScale w = {p.x, 0.0f, p.y}; // (plain data: its template is in .rodata)
     ProjectToScreen((Vec3*)&w);
     TexPoint at((int)w.x, (int)w.y);
-    fn_800313DC(0, 0, M(int, 0), M(u8, 8), at, M(f32, 4));
+    StartIrisWipe(0, 0, M(int, 0), M(u8, 8), at, M(f32, 4));
 }
 
 extern "C" void PsOn_02B1(const void* msg) {
@@ -957,7 +957,7 @@ extern "C" void fn_3_82018() {
                 on = 1;
             }
             if (on) {
-                fn_3_9E208((u8*)me + 0x72C);
+                DrawBindViewShade((u8*)me + 0x72C);
             }
         }
     }
@@ -972,7 +972,7 @@ extern "C" void fn_3_82088() {
 }
 
 // The screen fades, a frame on.
-extern "C" void fn_3_820EC() {
+extern "C" void UpdateScreenFades() {
     for (u32 i = 0; i < 4; i++) {
         FadeSlot* s = &lbl_3_bss_5B754[i];
         if (s->mFrames == 0) {

@@ -121,7 +121,7 @@ TFHModelSubstance::~TFHModelSubstance() {
 
 // The blend mode all the materials share (9 if they differ or there are
 // none).
-extern "C" int fn_8003A3B0(TFHModelSubstance* m) {
+extern "C" int SharedMaterialBlendMode(TFHModelSubstance* m) {
     TFHSubstNode** nodes = m->mNodes;
     int mode = 9;
     for (u32 i = 0; i < m->mModule->mCount; i++) {
@@ -162,7 +162,7 @@ extern "C" void fn_8003A4B4(TFHModelSubstance* m) {
 }
 
 // Binds the nodes (id, index) of the model to target.
-extern "C" void fn_8003A4E8(TFHModelSubstance* m, u32 id, u32 index, TFHSubstNode* target) {
+extern "C" void BindSubstanceNodes(TFHModelSubstance* m, u32 id, u32 index, TFHSubstNode* target) {
     if (m->mModule) {
         TFHSubstLink link;
         link.mId = id;
@@ -177,7 +177,7 @@ FLUSH_INLINES(1)
 
 // Resolves the model's references to nodes of other (by its module's id if
 // id is 0xFFFFFFFF).
-extern "C" void fn_8003A570(TFHModelSubstance* m, TFHModelSubstance* other, u32 id) {
+extern "C" void ResolveSubstanceRefs(TFHModelSubstance* m, TFHModelSubstance* other, u32 id) {
     if (m->mModule) {
         if (!other) {
             while (true) {}
@@ -257,7 +257,7 @@ extern "C" void fn_8003A888(TFHModelSubstance* m, int mode) {
 }
 
 // Tints the materials.
-extern "C" void fn_8003A8D0(TFHModelSubstance* m, TFHColor color) {
+extern "C" void TintSubstanceMaterials(TFHModelSubstance* m, TFHColor color) {
     for (u32 i = 0; i < m->mModule->mCount; i++) {
         TFHSubstNode* node = m->mNodes[i];
         if (node->mType == 5) {
@@ -280,7 +280,7 @@ extern "C" void fn_8003A934(TFHModelSubstance* m, u32 value) {
 }
 
 // The world matrix of transform node index.
-extern "C" void fn_8003A9B4(const TFHModelSubstance* m, int index, MtxPtr out) {
+extern "C" void SubstanceNodeWorldMatrix(const TFHModelSubstance* m, int index, MtxPtr out) {
     TFHSubstNode* node = m->mNodes[index];
     if (node->mType != 0) {
         while (true) {}
@@ -298,7 +298,7 @@ extern "C" void fn_8003A9F4(TFHModelSubstance* m, u8 envMap) {
 }
 
 // The first node of the given type.
-extern "C" TFHSubstNode* fn_8003AA38(TFHModelSubstance* m, int type) {
+extern "C" TFHSubstNode* FindSubstanceNode(TFHModelSubstance* m, int type) {
     for (u32 i = 0; i < m->mModule->mCount; i++) {
         if (type == m->mNodes[i]->mType) {
             return m->mNodes[i];
@@ -308,7 +308,7 @@ extern "C" TFHSubstNode* fn_8003AA38(TFHModelSubstance* m, int type) {
 }
 
 // The heap size of an instance of module.
-extern "C" void fn_8003AA7C(u32* size, TFHModule* module) {
+extern "C" void AddSubstanceHeapSize(u32* size, TFHModule* module) {
     if (!module) {
         while (true) {}
     }

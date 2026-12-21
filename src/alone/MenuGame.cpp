@@ -107,14 +107,14 @@ public:
 };
 
 extern "C" {
-u8 fn_2_80C00(u8 report);
-u8 fn_2_80D2C(CControllablePlayer* p);
+u8 IsSafeToSave(u8 report);
+u8 CanSaveHere(CControllablePlayer* p);
 int fn_2_80D98(void* user, int choice, MenuRingYesNo* menu);
 void fn_2_80DF8(Menu* menu, void (*done)(int result));
 void fn_2_80E38(int result);
 int fn_2_80E64(void* user, int choice, MenuRingYesNo* menu);
 void fn_2_80F24(int result);
-void fn_2_80F50(Menu* menu);
+void AskQuitGame(Menu* menu);
 int fn_2_81024(void* user, int choice, MenuRingYesNo* menu);
 int fn_2_81080(void* user, int choice, MenuRingYesNo* menu);
 void fn_2_810D8(Menu* menu);
@@ -133,7 +133,7 @@ static inline u8 TwoPlayers() {
 // Whether saving is safe now (and allowed here).
 static inline u8 SaveOk(u8 report) {
     u8 ok = 0;
-    if (fn_2_80C00(report) && fn_2_80D2C(0)) {
+    if (IsSafeToSave(report) && CanSaveHere(0)) {
         ok = 1;
     }
     return ok;
@@ -198,7 +198,7 @@ public:
         if (mRetreat) {
             return 1;
         }
-        return ((int (*)(CControllablePlayer*))fn_2_80D2C)((CControllablePlayer*)user); // (read as an int)
+        return ((int (*)(CControllablePlayer*))CanSaveHere)((CControllablePlayer*)user); // (read as an int)
     }
     virtual int Run(void* user, Menu* menu) {
         if (mRetreat) {
@@ -226,14 +226,14 @@ public:
         if (mRetreat) {
             return 1;
         }
-        return ((int (*)(CControllablePlayer*))fn_2_80D2C)((CControllablePlayer*)user); // (read as an int)
+        return ((int (*)(CControllablePlayer*))CanSaveHere)((CControllablePlayer*)user); // (read as an int)
     }
     virtual int Run(void* user, Menu* menu) {
         if (mRetreat) {
             return fn_2_54894(user, menu, 0);
         }
         if (SaveOk(1)) {
-            fn_2_80F50(menu);
+            AskQuitGame(menu);
             return 0;
         }
         u8 two = TwoPlayers();
@@ -250,7 +250,7 @@ public:
 class MIRingGameSave : public MenuItemRing {
 public:
     virtual const char* GetLabel(void* user) { return lbl_804D96AC; }
-    virtual int IsEnabled(void* user) { return ((int (*)(CControllablePlayer*))fn_2_80D2C)((CControllablePlayer*)user); }
+    virtual int IsEnabled(void* user) { return ((int (*)(CControllablePlayer*))CanSaveHere)((CControllablePlayer*)user); }
     virtual int Run(void* user, Menu* menu) {
         if (!SaveOk(1)) {
             return 1;
@@ -333,7 +333,7 @@ void MenuGame::Update() {
 }
 
 // Whether saving is safe: no fellow in danger, no creature near.
-extern "C" u8 fn_2_80C00(u8 report) {
+extern "C" u8 IsSafeToSave(u8 report) {
     u8 ok = 1;
     const char* why = 0;
     SCreature* me = FirstAccountPlayer();
@@ -360,7 +360,7 @@ extern "C" u8 fn_2_80C00(u8 report) {
 }
 
 // Whether saving is allowed here.
-extern "C" u8 fn_2_80D2C(CControllablePlayer* p) {
+extern "C" u8 CanSaveHere(CControllablePlayer* p) {
     if (p && ((u8*)ToMyPlayer(p))[0x5A] == 4) {
         return 0;
     }
@@ -400,21 +400,21 @@ extern "C" int fn_2_80E64(void* user, int choice, MenuRingYesNo* menu) {
             fn_2_80DF8(sMenu, fn_2_80F24);
             return 0;
         }
-        fn_2_80F50(sMenu);
+        AskQuitGame(sMenu);
         return 0;
     case 2:
-        fn_2_80F50(sMenu);
+        AskQuitGame(sMenu);
         return 0;
     }
     return 1;
 }
 
 extern "C" void fn_2_80F24(int result) {
-    fn_2_80F50(sMenu);
+    AskQuitGame(sMenu);
 }
 
 // Asks whether to quit.
-extern "C" void fn_2_80F50(Menu* menu) {
+extern "C" void AskQuitGame(Menu* menu) {
     const char* text = SaveOk(0) ? lbl_804D96D4 : lbl_804D96D8;
     MenuRingYesNo* m = new MenuRingYesNo(Point(0x140, 0xF0), 0, MenuStackOf(menu), fn_2_81024, 1, 0, Point(0, 0), text);
     fn_80012418(m->mFrame);

@@ -155,15 +155,15 @@ struct SoundSlot {
 };
 
 extern "C" {
-void fn_8002A8CC(const char* name, char* left, char* right);
+void BuildBgmStreamPaths(const char* name, char* left, char* right);
 void fn_8002A94C(Bgm* bgm, u32 id);
 void fn_8002A9C8(Bgm* bgm);
-void fn_8002AA00(Bgm* bgm, const char* name, u8 volume);
-void fn_8002AA24(Bgm* bgm);
-void fn_8002AA4C(Bgm* bgm, u8 volume);
-void fn_8002AAF4(Bgm* bgm, u8 volume, int fade);
-void fn_8002AB70(Bgm* bgm, const char* name, u8 volume, int fade);
-void fn_8002AB90(Bgm* bgm, int fade);
+void PlayBgm(Bgm* bgm, const char* name, u8 volume);
+void StopBgm(Bgm* bgm);
+void SetBgmVolume(Bgm* bgm, u8 volume);
+void FadeBgmVolume(Bgm* bgm, u8 volume, int fade);
+void PlayBgmFadeIn(Bgm* bgm, const char* name, u8 volume, int fade);
+void FadeOutBgm(Bgm* bgm, int fade);
 void fn_8002ABD0(Bgm* bgm);
 void fn_8002CA60(IntTween* t, s32 target, u32 steps);
 s32 fn_8002CA8C(IntTween* t);
@@ -568,7 +568,7 @@ extern "C" void fn_80028CE0(int volume) {
     for (int i = 0; i < 2; i++) {
         c = &sChannels[i];
         if (c->mId != 0xFF) {
-            fn_8002AAF4(&c->mBgm, fn_80028D6C(c->mId, c->mVolume), 20);
+            FadeBgmVolume(&c->mBgm, fn_80028D6C(c->mId, c->mVolume), 20);
         }
     }
 }
@@ -612,7 +612,7 @@ extern "C" void fn_80028E48(int id, int slot) {
         while (true) {}
     }
     char buf[2][0x40];
-    fn_8002A8CC(fn_80028E1C(id), buf[0], buf[1]);
+    BuildBgmStreamPaths(fn_80028E1C(id), buf[0], buf[1]);
     fn_8002C168(buf[0], slot * 2);
     fn_8002C168(buf[1], slot * 2 + 1);
 }
@@ -807,12 +807,12 @@ extern "C" void fn_800295EC(int id, u8 volume, u8 force) {
     }
     int ch = fn_80029ED0(id);
     if (ch >= 0) {
-        fn_8002AA4C(&sChannels[ch].mBgm, fn_80028D6C(id, volume));
+        SetBgmVolume(&sChannels[ch].mBgm, fn_80028D6C(id, volume));
         lbl_804D7B60 = ch;
         sChannels[ch].mVolume = volume;
     } else {
         ch = fn_80029F28();
-        fn_8002AA00(&sChannels[ch].mBgm, fn_80028E1C(id), fn_80028D6C(id, volume));
+        PlayBgm(&sChannels[ch].mBgm, fn_80028E1C(id), fn_80028D6C(id, volume));
         sChannels[ch].mId = id;
         lbl_804D7B60 = ch;
         sChannels[ch].mVolume = volume;
@@ -825,7 +825,7 @@ extern "C" void fn_800296E8(int id) {
     }
     int ch;
     while ((ch = fn_80029ED0(id)) >= 0) {
-        fn_8002AA24(&sChannels[ch].mBgm);
+        StopBgm(&sChannels[ch].mBgm);
         sChannels[ch].mVolume = 0;
         sChannels[ch].mId = 0xFF;
     }
@@ -834,7 +834,7 @@ extern "C" void fn_800296E8(int id) {
 extern "C" void fn_80029764() {
     if (lbl_804D7B68) {
         for (int i = 0; i < 2; i++) {
-            fn_8002AA24(&sChannels[i].mBgm);
+            StopBgm(&sChannels[i].mBgm);
             sChannels[i].mVolume = 0;
             sChannels[i].mId = 0xFF;
         }
@@ -847,7 +847,7 @@ extern "C" void fn_800297D8(int id, u8 volume, int fade) {
     }
     int ch = fn_80029ED0(id);
     if (ch >= 0) {
-        fn_8002AAF4(&sChannels[ch].mBgm, fn_80028D6C(id, volume), fade);
+        FadeBgmVolume(&sChannels[ch].mBgm, fn_80028D6C(id, volume), fade);
         lbl_804D7B60 = ch;
         sChannels[ch].mVolume = volume;
     }
@@ -867,11 +867,11 @@ extern "C" void fn_80029868(int id, u8 volume, int fade, u8 force) {
     int ch = fn_80029ED0(id);
     if (ch >= 0) {
         sChannels[ch].mVolume = volume;
-        fn_8002AAF4(&sChannels[ch].mBgm, fn_80028D6C(id, volume), fade);
+        FadeBgmVolume(&sChannels[ch].mBgm, fn_80028D6C(id, volume), fade);
         lbl_804D7B60 = ch;
     } else {
         ch = fn_80029F28();
-        fn_8002AB70(&sChannels[ch].mBgm, fn_80028E1C(id), fn_80028D6C(id, volume), fade);
+        PlayBgmFadeIn(&sChannels[ch].mBgm, fn_80028E1C(id), fn_80028D6C(id, volume), fade);
         sChannels[ch].mId = id;
         lbl_804D7B60 = ch;
         sChannels[ch].mVolume = volume;
@@ -884,7 +884,7 @@ extern "C" void fn_8002998C(int id, int fade) {
     }
     int ch = fn_80029ED0(id);
     if (ch >= 0) {
-        fn_8002AB90(&sChannels[ch].mBgm, fade);
+        FadeOutBgm(&sChannels[ch].mBgm, fade);
         sChannels[ch].mVolume = 0;
     }
 }
@@ -892,7 +892,7 @@ extern "C" void fn_8002998C(int id, int fade) {
 extern "C" void fn_80029A04(int fade) {
     if (lbl_804D7B68) {
         for (int i = 0; i < 2; i++) {
-            fn_8002AB90(&sChannels[i].mBgm, fade);
+            FadeOutBgm(&sChannels[i].mBgm, fade);
             sChannels[i].mVolume = 0;
         }
     }

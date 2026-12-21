@@ -176,7 +176,7 @@ static inline bool IsLeadByte8(u8 c) {
 }
 
 // LoadSheet
-extern "C" void fn_8002D390(void* image, int mapID, int format) {
+extern "C" void LoadSheet(void* image, int mapID, int format) {
     Mtx mtx;
     GXTexObj texObj;
 
@@ -195,7 +195,7 @@ extern "C" void fn_8002D390(void* image, int mapID, int format) {
 }
 
 // DrawFontChar
-extern "C" void fn_8002D4A0(int x, int y, int z, int xChar, int yChar) {
+extern "C" void DrawFontChar(int x, int y, int z, int xChar, int yChar) {
     s16 posLeft = x;
     int cellWidth = lbl_804D7CD8->cellWidth;
     s16 size = lbl_804D7CDC + 32;
@@ -213,7 +213,7 @@ extern "C" void fn_8002D4A0(int x, int y, int z, int xChar, int yChar) {
     FontVertex(posLeft, posBottom, z, xChar, texBottom);
 }
 
-extern "C" const char* fn_8002DD7C(const char* text, void** image, s32* x, s32* y, s32* width);
+extern "C" const char* NextRomFontGlyph(const char* text, void** image, s32* x, s32* y, s32* width);
 
 static inline void SetFontVtxFmt(void) {
     lbl_804D7CE0 = 0;
@@ -225,7 +225,7 @@ static inline void SetFontVtxFmt(void) {
 }
 
 // Draws one character code.
-extern "C" void fn_8002D59C(s16 x, s16 y, s16 z, u16 code) {
+extern "C" void DrawCharCode(s16 x, s16 y, s16 z, u16 code) {
     s32 width;
     void* image;
     s32 fx;
@@ -236,8 +236,8 @@ extern "C" void fn_8002D59C(s16 x, s16 y, s16 z, u16 code) {
         return;
     }
     SetFontVtxFmt();
-    fn_8002DD7C((const char*)&code, &image, &fx, &fy, &width);
-    fn_8002D390(image, 0, lbl_804D7CD8->sheetFormat);
+    NextRomFontGlyph((const char*)&code, &image, &fx, &fy, &width);
+    LoadSheet(image, 0, lbl_804D7CD8->sheetFormat);
     if (code >= 0xFF) {
         f32 f = (f32)lbl_804D7CDC * (f32)(24 - width) / 2.0f / 24.0f;
         if (f > 0.0f) {
@@ -251,11 +251,11 @@ extern "C" void fn_8002D59C(s16 x, s16 y, s16 z, u16 code) {
     } else {
         offset = 0;
     }
-    fn_8002D4A0((s16)(x << 4) + offset, (s16)(y << 4), (s16)(z << 4), fx, fy);
+    DrawFontChar((s16)(x << 4) + offset, (s16)(y << 4), (s16)(z << 4), fx, fy);
 }
 
 // The width of the widest line, in pixels.
-extern "C" int fn_8002D72C(const char* text) {
+extern "C" int TextPixelWidth(const char* text) {
     int width = 0;
     int space;
     int maxWidth = 0;
@@ -311,12 +311,12 @@ extern "C" int fn_8002D72C(const char* text) {
 }
 
 // The width of n full-width characters, in pixels.
-extern "C" int fn_8002D8B0(int n) {
+extern "C" int FullWidthCharsWidth(int n) {
     return (n * ((lbl_804D7CDC / 16 - lbl_804D7CE4) << 4) + 15) / 16;
 }
 
 // The number of lines.
-extern "C" int fn_8002D8DC(const char* text) {
+extern "C" int TextLineCount(const char* text) {
     int lines = 1;
 
     while (*text != 0) {
@@ -335,7 +335,7 @@ extern "C" int fn_8002D8DC(const char* text) {
 }
 
 // The height of n lines, in pixels.
-extern "C" int fn_8002D980(int lines) {
+extern "C" int TextLinesHeight(int lines) {
     if (lines <= 0) {
         return 0;
     }
@@ -343,14 +343,14 @@ extern "C" int fn_8002D980(int lines) {
 }
 
 // The height of the text, in pixels.
-extern "C" int fn_8002D9B4(const char* text) {
-    return fn_8002D980(fn_8002D8DC(text));
+extern "C" int TextPixelHeight(const char* text) {
+    return TextLinesHeight(TextLineCount(text));
 }
 
-extern "C" void fn_8002E798(u16 color);
+extern "C" void SetFontColor(u16 color);
 
 // Draws text; returns its width in pixels.
-extern "C" int fn_8002D9D8(s16 x, int y, s16 z, const char* text) {
+extern "C" int PutFontText(s16 x, int y, s16 z, const char* text) {
     s32 width;
     void* image;
     s32 fx;
@@ -366,7 +366,7 @@ extern "C" int fn_8002D9D8(s16 x, int y, s16 z, const char* text) {
     s16 px = x << 4;
     while (*text != 0) {
         if ((u8)*text >= 0xB0 && (u8)*text <= 0xBF) {
-            fn_8002E798((u8)*text - 0xB0);
+            SetFontColor((u8)*text - 0xB0);
             text++;
             continue;
         }
@@ -374,7 +374,7 @@ extern "C" int fn_8002D9D8(s16 x, int y, s16 z, const char* text) {
             if (text[1] >= '0' && text[1] <= '9') {
                 u16 color = (u16)((u8)text[1] - '0') * 10;
                 if (text[2] >= '0' && text[2] <= '9') {
-                    fn_8002E798(color + (u16)((u8)text[2] - '0'));
+                    SetFontColor(color + (u16)((u8)text[2] - '0'));
                 }
             }
             text += 3;
@@ -409,8 +409,8 @@ extern "C" int fn_8002D9D8(s16 x, int y, s16 z, const char* text) {
             code = (u8)*text;
             narrow = 1;
         }
-        text = fn_8002DD7C(text, &image, &fx, &fy, &width);
-        fn_8002D390(image, 0, lbl_804D7CD8->sheetFormat);
+        text = NextRomFontGlyph(text, &image, &fx, &fy, &width);
+        LoadSheet(image, 0, lbl_804D7CD8->sheetFormat);
         int offset;
         if (narrow == 0) {
             f32 f = (f32)lbl_804D7CDC * (f32)(24 - width) / 2.0f / 24.0f;
@@ -425,7 +425,7 @@ extern "C" int fn_8002D9D8(s16 x, int y, s16 z, const char* text) {
         } else {
             offset = 0;
         }
-        fn_8002D4A0(px + (offset + advance), py, pz, fx, fy);
+        DrawFontChar(px + (offset + advance), py, pz, fx, fy);
         if (narrow == 1) {
             advance += (lbl_804D7CDC / 16 / 2 - space / 2) << 4;
         } else {
@@ -437,7 +437,7 @@ extern "C" int fn_8002D9D8(s16 x, int y, s16 z, const char* text) {
 
 // The glyph of the next character: the game's own for some symbols, else
 // the ROM font's. Returns the character after it.
-extern "C" const char* fn_8002DD7C(const char* text, void** image, s32* x, s32* y, s32* width) {
+extern "C" const char* NextRomFontGlyph(const char* text, void** image, s32* x, s32* y, s32* width) {
     GlyphRange ranges[4] = {
         {0x81DA, 0x81E8, 0x00},
         {0x81F0, 0x81F1, 0x0F},
@@ -479,7 +479,7 @@ extern "C" int fn_8002DF28(s16 x, int y, s16 z, const char* format, ...) {
     vsnprintf(buf, 256, format, args);
     va_end(args);
     buf[255] = 0;
-    return fn_8002D9D8(x, y, z, buf);
+    return PutFontText(x, y, z, buf);
 }
 
 // Draws a number in full-width digits, right-aligned at x. Returns its width.
@@ -501,7 +501,7 @@ extern "C" int fn_8002DFF0(s16 x, int y, int value) {
 }
 
 // Sets the blend mode.
-extern "C" void fn_8002E0D4(int mode) {
+extern "C" void SetFontBlendMode(int mode) {
     switch (mode) {
     case 2:
         GXSetBlendMode(1, 1, 1, 0);
@@ -519,7 +519,7 @@ extern "C" void fn_8002E0D4(int mode) {
 }
 
 // DEMOInitCaption
-extern "C" void fn_8002E174(int mode, int width, int height) {
+extern "C" void InitFontCaption(int mode, int width, int height) {
     fn_8002FF78();
     GXSetNumChans(1);
     GXSetChanCtrl(4, 0, 0, 0, 0, 0, 2);
@@ -527,11 +527,11 @@ extern "C" void fn_8002E174(int mode, int width, int height) {
     GXSetNumTexGens(0);
     GXSetTevOrder(0, 0, 0, 4);
     GXSetTevOp(0, 0);
-    fn_8002E0D4(mode);
+    SetFontBlendMode(mode);
     GXSetChanMatColor(4, lbl_804D5C88);
 }
 
-extern "C" int fn_8002E2DC(s16 x, int y, s16 z, const char* text);
+extern "C" int DrawGameFontText(s16 x, int y, s16 z, const char* text);
 
 extern "C" int fn_8002E214(s16 x, int y, s16 z, const char* format, ...) {
     va_list args;
@@ -541,14 +541,14 @@ extern "C" int fn_8002E214(s16 x, int y, s16 z, const char* format, ...) {
     vsnprintf(buf, 256, format, args);
     va_end(args);
     buf[255] = 0;
-    return fn_8002E2DC(x, y, z, buf);
+    return DrawGameFontText(x, y, z, buf);
 }
 
-extern "C" const char* fn_8002E5A0(const char* text, void** image, s32* x, s32* y, s32* width);
-extern "C" void fn_8002E4CC(int x, int y, int z, int xChar, int yChar);
+extern "C" const char* NextGameFontGlyph(const char* text, void** image, s32* x, s32* y, s32* width);
+extern "C" void DrawGameFontChar(int x, int y, int z, int xChar, int yChar);
 
 // Draws text in the game's own font; returns its width in pixels.
-extern "C" int fn_8002E2DC(s16 x, int y, s16 z, const char* text) {
+extern "C" int DrawGameFontText(s16 x, int y, s16 z, const char* text) {
     s32 width;
     void* image;
     s32 fx;
@@ -575,9 +575,9 @@ extern "C" int fn_8002E2DC(s16 x, int y, s16 z, const char* text) {
         } else {
             narrow = 1;
         }
-        text = fn_8002E5A0(text, &image, &fx, &fy, &width);
-        fn_8002D390(image, 0, 2);
-        fn_8002E4CC(px + advance, py, pz, fx, fy);
+        text = NextGameFontGlyph(text, &image, &fx, &fy, &width);
+        LoadSheet(image, 0, 2);
+        DrawGameFontChar(px + advance, py, pz, fx, fy);
         if (narrow == 1) {
             advance += (lbl_804D7CDC / 16 / 2) << 4;
         } else {
@@ -588,7 +588,7 @@ extern "C" int fn_8002E2DC(s16 x, int y, s16 z, const char* text) {
 }
 
 // DrawFontChar for the game's 20x20 glyphs.
-extern "C" void fn_8002E4CC(int x, int y, int z, int xChar, int yChar) {
+extern "C" void DrawGameFontChar(int x, int y, int z, int xChar, int yChar) {
     s16 size = lbl_804D7CDC;
     s16 posLeft = x;
     s16 posRight = posLeft + size;
@@ -610,7 +610,7 @@ extern "C" void fn_8002E4CC(int x, int y, int z, int xChar, int yChar) {
 // ours folds (u8)c into the load. Not fixed by: u8/u32/const c, IsLeadByte8,
 // "+" for "|", *text for c, other declaration orders. An identity wrapper
 // around the first IsLeadByteI argument helps a little (not kept).
-extern "C" const char* fn_8002E5A0(const char* text, void** image, s32* x, s32* y, s32* width) {
+extern "C" const char* NextGameFontGlyph(const char* text, void** image, s32* x, s32* y, s32* width) {
     GlyphRange ranges[9] = {
         {0x8140, 0x817E, 0x000}, {0x8180, 0x81AC, 0x03F}, {0x824F, 0x8258, 0x06C},
         {0x8260, 0x8279, 0x076}, {0x8281, 0x829A, 0x090}, {0x829F, 0x82F1, 0x0AA},
@@ -649,7 +649,7 @@ extern "C" const char* fn_8002E5A0(const char* text, void** image, s32* x, s32* 
 }
 
 // Sets the text colour.
-extern "C" void fn_8002E798(u16 color) {
+extern "C" void SetFontColor(u16 color) {
     if (color < 14) {
         GXSetChanMatColor(4, lbl_8016D330[color]);
     }

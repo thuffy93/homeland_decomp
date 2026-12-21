@@ -25,7 +25,7 @@ void MemoryCardStateRemove::Update() {
     }
     switch (mStep) {
     case 0:
-        int result = fn_80025660();
+        int result = MountMemoryCard();
         if (result == -1) {
             return;
         }
@@ -41,7 +41,7 @@ void MemoryCardStateRemove::Update() {
 
 void MemoryCardStateRemove::Remove() {
     int result;
-    if (fn_80025834(mFileName) >= 0) {
+    if (FindSaveFileNo(mFileName) >= 0) {
         result = CARDDelete(lbl_804D79B8, mFileName);
     } else {
         result = -4;

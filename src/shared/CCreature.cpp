@@ -34,9 +34,9 @@
 extern "C" {
 void fn_3_85308(CCreature* c, int type, int a, int b, const f32* facing); // Creature's init
 void* memcpy(void* dst, const void* src, u32 n);
-void fn_3_29058(CCreature* c); // its motion buffer (CMyPlayer.cpp)
-void fn_3_29108(CCreature* c); // its reflect buffer (CMyPlayer.cpp)
-void fn_3_29200(CCreature* c);
+void AttachMotionBuffers(CCreature* c); // its motion buffer (CMyPlayer.cpp)
+void CreateReflectSet(CCreature* c); // its reflect buffer (CMyPlayer.cpp)
+void DestroyReflectSlots(CCreature* c);
 void fn_3_290B8(CCreature* c);
 u16 fn_800197F8(CellArray* table, void* object); // the object's index (main.dol)
 void ResetSentControl(CCreature* c);
@@ -119,8 +119,8 @@ CCreature::CCreature(u16 id, int type, int a, int b, int c, int d, s16 e, s16 f)
     mFadeStep = 0.0f;
     mShakeKind = 0;
     mReflect = 0;
-    fn_3_29058(this);
-    fn_3_29108(this);
+    AttachMotionBuffers(this);
+    CreateReflectSet(this);
 }
 
 // Creature's destructor (its vtable back in place).
@@ -157,7 +157,7 @@ extern "C" void fn_3_1F720(CCreature* c, int anim, int expression, int knockback
 // camera forgets it and the model goes.
 void CCreature::V90() {
     EndFieldReflect();
-    fn_3_29200(this);
+    DestroyReflectSlots(this);
     fn_3_290B8(this);
     int i = CAMERA_SLOTS;
     while (i-- != 0) {
@@ -289,7 +289,7 @@ class CLevelUpCreature : public CCreature {
 public:
     void GetLevelUp(LevelUpInfo* out, u8 from, u8 to);
 };
-extern "C" int fn_3_8BF38(u8* techs, int kind, u8 from, u8 to); // techniques learned (placeholder)
+extern "C" int TechniquesLearnedBetween(u8* techs, int kind, u8 from, u8 to); // techniques learned (placeholder)
 
 // The gains between two levels.
 void CLevelUpCreature::GetLevelUp(LevelUpInfo* out, u8 from, u8 to) {
@@ -303,7 +303,7 @@ void CLevelUpCreature::GetLevelUp(LevelUpInfo* out, u8 from, u8 to) {
     out->mForce = b.mA - a.mA;
     out->mAgility = b.mB - a.mB;
     out->mMind = b.mC - a.mC;
-    out->mTechCount = fn_3_8BF38(out->mTechs, kind, from, to);
+    out->mTechCount = TechniquesLearnedBetween(out->mTechs, kind, from, to);
 }
 
 extern "C" void UpdateShownConditions(CCreature* c, u8 effects);
@@ -443,7 +443,7 @@ extern CCreature* gLocalPlayer;
 u8 CanSeeHidden(CCreature* c);
 extern "C" {
 u8 fn_3_875F4(CCreature* c, CCreature* viewer); // sees through its invisibility (placeholder)
-u8 fn_3_9E3FC(void* view, CCreature* c);         // in the local player's view (placeholder)
+u8 IsShownInBindView(void* view, CCreature* c);         // in the local player's view (placeholder)
 u8 fn_3_20210(CCreature* c);
 }
 
@@ -499,7 +499,7 @@ u8 CCreature::FieldCheckB() {
 }
 
 u8 CCreature::FieldCheckA() {
-    return fn_3_9E3FC((u8*)gLocalPlayer + 0x72C, this);
+    return IsShownInBindView((u8*)gLocalPlayer + 0x72C, this);
 }
 
 
@@ -2155,7 +2155,7 @@ extern "C" void IntersectArcs(CCreature* c, f32* lo, f32* hi, f32 a0, f32 a1, f3
     *hi = WrapAngle(*hi);
 }
 
-extern "C" void fn_3_83E94();
+extern "C" void PlaySituationTune();
 
 // After letting go: the chain it leads drops its model flag.
 extern "C" void fn_3_239A4(CCreature* c, bool held, bool holding) {
@@ -2176,7 +2176,7 @@ extern "C" void fn_3_239A4(CCreature* c, bool held, bool holding) {
             ((CreatureRef*)&it)->Refresh();
         }
     }
-    fn_3_83E94();
+    PlaySituationTune();
 }
 
 // Whether the camera may move for the creature (not in some areas).
@@ -2195,8 +2195,8 @@ int MotionParam8(int motion, int kind);
 int MotionParamC(int motion, int kind);
 int MotionParam10(int motion, int kind);
 extern "C" {
-void fn_80008F8C(Vec3* pos, const f32* angle, f32 distance); // move along an angle
-void fn_3_9DBD4(void* view, CCreature* c, const Vec3* eye, const Vec3* at, s16 frames, s16 length, u32 a, u32 b,
+void MovePointAlongAngle(Vec3* pos, const f32* angle, f32 distance); // move along an angle
+void StartBindView(void* view, CCreature* c, const Vec3* eye, const Vec3* at, s16 frames, s16 length, u32 a, u32 b,
                 f32 yaw, u32 d); // starts an attack camera (placeholder; types as unk_09D98C.cpp defines it)
 }
 s16 MotionLength(int motion, int kind);
@@ -2245,12 +2245,12 @@ void CCreature::StartAttack(int motion, CCreature* target) {
     f32 yaw = 6.2831855f - dir;
     f32 dist = mRadius * 1.5f;
     if (!CanGuard()) {
-        fn_80008F8C(&eye, &facing, dist);
+        MovePointAlongAngle(&eye, &facing, dist);
         yaw += 0.34906587f;
         f32 back = NormalizeAngle(3.1415927f + facing);
-        fn_80008F8C(&at, &back, 1.5f * dist);
+        MovePointAlongAngle(&at, &back, 1.5f * dist);
     } else {
-        fn_80008F8C(&eye, &facing, dist);
+        MovePointAlongAngle(&eye, &facing, dist);
         if (dir < 3.1415927f) {
             yaw += 0.7853982f;
         } else {
@@ -2260,14 +2260,14 @@ void CCreature::StartAttack(int motion, CCreature* target) {
     yaw = NormalizeAngle(yaw);
     eye.y = 2.0f + GroundY();
     f32 back = NormalizeAngle(3.1415927f + facing);
-    fn_80008F8C(&at, &back, 1.5f * dist);
+    MovePointAlongAngle(&at, &back, 1.5f * dist);
     at.y = GroundY();
     int d = MotionParam10(motion, unk2);
     int a;
     int b = MotionParamC(motion, unk2);
     a = MotionParam8(motion, unk2);
     s16 length = MotionLength(motion, unk2);
-    fn_3_9DBD4((u8*)gLocalPlayer + 0x72C, this, &eye, &at, frames, length, a, b, yaw, d);
+    StartBindView((u8*)gLocalPlayer + 0x72C, this, &eye, &at, frames, length, a, b, yaw, d);
 }
 
 int CCreature::V84() {
@@ -2421,7 +2421,7 @@ void CCreature::VAC(s16 hp, s16 power) {
     if (state && state->GetId() == 0x6B) {
         ChangeMotion(0);
     }
-    fn_3_83E94();
+    PlaySituationTune();
 }
 
 extern const char* const lbl_3_rodata_268C4; // (placeholder)
@@ -2777,8 +2777,8 @@ extern "C" void PsOn_01A6(CCreature* c, const u8* msg) {
 
 extern "C" {
 void fn_3_B0A0(Balloon* balloon); // clears it (placeholder)
-void fn_3_AE88(Balloon* balloon);
-void fn_3_AF70(Balloon* balloon, int kind, const void* text, int a, u8 b, u8 d); // says (placeholder)
+void FinishBalloonTyping(Balloon* balloon);
+void StartBalloonMessage(Balloon* balloon, int kind, const void* text, int a, u8 b, u8 d); // says (placeholder)
 }
 
 // The host's balloon messages.
@@ -2789,20 +2789,20 @@ extern "C" void PsOn_01A7(CCreature* c, const u8* msg) {
 }
 
 extern "C" void PsOn_01A8(CCreature* c, const u8* msg) {
-    fn_3_AF70(c->GetBalloon(), *(const int*)(msg + 4), msg + 8, 1, 0, ((const s8*)msg)[0x9E] != 0);
+    StartBalloonMessage(c->GetBalloon(), *(const int*)(msg + 4), msg + 8, 1, 0, ((const s8*)msg)[0x9E] != 0);
 }
 
 extern "C" void PsOn_01A9(CCreature* c, const u8* msg) {
     int other = *(const u16*)(msg + 0x9E) != gLocalPlayer->mId ? 1 : 0;
-    fn_3_AF70(c->GetBalloon(), *(const int*)(msg + 4), msg + 8, other, ((const s8*)msg)[0xA0] != 0, ((const s8*)msg)[0xA1] != 0);
+    StartBalloonMessage(c->GetBalloon(), *(const int*)(msg + 4), msg + 8, other, ((const s8*)msg)[0xA0] != 0, ((const s8*)msg)[0xA1] != 0);
 }
 
 extern "C" void PsOn_01AB(CCreature* c) {
-    fn_3_AE88(c->GetBalloon());
+    FinishBalloonTyping(c->GetBalloon());
 }
 
 extern "C" void PsOn_01AA(CCreature* c, const u8* msg) {
-    fn_3_AF70(c->GetBalloon(), *(const int*)(msg + 4), msg + 8, 2, 0, 0);
+    StartBalloonMessage(c->GetBalloon(), *(const int*)(msg + 4), msg + 8, 2, 0, 0);
 }
 
 extern "C" void PsOn_01AC(CCreature* c) {
@@ -3661,7 +3661,7 @@ extern "C" void PsOn_01D6(CCreature* c, const u8* msg) {
     MarkMoved(other, (const Vec2*)(msg + 0x18));
     u8 f = ((const s8*)msg)[0x20] != 0;
     c->VC8(other, f);
-    fn_3_83E94();
+    PlaySituationTune();
 }
 
 extern const char* const lbl_3_rodata_269B8; // (placeholders)
@@ -3746,7 +3746,7 @@ extern "C" void PsOn_01D9(CCreature* c, mpsStream* s) {
         if (i > 0) {
             chain[i]->VC8(chain[i - 1], 1);
         } else {
-            fn_3_83E94();
+            PlaySituationTune();
         }
     }
 }

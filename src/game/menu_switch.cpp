@@ -2,7 +2,7 @@
 // between values with left/right.
 #include "game/main/Menu.h"
 
-extern "C" void fn_8002E174(int a, int width, int height); // Font.cpp
+extern "C" void InitFontCaption(int a, int width, int height); // Font.cpp
 
 inline u8 PadPressed(PlayerPad* pad, int bit) {
     return fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mPressed >> bit) & 1 : 0;
@@ -95,7 +95,7 @@ void MenuSwitch::Strategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* 
 void MenuSwitch::BeginText() const {
     f32 size = mDesc.mGrid.mFontSize;
     f32 scale = 24.0f / size;
-    fn_8002E174(1, 640.0f * scale, 480.0f * scale);
+    InitFontCaption(1, 640.0f * scale, 480.0f * scale);
     MenuSetItemColor(mFlags & 1);
 }
 

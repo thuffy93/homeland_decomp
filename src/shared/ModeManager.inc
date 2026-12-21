@@ -83,9 +83,9 @@ void PrepareFrameDraw(void);
 int OSGetResetButtonState(void);
 #if defined(MODULE_ALONE)
 void fn_2_729CC(void);
-void fn_2_9F1D4(int);
-void fn_2_9F8C0(void);
-void fn_2_9FC40(void);
+void FadeOutMusic(int);
+void PlaySituationTune(void);
+void UpdateMusicPause(void);
 void UpdateZoneLoader__Fv(void); // SerLoaderLinear.cpp
 void UpdateSaveWrite__Fv(void); // SaveWrite14B41C.cpp
 #elif defined(MODULE_SERVER)
@@ -213,10 +213,10 @@ void UpdateModeManager() {
         u8 r = fn_80023B08();
         if (!r && gModeUpdateType == 0) {
             SetModeUpdateType(2);
-            fn_2_9F1D4(0);
+            FadeOutMusic(0);
         } else if (r && gModeUpdateType == 2) {
             SetModeUpdateType(0);
-            fn_2_9F8C0();
+            PlaySituationTune();
         }
         fn_800252E0();
         UpdateZoneLoader__Fv();
@@ -260,7 +260,7 @@ void UpdateModeManager() {
         }
         PrepareFrameDraw();
         fn_8000D768();
-        fn_2_9FC40();
+        UpdateMusicPause();
         break;
     case 1:
     case 2:
@@ -273,7 +273,7 @@ void UpdateModeManager() {
         }
         PrepareFrameDraw();
         fn_8000D768();
-        fn_2_9FC40();
+        UpdateMusicPause();
         break;
     default:
         HANG();
@@ -336,7 +336,7 @@ void UnkModeFrameFunc(int x) {
 }
 
 void StartUnkTimer() {
-    fn_2_9F1D4(500);
+    FadeOutMusic(500);
     fn_800295EC(0x40, 100, 1);
     sUnkTimer = 90;
 }

@@ -37,13 +37,13 @@ void fn_8002FFD4();
 void fn_8002FAA4(int count, int a, TextColor color);
 void fn_8002FC3C(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z);
 void fn_8002FC38();
-int fn_8002D72C(const char* text); // its width
+int TextPixelWidth(const char* text); // its width
 int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
 void GXSetTevOp(int stage, int mode);
 void GXSetAlphaCompare(int comp0, u8 ref0, int op, int comp1, u8 ref1);
 void GXSetChanMatColor(int chan, TextColor color);
-int fn_3_B9C0(Balloon* b);
-void fn_3_99D4(int x, int y, u32 w, u32 h, u8 tail, const TextColor* color, int tabW, int tabH, u32 tailX);
+int BalloonLinesInUse(Balloon* b);
+void DrawBalloonFrame(int x, int y, u32 w, u32 h, u8 tail, const TextColor* color, int tabW, int tabH, u32 tailX);
 extern s16 lbl_804D7CDC; // text size (main.dol)
 extern s16 lbl_804D7CE6;
 extern TextColor lbl_804D5C8C; // the text colours (main.dol)
@@ -76,14 +76,14 @@ public:
 extern "C" TakeBackBalloon lbl_3_bss_5C12C;
 
 // Draws it (a draw task).
-extern "C" void fn_3_87F0C(TakeBackBalloon* b) {
+extern "C" void DrawTakeBackBalloon(TakeBackBalloon* b) {
     fn_8002FF78();
     fn_8002F36C();
     fn_8002F108();
     GXSetTevOp(0, 0);
     GXSetAlphaCompare(7, 0, 0, 7, 0);
     fn_8002F36C();
-    fn_3_B9C0(b);
+    BalloonLinesInUse(b);
     int logs = 0;
     for (int i = 0; i < 3; i++) {
         if (b->LogLine(i)[0]) {
@@ -98,7 +98,7 @@ extern "C" void fn_3_87F0C(TakeBackBalloon* b) {
         if (!b->Line(lines)[0]) {
             break;
         }
-        int w = fn_8002D72C(b->Line(lines));
+        int w = TextPixelWidth(b->Line(lines));
         if (width < w) {
             width = w;
         }
@@ -107,7 +107,7 @@ extern "C" void fn_3_87F0C(TakeBackBalloon* b) {
     for (int i = 0; i < 3; i++) {
         char* l = b->LogLine(i);
         if (l[0]) {
-            int w = fn_8002D72C(l);
+            int w = TextPixelWidth(l);
             if (width < w) {
                 width = w;
             }
@@ -125,14 +125,14 @@ extern "C" void fn_3_87F0C(TakeBackBalloon* b) {
     if (b->mName[0]) {
         lbl_804D7CDC = 0x100;
         lbl_804D7CE6 = 2;
-        nameW = fn_8002D72C(b->mName) + 0x10;
+        nameW = TextPixelWidth(b->mName) + 0x10;
         nameH = 0x11;
         if ((f32)nameW > boxW) {
             boxW = nameW + 8;
         }
     }
     if (b->unk104 || logs) {
-        fn_3_99D4(left, top, boxW, height, 0, &sBoxColor, nameW, nameH, 0x10);
+        DrawBalloonFrame(left, top, boxW, height, 0, &sBoxColor, nameW, nameH, 0x10);
     }
     fn_8002FFD4();
     GXSetChanMatColor(4, lbl_804D5C8C);

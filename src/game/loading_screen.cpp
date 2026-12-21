@@ -39,9 +39,9 @@ char* strcpy(char* dst, const char* src);
 void GXSetChanMatColor(u32 chan, TextColor color);
 void GXSetTevOp(int stage, int mode);
 // Text (Font.cpp).
-int fn_8002D72C(const char* text); // width
+int TextPixelWidth(const char* text); // width
 void fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
-void fn_8002E0D4(int a);
+void SetFontBlendMode(int a);
 extern TextColor lbl_804D5C88;
 extern s16 lbl_804D7CDC;
 extern s16 lbl_804D7CE6;
@@ -108,8 +108,8 @@ extern "C" void fn_8002CBF4() {
     lbl_804D7CDC = 0x140;
     lbl_804D7CE6 = 2;
     GXSetChanMatColor(4, color);
-    fn_8002E0D4(0);
-    int x = (640 - fn_8002D72C(lbl_8033E854)) / 2;
+    SetFontBlendMode(0);
+    int x = (640 - TextPixelWidth(lbl_8033E854)) / 2;
     fn_8002DF28(x, 0x140, 0, lbl_8033E854);
     fn_8002CC98(x, 0x166);
 }

@@ -165,7 +165,7 @@ extern "C" void fn_800309F4(int i) {
 }
 
 // Fades the layer out (back from its color).
-extern "C" void fn_80030A38(int i, s16 duration) {
+extern "C" void FadeLayerOut(int i, s16 duration) {
     int type = lbl_804605AC[i].mType;
     if (type == LAYER_BLACK || type == LAYER_FADE_BLACK) {
         fn_80030E50(i, 1, duration);
@@ -230,7 +230,7 @@ extern "C" void fn_80030CE8(int i, int mode) {
 }
 
 // The layer's color (a copy on the stack; the original returns its address).
-extern "C" LayerColor* fn_80030D2C(int i) {
+extern "C" LayerColor* ScreenLayerColor(int i) {
     LayerColor color = lbl_804605AC[i].mColor;
     return &color;
 }
@@ -330,7 +330,7 @@ extern "C" void fn_800310FC(int i) {
 }
 
 // Starts the special fade (layer 0).
-extern "C" void fn_80031240(s16 duration) {
+extern "C" void StartSpecialFade(s16 duration) {
     ScreenLayer* layer = &lbl_804605AC[0];
     layer->mType = LAYER_SPECIAL;
     layer->mReverse = 0;
@@ -373,7 +373,7 @@ extern "C" void fn_8003129C(int i) {
 }
 
 // Starts an iris wipe through texture (of size size, at scale).
-extern "C" void fn_800313DC(int i, s8 reverse, s16 duration, int texture, ScreenSize size, f32 scale) {
+extern "C" void StartIrisWipe(int i, s8 reverse, s16 duration, int texture, ScreenSize size, f32 scale) {
     if (size.mWidth > 640) {
         while (true) {}
     }

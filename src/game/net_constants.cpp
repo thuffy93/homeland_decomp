@@ -4,8 +4,8 @@
 
 extern "C" {
 extern u8 lbl_804D6D59; // set to 2 by the game init (mode_loop.cpp), so the retail game sends 6
-int fn_800214A8(int code);
-int fn_800214EC();
+int MasterResultToNetError(int code);
+int LoginVersionByte();
 }
 
 // Master server host name, in a fixed 0x100-byte buffer.
@@ -43,7 +43,7 @@ static const CodeMap sCodeMap[19] = {
 
 // Maps a master-server result code to its network error (0x41E if it is not
 // in the table). Callers: client unk_089E14, server unk_0706EC, MsConnect.
-int fn_800214A8(int code) {
+int MasterResultToNetError(int code) {
     for (int i = 0; i < 19; i++) {
         if (sCodeMap[i].code == code) {
             return sCodeMap[i].value;
@@ -54,6 +54,6 @@ int fn_800214A8(int code) {
 
 // The version byte sent with login, world registration and search: 6 for
 // the retail game, 2 otherwise (a test disc, per HomeLandServer).
-int fn_800214EC() {
+int LoginVersionByte() {
     return lbl_804D6D59 != 2 ? 2 : 6;
 }

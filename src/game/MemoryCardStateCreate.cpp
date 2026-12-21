@@ -18,12 +18,12 @@ void fn_8002D210(int a);
 extern int lbl_804D79D8; // the last asynchronous result
 void fn_800257D8(void);
 void fn_800258C8(const char* fileName, int offset, u32 length, void* buffer);
-int fn_80025928(void);
+int CreateSaveFile(void);
 void fn_800260B8(int result);
-int fn_800260C8(int a);
+int ReportCardResult(int a);
 // save_buffer.cpp: the save data buffer.
 extern u8 lbl_8031CF80[];
-void fn_80026414(void* p, u32 size);
+void StoreSaveChecksum(void* p, u32 size);
 }
 
 // The last result, with -124 counted as success.
@@ -56,10 +56,10 @@ void MemoryCardStateCreate::Update() {
     }
     switch (mStep) {
     case 0: {
-        int result = fn_80025660();
+        int result = MountMemoryCard();
         if (result == 0) {
             u8* slots = lbl_8031CF80 + 0x6000;
-            fn_80026414(slots, 0x1A000);
+            StoreSaveChecksum(slots, 0x1A000);
             mData = (u8*)fn_800182A8(4, 0x3A000);
             memcpy(mData, lbl_8031CF80, 0x6000);
             memcpy(mData + 0x6000, slots, 0x1A000);
@@ -72,10 +72,10 @@ void MemoryCardStateCreate::Update() {
         break;
     }
     case 1:
-        Finish(fn_80025928());
+        Finish(CreateSaveFile());
         break;
     case 2:
-        if (fn_800260C8(1) != 0) {
+        if (ReportCardResult(1) != 0) {
             break;
         }
         fn_800257D8();

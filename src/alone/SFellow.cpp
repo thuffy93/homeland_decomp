@@ -18,7 +18,7 @@
 extern "C" {
 char* strcpy(char* dst, const char* src);
 void fn_2_223B8(void* obj, SCreature* owner, int a); // the object at SPlayer+0x490 (placeholder)
-void fn_2_B993C(SPlayer* p);                          // (SPlayer.cpp; placeholder)
+void StopFollowingLeader(SPlayer* p);                          // (SPlayer.cpp; placeholder)
 SZone* fn_2_1017EC(int map);                          // the zone of a map (placeholder)
 extern int lbl_804D6DA4;
 }
@@ -75,7 +75,7 @@ void SFellow::V98() {
         V144(0, 1);
     }
     m44 = 0xFF;
-    fn_2_B993C(this);
+    StopFollowingLeader(this);
     StartList4(mZone, 0x12B, 0, 0);
     f32 facing = GetDirAngle(0);
     AddToListAt(this, (const f32*)&VEC2_ZERO, &facing);
@@ -162,7 +162,7 @@ void SFellow::V164(List10C* list) {
 #endif
 
 // Puts it in a zone at a point, or just turns it there if it is already in it.
-extern "C" void fn_2_C4A0C(SFellow* f, SZone* zone, const f32* dir, const f32* pos) {
+extern "C" void PlaceFellowInZone(SFellow* f, SZone* zone, const f32* dir, const f32* pos) {
     if (!f->mZone || (f->mFlags48 & 1)) {
         HANG();
     }

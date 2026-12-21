@@ -18,10 +18,10 @@ void fn_8001B72C(char* dst, const char* src, int n); // bounded copy
 void fn_8001878C(mpsStream* stream, char* out, u32 size);
 
 void fn_80016DDC(ChargeSheet* sheet);
-const char* fn_80016E64(ChargeSheet* sheet, const char* text, int line, int* len);
-void fn_80017004(ChargeSheet* sheet, u16 len, const char* text, PlayTime* time);
+const char* ChargeSheetLine(ChargeSheet* sheet, const char* text, int line, int* len);
+void AppendChargeText(ChargeSheet* sheet, u16 len, const char* text, PlayTime* time);
 void fn_8001709C(ChargeSheet* sheet, int len, const char* line, PlayTime* time);
-void fn_800171AC(ChargeSheet* sheet, int len, const char* line);
+void AppendChargeContinuation(ChargeSheet* sheet, int len, const char* line);
 void fn_80017314(ChargeSheet* sheet, int len, const char* line, int tag);
 void fn_80017490(ChargeSheet* sheet, mpsStream* stream);
 void fn_8001751C(ChargeSheet* sheet, mpsStream* stream);
@@ -59,7 +59,7 @@ extern "C" void fn_80016DDC(ChargeSheet* sheet) {
 }
 
 // The line'th line of text, its length in *len, or 0 if there are fewer.
-extern "C" const char* fn_80016E64(ChargeSheet* sheet, const char* text, int line, int* len) {
+extern "C" const char* ChargeSheetLine(ChargeSheet* sheet, const char* text, int line, int* len) {
     int cur = 0;
     s16 i;
     s16 col;
@@ -123,17 +123,17 @@ extern "C" const char* fn_80016E64(ChargeSheet* sheet, const char* text, int lin
 }
 
 // Appends text with the play time in front of its first line.
-extern "C" void fn_80017004(ChargeSheet* sheet, u16 len, const char* text, PlayTime* time) {
+extern "C" void AppendChargeText(ChargeSheet* sheet, u16 len, const char* text, PlayTime* time) {
     for (int n = 0; n < MAX_LINES; n++) {
         int lineLen = 0;
-        const char* line = fn_80016E64(sheet, text, n, &lineLen);
+        const char* line = ChargeSheetLine(sheet, text, n, &lineLen);
         if (!line || lineLen >= 101) {
             break;
         }
         if (n == 0) {
             fn_8001709C(sheet, lineLen, line, time);
         } else {
-            fn_800171AC(sheet, lineLen, line);
+            AppendChargeContinuation(sheet, lineLen, line);
         }
     }
 }
@@ -150,7 +150,7 @@ extern "C" void fn_8001709C(ChargeSheet* sheet, int len, const char* line, PlayT
 }
 
 // A continuation line, indented by one space.
-extern "C" void fn_800171AC(ChargeSheet* sheet, int len, const char* line) {
+extern "C" void AppendChargeContinuation(ChargeSheet* sheet, int len, const char* line) {
     char* entry = sheet->GetEntry(sheet->mCount);
     entry[0] = ' ';
     if (len < LINE_SIZE - 1) {
@@ -162,7 +162,7 @@ extern "C" void fn_800171AC(ChargeSheet* sheet, int len, const char* line) {
 void ChargeSheet::Load(u16 len, const char* text, int tag) {
     for (int n = 0; n < MAX_LINES; n++) {
         int lineLen = 0;
-        const char* line = fn_80016E64(this, text, n, &lineLen);
+        const char* line = ChargeSheetLine(this, text, n, &lineLen);
         if (!line || lineLen >= 101) {
             break;
         }

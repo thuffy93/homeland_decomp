@@ -66,7 +66,7 @@ template <class T> static inline MenuStack* OwnerMenu(T* p) { return (MenuStack*
 template <class T> static inline MenuStack* RemoteMenu(T* p) { return (MenuStack*)p->mRemoteMenu; }
 
 extern "C" {
-void fn_3_29248(CControllablePlayer* player); // (CMyPlayer.cpp)
+void AttachStateBuffers(CControllablePlayer* player); // (CMyPlayer.cpp)
 void fn_3_292A8(CControllablePlayer* player); // (CMyPlayer.cpp)
 int fn_80022728(s8 x, s8 y);                  // the stick's direction (main.dol)
 s8 fn_80022944(f32* angle, PlayerPad* pad);  // the direction pressed (main.dol)
@@ -89,7 +89,7 @@ bool BindsMonster(CCreature* obj, const CMonster* monster);
 bool PreBindsMonster(CCreature* obj, const CMonster* monster);
 extern "C" {
 u8 fn_3_8550C(CCreature* creature, CCreature* other); // (placeholder)
-void fn_3_83E94();
+void PlaySituationTune();
 void fn_3_182DC(CameraFollow* follow, f32 distance); // (placeholder)
 extern int __float_max[];
 }
@@ -346,10 +346,10 @@ extern const char* const lbl_3_rodata_26DF8; // "status" (placeholder)
 extern const char* const lbl_3_rodata_26E04; // "techniques" (placeholder)
 extern const char* const lbl_3_data_50C4[5]; // the field menu's labels (CAbio_2.cpp)
 extern const int lbl_3_data_5090[5];         // their levels (CAbio_2.cpp)
-void fn_3_8BEEC(TechniqueArray* techs);   // clears (placeholder)
+void ForgetTechniques9DToAF(TechniqueArray* techs);   // clears (placeholder)
 void fn_3_2C220(CMyPlayer* player);       // (CMyPlayer_2.cpp)
 void fn_3_333A0(PartyObject* member);     // (CNetPlayer.cpp)
-void fn_3_9E374(void* object);            // (placeholder)
+void CancelBindView(void* object);            // (placeholder)
 void fn_80015854(MenuStack* stack);       // closes the menus (main.dol)
 void SetPowerShown(CCreature* creature, s16 value, int frames);
 void* fn_3_875A0(CCreature* creature);    // the first creature of a chain
@@ -470,7 +470,7 @@ CControllablePlayer::CControllablePlayer(u16 id, int type, int a, int b, int c, 
     m4BC = 0;
     m430 = 0;
     mTalkSaved = 0;
-    fn_3_29248(this);
+    AttachStateBuffers(this);
     ChangeState(this, new (this) StateCCPNormal);
 }
 
@@ -929,7 +929,7 @@ void CControllablePlayer::VF0(CCreature* monster) {
             fn_3_182DC(&gCamera.mFollow, monster->mRadius + mRadius);
         }
     }
-    fn_3_83E94();
+    PlaySituationTune();
 }
 
 // The last near binder let go.
@@ -947,7 +947,7 @@ void CControllablePlayer::VF8() {
             gCamera.mFollow.ResetDistance();
         }
     }
-    fn_3_83E94();
+    PlaySituationTune();
 }
 
 // Asks to break free of a binder.
@@ -1814,7 +1814,7 @@ extern "C" void fn_3_1E288(CControllablePlayer* player, int count, const u8* ids
             added[n++] = id;
         }
     }
-    fn_3_8BEEC(&player->mTechs);
+    ForgetTechniques9DToAF(&player->mTechs);
     player->mTechs.Add(count, ids);
     if (announce) {
         char buf[0x80];
@@ -1857,7 +1857,7 @@ extern "C" void fn_3_1E460(CControllablePlayer* player, u32 message) {
             menu = 1;
         }
         if (menu) {
-            fn_3_9E374(&me->unk72C);
+            CancelBindView(&me->unk72C);
         }
     }
 }

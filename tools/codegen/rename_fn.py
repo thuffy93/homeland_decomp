@@ -5,7 +5,8 @@ Renames C-linkage placeholder functions (fn_...) everywhere at once:
 - every whole-word use in src/ and include/ (CRLF kept);
 - the alias lines `#define OLD fn_2_...` in include/<module>/*.h are dropped,
   and the alias targets are renamed too;
-- the old name and its alias targets in config/GHEE91/*/symbols.txt.
+- the old name and its alias targets in config/GHEE91/*/symbols.txt, and in
+  config/**/*.yml (force_active lists).
 
 It refuses NEW names already used in any symbols.txt or source, and refuses
 to edit any file listed (whitespace-separated) in --block-file (files another
@@ -37,6 +38,8 @@ def main():
     ap.add_argument('pairs', nargs='+')
     ap.add_argument('--block-file')
     ap.add_argument('--dry-run', action='store_true')
+    ap.add_argument('--allow', default='', metavar='NAMES',
+                    help='comma-separated NEW names to accept although already used (checked by hand, e.g. only in comments about this function)')
     ap.add_argument('--reuse-from', metavar='MODULE',
                     help='allow NEW names that only this other module\'s symbols.txt has: twins named alike')
     a = ap.parse_args()
@@ -46,6 +49,8 @@ def main():
     pairs = [p.split('=') for p in args]
     block = {(ROOT / b).resolve() for b in (open(a.block_file).read().split() if a.block_file else [])}
     srcs = {p: p.read_bytes() for p in files()}
+    # config.yml's force_active list names functions the linker must keep
+    srcs.update({p: p.read_bytes() for p in (ROOT / 'config').rglob('*.yml')})
     syms = {p: p.read_bytes() for p in [ROOT / 'config/GHEE91/symbols.txt', *(ROOT / 'config/GHEE91').glob('*/symbols.txt')]}
 
     twice = [n for n, k in collections.Counter(n for _, n in pairs).items() if k > 1]
@@ -56,20 +61,27 @@ def main():
         assert re.fullmatch(r'fn_\w+', old), old
         assert re.fullmatch(r'[A-Za-z_]\w*', new), new
         names[old.encode()] = new.encode()
-    for t in srcs.values():
-        for m in DEFINE.finditer(t):
-            if m.group(1) in names:
-                names[m.group(2)] = names[m.group(1)]
+    # Follow alias chains to a fixed point: a dropped `#define A B` line must
+    # take B (another module's name for the same function) along with A.
+    defines = [(m.group(1), m.group(2)) for t in srcs.values() for m in DEFINE.finditer(t)]
+    grew = True
+    while grew:
+        grew = False
+        for lhs, rhs in defines:
+            if lhs in names and rhs not in names:
+                names[rhs] = names[lhs]
+                grew = True
     news = set(names.values())
     used = {}
     # With --reuse-from, sources aren't checked (they hold the twin's alias
     # lines, which this rename drops); the build and gate catch real clashes.
     other = lambda p: a.reuse_from and (p == ROOT / f'config/GHEE91/{a.reuse_from}/symbols.txt'
                                          or p.suffix != '.txt')
+    allowed = {n.encode() for n in a.allow.split(',') if n}
     for p, t in list(srcs.items()) + list(syms.items()):
         if other(p):
             continue
-        for w in set(WORD.findall(t)) & news:
+        for w in (set(WORD.findall(t)) & news) - allowed:
             used.setdefault(w, p)
     if used:
         sys.exit('\n'.join(f'{w.decode()} already used in {p.relative_to(ROOT)}' for w, p in sorted(used.items())))

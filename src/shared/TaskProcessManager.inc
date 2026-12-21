@@ -41,8 +41,8 @@ void fn_2_74CB0(void);
 void fn_2_76184(void);
 void fn_2_8AB08(void);
 void fn_2_90A0(void);
-void fn_2_9DFDC(void);
-void fn_2_9FC40(void);
+void UpdateScreenFades(void);
+void UpdateMusicPause(void);
 void fn_8000A1A8(void);
 void fn_8000D768(void);
 void fn_800154E4(void);
@@ -58,7 +58,7 @@ void PrepareFrameDraw(void);
 static TaskEntry sEntries[TASK_COUNT] = {
     {(void*)fn_2_2A1CC, NULL, 0xAA, 2},
     {(void*)fn_2_32B34, NULL, 0xAF, 2},
-    {(void*)fn_2_9DFDC, NULL, 0xB1, 2},
+    {(void*)UpdateScreenFades, NULL, 0xB1, 2},
     {(void*)fn_8001C124, NULL, 0xD3, 2},
     {(void*)fn_2_34950, NULL, 0xB9, 2},
     {(void*)fn_2_74CB0, NULL, 0xBA, 2},
@@ -74,15 +74,15 @@ static TaskEntry sEntries[TASK_COUNT] = {
     {(void*)fn_80030AB0, NULL, 0xEF, 2},
     {(void*)fn_8002CBE4, NULL, 0xF0, 2},
     {(void*)fn_8000D768, NULL, 0xF1, 2},
-    {(void*)fn_2_9FC40, NULL, 0xFA, 2},
+    {(void*)UpdateMusicPause, NULL, 0xFA, 2},
 };
 #elif defined(MODULE_CLIENT)
 extern "C" {
 void fn_3_59058(void);
 void fn_3_5A52C(void);
 void fn_3_73EF0(void);
-void fn_3_820EC(void);
-void fn_3_8418C(void);
+void UpdateScreenFades(void);
+void UpdateMusicPause(void);
 void fn_3_93EDC(void);
 void fn_3_9C834(void);
 void fn_3_9E24(void);
@@ -102,7 +102,7 @@ void PrepareFrameDraw(void);
 static TaskEntry sEntries[TASK_COUNT] = {
     {(void*)fn_3_93EDC, NULL, 0xAA, 2},
     {(void*)fn_3_9C834, NULL, 0xAF, 2},
-    {(void*)fn_3_820EC, NULL, 0xB1, 2},
+    {(void*)UpdateScreenFades, NULL, 0xB1, 2},
     {(void*)fn_8001C124, NULL, 0xD3, 2},
     {(void*)fn_3_9E650, NULL, 0xB9, 2},
     {(void*)fn_3_59058, NULL, 0xBA, 2},
@@ -118,11 +118,11 @@ static TaskEntry sEntries[TASK_COUNT] = {
     {(void*)fn_80030AB0, NULL, 0xEF, 2},
     {(void*)fn_8002CBE4, NULL, 0xF0, 2},
     {(void*)fn_8000D768, NULL, 0xF1, 2},
-    {(void*)fn_3_8418C, NULL, 0xFA, 2},
+    {(void*)UpdateMusicPause, NULL, 0xFA, 2},
 };
 #elif defined(MODULE_SERVER)
 extern "C" {
-void fn_4_95890(void);
+void UpdateGodSystemTask(void);
 void fn_8000A1A8(void);
 void fn_8000D768(void);
 void fn_800154E4(void);
@@ -133,7 +133,7 @@ void fn_80030AB0(void);
 #define TASK_COUNT 7
 
 static TaskEntry sEntries[TASK_COUNT] = {
-    {(void*)fn_4_95890, NULL, 0xB4, 2},
+    {(void*)UpdateGodSystemTask, NULL, 0xB4, 2},
     {(void*)fn_8001C124, NULL, 0xBE, 2},
     {(void*)fn_8000D768, NULL, 0xDC, 2},
     {(void*)fn_80030AB0, NULL, 0xD3, 2},

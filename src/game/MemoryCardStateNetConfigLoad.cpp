@@ -11,10 +11,10 @@ extern int lbl_804D79D8; // the last asynchronous result
 void fn_800257D8(void);
 void fn_800257FC(int fileNo, void* stat);
 void fn_80025CC8(u16 fileNo, int offset, u32 length, void* buffer);
-int fn_80025CE8(void);
+int ReadSaveFile(void);
 void fn_800260B8(int result);
-int fn_800260C8(int a);
-int fn_800262B0(void); // the settings file's number, or -1
+int ReportCardResult(int a);
+int FindNetConfigFile(void); // the settings file's number, or -1
 }
 
 // The part of CARDStat used here (dolphin/card.h).
@@ -45,9 +45,9 @@ MemoryCardStateNetConfigLoad::~MemoryCardStateNetConfigLoad() {
 void MemoryCardStateNetConfigLoad::Update() {
     switch (mStep) {
     case 0: {
-        int result = fn_80025660();
+        int result = MountMemoryCard();
         if (result == 0) {
-            int fileNo = fn_800262B0();
+            int fileNo = FindNetConfigFile();
             if (fileNo == -1) {
                 mStep = 3;
             } else {
@@ -64,11 +64,11 @@ void MemoryCardStateNetConfigLoad::Update() {
         break;
     }
     case 1:
-        Finish(fn_80025CE8());
+        Finish(ReadSaveFile());
         break;
     case 2:
         fn_800257D8();
-        if (fn_800260C8(0) == -1) {
+        if (ReportCardResult(0) == -1) {
             break;
         }
         switch (LastResult()) {

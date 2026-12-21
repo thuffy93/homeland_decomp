@@ -11,7 +11,7 @@
 
 extern "C" {
 // Draws a scroll bar along the right edge of rect (Frame.cpp).
-void fn_8000B338(s16 visible, s16 total, s16 top, u8 flag, const int* rect, TextColor color);
+void DrawWindowScrollBar(s16 visible, s16 total, s16 top, u8 flag, const int* rect, TextColor color);
 }
 
 // Item and window colors (MenuFrame.cpp).
@@ -221,7 +221,7 @@ void MenuFrameScroll::SetCount(int count) {
 void MenuFrameScroll::Draw() {
     MenuFrameRowCol::Draw();
     if (mOpenTimer == 0 && fn_8000FA7C(this)) {
-        fn_8000B338(mRows, mLines, mTop, 1, &mX, WindowColor(this));
+        DrawWindowScrollBar(mRows, mLines, mTop, 1, &mX, WindowColor(this));
     }
 }
 
