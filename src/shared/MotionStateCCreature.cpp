@@ -1,7 +1,20 @@
 // The base of a creature's motion states: their allocator (two buffers in
 // the creature's motion machine, used in turn) and the host's motion
 // messages' factory. Placeholder names.
-// NONMATCHING: draft.
+// NONMATCHING: fn_3_3DAB8 (fn_2_58DA8 in alone) at 97.8%. What is left:
+// - the YMove and DamagedZapWidely arguments are loaded in message-offset
+//   order in the original. Constructors taking (f32, s16, f32, f32, u8, int)
+//   and (int, int, int, f32, f32, s16) -- the message order, and the order
+//   the ZapWidely constructor stores them -- give 99.7%, keep both
+//   constructors exact and make CCreature fn_3_28184 exact; that needs the
+//   two symbols renamed (__ct__18MotionStateCCYMoveFfsffUci,
+//   __ct__29MotionStateCCDamagedZapWidelyFiiiffs), so it is left as a proposal.
+// - Dodged's and ParamChanged's results get r27/r26 where the original has
+//   r30 (ParamChanged's four saved arguments then r26-r29, not r27-r30).
+//   Tried without effect or worse: member-initialiser lists, the
+//   constructors out of the class, value/reference parameters, int reaction,
+//   char* format, the arguments as named locals (either order), a typed
+//   message struct, other optimizer/scheduling pragmas (level 3 is best).
 #ifdef MODULE_ALONE
 #include "alone/MotionStateCCreature.h"
 #endif
