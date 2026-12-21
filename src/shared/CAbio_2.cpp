@@ -352,7 +352,7 @@ u8 ActionTarget::IsHit() {
 }
 
 // A boomerang that missed: says so and plays its sound.
-void ActionTarget::Trigger(CCreature* actor) {
+void ActionTarget::Trigger(CCreature* actor) const {
     if (unkA.unkD & 4) {
         FloatText* ft = &actor->mFloatText;
         ft->ShowDefault(gMsgBoomerangMissed);

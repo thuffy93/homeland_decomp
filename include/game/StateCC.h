@@ -130,7 +130,7 @@ public:
     ActionTarget& operator=(const ActionTarget& o);
 #endif
     void Apply(CCreature* actor, int frame, const ActionParam* param); // CAbio_2.cpp
-    void Trigger(CCreature* actor);                                     // fn_3_DA94 (placeholder)
+    void Trigger(CCreature* actor) const;                               // fn_3_DA94 (placeholder)
     u8 IsHit();                                                         // fn_3_DA70 (placeholder)
     u16 GetId() const { return mId; }
     void Read(class mpsStream* stream); // fn_3_D48C (CAbio_2.cpp)
