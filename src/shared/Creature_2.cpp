@@ -26,6 +26,9 @@
 //   fn_3_86D94 (93.9) did not help. GetMaxPower: no single pragma, local
 //   or operand order moves the int-to-float constant's load. AddPower:
 //   (s16)GetMaxPower() in the assignment adds a copy (96.4).
+//   GetMaxPower returning s16 (2026-12-20) makes AddPower and CSubPlayer's
+//   constructor exact but drops ~15 exact callers (SetPower, OnRevive,
+//   TickPower, the HealPow phenomena...) and breaks alone/server.rel: int stays.
 #include "game/CCreature.h"
 #include "game/StateCC.h"
 #include "game/Camera.h"
