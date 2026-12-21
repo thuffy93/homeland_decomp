@@ -152,11 +152,12 @@ class MIRingGameLog : public MenuItemRing {
 public:
     virtual const char* GetLabel(void* user) { return lbl_804D96C0; }
     virtual int Run(void* user, Menu* menu) {
-        if (gSysMsgSheet.mHead == 0) {
+        int n = gSysMsgSheet.mHead;
+        if (n == 0) {
             fn_8000C728(lbl_804D6FB8, lbl_804D96A4, 0);
             return 3;
         }
-        OpenChargeSheet((int)this, menu->mStack, &gSysMsgSheet);
+        OpenChargeSheet(n, menu->mStack, &gSysMsgSheet);
         return 0;
     }
 };
@@ -252,17 +253,17 @@ public:
     virtual const char* GetLabel(void* user) { return lbl_804D96AC; }
     virtual int IsEnabled(void* user) { return ((int (*)(CControllablePlayer*))CanSaveHere)((CControllablePlayer*)user); }
     virtual int Run(void* user, Menu* menu) {
-        if (!SaveOk(1)) {
-            return 1;
+        if (SaveOk(1)) {
+            u8 two = TwoPlayers();
+            MenuRingYesNo* m = new MenuRingYesNo(Point(0x140, 0xF0), user, MenuStackOf(menu), fn_2_80D98, 1, 1, Point(0, 0),
+                                                 two ? lbl_804D96D0 : lbl_804D96CC);
+            PlaceRingCaption(m->mFrame);
+            if (two) {
+                MoveRingCaption(m->mFrame, 0, -0x14);
+            }
+            return 0;
         }
-        u8 two = TwoPlayers();
-        MenuRingYesNo* m = new MenuRingYesNo(Point(0x140, 0xF0), user, MenuStackOf(menu), fn_2_80D98, 1, 1, Point(0, 0),
-                                             two ? lbl_804D96D0 : lbl_804D96CC);
-        PlaceRingCaption(m->mFrame);
-        if (two) {
-            MoveRingCaption(m->mFrame, 0, -0x14);
-        }
-        return 0;
+        return 1;
     }
 };
 
@@ -297,10 +298,10 @@ extern "C" MenuGame* fn_2_808EC() {
         }
         dir = 6;
     }
-    CCreature* p = gLocalPlayer;
     sLayout.mItems[0] = &sConfig;
     sSaveAndExit.mRetreat = 0;
     sReturnHome.mRetreat = 0;
+    CCreature* p = gLocalPlayer;
     sMenu = new MenuGame(Point(0x140, 0xF0), p, StackOf(p), &sLayout, dir, 1, Point(0, 0), sNone);
     return sMenu;
 }
