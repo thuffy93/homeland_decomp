@@ -9,6 +9,11 @@
 //   in r0 (its loop temps take r6). Reading src as JintoriEntry* raised it; tried a
 //   named s8 bound (before or after mCount), a while loop, rank-first stores, a
 //   struct copy, an entry pointer, i declared once for both loops, k declared first.
+//   Cause (MWCC debugger dump): the backend CSEs the first loop's (s8)count with the
+//   (s8) conversion of `mCount = count`, so the bound is an early vreg; in the original
+//   it is a hoisted loop invariant like the second loop's. `mCount = (u8)count` makes
+//   Open exact but is a do-nothing cast, so it is not used; u8 mCount breaks Input,
+//   Draw and CanScrollDown. Also tried `i < mCount` (worse).
 // - DrawJintoriStatusWindow (2026-12-21): also tried s16 x/y (converted eagerly in
 //   the prologue), loading through an s16 view, MenuPoint by value, a copy of *at,
 //   inline getters, and the whole body as an inline with u16/s16/int x, y.
