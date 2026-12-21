@@ -19,11 +19,18 @@
 // - V90: the original passes m162 to HostWriteS8 with no extsb, so the field
 //   is s8 (SCreature.h; SAbio's note says the same). With an s8 field and
 //   "s8 c" the instructions match in alone (98.26 -> 98.54) but the server
-//   drops (96.67 -> 96.34). What is left in alone is the register cycle: the
-//   colouring order is the original's rotated (ours colours m4A..hp first,
-//   the original noWarp, this, id..mask first). The server copy loads kind
-//   right after hp and id before x/y, so its source order differs. Moving
-//   team/id2, facing or look to other declarations did not fix the cycle.
+//   drops (96.67 -> 96.34; full gate with SCreature.h changed: SPlayer V90
+//   up in both modules, SAbio and SAbioBox V90 down until their locals are
+//   s8 too). What is left in alone is the register cycle. mwcc_debug shows
+//   the level-1 colouring follows the simplify order: once the temps are
+//   gone, the degree-27 nodes go first in vreg order, then the degree-28
+//   ones. The GetMask result copy (coalesced with r3) adds one to this,
+//   noWarp, hp and active..m4A (live across it), so mask..id go first and
+//   m4A is coloured first (r31). The original's cycle (noWarp, this, id ..
+//   hp from r31 down) needs only this and noWarp at 28. The server copy
+//   loads kind right after hp and id before x/y, so its source order
+//   differs. Moving team/id2, facing or look and other mask types (int,
+//   u16) did not fix the cycle.
 // - ShareExp: the original reads the first mMoney as lwzx off
 //   gMonsterStats - 1708 (the field offset folded into the base), ours as
 //   add + lwz -1708; Stats/StatsDirect swaps, indexing by kind - 0x27, a
