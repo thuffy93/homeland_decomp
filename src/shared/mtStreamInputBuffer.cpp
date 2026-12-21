@@ -123,8 +123,10 @@ static inline mtString::Rep* Unshare(mtString::Rep* r, const u32& n, bool keep) 
     return copy;
 }
 
-#pragma push
-#pragma opt_propagation off
+// NONMATCHING: the original reloads mCapacity before comparing newCap with it.
+// Tried without effect: mCapacity read through an inline at each of its three
+// reads (on r or mRep), the reallocation as a Reserve(r, want) inline (want
+// by value or reference), a for or do-while doubling loop, cap <<= 1.
 void mtString::resize(u32 n, bool keep) {
     if (n > max_size()) {
         fprintf(stderr, "basic_string::length error.  Resizing out of range\n");
@@ -160,7 +162,6 @@ void mtString::resize(u32 n, bool keep) {
     mRep->mLength = n;
     mRep->Sharable();
 }
-#pragma pop
 
 void mtString::init(const char* begin, const char* end, const Alloc& a, Tag t) {
     Rep* r = (Rep*)fn_80017D84(sizeof(Rep));
@@ -193,6 +194,13 @@ mtString& mtString::erase(u32 pos, u32 n) {
     return replace(pos, n, 0, 0);
 }
 
+// NONMATCHING: the original loads mRefs again for the increment after testing
+// it. Testing it through an identity inline on the rep
+// (static inline u32 Refs(const Rep* r) { return r->mRefs; }, if (Refs(r) != 0))
+// makes this exact in both modules; left out as a wrapper. No effect: ++ or +=,
+// an AddRef/Grab inline for the increment, the test through str.mRep, == 0
+// with the branches swapped, optimizer pragmas. The whole share-or-copy step
+// as an inline is worse.
 mtString& mtString::assign(const mtString& str, u32 pos, u32 n) {
     if (pos > str.mRep->mLength) {
         fprintf(stderr, "basic_string::assign pos out of range");
@@ -237,6 +245,13 @@ mtString& mtString::assign(const mtString& str, u32 pos, u32 n) {
 // in-place move reads its source through a const char* of its own (the
 // original adds pos + n to the data pointer instead of sharing data + pos
 // with the destination).
+// NONMATCHING: in the copy path's tail memcpy the two mData loads take r7/r6,
+// the original r6/r7 (the source is loaded first). Reading the source through
+// an identity inline on the rep (static inline char* Chars(Rep* r) { return
+// r->mData; }, Chars(mRep) + pos + n) makes this exact in both modules; left out
+// as a wrapper. No effect: a named local for the source, destination or count,
+// parenthesised or reordered sums, a const char* source, an inline copy helper,
+// data()/length() inlines on the string.
 mtString& mtString::replace(u32 pos, u32 n1, u32 n2, char c) {
     if (pos > mRep->mLength) {
         fprintf(stderr, "basic_string::replace pos out of range\n");
