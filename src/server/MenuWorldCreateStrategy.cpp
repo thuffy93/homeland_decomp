@@ -5,9 +5,11 @@
 // fixed list); "OK" asks to confirm and calls back with the record, "back"
 // asks to quit. The rows edit a static copy of the record (the server
 // counterpart of the client's MenuWorldFilterStrategy). Placeholder names.
-// NONMATCHING: Choose (96.6%: the yes/no position and case 5 scheduling),
-// DrawItem (97.7%), the static
-// initializer (81%) and the constructors (99%).
+// NONMATCHING: the static initializer (81%): same instructions, other
+// schedule (the original stores VEC2_ZERO.x between the delay labels' loads
+// and sPlace before sDelayItems' stores). Tried: sPlace (and sWorld) or the
+// desc tables moved so sPlace is built first (61%), sDelayItems global,
+// sPlace static, MenuPlace's stores swapped or built through Point (no change).
 #include "types.h"
 #include "game/common.h"
 #include "game/main/Menu.h"
@@ -118,7 +120,9 @@ struct Point : MenuPoint {
 
 class MenuWorldCreateStrategy : public MenuStrategy {
 public:
-    MenuWorldCreateStrategy(MenuWorldCreate* menu, void* ctx, WorldCreatedCallback done, WorldCancelCallback cancel);
+    // world is unused (the menu's constructor passes it in r8).
+    MenuWorldCreateStrategy(MenuWorldCreate* menu, void* ctx, WorldCreatedCallback done, WorldCancelCallback cancel,
+                            const MsWorldRecord* world);
     ~MenuWorldCreateStrategy();
 
     void ShowHelp(int sel);
@@ -204,7 +208,7 @@ s8 sCaptionSet;
 
 MenuWorldCreate::MenuWorldCreate(void* ctx, MenuStack* stack, WorldCreatedCallback done, WorldCancelCallback cancel,
                                  const MsWorldRecord* world)
-    : Menu(stack), mStrategy(this, ctx, done, cancel) {
+    : Menu(stack), mStrategy(this, ctx, done, cancel, world) {
     sMenu = this;
     sWorld = *world;
     mFrame = new MenuFrameWorldCreate(sPos, (const MenuShortcutDesc*)&sShortcutDesc, this, &mStrategy);
@@ -212,10 +216,10 @@ MenuWorldCreate::MenuWorldCreate(void* ctx, MenuStack* stack, WorldCreatedCallba
 }
 
 MenuWorldCreateStrategy::MenuWorldCreateStrategy(MenuWorldCreate* menu, void* ctx, WorldCreatedCallback done,
-                                                 WorldCancelCallback cancel) {
+                                                 WorldCancelCallback cancel, const MsWorldRecord* world) {
     if (!sCaptionSet) {
-        sCaptionSet = 1;
         sCaptionX = sPos.x;
+        sCaptionSet = 1;
     }
     mMenu = menu;
     mCtx = ctx;
@@ -311,11 +315,7 @@ void MenuWorldCreateStrategy::DrawItem(int index, const MenuPoint& pos, MenuFram
 
 int MenuWorldCreateStrategy::Choose(int sel) {
     MenuFrameRowCol* frame = (MenuFrameRowCol*)mMenu->mFrame;
-    MenuPoint yes;
-    int y = frame->mY + (sel * frame->mItemHeight + 8);
-    int x = frame->mX + ((frame->mFontSize - 2) * 7 + 8);
-    yes.x = x;
-    yes.y = y;
+    Point yes(frame->mX + (frame->mFontSize - 2) * 7 + 8, frame->mY + sel * frame->mItemHeight + 8);
     switch (sel) {
     case 0: {
         MenuStack* stack = MenuStackForPlayer(0);
