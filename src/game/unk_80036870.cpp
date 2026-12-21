@@ -1302,8 +1302,11 @@ void fn_80037D90(void (TFHSubstNode::*f)()) {
         ((*b)->*f)();
     }
 }
-// The distance of b from the plane through a with normal n (as a - b).
-static inline f32 TFHPlaneDist(const Vec& n, const Vec& a, const Vec& b) {
+// The distance of b from the plane through a whose normal is axis, normalized
+// here (as a - b). An inline: its normals sit below the caller's locals.
+static inline f32 TFHPlaneDist(const Vec& axis, const Vec& a, const Vec& b) {
+    Vec n;
+    PSVECNormalize(&axis, &n);
     return n.x * (a.x - b.x) + n.y * (a.y - b.y) + n.z * (a.z - b.z);
 }
 // Draws the frame: applies the camera, builds the view frustum's side
@@ -1320,6 +1323,7 @@ extern "C" const Mtx lbl_800F4DE0 = {
 #pragma push
 #pragma opt_loop_invariants off
 void fn_80037E6C() {
+    TFHRenderMode* rm = &lbl_801ACACC; // taken before the camera check
     if (gTFHCamera == 0) {
         return;
     }
@@ -1331,22 +1335,22 @@ void fn_80037E6C() {
     GXLoadTexMtxImm(lbl_800F4DE0, 0x39, GX_MTX3x4);
     ((TFHSubstNodeObjectCamera*)gTFHCamera)->Apply();
     cam = (TFHSubstNodeObjectCamera*)gTFHCamera;
-    f32 aspect = (f32)lbl_801ACACC.mFbWidth / (f32)lbl_801ACACC.mEfbHeight;
-    f32 nearZ = -cam->mNode->mNear;
+    f32 aspect = (f32)rm->mFbWidth / (f32)rm->mEfbHeight;
+    f32 near = cam->mNode->mNear;
     f32 halfH = ((TFHSubstNodeObjectCamera*)gTFHCamera)->mNode->mNear * (f32)tan(cam->mFov / 2.0f);
     f32 halfW = halfH * aspect;
     Vec a;
     Vec b;
     b.y = 0.0f;
     b.z = 0.0f;
-    a.z = nearZ;
+    a.z = -near;
     a.y = halfH;
     a.x = -halfW;
     b.x = -halfW - halfW;
     PSVECCrossProduct(&a, &b, &lbl_80486978);
     a.x = halfW;
     a.y = halfH;
-    a.z = nearZ;
+    a.z = -near;
     b.x = 0.0f;
     b.y = halfH + halfH;
     b.z = 0.0f;
@@ -1365,48 +1369,35 @@ void fn_80037E6C() {
         PSMTXTranspose(m, t);
         f32 r = *(f32*)((u8*)e->mPolygon->mNode + 0x50);
         Vec c = {0.0f, 0.0f, 0.0f};
+        Vec pn;
+        Vec cv;
         Vec axis = {0.0f, 0.0f, 1.0f};
         PSMTXMultVecSR(t, &axis, &axis);
         Vec np = {0.0f, 0.0f, 0.0f};
         np.z = -((TFHSubstNodeObjectCamera*)gTFHCamera)->mNode->mNear;
-        MtxPtr inv = (MtxPtr)((u8*)m + 0x30);
-        PSMTXMultVec(inv, &np, &np);
+        PSMTXMultVec(m + 3, &np, &np);
         if (PSVECMag(&axis) != 0.0f) {
-            Vec n;
-            PSVECNormalize(&axis, &n);
-            if (TFHPlaneDist(n, c, np) < r) {
+            if (TFHPlaneDist(axis, c, np) < r) {
                 Vec fp = {0.0f, 0.0f, 0.0f};
                 fp.z = -((TFHSubstNodeObjectCamera*)gTFHCamera)->mNode->mFar;
-                PSMTXMultVec(inv, &fp, &fp);
-                Vec n2;
-                PSVECNormalize(&axis, &n2);
-                if (TFHPlaneDist(n2, c, fp) > -r) {
+                PSMTXMultVec(m + 3, &fp, &fp);
+                if (TFHPlaneDist(axis, c, fp) > -r) {
                     if (gTFHProjection == 1) {
                         culled = 0;
                     } else {
-                        Vec cv;
-                        Vec pn;
-                        PSMTXMultVec(inv, &c, &cv);
+                        PSMTXMultVec(m + 3, &c, &cv);
                         PSMTXMultVecSR(t, &lbl_80486990, &pn);
                         if (PSVECMag(&pn) != 0.0f) {
-                            Vec n3;
-                            PSVECNormalize(&pn, &n3);
-                            if (TFHPlaneDist(n3, c, cv) < r) {
+                            if (TFHPlaneDist(pn, c, cv) < r) {
                                 PSMTXMultVecSR(t, &lbl_8048699C, &pn);
                                 if (PSVECMag(&pn) != 0.0f) {
-                                    Vec n4;
-                                    PSVECNormalize(&pn, &n4);
-                                    if (TFHPlaneDist(n4, c, cv) < r) {
+                                    if (TFHPlaneDist(pn, c, cv) < r) {
                                         PSMTXMultVecSR(t, &lbl_80486978, &pn);
                                         if (PSVECMag(&pn) != 0.0f) {
-                                            Vec n5;
-                                            PSVECNormalize(&pn, &n5);
-                                            if (TFHPlaneDist(n5, c, cv) < r) {
+                                            if (TFHPlaneDist(pn, c, cv) < r) {
                                                 PSMTXMultVecSR(t, &lbl_80486984, &pn);
                                                 if (PSVECMag(&pn) != 0.0f) {
-                                                    Vec n6;
-                                                    PSVECNormalize(&pn, &n6);
-                                                    if (TFHPlaneDist(n6, c, cv) < r) {
+                                                    if (TFHPlaneDist(pn, c, cv) < r) {
                                                         culled = 0;
                                                     }
                                                 }
@@ -1458,7 +1449,7 @@ void fn_80037E6C() {
         }
         for (u32 i = 0; i < lbl_8048668C[pass]; i++) {
             TFHPolyEntry* p = ((TFHPolyEntry**)lbl_80486680[pass])[i];
-            lbl_804D8200 = (u32)(p - lbl_8046AAC0);
+            lbl_804D8200 = ((u32)p - (u32)lbl_8046AAC0) / sizeof(TFHPolyEntry);
             GXSetCurrentMtx(0);
             GXLoadPosMtxImm((MtxPtr)p->m0, 0);
             GXLoadNrmMtxImm((MtxPtr)((u8*)p->m0 + 0x60), 0);
