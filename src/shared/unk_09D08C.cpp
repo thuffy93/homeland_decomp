@@ -86,12 +86,6 @@ static inline DriftNode* NodeOf(DriftModel* m) {
 
 void ApplyParticleColor(Particle* d);
 
-// The pool's destructor (the template's, weak in the original).
-TCellArray<Particle>* fn_3_9D08C(TCellArray<Particle>* pool) {
-    pool->~TCellArray<Particle>();
-    return pool;
-}
-
 void* fn_3_9D0D0(u32 size) {
     return sPool.Alloc(size);
 }

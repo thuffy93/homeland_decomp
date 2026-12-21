@@ -4,15 +4,10 @@
 // camera at the field file's rate, with their settings, and updated each
 // frame. The field loader (FieldDiscLoader.cpp) hands it the settings and
 // the mesh; FieldShown.cpp shows and hides them. Placeholder names.
-// NONMATCHING: every function and section scores 100% in both modules
-// (2026-12-20), but flipping the units fails the client and alone SHA-1s.
-// Linked from source, the unused helper at the end is dead-stripped as in
-// the original, but this TU also emits the pool's weak destructor
+// This TU also emits the pool's weak destructor
 // (__dt__21TCellArray<8Particle>Fv) right after __sinit, where the
-// original has it: symbols.txt calls that copy fn_3_9D08C (alone
-// fn_2_3338C) and splits it into unk_09D08C, whose source defines it again
-// under that name, so the REL gets both. The flip needs the dtor moved into
-// this unit's split under its real name.
+// original has it, so the split ends after it (client 0x9D0D0, alone
+// 0x333D0). The unused helper at the end is dead-stripped as in the original.
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/unk_09C720.h"

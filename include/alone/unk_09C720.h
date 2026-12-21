@@ -11,7 +11,6 @@
 #define fn_3_9CEE0 fn_2_331E0
 #define fn_3_9CF10 fn_2_33210
 #define fn_3_9CF40 fn_2_33240
-#define fn_3_9D08C fn_2_3338C
 #define fn_3_9D0D0 fn_2_333D0
 #define fn_3_9D144 fn_2_33444
 #define fn_3_9D33C fn_2_3363C
