@@ -3,7 +3,22 @@
 // the jailbreak event it waits at its post, turning every so often (0x1F3),
 // and is freed (0x1E3/0x1E7) once its target's switch is taken. The host
 // code also reaches it as WorldNames13F. Placeholder names.
-// NONMATCHING: draft.
+// NONMATCHING: what is left.
+// - V90: the original passes m162 to HostWriteS8 unextended from a plain
+//   lbz, so the field is an s8 (SCreature.h; SAbio's and SMonster's notes
+//   say the same). The two modules' originals load in different orders:
+//   alone reads x, y, then id and kind last; the server reads kind right
+//   after hp and id before x/y. Id first is the best shared order (alone
+//   99.0, server 99.0); x/y/id gives alone 99.65 / server 98.0, kind after
+//   hp server 99.77 / alone 97.97. Alone keeps the 0x278 id in r18: with
+//   x/y/id, sending the name through an inline shared with WorldNamesSet
+//   does that (alone 99.70) but the server drops to 97.96.
+// - WorldNamesQuery: the original loads mCapture ahead of the prologue's
+//   stw r0 (as MWCC does for a const pointer); const casts, a const alias,
+//   a const inline and a u32 local make no change.
+// - FreeCitizen (alone): id and m44 in swapped saved registers. Id read
+//   first and reused for the 0x1E7 block makes alone exact but drops the
+//   server copy (exact as is) to 12 differing instructions.
 #include "types.h"
 #include "game/HostRodata.h"
 #include "game/SCreature.h"
@@ -34,11 +49,11 @@ struct CaptureTargetInfo {
 const CaptureTargetInfo* GetCaptureTarget(u32 i);
 void* FindCaptureTarget(void* self);
 void WorldCallF(int a, int b);
-extern s8 gCaptureWaiting;
+extern u8 gCaptureWaiting; // (u8 as in SZone.cpp: tested with cmplwi)
 
 template <int N>
 struct HostBits {
-    u8 Test(u32 i) const {
+    bool Test(u32 i) const {
         if (i >= N) {
             HANG();
         }
@@ -65,13 +80,11 @@ struct Facing {
 };
 
 void CitizenReset(void* citizen);
-u8 WorldNamesQuery(WorldNames13F* w);
+bool WorldNamesQuery(WorldNames13F* w);
 extern "C" void FreeCitizenIfTaken(WorldNames13F* w);
 extern "C" void FreeCitizen(WorldNames13F* w);
 
-SCitizen::SCitizen(int name) : SCreature(0x8040, name) {
-    mCapture = -1;
-    mCaptureTime = 0;
+SCitizen::SCitizen(int name) : SCreature(0x8040, name), mCapture(-1), mCaptureTime(0) {
     mActionStates.Change(0);
     if (name == 0) {
         HANG();
@@ -90,16 +103,16 @@ SCitizen::~SCitizen() {
 // Tells the clients about it, then its name.
 void SCitizen::V90(int noWarp) {
     u16 kind;
-    u16 m24;
+    u32 lookWord;
     u8 m44;
     s8 d;
-    s8 c;
+    u8 c;
     f32 speed;
     f32 a;
     u16 m3E;
     u32 mask;
     f32 b;
-    u32 lookWord;
+    u16 m24;
     u8 m160;
     s8 active;
     s16 hp;
@@ -112,21 +125,21 @@ void SCitizen::V90(int noWarp) {
     }
     active = mActive49;
     m160 = this->m160;
-    m24 = *(const u16*)&this->m24S;
+    m24 = this->m24;
     mask = mParams.GetMask();
     hp = mHp;
     m3E = this->m3EU;
     m44 = this->m44;
     b = m5C;
     a = m58;
-    c = *(const s8*)&m162;
+    c = m162;
     d = m161;
     lookWord = look;
     kind = unk2;
     speed = CreatureBaseSpeed(this);
     Facing facing = *(const Facing*)&mFacing;
-    f32 x = mPos.x;
     u16 id = mId;
+    f32 x = mPos.x;
     f32 y = mPos.y;
     if (BeginHostMsg(0x180)) {
         HostWriteU16(id);
@@ -189,11 +202,9 @@ void SCitizen::Escape() {
     }
 }
 
-#pragma push
-#pragma optimization_level 1
 u8 SCitizen::VAC(int* reason) {
-    u8 busy = 0;
     *reason = 0;
+    u8 busy = 0;
     if (V74() && V78()) {
         busy = 1;
     }
@@ -203,7 +214,6 @@ u8 SCitizen::VAC(int* reason) {
     }
     return 1;
 }
-#pragma pop
 
 // Makes it a capture target.
 void WorldNamesSetB(WorldNames13F* w, void* target) {
@@ -253,7 +263,7 @@ extern "C" void FreeCitizen(WorldNames13F* w) {
 }
 
 // Whether its switch is taken.
-u8 WorldNamesQuery(WorldNames13F* w) {
+bool WorldNamesQuery(WorldNames13F* w) {
     int sw = GetCaptureTarget(((SCitizen*)w)->mCapture)->mSwitch;
     if (sw == -1) {
         return 0;
@@ -295,11 +305,10 @@ void SCitizen::UpdateCapture() {
     }
     mCaptureTime -= interval;
     s8 dir = (int)(0.19634955f + 16.0f * mFacing / 6.2831855f) % 16;
-    dir = (dir + 12) % 16;
-    Facing angle;
-    angle.v = GetDirAngle((s8)(dir / 4 * 4));
-    Facing to = angle;
-    SendPlace(&to.v);
+    f32 to;
+    f32 angle = GetDirAngle((dir + 12) % 16 / 4 * 4);
+    *(u32*)&to = *(u32*)&angle; // copied as a word (as SZone::Search does)
+    SendPlace(&to);
     mZone->Touch();
     u16 id = mId;
     if (BeginHostMsg(0x1F3)) {
@@ -329,15 +338,14 @@ void CitizenReset(void* citizen) {
 // A player (flag 0x40 at 0x22) within 17 of it, if any. The server has 0x23
 // player slots, the others 0x12 (as PLAYER_MAX in Host116BA8.cpp).
 SCreature* CitizenNearPlayer(void* citizen) {
-    SCitizen* c = (SCitizen*)citizen;
 #ifdef MODULE_SERVER
-    KindIter it = KindIter(c->mZone, 0, 0x23, 0x8011);
+    KindIter it = KindIter(((SCitizen*)citizen)->mZone, 0, 0x23, 0x8011);
 #else
-    KindIter it = KindIter(c->mZone, 0, 0x12, 0x8011);
+    KindIter it = KindIter(((SCitizen*)citizen)->mZone, 0, 0x12, 0x8011);
 #endif
     while (it.mCur < it.mEnd) {
         SCreature* p = *it.mCur;
-        if ((p->mFlags22 & 0x40) && CreatureDistance(p, c) < 17.0f) {
+        if ((p->mFlags22 & 0x40) && CreatureDistance(p, (SCreature*)citizen) < 17.0f) {
             return p;
         }
         it.Next();
