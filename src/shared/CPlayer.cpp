@@ -5,17 +5,15 @@
 // match: this unit emits a weak __vt__15BindCCrIterator that the linker
 // dropped (it kept the copy at 0x7894), shifting what follows.
 // RemovePreBinder/RemoveNearBinder take a const BindIter& (their callers
-// pass the iterator itself, no copy). Leads (2026-12-16): EndPreBind/EndBind get the player
-// in r4 (an unused binder argument, like StartBind). BindsMonster,
+// pass the iterator itself, no copy); EndPreBind/EndBind get the player
+// as an unused binder argument (like StartBind; r4 at both calls). BindsMonster,
 // PreBindsMonster and HoldsMonster (like SPlayer's V130) differ only in an
 // lhzu and in scheduling the template load before the frame; named-local,
 // by-pointer, while/for and pragma forms of FindBinder didn't help.
 // fn_3_369C0 reads msg bytes 4 and 5 before the template's last word is
 // stored; u8 fields at EffectSpec+0x10/0x11 didn't do it.
-// Tried 2026-12-20: VA0/VA4 as const methods along the CCreature chain
-// (as SPlayer's V114) make VA0 exact and VA4 96%; EndPreBind/EndBind taking
-// the (unused) binder lifts RemovePreBinder/RemoveNearBinder about 1 point:
-// both are header proposals, not applied. BindsMonster and its twins index
+// VA0/VA4 are const along the CCreature chain (as SPlayer's V114): VA0
+// exact, VA4 96%. Tried 2026-12-20: BindsMonster and its twins index
 // off the player (add this,off; lhzu 952): a find inline over
 // player->mBinders.mItems[i] gets 90.5% (only the lhzu left); member,
 // pointer, reference and field-compare forms don't. A FindIter with field
