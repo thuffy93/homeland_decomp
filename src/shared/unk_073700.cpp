@@ -138,10 +138,9 @@ void FloatText::ShowParam(const char* text, const u32* color) {
         while (true) {
         }
     }
-    const char* p = text;
     int start = 0;
-    for (int i = 0;; i++, p++) {
-        if (*p == '\n' || !*p) {
+    for (int i = 0;; i++) {
+        if (text[i] == '\n' || !text[i]) {
             int n = i - start;
             int length = n < 0x1E ? n : 0x1E;
             char line[0x20];
@@ -151,7 +150,7 @@ void FloatText::ShowParam(const char* text, const u32* color) {
             Show(line, &c);
             start = i + 1;
         }
-        if (!*p) {
+        if (!text[i]) {
             break;
         }
     }
@@ -217,6 +216,9 @@ void FloatText::ShowNumber(int value, int kind) {
 
 // Draws a creature's lines over it.
 extern "C" void fn_3_73B30(FloatText* t) {
+    // Unused, as in the original: its {0, 0, 0, 0} template is the unreferenced
+    // zero word before the box colour in .rodata.
+    RGBA unused0 = {0, 0, 0, 0};
     Vec3 up;
     PSVECScale(sUp, &up, 0.0f);
     f32 sx;
@@ -226,8 +228,7 @@ extern "C" void fn_3_73B30(FloatText* t) {
               sViewport, &sx, &sy, &sz);
     sx += -72.0f;
     sy += -12.0f;
-    int offset = 0x24;
-    for (int i = 2; i >= 0; i--, offset -= 0x12) {
+    for (int i = 2; i >= 0; i--) {
         FloatText::Line* l = &t->mLines[i];
         if (!l->mTime) {
             continue;
@@ -237,9 +238,9 @@ extern "C" void fn_3_73B30(FloatText* t) {
             s16 grow = (s16)(l->mDelay < 5 ? l->mDelay : 7) - 2;
             u16 size = grow * 2 + 0x12;
             u32 half = (size * strlen(l->mText)) >> 1;
-            int x = sx - (f32)(grow * 4);
-            int y = (sy - (f32)offset) - (f32)(grow * 2);
             lbl_804D7CDC = (s16)size << 4;
+            int x = sx - (f32)(grow * 4);
+            int y = (sy - (f32)(i * 0x12)) - (f32)(grow * 2);
             lbl_804D7CE6 = 2;
             fn_8002FF78();
             fn_8002F36C();
@@ -266,7 +267,7 @@ extern "C" void fn_3_73B30(FloatText* t) {
             GXSetTevColorIn(0, 0xF, 8, 0xA, 0xF);
             GXSetTevColorOp(0, 0, 0, 1, 1, 0);
             GXSetChanMatColor(4, c);
-            fn_8002E214((int)sx, (int)(sy + (f32)offset - (f32)rise), 0, l->mText);
+            fn_8002E214((int)sx, (int)(sy + (f32)(i * 0x12) - (f32)rise), 0, l->mText);
         }
     }
 }
@@ -305,6 +306,7 @@ struct FloatTextEntry {
 extern "C" void fn_3_73F64() {
     f32 x;
     f32 z;
+    u32 count = 0;
     if (lbl_3_bss_5B748 || GetInputMode__19CControllablePlayerFv(gLocalPlayer) == 7) {
         x = CAM(f32, 0x134);
         z = CAM(f32, 0x13C);
@@ -312,7 +314,6 @@ extern "C" void fn_3_73F64() {
         x = gLocalPlayer->mPos.x;
         z = gLocalPlayer->mPos.y;
     }
-    u32 count = 0;
     FloatTextEntry entries[64];
     for (ObjectRange r = ObjectRange(&gCamera); r.mCur < r.mEnd;) {
         CCreature* c = *r.mCur;
