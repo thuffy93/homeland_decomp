@@ -12,6 +12,17 @@
 // by-pointer, while/for and pragma forms of FindBinder didn't help.
 // fn_3_369C0 reads msg bytes 4 and 5 before the template's last word is
 // stored; u8 fields at EffectSpec+0x10/0x11 didn't do it.
+// Tried 2026-12-20: VA0/VA4 as const methods along the CCreature chain
+// (as SPlayer's V114) make VA0 exact and VA4 96%; EndPreBind/EndBind taking
+// the (unused) binder lifts RemovePreBinder/RemoveNearBinder about 1 point:
+// both are header proposals, not applied. BindsMonster and its twins index
+// off the player (add this,off; lhzu 952): a find inline over
+// player->mBinders.mItems[i] gets 90.5% (only the lhzu left); member,
+// pointer, reference and field-compare forms don't. A FindIter with field
+// or swapped compares, other pragma sets for VEC/UpdateBind/UpdatePreBind,
+// a reference to mTechs in the 0x204/0x205 handlers, and the key declared
+// first or in an inline in fn_3_34F54 (its stack slots are key, entry,
+// binder from the top) all scored lower.
 #include "game/MaxPlayers.h"
 #ifdef MODULE_ALONE
 #include "alone/CPlayer.h"
