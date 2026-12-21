@@ -6,6 +6,10 @@
 //   frame before 6 - frame (extsb; subfic; extsb). (s8) casts, an s8 or
 //   const s8& parameter and split locals all fold it away or cost more. A
 //   ClampFrame(s8) inline on the members (6 - s->mOutFrame) compiles the same.
+//   2026-12-20: a u8 frame with g = 6 - (s8)frame gives the curve-3 code
+//   exactly, but then the first clamp only matches as an unsigned compare
+//   (frame > 10 on the u8: 98.2%, a behaviour change, not kept); int, s16,
+//   u16 and u32 frames, an s8 copy of frame and <= forms don't.
 // Tried 2026-12-16:
 // - Draw (MenuFrameStatusMy): the original copies y1 (mr) before the edges
 //   and recomputes y1 - 8 there instead of reusing the inner fill's. An
@@ -14,13 +18,17 @@
 // - fn_3_6DCA8: the original loads c->mLevel between the address setup and
 //   the third pair of text-size stores (no alias order) and stores direct.
 //   A level local before the stores gets 88%; between the two stores 93.6%
-//   (not kept: contrived). A FormatNumber inline doesn't move it.
+//   (not kept: contrived). A FormatNumber inline doesn't move it, nor does
+//   Frame.cpp's SetFontSize(s16) inline for the size pairs.
 // - fn_3_6CF00: s has 29 interference neighbours in ours, so it is coloured
 //   first (r31); the original's s is coloured last. Loop shapes, the row
 //   inlines written out and the p.y expression orders don't fix it.
-// - fn_3_6CFD4: pos and the string pool base swap r29/r31, and the original
-//   sets r3 before narrowing r4 for SetCompareColor. u8 locals, & 0xFF and
-//   dropping the base local don't help.
+// - fn_3_6CFD4: pos and the string pool base swap r29/r31. u8 locals, & 0xFF
+//   and dropping the base local don't help. The stats go through CompareStat
+//   (as in MenuStatusSub_Strategy, 97.6 -> 98.3), which copies the base stat
+//   (mr r0,r3) where the original narrows it in place; every u8/int mix of
+//   its parameters and the direct call with casts are worse. Both files
+//   show this.
 // - __sinit: the original reads lbl_804D91A8 through an addi base (lhz 0,
 //   lhz 2), ours with lhzu. A MenuPoint sSize moves it to .bss; const, a u16
 //   array and operand orders change nothing.
@@ -99,6 +107,7 @@ public:
     virtual int Input(int sel, PlayerPad* pad);
 
     void SetCompareColor(int now, int before);
+    void CompareStat(u8 now, u8 before) { SetCompareColor(now, before); } // as in MenuStatusSub_Strategy
     void DrawLabel(const char* text, const MenuPoint& pos);
     void DrawLine(const MenuPoint& pos, int width);
     void SetColor(TextColor color);
@@ -750,17 +759,17 @@ extern "C" void fn_3_6CFD4(const MenuStrategyStatusMy* s, const MenuPoint& pos) 
     char text[0x20];
     int v = s->mPlayer->GetForce();
     fn_8001B68C(v & 0xFF, text, 3);
-    base->SetCompareColor((u8)v, (u8)s->mPlayer->GetBaseForce());
+    base->CompareStat(v, s->mPlayer->GetBaseForce());
     fn_8002DF28(pos.x + 10 + fn_8002D72C("   Force:"), pos.y + 0x50, 0, text);
     CheckText(text);
     v = s->mPlayer->GetAgility();
     fn_8001B68C(v & 0xFF, text, 3);
-    base->SetCompareColor((u8)v, (u8)s->mPlayer->GetBaseAgility());
+    base->CompareStat(v, s->mPlayer->GetBaseAgility());
     fn_8002DF28(pos.x + 10 + fn_8002D72C(" Agility:"), pos.y + 0x64, 0, text);
     CheckText(text);
     v = s->mPlayer->GetMind();
     fn_8001B68C(v & 0xFF, text, 3);
-    base->SetCompareColor((u8)v, (u8)s->mPlayer->GetBaseMind());
+    base->CompareStat(v, s->mPlayer->GetBaseMind());
     fn_8002DF28(pos.x + 10 + fn_8002D72C("    Mind:"), pos.y + 0x78, 0, text);
     CheckText(text);
     base->SetColor(lbl_804D5C8C);
