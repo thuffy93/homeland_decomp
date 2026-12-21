@@ -711,18 +711,21 @@ static s32 GetAotSum(ws, sum, nbasis, p)
 // tables (see MakeNestMinMax) instead of a min/max over the 16 samples.
 static s32 GetAotBasis(VideoState* ws, u8 basisOut[16], s32* pscl, int p)
 {
-  int nestWidth;
-  u16 code;
-  int offs;
-  int sx, sy;
-  int dx, dy;
-  int step_x, step_y;
-  int min, max;
-  int v;
-  u8* mP;
   u8* nP;
   u8* nestTop;
+  int step_x;
+  int nestWidth;
+  int dx;
   s32 scl;
+  u16 code;
+  int step_y;
+  int sx, sy;
+  int min;
+  int v;
+  u8* mP;
+  int max;
+  int dy;
+  int offs;
 
   nestWidth = ws->nestsize_h;
   code = *ws->aotcd[p].ptr++ << 8;
@@ -776,8 +779,7 @@ static s32 GetAotBasis(VideoState* ws, u8 basisOut[16], s32* pscl, int p)
   basisOut[2] = *nP;
   nP += step_x;
   basisOut[3] = *nP;
-  nestTop += step_y;
-  nP = nestTop;
+  nP = nestTop += step_y;
   basisOut[4] = *nP;
   nP += step_x;
   basisOut[5] = *nP;
@@ -785,8 +787,7 @@ static s32 GetAotBasis(VideoState* ws, u8 basisOut[16], s32* pscl, int p)
   basisOut[6] = *nP;
   nP += step_x;
   basisOut[7] = *nP;
-  nestTop += step_y;
-  nP = nestTop;
+  nP = nestTop += step_y;
   basisOut[8] = *nP;
   nP += step_x;
   basisOut[9] = *nP;
@@ -794,8 +795,7 @@ static s32 GetAotBasis(VideoState* ws, u8 basisOut[16], s32* pscl, int p)
   basisOut[10] = *nP;
   nP += step_x;
   basisOut[11] = *nP;
-  nestTop += step_y;
-  nP = nestTop;
+  nP = nestTop += step_y;
   basisOut[12] = *nP;
   nP += step_x;
   basisOut[13] = *nP;
@@ -808,18 +808,19 @@ static s32 GetAotBasis(VideoState* ws, u8 basisOut[16], s32* pscl, int p)
 
 static s32 GetAot1(VideoState* ws, long sum[16], int p)
 {
+  u8* nP;
   int nestWidth;
   u16 code;
   int offs;
   int sx, sy;
   int dx, dy;
-  int step_x, step_y;
-  u8* nestTop;
+  int step_y;
   int min, max;
   u8* mP;
   int v;
-  u8* nP;
   s32 scl;
+  u8* nestTop;
+  int step_x;
   s32 total;
 
   nestWidth = ws->nestsize_h;
