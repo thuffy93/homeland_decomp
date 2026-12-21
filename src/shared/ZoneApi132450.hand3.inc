@@ -635,16 +635,15 @@ struct FollowerIter {
     }
     bool More() { return mIndex < mRing->mCount; }
     // (read as a u32, as in PartyIter and SAccountPlayer.cpp's FollowerIter:
-    // the original reloads the index here but reuses the loop's count)
+    // the original reloads the index here but reuses the loop's count, and
+    // keeps the iterator on the stack; those two add an empty destructor,
+    // which changes nothing here)
     SCreature* Get() { return mRing->At(*(u32*)&mIndex); }
     void Next() {
         if (mIndex < mRing->mCount) {
             mIndex++;
         }
     }
-
-    // A destructor keeps the iterator in memory, as in the original.
-    ~FollowerIter() {}
 
     FollowerRing* mRing;
     int mIndex;
