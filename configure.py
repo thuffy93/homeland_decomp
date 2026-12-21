@@ -2798,7 +2798,7 @@ config.libs += [
             Object(Matching, "server/unk_0E6F7C.cpp"),
             Object(NonMatching, "server/unk_0E7110.cpp"),
             Object(NonMatching, "server/MenuGodTechChaseStrategy.cpp", source="shared/MenuGodTechChaseStrategy.cpp"),
-            Object(NonMatching, "server/mpsPlayerServerSystem.cpp", cflags=[*cflags_netlib, "-DMODULE_SERVER"], mw_version=NETLIB_MW_VERSION),
+            Object(NonMatching, "server/mpsPlayerServerSystem.cpp", cflags=[*cflags_netlib, "-DMODULE_SERVER"], mw_version=NETLIB_TU_MW_VERSION),
             Object(NonMatching, "server/mpsPlayerServerSystem_2.cpp", cflags=[*cflags_netlib, "-DMODULE_SERVER"], mw_version=NETLIB_MW_VERSION),
             Object(Matching, "server/mpsGameObject.cpp", cflags=[*cflags_netlib, "-DMODULE_SERVER"], mw_version=NETLIB_MW_VERSION),
             Object(NonMatching, "server/mpsPSCipherManager.cpp", cflags=[*cflags_netlib, "-DMODULE_SERVER"], mw_version="GC/1.3.2"),
