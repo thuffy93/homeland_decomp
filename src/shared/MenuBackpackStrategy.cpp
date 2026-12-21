@@ -24,7 +24,7 @@ void Setup2DTexturedTinted();
 void fn_8002FAA4(int a, int b, TextColor color);
 void EmitTexQuadCropped(u8* texture, s16 x, s16 y, int w, int h, int flags);
 void EndPrims2D();
-int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
+int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 void GXSetChanMatColor(int chan, TextColor color);
 long labs(long n);
 extern u8 gItemPool[];
@@ -155,7 +155,7 @@ static inline void SetItemColor(const MenuFrame* frame) {
 void MenuBackpackStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const {
     if (index < 0) {
         SetItemColor(frame);
-        fn_8002DF28(pos.x, pos.y, 0, gMsgBackpackEmpty);
+        PrintfFontText(pos.x, pos.y, 0, gMsgBackpackEmpty);
         return;
     }
     Item* item = GetItem(index);
@@ -168,7 +168,7 @@ void MenuBackpackStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* 
         SetColor(lbl_804D91A0);
     }
     const char* name = item->GetName();
-    int width = fn_8002DF28(pos.x, pos.y, 0, name);
+    int width = PrintfFontText(pos.x, pos.y, 0, name);
     u16 fontSize = frame->mFontSize;
     if (item->mState & 1) {
         s16 x = pos.x + width;

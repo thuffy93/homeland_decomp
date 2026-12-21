@@ -520,7 +520,7 @@ void CModeGameAccessory::DrawScreen() {
             GXSetChanMatColor(4, lbl_804D5C8C);
             lbl_804D7CDC = 320;
             lbl_804D7CE6 = 2;
-            fn_8002DF28(box.mX0 + 8, box.mY0 + 8, 0, name);
+            PrintfFontText(box.mX0 + 8, box.mY0 + 8, 0, name);
         }
     }
 }

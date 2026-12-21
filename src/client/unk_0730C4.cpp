@@ -10,7 +10,7 @@
 extern "C" {
 char* strcpy(char* dst, const char* src);
 char* strcat(char* dst, const char* src);
-int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
+int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 extern u8 lbl_804D6E02;                     // the setting (main.dol)
 extern const char* const lbl_3_rodata_26F18; // the switch's label
 extern const char* lbl_804D95B8;            // "  " (no arrow)
@@ -33,13 +33,13 @@ extern "C" void fn_3_730C4(void* user) {
 }
 
 extern "C" void fn_3_730E4(void* menu, void* user, int index, const MenuPoint* pos) {
-    fn_8002DF28(pos->x, pos->y, 0, lbl_3_rodata_26F18);
+    PrintfFontText(pos->x, pos->y, 0, lbl_3_rodata_26F18);
     char text[0x80];
     strcpy(text, sValue ? lbl_804D95BC : lbl_804D95B8);
     strcat(text, lbl_804D95D8);
     strcat(text, sNames[sValue]);
     strcat(text, sValue != 2 ? lbl_804D95C0 : lbl_804D95B8);
-    fn_8002DF28(pos->x + 0xAA, pos->y, 0, text);
+    PrintfFontText(pos->x + 0xAA, pos->y, 0, text);
 }
 
 extern "C" void fn_3_731F4(void* menu, void* user, int index, int dir) {

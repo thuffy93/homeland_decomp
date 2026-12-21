@@ -19,8 +19,8 @@ struct TexRect {
 
 extern "C" {
 int sprintf(char* out, const char* format, ...);
-int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
-void fn_8001B56C(int value, char* out);
+int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
+void FormatFullWidthNumber(int value, char* out);
 void SetScreenProjection();
 void Setup2DColoredDepth();
 void Setup2DTexturedTinted();
@@ -271,16 +271,16 @@ extern "C" void DrawJintoriStatusRow(MenuFrameJintoriStatus* f, int row, const M
     lbl_804D7CDC = 0x140;
     lbl_804D7CE6 = 2;
     GXSetChanMatColor(4, lbl_804D5C8C);
-    fn_8002DF28(p.x + 0x28, p.y + 2, 0, fn_3_C3DC(index));
+    PrintfFontText(p.x + 0x28, p.y + 2, 0, fn_3_C3DC(index));
     char text[0x100];
-    fn_8001B56C(f->mEntries[index].mRank, text);
+    FormatFullWidthNumber(f->mEntries[index].mRank, text);
     int y = p.y;
     p.x = at->x + 0xFA;
-    int w = fn_8002DF28(p.x, y, 0, text);
+    int w = PrintfFontText(p.x, y, 0, text);
     lbl_804D7CDC = 0xC0;
     lbl_804D7CE6 = 2;
     sprintf(text, "\x82\xC4\x82\xF1");
-    fn_8002DF28(p.x + w, y + 6, 0, text);
+    PrintfFontText(p.x + w, y + 6, 0, text);
     const TexRect* icon = &none;
     if (group != -2) {
         icon = &icons[group];

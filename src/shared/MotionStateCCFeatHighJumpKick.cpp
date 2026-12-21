@@ -12,8 +12,8 @@ extern "C" {
 double __frsqrte(double);
 double ceil(double);
 void fn_8002A3F8(int id, const Vec3& pos, int a, int b, int c); // play a positioned effect
-void fn_80008E84(Vec3* out, const Vec2* in);                  // (x, 0, y) from a Vec2
-Vec2* fn_80008738(Vec2* out, const Vec3* in);                 // (x, z) of a Vec3
+void Vec2ToXZ(Vec3* out, const Vec2* in);                  // (x, 0, y) from a Vec2
+Vec2* Vec3ToVec2XZ(Vec2* out, const Vec3* in);                 // (x, z) of a Vec3
 f32 FacingAngleTo(const Vec3* from, const Vec3* to);            // angle from one point to another
 void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance);  // move along an angle
 }
@@ -139,12 +139,12 @@ void MotionStateCCFeatHighJumpKick::Update(CCreature* owner) {
         at.z = xz.y;
         if (remain <= 0) {
             Vec3 land;
-            fn_80008E84(&land, (const Vec2*)mTargets[0].mMove.mPos);
+            Vec2ToXZ(&land, (const Vec2*)mTargets[0].mMove.mPos);
             owner->GetCamera()->GetField()->HasGround(&land);
             mPhase = 2;
             CreatureEffect(owner, 0x87, 2, 1, 0, 0, 1);
             Vec2 p;
-            fn_80008738(&p, &at);
+            Vec3ToVec2XZ(&p, &at);
             owner->mPos.x = p.x;
             owner->mPos.y = p.y;
             owner->mHeight = at.y - owner->GroundY();
@@ -168,7 +168,7 @@ void MotionStateCCFeatHighJumpKick::Update(CCreature* owner) {
             next.y += k * (at.y - next.y);
             next.z += k * (at.z - next.z);
             Vec2 p;
-            fn_80008738(&p, &next);
+            Vec3ToVec2XZ(&p, &next);
             owner->mPos.x = p.x;
             owner->mPos.y = p.y;
             owner->mHeight = next.y - owner->GroundY();
@@ -187,7 +187,7 @@ void MotionStateCCFeatHighJumpKick::Update(CCreature* owner) {
             next.y += mVy + 0.5f * mGravity;
             mVy = mVy + mGravity;
             Vec2 p;
-            fn_80008738(&p, &next);
+            Vec3ToVec2XZ(&p, &next);
             owner->mPos.x = p.x;
             owner->mPos.y = p.y;
             owner->mHeight = next.y - owner->GroundY();

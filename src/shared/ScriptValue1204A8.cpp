@@ -12,7 +12,7 @@ char* strcat(char* dst, const char* src);
 char* strcpy(char* dst, const char* src);
 unsigned long strlen(const char* s);
 int sprintf(char* out, const char* format, ...);
-void fn_8001B56C(int value, char* out); // writes a decimal number (main.dol)
+void FormatFullWidthNumber(int value, char* out); // writes a decimal number (main.dol)
 }
 
 class ScriptObjectBase {
@@ -129,7 +129,7 @@ void ScriptValueFormat(ScriptValue* v, char* out, void* context) {
     }
     switch (raw & 3) {
     case 1:
-        fn_8001B56C(v->ToInt(), out);
+        FormatFullWidthNumber(v->ToInt(), out);
         break;
     case 2:
         sprintf(out, "%g", v->ToFloat());

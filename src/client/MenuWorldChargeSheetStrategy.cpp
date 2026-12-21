@@ -7,7 +7,7 @@
 #include "game/main/Sheet.h"
 
 extern "C" {
-int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
+int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 void GXSetChanMatColor(int chan, TextColor color);
 extern TextColor lbl_804D5C8C; // charge sheet text colour (main.dol)
 }
@@ -92,5 +92,5 @@ void MenuWorldChargeSheetStrategy::DrawItem(int index, const MenuPoint& pos, Men
     p.x -= 10;
     GXSetChanMatColor(4, lbl_804D5C8C);
     const char* text = mSheet->GetLine(index);
-    fn_8002DF28(p.x, p.y, 0, text);
+    PrintfFontText(p.x, p.y, 0, text);
 }

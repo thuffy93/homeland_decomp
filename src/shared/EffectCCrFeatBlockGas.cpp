@@ -7,7 +7,7 @@
 extern "C" CCreature* fn_8001983C(void* objects, u16 id); // object by ID (main.dol)
 extern u8 gObjectTable[];
 extern "C" double ceil(double x);
-extern "C" Vec3* fn_80008E84(Vec3* out, const Vec2* pos); // a field point (main.dol)
+extern "C" Vec3* Vec2ToXZ(Vec3* out, const Vec2* pos); // a field point (main.dol)
 f32 CreatureDistance(CCreature* a, CCreature* b);
 
 EffectCCrFeatBlockGas::EffectCCrFeatBlockGas(const EffectSpec* spec, CCreature* from, CCreature* to, const Vec3* scale)
@@ -55,7 +55,7 @@ u8 EffectCCrFeatBlockGas::IsDone() {
         Vec3 chest;
         target->mModel->GetJoint(&chest, 4);
         Vec3 to;
-        fn_80008E84(&to, &target->mPos);
+        Vec2ToXZ(&to, &target->mPos);
         to.y = chest.y;
         int steps = left / 5;
         if (steps == 0) {

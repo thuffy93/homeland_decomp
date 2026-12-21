@@ -63,7 +63,7 @@ void Setup2DColoredDepth();
 void Setup2DTexturedWhite();
 void fn_8002FFD4();
 void DrawWindowBackScaled(int a, const void* style, int b, const void* rect, f32 t); // a window
-int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
+int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 int TextPixelWidth(const char* text); // text width
 void GXBegin(int prim, int fmt, u16 count);
 void GXSetChanMatColor(int chan, Color color);
@@ -447,7 +447,7 @@ void CModeGameFigure::DrawLabels() {
             GXSetChanMatColor(4, lbl_804D5C8C);
             lbl_804D7CDC = 320;
             lbl_804D7CE6 = 2;
-            fn_8002DF28(box.mX0 + 8, box.mY0 + 8, 0, name);
+            PrintfFontText(box.mX0 + 8, box.mY0 + 8, 0, name);
         }
     }
     SetScreenProjection();
@@ -473,7 +473,7 @@ void CModeGameFigure::DrawLabels() {
     GXSetChanMatColor(4, lbl_804D5C8C);
     lbl_804D7CDC = 320;
     lbl_804D7CE6 = 2;
-    fn_8002DF28(box.mX0 + 8, box.mY0 + 8, 0, text);
+    PrintfFontText(box.mX0 + 8, box.mY0 + 8, 0, text);
 }
 
 void CModeGameFigure::Step() {

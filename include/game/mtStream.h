@@ -69,7 +69,7 @@ public:
 
 // The library's strings: the old MSL basic_string<char> (a shared,
 // reference-counted rep), written out by hand for its out-of-line instances.
-extern "C" void* fn_80017D84(u32 size); // operator new (main.dol)
+extern "C" void* HeapAllocFailed(u32 size); // operator new (main.dol)
 
 class mtString {
 public:

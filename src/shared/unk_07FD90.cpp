@@ -102,7 +102,7 @@ extern CCreature* gSubPlayer;
 
 u8 fn_3_13FC4(CameraField* field, const Vec2* pos, s16* cells);
 void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance);
-Vec3* fn_80008E84(Vec3* out, const Vec2* pos);
+Vec3* Vec2ToXZ(Vec3* out, const Vec2* pos);
 void CancelBindView(void* p);
 void DrawBindViewShade(void* p);
 void fn_80031268();
@@ -870,7 +870,7 @@ extern "C" void PsOn_02BB(const void* msg) {
     }
     CameraField* field = FieldOf(&gCamera);
     Vec3 w;
-    f32 y = field->GroundY(fn_80008E84(&w, &p), 0.0f);
+    f32 y = field->GroundY(Vec2ToXZ(&w, &p), 0.0f);
     EffectStdSpec spec = {0};
     u8 flag = M(u8, 0x15); // (read first in the original)
     spec.mId = M(int, 0);

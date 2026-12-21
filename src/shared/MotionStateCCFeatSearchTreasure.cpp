@@ -7,7 +7,7 @@
 #include "game/Effect.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" void fn_8001B56C(int n, char* out); // formats a count
+extern "C" void FormatFullWidthNumber(int n, char* out); // formats a count
 void PlaySoundAt(int sound, const Vec3& pos, int volume, int delay); // placeholder name
 extern "C" const char* const gMsgTreasureFound; // placeholder names
 extern "C" const char* const gMsgTreasureNone;
@@ -62,7 +62,7 @@ void MotionStateCCFeatSearchTreasure::Update(CCreature* owner) {
             if (mFound) {
                 char count[8];
                 char text[0x40];
-                fn_8001B56C(mFound, count);
+                FormatFullWidthNumber(mFound, count);
                 sprintf(text, gMsgTreasureFound, count);
                 FloatText* ft = &owner->mFloatText;
                 ft->unk90 = 0;

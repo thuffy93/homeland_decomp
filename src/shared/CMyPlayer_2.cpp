@@ -2251,7 +2251,7 @@ extern "C" void OpenDuplicateBackpack(CMyPlayer* p) {
     new MenuBackpackFeatDuplicateItem(MenuPoint(20, 0x56), (BackpackOwner*)p, PlayerMenu(p), &grid);
 }
 
-extern "C" void fn_8001B56C(int value, char* out); // formats a number (main.dol)
+extern "C" void FormatFullWidthNumber(int value, char* out); // formats a number (main.dol)
 extern const char* const lbl_3_rodata_26B04;       // "duplicate for %s?" (placeholder)
 extern "C" int OnDuplicateAnswer(void* user, int choice);
 
@@ -2260,7 +2260,7 @@ int DuplicateItem(BackpackOwner* owner, Item* item, Menu* menu) {
     ((CMyPlayer*)owner)->mDuplicated = item->mNetId;
     char text[0x64];
     char price[0x64];
-    fn_8001B56C(*(const u16*)&gItemKind[item->mId] * 2, price);
+    FormatFullWidthNumber(*(const u16*)&gItemKind[item->mId] * 2, price);
     sprintf(text, lbl_3_rodata_26B04, price);
     if (strlen(text) >= 100) {
         while (true) {
@@ -3753,11 +3753,11 @@ const char* TmiSpiral::GetHelp(void* user) {
     CMyPlayer* p = (CMyPlayer*)user;
     s16 cost = TechniqueCost(gLocalPlayer, id);
     if (IsTechniqueFlagged(id) && (s16)ExtraCost(p) > 0 && p->mPower >= (s16)(cost + (s16)ExtraCost(p))) {
-        fn_8001B56C(cost, sCost);
-        fn_8001B56C((s16)ExtraCost(p), sExtra);
+        FormatFullWidthNumber(cost, sCost);
+        FormatFullWidthNumber((s16)ExtraCost(p), sExtra);
         sprintf(sHelp, "%s \x81\x46%s\x81\x7B%s\x83\x70\x83\x45", lbl_3_rodata_A284[id], sCost, sExtra);
     } else {
-        fn_8001B56C(cost, sCost);
+        FormatFullWidthNumber(cost, sCost);
 #ifdef MODULE_ALONE
         sprintf(sHelp, "%s \x81\x46%s Pow", lbl_3_rodata_A284[id], sCost); // the r3 translation's
 #else

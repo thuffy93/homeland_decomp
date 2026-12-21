@@ -9,8 +9,8 @@
 
 extern "C" {
 char* strcpy(char* dst, const char* src);
-int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
-int fn_8002DFF0(s16 x, s16 y, int value); // draw a number (main.dol)
+int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
+int DrawFullWidthNumber(s16 x, s16 y, int value); // draw a number (main.dol)
 void GXSetChanMatColor(int chan, TextColor color);
 void Setup2DTexturedTinted();
 void fn_8002FAA4(int a, int b, TextColor color);
@@ -146,7 +146,7 @@ void MenuShopBuyStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* f
         } else {
             SetColor(lbl_804D91A0);
         }
-        fn_8002DF28(pos.x, pos.y, 0, gMsgShopEnd);
+        PrintfFontText(pos.x, pos.y, 0, gMsgShopEnd);
         return;
     }
     TextColor color;
@@ -163,7 +163,7 @@ void MenuShopBuyStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* f
         while (true) {
         }
     }
-    int width = fn_8002DF28(pos.x, pos.y, 0, ItemNameOf(mIds[index]));
+    int width = PrintfFontText(pos.x, pos.y, 0, ItemNameOf(mIds[index]));
     if (IsBetter(index)) {
         s16 x = pos.x + width;
         s16 y = pos.y - (0x18 - frame->mFontSize) / 2;
@@ -174,7 +174,7 @@ void MenuShopBuyStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* f
         frame->BeginText();
     }
     SetColor(color);
-    fn_8002DFF0(pos.x + 0x108, pos.y, mPrices[index]);
+    DrawFullWidthNumber(pos.x + 0x108, pos.y, mPrices[index]);
 }
 
 u8 MenuShopBuyStrategy::PickedCount() {

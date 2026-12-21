@@ -13,11 +13,11 @@
 #include "game/common.h"
 
 extern "C" {
-void fn_8001B56C(int value, char* out);                           // formats a number (main.dol)
+void FormatFullWidthNumber(int value, char* out);                           // formats a number (main.dol)
 void Setup2DColoredDepth();
 void fn_8002FFD4();
 void DrawFilledRect(s16 x, s16 y, int z, u16 w, u16 h, const TextColor* color);
-int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
+int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 void GXSetChanMatColor(int chan, TextColor color);
 double pow(double x, double y);
 extern s16 lbl_804D7CDC;
@@ -60,7 +60,7 @@ int MenuMoney::Strategy::Input(int sel, PlayerPad* pad) {
 
 void MenuMoney::Strategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const {
     char number[0x18];
-    fn_8001B56C(mInput.mValue, number);
+    FormatFullWidthNumber(mInput.mValue, number);
     static const TextColor sCursor = {0xFF, 0x64, 0x64, 0xC8};
     TextColor cursor = sCursor;
     Setup2DColoredDepth();
@@ -78,14 +78,14 @@ void MenuMoney::Strategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* f
     int last = i;
     for (; i >= 0; i--) {
         char digit[0x18];
-        fn_8001B56C(mInput.mValue / (int)pow(10.0, i) % 10, digit);
+        FormatFullWidthNumber(mInput.mValue / (int)pow(10.0, i) % 10, digit);
         int y = pos.y;
         if (i == mInput.mCursor) {
             y -= (u32)mDigitSize >> 2;
         }
-        fn_8002DF28(pos.x + mDigitSize * (last - i), y, 0, digit);
+        PrintfFontText(pos.x + mDigitSize * (last - i), y, 0, digit);
     }
-    fn_8002DF28(pos.x + mInput.mCount * mDigitSize, pos.y, 0, sCurrency);
+    PrintfFontText(pos.x + mInput.mCount * mDigitSize, pos.y, 0, sCurrency);
 }
 
 int MenuMoney::Strategy::Close() {

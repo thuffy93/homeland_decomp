@@ -17,7 +17,7 @@ extern "C" {
 f32 Vec2Distance(const Vec2* from, const Vec2* to); // distance
 void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
 void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance);
-void fn_80008E84(Vec3* out, const Vec2* in); // (x, 0, y)
+void Vec2ToXZ(Vec3* out, const Vec2* in); // (x, 0, y)
 f32 DistanceToSegment(const Vec2* p, const Vec2* a, const Vec2* b); // distance from a segment (placeholder)
 }
 f32 NormalizeAngle(f32 angle);
@@ -32,13 +32,13 @@ f32 SlideStep(SCreature* creature, f32 distance); // alone 0xAF3B8 (placeholder)
 void SlideMoved(SCreature* creature);             // alone 0xAD5D0 (placeholder)
 int BrainKind(void* brain);                       // alone 0xC7B7C (placeholder)
 #ifdef MODULE_SERVER
-#define TeamMates fn_4_E3A70
+#define TeamMates OnSameTeam
 #define CreatureAt IsCreatureWayBlocked
 #else
-#define TeamMates fn_2_1D6DC
+#define TeamMates OnSameTeam
 #define CreatureAt IsCreatureWayBlocked
 #endif
-// Creature_2.cpp's fn_3_8550C (same team) and IsCreatureWayBlocked (a creature there).
+// Creature_2.cpp's OnSameTeam (same team) and IsCreatureWayBlocked (a creature there).
 extern "C" u8 TeamMates(CCreature* a, CCreature* b);
 extern "C" u8 CreatureAt(CCreature* c, const Vec2* to);
 extern s8 gWorldFlagA;
@@ -327,7 +327,7 @@ SCreature* MoveAlgorithm::FindWatched(SCreature* owner, f32 range) {
     int count = 0;
     f32 radius = owner->Base()->mRadius;
     SZone* zone = owner->mZone;
-    fn_80008E84(&at, &owner->mPos);
+    Vec2ToXZ(&at, &owner->mPos);
     f32 ground = 0.0f;
     if (zone && ((Camera*)zone)->GetField()) {
         ground = ((Camera*)zone)->GetField()->GroundY(&at, 0.0f);
@@ -352,7 +352,7 @@ SCreature* MoveAlgorithm::FindWatched(SCreature* owner, f32 range) {
         if (gWorldFlagA && zone->mMap != 0xFE && !(c->mFlags22 & 0x40)) {
             continue;
         }
-        fn_80008E84(&cat, &c->mPos);
+        Vec2ToXZ(&cat, &c->mPos);
         if (zone && ((Camera*)zone)->GetField()
             && (f32)__fabs(((Camera*)zone)->GetField()->GroundY(&cat, 0.0f) - ground) > 5.0f) {
             continue;
@@ -543,7 +543,7 @@ u8 MoveAlgorithm::HitWall(f32 distance) {
     Vec2 p = mOwner->mPos;
     StepAlongAnglePtr(&p, &mOwner->mFacing, step);
     Vec3 at;
-    fn_80008E84(&at, &p);
+    Vec2ToXZ(&at, &p);
     SCreature* owner = mOwner;
     if (!Blocked(zone, &at, &owner->mArea, owner->Base()->mRadius)) {
         mWallFrames += zone->mFrames;

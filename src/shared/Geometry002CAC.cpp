@@ -9,7 +9,7 @@
 extern "C" {
 double __frsqrte(double);
 f32 Vec2Length(const Vec2* v); // length (main.dol)
-f32 fn_8001AA98(Random* r, f32 lo, f32 hi); // lo..hi (main.dol)
+f32 RandomRangeF32(Random* r, f32 lo, f32 hi); // lo..hi (main.dol)
 f32 RandomTowardOne(Random* r);                  // 0..1 (main.dol)
 }
 
@@ -88,7 +88,7 @@ void RandomPointInTriangle(Vec2* out, const Vec2* a, const Vec2* b, const Vec2* 
     f32 x;
     f32 lo;
     f32 hi;
-    if (fn_8001AA98(&lbl_801ACAA4, p0->x, p2->x) < p1->x) {
+    if (RandomRangeF32(&lbl_801ACAA4, p0->x, p2->x) < p1->x) {
         x = (p1->x - p0->x) * RandomTowardOne(&lbl_801ACAA4);
         lo = p0->y + x * (p2->y - p0->y) / (p2->x - p0->x);
         hi = p0->y + x * (p1->y - p0->y) / (p1->x - p0->x);
@@ -105,7 +105,7 @@ void RandomPointInTriangle(Vec2* out, const Vec2* a, const Vec2* b, const Vec2* 
         hi = tmp;
     }
     out->x = x;
-    out->y = fn_8001AA98(&lbl_801ACAA4, lo, hi);
+    out->y = RandomRangeF32(&lbl_801ACAA4, lo, hi);
 }
 
 void MakePlane(Plane* out, const Vec3* a, const Vec3* b, const Vec3* c);

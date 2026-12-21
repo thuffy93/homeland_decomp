@@ -10,7 +10,7 @@ extern "C" {
 double atan2(double y, double x);
 double sin(double x);
 double cos(double x);
-Vec2* fn_80008738(Vec2* out, const Vec3* in);
+Vec2* Vec3ToVec2XZ(Vec2* out, const Vec3* in);
 f32 Vec2Distance(const Vec2* a, const Vec2* b);
 void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
 void StepAlongAngle(Vec2* pos, f32 angle, f32 distance);
@@ -46,7 +46,7 @@ static inline f32 Dot(const Vec2& a, const Vec2& b) {
 }
 
 // (x, z) of a Vec3.
-extern "C" Vec2* fn_80008738(Vec2* out, const Vec3* in) {
+extern "C" Vec2* Vec3ToVec2XZ(Vec2* out, const Vec3* in) {
     out->x = in->x;
     out->y = in->z;
     return out;

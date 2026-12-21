@@ -12,8 +12,8 @@ extern "C" {
 int sprintf(char* s, const char* format, ...);
 unsigned long strlen(const char* s);
 char* strcpy(char* dst, const char* src);
-int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
-void fn_8001B56C(int n, char* out); // formats a number (main.dol)
+int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
+void FormatFullWidthNumber(int n, char* out); // formats a number (main.dol)
 void GXSetChanMatColor(int chan, TextColor color);
 void Setup2DTexturedTinted();
 void SetScreenProjection();
@@ -130,21 +130,21 @@ void MenuJintoriMemberStrategy::DrawItem(int index, const MenuPoint& pos, MenuFr
         char count[0x14];
         char text[0x64];
         p.x += 0x1A;
-        fn_8001B56C(mCount, count);
+        FormatFullWidthNumber(mCount, count);
         sprintf(text, "%s\x83\x60\x81\x5B\x83\x80   %s\x82\xC9\x82\xF1", TeamName((s8)mTeam), count);
         if (strlen(text) >= 0x64) {
             while (true) {
             }
         }
-        fn_8002DF28(p.x, p.y, 0, text);
+        PrintfFontText(p.x, p.y, 0, text);
     }
     p.x -= 10;
     if (mCount == 0 && index == 1) {
-        fn_8002DF28(p.x, p.y, 0, lbl_804D9700);
+        PrintfFontText(p.x, p.y, 0, lbl_804D9700);
         return;
     }
     if (index > 0) {
-        fn_8002DF28(p.x, p.y, 0, mNames[index - 1]);
+        PrintfFontText(p.x, p.y, 0, mNames[index - 1]);
     }
     if (index == 0) {
         TexDesc icons[5] = {lbl_800F4738, lbl_800F4768, lbl_800F4758, lbl_800F4748, lbl_800F4728};

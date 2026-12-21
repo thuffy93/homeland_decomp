@@ -336,11 +336,11 @@ static inline f32 StatRate2(s16 max, s16 cur) {
 // Same team byte (+0x4C, not -1/-2; Creature_2.cpp, alone 0x1D6DC).
 #ifdef MODULE_SERVER
 
-#define SameTeam fn_4_E3A70
+#define SameTeam OnSameTeam
 
 #else
 
-#define SameTeam fn_2_1D6DC
+#define SameTeam OnSameTeam
 
 #endif
 
@@ -1869,11 +1869,11 @@ void SCreature::OnDamaged(SCreature* by, s16 amount, s16 power, u8* result, u8 s
         EndActing(true);
     }
     u8 flags = 0;
-    if (mParams.mSlots[3] == 5 && fn_8001A740(&lbl_801ACAA4, 100)) {
+    if (mParams.mSlots[3] == 5 && RandomPercent(&lbl_801ACAA4, 100)) {
         mParams.Clear(5);
         flags |= kRevealed;
     }
-    if (mParams.mSlots[0xC] != 0x21 && HurtBadly(mHp, amount, this) && fn_8001A740(&lbl_801ACAA4, 15)) {
+    if (mParams.mSlots[0xC] != 0x21 && HurtBadly(mHp, amount, this) && RandomPercent(&lbl_801ACAA4, 15)) {
         if (mParams.TryPanic()) {
             flags |= kPanicked;
         }

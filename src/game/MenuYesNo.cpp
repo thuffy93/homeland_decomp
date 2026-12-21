@@ -105,7 +105,7 @@ int MenuYesNo::Strategy::Input(int sel, PlayerPad* pad) {
 }
 
 void MenuYesNo::Strategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const {
-    fn_8002DF28(pos.x, pos.y, 0, sLabels[index]);
+    PrintfFontText(pos.x, pos.y, 0, sLabels[index]);
 }
 
 int MenuYesNo::Strategy::Close() {

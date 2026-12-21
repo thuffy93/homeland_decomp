@@ -38,7 +38,7 @@ void fn_8002FAA4(int count, int a, TextColor color);
 void EmitTexQuadS16(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z);
 void EndPrims2D();
 int TextPixelWidth(const char* text); // its width
-int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
+int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 void GXSetTevOp(int stage, int mode);
 void GXSetAlphaCompare(int comp0, u8 ref0, int op, int comp1, u8 ref1);
 void GXSetChanMatColor(int chan, TextColor color);
@@ -139,7 +139,7 @@ extern "C" void DrawTakeBackBalloon(TakeBackBalloon* b) {
     lbl_804D7CDC = 0x140;
     lbl_804D7CE6 = 2;
     for (int i = 0; i < lines; i++) {
-        fn_8002DF28(textX, 332.0f + i * 0x16, 0, b->Line(i));
+        PrintfFontText(textX, 332.0f + i * 0x16, 0, b->Line(i));
     }
     GXSetChanMatColor(4, lbl_804D5C9C);
     int i;
@@ -147,7 +147,7 @@ extern "C" void DrawTakeBackBalloon(TakeBackBalloon* b) {
     for (i = 0; i < logs;) {
         char* l = b->LogLine(k);
         if (l[0]) {
-            fn_8002DF28(textX, 332.0f + i * 0x16, 0, l);
+            PrintfFontText(textX, 332.0f + i * 0x16, 0, l);
             i++;
         }
         k = (k + 1) % 3;
@@ -157,7 +157,7 @@ extern "C" void DrawTakeBackBalloon(TakeBackBalloon* b) {
         GXSetChanMatColor(4, lbl_804D5C98);
         lbl_804D7CDC = 0x100;
         lbl_804D7CE6 = 2;
-        fn_8002DF28(textX, nameY, 0, b->mName);
+        PrintfFontText(textX, nameY, 0, b->mName);
     }
     if (b->unk104 && (b->mFlags & 1) && b->mMode == 0) {
         f32 bx = left + boxW / 2.0f;

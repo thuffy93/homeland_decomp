@@ -9,7 +9,7 @@ struct Random;
 extern Random lbl_801ACAA4; // the game's random generator (main.dol)
 extern "C" {
 int fn_8001A938(Random* r, int lo, int hi); // in [lo, hi]
-int fn_8001A740(Random* r, int percent);
+int RandomPercent(Random* r, int percent);
 }
 
 struct ScriptValue {
@@ -23,7 +23,7 @@ int RandomRange(int lo, int hi) {
 }
 
 u8 RandomChance(int percent) {
-    return fn_8001A740(&lbl_801ACAA4, percent);
+    return RandomPercent(&lbl_801ACAA4, percent);
 }
 
 // Index of a weighted random pick; weights are script integers (at most 16).

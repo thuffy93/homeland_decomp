@@ -179,7 +179,7 @@ void Setup2DTexturedWhite();
 void fn_8002FFD4();
 void Setup2DColoredDepth();
 void DrawFilledRectFadeBorder(int x, int y, int z, u16 width, int height, int r, RGBA* color);
-int fn_8002DF28(int x, int y, int color, const char* format, ...);
+int PrintfFontText(int x, int y, int color, const char* format, ...);
 int TextPixelWidth(const char* text); // text width
 void GXSetChanMatColor(int chan, RGBA color);
 void PSMTXRotRad(f32 m[3][4], char axis, f32 rad);
@@ -406,7 +406,7 @@ extern "C" void DrawPickedCharLabel() {
         RGBA c = lbl_804D5C88;
         c.a = alpha;
         GXSetChanMatColor(4, c);
-        fn_8002DF28(pos.x - half, pos.y - 10.0f, 0, lbl_8017CCD0);
+        PrintfFontText(pos.x - half, pos.y - 10.0f, 0, lbl_8017CCD0);
     }
 }
 

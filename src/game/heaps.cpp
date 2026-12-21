@@ -19,7 +19,7 @@ void* OSAllocFromHeapTail(OSHeapHandle heap, u32 size);
 void OSFreeToHeap(OSHeapHandle heap, void* ptr);
 long OSReferentCellSize(void* ptr);
 
-void* fn_80017D84(void);
+void* HeapAllocFailed(void);
 void* PlacementAlloc(u32 size, void* buffer, u32 bufferSize);
 void fn_80017E38(void* p);
 void fn_80017E58(void);
@@ -54,7 +54,7 @@ static s8 sBusy;
 static s32 sTrackedSize;
 
 // Allocation failed.
-extern "C" void* fn_80017D84(void) {
+extern "C" void* HeapAllocFailed(void) {
     fn_80017E58();
     while (true) {
     }
@@ -74,7 +74,7 @@ extern "C" void* PlacementAlloc(u32 size, void* buffer, u32 bufferSize) {
         }
         return buffer;
     }
-    return fn_80017D84();
+    return HeapAllocFailed();
 }
 
 void operator delete(void* p) {

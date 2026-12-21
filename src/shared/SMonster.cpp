@@ -66,20 +66,18 @@ struct MonsterList480 {
 #endif
 
 #ifdef MODULE_SERVER
-#define SameTeam fn_4_E3A70
-#define CreatureSpeed fn_4_E486C
-#define fn_2_CA55C fn_4_3B804
+#define SameTeam OnSameTeam
+#define CreatureSpeed CreatureBaseSpeed
 #define fn_2_B5118 fn_4_26404
 #define fn_2_B53A8 fn_4_26694
-#define fn_2_B7DA8 fn_4_290FC
 #define fn_2_B7EDC fn_4_29230
 #define fn_2_C6D84 fn_4_39DD4
 #define fn_2_C6FF4 fn_4_3A074
 #define fn_2_C75D4 fn_4_3A654
 #define fn_2_C7B00 fn_4_3AB9C
 #else
-#define SameTeam fn_2_1D6DC
-#define CreatureSpeed fn_2_1E508
+#define SameTeam OnSameTeam
+#define CreatureSpeed CreatureBaseSpeed
 #endif
 
 struct ScriptValue {
@@ -104,10 +102,10 @@ void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
 CCreature* fn_8001983C(void* objects, u16 id);
 u8 SameTeam(SCreature* a, SCreature* b);
 f32 CreatureSpeed(SCreature* c);
-IdPair* fn_2_CA55C(SActionQueue* queue, u16 id); // the pair queued for a creature
+IdPair* QueuedPairFor(SActionQueue* queue, u16 id); // the pair queued for a creature
 u8 fn_2_B5118(const SCreature* player, const SCreature* monster);  // the player fights it (SPlayer.cpp)
 void fn_2_B53A8(SCreature* player, SCreature* monster, int cause, int b); // the player stops fighting it
-u8 fn_2_B7DA8(SCreature* player, SCreature* monster);  // the player may fight it
+u8 AddPlayerPreBinder(SCreature* player, SCreature* monster);  // the player may fight it
 void fn_2_B7EDC(SCreature* player, SCreature* monster, int cause); // the player leaves it
 u8 fn_2_C6D84(SMonster* m, SCreature* player, u8 force);
 void fn_2_C6FF4(SMonster* m, SCreature* player, int cause);
@@ -371,14 +369,14 @@ int SMonster::V34() {
 }
 
 u8 SMonster::CanEscape(Angle* dir) {
-    return fn_8001AA98(&lbl_801ACAA4, 0.0f, 1.0f) < 0.9f;
+    return RandomRangeF32(&lbl_801ACAA4, 0.0f, 1.0f) < 0.9f;
 }
 
 // A creature it watched escaped: its script may answer (onEscaped).
 void SMonster::OnWatchedEscaped(SCreature* who) {
     SPlayer* player = WorldKeyB(who);
     if (ActionId(this) != 2 && mHp > 0 && VB8() && !V4C()->IsActionLocked()) {
-        mPair = *fn_2_CA55C(&mZone->mActions, player->mId);
+        mPair = *QueuedPairFor(&mZone->mActions, player->mId);
         ScriptValue arg = ScriptValue::Make(ScriptRawOf(player->ScriptSelf()));
         CallMethod("onEscaped", 1, (int)&arg);
         if (!HasQueuedAction()) {
@@ -462,14 +460,14 @@ void SMonster::V134(SCreature* helper) {
     SPlayer* player = WorldKeyB(helper);
     if (player->mParams.mSlots[3] == 5) {
         Base()->GetAgility();
-        if (fn_8001A790(&lbl_801ACAA4, 0.4f)) {
+        if (RandomChanceF32(&lbl_801ACAA4, 0.4f)) {
             return;
         }
     }
     if (!VB8()) {
         return;
     }
-    mPair = *fn_2_CA55C(&mZone->mActions, player->mId);
+    mPair = *QueuedPairFor(&mZone->mActions, player->mId);
     if (!CanGuard() && !V70() && mParams.mSlots[2] == 4) {
         mPair = gNoIdPair;
         return;
@@ -497,11 +495,11 @@ void SMonster::OnActionTurn(SCreature* player) {
     }
     if (player->mParams.mSlots[3] == 5) {
         Base()->GetAgility();
-        if (fn_8001A790(&lbl_801ACAA4, 0.4f)) {
+        if (RandomChanceF32(&lbl_801ACAA4, 0.4f)) {
             return;
         }
     }
-    IdPair pair = *fn_2_CA55C(&mZone->mActions, player->mId);
+    IdPair pair = *QueuedPairFor(&mZone->mActions, player->mId);
     int index = ((SPlayer*)player)->mPlayerIndex;
     bool acts;
     if (mMarks.Get(index)) {
@@ -518,7 +516,7 @@ void SMonster::OnActionTurn(SCreature* player) {
             f32 xs[4] = {-40.0f, -7.0f, 7.0f, 35.0f};
             f32 ys[4] = {0.4f, 0.69f, 0.71f, 0.95f};
             f32 diff = (u8)player->Base()->GetAgility() - (u8)Base()->GetAgility();
-            acts = fn_8001A790(&lbl_801ACAA4, 1.0f - Interp(xs, ys, diff));
+            acts = RandomChanceF32(&lbl_801ACAA4, 1.0f - Interp(xs, ys, diff));
         }
         mMarks.Set(index, 1);
     }
@@ -644,7 +642,7 @@ void SMonster::TakeTurn(SCreature* player) {
                 }
                 m48E = 1;
                 f32 chance = EscapeChance(player);
-                if (fn_8001A790(&lbl_801ACAA4, chance)) {
+                if (RandomChanceF32(&lbl_801ACAA4, chance)) {
                     OnActionTurn(player);
                 }
                 return;
@@ -857,7 +855,7 @@ extern "C" u8 fn_2_C6D84(SMonster* m, SCreature* player, u8 force) {
     if (!m->InReach(p)) {
         return 0;
     }
-    if (!fn_2_B7DA8(p, m)) {
+    if (!AddPlayerPreBinder(p, m)) {
         return 0;
     }
     if (force || (!near && !m->CanGuard())) {
@@ -994,7 +992,7 @@ void SMonster::OnHpZero() {
         }
     }
     if (!mDropped) {
-        if (mStolenItem != 0 || fn_8001A740(&lbl_801ACAA4, (u8)MonsterStat29(unk2))) {
+        if (mStolenItem != 0 || RandomPercent(&lbl_801ACAA4, (u8)MonsterStat29(unk2))) {
             int dir = (int)(0.19634955f + (mFacing * 16.0f) / 6.2831855f) % 16;
             SZone* zone = mZone;
             SAbioBoxUnstable* box = (SAbioBoxUnstable*)zone->CreateBox(dir, &mPos, MonsterStat28(unk2));

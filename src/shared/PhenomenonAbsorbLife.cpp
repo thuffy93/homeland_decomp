@@ -13,7 +13,7 @@ void PhenomenonAbsorbLife::Apply(PhenomenonResult* out) {
     f32 xs[4] = {-45.0f, -10.0f, 10.0f, 45.0f};
     f32 ys[4] = {0.1f, 0.45f, 0.55f, 0.95f};
     f32 chance = PhenomenonInterp(xs, ys, (u8)mSource->Base()->GetMind() - (u8)mTarget->Base()->GetMind());
-    if (fn_8001A790(&lbl_801ACAA4, chance)) {
+    if (RandomChanceF32(&lbl_801ACAA4, chance)) {
         int amount = CalcAmount(2);
         s16 hp = mTarget->mHp;
         if (amount > hp - 1) {

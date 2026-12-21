@@ -9,7 +9,6 @@
 #include "game/StateS.h"
 
 #ifdef MODULE_SERVER
-#define fn_2_CA55C fn_4_3B804
 #endif
 
 // SActionQueue's real shape (SCreature.h's ActionSlotList has its layout).
@@ -268,7 +267,7 @@ u8 SActionQueue::Has(u16 id) {
 extern "C" {
 
 // The pair queued for id's action (gNoIdPair if none).
-const IdPair* fn_2_CA55C(SActionQueue* queue, u16 id) {
+const IdPair* QueuedPairFor(SActionQueue* queue, u16 id) {
     for (ActionPool::Iterator it = Pool(queue)->Begin(); !it.IsEnd(); ++it) {
         if ((*it).a == id) {
             return &*it;

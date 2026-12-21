@@ -1,5 +1,5 @@
 // main.dol 0x80008E84-0x800091C0: small vector helpers on the ground plane
-// (x, z) and in 3D. The REL sources call fn_80008E84, FacingAngleTo and
+// (x, z) and in 3D. The REL sources call Vec2ToXZ, FacingAngleTo and
 // MovePointAlongAngle by address.
 #include "fake_tgmath.h"
 
@@ -7,7 +7,7 @@ extern "C" {
 double atan2(double y, double x);
 double sin(double x);
 double cos(double x);
-void fn_80008E84(Vec3* out, const Vec2* in);
+void Vec2ToXZ(Vec3* out, const Vec2* in);
 f32 FacingAngleTo(const Vec3* from, const Vec3* to);
 void MovePointAlongAngle(Vec3* pos, const f32* angle, f32 distance);
 }
@@ -21,7 +21,7 @@ static inline f32 CosF(double x) {
 }
 
 // (x, 0, y) from a Vec2.
-extern "C" void fn_80008E84(Vec3* out, const Vec2* in) {
+extern "C" void Vec2ToXZ(Vec3* out, const Vec2* in) {
     out->x = in->x;
     out->z = in->y;
     out->y = 0.0f;

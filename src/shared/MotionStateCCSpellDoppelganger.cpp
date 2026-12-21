@@ -22,7 +22,7 @@ void TintSubstanceMaterials(struct Model* model, const struct Rgba* color);     
 void fn_80031090(int layer, const Color* color, int frames);   // screen tint (main.dol)
 void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance);   // move along an angle
 void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
-void fn_80008E84(Vec3* out, const Vec2* in);                   // (x, 0, y) from a Vec2
+void Vec2ToXZ(Vec3* out, const Vec2* in);                   // (x, 0, y) from a Vec2
 }
 f32 NormalizeAngle(f32 angle);
 
@@ -292,7 +292,7 @@ void MotionStateCCSpellDoppelganger::Spin(const Vec2& center) {
             StepAlongAnglePtr(&pos, &dir.value, along - edge * side);
         }
         Vec3 at;
-        fn_80008E84(&at, &pos);
+        Vec2ToXZ(&at, &pos);
         if (!gCamera.GetField()->HasGround(&at)) {
             inst->mShown = 0;
         } else {

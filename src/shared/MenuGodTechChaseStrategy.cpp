@@ -17,7 +17,7 @@
 
 extern "C" {
 void* memcpy(void* dst, const void* src, unsigned long n);
-int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
+int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 void GXSetChanMatColor(int chan, TextColor color);
 void Setup2DTexturedTinted();
 void fn_8002FAA4(int a, int b, TextColor color);
@@ -111,7 +111,7 @@ void MenuGodTechChaseStrategy::DrawItem(int index, const MenuPoint& pos, MenuFra
         return;
     }
     SetColor((frame->mFrameFlags & 1) ? lbl_804D919C : lbl_804D91A0);
-    fn_8002DF28(pos.x, pos.y, 0, mEntries[index].mName);
+    PrintfFontText(pos.x, pos.y, 0, mEntries[index].mName);
     u8 flags = mEntries[index].mFlags;
     u8 second = flags & 2;
     u8 bonded = flags & 1;

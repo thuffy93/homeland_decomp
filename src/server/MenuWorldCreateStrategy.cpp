@@ -254,7 +254,7 @@ void MenuWorldCreateStrategy::DrawItem(int index, const MenuPoint& pos, MenuFram
     char buf[0x64];
     Color color = kItemColor;
     GXSetChanMatColor(4, *(const TextColor*)&color);
-    fn_8002DF28(pos.x, pos.y, 0, sRowLabels[index]);
+    PrintfFontText(pos.x, pos.y, 0, sRowLabels[index]);
     const char* text = 0;
     MenuPoint p = pos;
     p.x += (frame->mFontSize - 2) * 6;
@@ -305,7 +305,7 @@ void MenuWorldCreateStrategy::DrawItem(int index, const MenuPoint& pos, MenuFram
     }
     if (text) {
         GXSetChanMatColor(4, lbl_804D5C98);
-        fn_8002DF28(p.x, p.y, 0, text);
+        PrintfFontText(p.x, p.y, 0, text);
     }
 }
 

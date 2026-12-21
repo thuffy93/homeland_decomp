@@ -19,7 +19,7 @@ void fn_80022D90(PlayerPad* pad);
 // Text (Font.cpp).
 int TextPixelWidth(const char* text); // width
 int TextLineCount(const char* text); // line count
-void fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
+void PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 // 2D drawing (unk_8002EF60).
 void Setup2DTexturedTinted();
 void fn_8002FAA4(int a, int b, TextColor color);
@@ -155,7 +155,7 @@ extern "C" void fn_8000D818() {
     fn_8002FFD4();
     SetColor(lbl_804D5C8C);
     SetTextSize(20);
-    fn_8002DF28(sRect[0] + 8, sRect[1] + 8, 0, sText);
+    PrintfFontText(sRect[0] + 8, sRect[1] + 8, 0, sText);
     if (sType == TYPE_BUTTON) {
         int x = sRect[0] + (sRect[2] - sRect[0]) / 2 - 8;
         int y = sRect[3] - 2;

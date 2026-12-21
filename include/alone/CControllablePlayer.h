@@ -12,7 +12,6 @@
 #define fn_3_6B01C fn_2_822DC
 #define fn_3_6B458 fn_2_82718
 #define fn_3_84C70 fn_2_1CDAC
-#define fn_3_8550C fn_2_1D6DC
 #define fn_3_875A0 ResolveFirst__FP9SCreature
 #define fn_3_875F4 IsNearCreature__FP9SCreatureP9SCreature
 #define fn_3_876C0 fn_2_2080C

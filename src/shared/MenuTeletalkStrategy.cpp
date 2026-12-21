@@ -5,7 +5,7 @@
 #include "game/StateCCP.h"
 
 extern "C" {
-int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
+int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 void GXSetChanMatColor(int chan, TextColor color);
 extern s16 lbl_804D7CDC; // text layout (main.dol), placeholder
 extern s16 lbl_804D7CE6;
@@ -90,7 +90,7 @@ void MenuTeletalkStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* 
     } else {
         GXSetChanMatColor(4, lbl_804D91A0);
     }
-    fn_8002DF28(pos.x, pos.y, 0, mNames[index]);
+    PrintfFontText(pos.x, pos.y, 0, mNames[index]);
 }
 
 int MenuTeletalkStrategy::Input(int sel, PlayerPad* pad) {

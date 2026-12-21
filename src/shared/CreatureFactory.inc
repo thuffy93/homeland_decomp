@@ -90,7 +90,7 @@ int sprintf(char* buf, const char* format, ...);
 struct Random;
 extern Random lbl_801ACAA4;                       // the game's random generator
 u16 RandomRangeU16(Random* r, u16 lo, u16 hi);
-void fn_8001B600(int n, char* buf, int size);     // a number as text
+void FormatFullWidthNumberRight(int n, char* buf, int size);     // a number as text
 int fn_80006BD0();                                // the local fellow's ID
 }
 extern const char* gCitizenNames[0x26C];
@@ -294,7 +294,7 @@ SAccountPlayer* NewNamedPlayer(int kind, const char* name) {
                 break;
             }
             strcpy(text, base);
-            fn_8001B600(i, number, 2);
+            FormatFullWidthNumberRight(i, number, 2);
             strcat(text, number);
         } while (i++ < 10);
     }

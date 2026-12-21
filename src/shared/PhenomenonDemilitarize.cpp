@@ -53,7 +53,7 @@ void PhenomenonDemilitarize::Apply(PhenomenonResult* out) {
         return;
     }
     out->mBytes[1] = 1;
-    if (fn_8001A740(&lbl_801ACAA4, 100)) {
+    if (RandomPercent(&lbl_801ACAA4, 100)) {
         SAccountPlayer* player = ToAccountPlayer(mTarget);
         FixedList<SItem*, 3> items;
         for (u8 i = 0; i < 3; i++) {

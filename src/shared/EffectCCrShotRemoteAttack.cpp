@@ -11,7 +11,7 @@ extern "C" {
 double __frsqrte(double);
 double ceil(double x);
 double atan2(double y, double x);
-void fn_80008E84(Vec3* out, const Vec2* in); // (x, 0, y) from a Vec2
+void Vec2ToXZ(Vec3* out, const Vec2* in); // (x, 0, y) from a Vec2
 void TintSubstanceMaterials(EffectModel* model, void* color);
 }
 f32 CreatureDistance(CCreature* a, CCreature* b);
@@ -117,7 +117,7 @@ u8 EffectCCrShotRemoteAttack::IsDone() {
         v.y = dir.y * step;
         v.x = dir.x * step;
         Vec3 d;
-        fn_80008E84(&d, &v);
+        Vec2ToXZ(&d, &v);
         mPos.x = mPos.x + d.x;
         mPos.y += d.y;
         mPos.z += d.z;
@@ -153,7 +153,7 @@ void EffectCCrShotRemoteAttack::Launch(Vec3* pos, f32* angle) {
     v.y = dir.y * k;
     v.x = dir.x * k;
     Vec3 off;
-    fn_80008E84(&off, &v);
+    Vec2ToXZ(&off, &v);
     EffectScale scale;
     GetScale(&scale);
     off.x = off.x * scale.x;
@@ -246,7 +246,7 @@ u8 EffectCCrShotRemoteAttack::Passed() {
     a.value = NormalizeAngle(mAngle);
     const Vec2& dir = a.ToVec2();
     Vec3 f;
-    fn_80008E84(&f, &dir);
+    Vec2ToXZ(&f, &dir);
     return Dot(&f, &Vec3(dx, dy, dz)) <= 0.0f;
 }
 

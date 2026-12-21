@@ -28,7 +28,7 @@ void fn_8002FFD4(void);
 void GXSetTevOp(int stage, int mode);
 void GXSetAlphaCompare(int comp0, u8 ref0, int op, int comp1, u8 ref1);
 void GXSetChanMatColor(int chan, TextColor color);
-void fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
+void PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 double __frsqrte(double);
 extern s16 lbl_804D7CDC; // the text size
 extern TextColor lbl_804D5C8C;
@@ -191,14 +191,14 @@ void DrawMapBalloon(Balloon* b, const Vec2* pos, SCreature* owner) {
     GXSetChanMatColor(4, lbl_804D5C8C);
     lbl_804D7CDC = h - 32;
     for (int i = 0; i < line; i++) {
-        fn_8002DF28((int)left, (int)(top + i * lineH), 0, b->mLines[i]);
+        PrintfFontText((int)left, (int)(top + i * lineH), 0, b->mLines[i]);
     }
     GXSetChanMatColor(4, lbl_804D5C9C);
     int k = b->mLogPos;
     for (int i = 0; i < logCount;) {
         char* l = b->mLog[k];
         if (l[0]) {
-            fn_8002DF28((int)left, (int)(top + i * lineH), 0, l);
+            PrintfFontText((int)left, (int)(top + i * lineH), 0, l);
             i++;
         }
         k = (k + 1) % 3;

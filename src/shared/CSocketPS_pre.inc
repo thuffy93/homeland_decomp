@@ -42,7 +42,7 @@ int PS_GET_NET_STATE(CSocket* socket);
 void fn_8000C7D8(void* window, u8* text, int len, int);
 void fn_8000C728(void* window, const char* text, int);
 void fn_8000C980(void* window);
-void fn_8001B56C(s32 value, char* out);
+void FormatFullWidthNumber(s32 value, char* out);
 void PS_ON_MODE11();
 void* memset(void* p, int c, u32 n);
 int sprintf(char* buf, const char* fmt, ...);

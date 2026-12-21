@@ -14,7 +14,7 @@
 extern "C" {
 char* strcpy(char* dst, const char* src);
 char* strcat(char* dst, const char* src);
-void fn_8001B56C(int value, char* out); // formats a number (main.dol)
+void FormatFullWidthNumber(int value, char* out); // formats a number (main.dol)
 void fn_80028CE0(int volume);           // the music volume
 void fn_80028DB4(int volume);           // the sound volume
 extern s8 lbl_804D6DFE;                 // the settings (main.dol)
@@ -135,10 +135,10 @@ static inline void VolumeText(char* text, const int& volume) {
     strcpy(text, volume >= 5 ? lbl_804D95BC : lbl_804D95B8);
     if (volume < 10) {
         strcat(text, lbl_804D95B8);
-        fn_8001B56C(volume, text + 4);
+        FormatFullWidthNumber(volume, text + 4);
     } else {
         strcat(text, lbl_804D95D8);
-        fn_8001B56C(volume, text + 4);
+        FormatFullWidthNumber(volume, text + 4);
     }
     strcat(text, volume <= 0x5F ? lbl_804D95C0 : lbl_804D95B8);
 }
@@ -148,22 +148,22 @@ extern "C" void fn_3_72560(MenuSwitch* menu, void* user, int index, const MenuPo
     char text[0x80];
     switch (index) {
     case 0:
-        fn_8002DF28(pos.x, pos.y, 0, lbl_3_rodata_26F08);
-        fn_8002DF28(pos.x + 0xAA, pos.y, 0, sOption0 ? lbl_804D95C4 : lbl_804D95C8);
+        PrintfFontText(pos.x, pos.y, 0, lbl_3_rodata_26F08);
+        PrintfFontText(pos.x + 0xAA, pos.y, 0, sOption0 ? lbl_804D95C4 : lbl_804D95C8);
         break;
     case 1:
-        fn_8002DF28(pos.x, pos.y, 0, lbl_3_rodata_26F0C);
-        fn_8002DF28(pos.x + 0xAA, pos.y, 0, sOption1 ? lbl_804D95D0 : lbl_804D95D4);
+        PrintfFontText(pos.x, pos.y, 0, lbl_3_rodata_26F0C);
+        PrintfFontText(pos.x + 0xAA, pos.y, 0, sOption1 ? lbl_804D95D0 : lbl_804D95D4);
         break;
     case 2:
-        fn_8002DF28(pos.x, pos.y, 0, lbl_3_rodata_26F10);
+        PrintfFontText(pos.x, pos.y, 0, lbl_3_rodata_26F10);
         VolumeText(text, sMusic);
-        fn_8002DF28(pos.x + 0xAA, pos.y, 0, text);
+        PrintfFontText(pos.x + 0xAA, pos.y, 0, text);
         break;
     case 3:
-        fn_8002DF28(pos.x, pos.y, 0, lbl_3_rodata_26F14);
+        PrintfFontText(pos.x, pos.y, 0, lbl_3_rodata_26F14);
         VolumeText(text, sSound);
-        fn_8002DF28(pos.x + 0xAA, pos.y, 0, text);
+        PrintfFontText(pos.x + 0xAA, pos.y, 0, text);
         break;
 #ifndef MODULE_ALONE
     case 4:

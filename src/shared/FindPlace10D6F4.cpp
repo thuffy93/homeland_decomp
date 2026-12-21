@@ -8,8 +8,8 @@
 #include "game/ScriptBuiltinCallees.h"
 
 extern "C" {
-void fn_80008E84(Vec3* out, const Vec2* in);
-Vec2* fn_80008738(Vec2* out, const Vec3* in);
+void Vec2ToXZ(Vec3* out, const Vec2* in);
+Vec2* Vec3ToVec2XZ(Vec2* out, const Vec3* in);
 }
 
 struct PlaceObject {
@@ -92,17 +92,17 @@ void FindPlace(Vec2* out, Camera* area, const Vec2* pos, PlaceObject* obj, u8 st
 
 u8 CanPlace(Camera* area, const Vec2* spot, const Vec2* from, PlaceObject* obj, s8 checkObjects) {
     Vec3 at;
-    fn_80008E84(&at, spot);
+    Vec2ToXZ(&at, spot);
     s16 cell = -1;
     if (!SBC_14310(area->GetField(), &at, &cell, 4, obj->mRadius)) {
         return 0;
     }
     ObjectRange range;
     Vec3 start;
-    fn_80008E84(&start, from);
+    Vec2ToXZ(&start, from);
     if (Differs(at, start)) {
         Vec2 ground;
-        if (area->GetField()->IsBlocked(fn_80008738(&ground, &at), from)) {
+        if (area->GetField()->IsBlocked(Vec3ToVec2XZ(&ground, &at), from)) {
             return 0;
         }
     }

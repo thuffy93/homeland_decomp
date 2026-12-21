@@ -142,7 +142,7 @@ extern "C" {
 u8 fn_80006E08(void);
 void fn_80029A78(int screen, int a, int b, int c, int d, int e);
 void fn_80029D18(int a);
-void fn_8001B56C(int value, char* out);
+void FormatFullWidthNumber(int value, char* out);
 int sprintf(char* out, const char* fmt, ...);
 u32 strlen(const char* s);
 char* strcpy(char* dst, const char* src);
@@ -563,7 +563,7 @@ void AskYesNo(MenuStack* stack) {
     offset.x = 0x78;
     offset.y = 0x8C;
     char cost[0x64];
-    fn_8001B56C(MiracleCost(sMiracle), cost);
+    FormatFullWidthNumber(MiracleCost(sMiracle), cost);
     sprintf(sQuestion, lbl_4_rodata_263A8, MiracleName(sMiracle), cost);
     if (strlen(sQuestion) >= 0x64) {
         HANG();

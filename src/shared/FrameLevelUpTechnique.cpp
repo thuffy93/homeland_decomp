@@ -3,7 +3,7 @@
 // while the list is empty.
 #include "game/RelMenu.h"
 
-extern "C" int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
+extern "C" int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 const char* AbioName(int id); // a technique's name (CAbio.cpp), placeholder
 
 class FrameLevelUpTechniqueStrategy : public MenuStrategy {
@@ -35,7 +35,7 @@ public:
 void FrameLevelUpTechniqueStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const {
     if (index != -1 && index < mCount) {
         const char* name = AbioName(mTechs[index]);
-        fn_8002DF28(pos.x, pos.y, 0, name);
+        PrintfFontText(pos.x, pos.y, 0, name);
     }
 }
 

@@ -163,7 +163,7 @@ u8 SameSide(CCreature* a, CCreature* b) {
 }
 
 // Whether two creatures are on the same team.
-extern "C" u8 fn_3_8550C(CCreature* a, CCreature* b) {
+extern "C" u8 OnSameTeam(CCreature* a, CCreature* b) {
     int team = a->m4C;
     if (team != -1 && team != -2 && team == b->m4C) {
         return 1;
@@ -563,13 +563,13 @@ extern "C" void fn_3_8614C(CCreature* c) {
     fn_3_13FC4(c->GetCamera()->GetField(), &pos, c->mCells);
 }
 
-extern "C" f32 fn_3_861A4(CCreature* c) {
+extern "C" f32 CreatureBaseSpeed(CCreature* c) {
     return c->m30;
 }
 
 // The speed, halved by a condition.
 extern "C" f32 CreatureMoveSpeed(CCreature* c) {
-    f32 speed = fn_3_861A4(c);
+    f32 speed = CreatureBaseSpeed(c);
     if (((u8*)c->V4C())[2] == 2) {
         speed *= 0.5f;
     }
@@ -590,8 +590,8 @@ double asin(double x);
 double cos(double x);
 void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance); // moves pos along angle (main.dol)
 f32 Vec2Length(const Vec2* v);                              // the length (main.dol)
-Vec3* fn_80008E84(Vec3* out, const Vec2* pos);               // (x, 0, y) (main.dol)
-Vec2* fn_80008738(Vec2* out, const Vec3* in);                // (x, z) (main.dol)
+Vec3* Vec2ToXZ(Vec3* out, const Vec2* pos);               // (x, 0, y) (main.dol)
+Vec2* Vec3ToVec2XZ(Vec2* out, const Vec3* in);                // (x, z) (main.dol)
 #ifndef CREATURE_HOST
 u8 fn_3_139D4(CameraField* field, f32 radius, const Vec3* to, void* at, int flags);
 #endif
@@ -713,12 +713,12 @@ extern "C" bool fn_3_86564(CCreature* c, const Vec2* to) {
         return 0;
     }
     Vec3 at;
-    fn_80008E84(&at, &c->mPos);
+    Vec2ToXZ(&at, &c->mPos);
     if (fn_3_139D4(field, 0.0f, &at, c->mCells, 1)) {
         return 1;
     }
     Vec3 end;
-    fn_80008E84(&end, to);
+    Vec2ToXZ(&end, to);
     at = end;
     return !fn_3_139D4(field, 0.0f, &at, c->mCells, 1);
 }
@@ -734,7 +734,7 @@ extern "C" u8 FindFreeStepAngles(CCreature* c, Camera* area, const f32* angle, i
     Vec2 to = c->mPos;
     StepAlongAnglePtr(&to, angle, range);
     Vec3 to3;
-    fn_80008E84(&to3, &to);
+    Vec2ToXZ(&to3, &to);
     f32 half;
     if (c->mRadius < range) {
         half = asin(c->mRadius / 2.0f / range);
@@ -742,7 +742,7 @@ extern "C" u8 FindFreeStepAngles(CCreature* c, Camera* area, const f32* angle, i
         half = 0.17453294f;
     }
     Vec2 end;
-    if (!c->V58(area, fn_80008738(&end, &to3))) {
+    if (!c->V58(area, Vec3ToVec2XZ(&end, &to3))) {
         *outMin = -half;
         *outMax = half;
         *outDist = -1.0f;
@@ -926,7 +926,7 @@ extern "C" u8 IsCreatureNearPoint(Camera* area, const Vec2* at, f32 size);
 bool SZone::IsFreeSpot(Vec2* pos, int any, f32 size) {
     if (((Camera*)this)->GetField()) {
         Vec3 at;
-        fn_80008E84(&at, pos);
+        Vec2ToXZ(&at, pos);
         s16 cells[4];
         for (int i = 0; i < 4; i++) {
             cells[i] = -1;
@@ -1196,7 +1196,7 @@ extern "C" u8 fn_2_1F9DC(SpotSearch* search, SpotState* st, f32 size) {
 // Whether the creature can walk straight from one point to another,
 // checking along the way.
 u8 WalkTo(SCreature* creature, int area, Vec2* from, Vec2* to, int mode) {
-    f32 step = 1.5f * fn_3_861A4(creature->Base());
+    f32 step = 1.5f * CreatureBaseSpeed(creature->Base());
     f32 facing;
     f32 angle;
     fn_800087E0(&angle, from, to);
@@ -1242,7 +1242,7 @@ u8 Creature::V58(void* area_, const Vec2* to) {
     f32 radius = mRadius;
     if (((Camera*)area_)->GetField() && V5C()) {
         Vec3 at;
-        fn_80008E84(&at, to);
+        Vec2ToXZ(&at, to);
         if (!fn_3_139D4(((Camera*)area_)->GetField(), radius, &at, mCells, 4)) {
             return 0;
         }

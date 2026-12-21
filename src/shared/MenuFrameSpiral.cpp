@@ -49,7 +49,7 @@ void BeginTexQuads(int a, int b);
 void PixelRectToUV(f32* uv, int a, const void* rect); // a texture rectangle's UVs
 void DrawWindowBackScaled(int a, const void* style, int b, const void* rect, f32 t); // a window (Frame.cpp)
 int TextPixelWidth(const char* text);
-int fn_8002DF28(int x, int y, int color, const char* format, ...);
+int PrintfFontText(int x, int y, int color, const char* format, ...);
 void GXSetVtxAttrFmt(int fmt, int attr, int cnt, int type, int frac);
 void GXSetBlendMode(int type, int src, int dst, int op);
 void GXSetChanMatColor(int chan, Color color);
@@ -479,7 +479,7 @@ void MenuFrameSpiral::Draw() {
             GXSetChanMatColor(4, lbl_804D5C8C);
             lbl_804D7CDC = 0x140;
             lbl_804D7CE6 = 2;
-            fn_8002DF28((s16)(box.mX0 + 8), (s16)(box.mY0 + 8), 0, help);
+            PrintfFontText((s16)(box.mX0 + 8), (s16)(box.mY0 + 8), 0, help);
         }
     }
 }
@@ -683,7 +683,7 @@ extern "C" void fn_3_7A18(MenuFrameSpiral* f, u32 i) {
     fn_8002FFD4();
     GXSetChanMatColor(4, *(Color*)&text);
     int w = TextPixelWidth(label);
-    fn_8002DF28((int)(x - w / 2.0f), (int)(y - 0.5f * (s16)font), 0, label);
+    PrintfFontText((int)(x - w / 2.0f), (int)(y - 0.5f * (s16)font), 0, label);
 }
 
 SpiralColor MenuItemSpiral::GetColor(void* user) {

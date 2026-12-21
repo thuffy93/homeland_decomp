@@ -4,7 +4,7 @@
 #include "game/main/Pad.h"
 
 extern "C" {
-int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
+int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 void GXSetChanMatColor(int chan, TextColor color);
 long labs(long x);
 extern TextColor lbl_804D919C; // item colour
@@ -91,7 +91,7 @@ int MenuMasterTechListStrategy::Close() {
 void MenuMasterTechListStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const {
     if (index == -1) {
         SetColor((frame->mFrameFlags & 1) ? lbl_804D919C : lbl_804D91A0);
-        fn_8002DF28(pos.x, pos.y, 0, gMsgNoMasterTechniques);
+        PrintfFontText(pos.x, pos.y, 0, gMsgNoMasterTechniques);
         return;
     }
     if (frame->mFrameFlags & 1) {
@@ -100,7 +100,7 @@ void MenuMasterTechListStrategy::DrawItem(int index, const MenuPoint& pos, MenuF
         GXSetChanMatColor(4, lbl_804D91A0);
     }
     const char* name = AbioName(mIds[index]);
-    fn_8002DF28(pos.x, pos.y, 0, name);
+    PrintfFontText(pos.x, pos.y, 0, name);
 }
 
 MenuMasterTechList::MenuMasterTechList(void* user, MenuStack* stack, int count, const u8* ids, Handler onConfirm,

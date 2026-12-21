@@ -23,7 +23,7 @@ char* strcat(char* dst, const char* src);
 char* strcpy(char* dst, const char* src);
 u32 strlen(const char* s);
 int abs(int n);
-void fn_8001B56C(int value, char* out); // formats a number (main.dol)
+void FormatFullWidthNumber(int value, char* out); // formats a number (main.dol)
 extern unsigned char __ctype_map[];
 extern const char* lbl_3_data_3854[]; // the descriptions, by item ID
 }
@@ -256,7 +256,7 @@ extern "C" void ItemFormat(char* buf, u32 size, const char* format, ...) {
         }
         case 'D': {
             char number[0x20];
-            fn_8001B56C(va_arg(ap, int), number);
+            FormatFullWidthNumber(va_arg(ap, int), number);
             strcpy(buf, number);
             buf += strlen(number);
             fmt++;

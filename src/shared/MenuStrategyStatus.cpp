@@ -6,7 +6,7 @@
 #include "game/common.h"
 
 extern "C" {
-int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
+int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 int TextPixelWidth(const char* text); // text width (main.dol)
 void GXSetChanMatColor(int chan, TextColor color);
 void Setup2DColoredDepth();
@@ -63,7 +63,7 @@ void MenuStrategyStatus::DrawLabel(const char* text, const MenuPoint& pos) {
     DrawFilledRectFadeBorder(pos.x, pos.y, 0, width, 0x14, 8, &sBox);
     fn_8002FFD4();
     GXSetChanMatColor(4, lbl_804D5C88);
-    fn_8002DF28(pos.x, pos.y, 0, text);
+    PrintfFontText(pos.x, pos.y, 0, text);
 }
 
 void MenuStrategyStatus::DrawLine(const MenuPoint& pos, int width) {

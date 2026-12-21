@@ -13,8 +13,8 @@ int sprintf(char* s, const char* format, ...);
 
 int DecimalDigits(u32 n, u8* digits);
 int fn_8001B514(u32 n, char* buf);
-void fn_8001B56C(int n, char* out);
-void fn_8001B600(int n, char* buf, int size);
+void FormatFullWidthNumber(int n, char* out);
+void FormatFullWidthNumberRight(int n, char* buf, int size);
 void FormatNumberRight(u32 n, char* buf, int size);
 void fn_8001B72C(char* dst, const char* src, int size);
 void SjisStrncpy(char* dst, const char* src, int size);
@@ -63,7 +63,7 @@ extern "C" int fn_8001B514(u32 n, char* buf) {
 }
 
 // n in full-width digits.
-extern "C" void fn_8001B56C(int n, char* out) {
+extern "C" void FormatFullWidthNumber(int n, char* out) {
     u8 digits[0x20];
     if (n < 0) {
         out[0] = sMinus[0];
@@ -81,7 +81,7 @@ extern "C" void fn_8001B56C(int n, char* out) {
 }
 
 // n in full-width digits, right-aligned in size bytes (padded with spaces).
-extern "C" void fn_8001B600(int n, char* buf, int size) {
+extern "C" void FormatFullWidthNumberRight(int n, char* buf, int size) {
     buf[size] = 0;
     u32 neg = n < 0;
     if (neg) {

@@ -22,7 +22,7 @@ void Setup2DTexturedTinted(void);
 void fn_8002FAA4(int n, int texture, GXColor color);
 void EmitTexQuadS16(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z);
 void EndPrims2D(void);
-int fn_8002DFF0(s16 x, s16 y, int value); // draws a number
+int DrawFullWidthNumber(s16 x, s16 y, int value); // draws a number
 extern TextColor lbl_804D5C8C;
 // The team badges (main.dol).
 extern const TexRect lbl_800F4728, lbl_800F4738, lbl_800F4748, lbl_800F4758, lbl_800F4768;
@@ -49,7 +49,7 @@ void FrameJintoriPoint::Draw() {
     for (int team = 0, y = 0; team < 5; team++, y += 0x1A) {
         s8 points = TeamCall1175A0(team);
         DrawText(0x48, y + 8, lbl_4_rodata_263AC, lbl_804D5C8C, 0x14);
-        fn_8002DFF0(mX + 0x48, mY + 8 + y, points);
+        DrawFullWidthNumber(mX + 0x48, mY + 8 + y, points);
     }
     TexRect badges[5] = {lbl_800F4738, lbl_800F4768, lbl_800F4758, lbl_800F4748, lbl_800F4728};
     Setup2DTexturedTinted();

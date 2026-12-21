@@ -11,7 +11,7 @@
 extern "C" {
 int sprintf(char* s, const char* format, ...);
 unsigned long strlen(const char* s);
-int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
+int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 void GXSetChanMatColor(int chan, TextColor color);
 void fn_8002FFD4();
 extern TextColor lbl_804D5C8C; // value colour
@@ -89,30 +89,30 @@ void MenuStatusSub::Strategy::DrawItem(int index, const MenuPoint& pos, MenuFram
 
     int hp = mCreature->mHp;
     sprintf(buf, "\x83\x89\x83\x43\x83\x74:%3d/%3d", (s16)hp, (s16)mCreature->GetMaxHp());
-    fn_8002DF28(pos.x, pos.y, 0, buf);
+    PrintfFontText(pos.x, pos.y, 0, buf);
     int power = mCreature->mPower;
     sprintf(buf, "  \x83\x70\x83\x45:%3d/%3d", (s16)power, (s16)mCreature->GetMaxPower());
-    fn_8002DF28(pos.x, pos.y + 0x14, 0, buf);
+    PrintfFontText(pos.x, pos.y + 0x14, 0, buf);
 
     int v = mCreature->GetForce();
     sprintf(buf, "           %3d", v & 0xFF);
     ((Strategy*)this)->CompareStat(v, mCreature->GetBaseForce());
-    fn_8002DF28(pos.x, pos.y + 0x32, 0, buf);
+    PrintfFontText(pos.x, pos.y + 0x32, 0, buf);
     v = mCreature->GetAgility();
     sprintf(buf, "           %3d", v & 0xFF);
     ((Strategy*)this)->CompareStat(v, mCreature->GetBaseAgility());
-    fn_8002DF28(pos.x, pos.y + 0x46, 0, buf);
+    PrintfFontText(pos.x, pos.y + 0x46, 0, buf);
     v = mCreature->GetMind();
     sprintf(buf, "           %3d", v & 0xFF);
     ((Strategy*)this)->CompareStat(v, mCreature->GetBaseMind());
-    fn_8002DF28(pos.x, pos.y + 0x5A, 0, buf);
+    PrintfFontText(pos.x, pos.y + 0x5A, 0, buf);
 
-    fn_8002DF28(pos.x, pos.y + 0x32, 0, "   Force:");
-    fn_8002DF28(pos.x, pos.y + 0x46, 0, " Agility:");
-    fn_8002DF28(pos.x, pos.y + 0x5A, 0, "    Mind:");
+    PrintfFontText(pos.x, pos.y + 0x32, 0, "   Force:");
+    PrintfFontText(pos.x, pos.y + 0x46, 0, " Agility:");
+    PrintfFontText(pos.x, pos.y + 0x5A, 0, "    Mind:");
 
     sprintf(buf, "  Attack:\0\0\0" "3d", (s16)mCreature->GetAttack(1));
-    fn_8002DF28(pos.x, pos.y + 0x6E, 0, buf);
+    PrintfFontText(pos.x, pos.y + 0x6E, 0, buf);
     sprintf(buf, "   Defense:", (s16)mCreature->GetDefense());
-    fn_8002DF28(pos.x, pos.y + 0x82, 0, buf);
+    PrintfFontText(pos.x, pos.y + 0x82, 0, buf);
 }

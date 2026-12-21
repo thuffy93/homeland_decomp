@@ -42,7 +42,7 @@ extern "C" {
 int CountPlayers();               // (CMyPlayer.cpp)
 extern "C" {
 u8 fn_3_139D4(CameraField* field, f32 radius, const Vec3* to, void* at, int flags); // whether the ground is free
-void fn_80008E84(Vec3* out, const Vec2* in); // (x, 0, y) (main.dol)
+void Vec2ToXZ(Vec3* out, const Vec2* in); // (x, 0, y) (main.dol)
 }
 extern "C" const char* const lbl_3_rodata_26978; // the warning text (placeholder)
 extern "C" const char* const lbl_3_rodata_26910; // the text shown when the player is freed (placeholder)
@@ -281,7 +281,7 @@ u8 CPlayer::V58(void* camera_, const Vec2* to) {
     f32 radius = mRadius;
     if (((Camera*)camera_)->GetField() && V5C()) {
         Vec3 at;
-        fn_80008E84(&at, to);
+        Vec2ToXZ(&at, to);
         if (!fn_3_139D4(((Camera*)camera_)->GetField(), radius, &at, mCells, 0x20)) {
             return 0;
         }

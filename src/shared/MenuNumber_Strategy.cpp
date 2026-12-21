@@ -18,7 +18,7 @@ int sprintf(char* s, const char* format, ...);
 void Setup2DColoredDepth();
 void fn_8002FFD4();
 void DrawFilledRect(s16 x, s16 y, int z, u16 w, u16 h, const TextColor* color);
-int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
+int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 void GXSetChanMatColor(int chan, TextColor color);
 double pow(double x, double y);
 extern s16 lbl_804D7CDC;
@@ -120,7 +120,7 @@ void MenuNumber::Strategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* 
         text[0] = ' ';
     }
     sprintf(text + 1, "%*d", mInput.mCount, n % (u32)pow(10.0, (int)mInput.mCount));
-    fn_8002DF28(pos.x, pos.y, 0, text);
+    PrintfFontText(pos.x, pos.y, 0, text);
 }
 
 int MenuNumber::Strategy::Close() {

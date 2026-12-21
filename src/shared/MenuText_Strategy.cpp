@@ -5,7 +5,7 @@
 #include "game/main/Pad.h"
 
 extern "C" {
-int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
+int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 int TextPixelWidth(const char* text); // text width (main.dol)
 int TextLineCount(const char* text); // text line count (main.dol)
 extern s16 lbl_804D7CDC;           // text layout (main.dol), placeholder
@@ -32,7 +32,7 @@ MenuText::Strategy::Strategy(MenuText* menu, void* user, Callback callback, s16 
 }
 
 void MenuText::Strategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const {
-    fn_8002DF28(pos.x, pos.y, 0, mMenu->mText);
+    PrintfFontText(pos.x, pos.y, 0, mMenu->mText);
 }
 
 int MenuText::Strategy::Input(int sel, PlayerPad* pad) {

@@ -102,7 +102,7 @@ void PhenomenonCondition::Apply(PhenomenonResult* out) {
     switch (mA) {
     case 0:
         CheckKind(mKind10);
-        if (!fn_8001A790(&lbl_801ACAA4, Chance(2))) {
+        if (!RandomChanceF32(&lbl_801ACAA4, Chance(2))) {
             if (mKind10 == 3) {
                 mKind10 = 0;
                 Apply(out);
@@ -282,7 +282,7 @@ bool PhenomenonCondition::Roll() {
     default:
         HANG();
     }
-    return fn_8001A790(&lbl_801ACAA4, chance);
+    return RandomChanceF32(&lbl_801ACAA4, chance);
 }
 
 u8 PhenomenonCondition::ClearAll() {

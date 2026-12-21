@@ -79,7 +79,7 @@ void DestroyInstance(TFHModelSubstance* model); // frees a model
 void DestroyAnimGroup(void* anim);               // frees an animation
 void fn_80036DA8(u32 key);
 void FreeTexture2D(int texture);
-void fn_80008E84(Vec3* out, const Vec2* in); // (x, 0, y) from a Vec2
+void Vec2ToXZ(Vec3* out, const Vec2* in); // (x, 0, y) from a Vec2
 }
 
 // The following camera's model release (unk_0172C4.cpp).
@@ -598,7 +598,7 @@ f32 FindGround(const Vec3* pos, u16 count, const Vec3* verts, const u16* tris, s
 // The ground attribute under a point (0x11: no ground).
 u8 FieldCellAttr(CameraField* field, const Vec2* pos, s16* cache) {
     Vec3 p;
-    fn_80008E84(&p, pos);
+    Vec2ToXZ(&p, pos);
     int cell = 0;
     FieldGround(field, &p, cache, &cell);
     if (cache[0] == -1) {
@@ -1946,7 +1946,7 @@ u8 CameraField::IsBlocked(const Vec2* from, const Vec2* to) {
 
 void RandomPointInTriangle(Vec2* out, const Vec2* a, const Vec2* b, const Vec2* c);
 extern "C" f32 RandomTowardOne(Random* r); // 0..1
-extern "C" f32 fn_8001AA98(Random* r, f32 lo, f32 hi);
+extern "C" f32 RandomRangeF32(Random* r, f32 lo, f32 hi);
 extern "C" u16 RandomRangeU16(Random* r, u16 lo, u16 hi);
 
 // Twice the signed area of a triangle (x/y plane).
@@ -1978,7 +1978,7 @@ void RouteAreaRandomPoint(RouteArea* a, Vec2* out) {
             total += weights[i];
         }
     }
-    f32 r = fn_8001AA98(&lbl_801ACAA4, 0.0f, total);
+    f32 r = RandomRangeF32(&lbl_801ACAA4, 0.0f, total);
     int i;
     for (i = 0; i < n; i++) {
         r -= weights[i];
@@ -2005,7 +2005,7 @@ void RouteAreaRandomPoint(RouteArea* a, Vec2* out) {
 void RouteSpotRandomPoint(Vec3* spot, Vec2* out) {
     f32 a, r, s, c;
     r = spot->z * RandomTowardOne(&lbl_801ACAA4);
-    a = fn_8001AA98(&lbl_801ACAA4, 0.0f, 6.2831855f);
+    a = RandomRangeF32(&lbl_801ACAA4, 0.0f, 6.2831855f);
     s = sin(a);
     out->x = spot->x + r * s;
     c = cos(a);
@@ -2023,8 +2023,8 @@ u8 RouteRandomPoint(CameraField* f, u16 node, Vec2* out) {
         return 1;
     }
     case 1:
-        out->x = fn_8001AA98(&lbl_801ACAA4, f->mRoute.mMarkers[i].m00, f->mRoute.mMarkers[i].m08);
-        out->y = fn_8001AA98(&lbl_801ACAA4, f->mRoute.mMarkers[i].m04, f->mRoute.mMarkers[i].m0C);
+        out->x = RandomRangeF32(&lbl_801ACAA4, f->mRoute.mMarkers[i].m00, f->mRoute.mMarkers[i].m08);
+        out->y = RandomRangeF32(&lbl_801ACAA4, f->mRoute.mMarkers[i].m04, f->mRoute.mMarkers[i].m0C);
         return 1;
     case 2:
         RouteAreaRandomPoint(&f->mRoute.mAreas[i], out);

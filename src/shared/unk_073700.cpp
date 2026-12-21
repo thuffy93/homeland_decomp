@@ -38,7 +38,7 @@ char* strcpy(char* dst, const char* src);
 char* strncpy(char* dst, const char* src, unsigned long n);
 unsigned long strlen(const char* s);
 int sprintf(char* out, const char* format, ...);
-void fn_8001B56C(int value, char* out);
+void FormatFullWidthNumber(int value, char* out);
 void SetScreenProjection();
 void Setup2DColoredDepth();
 void Setup2DTexturedTinted();
@@ -213,7 +213,7 @@ void FloatText::ShowNumber(int value, int kind) {
     }
     unk90 = 8;
     char number[0xC];
-    fn_8001B56C(value, number);
+    FormatFullWidthNumber(value, number);
     char text[0x40];
     sprintf(text, lbl_3_rodata_268C8, number);
     ShowIn(this, text, lbl_3_rodata_367D0);

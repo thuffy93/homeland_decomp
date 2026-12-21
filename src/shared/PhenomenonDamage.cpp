@@ -69,8 +69,8 @@ void PhenomenonDamage::Apply(PhenomenonResult* out) {
         if (mDamageFlags & 2) {
             evade = 0;
         }
-        if (!fn_8001A740(&lbl_801ACAA4, evade)) {
-            if (fn_8001A740(&lbl_801ACAA4, mCritical)) {
+        if (!RandomPercent(&lbl_801ACAA4, evade)) {
+            if (RandomPercent(&lbl_801ACAA4, mCritical)) {
                 critical = 1;
             }
         } else {

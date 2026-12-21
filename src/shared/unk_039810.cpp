@@ -20,7 +20,7 @@ static const u32 sRodataHead6[2] = {6, 0};
 
 extern "C" {
 void* fn_8001983C(void* table, u16 id); // the object with an ID (main.dol)
-Vec2* fn_80008738(Vec2* out, const void* in);           // (x, z) of a Vec3
+Vec2* Vec3ToVec2XZ(Vec2* out, const void* in);           // (x, z) of a Vec3
 f32 Vec2Distance(const Vec2* a, const Vec2* b);          // the distance between two points
 void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance); // move along an angle
 f32 Distance__5AngleCFRC5Angle(const f32* a, const f32* b);
@@ -209,7 +209,7 @@ extern "C" void fn_3_39D74(PlayerHud* hud, HudCandidate* best) {
     for (u32 i = 0; i < count; i++) {
         ZonePlace* p = GetPlace(i);
         Vec2 at;
-        fn_80008738(&at, p);
+        Vec3ToVec2XZ(&at, p);
         f32 radius = hud->mOwner->mRadius;
         f32 d = Vec2Distance(&pos, &at) - radius;
         if (d < p->mRadius) {

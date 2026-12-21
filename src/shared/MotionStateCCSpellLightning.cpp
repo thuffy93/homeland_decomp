@@ -10,7 +10,7 @@
 #include "game/Effect.h"
 
 void PlaySoundAt(int sound, const Vec3& pos, int volume, int delay); // placeholder name
-extern "C" void fn_80008E84(Vec3* out, const Vec2* v); // (x, 0, y) (main.dol)
+extern "C" void Vec2ToXZ(Vec3* out, const Vec2* v); // (x, 0, y) (main.dol)
 
 struct Angle {
     f32 value;
@@ -80,7 +80,7 @@ void MotionStateCCSpellLightning::Enter(CCreature* owner) {
         bolt.unk6 = spec.unk6;
         bolt.mVariant = spec.mVariant;
         Vec3 pos;
-        fn_80008E84(&pos, &owner->mPos);
+        Vec2ToXZ(&pos, &owner->mPos);
         pos.y = owner->GroundHeight() + owner->CenterHeight();
         f32 radius = owner->mRadius;
         Vec2 dir = ((const Angle*)&owner->mFacing)->ToVec2();
@@ -88,7 +88,7 @@ void MotionStateCCSpellLightning::Enter(CCreature* owner) {
         offset.y = dir.y * radius;
         offset.x = dir.x * radius;
         Vec3 v;
-        fn_80008E84(&v, &offset);
+        Vec2ToXZ(&v, &offset);
         pos.x += v.x;
         pos.y += v.y;
         pos.z += v.z;

@@ -6,7 +6,7 @@
 #include "game/NetMsg.h"
 
 extern "C" {
-int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
+int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 void GXSetChanMatColor(int chan, TextColor color);
 extern TextColor lbl_804D919C; // item colour
 extern TextColor lbl_804D91A0; // greyed-out item colour
@@ -123,7 +123,7 @@ static inline void SetColor(const TextColor& color) {
 void MenuItemKeeperValuablesStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const {
     if (index < 0) {
         SetColor((frame->mFrameFlags & 1) ? lbl_804D919C : lbl_804D91A0);
-        fn_8002DF28(pos.x, pos.y, 0, gMsgBackpackEmpty);
+        PrintfFontText(pos.x, pos.y, 0, gMsgBackpackEmpty);
         return;
     }
     u16 id = KeptId(index);
@@ -135,7 +135,7 @@ void MenuItemKeeperValuablesStrategy::DrawItem(int index, const MenuPoint& pos, 
     } else {
         GXSetChanMatColor(4, lbl_804D91A0);
     }
-    fn_8002DF28(pos.x, pos.y, 0, gItemNames[id]);
+    PrintfFontText(pos.x, pos.y, 0, gItemNames[id]);
 }
 
 // Tells the host which valuable to take back (0: none).

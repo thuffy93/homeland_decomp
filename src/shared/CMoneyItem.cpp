@@ -2,7 +2,7 @@
 #include "game/Item.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" void fn_8001B56C(int value, char* out); // number with separators (main.dol), placeholder
+extern "C" void FormatFullWidthNumber(int value, char* out); // number with separators (main.dol), placeholder
 
 static char sName[256];
 
@@ -44,7 +44,7 @@ void CMoneyItem::Tick() {
 
 const char* CMoneyItem::GetName() {
     char number[32];
-    fn_8001B56C(mShown, number);
+    FormatFullWidthNumber(mShown, number);
     sprintf(sName, "%s: %s boru", gItemNames[mId], number);
     return sName;
 }

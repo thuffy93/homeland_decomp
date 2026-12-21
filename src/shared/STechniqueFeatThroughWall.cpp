@@ -5,8 +5,8 @@
 
 extern "C" {
 f32 Vec2Distance(const Vec2* from, const Vec2* to); // distance
-void fn_80008E84(Vec3* out, const Vec2* in);       // (x, 0, y) from a Vec2
-Vec2* fn_80008738(Vec2* out, const Vec3* in);      // (x, z) of a Vec3
+void Vec2ToXZ(Vec3* out, const Vec2* in);       // (x, 0, y) from a Vec2
+Vec2* Vec3ToVec2XZ(Vec2* out, const Vec3* in);      // (x, z) of a Vec3
 void MovePointAlongAngle(Vec3* pos, const f32* angle, f32 distance); // move along an angle
 }
 
@@ -42,7 +42,7 @@ u8 STechniqueFeatThroughWall::CanUse(SCreature* owner, int arg) {
     f32 step = speed * frames;
     CameraField* field = ((Camera*)zone)->GetField();
     Vec3 pos;
-    fn_80008E84(&pos, &owner->mPos);
+    Vec2ToXZ(&pos, &owner->mPos);
     MovePointAlongAngle(&pos, &owner->mFacing, step);
     if (FieldBlocked(field, &pos, &owner->mArea, 4, owner->Base()->mRadius)) {
         return 0;
@@ -53,7 +53,7 @@ u8 STechniqueFeatThroughWall::CanUse(SCreature* owner, int arg) {
         MovePointAlongAngle(&pos, &owner->mFacing, step);
         if (FieldBlocked(field, &pos, &area, 4, owner->Base()->mRadius)) {
             Vec2 to;
-            fn_80008738(&to, &pos);
+            Vec3ToVec2XZ(&to, &pos);
             mTo = to;
             break;
         }

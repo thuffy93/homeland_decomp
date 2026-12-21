@@ -11,7 +11,7 @@ extern "C" {
 int sprintf(char* s, const char* format, ...);
 unsigned long strlen(const char* s);
 char* strcpy(char* dst, const char* src);
-int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
+int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 void GXSetChanMatColor(int chan, TextColor color);
 int LoginVersionByte(); // the default region (main.dol)
 void fn_8001BCF4(int kind, int port, void (*onChange)(), void (*onDone)(int result), int a, char* text, int c,
@@ -240,7 +240,7 @@ void MenuWorldFilterStrategy::DrawItem(int index, const MenuPoint& pos, MenuFram
         color = kGreyColor;
     }
     GXSetChanMatColor(4, *(const TextColor*)&color);
-    fn_8002DF28(pos.x, pos.y, 0, sRowLabels[index]);
+    PrintfFontText(pos.x, pos.y, 0, sRowLabels[index]);
     const char* text = 0;
     MenuPoint p = pos;
     p.x += (frame->mFontSize - 2) * 6;
@@ -269,7 +269,7 @@ void MenuWorldFilterStrategy::DrawItem(int index, const MenuPoint& pos, MenuFram
             MenuPoint q = p;
             q.x += (frame->mFontSize - 2) * 6;
             GXSetChanMatColor(4, *(const TextColor*)&color);
-            fn_8002DF28(q.x, q.y, 0, sContains);
+            PrintfFontText(q.x, q.y, 0, sContains);
         }
         if (mEditing) {
             text = fn_8001C28C();
@@ -307,7 +307,7 @@ void MenuWorldFilterStrategy::DrawItem(int index, const MenuPoint& pos, MenuFram
     }
     if (text) {
         GXSetChanMatColor(4, *(const TextColor*)&color);
-        fn_8002DF28(p.x, p.y, 0, text);
+        PrintfFontText(p.x, p.y, 0, text);
     }
 }
 

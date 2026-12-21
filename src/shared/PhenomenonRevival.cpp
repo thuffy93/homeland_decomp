@@ -6,7 +6,7 @@
 void PhenomenonRevival::Apply(PhenomenonResult* out) {
     Phenomenon::Apply(out);
     if (mTarget->mActive49 && mTarget->AliveStateId() == 2 && !(mTarget->mFlags22 & 0x80)) {
-        if (fn_8001A740(&lbl_801ACAA4, mChance)) {
+        if (RandomPercent(&lbl_801ACAA4, mChance)) {
             mTarget->Revive(0, mPower);
             out->mSuccess = 1;
         } else {

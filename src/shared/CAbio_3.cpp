@@ -27,7 +27,7 @@ public:
 
 extern "C" {
 void fn_8002A3F8(int sound, const Vec3& pos, u8 volume, s16 a, u8 attenuate);
-void fn_8001B56C(int n, char* out); // formats a count
+void FormatFullWidthNumber(int n, char* out); // formats a count
 int sprintf(char* buf, const char* format, ...);
 void FaceAndLock(CCreature* c, const f32* angle);
 CCreature* fn_3_22EC0(CCreature* c, int which);
@@ -164,7 +164,7 @@ extern "C" void PsOn_0273(CAbio* c, const u8* msg) {
 
 extern "C" void PsOn_0274(CAbio* c, const u8* msg) {
     char count[0xC];
-    fn_8001B56C(*(const u16*)(msg + 4), count);
+    FormatFullWidthNumber(*(const u16*)(msg + 4), count);
     CCreature* user = FindCreature(*(const u16*)(msg + 2));
     char text[0x80];
     sprintf(text, lbl_3_rodata_26C2C, count);

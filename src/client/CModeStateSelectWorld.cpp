@@ -20,7 +20,7 @@ void fn_800309F4(int a);
 MenuStack* MenuStackForPlayer(int player);
 void CloseAllMenus(MenuStack* stack); // closes the menus
 void fn_8000D6F4(const char* text, int buttons, void* ctx, void (*cb)()); // a message box
-void fn_8001B56C(int value, char* out); // a number's text
+void FormatFullWidthNumber(int value, char* out); // a number's text
 void fn_8001BCF4(int kind, int port, void (*onChange)(), void (*onDone)(int result), int a, char* text, int c,
                  int d);   // start text entry
 void fn_8001BF98(int port); // end text entry
@@ -265,10 +265,10 @@ extern "C" void OnWorldListArrived(void* ctx, const WorldList* list) {
         char text[100];
         char num[100];
         if (list->mTotal > 50) {
-            fn_8001B56C(list->mTotal, num);
+            FormatFullWidthNumber(list->mTotal, num);
             sprintf(text, lbl_3_rodata_26EDC, num);
         } else {
-            fn_8001B56C(list->mCount, num);
+            FormatFullWidthNumber(list->mCount, num);
             sprintf(text, lbl_3_rodata_26ED8, num);
         }
         fn_8000D6F4(text, 3, sCurrent, fn_3_5F388);
@@ -399,17 +399,17 @@ static void DrawWorld(MenuSwitch* menu, void* user, int index, const MenuPoint& 
     }
     menu->BeginText();
     int top = y - 10;
-    fn_8002DF28(x + 10, top, 0, w->mName);
-    fn_8002DF28(x + 0x8C, top, 0, fn_3_847AC(w->mWorld));
+    PrintfFontText(x + 10, top, 0, w->mName);
+    PrintfFontText(x + 0x8C, top, 0, fn_3_847AC(w->mWorld));
     int bottom = y + 0xE;
-    fn_8002DF28(x + 0x28, bottom, 0, lbl_3_rodata_26EE4, w->mPlayers, w->mMax);
+    PrintfFontText(x + 0x28, bottom, 0, lbl_3_rodata_26EE4, w->mPlayers, w->mMax);
     int time = w->mTime;
     if (time < 0) {
-        fn_8002DF28(x + 0x8C, bottom, 0, lbl_3_rodata_26EEC, -time);
+        PrintfFontText(x + 0x8C, bottom, 0, lbl_3_rodata_26EEC, -time);
     } else {
-        fn_8002DF28(x + 0x8C, bottom, 0, lbl_3_rodata_26EF0, time / 60, time % 60);
+        PrintfFontText(x + 0x8C, bottom, 0, lbl_3_rodata_26EF0, time / 60, time % 60);
     }
-    fn_8002DF28(x + 0x118, bottom, 0, lbl_3_rodata_26EE8, w->m98);
+    PrintfFontText(x + 0x118, bottom, 0, lbl_3_rodata_26EE8, w->m98);
     static int sOffset = -0x18;
     menu->mFrame->DrawIcon((u8*)BandTableOfMax(sList.mMaxBand, w->mBand), x + 0x1DA, y + 4, x + 0x1FA, y + 0x24, 0);
     menu->mFrame->DrawIcon(!w->mPassword[0] ? lbl_800F4B38 : lbl_800F4B28, x + 0x1FA, y - 0xC, x + 0x222, y + 0x24, 0);

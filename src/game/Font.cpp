@@ -471,7 +471,7 @@ extern "C" const char* NextRomFontGlyph(const char* text, void** image, s32* x, 
 }
 
 // DEMOPrintf
-extern "C" int fn_8002DF28(s16 x, int y, s16 z, const char* format, ...) {
+extern "C" int PrintfFontText(s16 x, int y, s16 z, const char* format, ...) {
     va_list args;
     char buf[256];
 
@@ -483,7 +483,7 @@ extern "C" int fn_8002DF28(s16 x, int y, s16 z, const char* format, ...) {
 }
 
 // Draws a number in full-width digits, right-aligned at x. Returns its width.
-extern "C" int fn_8002DFF0(s16 x, int y, int value) {
+extern "C" int DrawFullWidthNumber(s16 x, int y, int value) {
     bool negative = value < 0;
     int right = (s16)(-lbl_804D7CDC / 16 + 5) + x;
     char digit[3] = "\x82\x4F";
@@ -491,11 +491,11 @@ extern "C" int fn_8002DFF0(s16 x, int y, int value) {
 
     do {
         digit[1] = value % 10 + 0x4F;
-        offset -= fn_8002DF28(offset + right, y, 0, digit);
+        offset -= PrintfFontText(offset + right, y, 0, digit);
         value /= 10;
     } while (value != 0);
     if (negative) {
-        offset -= fn_8002DF28(offset + right, y, 0, "\x81\x7C");
+        offset -= PrintfFontText(offset + right, y, 0, "\x81\x7C");
     }
     return -offset;
 }

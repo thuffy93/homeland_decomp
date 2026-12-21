@@ -6,7 +6,7 @@
 
 extern "C" {
 unsigned long strlen(const char* s);
-int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
+int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 }
 
 // The REL's view of a shortcut menu's description: the grid and which
@@ -88,7 +88,7 @@ int TMenuStrategyFix<T, M>::Close() {
 template <class T, class M>
 void TMenuStrategyFix<T, M>::DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const {
     if (index >= 0) {
-        fn_8002DF28(pos.x, pos.y, 0, mItems[index].mLabel);
+        PrintfFontText(pos.x, pos.y, 0, mItems[index].mLabel);
     }
 }
 
@@ -119,7 +119,7 @@ public:
 
 void MenuSelectPlayData::Strategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const {
     if (index >= 0) {
-        fn_8002DF28(pos.x, pos.y, 0, mItems[index].mLabel);
+        PrintfFontText(pos.x, pos.y, 0, mItems[index].mLabel);
     }
 }
 

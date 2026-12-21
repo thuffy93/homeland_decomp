@@ -7,8 +7,8 @@
 #include "game/main/Pad.h"
 
 extern "C" {
-int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
-int fn_8002DFF0(s16 x, s16 y, int value); // draw a number (main.dol)
+int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
+int DrawFullWidthNumber(s16 x, s16 y, int value); // draw a number (main.dol)
 void GXSetChanMatColor(int chan, TextColor color);
 void Setup2DTexturedTinted();
 void fn_8002FAA4(int a, int b, TextColor color);
@@ -161,7 +161,7 @@ void MenuShopSellStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* 
     lbl_804D7CE6 = 2;
     if (index < 0) {
         SetItemColor(frame);
-        fn_8002DF28(pos.x, pos.y, 0, gMsgBackpackEmpty);
+        PrintfFontText(pos.x, pos.y, 0, gMsgBackpackEmpty);
         return;
     }
     if (index == ((MenuShopSellStrategy*)this)->EndIndex()) {
@@ -174,7 +174,7 @@ void MenuShopSellStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* 
         } else {
             SetColor(lbl_804D91A0);
         }
-        fn_8002DF28(pos.x, pos.y, 0, gMsgShopSellEnd);
+        PrintfFontText(pos.x, pos.y, 0, gMsgShopSellEnd);
         return;
     }
     Item* item = ItemAt(&mBackpack->mList, index);
@@ -190,11 +190,11 @@ void MenuShopSellStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* 
         SetColor(lbl_804D5CA8);
     }
     const char* name = item->GetName();
-    int width = fn_8002DF28(pos.x, pos.y, 0, name);
+    int width = PrintfFontText(pos.x, pos.y, 0, name);
     u16 fontSize = frame->mFontSize;
     int priceWidth = 0;
     if (item->mFlags & 8) {
-        priceWidth = fn_8002DFF0(pos.x + 0xFD, pos.y, gItemKind[item->mId].mPrice);
+        priceWidth = DrawFullWidthNumber(pos.x + 0xFD, pos.y, gItemKind[item->mId].mPrice);
     }
     if (item->mState & 1) {
         s16 x = pos.x + width;

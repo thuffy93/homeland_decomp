@@ -46,7 +46,7 @@ int MenuStackForPlayer(int a);
 void fn_8000C980(void* a);
 u8 fn_4_6D3A8(int a);
 void fn_4_6D424(void);
-void fn_8001B56C(int value, char* out);
+void FormatFullWidthNumber(int value, char* out);
 int sprintf(char* out, const char* fmt, ...);
 void HostLogLine(const char* text, int a, int b, int c);
 void fn_4_EB2E8(void* clients);
@@ -172,7 +172,7 @@ u8 GodStateHandler::TickShutdown() {
             }
             char num[0x64];
             char text[0xC8];
-            fn_8001B56C(seconds, num);
+            FormatFullWidthNumber(seconds, num);
             sprintf(text, "\x82\xa0\x82\xc6 %s\x82\xd1\x82\xe5\x82\xa4\x82\xc5 \x82\xbf\x82\xe3\x82\xa4\x82\xbe\x82\xf1\x82\xb5\x82\xdc\x82\xb7\x81\x42", num, lbl_8017CCB0);
             HostLogLine(text, 0, 0, 1);
             break;

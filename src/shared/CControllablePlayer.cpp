@@ -88,7 +88,7 @@ u8 CanControlCamera(CCreature* creature);
 bool BindsMonster(CCreature* obj, const CMonster* monster);
 bool PreBindsMonster(CCreature* obj, const CMonster* monster);
 extern "C" {
-u8 fn_3_8550C(CCreature* creature, CCreature* other); // (placeholder)
+u8 OnSameTeam(CCreature* creature, CCreature* other); // (placeholder)
 void PlaySituationTune();
 void fn_3_182DC(CameraFollow* follow, f32 distance); // (placeholder)
 extern int __float_max[];
@@ -199,7 +199,7 @@ public:
 extern "C" {
 extern const char* const lbl_3_rodata_26E34; // "attack" (placeholder)
 extern const char* const lbl_3_rodata_26E38; // "defend" (placeholder)
-void fn_8001B56C(int value, char* out);      // formats a number (main.dol)
+void FormatFullWidthNumber(int value, char* out);      // formats a number (main.dol)
 double pow(double x, double y);
 int sprintf(char* buf, const char* format, ...);
 }
@@ -338,7 +338,7 @@ struct StateCCPWindMigrationApi {
 extern const char* const gMsgNoWindDestination;
 extern "C" {
 void* memcpy(void* dst, const void* src, unsigned long n);
-void fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
+void PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 extern const char* const lbl_3_rodata_269C8;
 extern const char* const lbl_3_rodata_269CC;
 extern const char* const lbl_3_rodata_269D0;
@@ -788,7 +788,7 @@ void CControllablePlayer::SeekBinder() {
     f32 bestDistance = *(f32*)__float_max;
     while (range.mCur < range.mEnd) {
         CCreature* monster = *range.mCur;
-        if (!fn_3_8550C(this, monster) && monster->mHp > 0 && monster->mWarpCount == 0 &&
+        if (!OnSameTeam(this, monster) && monster->mHp > 0 && monster->mWarpCount == 0 &&
             !BindsMonster(this, (CMonster*)monster) && !PreBindsMonster(this, (CMonster*)monster) &&
             CanReach(monster)) {
             f32 distance = ReachDistance(this, monster);
@@ -1232,7 +1232,7 @@ const char* CControllablePlayer::BmiRingAttack::GetHelp(void* user) {
     u8 level = player->mLevel;
     s16 cost = AttackCost(skill, level);
     if (cost > 0 && player->mPower >= cost) {
-        fn_8001B56C(cost, sCost);
+        FormatFullWidthNumber(cost, sCost);
         sprintf(sHelp, "\x82\xC4\x82\xC2\x82\xC8\x82\xAC\x82\xCC\x82\xBF\x82\xA9\x82\xE7\x82\xC5 "
                        "\x82\xC2\x82\xE6\x82\xA2\x82\xB1\x82\xA4\x82\xB0\x82\xAB\x81\x46 %s\x83\x70\x83\x45",
                 sCost);
@@ -2076,21 +2076,21 @@ extern "C" CControllablePlayer* ToControllablePlayer(CCreature* creature) {
 
 
 inline void CControllablePlayer::BindMenuItemEscape::Draw(const MenuPoint& pos, MenuFrame* frame) {
-    fn_8002DF28(pos.x, pos.y, 0, mLabel);
+    PrintfFontText(pos.x, pos.y, 0, mLabel);
 }
 
 inline void CControllablePlayer::BindMenuItemDefense::Draw(const MenuPoint& pos, MenuFrame* frame) {
-    fn_8002DF28(pos.x, pos.y, 0, lbl_3_rodata_26E38);
+    PrintfFontText(pos.x, pos.y, 0, lbl_3_rodata_26E38);
 }
 
 inline void CControllablePlayer::BindMenuItemAttack::Draw(const MenuPoint& pos, MenuFrame* frame) {
-    fn_8002DF28(pos.x, pos.y, 0, lbl_3_rodata_26E34);
+    PrintfFontText(pos.x, pos.y, 0, lbl_3_rodata_26E34);
 }
 
 inline void CControllablePlayer::ActionMenuItemTechnique::Draw(const MenuPoint& pos, MenuFrame* frame) {
-    fn_8002DF28(pos.x, pos.y, 0, lbl_3_rodata_26E04);
+    PrintfFontText(pos.x, pos.y, 0, lbl_3_rodata_26E04);
 }
 
 inline void CControllablePlayer::ActionMenuItemStatus::Draw(const MenuPoint& pos, MenuFrame* frame) {
-    fn_8002DF28(pos.x, pos.y, 0, lbl_3_rodata_26DF8);
+    PrintfFontText(pos.x, pos.y, 0, lbl_3_rodata_26DF8);
 }

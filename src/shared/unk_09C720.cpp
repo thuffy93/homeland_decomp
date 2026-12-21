@@ -19,11 +19,11 @@
 struct Particle; // unk_09D08C
 
 extern "C" {
-f32 fn_8001AA98(void* rng, f32 min, f32 max); // a random value
+f32 RandomRangeF32(void* rng, f32 min, f32 max); // a random value
 extern u8 lbl_801ACAA4[];                     // the random generator
 void fn_80018378(void* p);                    // frees a block
-Vec2* fn_80008738(Vec2* out, const Vec3* in); // (x, z) of a Vec3
-Vec3* fn_80008E84(Vec3* out, const Vec2* in); // a Vec3 from (x, z)
+Vec2* Vec3ToVec2XZ(Vec2* out, const Vec3* in); // (x, z) of a Vec3
+Vec3* Vec2ToXZ(Vec3* out, const Vec2* in); // a Vec3 from (x, z)
 // The camera (its target at +0x134/+0x13C).
 extern u8 gCamera[];
 }
@@ -109,11 +109,11 @@ struct Particle {
 };
 
 extern "C" {
-void* fn_3_9D0D0(u32 size);                                         // its new
-Particle* fn_3_9D144(Particle* p, const f32* pos, const ParticleSettings* settings);
-Particle* fn_3_9D33C(Particle* p, s16 del);                         // its destructor
-void fn_3_9D3B8(Particle* p);                                       // a frame
-void fn_3_9D5EC(Particle* p, u8 on);                                // shown
+void* ParticleAlloc(u32 size);                                         // its new
+Particle* InitParticle(Particle* p, const f32* pos, const ParticleSettings* settings);
+Particle* DestroyParticle(Particle* p, s16 del);                         // its destructor
+void UpdateParticle(Particle* p);                                       // a frame
+void SetParticleShown(Particle* p, u8 on);                                // shown
 void fn_3_9CB84(TriList* list, const FieldMesh* mesh, const f32* min, const f32* max);
 void fn_3_9CCC0(f32* pos, const FieldMesh* mesh, const TriList* list);
 u8 fn_3_9CF40();
@@ -131,7 +131,7 @@ void fn_3_9C794() {
     if (sParticles.mFlags & CellArray::FLAG_INIT) {
         CellArrayIterator3 it(&sParticles);
         while (!it.IsEnd()) {
-            fn_3_9D33C((Particle*)it.Get(), 1);
+            DestroyParticle((Particle*)it.Get(), 1);
             it.Next();
         }
         sParticles.Release();
@@ -167,16 +167,16 @@ void fn_3_9C834() {
                 }
                 f32 pos[3];
                 fn_3_9CCC0(pos, sMesh, &list);
-                Particle* p = (Particle*)fn_3_9D0D0(0x1C);
+                Particle* p = (Particle*)ParticleAlloc(0x1C);
                 if (p) {
-                    p = fn_3_9D144(p, pos, &sSettings);
+                    p = InitParticle(p, pos, &sSettings);
                 }
                 if (!p) {
                     sDue = 0.0f;
                     break;
                 }
                 if (!p->mAlive) {
-                    fn_3_9D33C(p, 1);
+                    DestroyParticle(p, 1);
                     sDue = 0.0f;
                     break;
                 }
@@ -184,7 +184,7 @@ void fn_3_9C834() {
         }
         CellArrayIterator3 it(&sParticles);
         while (!it.IsEnd()) {
-            fn_3_9D3B8((Particle*)it.Get());
+            UpdateParticle((Particle*)it.Get());
             it.Next();
         }
     }
@@ -213,7 +213,7 @@ void fn_3_9CAEC(u8 on) {
         sShown = on;
         CellArray::Iterator it(&sParticles);
         while (!it.IsEnd()) {
-            fn_3_9D5EC((Particle*)it.Get(), sShown != 0);
+            SetParticleShown((Particle*)it.Get(), sShown != 0);
             it.Next();
         }
     }
@@ -265,8 +265,8 @@ static inline void RandomIn(Vec2* out, FieldVert a, FieldVert b, FieldVert c) {
     Vec2 xc;
     Vec2 xb;
     Vec2 xa;
-    RandomPointInTriangle(out, fn_80008738(&xa, (const Vec3*)&a), fn_80008738(&xb, (const Vec3*)&b),
-                          fn_80008738(&xc, (const Vec3*)&c));
+    RandomPointInTriangle(out, Vec3ToVec2XZ(&xa, (const Vec3*)&a), Vec3ToVec2XZ(&xb, (const Vec3*)&b),
+                          Vec3ToVec2XZ(&xc, (const Vec3*)&c));
 }
 
 // The height of a triangle's plane at a point, its corners taken by value.
@@ -276,7 +276,7 @@ static inline f32 HeightIn(const Vec3* pos, FieldVert a, FieldVert b, FieldVert 
 
 // A random point on the listed triangles, weighted by their area.
 void fn_3_9CCC0(f32* pos, const FieldMesh* mesh, const TriList* list) {
-    f32 r = fn_8001AA98(lbl_801ACAA4, 0.0f, list->mArea);
+    f32 r = RandomRangeF32(lbl_801ACAA4, 0.0f, list->mArea);
     const FieldTri* tri;
     u32 i;
     for (i = 0; i < list->mCount; i++) {
@@ -297,7 +297,7 @@ void fn_3_9CCC0(f32* pos, const FieldMesh* mesh, const TriList* list) {
     // The ground point as a Vec3 goes to an unnamed temporary: its slot sits
     // between the two calls' corner copies, where a named local would sit
     // above them all.
-    pos[1] = HeightIn(fn_80008E84(&Vec3(), &point), mesh->mVerts[tri->mVerts[0]], mesh->mVerts[tri->mVerts[1]],
+    pos[1] = HeightIn(Vec2ToXZ(&Vec3(), &point), mesh->mVerts[tri->mVerts[0]], mesh->mVerts[tri->mVerts[1]],
                       mesh->mVerts[tri->mVerts[2]]);
 }
 

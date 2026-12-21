@@ -1,6 +1,6 @@
 // main.dol 0x8001A608-0x8001AD78: a Tausworthe ("taus88") random number
 // generator and its range helpers, with the game's generator (lbl_801ACAA4,
-// seeded from the clock at startup). The RELs call fn_8001A740,
+// seeded from the clock at startup). The RELs call RandomPercent,
 // fn_8001A938 and RandomRangeU32 by address; other names are guesses.
 
 extern "C" double __frsqrte(double);
@@ -19,8 +19,8 @@ void SeedRandom(Random* r, u32 seed);
 void SeedRandomFromTime(Random* r);
 u16 RandomU16(Random* r);
 u32 RandomU32(Random* r);
-bool fn_8001A740(Random* r, int percent);
-bool fn_8001A790(Random* r, f32 chance);
+bool RandomPercent(Random* r, int percent);
+bool RandomChanceF32(Random* r, f32 chance);
 s8 RandomRangeS8(Random* r, s8 lo, s8 hi);
 u8 RandomRangeU8(Random* r, u8 lo, u8 hi);
 s16 RandomRangeS16(Random* r, s16 lo, s16 hi);
@@ -28,7 +28,7 @@ u16 RandomRangeU16(Random* r, u16 lo, u16 hi);
 int fn_8001A938(Random* r, int lo, int hi);
 u32 RandomRangeU32(Random* r, u32 lo, u32 hi);
 f32 RandomRangeFrac(Random* r, int lo, int hi);
-f32 fn_8001AA98(Random* r, f32 lo, f32 hi);
+f32 RandomRangeF32(Random* r, f32 lo, f32 hi);
 int RandomSpreadInt(Random* r, int range);
 f32 RandomSpreadF32(Random* r, f32 range);
 int RandomRangeOrMiddle(Random* r, int lo, int hi, u8 middle);
@@ -88,12 +88,12 @@ extern "C" u32 RandomU32(Random* r) {
 }
 
 // True with the given chance in percent.
-extern "C" bool fn_8001A740(Random* r, int percent) {
+extern "C" bool RandomPercent(Random* r, int percent) {
     return (int)(RandomU32(r) % 100) < percent;
 }
 
-extern "C" bool fn_8001A790(Random* r, f32 chance) {
-    return chance > fn_8001AA98(r, 0.0f, 1.0f);
+extern "C" bool RandomChanceF32(Random* r, f32 chance) {
+    return chance > RandomRangeF32(r, 0.0f, 1.0f);
 }
 
 // Uniform in [lo, hi].
@@ -129,7 +129,7 @@ extern "C" f32 RandomRangeFrac(Random* r, int lo, int hi) {
 }
 
 // Uniform in [lo, hi).
-extern "C" f32 fn_8001AA98(Random* r, f32 lo, f32 hi) {
+extern "C" f32 RandomRangeF32(Random* r, f32 lo, f32 hi) {
     return lo + (hi - lo) * RandomU32(r) / 4294967296.0f;
 }
 
@@ -146,7 +146,7 @@ extern "C" f32 RandomSpreadF32(Random* r, f32 range) {
         while (true) {
         }
     }
-    return fn_8001AA98(r, -range, range);
+    return RandomRangeF32(r, -range, range);
 }
 
 extern "C" int RandomRangeOrMiddle(Random* r, int lo, int hi, u8 middle) {

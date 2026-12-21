@@ -25,8 +25,8 @@ double cos(double x);
 ModelSkeleton* CreateModuleInstance(u32 id, void* buffer, int size, int align); // loads a model (main.dol)
 int AddToDrawList(ModelSkeleton* model);
 void DestroyInstance(ModelSkeleton* model); // frees a model
-f32 fn_8001AA98(void* random, f32 lo, f32 hi); // a random number (main.dol)
-Vec2* fn_80008738(Vec2* out, const Vec3* in); // (x, z) (main.dol)
+f32 RandomRangeF32(void* random, f32 lo, f32 hi); // a random number (main.dol)
+Vec2* Vec3ToVec2XZ(Vec2* out, const Vec3* in); // (x, z) (main.dol)
 f32 Vec2Distance(const Vec2* a, const Vec2* b);
 int GetInputMode__19CControllablePlayerFv(CCreature* player);
 extern void* gTFHCamera;   // the camera node in use (main.dol)
@@ -209,9 +209,9 @@ extern "C" void fn_3_176C0(CameraFollow* f) {
     f32 sz;
     if (f->mShaking) {
         f32 s = f->mShake;
-        sx = fn_8001AA98(lbl_801ACAA4, -s, s);
-        sy = fn_8001AA98(lbl_801ACAA4, -s, s);
-        sz = fn_8001AA98(lbl_801ACAA4, -s, s);
+        sx = RandomRangeF32(lbl_801ACAA4, -s, s);
+        sy = RandomRangeF32(lbl_801ACAA4, -s, s);
+        sz = RandomRangeF32(lbl_801ACAA4, -s, s);
     } else {
         sz = 0.0f;
         sy = sz;
@@ -369,7 +369,7 @@ extern "C" void SetFixedView(CameraFollow* f, f32 fov, const Vec3* eye, const Ve
 #ifndef MODULE_SERVER
 u8 CameraFollow::ShakeAt(const Vec2* pos, f32 radius) {
     Vec2 at;
-    fn_80008738(&at, &mCur.mTarget);
+    Vec3ToVec2XZ(&at, &mCur.mTarget);
     return Vec2Distance(&at, pos) > radius;
 }
 #endif

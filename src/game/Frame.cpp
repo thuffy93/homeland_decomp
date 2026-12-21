@@ -19,7 +19,7 @@ int TextPixelWidth(const char* text); // width
 int FullWidthCharsWidth(int cols);         // width of cols characters
 int TextLinesHeight(int lines);        // height of lines lines
 int TextPixelHeight(const char* text); // height
-void fn_8002DF28(s16 x, s16 y, s16 z, const char* format, ...);
+void PrintfFontText(s16 x, s16 y, s16 z, const char* format, ...);
 extern s16 lbl_804D7CDC;
 extern s16 lbl_804D7CE6;
 // Window and icon textures (Font.cpp's .rodata).
@@ -138,7 +138,7 @@ extern "C" void fn_8000ABFC(int x, int y, int z, const char* text, TextColor col
     fn_8002FFD4();
     GXSetChanMatColor(4, color);
     SetFontSize(size);
-    fn_8002DF28(x, y, z, text);
+    PrintfFontText(x, y, z, text);
 }
 
 // Draws text centered across the window.

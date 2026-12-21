@@ -11,13 +11,12 @@
 #include "game/HostMsg.h"
 
 #ifdef MODULE_ALONE
-#define fn_4_E486C fn_2_1E508
 #endif
 
 extern "C" {
 void* memcpy(void* dst, const void* src, u32 n);
 void fn_8001B72C(char* dst, const char* src, int size); // a bounded copy (main.dol)
-f32 fn_4_E486C(SCreature* c);                            // its speed (Creature_2.cpp)
+f32 CreatureBaseSpeed(SCreature* c);                            // its speed (Creature_2.cpp)
 }
 extern const char* gCitizenNames[0x26C];
 f32 GetDirAngle(s8 dir);
@@ -124,7 +123,7 @@ void SCitizen::V90(int noWarp) {
     d = m161;
     lookWord = look;
     kind = unk2;
-    speed = fn_4_E486C(this);
+    speed = CreatureBaseSpeed(this);
     Facing facing = *(const Facing*)&mFacing;
     f32 x = mPos.x;
     u16 id = mId;

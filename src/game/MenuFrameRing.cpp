@@ -5,7 +5,7 @@
 // their item directly. Names are placeholders.
 // NONMATCHING: Input (98.5%) and DrawRingItem (99.4%).
 // - Types in Menu.h: the original tests MenuItemRing::IsEnabled's result as a
-//   byte (clrlwi.), and passes fn_8002DF28 int coordinates (no extsh). With
+//   byte (clrlwi.), and passes PrintfFontText int coordinates (no extsh). With
 //   those Input is 98.7% and DrawRingItem 99.8%.
 // - Input: the rest is which registers this and the result of the choice
 //   get. Making the mCallback call in an inline of its own gives 100% with
@@ -411,7 +411,7 @@ void MenuFrameRing::Draw() {
             GXSetChanMatColor(4, text);
             lbl_804D7CDC = 0x140;
             lbl_804D7CE6 = 2;
-            fn_8002DF28(rect[0] + 8, rect[1] + 8, 0, help);
+            PrintfFontText(rect[0] + 8, rect[1] + 8, 0, help);
         }
     }
     u32 len = strlen(mText);
@@ -450,7 +450,7 @@ void MenuFrameRing::Draw() {
             GXSetChanMatColor(4, text);
             lbl_804D7CDC = 0x140;
             lbl_804D7CE6 = 2;
-            fn_8002DF28(rect[0] + 8, rect[1] + 8, 0, mText);
+            PrintfFontText(rect[0] + 8, rect[1] + 8, 0, mText);
         }
     }
 }
@@ -593,7 +593,7 @@ extern "C" void DrawRingItem(MenuFrameRing* frame, u32 index) {
     lbl_804D7CE6 = 2;
     GXSetChanMatColor(4, text);
     int w = TextPixelWidth(label);
-    fn_8002DF28((int)(x - w / 2.0f), (int)(y - 0.5f * size), 0, label);
+    PrintfFontText((int)(x - w / 2.0f), (int)(y - 0.5f * size), 0, label);
 }
 
 // How many slots apart two items are around the ring.

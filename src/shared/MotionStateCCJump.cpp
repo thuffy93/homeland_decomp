@@ -5,8 +5,8 @@
 #include "game/Camera.h"
 
 extern "C" double __frsqrte(double);
-extern "C" void fn_80008E84(Vec3* out, const Vec2* in);  // (x, 0, y) from a Vec2
-extern "C" Vec2* fn_80008738(Vec2* out, const Vec3* in); // (x, z) of a Vec3
+extern "C" void Vec2ToXZ(Vec3* out, const Vec2* in);  // (x, 0, y) from a Vec2
+extern "C" Vec2* Vec3ToVec2XZ(Vec2* out, const Vec3* in); // (x, z) of a Vec3
 f32 GroundYAt(const Vec2* pos);                          // fn_3_21318 (placeholder)
 
 // Unreferenced in this unit; kept as in the original.
@@ -49,7 +49,7 @@ public:
 MotionStateCCJump::MotionStateCCJump(f32 height, s16 frames, const Vec2& to) {
     mPeak = height;
     mFrames = frames;
-    fn_80008E84(&mTo, &to);
+    Vec2ToXZ(&mTo, &to);
     if (mFrames <= 0) {
         HANG();
     }
@@ -73,7 +73,7 @@ void MotionStateCCJump::Enter(CCreature* owner) {
         f32 z = to.z;
         f32 height = follow->mHeight;
         Vec2 xz;
-        f32 y = GroundYAt(fn_80008738(&xz, &to));
+        f32 y = GroundYAt(Vec3ToVec2XZ(&xz, &to));
         y += height;
         Vec3 focus(to.x, y, z);
         follow->MoveTo(&focus, mFrames - 1, -1);
@@ -93,7 +93,7 @@ void MotionStateCCJump::Update(CCreature* owner) {
         next.y += mVy + 0.5f * mGravity;
         mVy = mVy + mGravity;
         Vec2 xz;
-        fn_80008738(&xz, &next);
+        Vec3ToVec2XZ(&xz, &next);
         owner->mPos.x = xz.x;
         owner->mPos.y = xz.y;
         owner->mHeight = next.y - owner->GroundY();
@@ -104,7 +104,7 @@ void MotionStateCCJump::Update(CCreature* owner) {
 
 void MotionStateCCJump::Exit(CCreature* owner) {
     Vec2 xz;
-    fn_80008738(&xz, &mTo);
+    Vec3ToVec2XZ(&xz, &mTo);
     owner->mPos.x = xz.x;
     owner->mPos.y = xz.y;
     owner->mHeight = mTo.y - owner->GroundY();

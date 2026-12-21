@@ -227,7 +227,7 @@ void fn_8002FAA4(int count, int a, TextColor color);
 void EmitTexQuadS16(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z);
 void EndPrims2D();
 int TextPixelWidth(const char* text); // its width
-int fn_8002DF28(s16 x, int y, int color, const char* format, ...);
+int PrintfFontText(s16 x, int y, int color, const char* format, ...);
 void GXSetTevOp(int stage, int mode);
 void GXSetAlphaCompare(int comp0, u8 ref0, int op, int comp1, u8 ref1);
 void GXSetChanMatColor(int chan, TextColor color);
@@ -434,14 +434,14 @@ void Balloon::Draw(CCreature* owner, int height) {
     }
     lbl_804D7CDC = h - 32;
     for (int i = 0; i < line; i++) {
-        fn_8002DF28(left, top + i * lineH, 0, Line(i));
+        PrintfFontText(left, top + i * lineH, 0, Line(i));
     }
     GXSetChanMatColor(4, lbl_804D5C9C);
     int k = mLogPos;
     for (int i = 0; i < logCount;) {
         char* l = LogLine(k);
         if (l[0]) {
-            fn_8002DF28(left, top + i * lineH, 0, l);
+            PrintfFontText(left, top + i * lineH, 0, l);
             i++;
         }
         k = (k + 1) % 3;
@@ -450,7 +450,7 @@ void Balloon::Draw(CCreature* owner, int height) {
         fn_8002FFD4();
         GXSetChanMatColor(4, lbl_804D5C98);
         lbl_804D7CDC = nameSize * 16;
-        fn_8002DF28(left, top - nameSize - 2.0f, 0, mName);
+        PrintfFontText(left, top - nameSize - 2.0f, 0, mName);
     }
     if (unk104 && (mFlags & 1) && mMode == 0) {
         bx = (left - 8.0f) + boxWidth / 2.0f;

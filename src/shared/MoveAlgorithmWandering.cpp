@@ -12,7 +12,7 @@ extern "C" {
 f32 Vec2Distance(const Vec2* from, const Vec2* to); // distance
 void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
 void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance);
-void fn_80008E84(Vec3* out, const Vec2* in); // (x, 0, y)
+void Vec2ToXZ(Vec3* out, const Vec2* in); // (x, 0, y)
 s16 RandomRangeS16(Random* r, s16 lo, s16 hi);  // lo..hi
 f32 RandomSpreadF32(Random* r, f32 range);       // a spread in -range..range
 }
@@ -198,7 +198,7 @@ void MoveAlgorithmWandering::Update() {
         return;
     }
     if (mTimer <= 0) {
-        if ((mOwner->mType & 0x20) && fn_8001A740(&lbl_801ACAA4, 0x16) && !mRested) {
+        if ((mOwner->mType & 0x20) && RandomPercent(&lbl_801ACAA4, 0x16) && !mRested) {
             mRest = RandomRangeS16(&lbl_801ACAA4, 0x3C, 0x96);
             mOwner->StartAction();
             return;
@@ -226,7 +226,7 @@ void MoveAlgorithmWandering::Update() {
         HANG();
     }
     StepAlongAnglePtr(&pos, &mOwner->mFacing, step);
-    fn_80008E84(&at, &pos);
+    Vec2ToXZ(&at, &pos);
     SCreature* owner = mOwner;
     if (!Blocked4(zone, &at, &owner->mArea, owner->Base()->mRadius)) {
         f32 open = OpenDir(this, step);
@@ -362,7 +362,7 @@ static void FindOpenDir(Angle* out, MoveAlgorithmWandering* self, f32 step) {
         }
         angle += 0.34906587f * (f32)((i / 2 + 1) * sign);
         StepAlongAnglePtr(&p, &angle.value, step);
-        fn_80008E84(&at, &p);
+        Vec2ToXZ(&at, &p);
         if (Vec2Distance(&p, &self->mHome) > self->mRadius) {
             continue;
         }

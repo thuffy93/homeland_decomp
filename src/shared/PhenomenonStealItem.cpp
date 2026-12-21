@@ -85,7 +85,7 @@ void PhenomenonStealItem::Apply(PhenomenonResult* out) {
     f32 rate = PhenomenonInterp(sChanceDiff, sRate, mChance - (u8)mTarget->Base()->GetAgility());
     out->mBytes[2] = 2;
     SItem* item = 0;
-    if (fn_8001A790(&lbl_801ACAA4, rate)) {
+    if (RandomChanceF32(&lbl_801ACAA4, rate)) {
         item = StealFrom(mTarget);
         if (item) {
             out->mBytes[2] = 0;

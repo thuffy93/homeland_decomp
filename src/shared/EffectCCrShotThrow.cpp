@@ -9,7 +9,7 @@
 
 extern "C" CCreature* fn_8001983C(void* objects, u16 id); // object by ID (main.dol)
 extern u8 gObjectTable[];
-extern "C" void fn_80008738(Vec2* out, const EffectScale* v);      // (x, z) of a point (main.dol)
+extern "C" void Vec3ToVec2XZ(Vec2* out, const EffectScale* v);      // (x, z) of a point (main.dol)
 extern "C" f32 Vec2Distance(const Vec2* from, const Vec2* to);      // distance (main.dol)
 extern "C" double pow(double, double);
 extern "C" double floor(double);
@@ -74,7 +74,7 @@ u8 EffectCCrShotThrow::IsDone() {
         *(Vec3*)&inst->mPos = hand;
         mStartY = hand.y;
         Vec2 dest;
-        fn_80008738(&dest, &mDest);
+        Vec3ToVec2XZ(&dest, &mDest);
         mHeight = Vec2Distance(&owner->mPos, &dest) / 2.0f;
     } else {
         EffectScale cur = inst->mPos;
@@ -100,7 +100,7 @@ int EffectCCrShotThrow::TravelFrames(CCreature* from, CCreature* to) {
 
 int EffectCCrShotThrow::TravelFrames(CCreature* from, const Vec3* to) {
     Vec2 dest;
-    fn_80008738(&dest, (const EffectScale*)to);
+    Vec3ToVec2XZ(&dest, (const EffectScale*)to);
     return FramesFor(Vec2Distance(&from->mPos, &dest));
 }
 

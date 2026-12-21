@@ -389,7 +389,7 @@ public:
 
 extern "C" {
 // Draws text at (x, y) on the 2D layer (Font.cpp).
-void fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
+void PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 }
 
 template <class T, class M>
@@ -454,7 +454,7 @@ int TMenuStrategyFix<T, M>::Close() {
 template <class T, class M>
 void TMenuStrategyFix<T, M>::DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const {
     if (index >= 0) {
-        fn_8002DF28(pos.x, pos.y, 0, mItems[index].mLabel);
+        PrintfFontText(pos.x, pos.y, 0, mItems[index].mLabel);
     }
 }
 
@@ -522,7 +522,7 @@ template <class T, class M>
 void TMenuStrategyGray<T, M>::DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const {
     if (index >= 0) {
         GXSetChanMatColor(4, mEnabled[index] ? lbl_804D5C8C : lbl_804D5CA4);
-        fn_8002DF28(pos.x, pos.y, 0, this->mItems[index].mLabel);
+        PrintfFontText(pos.x, pos.y, 0, this->mItems[index].mLabel);
     }
 }
 

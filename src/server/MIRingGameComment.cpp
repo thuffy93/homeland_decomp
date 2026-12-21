@@ -25,7 +25,7 @@ void PlaceRingCaption(void* frame);
 void fn_80028DB4(int volume);               // sets the music volume
 void fn_80029D50(int sound);                // stops a sound
 void fn_80029A78(int sound, int volume, int pan, int a, int b, int c);
-void fn_8001B56C(int value, char* out);     // a number's text
+void FormatFullWidthNumber(int value, char* out);     // a number's text
 extern s32 lbl_804D7B70; // the music volume (0..127)
 extern s8 lbl_804D6DFB;  // the host options
 extern s8 lbl_804D6DFC;
@@ -125,31 +125,31 @@ void DrawSetting(MenuSwitch* menu, void* user, int index, const MenuPoint& pos) 
     menu->BeginText();
     switch (index) {
     case 0:
-        fn_8002DF28(pos.x, pos.y, 0, lbl_4_rodata_263C0[0]);
-        fn_8002DF28(pos.x + 0x82, pos.y, 0, sSubtitles ? lbl_804D95D0[0] : lbl_804D95D4[0]);
+        PrintfFontText(pos.x, pos.y, 0, lbl_4_rodata_263C0[0]);
+        PrintfFontText(pos.x + 0x82, pos.y, 0, sSubtitles ? lbl_804D95D0[0] : lbl_804D95D4[0]);
         break;
     case 1:
-        fn_8002DF28(pos.x, pos.y, 0, lbl_4_rodata_263C4[0]);
-        fn_8002DF28(pos.x + 0x82, pos.y, 0, sMusic ? lbl_804D95C4[0] : lbl_804D95C8[0]);
+        PrintfFontText(pos.x, pos.y, 0, lbl_4_rodata_263C4[0]);
+        PrintfFontText(pos.x + 0x82, pos.y, 0, sMusic ? lbl_804D95C4[0] : lbl_804D95C8[0]);
         break;
     case 2: {
-        fn_8002DF28(pos.x, pos.y, 0, lbl_4_rodata_263C8[0]);
+        PrintfFontText(pos.x, pos.y, 0, lbl_4_rodata_263C8[0]);
         char text[0x80];
         strcpy(text, sVolume >= 5 ? lbl_804D95BC[0] : lbl_804D95B8[0]);
         if (sVolume < 10) {
             strcat(text, lbl_804D95B8[0]);
-            fn_8001B56C(sVolume, text + 4);
+            FormatFullWidthNumber(sVolume, text + 4);
         } else {
             strcat(text, lbl_804D95D8[0]);
-            fn_8001B56C(sVolume, text + 4);
+            FormatFullWidthNumber(sVolume, text + 4);
         }
         strcat(text, sVolume <= 0x5F ? lbl_804D95C0[0] : lbl_804D95B8[0]);
-        fn_8002DF28(pos.x + 0x82, pos.y, 0, text);
+        PrintfFontText(pos.x + 0x82, pos.y, 0, text);
         break;
     }
     case 3:
-        fn_8002DF28(pos.x, pos.y, 0, lbl_4_rodata_263CC[0]);
-        fn_8002DF28(pos.x + 0x82, pos.y, 0, sFlag3 ? lbl_804D95C4[0] : lbl_804D95C8[0]);
+        PrintfFontText(pos.x, pos.y, 0, lbl_4_rodata_263CC[0]);
+        PrintfFontText(pos.x + 0x82, pos.y, 0, sFlag3 ? lbl_804D95C4[0] : lbl_804D95C8[0]);
         break;
     }
 }

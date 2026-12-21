@@ -87,7 +87,7 @@ int mtStreamInputBuffer::sError = -1;
 
 
 static inline mtString::Rep* NewRep(const u32& n) {
-    mtString::Rep* r = (mtString::Rep*)fn_80017D84(sizeof(mtString::Rep));
+    mtString::Rep* r = (mtString::Rep*)HeapAllocFailed(sizeof(mtString::Rep));
     if (!r) {
         fprintf(stderr, "Memory allocation failure");
         abort();
@@ -97,7 +97,7 @@ static inline mtString::Rep* NewRep(const u32& n) {
 }
 
 static inline char* NewChars(u32 n) {
-    char* p = (char*)fn_80017D84(n);
+    char* p = (char*)HeapAllocFailed(n);
     if (!p) {
         fprintf(stderr, "Memory allocation failure");
         abort();
@@ -170,7 +170,7 @@ void mtString::resize(u32 n, bool keep) {
 }
 
 void mtString::init(const char* begin, const char* end, const Alloc& a, Tag t) {
-    Rep* r = (Rep*)fn_80017D84(sizeof(Rep));
+    Rep* r = (Rep*)HeapAllocFailed(sizeof(Rep));
     if (!r) {
         fprintf(stderr, "Memory allocation failure");
         abort();
@@ -222,7 +222,7 @@ mtString& mtString::assign(const mtString& str, u32 pos, u32 n) {
         if (r->mRefs != 0) {
             r->mRefs++;
         } else {
-            Rep* copy = (Rep*)fn_80017D84(sizeof(Rep));
+            Rep* copy = (Rep*)HeapAllocFailed(sizeof(Rep));
             if (!copy) {
                 fprintf(stderr, "Memory allocation failure");
                 abort();

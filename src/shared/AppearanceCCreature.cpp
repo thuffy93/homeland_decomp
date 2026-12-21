@@ -476,7 +476,7 @@ struct JointMarker {
 };
 
 extern "C" {
-Vec2* fn_80008738(Vec2* out, const Vec3* in);  // (x, z) (main.dol)
+Vec2* Vec3ToVec2XZ(Vec2* out, const Vec3* in);  // (x, z) (main.dol)
 f32 Vec2Distance(const Vec2* a, const Vec2* b); // the distance (main.dol)
 void SubstanceNodeWorldMatrix(ModelSkeleton* model, int index, MtxPtr out); // a node's world matrix (main.dol)
 void fn_8003A888(ModelSkeleton* model, int mode);
@@ -1228,7 +1228,7 @@ void AppearanceCCreature::V18() {
     if (mSkeleton) {
         // the name fades in near the camera
         Vec2 camera;
-        fn_80008738(&camera, &gCamera.mFollow.mCur.mTarget);
+        Vec3ToVec2XZ(&camera, &gCamera.mFollow.mCur.mTarget);
         f32 distance = Vec2Distance(&mOwner->mPos, &camera) - mOwner->mRadius;
         CCreature* owner = mOwner;
         if (owner->m36B && distance <= 30.0f) {

@@ -17,7 +17,7 @@ struct SceneModelGroup {
 };
 
 extern "C" {
-f32 fn_8001AA98(void* rng, f32 min, f32 max); // a random value
+f32 RandomRangeF32(void* rng, f32 min, f32 max); // a random value
 extern u8 lbl_801ACAA4[];                     // the random generator
 double sin(double x);
 f32 PSVECMag(const Vec3* v);
@@ -86,7 +86,7 @@ static inline DriftNode* NodeOf(DriftModel* m) {
 
 void ApplyParticleColor(Particle* d);
 
-void* fn_3_9D0D0(u32 size) {
+void* ParticleAlloc(u32 size) {
     return sPool.Alloc(size);
 }
 
@@ -94,7 +94,7 @@ void ParticleFree(void* p) {
     sPool.Free(sPool.IndexOf(p));
 }
 
-Particle* fn_3_9D144(Particle* d, const Vec3* pos, const DriftSpec* spec) {
+Particle* InitParticle(Particle* d, const Vec3* pos, const DriftSpec* spec) {
     d->mSpec = spec;
     d->mGroup = 0;
     d->mAlive = 0;
@@ -127,7 +127,7 @@ Particle* fn_3_9D144(Particle* d, const Vec3* pos, const DriftSpec* spec) {
     node->mPos.z = pos->z;
     ApplyParticleColor(d);
     d->mState = 0;
-    f32 phase = fn_8001AA98(lbl_801ACAA4, 0.0f, 6.2831855f);
+    f32 phase = RandomRangeF32(lbl_801ACAA4, 0.0f, 6.2831855f);
     while (phase < 0.0f) {
         phase += 6.2831855f;
     }
@@ -140,7 +140,7 @@ Particle* fn_3_9D144(Particle* d, const Vec3* pos, const DriftSpec* spec) {
     return d;
 }
 
-Particle* fn_3_9D33C(Particle* d, s16 del) {
+Particle* DestroyParticle(Particle* d, s16 del) {
     if (d) {
         if (d->mModel) {
             DestroyInstance((SceneModel*)d->mModel);
@@ -158,7 +158,7 @@ Particle* fn_3_9D33C(Particle* d, s16 del) {
 }
 
 // A frame: fades in until its time is up, then fades out and is freed.
-void fn_3_9D3B8(Particle* d) {
+void UpdateParticle(Particle* d) {
     switch (d->mState) {
     case 0: {
         int a = d->mAlpha + 0xC;
@@ -171,7 +171,7 @@ void fn_3_9D3B8(Particle* d) {
     }
     case 1: {
         if (--d->mTimer <= 0) {
-            fn_3_9D33C(d, 1);
+            DestroyParticle(d, 1);
             return;
         }
         int a = (int)(d->mAlpha - 255.0f / d->mSpec->mFadeFrames);
@@ -196,7 +196,7 @@ void fn_3_9D3B8(Particle* d) {
     NodeOf(d->mModel)->mPos = pos;
 }
 
-void fn_3_9D5EC(Particle* d, s8 on) {
+void SetParticleShown(Particle* d, s8 on) {
     NodeOf(d->mModel)->m110 = on;
 }
 

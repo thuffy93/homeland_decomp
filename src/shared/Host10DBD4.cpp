@@ -91,7 +91,7 @@ f32 NormalizeAngle(f32 angle);
 
 extern "C" {
 int fn_8001A938(void* rng, int lo, int hi); // a random int in [lo, hi]
-f32 fn_8001AA98(void* rng, f32 lo, f32 hi); // a random float
+f32 RandomRangeF32(void* rng, f32 lo, f32 hi); // a random float
 f32 Vec2Distance(const Vec2* from, const Vec2* to); // the distance
 #ifdef MODULE_SERVER
 u8 fn_4_E5B24(PlaceArgs* args, SpotState* st, f32 size);
@@ -260,7 +260,7 @@ void EventTrySpawn(ZoneEvent* ev) {
     if (!(*(u16*)((u8*)c + 4) & 0x20)) { // spawned creatures always have it
         HANG();
     }
-    f32 angle = NormalizeAngle(fn_8001AA98(lbl_801ACAA4, 0.0f, 6.2831855f));
+    f32 angle = NormalizeAngle(RandomRangeF32(lbl_801ACAA4, 0.0f, 6.2831855f));
     c->SetFacing(&angle);
     *(u16*)((u8*)c + 0x494 + C_SPAWN) = ev->mId;
     *(f32*)((u8*)c + 0x498 + C_SPAWN) = pos.x;

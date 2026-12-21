@@ -473,7 +473,7 @@ void Setup2DColoredDepth();                     // begins box drawing (main.dol)
 void DrawFilledRectFadeBorder(int x, int y, int a, u16 w, int h, int r, const TextColor* color); // a box (main.dol)
 int TextPixelWidth(const char* text);      // a text's width (main.dol)
 void ProjectToScreen(void* pos);            // projects a point to the screen (main.dol)
-void fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
+void PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 void GXSetChanMatColor(u32 chan, TextColor color);
 u8 TargetingHasMarked(void* settings);          // whether icons are on (placeholder)
 void DrawSmallHpPowerBars(int x, int y, CCreature* player, int alpha, int a); // a player's icon (placeholder)
@@ -562,7 +562,7 @@ void DrawNames() {
                 }
                 color.a = alpha;
                 GXSetChanMatColor(4, color);
-                fn_8002DF28(pos.x - halfWidth, pos.y - 10.0f, 0, name);
+                PrintfFontText(pos.x - halfWidth, pos.y - 10.0f, 0, name);
                 if (remote && icons) {
                     // Two tests of the same flag, as the original has them (the
                     // first branch is always taken when 0x413 is set).

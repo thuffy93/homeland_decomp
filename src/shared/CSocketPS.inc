@@ -290,7 +290,7 @@ void PsOn_0177(CSocketPS* self, u8* msg) {}
 void PsOn_0176(CSocketPS* self, u8* msg) {
     char seconds[0x64];
     char text[0xC8];
-    fn_8001B56C(*(s32*)msg, seconds);
+    FormatFullWidthNumber(*(s32*)msg, seconds);
     sprintf(text, "\x82\xa0\x82\xc6 %s\x82\xd1\x82\xe5\x82\xa4\x82\xc5 \x82\xbf\x82\xe3\x82\xa4\x82\xbe\x82\xf1\x82\xb5\x82\xdc\x82\xb7\x81""B", seconds, lbl_8017CCB0);
     fn_8000C728(lbl_804D6FB8, text, 1);
     self->mNotice = *(s32*)msg;

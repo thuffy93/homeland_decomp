@@ -24,7 +24,7 @@ void MenuScrollVariableStrategy::DrawItem(int index, const MenuPoint& pos, MenuF
     const char* label = mItems[index].mLabel;
     bool enabled = mItems[index].mCheck ? mItems[index].mCheck(mUser, mMenu, index, &label) : true;
     MenuSetItemColor((frame->mFrameFlags & 1) && enabled);
-    fn_8002DF28(pos.x, pos.y, 0, label);
+    PrintfFontText(pos.x, pos.y, 0, label);
 }
 
 int MenuScrollVariableStrategy::Input(int sel, PlayerPad* pad) {

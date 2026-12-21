@@ -5,11 +5,11 @@
 
 #if defined(MODULE_ALONE)
 #define StepClear IsStepFreeOfCreatures
-#define CreatureSpeed fn_2_1E508
+#define CreatureSpeed CreatureBaseSpeed
 #define RouteWalk fn_2_16ECC
 #else
 #define StepClear IsStepFreeOfCreatures
-#define CreatureSpeed fn_4_E486C
+#define CreatureSpeed CreatureBaseSpeed
 #define RouteWalk fn_4_11730
 #endif
 

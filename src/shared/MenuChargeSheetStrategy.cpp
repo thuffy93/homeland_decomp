@@ -5,7 +5,7 @@
 #include "game/main/Sheet.h"
 
 extern "C" {
-int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
+int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 void SetFontColor(u16 tag); // sets the text colour of a sheet line's tag (main.dol)
 }
 
@@ -83,6 +83,6 @@ void MenuChargeSheetStrategy::DrawItem(int index, const MenuPoint& pos, MenuFram
     p.x -= 10;
     SetFontColor(mSheet->GetLine2(index));
     const char* text = mSheet->GetLine(index);
-    fn_8002DF28(p.x, p.y, 0, text);
+    PrintfFontText(p.x, p.y, 0, text);
 }
 

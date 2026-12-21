@@ -9,11 +9,11 @@
 extern "C" {
 char* strcpy(char* dst, const char* src);
 char* strcat(char* dst, const char* src);
-int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
-int fn_8002DFF0(s16 x, s16 y, int value); // draw a number (main.dol)
+int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
+int DrawFullWidthNumber(s16 x, s16 y, int value); // draw a number (main.dol)
 void GXSetChanMatColor(int chan, TextColor color);
-void fn_8001B56C(int value, char* out);         // a number's text
-void fn_8001B600(int value, char* out, int width);
+void FormatFullWidthNumber(int value, char* out);         // a number's text
+void FormatFullWidthNumberRight(int value, char* out, int width);
 u8 fn_80006CA8(int accessory); // the accessory is for sale
 u8 fn_80006C40(int accessory); // the accessory is owned
 void fn_80006C78(int accessory); // owns the accessory
@@ -157,11 +157,11 @@ MenuAccessoryBuyStrategy::~MenuAccessoryBuyStrategy() {
 
 void MenuAccessoryBuyStrategy::MoneyText(char* out, int cost) {
     char num[100];
-    fn_8001B56C(lbl_804D6DB0, num);
+    FormatFullWidthNumber(lbl_804D6DB0, num);
     strcpy(out, sMoneyLabel);
     strcat(out, num);
     if (cost) {
-        fn_8001B600(cost, num, 10);
+        FormatFullWidthNumberRight(cost, num, 10);
         strcat(out, sMinus);
         strcat(out, num);
     }
@@ -183,8 +183,8 @@ void MenuAccessoryBuyStrategy::DrawItem(int index, const MenuPoint& pos, MenuFra
     } else {
         SetColor(lbl_804D91A0);
     }
-    fn_8002DF28(pos.x, pos.y, 0, Name(id));
-    fn_8002DFF0(pos.x + 0x103, pos.y, Price(id));
+    PrintfFontText(pos.x, pos.y, 0, Name(id));
+    DrawFullWidthNumber(pos.x + 0x103, pos.y, Price(id));
 }
 
 int MenuAccessoryBuyStrategy::Input(int sel, PlayerPad* pad) {

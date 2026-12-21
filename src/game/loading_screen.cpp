@@ -40,7 +40,7 @@ void GXSetChanMatColor(u32 chan, TextColor color);
 void GXSetTevOp(int stage, int mode);
 // Text (Font.cpp).
 int TextPixelWidth(const char* text); // width
-void fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
+void PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 void SetFontBlendMode(int a);
 extern TextColor lbl_804D5C88;
 extern s16 lbl_804D7CDC;
@@ -110,7 +110,7 @@ extern "C" void fn_8002CBF4() {
     GXSetChanMatColor(4, color);
     SetFontBlendMode(0);
     int x = (640 - TextPixelWidth(lbl_8033E854)) / 2;
-    fn_8002DF28(x, 0x140, 0, lbl_8033E854);
+    PrintfFontText(x, 0x140, 0, lbl_8033E854);
     fn_8002CC98(x, 0x166);
 }
 

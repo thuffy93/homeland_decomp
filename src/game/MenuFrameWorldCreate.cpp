@@ -149,7 +149,7 @@ void MenuFrameWorldCreate::Draw() {
     SetTextSize(mFontSize + 4);
     int width = TextPixelWidth(lbl_8017CCD0);
     SetColor(lbl_804D5C90);
-    fn_8002DF28(mX + (mRight - mX) / 2 - width / 2, mY + 8, 0, lbl_8017CCD0);
+    PrintfFontText(mX + (mRight - mX) / 2 - width / 2, mY + 8, 0, lbl_8017CCD0);
     SetColor(lbl_804D5C8C);
     SetTextSize(mFontSize);
     static Color sLineColor(0x80, 0x80, 0x80, 0xFF);

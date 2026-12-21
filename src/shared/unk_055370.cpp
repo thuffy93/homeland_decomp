@@ -77,7 +77,7 @@ void* fn_8001983C(void* table, u16 id); // the object with an ID (main.dol)
 f32 fn_800227C8(s8 x, s8 y);            // the stick's angle (main.dol)
 f32 fn_80022840(s8 x, s8 y);            // how far the stick is pushed (main.dol)
 void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance);
-Vec3* fn_80008E84(Vec3* out, const Vec2* pos);
+Vec3* Vec2ToXZ(Vec3* out, const Vec2* pos);
 int fn_3_84D7C(int technique);                     // its target filter
 ModelSkeleton* PlayerDataShowAimModel(PlayerData* data);       // the HUD's aim model
 void PlayerDataHideAimModel(PlayerData* data);
@@ -699,7 +699,7 @@ extern "C" void fn_3_568D0(TechniqueTargeting* t) {
         Vec2 p = t->mActor->mPos;
         StepAlongAnglePtr(&p, &angle, t->mRingRadius);
         Vec3 w;
-        fn_80008E84(&w, &p);
+        Vec2ToXZ(&w, &p);
         if (!gCamera.GetField()->HasGround(&w)) {
             root->mVisible = 0;
             continue;

@@ -115,12 +115,10 @@ static const u32 sZoneSizes[8] = {0x6000, 0x6000, 0xC000, 0x4000, 0x10000, 0x400
 
 // The server's names for the alone address names used here.
 #ifdef MODULE_SERVER
-#define fn_2_1D6DC fn_4_E3A70
 #define fn_2_A01CC fn_4_13234
 #define fn_2_B5118 fn_4_26404
 #define fn_2_B53A8 fn_4_26694
 #define fn_2_B5D0C fn_4_27040
-#define fn_2_B7DA8 fn_4_290FC
 #define fn_2_B7EDC fn_4_29230
 #define fn_2_B98EC fn_4_2ACD8
 #define fn_2_BDB0 fn_4_A970
@@ -137,9 +135,9 @@ static const u32 sZoneSizes[8] = {0x6000, 0x6000, 0xC000, 0x4000, 0x10000, 0x400
 #endif
 
 #ifdef MODULE_SERVER
-#define SameTeam fn_4_E3A70
+#define SameTeam OnSameTeam
 #else
-#define SameTeam fn_2_1D6DC
+#define SameTeam OnSameTeam
 #endif
 
 extern "C" {
@@ -152,7 +150,7 @@ void qsort(void* base, u32 count, u32 size, int (*cmp)(const void*, const void*)
 int fn_2_C9CD0(SPlayer* p);                 // its slot in the zone (placeholder)
 void ForgetTechniques9DToAF(void* list);                // clears a technique list
 void AddTechniques(void* list, int n, const u8* ids); // sets it
-Vec3* fn_80008E84(Vec3* out, const Vec2* pos);
+Vec3* Vec2ToXZ(Vec3* out, const Vec2* pos);
 int fn_2_476BC(int id); // the equipment stats (CMyPlayer_2.cpp)
 int fn_2_47714(int id);
 int fn_2_4776C(int id);
@@ -796,7 +794,7 @@ u8 SPlayer::V58(void* area, const Vec2* to) {
     f32 radius = Base()->mRadius;
     if (((Camera*)area)->GetField() && V5C()) {
         Vec3 at;
-        fn_80008E84(&at, to);
+        Vec2ToXZ(&at, to);
         if (!FieldBlocked(((Camera*)area)->GetField(), &at, Base()->mCells, 0x20, radius)) {
             return 0;
         }
@@ -2010,7 +2008,7 @@ void SPlayer::DropFarthestPreBinder() {
 }
 
 // A monster starts pre-binding it.
-extern "C" u8 fn_2_B7DA8(SPlayer* p, SCreature* monster) {
+extern "C" u8 AddPlayerPreBinder(SPlayer* p, SCreature* monster) {
     if (!monster) {
         HANG();
     }
@@ -2334,7 +2332,7 @@ u8 SPlayer::CanEscape(Angle* dir) {
     if (V48() && V48()[1] == 0x46) {
         chance += 0.5f;
     }
-    return fn_8001A790(&lbl_801ACAA4, chance) != 0;
+    return RandomChanceF32(&lbl_801ACAA4, chance) != 0;
 }
 
 u16* SPlayer::V48() {

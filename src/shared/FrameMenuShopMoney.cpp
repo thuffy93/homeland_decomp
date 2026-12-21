@@ -5,8 +5,8 @@
 
 extern "C" {
 char* strcpy(char* dst, const char* src);
-void fn_8002DFF0(int x, s16 y, int value);              // draw a number (main.dol)
-void fn_8002DF28(int x, s16 y, int a, const char* fmt, ...); // draw formatted text (main.dol)
+void DrawFullWidthNumber(int x, s16 y, int value);              // draw a number (main.dol)
+void PrintfFontText(int x, s16 y, int a, const char* fmt, ...); // draw formatted text (main.dol)
 void GXSetChanMatColor(int chan, TextColor color);
 extern TextColor lbl_804D5C8C; // normal text colour (main.dol), placeholder
 extern TextColor lbl_804D5C90; // the colour of a loss, placeholder
@@ -30,23 +30,23 @@ void FrameMenuShopMoney::Draw() {
     long zero = 0; // the sign tests compare against a variable (found by decomp-permuter)
     strcpy(text, " Money:");
     DrawText(8, 0xC, text, lbl_804D5C8C, 0x14);
-    fn_8002DFF0(0x134, mY + 0xC, mMoney);
+    DrawFullWidthNumber(0x134, mY + 0xC, mMoney);
     if (mMoney == mAfter) {
         strcpy(text, " boru");
-        fn_8002DF28(0x134, mY + 0xC, 0, text);
+        PrintfFontText(0x134, mY + 0xC, 0, text);
     }
     if (mMoney > mAfter) {
-        fn_8002DF28(0x14A, mY + 0xC, 0, "\x81\x7C");
+        PrintfFontText(0x14A, mY + 0xC, 0, "\x81\x7C");
     }
     if (mMoney < mAfter) {
-        fn_8002DF28(0x14A, mY + 0xC, 0, "\x81\x7B");
+        PrintfFontText(0x14A, mY + 0xC, 0, "\x81\x7B");
     }
     if (mMoney != mAfter) {
         GXSetChanMatColor(4, mAfter < zero ? lbl_804D5C90 : lbl_804D5C8C);
-        fn_8002DFF0(0x1B0, mY + 0xC, mMoney - mAfter > zero ? mMoney - mAfter : -(mMoney - mAfter));
+        DrawFullWidthNumber(0x1B0, mY + 0xC, mMoney - mAfter > zero ? mMoney - mAfter : -(mMoney - mAfter));
         strcpy(text, " boru");
         GXSetChanMatColor(4, lbl_804D5C8C);
-        fn_8002DF28(0x1B0, mY + 0xC, 0, text);
+        PrintfFontText(0x1B0, mY + 0xC, 0, text);
     }
     if (mMoney == mAfter) {
         SetSize(0xED, 0x2C);

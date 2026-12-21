@@ -14,7 +14,7 @@ void PSVECAdd(const Vec3* a, const Vec3* b, Vec3* ab);
 double ceil(double x);
 double fabs(double x);
 void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to); // the angle between two points
-f32 fn_8001AA98(void* rng, f32 min, f32 max);                    // a random value
+f32 RandomRangeF32(void* rng, f32 min, f32 max);                    // a random value
 }
 extern u8 lbl_801ACAA4[]; // the random generator
 f32 CreatureDistance(CCreature* a, CCreature* b);
@@ -93,8 +93,8 @@ u8 EffectCCrIceShot::IsDone() {
             fn_800087E0(&angle, &at, &to);
             f32 m[3][4];
             PSMTXRotRad(m, 'y', angle);
-            mWobble.x += fn_8001AA98(lbl_801ACAA4, -1.0f, 1.0f);
-            mWobble.z += fn_8001AA98(lbl_801ACAA4, -0.3f, 0.3f);
+            mWobble.x += RandomRangeF32(lbl_801ACAA4, -1.0f, 1.0f);
+            mWobble.z += RandomRangeF32(lbl_801ACAA4, -0.3f, 0.3f);
             mWobble.x = FMax(FMin(mWobble.x, 2.0f), -2.0f);
             mWobble.z = FMax(FMin(mWobble.z, 0.3f), -0.3f);
             PSMTXMultVec(m, &mWobble, &mWobble);

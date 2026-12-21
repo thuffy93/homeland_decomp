@@ -916,14 +916,14 @@ void CCreature::SnapToGround() {
 extern "C" {
 double cos(double x);
 double sin(double x);
-Vec3* fn_80008E84(Vec3* out, const Vec2* pos); // a field point (main.dol)
+Vec3* Vec2ToXZ(Vec3* out, const Vec2* pos); // a field point (main.dol)
 f32 CreatureGroundYKeepCells(CCreature* c);
 }
 
 // The creature's position: its point, swaying when shaken, at its height.
 Vec3 CCreature::GetPosition() {
     Vec3 p;
-    fn_80008E84(&p, &mPos);
+    Vec2ToXZ(&p, &mPos);
     if (mShakeKind == 1) {
         f32 c = cos(mShakePhase);
         p.x += mShakeSize * c;
@@ -1010,7 +1010,7 @@ f32 CCreature::GroundY() {
     CameraField* field = gCamera.GetField();
     if (field) {
         Vec3 p;
-        fn_80008E84(&p, &mPos);
+        Vec2ToXZ(&p, &mPos);
         int out = 0;
         y = fn_3_14048(field, &p, mCells, &out);
         if (mCells[0] == -1) {
@@ -1026,7 +1026,7 @@ extern "C" f32 CreatureGroundYKeepCells(CCreature* c) {
     CameraField* field = gCamera.GetField();
     if (field) {
         Vec3 p;
-        fn_80008E84(&p, &c->mPos);
+        Vec2ToXZ(&p, &c->mPos);
         int out = 0;
         s16 cells[4];
         for (int i = 0; i < 4; i++) {
@@ -1046,7 +1046,7 @@ f32 GroundYAt(const Vec2* pos) {
     CameraField* field = gCamera.GetField();
     if (field) {
         Vec3 p;
-        fn_80008E84(&p, pos);
+        Vec2ToXZ(&p, pos);
         int out = 0;
         s16 cells[4];
         for (int i = 0; i < 4; i++) {
@@ -2236,9 +2236,9 @@ void CCreature::StartAttack(int motion, CCreature* target) {
         return;
     }
     Vec3 eye;
-    fn_80008E84(&eye, &mPos);
+    Vec2ToXZ(&eye, &mPos);
     Vec3 at;
-    fn_80008E84(&at, &mPos);
+    Vec2ToXZ(&at, &mPos);
     // dir stays in a register; facing is the copy whose address is passed.
     f32 dir = mFacing;
     f32 facing = dir;
@@ -3486,7 +3486,7 @@ extern "C" void PsOn_01C9(CCreature* c) {
     c->mCondition.DropAll();
 }
 
-extern "C" void fn_8001B56C(int n, char* out); // formats a count
+extern "C" void FormatFullWidthNumber(int n, char* out); // formats a count
 extern "C" void fn_3_10944(u8 effect, CCreature* c, int frame);
 extern const char* const lbl_3_rodata_268F0; // (placeholders)
 extern const char* const lbl_3_rodata_268F4;
@@ -3498,7 +3498,7 @@ extern const u32 lbl_3_rodata_367D0; // the healing colour (placeholder)
 extern "C" void PsOn_01CA(CCreature* c, const u8* msg) {
     c->SetHp(*(const s16*)(msg + 4));
     char count[0xC];
-    fn_8001B56C(*(const s16*)(msg + 6), count);
+    FormatFullWidthNumber(*(const s16*)(msg + 6), count);
     char text[0x44];
     switch (msg[2]) {
     case 0xB:
@@ -3514,7 +3514,7 @@ extern "C" void PsOn_01CA(CCreature* c, const u8* msg) {
     ft->Show(text, &color);
     if (*(const s16*)(msg + 6) > 0) {
         Vec3 p;
-        fn_8002A3F8(0x76, *fn_80008E84(&p, &c->mPos), 100, 0, 1);
+        fn_8002A3F8(0x76, *Vec2ToXZ(&p, &c->mPos), 100, 0, 1);
         CreatureEffect(c, 5, 1, 0, 0, 0xF, 1);
     }
     fn_3_10944(msg[8], c, 0);
@@ -3542,7 +3542,7 @@ extern "C" void PsOn_01CB(CCreature* c, const u8* msg) {
         }
     }
     char count[0xC];
-    fn_8001B56C(*(const s16*)(msg + 4), count);
+    FormatFullWidthNumber(*(const s16*)(msg + 4), count);
     char text[0x40];
     sprintf(text, format, count);
     FloatText* ft = &c->mFloatText;
