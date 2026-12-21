@@ -19,9 +19,12 @@
 //   GetMask result through r0 (alone 97.56, server 94.57). The server loads
 //   kind and id right after hp.
 // - VAC: the original loads mHp first (into r0), then stores busy's own
-//   register through the incoming r4 (li r31,0; stw r31,0(r4)). u8/int busy,
-//   *reason = busy = 0, hp as s16/int/none, optimization_level 1-3 and
-//   opt_propagation off: no better.
+//   register through the incoming r4 (li r31,0; stw r31,0(r4)), as SFellow's
+//   VAC does under optimization_level 1. Here level 1 gets the store but
+//   reloads r3 for V74 and puts the store after the compare (92.56);
+//   opt_propagation off gets everything but the store's place (95.12). u8 or
+//   int busy, *reason = busy = 0, hp as s16/int/none, levels 2-3 and
+//   opt_common_subs off: no better.
 // - KeepUp (server): the server loads the id before x and y, alone after
 //   (alone is exact with this order; the server's order, id as the last
 //   SendPlaced argument, gives server 99.93 and alone 96.25).
