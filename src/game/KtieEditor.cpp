@@ -7,13 +7,10 @@
 // c == 0x8149 || c == 0x8148 into a range check when c is a u16 read
 // straight from memory; the original doesn't: its checks take a u32 and are
 // passed a named u16 local (IsSentenceEnd in fn_8001C5B0 and fn_8001E178).
-// Dead ends: the KPadPressed/KPadRepeat pad address (base + port * 0x28)
-// colours its two registers the other way round in fn_8001CCF4, fn_8001D22C
-// and UpdateKtieReelInput (typed KPad indexing and a pad-pointer parameter change
-// nothing). fn_8001C8E0/fn_800200D4 merge the 0xFD/0xFE checks into a range
+// The pad table is a typed array (extern KPad lbl_8030A138[]): indexing a
+// cast u8 array coloured the pad address's two registers the other way round.
+// fn_8001C8E0/fn_800200D4 merge the 0xFD/0xFE checks into a range
 // that the original keeps as two compares (a u32 helper doesn't help there).
-// fn_8001EB9C: the original keeps &t.e[0].v in a saved register (frame 112,
-// three saved GPRs); a float[4][2] table and other pragmas didn't do it.
 // fn_800201F8 only lacks a clrlwi on the final return c ((u16)c gives it).
 #include "types.h"
 #include "game/common.h"
@@ -138,7 +135,7 @@ int fn_8001E3A0(void* ctx, u16* out);
 void fn_8001E4C0(void* ctx);
 void fn_8001E4FC(void* ctx);
 void fn_8001E550(void* ctx);
-void fn_8001E61C(void);
+void fn_8001E61C(void* ctx);
 void fn_8001E628(void* ctx);
 int fn_8001E634(KtieEditor* ed);
 void fn_8001E708(void* ctx);
@@ -185,7 +182,17 @@ extern u16 lbl_80304B4C[];
 extern int lbl_804D7620;
 extern s32 (*lbl_804D7618)(u16*);
 extern s32 (*lbl_804D761C)(s32);
-extern u8 lbl_8030A138[];
+// One pad's state in main.dol's table (0x28 bytes each).
+struct KPad {
+    /* 0x00 */ u8 unk0[4];
+    /* 0x04 */ u8 mSubStickX;
+    /* 0x05 */ u8 mSubStickY;
+    /* 0x06 */ u8 unk6[0xA];
+    /* 0x10 */ u32 mPressed;
+    /* 0x14 */ u32 mRepeat; // pressed, with key repeat
+    /* 0x18 */ u8 unk18[0x10];
+};
+extern KPad lbl_8030A138[];
 // The screen layers (fades.cpp's ScreenLayer[4]); only layer 0's type is read here.
 struct KScreenLayer { int mType; u8 mRest[0x2C - 4]; };
 extern KScreenLayer lbl_804605AC[4];
@@ -1080,27 +1087,19 @@ void fn_8001CC48(void* ctx) {
         lbl_804D58AE = lbl_804D58AA;
     }
 }
-// One pad's state in main.dol's table (0x28 bytes each).
-struct KPad {
-    /* 0x00 */ u8 unk0[0x10];
-    /* 0x10 */ u32 mPressed;
-    /* 0x14 */ u32 mRepeat; // pressed, with key repeat
-    /* 0x18 */ u8 unk18[0x10];
-};
-#define KPADS ((KPad*)lbl_8030A138)
 
 // Whether the editor's pad has the button at bit (from the top) repeating.
 static inline u8 KPadRepeat(int shift) {
-    return fn_80022DE0(lbl_804D58B4) ? (((KPad*)&lbl_8030A138[lbl_804D58B4[0] * 0x28])->mRepeat >> shift) & 1 : 0;
+    return fn_80022DE0(lbl_804D58B4) ? (lbl_8030A138[lbl_804D58B4[0]].mRepeat >> shift) & 1 : 0;
 }
 
 // Whether the editor's pad's button at the given bit was just pressed.
 static inline u8 KPadPressed(int shift) {
-    return fn_80022DE0(lbl_804D58B4) ? (((KPad*)&lbl_8030A138[lbl_804D58B4[0] * 0x28])->mPressed >> shift) & 1 : 0;
+    return fn_80022DE0(lbl_804D58B4) ? (lbl_8030A138[lbl_804D58B4[0]].mPressed >> shift) & 1 : 0;
 }
 
 // Whether the cursor is on the given cell.
-static inline u8 KAt(int col, int row) {
+static inline u8 KAt(s8 col, s8 row) {
     u8 at = 0;
     if (gKtieCol == col && gKtieRow == row) {
         at = 1;
@@ -1112,8 +1111,6 @@ static inline u8 KAt(int col, int row) {
 // selected reel's character, or opens the reel), the corner cells switch
 // mode or close, and the other buttons delete, change the character's
 // form, switch mode or close; otherwise the D-pad moves the cursor.
-#pragma push
-#pragma opt_common_subs off
 void fn_8001CCF4(void* ctx) {
     if (KPadPressed(8)) {
         fn_8001C1D4();
@@ -1170,7 +1167,7 @@ void fn_8001CCF4(void* ctx) {
                 break;
             default:
                 if (lbl_804D7636 < lbl_804D7630) {
-                    fn_8001E61C();
+                    fn_8001E61C(ctx);
                     return;
                 }
                 fn_800202E0();
@@ -1225,7 +1222,6 @@ void fn_8001CCF4(void* ctx) {
         fn_8001D22C(ctx);
     }
 }
-#pragma pop
 bool KtieEditor::IsReady() {
     return 0;
 }
@@ -1237,14 +1233,21 @@ s32 IsReady__10KtieEditorFv(KEd *this) {
 // Moves the cursor on the reel grid with the D-pad (column 4, the word list,
 // only while it has words); the word list is refreshed on entering it or
 // moving in it.
-#pragma push
-#pragma optimization_level 1
 void fn_8001D22C(void* ctx) {
-    int row0 = gKtieRow;
-    int col0 = gKtieCol;
-    int row = row0;
-    int col = col0;
-    int lim = (lbl_804D7660 > 0) + 3;
+    int col;
+    int col0;
+    int row;
+    int row0;
+    int lim;
+    col0 = gKtieCol;
+    row0 = gKtieRow;
+    col = col0;
+    row = row0;
+    if (lbl_804D7660 > 0) {
+        lim = 4;
+    } else {
+        lim = 3;
+    }
     if (KPadRepeat(25)) {
         fn_8001C1D4();
         col++;
@@ -1278,7 +1281,7 @@ void fn_8001D22C(void* ctx) {
     }
     gKtieCol = col;
     gKtieRow = row;
-    if ((s8)col != col0 || (s8)row != row0) {
+    if (gKtieCol != col0 || gKtieRow != row0) {
         lbl_804D7644 = 3;
         fn_80029D18(4);
     }
@@ -1286,7 +1289,6 @@ void fn_8001D22C(void* ctx) {
         fn_8001E550(ctx);
     }
 }
-#pragma pop
 // The input while a reel is open: A picks the character, the other buttons
 // close the reel, delete or change the character's form, and the D-pad picks
 // the character (up/down, wrapping) and its alternative (left/right).
@@ -1686,8 +1688,6 @@ void fn_8001E4FC(void* ctx) {
     fn_8001E218(ctx, s);
     lbl_804D7660 = fn_8001E3A0(ctx, lbl_804D7650);
 }
-#pragma push
-#pragma opt_common_subs off
 void fn_8001E550(void* ctx) {
     u16 buf[0x100];
     fn_8001E118();
@@ -1707,8 +1707,7 @@ void fn_8001E550(void* ctx) {
         }
     }
 }
-#pragma pop
-void fn_8001E61C(void) {
+void fn_8001E61C(void* ctx) {
     lbl_804D7638 = 1;
 }
 void fn_8001E628(void* ctx) {
@@ -1824,18 +1823,18 @@ void DrawKtieFrame(void* ctx) {
 }
 // Draws the mode panel: its face for the current layout, the lower right
 // part, and the marks of the two configured modes.
-#pragma push
-#pragma peephole off
 void fn_8001EB9C(void* ctx) {
     KUVTable t = lbl_800E2898;
     KTexRect face;
     KTexRect lower;
-    int y = lbl_804D58AA + 0xB;
+    f32* tv; // the table's v column: the original keeps &t.e[0].v in r31
     int x = lbl_804D58A8 + 0xB;
+    int y = lbl_804D58AA + 0xB;
     KTexRect mark;
     BeginQuads2D(2);
     face.u0 = t.e[lbl_804D58A0].u;
-    face.v0 = t.e[lbl_804D58A0].v;
+    tv = &t.e[0].v;
+    face.v0 = tv[lbl_804D58A0 * 2];
     face.u1 = 0.375f + face.u0;
     face.v1 = 0.28125f + face.v0;
     EmitTexQuadS16(&face, x, y, x + 0x60, y + 0x48, 0);
@@ -1847,7 +1846,7 @@ void fn_8001EB9C(void* ctx) {
     EndPrims2D();
     if (gKtieModeConfig[1] != -1) {
         mark.u0 = t.e[gKtieModeConfig[1]].u;
-        mark.v0 = 0.28125f + t.e[gKtieModeConfig[1]].v;
+        mark.v0 = 0.28125f + tv[gKtieModeConfig[1] * 2];
         mark.u1 = 0.09375f + mark.u0;
         mark.v1 = 0.09375f + mark.v0;
         BeginQuads2D(1);
@@ -1856,7 +1855,7 @@ void fn_8001EB9C(void* ctx) {
     }
     if (gKtieModeConfig[2] != -1) {
         mark.u0 = t.e[gKtieModeConfig[2]].u;
-        mark.v0 = 0.28125f + t.e[gKtieModeConfig[2]].v;
+        mark.v0 = 0.28125f + tv[gKtieModeConfig[2] * 2];
         mark.u1 = 0.09375f + mark.u0;
         mark.v1 = 0.09375f + mark.v0;
         BeginQuads2D(1);
@@ -1864,7 +1863,6 @@ void fn_8001EB9C(void* ctx) {
         EndPrims2D();
     }
 }
-#pragma pop
 void fn_8001EDC8(void* ctx) {
     KTexRect uv = {0.75f, 0.8125f, 0.875f, 0.9375f};
     s16 x;
@@ -2205,9 +2203,9 @@ void fn_8001FE3C(int a, u16* text) {
     }
 }
 void fn_8001FE70(void) {
-    s8 sx = fn_80022DE0(lbl_804D58B4) ? lbl_8030A138[lbl_804D58B4[0] * 0x28 + 4] : 0;
+    s8 sx = fn_80022DE0(lbl_804D58B4) ? lbl_8030A138[lbl_804D58B4[0]].mSubStickX : 0;
     s16 x = lbl_804D58A8 + (s16)(sx / 16);
-    s8 sy = fn_80022DE0(lbl_804D58B4) ? lbl_8030A138[lbl_804D58B4[0] * 0x28 + 5] : 0;
+    s8 sy = fn_80022DE0(lbl_804D58B4) ? lbl_8030A138[lbl_804D58B4[0]].mSubStickY : 0;
     s16 y = lbl_804D58AA - (s16)(sy / 16);
     if (x < 0x20) {
         x = 0x20;
