@@ -358,11 +358,11 @@ SCondition* CCreature::V4C() {
     return (SCondition*)&mCondition;
 }
 
-u8 CCreature::VA0() {
+u8 CCreature::VA0() const {
     return 0;
 }
 
-BinderList CCreature::VA4(int flags) {
+BinderList CCreature::VA4(int flags) const {
     return BinderList();
 }
 

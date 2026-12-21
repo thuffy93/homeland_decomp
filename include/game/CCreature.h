@@ -773,8 +773,8 @@ public:
     virtual void SetStats(int a, int b, s16 c) ; // slot 0x94 (placeholder)
     virtual void V98(int a, int b); // placeholder
     virtual u8 SetControl(int a, int b, int c, int d); // slot 0x9C: whether anything changed (placeholder)
-    virtual u8 VA0();
-    virtual struct BinderList VA4(int flags); // the creatures binding it (flags 1, 2), placeholder
+    virtual u8 VA0() const;
+    virtual struct BinderList VA4(int flags) const; // the creatures binding it (flags 1, 2), placeholder
     virtual void VA8();
     virtual void VAC(s16 hp, s16 power); // revives (placeholder)
     virtual void VB0(const Vec2* to);

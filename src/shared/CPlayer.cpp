@@ -347,7 +347,7 @@ bool BindsMonster(CCreature* obj, const CMonster* monster) {
 }
 
 // The number of creatures binding it from near.
-u8 CPlayer::VA0() {
+u8 CPlayer::VA0() const {
     u8 count = 0;
     for (BindCursor it(&mBinders); !it.IsEnd(); ++it) {
         BindEntry entry = *it;
@@ -401,7 +401,7 @@ void CPlayer::VEC(CCreature* monster) {
 #pragma pop
 
 // The creatures binding the player by any of the kinds in flags.
-BinderList CPlayer::VA4(int flags) {
+BinderList CPlayer::VA4(int flags) const {
     BinderList list;
     for (BindCursor it(&mBinders); !it.IsEnd(); ++it) {
         BindEntry entry = *it;

@@ -174,7 +174,7 @@ void CCreature::OnLanded() {
     }
 }
 
-u8 CMonster::VA0() {
+u8 CMonster::VA0() const {
     CCreature* obj;
     u8 count = 0;
     ObjectRange range = ObjectRange(&gCamera, 0, kObjectSlots);
@@ -286,7 +286,7 @@ void CMonster::VDC() {
 template <>
 void TState<CMonster>::Update(CMonster* owner) {}
 
-BinderList CMonster::VA4(int flags) {
+BinderList CMonster::VA4(int flags) const {
     BinderList list;
     for (ObjectRange range = ObjectRange(&gCamera, 0, kObjectSlots); range.mCur < range.mEnd; range.Next()) {
         if ((flags & 1) && BindsMonster(*range.mCur, this)) {

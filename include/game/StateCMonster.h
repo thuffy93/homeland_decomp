@@ -57,7 +57,7 @@ public:
     virtual void VBC();
     virtual const char* GetName();
     virtual void V90();
-    virtual u8 VA0();
+    virtual u8 VA0() const;
     int GetStateId();
     u8 CountPreBinders();
     void StartPreBind(void* by, const Vec2* to, const f32* angle, u8 slow);
@@ -70,7 +70,7 @@ public:
     u8 IsBoundBy(CCreature* other);
     virtual int VD0();
     virtual void VDC();
-    virtual BinderList VA4(int flags);
+    virtual BinderList VA4(int flags) const;
     virtual void VA8();
     virtual void VB0(const Vec2* to);
     virtual u8 V70() const;
