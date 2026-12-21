@@ -965,8 +965,8 @@ void SCreature::ConnectHands(SCreature* other, f32 a, int b, int c) {
     if (!(other->mFlags23 & 0x10)) {
         other->mFacing = facing;
     }
-    SetLink(1, other->mId);
-    other->SetLink(0, mId);
+    SetLink(1, other->Base()->GetId());
+    other->SetLink(0, Base()->GetId());
     VB0(1, other);
     other->VB0(0, this);
     if (!(u8)b) {
@@ -975,7 +975,7 @@ void SCreature::ConnectHands(SCreature* other, f32 a, int b, int c) {
         Angle myFacing = *(Angle*)&mFacing;
         f32 ox = other->mPos.x;
         f32 oy = other->mPos.y;
-        u16 oid = other->mId;
+        u16 oid = other->Base()->GetId();
         f32 x = mPos.x;
         f32 y = mPos.y;
         u16 id = mId;
@@ -1118,7 +1118,7 @@ u8 SCreature::Leave(u8 both, u8 send, u8 cause) {
     }
     if (sides && send) {
         mZone->Touch();
-        SendLeave(mId, *(Angle*)&mFacing, sides, cause);
+        SendLeave(Base()->GetId(), *(Angle*)&mFacing, sides, cause);
     }
     return sides;
 }
@@ -1151,7 +1151,7 @@ void SCreature::StopSpell(u8 cause) {
             c = next;
         }
         mZone->Touch();
-        u16 id = mId;
+        u16 id = Base()->GetId();
         if (BeginHostMsg(0x1D8)) {
             HostWriteU16(id);
             HostWriteU8(cause);
@@ -1858,7 +1858,7 @@ void SCreature::OnDamaged(SCreature* by, s16 amount, s16 power, u8* result, u8 s
         mZone->Touch();
         u8* data = msg.mWriter.Begin();
         u32 size = msg.mWriter.Size();
-        u16 id = mId;
+        u16 id = Base()->GetId();
         if (BeginHostMsg(0x216)) {
             HostWriteU16(id);
             HostWriteSize(size);
@@ -1884,7 +1884,7 @@ void SCreature::OnDamaged(SCreature* by, s16 amount, s16 power, u8* result, u8 s
         *result = flags;
     } else {
         mZone->Touch();
-        u16 id = mId;
+        u16 id = Base()->GetId();
         if (BeginHostMsg(0x1CC)) {
             HostWriteU16(id);
             HostWriteU8(flags);
@@ -2135,7 +2135,7 @@ void SCreature::OnHitSpecial(SCreature* by, s16 motion, int damage) {
         mZone->Touch();
         data = msg.mWriter.Begin();
         size = msg.mWriter.Size();
-        u16 id = mId;
+        u16 id = Base()->GetId();
         if (BeginHostMsg(0x1B9)) {
             HostWriteU16(id);
             HostWriteS16(motion);
@@ -2933,7 +2933,7 @@ static inline void PlaceAt(SCreature* c, Vec2* spot) {
     f32 y;
     f32 x = c->mPos.x;
     y = c->mPos.y;
-    u16 id = c->mId;
+    u16 id = c->Base()->GetId();
     if (BeginHostMsg(0x188)) {
         HostWriteU16(id);
         HostWriteU8(0);
@@ -3037,14 +3037,14 @@ u8 SwapPlaces(SCreature* a, SCreature* b) {
                 small->mFacing = back.value;
             }
             big->mZone->Touch();
-            Angle bigFacing = *(Angle*)&big->mFacing;
             Angle smallFacing = *(Angle*)&small->mFacing;
+            Angle bigFacing = *(Angle*)&big->mFacing;
             f32 sx = small->mPos.x;
             f32 sy = small->mPos.y;
-            u16 sid = small->mId;
+            u16 sid = small->Base()->GetId();
             f32 bx = big->mPos.x;
             f32 by = big->mPos.y;
-            u16 bid = big->mId;
+            u16 bid = big->Base()->GetId();
             if (BeginHostMsg(0x1A4)) {
                 HostWriteU16(bid);
                 HostWriteFloat(bx);
@@ -3935,7 +3935,7 @@ void SCreature::Run1(s8* p) {
             EndHostMsg();
         }
 #ifdef MODULE_SERVER
-        gActingList.CreatureCall0((int)text, (s16)strlen(text), mId);
+        gActingList.CreatureCall0((int)text, (s16)strlen(text), Base()->GetId());
 #endif
     }
 }
@@ -3968,7 +3968,7 @@ void SCreature::SayB0F10(s8* p) {
         }
 #ifdef MODULE_SERVER
         gActingList.CreatureCall2(mId);
-        gActingList.CreatureCall0((int)text, (s16)strlen(text), mId);
+        gActingList.CreatureCall0((int)text, (s16)strlen(text), Base()->GetId());
 #endif
     }
 }
