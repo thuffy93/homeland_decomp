@@ -9,9 +9,13 @@
 // passed a named u16 local (IsSentenceEnd in fn_8001C5B0 and fn_8001E178).
 // The pad table is a typed array (extern KPad lbl_8030A138[]): indexing a
 // cast u8 array coloured the pad address's two registers the other way round.
-// fn_8001C8E0/fn_800200D4 merge the 0xFD/0xFE checks into a range
-// that the original keeps as two compares (a u32 helper doesn't help there).
-// fn_800201F8 only lacks a clrlwi on the final return c ((u16)c gives it).
+// The 0xFD/0xFE checks stay two compares only through a bool-returning
+// IsLeadByte (as in Font.cpp); an if that sets a u8 flag merges them into a
+// range. fn_8001C8E0 (99.7%) only colours strlen / 2 + 2 the other way round
+// (r3 for the count, r0 for lbl_804D764C; the original has them reversed).
+// fn_800201F8 returns int (the final return c zero-extends, the table's char
+// only sign-extends). fn_8001E178 swaps i and c (r5/r7): declaration orders,
+// a bool helper and wider types for c didn't fix it.
 #include "types.h"
 #include "game/common.h"
 #include "game/main/KtieEditor.h"
@@ -161,7 +165,7 @@ void fn_8001FE70(void);
 void fn_8001FF90(void* ctx);
 void fn_8001FFB8(void* ctx, s16 x, s16 y);
 void fn_800200D4(u8* dst, int size, u16* src);
-u16 fn_800201F8(u16 c);
+int fn_800201F8(u16 c);
 void* __ct__16KtieEditorNumberFv(void* mem); // KtieEditorNumber (ktie_editor_digits.cpp)
 void fn_80021EEC(int a, u8* pad);
 void fn_80022D50(u8* pad);
@@ -218,7 +222,7 @@ extern s16 lbl_804D7644;
 extern s16 lbl_804D7646;
 extern s16 lbl_804D7648;
 extern s8 lbl_804D764A;
-extern u32 lbl_804D764C;
+extern s32 lbl_804D764C;
 extern u16 lbl_804D7650[4];
 extern u16 lbl_804D7658[4];
 extern s8 lbl_804D7660;
@@ -896,7 +900,7 @@ void fn_8001C5B0(u16* s) {
     }
 }
 void fn_8001C70C(mpsStream *arg0) {
-    ReadU32__9mpsStreamFPUl(arg0, &lbl_804D764C);
+    ReadU32__9mpsStreamFPUl(arg0, (u32*)&lbl_804D764C);
     ReadU16s__9mpsStreamFPUsUl(arg0, lbl_80304D50, 0x2710U);
 }
 void fn_8001C750(mpsStream *arg0) {
@@ -946,24 +950,26 @@ void fn_8001C840(u8* text) {
         lbl_804D7636 = n;
     }
 }
+// Whether c is a two-byte (shift-JIS) character code.
+static inline bool IsLeadByte(u16 c) {
+    return (c >= 0x81 && c <= 0x9F) || (c >= 0xE0 && c <= 0xEF) || c == 0xFD || c == 0xFE || c >= 0x100;
+}
 void fn_8001C8E0(u16* s) {
-    u32 n = strlen((u8*)s) / 2;
-    if (lbl_804D764C + (n + 2) >= 0x2710) {
+    u32 n = strlen((u8*)s) / 2 + 2;
+    if (n + lbl_804D764C >= 0x2710) {
         lbl_804D764C = 0;
     }
-    u16* p = &lbl_80304D50[lbl_804D764C++];
+    u16* p = &lbl_80304D50[lbl_804D764C];
     *p++ = 0xFFF0;
+    lbl_804D764C++;
+    u16* q = s;
     u16 c;
-    while ((c = *s) & 0xFF00) {
-        u8 ok = 0;
-        if ((c >= 0x81 && c <= 0x9F) || (c >= 0xE0 && c <= 0xEF) || c == 0xFD || c == 0xFE || c >= 0x100) {
-            ok = 1;
-        }
-        if (!ok) {
+    while ((c = *q) & 0xFF00) {
+        if (!IsLeadByte(c)) {
             while (true) {
             }
         }
-        *p++ = *s++;
+        *p++ = *q++;
         if (++lbl_804D764C >= 0x2710) {
             while (true) {
             }
@@ -1469,9 +1475,9 @@ void fn_8001DD4C(void* ctx) {
         if (fn_8001DEEC(ctx) != 0x8140) {
             break;
         }
-        spaces[n++] = 0xFFFF;
         lbl_804D7636--;
         lbl_80304B4C[lbl_804D7636] = 0;
+        spaces[n++] = 0xFFFF;
     }
     spaces[n] = 0;
     if (n > 0) {
@@ -1505,8 +1511,6 @@ u16 fn_8001DEEC(void* ctx) {
     }
     return 0;
 }
-#pragma push
-#pragma optimize_for_size off
 void fn_8001DF18(void* ctx, int mode) {
     if (mode == -1 || mode == 4 || mode == lbl_804D58A0) {
         return;
@@ -1519,7 +1523,7 @@ void fn_8001DF18(void* ctx, int mode) {
     s32 (*done)(s32) = lbl_804D761C;
     s16 a = lbl_804D7646;
     s16 b = lbl_804D7648;
-    u8 keep = lbl_804D764A != 0;
+    u8 keep = (bool)lbl_804D764A; // a bool conversion (addic/subfe), not != 0
     void (*cancel)() = (void (*)())lbl_804D7620;
     fn_8001C794();
     lbl_804D7618 = change;
@@ -1530,7 +1534,6 @@ void fn_8001DF18(void* ctx, int mode) {
     }
     fn_8001DFDC(ctx);
 }
-#pragma pop
 void fn_8001DFDC(void* ctx) {
     KtieEditor* ed = (KtieEditor*)ctx;
     if (lbl_804D7638) {
@@ -1602,33 +1605,43 @@ u16* fn_8001E178(void* ctx) {
 #pragma push
 #pragma opt_common_subs off
 void fn_8001E218(void* ctx, u16* text) {
+    u16* last;
+    u16* p;
+    u32 wlen;
+    u16 next;
+    int i;
+    int matched;
+    int j;
+    u16* w;
+    int io;
+    int jo;
+    int len;
     fn_8001E144();
-    int len = 0;
-    u16* last = 0;
+    len = 0;
+    last = 0;
     if (text != 0) {
         u32 n = strlen((u8*)text);
         len = n >> 1;
         last = (u16*)((u8*)text + (n & ~1) - 2);
     }
-    u16* p = lbl_80304D50;
+    p = lbl_80304D50;
     while (true) {
         p = fn_8001C9F4(p, lbl_80309DC8);
         if (p == 0) {
             break;
         }
-        u32 wlen = (u32)strlen(lbl_80309DC8) >> 1;
+        wlen = (u32)strlen(lbl_80309DC8) >> 1;
         if (last == 0) {
             AddKtieCharScore(*(u16*)lbl_80309DC8, 50);
             continue;
         }
-        for (int i = 0, io = 0; i < (int)(wlen - 1); i++, io += 2) {
-            u16* w = (u16*)(lbl_80309DC8 + io);
+        for (i = 0, io = 0; i < (int)(wlen - 1); i++, io += 2) {
+            w = (u16*)(lbl_80309DC8 + io);
             if (*last == *w) {
-                u16* word = (u16*)lbl_80309DC8;
-                u16 next = w[1];
-                int matched = 0;
-                for (int j = 0, jo = 0; j < 5; j++, jo += 2) {
-                    if (i - j < 0 || *(u16*)((u8*)last - jo) != word[i - j]) {
+                next = w[1];
+                matched = 0;
+                for (j = 0, jo = 0; j < 5; j++, jo += 2) {
+                    if (i - j < 0 || *(u16*)((u8*)last - jo) != ((u16*)lbl_80309DC8)[i - j]) {
                         break;
                     }
                     matched++;
@@ -2260,14 +2273,10 @@ void fn_800200D4(u8* dst, int size, u16* src) {
     }
     u8* p = dst;
     int n = 0;
-    u16 c;
+    u32 c;
     while ((c = *src++) != 0) {
-        u16 h = fn_800201F8(c);
-        u8 wide = 0;
-        if ((h >= 0x81 && h <= 0x9F) || (h >= 0xE0 && h <= 0xEF) || h == 0xFD || h == 0xFE || h >= 0x100) {
-            wide = 1;
-        }
-        if (wide) {
+        u32 h = fn_800201F8(c);
+        if (IsLeadByte(h)) {
             if (n >= size - 1) {
                 while (true) {
                 }
@@ -2296,15 +2305,18 @@ struct HalfWidth {
     u16 mFull;
     s8 mHalf;
 };
-u16 fn_800201F8(u16 c) {
+int fn_800201F8(u16 c) {
     if (c >= 0x824F && c <= 0x8259) {
-        return c - 0x821F;
+        c -= 0x821F;
+        return c;
     }
     if (c >= 0x8260 && c <= 0x827A) {
-        return c - 0x821F;
+        c -= 0x821F;
+        return c;
     }
     if (c >= 0x8281 && c <= 0x829B) {
-        return c - 0x8220;
+        c -= 0x8220;
+        return c;
     }
     HalfWidth table[35] = {
         {0x8149, '!'}, {0x8168, '"'}, {0x8194, '#'}, {0x8190, '$'}, {0x8193, '%'}, {0x8195, '&'},
@@ -2364,7 +2376,7 @@ s16 lbl_804D7644;
 s16 lbl_804D7646;
 s16 lbl_804D7648;
 s8 lbl_804D764A;
-u32 lbl_804D764C;
+s32 lbl_804D764C;
 u16 lbl_804D7650[4];
 u16 lbl_804D7658[4];
 s8 lbl_804D7660;
