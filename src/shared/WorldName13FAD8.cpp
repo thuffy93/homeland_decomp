@@ -12,7 +12,7 @@ void* CurrentWorld13C();           // see HostCall13C158.cpp
 WorldNames13F* WorldKeyA(void* p); // see HostWrappers1447D4.cpp
 void WorldNamesSet(WorldNames13F* w, const char* name);
 void WorldNamesSetB(WorldNames13F* w, void* value);
-int WorldNamesQuery(WorldNames13F* w);
+int WorldNamesQuery(const WorldNames13F* w);
 
 void SetWorldName(const char* name) {
     if (strlen(name) + 1 > 0x15) {

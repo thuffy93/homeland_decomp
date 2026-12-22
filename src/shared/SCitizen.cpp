@@ -3,11 +3,8 @@
 // the jailbreak event it waits at its post, turning every so often (0x1F3),
 // and is freed (0x1E3/0x1E7) once its target's switch is taken. The host
 // code also reaches it as WorldNames13F. Placeholder names.
-// NONMATCHING: what is left (it needs a change outside this file).
-// - WorldNamesQuery: the original loads mCapture ahead of the prologue's
-//   stw r0, as MWCC does for a parameter that points to const. Taking a
-//   const WorldNames13F* gives that code in both modules, but it renames the
-//   function (symbols.txt, WorldName13FAD8.cpp).
+// NONMATCHING (link only): every function is exact, but our object emits weak
+// SCreature virtuals that the original's lacks, and its .data is larger.
 #include "types.h"
 #include "game/HostRodata.h"
 #include "game/SCreature.h"
@@ -24,7 +21,7 @@ f32 CreatureBaseSpeed(SCreature* c);                            // its speed (Cr
 }
 extern const char* gCitizenNames[0x26C];
 f32 GetDirAngle(s8 dir);
-f32 CreatureDistance(SCreature* a, SCreature* b);
+f32 CreatureDistance(CCreature* a, CCreature* b);
 
 struct WorldNames13F; // (the host code's name for a citizen)
 
@@ -64,7 +61,7 @@ struct KindIter {
 };
 
 void CitizenReset(void* citizen);
-bool WorldNamesQuery(WorldNames13F* w);
+bool WorldNamesQuery(const WorldNames13F* w);
 extern "C" void FreeCitizenIfTaken(WorldNames13F* w);
 extern "C" void FreeCitizen(WorldNames13F* w);
 
@@ -242,8 +239,8 @@ extern "C" void FreeCitizen(WorldNames13F* w) {
 }
 
 // Whether its switch is taken.
-bool WorldNamesQuery(WorldNames13F* w) {
-    int sw = GetCaptureTarget(((SCitizen*)w)->mCapture)->mSwitch;
+bool WorldNamesQuery(const WorldNames13F* w) {
+    int sw = GetCaptureTarget(((const SCitizen*)w)->mCapture)->mSwitch;
     if (sw == -1) {
         return 0;
     }
@@ -317,7 +314,7 @@ SCreature* CitizenNearPlayer(void* citizen) {
 #endif
     while (it.mCur < it.mEnd) {
         SCreature* p = *it.mCur;
-        if ((p->mFlags22 & 0x40) && CreatureDistance(p, (SCreature*)citizen) < 17.0f) {
+        if ((p->mFlags22 & 0x40) && CreatureDistance(p->Base(), ((SCreature*)citizen)->Base()) < 17.0f) {
             return p;
         }
         it.Next();
