@@ -35,7 +35,7 @@ void MotionStateCCFeatHeal::Enter(CCreature* owner) {
         spec.unkC = 9;
         break;
     }
-    u8 kind = 4;
+    int kind = 4;
     if (target == owner) {
         kind = spec.unkC;
     }

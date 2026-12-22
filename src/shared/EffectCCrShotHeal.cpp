@@ -7,9 +7,6 @@
 // or after `Vec3 to`, an int `left` local, (f32)/(u32) casts, 1 + mFrames - t,
 // a u8 joint local, a model pointer local, an inline taking k (and the joint)
 // as arguments, declorder.py, tricks.py.
-// The constructor stores the joint argument without masking it: it matches
-// exactly once the parameter is an int (header, symbols.txt and
-// MotionStateCCFeatHeal's `kind` local all change with it), not done here.
 #include "game/Effect.h"
 #include "game/StateCC.h"
 
@@ -28,7 +25,7 @@ struct Rgba8 {
 
 static const u8 sUnused[8] = {0xEB, 0xEB, 0xEB, 0xE6, 0x10, 0x10, 0x10, 0x10};
 
-EffectCCrShotHeal::EffectCCrShotHeal(const EffectSpec* spec, CCreature* from, CCreature* to, u8 joint)
+EffectCCrShotHeal::EffectCCrShotHeal(const EffectSpec* spec, CCreature* from, CCreature* to, int joint)
     : EffectCCr(spec, from) {
     mJoint = joint;
     if (!from) {

@@ -117,7 +117,7 @@ struct EffectStdSpec {
     /* 0x08 */ EffectScale mPos;
     /* 0x14 */ EffectScale mScale;
     /* 0x20 */ u8 mVariant;
-    /* 0x21 */ u8 unk21;
+    /* 0x21 */ s8 unk21; /* from and into s8 fields (EffectCCrFireShot/IceShot mAdditive, EffectStd::mFlag31) */
     /* 0x22 */ u16 unk22;
 };
 
@@ -204,7 +204,7 @@ public:
 // A healing shot (EffectCCrShotHeal.cpp).
 class EffectCCrShotHeal : public EffectCCr {
 public:
-    EffectCCrShotHeal(const EffectSpec* spec, CCreature* from, CCreature* to, u8 joint);
+    EffectCCrShotHeal(const EffectSpec* spec, CCreature* from, CCreature* to, int joint);
     virtual ~EffectCCrShotHeal();
     virtual u8 IsDone();
     virtual u8 V20(const Vec3* pos);

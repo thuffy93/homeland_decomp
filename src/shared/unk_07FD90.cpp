@@ -839,14 +839,8 @@ static inline void StartEffect(const EffectStdSpec* spec) {
 }
 
 // An effect at a point.
-// NONMATCHING (99.1%; PsOn_02BB below 99.5%): only registers differ, the original has
-// the flag in r0. Not it: brace-initialised specs, a setter or spawn inline, s8/bool/int/const.
-// Both match with EffectStdSpec::unk21 as s8 (include/game/Effect.h; it feeds the s8
-// EffectStd::mFlag31 and is set from the s8 mAdditive) and the flag stored last, without a
-// local: `spec.unk21 = M(u8, 0x19);` (0x15 in PsOn_02BB). Left for a header change.
 extern "C" void PsOn_02BA(const void* msg) {
     EffectStdSpec spec = {0};
-    u8 flag = M(u8, 0x19); // (read first in the original)
     spec.mId = M(int, 0);
     spec.unk4 = M(s16, 4);
     spec.unk6 = M(s16, 6);
@@ -855,7 +849,7 @@ extern "C" void PsOn_02BA(const void* msg) {
     spec.mPos.z = M(f32, 0x10);
     spec.mScale.z = spec.mScale.y = spec.mScale.x = M(f32, 0x14);
     spec.mVariant = M(u8, 0x18);
-    spec.unk21 = flag;
+    spec.unk21 = M(u8, 0x19);
     StartEffect(&spec);
 }
 
@@ -875,7 +869,6 @@ extern "C" void PsOn_02BB(const void* msg) {
     Vec3 w;
     f32 y = field->GroundY(Vec2ToXZ(&w, &p), 0.0f);
     EffectStdSpec spec = {0};
-    u8 flag = M(u8, 0x15); // (read first in the original)
     spec.mId = M(int, 0);
     spec.unk4 = M(s16, 4);
     spec.unk6 = M(s16, 6);
@@ -884,7 +877,7 @@ extern "C" void PsOn_02BB(const void* msg) {
     spec.mPos.z = p.y;
     spec.mScale.z = spec.mScale.y = spec.mScale.x = M(f32, 0x10);
     spec.mVariant = M(u8, 0x14);
-    spec.unk21 = flag;
+    spec.unk21 = M(u8, 0x15);
     StartEffect(&spec);
 }
 
