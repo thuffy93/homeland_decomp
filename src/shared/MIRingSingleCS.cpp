@@ -6,8 +6,11 @@
 // method, but Run is virtual, so that means `Run(...) const` in MenuItemRing
 // and every ring item (a header and symbol change). A const local pointer to
 // `this`, a const mCommand, an s8 mCommand and an inline sender don't do it.
-// Also the REL's weak MenuItemRing functions and vtable are kept
-// in CControllablePlayer.cpp, so this unit's copies are extra.
+// The unit can't link as it is: its .data is in another order, and flipping
+// the alone copy fails alone.rel's SHA-1. It is probably not a source file but
+// the tail of CMyPlayer_2.cpp, which it follows directly in both modules: with
+// these classes' virtuals defined inline there, MWCC emits the same functions
+// and vtables last and in the original's order (tried 2026-12-22).
 #ifdef MODULE_ALONE
 #include "alone/MIRingSingleCS.h"
 #endif
