@@ -1,8 +1,4 @@
 // The backpack menu and its strategy (alone and client).
-// NONMATCHING: DrawItem (99.6%): this and index take r27/r31 the wrong way
-// round (both have 19 neighbours, so index, the higher vreg, is coloured
-// first), and the mark's room takes r28 instead of index's r27. Tried a
-// self copy, an index copy, w/room declared earlier, autowrap --pairs.
 #ifdef MODULE_ALONE
 #define fn_3_2C5B0 fn_2_47C80 // link-all: the alone names
 #define fn_3_2D0CC fn_2_4879C
@@ -22,7 +18,7 @@ void CloseMenusFrom(MenuStack* stack, Menu* menu);              // (main.dol)
 u8 fn_8000FA7C(MenuFrame* frame);                    // (main.dol)
 void Setup2DTexturedTinted();
 void fn_8002FAA4(int a, int b, TextColor color);
-void EmitTexQuadCropped(u8* texture, s16 x, s16 y, int w, int h, int flags);
+void EmitTexQuadCropped(u8* texture, s16 x, s16 y, s16 w, s16 h, s16 flags);
 void EndPrims2D();
 int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 void GXSetChanMatColor(int chan, TextColor color);
@@ -152,6 +148,10 @@ static inline void SetItemColor(const MenuFrame* frame) {
     SetColor((frame->mFrameFlags & 1) ? lbl_804D919C : lbl_804D91A0);
 }
 
+static inline s16 MinS16(s16 a, s16 b) {
+    return a > b ? b : a;
+}
+
 void MenuBackpackStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const {
     if (index < 0) {
         SetItemColor(frame);
@@ -177,7 +177,7 @@ void MenuBackpackStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* 
         if (fn_8000FA7C(frame)) {
             room -= 0x10;
         }
-        int w = room > 0x38 ? 0x38 : room;
+        s16 w = MinS16(room, 0x38);
         Setup2DTexturedTinted();
         fn_8002FAA4(1, 3, (frame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4);
         EmitTexQuadCropped(lbl_800F45A8, x, y, w, 0x18, 0);
