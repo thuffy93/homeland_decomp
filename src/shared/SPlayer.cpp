@@ -10,15 +10,14 @@
 // return, nested if, else return, do/while(0) with break, goto end, and
 // #pragma peephole off. (They used to hang there, which scored higher only
 // because the instruction count matched.)
-// Open (2026-12-16): The
-// ChainRing loops re-read the index for At's check but keep the count
-// (getters on ChainIter: More/Get/Next, an At taking const int&: no change;
-// #pragma opt_propagation off keeps the index and re-reads the count instead,
-// which scores higher (AnyChainSlotElapsed 97.94 -> 99.43, AnyChainBound
-// 97.58 -> 99.10, CollectChain 98.82 -> 99.49, CollectTroubled lower) but is
-// not the original's shape, so it is left out). VA0 calls
-// GetMaxHp before GetMaxPower and extends its result at each use (an int
-// return), but making GetMaxHp int lowers VA0 and three exact functions.
+// The iterators over the rings, the hand-holding chain and SortedFollowers
+// keep an s32 index (not int): At(int)'s own i is then a separate variable,
+// and the index is re-read for At's check while the count is kept, as in the
+// original. With an int member the two were merged, which the
+// opt_propagation/optimization_level pragmas used here before imitated.
+// VA0: GetMaxPower returning s16 in CCreature.h (as GetMaxHp does) raises it
+// 98.17 -> 99.63 (scratch); what then remains is the operand order of the
+// resist flag's or.
 // Open (2026-12-20): WarnLowHp's MemoValue holds a FrameTimer (the original
 // stores -1 into it before Start) and copies the timer as two words, and
 // MemoNewNode tests an s8 flag (extsb.): a FrameTimer member plus a block
@@ -31,8 +30,7 @@
 // register shuffle remains), so it was not proposed.
 // V110/V12C end in srwi (bool returns) and V128's result is tested with
 // clrlwi. (not int): bool in SCreature.h raises V110 81.30 -> 82.61 and
-// V12C 81.85 -> 85.19. TellPlayer: a send helper for 0x211 compiles the
-// same; its kind test is signed (KindOf).
+// V12C 81.85 -> 85.19.
 // fn_2_B5118 ends without clrlwi (bool-like), but declaring it bool
 // lowers the exact V64: fn_2_B5118 bool is exact, V64 (a u8 virtual) then
 // gains a clrlwi (100 -> 87.50); V64 would have to be bool down the
@@ -44,19 +42,13 @@
 // and a const SCreatureRing4::At) raises it 93.39 -> 96.61 but lowers
 // NextFollowerTurn and TickTrouble.
 // Also tried (round 8): FaceTarget's
-// second list[i] reuses the first load (a named local lowers it);
-// SortedFollowers adds the head offset before mItems' (pointer alias, sum
-// order: no gain); V11C as a BindIter walk (the original does not
-// strength-reduce i*8; 94.56 -> 95.15, not kept), opt pragmas lower it;
-// DropFarthestPreBinder/AnyBinderV64 set i = 0 before loading the count
-// (declaration orders: < +0.3); PlayerStop without peephole off only
-// differs in the order of its two prologue copies but scores lower.
+// second list[i] reuses the first load (a named local lowers it); V11C as a
+// BindIter walk (the original does not strength-reduce i*8; 94.56 -> 95.15,
+// not kept), opt pragmas lower it.
 // Landed 2026-12-22: MakeAttack's a and flags are u8 (89.26 -> 95.37), V110
 // and V12C are const and take a const SCreature* (about 96), mTurnFlag is s8.
 // The binder walks are exact with BindList.h's by-value operator*. Dead ends: GetAttack returning s16 drops the
-// StatusMy page and the BlowPunch/GolemPunch MakeAttacks; a const
-// SCreatureRing4::At by itself costs NextFollowerTurn (99.09 -> 95.28) and
-// TickTrouble; BindEntry::operator== by value lowers fn_2_B53A8 (96.67 ->
+// StatusMy page and the BlowPunch/GolemPunch MakeAttacks; BindEntry::operator== by value lowers fn_2_B53A8 (96.67 ->
 // 93.48) and dropping its opt_propagation pragma lowers it slightly.
 // Landed 2026-12-22 (senders): every message whose field order differed by
 // module goes through an inline fed by by-value getters (PosOf and the rest,
@@ -251,6 +243,17 @@ static inline int ActionId(const SCreature* c) {
     return c->mActionStates.Cur() ? c->mActionStates.Cur()->GetId() : 0;
 }
 
+// A walk over a creature list. The watcher loops start with the zeroed index
+// copied into the offset (li, then mr), as an iterator's constructor gives.
+struct ListIter {
+    ListIter(SCreatureList& list) : mList(&list), mIndex(0) {}
+    bool IsEnd() const { return mIndex >= mList->mCount; }
+    SCreature* operator*() const { return (*mList)[mIndex]; }
+    void operator++() { mIndex++; }
+    SCreatureList* mList;
+    int mIndex;
+};
+
 // A walk over both follower rings (8 slots).
 struct RingPairIter {
     RingPairIter(SCreatureRing4* a, SCreatureRing4* b);
@@ -269,7 +272,7 @@ struct SortedFollowers {
     SortedFollowers(SPlayer* p);
     SCreature* Get() { return mRingPtr->At(mIndex); }
     SCreatureRing4* mRingPtr;
-    int mIndex;
+    s32 mIndex;
     SCreatureRing4 mRing;
 };
 
@@ -279,7 +282,8 @@ SortedFollowers::SortedFollowers(SPlayer* p) {
     mRing.mHead = 0;
     mRing.mCount = 0;
     mRing = p->mFollowers;
-    qsort(&mRing.mItems[mRing.mHead], mRing.mCount, 4, CompareAgility);
+    SCreature** items = mRing.mItems;
+    qsort(items + mRing.mHead, mRing.mCount, 4, CompareAgility);
     mRingPtr = &mRing;
     mIndex = 0;
 }
@@ -523,37 +527,33 @@ const char* SPlayer::GetName() {
 #endif
 
 // A hands request ends (0x210; while escaped, 0x268).
-#pragma push
-#pragma peephole off
 void PlayerStop(SCreature* c, int result) {
-    SPlayer* p = (SPlayer*)c;
-    if (p->mHandsReady) {
-        if (ActionId(p) == 0xA) {
-            *(int*)((u8*)p->mActionStates.Cur() + 4) = result;
+    if (((SPlayer*)c)->mHandsReady) {
+        if (ActionId(c) == 0xA) {
+            *(int*)((u8*)c->mActionStates.Cur() + 4) = result;
         } else {
-            p->mZone->Touch();
-            u16 id = p->mId;
+            c->mZone->Touch();
+            u16 id = c->mId;
             if (BeginHostMsg(0x210)) {
                 HostWriteU16(id);
                 HostWriteU8(result);
                 EndHostMsg();
             }
         }
-        p->mHandsReady = 0;
-        if (ActionId(p) == 0xC) {
-            HostSendEscaped(p);
-            u16 id = p->mId;
+        ((SPlayer*)c)->mHandsReady = 0;
+        if (ActionId(c) == 0xC) {
+            HostSendEscaped((SPlayer*)c);
+            u16 id = c->mId;
             if (BeginHostMsg(0x268)) {
                 HostWriteU16(id);
                 EndHostMsg();
             }
         }
-        if (ActionId(p) == 0xC || ActionId(p) == 0xA) {
-            p->Escape();
+        if (ActionId(c) == 0xC || ActionId(c) == 0xA) {
+            c->Escape();
         }
     }
 }
-#pragma pop
 
 // Lets go of the hands it holds: the fallen in the chain are named (0x1DA),
 // or the chain is rejoined in place (0x1D9).
@@ -1871,9 +1871,9 @@ void SPlayer::FaceTarget() {
             m59E = 0xFFFF;
             SCreatureList list(0);
             list = GetWatchers(1);
-            for (int i = 0; i < list.mCount; i++) {
-                if (list[i]->mHp > 0) {
-                    m59E = list[i]->mId;
+            for (ListIter it(list); !it.IsEnd(); ++it) {
+                if ((*it)->mHp > 0) {
+                    m59E = (*it)->mId;
                     break;
                 }
             }
@@ -1977,8 +1977,8 @@ void SPlayer::OnUnprebound(SCreature* monster, int cause) {
 void SPlayer::DropFarthestPreBinder() {
     SCreature* far = 0;
     SCreatureList list = GetWatchers(2);
-    for (int i = 0; i < list.mCount; i++) {
-        SMonster* m = CreatureCallC7BAC(list[i]->Base());
+    for (ListIter it(list); !it.IsEnd(); ++it) {
+        SMonster* m = CreatureCallC7BAC((*it)->Base());
         if (CreatureDistance(Base(), m->Base()) > -1.0f) {
             far = m;
         }
@@ -2098,7 +2098,6 @@ bool SPlayer::VB8() {
 // A walk over a follower ring.
 struct FollowerRingIter {
     FollowerRingIter(SCreatureRing4* ring) : mRing(ring), mIndex(0) {}
-    ~FollowerRingIter() {} // (keeps it in memory, as the original)
     SCreature* Get() { return mRing->At(mIndex); }
     void Next() {
         if (mIndex < mRing->mCount) {
@@ -2106,11 +2105,8 @@ struct FollowerRingIter {
         }
     }
     SCreatureRing4* mRing;
-    int mIndex;
+    s32 mIndex;
 };
-static inline FollowerRingIter BeginFollowers(SCreatureRing4* ring) {
-    return FollowerRingIter(ring);
-}
 
 // Whether its turn must still wait (a follower or the queue holds one).
 u8 SPlayer::IsTurnWaitDone() {
@@ -2266,12 +2262,11 @@ static inline const MonsterStats& StatsDirect(int kind) {
 }
 
 u8 SPlayer::CanEscape(Angle* dir) {
-    u8 unseen;
     s16 fastest = -1;
-    unseen = 0;
+    u8 unseen = 0;
     SCreatureList list = GetWatchers(1);
-    for (int i = 0; i < list.mCount; i++) {
-        SCreature* m = list[i];
+    for (ListIter it(list); !it.IsEnd(); ++it) {
+        SCreature* m = *it;
         if (m) {
             if ((m->mType & 0x20) && ((const s8*)&StatsDirect(m->unk2))[1]) {
                 return 0;
@@ -2367,26 +2362,26 @@ void SPlayer::SetPowerTo(int power) {
 
 // Its stats changed: keeps its HP and power in step with the maxima.
 void SPlayer::VA0() {
-    int maxPower = Base()->GetMaxPower();
     s16 maxHp = Base()->GetMaxHp();
+    s16 maxPower = Base()->GetMaxPower();
     Base()->ApplyStats();
     s16 hp = mHp;
     if (Base()->GetMaxHp() > maxHp) {
         hp += Base()->GetMaxHp() - maxHp;
-    } else if (mHp > Base()->GetMaxHp()) {
+    } else if (HpOf(this) > Base()->GetMaxHp()) {
         hp = Base()->GetMaxHp();
     }
     SetHp(hp);
-    if (Base()->GetMaxPower() > maxPower) {
+    if ((s16)Base()->GetMaxPower() > maxPower) {
         mPower += Base()->GetMaxPower() - maxPower;
-    } else if (mPower > Base()->GetMaxPower()) {
+    } else if (mPower > (s16)Base()->GetMaxPower()) {
         mPower = Base()->GetMaxPower();
     }
     PlayerInit490(m490, this, 0);
     u8 tell = 0;
-    if (unk2 == 1 && unk14 >= 10 && !(mResistFlags & 0x3F)) {
-        tell = 1;
+    if (KindOf(this) == 1 && unk14 >= 10 && !(mResistFlags & 0x3F)) {
         mResistFlags |= 1 << RandomRangeU8(&lbl_801ACAA4, 0, 5);
+        tell = 1;
     }
     u8 linked = 0;
     if (V74() || V78()) {
@@ -2746,8 +2741,6 @@ void PushFollower(SCreature* leader, SCreature* c) {
     }
 }
 
-#pragma push
-#pragma opt_propagation off
 void EraseFollower(SCreature* leader, SCreature* c) {
     SPlayer* p = (SPlayer*)leader;
     if (FollowerIndex(&p->mFollowers2, c) == -1) {
@@ -2755,7 +2748,6 @@ void EraseFollower(SCreature* leader, SCreature* c) {
     }
     RingRemove(&p->mFollowers2, c);
 }
-#pragma pop
 
 // Its second-ring followers stop.
 extern "C" void StopSecondRingFollowers(SPlayer* p) {
@@ -2798,10 +2790,8 @@ u8 SPlayer::StartActionTurn() {
 
 u8 SPlayer::AnyBinderV64(SCreature* other) {
     SCreatureList list = GetWatchers(1);
-    int i;
-    int n = list.mCount;
-    for (i = 0; i < n; i++) {
-        if (list[i]->V64(other)) {
+    for (ListIter it(list); !it.IsEnd(); ++it) {
+        if ((*it)->V64(other)) {
             return 1;
         }
     }
@@ -2838,8 +2828,6 @@ u8 SPlayer::NoFollowerTurn() {
 }
 
 // Passes the follower turn on to the next follower when this one's time is up.
-#pragma push
-#pragma opt_propagation off
 void SPlayer::NextFollowerTurn() {
     if (!NoFollowerTurn() && (m5A4 < 0 || (m5A4 -= mZone->mFrames, m5A4 <= 0))) {
         SCreature* next = 0;
@@ -2873,7 +2861,6 @@ void SPlayer::NextFollowerTurn() {
         m5A4 = 0xF;
     }
 }
-#pragma pop
 
 int AgilityDelay(SCreature* creature);
 struct ScriptObject;
@@ -2906,7 +2893,7 @@ struct ChainRing5 {
 };
 struct ChainIter {
     ChainRing5* mIter;
-    int mIterIndex;
+    s32 mIterIndex;
 };
 // Gather (ChainGather0BDD60.cpp) fills a ring in place; the callers here
 // take it as a returned value (the same call: the result's address goes in
@@ -2923,10 +2910,6 @@ struct ChainRing : ChainIter {
 #endif
 
 // Tells the followers in turn of their group's trouble.
-#pragma push
-#pragma optimization_level 2
-#pragma push
-#pragma opt_propagation off
 void SPlayer::TickTrouble() {
     if (mFollowers.mCount <= 0) {
         HANG();
@@ -2940,7 +2923,8 @@ void SPlayer::TickTrouble() {
     if (!c) {
         HANG();
     }
-    if (!AnyChainSlotElapsed(AgilityDelay(c))) {
+    int delay = AgilityDelay(c);
+    if (!AnyChainSlotElapsed(delay)) {
         mTroubled = 0;
         return;
     }
@@ -2966,8 +2950,6 @@ void SPlayer::TickTrouble() {
         mTroubleTime = 0;
     }
 }
-#pragma pop
-#pragma pop
 
 u8 SPlayer::AnyChainSlotElapsed(int extra) {
     ChainRing it = ChainRing::Gather((ChainCreature*)this);
@@ -3303,7 +3285,10 @@ int SPlayer::MergeNear(int max, NearEntry* out, int n, const NearEntry* in, int 
                 break;
             }
         }
-        if (!dup && count < max) {
+        if (!dup) {
+            if (count >= max) {
+                break;
+            }
             out[count].mCreature = c;
             out[count++].mDistance = in[i].mDistance;
         }
