@@ -1266,7 +1266,7 @@ config.libs += [
             Object(Matching, "start/unk_001A50.cpp"),
             Object(Matching, "start/ModeStartSelectPlayData.cpp"),
             Object(Matching, "start/ModeStartLoadPlayData.cpp"),
-            Object(NonMatching, "start/ModeStartCreatePlayData.cpp"),
+            Object(Matching, "start/ModeStartCreatePlayData.cpp"),
             Object(Matching, "start/MenuSelectPlayData_Strategy.cpp"),
             Object(NonMatching, "start/FramePlayDataInfo_2.cpp"),
             Object(Matching, "start/StartTaskProcessManager.cpp"),

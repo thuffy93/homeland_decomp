@@ -99,6 +99,7 @@ struct SceneModel {
     /* 0x1C */ f32 mScale;
     /* 0x20 */ f32 m20;
 
+    void SetShow(u8 show) { mShow = show; }
     SceneInst* Instance() { return mInstance ? *mInstance : 0; }
     SceneInst* Part(u32 i) {
         if (i >= mCount) {
@@ -249,7 +250,15 @@ static const int sKeyboardX[2] = {0x1A4, 0x64};
 struct PointPOD {
     u16 x, y;
 };
-static const u16 sAskPos[2][2] = {{0x19C, 0xDC}, {0x5C, 0xDC}};
+static const PointPOD sAskPos[2] = {{0x19C, 0xDC}, {0x5C, 0xDC}};
+
+// Where the yes/no menu opens, built in place.
+struct AskPoint : public MenuPoint {
+    AskPoint(const PointPOD& p) {
+        x = p.x;
+        y = p.y;
+    }
+};
 
 static f32 sYawBoy = -59.65f;
 static f32 sYawGirl = 59.65f;
@@ -290,6 +299,14 @@ static inline f32 WrapAngle(f32 a) {
     return a;
 }
 
+static inline s16 SMin(s16 a, s16 b) {
+    return a < b ? a : b;
+}
+
+static inline s16 SMax(s16 a, s16 b) {
+    return a > b ? a : b;
+}
+
 static inline f32 FMin(f32 a, f32 b) {
     return a < b ? a : b;
 }
@@ -298,25 +315,35 @@ static inline f32 FMax(f32 a, f32 b) {
     return a > b ? a : b;
 }
 
+// The system state is a fade or reset (main.dol's checks, inlined).
+static inline bool Fading45(int s) {
+    bool r = true;
+    if (!((u32)(s - 4) <= 1)) {
+        r = false;
+    }
+    return r;
+}
+static inline bool Fading6(int s) {
+    bool r = true;
+    if (!Fading45(s) && s != 6) {
+        r = false;
+    }
+    return r;
+}
+static inline bool Fading7(int s) {
+    bool r = true;
+    if (!Fading6(s) && s != 7) {
+        r = false;
+    }
+    return r;
+}
 static inline bool Fading() {
     int s = lbl_804605AC;
-    bool r4 = true;
-    bool r6 = true;
-    bool r8 = true;
-    bool r7 = true;
-    if (!(u8)((u32)(s - 4) <= 1)) {
-        r4 = false;
+    bool r = true;
+    if (!Fading7(s) && s != 8) {
+        r = false;
     }
-    if (!r4 && s != 6) {
-        r6 = false;
-    }
-    if (!r6 && s != 7) {
-        r7 = false;
-    }
-    if (!r7 && s != 8) {
-        r8 = false;
-    }
-    return r8;
+    return r;
 }
 
 static inline u8 PadBit(PlayerPad* pad, int shift) {
@@ -503,6 +530,18 @@ void ModeStartCreatePlayData::OnLoaded(int result) {
     fn_8000586C(11, 0);
 }
 
+static inline void SetPos(SceneInst* inst, const Pos3& p) {
+    inst->mPos.x = p.x;
+    inst->mPos.y = p.y;
+    inst->mPos.z = p.z;
+}
+
+static inline void SetRot(SceneInst* inst, f32 x, f32 y, f32 z) {
+    inst->mRot.x = x;
+    inst->mRot.y = y;
+    inst->mRot.z = z;
+}
+
 void ModeStartCreatePlayData::Setup() {
     gTaskProcessManager.SetState(4, 1);
     gTaskProcessManager.SetState(5, 1);
@@ -529,9 +568,7 @@ void ModeStartCreatePlayData::Setup() {
     }
     AddToDrawList(mLights[0]);
     SceneInst* inst = mLights[0]->Instance();
-    inst->mPos.x = lightPos.x;
-    inst->mPos.y = lightPos.y;
-    inst->mPos.z = lightPos.z;
+    SetPos(inst, lightPos);
     mLights[1] = CreateModuleInstance(0x70000006, 0, 0, 5);
     if (!mLights[1]) {
         HANG();
@@ -547,9 +584,7 @@ void ModeStartCreatePlayData::Setup() {
     }
     AddToDrawList(mLights[2]);
     inst = mLights[2]->Instance();
-    inst->mPos.x = lightPos.x;
-    inst->mPos.y = lightPos.y;
-    inst->mPos.z = lightPos.z;
+    SetPos(inst, lightPos);
     mLights[3] = CreateModuleInstance(0x70000006, 0, 0, 5);
     if (!mLights[3]) {
         HANG();
@@ -576,35 +611,29 @@ void ModeStartCreatePlayData::Setup() {
     inst->mPos.z = 0.0f;
     mStage->mShow = 2;
     for (u32 i = 0; i < 2; i++) {
-        const CharSpec* spec = &sChars[i];
-        mChars[i] = CreateModuleInstance(spec->mModel, 0, 0, 5);
+        mChars[i] = CreateModuleInstance(sChars[i].mModel, 0, 0, 5);
         if (!mChars[i]) {
             HANG();
         }
         AddToDrawList(mChars[i]);
         inst = mChars[i]->Instance();
-        inst->mPos.x = spec->mPos.x;
-        inst->mPos.y = spec->mPos.y;
-        inst->mPos.z = spec->mPos.z;
-        inst->mRot.x = 0.0f;
-        inst->mRot.y = spec->mAngle;
-        inst->mRot.z = 0.0f;
+        SetPos(inst, sChars[i].mPos);
+        SetRot(inst, 0.0f, sChars[i].mAngle, 0.0f);
         inst->mRot.x = WrapAngle(inst->mRot.x);
         inst->mRot.y = WrapAngle(inst->mRot.y);
         inst->mRot.z = WrapAngle(inst->mRot.z);
+        f32 scale = lbl_1_rodata_48[sChars[i].mKind].mScale;
         mChars[i]->m18 = 1;
-        mChars[i]->mScale = lbl_1_rodata_48[spec->mKind].mScale;
+        mChars[i]->mScale = scale;
         mChars[i]->m20 = 1.0f;
         mAnims[i] = 0;
-        mStands[i] = CreateModuleInstance(spec->mStand, 0, 0, 5);
+        mStands[i] = CreateModuleInstance(sChars[i].mStand, 0, 0, 5);
         if (!mStands[i]) {
             HANG();
         }
         AddToDrawList(mStands[i]);
         inst = mStands[i]->Instance();
-        inst->mPos.x = spec->mStandPos.x;
-        inst->mPos.y = spec->mStandPos.y;
-        inst->mPos.z = spec->mStandPos.z;
+        SetPos(inst, sChars[i].mStandPos);
         mStands[i]->mShow = 0;
         fn_8003A888(mStands[i], 0);
         fn_8003A9F4(mStands[i], 1);
@@ -718,12 +747,7 @@ void ModeStartCreatePlayData::UpdateScene() {
     if (mReady) {
         switch (mStep) {
         case 3:
-            s16 dim = 8;
-            s16 next = mDim + mDimStep;
-            if (next < 8) {
-                dim = next;
-            }
-            mDim = dim > 0 ? dim : 0;
+            mDim = SMax(SMin(mDim + mDimStep, 8), 0);
             mLights[2]->Part(2)->mColor = fn_80007D08(sLightDark, COLOR_BLACK, mDim / 8.0f);
             mLights[3]->Part(1)->mColor = fn_80007D08(sLightGrey, COLOR_BLACK, mDim / 8.0f);
             break;
@@ -740,22 +764,23 @@ void ModeStartCreatePlayData::UpdateScene() {
             break;
         }
         }
-        f32 k = 0.5f - 0.5f * (f32)cos(3.1415927f * mSlide);
+        f32 wave = cos(3.1415927f * mSlide);
+        f32 k = 0.5f - 0.5f * wave;
         mCamYaw = sYawBoy + k * (sYawGirl - sYawBoy);
         for (u32 i = 0; i < 2; i++) {
             f32 w = i == 1 ? k : 1.0f - k;
-            SceneModel* ch = mChars[i];
-            ch->mShow = w > 0.5f ? 1 : 2;
-            f32 a = 2.0f * w - 1.0f;
+            mChars[i]->SetShow(w > 0.5f ? 1 : 2);
             RGBA c = *(RGBA*)&COLOR_WHITE;
-            c.a = 255.0f * FMax(a, 0.0f);
+            c.a = 255.0f * FMax(2.0f * w - 1.0f, 0.0f);
             TintSubstanceMaterials(mStands[i], &c);
         }
         f32 ang = (6.2831855f * (-17.5f + mCamYaw)) / 360.0f;
         Pos3 pos = sChars[mGender].mPos;
-        pos.x += 10000.0f * (f32)sin(ang);
+        f32 s = sin(ang);
+        pos.x += 10000.0f * s;
         pos.y += 10000.0f;
-        pos.z += 10000.0f * (f32)cos(ang);
+        f32 c = cos(ang);
+        pos.z += 10000.0f * c;
         SceneInst* inst = mLights[4]->Instance();
         inst->mPos.x = pos.x;
         inst->mPos.y = pos.y;
@@ -823,7 +848,7 @@ void ModeStartCreatePlayData::Confirm() {
     m->mStep = 10;
     m->mText->SetCode((int)sConfirmName);
     fn_80021F5C(&m->mPad);
-    new MenuYesNo(MenuPoint(sAskPos[m->mGender][0], sAskPos[m->mGender][1]), m, m->mStack, OnAnswer, 1, 1);
+    new MenuYesNo(AskPoint(sAskPos[m->mGender]), m, m->mStack, OnAnswer, 1, 1);
     m->mShowName = 1;
 }
 
