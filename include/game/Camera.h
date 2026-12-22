@@ -253,6 +253,9 @@ struct Camera {
     /* 0x000 */ u8 unk0[0x110];
 #endif
     CameraFollow mFollow;
+    // The field header's colour (+0x200, alone +0x1BC; CameraField's mHead.mF8).
+    // More of the field follows.
+    Color mFieldColor;
 };
 
 extern Camera gCamera;

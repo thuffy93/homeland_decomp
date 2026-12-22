@@ -6,11 +6,6 @@
 // camera and appearance ids), step 2 the models, step 4 the model pack, step
 // 5 the map files (read through CameraField's loaders) and the textures,
 // steps 3 and 6 other data. Names are placeholders.
-// NONMATCHING: OnHeader (95.8%): the colour's four bytes are loaded before any
-// is stored. Not a source problem here: game/Camera.h declares gCamera only up
-// to the end of mFollow (+0x200 in client, +0x1BC in alone), and the colour is
-// just past that, so MWCC schedules the stores differently. With the colour
-// declared after mFollow in Camera, OnHeader is exact in both modules.
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/FieldDiscLoader.h"
