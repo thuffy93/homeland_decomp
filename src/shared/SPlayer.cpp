@@ -2899,11 +2899,11 @@ u8 SPlayer::NoFollowerTurn() {
 #pragma push
 #pragma opt_propagation off
 void SPlayer::NextFollowerTurn() {
-    if (!NoFollowerTurn() && (m5A4 < 0 || (m5A4 -= mZone->mFrames) <= 0)) {
+    if (!NoFollowerTurn() && (m5A4 < 0 || (m5A4 -= mZone->mFrames, m5A4 <= 0))) {
         SCreature* next = 0;
         SortedFollowers sorted(this);
         while (sorted.mIndex < sorted.mRingPtr->mCount) {
-            if (sorted.Get() == mTurnFollower) {
+            if (mTurnFollower == sorted.Get()) {
                 if (((SPlayer*)mTurnFollower)->TakeFollowerTurn()) {
                     if (sorted.mIndex < sorted.mRingPtr->mCount) {
                         sorted.mIndex++;
