@@ -5,12 +5,6 @@
 // spawned creature, healing, a condition or an elemental hit, each told to
 // the clients and passed on to the subclass. MonsterItem picks a monster's
 // drop by weight. Placeholder names.
-// NONMATCHING: what is left.
-// - MonsterItem: the second loop's At recomputes (u8)i where ours reuses
-//   the loop test's, and the roll sits in r6 (r3). At(u8), At(u16), a
-//   reference to the choice, one i for both loops, a while loop, the roll
-//   declared first, the loop as a DropList member or an opt_* pragma: no
-//   better.
 #ifdef MODULE_ALONE
 #define lbl_4_rodata_17A58 lbl_2_rodata_50650 // link-all: the alone name (tools/linkall/map_nowhere.py)
 #endif
@@ -382,7 +376,8 @@ extern "C" void AbioBoxAddScore(SAbioBox* box, SAccountPlayer* by, u16 score) {
     box->OnScore(by, score);
 }
 
-extern "C" u8 AbioBoxHealHp(SAbioBox* box, SCreature* by, u16 amount) {
+extern "C" {
+u8 AbioBoxHealHp(SAbioBox* box, SCreature* by, u16 amount) {
     Phenomenon* p = new PhenomenonHealHp(amount, VariantB(0xC1, by->unk2));
     u8 done = AbioBoxApplyPhenomenon(box, by, p, 3);
     if (p) {
@@ -391,7 +386,7 @@ extern "C" u8 AbioBoxHealHp(SAbioBox* box, SCreature* by, u16 amount) {
     return done;
 }
 
-extern "C" u8 AbioBoxHealPower(SAbioBox* box, SCreature* by, u16 amount) {
+u8 AbioBoxHealPower(SAbioBox* box, SCreature* by, u16 amount) {
     Phenomenon* p = new PhenomenonHealPow(amount);
     u8 done = AbioBoxApplyPhenomenon(box, by, p, 4);
     if (p) {
@@ -400,7 +395,7 @@ extern "C" u8 AbioBoxHealPower(SAbioBox* box, SCreature* by, u16 amount) {
     return done;
 }
 
-extern "C" u8 AbioBoxGiveCondition(SAbioBox* box, SCreature* by, int condition, int code) {
+u8 AbioBoxGiveCondition(SAbioBox* box, SCreature* by, int condition, int code) {
     Phenomenon* p = new PhenomenonCondition(condition, 3);
     u8 done = AbioBoxApplyPhenomenon(box, by, p, code);
     if (p) {
@@ -410,7 +405,7 @@ extern "C" u8 AbioBoxGiveCondition(SAbioBox* box, SCreature* by, int condition, 
 }
 
 // Applies a phenomenon to the opener and sends the result (0x275).
-extern "C" u8 AbioBoxApplyPhenomenon(SAbioBox* box, SCreature* by, Phenomenon* p, int code) {
+u8 AbioBoxApplyPhenomenon(SAbioBox* box, SCreature* by, Phenomenon* p, int code) {
     u8 done = 0;
     TechniqueMsg msg;
     if (p) {
@@ -433,7 +428,7 @@ extern "C" u8 AbioBoxApplyPhenomenon(SAbioBox* box, SCreature* by, Phenomenon* p
 }
 
 // An elemental hit on the opener (kinds 7-11: normal, fire, wind, cold, lightning).
-extern "C" u8 AbioBoxElementHit(SAbioBox* box, SCreature* by, int kind, u16 amount, s16 power) {
+u8 AbioBoxElementHit(SAbioBox* box, SCreature* by, int kind, u16 amount, s16 power) {
     Phenomenon* p;
     switch (kind) {
     case 7:
@@ -459,6 +454,7 @@ extern "C" u8 AbioBoxElementHit(SAbioBox* box, SCreature* by, int kind, u16 amou
         delete p;
     }
     return done;
+}
 }
 
 // A monster's drop: one of its items that can drop, by weight.
@@ -491,8 +487,10 @@ struct DropList {
         }
     }
 
-    DropChoice& At(int i) {
-        if (i >= mCount) {
+    int Count() const { return mCount; }
+
+    DropChoice& At(u32 i) {
+        if ((int)i >= mCount) {
             HANG();
         }
         return mChoices[i];
@@ -502,6 +500,11 @@ struct DropList {
     DropChoice mChoices[8];
 };
 extern const u8 lbl_4_rodata_17A58[]; // the monster table (0x4A bytes each)
+
+// A random number below n (as CPlayer.cpp's PickBinder).
+static inline int RollBelow(int n) {
+    return RandomRangeU8(&lbl_801ACAA4, 0, n - 1);
+}
 
 u16 MonsterItem(int monster) {
     const MonsterDrops* m = (const MonsterDrops*)(lbl_4_rodata_17A58 + (s16)MonsterStat28(monster) * 0x4A);
@@ -523,11 +526,11 @@ u16 MonsterItem(int monster) {
         }
         prev = (u8)m->mDrops[i].mWeight;
     }
-    if (list.mCount == 0) {
+    if (list.Count() == 0) {
         return 0;
     }
-    int roll = RandomRangeU8(&lbl_801ACAA4, 0, total - 1);
-    for (u8 i = 0; i < list.mCount; i++) {
+    int roll = RollBelow(total);
+    for (u8 i = 0; i < list.Count(); i++) {
         if (roll < list.At(i).mUpTo) {
             return list.At(i).mItem;
         }
