@@ -1,26 +1,24 @@
 // A player (client): the common base of the local and remote players, with
 // the creatures binding it. Placeholder names.
-// NONMATCHING: all 69 functions written (.text 97%); 51 match, the rest
-// are at 79-99.7%. Most misses are the binder list walks. The .data can't
-// match: this unit emits a weak __vt__15BindCCrIterator that the linker
-// dropped (it kept the copy at 0x7894), shifting what follows.
+// NONMATCHING: all 69 functions written; 53 match. The .data can't match:
+// this unit emits a weak __vt__15BindCCrIterator that the linker dropped (it
+// kept the copy at 0x7894), shifting what follows.
 // RemovePreBinder/RemoveNearBinder take a const BindIter& (their callers
 // pass the iterator itself, no copy); EndPreBind/EndBind get the player
-// as an unused binder argument (like StartBind; r4 at both calls). BindsMonster,
-// PreBindsMonster and HoldsMonster (like SPlayer's V130) differ only in an
-// lhzu and in scheduling the template load before the frame; named-local,
-// by-pointer, while/for and pragma forms of FindBinder didn't help.
-// PsOn_020D reads msg bytes 4 and 5 before the template's last word is
-// stored; u8 fields at EffectSpec+0x10/0x11 didn't do it.
-// VA0/VA4 are const along the CCreature chain (as SPlayer's V114): VA0
-// exact, VA4 96%. Tried 2026-12-20: BindsMonster and its twins index
-// off the player (add this,off; lhzu 952): a find inline over
-// player->mBinders.mItems[i] gets 90.5% (only the lhzu left); member,
-// pointer, reference and field-compare forms don't. A FindIter with field
-// or swapped compares, other pragma sets for VEC/UpdateBind/UpdatePreBind,
-// a reference to mTechs in the 0x204/0x205 handlers, and the key declared
-// first or in an inline in DropIdlePreBinders (its stack slots are key, entry,
-// binder from the top) all scored lower.
+// as an unused binder argument (like StartBind; r4 at both calls).
+// PsOn_020D (exact): the two bytes at EffectSpec+0x10/0x11 are s8.
+// All 14 inexact binder functions are exact with changes outside this file
+// (measured 2026-12-22, proposed): BindIter's operator* returns a copy of the
+// entry and FindIter compares *it with the key, with no pragmas; BindCursor
+// keeps no count (its list is const); IsEnd and ++ read the count through a
+// const method; Erase takes the iterator and returns the next one; and
+// the functions here take a CPlayer* (const for BindsMonster and its twins).
+// PsOn_0204/0205: the original keeps both arrays' addresses in registers for
+// the compare and the copy but moves the count off the player; references to
+// either or both arrays, other bodies of TechniqueArray's operator= and
+// pragmas all scored lower. 0205's opt_dead_assignments pragma is doubtful:
+// with a FloatText* local and no pragma its loop differs only in r24/r25
+// (99.25, against 99.38 as it is).
 #include "game/MaxPlayers.h"
 #ifdef MODULE_ALONE
 #include "alone/CPlayer.h"
@@ -1119,8 +1117,8 @@ extern "C" void PsOn_020D(CCreature* player, const MsgEffect* msg) {
     spec.unkD = msg->mBytes[1];
     spec.unkE = msg->mBytes[2];
     spec.mVariant = msg->mBytes[3];
-    ((u8*)&spec)[0x10] = msg->mBytes[4];
-    ((u8*)&spec)[0x11] = msg->mBytes[5];
+    ((s8*)&spec)[0x10] = msg->mBytes[4];
+    ((s8*)&spec)[0x11] = msg->mBytes[5];
     DropIfDead(new (4) EffectCCrWeapon(&spec, player));
 }
 
