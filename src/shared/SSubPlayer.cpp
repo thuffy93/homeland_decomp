@@ -4,20 +4,6 @@
 // and when it stays more than 20 away from its leader for 150 frames one of
 // the two is placed next to the other (message 0x214). Placeholder names.
 // NONMATCHING: what is left.
-// - ~SSubPlayer: the original passes this to ClearPartner (mr r4,r30), so
-//   SAccountPlayer::ClearPartner takes an unused SCreature* (a header and
-//   SAccountPlayer.cpp change, not made here).
-// - SendSubPlayerInfo: m162 goes to HostWriteS8 unextended (the s8 field
-//   question in SMonster's and SAbio's notes). The original copies the
-//   facing to 8(r1) after the calls and reads it back for the write: a
-//   Facing argument by value does that and gets the stack layout, but drops
-//   (alone 96.81, server 93.00); here the inline reads mFacing itself. The
-//   saved registers still differ: the original colours mind, mask, active,
-//   then power, hp (and a, b before x, y), not in argument order. Named
-//   locals for power, hp, x and y get those registers but load them before
-//   the calls. Locals for every value (the older form) keep a copy of the
-//   GetMask result through r0 (alone 97.56, server 94.57). The server loads
-//   kind and id right after hp.
 // - VAC: the original loads mHp first (into r0), then stores busy's own
 //   register through the incoming r4 (li r31,0; stw r31,0(r4)), as SFellow's
 //   VAC does under optimization_level 1. Here level 1 gets the store but
@@ -25,11 +11,11 @@
 //   opt_propagation off gets everything but the store's place (95.12). u8 or
 //   int busy, *reason = busy = 0, hp as s16/int/none, levels 2-3 and
 //   opt_common_subs off: no better.
-// - KeepUp (server): the server loads the id before x and y, alone after
-//   (alone is exact with this order; the server's order, id as the last
-//   SendPlaced argument, gives server 99.93 and alone 96.25).
+//   The hp test and the busy test through inline getters (by value, each of
+//   u8/int/bool), with those pragmas: no better.
 #include "types.h"
 #include "game/SCreature.h"
+#include "game/Angle.h"
 #include "game/StateS.h"
 #include "game/HostMsg.h"
 #include "game/Camera.h"
@@ -66,16 +52,11 @@ f32 NormalizeAngle(f32 angle);
 int FindFreePos(CCreature* c, Vec2* out, int a, int b, Vec2* center, f32* facing, int c2, int d, f32 size, f32 step, u16 e);
 
 
-// The facing, copied as a word.
-struct Facing {
-    f32 v;
-};
-
 // The angle from one point to another, returned as a struct (KeepUp's
 // stack has the angle's slot below its copy, as for an inline's local).
-static inline Facing AngleTo(const Vec2* from, const Vec2* to) {
-    Facing a;
-    fn_800087E0(&a.v, from, to);
+static inline Angle AngleTo(const Vec2* from, const Vec2* to) {
+    Angle a;
+    fn_800087E0(&a.value, from, to);
     return a;
 }
 
@@ -113,17 +94,26 @@ SSubPlayer::~SSubPlayer() {
     mPartner->ClearPartner(this);
 }
 
+// What the senders are given (as in SCreature.cpp): by-value getters give both
+// modules' load order from one source. KindOf returns a reference: the
+// server's registers differ with a u16 by value (99.57). Placeholder names.
+static inline Vec2 PosOf(const SCreature* c) { return c->mPos; }
+static inline Angle FacingOf(const SCreature* c) { return *(const Angle*)&c->mFacing; }
+static inline s16 HpOf(const SCreature* c) { return c->mHp; }
+static inline s16 PowerOf(const SCreature* c) { return c->mPower; }
+static inline const u16& KindOf(const SCreature* c) { return c->unk2; }
+
 // Message 0x17D: a sub player appears. The GetMask and GetBaseMind results
 // go straight into saved registers (no copy through r0), so they are passed
 // as arguments.
-static inline void HostSendSubPlayer(u16 id, f32 x, f32 y, const f32* facing, u16 kind, u32 look, u8 m44,
+static inline void HostSendSubPlayer(u16 id, const Vec2& pos, const Angle& facing, u16 kind, u32 look, u8 m44,
                                      s8 d, s8 c, f32 a, f32 b, s16 hp, s16 power, u8 mind, u8* state,
                                      u32 mask, s8 active) {
     if (BeginHostMsg(0x17D)) {
         HostWriteU16(id);
-        HostWriteFloat(x);
-        HostWriteFloat(y);
-        HostWriteFloat(*facing);
+        HostWriteFloat(pos.x);
+        HostWriteFloat(pos.y);
+        HostWriteFloat(facing.value);
         HostWriteU16(kind);
         HostWriteU32(look);
         HostWriteU8(m44);
@@ -141,7 +131,17 @@ static inline void HostSendSubPlayer(u16 id, f32 x, f32 y, const f32* facing, u1
     }
 }
 
-// Tells the clients about it (SPlayer.cpp calls this).
+// Message 0x1F4: a creature's team.
+static inline void SendTeam(u16 id, s8 team) {
+    if (BeginHostMsg(0x1F4)) {
+        HostWriteU16(id);
+        HostWriteS8(team);
+        EndHostMsg();
+    }
+}
+
+// Tells the clients about it. m162 is read as an s8, like m161: the original
+// writes both from a plain lbz with no extsb (SPlayer.cpp calls this).
 extern "C" void SendSubPlayerInfo(SSubPlayer* p) {
     u32 look = 0;
     memcpy(&look, &p->unk21, 3);
@@ -151,17 +151,11 @@ extern "C" void SendSubPlayerInfo(SSubPlayer* p) {
     if (!leader) {
         HANG();
     }
-    HostSendSubPlayer(p->mId, p->mPos.x, p->mPos.y, &p->mFacing, p->unk2, look, p->m44, p->m161, p->m162,
-                      p->m58, p->m5C, p->mHp, p->mPower, leader->Base()->GetBaseMind(), state,
+    HostSendSubPlayer(p->Base()->GetId(), PosOf(p), FacingOf(p), KindOf(p), look, p->m44, p->m161, *(s8*)&p->m162,
+                      p->m58, p->m5C, HpOf(p), PowerOf(p), leader->Base()->GetBaseMind(), state,
                       p->mParams.GetMask(), p->mActive49);
     if (WorldQuery1()) {
-        s8 team = p->mTeam4C;
-        u16 id2 = p->mId;
-        if (BeginHostMsg(0x1F4)) {
-            HostWriteU16(id2);
-            HostWriteS8(team);
-            EndHostMsg();
-        }
+        SendTeam(p->Base()->GetId(), p->mTeam4C);
     }
 }
 
@@ -208,12 +202,12 @@ void SSubPlayer::V94() {
 }
 
 // Message 0x214: a creature placed.
-static inline void SendPlaced(u16 id, f32 x, f32 y, Facing facing) {
+static inline void SendPlaced(u16 id, f32 x, f32 y, Angle facing) {
     if (BeginHostMsg(0x214)) {
         HostWriteU16(id);
         HostWriteFloat(x);
         HostWriteFloat(y);
-        HostWriteFloat(facing.v);
+        HostWriteFloat(facing.value);
         EndHostMsg();
     }
 }
@@ -248,10 +242,10 @@ void SSubPlayer::KeepUp() {
                 FindFreePos(mover->Base(), &pos, 1, V84(), &stay->mPos, &stay->mFacing, 16, 3, size, 0.19634955f, 0xFFFF);
             }
             mZone->Touch();
-            Facing facing = AngleTo(&pos, &stay->mPos);
+            Angle facing = AngleTo(&pos, &stay->mPos);
             x = pos.x;
             y = pos.y;
-            SendPlaced(mover->mId, x, y, facing);
+            SendPlaced(mover->Base()->GetId(), x, y, facing);
             mover->mPos = pos;
         }
     } else {
