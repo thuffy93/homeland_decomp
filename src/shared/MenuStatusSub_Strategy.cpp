@@ -1,19 +1,6 @@
 // The status sub-screen (alone and client): a creature's name, life and
 // power, its force, agility and mind (coloured by whether they are above or
 // below their base values), and its attack and defence.
-// NONMATCHING: DrawItem (96.6%: the original sign-extends life and power
-// again when passing them, and narrows the stat compare's arguments in a
-// different order).
-// Tried 2026-12-21 on DrawItem:
-// - Life/power: our extsh of the lha'd value is removed in the backend's
-//   constant-propagation pass (mwcc_debug); the original keeps it. s16, u16,
-//   u32 and reused-int locals, a separate max local, s16 and int inline
-//   helpers (FormatPair(buf, fmt, s16, s16) evaluates the max first), a
-//   const s16& accessor, u16 reads cast to s16, and opt_* pragmas don't.
-// - Stat compare: calling SetCompareColor((u8)v, GetBaseX()) directly gives
-//   the original's instructions (clrlwi on r3, no copy) but schedules the
-//   now clrlwi before mr r3,this (95.5%). Every u8/int/const&/static/const
-//   member form of CompareStat lands on one of the two shapes.
 #include "game/RelMenu.h"
 #include "game/CCreature.h"
 #include "game/main/Pad.h"
@@ -28,6 +15,11 @@ extern TextColor lbl_804D5C8C; // value colour
 extern MenuPoint lbl_804D91A8; // a window border's size (main.dol), placeholder
 }
 
+// The shown life and power. Passed straight from an s16 getter, the values
+// are sign-extended at the call, as in the original.
+static inline s16 HpOf(const CCreature* c) { return c->mHp; }
+static inline s16 PowerOf(const CCreature* c) { return c->mPower; }
+
 // Unreferenced file statics (as in MotionStateCCPhRevealForce).
 static u32 sRed = 0xA40025FF;
 static u32 sYellow = 0xFFD63FFF;
@@ -40,7 +32,8 @@ class MenuStrategyStatus : public MenuStrategy {
 public:
     virtual int Input(int sel, PlayerPad* pad);
     void SetCompareColor(int now, int before);
-    void CompareStat(u8 now, u8 before) { SetCompareColor(now, before); }
+    // Colours a stat (its low byte) against its base value.
+    void CompareStat(int now, int before) { SetCompareColor(now & 0xFF, before); }
     void DrawLabel(const char* text, const MenuPoint& pos);
     void DrawLine(const MenuPoint& pos, int width);
 
@@ -97,14 +90,12 @@ void MenuStatusSub::Strategy::DrawItem(int index, const MenuPoint& pos, MenuFram
     fn_8002FFD4();
     GXSetChanMatColor(4, lbl_804D5C8C);
 
-    int hp = mCreature->mHp;
-    sprintf(buf, "\x83\x89\x83\x43\x83\x74:%3d/%3d", (s16)hp, (s16)mCreature->GetMaxHp());
+    sprintf(buf, "\x83\x89\x83\x43\x83\x74:%3d/%3d", HpOf(mCreature), (s16)mCreature->GetMaxHp());
     PrintfFontText(pos.x, pos.y, 0, buf);
-    int power = mCreature->mPower;
-    sprintf(buf, "  \x83\x70\x83\x45:%3d/%3d", (s16)power, (s16)mCreature->GetMaxPower());
+    sprintf(buf, "  \x83\x70\x83\x45:%3d/%3d", PowerOf(mCreature), (s16)mCreature->GetMaxPower());
     PrintfFontText(pos.x, pos.y + 0x14, 0, buf);
 
-    int v = mCreature->GetForce();
+    u32 v = mCreature->GetForce();
     sprintf(buf, "           %3d", v & 0xFF);
     ((Strategy*)this)->CompareStat(v, mCreature->GetBaseForce());
     PrintfFontText(pos.x, pos.y + 0x32, 0, buf);
@@ -123,6 +114,6 @@ void MenuStatusSub::Strategy::DrawItem(int index, const MenuPoint& pos, MenuFram
 
     sprintf(buf, "  Attack:\0\0\0" "3d", (s16)mCreature->GetAttack(1));
     PrintfFontText(pos.x, pos.y + 0x6E, 0, buf);
-    sprintf(buf, "   Defense:", (s16)mCreature->GetDefense());
+    sprintf(buf, "   Defense:\0\0\0", (s16)mCreature->GetDefense());
     PrintfFontText(pos.x, pos.y + 0x82, 0, buf);
 }

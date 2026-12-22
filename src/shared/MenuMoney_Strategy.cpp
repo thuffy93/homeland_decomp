@@ -1,9 +1,5 @@
 // The money menu (client and alone): an amount typed a digit at a time,
 // with the edited digit raised over a box. Placeholder names.
-// NONMATCHING: DrawItem (99.1%): this/pos/last take r25/r26/r27 instead of
-// r26/r27/r25 (all three over 28 neighbours; last is coloured before this
-// and pos). Tried last first, a for-init, top declarations in both orders,
-// const/long/s32/unsigned last, a count local (batch 61).
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/MenuMoney_Strategy.h"
@@ -74,16 +70,14 @@ void MenuMoney::Strategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* f
         while (true) {
         }
     }
-    int i = mInput.mCount - 1;
-    int last = i;
-    for (; i >= 0; i--) {
+    for (int i = mInput.mCount - 1; i >= 0; i--) {
         char digit[0x18];
         FormatFullWidthNumber(mInput.mValue / (int)pow(10.0, i) % 10, digit);
         int y = pos.y;
         if (i == mInput.mCursor) {
             y -= (u32)mDigitSize >> 2;
         }
-        PrintfFontText(pos.x + mDigitSize * (last - i), y, 0, digit);
+        PrintfFontText(pos.x + mDigitSize * (mInput.mCount - 1 - i), y, 0, digit);
     }
     PrintfFontText(pos.x + mInput.mCount * mDigitSize, pos.y, 0, sCurrency);
 }

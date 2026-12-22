@@ -1,7 +1,6 @@
 // The direction picker (client and alone): an arrow model under the
 // player, turned with the stick; confirm calls back with the angle.
 // Placeholder names.
-// NONMATCHING: draft.
 #include "types.h"
 
 // Unreferenced in this unit; kept as in the original (see HostRodata.h).
@@ -51,6 +50,15 @@ static inline f32 Wrap(f32 a) {
         a -= 6.2831855f;
     }
     return a;
+}
+
+static inline void SetRot(DirNode* n, f32 x, f32 y, f32 z) {
+    n->mRot.x = x;
+    n->mRot.y = y;
+    n->mRot.z = z;
+    n->mRot.x = Wrap(n->mRot.x);
+    n->mRot.y = Wrap(n->mRot.y);
+    n->mRot.z = Wrap(n->mRot.z);
 }
 
 class MenuDirSelect;
@@ -144,13 +152,7 @@ void MenuDirSelect::Strategy::Place() {
     n->mPos.x = x;
     n->mPos.y = y;
     n->mPos.z = z;
-    n = Root(mModel);
-    n->mRot.x = 0.0f;
-    n->mRot.y = mAngle;
-    n->mRot.z = 0.0f;
-    n->mRot.x = Wrap(n->mRot.x);
-    n->mRot.y = Wrap(n->mRot.y);
-    n->mRot.z = Wrap(n->mRot.z);
+    SetRot(Root(mModel), 0.0f, mAngle, 0.0f);
     n = Root(mModel);
     n->mScale.x = 5.0f;
     n->mScale.y = 5.0f;
