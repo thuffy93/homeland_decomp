@@ -2,7 +2,6 @@
 // for client and server): only the look-up, through the local link or the
 // other alone connection, then the caller's callback. Names are
 // placeholders.
-// NONMATCHING: draft.
 #include "types.h"
 #include "game/common.h"
 #include "game/NetConnectTask.h"
@@ -10,16 +9,28 @@
 
 #define HANG() while (true) {}
 
+// (As in src/shared/NetConnectTask.cpp; unused in alone, but its
+// question text and position are still built.)
+struct MenuPoint {
+    MenuPoint(u16 ax, u16 ay) {
+        x = ax;
+        y = ay;
+    }
+    u16 x, y;
+};
+
 typedef void (*FindCallback)(NetConnectTask* task, int result);
 
 extern "C" {
 void fn_800309F4(int i);
 void AloneNetStart(NetConnectTask* task, FindCallback callback, int arg); // (CNetStartupTask.cpp)
 void fn_2_A0E88(NetConnectTask* task, FindCallback callback, int arg);
+extern const char* lbl_804D964C; // the connect question
 }
 
 static NetConnectTask* sTask;
-static u32 sUnused[2];
+static const char* sQuestion[1] = {lbl_804D964C};
+static MenuPoint sQuestionPos(100, 200);
 
 void Connect(NetConnectTask* task);
 void OnFound(NetConnectTask* task, int result);
@@ -53,6 +64,8 @@ void NetConnectTask::Update() {
         break;
     case 7:
         Connect(this);
+        break;
+    case 8: // (the master-server log-on in client and server)
         break;
     }
 }
