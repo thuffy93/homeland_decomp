@@ -2,7 +2,6 @@
 // up are queued; when the game is idle each is shown in the message log a
 // line at a time (its name and new level, the raised statuses, the new
 // techniques), then the log closes after half a second. Placeholder names.
-// NONMATCHING: draft.
 #include "types.h"
 #include "game/CCreature.h"
 #include "game/common.h"
@@ -15,11 +14,12 @@ void fn_8000C9AC(void* log, void (*onDone)(), int a, int b, int c); // waits for
 extern void* lbl_804D6FB8;   // the message log
 extern const char* const lbl_2_rodata_3A7AC; // "learnt %s"
 extern const char* const lbl_2_rodata_3A7E8; // "%s is now level %d"
-extern const char* const lbl_2_rodata_3A7EC; // the status lines
-extern const char* const lbl_2_rodata_3A7F0;
-extern const char* const lbl_2_rodata_3A7F4;
-extern const char* const lbl_2_rodata_3A7F8;
-extern const char* const lbl_2_rodata_3A7FC;
+// The status lines (string pointers defined in unk_0748D0.cpp's .rodata).
+extern const char* const lbl_2_rodata_3A7EC; // life
+extern const char* const lbl_2_rodata_3A7F0; // power
+extern const char* const lbl_2_rodata_3A7F4; // force
+extern const char* const lbl_2_rodata_3A7F8; // agility ("subayasa")
+extern const char* const lbl_2_rodata_3A7FC; // mind ("kashikosa")
 extern const char* const lbl_2_rodata_3A800; // "%s learnt %s"
 }
 const char* AbioName(int id);
@@ -55,14 +55,6 @@ struct LevelUp {
 
 // The queue.
 struct LevelUpList {
-    const LevelUp& operator[](int i) const {
-        if (i < 0 || i >= mCount) {
-            while (true) {
-            }
-        }
-        return mItems[i];
-    }
-
     int Find(LevelUp e) const {
         for (int i = 0; i < mCount; i++) {
             if (mItems[i] == e) {
@@ -77,7 +69,34 @@ struct LevelUpList {
         }
     }
 
+    LevelUpList() : mCount(0) {}
+
     LevelUp mItems[5];
+    int mCount;
+};
+
+// A walk over the queue that keeps the count it started with; stepping
+// and reading check bounds.
+struct LevelUpCursor {
+    LevelUpCursor(const LevelUpList* list) : mList(list), mIndex(0), mCount(list->mCount) {}
+    bool IsEnd() const { return mIndex >= mCount; }
+    const LevelUp& operator*() const {
+        if (mIndex < 0 || mIndex >= mCount) {
+            while (true) {
+            }
+        }
+        return mList->mItems[mIndex];
+    }
+    void operator++() {
+        if (mIndex >= mCount) {
+            while (true) {
+            }
+        }
+        mIndex++;
+    }
+
+    const LevelUpList* mList;
+    int mIndex;
     int mCount;
 };
 
@@ -188,9 +207,10 @@ extern "C" void CloseLevelUpLog() {
 
 // The text of a queued creature's line.
 extern "C" u8 LevelUpLineText(char* out, int index, int line) {
-    for (int i = 0; i < sList.mCount; i++) {
+    LevelUpCursor it(&sList);
+    for (int i = 0; !it.IsEnd(); ++it, i++) {
         if (i == index) {
-            LevelUp e = sList[i];
+            LevelUp e = *it;
             if (e.mCreature->mType == 0x4011) {
                 return PlayerLevelUpLine(out, e.mCreature, e.mFrom, e.mTo, line);
             }
@@ -204,7 +224,7 @@ extern "C" u8 LevelUpLineText(char* out, int index, int line) {
 }
 
 struct StatusLine {
-    int mValue;
+    s32 mValue;
     const char* mFormat;
 };
 
@@ -218,8 +238,8 @@ extern "C" u8 PlayerLevelUpLine(char* out, CCreature* c, u8 from, u8 to, int lin
     }
     StatusLine lines[5] = {
         {info.mLife, lbl_2_rodata_3A7EC},  {info.mPower, lbl_2_rodata_3A7F0},
-        {info.mForce, lbl_2_rodata_3A7F4}, {info.mMind, lbl_2_rodata_3A7F8},
-        {info.mAgility, lbl_2_rodata_3A7FC},
+        {info.mForce, lbl_2_rodata_3A7F4}, {info.mMind, lbl_2_rodata_3A7FC},
+        {info.mAgility, lbl_2_rodata_3A7F8},
     };
     for (int i = 0; i < 5; i++) {
         if (lines[i].mValue != 0 && line-- == 0) {
@@ -246,8 +266,7 @@ extern "C" u8 SecondPlayerLevelUpLine(char* out, CCreature* c, u8 from, u8 to, i
     }
     for (int i = 0; i < info.mTechCount; i++) {
         if (line-- == 0) {
-            const char* tech = AbioName(info.mTechs[i]);
-            ItemFormat(out, 0xFF, lbl_2_rodata_3A800, c->GetName(), tech);
+            ItemFormat(out, 0xFF, lbl_2_rodata_3A800, c->GetName(), AbioName(info.mTechs[i]));
             return 1;
         }
     }

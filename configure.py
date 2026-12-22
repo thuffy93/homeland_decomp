@@ -1553,7 +1553,7 @@ config.libs += [
             Object(Matching, "alone/StateCMonsterBind.cpp", source="shared/StateCMonsterBind.cpp"),
             Object(Matching, "alone/StateCMonsterBindEscape.cpp", source="shared/StateCMonsterBindEscape.cpp"),
             Object(NonMatching, "alone/unk_070660.cpp"),
-            Object(NonMatching, "alone/unk_0729CC.cpp"),
+            Object(Matching, "alone/unk_0729CC.cpp"),
             Object(Matching, "alone/FrameEquipStatChange.cpp", source="shared/FrameEquipStatChange.cpp"),
             Object(Matching, "alone/FrameMenuShopMoney.cpp", source="shared/FrameMenuShopMoney.cpp"),
             Object(Matching, "alone/FrameLevelUpTechnique.cpp", source="shared/FrameLevelUpTechnique.cpp"),
