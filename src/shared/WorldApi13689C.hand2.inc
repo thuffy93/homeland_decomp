@@ -913,7 +913,7 @@ void World13B2E0(int id, int arg, void* target) {
     if (ActionId(c) == 2) {
         HANG();
     }
-    int tid;
+    u16 tid;
     if (target) {
         int cls = WTechniqueClassId(id);
         if ((u32)(WTechniqueFlags(cls) & 3) != 1) {

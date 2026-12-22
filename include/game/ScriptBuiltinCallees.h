@@ -434,8 +434,8 @@ int Attack__9SCreatureFUs(int, int);
 #define SBC_AA710 Attack__9SCreatureFUs
 int Guard__9SCreatureFv(int);
 #define SBC_AA9CC Guard__9SCreatureFv
-int UseTechniqueById__9SCreatureFiii(void*, int, u16, int);
-#define SBC_AAA1C UseTechniqueById__9SCreatureFiii
+int UseTechniqueById__9SCreatureFiUsi(void*, int, u16, int);
+#define SBC_AAA1C UseTechniqueById__9SCreatureFiUsi
 int CanNotAct__9SCreatureFiUs(int, int, int);
 #define SBC_AAC64 CanNotAct__9SCreatureFiUs
 void* PlayerEquipped__FP14SAccountPlayeri(void*, int);
@@ -3603,8 +3603,8 @@ int Attack__9SCreatureFUs(int, int);
 #define SBC_AA710 Attack__9SCreatureFUs
 int Guard__9SCreatureFv(int);
 #define SBC_AA9CC Guard__9SCreatureFv
-int UseTechniqueById__9SCreatureFiii(void*, int, u16, int);
-#define SBC_AAA1C UseTechniqueById__9SCreatureFiii
+int UseTechniqueById__9SCreatureFiUsi(void*, int, u16, int);
+#define SBC_AAA1C UseTechniqueById__9SCreatureFiUsi
 int CanNotAct__9SCreatureFiUs(int, int, int);
 #define SBC_AAC64 CanNotAct__9SCreatureFiUs
 void* PlayerEquipped__FP14SAccountPlayeri(void*, int);

@@ -914,8 +914,8 @@ public:
     void SetAction(ActionStateSCreature* state);
     void Attack(u16 target);
     void Guard();
-    void UseTechniqueById(int id, int a, int b);
-    void UseTechniqueAs(int id, int kind, int a, int b); // fn_2_AAA6C
+    void UseTechniqueById(int id, u16 a, int b);
+    void UseTechniqueAs(int id, int kind, u16 a, int b); // fn_2_AAA6C
     void ReviveFull();
     void ClearZoneJump();
     void ResetTrail();

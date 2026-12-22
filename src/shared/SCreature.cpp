@@ -1601,7 +1601,7 @@ void SCreature::Guard() {
     SetAction(new (this) StateSCreatureGuardStart(this));
 }
 
-void SCreature::UseTechniqueById(int id, int a, int b) {
+void SCreature::UseTechniqueById(int id, u16 a, int b) {
     if (id < 1 || id >= 0xFB) {
         HANG();
     }
@@ -1621,8 +1621,7 @@ public:
 // NONMATCHING (99.0%): the original never truncates a to u16 (ours: a clrlwi
 // at entry). A u16 parameter matches the entry but UseTechniqueById then
 // truncates before the call, which its original does not.
-void SCreature::UseTechniqueAs(int id, int kind, int a, int arg) {
-    u16 target = a;
+void SCreature::UseTechniqueAs(int id, int kind, u16 target, int arg) {
     if (kind == 2 || kind == 1) {
         target = mId;
     }
