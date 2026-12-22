@@ -58,12 +58,15 @@ public:
 };
 
 inline void CreatureInit(Creature* cr, int type, int a, int b, const f32* facing) {
-    for (int i = 2; i >= 0; i--) {
+    for (int i = 3; i-- > 0;) {
         (&cr->mFlags21)[i] = 0;
     }
     SetupCreatureKind((CCreature*)cr, type, a, b, facing);
 }
 
+// NONMATCHING (99.2%): the original copies mCondition through its address in a
+// saved register. Copying from a const CCondition* or a getter's result gives
+// that instruction for instruction, but scheduled differently (97.8%).
 CCreature::CCreature(u16 id, int type, int a, int b, int c, int d, s16 e, s16 f)
     : Creature(type, a, b, (const f32*)c), mCondition(this), mShownCondition(this), mBinds(0), mFlags36D(0), m3B4(0) {
     if (!((mFlags23 >> 4) & 1)) {
@@ -2294,8 +2297,6 @@ void TurnShownFacing(CCreature* c);
 
 // Per frame: stats, moving, motions, facing, blinking, the local
 // player's sight, and the hidden flags.
-#pragma push
-#pragma opt_common_subs off
 void CCreature::VDC() {
     UpdateShownStats(this);
     UpdateShownLevel(this);
@@ -2317,14 +2318,15 @@ void CCreature::VDC() {
         mBlink--;
     }
     if (mType == 0x4011) {
-        f32 step = mFadeStep;
-        if (step != 0.0f) {
-            mFade += step;
-            if (mFade <= 0.0f) {
-                mFade = 0.0f;
+        const f32 clear = 0.0f;
+        const f32 dark = 1.0f;
+        if (mFadeStep) {
+            mFade += mFadeStep;
+            if (mFade <= clear) {
+                mFade = clear;
                 mFadeStep = 0.0f;
-            } else if (mFade >= 1.0f) {
-                mFade = 1.0f;
+            } else if (mFade >= dark) {
+                mFade = dark;
                 mFadeStep = 0.0f;
             }
         }
@@ -2346,7 +2348,6 @@ void CCreature::VDC() {
         mFlags36D &= ~8;
     }
 }
-#pragma pop
 
 template <>
 void TState<CCreature>::Update(CCreature* owner) {
@@ -2959,7 +2960,8 @@ extern "C" void PsOn_01A0(CCreature* c, const u8* msg) {
             }
         }
     }
-    int frames = __abs((int)(total / speed));
+    int frames = (int)(total / speed);
+    frames = Abs(frames);
     if (turns == -1) {
         frames = -1;
     }
