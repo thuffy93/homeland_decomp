@@ -2,16 +2,15 @@
 // server unk_0D4FD8): its home point, relations to other creatures, flags
 // and timers. Unnamed callees are reached by address through
 // game/ScriptBuiltinCallees.h. Names are placeholders.
-// NONMATCHING: BrainRelatedCreatures (94.75%) only. The original moves the
-// brain through r0 into r29 and gives c r31 (ours: brain r31, c r29).
-// opt_propagation off reproduces the r0 move and the registers, but then
-// schedules each call's "addi r5" before the mr r3/r4 (93.75%); the
-// opt_common_subs off / optimization_level / opt_lifetimes pragmas, every
-// order of declaring obj/b/c/n, a non-trivial ScriptValue copy constructor,
-// and inlines for the area or iterator do not help. SetCount is an inline:
-// its Make temp sits above the argument copy, the reverse of the loop's.
 #include "types.h"
 #include "game/ScriptBuiltinCallees.h"
+
+// The player slots of a zone's creature list.
+#ifdef MODULE_SERVER
+#define PLAYER_MAX 0x23
+#else
+#define PLAYER_MAX 0x12
+#endif
 
 struct ScriptValue {
     ScriptValue() {}
@@ -89,21 +88,17 @@ void BrainSetHomeHere() {
     b->mHasHome = 1;
 }
 
-#pragma push
-#pragma opt_propagation off
 bool BrainC6D84(void* id) {
-    Brain* b = CurrentBrain();
+    CCreature* self = (CCreature*)CurrentWorld13C();
+    Brain* b = CreatureCallC7BAC(self);
     return (u8)SBC_C6D84(b, WorldKeyB(WorldLookup(id)), 0) != 0;
 }
-#pragma pop
 
-#pragma push
-#pragma opt_propagation off
 int BrainC6FF4(void* id) {
-    Brain* b = CurrentBrain();
+    CCreature* self = (CCreature*)CurrentWorld13C();
+    Brain* b = CreatureCallC7BAC(self);
     return SBC_C6FF4(b, WorldKeyB(WorldLookup(id)), 0);
 }
-#pragma pop
 
 int BrainC705C() {
     return SBC_C705C(CurrentBrain(), 0);
@@ -122,10 +117,11 @@ static inline void SetCount(ScriptObject* obj, int n) {
 }
 
 void BrainRelatedCreatures(ScriptValue* list) {
-    ScriptObject* obj = CheckScriptZero(list);
-    Brain* b = CurrentBrain();
     u8* c;
-    CreatureIter it = CreatureIter(b->mArea, 0, 0x12);
+    ScriptObject* obj = CheckScriptZero(list);
+    CCreature* self = (CCreature*)CurrentWorld13C();
+    Brain* b = CreatureCallC7BAC(self);
+    CreatureIter it = CreatureIter(b->mArea, 0, PLAYER_MAX);
     int n = 0;
     for (; it.mCur < it.mEnd; it.Next()) {
         c = (u8*)*it.mCur;
@@ -137,13 +133,11 @@ void BrainRelatedCreatures(ScriptValue* list) {
     SetCount(obj, n);
 }
 
-#pragma push
-#pragma opt_propagation off
 int BrainC75D4(void* id) {
-    Brain* b = CurrentBrain();
+    CCreature* self = (CCreature*)CurrentWorld13C();
+    Brain* b = CreatureCallC7BAC(self);
     return SBC_C75D4(b, WorldKeyB(WorldLookup(id)));
 }
-#pragma pop
 
 int BrainAFC04() {
     return SBC_AFC04(CheckedBrain());
