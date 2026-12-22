@@ -1,8 +1,6 @@
 // Script builtins on the current script array (alone unk_140F24, server
 // unk_0D5C54): count, append, filter through a script predicate, drop
 // nils and remove values. Names are placeholders.
-// NONMATCHING:
-// - ScriptArrayFilter (90%): register allocation and declaration order.
 #include "types.h"
 
 struct ScriptValue {
@@ -112,17 +110,16 @@ void ScriptArrayAppend(int n, ScriptValue* values) {
 // Keeps the elements for which the named method or member of argv[0]
 // returns true (or false, with a '!' before the name). The element is
 // passed as the first argument, then argv[2..].
-#pragma push
-#pragma opt_propagation off
 void ScriptArrayFilter(int argc, ScriptValue* argv) {
-    int i;
+    ScriptClass* cls;
+    ScriptManager* mgr;
     if (argc < 2) {
         while (true) {
         }
     }
     ScriptObject* obj = CurrentScriptArray();
     ScriptInstance* self = (ScriptInstance*)ScriptValueText(&argv[0]);
-    ScriptClass* cls = self->mClass;
+    cls = self->mClass;
     const char* name = ScriptValueString(&argv[1], gScriptManager->mStrings);
     u8 keep = 1;
     if (*name == '!') {
@@ -133,13 +130,13 @@ void ScriptArrayFilter(int argc, ScriptValue* argv) {
     if (cls->HasMethod(name)) {
         isMethod = 1;
     }
-    argc--;
+    int nArgs = argc - 1;
     ScriptValue args[0x40];
-    for (i = 1; i < argc; i++) {
+    for (int i = 1; i < nArgs; i++) {
         args[i] = argv[i + 1];
     }
     ScriptMemberRef ref;
-    ScriptManager* mgr = gScriptManager;
+    mgr = gScriptManager;
     if (!isMethod) {
         if (!cls->FindVariableByName(name, &ref)) {
             while (true) {
@@ -149,24 +146,23 @@ void ScriptArrayFilter(int argc, ScriptValue* argv) {
     int nKept = 0;
     ScriptValue kept[40];
     int count = ScriptCount(obj);
-    for (i = 0; i < count; i++) {
+    for (int i = 0; i < count; i++) {
         args[0] = GetScriptElement(obj, i);
         ScriptValue result;
         if (isMethod) {
-            result = mgr->mThreads->CallMethod(cls, name, argc, args);
+            result = mgr->mThreads->CallMethod(cls, name, nArgs, args);
         } else {
-            result = mgr->mThreads->CallMember(self, name, &ref, argc, args);
+            result = mgr->mThreads->CallMember(self, name, &ref, nArgs, args);
         }
         if (keep == (u8)(result.ToInt() != 0)) {
             kept[nKept++] = args[0];
         }
     }
     SetSlotRaw(obj, 0, (nKept << 2) | 1);
-    for (i = 0; i < nKept; i++) {
+    for (int i = 0; i < nKept; i++) {
         SetScriptElement(obj, i, kept[i]);
     }
 }
-#pragma pop
 
 static inline void DropNils(ScriptObject* obj, int count) {
     int out;
