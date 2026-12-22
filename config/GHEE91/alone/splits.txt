@@ -1894,7 +1894,7 @@ alone/unk_074118.cpp:
 	.text       start:0x00074118 end:0x000748D0
 	.ctors      start:0x00000450 end:0x00000454
 	.rodata     start:0x0003A3D0 end:0x0003A3E0
-	.data       start:0x00018288 end:0x00018350
+	.data       start:0x00018288 end:0x000183E8
 	.bss        start:0x00044EC8 end:0x00044F28
 
 alone/unk_0748D0.cpp:
@@ -1925,7 +1925,7 @@ alone/SerLoader_2.cpp:
 	.text       start:0x00074CB0 end:0x00076160
 	.ctors      start:0x00000464 end:0x00000468
 	.rodata     start:0x0003AAD0 end:0x0003AB70
-	.data       start:0x00018350 end:0x0001B060
+	.data       start:0x000183E8 end:0x0001B060
 	.bss        start:0x00045088 end:0x000450F0
 
 alone/unk_076160.cpp:

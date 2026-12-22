@@ -6,8 +6,11 @@
 // camera and appearance ids), step 2 the models, step 4 the model pack, step
 // 5 the map files (read through CameraField's loaders) and the textures,
 // steps 3 and 6 other data. Names are placeholders.
-// NONMATCHING: OnHeader (94%): the colour bytes are loaded before they are
-// stored; ReadNextStep (95%): register allocation.
+// NONMATCHING: OnHeader (95.8%): the colour's four bytes are loaded before any
+// is stored. Not a source problem here: game/Camera.h declares gCamera only up
+// to the end of mFollow (+0x200 in client, +0x1BC in alone), and the colour is
+// just past that, so MWCC schedules the stores differently. With the colour
+// declared after mFollow in Camera, OnHeader is exact in both modules.
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/FieldDiscLoader.h"
@@ -197,8 +200,8 @@ void ReadNextStep() {
         HANG();
     }
     BeginDiscReads();
-    FileRange* files = &lbl_800E2EF8[sMap * 7 + sStep];
     lbl_804D78B4 = 0;
+    FileRange* files = &lbl_800E2EF8[sMap * 7 + sStep];
     for (int i = 0; i < files->mCount; i++) {
         QueueDiscRead(files->mFirst + i, 0, sSteps[sStep], 4);
     }
@@ -211,14 +214,11 @@ void OnHeader(int file, int b, void* data) {
     FieldHeader* hdr = (FieldHeader*)data;
     FieldLoadSky(f);
     fn_3_9C720();
-    u8* src = hdr->mName;
     for (int i = 0; i < 0xC; i++) {
-        CAMERA[CAMERA_NAME + i] = *src++;
+        CAMERA[CAMERA_NAME + i] = hdr->mName[i];
     }
     u32 w = *(u32*)&hdr->mColor;
-    Color* c = (Color*)&w;
-    Color* d = (Color*)&f->mHead.mF8;
-    *d = *c;
+    *(Color*)&f->mHead.mF8 = *(Color*)&w;
     int mode = hdr->m28;
     lbl_3_bss_5B784 = mode;
     fn_800397FC(mode);
