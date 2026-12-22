@@ -11,8 +11,10 @@
 //   gives +0.14%); PadPressed(pad, 9) as an inline gets the run flag's
 //   shape but not its registers.
 // - CanAct, BumpDelay, BreakBind: the first field load is scheduled into
-//   the prologue in the original; no statement order, inline, local or
-//   optimizer pragma tried moves it.
+//   the prologue in the original, as for a const pointer. Each is exact
+//   (2026-12-22, full gate 0 down) as CanAct() const (with GetInputMode and
+//   the state handler's Get const), BumpDelay() const, and BreakBind taking a
+//   const void* escape; all change symbol names, so they are header proposals.
 // - CanReach: IsDead is computed branch-free in the original (cntlzw;
 //   rlwnm), as in CCreature.cpp's fn_3_2469C at optimization_level 1;
 //   no O4 form tried (<=, !(>), u8/int returns, locals) gives it.
@@ -36,9 +38,6 @@
 //   Walk call, not checked); mWarping as s8 is +0.13% (header proposal). A file-local PadPressed(pad, 9) inline (as
 //   menu_switch.cpp's) costs 0.1%. `char dir` scores higher but char is
 //   unsigned here, so dir == -1 would never hold.
-// - GetHelp: the original loads the level into r0 and widens it with
-//   clrlwi inside AttackCost; int/u32 parameters, an int local and no
-//   locals did not give it ((u8)mLevel, an identity cast, gets 96.95).
 // - BmiRingEscape::IsEnabled: the original copies usable's zero into
 //   held (mr); CanStruggle(player) and chained assignments do not.
 // - TechniqueTargetChose, PsOn_0263: register order only; declaration orders,
@@ -1227,7 +1226,7 @@ static inline int AttackCost(int skill, u8 level) {
 const char* CControllablePlayer::BmiRingAttack::GetHelp(void* user) {
     static char sHelp[0x80];
     static char sCost[0x20];
-    CCreature* player = (CCreature*)user;
+    const CCreature* player = (const CCreature*)user;
     int skill = player->m20;
     u8 level = player->mLevel;
     s16 cost = AttackCost(skill, level);
