@@ -1,9 +1,7 @@
 // CNetPlayer: a remote player (client). Placeholder names.
-// NONMATCHING: all 28 functions written (.text 95%). Its GetCharge and
-// GetWeapon overrides are defined in CMyPlayer.cpp and CAbio_2.cpp, where
-// the original has them; ToNetPlayer (ToNetPlayer) ends without a blr.
-// VD0 is exact since it is const (2026-12-22): the original loads mShowName
-// above the prologue stores.
+// Its GetCharge and GetWeapon overrides are defined in CMyPlayer.cpp and
+// CAbio_2.cpp, where the original has them. VD0 is const: the original loads
+// mShowName above the prologue stores.
 #ifdef MODULE_ALONE
 #include "alone/CNetPlayer.h"
 #endif
