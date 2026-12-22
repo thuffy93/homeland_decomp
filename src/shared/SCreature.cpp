@@ -1827,17 +1827,34 @@ void SCreature::Kill(SCreature* by, s16 power) {
     OnKilled(power);
 }
 
-// After a hit: a creature hit by a 0x66 weapon gives experience to its
-// attacker's... (placeholder); invisibility ends, and a badly hurt creature
-// may panic. result gets the flags, or the clients are told.
 // Whether a hit of amount leaves less than half the HP (an inline: hp is read
 // before GetMaxHp is called).
 static inline bool HurtBadly(s16 hp, s16 amount, SCreature* c) {
-    return hp + amount < 0.5f * c->Base()->GetMaxHp();
+    return amount + hp < 0.5f * c->Base()->GetMaxHp();
 }
 
-#pragma push
-#pragma optimization_level 2
+// The 0x216 message: the result of the experience gained from a hit.
+static inline void SendDamageResult(u16 id, u32 size, u8* data) {
+    if (BeginHostMsg(0x216)) {
+        HostWriteU16(id);
+        HostWriteSize(size);
+        HostWriteData(data, size);
+        EndHostMsg();
+    }
+}
+
+// The 0x1CC message: what a hit did (OnDamaged's flags).
+static inline void SendHurt(u16 id, u8 flags) {
+    if (BeginHostMsg(0x1CC)) {
+        HostWriteU16(id);
+        HostWriteU8(flags);
+        EndHostMsg();
+    }
+}
+
+// After a hit: a creature hit by a 0x66 weapon gives experience to its
+// attacker's... (placeholder); invisibility ends, and a badly hurt creature
+// may panic. result gets the flags, or the clients are told.
 void SCreature::OnDamaged(SCreature* by, s16 amount, s16 power, u8* result, u8 show) {
     static const u8 kRevealed = 1;
     static const u8 kPanicked = 4;
@@ -1852,15 +1869,7 @@ void SCreature::OnDamaged(SCreature* by, s16 amount, s16 power, u8* result, u8 s
         TechniqueMsg msg;
         msg.Add(&res);
         mZone->Touch();
-        u8* data = msg.mWriter.Begin();
-        u32 size = msg.mWriter.Size();
-        u16 id = Base()->GetId();
-        if (BeginHostMsg(0x216)) {
-            HostWriteU16(id);
-            HostWriteSize(size);
-            HostWriteData(data, size);
-            EndHostMsg();
-        }
+        SendDamageResult(Base()->GetId(), msg.mWriter.Size(), msg.mWriter.Begin());
     }
     if (m165) {
         EndActing(true);
@@ -1870,7 +1879,7 @@ void SCreature::OnDamaged(SCreature* by, s16 amount, s16 power, u8* result, u8 s
         mParams.Clear(5);
         flags |= kRevealed;
     }
-    if (mParams.mSlots[0xC] != 0x21 && HurtBadly(mHp, amount, this) && RandomPercent(&lbl_801ACAA4, 15)) {
+    if (mParams.mSlots[0xC] != 0x21 && HurtBadly(HpOf(this), amount, this) && RandomPercent(&lbl_801ACAA4, 15)) {
         if (mParams.TryPanic()) {
             flags |= kPanicked;
         }
@@ -1880,16 +1889,10 @@ void SCreature::OnDamaged(SCreature* by, s16 amount, s16 power, u8* result, u8 s
         *result = flags;
     } else {
         mZone->Touch();
-        u16 id = Base()->GetId();
-        if (BeginHostMsg(0x1CC)) {
-            HostWriteU16(id);
-            HostWriteU8(flags);
-            EndHostMsg();
-        }
+        SendHurt(Base()->GetId(), flags);
     }
     m169 = 3;
 }
-#pragma pop
 
 void SCreature::AttackTimes(s16* motion, s16* time) {
     int alt = Base()->UseAltSwing() ? 1 : 0;
@@ -2087,8 +2090,13 @@ void SCreature::EndPhenomenon() {
     }
 }
 
-// A point 14 down to 6 units away in a direction that the creature can walk
-// to.
+// NONMATCHING (alone 94.2%, server 94.5%): the original sign-extends motion
+// before adding 0x17 (extsh r6,r31 / addi r6,r6,0x17 / extsh r27,r6), ours
+// drops the first extsh. motion is s16 (OnAttacked passes r5 on with no
+// extsh). An int motion with a (s16) inline does give the extsh, and so does
+// `int raised = motion + 0x17` with opt_dead_assignments off (97.6%, only
+// registers left), but neither fits. The senders' id and size also swap r25
+// and r26, inline or not; 60 helper forms for the sum gave nothing better.
 void SCreature::OnHitSpecial(SCreature* by, s16 motion, int damage) {
     u32 size;
     u8* data;
@@ -2142,6 +2150,8 @@ void SCreature::OnHitSpecial(SCreature* by, s16 motion, int damage) {
     }
 }
 
+// A point 14 down to 6 units away in a direction that the creature can walk
+// to.
 u8 SCreature::FindEscapePos(Angle* dir, Vec2* out) {
     if (!CanEscape(dir)) {
         return 0;
@@ -2318,14 +2328,18 @@ void SCreature::VF0(u32 kind) {
     }
 }
 
+// Adds an id to a list unless it is there or the list is full.
+static inline void AddTarget(SCreatureIdList* l, u16 id) {
+    if (l->Find(id) < 0 && l->mCount < 30) {
+        l->mIds[l->mCount++] = id;
+    }
+}
+
 void SCreature::OnTechniqueTarget(SCreature* target) {
     if (!target) {
         HANG();
     }
-    s16 id = target->mId;
-    if (mTargeted.Find(id) < 0 && mTargeted.mCount < 30) {
-        mTargeted.mIds[mTargeted.mCount++] = target->mId;
-    }
+    AddTarget(&mTargeted, target->Base()->GetId());
     ActionStateSCreature* state = mActionStates.Cur();
     if (state && state->V18()) {
         ActionKind kind = *(ActionKind*)&((StateSCreatureDoAction*)state)->mKey.mKind;
@@ -2340,20 +2354,17 @@ u8 SCreature::InReach(SCreature* other) {
     return ReachDistance(Base(), other->Base()) <= 18.0f;
 }
 
-// NONMATCHING (95.6%): the original copies the counter into the offset
-// register (`mr`), as for a loop inside an inline. The whole body moved into
-// a file-local inline (self, count, out; `int i` declared before list) is
-// exact in both modules, but CollectTargetedAllies is then only a wrapper
-// around it, so it is left as a lead. STechnique::Started has the same loop.
-void SCreature::CollectTargetedAllies(s8* count, SCreature** out) {
+// Adds the targeted creatures that CollectTargetedAllies wants. The original
+// has this loop in an inline: it copies the zeroed counter into the offset
+// register (li r30,0 / mr r26,r30), where a plain loop zeroes both.
+static inline void AddTargetedAllies(SCreature* self, s8* count, SCreature** out) {
     int i;
-    *count = 0;
-    SCreatureIdList* list = &mTargeted;
+    SCreatureIdList* list = &self->mTargeted;
     for (i = 0; i < list->mCount; i++) {
-        SZone* zone = mZone;
+        SZone* zone = self->mZone;
         SCreature* c = zone->Find(list->At(i));
-        if (c && SameSide(Base(), c->Base()) && !V64(c) &&
-            (!(c->mType & 0x20) || !CreatureCallC7BAC(c->Base())->V130(this))) {
+        if (c && SameSide(self->Base(), c->Base()) && !self->V64(c) &&
+            (!(c->mType & 0x20) || !CreatureCallC7BAC(c->Base())->V130(self))) {
             out[*count] = c;
             (*count)++;
         }
@@ -2361,6 +2372,11 @@ void SCreature::CollectTargetedAllies(s8* count, SCreature** out) {
             HANG();
         }
     }
+}
+
+void SCreature::CollectTargetedAllies(s8* count, SCreature** out) {
+    *count = 0;
+    AddTargetedAllies(this, count, out);
 }
 
 // Lets the allies react to a helping action: a technique with the flag at
