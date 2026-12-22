@@ -1,6 +1,11 @@
 // Changes the target into another model. Placeholder names.
-// NONMATCHING: Apply (94%): register allocation (the pick/list temps outrank
-// the parameters in the original) and 8 extra bytes.
+// NONMATCHING: Apply (99.1%): only the epilogue's addi r11 differs: ours
+// schedules it into the stall after the tail's lwz of mSource, the original
+// keeps it just before _restgpr. Tried without effect or worse: an explicit
+// return, the tail stores reordered, (mTarget = mSource)->m24, reading m24/m160
+// back from mTarget, a local for mSource; dropping either opt_* pragma (the
+// register order breaks). The slot count is an inline in the original (its
+// counter and the result get separate registers), as is SZone::Collect's.
 #include "game/Phenomenon.h"
 #include "game/Random.h"
 #include "game/Zone.h"
@@ -38,6 +43,17 @@ struct PoolIter {
 };
 
 extern int gNetObjects;
+
+// The filled slots of a zone list (the original inlines this count).
+static inline int CountSlots(ZoneTable& t) {
+    u16 n = 0;
+    for (int i = 0; i < ZONE_SLOTS; i++) {
+        if (t.mSlots[i]) {
+            n++;
+        }
+    }
+    return n;
+}
 
 // A predicate for SZone::Collect (= CreaturePredicate).
 struct SZone::FilterObj {
@@ -103,9 +119,10 @@ void PhenomenonTransform::Apply(PhenomenonResult* out) {
         case 0x3C: {
             int count = fn_2_C9954();
             if (count) {
+                int pick = RandomRangeS16(&lbl_801ACAA4, 0, count - 1);
+                PoolIter it = PoolIter(&gNetObjects, 0, TRANSFORM_PLAYERS, 0x8011);
                 int i = 0;
-                s16 pick = RandomRangeS16(&lbl_801ACAA4, 0, count - 1);
-                for (PoolIter it = PoolIter(&gNetObjects, 0, TRANSFORM_PLAYERS, 0x8011); it.mIndex < it.mEnd; it.Next()) {
+                for (; it.mIndex < it.mEnd; it.Next()) {
                     SCreature* c = (SCreature*)it.Get();
                     if (i == pick) {
                         mSource->mParams.Add12(0x7FFF);
@@ -123,12 +140,7 @@ void PhenomenonTransform::Apply(PhenomenonResult* out) {
         case 0x3D: {
             FriendKindFilterObj filter(source);
             list = source->mZone->Collect((CreaturePredicate*)&filter, 0);
-            u16 n = 0;
-            for (int i = 0; i < ZONE_SLOTS; i++) {
-                if (list.mSlots[i]) {
-                    n++;
-                }
-            }
+            u16 n = CountSlots(list);
             if (n) {
                 mSource->mParams.Add11(0x7FFF);
                 SCreature* c;
@@ -138,7 +150,8 @@ void PhenomenonTransform::Apply(PhenomenonResult* out) {
                         HANG();
                     }
                     c = (SCreature*)list.mSlots[idx];
-                    if ((int)c->unk2 != (int)mSource->unk2) {
+                    int mine = mSource->unk2;
+                    if (c->unk2 != mine) {
                         break;
                     }
                 }
