@@ -31,7 +31,7 @@ struct StatEntry {
     s32 b;
 };
 struct StatRing {
-    StatEntry& At(const int& i) {
+    StatEntry& At(int i) {
         if (i >= count) {
             HANG();
         }
@@ -43,7 +43,7 @@ struct StatRing {
     }
     /* 0x000 */ StatEntry entries[35];
     /* 0x118 */ u32 start;
-    /* 0x11C */ int count;
+    /* 0x11C */ s32 count;
 };
 struct StatLog {
     /* 0x0 */ s8 enabled;
@@ -187,7 +187,7 @@ void MsConnect::Reset() {
     mShowAnnounce = 1;
 }
 
-void MsConnect::Start(void* ctx, void (*cb)(void*, int), s8 login) {
+void MsConnect::Start(void* ctx, void (*cb)(void*, int), const s8 login) {
     s32 account = lbl_804D6DBC;
     s32 saved = fn_80005F9C();
     if (saved != account) {
@@ -208,7 +208,7 @@ void MsConnect::Start(void* ctx, void (*cb)(void*, int), s8 login) {
 
 #ifdef MODULE_SERVER
 // As Start, without the login announcement (the host).
-void MsConnect::StartNoAnnounce(void* ctx, void (*cb)(void*, int), s8 login) {
+void MsConnect::StartNoAnnounce(void* ctx, void (*cb)(void*, int), const s8 login) {
     s32 account = lbl_804D6DBC;
     s32 saved = fn_80005F9C();
     if (saved != account) {
@@ -523,7 +523,7 @@ void MsConnect::StateJoin() {
 #else
 void MsConnect::StateJoin() {
     if (!mJoin) {
-        SavedWorld* saved = &lbl_8017C660;
+        const SavedWorld* saved = &lbl_8017C660;
         if (!saved->valid) {
             mState = 14;
         } else {
@@ -579,7 +579,7 @@ void MsConnect::On2012(MsConnect* self, const Ms2012ReplyData* reply) {
 #endif
 
 void MsConnect::State2007() {
-    Pending2007* p = &lbl_804D6DC4;
+    const Pending2007* p = &lbl_804D6DC4;
     if (p->a == -1) {
         mState = 14;
     } else {
@@ -798,7 +798,8 @@ void MsConnect::OnErrorClosed(MsConnect* self) {
 }
 
 void MsConnect::StateRejoin() {
-    mMs->JoinWorld(this, (MsReplyCallback)OnRejoin, lbl_8017C660.world, lbl_8017C660.token);
+    const SavedWorld* saved = &lbl_8017C660;
+    mMs->JoinWorld(this, (MsReplyCallback)OnRejoin, saved->world, saved->token);
     mState = 36;
 }
 
