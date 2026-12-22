@@ -2397,7 +2397,7 @@ config.libs += [
             Object(Matching, "server/unk_00BA2C.cpp"),
             Object(Matching, "server/unk_00BBB8.cpp"),
             Object(Matching, "server/unk_00C07C.cpp"),
-            Object(NonMatching, "server/unk_00C160.cpp"),
+            Object(Matching, "server/unk_00C160.cpp"),
             Object(NonMatching, "server/unk_00C2E4.cpp"),
             Object(Matching, "server/TargetFilter.cpp", source="shared/TargetFilter.cpp"),
             Object(Matching, "server/TargetFilterBind.cpp", source="shared/TargetFilterBind.cpp"),

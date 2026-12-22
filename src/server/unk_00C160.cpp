@@ -1,6 +1,3 @@
-// NONMATCHING: Write loads this/writer through the copies (r29/r30), not r3/r4.
-// Tried: a const method, the alone form ((mpsStream*)writer)->mCur, (u8*)this + 8,
-// opt_propagation/common_subs/dead_assignments/lifetimes off, levels 1-3.
 // PhenomenonResult::Write (server; alone has it at the head of CAbio), and the
 // host's technique tables: gProvideExpAmount, the techniques' debug names,
 // and each phenomenon result type's data size (lbl_4_data_4A20).
@@ -964,19 +961,15 @@ extern u32 lbl_4_data_4A20[16] = {0x01011010, 0x10101001, 0x08080C0A, 0x0C0C0402
 #include "game/main/mpsStream.h"
 #include "game/ManualMsgSender.h"
 
-#pragma push
-#pragma peephole off
 void PhenomenonResult::Write(MsgWriter* writer) {
     u8* start = writer->mCur;
-    mpsStream* s = (mpsStream*)writer;
-    s->WriteU8(mType);
-    s->WriteS16(mCreatureId);
-    s->WriteU8(mFlags);
-    s->WriteU8(mDamageResult);
-    s->WriteData(&mValue, ((const u8*)lbl_4_data_4A20)[mType]);
+    ((mpsStream*)writer)->WriteU8(mType);
+    ((mpsStream*)writer)->WriteS16(mCreatureId);
+    ((mpsStream*)writer)->WriteU8(mFlags);
+    ((mpsStream*)writer)->WriteU8(mDamageResult);
+    ((mpsStream*)writer)->WriteData(&mValue, ((const u8*)lbl_4_data_4A20)[mType]);
     if ((u32)(writer->mCur - start) > 0x19) {
         while (true) {
         }
     }
 }
-#pragma pop
