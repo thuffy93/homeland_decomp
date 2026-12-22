@@ -1,26 +1,18 @@
 // The local player's status menu (alone and client): pages of the party,
 // the player's stats and level, and their conditions, switched with the
 // shoulder buttons and slid in and out. Placeholder names.
-// NONMATCHING: Draw (94.05%), fn_3_6CF00 (97.55%), StatusMyDrawStatsPage
-// (98.26%); the rest is exact.
-// - Draw (MenuFrameStatusMy): the original copies y1 (mr) before the edges
-//   and recomputes y1 - 8 there instead of reusing the inner fill's. An
-//   edges inline, a whole-box inline (worse: args before the colour), every
-//   order and s16/int/u16 mix of the four corner locals don't do it, nor
-//   (2026-12-22) const corners, a separate int for a raw corner or reading
-//   them through a rect pointer.
-// - fn_3_6CF00: s has 29 interference neighbours in ours, so it is coloured
-//   first (r31); the original's s is coloured last. Loop shapes, the row
-//   inlines written out, the p.y expression orders and (2026-12-22) s8, u8,
-//   s16 and u32 counters or a const member don't fix it.
-// - StatusMyDrawStatsPage: pos and the string pool base swap r29/r31. u8 locals, & 0xFF
-//   and dropping the base local don't help. The stats go through CompareStat
-//   (as in MenuStatusSub_Strategy, 97.6 -> 98.3), which copies the base stat
-//   (mr r0,r3) where the original narrows it in place; every u8/int mix of
-//   its parameters and the direct call with casts are worse. Both files
-//   show this. 2026-12-22: const, s16 and u32 parameters or locals, const
-//   and free-function forms, a named base stat and a local per stat don't
-//   fix it either (98.22 at best).
+// NONMATCHING: Draw (MenuFrameStatusMy, 94.05%); the rest is exact. The
+// original copies y1 (mr) before the edges and recomputes y1 - 8 there
+// instead of reusing the inner fill's. An edges inline, a whole-box inline
+// (worse: args before the colour), every order and s16/int/u16 mix of the four
+// corner locals don't do it. Tried 2026-12-22: const corners, a rect pointer,
+// a (x, y, w, h) corner inline, optimizer pragmas and changing y1 in place
+// don't either. Lead: a const s16 y1 copied to one s16 for the fill and to
+// another for the edges gives the original's instructions but for one (extsh
+// where it has the mr) and the registers, 98.14%. Not kept: the copies have no
+// reason to be there. The original's y1 is probably converted twice from one
+// int; inside and edges inlines with every s16/int/const parameter mix, nested
+// or not, reach 98.11% at best.
 #include "game/RelMenu.h"
 #include "game/CCreature.h"
 #include "game/main/Pad.h"
@@ -96,7 +88,6 @@ public:
     virtual int Input(int sel, PlayerPad* pad);
 
     void SetCompareColor(int now, int before);
-    void CompareStat(u8 now, u8 before) { SetCompareColor(now, before); } // as in MenuStatusSub_Strategy
     void DrawLabel(const char* text, const MenuPoint& pos);
     void DrawLine(const MenuPoint& pos, int width);
     void SetColor(TextColor color);
@@ -681,28 +672,24 @@ extern "C" void StatusMyDrawConditionsPage(const MenuStrategyStatusMy* s, const 
 #endif
 }
 
-// A party member's row (the member is read after the point is built).
-static inline void DrawMember(const MenuStrategyStatusMy* s, const MenuPoint& pos, int i, PartyList& list) {
-    MenuPoint p = pos;
+// Moves p down to the party page's row i.
+static inline void SetRow(MenuPoint& p, const MenuPoint& pos, int i) {
     p.y = pos.y + 0x1E + i * 0x1C;
-    StatusMyDrawPartyRow(s, p, list.Get());
 }
 
 // The party page: the player (when the party has room) and each member.
-static inline void DrawRowB(const MenuStrategyStatusMy* s, const MenuPoint& pos, int i, CCreature* c) {
-    MenuPoint p = pos;
-    p.y = pos.y + 0x1E + i * 0x1C;
-    StatusMyDrawPartyRow(s, p, c);
-}
-
 extern "C" void fn_3_6CF00(const MenuStrategyStatusMy* s, const MenuPoint& pos) {
     PartyList list;
     int i = 0;
     if (s->mPartyCount < 4) {
-        DrawRowB(s, pos, i++, s->mPlayer);
+        MenuPoint p = pos;
+        SetRow(p, pos, i++);
+        StatusMyDrawPartyRow(s, p, s->mPlayer);
     }
     for (; !list.IsDone(); list.Next(), i++) {
-        DrawMember(s, pos, i, list);
+        MenuPoint p = pos;
+        SetRow(p, pos, i);
+        StatusMyDrawPartyRow(s, p, list.Get());
     }
 }
 
@@ -738,6 +725,9 @@ static inline void CheckText(const char* text) {
     }
 }
 
+// A stat as text.
+static inline void FormatStat(u8 stat, char* text) { FormatNumberRight(stat, text, 3); }
+
 // The stats page: force, agility and mind (coloured against their base),
 // attack, defense, and the HP and power with their maximums.
 extern "C" void StatusMyDrawStatsPage(const MenuStrategyStatusMy* s, const MenuPoint& pos) {
@@ -749,18 +739,18 @@ extern "C" void StatusMyDrawStatsPage(const MenuStrategyStatusMy* s, const MenuP
     lbl_804D7CE6 = 2;
     char text[0x20];
     int v = s->mPlayer->GetForce();
-    FormatNumberRight(v & 0xFF, text, 3);
-    base->CompareStat(v, s->mPlayer->GetBaseForce());
+    FormatStat(v, text);
+    base->SetCompareColor(v & 0xFF, s->mPlayer->GetBaseForce());
     PrintfFontText(pos.x + 10 + TextPixelWidth("   Force:"), pos.y + 0x50, 0, text);
     CheckText(text);
     v = s->mPlayer->GetAgility();
-    FormatNumberRight(v & 0xFF, text, 3);
-    base->CompareStat(v, s->mPlayer->GetBaseAgility());
+    FormatStat(v, text);
+    base->SetCompareColor(v & 0xFF, s->mPlayer->GetBaseAgility());
     PrintfFontText(pos.x + 10 + TextPixelWidth(" Agility:"), pos.y + 0x64, 0, text);
     CheckText(text);
     v = s->mPlayer->GetMind();
-    FormatNumberRight(v & 0xFF, text, 3);
-    base->CompareStat(v, s->mPlayer->GetBaseMind());
+    FormatStat(v, text);
+    base->SetCompareColor(v & 0xFF, s->mPlayer->GetBaseMind());
     PrintfFontText(pos.x + 10 + TextPixelWidth("    Mind:"), pos.y + 0x78, 0, text);
     CheckText(text);
     base->SetColor(lbl_804D5C8C);
@@ -790,14 +780,16 @@ extern "C" void StatusMyDrawStatsPage(const MenuStrategyStatusMy* s, const MenuP
     CheckText(text);
     strcpy(text, STR_OF);
     int w = PrintfFontText(pos.x + 0x8E, pos.y + 0x1E, 0, text);
-    base->SetCompareColor(PF(s->mPlayer, s16, 0x336), PF(s->mPlayer, s16, 0xC));
+    before = PF(s->mPlayer, s16, 0xC);
+    base->SetCompareColor(PF(s->mPlayer, s16, 0x336), before);
     FormatNumberRight(PF(s->mPlayer, s16, 0x336), text, 3);
     PrintfFontText(pos.x + 0x8E + w, pos.y + 0x1E, 0, text);
     CheckText(text);
     base->SetColor(lbl_804D5C8C);
     strcpy(text, STR_OF);
     w = PrintfFontText(pos.x + 0x8E, pos.y + 0x32, 0, text);
-    base->SetCompareColor(PF(s->mPlayer, s16, 0x33A), PF(s->mPlayer, s16, 0x18));
+    before = PF(s->mPlayer, s16, 0x18);
+    base->SetCompareColor(PF(s->mPlayer, s16, 0x33A), before);
     FormatNumberRight(PF(s->mPlayer, s16, 0x33A), text, 3);
     PrintfFontText(pos.x + 0x8E + w, pos.y + 0x32, 0, text);
     CheckText(text);
