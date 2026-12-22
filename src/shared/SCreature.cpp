@@ -1904,7 +1904,7 @@ void SCreature::AttackTimes(s16* motion, s16* time) {
     }
 }
 
-PhenomenonDamage* SCreature::MakeAttack(s16 power, int a, int flags, int b) {
+PhenomenonDamage* SCreature::MakeAttack(s16 power, u8 a, u8 flags, int b) {
     PhenomenonDamage* p = new PhenomenonDamageNormal(1, (s16)Base()->GetAttack(b), power);
     p->SetCritical(CriticalChance(Base()));
     p->mDamageFlags = flags;

@@ -155,7 +155,7 @@ static const u32 sZoneSizes[8] = {0x6000, 0x6000, 0xC000, 0x4000, 0x10000, 0x400
 
 extern "C" {
 void* PlacementAlloc(u32 size, void* buf, u32 cap); // placement allocation with a size check (main.dol)
-u8 SameTeam(SCreature* a, SCreature* b);
+u8 SameTeam(const SCreature* a, const SCreature* b);
 void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
 void* memcpy(void* dst, const void* src, u32 n);
 void fn_8001B72C(char* dst, const char* src, int size); // a bounded copy (main.dol)
@@ -1143,7 +1143,7 @@ bool SPlayer::V10C() const {
 extern "C" u8 fn_2_B5118(const SCreature* player, const SCreature* monster);
 
 // Whether it can bind the monster.
-bool SPlayer::V110(SCreature* other) {
+bool SPlayer::V110(const SCreature* other) const {
     if (!(other->mType & 0x20)) {
         return 0;
     }
@@ -1852,7 +1852,7 @@ bool SPlayer::V128() const {
 }
 
 // Whether it can pre-bind the monster.
-bool SPlayer::V12C(SCreature* other) {
+bool SPlayer::V12C(const SCreature* other) const {
     if (!(other->mType & 0x20)) {
         return 0;
     }
@@ -2265,7 +2265,7 @@ void SPlayer::OnDamaged(SCreature* by, s16 amount, s16 power, u8* result, u8 sho
 }
 
 // Its attack: with its weapon when it holds one and is well.
-PhenomenonDamage* SPlayer::MakeAttack(s16 power, int a, int flags, int b) {
+PhenomenonDamage* SPlayer::MakeAttack(s16 power, u8 a, u8 flags, int b) {
     u8 weapon = a;
     if (GetStatus()->mState != 0x21) {
         weapon = 0;

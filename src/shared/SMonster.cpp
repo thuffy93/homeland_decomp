@@ -575,7 +575,7 @@ bool SMonster::V10C() const {
     return 1;
 }
 
-bool SMonster::V110(SCreature* other) {
+bool SMonster::V110(const SCreature* other) const {
     if (other->mType & 0x10) {
         return other->V110(this);
     }
@@ -816,7 +816,7 @@ bool SMonster::V128() const {
     return 1;
 }
 
-bool SMonster::V12C(SCreature* other) {
+bool SMonster::V12C(const SCreature* other) const {
     if (other->mType & 0x10) {
         return other->V110(this);
     }
