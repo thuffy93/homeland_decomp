@@ -13,6 +13,8 @@
 //   MotionStateCCTechnique, sub-struct views, other optimizer pragmas, reading
 //   the flags twice (with and without opt_common_subs), a u16 pointer to the
 //   first flags indexed by cls * 4 (folds back to add + lhz 4).
+//   Nor does unk_055370's TechniqueKind object, passed by value, reference or made
+//   at each test (86.5 at best, against 90.2).
 #ifdef MODULE_ALONE
 #include "alone/Creature.h"
 #endif

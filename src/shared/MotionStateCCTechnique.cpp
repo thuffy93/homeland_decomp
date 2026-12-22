@@ -1,17 +1,11 @@
 // MotionStateCCTechnique: base of the technique motions (feats, spells,
 // ...) (alone and client).
-// NONMATCHING (4/6): the constructor (99.2%) keeps the switch value in r4
-// (the original has it in r3, which the jump-table address then clobbers,
-// so its default case reloads mTechnique; switching on a local, an accessor
-// or the member all give r4); Prepare (80%): the
-// original spills the technique class index to the stack after the bounds
-// check and reloads it for the 0x40 test, indexing the table from
-// &table[0].mFlags (tried by-value, reference and pointer helpers; a
-// local or a by-value temporary bound to a const int& CanHit; const int*
-// helpers with &cls; TechniqueClassFlags/GetTechniqueClass for either test;
-// optimizer pragmas round Prepare: all keep the index in a register and read
-// the flags once). Same (gTechniqueClass + 4) + idx*8 family as Creature.cpp
-// fn_3_84C70 and unk_055370.
+// NONMATCHING: Prepare (98.8%) only. The original keeps the technique class in a
+// small object (TechniqueKind, as in unk_055370) on the stack and reloads it for
+// the 0x40 test. Ours stores one copy more, IsMagicKind's by-value parameter; by
+// reference or as an int the table is no longer addressed from its flags (addi 4 +
+// lhzx) and it scores lower. Not it: the bound check in the constructor, CanHit
+// taking an int or the object by value, bool results.
 #ifdef MODULE_ALONE
 #include "alone/Item.h"
 #endif
@@ -38,19 +32,30 @@ static inline u8 InRange(int v, int lo, int hi) {
     return r;
 }
 
-static inline u8 IsMagicKind(const int& cls) {
-    u16 f = gTechniqueClass[cls].mFlags;
+// A technique's class number. Placeholder names; the original has such an
+// object (Prepare keeps the number on the stack; unk_055370 has it too).
+struct TechniqueKind {
+    TechniqueKind(int id) : mId(id) {}
+    u16 Flags() const { return gTechniqueClass[mId].mFlags; }
+
+    int mId;
+};
+
+static inline u8 IsMagicKind(TechniqueKind kind) {
+    u32 f = kind.Flags();
     u8 r = 0;
-    if ((u32)(f & 0x3000) == 0x1000 && (u32)(f & 3) == 1) {
+    if ((f & 0x3000) == 0x1000 && (f & 3) == 1) {
         r = 1;
     }
     return r;
 }
 
-static inline u8 CanHit(int cls) {
-    GetTechniqueClass(cls);
+static inline u8 CanHit(const TechniqueKind& kind) {
+    if (kind.mId >= 0x1F) {
+        HANG();
+    }
     u8 r = 1;
-    if (!IsMagicKind(cls) && !(gTechniqueClass[cls].mFlags & 0x40)) {
+    if (!IsMagicKind(kind) && !(kind.Flags() & 0x40)) {
         r = 0;
     }
     return r;
@@ -496,7 +501,7 @@ void MotionStateCCTechnique::Prepare(CCreature* owner) {
         return;
     }
     u8 hit = 0;
-    if (CanHit(GetTechnique(mTechnique).mClass) && mTargets.mCount > 0) {
+    if (CanHit(TechniqueClassIndex(mTechnique)) && mTargets.mCount > 0) {
         CCreature* target = FindCreature(mTargets[0].mId);
         if (SameSide(owner, target)) {
             hit = 1;
