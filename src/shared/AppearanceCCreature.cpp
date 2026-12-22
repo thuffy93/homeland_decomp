@@ -22,6 +22,11 @@
 //   table pointer, const locals, Has. Tried for d: every order, named and
 //   const values, inlines; two Vec3 copies of the matrix columns load hand
 //   first, but z before y.
+//   Measured in the allocator dump: i has 28 neighbours and the table
+//   address 30; one more on i would colour it with n and this, as in the
+//   original, where the table also ranks above i, like a local declared
+//   before it. A const ConditionTint* local is propagated away. Setter,
+//   next-tint, table and Has inlines in 180 combinations add no neighbour.
 // - UpdateIdle (99.83%) and Scale: the gModelInfo address and this +
 //   0x10000 take r3/r4 the other way. Not fixed by else, nested ifs, a
 //   kind/status/info local (const or not), a pointer or reference to the
