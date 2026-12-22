@@ -312,8 +312,8 @@ SPlayer::SPlayer(int type, int a, const char* name) : SCreature(type, a) {
     }
     mHandsReady = 0;
     mWaitingTurn = 0;
-    m4F0.x = VEC3_ZERO.x;
-    m4F0.y = VEC3_ZERO.y;
+    m4F0.x = VEC2_ZERO.x;
+    m4F0.y = VEC2_ZERO.y;
     m4F8 = unused;
     m4FC = 0;
     m59C = 0;
