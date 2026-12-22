@@ -153,7 +153,7 @@ int MotionStateCCFeatField::GetId() {
 
 // In alone this default is in another unit (0x5E2AC).
 #ifndef MODULE_ALONE
-int MotionStateCCTechnique::GetHitFrame(CCreature* owner, CCreature* target) {
+s16 MotionStateCCTechnique::GetHitFrame(CCreature* owner, CCreature* target) {
     return mPlayer.GetFrame();
 }
 #endif

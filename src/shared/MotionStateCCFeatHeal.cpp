@@ -1,6 +1,9 @@
 // The "heal" feat (alone and client): a healing shot to the single target
 // (its look depends on the technique and the caster's weapon kind); the
 // target is healed when the shot arrives.
+// NONMATCHING: GetHitFrame (90%): one extsh too many. The original returns
+// EffectCCrShotHeal::TravelFrames's result as it is, so that returns an s16
+// (Effect.h has an int); with that this file matches.
 #include "game/StateCC.h"
 #include "game/Effect.h"
 
@@ -10,7 +13,7 @@ class MotionStateCCFeatHeal : public MotionStateCCTechnique {
 public:
     virtual void Enter(CCreature* owner);
     virtual int GetId();
-    virtual int GetHitFrame(CCreature* owner, CCreature* target);
+    virtual s16 GetHitFrame(CCreature* owner, CCreature* target);
     static void HealNow(CCreature* actor, ActionTargetList* targets);
 };
 
@@ -41,11 +44,11 @@ void MotionStateCCFeatHeal::Enter(CCreature* owner) {
     }
     EffectPtr<EffectCCrShotHeal> heal;
     heal.Set(new (4) EffectCCrShotHeal(&spec, owner, target, kind));
-    int frame = GetHitFrame(owner, target);
+    s16 frame = GetHitFrame(owner, target);
     mTargets[0].Apply(owner, frame, &mParam);
 }
 
-int MotionStateCCFeatHeal::GetHitFrame(CCreature* owner, CCreature* target) {
+s16 MotionStateCCFeatHeal::GetHitFrame(CCreature* owner, CCreature* target) {
     return EffectCCrShotHeal::TravelFrames(owner, target);
 }
 

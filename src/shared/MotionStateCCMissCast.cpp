@@ -28,7 +28,7 @@ void MotionStateCCMissCast::Enter(CCreature* owner) {
 
 void MotionStateCCMissCast::Update(CCreature* owner) {
     s16 frame = mPlayer.CurFrame();
-    if (frame == (s16)mPlayer.GetFrame()) {
+    if (frame == mPlayer.GetFrame()) {
         ShowMessage(owner);
     }
     MotionStateCCMES::Update(owner);

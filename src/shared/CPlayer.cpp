@@ -88,9 +88,9 @@ struct FlagAndValue {
 CItem* FindItem(u16 id); // (placeholder)
 f32 GetDirAngle(s8 dir);
 extern "C" {
-void SetExpShown(CCreature* creature, int value, int frames); // (CCreature.cpp)
-void SetHpShown(CCreature* creature, s16 value, int frames); // (CCreature.cpp)
-void SetPowerShown(CCreature* creature, s16 value, int frames); // (CCreature.cpp)
+void SetExpShown(CCreature* creature, int value, s16 frames); // (CCreature.cpp)
+void SetHpShown(CCreature* creature, s16 value, s16 frames); // (CCreature.cpp)
+void SetPowerShown(CCreature* creature, s16 value, s16 frames); // (CCreature.cpp)
 extern const char* const lbl_3_rodata_26CC8;
 }
 class ActionTargetReader {

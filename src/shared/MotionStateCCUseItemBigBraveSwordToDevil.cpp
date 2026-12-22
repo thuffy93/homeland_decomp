@@ -25,7 +25,7 @@ void MotionStateCCUseItemBigBraveSwordToDevil::Enter(CCreature* owner) {
     if (mTargets.mCount != 1) {
         HANG();
     }
-    int frame = mPlayer.GetFrame();
+    s16 frame = mPlayer.GetFrame();
     mTargets[0].Apply(owner, frame, &mParam);
 }
 

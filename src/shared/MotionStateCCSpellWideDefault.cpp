@@ -9,7 +9,7 @@ class MotionStateCCSpellWideDefault : public MotionStateCCTechnique {
 public:
     virtual void Enter(CCreature* owner);
     virtual int GetId();
-    virtual int GetHitFrame(CCreature* owner, CCreature* target);
+    virtual s16 GetHitFrame(CCreature* owner, CCreature* target);
 };
 
 void MotionStateCCSpellWideDefault::Enter(CCreature* owner) {
@@ -17,7 +17,7 @@ void MotionStateCCSpellWideDefault::Enter(CCreature* owner) {
     ApplyTargetsAtHitFrame(owner);
 }
 
-int MotionStateCCSpellWideDefault::GetHitFrame(CCreature* owner, CCreature* target) {
+s16 MotionStateCCSpellWideDefault::GetHitFrame(CCreature* owner, CCreature* target) {
     s16 length = MotionLength(0x88, owner->unk2);
     return length + CreatureDistance(owner, target) / 1.5f;
 }

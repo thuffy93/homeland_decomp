@@ -145,7 +145,7 @@ void MotionStateCCSpellDoppelganger::Update(CCreature* owner) {
         Color tint(30, 15, 30, 65);
         fn_80031090(3, &tint, 30);
     }
-    if (frame >= (s16)mPlayer.GetFrame()) {
+    if (frame >= mPlayer.GetFrame()) {
         s16 t = mPlayer.CurFrame() - mPlayer.GetFrame();
         if (t == 15) {
             owner->GetBalloon()->Clear();

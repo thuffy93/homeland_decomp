@@ -1,6 +1,5 @@
 // The "barrage" feat (alone and client): hits up to three targets on fixed
 // frames 11, 18 and 31 (a fourth falls on the current frame).
-// HitFrame reads the frame through MotionPlayer::GetFrameS16.
 #include "game/StateCC.h"
 
 extern "C" const char* const gMsgBarrage; // placeholder name
@@ -12,7 +11,7 @@ public:
     virtual void Enter(CCreature* owner);
     virtual void Exit(CCreature* owner);
     virtual int GetId();
-    int HitFrame(int i);
+    s16 HitFrame(int i);
 };
 
 MotionStateCCFeatBarrage::MotionStateCCFeatBarrage(int technique, const ActionTargetList* targets)
@@ -34,16 +33,16 @@ void MotionStateCCFeatBarrage::Update(CCreature* owner) {
     }
     for (int i = 0; i < mTargets.mCount; i++) {
         s16 frame = mPlayer.CurFrame();
-        if (frame == (s16)HitFrame(i)) {
+        if (frame == HitFrame(i)) {
             mTargets[i].Trigger(owner);
         }
     }
     MotionStateCCMES::Update(owner);
 }
 
-int MotionStateCCFeatBarrage::HitFrame(int i) {
+s16 MotionStateCCFeatBarrage::HitFrame(int i) {
     s16 frames[4] = {11, 18, 31, 0};
-    frames[3] = mPlayer.GetFrameS16();
+    frames[3] = mPlayer.GetFrame();
     return frames[i];
 }
 

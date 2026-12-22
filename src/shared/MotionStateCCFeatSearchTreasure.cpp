@@ -57,7 +57,7 @@ void MotionStateCCFeatSearchTreasure::Enter(CCreature* owner) {
 
 void MotionStateCCFeatSearchTreasure::Update(CCreature* owner) {
     s16 frame = mPlayer.CurFrame();
-    if (frame == (s16)mPlayer.GetFrame()) {
+    if (frame == mPlayer.GetFrame()) {
         if (mSearched) {
             if (mFound) {
                 char count[8];

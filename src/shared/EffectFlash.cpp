@@ -18,7 +18,7 @@ struct SystemState {
 extern SystemState lbl_804605AC;
 }
 
-EffectFlash::EffectFlash(int frame, Vec3 pos) {
+EffectFlash::EffectFlash(s16 frame, Vec3 pos) {
     Setup(frame, &pos);
 }
 
@@ -26,7 +26,7 @@ EffectFlash::~EffectFlash() {
     fn_800309F4(3);
 }
 
-void EffectFlash::Setup(int start, const Vec3* pos) {
+void EffectFlash::Setup(s16 start, const Vec3* pos) {
     mStart = start;
     mPos = *pos;
 }

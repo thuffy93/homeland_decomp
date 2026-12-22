@@ -7,12 +7,14 @@ f32 CreatureDistance(CCreature* from, CCreature* to); // fn_3_86054 (placeholder
 
 static const ActionParam sHealParam = {6, 0};
 
+static inline s16 MinS16(s16 a, s16 b) { return a < b ? a : b; }
+
 class MotionStateCCUseItemHealWidely : public MotionStateCCAction {
 public:
     MotionStateCCUseItemHealWidely(int item, const ActionTargetList* targets);
     virtual void Enter(CCreature* owner);
     virtual int GetId();
-    int HitFrame(CCreature* owner, CCreature* target);
+    s16 HitFrame(CCreature* owner, CCreature* target);
 
     /* 0x3F0 */ int mItem;
 };
@@ -38,16 +40,16 @@ void MotionStateCCUseItemHealWidely::Enter(CCreature* owner) {
     for (u32 i = 0; i < mTargets.mCount; i++) {
         ActionTarget& target = mTargets[i];
         CCreature* creature = FindCreature(target.mId);
-        int frame = HitFrame(owner, creature);
+        s16 frame = HitFrame(owner, creature);
         mTargets[i].Apply(owner, frame, &mParam);
     }
 }
 
-int MotionStateCCUseItemHealWidely::HitFrame(CCreature* owner, CCreature* target) {
+s16 MotionStateCCUseItemHealWidely::HitFrame(CCreature* owner, CCreature* target) {
     f32 distance = CreatureDistance(owner, target);
-    f32 now = (s16)mPlayer.GetFrame();
-    int frame = (int)(now + distance);
-    return (s16)frame < 50 ? frame : 50;
+    f32 now = mPlayer.GetFrame();
+    s16 frame = now + distance;
+    return MinS16(frame, 50);
 }
 
 int MotionStateCCUseItemHealWidely::GetId() {

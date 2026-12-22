@@ -55,7 +55,7 @@ void MotionStateCCFeatRockstoneWidely::Enter(CCreature* owner) {
         spec.unk4 = mPlayer.GetFrame() - 16;
         break;
     }
-    int frame = mPlayer.GetFrame();
+    s16 frame = mPlayer.GetFrame();
     spec.unk4 = frame - 16;
     for (u32 i = 0; i < mTargets.mCount; i++) {
         ActionTarget& t = mTargets[i];

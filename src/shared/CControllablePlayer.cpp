@@ -347,7 +347,7 @@ void fn_3_2C220(CMyPlayer* player);       // (CMyPlayer_2.cpp)
 void ClearNetPlayerLevelUpTimer(PartyObject* member);     // (CNetPlayer.cpp)
 void CancelBindView(void* object);            // (placeholder)
 void CloseAllMenus(MenuStack* stack);       // closes the menus (main.dol)
-void SetPowerShown(CCreature* creature, s16 value, int frames);
+void SetPowerShown(CCreature* creature, s16 value, s16 frames);
 void* fn_3_875A0(CCreature* creature);    // the first creature of a chain
 extern void* lbl_804D6FB8;                // the message log
 void fn_8000C728(void* log, const char* text, int a);

@@ -208,7 +208,7 @@ public:
     virtual ~EffectCCrShotHeal();
     virtual u8 IsDone();
     virtual u8 V20(const Vec3* pos);
-    static int TravelFrames(CCreature* from, CCreature* to);
+    static s16 TravelFrames(CCreature* from, CCreature* to);
 
     /* 0x30 */ u16 mTarget; // object ID of the creature healed
     /* 0x34 */ int mJoint;  // the joint it flies to
@@ -249,12 +249,12 @@ public:
 // A white screen flash with a camera shake at a point (EffectFlash.cpp).
 class EffectFlash : public Effect {
 public:
-    EffectFlash(int frame, Vec3 pos);
+    EffectFlash(s16 frame, Vec3 pos);
     virtual ~EffectFlash();
     virtual u8 Update();
     virtual u8 Draw();                   // slot 0x10
     virtual u8 Begin(const Vec3* pos);   // slot 0x14
-    void Setup(int start, const Vec3* pos);
+    void Setup(s16 start, const Vec3* pos);
 
     /* 0x10 */ s16 mStart;
     /* 0x14 */ Vec3 mPos;

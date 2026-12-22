@@ -56,7 +56,7 @@ public:
     virtual void Exit(CCreature* owner);
     virtual int GetId();
     virtual int Unk18();
-    virtual int GetHitFrame(CCreature* owner, CCreature* target);
+    virtual s16 GetHitFrame(CCreature* owner, CCreature* target);
 
     /* 0x3F4 */ int mPhase;
     /* 0x3F8 */ f32 mVx;
@@ -80,7 +80,7 @@ void MotionStateCCFeatHighJumpKick::Enter(CCreature* owner) {
         }
         ActionTarget& t = mTargets[1];
         CCreature* target = FindCreature(t.mId);
-        int frame = GetHitFrame(owner, target);
+        s16 frame = GetHitFrame(owner, target);
         mTargets[1];
         t.Apply(owner, frame, &mParam);
         mPhase = 0;
@@ -212,9 +212,9 @@ void MotionStateCCFeatHighJumpKick::Exit(CCreature* owner) {
     }
 }
 
-int MotionStateCCFeatHighJumpKick::GetHitFrame(CCreature* owner, CCreature* target) {
+s16 MotionStateCCFeatHighJumpKick::GetHitFrame(CCreature* owner, CCreature* target) {
     s16 n = (f32)ceil(ReachDistance(owner, target) / 3.75f);
-    return (s16)(MaxS16(MinS16(n, 6), 1) + 0x24);
+    return MaxS16(MinS16(n, 6), 1) + 0x24;
 }
 
 int MotionStateCCFeatHighJumpKick::GetId() {

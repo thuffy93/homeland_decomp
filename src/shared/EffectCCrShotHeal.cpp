@@ -98,7 +98,7 @@ u8 EffectCCrShotHeal::IsDone() {
     return 0;
 }
 
-int EffectCCrShotHeal::TravelFrames(CCreature* from, CCreature* to) {
+s16 EffectCCrShotHeal::TravelFrames(CCreature* from, CCreature* to) {
     return 40.0f + 20.0f * (CreatureDistance(from, to) / 25.0f);
 }
 

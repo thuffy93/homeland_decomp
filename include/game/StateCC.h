@@ -48,10 +48,7 @@ class MotionPlayer {
 public:
     MotionPlayer();
     void Start(int motion, CCreature* creature);
-    int GetFrame(); // the definition's mFrame
-    // The same function seen as returning s16: some callers use it that way
-    // (the original seems to have had two accessors). Same symbol.
-    s16 GetFrameS16();
+    s16 GetFrame(); // the definition's mFrame
     int GetEndFrame(); // its mEnd
     s16 GetLength();   // its mLength
     // Callers narrow the result again (`s16 f = CurFrame();`), which leaves
@@ -71,10 +68,6 @@ public:
     /* 0x8C */ s16 mCurFrame; // frames played
     /* 0x8E */ u8 unk8E[2];
 };
-extern "C" s16 GetFrame__12MotionPlayerFv(MotionPlayer* self);
-inline s16 MotionPlayer::GetFrameS16() {
-    return GetFrame__12MotionPlayerFv(this);
-}
 
 // A motion state that plays one motion ("MES"), then returns the creature
 // to its idle motion (MotionStateCCMES.cpp). Motion 0xE1 means none.
@@ -123,7 +116,7 @@ struct ActionTargetData {
 class ActionTarget {
 public:
     ActionTarget() { mFlags = 0; unk7 = 0; } // copy in CAbio_3.cpp
-    void Apply(CCreature* actor, int frame, const ActionParam* param); // CAbio_2.cpp
+    void Apply(CCreature* actor, s16 frame, const ActionParam* param); // CAbio_2.cpp
     void Trigger(CCreature* actor) const;                               // fn_3_DA94 (placeholder)
     u8 IsHit();                                                         // fn_3_DA70 (placeholder)
     u16 GetId() const { return mId; }
@@ -340,7 +333,7 @@ public:
     MotionStateCCTechnique(int technique, const ActionTargetList* targets);
     virtual void Enter(CCreature* owner);
     virtual int GetId();
-    virtual int GetHitFrame(CCreature* owner, CCreature* target); // slot 0x20
+    virtual s16 GetHitFrame(CCreature* owner, CCreature* target); // slot 0x20
     void Prepare(CCreature* owner);
     void ApplyTargetsAtHitFrame(CCreature* owner);
     int Technique() const { return mTechnique; }
@@ -394,7 +387,7 @@ void* operator new(u32 size, CCreature* owner);
 // spot in 15 steps.
 class MotionStateCCDivideMove : public MotionStateCCMES {
 public:
-    MotionStateCCDivideMove(int appear, u16 leader, const Vec2& to) : MotionStateCCMES(0xE1) {
+    MotionStateCCDivideMove(s16 appear, u16 leader, const Vec2& to) : MotionStateCCMES(0xE1) {
         mLeader = leader;
         mTo = to;
         mAppear = appear;

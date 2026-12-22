@@ -24,7 +24,7 @@ void MotionStateCCFeatDivide::Enter(CCreature* owner) {
 
 void MotionStateCCFeatDivide::Update(CCreature* owner) {
     s16 frame = mPlayer.CurFrame();
-    if (frame >= (s16)mPlayer.GetFrame()) {
+    if (frame >= mPlayer.GetFrame()) {
         mPlayer.GetFrame();
     }
     MotionStateCCTechniqueOpMsg::Update(owner);

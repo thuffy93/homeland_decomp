@@ -48,12 +48,12 @@ void MotionStateCCFeatSentinelFlash::Enter(CCreature* owner) {
     Prepare(owner);
     u32 last;
     CameraFollow* follow;
-    int frame = mPlayer.GetFrame();
+    s16 frame = mPlayer.GetFrame();
     last = mTargets.mCount - 1;
     for (u32 i = 0; i < last; i++) {
         mTargets[i].Apply(owner, frame, &mParam);
     }
-    mTargets[last].Apply(owner, (s16)(frame + 40), &mParam);
+    mTargets[last].Apply(owner, frame + 40, &mParam);
     lbl_804605AC.mFlash = 1;
     fn_80030CE8(3, 1);
     fn_80030D6C(3, &COLOR_BLACK);

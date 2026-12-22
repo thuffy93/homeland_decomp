@@ -44,15 +44,15 @@ void MotionStateCCFeatRevertDisguise::Update(CCreature* owner) {
         return;
     }
     s16 frame = mPlayer.CurFrame();
-    if (frame == (s16)mPlayer.GetFrame()) {
+    if (frame == mPlayer.GetFrame()) {
         FloatText* text = &owner->mFloatText;
         text->ShowParamColored(gMsgRevertDisguise, gFloatTextColor);
         Revert(owner);
     }
     frame = mPlayer.CurFrame();
-    if (frame >= (s16)mPlayer.GetFrame()) {
+    if (frame >= mPlayer.GetFrame()) {
         frame = mPlayer.CurFrame();
-        f32 t = frame - (s16)mPlayer.GetFrame();
+        f32 t = frame - mPlayer.GetFrame();
         f32 wobble = 0.3 * sin(3.1415927f * (30.0 * t / 180.0));
         f32 grow = 0.1 * t;
         if (grow > 1.0) {

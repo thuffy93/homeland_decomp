@@ -62,7 +62,7 @@ void MotionStateCCAction::FaceTarget(CCreature* owner) {
 }
 
 void MotionStateCCAction::ApplyTargets(CCreature* owner) {
-    int frame = mPlayer.GetFrame();
+    s16 frame = mPlayer.GetFrame();
     for (int i = 0; i < mTargets.mCount; i++) {
         mTargets[i].Apply(owner, frame, &mParam);
     }
@@ -72,7 +72,7 @@ void MotionStateCCAction::ApplyDefault(CCreature* actor, ActionTargetArray* targ
     MotionPlayer player;
     player.Start(0x76, actor);
     ActionParam param = {1, 0x9C};
-    int frame = player.GetFrame();
+    s16 frame = player.GetFrame();
     (*targets)[0].Apply(actor, frame, &param);
     player.Stop();
 }

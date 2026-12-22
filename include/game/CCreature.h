@@ -738,7 +738,7 @@ public:
     u8 GetBaseMind() const;        // fn_3_85A60
     int GetAttack(int hand); // fn_3_85AE0
     int GetDefense();        // fn_3_85D18
-    void ShowFieldReflect(int kind, int frame); // fn_3_20380 (placeholder)
+    void ShowFieldReflect(int kind, s16 frame); // fn_3_20380 (placeholder)
     void EndFieldReflect();                     // fn_3_24938 (placeholder)
     u8 FieldCheckA();                           // fn_3_201E0 (placeholder)
     u8 FieldCheckB();                           // fn_3_201A8 (placeholder)

@@ -28,7 +28,7 @@ public:
     virtual void Update(CCreature* owner);
     virtual void Enter(CCreature* owner);
     virtual int GetId();
-    virtual int GetHitFrame(CCreature* owner, CCreature* target);
+    virtual s16 GetHitFrame(CCreature* owner, CCreature* target);
 
     /* 0x3F4 */ s8 mGained;
     /* 0x3F6 */ s16 mTimer;
@@ -141,7 +141,7 @@ int TotalAbsorbed(const ActionTargetList* targets) {
     return total;
 }
 
-int MotionStateCCSpellAbsorb::GetHitFrame(CCreature* owner, CCreature* target) {
+s16 MotionStateCCSpellAbsorb::GetHitFrame(CCreature* owner, CCreature* target) {
     return 0x18;
 }
 

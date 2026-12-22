@@ -34,13 +34,13 @@ void MotionStateCCTechniqueOpMsg::Update(CCreature* owner) {
     if (*(const s8*)unk3F4) {
         if (mTechnique == 0x60) {
             s16 frame = mPlayer.CurFrame();
-            if (frame + 1 == (s16)mPlayer.GetFrame()) {
+            if (frame + 1 == mPlayer.GetFrame()) {
                 FloatText* text = &owner->mFloatText;
                 text->ShowParamColored((const char*)unk3F4, gFloatTextColor);
             }
         } else {
             s16 frame = mPlayer.CurFrame();
-            if (frame == (s16)mPlayer.GetFrame()) {
+            if (frame == mPlayer.GetFrame()) {
                 FloatText* text = &owner->mFloatText;
                 text->ShowParamColored((const char*)unk3F4, gFloatTextColor);
             }

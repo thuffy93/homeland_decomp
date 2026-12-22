@@ -11,7 +11,7 @@ public:
     virtual void Enter(CCreature* owner);
     virtual void Exit(CCreature* owner);
     virtual int GetId();
-    int HitFrame(CCreature* owner, int i);
+    s16 HitFrame(CCreature* owner, int i);
 };
 
 static void StartGlow(CCreature* owner);
@@ -40,14 +40,14 @@ void MotionStateCCFeatAttackTwice::Update(CCreature* owner) {
     int count = mTargets.mCount;
     for (int i = 0; i < count; i++) {
         s16 frame = mPlayer.CurFrame();
-        if (frame == (s16)HitFrame(owner, i)) {
+        if (frame == HitFrame(owner, i)) {
             mTargets[i].Trigger(owner);
         }
     }
     MotionStateCCMES::Update(owner);
 }
 
-int MotionStateCCFeatAttackTwice::HitFrame(CCreature* owner, int i) {
+s16 MotionStateCCFeatAttackTwice::HitFrame(CCreature* owner, int i) {
     if (owner->Kind() == 0x73 || owner->Kind() == 0x74) {
         s16 frames[2] = {20, 35};
         return frames[i];

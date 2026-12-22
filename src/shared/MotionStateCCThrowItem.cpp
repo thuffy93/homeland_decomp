@@ -1,14 +1,10 @@
 // Throwing an item at a creature (alone and client): thrown at oneself it
 // applies when the motion ends; otherwise the item flies to the target and
 // applies on arrival.
-// NONMATCHING: Enter (98.1%): the final extsh of start + travel comes right
-// after the add instead of after the other argument moves. Tried an s16
-// total local (before or after the target reference, declared at the top),
-// s16 start, an int travel, an ApplyAt inline with an s16 or int frame.
 #include "game/StateCC.h"
 #include "game/Effect.h"
 
-int MotionLength(int motion, int kind); // fn_3_5B094 (placeholder)
+s16 MotionLength(int motion, int kind); // fn_3_5B094 (placeholder)
 
 static const ActionParam sThrowItemParam = {6, 0};
 static const EffectSpec sThrowItemSpec = {0xF6, 0, -1, 1.0f, 5, 1, 1, 0, 1, 0};
@@ -42,7 +38,7 @@ void MotionStateCCThrowItem::Enter(CCreature* owner) {
         mTargets[0].Apply(owner, MotionLength(mMotion, kind), &mParam);
         return;
     }
-    int start = MotionLength(0, owner->unk2);
+    s16 start = MotionLength(0, owner->unk2);
     s16 travel = EffectCCrShotThrow::TravelFrames(owner, target);
     EffectSpec spec = sThrowItemSpec;
     spec.unk4 = start;
@@ -51,7 +47,7 @@ void MotionStateCCThrowItem::Enter(CCreature* owner) {
     }
     DropIfDead(new (4) EffectCCrShotThrow(&spec, owner, target, 5));
     ActionTarget& t = mTargets[0];
-    t.Apply(owner, (s16)(start + travel), &mParam);
+    t.Apply(owner, start + travel, &mParam);
 }
 
 int MotionStateCCThrowItem::GetId() {

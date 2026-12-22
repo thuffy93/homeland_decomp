@@ -4,7 +4,7 @@
 #include "game/StateCC.h"
 #include "game/Camera.h"
 
-int MotionLength(int motion, int kind);               // fn_3_5B094 (placeholder)
+s16 MotionLength(int motion, int kind);               // fn_3_5B094 (placeholder)
 f32 CreatureDistance(CCreature* from, CCreature* to); // fn_3_86054 (placeholder)
 extern "C" const char* const gMsgEarthquake;          // placeholder names
 
@@ -24,13 +24,16 @@ static inline f32 Clamp(f32 v, f32 lo, f32 hi) {
 // Unreferenced in this unit; kept as in the original.
 static const u32 sEarthquakeUnk[6] = {0, 0, 6, 0, 0xEBEBEBE6, 0x10101010};
 
+static inline s16 MinS16(s16 a, s16 b) { return a < b ? a : b; }
+static inline s16 MaxS16(s16 a, s16 b) { return a > b ? a : b; }
+
 class MotionStateCCFeatEarthquake : public MotionStateCCTechnique {
 public:
     virtual void Update(CCreature* owner);
     virtual void Enter(CCreature* owner);
     virtual void Exit(CCreature* owner);
     virtual int GetId();
-    virtual int GetHitFrame(CCreature* owner, CCreature* target);
+    virtual s16 GetHitFrame(CCreature* owner, CCreature* target);
 };
 
 void MotionStateCCFeatEarthquake::Enter(CCreature* owner) {
@@ -67,10 +70,9 @@ void MotionStateCCFeatEarthquake::Exit(CCreature* owner) {
     MotionStateCCMES::Exit(owner);
 }
 
-int MotionStateCCFeatEarthquake::GetHitFrame(CCreature* owner, CCreature* target) {
-    int delay = (int)((Gap(owner, target) - 5.0f) * (1.0f / 3.0f));
-    delay = (s16)delay < 10 ? delay : 10;
-    delay = (s16)delay > 0 ? delay : 0;
+s16 MotionStateCCFeatEarthquake::GetHitFrame(CCreature* owner, CCreature* target) {
+    s16 delay = (Gap(owner, target) - 5.0f) * (1.0f / 3.0f);
+    delay = MaxS16(MinS16(delay, 10), 0);
     delay += MotionLength(0x6C, owner->unk2);
     return delay;
 }

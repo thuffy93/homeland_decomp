@@ -48,7 +48,7 @@ void MotionStateCCFeatSentinelZapWidely::Enter(CCreature* owner) {
         if (angle >= 3.1415927f) {
             a = angle - 6.2831855f;
         }
-        int frame = (int)(117.0f + 17.0f * ((a - -1.0471976f) / 2.0943952f));
+        s16 frame = 117.0f + 17.0f * ((a - -1.0471976f) / 2.0943952f);
         mTargets[i].Apply(owner, frame, &mParam);
     }
     EffectSpec spec = sZapSpec;

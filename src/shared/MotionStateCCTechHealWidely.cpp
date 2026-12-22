@@ -8,11 +8,13 @@ f32 CreatureDistance(CCreature* from, CCreature* to); // fn_3_86054 (placeholder
 
 static const EffectSpec sHealWidelySpec = {0x61B, 0, -1, 1.0f, 7, 2, 1, 0, 0x101, 0};
 
+static inline s16 MinS16(s16 a, s16 b) { return a < b ? a : b; }
+
 class MotionStateCCTechHealWidely : public MotionStateCCTechnique {
 public:
     virtual void Enter(CCreature* owner);
     virtual int GetId();
-    virtual int GetHitFrame(CCreature* owner, CCreature* target);
+    virtual s16 GetHitFrame(CCreature* owner, CCreature* target);
 };
 
 void MotionStateCCTechHealWidely::Enter(CCreature* owner) {
@@ -34,11 +36,11 @@ void MotionStateCCTechHealWidely::Enter(CCreature* owner) {
     ApplyTargetsAtHitFrame(owner);
 }
 
-int MotionStateCCTechHealWidely::GetHitFrame(CCreature* owner, CCreature* target) {
+s16 MotionStateCCTechHealWidely::GetHitFrame(CCreature* owner, CCreature* target) {
     f32 distance = CreatureDistance(owner, target);
-    f32 now = (s16)mPlayer.GetFrame();
-    int frame = (int)(now + distance);
-    return (s16)frame < 50 ? frame : 50;
+    f32 now = mPlayer.GetFrame();
+    s16 frame = now + distance;
+    return MinS16(frame, 50);
 }
 
 int MotionStateCCTechHealWidely::GetId() {

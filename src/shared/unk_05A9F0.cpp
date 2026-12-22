@@ -189,7 +189,7 @@ void MotionPlayer::Stop() {
     }
 }
 
-int MotionPlayer::GetFrame() {
+s16 MotionPlayer::GetFrame() {
     return lbl_3_rodata_27790[mIndex].mFrame;
 }
 
@@ -201,7 +201,7 @@ int MotionPlayer::GetEndFrame() {
     return lbl_3_rodata_27790[mIndex].mEnd;
 }
 
-int MotionLength(int motion, int kind) {
+s16 MotionLength(int motion, int kind) {
     return fn_3_5A9F0(MotionDefForKind(motion, kind))->mFrame;
 }
 

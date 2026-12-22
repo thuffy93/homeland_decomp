@@ -380,6 +380,8 @@ void OnMonsterBindEnd(CMonster* monster, const MonsterMsg* msg) {
     ControllerOf(FindCreature(msg->mId))->VEC(monster);
 }
 
+static inline s16 MinS16(s16 a, s16 b) { return a < b ? a : b; }
+
 void OnMonsterHit(CMonster* monster, mpsStream* stream) {
     u16 id;
     u32 size;
@@ -393,8 +395,8 @@ void OnMonsterHit(CMonster* monster, mpsStream* stream) {
             while (true) {
             }
         }
-        int frames = CreatureDistance(monster, creature);
-        target.Apply(monster, (s16)frames < 60 ? frames : 60, &sHitParam);
+        s16 frames = CreatureDistance(monster, creature);
+        target.Apply(monster, MinS16(frames, 60), &sHitParam);
     }
     if (!(monster->mFlags23 & 2)) {
         EffectSpec spec = {0x5F5, 0, 0, 1.0f, 4, 1, 1, 3, 0x101, 0};

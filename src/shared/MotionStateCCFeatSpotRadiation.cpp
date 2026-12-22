@@ -57,7 +57,7 @@ void MotionStateCCFeatSpotRadiation::Enter(CCreature* owner) {
     for (u32 i = 0; i < mTargets.mCount; i++) {
         ActionTarget& t = mTargets[i];
         CCreature* target = FindCreature(t.mId);
-        int frame = GetHitFrame(owner, target);
+        s16 frame = GetHitFrame(owner, target);
         mTargets[i].Apply(owner, frame, &mParam);
         if (i == 0) {
             DropIfDead(new (4) EffectCCr(&spec, target));

@@ -37,7 +37,7 @@ void MotionStateCCSpellDevilCurse::Enter(CCreature* owner) {
     }
     int delay = (int)CreatureDistance(owner, target);
     delay = (s16)delay > 1 ? delay : 1;
-    mTargets[0].Apply(owner, (s16)(spec.unk4 + delay), &mParam);
+    mTargets[0].Apply(owner, spec.unk4 + delay, &mParam);
     EffectPtr<EffectCCrShot> shot;
     shot.Set(new (4) EffectCCrShot(&spec, owner, target, 4, (s16)delay));
 }

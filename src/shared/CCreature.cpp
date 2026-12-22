@@ -197,7 +197,7 @@ Balloon* CCreature::GetBalloon() {
 }
 
 // The HP set, shown after frames (now if 0).
-extern "C" void SetHpShown(CCreature* c, s16 hp, int frames) {
+extern "C" void SetHpShown(CCreature* c, s16 hp, s16 frames) {
     if (c->mHpDelay > 0) {
         c->mDelayedHp = c->mHp;
     }
@@ -209,7 +209,7 @@ extern "C" void SetHpShown(CCreature* c, s16 hp, int frames) {
 }
 
 // The power set, shown after frames (now if 0).
-extern "C" void SetPowerShown(CCreature* c, s16 power, int frames) {
+extern "C" void SetPowerShown(CCreature* c, s16 power, s16 frames) {
     c->mPower = power;
     c->mHpDelay = frames;
     if (c->mHpDelay == 0) {
@@ -539,10 +539,10 @@ u8 CCreature::IsFriendOf(Creature* other_) {
 }
 #pragma pop
 
-extern "C" void fn_3_243FC(CCreature* c, int a, int frame);
+extern "C" void fn_3_243FC(CCreature* c, int a, s16 frame);
 
 // An element taken on (shown from the frame); fire and ice stop a burning one.
-extern "C" void TakeElement(CCreature* c, int element, int frame) {
+extern "C" void TakeElement(CCreature* c, int element, s16 frame) {
     c->mCondition.Add(element);
     c->mHpDelay = frame;
     if ((element == 4 || element == 3) && (s8)c->unk4A) {
@@ -550,7 +550,7 @@ extern "C" void TakeElement(CCreature* c, int element, int frame) {
     }
 }
 
-void CCreature::ShowFieldReflect(int kind, int frame) {
+void CCreature::ShowFieldReflect(int kind, s16 frame) {
     mCondition.Drop(kind);
     mHpDelay = frame;
 }
@@ -1508,7 +1508,7 @@ public:
 struct TechShotSpec {
     EffectSpec mSpec;
     int mShotA;
-    int mDelay;
+    u32 mDelay;
 };
 class MotionStateCCTechShot : public MotionStateCCTechnique {
 public:
@@ -2382,17 +2382,16 @@ extern "C" CCreature* CreatureBinderOfKind(CCreature* c, int kind) {
     return FindKind(c->VA4(1), kind);
 }
 
-extern "C" void SetHpShown(CCreature* c, s16 hp, int frames);
+extern "C" void SetHpShown(CCreature* c, s16 hp, s16 frames);
 extern const int lbl_3_rodata_26C94; // (placeholder)
 
 // HP taken (shown after a delay); a zombie's charm glows.
-extern "C" void TakeHp(CCreature* c, int a, int amount, s16 hp, int frames) {
+extern "C" void TakeHp(CCreature* c, int a, int amount, s16 hp, s16 frames) {
     SetHpShown(c, hp, frames);
     if (((u8*)c->GetStatus())[0xB] == 0x21 && c->mHp > 0 && c->GetWeapon() &&
         *(u16*)((u8*)c->GetWeapon() + 4) == 0x66) {
         EffectParam param(0x63, 0x21);
-        s16 delay = frames; // (the original narrows it first)
-        int at = delay + 1;
+        int at = frames + 1;
         param.unk4 = at;
         param.unk8 = 0xB5;
         param.unkC = lbl_3_rodata_26C94;
@@ -2445,7 +2444,7 @@ extern "C" void GuardNow(CCreature* c) {
     CreatureEffect(c, 4, 2, 1, 0, 0, 1);
 }
 
-extern "C" void fn_3_243FC(CCreature* c, int guarding, int frames) {
+extern "C" void fn_3_243FC(CCreature* c, int guarding, s16 frames) {
     c->unk4A = guarding;
     c->mGuardFrames = frames;
 }
@@ -3346,7 +3345,7 @@ extern "C" void PsOn_01B9(CCreature* c, const u8* msg) {
     reader.Next(&target);
     c->ChangeMotion(new (c) MotionStateCCReflectBySentinelShield(*(const s16*)(msg + 2),
                                                                  FindCreature(target.mId)->mBeamNode));
-    target.Apply(c, (s16)(*(const s16*)(msg + 2) + 0xF), &sReflectParam);
+    target.Apply(c, *(const s16*)(msg + 2) + 0xF, &sReflectParam);
 }
 
 void PlaySoundAt(int sound, const Vec3& pos, int volume, int delay);
@@ -3359,7 +3358,7 @@ extern "C" void PsOn_01BA(CCreature* c, const u8* msg) {
     MotionStateCCUseItem::ShowShield(c, *(const s16*)(msg + 2));
     PlaySoundAt(0x106, c->GetPosition(), 100, *(const s16*)(msg + 2));
     ActionParam param = {5, 0};
-    target.Apply(c, (s16)(*(const s16*)(msg + 2) + 0xF), &param);
+    target.Apply(c, *(const s16*)(msg + 2) + 0xF, &param);
 }
 
 // (The hit's effect is EffectCCrFeatBlockGas.)
@@ -3367,11 +3366,7 @@ extern "C" void PsOn_01BA(CCreature* c, const u8* msg) {
 // A hit of a kind (2-6): the attacker's effect and motion, the flying
 // effect, then the target's damage when it lands. Kinds 3 and 4 get no
 // flying effect: the original's switch handles 2, 5 and 6 only.
-// NONMATCHING (99.9%): one register at the last call. If ActionTarget::Apply
-// took its frame as an s16, Apply(c, *(const s16*)(msg + 4) + length, &hit)
-// would be exact, and PsOn_01BA too. Until
-// 2026-12-16 3 and 4 shared case 6, which scored 96.1% but ran the gas effect
-// for them; the behaviour fix was taken over the score (maintainer approved).
+// (Until 2026-12-16 3 and 4 shared case 6, which ran the gas effect for them.)
 extern "C" void PsOn_01BB(CCreature* c, const u8* msg) {
     EffectParam param;
     int kind = msg[2];
@@ -3424,8 +3419,7 @@ extern "C" void PsOn_01BB(CCreature* c, const u8* msg) {
     }
     ActionParam hit = {4, 0};
     hit.b = msg[2];
-    length += *(const s16*)(msg + 4);
-    target.Apply(c, length, &hit);
+    target.Apply(c, *(const s16*)(msg + 4) + length, &hit);
 }
 
 // A guard broken by the host.
@@ -3793,7 +3787,7 @@ extern "C" void PsOn_01DB(CCreature* c, const u8* msg) {
     }
 }
 
-extern "C" void SetPowerShown(CCreature* c, s16 power, int frames);
+extern "C" void SetPowerShown(CCreature* c, s16 power, s16 frames);
 extern const char* const lbl_3_rodata_26B58; // (placeholder)
 
 // The kind's variant (set by SetRank).

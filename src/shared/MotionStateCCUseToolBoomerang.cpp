@@ -4,7 +4,7 @@
 #include "game/StateCC.h"
 #include "game/Effect.h"
 
-int MotionLength(int motion, int kind); // fn_3_5B094 (placeholder)
+s16 MotionLength(int motion, int kind); // fn_3_5B094 (placeholder)
 extern "C" int ItemFormat(char* buf, int size, const char* fmt, ...); // Item.cpp
 extern "C" const char* const gMsgAbsorbLife;
 extern "C" const char* const gMsgBoomerangMissed; // placeholder name
@@ -45,18 +45,18 @@ MotionStateCCUseToolBoomerang::MotionStateCCUseToolBoomerang(int tool, const Act
 void MotionStateCCUseToolBoomerang::Enter(CCreature* owner) {
     CCreature* target = FindCreature(mTargets[0].GetId());
     FaceTarget(owner);
-    int start = MotionLength(0, owner->unk2);
+    s16 start = MotionLength(0, owner->unk2);
     s16 travel = EffectCCrShotBoomerang::TravelFrames(owner, target);
     if (mTargets.mCount != 1) {
         HANG();
     }
-    mTargets[0].Apply(owner, (s16)((s16)start + travel), &mParam);
+    mTargets[0].Apply(owner, start + travel, &mParam);
     mReturnFrame = -1;
     mDrained = 0;
     if (mTool == 0x96) {
         const DrainTarget* drained = (const DrainTarget*)mTargets[0].mRaw;
         if (drained->mGave) {
-            mReturnFrame = (s16)start + travel * 2;
+            mReturnFrame = start + travel * 2;
             mDrained = drained->mAmount;
             EffectSpec drain = sDrainSpec;
             drain.unk4 = mReturnFrame;

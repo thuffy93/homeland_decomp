@@ -3,7 +3,7 @@
 // the caster is a kind that does it silently.
 #include "game/StateCC.h"
 
-int MotionLength(int motion, int kind); // fn_3_5B094 (placeholder)
+s16 MotionLength(int motion, int kind); // fn_3_5B094 (placeholder)
 extern "C" const char* const gMsgSlashAround; // placeholder name
 
 class MotionStateCCFeatSlashAround : public MotionStateCCTechnique {
@@ -12,7 +12,7 @@ public:
     virtual void Enter(CCreature* owner);
     virtual void Exit(CCreature* owner);
     virtual int GetId();
-    virtual int GetHitFrame(CCreature* owner, CCreature* target);
+    virtual s16 GetHitFrame(CCreature* owner, CCreature* target);
 };
 
 void MotionStateCCFeatSlashAround::Update(CCreature* owner) {
@@ -58,9 +58,9 @@ static inline ActionTarget& TargetAt(ActionTargetArray& a, int i, int count) {
     return a.mItems[i];
 }
 
-int MotionStateCCFeatSlashAround::GetHitFrame(CCreature* owner, CCreature* target) {
+s16 MotionStateCCFeatSlashAround::GetHitFrame(CCreature* owner, CCreature* target) {
     int count;
-    int frame = MotionLength(0x6A, owner->unk2);
+    s16 frame = MotionLength(0x6A, owner->unk2);
     count = mTargets.mCount;
     for (u32 i = 0; i < count; i++) {
         if (FindCreature(TargetAt(mTargets, i, count).GetId()) == target) {

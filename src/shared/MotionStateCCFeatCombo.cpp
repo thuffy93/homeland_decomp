@@ -1,6 +1,5 @@
 // The "combo" feats (alone and client): techniques 0x62-0x64 each with its
 // own motion; hits up to two targets on frames 13 and 22.
-// HitFrame reads the frame through MotionPlayer::GetFrameS16.
 #include "game/StateCC.h"
 
 extern "C" const char* const gMsgCombo1; // placeholder names; defined
@@ -26,7 +25,7 @@ public:
     virtual void Enter(CCreature* owner);
     virtual void Exit(CCreature* owner);
     virtual int GetId();
-    int HitFrame(int i);
+    s16 HitFrame(int i);
 };
 
 MotionStateCCFeatCombo::MotionStateCCFeatCombo(int technique, const ActionTargetList* targets)
@@ -51,16 +50,16 @@ void MotionStateCCFeatCombo::Exit(CCreature* owner) {}
 void MotionStateCCFeatCombo::Update(CCreature* owner) {
     for (int i = 0; i < (mTargets.mCount > 2 ? 2 : mTargets.mCount); i++) {
         s16 frame = mPlayer.CurFrame();
-        if (frame == (s16)HitFrame(i)) {
+        if (frame == HitFrame(i)) {
             mTargets[i].Trigger(owner);
         }
     }
     MotionStateCCMES::Update(owner);
 }
 
-int MotionStateCCFeatCombo::HitFrame(int i) {
+s16 MotionStateCCFeatCombo::HitFrame(int i) {
     s16 frames[3] = {13, 22, 0};
-    frames[2] = mPlayer.GetFrameS16();
+    frames[2] = mPlayer.GetFrame();
     return frames[i];
 }
 

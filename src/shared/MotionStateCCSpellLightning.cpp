@@ -2,10 +2,10 @@
 // delay that grows with its index; with no target the bolt lands in front
 // of the caster. The effect's size depends on the technique. Strike also
 // plays a remote caster's lightning on one target (called from CCreature).
-// NONMATCHING: Enter (99.7%): the flash pointer gets r28 (r29 in the original)
-// and two temporaries swap stack slots. GetHitFrame (96.7%): the target ID is
-// loaded as this+offset with a 0xA0 displacement in the original (same
-// pattern as MotionStateCCFeatSlashAround).
+// NONMATCHING: Enter (99.7%): a temporary and v swap stack slots, and the original
+// passes GetFrame's s16 to PlaySoundAt without an extsh, so it takes an s16 delay
+// there (99.95 with that; ours, in unk_08381C.cpp, takes an int). v in an inline
+// helper, returned by value or not, does not move it.
 #include "game/StateCC.h"
 #include "game/Effect.h"
 
@@ -26,7 +26,7 @@ class MotionStateCCSpellLightning : public MotionStateCCTechnique {
 public:
     virtual void Enter(CCreature* owner);
     virtual int GetId();
-    virtual int GetHitFrame(CCreature* owner, CCreature* target);
+    virtual s16 GetHitFrame(CCreature* owner, CCreature* target);
     static void Strike(CCreature* caster, int technique, ActionTargetArray* targets);
 };
 
@@ -64,9 +64,8 @@ void MotionStateCCSpellLightning::Enter(CCreature* owner) {
     for (u32 i = 0; i < mTargets.mCount; i++) {
         ActionTarget& t = mTargets[i];
         CCreature* target = FindCreature(t.mId);
-        int frame = GetHitFrame(owner, target);
-        mTargets[i];
-        t.Apply(owner, frame, &mParam);
+        s16 frame = GetHitFrame(owner, target);
+        mTargets[i].Apply(owner, frame, &mParam);
         spec.unk4 = frame;
         DropIfDead(new (4) EffectCCr(&spec, target));
     }
@@ -107,11 +106,11 @@ static inline ActionTarget& TargetAt(ActionTargetArray& a, int i, int count) {
     return a.mItems[i];
 }
 
-int MotionStateCCSpellLightning::GetHitFrame(CCreature* owner, CCreature* target) {
+s16 MotionStateCCSpellLightning::GetHitFrame(CCreature* owner, CCreature* target) {
     int count = mTargets.mCount;
     for (u32 i = 0; i < count; i++) {
         if (FindCreature(TargetAt(mTargets, i, count).GetId()) == target) {
-            return (s16)(i + (s16)mPlayer.GetFrame());
+            return i + mPlayer.GetFrame();
         }
     }
     return 0;
@@ -139,7 +138,7 @@ void MotionStateCCSpellLightning::Strike(CCreature* caster, int technique, Actio
         break;
     }
     CCreature* target = FindCreature((*targets)[0].mId);
-    int frame = player.GetFrame();
+    s16 frame = player.GetFrame();
     ActionParam param = sRemoteParam;
     (*targets)[0].Apply(caster, frame, &param);
     spec.unk4 = frame;

@@ -10,14 +10,14 @@ public:
 
     /* 0x3F4 */ EffectSpec mSpec;
     /* 0x408 */ int mShotA;
-    /* 0x40C */ int mDelay; // frames until the shot hits
+    /* 0x40C */ u32 mDelay; // frames until the shot hits
 };
 
 void MotionStateCCTechShot::Enter(CCreature* owner) {
     Prepare(owner);
     mSpec.unk4 = mPlayer.GetFrame();
     for (u32 i = 0; i < mTargets.mCount; i++) {
-        mTargets[i].Apply(owner, (s16)(mDelay + (s16)mPlayer.GetFrame()), &mParam);
+        mTargets[i].Apply(owner, mDelay + mPlayer.GetFrame(), &mParam);
         CCreature* target = FindCreature(mTargets[i].GetId());
         if (!target) {
             HANG();

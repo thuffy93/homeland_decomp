@@ -28,7 +28,7 @@ void MotionStateCCParamChanged::Enter(CCreature* owner) {
 
 void MotionStateCCParamChanged::Exit(CCreature* owner) {
     s16 frame = mPlayer.CurFrame();
-    if (frame <= (s16)mPlayer.GetFrame()) {
+    if (frame <= mPlayer.GetFrame()) {
         ShowChange(owner);
     }
     MotionStateCCMES::Exit(owner);
@@ -36,7 +36,7 @@ void MotionStateCCParamChanged::Exit(CCreature* owner) {
 
 void MotionStateCCParamChanged::Update(CCreature* owner) {
     s16 frame = mPlayer.CurFrame();
-    if (frame == (s16)mPlayer.GetFrame()) {
+    if (frame == mPlayer.GetFrame()) {
         ShowChange(owner);
     }
     MotionStateCCMES::Update(owner);

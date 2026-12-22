@@ -40,7 +40,7 @@ public:
     virtual int GetId();
     static void Start(CCreature* owner, int technique, CCreature* caster, s8 show, ActionTargetList* targets);
     static int Delay(CCreature* owner, CCreature* target);
-    static int HitFrame(CCreature* target, CCreature* caster, u32 technique);
+    static s16 HitFrame(CCreature* target, CCreature* caster, u32 technique);
     static int ReflectFrame(s16 hit);
     static void Reflect(CCreature* owner, u16 source, int kind, int delay);
 
@@ -148,7 +148,7 @@ void MotionStateCCFieldReflect::Start(CCreature* owner, int technique, CCreature
     s16 hit;
     int kind;
     kind = ((CreatureStatus*)owner->GetStatus())->mFieldKind;
-    int frame = HitFrame(owner, caster, technique);
+    s16 frame = HitFrame(owner, caster, technique);
     ActionParam param = sParam;
     param.b = technique;
     hit = frame;
@@ -172,9 +172,9 @@ int MotionStateCCFieldReflect::Delay(CCreature* owner, CCreature* target) {
     return 30;
 }
 
-int MotionStateCCFieldReflect::HitFrame(CCreature* target, CCreature* caster, u32 technique) {
+s16 MotionStateCCFieldReflect::HitFrame(CCreature* target, CCreature* caster, u32 technique) {
     MotionStateCCreature* state = caster->mMotions.Current();
-    int frame = 0;
+    s16 frame = 0;
     if (state && state->GetId() >= 0x2B && state->GetId() <= 0x5C) {
         MotionStateCCTechnique* action = (MotionStateCCTechnique*)state;
         if (action->mParam.a == 1 && technique == action->mParam.b) {
@@ -187,7 +187,7 @@ int MotionStateCCFieldReflect::HitFrame(CCreature* target, CCreature* caster, u3
 // In alone the technique motion's default hit frame is here (in client it
 // is with MotionStateCCFeatField).
 #ifdef MODULE_ALONE
-int MotionStateCCTechnique::GetHitFrame(CCreature* owner, CCreature* target) {
+s16 MotionStateCCTechnique::GetHitFrame(CCreature* owner, CCreature* target) {
     return mPlayer.GetFrame();
 }
 #endif

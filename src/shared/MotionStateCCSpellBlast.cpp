@@ -6,7 +6,7 @@ class MotionStateCCSpellBlast : public MotionStateCCTechnique {
 public:
     virtual void Enter(CCreature* owner);
     virtual int GetId();
-    virtual int GetHitFrame(CCreature* owner, CCreature* target);
+    virtual s16 GetHitFrame(CCreature* owner, CCreature* target);
 };
 
 void MotionStateCCSpellBlast::Enter(CCreature* owner) {
@@ -22,9 +22,9 @@ static inline ActionTarget& TargetAt(ActionTargetArray& a, int i, int count) {
     return a.mItems[i];
 }
 
-int MotionStateCCSpellBlast::GetHitFrame(CCreature* owner, CCreature* target) {
+s16 MotionStateCCSpellBlast::GetHitFrame(CCreature* owner, CCreature* target) {
     int count;
-    int frame;
+    s16 frame;
     switch (mTechnique) {
     case 0xC1:
         frame = 0x36;
