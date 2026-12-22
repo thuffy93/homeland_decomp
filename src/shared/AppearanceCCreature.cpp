@@ -2,50 +2,39 @@
 // scale and pose, the creature-level effects drawn with it, and the
 // per-frame updates. Names are placeholders.
 // NONMATCHING: all 71 functions written and in the original order; .data
-// and .rodata match. 59 functions match exactly. Close (98-99.9%):
-// V14, Scale, IsState4C, UpdateIdle, StoreArenaA/B, StartAnim, V18,
-// PoseOffset.
+// and .rodata match. All but four match exactly. Left (98.9-99.8%): Scale,
+// IsState4C, UpdateIdle and V18.
+// What decided the ones done last, useful elsewhere in this file:
+// - MWCC only reuses a constant already in a register (li rX,0 becomes
+//   mr rX,rY) when that register holds a compiler temporary, such as an
+//   inline's local, not a named local of the function itself. So StartAnim's
+//   zeros and the StoreArena loops come from inlines (LoadAnim, Store).
 // - JointPosition, HeadPosition, ScaledSize and PoseOffset (with KindInfo,
 //   GetWeaponKind and GetJoint) are const members: their loads through
 //   this are scheduled above stack stores, as only a const this allows.
-// - V18: the tint loop's "condition == 5" test is a copy of the condition
-//   (mr r0) in the original, with i * 8 kept live across Find. Not
-//   reproduced by a switch (either case order), a named copy, a const
-//   reference to the table entry, or a reload of gConditionTints[i].
-// - StartAnim: on the not-found path the original copies one zero
-//   register into size and found; ours materialises each zero. Not fixed by
-//   chained assignments, pointer or reference outputs, or a found out-param.
-// - UpdateIdle (99.64%): reverse is a bool assigned from mBC6A[1] (the
-//   clrlwi + mr). Left: "pos.x += 0.05f * cos" picks f0/f1 the other way
-//   (also as pos.x = pos.x + ..., cos * 0.05f, a named product), and the
-//   gModelInfo[mOwner->unk2] address takes r3/r4 the other way (the same
-//   lis/addis swap as Scale); 0.25f + v / w, a walk local and a
-//   ModelInfo(kind) inline helper did not fix it.
-// - Scale: the gModelInfo base and this + 0x10000 take r3/r4 the other
-//   way. Not fixed by else, nested ifs, a kind/status/info local, a
-//   pointer, gModelInfo + mKind, a ternary or a result variable.
-// - V14 (99.92%): the condition table taken as a CCondition& before the
-//   mode check fixed the head (as in HasCondition). Left: closed (r27) and
-//   eye1 (r29) swap; every order of the eye/closed declarations, closed as
-//   bool/u8/s8/!= 0, or declared with the eyes did not fix it.
+// Open:
+// - V18: the tint loop reads gConditionTints[i] a second time (the mr r0),
+//   and needs no opt_common_subs pragma. Left: the loop's saved registers
+//   (table, i, n and this are r27/r26/r25/r24, ours r23/r22/r27/r26), which
+//   also moves held and other; and the f registers of d's three
+//   differences (hand is loaded before target). Tried for the loop: every
+//   place for i and n, a Next(i) helper, an inline for the whole loop, a
+//   table pointer, const locals, Has. Tried for d: every order, named and
+//   const values, inlines; two Vec3 copies of the matrix columns load hand
+//   first, but z before y.
+// - UpdateIdle (99.83%) and Scale: the gModelInfo address and this +
+//   0x10000 take r3/r4 the other way. Not fixed by else, nested ifs, a
+//   kind/status/info local (const or not), a pointer or reference to the
+//   entry, gModelInfo + mKind, a ternary, a result variable, a wrapper
+//   struct for the table, inlines taking the kind, the table or the entry,
+//   or a const Scale. A reference to the entry gives the right r3/r4 but
+//   puts the table address in r0.
 // - IsState4C: the original subtracts state from the member (subf r0,r0,
 //   r3); "state == m4C" gets that order but puts the member in r0. Named
-//   s8/int temporaries, an inline getter, int casts and if/else did not.
-// - PoseOffset: the pose compare is emitted as cmpw r30,r0 whatever the
-//   operand order (pose as u8/int, inline mPose48, reference/pointer to
-//   the entry, nested ifs); u32 pose turns it into cmplw.
-// - StoreArenaA/B: the original's search loop uses r6/r7 (ours r3/r4) and
-//   data/aligned/copy take r29/r28/r27 (ours r27/r29/r28). A src local,
-//   the copy declared first or set in an else, top-of-function
-//   declarations in every order (best 98.73% is only a renaming), int i,
-//   an entry pointer, a pointer to the arena, and Find/Has inlines did not
-//   fix it.
-// - StartAnim also tried: Find returning int/u32/u8, size = addr, return
-//   size/addr, return (addr = size = 0), a found local set in if/else,
-//   result locals copied at the end (these do give the mr copies, but
-//   with the wrong branch shape), zeroing before the test, a zero local.
-//   The original passes the same zero, so this is not a behaviour
-//   difference.
+//   temporaries of any width, inline getters and comparisons, casts, if/else
+//   and a const member did not help. Only an accumulator gives the exact code
+//   ("int d = (s8)member; d -= state; return !d;" with a u8 member), which
+//   isn't how anyone would write this test, so it isn't used.
 #ifdef MODULE_ALONE
 #ifdef MODULE_ALONE
 #define gCreatureKindInfo lbl_2_rodata_18258 // link-all: the alone name (tools/linkall/map_nowhere.py)
@@ -270,6 +259,8 @@ struct ArenaA {
         size = mEntries[i].mSize;
         return true;
     }
+    void Store(u32 key, void* data, u32 size); // copies data to ARAM once per key
+
     ArenaEntry mEntries[256];
     u32 mCount;
     u32 mNext;
@@ -295,6 +286,8 @@ struct ArenaB {
         size = mEntries[i].mSize;
         return true;
     }
+    void Store(u32 key, void* data, u32 size); // copies data to ARAM once per key
+
     ArenaEntry mEntries[192];
     u32 mCount;
     u32 mNext;
@@ -845,6 +838,35 @@ void AppearanceCCreature::SetGlow(f32 speed) {
     }
 }
 
+// Loads one of the standard animations from ARAM through the cache.
+static inline void LoadAnim(u32 id, void*& buffer) {
+    u32 addr;
+    u32 size;
+    bool found;
+    found = gArenaA.Find(id, addr, size);
+    if (!found) {
+        gArenaB.Find(id, addr, size);
+    }
+    if (size == 0) {
+        while (true) {
+        }
+    }
+    if (size > 0x7000) {
+        while (true) {
+        }
+    }
+    SerLoaderAMem loader(addr, size, gModelScratch, 0);
+    buffer = gModelCache->Load(id, (int)&loader);
+    if (!buffer) {
+        while (true) {
+        }
+    }
+    if (!gModelCache->IsLocked(id)) {
+        while (true) {
+        }
+    }
+}
+
 void AppearanceCCreature::StartAnim(int anim, int force, int randomize) {
     bool noModel = false;
     if (mMode == 2 && mKind == 0) {
@@ -871,31 +893,7 @@ void AppearanceCCreature::StartAnim(int anim, int force, int randomize) {
         return;
     }
     if (anim < 16) {
-        u32 addr;
-        u32 size;
-        bool found;
-        found = gArenaA.Find(id, addr, size);
-        if (!found) {
-            gArenaB.Find(id, addr, size);
-        }
-        if (size == 0) {
-            while (true) {
-            }
-        }
-        if (size > 0x7000) {
-            while (true) {
-            }
-        }
-        SerLoaderAMem loader(addr, size, gModelScratch, 0);
-        mBC24 = gModelCache->Load(id, (int)&loader);
-        if (!mBC24) {
-            while (true) {
-            }
-        }
-        if (!gModelCache->IsLocked(id)) {
-            while (true) {
-            }
-        }
+        LoadAnim(id, mBC24);
     }
     mAnim = (ModelAnimSlot*)CreateAnimGroup(id, mAnimBuffer, 0x2800, 4);
     if (!mAnim) {
@@ -924,6 +922,15 @@ void AppearanceCCreature::StartAnim(int anim, int force, int randomize) {
     }
 }
 
+static inline f32 CosF(f32 x) {
+    return cos(x);
+}
+
+// x rounded to the nearest multiple of step.
+static inline f32 RoundTo(f32 x, f32 step) {
+    return step * (f32)floor((x + 0.5f * step) / step);
+}
+
 void AppearanceCCreature::UpdateIdle() {
     CCreature* owner = mOwner;
     CCondition* conditions = &owner->mShownCondition;
@@ -949,7 +956,7 @@ void AppearanceCCreature::UpdateIdle() {
         }
         mBobPhase = phase;
         Vec3 pos = RootPosition(mSkeleton);
-        pos.x += 0.05f * (f32)cos(mBobPhase);
+        pos.x += 0.05f * CosF(mBobPhase);
         SetRootPosition(mSkeleton, pos);
     } else if (mOwner->m385) {
         speed = 0.0f;
@@ -991,7 +998,7 @@ void AppearanceCCreature::UpdateIdle() {
             } else {
                 v = EffectiveWalkSpeed(mOwner);
             }
-            f32 rate = 0.5f * (f32)floor((v / gModelInfo[mOwner->unk2].mWalkSpeed + 0.25f) / 0.5f);
+            f32 rate = RoundTo(v / gModelInfo[mOwner->unk2].mWalkSpeed, 0.5f);
             speed = 3.0f;
             if (rate < speed) {
                 speed = rate;
@@ -1006,6 +1013,21 @@ void AppearanceCCreature::UpdateIdle() {
         SetGlow(speed);
     }
     mBC69 = 0;
+}
+
+// Opens or closes a model's eyes (its three eye materials).
+static inline void SetEyes(ModelSkeleton* model, int closed) {
+    TFHSubstNodeMaterial* eye2;
+    TFHSubstNodeMaterial* eye1;
+    TFHSubstNodeMaterial* eye0;
+    eye0 = (TFHSubstNodeMaterial*)model->Bone(9);
+    eye1 = (TFHSubstNodeMaterial*)model->Bone(10);
+    eye2 = (TFHSubstNodeMaterial*)model->Bone(11);
+    if (eye0->mType == 5 && eye1->mType == 5 && eye2->mType == 5) {
+        eye0->Vfunc2C(closed);
+        eye1->Vfunc2C(closed);
+        eye2->Vfunc2C(closed);
+    }
 }
 
 void AppearanceCCreature::V14() {
@@ -1052,9 +1074,6 @@ void AppearanceCCreature::V14() {
 
     // blinking
     if (*(u8*)&mPose48 == 0 || *(u8*)&mPose48 == 1) {
-        TFHSubstNodeMaterial* eye0;
-        TFHSubstNodeMaterial* eye2;
-        TFHSubstNodeMaterial* eye1;
         if (mOwner->mFlags23 & 4) {
             mBC6E = 1;
             mBC5E = 0;
@@ -1076,14 +1095,7 @@ void AppearanceCCreature::V14() {
         }
         int closed = mBC6E ? 1 : 0;
         if ((mKind >= 1 && mKind <= 0x20) || (mKind >= 0x148 && mKind <= 0x24B)) {
-            eye0 = (TFHSubstNodeMaterial*)mSkeleton->Bone(9);
-            eye1 = (TFHSubstNodeMaterial*)mSkeleton->Bone(10);
-            eye2 = (TFHSubstNodeMaterial*)mSkeleton->Bone(11);
-            if (eye0->mType == 5 && eye1->mType == 5 && eye2->mType == 5) {
-                eye0->Vfunc2C(closed);
-                eye1->Vfunc2C(closed);
-                eye2->Vfunc2C(closed);
-            }
+            SetEyes(mSkeleton, closed);
         }
     }
 
@@ -1222,8 +1234,6 @@ void AppearanceCCreature::UpdateAll() {
     AppearanceCNpc::UpdateAll();
 }
 
-#pragma push
-#pragma opt_common_subs off
 void AppearanceCCreature::V18() {
     if (mSkeleton) {
         // the name fades in near the camera
@@ -1317,7 +1327,7 @@ void AppearanceCCreature::V18() {
         }
 
         // the tint of the conditions, cycled through
-        CCreature* local = gLocalPlayer;
+        CCreature* const local = gLocalPlayer;
         if (mOwner != local && HiddenFromLocal(mOwner)) {
             m50 = 5;
             mBC54 = 0;
@@ -1327,7 +1337,7 @@ void AppearanceCCreature::V18() {
             for (n = 0; n < CONDITION_TINTS; n++) {
                 int condition = gConditionTints[i].mCondition;
                 if (conditions->Id(conditions->Find(condition)) == condition) {
-                    if (condition == 5) {
+                    if (gConditionTints[i].mCondition != 5) {
                         m50 = i;
                         mBC54 = 20;
                     } else {
@@ -1422,7 +1432,6 @@ void AppearanceCCreature::V18() {
     int left = mBC5A - 1;
     mBC5A = left > 0 ? left : 0;
 }
-#pragma pop
 
 #ifdef MODULE_ALONE
 // In alone these CCreature defaults live here (client: CAbio_3.cpp).
@@ -1614,81 +1623,100 @@ void ResetArenaB() {
     gArenaB.mNext = 0xD14000;
 }
 
+static inline u32 Align32(u32 size) {
+    return (size + 31) & ~31;
+}
+
+// A temporary block from the game heap.
+static inline void* TempAlloc(u32 size) {
+    return fn_800182A8(4, size);
+}
+
 // Copies model data to ARAM once per key.
-void StoreArenaA(u32 key, void* data, u32 size) {
-    for (u32 i = 0; i < gArenaA.mCount; i++) {
-        if (key == gArenaA.mEntries[i].mKey) {
+inline void ArenaA::Store(u32 key, void* data, u32 size) {
+    u8* src = (u8*)data;
+    for (u32 i = 0; i < mCount; i++) {
+        if (key == mEntries[i].mKey) {
             return;
         }
     }
-    if (gArenaA.mCount >= 256) {
+    if (mCount >= 256) {
         while (true) {
         }
     }
-    const u32 aligned = (size + 31) & ~31;
-    if (gArenaA.mNext - 0xA04000 + aligned > 0x310000) {
+    u32 aligned = Align32(size);
+    if (mNext - 0xA04000 + aligned > 0x310000) {
         return;
     }
     void* copy = 0;
-    if ((u32)data & 0x1F) {
-        copy = fn_800182A8(4, aligned);
+    if ((u32)src & 0x1F) {
+        copy = TempAlloc(aligned);
         if (!copy) {
             while (true) {
             }
         }
-        memcpy(copy, data, aligned);
-        data = copy;
+        memcpy(copy, src, aligned);
+        src = (u8*)copy;
     }
-    if (!AMemManager::Store(data, gArenaA.mNext, aligned)) {
+    if (!AMemManager::Store(src, mNext, aligned)) {
         while (true) {
         }
     }
-    gArenaA.mEntries[gArenaA.mCount].mKey = key;
-    gArenaA.mEntries[gArenaA.mCount].mAddr = gArenaA.mNext;
-    gArenaA.mEntries[gArenaA.mCount].mSize = aligned;
-    gArenaA.mCount++;
-    gArenaA.mNext += aligned;
+    mEntries[mCount].mKey = key;
+    mEntries[mCount].mAddr = mNext;
+    mEntries[mCount].mSize = aligned;
+    mCount++;
+    mNext += aligned;
     if (copy) {
         fn_80018378(copy);
     }
 }
 
-void StoreArenaB(u32 key, void* data, u32 size) {
-    for (u32 i = 0; i < gArenaB.mCount; i++) {
-        if (key == gArenaB.mEntries[i].mKey) {
+inline void ArenaB::Store(u32 key, void* data, u32 size) {
+    u8* src = (u8*)data;
+    for (u32 i = 0; i < mCount; i++) {
+        if (key == mEntries[i].mKey) {
             return;
         }
     }
-    if (gArenaB.mCount >= 192) {
+    if (mCount >= 192) {
         while (true) {
         }
     }
-    u32 aligned = (size + 31) & ~31;
-    if (gArenaB.mNext - 0xD14000 + aligned > 0x24C000) {
+    u32 aligned = Align32(size);
+    if (mNext - 0xD14000 + aligned > 0x24C000) {
         return;
     }
     void* copy = 0;
-    if ((u32)data & 0x1F) {
-        copy = fn_800182A8(4, aligned);
+    if ((u32)src & 0x1F) {
+        copy = TempAlloc(aligned);
         if (!copy) {
             while (true) {
             }
         }
-        memcpy(copy, data, aligned);
-        data = copy;
+        memcpy(copy, src, aligned);
+        src = (u8*)copy;
     }
-    if (!AMemManager::Store(data, gArenaB.mNext, aligned)) {
+    if (!AMemManager::Store(src, mNext, aligned)) {
         while (true) {
         }
     }
-    gArenaB.mEntries[gArenaB.mCount].mKey = key;
-    gArenaB.mEntries[gArenaB.mCount].mAddr = gArenaB.mNext;
-    gArenaB.mEntries[gArenaB.mCount].mSize = aligned;
-    gArenaB.mCount++;
-    gArenaB.mNext += aligned;
+    mEntries[mCount].mKey = key;
+    mEntries[mCount].mAddr = mNext;
+    mEntries[mCount].mSize = aligned;
+    mCount++;
+    mNext += aligned;
     if (copy) {
         fn_80018378(copy);
     }
+}
+
+void StoreArenaA(u32 key, void* data, u32 size) {
+    gArenaA.Store(key, data, size);
+}
+
+void StoreArenaB(u32 key, void* data, u32 size) {
+    gArenaB.Store(key, data, size);
 }
 
 // A pack of models: a count, then count + 1 offsets. The first model goes
@@ -1846,8 +1874,11 @@ f32 AppearanceCCreature::PoseOffset() const {
     if (mMode != 2) {
         int pose = (u8)mPose48;
         for (u32 i = 0; i < 29; i++) {
-            if (offsets[i].mKind == GetWeaponKind() && offsets[i].mPose == pose) {
-                return offsets[i].mOffset;
+            if (offsets[i].mKind == GetWeaponKind()) {
+                int entryPose = offsets[i].mPose;
+                if (entryPose == pose) {
+                    return offsets[i].mOffset;
+                }
             }
         }
     }
