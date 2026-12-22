@@ -393,11 +393,14 @@ extern "C" void UpdateShownConditions(CCreature* c, u8 effects) {
     c->mShownCondition = *real;
 }
 
-extern const char* const lbl_3_rodata_26CA0; // "level %d" (placeholder)
-extern const char* const lbl_3_rodata_26CA4;
+extern const char* const lbl_3_rodata_26CA0; // "up to level %d!" (placeholder)
+extern const char* const lbl_3_rodata_26CA4; // "down to level %d!" (placeholder)
 extern "C" int ItemFormat(char* buf, int size, const char* fmt, ...);
 
-// The level changed: up shows an effect and the new level, down a message.
+// The level changed: a message with the new level, and an effect if it rose.
+// NONMATCHING (92%): from and to are u8 (narrowed at each use). Declared
+// V98(u8 from, u8 to) and written without the t and f copies, it is exact
+// (needs the headers and the mangled names changed; measured 2026-12-22).
 void CCreature::V98(int from, int to) {
     char text[0x20];
     u8 t = to;
@@ -410,7 +413,7 @@ void CCreature::V98(int from, int to) {
         StartEffect(&e);
         ItemFormat(text, 0x20, lbl_3_rodata_26CA0, (u8)to);
     } else if (t < f) {
-        ItemFormat(text, 0x20, lbl_3_rodata_26CA4);
+        ItemFormat(text, 0x20, lbl_3_rodata_26CA4, (u8)to);
     }
     FloatText* ft = &mFloatText;
     ft->ShowDefault(text);
@@ -576,6 +579,11 @@ extern "C" u8 fn_3_206D8(CCreature* c, const Vec2* pos, int a);
 
 // Whether the creature can stand with every area but one blocked; if
 // not, the host is told (SCreature::TurnToRegion on the host).
+// NONMATCHING (93%): the original takes gCamera's address again for the one
+// area and for the last loop (only the null checks before them use the first
+// copy), and gives the loop index a lower register than the objects pointer.
+// Tried without gain: ZoneField() at each use, three locals or one reassigned,
+// the loops as inlines, and the optimizer pragmas and levels on each.
 #pragma push
 #pragma optimization_level 3
 extern "C" void fn_3_203F0(CCreature* c, u16 area) {
@@ -822,7 +830,7 @@ struct Angle {
     f32 Direction(const Angle& other) const;
 };
 f32 NormalizeAngle(f32 angle);
-extern "C" f32 TurnSpeed(CCreature* c);
+extern "C" f32 TurnSpeed(const CCreature* c);
 
 // Turns the shown facing toward the facing at the turn speed (or over a
 // set number of frames).
@@ -863,7 +871,7 @@ extern "C" void TurnShownFacing(CCreature* c) {
 
 
 // The turn speed: set, or by kind (players and held creatures turn faster).
-extern "C" f32 TurnSpeed(CCreature* c) {
+extern "C" f32 TurnSpeed(const CCreature* c) {
     f32 speed = c->mTurnSpeed;
     if (0.0f != speed) {
         return speed;
@@ -1852,12 +1860,9 @@ void CCreature::ToIdleMotion() {
 extern "C" void* fn_8001983C(void* objects, u16 id); // an object by ID (main.dol)
 
 // The creature it is held by (0) or holds (1).
-#pragma push
-#pragma optimization_level 1
-extern "C" CCreature* fn_3_22EC0(CCreature* c, u8 which) {
+extern "C" CCreature* fn_3_22EC0(const CCreature* c, u8 which) {
     return (CCreature*)fn_8001983C(&gObjectTable, (&c->mHeldBy)[which]);
 }
-#pragma pop
 
 // Whether the creature sees hidden things (a buff, or a sharp enough eye).
 u8 CanSeeHidden(CCreature* c) {
@@ -1879,13 +1884,15 @@ extern "C" u8 HiddenFromLocal(CCreature* c) {
 }
 
 // Holds another creature.
-// VC8 (96%) passes the int effect to Hold with no clrlwi, but Hold taking an
-// int (2026-12-20) drops Hold itself from 100 to 99.6: Hold narrows it, so
-// the u8 parameter stays.
+// VC8 (NONMATCHING, one instruction) passes effect to Hold with no clrlwi:
+// it is a u8 parameter. Declared VC8(CCreature*, u8), it is exact (needs the
+// headers and the mangled names changed; measured 2026-12-22). Hold keeps its
+// u8: taking an int drops it to 99.6.
 void CCreature::VC8(CCreature* other, int effect) {
     const u16 node = other->mBeamNode;
     VC4(1, node);
-    other->VC4(0, mBeamNode);
+    const u16 mine = mBeamNode;
+    other->VC4(0, mine);
     other->unk36A = 0;
     other->mHoldCount = 60;
     const u16 held = other->mBeamNode; // (read again after the calls, as the original does)
@@ -2085,6 +2092,13 @@ static inline f32 WrapAngle(f32 a) {
 
 extern "C" void IntersectArcs(CCreature* c, f32* lo, f32* hi, f32 a0, f32 a1, f32 b0, f32 b1);
 
+// The angle from one creature toward another.
+static inline f32 AngleToward(CCreature* from, CCreature* to) {
+    f32 angle;
+    AngleBetween(&angle, from, to);
+    return angle;
+}
+
 // The facing arc a held or holding creature may turn within (none: the
 // 31.415928 sentinel).
 extern "C" void SetHeldFacingArc(CCreature* c) {
@@ -2094,15 +2108,13 @@ extern "C" void SetHeldFacingArc(CCreature* c) {
     f32 heldHi = holdLo;
     CCreature* other = fn_3_22EC0(c, 1);
     if (other) {
-        f32 a;
-        AngleBetween(&a, c, other);
+        f32 a = AngleToward(c, other);
         holdLo = WrapAngle(-2.3561945f + a);
         holdHi = WrapAngle(a);
     }
     other = fn_3_22EC0(c, 0);
     if (other) {
-        f32 a;
-        AngleBetween(&a, c, other);
+        f32 a = AngleToward(c, other);
         heldLo = WrapAngle(a);
         heldHi = WrapAngle(2.3561945f + a);
     }
@@ -2203,6 +2215,7 @@ s16 MotionLength(int motion, int kind);
 
 // An attack's camera, for the local player's (or its ally's) attacks.
 void CCreature::StartAttack(int motion, CCreature* target) {
+    int a, b, d; // the camera's parameters
     int frames = MotionParam6(motion, unk2);
     if (!CanControlCamera(this)) {
         return;
@@ -2216,11 +2229,7 @@ void CCreature::StartAttack(int motion, CCreature* target) {
     if (gSubPlayer) {
         return;
     }
-    u8 bound = 0;
-    if (V74() || V78()) {
-        bound = 1;
-    }
-    if (bound) {
+    if (CreatureLinked(this)) {
         return;
     }
     if (CanGuard() && VA0() != 1) {
@@ -2243,7 +2252,8 @@ void CCreature::StartAttack(int motion, CCreature* target) {
     f32 dir = mFacing;
     f32 facing = dir;
     f32 yaw = 6.2831855f - dir;
-    f32 dist = mRadius * 1.5f;
+    f32 dist = mRadius;
+    dist *= 1.5f;
     if (!CanGuard()) {
         MovePointAlongAngle(&eye, &facing, dist);
         yaw += 0.34906587f;
@@ -2262,9 +2272,8 @@ void CCreature::StartAttack(int motion, CCreature* target) {
     f32 back = NormalizeAngle(3.1415927f + facing);
     MovePointAlongAngle(&at, &back, 1.5f * dist);
     at.y = GroundY();
-    int d = MotionParam10(motion, unk2);
-    int a;
-    int b = MotionParamC(motion, unk2);
+    d = MotionParam10(motion, unk2);
+    b = MotionParamC(motion, unk2);
     a = MotionParam8(motion, unk2);
     s16 length = MotionLength(motion, unk2);
     StartBindView((u8*)gLocalPlayer + 0x72C, this, &eye, &at, frames, length, a, b, yaw, d);
@@ -3224,22 +3233,33 @@ extern "C" void PsOn_01C4(CCreature* c, const u8* msg) {
 extern const char* const lbl_3_rodata_26A0C; // (placeholders)
 extern const char* const lbl_3_rodata_26A10;
 
+// Turns the creature toward a point, unless its facing is locked. The angle
+// is in an inline of its own: its stack slot is below ShowDefault's colour.
+static inline void FacePoint(CCreature* c, const Vec2* to) {
+    f32 angle;
+    fn_800087E0(&angle, &c->mPos, to);
+    if (!(c->mFlags23 & 0x10)) {
+        c->mFacing = angle;
+    }
+}
+
+// The same if it isn't at the point already (CAbio_2's FaceActor).
+static inline void TurnToPoint(CCreature* c, const Vec2* to) {
+    u8 moved = 0;
+    if (c->mPos.x != to->x || c->mPos.y != to->y) {
+        moved = 1;
+    }
+    if (moved) {
+        FacePoint(c, to);
+    }
+}
+
 // Looked at (by msg+2); a message names the looker.
 extern "C" void PsOn_01C5(CCreature* c, const u8* msg) {
     CCreature* other = FindCreature(*(const u16*)(msg + 2));
     if (other) {
         const Vec2* to = &other->mPos;
-        u8 moved = 0;
-        if (c->mPos.x != to->x || c->mPos.y != to->y) {
-            moved = 1;
-        }
-        if (moved) {
-            f32 angle;
-            fn_800087E0(&angle, &c->mPos, to);
-            if (!(c->mFlags23 & 0x10)) {
-                c->mFacing = angle;
-            }
-        }
+        TurnToPoint(c, to);
     }
     if (((const s8*)msg)[4]) {
         ActionTargetList none;
@@ -3354,7 +3374,9 @@ extern "C" void PsOn_01BA(CCreature* c, const u8* msg) {
 // A hit of a kind (2-6): the attacker's effect and motion, the flying
 // effect, then the target's damage when it lands. Kinds 3 and 4 get no
 // flying effect: the original's switch handles 2, 5 and 6 only.
-// NONMATCHING (95.8%): register and scheduling differences remain. Until
+// NONMATCHING (99.9%): one register at the last call. If ActionTarget::Apply
+// took its frame as an s16, Apply(c, *(const s16*)(msg + 4) + length, &hit)
+// would be exact, and PsOn_01BA too. Until
 // 2026-12-16 3 and 4 shared case 6, which scored 96.1% but ran the gas effect
 // for them; the behaviour fix was taken over the score (maintainer approved).
 extern "C" void PsOn_01BB(CCreature* c, const u8* msg) {
@@ -3375,7 +3397,7 @@ extern "C" void PsOn_01BB(CCreature* c, const u8* msg) {
     param.unk8 = motion;
     c->StartEffect(&param);
     s16 length = MotionLength(motion, *(int*)((u8*)c->mModel + 0xBC44));
-    CCreature* other = FindCreature(target.mId);
+    CCreature* other = FindCreature(target.GetId());
     switch (kind) {
     case 6: {
         f32 scale[3] = {1.0f, 1.0f, 1.0f};
@@ -3409,7 +3431,8 @@ extern "C" void PsOn_01BB(CCreature* c, const u8* msg) {
     }
     ActionParam hit = {4, 0};
     hit.b = msg[2];
-    target.Apply(c, (s16)(*(const s16*)(msg + 4) + length), &hit);
+    length += *(const s16*)(msg + 4);
+    target.Apply(c, length, &hit);
 }
 
 // A guard broken by the host.
@@ -3759,12 +3782,11 @@ extern const u32 lbl_3_rodata_367D8;         // (placeholder colour)
 
 // A word over each creature listed.
 extern "C" void PsOn_01DA(CCreature* c, const u8* msg) {
-    u32 color = lbl_3_rodata_367D8;
     for (u32 i = 0; i < *(const u32*)(msg + 4); i++) {
         CCreature* other = FindCreature(((const u16*)msg)[i + 4]);
         if (other) {
             FloatText* text = &other->mFloatText;
-            text->ShowColored(lbl_3_rodata_269C0, color);
+            text->ShowColored(lbl_3_rodata_269C0, lbl_3_rodata_367D8);
         }
     }
 }
@@ -3781,11 +3803,14 @@ extern "C" void PsOn_01DB(CCreature* c, const u8* msg) {
 extern "C" void SetPowerShown(CCreature* c, s16 power, int frames);
 extern const char* const lbl_3_rodata_26B58; // (placeholder)
 
+// The kind's variant (set by SetRank).
+static inline s8 RankOf(const CCreature* c) {
+    return c->m20;
+}
+
 // A new level (the local player is told when it rises).
 extern "C" void PsOn_01DC(CCreature* c, const u8* msg) {
-    // (A volatile read reproduces the original's load order; the original
-    // source likely read it some other way.)
-    int old = (s8)*(volatile s8*)&c->m20;
+    int old = RankOf(c);
     c->SetRank(((const s8*)msg)[2]);
     SetHpShown(c, *(const s16*)(msg + 4), 0);
     SetPowerShown(c, *(const s16*)(msg + 6), 0);
@@ -3805,12 +3830,16 @@ extern "C" void PsOn_01DE(CCreature* c, const u8* msg) {
 extern const char* const lbl_3_rodata_26BE8; // (placeholder)
 
 // An item found.
+#pragma push
+#pragma opt_propagation off
 extern "C" void PsOn_01DF(CCreature* c, const u8* msg) {
     char text[0x80];
-    sprintf(text, lbl_3_rodata_26BE8, gItemNames[*(const u16*)(msg + 2)]);
+    u16 item = *(const u16*)(msg + 2);
+    sprintf(text, lbl_3_rodata_26BE8, gItemNames[item]);
     { FloatText* ft = &c->mFloatText; ft->ShowDefault(text); }
     fn_8002A3F8(9, c->GetPosition(), 100, 0, 1);
 }
+#pragma pop
 
 struct ExpressionMsg {
     u8 unk0[2];
@@ -3873,8 +3902,6 @@ extern "C" void PsOn_01E6(CCreature* c) {
 // An effect the host puts on the creature (following it).
 extern "C" void PsOn_01E7(CCreature* c, const u8* msg) {
     EffectSpec spec = {0, 0, 0, 0.0f, 0, 0, 0, 0, 0, 0};
-    u8 a = msg[0x14];
-    u8 b = msg[0x15];
     spec.mId = *(const int*)(msg + 4);
     spec.unk4 = *(const s16*)(msg + 8);
     spec.unk6 = *(const s16*)(msg + 0xA);
@@ -3883,8 +3910,8 @@ extern "C" void PsOn_01E7(CCreature* c, const u8* msg) {
     spec.unkD = msg[0x11];
     spec.unkE = msg[0x12];
     spec.mVariant = msg[0x13];
-    ((u8*)&spec.unk10)[0] = a;
-    ((u8*)&spec.unk10)[1] = b;
+    ((s8*)&spec.unk10)[0] = ((const s8*)msg)[0x14];
+    ((s8*)&spec.unk10)[1] = ((const s8*)msg)[0x15];
     EffectPtr<EffectCCr> effect;
     effect.Set(new (4) EffectCCr(&spec, c));
     if (effect.mEffect) {
