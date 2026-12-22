@@ -12,36 +12,35 @@ struct BindEntry {
     /* 0x4 */ int mKind;
 };
 
+struct BindIter;
+
 struct BindList {
     /* 0x00 */ BindEntry mItems[8];
     /* 0x40 */ int mCount;
 
+    int Count() const { return mCount; }
+
     // Removes an entry if present.
     void Remove(BindEntry key) {
-        int count = mCount;
         int i;
-        for (i = 0; i < count; i++) {
+        for (i = 0; i < mCount; i++) {
             if (mItems[i] == key) {
                 break;
             }
         }
-        if (i < count) {
-            Erase(i);
+        if (i < mCount) {
+            mCount--;
+            for (; i < mCount; i++) {
+                mItems[i] = mItems[i + 1];
+            }
         }
     }
-    // Removes the entry at i.
-    void Erase(int i) {
-        mCount--;
-        for (; i < mCount; i++) {
-            BindEntry* d = &mItems[i];
-            int n = i + 1;
-            d->mId = mItems[n].mId;
-            d->mKind = mItems[n].mKind;
-        }
-    }
+    // Removes the entry a position is at; returns the position of the one
+    // that took its place.
+    BindIter Erase(const BindIter& it);
 
     const BindEntry& operator[](int i) const {
-        if (i < 0 || i >= mCount) {
+        if (i < 0 || i >= Count()) {
             while (true) {
             }
         }
@@ -60,12 +59,14 @@ static inline int FindBinder(const BindList& list, BindEntry key) {
 }
 
 // A position in a player's binder list; stepping and reading check bounds.
+// Reading gives a copy of the entry (each read makes its own stack copy).
 struct BindIter {
     BindIter(BindList* list) : mList(list), mIndex(0) {}
-    bool IsEnd() const { return mIndex >= mList->mCount; }
-    const BindEntry& operator*() const { return (*mList)[mIndex]; }
+    BindIter(BindList* list, int index) : mList(list), mIndex(index) {}
+    bool IsEnd() const { return mIndex >= mList->Count(); }
+    BindEntry operator*() const { return (*mList)[mIndex]; }
     void operator++() {
-        if (mIndex >= mList->mCount) {
+        if (mIndex >= mList->Count()) {
             while (true) {
             }
         }
@@ -75,6 +76,18 @@ struct BindIter {
     BindList* mList;
     int mIndex;
 };
+
+inline BindIter BindList::Erase(const BindIter& it) {
+    if (it.IsEnd()) {
+        while (true) {
+        }
+    }
+    mCount--;
+    for (int i = it.mIndex; i < mCount; i++) {
+        mItems[i] = mItems[i + 1];
+    }
+    return BindIter(this, it.mIndex);
+}
 
 // Adds an entry unless present or the list is full.
 static inline u8 AddBinder(BindList& list, BindEntry key) {
@@ -92,27 +105,21 @@ static inline u8 AddBinder(BindList& list, BindEntry key) {
 static inline BindIter FindIter(BindList* list, BindEntry key) {
     BindIter it(list);
     for (; !it.IsEnd(); ++it) {
-        BindEntry entry = *it;
-        if (entry == key) {
+        if (*it == key) {
             break;
         }
     }
     return it;
 }
 
-// A walk over a binder list that keeps the count it started with.
+// BindIter over a const list. The compiler keeps the count in a register
+// across calls because the list is const.
 struct BindCursor {
-    BindCursor(const BindList* list) : mList(list), mIndex(0), mCount(list->mCount) {}
-    bool IsEnd() const { return mIndex >= mCount; }
-    const BindEntry& operator*() const {
-        if (mIndex < 0 || mIndex >= mCount) {
-            while (true) {
-            }
-        }
-        return mList->mItems[mIndex];
-    }
+    BindCursor(const BindList* list) : mList(list), mIndex(0) {}
+    bool IsEnd() const { return mIndex >= mList->mCount; }
+    BindEntry operator*() const { return (*mList)[mIndex]; }
     void operator++() {
-        if (mIndex >= mCount) {
+        if (mIndex >= mList->mCount) {
             while (true) {
             }
         }
@@ -121,7 +128,6 @@ struct BindCursor {
 
     const BindList* mList;
     int mIndex;
-    int mCount;
 };
 
 #endif

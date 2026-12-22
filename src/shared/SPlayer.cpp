@@ -1160,8 +1160,7 @@ bool SPlayer::V110(const SCreature* other) const {
 u8 SPlayer::V114() const {
     u8 count = 0;
     for (BindCursor it(&mBinders); !it.IsEnd(); ++it) {
-        BindEntry entry = *it;
-        if (entry.mKind == 1) {
+        if ((*it).mKind == 1) {
             count++;
         }
     }
@@ -1176,8 +1175,7 @@ u8 SPlayer::CanGuard() const {
 
 static u8 HasBinderKind(const SPlayer* player, int mask) {
     for (BindCursor it(&player->mBinders); !it.IsEnd(); ++it) {
-        BindEntry entry = *it;
-        if (mask & entry.mKind) {
+        if (mask & (*it).mKind) {
             return 1;
         }
     }
@@ -1185,20 +1183,15 @@ static u8 HasBinderKind(const SPlayer* player, int mask) {
 }
 
 // The monsters binding it by any of the kinds in flags.
-#pragma push
-#pragma opt_common_subs off
 SCreatureList SPlayer::GetWatchers(int flags) const {
     SCreatureList list;
     list.mCount = 0;
     for (BindCursor it(&mBinders); !it.IsEnd(); ++it) {
-        BindEntry entry = *it;
-        if (!mZone->Find(entry.mId)) {
+        if (!mZone->Find((*it).mId)) {
             HANG();
         }
-        BindEntry e = *it;
-        if (flags & e.mKind) {
-            BindEntry binder = *it;
-            list.mItems[list.mCount++] = mZone->Find(binder.mId);
+        if (flags & (*it).mKind) {
+            list.mItems[list.mCount++] = mZone->Find((*it).mId);
             if (list.mCount > SCreatureList::MAX) {
                 HANG();
             }
@@ -1206,7 +1199,6 @@ SCreatureList SPlayer::GetWatchers(int flags) const {
     }
     return list;
 }
-#pragma pop
 
 extern "C" u8 fn_2_B5118(const SCreature* player, const SCreature* monster) {
     const SPlayer* p = (const SPlayer*)player;
@@ -1254,10 +1246,6 @@ int SPlayer::Bind(SCreature* monster) {
 }
 
 // A monster stops binding it (0x208).
-#pragma push
-#pragma opt_loop_invariants off
-#pragma push
-#pragma opt_propagation off
 extern "C" u8 fn_2_B53A8(SPlayer* p, SMonster* monster, int cause, u8 notify) {
     if (!monster) {
         HANG();
@@ -1266,10 +1254,7 @@ extern "C" u8 fn_2_B53A8(SPlayer* p, SMonster* monster, int cause, u8 notify) {
     key.mId = monster->mId;
     BindIter it = FindIter(&p->mBinders, key);
     if (!it.IsEnd()) {
-        if (it.mIndex >= it.mList->mCount) {
-            HANG();
-        }
-        p->mBinders.Erase(it.mIndex);
+        p->mBinders.Erase(it);
         p->Unbound(monster, cause);
         monster->Leave(p, cause);
         p->mZone->PlayerAverage();
@@ -1288,8 +1273,6 @@ extern "C" u8 fn_2_B53A8(SPlayer* p, SMonster* monster, int cause, u8 notify) {
     }
     return 0;
 }
-#pragma pop
-#pragma pop
 
 // A monster binds it: its battle starts (0x260), waiting for its turn
 // when the turn wait is over.
@@ -1381,26 +1364,17 @@ SMonster* CreatureCallC7BAC(CCreature* c);
 // Every monster binding it lets go (0x209).
 void SPlayer::V11C(int cause) {
     bool bound = V114() != 0;
-    BindList* list = &mBinders;
-    for (int i = 0; i < list->mCount;) {
-        BindEntry entry = (*list)[i];
-        if (entry.mKind == 1) {
-            BindEntry binder = (*list)[i];
-            if (i >= list->mCount) {
-                HANG();
-            }
-            mBinders.Erase(i);
-            list = &mBinders;
-            SCreature* c = mZone->Find(binder.mId);
+    for (BindIter it(&mBinders); !it.IsEnd();) {
+        if ((*it).mKind == 1) {
+            u16 who = (*it).mId;
+            it = mBinders.Erase(it);
+            SCreature* c = mZone->Find(who);
             if (!c) {
                 HANG();
             }
             CreatureCallC7BAC(c->Base())->Leave(this, cause);
         } else {
-            if (i >= list->mCount) {
-                HANG();
-            }
-            i++;
+            ++it;
         }
     }
     if (bound) {
@@ -1962,10 +1936,6 @@ bool SPlayer::V130(const SCreature* other) const {
 }
 
 // Stops pre-binding the monster.
-#pragma push
-#pragma opt_loop_invariants off
-#pragma push
-#pragma opt_common_subs off
 void SPlayer::Unprebind(SCreature* monster, int cause) {
     if (!monster) {
         HANG();
@@ -1975,30 +1945,20 @@ void SPlayer::Unprebind(SCreature* monster, int cause) {
     }
     BindEntry key = {0, 2};
     key.mId = monster->mId;
-    RemovePreBinder(FindIter(&mBinders, key), cause);
+    BindIter it = FindIter(&mBinders, key);
+    RemovePreBinder(it, cause);
 }
-#pragma pop
-#pragma pop
 
 void SMonsterLeft(SMonster* m, SCreature* player, int cause);
 
 BindIter SPlayer::RemovePreBinder(const BindIter& it, int cause) {
-    BindEntry entry = (*it.mList)[it.mIndex];
-    if (entry.mKind != 2) {
+    if ((*it).mKind != 2) {
         HANG();
     }
-    BindEntry binder = (*it.mList)[it.mIndex];
-    SMonster* monster = CreatureCallC7BAC(mZone->Find(binder.mId)->Base());
-    if (it.mIndex >= it.mList->mCount) {
-        HANG();
-    }
-    int index = it.mIndex;
-    mBinders.Erase(index);
-    int at = it.mIndex;
+    SMonster* monster = CreatureCallC7BAC(mZone->Find((*it).mId)->Base());
+    BindIter next = mBinders.Erase(it);
     OnUnprebound(monster, cause);
     SMonsterLeft(monster, this, cause);
-    BindIter next(&mBinders);
-    next.mIndex = at;
     return next;
 }
 
@@ -2040,19 +2000,15 @@ extern "C" void fn_2_B7EDC(SPlayer* p, SCreature* monster, int cause) {
     p->Unprebind(monster, cause);
 }
 
-#pragma push
-#pragma opt_propagation off
 void SPlayer::ReleasePreBinders(int cause) {
     for (BindIter it(&mBinders); !it.IsEnd();) {
-        BindEntry entry = *it;
-        if (entry.mKind == 2) {
+        if ((*it).mKind == 2) {
             it = RemovePreBinder(it, cause);
         } else {
             ++it;
         }
     }
 }
-#pragma pop
 
 int ScriptRawOf(void* p);
 struct ScriptValue {
@@ -2193,20 +2149,14 @@ void SPlayer::EndTurnWait() {
 // The monsters binding it get their turn.
 void SPlayer::NotifyBinders(u32* count) {
     if (CanGuard()) {
-        BindList* list = &mBinders;
         *count = 0;
-        for (int i = 0; i < list->mCount; i++) {
-            BindEntry entry = (*list)[i];
-            if (entry.mKind == 1) {
-                BindEntry binder = (*list)[i];
-                CCreature* c = (CCreature*)mZone->FindObject(binder.mId);
+        for (BindIter it(&mBinders); !it.IsEnd(); ++it) {
+            if ((*it).mKind == 1) {
+                CCreature* c = (CCreature*)mZone->FindObject((*it).mId);
                 if (c) {
                     (*count)++;
                     CreatureCallC7BAC(c)->OnActionTurn(this);
                 }
-            }
-            if (i >= list->mCount) {
-                HANG();
             }
         }
     }
@@ -2214,12 +2164,11 @@ void SPlayer::NotifyBinders(u32* count) {
 
 // The pre-binders in reach get a turn; the others let go.
 void SPlayer::OnIdle() {
-    BindList copy = mBinders;
+    BindList copy;
+    copy = mBinders;
     for (BindCursor it(&copy); !it.IsEnd(); ++it) {
-        BindEntry entry = *it;
-        if (entry.mKind == 2) {
-            BindEntry binder = (*it.mList)[it.mIndex]; // (checked against the list)
-            CCreature* c = (CCreature*)mZone->FindObject(binder.mId);
+        if ((*it).mKind == 2) {
+            CCreature* c = (CCreature*)mZone->FindObject((*it).mId);
             if (c) {
                 SMonster* m = CreatureCallC7BAC(c);
                 if (!InReach(m)) {

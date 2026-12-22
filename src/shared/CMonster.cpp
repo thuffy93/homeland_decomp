@@ -22,11 +22,11 @@ void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
 }
 extern const char* gMsgMonsterEscaped; // shown when it escapes
 // The players' binding of a monster (CPlayer.cpp). Placeholder names.
-u8 BindsMonster(CCreature* obj, const CMonster* monster);
-u8 PreBindsMonster(CCreature* obj, const CMonster* monster);
-void UpdatePreBind(CCreature* obj, CMonster* monster);
-void UpdateBind(CCreature* obj, CMonster* monster);
-u8 HoldsMonster(CCreature* obj, const CMonster* monster);
+u8 BindsMonster(const CPlayer* player, const CMonster* monster);
+u8 PreBindsMonster(const CPlayer* player, const CMonster* monster);
+void UpdatePreBind(CPlayer* player, CMonster* monster);
+void UpdateBind(CPlayer* player, CMonster* monster);
+u8 HoldsMonster(const CPlayer* player, const CMonster* monster);
 extern const char* gCitizenNames[0x26C];
 CCreature* FindCreature(u16 id);
 CControllablePlayer* ControllerOf(CCreature* creature);
@@ -181,7 +181,7 @@ u8 CMonster::VA0() const {
     while (range.mCur < range.mEnd) {
         obj = *range.mCur;
         range.Next();
-        if (BindsMonster(obj, this)) {
+        if (BindsMonster((CPlayer*)obj, this)) {
             count++;
         }
     }
@@ -195,7 +195,7 @@ u8 CMonster::CountPreBinders() {
     while (range.mCur < range.mEnd) {
         obj = *range.mCur;
         range.Next();
-        if (PreBindsMonster(obj, this)) {
+        if (PreBindsMonster((CPlayer*)obj, this)) {
             count++;
         }
     }
@@ -225,7 +225,7 @@ u8 CMonster::HasPreBinder() {
     while (range.mCur < range.mEnd) {
         CCreature* obj = *range.mCur;
         range.Next();
-        if (PreBindsMonster(obj, this)) {
+        if (PreBindsMonster((CPlayer*)obj, this)) {
             return 1;
         }
     }
@@ -237,10 +237,10 @@ void CMonster::UpdateBinders() {
     while (range.mCur < range.mEnd) {
         CCreature* obj = *range.mCur;
         range.Next();
-        if (BindsMonster(obj, this)) {
-            UpdateBind(obj, this);
-        } else if (PreBindsMonster(obj, this)) {
-            UpdatePreBind(obj, this);
+        if (BindsMonster((CPlayer*)obj, this)) {
+            UpdateBind((CPlayer*)obj, this);
+        } else if (PreBindsMonster((CPlayer*)obj, this)) {
+            UpdatePreBind((CPlayer*)obj, this);
         }
     }
 }
@@ -257,7 +257,7 @@ void CMonster::EndBind(CCreature* binder) {
 
 u8 CMonster::CanGuard() const {
     for (ObjectRange range = ObjectRange(&gCamera, 0, kObjectSlots); range.mCur < range.mEnd; range.Next()) {
-        if (BindsMonster(*range.mCur, this)) {
+        if (BindsMonster((CPlayer*)*range.mCur, this)) {
             return 1;
         }
     }
@@ -266,7 +266,7 @@ u8 CMonster::CanGuard() const {
 
 u8 CMonster::IsBoundBy(CCreature* other) {
     if (other->mType & 0x10) {
-        return BindsMonster(other, this);
+        return BindsMonster((CPlayer*)other, this);
     }
     return 0;
 }
@@ -289,10 +289,10 @@ void TState<CMonster>::Update(CMonster* owner) {}
 BinderList CMonster::VA4(int flags) const {
     BinderList list;
     for (ObjectRange range = ObjectRange(&gCamera, 0, kObjectSlots); range.mCur < range.mEnd; range.Next()) {
-        if ((flags & 1) && BindsMonster(*range.mCur, this)) {
+        if ((flags & 1) && BindsMonster((CPlayer*)*range.mCur, this)) {
             list.Add(*range.mCur);
         }
-        if ((flags & 2) && HoldsMonster(*range.mCur, this)) {
+        if ((flags & 2) && HoldsMonster((CPlayer*)*range.mCur, this)) {
             list.Add(*range.mCur);
         }
     }
@@ -310,7 +310,7 @@ void CMonster::VB0(const Vec2* to) {
 
 u8 CMonster::V70() const {
     for (ObjectRange range = ObjectRange(&gCamera, 0, kObjectSlots); range.mCur < range.mEnd; range.Next()) {
-        if (HoldsMonster(*range.mCur, this)) {
+        if (HoldsMonster((CPlayer*)*range.mCur, this)) {
             return 1;
         }
     }

@@ -84,8 +84,8 @@ f32 GetDirAngle(s8 dir);
 f32 ReachDistance(CCreature* a, CCreature* b);
 f32 CreatureDistance(CCreature* a, CCreature* b);
 u8 CanControlCamera(CCreature* creature);
-bool BindsMonster(CCreature* obj, const CMonster* monster);
-bool PreBindsMonster(CCreature* obj, const CMonster* monster);
+bool BindsMonster(const CPlayer* player, const CMonster* monster);
+bool PreBindsMonster(const CPlayer* player, const CMonster* monster);
 extern "C" {
 u8 OnSameTeam(CCreature* creature, CCreature* other); // (placeholder)
 void PlaySituationTune();

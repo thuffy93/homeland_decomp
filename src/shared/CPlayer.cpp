@@ -1,18 +1,13 @@
 // A player (client): the common base of the local and remote players, with
 // the creatures binding it. Placeholder names.
-// NONMATCHING: all 69 functions written; 53 match. The .data can't match:
+// NONMATCHING: all 69 functions written; all but
+// PsOn_0204 and PsOn_0205 match. The .data can't match:
 // this unit emits a weak __vt__15BindCCrIterator that the linker dropped (it
 // kept the copy at 0x7894), shifting what follows.
 // RemovePreBinder/RemoveNearBinder take a const BindIter& (their callers
 // pass the iterator itself, no copy); EndPreBind/EndBind get the player
 // as an unused binder argument (like StartBind; r4 at both calls).
 // PsOn_020D (exact): the two bytes at EffectSpec+0x10/0x11 are s8.
-// All 14 inexact binder functions are exact with changes outside this file
-// (measured 2026-12-22, proposed): BindIter's operator* returns a copy of the
-// entry and FindIter compares *it with the key, with no pragmas; BindCursor
-// keeps no count (its list is const); IsEnd and ++ read the count through a
-// const method; Erase takes the iterator and returns the next one; and
-// the functions here take a CPlayer* (const for BindsMonster and its twins).
 // PsOn_0204/0205: the original keeps both arrays' addresses in registers for
 // the compare and the copy but moves the count off the player; references to
 // either or both arrays, other bodies of TechniqueArray's operator= and
@@ -211,13 +206,13 @@ u8 RandomRangeU8(void* rng, u8 lo, u8 hi);          // a random number in [lo, h
 extern u8 lbl_801ACAA4[];                         // the game's random generator
 }
 
-BindIter RemovePreBinder(CCreature* player, const BindIter& it); // fn_3_34894 (placeholder)
-BindIter RemoveNearBinder(CCreature* player, const BindIter& it); // fn_3_34C40 (placeholder)
+BindIter RemovePreBinder(CPlayer* player, const BindIter& it); // fn_3_34894 (placeholder)
+BindIter RemoveNearBinder(CPlayer* player, const BindIter& it); // fn_3_34C40 (placeholder)
 void PlaySituationTune(); // (unk_083xxx)
 extern "C" void DropIdlePreBinders(CPlayer* player);         // (placeholder)
 u8 HasBinderKind(const CPlayer* player, int mask);          // fn_3_3464C (placeholder)
 void ReleasePreBinders(CPlayer* player);              // fn_3_34E90 (placeholder)
-bool BindsMonster(CCreature* obj, const CMonster* monster);
+bool BindsMonster(const CPlayer* player, const CMonster* monster);
 
 // The citizen name of a kind (as the server's inline Creature::GetName).
 static inline const char* PlayerKindName(int kind) {
@@ -300,34 +295,29 @@ u8 CControllablePlayer::IsBusy() {
     return HasBinderKind(this, 4);
 }
 
-bool PreBindsMonster(CCreature* obj, const CMonster* monster) {
+bool PreBindsMonster(const CPlayer* player, const CMonster* monster) {
     BindEntry key = {0, 4};
     key.mId = monster->mBeamNode;
-    return FindBinder(((CPlayer*)obj)->mBinders, key) >= 0;
+    return FindBinder(player->mBinders, key) >= 0;
 }
 
-#pragma push
-#pragma opt_loop_invariants off
-#pragma push
-#pragma opt_common_subs off
-void UpdatePreBind(CCreature* obj, CMonster* monster) {
+void UpdatePreBind(CPlayer* player, CMonster* monster) {
     if (!monster) {
         while (true) {
         }
     }
-    if (PreBindsMonster(obj, monster)) {
+    if (PreBindsMonster(player, monster)) {
         BindEntry key = {0, 4};
         key.mId = monster->mBeamNode;
-        RemovePreBinder(obj, FindIter(&((CPlayer*)obj)->mBinders, key));
+        BindIter it = FindIter(&player->mBinders, key);
+        RemovePreBinder(player, it);
     }
 }
-#pragma pop
-#pragma pop
 
 u8 CPlayer::V64(Creature* other_) {
     CCreature* other = (CCreature*)other_;
     if (other->mType & 0x20) {
-        return ((u8 (*)(CCreature*, const CMonster*))BindsMonster)(this, (CMonster*)other); // (read as a u8)
+        return ((u8 (*)(const CPlayer*, const CMonster*))BindsMonster)(this, (CMonster*)other); // (read as a u8)
     }
     return 0;
 }
@@ -336,18 +326,17 @@ u8 CPlayer::CanGuard() const {
     return HasBinderKind(this, 1);
 }
 
-bool BindsMonster(CCreature* obj, const CMonster* monster) {
+bool BindsMonster(const CPlayer* player, const CMonster* monster) {
     BindEntry key = {0, 1};
     key.mId = monster->mBeamNode;
-    return FindBinder(((CPlayer*)obj)->mBinders, key) >= 0;
+    return FindBinder(player->mBinders, key) >= 0;
 }
 
 // The number of creatures binding it from near.
 u8 CPlayer::VA0() const {
     u8 count = 0;
     for (BindCursor it(&mBinders); !it.IsEnd(); ++it) {
-        BindEntry entry = *it;
-        if (entry.mKind == 1) {
+        if ((*it).mKind == 1) {
             count++;
         }
     }
@@ -381,29 +370,20 @@ void CPlayer::VE8(CCreature* monster) {
     AddBinder(mBinders, key);
 }
 
-#pragma push
-#pragma opt_loop_invariants off
 // Removes a creature binding the player from afar.
 void CPlayer::VEC(CCreature* monster) {
     BindEntry key = {0, 2};
     key.mId = monster->mBeamNode;
     BindIter it = FindIter(&mBinders, key);
-    if (it.IsEnd()) {
-        while (true) {
-        }
-    }
-    mBinders.Erase(it.mIndex);
+    mBinders.Erase(it);
 }
-#pragma pop
 
 // The creatures binding the player by any of the kinds in flags.
 BinderList CPlayer::VA4(int flags) const {
     BinderList list;
     for (BindCursor it(&mBinders); !it.IsEnd(); ++it) {
-        BindEntry entry = *it;
-        if (flags & entry.mKind) {
-            BindEntry binder = (*it.mList)[it.mIndex];
-            list.Add(fn_8001983C(&gObjectTable, binder.mId));
+        if (flags & (*it).mKind) {
+            list.Add(fn_8001983C(&gObjectTable, (*it).mId));
         }
     }
     return list;
@@ -411,8 +391,7 @@ BinderList CPlayer::VA4(int flags) const {
 
 u8 HasBinderKind(const CPlayer* player, int mask) {
     for (BindCursor it(&player->mBinders); !it.IsEnd(); ++it) {
-        BindEntry entry = *it;
-        if (mask & entry.mKind) {
+        if (mask & (*it).mKind) {
             return 1;
         }
     }
@@ -421,17 +400,16 @@ u8 HasBinderKind(const CPlayer* player, int mask) {
 
 // A monster starts binding the player from near: the player walks to it
 // unless busy.
-void AddPreBinder(CCreature* obj, CMonster* monster, const Vec2* to, const f32* angle, u8 slow) {
+void AddPreBinder(CPlayer* player, CMonster* monster, const Vec2* to, const f32* angle, u8 slow) {
     if (!monster) {
         while (true) {
         }
     }
-    if (PreBindsMonster(obj, monster)) {
+    if (PreBindsMonster(player, monster)) {
         while (true) {
         }
     }
     u8 move = 0;
-    CPlayer* player = (CPlayer*)obj;
     if (!((CControllablePlayer*)player)->IsBusy() && !player->CanGuard()) {
         move = 1;
     }
@@ -446,25 +424,16 @@ void AddPreBinder(CCreature* obj, CMonster* monster, const Vec2* to, const f32* 
     }
 }
 
-BindIter RemovePreBinder(CCreature* obj, const BindIter& it) {
-    CPlayer* player = (CPlayer*)obj;
-    BindEntry entry = (*it.mList)[it.mIndex];
-    if (entry.mKind != 4) {
+BindIter RemovePreBinder(CPlayer* player, const BindIter& it) {
+    if ((*it).mKind != 4) {
         while (true) {
         }
     }
-    BindEntry binder = (*it.mList)[it.mIndex];
-    CMonster* monster = (CMonster*)fn_8001983C(&gObjectTable, binder.mId);
-    if (it.mIndex >= it.mList->mCount) {
-        while (true) {
-        }
-    }
-    player->mBinders.Erase(it.mIndex);
-    int index = it.mIndex;
+    CCreature* c = fn_8001983C(&gObjectTable, (*it).mId);
+    CMonster* monster = (CMonster*)c;
+    BindIter next = player->mBinders.Erase(it);
     monster->EndPreBind(player);
     player->VE4(monster);
-    BindIter next(&player->mBinders);
-    next.mIndex = index;
     return next;
 }
 
@@ -490,61 +459,43 @@ void CPlayer::VF0(CCreature* other) {
     PlaySituationTune();
 }
 
-#pragma push
-#pragma opt_loop_invariants off
-#pragma push
-#pragma opt_common_subs off
-void UpdateBind(CCreature* obj, CMonster* monster) {
+void UpdateBind(CPlayer* player, CMonster* monster) {
     if (!monster) {
         while (true) {
         }
     }
-    if (PreBindsMonster(obj, monster)) {
-        UpdatePreBind(obj, monster);
+    if (PreBindsMonster(player, monster)) {
+        UpdatePreBind(player, monster);
     } else {
         BindEntry key = {0, 1};
         key.mId = monster->mBeamNode;
-        RemoveNearBinder(obj, FindIter(&((CPlayer*)obj)->mBinders, key));
+        RemoveNearBinder(player, FindIter(&player->mBinders, key));
     }
 }
-#pragma pop
-#pragma pop
 
-#pragma push
-#pragma opt_propagation off
-BindIter RemoveNearBinder(CCreature* obj, const BindIter& it) {
-    if (it.mIndex >= it.mList->mCount) {
+BindIter RemoveNearBinder(CPlayer* player, const BindIter& it) {
+    if (it.IsEnd()) {
         while (true) {
         }
     }
-    BindEntry entry = (*it.mList)[it.mIndex];
-    if (entry.mKind != 1) {
+    if ((*it).mKind != 1) {
         while (true) {
         }
     }
-    BindEntry binder = (*it.mList)[it.mIndex];
-    CMonster* monster = (CMonster*)fn_8001983C(&gObjectTable, binder.mId);
-    if (it.mIndex >= it.mList->mCount) {
-        while (true) {
-        }
-    }
-    ((CPlayer*)obj)->mBinders.Erase(it.mIndex);
-    BindIter next(&((CPlayer*)obj)->mBinders);
-    next.mIndex = it.mIndex;
-    if (!((CPlayer*)obj)->CanGuard()) {
-        ((CPlayer*)obj)->VF8();
+    CMonster* monster = (CMonster*)fn_8001983C(&gObjectTable, (*it).mId);
+    BindIter next = player->mBinders.Erase(it);
+    if (!player->CanGuard()) {
+        player->VF8();
         PlaySituationTune();
     }
-    monster->EndBind((CPlayer*)obj);
+    monster->EndBind(player);
     return next;
 }
-#pragma pop
 
 void CPlayer::VF4() {
     ReleasePreBinders(this);
     for (BindIter it(&mBinders); !it.IsEnd();) {
-        BindEntry entry = *it;
-        if (entry.mKind == 1) {
+        if ((*it).mKind == 1) {
             it = RemoveNearBinder(this, it);
         } else {
             ++it;
@@ -558,8 +509,7 @@ void CPlayer::VF4() {
 
 void ReleasePreBinders(CPlayer* player) {
     for (BindIter it(&player->mBinders); !it.IsEnd();) {
-        BindEntry entry = *it;
-        if (entry.mKind == 4) {
+        if ((*it).mKind == 4) {
             it = RemovePreBinder(player, it);
         } else {
             ++it;
@@ -573,10 +523,8 @@ extern "C" void DropIdlePreBinders(CPlayer* player) {
         return;
     }
     for (BindIter it(&player->mBinders); !it.IsEnd(); ++it) {
-        BindEntry entry = *it;
-        if (entry.mKind == 4) {
-            BindEntry binder = *it;
-            CMonster* monster = (CMonster*)fn_8001983C(&gObjectTable, binder.mId);
+        if ((*it).mKind == 4) {
+            CMonster* monster = (CMonster*)fn_8001983C(&gObjectTable, (*it).mId);
             if (!monster) {
                 while (true) {
                 }
@@ -614,10 +562,10 @@ u8 CPlayer::V70() const {
     return HasBinderKind(this, 2);
 }
 
-bool HoldsMonster(CCreature* obj, const CMonster* monster) {
+bool HoldsMonster(const CPlayer* player, const CMonster* monster) {
     BindEntry key = {0, 2};
     key.mId = monster->mBeamNode;
-    return FindBinder(((CPlayer*)obj)->mBinders, key) >= 0;
+    return FindBinder(player->mBinders, key) >= 0;
 }
 
 RemoteBindCCrIteratorPl RemoteBinders(CControllablePlayer* player) {
