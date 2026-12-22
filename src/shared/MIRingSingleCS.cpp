@@ -1,7 +1,12 @@
 // The player's command ring items: ring commands sent to the host, and
 // the hand connect, disconnect and turn items. CMyPlayer_2.cpp builds the
 // instances. The unit's name is a placeholder (its first class).
-// NONMATCHING: the REL's weak MenuItemRing functions and vtable are kept
+// NONMATCHING: MIRingSingleCS::Run (client, 80.8%): the original loads mCommand
+// above the register saves, as for a const `this`. It is exact as a const
+// method, but Run is virtual, so that means `Run(...) const` in MenuItemRing
+// and every ring item (a header and symbol change). A const local pointer to
+// `this`, a const mCommand, an s8 mCommand and an inline sender don't do it.
+// Also the REL's weak MenuItemRing functions and vtable are kept
 // in CControllablePlayer.cpp, so this unit's copies are extra.
 #ifdef MODULE_ALONE
 #include "alone/MIRingSingleCS.h"
@@ -91,13 +96,14 @@ int MIRingCHConnect::IsEnabled(void* user) {
 
 // Asks the creature pointed at to hold hands, and waits for the host.
 int MIRingCHConnect::Run(void* user, Menu* menu) {
-    u16 target = 0xFFFF;
+    u16 id;
     CControllablePlayer* p = (CControllablePlayer*)user;
+    u16 target = 0xFFFF;
     CCreature* t = p->GetData()->mHud.Target();
     if (t) {
         target = t->mId;
     }
-    u16 id = p->mId;
+    id = p->mId;
     if (NetMsgBegin(0x14F)) {
         NetMsgWriteU16(id);
         NetMsgWriteU16(target);
