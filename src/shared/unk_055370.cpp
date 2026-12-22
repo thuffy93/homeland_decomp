@@ -3,33 +3,32 @@
 // models round the player. The state is a block of the player's data.
 // Placeholder names.
 // NONMATCHING: draft.
-// - StartTechniqueTargeting, TechniquePickMode: the original indexes the flags as
-//   (gTechniqueClass + 4) + idx*8 (addi 4 + lhzx; also Creature fn_3_84C70).
-//   MWCC does that when the index is in two variables: in TechniquePickMode, masking
-//   gTechniqueClass[technique] and gTechniqueClass[t->mTechnique] separately
-//   (technique a local copy; area and the switch through the copy, kind
-//   through t) gives 100% in both modules now that the end matches. Not
-//   used: no reason for the copy is known, and it does nothing in StartTechniqueTargeting.
-//   Also no change: pointer, reference or table-pointer forms, u32/int flags,
-//   a byte-offset read, optimizer pragmas round either function.
-//   No change: an array, sub-struct or wrapped table, flag or technique
-//   classes, helpers taking the number by value or reference.
+// - The flags are read through TechniqueKind, a small object made from the class number
+//   at each test: the original's (gTechniqueClass + 4) + idx*8 (addi 4 + lhzx) comes from
+//   two such objects holding the same number. One object, or helpers taking an int, fold
+//   it back to add + lhz 4. int results instead of u16 lose StartTechniqueTargeting. The
+//   same form is in Creature fn_3_84C70 and MotionStateCCTechnique::Prepare.
 // - TechniquePickMode's end: "int mode = 1; if (area == 0x1000) mode = 2;" gives the
 //   original's li/bnelr/li (used); ternaries and early returns fold to a compare.
-// - TargetingMarkerColor: each table copies one white key through the stack. A helper
-//   returning the key by value gives 100% when only the first entry uses it
-//   (all three: 90.8, a bigger frame). Not used: nothing explains the mix.
-// - MarkTechniqueTargets: n and the marked loops' offset swap r29/r31, and the angle
-//   helper's local and the dim colour swap slots (0xC/0x8). Passing the dim
-//   colour by value to an inline (to move that slot) is worse (98.6); so are
-//   declaring the colour at the top, AngleBetween in place of AngleTo, u32 n.
-//   No change: n declared earlier or split from its init, i declared first.
-//   Its __fabs keeps the double in f2 where the original uses f0.
-// - StepTechniqueTarget (f26/f27 for the first pow): no change from declaration
-//   orders (declorder.py), along/across declared outside the loop, the
-//   pow results in their own statements or optimizer pragmas.
+// - TargetingMarkerColor: each table copies one white key through the stack. MWCC does
+//   exactly that when the key colour is a plain struct and the initializer names an
+//   object of that struct, or of a class derived from it ({0.0f, COLOR_WHITE}). A cast of
+//   COLOR_WHITE (to a reference, pointer or derived type, or in a helper) reads it straight
+//   from memory instead. So Color itself would have to derive from a plain struct of
+//   its four bytes, in common.h; MotionStateCCSpellDoppelganger's Tint has the same table.
+// - MarkTechniqueTargets: only n and the marked loops' offset are left, swapped (r29/r31).
+//   No change: n declared earlier or split from its init, i declared first, the marked
+//   count or the object lookup in inlines, ids read through a getter. Worse: n as u16,
+//   s16 or u32, the player list or the searches in an inline, mMarked through a getter.
+// - StepTechniqueTarget: along takes dz's f26 where the original has dx's f27. Declaring
+//   dx, along, dz in that order at the top of the block gives f27, but then the scheduler
+//   swaps the two products of across (99.92). No change or worse: the operands or
+//   products of across in other orders or named, squares through a helper, a Vec2 for
+//   (dx, dz), dx or along reused, the pow result kept as a double.
 // - fn_3_568D0 needs opt_propagation off (opt_dead_assignments off does the
-//   same); without it the table and t addresses swap r4/r5.
+//   same): the original loads mTechnique before the table's address; without the pragma the
+//   table comes first and the two addresses swap r4/r5 (99.90). Tried without it: the
+//   kind as a local, by value, reference or pointer, other TechniqueKind constructors.
 // - The function order (and so the float offsets) depends on what each one
 //   uses first: MWCC emits a function late when it is the first to need an
 //   implicit copy. Without AreaKind, MarkTechniqueTargets comes out after fn_3_568D0.
@@ -226,6 +225,19 @@ extern "C" void fn_3_55370(TechniqueTargeting* t) {
     }
 }
 
+// A technique's class number and what its flags say. Placeholder names. That
+// the original had such an object is read off the code: Prepare in
+// MotionStateCCTechnique keeps the number on the stack, and fn_3_84C70 in
+// Creature takes it by address.
+struct TechniqueKind {
+    TechniqueKind(int id) : mId(id) {}
+    u16 Area() const { return gTechniqueClass[mId].mFlags & 0x3000; }
+    u16 Range() const { return gTechniqueClass[mId].mFlags & 0xFF0; }
+    u16 Aim() const { return gTechniqueClass[mId].mFlags & 3; }
+
+    int mId;
+};
+
 static inline void SetScale(TFHSubstNodeTransform* n, f32 x, f32 y, f32 z) {
     n->mScale.x = x;
     n->mScale.y = y;
@@ -301,8 +313,7 @@ extern "C" void StartTechniqueTargeting(TechniqueTargeting* t, CCreature* actor,
     AddActiveTargeting(t);
     DataOf(t->mActor)->mHud.mEnabled = 0;
     if (CanControlCamera(t->mActor)) {
-        u16 kind = gTechniqueClass[t->mTechnique].mFlags & 0x3000;
-        if (kind == 0x3000 || kind == 0x2000) {
+        if (TechniqueKind(t->mTechnique).Area() == 0x3000 || TechniqueKind(t->mTechnique).Area() == 0x2000) {
             gCamera.mFollow.ResetDistance();
         }
     }
@@ -484,6 +495,12 @@ static inline f32 CosF(f32 x) {
     return cos(x);
 }
 
+// Tints a creature's model with a copy of the colour.
+static inline void TintCreature(CCreature* c, const Color& color) {
+    Color tint = color;
+    ((Appearance*)c->mModel)->SetColor(0, &tint);
+}
+
 // Marks the targets: for a self technique each listed creature (keeping
 // their marked counts), otherwise the target under the aim model, which
 // eases there; the local player sees what it cannot target dimmed.
@@ -622,7 +639,8 @@ extern "C" void MarkTechniqueTargets(TechniqueTargeting* t, TargetList* list, u8
             } else {
                 t->mCurAim.value = aim.value;
             }
-            f32 off = __fabs(dist - t->mCurDist);
+            double gap = __fabs(dist - t->mCurDist);
+            f32 off = gap;
             if (ease && off > lbl_3_data_1196C) {
                 t->mCurDist = 0.5f * (dist + t->mCurDist);
                 cur.y = 0.5f * (height + cur.y);
@@ -649,18 +667,17 @@ extern "C" void MarkTechniqueTargets(TechniqueTargeting* t, TargetList* list, u8
             } else if (Contains(*list, c)) {
                 ((Appearance*)c->mModel)->SetColor(0, &COLOR_WHITE);
             } else {
-                Color word;
-                *(u32*)&word = *(const u32*)&sDim;
-                Color dim = word;
-                ((Appearance*)c->mModel)->SetColor(0, &dim);
+                Color dim;
+                *(u32*)&dim = *(const u32*)&sDim;
+                TintCreature(c, dim);
             }
         }
     }
 }
 
 // A technique's area flags.
-static inline u16 AreaKind(int technique) {
-    return gTechniqueClass[technique].mFlags & 0x3000;
+static inline u16 AreaKind(const TechniqueKind& kind) {
+    return kind.Area();
 }
 
 // The ring of markers round the player, spinning (for area techniques).
@@ -891,10 +908,9 @@ extern "C" void PickTargetNearestAim(TechniqueTargeting* t, TargetList* list) {
 
 // How the technique picks: 0 itself, 1 a creature in turn, 2 by aiming.
 extern "C" int TechniquePickMode(TechniqueTargeting* t) {
-    u16 flags = gTechniqueClass[t->mTechnique].mFlags;
-    u16 area = flags & 0x3000;
-    u16 kind = flags & 0xFF0;
-    switch (flags & 3) {
+    u16 area = TechniqueKind(t->mTechnique).Area();
+    u16 kind = TechniqueKind(t->mTechnique).Range();
+    switch (TechniqueKind(t->mTechnique).Aim()) {
     case 0:
     case 2:
     case 3:
