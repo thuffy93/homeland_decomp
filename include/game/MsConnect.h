@@ -23,7 +23,7 @@ public:
     void StateWait();
     void StateConnect();
     static void OnConnected(MsConnect* self, int result);
-    static void OnMatchingServer(MsConnect* self, MsMatchReplyData* reply);
+    static void OnMatchingServer(MsConnect* self, const MsMatchReplyData* reply);
     void StateDisconnect();
     void StateWaitDisconnect();
     void StateReconnect();

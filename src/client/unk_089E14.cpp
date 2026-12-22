@@ -2,11 +2,7 @@
 // to the master server, follow the 0x2009 redirect, log in, then run the
 // requests the game has queued. Protocol notes: docs/NETWORK.md.
 //
-// NONMATCHING: 48/50 functions match. Open differences:
-// - OnMatchingServer (86.0%): matches as soon as `reply` is a pointer to const
-//   in MsConnect.h and here, as the other reply callbacks have it (that
-//   renames the symbol: ...PC16MsMatchReplyData, in both symbols.txt).
-//   Not it: a local const pointer, a const parameter (`* const reply`).
+// NONMATCHING: 49/50 functions match. Open:
 // - On2012 (91.4%): the original has all five reply fields in registers of
 //   their own (r0, r3, r5, r6, r7), so `result` and `reply` are still live
 //   when d and e are loaded; our struct copy goes two at a time. Best is

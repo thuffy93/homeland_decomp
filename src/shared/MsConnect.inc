@@ -363,7 +363,7 @@ void MsConnect::OnConnected(MsConnect* self, int result) {
     }
 }
 
-void MsConnect::OnMatchingServer(MsConnect* self, MsMatchReplyData* reply) {
+void MsConnect::OnMatchingServer(MsConnect* self, const MsMatchReplyData* reply) {
     if (reply->result == 0) {
         self->unk10 = reply->result;
         self->mServerIp = reply->ip;

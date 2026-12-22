@@ -2787,7 +2787,7 @@ config.libs += [
             Object(Matching, "server/NetStartupTask.cpp"),
             Object(Matching, "server/unk_0E0F4C.cpp"),
             Object(NonMatching, "server/unk_0E12A8.cpp"),
-            Object(NonMatching, "server/unk_0E1864.cpp"),
+            Object(Matching, "server/unk_0E1864.cpp"),
             Object(Matching, "server/unk_0E3084.cpp"),
             Object(Matching, "server/unk_0E3168.cpp"),
             Object(Matching, "server/unk_0E36F4.cpp"),
