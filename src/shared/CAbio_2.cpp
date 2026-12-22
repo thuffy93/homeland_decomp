@@ -1,39 +1,21 @@
 // Applying an action's targets on the client (alone and client; the
 // splitter's unit name): each kind of target has a handler, run when the
 // host's action reaches the frame. Placeholder names.
-// NONMATCHING: all 57 functions written (client .text 99.3%, 44 exact); the data and
-// the constants (placeholders, defined elsewhere for now) are not laid out.
-// Tried without success (2026-12-17):
-// - ApplyKind37 (92%), fn_3_10944: an inline that fills the whole record, with
-//   the text passed by reference or by value; every place for the frame in it.
-// - fn_3_10944: testing flags & 4 twice instead of `end` leaves only the order
-//   of the first block's stores, but scores lower (95.7).
-// - AbioDamageShown, ApplyKind02, Apply: every order of the record's first stores.
-// - ApplyKind13: exact if SetPowerShown takes an s16 frame, but five functions
-//   here that are exact need the int.
-// - ApplyKind1E: a result view with mValues[3] and mArgs[3] gives the original's
-//   instructions with other registers (93.7); no declaration order fixes them.
-// - fn_3_108B0, PhenomenonResult::Write: no other optimizer pragma does better.
-// Tried without success (2026-12-20):
-// - Trigger: exact (both copies) when declared const, which lets the flag load
-//   go above the r31 save. It needs StateCC.h and the symbol name changed
-//   (Trigger__12ActionTargetCFP9CCreature), so it is a proposal, not done here.
-//   A const local, cast or inline reading the flag changes nothing.
-// - ApplyKind37: the original stores 0xD0 before the text and loads the text
-//   through addi + lwz 0 (its address made early). That store order alone
-//   scores 82; the text as a void*/const char* table entry, through an inline
-//   (by value or reference) or with any optimizer pragma never gives the addi.
-// - fn_3_10944: `int end` gives the original's cmpwi and leaves one lwz out of
-//   place, but scores lower (95.7); no order of StartReflect's stores helps.
-// - ApplyKind2A: `else { return; }` gives the original's b/b shape but hoists
-//   &e above the branch (93.6); a switch or a u8 local is worse.
-// - Apply: the original stores 0xAF before the text; with that order only the
-//   0xAE register differs (99.62), in all 720 orders of the record's first stores.
-// - ApplyKind1E: the result view (93.7) under 34 declaration orders: 94.1 at best.
-// - ApplyKind0B, ApplyKind14, ApplyKind02: two instructions scheduled apart; no
-//   statement order, temporary or InitDamage store order moves them.
-// - AbioDamageShown: regdiag says FaceActor's flag takes r3 in the original; writing
-//   FaceActor out at the first site scores 98.0; the flag and missed types don't help.
+// NONMATCHING: all 57 functions written; the data and the constants (placeholders,
+// defined elsewhere for now) are not laid out.
+// Everything still open here has one cause, found on 2026-12-22: the frame is an
+// s16 all the way through (Apply, every ApplyKind, SetHpShown, SetPowerShown,
+// SetExpShown, TakeHp, TakeElement, ShowFieldReflect), not an int. With that,
+// ActionTarget::Apply(CCreature*, s16, ...) in StateCC.h and
+// CCreature::ShowFieldReflect(int, s16) in CCreature.h, every function in this file
+// scores 100% in both modules. It needs those shared headers, the two mangled names
+// in symbols.txt and the callers' frames (HitFrame, GetHitFrame, GetFrame) as s16
+// too, so it is not done here. With the s16 frames in place, also:
+// - Apply: no pragma; InitCondition(e, frame), then 0xAF, then the text; in the
+//   0x64 record the frame before the kind.
+// - ApplyKind37: 0xD0 before the text. fn_3_10944: `int end`. fn_3_108B0: no pragma.
+// - ApplyKind1E: `first = frame` without the cast (`first` stays an int).
+// - ApplyKind02, 0B, 13, 14: nothing else.
 // Alone builds it as alone/CAbio (src/alone/CAbio.cpp includes this file):
 // the same 57 functions after one host one, PhenomenonResult::Write.
 #ifdef MODULE_ALONE
@@ -42,6 +24,9 @@
 #include "game/StateCC.h"
 #include "game/Effect.h"
 #include "game/main/mpsStream.h"
+#ifdef MODULE_ALONE
+#include "game/ManualMsgSender.h"
+#endif
 #include "game/StateCCP.h"
 #include "game/common.h"
 #include "game/PhenomenonResults.h"
@@ -60,7 +45,6 @@ static const ConditionKind sConditionKinds[6] = {
 #ifdef MODULE_ALONE
 // What a phenomenon reports (Phenomenon.h; declared here to keep the host's
 // headers out of this file). Alone only: the host writes it into its reply.
-class MsgWriter;
 struct PhenomenonResult {
     /* 0x0 */ int mType;
     /* 0x4 */ u16 mCreatureId;
@@ -71,22 +55,18 @@ struct PhenomenonResult {
 };
 extern u8 lbl_2_data_8EC8[]; // each result type's data size (placeholder)
 
-#pragma push
-#pragma peephole off
 void PhenomenonResult::Write(MsgWriter* writer) {
-    u8* start = ((mpsStream*)writer)->mCur;
-    mpsStream* s = (mpsStream*)writer;
-    s->WriteU8(mType);
-    s->WriteS16(mCreatureId);
-    s->WriteU8(mFlags);
-    s->WriteU8(mDamageResult);
-    s->WriteData(mData, lbl_2_data_8EC8[mType]);
-    if ((u32)(s->mCur - start) > 0x19) {
+    u8* start = writer->mCur;
+    ((mpsStream*)writer)->WriteU8(mType);
+    ((mpsStream*)writer)->WriteS16(mCreatureId);
+    ((mpsStream*)writer)->WriteU8(mFlags);
+    ((mpsStream*)writer)->WriteU8(mDamageResult);
+    ((mpsStream*)writer)->WriteData(mData, lbl_2_data_8EC8[mType]);
+    if ((u32)(writer->mCur - start) > 0x19) {
         while (true) {
         }
     }
 }
-#pragma pop
 #endif
 
 extern "C" {
@@ -447,10 +427,7 @@ extern "C" void ApplyKind01(ActionTarget* t, CCreature* actor, int frame, const 
 // Turns the target to face the actor, unless it is locked.
 static inline void FaceActor(CCreature* target, CCreature* actor) {
     const Vec2* to = &actor->mPos;
-    u8 moved = 0;
-    if (target->mPos.x != to->x || target->mPos.y != to->y) {
-        moved = 1;
-    }
+    u8 moved = target->mPos.x != to->x || target->mPos.y != to->y;
     if (moved) {
         f32 angle;
         fn_800087E0(&angle, &target->mPos, to);
@@ -1072,13 +1049,13 @@ void fn_3_10AB8(ActionTarget* t, int kind, int* condition, int* effect, const u8
 f32 NormalizeAngle(f32 angle);
 
 // A condition's value, for conditions 0xD-0xF.
-static inline void SetConditionValue(CCondition* r, int condition, u8 value) {
-    if (condition < 0xD || condition > 0xF) {
+static inline void SetConditionValue(CCondition* r, const int& condition, int value) {
+    int id = condition;
+    if (id < 0xD || id > 0xF) {
         while (true) {
         }
     }
-    u8* p = (u8*)r + 0x15;
-    p[condition] = value;
+    r->mParams[id - 0xD] = value;
 }
 
 // Kinds 0x1B-0x1D and 0x1F-0x21: a condition added.
@@ -1104,15 +1081,25 @@ extern "C" void ApplyKind1B(ActionTarget* t, CCreature* actor, int frame, const 
     SetConditionValue(r, condition, info[0]);
 }
 
+// Kinds 0x1E and 0x22's data: each condition's value and its effect's argument.
+struct ConditionsResult {
+    /* 0x0 */ u8 unk0[8];
+    /* 0x8 */ u8 mValues[3];
+    /* 0xB */ s8 mArgs[3];
+};
+
 // Kinds 0x1E and 0x22: three conditions added, a frame apart.
 extern "C" void ApplyKind1E(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+    ConditionsResult& r = *(ConditionsResult*)t;
+    CCondition* conditions;
+    int first;
     CCreature* target = FindCreature(t->mId);
     int kindsA[3] = {0x1B, 0x1C, 0x1D};
     int kindsB[3] = {0x1F, 0x20, 0x21};
-    s16 first = frame;
-    CCondition* r = &target->mCondition;
-    int kind;
+    first = (s16)frame;
+    conditions = &target->mCondition;
     for (int i = 0; i < 3; i++) {
+        int kind;
         switch (t->mKind) {
         case 0x1E:
             kind = kindsA[i];
@@ -1128,10 +1115,10 @@ extern "C" void ApplyKind1E(ActionTarget* t, CCreature* actor, int frame, const 
         e.unk4 = first + i;
         e.unk8 = effect;
         e.unk14 = condition;
-        e.unk18 = TD(t, s8, 0xB + i);
+        e.unk18 = r.mArgs[i];
         target->StartEffect(&e);
-        r->Add(condition);
-        SetConditionValue(r, condition, TD(t, u8, 0x8 + i));
+        conditions->Add(condition);
+        SetConditionValue(conditions, condition, r.mValues[i]);
     }
 }
 
@@ -1190,8 +1177,6 @@ struct KnockEffect {
 };
 
 // Kind 0x27: knocked back (and hurt), dodged, or nothing.
-#pragma push
-#pragma opt_common_subs off
 extern "C" void ApplyKind27(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
     KnockResult& r = *(KnockResult*)t;
@@ -1250,13 +1235,10 @@ extern "C" void ApplyKind27(ActionTarget* t, CCreature* actor, int frame, const 
         }
     }
 }
-#pragma pop
 
 extern const int lbl_3_rodata_26DDC; // (placeholder)
 
 // Kind 0x28: a blow that knocks back (and hurts), dodged, or only shown.
-#pragma push
-#pragma opt_common_subs off
 extern "C" void ApplyKind28(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
     BlowResult& r = *(BlowResult*)t;
@@ -1315,7 +1297,6 @@ extern "C" void ApplyKind28(ActionTarget* t, CCreature* actor, int frame, const 
         }
     }
 }
-#pragma pop
 
 // A move to a point's effect (kinds 0x1E, 0x1F). Placeholder names.
 struct MoveEffect {
@@ -1361,15 +1342,14 @@ extern "C" void ApplyKind2A(ActionTarget* t, CCreature* actor, int frame, const 
     CCreature* target = FindCreature(t->mId);
     MoveResult& r = *(MoveResult*)t;
     EffectParam e;
-    MoveEffect& m = *(MoveEffect*)&e;
     if (r.mFailed == 0) {
-        m.unk4 = 0;
-        m.mId = 0x1F;
-        m.mPos[0] = r.mPos.x;
-        m.mPos[1] = r.mPos.y;
-        m.mPos[2] = r.mFacing;
-        m.mFrame = frame;
-    } else if (r.mFailed != 0) {
+        ((MoveEffect*)&e)->unk4 = 0;
+        ((MoveEffect*)&e)->mId = 0x1F;
+        ((MoveEffect*)&e)->mPos[0] = r.mPos.x;
+        ((MoveEffect*)&e)->mPos[1] = r.mPos.y;
+        ((MoveEffect*)&e)->mPos[2] = r.mFacing;
+        ((MoveEffect*)&e)->mFrame = frame;
+    } else {
         return;
     }
     target->StartEffect(&e);
