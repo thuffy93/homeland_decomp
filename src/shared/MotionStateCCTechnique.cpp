@@ -1,6 +1,12 @@
 // MotionStateCCTechnique: base of the technique motions (feats, spells,
 // ...) (alone and client).
-// NONMATCHING: Prepare (98.8%) only. The original keeps the technique class in a
+// NONMATCHING: the constructor (99.998%) and Prepare (98.8%).
+// - Constructor: the original's switch loads mTechnique (0x3F0) into r3, and the default
+//   case loads it again; ours loads mParam.b (0x3E8), the same value. Switching on
+//   mTechnique itself (directly, through a local, a u32 cast or a const int& helper)
+//   makes MWCC keep the value for the default case and drop that second load (99.23);
+//   the technique parameter is worse (98.6), and so is storing mParam.b first (98.7).
+// - Prepare: the original keeps the technique class in a
 // small object (TechniqueKind, as in unk_055370) on the stack and reloads it for
 // the 0x40 test. Ours stores one copy more, IsMagicKind's by-value parameter; by
 // reference or as an int the table is no longer addressed from its flags (addi 4 +
