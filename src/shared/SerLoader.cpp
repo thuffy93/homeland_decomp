@@ -45,8 +45,8 @@
 //   int-taking inline) gives the original's extsh and 97.36 -> 97.92, but the
 //   registers stay permuted (the original colours t first, like an inline
 //   parameter); a shared per-triangle inline restructures it (79%).
-// - FieldGround: only the FindGround argument loads are scheduled differently;
-//   a verts/count local or moving the *cell store doesn't reorder them.
+// - FieldGround: (2026-12-22: exact once field is a const CameraField*; the
+//   mVerts load is hoisted above the FindGround argument setup.)
 // - RouteNextGate: n, i and the constant-pool base are coloured differently;
 //   int n/i, RouteNodeCount16, an explicit sum and reordering the prologue
 //   statements all score the same or lower.
@@ -155,7 +155,7 @@ u16 RouteNextGate(CameraField* f, u16 node, const Vec2* from, const Vec2* to, s8
 void FieldHideObject(CameraField* f, u16 i);
 void FieldShowObject(CameraField* f, u16 i, u8 setTime, int time);
 u8 FieldCellAttr(CameraField* field, const Vec2* pos, s16* cache);
-f32 FieldGround(CameraField* field, const Vec3* pos, s16* cache, int* cell);
+f32 FieldGround(const CameraField* field, const Vec3* pos, s16* cache, int* cell);
 }
 
 CameraField::CameraField() {
@@ -608,7 +608,7 @@ u8 FieldCellAttr(CameraField* field, const Vec2* pos, s16* cache) {
 }
 
 // The ground height under a point; cache[0] is the triangle (-1: none).
-f32 FieldGround(CameraField* field, const Vec3* pos, s16* cache, int* cell) {
+f32 FieldGround(const CameraField* field, const Vec3* pos, s16* cache, int* cell) {
     FieldCell* cells = field->mCells;
     f32 x = pos->x;
     u32 n = field->mCellCount;
