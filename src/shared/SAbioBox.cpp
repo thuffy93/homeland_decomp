@@ -6,29 +6,11 @@
 // the clients and passed on to the subclass. MonsterItem picks a monster's
 // drop by weight. Placeholder names.
 // NONMATCHING: what is left.
-// - Configure/TryOpen: the original switches on the kind with no extsb.
-//   mKind is a u8 (TryOpen reads it with a plain lbz) and the kind
-//   parameter an int (Configure compares r4 as passed in; Setup,
-//   SAbioBoxStable's constructor and MakeBoxStable pass it on unextended):
-//   header changes, not made here.
-// - V90: m162 goes to HostWriteS8 unextended (an s8 field with an s8 local
-//   would do that; a header change). The server copy loads kind and id
-//   right after m44 (id in its own register), alone loads id last (in
-//   this's register): written in alone's order (the server's order gives
-//   alone 96.5, server 98.1).
-// - TryOpen: the 0x188 block written as an inline gets the original's
-//   stack slots (facing below AngleTo's angle) but swaps the FPRs of away
-//   and step (alone 99.17, server 98.37); with id read first in it, server
-//   99.30, alone 97.27.
 // - MonsterItem: the second loop's At recomputes (u8)i where ours reuses
 //   the loop test's, and the roll sits in r6 (r3). At(u8), At(u16), a
-//   reference to the choice, one i for both loops, a while loop or the roll
-//   declared first: no better.
-// - alone AbioBoxGiveItem/AddScore/Spawn: who and id in swapped saved
-//   registers. Declaring id before who makes each alone copy exact but
-//   drops its server copy (99.80, 99.67, 99.68), which is exact this way.
-// - WorldStateQuery13C: the jump target lands in r7 (the original r0); the
-//   default inside the switch or other case orders: no better.
+//   reference to the choice, one i for both loops, a while loop, the roll
+//   declared first, the loop as a DropList member or an opt_* pragma: no
+//   better.
 #ifdef MODULE_ALONE
 #define lbl_4_rodata_17A58 lbl_2_rodata_50650 // link-all: the alone name (tools/linkall/map_nowhere.py)
 #endif
@@ -68,10 +50,12 @@ public:
 };
 extern SManualMsgSender gSManualMsgSender;
 
-// The facing, copied as a word.
-struct Facing {
-    f32 v;
-};
+// What the message senders below (Send...) are given: getters that return by
+// value, as in SCreature.cpp (placeholder names).
+static inline Vec2 PosOf(const SCreature* c) { return c->mPos; }
+static inline Angle FacingOf(const SCreature* c) { return *(const Angle*)&c->mFacing; }
+static inline int KindOf(const SCreature* c) { return c->unk2; }
+static inline int FramesOf(const SCreature* c) { return c->mZone->mFrames; }
 
 static f32 sRunAngles[5] = {0.0f, 0.39269909f, -0.39269909f, 0.78539819f, -0.78539819f};
 
@@ -81,48 +65,15 @@ SAbioBox::SAbioBox(int a) : SAbio(a, 0x8081) {
     Init();
 }
 
-// Tells the clients about it (its state, and whether it is stunned). The
-// locals are declared first, in the order that gives the original's
-// registers.
-void SAbioBox::V90(int noWarp) {
-    u16 kind;
-    u32 lookWord;
-    u8 m44;
-    s8 d;
-    u8 c;
-    u16 m3E;
-    u16 state;
-    f32 a;
-    f32 b;
-    f32 x;
-    f32 y;
-    u16 id;
-    state = (mState & 0xF) | 0x8000;
-    if (mParams.mSlots[3] == 5) {
-        const u16* flag = sStunnedFlag;
-        state |= *flag;
-    }
-    u32 look = 0;
-    memcpy(&look, &unk21, 3);
-    m44 = this->m44;
-    Facing facing = *(const Facing*)&mFacing;
-    m3E = this->m3EU;
-    b = m5C;
-    a = m58;
-    c = m162;
-    d = m161;
-    lookWord = look;
-    kind = unk2;
-    x = mPos.x;
-    y = mPos.y;
-    id = mId;
+// The state message (0x182).
+static inline void SendState(u16 id, const Vec2& pos, const Angle& facing, u16 kind, u32 look, u8 m44, s8 d, s8 c, f32 a, f32 b, u8 noWarp, u16 m3E, u16 state) {
     if (BeginHostMsg(0x182)) {
         HostWriteU16(id);
-        HostWriteFloat(x);
-        HostWriteFloat(y);
-        HostWriteFloat(facing.v);
+        HostWriteFloat(pos.x);
+        HostWriteFloat(pos.y);
+        HostWriteFloat(facing.value);
         HostWriteU16(kind);
-        HostWriteU32(lookWord);
+        HostWriteU32(look);
         HostWriteU8(m44);
         HostWriteS8(d);
         HostWriteS8(c);
@@ -133,6 +84,20 @@ void SAbioBox::V90(int noWarp) {
         HostWriteU16(state);
         EndHostMsg();
     }
+}
+
+// Tells the clients about it (its state, and whether it is stunned).
+void SAbioBox::V90(int noWarp) {
+    u16 state = (mState & 0xF) | 0x8000;
+    if (mParams.mSlots[3] == 5) {
+        const u16* flag = sStunnedFlag;
+        state |= *flag;
+    }
+    u32 look = 0;
+    memcpy(&look, &unk21, 3);
+    // (m162 is written as a signed byte with no extsb: the field is an s8, as
+    // SAccountPlayer.cpp also reads it; the header has a u8)
+    SendState(Base()->GetId(), PosOf(this), FacingOf(this), KindOf(this), look, m44, m161, *(s8*)&m162, m58, m5C, noWarp, m3EU, state);
 }
 
 // A new game: no stable box is open.
@@ -183,15 +148,18 @@ void SAbioBox::Configure(int kind, u16 lo, u16 hi) {
     }
 }
 
+static inline void SendShut(u16 id) {
+    if (BeginHostMsg(0x271)) {
+        HostWriteU16(id);
+        EndHostMsg();
+    }
+}
+
 // Asked to open: shut boxes say so (0x271), the others open if TryOpen lets them.
 void SAbioBox::OnAsk(SCreature* asker) {
     if (!mState) {
         HostSendEscaped((SPlayer*)asker);
-        u16 id = mId;
-        if (BeginHostMsg(0x271)) {
-            HostWriteU16(id);
-            EndHostMsg();
-        }
+        SendShut(Base()->GetId());
     } else if (TryOpen(asker)) {
         OnOpen(asker);
     }
@@ -202,6 +170,35 @@ static inline f32 AngleTo(SCreature* from, SCreature* to) {
     f32 a;
     AngleBetween(&a, from->Base(), to->Base());
     return a;
+}
+
+// It will not open (0x276): why (0: more openers needed, 1: not enough
+// force), and how many are missing.
+static inline void SendRefused(u16 id, u16 who, u8 why, u8 left) {
+    if (BeginHostMsg(0x276)) {
+        HostWriteU16(id);
+        HostWriteU16(who);
+        HostWriteU8(why);
+        HostWriteU8(left);
+        EndHostMsg();
+    }
+}
+
+// The move message (0x188).
+static inline void SendMove(u16 id, u8 kind, const Vec2& pos, const Angle& facing) {
+    if (BeginHostMsg(0x188)) {
+        HostWriteU16(id);
+        HostWriteU8(kind);
+        HostWriteFloat(pos.x);
+        HostWriteFloat(pos.y);
+        HostWriteFloat(facing.value);
+        EndHostMsg();
+    }
+}
+
+// Tells the clients where it now stands.
+static inline void SendStopped(SCreature* c) {
+    SendMove(c->Base()->GetId(), 0, PosOf(c), FacingOf(c));
 }
 
 // Whether it may open for the asker (kind 2: a new opener while any are
@@ -222,37 +219,22 @@ u8 SAbioBox::TryOpen(SCreature* asker) {
         }
         u8 left = mLeft;
         if (left) {
-            u16 who = asker->mId;
-            u16 id = mId;
-            if (BeginHostMsg(0x276)) {
-                HostWriteU16(id);
-                HostWriteU16(who);
-                HostWriteU8(0);
-                HostWriteU8(left);
-                EndHostMsg();
-            }
+            SendRefused(Base()->GetId(), asker->Base()->GetId(), 0, left);
             return 0;
         }
         break;
     }
     case 3:
         if ((u8)asker->Base()->GetForce() < *(u8*)mOpeners) {
-            u16 who = asker->mId;
-            u16 id = mId;
-            if (BeginHostMsg(0x276)) {
-                HostWriteU16(id);
-                HostWriteU16(who);
-                HostWriteU8(1);
-                HostWriteU8(0);
-                EndHostMsg();
-            }
+            SendRefused(Base()->GetId(), asker->Base()->GetId(), 1, 0);
             return 0;
         }
         break;
     case 4: {
         f32 away = AngleTo(asker, this);
-        int frames = mZone->mFrames;
-        f32 step = Base()->WalkSpeed(0) * (f32)frames;
+        int frames = FramesOf(this);
+        f32 speed = Base()->WalkSpeed(0);
+        f32 step = speed * frames;
         for (i = 0; i < 5; i++) {
             Angle dir;
             dir.value = NormalizeAngle(away + NormalizeAngle(sRunAngles[i]));
@@ -267,19 +249,7 @@ u8 SAbioBox::TryOpen(SCreature* asker) {
                     mFacing = dir.value;
                 }
                 mActionPending = 0;
-                Facing facing = *(const Facing*)&mFacing;
-                f32 y;
-                f32 x = mPos.x;
-                y = mPos.y;
-                u16 id = mId;
-                if (BeginHostMsg(0x188)) {
-                    HostWriteU16(id);
-                    HostWriteU8(0);
-                    HostWriteFloat(x);
-                    HostWriteFloat(y);
-                    HostWriteFloat(facing.v);
-                    EndHostMsg();
-                }
+                SendStopped(this);
                 return 0;
             }
         }
@@ -311,34 +281,39 @@ u8 AbioBoxApplyPhenomenon(SAbioBox* box, SCreature* by, Phenomenon* p, int code)
 u8 AbioBoxElementHit(SAbioBox* box, SCreature* by, int kind, u16 amount, s16 power);
 }
 
-#pragma push
-#pragma optimization_level 1
 u8 WorldStateQuery13C(void* obj, void* by, int kind, u16 a, s16 b) {
-    SAbioBox* box = (SAbioBox*)obj;
-    SCreature* c = (SCreature*)by;
     if (kind >= 7 && kind <= 11) {
-        return AbioBoxElementHit(box, c, kind, a, b);
+        return AbioBoxElementHit((SAbioBox*)obj, (SCreature*)by, kind, a, b);
     }
     switch (kind) {
     case 0:
-        return ((u8 (*)(SAbioBox*, SCreature*, int))AbioBoxGiveItem)(box, c, a); // (read as a u8 here)
+        return ((u8 (*)(SAbioBox*, SCreature*, int))AbioBoxGiveItem)((SAbioBox*)obj, (SCreature*)by, a); // (read as a u8 here)
     case 2:
-        return AbioBoxSpawn(box, c);
+        return AbioBoxSpawn((SAbioBox*)obj, (SCreature*)by);
     case 1:
-        AbioBoxAddScore(box, (SAccountPlayer*)c, a);
+        AbioBoxAddScore((SAbioBox*)obj, (SAccountPlayer*)by, a);
         return 1;
     case 3:
-        return AbioBoxHealHp(box, c, a);
+        return AbioBoxHealHp((SAbioBox*)obj, (SCreature*)by, a);
     case 4:
-        return AbioBoxHealPower(box, c, a);
+        return AbioBoxHealPower((SAbioBox*)obj, (SCreature*)by, a);
     case 5:
-        return AbioBoxGiveCondition(box, c, 0xB, kind);
+        return AbioBoxGiveCondition((SAbioBox*)obj, (SCreature*)by, 0xB, kind);
     case 6:
-        return AbioBoxGiveCondition(box, c, 0x1D, kind);
+        return AbioBoxGiveCondition((SAbioBox*)obj, (SCreature*)by, 0x1D, kind);
     }
     HANG(); // an unknown kind
 }
-#pragma pop
+
+static inline void SendItem(u16 id, u16 who, u16 item, u8 result) {
+    if (BeginHostMsg(0x272)) {
+        HostWriteU16(id);
+        HostWriteU16(who);
+        HostWriteU16(item);
+        HostWriteU8(result);
+        EndHostMsg();
+    }
+}
 
 // Gives the opener an item: 0 given, 1 bag full, 2 not allowed, 4 none (0x272).
 extern "C" bool AbioBoxGiveItem(SAbioBox* box, SCreature* by, int item) {
@@ -362,15 +337,7 @@ extern "C" bool AbioBoxGiveItem(SAbioBox* box, SCreature* by, int item) {
         }
     }
     box->mZone->Touch();
-    u16 who = by->mId;
-    u16 id = box->mId;
-    if (BeginHostMsg(0x272)) {
-        HostWriteU16(id);
-        HostWriteU16(who);
-        HostWriteU16(item);
-        HostWriteU8(result);
-        EndHostMsg();
-    }
+    SendItem(box->Base()->GetId(), by->Base()->GetId(), item, result);
     box->OnItem(by, item, result);
     return result == 0;
 }
@@ -380,36 +347,38 @@ SBag* SPlayer::GetBag() {
     return (SBag*)m4C8;
 }
 
-// Spawns a creature near it for the opener (0x273).
-extern "C" u8 AbioBoxSpawn(SAbioBox* box, SCreature* by) {
-    u16 who;
-    u16 id;
-    SCreature* spawned = by->mZone->SpawnRandom(&box->mPos, 9);
-    box->mZone->Touch();
-    who = by->mId;
-    id = box->mId;
+static inline void SendSpawned(u16 id, u16 who, s8 spawned) {
     if (BeginHostMsg(0x273)) {
         HostWriteU16(id);
         HostWriteU16(who);
-        HostWriteS8(spawned != 0);
+        HostWriteS8(spawned);
         EndHostMsg();
     }
+}
+
+// Spawns a creature near it for the opener (0x273).
+extern "C" u8 AbioBoxSpawn(SAbioBox* box, SCreature* by) {
+    SCreature* spawned = by->mZone->SpawnRandom(&box->mPos, 9);
+    box->mZone->Touch();
+    SendSpawned(box->Base()->GetId(), by->Base()->GetId(), spawned != 0);
     box->OnSpawn(by, spawned);
     return 1;
 }
 
-// Adds to the opener's score (0x274).
-extern "C" void AbioBoxAddScore(SAbioBox* box, SAccountPlayer* by, u16 score) {
-    by->SetScore(by->m5C0 + score, by->m5C4);
-    box->mZone->Touch();
-    u16 who = by->mId;
-    u16 id = box->mId;
+static inline void SendScore(u16 id, u16 who, u16 score) {
     if (BeginHostMsg(0x274)) {
         HostWriteU16(id);
         HostWriteU16(who);
         HostWriteU16(score);
         EndHostMsg();
     }
+}
+
+// Adds to the opener's score (0x274).
+extern "C" void AbioBoxAddScore(SAbioBox* box, SAccountPlayer* by, u16 score) {
+    by->SetScore(by->m5C0 + score, by->m5C4);
+    box->mZone->Touch();
+    SendScore(box->Base()->GetId(), by->Base()->GetId(), score);
     box->OnScore(by, score);
 }
 
