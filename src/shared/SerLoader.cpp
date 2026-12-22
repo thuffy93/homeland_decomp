@@ -25,6 +25,16 @@
 // four pts[] edge points one at a time (= or +=) doesn't move the prologue.
 // IsBlocked's prologue: a/b copies by constructor, by assignment or by
 // fields and every order of the five opening locals score the same or lower.
+// 2026-12-22: the original's early loads through the field pointer (before
+// the lr save or the argument copies) come from a const CameraField*:
+// FieldGround is exact that way. RouteAtSpot, RouteCrossesMarker and
+// RouteRandomPoint are exact, and RouteNextGate gains (98.4 -> 99.65), with
+// const CameraField* in the route queries, but those names are mangled and
+// called from other units, so that waits on a symbols.txt change. No gain:
+// const on RouteLink, RouteNextStep or FieldBlocked's field; IsBlocked as a
+// const method drops (95.5 -> 95.1). FieldInTriangles: loading tri[0..2]
+// in order (a, b, c, with or without a tri pointer) gives the original's
+// load order but scores 98.2; indexing verts[tri[k]] directly 79.
 // Tried 2026-12-14, no gain:
 // - RouteAtSpot and RouteCrossesMarker: the original loads the field's array
 //   pointer before saving lr (RouteInArea, exact, doesn't). Pointer locals,
