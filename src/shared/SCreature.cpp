@@ -59,6 +59,19 @@ static const u32 sCreatureRodata[124] = {
 
 extern CellArray gNetObjects; // the net objects (creatures and items)
 
+// What the message senders below (Send...) are given. Every sender is an
+// inline that takes the message's fields in message order, and the caller
+// passes them through getters that return by value: only that shape gives both
+// modules' load order from one source (with plain locals, alone needed the ID
+// read last and the server first). The getters are probably Creature's, like
+// GetId (placeholder names).
+static inline Vec2 PosOf(const SCreature* c) { return c->mPos; }
+static inline Angle FacingOf(const SCreature* c) { return *(const Angle*)&c->mFacing; }
+static inline s16 HpOf(const SCreature* c) { return c->mHp; }
+static inline s16 PowerOf(const SCreature* c) { return c->mPower; }
+static inline s8 RankOf(const SCreature* c) { return c->mSkill20; }
+static inline u32 ExpOf(const SCreature* c) { return c->mExp; }
+
 class StateSCreatureAttack : public StateSCreatureDoAction {
 public:
     StateSCreatureAttack(SCreature* owner, u16 target);
@@ -933,8 +946,28 @@ SCreature* SCreature::LinkRoot() {
     return c;
 }
 
+static inline void SendHands(u16 id, const Angle& facing, const Vec2& pos, u16 otherId, const Angle& otherFacing, const Vec2& otherPos, s8 speed) {
+    if (BeginHostMsg(0x1D6)) {
+        HostWriteU16(id);
+        HostWriteFloat(facing.value);
+        HostWriteFloat(pos.x);
+        HostWriteFloat(pos.y);
+        HostWriteU16(otherId);
+        HostWriteFloat(otherFacing.value);
+        HostWriteFloat(otherPos.x);
+        HostWriteFloat(otherPos.y);
+        HostWriteS8(speed);
+        EndHostMsg();
+    }
+}
+
+static inline void SwitchWatchers(SCreatureList& list, SPlayer* from, SPlayer* to) {
+    for (int i = 0; i < list.mCount; i++) {
+        CreatureCallC7BAC(list[i]->Base())->SwitchTarget(from, to);
+    }
+}
+
 #pragma push
-#pragma optimize_for_size off
 void SCreature::ConnectHands(SCreature* other, f32 a, int b, int c) {
     if (V78()) {
         HANG();
@@ -950,9 +983,7 @@ void SCreature::ConnectHands(SCreature* other, f32 a, int b, int c) {
         if (p->V70()) {
             SPlayer* first = ToPlayer(ResolveFirst(this));
             SCreatureList watchers = p->GetWatchers(2);
-            for (int i = 0; i < watchers.mCount; i++) {
-                CreatureCallC7BAC(watchers[i]->Base())->SwitchTarget(p, first);
-            }
+            SwitchWatchers(watchers, p, first);
         }
     }
     f32 turn = NormalizeAngle(2.3561945f);
@@ -971,26 +1002,7 @@ void SCreature::ConnectHands(SCreature* other, f32 a, int b, int c) {
     other->VB0(0, this);
     if (!(u8)b) {
         mZone->Touch();
-        Angle otherFacing = *(Angle*)&other->mFacing;
-        Angle myFacing = *(Angle*)&mFacing;
-        f32 ox = other->mPos.x;
-        f32 oy = other->mPos.y;
-        u16 oid = other->Base()->GetId();
-        f32 x = mPos.x;
-        f32 y = mPos.y;
-        u16 id = mId;
-        if (BeginHostMsg(0x1D6)) {
-            HostWriteU16(id);
-            HostWriteFloat(myFacing.value);
-            HostWriteFloat(x);
-            HostWriteFloat(y);
-            HostWriteU16(oid);
-            HostWriteFloat(otherFacing.value);
-            HostWriteFloat(ox);
-            HostWriteFloat(oy);
-            HostWriteS8(a);
-            EndHostMsg();
-        }
+        SendHands(Base()->GetId(), FacingOf(this), PosOf(this), other->Base()->GetId(), FacingOf(other), PosOf(other), a);
         if (mType & 0x10) {
             PlayerStop(ToPlayer(this), 0);
         }
@@ -1072,7 +1084,7 @@ struct AngleSlot {
     f32 value;
 };
 
-static inline void SendFacings(u32 k, AngleSlot* f) {
+static inline void SendFacings(AngleSlot* f, u32 k) {
     while (k--) {
         HostWriteFloat(f->value);
         f++;
@@ -1152,7 +1164,7 @@ void SCreature::StopSpell(u8 cause) {
             HostWriteU16(id);
             HostWriteU8(cause);
             HostWriteSize(n);
-            SendFacings(n, facing);
+            SendFacings(facing, n);
             EndHostMsg();
         }
         for (int i = 0; i < n; i++) {
@@ -1319,16 +1331,7 @@ u8 SCreature::FindHandsPos(Vec2* mine, Vec2* theirs, SCreature* other, int side)
 }
 
 // The 0x1DB message: the creature's m3E value and flag.
-static inline void SendM3E(SCreature* c) {
-#ifdef MODULE_SERVER
-    u16 id = c->mId;
-    s8 bit = c->unk21 & 1;
-    u16 v = c->m3EU;
-#else
-    s8 bit = c->unk21 & 1;
-    u16 v = c->m3EU;
-    u16 id = c->mId;
-#endif
+static inline void SendM3E(u16 id, u16 v, s8 bit) {
     if (BeginHostMsg(0x1DB)) {
         HostWriteU16(id);
         HostWriteU16(v);
@@ -1348,7 +1351,7 @@ void SCreature::SetM3E(u16 value, u8 flag) {
         *(s8*)&unk21 &= ~1;
     }
     mZone->Touch();
-    SendM3E(this);
+    SendM3E(Base()->GetId(), m3EU, unk21 & 1);
 }
 
 void SCreature::TellLeader(int a) {
@@ -1359,22 +1362,31 @@ void SCreature::TellLeader(int a) {
     }
 }
 
+static inline void SendRank(u16 id, s8 rank, s16 hp, s16 power, s8 cause) {
+    if (BeginHostMsg(0x1DC)) {
+        HostWriteU16(id);
+        HostWriteS8(rank);
+        HostWriteS16(hp);
+        HostWriteS16(power);
+        HostWriteS8(cause);
+        EndHostMsg();
+    }
+}
+
 // Gives the players of the chain their rank (the leader the highest; a
 // player that is out ranks 0) and tells the clients (placeholder).
-// NONMATCHING: the alone and server copies answer local changes in opposite
-// directions (dropping the `first` local: server 94->97%, alone 96->95%), so
-// the two were probably built from slightly different source. Lead: an
-// identity wrapper around `ResolveFirst(this)` (tricks.py wrap_call) gives
-// alone 96.2->97.2%, server 94.2->96.4%, so the result may pass through an
-// inline the file does not have yet.
+// NONMATCHING (alone 98.7%, server 96.2%): only the start differs. Lead: a
+// file-local inline that just returns ResolveFirst(c), called for `first`,
+// makes alone exact and server 98.5% (server keeps no copy of `first`), so the
+// result probably passes through an inline the file does not have yet.
+// Dropping the `first` local helps server (98.1%) and hurts alone (96.3%).
 void SCreature::SpreadRank(int cause) {
     SCreature* first = ResolveFirst(this);
     int last = CountActiveChain() - 1;
-    SCreature* c = first;
     s8 arg = cause;
-    for (; c; c = c->GetLinked(1)) {
+    for (SCreature* c = first; c; c = c->GetLinked(1)) {
         if (c->mType & 0x10) {
-            int old = c->mSkill20;
+            int old = RankOf(c);
             s8 rank = last;
             if (c->mActive49) {
                 rank = 0;
@@ -1387,18 +1399,7 @@ void SCreature::SpreadRank(int cause) {
                 c->SetHp(hp);
                 c->Base()->SetPower(power);
                 c->mZone->Touch();
-                s8 r = c->mSkill20;
-                s16 p = c->mPower;
-                s16 h = c->mHp;
-                u16 id = c->mId;
-                if (BeginHostMsg(0x1DC)) {
-                    HostWriteU16(id);
-                    HostWriteS8(r);
-                    HostWriteS16(h);
-                    HostWriteS16(p);
-                    HostWriteS8(arg);
-                    EndHostMsg();
-                }
+                SendRank(c->Base()->GetId(), RankOf(c), HpOf(c), PowerOf(c), arg);
             }
         }
     }
@@ -1428,16 +1429,13 @@ u8 SCreature::IsFriendOf(Creature* other_) {
 
 // The HP and power a creature keeps when its rank changes from `from` to
 // `to`, in proportion to the maximums (placeholder).
-// NONMATCHING (99.6%): the original passes the saved rank back to SetRank
-// without the extsb ours adds; an s8 local drops the extsb at the load as
-// well (91%), and s16/int/long, a cast at the call or dropping either pragma
-// do not help.
+// NONMATCHING (99.9%): the rounded new HP lands in r30 instead of r26 (three
+// instructions). Separate locals per value, ternaries and a declaration of
+// newHp or v at the top do not change it.
 #pragma push
 #pragma optimization_level 2
-#pragma push
-#pragma opt_propagation off
 void RescaleStats(s16* hp, s16* power, SCreature* c, s8 from, s8 to) {
-    int rank = c->mSkill20;
+    s8 rank = RankOf(c);
     c->SetRank(from);
     int v = c->mHp;
     f32 hpRate = (s16)v / (f32)(s16)c->Base()->GetMaxHp();
@@ -1460,7 +1458,6 @@ void RescaleStats(s16* hp, s16* power, SCreature* c, s8 from, s8 to) {
     *hp = newHp;
     *power = v;
 }
-#pragma pop
 #pragma pop
 
 #pragma push
@@ -2213,33 +2210,21 @@ void EndTechnique(SCreature* creature) {
     }
 }
 
+static inline void SendFailure(u16 id, u8 a, s8 b) {
+    if (BeginHostMsg(0x1C1)) {
+        HostWriteU16(id);
+        HostWriteU8(a);
+        HostWriteS8(b);
+        EndHostMsg();
+    }
+}
+
 int SCreature::ReportFailure(PhenomenonResult* result) {
     switch (result->mSuccess) {
     case 1: case 2: case 3: case 4: case 5: case 6: case 7:
         if (mType & 0x10) {
-#ifdef MODULE_SERVER
-            u8 a;
-            s8 b;
-            u16 id;
             HostSendEscaped(WorldKeyB(this));
-            b = result->mBytes[1];
-            id = mId;
-            a = result->mSuccess;
-#else
-            u16 id;
-            u8 a;
-            s8 b;
-            HostSendEscaped(WorldKeyB(this));
-            b = result->mBytes[1];
-            a = result->mSuccess;
-            id = mId;
-#endif
-            if (BeginHostMsg(0x1C1)) {
-                HostWriteU16(id);
-                HostWriteU8(a);
-                HostWriteS8(b);
-                EndHostMsg();
-            }
+            SendFailure(Base()->GetId(), result->mSuccess, result->mBytes[1]);
         }
         return 1;
     }
@@ -2493,29 +2478,23 @@ void SCreature::SetFlags21x10(int a) {
     }
 }
 
+static inline void SendPlaced(u16 id, const Vec2& pos, const Angle& facing) {
+    if (BeginHostMsg(0x188)) {
+        HostWriteU16(id);
+        HostWriteU8(0);
+        HostWriteFloat(pos.x);
+        HostWriteFloat(pos.y);
+        HostWriteFloat(facing.value);
+        EndHostMsg();
+    }
+}
+
 void SCreature::StartAction() {
     if (mActionPending) {
         mActionPending = 0;
         if (mNoWarp <= 0) {
             mZone->Touch();
-            Angle facing = *(Angle*)&mFacing;
-#ifdef MODULE_SERVER
-            u16 id = mId;
-            f32 x = mPos.x;
-            f32 y = mPos.y;
-#else
-            f32 x = mPos.x;
-            f32 y = mPos.y;
-            u16 id = mId;
-#endif
-            if (BeginHostMsg(0x188)) {
-                HostWriteU16(id);
-                HostWriteU8(0);
-                HostWriteFloat(x);
-                HostWriteFloat(y);
-                HostWriteFloat(facing.value);
-                EndHostMsg();
-            }
+            SendPlaced(Base()->GetId(), PosOf(this), FacingOf(this));
         }
     }
 }
@@ -2657,6 +2636,17 @@ static inline s16 RoundS(f32 x) {
     return x >= 0.0f ? FloorF(0.5f + x) : CeilF(x - 0.5f);
 }
 
+static inline void SendGround(u16 id, s16 hp, s16 damage, u8 ground, u8 shown) {
+    if (BeginHostMsg(0x1CB)) {
+        HostWriteU16(id);
+        HostWriteS16(hp);
+        HostWriteS16(damage);
+        HostWriteU8(ground);
+        HostWriteU8(shown);
+        EndHostMsg();
+    }
+}
+
 void SCreature::HurtByGround() {
     if (!(mType & 0x10)) {
         return;
@@ -2702,26 +2692,7 @@ void SCreature::HurtByGround() {
         u8 out;
         Damage(0, damage, 0, &out, 1);
         mZone->Touch();
-        u8 shown;
-        s16 hp;
-#ifdef MODULE_SERVER
-        u16 id;
-        hp = mHp;
-        id = mId;
-        shown = out;
-#else
-        hp = mHp;
-        shown = out;
-        u16 id = mId;
-#endif
-        if (BeginHostMsg(0x1CB)) {
-            HostWriteU16(id);
-            HostWriteS16(hp);
-            HostWriteS16(damage);
-            HostWriteU8(ground);
-            HostWriteU8(shown);
-            EndHostMsg();
-        }
+        SendGround(Base()->GetId(), HpOf(this), damage, ground, out);
     }
 }
 
@@ -2736,24 +2707,7 @@ void SCreature::SendPlace(f32* angle) {
         mFacing = *angle;
     }
     mZone->Touch();
-    Angle facing = *(Angle*)&mFacing;
-#ifdef MODULE_SERVER
-    u16 id = mId;
-    f32 x = mPos.x;
-    f32 y = mPos.y;
-#else
-    f32 x = mPos.x;
-    f32 y = mPos.y;
-    u16 id = mId;
-#endif
-    if (BeginHostMsg(0x188)) {
-        HostWriteU16(id);
-        HostWriteU8(0);
-        HostWriteFloat(x);
-        HostWriteFloat(y);
-        HostWriteFloat(facing.value);
-        EndHostMsg();
-    }
+    SendPlaced(Base()->GetId(), PosOf(this), FacingOf(this));
 }
 
 void SCreature::SetFacing(f32* angle) {
@@ -2928,19 +2882,7 @@ static inline void PlaceAt(SCreature* c, Vec2* spot) {
         ((u8*)c->mMove)[0x22] = 1;
     }
     c->mZone->Touch();
-    Angle facing = *(Angle*)&c->mFacing;
-    f32 y;
-    f32 x = c->mPos.x;
-    y = c->mPos.y;
-    u16 id = c->Base()->GetId();
-    if (BeginHostMsg(0x188)) {
-        HostWriteU16(id);
-        HostWriteU8(0);
-        HostWriteFloat(x);
-        HostWriteFloat(y);
-        HostWriteFloat(facing.value);
-        EndHostMsg();
-    }
+    SendPlaced(c->Base()->GetId(), PosOf(c), FacingOf(c));
 }
 
 // Steps aside for other: to a free spot to the side, or trading places, or
@@ -2996,6 +2938,20 @@ u8 StepAside(SCreature* c, SCreature* other, f32* angle) {
     return 0;
 }
 
+static inline void SendSwap(u16 id, const Vec2& pos, const Angle& facing, u16 otherId, const Vec2& otherPos, const Angle& otherFacing) {
+    if (BeginHostMsg(0x1A4)) {
+        HostWriteU16(id);
+        HostWriteFloat(pos.x);
+        HostWriteFloat(pos.y);
+        HostWriteFloat(facing.value);
+        HostWriteU16(otherId);
+        HostWriteFloat(otherPos.x);
+        HostWriteFloat(otherPos.y);
+        HostWriteFloat(otherFacing.value);
+        EndHostMsg();
+    }
+}
+
 // Two creatures trade places, the bigger one first; the clients are told
 // (placeholder).
 u8 SwapPlaces(SCreature* a, SCreature* b) {
@@ -3036,25 +2992,7 @@ u8 SwapPlaces(SCreature* a, SCreature* b) {
                 small->mFacing = back.value;
             }
             big->mZone->Touch();
-            Angle smallFacing = *(Angle*)&small->mFacing;
-            Angle bigFacing = *(Angle*)&big->mFacing;
-            f32 sx = small->mPos.x;
-            f32 sy = small->mPos.y;
-            u16 sid = small->Base()->GetId();
-            f32 bx = big->mPos.x;
-            f32 by = big->mPos.y;
-            u16 bid = big->Base()->GetId();
-            if (BeginHostMsg(0x1A4)) {
-                HostWriteU16(bid);
-                HostWriteFloat(bx);
-                HostWriteFloat(by);
-                HostWriteFloat(bigFacing.value);
-                HostWriteU16(sid);
-                HostWriteFloat(sx);
-                HostWriteFloat(sy);
-                HostWriteFloat(smallFacing.value);
-                EndHostMsg();
-            }
+            SendSwap(big->Base()->GetId(), PosOf(big), FacingOf(big), small->Base()->GetId(), PosOf(small), FacingOf(small));
             return 1;
         }
     }
@@ -3112,6 +3050,18 @@ struct SpotState {
     /* 0x15 */ s8 mOtherSide;
 };
 
+static inline void SendTurnTo(u16 id, const Vec2& pos, const Angle& facing) {
+    if (BeginHostMsg(0x18C)) {
+        HostWriteU16(id);
+        HostWriteFloat(pos.x);
+        HostWriteFloat(pos.y);
+        HostWriteFloat(facing.value);
+        HostWriteFloat(2.0f);
+        HostWriteS8(1);
+        EndHostMsg();
+    }
+}
+
 // Steps aside to a free spot near it (a region it may not stand in).
 void SCreature::TurnTo(u16 region) {
     SpotSearch search;
@@ -3133,26 +3083,7 @@ void SCreature::TurnTo(u16 region) {
         FacePoint(this, &st.mPos);
         mPos = st.mPos;
         mZone->Touch();
-#ifdef MODULE_SERVER
-        u16 id = mId;
-        Angle facing = *(Angle*)&mFacing;
-        f32 x = mPos.x;
-        f32 y = mPos.y;
-#else
-        Angle facing = *(Angle*)&mFacing;
-        f32 x = mPos.x;
-        f32 y = mPos.y;
-        u16 id = mId;
-#endif
-        if (BeginHostMsg(0x18C)) {
-            HostWriteU16(id);
-            HostWriteFloat(x);
-            HostWriteFloat(y);
-            HostWriteFloat(facing.value);
-            HostWriteFloat(2.0f);
-            HostWriteS8(1);
-            EndHostMsg();
-        }
+        SendTurnTo(Base()->GetId(), PosOf(this), FacingOf(this));
         SlideMoved(this);
     }
 }
@@ -3160,6 +3091,16 @@ void SCreature::TurnTo(u16 region) {
 void SCreature::SetHeadingTo(int a) {
     SetHeading(EntryPos(a), (int)&mFacing);
     m114 = a;
+}
+
+static inline void SendHeading(u16 id, const Vec2& pos, const Angle& angle) {
+    if (BeginHostMsg(0x1A3)) {
+        HostWriteU16(id);
+        HostWriteFloat(pos.x);
+        HostWriteFloat(pos.y);
+        HostWriteFloat(angle.value);
+        EndHostMsg();
+    }
 }
 
 // Places the creature at pos facing *(f32*)facing and tells the clients.
@@ -3172,23 +3113,7 @@ void SCreature::SetHeading(const Vec2* pos, int facing) {
         mFacing = *(f32*)facing;
     }
     mZone->Touch();
-    Angle angle = *(Angle*)&mFacing;
-#ifdef MODULE_SERVER
-    u16 id = mId;
-    f32 x = mPos.x;
-    f32 y = mPos.y;
-#else
-    f32 x = mPos.x;
-    f32 y = mPos.y;
-    u16 id = mId;
-#endif
-    if (BeginHostMsg(0x1A3)) {
-        HostWriteU16(id);
-        HostWriteFloat(x);
-        HostWriteFloat(y);
-        HostWriteFloat(angle.value);
-        EndHostMsg();
-    }
+    SendHeading(Base()->GetId(), PosOf(this), FacingOf(this));
 }
 
 void SCreature::PlaceAt(const Vec2* pos, int a) {
@@ -3197,6 +3122,18 @@ void SCreature::PlaceAt(const Vec2* pos, int a) {
     FindPlace(&found, (struct Camera*)mZone, pos, (struct PlaceObject*)this, 1);
     p = found;
     SetHeading(&p, a);
+}
+
+static inline void SendMove(u16 id, const Vec2& pos, f32 speed, s16 motion, u8 face) {
+    if (BeginHostMsg(0x1E8)) {
+        HostWriteU16(id);
+        HostWriteFloat(pos.x);
+        HostWriteFloat(pos.y);
+        HostWriteFloat(speed);
+        HostWriteS16(motion);
+        HostWriteS8(face);
+        EndHostMsg();
+    }
 }
 
 // Moves the creature to a point at once (placeholder name).
@@ -3208,24 +3145,7 @@ void SCreature::MoveTo(const Vec2* pos, s16 motion, u8 face, f32 speed) {
     mPos = *pos;
     ResetTrail();
     mZone->Touch();
-#ifdef MODULE_SERVER
-    u16 id = mId;
-    f32 px = pos->x;
-    f32 py = pos->y;
-#else
-    f32 px = pos->x;
-    f32 py = pos->y;
-    u16 id = mId;
-#endif
-    if (BeginHostMsg(0x1E8)) {
-        HostWriteU16(id);
-        HostWriteFloat(px);
-        HostWriteFloat(py);
-        HostWriteFloat(speed);
-        HostWriteS16(motion);
-        HostWriteS8(face);
-        EndHostMsg();
-    }
+    SendMove(Base()->GetId(), Vec2(*pos), speed, motion, face);
 }
 
 void SCreature::SetDisplace(int frames, u8 on, int mode, f32 x, f32 y, f32 z) {
@@ -3268,22 +3188,19 @@ void SCreature::SetDisplace(int frames, u8 on, int mode, f32 x, f32 y, f32 z) {
     }
 }
 
+static inline void SendM30(u16 id, f32 v) {
+    if (BeginHostMsg(0x199)) {
+        HostWriteU16(id);
+        HostWriteFloat(v);
+        EndHostMsg();
+    }
+}
+
 void SCreature::SetM30(f32 value) {
     if (value != 0.0f) {
         m30 = value;
         mZone->Touch();
-#ifdef MODULE_SERVER
-        u16 id = mId;
-        f32 v = m30;
-#else
-        f32 v = m30;
-        u16 id = mId;
-#endif
-        if (BeginHostMsg(0x199)) {
-            HostWriteU16(id);
-            HostWriteFloat(v);
-            EndHostMsg();
-        }
+        SendM30(Base()->GetId(), m30);
     }
 }
 
@@ -3373,6 +3290,17 @@ void SCreature::AddExp(int exp) {
     }
 }
 
+static inline void SendExp(u16 id, u8 kind, int text, u32 size, u8* data) {
+    if (BeginHostMsg(0x1F5)) {
+        HostWriteU16(id);
+        HostWriteU8(kind);
+        HostWriteU32(text);
+        HostWriteSize(size);
+        HostWriteData(data, size);
+        EndHostMsg();
+    }
+}
+
 // Experience with a cause the clients show (placeholder).
 void SCreature::AddExpInfo(int amount, ExpInfo* info) {
     if (mHp > 0) {
@@ -3384,19 +3312,7 @@ void SCreature::AddExpInfo(int amount, ExpInfo* info) {
         TechniqueMsg msg;
         msg.Add(&res);
         mZone->Touch();
-        u32 size = msg.mWriter.Size();
-        u16 id = mId;
-        int text = info->mText;
-        u8 kind = info->mKind;
-        u8* data = msg.mWriter.Begin();
-        if (BeginHostMsg(0x1F5)) {
-            HostWriteU16(id);
-            HostWriteU8(kind);
-            HostWriteU32(text);
-            HostWriteSize(size);
-            HostWriteData(data, size);
-            EndHostMsg();
-        }
+        SendExp(Base()->GetId(), info->mKind, info->mText, msg.mWriter.Size(), msg.mWriter.Begin());
     }
 }
 
@@ -3421,6 +3337,16 @@ static inline u8 MaxU8(u8 a, u8 b) {
     return a <= b ? b : a;
 }
 
+static inline void SendLevel(u16 id, u32 exp, s16 hp, s16 power) {
+    if (BeginHostMsg(0x19C)) {
+        HostWriteU16(id);
+        HostWriteSize(exp);
+        HostWriteS16(hp);
+        HostWriteS16(power);
+        EndHostMsg();
+    }
+}
+
 // Sets the level (1-50) by giving the experience it needs (placeholder).
 void SCreature::SetLevel(u8 level, u8 quiet) {
     u8 l = MaxU8(MinU8(level, 50), 1);
@@ -3434,22 +3360,7 @@ void SCreature::SetLevel(u8 level, u8 quiet) {
     }
     AddExp(need - mExp);
     mZone->Touch();
-    s16 power = mPower;
-    s16 hp = mHp;
-#ifdef MODULE_SERVER
-    u16 id = mId;
-    int exp = mExp;
-#else
-    int exp = mExp;
-    u16 id = mId;
-#endif
-    if (BeginHostMsg(0x19C)) {
-        HostWriteU16(id);
-        HostWriteSize(exp);
-        HostWriteS16(hp);
-        HostWriteS16(power);
-        EndHostMsg();
-    }
+    SendLevel(Base()->GetId(), ExpOf(this), HpOf(this), PowerOf(this));
 }
 
 void SCreature::SetBase14(int a) {
@@ -3655,13 +3566,9 @@ u8 SCreature::V68(int model) {
     return HasModel(GetWatchers(1), model);
 }
 
-#pragma push
-#pragma optimization_level 2
 int AgilityDelay(SCreature* creature) {
-    u8 agility = creature->Base()->GetAgility();
-    return (int)(22.0f * ((f32)(255 - agility) / 255.0f));
+    return 22.0f * ((255 - (u8)creature->Base()->GetAgility()) / 255.0f);
 }
-#pragma pop
 
 u8 SCreature::SlotElapsed(int i, int extra) {
     if (m3FC[i] != 0) {
@@ -3918,21 +3825,20 @@ void SCreature::CancelEvent() {
     }
 }
 
+static inline void SendRun1(u16 id, u32 size, const char* text) {
+    if (BeginHostMsg(0x1A7)) {
+        HostWriteU16(id);
+        HostWriteSize(size);
+        HostWriteData((void*)text, size);
+        EndHostMsg();
+    }
+}
+
 void SCreature::Run1(s8* p) {
     if (mEventLink.mScript == 0) {
-        u16 id;
-        u32 size;
-        const char* text;
-        text = mParams.SealText((const char*)((u32)p));
+        const char* text = mParams.SealText((const char*)p);
         mZone->Touch();
-        size = strlen(text) + 1;
-        id = mId;
-        if (BeginHostMsg(0x1A7)) {
-            HostWriteU16(id);
-            HostWriteSize(size);
-            HostWriteData((void*)text, size);
-            EndHostMsg();
-        }
+        SendRun1(Base()->GetId(), strlen(text) + 1, text);
 #ifdef MODULE_SERVER
         gActingList.CreatureCall0((int)text, (s16)strlen(text), Base()->GetId());
 #endif
@@ -3950,21 +3856,20 @@ void SCreature::StartTalk(s8* p, int arg) {
     }
 }
 
+static inline void SendSay(u16 id, u32 size, const char* text) {
+    if (BeginHostMsg(0x1AA)) {
+        HostWriteU16(id);
+        HostWriteSize(size);
+        HostWriteData((void*)text, size);
+        EndHostMsg();
+    }
+}
+
 void SCreature::SayB0F10(s8* p) {
     if (mEventLink.mScript == 0) {
-        u16 id;
-        u32 size;
-        const char* text;
-        text = mParams.SealText((const char*)((u32)p));
+        const char* text = mParams.SealText((const char*)p);
         mZone->Touch();
-        size = strlen(text) + 1;
-        id = mId;
-        if (BeginHostMsg(0x1AA)) {
-            HostWriteU16(id);
-            HostWriteSize(size);
-            HostWriteData((void*)text, size);
-            EndHostMsg();
-        }
+        SendSay(Base()->GetId(), strlen(text) + 1, text);
 #ifdef MODULE_SERVER
         gActingList.CreatureCall2(mId);
         gActingList.CreatureCall0((int)text, (s16)strlen(text), Base()->GetId());
@@ -4014,23 +3919,18 @@ void SCreature::PlayerName(char* out) {
 #endif
 }
 
-void SCreature::Run2(s8* p) {
-#ifdef MODULE_SERVER
-    u32 size;
-    u16 id;
-#else
-    u16 id;
-    u32 size;
-#endif
-    mZone->Touch();
-    size = strlen((const char*)p) + 1;
-    id = mId;
+static inline void SendRun2(u16 id, u32 size, s8* p) {
     if (BeginHostMsg(0x1B0)) {
         HostWriteU16(id);
         HostWriteSize(size);
         HostWriteData(p, size);
         EndHostMsg();
     }
+}
+
+void SCreature::Run2(s8* p) {
+    mZone->Touch();
+    SendRun2(Base()->GetId(), strlen((const char*)p) + 1, p);
 }
 
 extern s8* const gTextAskBusy;  // alone 0x5EE08 (unk_115184.cpp; placeholder)
@@ -4206,6 +4106,23 @@ void SCreature::EventOpenQueue() {
     CreatureEvent(this)->OpenQueue();
 }
 
+static inline void SendEventBind(u16 playerId, u16 id, s8 a) {
+    if (BeginHostMsg(0x240)) {
+        HostWriteU16(playerId);
+        HostWriteU16(id);
+        HostWriteS8(a);
+        EndHostMsg();
+    }
+}
+
+static inline void SendGiftEvent(u16 id, s8 a) {
+    if (BeginHostMsg(0x1DD)) {
+        HostWriteU16(id);
+        HostWriteS8(a);
+        EndHostMsg();
+    }
+}
+
 // Runs a script as an event of this creature and of player.
 void SCreature::BindEvent(void* thread, SCreature* player) {
     if (!V144(thread, 10)) {
@@ -4216,21 +4133,7 @@ void SCreature::BindEvent(void* thread, SCreature* player) {
     }
     CreatureEvent(this)->SetPlayer((SAccountPlayer*)player);
     HostSendEscaped((SPlayer*)player);
-#ifdef MODULE_SERVER
-    u16 id = mId;
-    u16 playerId = player->mId;
-#else
-    u16 playerId;
-    u16 id;
-    id = mId;
-    playerId = player->mId;
-#endif
-    if (BeginHostMsg(0x240)) {
-        HostWriteU16(playerId);
-        HostWriteU16(id);
-        HostWriteS8(0);
-        EndHostMsg();
-    }
+    SendEventBind(player->Base()->GetId(), Base()->GetId(), 0);
 }
 
 // The same for a gift (obj) from player (placeholder name).
@@ -4243,30 +4146,9 @@ void SCreature::BindGiftEvent(void* thread, SCreature* player, u16 obj, int arg)
     }
     CreatureEvent(this)->SetPlayer((SAccountPlayer*)player);
     HostSendEscaped((SPlayer*)player);
-#ifdef MODULE_SERVER
-    u16 id = mId;
-    u16 playerId = player->mId;
-    u16 pid;
-#else
-    u16 pid;
-    u16 playerId;
-    u16 id;
-    id = mId;
-    playerId = player->mId;
-#endif
-    if (BeginHostMsg(0x240)) {
-        HostWriteU16(playerId);
-        HostWriteU16(id);
-        HostWriteS8(0);
-        EndHostMsg();
-    }
+    SendEventBind(player->Base()->GetId(), Base()->GetId(), 0);
     player->mZone->Touch();
-    pid = player->mId;
-    if (BeginHostMsg(0x1DD)) {
-        HostWriteU16(pid);
-        HostWriteS8(1);
-        EndHostMsg();
-    }
+    SendGiftEvent(player->Base()->GetId(), 1);
 }
 
 void SCreature::EventSetPlayer(int unused, SCreature* player) {
@@ -4507,14 +4389,7 @@ void SCreature::OnOutGenConnectHands(const CreatureMsg* msg) {
 }
 
 // The emote message (0x1E0).
-static inline void SendEmote(SCreature* c, const CreatureMsg* msg, s16 time) {
-#ifdef MODULE_SERVER
-    u16 id = c->mId;
-    s8 kind = *(const s8*)&msg->mArg;
-#else
-    s8 kind = *(const s8*)&msg->mArg;
-    u16 id = c->mId;
-#endif
+static inline void SendEmote(u16 id, s8 kind, s16 time) {
     if (BeginHostMsg(0x1E0)) {
         HostWriteU16(id);
         HostWriteS8(kind);
@@ -4544,27 +4419,22 @@ void SCreature::PsEmote(const CreatureMsg* msg) {
         break;
     }
     mZone->Touch();
-    SendEmote(this, msg, time);
+    SendEmote(Base()->GetId(), *(const s8*)&msg->mArg, time);
+}
+
+static inline void SendHp(u16 id, s16 hp) {
+    if (BeginHostMsg(0x1F9)) {
+        HostWriteU16(id);
+        HostWriteS16(hp);
+        EndHostMsg();
+    }
 }
 
 void SCreature::PsSetHp(const CreatureMsg* msg) {
     if (mHp > 0) {
         SetHp(msg->mArg);
         mZone->Touch();
-#ifdef MODULE_SERVER
-        s16 hp;
-        u16 id;
-#else
-        u16 id;
-        s16 hp;
-#endif
-        hp = mHp;
-        id = mId;
-        if (BeginHostMsg(0x1F9)) {
-            HostWriteU16(id);
-            HostWriteS16(hp);
-            EndHostMsg();
-        }
+        SendHp(Base()->GetId(), HpOf(this));
     }
 }
 
@@ -4580,6 +4450,14 @@ void SCreature::KillByClient(const CreatureMsg* msg) {
     }
 }
 
+static inline void SendFlag22x4(u16 id, s8 on) {
+    if (BeginHostMsg(0x194)) {
+        HostWriteU16(id);
+        HostWriteS8(on);
+        EndHostMsg();
+    }
+}
+
 void SCreature::PsSetFlag22x4(const CreatureMsg* msg) {
     if (*(const s8*)&msg->mArg) {
         mFlags22 |= 4;
@@ -4587,20 +4465,7 @@ void SCreature::PsSetFlag22x4(const CreatureMsg* msg) {
         mFlags22 &= ~4;
     }
     mZone->Touch();
-#ifdef MODULE_SERVER
-    s8 on;
-    u16 id;
-#else
-    u16 id;
-    s8 on;
-#endif
-    on = *(const s8*)&msg->mArg;
-    id = mId;
-    if (BeginHostMsg(0x194)) {
-        HostWriteU16(id);
-        HostWriteS8(on);
-        EndHostMsg();
-    }
+    SendFlag22x4(Base()->GetId(), *(const s8*)&msg->mArg);
 }
 
 void SCreature::SetScriptClass(const CreatureMsg* msg) {
