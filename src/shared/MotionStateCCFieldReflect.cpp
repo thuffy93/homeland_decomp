@@ -2,8 +2,10 @@
 // field turns an attack back. It runs beside the motion states
 // (creature+0x3B0) from a per-creature pool; at the reflect frame the
 // field shows and, by field kind, a message, effect and sound play.
-// NONMATCHING: Start (94%): register allocation differs (the original keeps
-// the parameters in r22-r26 below all the locals).
+// NONMATCHING: Start (98.76%): only register allocation is left. The original
+// keeps every parameter in r22-r26, below all the locals; ours puts owner in
+// r31. Without opt_propagation off it drops to 94.6. Tried: 21 sets and orders
+// of hoisted locals, with target as a local or nested in the Delay call.
 #include "game/StateCC.h"
 #include "game/Effect.h"
 #include "game/main/CellArray.h"
@@ -143,22 +145,17 @@ void MotionStateCCFieldReflect::Update(CCreature* owner) {
 #pragma opt_propagation off
 void MotionStateCCFieldReflect::Start(CCreature* owner, int technique, CCreature* caster, s8 show,
                                       ActionTargetList* targets) {
-    int kind;
     s16 hit;
-    ActionTarget* t;
-    int frame;
-    int i;
+    int kind;
     kind = ((CreatureStatus*)owner->GetStatus())->mFieldKind;
-    frame = HitFrame(owner, caster, technique);
+    int frame = HitFrame(owner, caster, technique);
     ActionParam param = sParam;
     param.b = technique;
     hit = frame;
-    for (i = 0; i < targets->mCount; i++) {
-        t = &(*targets)[i];
-        CCreature* target = FindCreature(t->mId);
-        s16 delay = Delay(owner, target);
-        (*targets)[i];
-        t->Apply(owner, (s16)(hit + delay), &param);
+    for (int i = 0; i < targets->mCount; i++) {
+        CCreature* target = FindCreature((*targets)[i].mId);
+        s16 at = hit + (s16)Delay(owner, target);
+        (*targets)[i].Apply(owner, at, &param);
     }
     if (show) {
         owner->ShowFieldReflect(kind, frame);
