@@ -5,32 +5,14 @@
 // the cell's exit in the direction it comes from (0x212, 0x213). Also the
 // weak copies of SCreature's inline virtuals live here (SCreature.h).
 // Placeholder names.
-// NONMATCHING: what is left.
-// - V90: the original passes m162 to HostWriteS8 unextended from a plain lbz,
-//   so the field is an s8 (a header change; with it and an s8 local, alone
-//   99.5%, server 96.4%). An s8 view of the u8 field adds an extsb instead.
-//   The locals are declared first in SAbioBox's order (gives the original's
-//   registers), read in alone's order: alone 99.52 (only that extsb left),
-//   server 96.37. The server reads kind and id right after m44 (id in its
-//   own register): that order gives server 97.23, alone 95.62, and the
-//   server's facing store still lands early. Without the pragma: both drop.
-// - WorldObjectUse13C's 0x277 block: alone loads the id last, the server
-//   first. Id last gives alone 99.9% but drops the server to 97.9%; sending
-//   through an inline does the same.
-// - LetOutOfJail: only the 0x212/0x213 blocks' load order and registers.
-//   Same split: alone reads who's id last (into who's register), the server
-//   both ids early. 35 orders of the seven 0x212 locals tried; facing, wx,
-//   ax, aid, wy, ay, wid gives alone 99.79 but server 97.95; none beats
-//   both of the kept order's (alone 99.31, server 99.01).
-// - The server's weak Creature::GetName and V60 come from SCreature.h.
+// NONMATCHING (server only; every function is exact in alone): the server's
+// weak Creature::GetName and V60 come from SCreature.h.
 #include "types.h"
 #include "game/HostRodata.h"
 #include "game/SCreature.h"
+#include "game/Angle.h"
 #include "game/StateS.h"
 #include "game/HostMsg.h"
-
-#ifdef MODULE_ALONE
-#endif
 
 extern "C" {
 void* memcpy(void* dst, const void* src, u32 n);
@@ -64,10 +46,12 @@ struct Jail {
 };
 extern const Jail sJail604CC[22];
 
-// The facing, copied as a word.
-struct Facing {
-    f32 v;
-};
+// What the message senders are given (as in SCreature.cpp): by-value getters
+// give both modules' load order from one source. KindOf returns a reference
+// (as in SSubPlayer.cpp): by value the server's V90 is 99.64. Placeholder names.
+static inline Vec2 PosOf(const SCreature* c) { return c->mPos; }
+static inline Angle FacingOf(const SCreature* c) { return *(const Angle*)&c->mFacing; }
+static inline const u16& KindOf(const SCreature* c) { return c->unk2; }
 
 // The zone's map id.
 static inline int ZoneId(SZone* zone) {
@@ -112,42 +96,16 @@ void SAbio::V94() {
 template <>
 void TState<SCreature>::Update(SCreature*) {}
 
-// Tells the clients about it.
-#pragma push
-#pragma optimization_level 1
-void SAbio::V90(int noWarp) {
-    u16 kind;
-    u32 lookWord;
-    u8 m44;
-    s8 d;
-    u8 c;
-    u16 m3E;
-    f32 a;
-    f32 b;
-    f32 x;
-    f32 y;
-    u16 id;
-    u32 look = 0;
-    memcpy(&look, &unk21, 3);
-    m44 = this->m44;
-    Facing facing = *(const Facing*)&mFacing;
-    m3E = this->m3EU;
-    b = m5C;
-    a = m58;
-    c = m162;
-    d = m161;
-    lookWord = look;
-    kind = unk2;
-    x = mPos.x;
-    y = mPos.y;
-    id = mId;
+// Message 0x182: an abio appears.
+static inline void SendAbio(u16 id, const Vec2& pos, const Angle& facing, u16 kind, u32 look, u8 m44, s8 d, s8 c,
+                            f32 a, f32 b, u8 noWarp, u16 m3E, u16 state) {
     if (BeginHostMsg(0x182)) {
         HostWriteU16(id);
-        HostWriteFloat(x);
-        HostWriteFloat(y);
-        HostWriteFloat(facing.v);
+        HostWriteFloat(pos.x);
+        HostWriteFloat(pos.y);
+        HostWriteFloat(facing.value);
         HostWriteU16(kind);
-        HostWriteU32(lookWord);
+        HostWriteU32(look);
         HostWriteU8(m44);
         HostWriteS8(d);
         HostWriteS8(c);
@@ -155,11 +113,19 @@ void SAbio::V90(int noWarp) {
         HostWriteFloat(b);
         HostWriteU8(noWarp);
         HostWriteU16(m3E);
-        HostWriteU16(0);
+        HostWriteU16(state);
         EndHostMsg();
     }
 }
-#pragma pop
+
+// Tells the clients about it. m162 is read as an s8, like m161: the original
+// writes both from a plain lbz with no extsb.
+void SAbio::V90(int noWarp) {
+    u32 look = 0;
+    memcpy(&look, &unk21, 3);
+    SendAbio(Base()->GetId(), PosOf(this), FacingOf(this), KindOf(this), look, m44, m161, *(s8*)&m162, m58, m5C,
+             noWarp, m3EU, 0);
+}
 
 void SAbio::Escape() {
     mActionStates.Change(0);
@@ -206,6 +172,17 @@ static inline u8 SamePos(const Vec2& a, f32 x, f32 y) {
     return here;
 }
 
+// Message 0x277: an abio locked into a cell.
+static inline void SendLocked(u16 id, const Vec2& pos, const Angle& facing) {
+    if (BeginHostMsg(0x277)) {
+        HostWriteU16(id);
+        HostWriteFloat(pos.x);
+        HostWriteFloat(pos.y);
+        HostWriteFloat(facing.value);
+        EndHostMsg();
+    }
+}
+
 // Locks the abio into a jail cell: it faces the cell's way, its cell slot
 // turns on, and the clients are told (0x277).
 void WorldObjectUse13C(void* obj, void* cell) {
@@ -237,17 +214,7 @@ void WorldObjectUse13C(void* obj, void* cell) {
     a->m168 = 0;
     a->mFlags22 |= 4;
     zone->Touch();
-    u16 id = a->mId;
-    Facing f = *(const Facing*)&a->mFacing;
-    f32 x = a->mPos.x;
-    f32 y = a->mPos.y;
-    if (BeginHostMsg(0x277)) {
-        HostWriteU16(id);
-        HostWriteFloat(x);
-        HostWriteFloat(y);
-        HostWriteFloat(f.v);
-        EndHostMsg();
-    }
+    SendLocked(a->Base()->GetId(), PosOf(a), FacingOf(a));
 }
 
 static inline f32 Abs(f32 x) {
@@ -261,6 +228,28 @@ static inline u8 IsNear(f32 ax, f32 ay, f32 x, f32 y) {
         here = 1;
     }
     return here;
+}
+
+// Message 0x212: a creature let out through a jailer's exit.
+static inline void SendLetOut(u16 id, const Vec2& pos, const Angle& facing, u16 jailerId, const Vec2& jailerPos) {
+    if (BeginHostMsg(0x212)) {
+        HostWriteU16(id);
+        HostWriteFloat(pos.x);
+        HostWriteFloat(pos.y);
+        HostWriteFloat(facing.value);
+        HostWriteU16(jailerId);
+        HostWriteFloat(jailerPos.x);
+        HostWriteFloat(jailerPos.y);
+        EndHostMsg();
+    }
+}
+
+// Message 0x213: a creature was not let out.
+static inline void SendNotLetOut(u16 id) {
+    if (BeginHostMsg(0x213)) {
+        HostWriteU16(id);
+        EndHostMsg();
+    }
 }
 
 // A creature asks a jailer to be let out: it steps out through the cell's
@@ -306,23 +295,7 @@ extern "C" void LetOutOfJail(SAbio* a, SCreature* who) {
                 who->SetNoWarp(0x10, 0);
                 a->SetNoWarp(0x10, 0);
                 zone->Touch();
-                u16 aid = a->mId;
-                f32 ax = a->mPos.x;
-                Facing f = *(const Facing*)&who->mFacing;
-                u16 wid = who->mId;
-                f32 ay = a->mPos.y;
-                f32 wx = who->mPos.x;
-                f32 wy = who->mPos.y;
-                if (BeginHostMsg(0x212)) {
-                    HostWriteU16(wid);
-                    HostWriteFloat(wx);
-                    HostWriteFloat(wy);
-                    HostWriteFloat(f.v);
-                    HostWriteU16(aid);
-                    HostWriteFloat(ax);
-                    HostWriteFloat(ay);
-                    EndHostMsg();
-                }
+                SendLetOut(who->Base()->GetId(), PosOf(who), FacingOf(who), a->Base()->GetId(), PosOf(a));
                 zone->SlotOn(exit->mSlot, 1, 0, 0);
                 a->mLockTime = GetModeFrameCount();
                 return; // 0x213 is only for the failures
@@ -330,11 +303,7 @@ extern "C" void LetOutOfJail(SAbio* a, SCreature* who) {
         }
     }
     zone->Touch();
-    u16 id = who->mId;
-    if (BeginHostMsg(0x213)) {
-        HostWriteU16(id);
-        EndHostMsg();
-    }
+    SendNotLetOut(who->Base()->GetId());
 }
 
 // The abio behind a world object (type flag 0x80).
