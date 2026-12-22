@@ -1,10 +1,10 @@
 // The base of the effects on a creature (alone and client): the models are
 // placed at the owner's joint with its rotation and scale as the spec says,
 // follow it, and end with the owner, the time or the animation.
-// NONMATCHING: Init (98.2%): the field copies rotate r6/r7/r8 where the
-// original alternates r7/r6 only. autowrap --pairs (best: spec->unkE
-// through a reference, 98.5) and a C permuter harness (exact fidelity, 15
-// min, best 60 vs 70) found nothing.
+// NONMATCHING: Init (98.2%): solved, but it needs Effect.h. The effect holds
+// a whole EffectSpec at 0x14 (id to mCheckField) and Init copies it with one
+// assignment; that is exact with no pragma, once EffectSpec ends in two s8
+// fields (additive, check field) instead of unk10 and unk12.
 #include "game/Effect.h"
 #include "game/StateCC.h"
 #include "game/Camera.h"

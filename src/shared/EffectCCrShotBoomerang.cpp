@@ -5,7 +5,12 @@
 // instead of f28/f27/f30, and one load is scheduled a slot later. x and z
 // both have over 28 neighbours; x (renumbered @365) is coloured first. Tried
 // named x/y/z locals, the fwd initializer, dx/dy/dz and frame orders, a
-// target-position copy, from declared earlier, autowrap --pairs.
+// target-position copy, from declared earlier, autowrap --pairs. Building
+// from with its constructor out of a const reference to Position()'s result
+// (Vec3 from(at.x, at.y, at.z)) gives the right registers (99.93), but then z
+// is loaded and subtracted before x; member and free operator-, copy
+// constructors, const f32& constructors and a frame-building inline all keep
+// that order or lose the registers.
 #include "game/Effect.h"
 #include "game/StateCC.h"
 #include "game/main/TFHSubstNode.h"

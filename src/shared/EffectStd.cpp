@@ -1,13 +1,10 @@
 // A standalone effect at a position (alone and client): after a delay it
 // creates either an animated model group or a single model, and ends when its
 // duration runs out or, with no duration, when the animation ends.
-// NONMATCHING: Init (98.8%): the six copied words alternate r7/r6 instead
-// of r5/r6. The pre-regalloc scheduler hoists the mVariant byte load above
-// the word copies (the float copy shows the same order), so it holds r5
-// through them. Tried one 6-word struct copy, per-word u32/int copies,
-// Words3 with a ctor, dtor or operator=, levels 1-4, scheduling/peephole
-// off, the byte copies first or swapped, mNoShake first, a variant local;
-// a C permuter harness (exact fidelity) stayed at 30 after 20k iterations.
+// NONMATCHING: Init (98.8%): solved, but it needs Effect.h. The effect holds
+// a whole EffectStdSpec at 0x10 (id to flag 0x31) and Init copies it with one
+// assignment; that is exact with no pragma, once EffectStdSpec loses its
+// unk22 (padding: the original doesn't copy it).
 #include "game/Effect.h"
 #include "game/Camera.h"
 #include "game/main/TFHSubstNode.h"

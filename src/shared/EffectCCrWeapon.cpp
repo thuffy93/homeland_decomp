@@ -3,9 +3,13 @@
 // and scale.
 // NONMATCHING: GetWeaponPos (97.9%): the original adds the y, z, then x
 // components, loading b's y and z before a's but adding a + b. Tried all six
-// member-assignment orders and named-local orders with a + b and b + a, b
-// copied into locals first, Vec3 temporaries of a and/or b, autowrap; a C
-// permuter harness got 80 -> 40 in 10 min.
+// member-assignment orders and named-local orders with a + b and b + a,
+// Vec3 temporaries of a and/or b, += forms, free and member operator+,
+// matrix-position inlines, a loop, autowrap; a C permuter harness got 80 -> 40
+// in 10 min. Best (99.7, only the x loads swapped, not kept because the order
+// is arbitrary and it still needs the pragma): b's position copied to a Vec3
+// in the order y, z, x, then a's, then mid.x/y/z = a + b. Without the pragma
+// most forms give the same 97.8 code.
 #include "game/Effect.h"
 #include "game/StateCC.h"
 
