@@ -4,12 +4,16 @@
 // Placeholder names. The server's copy (server Balloon.cpp) has no drawing,
 // typing sounds or talk input: those are left out under MODULE_SERVER
 // (include/server/Balloon.h maps the client names).
-// NONMATCHING: NextMessageChar (98.8): the original's IsLead tests read the
-// byte and the u16 copy from different registers.
+// NONMATCHING: NextMessageChar (99.1) only: b and IsLead's result swap r5 and r6.
+// It is exact, and the three units then link with the right SHA-1, with both
+// `u16 c = 0; c |= b;` for `u16 c = b;` and plain `u8*` casts for `const u8*`
+// (either alone is not). Neither changes what it does and nothing else shows the
+// original wrote that, so it is not used. Also tried: no b, b as u16/int/u32, c
+// declared first, IsLead(b).
 // What the original's code shows, for the next edit:
 // - Register order follows the locals' declaration order: the lists that open
 //   Draw, AddIcon and fn_3_9EA0's points[] block are in the order that matches.
-// - AddIcon re-reads the character at every test, as with
+// - AddIcon and NextMessageChar re-read the character at every test, as with
 //   opt_common_subs off; the rest of the file is compiled with it on (turning
 //   it off for the whole file breaks six functions).
 #include "types.h"
@@ -777,17 +781,20 @@ extern "C" int fn_3_A48C(const f32* a, const f32* b) {
 }
 #endif
 
+#pragma push
+#pragma opt_common_subs off
 // The next character of a message (two bytes for a lead byte or '#').
 extern "C" u16 NextMessageChar(const char* s, const char** next) {
     u8 b = *(const u8*)s++;
     u16 c = b;
-    if (IsLead(b) || c == '#') { // a two-byte character or a #-code
+    if (IsLead(c) || c == '#') { // a two-byte character or a #-code
         c <<= 8;
         c |= *(const u8*)s++;
     }
     *next = s;
     return c;
 }
+#pragma pop
 
 #if defined(MODULE_ALONE) || defined(MODULE_SERVER)
 // Skips past the next page mark.
