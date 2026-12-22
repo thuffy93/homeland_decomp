@@ -6,33 +6,9 @@
 // mCallRange join its fights. When it falls it shares its exp (and money)
 // among the players near it (message 0x26E) and may drop a box holding
 // what it stole. Placeholder names.
-// NONMATCHING: draft. Notes for the rest:
-// - V10C, V114, V120, V128, CanGuard, V70 and GetWatchers are const methods
-//   (the original hoists the first load from this above the prologue stores,
-//   which MWCC only does for a const this).
-// - V90: the original passes m162 to HostWriteS8 with no extsb, so the field
-//   is s8 (SCreature.h; SAbio's note says the same). With an s8 field and
-//   "s8 c" the instructions match in alone (98.26 -> 98.54) but the server
-//   drops (96.67 -> 96.34; full gate with SCreature.h changed: SPlayer V90
-//   up in both modules, SAbio and SAbioBox V90 down until their locals are
-//   s8 too). What is left in alone is the register cycle. mwcc_debug shows
-//   the level-1 colouring follows the simplify order: once the temps are
-//   gone, the degree-27 nodes go first in vreg order, then the degree-28
-//   ones. The GetMask result copy (coalesced with r3) adds one to this,
-//   noWarp, hp and active..m4A (live across it), so mask..id go first and
-//   m4A is coloured first (r31). The original's cycle (noWarp, this, id ..
-//   hp from r31 down) needs only this and noWarp at 28. The server copy
-//   loads kind right after hp and id before x/y, so its source order
-//   differs. Moving team/id2, facing or look and other mask types (int,
-//   u16) did not fix the cycle.
-// - ShareExp: the original reads the first mMoney as lwzx off
-//   gMonsterStats - 1708 (the field offset folded into the base), ours as
-//   add + lwz -1708; Stats/StatsDirect swaps, indexing by kind - 0x27, a
-//   Money() helper, a reference or pointer local all fail. The two Round
-//   results also use the 648 conversion slot where ours use 640 (ternary,
-//   if/else, int-returning Round, no share local: no change).
-// - SMonsterLeft, fn_2_C6D84: alone only, register swaps; the server copies
-//   are exact with this source.
+// V10C, V114, V120, V128, CanGuard, V70 and GetWatchers are const methods: the
+// original hoists the first load from this above the prologue stores, which
+// MWCC only does for a const this.
 #include "game/MaxPlayers.h"
 #include "types.h"
 #include "game/HostRodata.h"
@@ -158,11 +134,6 @@ struct NearIter {
     SCreature** mCur;
 };
 
-// The facing, copied as a word.
-struct Facing {
-    f32 v;
-};
-
 static inline const MonsterStats& Stats(int kind) {
     if (kind < 0x27 || kind > 0x147) {
         HANG();
@@ -171,12 +142,13 @@ static inline const MonsterStats& Stats(int kind) {
     return base[kind];
 }
 
-// The same, indexed straight off the table (ShareExp).
-static inline const MonsterStats& StatsDirect(int kind) {
+// The money a monster of a kind carries. By value: the original folds the
+// field into the table's base (lwzx), which a MonsterStats& does not give.
+static inline int MoneyOf(int kind) {
     if (kind < 0x27 || kind > 0x147) {
         HANG();
     }
-    return (gMonsterStats - 0x27)[kind];
+    return (gMonsterStats - 0x27)[kind].mMoney;
 }
 
 static inline int ActionId(const SCreature* c) {
@@ -203,8 +175,17 @@ static inline f32 Interp(const f32* xs, const f32* ys, f32 x) {
     return y0 + (y1 - y0) * (x - x0) / (x1 - x0);
 }
 
-static inline f32 Round(f32 x) {
-    return x >= 0.0f ? (f32)floor(x + 0.5f) : (f32)ceil(x - 0.5f);
+static inline f32 FloorF(f32 x) {
+    return floor(x);
+}
+
+static inline f32 CeilF(f32 x) {
+    return ceil(x);
+}
+
+// (as SCondition.cpp's RoundF)
+static inline f32 RoundF(f32 x) {
+    return x >= 0.0f ? FloorF(0.5f + x) : CeilF(x - 0.5f);
 }
 
 static inline f32 Sqrt(f32 x) {
@@ -271,64 +252,31 @@ void SMonster::ClearEvent() {
     mStayHome = 0;
 }
 
-// Tells the clients about it (0x17F, and its team: 0x1F4).
-#pragma push
-#pragma optimization_level 1
-void SMonster::V90(int noWarp) {
-    u16 id;
-    u16 kind;
-    u32 lookWord;
-    u8 m44;
-    s8 d;
-    u8 c;
-    u32 mask;
-    s8 m4A;
-    s8 m165;
-    u8 state;
-    u16 m24;
-    u8 m160;
-    s8 active;
-    s16 hp;
-    f32 speed;
-    f32 a;
-    f32 b;
-    f32 x;
-    f32 y;
-    u32 look = 0;
-    memcpy(&look, &unk21, 3);
-    active = mActive49;
-    m160 = this->m160;
-    m24 = this->m24;
-    state = mState40;
-    m165 = this->m165;
-    m4A = unk4A;
-    mask = mParams.GetMask();
-    m44 = this->m44;
-    hp = mHp;
-    b = m5C;
-    a = m58;
-    c = m162;
-    d = m161;
-    lookWord = look;
-    kind = unk2;
-    speed = CreatureSpeed(this);
-    Facing facing = *(const Facing*)&mFacing;
-    x = mPos.x;
-    y = mPos.y;
-    id = mId;
+// What the senders are given, as in SCreature.cpp: by-value getters give both
+// modules' load order from one source. KindOf returns a reference, as in
+// SSubPlayer.cpp. Placeholder names.
+static inline Vec2 PosOf(const SCreature* c) { return c->mPos; }
+static inline Angle FacingOf(const SCreature* c) { return *(const Angle*)&c->mFacing; }
+static inline s16 HpOf(const SCreature* c) { return c->mHp; }
+static inline const u16& KindOf(const SCreature* c) { return c->unk2; }
+
+// Message 0x17F: a monster appears.
+static inline void SendMonster(u16 id, const Vec2& pos, const Angle& facing, f32 speed, u16 kind, u32 look, u8 m44,
+                               s8 m161, s8 m162, f32 m58, f32 m5C, u8 noWarp, s16 hp, u32 mask, s8 m4A, s8 m165,
+                               u8 state, u16 m24, u8 m160, s8 active) {
     if (BeginHostMsg(0x17F)) {
         HostWriteU16(id);
-        HostWriteFloat(x);
-        HostWriteFloat(y);
-        HostWriteFloat(facing.v);
+        HostWriteFloat(pos.x);
+        HostWriteFloat(pos.y);
+        HostWriteFloat(facing.value);
         HostWriteFloat(speed);
         HostWriteU16(kind);
-        HostWriteU32(lookWord);
+        HostWriteU32(look);
         HostWriteU8(m44);
-        HostWriteS8(d);
-        HostWriteS8(c);
-        HostWriteFloat(a);
-        HostWriteFloat(b);
+        HostWriteS8(m161);
+        HostWriteS8(m162);
+        HostWriteFloat(m58);
+        HostWriteFloat(m5C);
         HostWriteU8(noWarp);
         HostWriteS16(hp);
         HostWriteU32(mask);
@@ -340,17 +288,55 @@ void SMonster::V90(int noWarp) {
         HostWriteS8(active);
         EndHostMsg();
     }
-    if (WorldQuery1()) {
-        s8 team = mTeam4C;
-        u16 id2 = mId;
-        if (BeginHostMsg(0x1F4)) {
-            HostWriteU16(id2);
-            HostWriteS8(team);
-            EndHostMsg();
-        }
+}
+
+// Message 0x1F4: a creature's team.
+static inline void SendTeam(u16 id, s8 team) {
+    if (BeginHostMsg(0x1F4)) {
+        HostWriteU16(id);
+        HostWriteS8(team);
+        EndHostMsg();
     }
 }
-#pragma pop
+
+// Message 0x26B: the fight with a monster ends.
+static inline void SendFightEnd(u16 id) {
+    if (BeginHostMsg(0x26B)) {
+        HostWriteU16(id);
+        EndHostMsg();
+    }
+}
+
+// Message 0x26C: a player challenges a monster.
+static inline void SendChallenge(u16 id, u16 who) {
+    if (BeginHostMsg(0x26C)) {
+        HostWriteU16(id);
+        HostWriteU16(who);
+        EndHostMsg();
+    }
+}
+
+// Message 0x26D: a player leaves a monster.
+static inline void SendLeft(u16 id, u16 who) {
+    if (BeginHostMsg(0x26D)) {
+        HostWriteU16(id);
+        HostWriteU16(who);
+        EndHostMsg();
+    }
+}
+
+// Tells the clients about it, and its team. m162 is read as an s8: the
+// original sends the lbz with no extsb.
+void SMonster::V90(int noWarp) {
+    u32 look = 0;
+    memcpy(&look, &unk21, 3);
+    SendMonster(Base()->GetId(), PosOf(this), FacingOf(this), CreatureSpeed(this), KindOf(this), look, m44, m161,
+                *(s8*)&m162, m58, m5C, noWarp, HpOf(this), mParams.GetMask(), unk4A, m165, mState40, m24, m160,
+                mActive49);
+    if (WorldQuery1()) {
+        SendTeam(Base()->GetId(), mTeam4C);
+    }
+}
 
 int SMonster::GetHitBonus() {
     return *(const s8*)&Stats(unk2).unk14[4];
@@ -687,11 +673,7 @@ void SMonster::V11C(int cause) {
     }
     if (CanGuard()) {
         mZone->Touch();
-        u16 id = mId;
-        if (BeginHostMsg(0x26B)) {
-            HostWriteU16(id);
-            EndHostMsg();
-        }
+        SendFightEnd(Base()->GetId());
     }
     ObjectRange range = ObjectRange(mZone, 0, MARK_PLAYERS);
     while (range.mCur < range.mEnd) {
@@ -865,13 +847,7 @@ extern "C" u8 fn_2_C6D84(SMonster* m, SCreature* player, u8 force) {
     m->StartAction();
     m->mMarks.Set(p->mPlayerIndex, 1);
     m->mZone->Touch();
-    u16 who = p->mId;
-    u16 id = m->mId;
-    if (BeginHostMsg(0x26C)) {
-        HostWriteU16(id);
-        HostWriteU16(who);
-        EndHostMsg();
-    }
+    SendChallenge(m->Base()->GetId(), p->Base()->GetId());
     return 1;
 }
 
@@ -882,13 +858,7 @@ void SMonsterLeft(SMonster* m, SCreature* player, int cause) {
         m->FaceTarget();
     }
     m->mZone->Touch();
-    u16 who = player->mId;
-    u16 id = m->mId;
-    if (BeginHostMsg(0x26D)) {
-        HostWriteU16(id);
-        HostWriteU16(who);
-        EndHostMsg();
-    }
+    SendLeft(m->Base()->GetId(), player->Base()->GetId());
     if (cause != 0 && cause != 1 && !m->HasQueuedAction() && !m->CanGuard() && !m->V70()) {
         m->Behave();
     }
@@ -1051,13 +1021,13 @@ void SMonster::ShareExp() {
 #endif
         if (base > 0) {
             f32 share = (f32)base / Sqrt((f32)count);
-            exp = Round(share);
+            exp = RoundF(share);
             if (exp == 0) {
                 exp = 1;
             }
         }
-        if ((f32)StatsDirect(unk2).mMoney > 0.0f) {
-            money = Round((f32)StatsDirect(unk2).mMoney);
+        if (MoneyOf(unk2) > 0.0f) {
+            money = RoundF(MoneyOf(unk2));
         }
     }
     if (mZone->PlayerAverage() >= 0x400) {
