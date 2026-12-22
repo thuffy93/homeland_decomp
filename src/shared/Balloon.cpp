@@ -5,32 +5,9 @@
 // typing sounds or talk input: those are left out under MODULE_SERVER
 // (include/server/Balloon.h maps the client names).
 // NONMATCHING: draft. Notes (2026-12-14):
-// - ClampBalloonToScreen: the original adds the pool's 0.0f at three compares (ax vs
-//   304, *y vs 440, *x vs 624); mwcc folds a literal `+ 0.0f` in every
-//   spelling. A zero passed through an inline parameter survives (95.6 ->
-//   97.1) but nothing shows what the zero was, so it is not used. A local
-//   `f32 w = 0.0f` added at the three compares also survives (99.6, the rest
-//   an f0/f1 swap at the divides); not used for the same reason. The three
-//   are the far-edge tests (x + w > right), as in Draw's box clamp.
 // - ClearIcon: only register choices differ (p, lead); declaration orders
 //   and loop forms don't fix them.
 // Notes (2026-12-16):
-// - Draw (97.5): left and top are declared before the box size, which
-//   gives the original's float registers; the integer save registers are
-//   still permuted (this r30/owner r26 where the original has r31/r27).
-//   304.0f and 5.0f sit in the other order in the constant
-//   pool (5.0f lands first in every spelling of the shift expression tried,
-//   with the compare's 304.0f as written); this also moves ClampBalloonToScreen's
-//   304.0f loads. The wait mark's colour copy sits above the other colour
-//   temporaries in the original (36(r1)); a named local or a DrawQuad inline
-//   for the mark doesn't put it there. `(int)owner->unk2 == 0x249` gives the
-//   original's cmpwi (+0.1) but is a cast only for the compiler; not used.
-// - fn_3_9EA0 (99.1): the stack order (up 24, the range 36, eye 48, side 60,
-//   above 72) comes from declaring above, side and eye first; mwcc gives the
-//   first-declared local the highest slot. Left: the save registers of the
-//   entry pointer and its offset are swapped, and the scheduling around the
-//   MakePlane call. Copying the eye as a Vec3 makes mwcc defer the function
-//   past fn_3_A328 in .text.
 // - AddIcon (97.8): the original compares c unsigned (cmplwi 10, and three
 //   separate cmplwi for the voicing marks where ours folds two into a range).
 //   `(u16)c == ...` reproduces the voicing chain but costs a saved register;
@@ -249,7 +226,18 @@ extern "C" void DrawBalloonFrame(int x, int y, int w, int h, bool tail, const Te
                           u32 tailX);
 #define CAM(T, off) (*(T*)((u8*)&gCamera + CAM_OFS(off)))
 #ifndef MODULE_SERVER // (not in the server's copy)
+// (as TakeBackBalloon.cpp has it)
+static inline void SetColor(const TextColor& color) {
+    GXSetChanMatColor(4, color);
+}
+
 void Balloon::Draw(CCreature* owner, int height) {
+    int line;
+    int logCount;
+    int rows;
+    int lineH;
+    int textH;
+    int width;
     SetScreenProjection();
     Setup2DColoredDepth();
     Setup2DTexturedTinted();
@@ -279,14 +267,13 @@ void Balloon::Draw(CCreature* owner, int height) {
         h = height;
         mF8 = 0;
     }
-    int rows = (h - 32) / 16;
+    rows = (h - 32) / 16;
     int nameSize = (0.5f + 0.8f * (h - 32)) / 16.0f;
     if (nameSize < 4) {
         nameSize = 4;
     }
     lbl_804D7CDC = h - 32;
-    int width = 0;
-    int line;
+    width = 0;
     for (line = 0; line < 3; line++) {
         if (!Line(line)[0]) {
             break;
@@ -296,7 +283,7 @@ void Balloon::Draw(CCreature* owner, int height) {
             width = w;
         }
     }
-    int logCount = 0;
+    logCount = 0;
     for (int i = 0; i < 3; i++) {
         char* l = LogLine(i);
         if (l[0]) {
@@ -333,20 +320,18 @@ void Balloon::Draw(CCreature* owner, int height) {
         GXProject(mPos[0] + up.x, mPos[1] + up.y, up.z + CAM(f32, 0x130), gTFHViewMtx, sProjection,
                   sViewport, &bx, &by, &bz);
     }
-    int boxW = width;
-    if (width < rows * 5) {
-        boxW = rows * 5;
-    }
-    int lineH = rows + 2;
-    int textH = (line + logCount) * lineH + 16;
+    f32 left;
+    f32 top;
+    int boxW = width < rows * 5 ? rows * 5 : width;
+    f32 boxWidth = boxW + 16;
+    lineH = rows + 2;
+    int shown = line + logCount;
+    textH = shown * lineH + 16;
+    f32 boxHeight = textH;
     int tabW = 0;
     int tabH = 0;
     bx -= rows * 2;
     by -= lineH * 3;
-    f32 left;
-    f32 top;
-    f32 boxWidth = boxW + 16;
-    f32 boxHeight = textH;
     sx = bx;
     sy = by;
     if (!mHideName && mName[0]) {
@@ -358,8 +343,9 @@ void Balloon::Draw(CCreature* owner, int height) {
             boxWidth = tabW + 8;
         }
     }
-    if (bx > 304.0f) {
-        bx = bx - rows * (5.0f * ((bx - 304.0f) / 320.0f));
+    f32 mid = 304.0f;
+    if (bx > mid) {
+        bx = bx - rows * (5.0f * ((bx - mid) / 320.0f));
     }
     visible = 1;
     u16 edges = ClampBalloonToScreen(&bx, &by, &visible);
@@ -378,9 +364,8 @@ void Balloon::Draw(CCreature* owner, int height) {
         bx = 640.0f;
         edges |= sEdgeRight;
     }
-    left = bx;
     u8 right = 0;
-    if (left > 304.0f) {
+    if ((left = bx) > mid) {
         right = 1;
     }
     if (offScreen) {
@@ -394,9 +379,9 @@ void Balloon::Draw(CCreature* owner, int height) {
     if (unk104 || logCount != 0) {
         TextColor other = sColorEnemy;
         TextColor color;
-        if (owner->unk2 == 0x249) {
+        if ((int)owner->unk2 == 0x249) {
             color = sColorAlly;
-        } else if (owner->unk2 == 8 && WearsAreaCostume(owner)) {
+        } else if ((int)owner->unk2 == 8 && WearsAreaCostume(owner)) {
             color = sColorAlly;
         } else {
             switch (HurtLook(owner)) {
@@ -421,24 +406,21 @@ void Balloon::Draw(CCreature* owner, int height) {
         } else {
             tailX = 16;
         }
-        u32 boxH = boxHeight;
-        u32 boxWW = boxWidth;
-        DrawBalloonFrame((int)(left - 8.0f), (int)(top - 8.0f), boxWW, boxH, visible && !offScreen && line < 3, &color,
-                  tabW, tabH, tailX);
+        DrawBalloonFrame((int)(left - 8.0f), (int)(top - 8.0f), (u32)boxWidth, (u32)boxHeight,
+                         visible && !offScreen && line < 3, &color, tabW, tabH, tailX);
     }
     fn_8002FFD4();
-    if (owner->unk2 == 8 && WearsAreaCostume(owner)) {
-        GXSetChanMatColor(4, lbl_804D5C94);
+    if ((int)owner->unk2 == 8 && WearsAreaCostume(owner)) {
+        SetColor(lbl_804D5C94);
     } else {
-        GXSetChanMatColor(4, lbl_804D5C8C);
+        SetColor(lbl_804D5C8C);
     }
     lbl_804D7CDC = h - 32;
     for (int i = 0; i < line; i++) {
         PrintfFontText(left, top + i * lineH, 0, Line(i));
     }
-    GXSetChanMatColor(4, lbl_804D5C9C);
-    int k = mLogPos;
-    for (int i = 0; i < logCount;) {
+    SetColor(lbl_804D5C9C);
+    for (int i = 0, k = mLogPos; i < logCount;) {
         char* l = LogLine(k);
         if (l[0]) {
             PrintfFontText(left, top + i * lineH, 0, l);
@@ -448,7 +430,7 @@ void Balloon::Draw(CCreature* owner, int height) {
     }
     if (mName[0] && (unk104 || logCount + line != 0) && !mHideName && !offScreen) {
         fn_8002FFD4();
-        GXSetChanMatColor(4, lbl_804D5C98);
+        SetColor(lbl_804D5C98);
         lbl_804D7CDC = nameSize * 16;
         PrintfFontText(left, top - nameSize - 2.0f, 0, mName);
     }
@@ -613,6 +595,14 @@ extern f32 gTFHProjMtx[4][4];
 extern int gTFHProjection;
 
 
+// The balloons drawn at most: the array sizes the frame (0x110 bytes less
+// in the alone copy).
+#ifdef MODULE_ALONE
+enum { kMaxBalloons = 48 };
+#else
+enum { kMaxBalloons = 65 };
+#endif
+
 // A balloon to draw, by its distance.
 struct BalloonEntry {
     f32 mDistance;
@@ -646,24 +636,22 @@ static inline f32 Max(f32 limit, f32 v) {
 // names only within range, balloons higher the farther they are.
 #ifndef MODULE_SERVER // (not in the server's copy)
 extern "C" void fn_3_9EA0(f32 x, f32 z, f32 range, f32 nearHeight, f32 farHeight) {
-    Vec3 above;
-    Vec3 side;
-    Vec3 eye;
-    f32 sn;
-    f32 cs;
-    BalloonEntry* e;
-    BalloonEntry entries[65];
+    BalloonEntry entries[kMaxBalloons];
     int count = 0;
     for (ObjectRange r = ObjectRange(&gCamera); r.mCur < r.mEnd;) {
         CCreature* c = *r.mCur;
         r.Next();
-        e = &entries[count];
+        BalloonEntry* e = &entries[count];
         if (!c->FieldCheckA()) {
             continue;
         }
         e->mBalloon = c->GetBalloon();
-        f32 dx = __fabs(x - c->mPos.x);
-        f32 dz = __fabs(z - c->mPos.y);
+        f32 dx = x - c->mPos.x;
+        f32 dz = z - c->mPos.y;
+        double ax = __fabs(dx);
+        double az = __fabs(dz);
+        dx = ax;
+        dz = az;
         f32 d = dx * dx + dz * dz;
         if (d > 0.0f) {
             d = SqrtF(d);
@@ -672,9 +660,7 @@ extern "C" void fn_3_9EA0(f32 x, f32 z, f32 range, f32 nearHeight, f32 farHeight
         e->mBalloon->mHideName = e->mDistance > range ? 1 : 0;
         e->mOwner = c;
         if (e->mBalloon->mHideName) {
-            s16 h = lbl_3_data_5000 ? 128.0f : nearHeight;
-            e->mBalloon->mF8 = h;
-            e->mHeight = h;
+            e->mHeight = e->mBalloon->mF8 = lbl_3_data_5000 ? 128.0f : nearHeight;
         } else {
             f32 t = Max(0.0f, Min(1.0f, (e->mDistance - 10.0f) / range));
             f32 h = nearHeight + t * (farHeight - nearHeight);
@@ -698,10 +684,11 @@ extern "C" void fn_3_9EA0(f32 x, f32 z, f32 range, f32 nearHeight, f32 farHeight
     GXGetProjectionv(sProjection);
     GXGetViewportv(sViewport);
     SetScreenProjection();
+    Vec3 points[3]; // the eye, beside it, above it
     Camera* cam = &gCamera;
-    eye.x = cam->mFollow.mCur.mFocus.x;
-    eye.y = cam->mFollow.mCur.mFocus.y;
-    eye.z = cam->mFollow.mCur.mFocus.z;
+    points[0].x = cam->mFollow.mCur.mFocus.x;
+    points[0].y = cam->mFollow.mCur.mFocus.y;
+    points[0].z = cam->mFollow.mCur.mFocus.z;
     f32 yaw = cam->mFollow.mRoll;
     if (yaw > 0.0f) {
         yaw = 90.0f + yaw;
@@ -714,16 +701,18 @@ extern "C" void fn_3_9EA0(f32 x, f32 z, f32 range, f32 nearHeight, f32 farHeight
     while (yaw > 360.0f) {
         yaw -= 360.0f;
     }
+    f32 sn;
+    f32 cs;
     f32 angle = 6.2831855f * -yaw / 360.0f;
     sn = sin(angle);
     cs = cos(angle);
-    side.x = eye.x + 10.0f * sn;
-    side.z = eye.z + 10.0f * cs;
-    side.y = eye.y;
-    above.y = 100.0f + eye.y;
-    above.z = eye.z;
-    above.x = eye.x;
-    MakePlane((Plane*)sPlane, &eye, &side, &above);
+    points[1].x = points[0].x + 10.0f * sn;
+    points[1].y = points[0].y;
+    points[1].z = points[0].z + 10.0f * cs;
+    points[2].x = points[0].x;
+    points[2].y = points[0].y + 100.0f;
+    points[2].z = points[0].z;
+    MakePlane((Plane*)sPlane, &points[0], &points[1], &points[2]);
     sPlaneD = sPlane[0] * cam->mFollow.mCur.mTarget.x + sPlane[1] * cam->mFollow.mCur.mTarget.y +
               sPlane[2] * cam->mFollow.mCur.mTarget.z + sPlane[3];
     for (int i = 0; i < count; i++) {
@@ -1362,10 +1351,20 @@ extern const u16 sEdgeBottom;
 extern const u16 sEdgeLeft;
 extern const u16 sEdgeRight;
 
+// How far a line through the centre has gone one way when it is `at` the other
+// way.
+static inline f32 CrossAt(f32 d, f32 across, f32 at) {
+    f32 slope = d / across;
+    return slope * at;
+}
+
 // Keeps a balloon's point on screen: which edges it was past. A point off
 // screen is moved along the line from the centre (and is not visible).
 extern "C" u16 ClampBalloonToScreen(f32* x, f32* y, u8* visible) {
     u16 edges = 0;
+    f32 size = 0.0f; // a point has none, but the far-edge tests add it
+    f32 centreX = 320.0f;
+    f32 centreY = 239.0f;
     if (*y < 38.0f) {
         edges = 1;
     } else if (*y > 440.0f) {
@@ -1377,8 +1376,8 @@ extern "C" u16 ClampBalloonToScreen(f32* x, f32* y, u8* visible) {
         edges |= sEdgeRight;
     }
     if (edges) {
-        f32 dx = *x - 320.0f;
-        f32 dy = *y - 239.0f;
+        f32 dx = *x - centreX;
+        f32 dy = *y - centreY;
         f32 ax = dx;
         f32 ay = dy;
         if (0.0f == dx) {
@@ -1387,17 +1386,17 @@ extern "C" u16 ClampBalloonToScreen(f32* x, f32* y, u8* visible) {
             *x = (edges & 4) ? 16.0f : 624.0f;
         } else {
             if (edges & 1) {
-                ax = dx / dy * -201.0f;
+                ax = CrossAt(dx, dy, -201.0f);
             }
             if (edges & 2) {
-                ax = dx / dy * 201.0f;
+                ax = CrossAt(dx, dy, 201.0f);
             }
             if (ax < -304.0f) {
                 edges |= sEdgeLeft;
-            } else if (ax + 0.0f > 304.0f) {
+            } else if (ax + size > 304.0f) {
                 edges |= sEdgeRight;
             } else {
-                *x = ax + 320.0f;
+                *x = ax + centreX;
                 if (edges & 1) {
                     *y = 38.0f;
                 }
@@ -1407,17 +1406,17 @@ extern "C" u16 ClampBalloonToScreen(f32* x, f32* y, u8* visible) {
                 edges ^= 0xC;
             }
             if (edges & 4) {
-                ay = dy / dx * -304.0f;
+                ay = CrossAt(dy, dx, -304.0f);
             }
             if (edges & 8) {
-                ay = dy / dx * 304.0f;
+                ay = CrossAt(dy, dx, 304.0f);
             }
             if (ay < -201.0f) {
                 edges |= sEdgeTop;
             } else if (ay > 201.0f) {
                 edges |= sEdgeBottom;
             } else {
-                *y = ay + 239.0f;
+                *y = ay + centreY;
                 if (edges & 4) {
                     *x = 16.0f;
                 }
@@ -1429,14 +1428,14 @@ extern "C" u16 ClampBalloonToScreen(f32* x, f32* y, u8* visible) {
             if (*y < 38.0f) {
                 *y = 38.0f;
                 *visible = 0;
-            } else if (*y + 0.0f > 440.0f) {
+            } else if (*y + size > 440.0f) {
                 *y = 440.0f;
                 *visible = 0;
             }
             if (*x < 16.0f) {
                 *x = 16.0f;
                 *visible = 0;
-            } else if (*x + 0.0f > 624.0f) {
+            } else if (*x + size > 624.0f) {
                 *x = 624.0f;
                 *visible = 0;
             }
