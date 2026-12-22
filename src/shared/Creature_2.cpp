@@ -12,6 +12,15 @@
 //   ours keeps it after. A wrapper for the first read, a local copy of this,
 //   restructured ifs, and optimize_for_size off / scheduling 603 / 750 did
 //   not move it.
+//   2026-12-22: the cause is const. As const methods (GetMaxHp, GetBase*,
+//   and GetAgility/GetMind with V28/V2C/V4C const) and HurtLevel taking a
+//   const CCreature*, all of them are exact in every module (header
+//   proposal, pending). Same for IsFoeNear (const CCreature* c, needs
+//   V84/GetCamera const) and WalkTo (const Vec2* from/to): the load before
+//   a store is the const lead. GetDefense (99.96): the float-to-int temp
+//   takes its own stack slot; RoundF as a ternary, with (f32) casts, an int
+//   sum local or * 0.25f do not share it. FindFreeStepAngles: reading
+//   hit->mRadius inline or declaring hr at its use does worse.
 // - Client text and .rodata order: ours emits GroundType__FP9CCreature, IsStepFreeOfCreatures and
 //   IsBlockedAt__FP9CCreaturePC4Vec2 late (after the next functions, last first), which puts 0.1f
 //   after FindFreeStepAngles's constants and shifts FindFreeStepAngles's pool offsets by 4.
