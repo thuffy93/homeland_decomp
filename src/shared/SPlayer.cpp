@@ -10,14 +10,15 @@
 // return, nested if, else return, do/while(0) with break, goto end, and
 // #pragma peephole off. (They used to hang there, which scored higher only
 // because the instruction count matched.)
-// The iterators over the rings, the hand-holding chain and SortedFollowers
-// keep an s32 index (not int): At(int)'s own i is then a separate variable,
-// and the index is re-read for At's check while the count is kept, as in the
-// original. With an int member the two were merged, which the
-// opt_propagation/optimization_level pragmas used here before imitated.
-// VA0: GetMaxPower returning s16 in CCreature.h (as GetMaxHp does) raises it
-// 98.17 -> 99.63 (scratch); what then remains is the operand order of the
-// resist flag's or.
+// Open (2026-12-16): The
+// ChainRing loops re-read the index for At's check but keep the count
+// (getters on ChainIter: More/Get/Next, an At taking const int&: no change;
+// #pragma opt_propagation off keeps the index and re-reads the count instead,
+// which scores higher (AnyChainSlotElapsed 97.94 -> 99.43, AnyChainBound
+// 97.58 -> 99.10, CollectChain 98.82 -> 99.49, CollectTroubled lower) but is
+// not the original's shape, so it is left out). VA0 calls
+// GetMaxHp before GetMaxPower and extends its result at each use (an int
+// return), but making GetMaxHp int lowers VA0 and three exact functions.
 // Open (2026-12-20): WarnLowHp's MemoValue holds a FrameTimer (the original
 // stores -1 into it before Start) and copies the timer as two words, and
 // MemoNewNode tests an s8 flag (extsb.): a FrameTimer member plus a block
@@ -30,7 +31,8 @@
 // register shuffle remains), so it was not proposed.
 // V110/V12C end in srwi (bool returns) and V128's result is tested with
 // clrlwi. (not int): bool in SCreature.h raises V110 81.30 -> 82.61 and
-// V12C 81.85 -> 85.19.
+// V12C 81.85 -> 85.19. TellPlayer: a send helper for 0x211 compiles the
+// same; its kind test is signed (KindOf).
 // fn_2_B5118 ends without clrlwi (bool-like), but declaring it bool
 // lowers the exact V64: fn_2_B5118 bool is exact, V64 (a u8 virtual) then
 // gains a clrlwi (100 -> 87.50); V64 would have to be bool down the
@@ -42,13 +44,19 @@
 // and a const SCreatureRing4::At) raises it 93.39 -> 96.61 but lowers
 // NextFollowerTurn and TickTrouble.
 // Also tried (round 8): FaceTarget's
-// second list[i] reuses the first load (a named local lowers it); V11C as a
-// BindIter walk (the original does not strength-reduce i*8; 94.56 -> 95.15,
-// not kept), opt pragmas lower it.
+// second list[i] reuses the first load (a named local lowers it);
+// SortedFollowers adds the head offset before mItems' (pointer alias, sum
+// order: no gain); V11C as a BindIter walk (the original does not
+// strength-reduce i*8; 94.56 -> 95.15, not kept), opt pragmas lower it;
+// DropFarthestPreBinder/AnyBinderV64 set i = 0 before loading the count
+// (declaration orders: < +0.3); PlayerStop without peephole off only
+// differs in the order of its two prologue copies but scores lower.
 // Landed 2026-12-22: MakeAttack's a and flags are u8 (89.26 -> 95.37), V110
 // and V12C are const and take a const SCreature* (about 96), mTurnFlag is s8.
 // The binder walks are exact with BindList.h's by-value operator*. Dead ends: GetAttack returning s16 drops the
-// StatusMy page and the BlowPunch/GolemPunch MakeAttacks; BindEntry::operator== by value lowers fn_2_B53A8 (96.67 ->
+// StatusMy page and the BlowPunch/GolemPunch MakeAttacks; a const
+// SCreatureRing4::At by itself costs NextFollowerTurn (99.09 -> 95.28) and
+// TickTrouble; BindEntry::operator== by value lowers fn_2_B53A8 (96.67 ->
 // 93.48) and dropping its opt_propagation pragma lowers it slightly.
 // Landed 2026-12-22 (senders): every message whose field order differed by
 // module goes through an inline fed by by-value getters (PosOf and the rest,
@@ -1485,78 +1493,73 @@ struct EnemyBindableInPreBindDistanceFilterObj : public SZone::FilterObj {
     SCreature* mOwner;
 };
 
-// The steps of whether a creature can take part in an encounter.
-static inline bool IsDead(SCreature* c) {
+// The steps of whether a creature can take part in an encounter. Open: in the
+// second creature's copy (BindOnMeet, Approach, MeetBoth) and in GatherAllies'
+// loop the results get their registers in the opposite order; bool or u8
+// results, one flat function and returning the expressions do not change that.
+static inline u8 IsDead(SCreature* c) {
     return c->mHp <= 0;
 }
-static inline bool IsAlive(SCreature* c) {
+static inline u8 IsAlive(SCreature* c) {
     return !IsDead(c);
 }
-static inline bool CanAct(SCreature* c) {
-    bool ok = 0;
+static inline u8 CanAct(SCreature* c) {
+    u8 ok = 0;
     if (!c->V4C()->IsActionBlocked() && IsAlive(c)) {
         ok = 1;
     }
     return ok;
 }
-static inline bool CanActFree(SCreature* c) {
-    bool ok = 0;
+static inline u8 CanActFree(SCreature* c) {
+    u8 ok = 0;
     if (CanAct(c) && !c->CanGuard()) {
         ok = 1;
     }
     return ok;
 }
-static inline bool IsLinked(SCreature* c) {
-    bool linked = 0;
-    if (c->V74() || c->V78()) {
-        linked = 1;
-    }
-    return linked;
+static inline u8 IsLinked(SCreature* c) {
+    return c->V74() || c->V78();
 }
-static inline bool CanActAlone(SCreature* c) {
-    bool ok = 0;
+static inline u8 CanActAlone(SCreature* c) {
+    u8 ok = 0;
     if (CanActFree(c) && !IsLinked(c)) {
         ok = 1;
     }
     return ok;
 }
-static inline bool IsWarpBlocked(SCreature* c) {
+static inline u8 IsWarpBlocked(SCreature* c) {
     return c->mNoWarp > 0;
 }
-static inline bool IsWarpFree(SCreature* c) {
+static inline u8 IsWarpFree(SCreature* c) {
     return !IsWarpBlocked(c);
 }
-static inline bool CanWarp(SCreature* c) {
-    bool ok = 0;
+static inline u8 CanWarp(SCreature* c) {
+    u8 ok = 0;
     if (CanActAlone(c) && IsWarpFree(c)) {
         ok = 1;
     }
     return ok;
 }
-static inline bool IsBusy(SCreature* c) {
-    bool busy = 0;
+static inline u8 IsBusy(SCreature* c) {
     ActionStateSCreature* state = c->mActionStates.Cur();
-    if (state && state->V18()) {
-        busy = 1;
-    }
-    return busy;
+    return state && state->V18();
 }
-static inline bool CanMove(SCreature* c) {
-    bool ok = 0;
+static inline u8 CanMove(SCreature* c) {
+    u8 ok = 0;
     if (CanWarp(c) && !IsBusy(c)) {
         ok = 1;
     }
     return ok;
 }
-static inline bool IsStatue(SCreature* c) {
-    bool statue = 0;
+static inline u8 IsStatue(SCreature* c) {
+    u8 statue = 0;
     if (c->unk2 == 0x10E || c->unk2 == 0x10F) {
         statue = 1;
     }
     return statue;
 }
-static inline bool CanEncounter(SCreature* c) {
-    bool ok = 0;
+static inline u8 CanEncounter(SCreature* c) {
+    u8 ok = 0;
     if (CanMove(c) && !IsStatue(c)) {
         ok = 1;
     }
@@ -1589,8 +1592,8 @@ extern "C" void BindOnMeet(SCreature* a, SCreature* b) {
     withA.mCount = 0;
     SCreatureList withB;
     withB.mCount = 0;
-    bool freeA = CanEncounter(a);
-    bool freeB = CanEncounter(b);
+    u8 freeA = CanEncounter(a);
+    u8 freeB = CanEncounter(b);
     if (Approach(a, b) == 1) {
         AddTo(&withA, b);
         if ((u8)a->V114() == 1) {
@@ -1599,12 +1602,12 @@ extern "C" void BindOnMeet(SCreature* a, SCreature* b) {
         if ((u8)b->V114() == 1) {
             GatherAllies(b, &withB, freeB, 0);
         }
-        for (int i = 0; i < withA.mCount; i++) {
-            SMonster* monster = CreatureCallC7BAC(withA[i]->Base());
+        for (ListIter it(withA); !it.IsEnd(); ++it) {
+            SMonster* monster = CreatureCallC7BAC((*it)->Base());
             SendEncounter((SPlayer*)a, monster);
         }
-        for (int i = 0; i < withB.mCount; i++) {
-            SendEncounter(WorldKeyB(withB[i]), (SMonster*)b);
+        for (ListIter it(withB); !it.IsEnd(); ++it) {
+            SendEncounter(WorldKeyB(*it), (SMonster*)b);
         }
     }
 }
@@ -1627,10 +1630,9 @@ int Meet(SCreature* a, SCreature* b) {
 
 // Brings a and b together, moving whichever can move.
 static int Approach(SCreature* a, SCreature* b) {
-    bool moveA = 0;
     CameraField* field = ((Camera*)a->mZone)->GetField();
-    moveA = CanEncounter(a);
-    bool moveB = CanEncounter(b);
+    u8 moveA = CanEncounter(a);
+    u8 moveB = CanEncounter(b);
     int met;
     if (moveA && moveB) {
         met = MeetBoth(a, b);
@@ -1745,7 +1747,7 @@ struct TableSlotIter {
             Next();
         }
     }
-    bool More() { return mCur < (SCreature**)mTable->mSlots + ZONE_SLOTS; }
+    bool More() { return mCur < (SCreature**)&mTable->mSlots[ZONE_SLOTS]; }
     void Next() {
         while (!*++mCur && More()) {
         }
@@ -1756,9 +1758,7 @@ struct TableSlotIter {
 
 static u8 GatherAllies(SCreature* c, SCreatureList* list, u8 free, u8 first) {
     ((Camera*)c->mZone)->GetField();
-    NearerSortObj order(c);
-    EnemyBindableInPreBindDistanceFilterObj filter(c);
-    ZoneTable table = c->mZone->Collect((CreaturePredicate*)&filter, (CreatureOrder*)&order);
+    ZoneTable table = c->mZone->Collect((CreaturePredicate*)&EnemyBindableInPreBindDistanceFilterObj(c), (CreatureOrder*)&NearerSortObj(c));
     u8 found = 0;
     for (TableSlotIter it(&table); it.More(); it.Next()) {
         if (!CanEncounter(*it.mCur)) {
@@ -1775,8 +1775,6 @@ static u8 GatherAllies(SCreature* c, SCreatureList* list, u8 free, u8 first) {
 }
 
 // An enemy that cannot move joins c: c steps between it and the one it fights.
-#pragma push
-#pragma opt_common_subs off
 static int MeetAlly(SCreature* c, SCreature* other, u8 free) {
     if (!c->V114()) {
         HANG();
@@ -1791,12 +1789,12 @@ static int MeetAlly(SCreature* c, SCreature* other, u8 free) {
         if (watchers.mCount != 1) {
             HANG();
         }
-        SCreature* w = watchers[0];
+        ListIter it(watchers);
+        SCreature* w = *it;
         Vec2 hit1;
         Vec2 hit2;
-        f32 r = c->Base()->mRadius;
-        int n = CircleIntersect(&hit1, &hit2, &w->mPos, &other->mPos, 2.0f + (w->Base()->mRadius + r),
-                                2.0f + (other->Base()->mRadius + r));
+        int n = CircleIntersect(&hit1, &hit2, &w->mPos, &other->mPos, 2.0f + (w->Base()->mRadius + c->Base()->mRadius),
+                                2.0f + (other->Base()->mRadius + c->Base()->mRadius));
         if (n > 0) {
             if (n == 1) {
                 c->mPos = hit1;
@@ -1818,13 +1816,12 @@ static int MeetAlly(SCreature* c, SCreature* other, u8 free) {
         }
         c->mPos = old;
     }
-    if (ReachDistance(c->Base(), other->Base()) <= 2.0f && other->IsSpotClear(c, &other->mPos) &&
+    if (ReachDistance(c->Base(), other->Base()) < 2.0f && other->IsSpotClear(c, &other->mPos) &&
         !field->IsBlocked(&c->mPos, &other->mPos)) {
         return Meet(c, other);
     }
     return 0;
 }
-#pragma pop
 
 bool SPlayer::V128() const {
     if (mFlags48 != 0 || mHp <= 0 || mNoWarp > 0 || ActionId(this) == 2 || ActionId(this) == 9) {
