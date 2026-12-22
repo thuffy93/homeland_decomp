@@ -292,11 +292,18 @@ between modules.
 
 ### Alone and server reading ids in opposite orders
 
-Not solved (2026-12-21). In several message senders the alone original reads the id fields last
-and the server original reads them first. No single statement order matches both. It affects
-SCitizen, SSubPlayer, SAbioBox and SAbio (V90, WorldObjectUse13C, LetOutOfJail). Per-module
-`#ifdef` orders are not allowed, so keep the best order for both and don't sweep these again
-without a new idea about the cause.
+In many message senders the alone original reads the id fields last and the server original
+reads them first, so no order of plain locals matches both. **Solved in SCreature.cpp
+(2026-12-22), with one source and no `#ifdef`:**
+
+- Send each message through an inline that takes the message's fields in message order
+  (`static inline void SendSwap(u16 id, const Vec2& pos, const Angle& facing, ...)`).
+- Pass it getters that return by value: `Base()->GetId()`, `PosOf(c)`, `FacingOf(c)`,
+  `HpOf(c)`. Reading `mId` directly or through a local does not match.
+- Bind positions and angles to `const Vec2&` / `const Angle&` parameters.
+
+It made AddExpInfo, AgilityDelay, SwapPlaces and StopSpell exact in both modules. Not yet tried
+in SCitizen, SSubPlayer, SAbioBox, SAbio and SPlayer, which have the same split.
 
 ## Gotchas
 
