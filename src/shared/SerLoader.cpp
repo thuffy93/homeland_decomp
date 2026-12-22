@@ -27,18 +27,13 @@
 // fields and every order of the five opening locals score the same or lower.
 // 2026-12-22: the original's early loads through the field pointer (before
 // the lr save or the argument copies) come from a const CameraField*:
-// FieldGround is exact that way. RouteAtSpot, RouteCrossesMarker and
-// RouteRandomPoint are exact, and RouteNextGate gains (98.4 -> 99.65), with
-// const CameraField* in the route queries, but those names are mangled and
-// called from other units, so that waits on a symbols.txt change. No gain:
+// FieldGround, RouteAtSpot, RouteCrossesMarker and RouteRandomPoint are exact
+// that way, and RouteNextGate gains (98.4 -> 99.65). No gain:
 // const on RouteLink, RouteNextStep or FieldBlocked's field; IsBlocked as a
 // const method drops (95.5 -> 95.1). FieldInTriangles: loading tri[0..2]
 // in order (a, b, c, with or without a tri pointer) gives the original's
 // load order but scores 98.2; indexing verts[tri[k]] directly 79.
 // Tried 2026-12-14, no gain:
-// - RouteAtSpot and RouteCrossesMarker: the original loads the field's array
-//   pointer before saving lr (RouteInArea, exact, doesn't). Pointer locals,
-//   `base + i`, references, if/return forms and a u32 index all leave it.
 // - RouteAreaRandomPoint: the original indexes the triangle list in bytes
 //   (i*6 + j*2). `&tris[i * 3]`, pointer arithmetic and a {u16 v[3]} struct
 //   all score lower; reusing verts/tris in the second loop gains 0.4.

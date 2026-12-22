@@ -771,7 +771,7 @@ public:
 
     virtual void V90();
     virtual void SetStats(int a, int b, s16 c) ; // slot 0x94 (placeholder)
-    virtual void V98(int a, int b); // placeholder
+    virtual void V98(u8 a, u8 b); // placeholder
     virtual u8 SetControl(int a, int b, int c, int d); // slot 0x9C: whether anything changed (placeholder)
     virtual u8 VA0() const;
     virtual struct BinderList VA4(int flags) const; // the creatures binding it (flags 1, 2), placeholder
@@ -783,7 +783,7 @@ public:
     virtual void VBC();
     virtual u8 VC0(); // players: whether holding a monster (placeholder)
     virtual void VC4(int which, u16 id); // sets who it holds (1) or is held by (0), placeholder
-    virtual void VC8(CCreature* other, int a); // links it to another creature (placeholder)
+    virtual void VC8(CCreature* other, u8 a); // links it to another creature (placeholder)
     virtual int VCC(); // how far it is from the camera's view (0-3, placeholder)
     virtual int VD0() const = 0;
     virtual void VD4();

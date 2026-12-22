@@ -19,8 +19,7 @@
 // #pragma opt_propagation off keeps the index and re-reads the count instead,
 // which scores higher (AnyChainSlotElapsed 97.94 -> 99.43, AnyChainBound
 // 97.58 -> 99.10, CollectChain 98.82 -> 99.49, CollectTroubled lower) but is
-// not the original's shape, so it is left out). MakeAttack: the original passes GetAttack's int and the int
-// flags to SWeapon::MakeDamage (s16, u8) without narrowing. VA0 calls
+// not the original's shape, so it is left out). VA0 calls
 // GetMaxHp before GetMaxPower and extends its result at each use (an int
 // return), but making GetMaxHp int lowers VA0 and three exact functions.
 // Open (2026-12-20): WarnLowHp's MemoValue holds a FrameTimer (the original
@@ -44,8 +43,7 @@
 // Header leads (measured with the full gate, 0 drops): CanMeetNow const
 // (the original loads m4EC above the prologue stores, as for a const this)
 // is exact; RemovePreBinder taking a const BindIter& (the callers pass the
-// iterator's address, no copy) raises ReleasePreBinders 88.53 -> 97.45 and
-// Unprebind 92.82 -> 95.65. IsTurnWaitDone const (with NoFollowerTurn const
+// iterator's address, no copy). Both landed. IsTurnWaitDone const (with NoFollowerTurn const
 // and a const SCreatureRing4::At) raises it 93.39 -> 96.61 but lowers
 // NextFollowerTurn and TickTrouble.
 // Also tried (round 8): Unequip keeps item and this in four saved registers
@@ -58,13 +56,9 @@
 // (declaration orders: < +0.3); OnBound's unk2 == 0x68 is a signed compare
 // (an (int) cast gives it, not kept); PlayerStop without peephole off only
 // differs in the order of its two prologue copies but scores lower.
-// Measured (2026-12-22, full gate, proposed): MakeAttack(s16, u8 a, u8 flags,
-// int b) (the original keeps a and flags unnarrowed: mr, no clrlwi) makes
-// SCreature::MakeAttack exact and SPlayer's 89.26 -> 95.37; V110/V12C as
-// (const SCreature*) const (other->mType is loaded before the prologue
-// stores, as for a const pointer) raise them 82.61 -> 95.65 and 85.19 ->
-// 96.30; mTurnFlag as s8 (IsTurnWaitDone tests it with extsb.) raises
-// IsTurnWaitDone 93.39 -> 94.35. Dead ends: GetAttack returning s16 drops the
+// Landed 2026-12-22: MakeAttack's a and flags are u8 (89.26 -> 95.37), V110
+// and V12C are const and take a const SCreature* (about 96), mTurnFlag is s8.
+// The binder walks are exact with BindList.h's by-value operator*. Dead ends: GetAttack returning s16 drops the
 // StatusMy page and the BlowPunch/GolemPunch MakeAttacks; a const
 // SCreatureRing4::At by itself costs NextFollowerTurn (99.09 -> 95.28) and
 // TickTrouble; BindEntry::operator== by value lowers fn_2_B53A8 (96.67 ->

@@ -123,12 +123,6 @@ struct ActionTargetData {
 class ActionTarget {
 public:
     ActionTarget() { mFlags = 0; unk7 = 0; } // copy in CAbio_3.cpp
-#ifndef MODULE_SERVER
-    // Out of line in the client and alone (CCreature.cpp); the server's
-    // copy is the implicit one (a weak copy in
-    // STechniqueFeatDirectAttackNTimes.cpp).
-    ActionTarget& operator=(const ActionTarget& o);
-#endif
     void Apply(CCreature* actor, int frame, const ActionParam* param); // CAbio_2.cpp
     void Trigger(CCreature* actor) const;                               // fn_3_DA94 (placeholder)
     u8 IsHit();                                                         // fn_3_DA70 (placeholder)

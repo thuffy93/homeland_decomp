@@ -440,11 +440,11 @@ public:
     virtual struct CreatureWeapon* GetWeapon();
     virtual u16* V48();
     virtual void V90();
-    virtual void V98(int a, int b);
+    virtual void V98(u8 a, u8 b);
     virtual void VA8();
     virtual void VAC(s16 hp, s16 power);
     virtual class SlotArray3* VB8();
-    virtual void VC8(CCreature* other, int a);
+    virtual void VC8(CCreature* other, u8 a);
     virtual int VD0() const;
     virtual void VDC();
     virtual void VE8(CCreature* monster);
@@ -474,7 +474,7 @@ public:
     virtual CreatureWeapon* GetWeapon();  // CAbio_2.cpp
     virtual int* V40();
     virtual u16* V48();
-    virtual void V98(int a, int b);
+    virtual void V98(u8 a, u8 b);
     virtual int VD0() const;
     virtual void VDC();
 

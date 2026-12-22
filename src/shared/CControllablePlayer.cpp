@@ -10,11 +10,8 @@
 // - CanWalk: the original tests mWarping with extsb. (s8 in StateCCP.h
 //   gives +0.14%); PadPressed(pad, 9) as an inline gets the run flag's
 //   shape but not its registers.
-// - CanAct, BumpDelay, BreakBind: the first field load is scheduled into
-//   the prologue in the original, as for a const pointer. Each is exact
-//   (2026-12-22, full gate 0 down) as CanAct() const (with GetInputMode and
-//   the state handler's Get const), BumpDelay() const, and BreakBind taking a
-//   const void* escape; all change symbol names, so they are header proposals.
+// - CanAct, BumpDelay and BreakBind are exact (2026-12-22): const methods, and
+//   a const void* escape.
 // - CanReach: IsDead is computed branch-free in the original (cntlzw;
 //   rlwnm), as in CCreature.cpp's fn_3_2469C at optimization_level 1;
 //   no O4 form tried (<=, !(>), u8/int returns, locals) gives it.

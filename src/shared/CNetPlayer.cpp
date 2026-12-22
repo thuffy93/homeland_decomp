@@ -2,15 +2,8 @@
 // NONMATCHING: all 28 functions written (.text 95%). Its GetCharge and
 // GetWeapon overrides are defined in CMyPlayer.cpp and CAbio_2.cpp, where
 // the original has them; ToNetPlayer (ToNetPlayer) ends without a blr.
-// Open (2026-12-21): VD0 (83%): the instructions match, but the original
-// schedules the mShowName load into the prologue, before `stw r31; li r31, 0`
-// (the same miss as CControllablePlayer's CanAct). Tried: u8/int/bool/s8
-// locals, an else branch, nested ifs, early returns, a return expression,
-// a local copy of mShowName, a const self pointer, and (in headers, not
-// kept) u8 and bool return types, and the body as a static inline taking a
-// const CNetPlayer*; const VD0 changes the symbol name. A lead: in the
-// exact SPlayer::CanMeetNow (same shape) the load is scheduled early only
-// because the method is const; made non-const it compiles like ours.
+// VD0 is exact since it is const (2026-12-22): the original loads mShowName
+// above the prologue stores.
 #ifdef MODULE_ALONE
 #include "alone/CNetPlayer.h"
 #endif
@@ -99,7 +92,7 @@ extern int lbl_804D6DA4;                // online (main.dol)
 void QueueLevelUp(CNetPlayer* p, u8 from, u8 to); // shows its level-up (alone)
 }
 
-void CNetPlayer::V98(int a, int b) {
+void CNetPlayer::V98(u8 a, u8 b) {
     CCreature::V98(a, b);
 #ifdef MODULE_ALONE
     if (!lbl_804D6DA4 && mShowLevelUp && ((CControllablePlayer*)gLocalPlayer)->GetInputMode() != 7) {

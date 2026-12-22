@@ -401,22 +401,17 @@ extern const char* const lbl_3_rodata_26CA4; // "down to level %d!" (placeholder
 extern "C" int ItemFormat(char* buf, int size, const char* fmt, ...);
 
 // The level changed: a message with the new level, and an effect if it rose.
-// NONMATCHING (92%): from and to are u8 (narrowed at each use). Declared
-// V98(u8 from, u8 to) and written without the t and f copies, it is exact
-// (needs the headers and the mangled names changed; measured 2026-12-22).
-void CCreature::V98(int from, int to) {
+void CCreature::V98(u8 from, u8 to) {
     char text[0x20];
-    u8 t = to;
-    u8 f = from;
-    if (t > f) {
+    if (to > from) {
         EffectParam e;
         e.mId = 0x16;
         e.unk4 = 0;
         e.unk8 = 0xB7;
         StartEffect(&e);
-        ItemFormat(text, 0x20, lbl_3_rodata_26CA0, (u8)to);
-    } else if (t < f) {
-        ItemFormat(text, 0x20, lbl_3_rodata_26CA4, (u8)to);
+        ItemFormat(text, 0x20, lbl_3_rodata_26CA0, to);
+    } else if (to < from) {
+        ItemFormat(text, 0x20, lbl_3_rodata_26CA4, to);
     }
     FloatText* ft = &mFloatText;
     ft->ShowDefault(text);
@@ -1887,11 +1882,7 @@ extern "C" u8 HiddenFromLocal(CCreature* c) {
 }
 
 // Holds another creature.
-// VC8 (NONMATCHING, one instruction) passes effect to Hold with no clrlwi:
-// it is a u8 parameter. Declared VC8(CCreature*, u8), it is exact (needs the
-// headers and the mangled names changed; measured 2026-12-22). Hold keeps its
-// u8: taking an int drops it to 99.6.
-void CCreature::VC8(CCreature* other, int effect) {
+void CCreature::VC8(CCreature* other, u8 effect) {
     const u16 node = other->mBeamNode;
     VC4(1, node);
     const u16 mine = mBeamNode;
@@ -3684,7 +3675,7 @@ extern "C" void PsOn_01D6(CCreature* c, const u8* msg) {
     MarkMoved(c, (const Vec2*)(msg + 8));
     other->mMover.Start(other, (const Vec2*)(msg + 0x18), (const f32*)(msg + 0x14), 1, 0, 0, 1.0f);
     MarkMoved(other, (const Vec2*)(msg + 0x18));
-    u8 f = ((const s8*)msg)[0x20] != 0;
+    int f = ((const s8*)msg)[0x20] != 0;
     c->VC8(other, f);
     PlaySituationTune();
 }

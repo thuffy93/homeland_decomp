@@ -6,21 +6,13 @@
 // without the small virtuals its copy lacks (include/server/Creature_2.h
 // maps the client names, generated through the alone ones).
 // NONMATCHING: draft. Notes from the 2026-12-16 pass:
-// - GetMaxHp, HurtLevel (HurtLevel__FP9CCreature), GetBaseForce/Agility/Mind and
-//   GetAgility/GetMind: the original schedules the first load into the
-//   prologue (before stw r31 / mr r31,r3, or before the stb of the local);
-//   ours keeps it after. A wrapper for the first read, a local copy of this,
-//   restructured ifs, and optimize_for_size off / scheduling 603 / 750 did
-//   not move it.
-//   2026-12-22: the cause is const. As const methods (GetMaxHp, GetBase*,
-//   and GetAgility/GetMind with V28/V2C/V4C const) and HurtLevel taking a
-//   const CCreature*, all of them are exact in every module (header
-//   proposal, pending). Same for IsFoeNear (const CCreature* c, needs
-//   V84/GetCamera const) and WalkTo (const Vec2* from/to): the load before
-//   a store is the const lead. GetDefense (99.96): the float-to-int temp
-//   takes its own stack slot; RoundF as a ternary, with (f32) casts, an int
-//   sum local or * 0.25f do not share it. FindFreeStepAngles: reading
-//   hit->mRadius inline or declaring hr at its use does worse.
+// - The stat getters, HurtLevel, IsFoeNear and WalkTo are exact (2026-12-22):
+//   the original's first load sits above the prologue stores because the
+//   method or the pointer parameter is const.
+// - GetDefense (99.96): the float-to-int temp takes its own stack slot; RoundF
+//   as a ternary, with (f32) casts, an int sum local or * 0.25f do not share it.
+//   FindFreeStepAngles: reading hit->mRadius inline or declaring hr at its use
+//   does worse.
 // - Client text and .rodata order: ours emits GroundType__FP9CCreature, IsStepFreeOfCreatures and
 //   IsBlockedAt__FP9CCreaturePC4Vec2 late (after the next functions, last first), which puts 0.1f
 //   after FindFreeStepAngles's constants and shifts FindFreeStepAngles's pool offsets by 4.

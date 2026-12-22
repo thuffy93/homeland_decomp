@@ -428,7 +428,7 @@ extern "C" int SumEquippedStat(const CMyPlayer* player, int (*stat)(int id)) {
     return sum;
 }
 
-void CMyPlayer::V98(int a, int b) {
+void CMyPlayer::V98(u8 a, u8 b) {
     CCreature::V98(a, b);
     if (GetInputMode() != 7) {
         if (mLevelUpTimer == 0) {
@@ -1059,7 +1059,7 @@ extern "C" void UseItemOnPointed(CMyPlayer* p, CItem* item) {
 
 void PlaySituationTune(); // (placeholder)
 
-void CMyPlayer::VC8(CCreature* other, int a) {
+void CMyPlayer::VC8(CCreature* other, u8 a) {
     CCreature::VC8(other, a);
     PlaySituationTune();
 }
