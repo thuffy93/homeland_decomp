@@ -1,37 +1,26 @@
 // The local player's status menu (alone and client): pages of the party,
 // the player's stats and level, and their conditions, switched with the
 // shoulder buttons and slid in and out. Placeholder names.
-// NONMATCHING: draft. Tried 2026-12-14:
-// - StatusMyDrawPageOut/6CC50 (SlideOffset, curve 3): the original sign-extends the
-//   frame before 6 - frame (extsb; subfic; extsb). (s8) casts, an s8 or
-//   const s8& parameter and split locals all fold it away or cost more. A
-//   ClampFrame(s8) inline on the members (6 - s->mOutFrame) compiles the same.
-//   2026-12-20: a u8 frame with g = 6 - (s8)frame gives the curve-3 code
-//   exactly, but then the first clamp only matches as an unsigned compare
-//   (frame > 10 on the u8: 98.2%, a behaviour change, not kept); int, s16,
-//   u16 and u32 frames, an s8 copy of frame and <= forms don't.
-// Tried 2026-12-16:
+// NONMATCHING: Draw (94.05%), fn_3_6CF00 (97.55%), StatusMyDrawStatsPage
+// (98.26%); the rest is exact.
 // - Draw (MenuFrameStatusMy): the original copies y1 (mr) before the edges
 //   and recomputes y1 - 8 there instead of reusing the inner fill's. An
 //   edges inline, a whole-box inline (worse: args before the colour), every
-//   order and s16/int/u16 mix of the four corner locals don't do it.
-// - StatusMyDrawPartyRow: the original loads c->mLevel between the address setup and
-//   the third pair of text-size stores (no alias order) and stores direct.
-//   A level local before the stores gets 88%; between the two stores 93.6%
-//   (not kept: contrived). A FormatNumber inline doesn't move it, nor does
-//   Frame.cpp's SetFontSize(s16) inline for the size pairs.
+//   order and s16/int/u16 mix of the four corner locals don't do it, nor
+//   (2026-12-22) const corners, a separate int for a raw corner or reading
+//   them through a rect pointer.
 // - fn_3_6CF00: s has 29 interference neighbours in ours, so it is coloured
 //   first (r31); the original's s is coloured last. Loop shapes, the row
-//   inlines written out and the p.y expression orders don't fix it.
+//   inlines written out, the p.y expression orders and (2026-12-22) s8, u8,
+//   s16 and u32 counters or a const member don't fix it.
 // - StatusMyDrawStatsPage: pos and the string pool base swap r29/r31. u8 locals, & 0xFF
 //   and dropping the base local don't help. The stats go through CompareStat
 //   (as in MenuStatusSub_Strategy, 97.6 -> 98.3), which copies the base stat
 //   (mr r0,r3) where the original narrows it in place; every u8/int mix of
 //   its parameters and the direct call with casts are worse. Both files
-//   show this.
-// - __sinit: the original reads lbl_804D91A8 through an addi base (lhz 0,
-//   lhz 2), ours with lhzu. A MenuPoint sSize moves it to .bss; const, a u16
-//   array and operand orders change nothing.
+//   show this. 2026-12-22: const, s16 and u32 parameters or locals, const
+//   and free-function forms, a named base stat and a local per stat don't
+//   fix it either (98.22 at best).
 #include "game/RelMenu.h"
 #include "game/CCreature.h"
 #include "game/main/Pad.h"
@@ -237,7 +226,7 @@ struct RawPoint {
     u16 y;
 };
 static const RawPoint sPos = {0xA0, 0x10E};
-static RawPoint sSize = {lbl_804D91A8.x * 2 + 0x122, lbl_804D91A8.y * 2 + 0x8C};
+static const RawPoint sSize = {lbl_804D91A8.x * 2 + 0x122, lbl_804D91A8.y * 2 + 0x8C};
 
 // The conditions the status page lists, by slot.
 static StatusCondition sConditions[20] = {
@@ -307,7 +296,7 @@ void StatusMyDrawStatsPage(const MenuStrategyStatusMy* s, const MenuPoint& pos);
 void StatusMyDrawLevelPage(const MenuStrategyStatusMy* s, const MenuPoint& pos);
 void StatusMyDrawName(const MenuStrategyStatusMy* s, const MenuPoint& pos);
 void StatusMyDrawHeader(const MenuStrategyStatusMy* s, const MenuPoint& pos);
-void StatusMyDrawPartyRow(const MenuStrategyStatusMy* s, const MenuPoint& pos, CCreature* c);
+void StatusMyDrawPartyRow(const MenuStrategyStatusMy* s, const MenuPoint& pos, const CCreature* c);
 u8 StatusMyButtonDownOrHeld(const MenuStrategyStatusMy* s, u32 mask, PlayerPad* pad);
 }
 
@@ -566,14 +555,16 @@ extern "C" void StatusMyUpdateArrows(MenuStrategyStatusMy* s) {
     s->mLeftAlpha = ClampAlpha(s->mLeftAlpha);
 }
 
+// A frame of a slide curve (the curves end at 10).
+static inline s8 ClampFrame(int frame) { return frame > 10 ? 10 : frame; }
+// The frames left of a slide (6 long).
+static inline s8 FramesLeft(s8 frame) { return 6 - frame; }
+
 // How far a slide has gone.
-static inline s16 SlideOffset(const MenuStrategyStatusMy* s, u8 frame) {
-    s8 f = (s8)frame > 10 ? 10 : (s8)frame;
-    s16 off = sCurves[s->mCurve][f];
+static inline s16 SlideOffset(const MenuStrategyStatusMy* s, const s8 frame) {
+    s16 off = sCurves[s->mCurve][ClampFrame(frame)];
     if (s->mCurve == 3) {
-        s8 g = 6 - frame;
-        g = g > 10 ? 10 : g;
-        off = 0x122 - sCurves[2][g];
+        off = 0x122 - sCurves[2][ClampFrame(FramesLeft(frame))];
     }
     return off;
 }
@@ -959,27 +950,28 @@ extern "C" void StatusMyDrawHeader(const MenuStrategyStatusMy* s, const MenuPoin
 }
 
 // A party member's row: the name (dark red when badly hurt), the level
-// and the HP bar.
-extern "C" void StatusMyDrawPartyRow(const MenuStrategyStatusMy* s, const MenuPoint& pos, CCreature* c) {
+// and the HP bar. The member is const (its level is read ahead of the text
+// size stores), but what it is passed to is not declared so.
+extern "C" void StatusMyDrawPartyRow(const MenuStrategyStatusMy* s, const MenuPoint& pos, const CCreature* c) {
     fn_8002FFD4();
     lbl_804D7CDC = 0x140;
     lbl_804D7CE6 = 2;
-    if (HurtLevel__FP9CCreature(c) == 2) {
+    if (HurtLevel__FP9CCreature((CCreature*)c) == 2) {
         ((MenuStrategyStatus*)s)->SetColor(*(const TextColor*)&COLOR_DARK_RED);
     } else {
         ((MenuStrategyStatus*)s)->SetColor(lbl_804D5C8C);
     }
-    PrintfFontText(pos.x + 10, pos.y + 3, 0, c->GetName());
+    PrintfFontText(pos.x + 10, pos.y + 3, 0, ((CCreature*)c)->GetName());
     lbl_804D7CDC = 0x100;
     lbl_804D7CE6 = 2;
     int w = PrintfFontText(pos.x + 0x78, pos.y + 6, 0, "LV");
-    u8 level = c->mLevel;
     lbl_804D7CDC = 0x140;
     lbl_804D7CE6 = 2;
     char text[0x20];
+    u8 level = c->mLevel;
     sprintf(text, "%d", level);
     PrintfFontText(pos.x + 0x78 + w, pos.y + 3, 0, text);
-    DrawSmallHpPowerBars(pos.x + 0xA0, pos.y, c, 0xFF, s->mFrame);
+    DrawSmallHpPowerBars(pos.x + 0xA0, pos.y, (CCreature*)c, 0xFF, s->mFrame);
 }
 
 // Whether a pad button went down (after the input delay) or is held.
