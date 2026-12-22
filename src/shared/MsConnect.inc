@@ -71,20 +71,25 @@ struct StatIter {
     }
 };
 
-// Yes/no dialog (main.dol).
-class SelectDialog {
-public:
-    static void* operator new(u32 size);
-    /* 0x00 */ u8 unk0[0x38];
+// The yes/no question (main.dol MenuYesNo.cpp), as game/RelMenu.h declares it;
+// that header's Frame clashes with SocketBase.h's.
+class MenuStack;
+typedef int (*MenuYesNoCallback)(void* user, int choice);
+extern "C" void* fn_80013694(u32 size); // Menu's operator new
 
-    SelectDialog(const void* pos, void* ctx, int layer, int (*cb)(MsConnect*, int), int a, const char** texts,
-                 int b, int c);
+struct MenuPoint {
+    MenuPoint(u16 ax, u16 ay) : x(ax), y(ay) {}
+    u16 x;
+    u16 y;
 };
 
-struct DialogPos {
-    s16 x;
-    s16 y;
-    DialogPos(s16 x_, s16 y_) : x(x_), y(y_) {}
+class MenuYesNo {
+public:
+    static void* operator new(u32 size) { return fn_80013694(size); }
+    MenuYesNo(const MenuPoint& pos, void* user, MenuStack* stack, MenuYesNoCallback callback, int a,
+              const char** texts, u8 b, u8 c);
+
+    /* 0x00 */ u8 unk0[0x38];
 };
 
 extern "C" {
@@ -114,7 +119,7 @@ void fn_800073A4(Pending2007* p);
 void fn_8000777C(StatLog* log);
 void fn_80006350(void (*cb)(int));
 void fn_800060D8(int a, int b);
-int MenuStackForPlayer(int);
+MenuStack* MenuStackForPlayer(int player);
 void fn_80021BFC(int);
 void MS_SHOW_MESSAGE(const char* text, int a, const char* title, void* ctx, void (*cb)(MsConnect*));
 void MS_SHOW_GUIDANCE(int a, s32 b, int c, int d, void* ctx, void (*cb)(MsConnect*));
@@ -135,7 +140,7 @@ static inline int IsDirectIPMode() {
     return lbl_804D6DCC;
 }
 
-static DialogPos sDialogPos(100, 200);
+static MenuPoint sDialogPos(100, 200);
 static char sLoginText1[0x101];
 static char sLoginText2[0x101];
 static MsConnect* sCurrent;
@@ -741,10 +746,10 @@ void MsConnect::StateMessage() {
 #endif
 
 void MsConnect::StateConfirm() {
-    int layer = MenuStackForPlayer(0);
+    MenuStack* stack = MenuStackForPlayer(0);
     strcpy(sConfirmText, lbl_804D9688);
     sConfirmTextPtr = sConfirmText;
-    new SelectDialog(&sDialogPos, this, layer, OnConfirm, 1, &sConfirmTextPtr, 1, 0);
+    new MenuYesNo(sDialogPos, this, stack, (MenuYesNoCallback)OnConfirm, 1, &sConfirmTextPtr, 1, 0);
     mState = 30;
 }
 
@@ -771,10 +776,10 @@ int MsConnect::OnConfirm(MsConnect* self, int choice) {
 }
 
 void MsConnect::StateConfirm2() {
-    int layer = MenuStackForPlayer(0);
+    MenuStack* stack = MenuStackForPlayer(0);
     strcpy(sConfirmText2, lbl_804D968C);
     sConfirmText2Ptr = sConfirmText2;
-    new SelectDialog(&sDialogPos, this, layer, OnConfirm2, 1, &sConfirmText2Ptr, 1, 0);
+    new MenuYesNo(sDialogPos, this, stack, (MenuYesNoCallback)OnConfirm2, 1, &sConfirmText2Ptr, 1, 0);
     mState = 32;
 }
 
