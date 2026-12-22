@@ -4,20 +4,14 @@
 // Placeholder names. The server's copy (server Balloon.cpp) has no drawing,
 // typing sounds or talk input: those are left out under MODULE_SERVER
 // (include/server/Balloon.h maps the client names).
-// NONMATCHING: draft. Notes (2026-12-14):
-// - ClearIcon: only register choices differ (p, lead); declaration orders
-//   and loop forms don't fix them.
-// Notes (2026-12-16):
-// - AddIcon (97.8): the original compares c unsigned (cmplwi 10, and three
-//   separate cmplwi for the voicing marks where ours folds two into a range).
-//   `(u16)c == ...` reproduces the voicing chain but costs a saved register;
-//   a switch gives a signed binary search; unsigned constants (10u, 0x814Au)
-//   give the cmplwi but still fold the pair (+0.2) and are not used. The
-//   original adds before taking 2 off the voicing pointer (`at -= 2` as its
-//   own statement), but puts the length before the pointer in the add;
-//   `&at[n]`, `n + at` and `at + n` all give the pointer first.
-// - NextMessageChar: the original's IsLead tests read the byte and the u16 copy
-//   from different registers; `IsLead(c)` and naming orders score lower.
+// NONMATCHING: NextMessageChar (98.8): the original's IsLead tests read the
+// byte and the u16 copy from different registers.
+// What the original's code shows, for the next edit:
+// - Register order follows the locals' declaration order: the lists that open
+//   Draw, AddIcon and fn_3_9EA0's points[] block are in the order that matches.
+// - AddIcon re-reads the character at every test, as with
+//   opt_common_subs off; the rest of the file is compiled with it on (turning
+//   it off for the whole file breaks six functions).
 #include "types.h"
 
 // The view the balloons are drawn with, set by the draw pass (after
@@ -25,7 +19,17 @@
 // original addresses them from the section base (...bss.0 + offset), which
 // mwcc does for several pooled statics but not for one struct's members.
 // The sUnk objects hold the layout; this file never reads them.
-static u8 sUnk2C[0x28];
+static u8 sUnk2C[0x25];
+#ifdef MODULE_ALONE
+#define lbl_3_bss_20F1 lbl_2_bss_19B9 // (used here before alone/Balloon.h)
+#endif
+#ifdef MODULE_SERVER
+static u8 sUnk51;
+#else
+extern "C" {
+u8 lbl_3_bss_20F1; // set by unk_07FD90.cpp (PsOn_029A); not read here
+}
+#endif
 static f32 sProjection[7];
 static f32 sViewport[6];
 static u8 sUnk5C[4];
@@ -97,7 +101,9 @@ u8 fn_3_2D8F8(CCreature* player);
 void fn_3_84288();
 void fn_3_842C8(const Vec3* pos, u8 a);
 extern u16 lbl_3_data_1B298; // the creature in focus (Creature_2.cpp)
-extern u8 lbl_3_data_5000;
+#ifndef MODULE_SERVER // (not in the server's copy)
+u8 lbl_3_data_5000 = 1; // set by a server message too (PsOn_0299, unk_07FD90.cpp)
+#endif
 }
 
 extern CCreature* gLocalPlayer;
@@ -171,6 +177,21 @@ extern "C" void ClearBalloonLines(Balloon* b) {
 
 void Balloon::SetLineChar(int line, int i, char c) {
     mLines[line][i] = c;
+}
+
+// Inline, as TakeBackBalloon's are: the original emits Line and LogLine after
+// the first function that uses each: Draw, or in the server's copy (which has
+// no Draw) AddIcon and fn_3_AC68.
+inline void Balloon::SetLine(int line, const char* text) {
+    strcpy(mLines[line], text);
+}
+
+inline char* Balloon::Line(int line) {
+    return mLines[line];
+}
+
+inline char* Balloon::LogLine(int line) {
+    return mLog[line];
 }
 
 #include "game/RelFrame.h"
@@ -446,14 +467,6 @@ void Balloon::Draw(CCreature* owner, int height) {
 }
 #endif
 
-char* Balloon::Line(int line) {
-    return mLines[line];
-}
-
-char* Balloon::LogLine(int line) {
-    return mLog[line];
-}
-
 // The balloon frame's pieces (main.dol).
 extern "C" {
 extern const TexRect lbl_800F49E8; // top left
@@ -565,19 +578,6 @@ extern "C" void fn_3_9E24() {
 }
 #endif
 
-// Sorts farthest first.
-#ifndef MODULE_SERVER // (not in the server's copy)
-extern "C" int fn_3_A48C(const f32* a, const f32* b) {
-    if (*a < *b) {
-        return 1;
-    }
-    if (*a > *b) {
-        return -1;
-    }
-    return 0;
-}
-#endif
-
 extern "C" {
 void PSMTXInverse(const f32 src[3][4], f32 inv[3][4]);
 void PSMTXMultVecSR(const f32 m[3][4], const void* src, void* dst);
@@ -587,6 +587,7 @@ void GXGetViewportv(f32* viewport);
 void qsort(void* base, unsigned long n, unsigned long size, int (*compare)(const f32*, const f32*));
 double sin(double x);
 double cos(double x);
+int fn_3_A48C(const f32* a, const f32* b); // sorts farthest first
 extern u8 lbl_3_bss_5B748; // the camera is free (placeholder)
 }
 struct Plane;
@@ -763,6 +764,19 @@ extern "C" void fn_3_A328() {
 }
 #endif
 
+// Sorts farthest first.
+#ifndef MODULE_SERVER // (not in the server's copy)
+extern "C" int fn_3_A48C(const f32* a, const f32* b) {
+    if (*a < *b) {
+        return 1;
+    }
+    if (*a > *b) {
+        return -1;
+    }
+    return 0;
+}
+#endif
+
 // The next character of a message (two bytes for a lead byte or '#').
 extern "C" u16 NextMessageChar(const char* s, const char** next) {
     u8 b = *(const u8*)s++;
@@ -824,10 +838,18 @@ extern "C" void ShowBalloonMessageNow(Balloon* b, const char* message) {
     }
 }
 
-// Adds a character, wrapping and scrolling the lines.
+// The characters AddIcon treats specially, as 16-bit values (it compares them
+// unsigned): the kana marks ApplyKanaMark takes (KtieEditor.cpp) are among them.
+static const u16 kNewline = '\n';
+static const u16 kVoicedMark = 0x814A; // (Shift-JIS)
+static const u16 kSemiVoicedMark = 0x814B;
+static const u16 kPlainMark = 0x81A0;
+
 #pragma push
 #pragma opt_common_subs off
+// Adds a character, wrapping and scrolling the lines.
 void Balloon::AddIcon(u16 c) {
+    int width;
     int line;
     int col;
     unk100 = 0;
@@ -844,20 +866,18 @@ void Balloon::AddIcon(u16 c) {
             }
         }
         char* s = Line(line);
-        char* p = s;
-        int width = mWidth;
+        width = mWidth;
         col = 0;
         for (int k = width; k > 0; k--) {
-            if (!*p) {
+            if (!s[col]) {
                 break;
             }
-            if (*p == '\n') {
+            if (s[col] == '\n') {
                 col = 0;
                 line++;
                 break;
             }
             col++;
-            p++;
         }
         if (col >= width || (IsLead(c) && col >= width - 1)) {
             s[col] = 0;
@@ -865,7 +885,7 @@ void Balloon::AddIcon(u16 c) {
             col = 0;
         }
     }
-    if (c == '\n') {
+    if (c == kNewline) {
         char* l = Line(line);
         if (col != 0) {
             l[col] = '\n';
@@ -875,23 +895,20 @@ void Balloon::AddIcon(u16 c) {
         return;
     }
     char* at;
-    if (c == 0x814A || c == 0x814B || c == 0x81A0) {
+    if (c == kVoicedMark || c == kSemiVoicedMark || c == kPlainMark) {
         // A voicing mark joins the character before it.
         if (col == 0) {
             at = Line(line - 1);
             if (line > 0) {
-                at += BalloonLineLength(this, line - 1);
-                at -= 2;
+                at = &at[BalloonLineLength(this, line - 1) - 2];
             } else {
                 at = 0;
             }
         } else if (line >= 3) {
             at = Line(2);
-            at += BalloonLineLength(this, 2);
-            at -= 2;
+            at = &at[BalloonLineLength(this, 2) - 2];
         } else {
-            at = Line(line) + col;
-            at -= 2;
+            at = &Line(line)[col - 2];
         }
         if (at) {
             u16 prev = *(u16*)at;
@@ -929,10 +946,6 @@ void Balloon::AddIcon(u16 c) {
 }
 #pragma pop
 
-void Balloon::SetLine(int line, const char* text) {
-    strcpy(mLines[line], text);
-}
-
 // Takes the last character back off.
 void Balloon::ClearIcon() {
     int line;
@@ -944,22 +957,19 @@ void Balloon::ClearIcon() {
     }
     char* s = Line(line);
     u8 lead = 0;
-    char* p = s;
     int width = mWidth;
     int n = 0;
     while (n < width) {
-        if (!*p) {
+        if (!s[n]) {
             break;
         }
-        if (IsLead(*p)) {
+        if (IsLead(s[n])) {
             lead = 1;
             n++;
-            p++;
         } else {
             lead = 0;
         }
         n++;
-        p++;
     }
     if (n > 0) {
         int k = n - 1;
@@ -1016,7 +1026,10 @@ static inline int CopyFitting(char* dst, const char* src, int width) {
     return n;
 }
 
-extern "C" void fn_3_AC68(Balloon* b, const char* text) {
+// (Defined in a block: after a lone extern "C" definition mwcc emits the
+// inline LogLine one function later than the server's copy has it.)
+extern "C" {
+void fn_3_AC68(Balloon* b, const char* text) {
     int length = strlen(text);
     int pos = 0;
     while (pos < length) {
@@ -1024,6 +1037,7 @@ extern "C" void fn_3_AC68(Balloon* b, const char* text) {
         b->mLogPos = (b->mLogPos + 1) % 3;
     }
     b->mLogTimer = 300;
+}
 }
 
 s16 Balloon::LogWidth() {
@@ -1136,6 +1150,8 @@ extern "C" void TypeBalloonMessage(Balloon* b, CCreature* owner) {
     }
 #ifndef MODULE_SERVER
     CCreature* me = gLocalPlayer;
+    u16 myId;
+    u16 id;
 #endif
     int c;
     u8 quiet = 0;
@@ -1146,8 +1162,8 @@ extern "C" void TypeBalloonMessage(Balloon* b, CCreature* owner) {
         if (c == 0) {
 #ifndef MODULE_SERVER
             if (b->mMode == 0) {
-                u16 myId = me->mId;
-                u16 id = owner->mId;
+                myId = me->mId;
+                id = owner->mId;
                 if (NetMsgBegin(0x158)) {
                     NetMsgWriteU16(id);
                     NetMsgWriteU16(myId);
