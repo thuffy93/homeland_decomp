@@ -93,9 +93,9 @@ int HostBE88__FPUsiUsUs(int, u16, int, int);
 s16 TechniqueCost__FP9SCreaturei(int, int);
 #define SBC_C21C TechniqueCost__FP9SCreaturei
 #ifdef SBD_DECLARE
-extern int lbl_4_data_BC78;
+extern int gModelInfo;
 #endif
-#define SBD_C3F8 lbl_4_data_BC78
+#define SBD_C3F8 gModelInfo
 void* __ct__8CellIterFPvii(void*, void*, int, int);
 #define SBC_C77C __ct__8CellIterFPvii
 int Next__8CellIterFv(void*);

@@ -51,6 +51,7 @@ function match, how to land it, and which tools exist. Details live in the linke
    The same gap hides behaviour bugs in units that are still NonMatching: a function at
    100% there can name the wrong string, global or callee. PlayerLevelUpLine scored 100%
    with its mind and agility strings swapped (b0603b99); only linking the unit showed it.
+   Run `tools/permuter/relocheck.py --mod alone --src UNIT` before the flip: it lists such targets.
 
 ## Landing (the gate)
 

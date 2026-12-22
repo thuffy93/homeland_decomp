@@ -17,25 +17,46 @@ TABLE = ROOT / "config/GHEE91/script_callees.tsv"
 OUT = ROOT / "include/game/ScriptBuiltinCallees.h"
 
 
-def text_symbols(module: str, section: str = "text") -> dict:
+def text_symbols(module: str) -> dict:
     names = {}
     path = ROOT / f"config/GHEE91/{module}/symbols.txt" if module else ROOT / "config/GHEE91/symbols.txt"
     for line in open(path):
         m = re.match(r"(\S+) = \.(\w+):0x([0-9A-F]+);", line)
-        if m and (m.group(2) == section or (section == "data" and m.group(2) in ("data", "bss", "rodata"))):
+        if m and m.group(2) == "text":
             names[int(m.group(3), 16)] = m.group(1)
     return names
+
+
+def data_symbols(module: str) -> dict:
+    """address -> {section: name}: a REL's sections each start at 0, so addresses repeat."""
+    names = {}
+    for line in open(ROOT / f"config/GHEE91/{module}/symbols.txt"):
+        m = re.match(r"(\S+) = \.(data|bss|rodata):0x([0-9A-F]+);", line)
+        if m:
+            names.setdefault(int(m.group(3), 16), {})[m.group(2)] = m.group(1)
+    return names
+
+
+def data_name(addr: int, alone_addr: int, data: dict, alone_data: dict):
+    """The object at addr, in the section its alone counterpart sits in."""
+    found = data.get(addr, {})
+    if len(found) == 1:
+        return next(iter(found.values()))
+    sections = alone_data.get(alone_addr, {})
+    if len(sections) != 1:
+        return None
+    return found.get(next(iter(sections)))
 
 
 def main() -> int:
     alone = text_symbols("alone")
     server = text_symbols("server")
-    alone_data = text_symbols("alone", "data")
+    alone_data = data_symbols("alone")
     # main.dol functions: both modules call them by their main.dol name
     main = text_symbols("")
     alone.update(main)
     server.update(main)
-    server_data = text_symbols("server", "data")
+    server_data = data_symbols("server")
     rows = []
     for line in open(TABLE):
         if line.startswith("#") or not line.strip():
@@ -61,9 +82,9 @@ def main() -> int:
             addr = row[col]
             if row[2] == "DATA":
                 # a data object: params column holds its type
-                name = dnames.get(addr)
+                name = data_name(addr, row[0], dnames, alone_data)
                 if name is None:
-                    sys.exit(f"gen_script_callees: no data symbol at 0x{addr:08X}")
+                    sys.exit(f"gen_script_callees: no (or no single) data symbol at 0x{addr:08X}")
                 # declared only for generated sources (SBD_DECLARE), so a
                 # source that declares the same global its own way is unaffected
                 out.append(f"#ifdef SBD_DECLARE\nextern {row[3]} {name};\n#endif")

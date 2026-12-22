@@ -279,7 +279,7 @@ static u8 NetSetup() {
 
 void NetShutdown() {
     if (sStarted) {
-        sNetStartupTask.Stop();
+        sNetStartupTask.Abort();
         fn_3_A1AA0();
         MpsTerminateLibrary();
         sStarted = 0;
@@ -372,7 +372,7 @@ static void OnLinkDone(void* ctx, bool ok) {
     if (ok) {
         lbl_3_bss_54BE0.OnError(0);
         lbl_3_bss_55E28.OnError(0);
-        sNetStartupTask.Stop();
+        sNetStartupTask.Abort();
     }
     sCallback.fn(sCallback.ctx, ok);
 }

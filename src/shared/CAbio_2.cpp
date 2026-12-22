@@ -1742,11 +1742,11 @@ extern "C" void ApplyKind24(ActionTarget* t, CCreature* actor, int frame, const 
                 case 0:
                     e.unkC = lbl_3_rodata_26D24;
                     break;
-                case 2:
-                    e.unkC = lbl_3_rodata_26D2C;
-                    break;
                 case 1:
                     e.unkC = lbl_3_rodata_26D28;
+                    break;
+                case 2:
+                    e.unkC = lbl_3_rodata_26D2C;
                     break;
                 case 3:
                     e.unkC = lbl_3_rodata_26D30;
