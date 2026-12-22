@@ -3,22 +3,15 @@
 // the jailbreak event it waits at its post, turning every so often (0x1F3),
 // and is freed (0x1E3/0x1E7) once its target's switch is taken. The host
 // code also reaches it as WorldNames13F. Placeholder names.
-// NONMATCHING: what is left.
-// - V90: the original passes m162 to HostWriteS8 unextended from a plain
-//   lbz, so the field is an s8 (SCreature.h; SAbio's and SMonster's notes
-//   say the same). The two modules' originals load in different orders:
-//   alone reads x, y, then id and kind last; the server reads kind right
-//   after hp and id before x/y. Id first is the best shared order (alone
-//   99.0, server 99.0); x/y/id gives alone 99.65 / server 98.0, kind after
-//   hp server 99.77 / alone 97.97. Alone keeps the 0x278 id in r18: with
-//   x/y/id, sending the name through an inline shared with WorldNamesSet
-//   does that (alone 99.70) but the server drops to 97.96.
+// NONMATCHING: what is left (both need a change outside this file).
+// - V90 (alone 99.70%, server 99.77%): only m162. The original passes it to
+//   HostWriteS8 unextended from a plain lbz, so the field is an s8
+//   (SCreature.h; SAbio's and SMonster's notes say the same). With an s8 field
+//   and an s8 parameter here, both modules are exact.
 // - WorldNamesQuery: the original loads mCapture ahead of the prologue's
-//   stw r0 (as MWCC does for a const pointer); const casts, a const alias,
-//   a const inline and a u32 local make no change.
-// - FreeCitizen (alone): id and m44 in swapped saved registers. Id read
-//   first and reused for the 0x1E7 block makes alone exact but drops the
-//   server copy (exact as is) to 12 differing instructions.
+//   stw r0, as MWCC does for a parameter that points to const. Taking a
+//   const WorldNames13F* gives that code in both modules, but it renames the
+//   function (symbols.txt, WorldName13FAD8.cpp).
 #include "types.h"
 #include "game/HostRodata.h"
 #include "game/SCreature.h"
@@ -74,11 +67,6 @@ struct KindIter {
     int mKind;
 };
 
-// The facing, copied as a word.
-struct Facing {
-    f32 v;
-};
-
 void CitizenReset(void* citizen);
 bool WorldNamesQuery(WorldNames13F* w);
 extern "C" void FreeCitizenIfTaken(WorldNames13F* w);
@@ -100,60 +88,30 @@ SCitizen::~SCitizen() {
     mActionStates.Change(0);
 }
 
-// Tells the clients about it, then its name.
-void SCitizen::V90(int noWarp) {
-    u16 kind;
-    u32 lookWord;
-    u8 m44;
-    s8 d;
-    u8 c;
-    f32 speed;
-    f32 a;
-    u16 m3E;
-    u32 mask;
-    f32 b;
-    u16 m24;
-    u8 m160;
-    s8 active;
-    s16 hp;
-    u8 dying;
-    u32 look = 0;
-    memcpy(&look, &unk21, 3);
-    dying = 0;
-    if ((mActionStates.Cur() ? mActionStates.Cur()->GetId() : 0) == 3) {
-        dying = 1;
-    }
-    active = mActive49;
-    m160 = this->m160;
-    m24 = this->m24;
-    mask = mParams.GetMask();
-    hp = mHp;
-    m3E = this->m3EU;
-    m44 = this->m44;
-    b = m5C;
-    a = m58;
-    c = m162;
-    d = m161;
-    lookWord = look;
-    kind = unk2;
-    speed = CreatureBaseSpeed(this);
-    Facing facing = *(const Facing*)&mFacing;
-    u16 id = mId;
-    f32 x = mPos.x;
-    f32 y = mPos.y;
+// The message senders, as in SCreature.cpp: inlines that take the message's
+// fields in message order, given getters that return by value (placeholder
+// names).
+static inline Vec2 PosOf(const SCreature* c) { return c->mPos; }
+static inline Angle FacingOf(const SCreature* c) { return *(const Angle*)&c->mFacing; }
+static inline s16 HpOf(const SCreature* c) { return c->mHp; }
+// An int: other units compare the kind signed (cmpwi on the lhz in
+// TargetFilter, MoveAlgorithmRunAway, GodCreature).
+static inline int KindOf(const SCreature* c) { return c->unk2; }
+
+static inline void SendCitizen(u16 id, const Vec2& pos, const Angle& facing, f32 speed, u16 kind, u32 look, u8 m44, s8 m161, u8 m162, f32 m58, f32 m5C, u8 noWarp, s16 hp, u16 m3E, u32 mask, u16 m24, u8 m160, s8 dying, s8 active) {
     if (BeginHostMsg(0x180)) {
         HostWriteU16(id);
-        HostWriteFloat(x);
-        HostWriteFloat(y);
-        HostWriteFloat(facing.v);
+        HostWriteFloat(pos.x);
+        HostWriteFloat(pos.y);
+        HostWriteFloat(facing.value);
         HostWriteFloat(speed);
         HostWriteU16(kind);
-        HostWriteU32(lookWord);
+        HostWriteU32(look);
         HostWriteU8(m44);
-        HostWriteS8(d);
-        HostWriteS8(c);
-        HostWriteFloat(a);
-        HostWriteFloat(b);
+        HostWriteS8(m161);
+        HostWriteS8(m162);
+        HostWriteFloat(m58);
+        HostWriteFloat(m5C);
         HostWriteU8(noWarp);
         HostWriteS16(hp);
         HostWriteU16(m3E);
@@ -164,12 +122,61 @@ void SCitizen::V90(int noWarp) {
         HostWriteS8(active);
         EndHostMsg();
     }
-    u16 id2 = mId;
+}
+
+static inline void SendName(u16 id, char* name) {
     if (BeginHostMsg(0x278)) {
-        HostWriteU16(id2);
-        HostWriteData(mName, 0x15);
+        HostWriteU16(id);
+        HostWriteData(name, 0x15);
         EndHostMsg();
     }
+}
+
+static inline void SendState(u16 id, u8 state) {
+    if (BeginHostMsg(0x1E3)) {
+        HostWriteU16(id);
+        HostWriteU8(state);
+        EndHostMsg();
+    }
+}
+
+static inline void SendEffect(u16 id, u32 effect) {
+    if (BeginHostMsg(0x1E7)) {
+        HostWriteU16(id);
+        HostWriteU32(effect);
+        HostWriteS16(0);
+        HostWriteS16(0);
+        HostWriteFloat(1.0f);
+        HostWriteU8(4);
+        HostWriteU8(0);
+        HostWriteU8(0);
+        HostWriteU8(0);
+        HostWriteS8(0);
+        HostWriteS8(0);
+        EndHostMsg();
+    }
+}
+
+static inline void SendMotion(u16 id, u32 motion) {
+    if (BeginHostMsg(0x1F3)) {
+        HostWriteU16(id);
+        HostWriteSize(motion);
+        HostWriteU8(100);
+        HostWriteS16(0);
+        EndHostMsg();
+    }
+}
+
+// Tells the clients about it, then its name.
+void SCitizen::V90(int noWarp) {
+    u32 look = 0;
+    memcpy(&look, &unk21, 3);
+    u8 dying = 0;
+    if ((mActionStates.Cur() ? mActionStates.Cur()->GetId() : 0) == 3) {
+        dying = 1;
+    }
+    SendCitizen(Base()->GetId(), PosOf(this), FacingOf(this), CreatureBaseSpeed(this), KindOf(this), look, m44, m161, m162, m58, m5C, noWarp, HpOf(this), m3EU, mParams.GetMask(), m24, m160, dying, mActive49);
+    SendName(Base()->GetId(), mName);
 }
 
 // Renames it and tells the clients.
@@ -177,12 +184,7 @@ void WorldNamesSet(WorldNames13F* w, const char* name) {
     SCitizen* c = (SCitizen*)w;
     fn_8001B72C(c->mName, name, 0x15);
     c->mZone->Touch();
-    u16 id = c->mId;
-    if (BeginHostMsg(0x278)) {
-        HostWriteU16(id);
-        HostWriteData(c->mName, 0x15);
-        EndHostMsg();
-    }
+    SendName(c->Base()->GetId(), c->mName);
 }
 
 // A frame.
@@ -238,28 +240,8 @@ extern "C" void FreeCitizen(WorldNames13F* w) {
     SCitizen* c = (SCitizen*)w;
     c->mZone->Touch();
     c->m44 = 0x6D;
-    u8 m44 = c->m44;
-    u16 id = c->mId;
-    if (BeginHostMsg(0x1E3)) {
-        HostWriteU16(id);
-        HostWriteU8(m44);
-        EndHostMsg();
-    }
-    u16 id2 = c->mId;
-    if (BeginHostMsg(0x1E7)) {
-        HostWriteU16(id2);
-        HostWriteU32(0x6A3);
-        HostWriteS16(0);
-        HostWriteS16(0);
-        HostWriteFloat(1.0f);
-        HostWriteU8(4);
-        HostWriteU8(0);
-        HostWriteU8(0);
-        HostWriteU8(0);
-        HostWriteS8(0);
-        HostWriteS8(0);
-        EndHostMsg();
-    }
+    SendState(c->Base()->GetId(), c->m44);
+    SendEffect(c->Base()->GetId(), 0x6A3);
 }
 
 // Whether its switch is taken.
@@ -310,14 +292,7 @@ void SCitizen::UpdateCapture() {
     *(u32*)&to = *(u32*)&angle; // copied as a word (as SZone::Search does)
     SendPlace(&to);
     mZone->Touch();
-    u16 id = mId;
-    if (BeginHostMsg(0x1F3)) {
-        HostWriteU16(id);
-        HostWriteSize(0xCE);
-        HostWriteU8(100);
-        HostWriteS16(0);
-        EndHostMsg();
-    }
+    SendMotion(Base()->GetId(), 0xCE);
 }
 
 // The citizen behind a creature (type flag 0x40).
