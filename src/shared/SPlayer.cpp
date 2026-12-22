@@ -200,13 +200,6 @@ struct CreatureRef {
     SCreature* mCreature;
 };
 
-// A 16-bit value the server writes unsigned and alone signed.
-#ifdef MODULE_SERVER
-#define HostWriteId HostWriteU16
-#else
-#define HostWriteId HostWriteS16
-#endif
-
 // Seven flags packed into a byte, in order.
 struct PackedFlags7 {
     PackedFlags7() {
@@ -217,17 +210,21 @@ struct PackedFlags7 {
         mBits[0] = 0;
         mCount = 0;
     }
-    void Push(bool on) {
-        if ((u32)mCount >= 7) {
+    void Set(int i, bool on) {
+        if ((u32)i >= 7) {
             HANG();
         }
         if (on) {
-            mBits[mCount / 8] |= 1 << (mCount % 8);
+            mBits[i / 8] |= 1 << (i % 8);
         } else {
-            mBits[mCount / 8] &= ~(1 << (mCount % 8));
+            mBits[i / 8] &= ~(1 << (i % 8));
         }
+    }
+    void Push(bool on) {
+        Set(mCount, on);
         mCount++;
     }
+    u8 Bits() const { return mBits[0]; }
     u8 mBits[1];
     s8 mCount;
 };
@@ -240,8 +237,13 @@ struct PackedFlags7 {
 static inline Vec2 PosOf(const SCreature* c) { return c->mPos; }
 static inline Angle FacingOf(const SCreature* c) { return *(const Angle*)&c->mFacing; }
 static inline s16 HpOf(const SCreature* c) { return c->mHp; }
+static inline u32 ExpOf(const SCreature* c) { return c->mExp; }
+static inline u8 LevelOf(const SCreature* c) { return c->unk14; }
+static inline u16 ModelOf(const SCreature* c) { return c->unk2; }
 static inline s16 PowerOf(const SCreature* c) { return c->mPower; }
-// The kind as an int: two tests compare it signed (cmpwi).
+// The kind and the type as ints: OnBound and TellPlayer compare the kind signed
+// (cmpwi), and V90 tests the type with no clrlwi.
+static inline int TypeOf(const SCreature* c) { return c->mType; }
 static inline int KindOf(const SCreature* c) { return c->unk2; }
 static inline f32 SpeedOf(const SCreature* c) { return c->m30; }
 
@@ -357,16 +359,16 @@ SPlayer::~SPlayer() {
 }
 
 #ifdef MODULE_SERVER
-static inline void SendPlayer(s16 id, const Vec2* pos, const f32* facing, s16 kind, u32 look, u8 m44, s8 m161, s8 m162,
+static inline void SendPlayer(u16 id, const Vec2& pos, const Angle& facing, u16 kind, u32 look, u8 m44, s8 m161, s8 m162,
                        f32 m58, f32 m5C, u8 noWarp, s16 hp, s16 power, u8 m14, u32 exp, const char* name,
                        const u16* items, u32 charge, const u8* look4, u32 mask, u8 m40, u16 m24, u8 m160, s8 m20,
                        u8 m48, u8 flags) {
     if (BeginHostMsg(0x17E)) {
-        HostWriteId(id);
-        HostWriteFloat(pos->x);
-        HostWriteFloat(pos->y);
-        HostWriteFloat(*facing);
-        HostWriteId(kind);
+        HostWriteU16(id);
+        HostWriteFloat(pos.x);
+        HostWriteFloat(pos.y);
+        HostWriteFloat(facing.value);
+        HostWriteU16(kind);
         HostWriteU32(look);
         HostWriteU8(m44);
         HostWriteS8(m161);
@@ -375,7 +377,7 @@ static inline void SendPlayer(s16 id, const Vec2* pos, const f32* facing, s16 ki
         HostWriteFloat(m5C);
         HostWriteU8(noWarp);
         HostWriteS16(hp);
-        HostWriteU16(power);
+        HostWriteS16(power);
         HostWriteU8(m14);
         HostWriteSize(exp);
         HostWriteData((void*)name, 0xD);
@@ -398,6 +400,14 @@ static void SendPlayer(s16 id, const Vec2* pos, const f32* facing, s16 kind, u32
                        const u16* items, u32 charge, const u8* look4, u32 mask, u8 m40, u16 m24, u8 m160, s8 m20,
                        u8 m48, u8 flags);
 #endif
+
+static inline void SendFollowing(u16 id, s8 on) {
+    if (BeginHostMsg(0x1FD)) {
+        HostWriteU16(id);
+        HostWriteS8(on);
+        EndHostMsg();
+    }
+}
 
 static inline void SendTeam(u16 id, s8 team) {
     if (BeginHostMsg(0x1F4)) {
@@ -426,45 +436,40 @@ void SPlayer::V90(int noWarp) {
     PackedFlags7 flags;
     flags.Clear();
     flags.Push(p->m4EC == 0);
-    flags.Push(p->mType == 0x8014);
+    flags.Push(TypeOf(p) == 0x8014);
     flags.Push(p->mHandsReady);
     flags.Push(p->unk4A);
     flags.Push(p->m165);
     flags.Push(ActionId(p) == 3);
     flags.Push(p->mActive49);
 #ifdef MODULE_SERVER
-    Vec2 pos = p->mPos;
-    SendPlayer(p->mId, &pos, &p->mFacing, p->unk2, look, p->m44, p->m161, p->m162, p->m58, p->m5C, noWarp,
-               p->mHp, p->mPower, p->unk14, p->mExp, p->GetName(), items, *p->GetCharge(), look4,
-               p->mParams.GetMask(), p->mState40, p->m24, p->m160, p->mSkill20, p->mFlags48, flags.mBits[0]);
+    SendPlayer(p->Base()->GetId(), PosOf(p), FacingOf(p), ModelOf(p), look, p->m44, p->m161, *(s8*)&p->m162, p->m58, p->m5C, noWarp,
+               HpOf(p), PowerOf(p), LevelOf(p), p->mExp, p->GetName(), items, *p->GetCharge(), look4,
+               p->mParams.GetMask(), p->mState40, p->m24, p->m160, p->mSkill20, p->mFlags48, flags.Bits());
 #else
-    s16 id = p->mId;
+    s16 id = p->Base()->GetId();
     Vec2 pos = p->mPos;
-    f32 facing = p->mFacing;
-    s16 kind = p->unk2;
-    s16 hp = p->mHp;
-    s16 power = p->mPower;
-    u8 m14 = p->unk14;
-    u32 exp = p->mExp;
+    Angle facing = FacingOf(p);
+    s16 kind = ModelOf(p);
+    s16 hp = HpOf(p);
+    s16 power = PowerOf(p);
+    u8 level = LevelOf(p);
+    u32 exp = ExpOf(p);
     u32 mask = p->mParams.GetMask();
     int* charge = p->GetCharge();
     const char* name = p->GetName();
-    SendPlayer(id, &pos, &facing, kind, look, p->m44, p->m161, p->m162, p->m58, p->m5C, noWarp, hp, power, m14, exp,
+    SendPlayer(id, &pos, &facing.value, kind, look, p->m44, p->m161, *(s8*)&p->m162, p->m58, p->m5C, noWarp, hp, power, level, exp,
                name, items, *charge, look4, mask, p->mState40, p->m24, p->m160, p->mSkill20, p->mFlags48,
-               flags.mBits[0]);
+               flags.Bits());
 #endif
 #ifndef MODULE_SERVER
     if (lbl_804D6DA4 && p->mType == 0x8011 && p->mLeader) {
-        u16 id = p->mId;
-        if (BeginHostMsg(0x1FD)) {
-            HostWriteU16(id);
-            HostWriteS8(1);
-            EndHostMsg();
-        }
+        SendFollowing(p->Base()->GetId(), 1);
     }
 #endif
     if (WorldQuery1()) {
-        SendTeam(p->Base()->GetId(), p->mTeam4C);
+        s8 team = p->mTeam4C;
+        SendTeam(p->Base()->GetId(), team);
     }
     SendEquipCharge(p);
 }
@@ -2581,12 +2586,7 @@ u8 SPlayer::AddFollower(SCreature* c) {
             mFollowers.mCount++;
         }
         HostSendEscaped(this);
-        u16 id = c->mId;
-        if (BeginHostMsg(0x1FD)) {
-            HostWriteU16(id);
-            HostWriteS8(1);
-            EndHostMsg();
-        }
+        SendFollowing(c->Base()->GetId(), 1);
         return 1;
     }
     return 0;
@@ -2632,12 +2632,7 @@ void SPlayer::RemoveFollower(SCreature* c) {
     }
     LeaveLeader((SPlayer*)c, this);
     HostSendEscaped(this);
-    u16 id = c->mId;
-    if (BeginHostMsg(0x1FD)) {
-        HostWriteU16(id);
-        HostWriteS8(0);
-        EndHostMsg();
-    }
+    SendFollowing(c->Base()->GetId(), 0);
 }
 
 extern "C" void fn_2_B98EC(SPlayer* p) {
@@ -2677,12 +2672,7 @@ void SPlayer::EraseFollower(SCreature* c) {
         HANG();
     }
     HostSendEscaped(this);
-    u16 id = c->mId;
-    if (BeginHostMsg(0x1FD)) {
-        HostWriteU16(id);
-        HostWriteS8(0);
-        EndHostMsg();
-    }
+    SendFollowing(c->Base()->GetId(), 0);
 }
 
 u8 CanFollowAlone(SPlayer* p, SCreature* leader);
@@ -3659,9 +3649,9 @@ void HostAddressParty(SCreature* c);
 
 static inline void SendCharge(u16 id, s8 set, u16 value) {
     if (BeginHostMsg(0x219)) {
-        HostWriteId(id);
+        HostWriteU16(id);
         HostWriteS8(set);
-        HostWriteId(value);
+        HostWriteU16(value);
         EndHostMsg();
     }
 }
