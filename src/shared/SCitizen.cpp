@@ -3,11 +3,7 @@
 // the jailbreak event it waits at its post, turning every so often (0x1F3),
 // and is freed (0x1E3/0x1E7) once its target's switch is taken. The host
 // code also reaches it as WorldNames13F. Placeholder names.
-// NONMATCHING: what is left (both need a change outside this file).
-// - V90 (alone 99.70%, server 99.77%): only m162. The original passes it to
-//   HostWriteS8 unextended from a plain lbz, so the field is an s8
-//   (SCreature.h; SAbio's and SMonster's notes say the same). With an s8 field
-//   and an s8 parameter here, both modules are exact.
+// NONMATCHING: what is left (it needs a change outside this file).
 // - WorldNamesQuery: the original loads mCapture ahead of the prologue's
 //   stw r0, as MWCC does for a parameter that points to const. Taking a
 //   const WorldNames13F* gives that code in both modules, but it renames the
@@ -98,7 +94,7 @@ static inline s16 HpOf(const SCreature* c) { return c->mHp; }
 // TargetFilter, MoveAlgorithmRunAway, GodCreature).
 static inline int KindOf(const SCreature* c) { return c->unk2; }
 
-static inline void SendCitizen(u16 id, const Vec2& pos, const Angle& facing, f32 speed, u16 kind, u32 look, u8 m44, s8 m161, u8 m162, f32 m58, f32 m5C, u8 noWarp, s16 hp, u16 m3E, u32 mask, u16 m24, u8 m160, s8 dying, s8 active) {
+static inline void SendCitizen(u16 id, const Vec2& pos, const Angle& facing, f32 speed, u16 kind, u32 look, u8 m44, s8 m161, s8 m162, f32 m58, f32 m5C, u8 noWarp, s16 hp, u16 m3E, u32 mask, u16 m24, u8 m160, s8 dying, s8 active) {
     if (BeginHostMsg(0x180)) {
         HostWriteU16(id);
         HostWriteFloat(pos.x);
@@ -175,7 +171,8 @@ void SCitizen::V90(int noWarp) {
     if ((mActionStates.Cur() ? mActionStates.Cur()->GetId() : 0) == 3) {
         dying = 1;
     }
-    SendCitizen(Base()->GetId(), PosOf(this), FacingOf(this), CreatureBaseSpeed(this), KindOf(this), look, m44, m161, m162, m58, m5C, noWarp, HpOf(this), m3EU, mParams.GetMask(), m24, m160, dying, mActive49);
+    // (m162 is read as an s8: the original sends the lbz with no extsb)
+    SendCitizen(Base()->GetId(), PosOf(this), FacingOf(this), CreatureBaseSpeed(this), KindOf(this), look, m44, m161, *(s8*)&m162, m58, m5C, noWarp, HpOf(this), m3EU, mParams.GetMask(), m24, m160, dying, mActive49);
     SendName(Base()->GetId(), mName);
 }
 
