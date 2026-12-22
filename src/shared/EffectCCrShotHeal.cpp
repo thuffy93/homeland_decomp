@@ -1,12 +1,6 @@
 // A healing orb (alone and client): it grows on the caster's joint for eight
 // frames, waits there, flies to the target's joint, then swells and fades
 // out over it.
-// NONMATCHING: IsDone (~97%): only the flight step's k = 1/(frames left)
-// differs: the original loads mJoint before the int->float temp is stored
-// and puts the xoris in r5 (ours reuses r4). Tried without effect: k before
-// or after `Vec3 to`, an int `left` local, (f32)/(u32) casts, 1 + mFrames - t,
-// a u8 joint local, a model pointer local, an inline taking k (and the joint)
-// as arguments, declorder.py, tricks.py.
 #include "game/Effect.h"
 #include "game/StateCC.h"
 
@@ -70,7 +64,7 @@ u8 EffectCCrShotHeal::IsDone() {
     } else if (t <= mFrames) {
         f32 k = 1.0f / (mFrames - t + 1);
         Vec3 to;
-        target->mModel->GetJoint(&to, (u8)mJoint);
+        target->mModel->GetJoint(&to, mJoint & 0xFF);
         const EffectScale* q = &pos;
         f32 dx = to.x - q->x;
         f32 dy = to.y - q->y;
@@ -91,7 +85,7 @@ u8 EffectCCrShotHeal::IsDone() {
             inst->mScale.z = s;
             TintSubstanceMaterials(it.Get(), &color);
         }
-        target->mModel->GetJoint((Vec3*)&pos, (u8)mJoint);
+        target->mModel->GetJoint((Vec3*)&pos, mJoint & 0xFF);
     } else {
         return 1;
     }

@@ -1,8 +1,6 @@
 // A thrown item (alone and client): it leaves the thrower's hand and arcs
 // to a target creature's joint or a point, the arc as high as half the
 // distance thrown.
-// NONMATCHING: IsDone (91%): register allocation, load scheduling of the
-// vector copies, and the lerp reload also seen in EffectCCrShot::Move.
 #include "game/Effect.h"
 #include "game/StateCC.h"
 #include "game/main/TFHSubstNode.h"
@@ -57,9 +55,9 @@ u8 EffectCCrShotThrow::IsDone() {
         return 1;
     }
     EffectModelInstance* inst = model->Instance();
-    if (owner != target) {
+    if (target != owner) {
         Vec3 joint;
-        target->mModel->GetJoint(&joint, (u8)mJoint);
+        target->mModel->GetJoint(&joint, mJoint & 0xFF);
         f32 y = joint.y;
         f32 x = joint.x;
         f32 z = joint.z;
@@ -70,7 +68,10 @@ u8 EffectCCrShotThrow::IsDone() {
     if (t == 0) {
         f32 m[3][4];
         ((TFHSubstNodeTransform*)owner->mModel->mSkeleton->Bone(6))->CalcWorldMatrix(m);
-        Vec3 hand(m[0][3], m[1][3], m[2][3]);
+        Vec3 hand;
+        hand.x = m[0][3];
+        hand.y = m[1][3];
+        hand.z = m[2][3];
         *(Vec3*)&inst->mPos = hand;
         mStartY = hand.y;
         Vec2 dest;
@@ -81,11 +82,13 @@ u8 EffectCCrShotThrow::IsDone() {
         f32 k = 1.0f / (left + 1);
         f32 p = t / (mFrames / 2.0f);
         EffectScale dest = mDest;
-        Vec3 d;
-        SubScale(&d, (Vec3*)&dest, &cur, k);
+        const EffectScale* from = &cur;
+        Vec3 way(dest.x - from->x, dest.y - from->y, dest.z - from->z);
+        Vec3 d(way.x * k, way.y * k, way.z * k);
         cur.x += d.x;
         cur.z += d.z;
-        cur.y = mHeight * (1.0f - (f32)pow(1.0f - p, 2.0));
+        f32 fall = pow(1.0f - p, 2.0);
+        cur.y = mHeight * (1.0f - fall);
         cur.y += mStartY + p * ((mDest.y - mStartY) / 2.0f);
         inst->mPos.x = cur.x;
         inst->mPos.y = cur.y;
