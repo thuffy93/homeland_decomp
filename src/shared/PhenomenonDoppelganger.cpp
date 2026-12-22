@@ -1,6 +1,12 @@
 // Placeholder names.
-// NONMATCHING: Apply (94.7%): register allocation (the original gives this
-// and out r30/r31 and the pooled constant base a low register).
+// NONMATCHING: Apply (alone 97.5%, server 98.0%): register allocation (the
+// original gives this and out r30/r31; ours gives them r23/r24 and r31 to the
+// hoisted 0xFFFF). One scheduling hunk is left: the original loads copy's
+// vtable before mSource->mHp for SetHp. `int srcHp = mSource->mHp;
+// copy->SetHp(srcHp);` fixes that hunk (alone 98.2%, server 98.6%, then
+// only registers differ) but SetHp takes s16, so the int local was left out.
+// tricks.py's identity wrappers around the V84 cast, mSource->mZone and
+// ScriptClassAt's result reach 98.9% (leads, not landed); declorder: nothing.
 #include "game/HostRodata.h"
 #include "game/Phenomenon.h"
 #include "game/Angle.h"
@@ -24,7 +30,8 @@ void PhenomenonDoppelganger::Apply(PhenomenonResult* out) {
     f32 x = mTarget->mPos.x;
     Angle dir;
     f32 y = mTarget->mPos.y;
-    dir.value = NormalizeAngle(6.2831855f * RandomRangeU16(&lbl_801ACAA4, 0, 360) / 360.0f);
+    u16 deg = RandomRangeU16(&lbl_801ACAA4, 0, 360);
+    dir.value = NormalizeAngle(6.2831855f * deg / 360.0f);
     f32 toX;
     f32 toY;
     for (int i = 0; i < 0x48; i++) {
@@ -94,7 +101,7 @@ void PhenomenonDoppelganger::Apply(PhenomenonResult* out) {
                     copy->Face(mTarget);
                     copy->SetHp(mSource->mHp);
                     copy->mZone->Touch();
-                    s8 skill = copy->mSkill20;
+                    int skill = copy->mSkill20;
                     s16 hp = copy->mHp;
                     s16 power = copy->mPower;
                     u16 id = copy->mId;
@@ -114,8 +121,7 @@ void PhenomenonDoppelganger::Apply(PhenomenonResult* out) {
     r->mPos.x = x;
     r->mPos.y = y;
     r->mDir = dir.value;
-    mSource->mPos.x = toX;
-    mSource->mPos.y = toY;
+    mSource->mPos = Vec2(toX, toY);
 }
 
 PHENOMENON_DEFINE(PhenomenonDoppelganger, 0x38)
