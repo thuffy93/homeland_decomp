@@ -53,7 +53,7 @@ For AVE-TCP, Nintendont's function-signature table (`PSO_SOPatterns`) was re-imp
 | odenotstub | 8006D98C | 8006D994 | 1/1 | |
 | dvd | 8006D994 | 80071F20 | 89/89 | TP / MP6 86/89 |
 | **AVE-TCP 1.27** | 80071F20 | 800A5970 | 39/768 | Nintendont signatures only |
-| **mdm** | 800A5970 | 800A8364 | 17/24 (99.8%) | written from asm (`src/dolphin/mdm/mdm.c`, GC/1.2.5n + `-char signed`) |
+| **mdm** | 800A5970 | 800A8364 | 22/24 (the other two at 99.9%) | written from asm (`src/dolphin/mdm/mdm.c`, GC/1.2.5n + `-char signed`) |
 | eth | 800A8364 | 800AC970 | 14/20, plus 4 guesses | mkdd `eth.c` |
 
 - **AVE-TCP:** the signature matches name `avetcp_init` (8009CE74, the function that references the version string), `avetcp_term`, and the `ppp_*`, `dix_*`, `dns_*`, `tcp_*`, `udp_*`, `if_*`, `DHCP_*` and `route4_add` APIs. They mark the layer boundaries but leave the internals unnamed. Two pairs come out ambiguous: `tcp_setsockopt`/`getsockopt` and `tcp_stat`/`getaddr`.

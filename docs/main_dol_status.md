@@ -1,8 +1,8 @@
 # main.dol game code: status and open problems
 
-This is where main.dol's game code (0x800056A0–0x8004B0CC) stood on 2026-11-19, after 16 batches of decompilation. **65.7% of main.dol's code matches** (600 KB of 914 KB), and the whole game is at 27.1%. All the off-the-shelf libraries are imported and matching; see [sdk.md](sdk.md), [musyx.md](musyx.md), [runtime.md](runtime.md) and [code_scope.md](code_scope.md). The batches stopped because the remaining units were costing a lot for little progress: three of the last four batches matched only 1–2 units each.
+This page covers main.dol's game code (0x800056A0–0x8004B0CC): which units don't match yet, and why. As of 2026-12-22 (`b0603b99`), **84.3% of main.dol's code matches** (770 KB of 914 KB). Without the AVE-TCP network stack it is 95.2% (668 KB of 702 KB), so most of what is left in main.dol is AVE-TCP (578 of its 768 functions are exact; see [avetcp.md](avetcp.md)). The off-the-shelf libraries are imported and nearly all matching; see [sdk.md](sdk.md), [musyx.md](musyx.md), [runtime.md](runtime.md) and [code_scope.md](code_scope.md). Each unit's `NONMATCHING` comment has the latest notes on what was tried; where it and this page differ, trust the comment.
 
-## Units still NonMatching (30 after batch 60)
+## Units still NonMatching (28 game units on 2026-12-22)
 
 ### Can never match on this disc
 - `MenuRingYesNo.cpp` (MenuRingYesNo) and `ktie_editor_digits.cpp`: the r3 translation patch overwrote bytes inside their compiler-generated RTTI. MenuRingYesNo is already 100% in code and data. Both would match against a retail GHEJ91 disc.
@@ -10,10 +10,10 @@ This is where main.dol's game code (0x800056A0–0x8004B0CC) stood on 2026-11-19
 ### Data only
 - `unk_800210A4` and `unk_800215D0`: they hold only orphan `.sdata2` constants.
 
-### Drafted, being polished (2026-11-28)
-- `KtieEditor.cpp` (KtieEditor): 18 KB, the chat word list and the soft-keyboard tables. 67/96 exact (50 before batch 45); `__sinit` matches. The rest are m2c-derived drafts: look for implicit arguments (calls the original makes with r3 left over, e.g. fn_8001E0EC takes none and fn_8001E628 takes the editor), wrong pointer widths, and leaf-function declaration order.
-- `unk_80036870`: the 14 KB TFH renderer, 36/59. Its globals (gTFHCamera, gTFHViewMtx, gTFHMaterial and others) and its helper signatures are known. AddToDrawList/800373BC/80037A88 (99.9%) differ only in the stack slots of TCellArray::PushBack's temporaries.
-- `MenuFrameRing.cpp` (MenuFrameRing): 13/15. Input (96%) uses one more saved register (the ItemShown inline's `shown` locals don't share a register with a later call result as in the original); DrawRingItem is at 92%.
+### Being polished
+- `KtieEditor.cpp` (KtieEditor): 18 KB, the chat word list and the soft-keyboard tables. 92/96 exact; fn_8001C8E0, fn_8001E178, fn_8001E218 and DrawKtieColumnChars are left, all at 98.6% or higher.
+- `unk_80036870`: the 14 KB TFH renderer, 51/59. Its globals (gTFHCamera, gTFHViewMtx, gTFHMaterial and others) and its helper signatures are known. The furthest off are QueueVisibleNodeUpdate and QueueNodeUpdate (both about 93%).
+- `MenuFrameRing.cpp` (MenuFrameRing): 13/15. Input (98.5%) uses one more saved register (the ItemShown inline's `shown` locals don't share a register with a later call result as in the original); DrawRingItem is at 99.4%.
 
 ### Near-misses
 These differ only in register allocation or scheduling unless noted.
@@ -22,8 +22,7 @@ These differ only in register allocation or scheduling unless noted.
 |---|---|---|
 | `draw_2d.cpp` | 2D drawing on the GX FIFO | 34/35; DrawFilledRectFadeBorder differs only in temporary registers |
 | `FrameSystemMessage.cpp` | FrameSystemMessage | 12/14; AddLine epilogue scheduling (`addi r11,r1,32` placed earlier in ours) |
-| `memory_card_driver.cpp` | memory card driver | 32/33; r30/r31 swap from a hoisted `&sFileInfo.fileNo` |
-| `menu_stack.cpp` | MenuStack | 19/20; prologue order in MenuAtOffset |
+| `menu_stack.cpp` | MenuStack | 18/19; prologue order in MenuAtOffset |
 | `MenuFrameScroll.cpp` | MenuFrameScroll | Input: `row` is CSE'd, so `mLines - 1` gets r3 first |
 | `MenuFrame.cpp`, `MenuFrameWorldCreate.cpp` | MenuFrame, MenuFrameWorldCreate | DrawWindow (99.6%, both): the arrow's `y + mArrowFrame` gets r7 instead of r4 (mwcc_debug: it is coloured after the four argument temps; batch 60's tries are in MenuFrame.cpp's note). MenuFrameWorldCreate::Draw and MenuFrameRowCol (MenuFrameRowCol.cpp, Matching) were closed in batch 60 by reading the bar's x through an inline (`LeftOf(this)`). MenuFrame.cpp's `__sinit` (96%): its sdata2 colour is named `sFocusedColor` now; the rest is that load scheduled one slot earlier in ours |
 | `TFHFCurveMaterialTexture{Offset,Tiling}{U,V}` | TFH curves | 99.4%: the second virtual call loads `mIndex` after the vtable in ours (a local target pointer, a named Evaluate temporary, `(const u32)mIndex`, autowrap and a 15-minute permuter run didn't help). BlendWeight matched in batch 60 with `(const u8)mIndex` |
@@ -32,7 +31,7 @@ These differ only in register allocation or scheduling unless noted.
 | `loading_screen.cpp` | loading screen | a callee-saved permutation from strength-reduced temporaries |
 | `message_log.cpp` | message log | regalloc in 3 functions |
 | `Font.cpp` | Font.cpp | 14/22; mostly regalloc, plus structural differences in PutFontText, NextRomFontGlyph and NextGameFontGlyph |
-| `color.cpp`, `catmull_rom.cpp` | colour lerp, spline point | float register and scheduling differences (sound_3d.cpp matched in batch 60: `dx -= c` in place keeps the offset's FPR) |
+| `catmull_rom.cpp` | spline point | fn_800091C0 (86%): float register and scheduling differences (sound_3d.cpp matched in batch 60: `dx -= c` in place keeps the offset's FPR) |
 | `TFHSubstNodeMaterial.cpp`, `TFHSubstNodeMaterialStandard.cpp`, `TFHSubstNodeMaterialEx.cpp`, `TFHSubstNodeObjectPolygon.cpp`, `TFHSubstNodeTransform.cpp` | TFH material, transform and polygon substances | the Vfunc18 link-binding loop keeps link fields in compiler temporaries in the original |
 
 ## Lessons

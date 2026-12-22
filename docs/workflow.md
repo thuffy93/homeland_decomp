@@ -48,6 +48,9 @@ function match, how to land it, and which tools exist. Details live in the linke
    objdiff ignores relocations and data order, so 100% everywhere can still fail the
    checksum. `docs/weak_vtables.md` covers the usual causes: weak copies, RTTI order, and
    data owned by the wrong unit.
+   The same gap hides behaviour bugs in units that are still NonMatching: a function at
+   100% there can name the wrong string, global or callee. PlayerLevelUpLine scored 100%
+   with its mind and agility strings swapped (b0603b99); only linking the unit showed it.
 
 ## Landing (the gate)
 

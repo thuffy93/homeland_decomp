@@ -183,6 +183,12 @@ Knowing this turns guessing into steering; check a variant with `dbgvar.py`.
 - **Switch pivot: list the excluded case on the assert arm** (2d46d65f). MWCC's binary search pivots on the case values; `case 3: default: while (true) {}` (mode 3 already rejected above) moved the pivot from 1 to 2 as in the original.
 - **Name an array index to stop the -1 being folded** (2d46d65f). `int i = level - 1; return t[kind - 1][i];` keeps `subi; slwi` like the original, where `t[kind - 1][level - 1]` folds the -1 into the displacement.
 
+- **Check a callee's declared type against its definition** (2026-12-21, 38def21a). unk_005DA8 declared `fn_3_84644` as returning `int`, but its definition returns `s16`. Correcting that, and the ids fed from it, closed four functions. Local `extern` declarations are guesses until compared.
+- **A parameter copied with a plain `mr` and sign-extended at every use is `s8`/`s16`, not `int`** (122d09c0, CCondition::Play).
+- **`const` on a lookup table lets its loads move ahead of stores** (c60cf5bc). A `static const` table of plain structs matched CModeGameFigure's Take, where the non-const one kept each load behind the stores before it. The table stayed in `.data` there; check that yours does too.
+- **An unreferenced constant in `.rodata` can be a dead local's initializer** (44ecc196). MWCC emits the template of `u8 unused0[4] = {0, 0, 0, 255};` even though the local is dropped. Use this only when the original has those bytes in the unit, never to add data.
+- **Arguments loaded before a guard test mean an inline** (fadb2f85). If all the values are loaded before the `if` that protects the store, the original passed them to an inline that does the test.
+- **Put C functions in one `extern "C" { }` block** (3c0a22b2). With `extern "C"` on each definition, MWCC emitted unk_093C34's functions out of source order: 100% in objdiff, but the REL checksum failed.
 
 Each of these changes the compiler's virtual-register numbering, which decides
 who gets r31, r30, … Most were found by the permuter, then reused by hand.
@@ -282,6 +288,14 @@ between modules.
 - A weak vtable our object emits that the original unit lacks
   (`__vt__18MyBackpackObserver`) is dropped at link and does not block the
   SHA check, though objdiff's `.data` score shows it.
+
+### Alone and server reading ids in opposite orders
+
+Not solved (2026-12-21). In several message senders the alone original reads the id fields last
+and the server original reads them first. No single statement order matches both. It affects
+SCitizen, SSubPlayer, SAbioBox and SAbio (V90, WorldObjectUse13C, LetOutOfJail). Per-module
+`#ifdef` orders are not allowed, so keep the best order for both and don't sweep these again
+without a new idea about the cause.
 
 ## Gotchas
 

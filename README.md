@@ -40,16 +40,16 @@ shared sources and the landing gate (`python3 tools/gate.py`) work, and which to
 
 ## Status
 
-As of 2026-12-20 (`06da7933`), counting only byte-exact functions and fully matching units (data: 95.5% matched):
+As of 2026-12-22 (`b0603b99`), counting only byte-exact functions and fully matching units (data: 95.6% matched):
 
 | Module | Code matched | Functions | Units complete |
 |--------|-------------:|----------:|---------------:|
-| `main.dol` | 83.45% | 3,715 / 3,976 | 375 / 470 |
-| `start.rel` | 83.35% | 265 / 280 | 27 / 33 |
-| `alone.rel` | 81.12% | 8,644 / 9,199 | 527 / 680 |
-| `client.rel` | 77.59% | 4,037 / 4,361 | 277 / 378 |
-| `server.rel` | 82.91% | 6,399 / 6,760 | 368 / 473 |
-| **Total** | **81.52%** | **23,060 / 24,576** | **1,574 / 2,034** |
+| `main.dol` | 84.27% | 3,730 / 3,976 | 382 / 470 |
+| `start.rel` | 87.14% | 269 / 280 | 28 / 33 |
+| `alone.rel` | 83.62% | 8,741 / 9,199 | 540 / 680 |
+| `client.rel` | 80.26% | 4,085 / 4,361 | 284 / 378 |
+| `server.rel` | 84.68% | 6,443 / 6,760 | 372 / 473 |
+| **Total** | **83.51%** | **23,268 / 24,576** | **1,606 / 2,034** |
 
 - The matching build reproduces all five binaries byte for byte.
 - **Full-source build:** `python3 configure.py --non-matching --link-all && ninja` links every
