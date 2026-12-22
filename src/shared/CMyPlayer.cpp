@@ -154,25 +154,25 @@ struct ObjectRange {
 class CCitizen : public CCreature {
 public:
     CCitizen(u16 id, int name, int a, int b, int c, s16 d, f32 e);
-    virtual int VD0();
+    virtual int VD0() const;
     u8 unk3B8[0x3D0 - 0x3B8];
 };
 class CThoughtBeing : public CCreature {
 public:
     CThoughtBeing(u16 id, int a, int b, int c, int d);
-    virtual int VD0();
+    virtual int VD0() const;
     u8 unk3B8[4];
 };
 class CAbio : public CCreature {
 public:
     CAbio(u16 id, int a, int b, int c, int d, u16 e); // fn_3_19434 (CAbio_3.cpp)
-    virtual int VD0();
+    virtual int VD0() const;
     u8 unk3B8[4];
 };
 class CSubPlayer : public CControllablePlayer {
 public:
     CSubPlayer(u16 id, int a, int b, int c, int d, s16 e, s16 f, u8 type, int g);
-    virtual int VD0();
+    virtual int VD0() const;
     virtual PlayerData* GetData();
     virtual void StartWalk();
     virtual void Walk(const Vec2* from, const Vec2* to, u8 a);

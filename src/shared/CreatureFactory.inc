@@ -339,7 +339,7 @@ void* SummonSubPlayer(int kind, SAccountPlayer* owner) {
 }
 
 #ifdef MODULE_SERVER
-int SCreature::V84() {
+int SCreature::V84() const {
     return (int)mZone;
 }
 #endif

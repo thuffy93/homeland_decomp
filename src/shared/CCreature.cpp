@@ -2282,7 +2282,7 @@ void CCreature::StartAttack(int motion, CCreature* target) {
     StartBindView((u8*)gLocalPlayer + 0x72C, this, &eye, &at, frames, length, a, b, yaw, d);
 }
 
-int CCreature::V84() {
+int CCreature::V84() const {
     return (int)&gCamera;
 }
 

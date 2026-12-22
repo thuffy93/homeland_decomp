@@ -249,7 +249,7 @@ u16* CNetPlayer::V48() {
 }
 
 // Shown on the map while its label is shown and it is alive.
-int CNetPlayer::VD0() {
+int CNetPlayer::VD0() const {
     int shown = 0;
     if (mShowName && mHp > 0 && !CanGuard()) {
         shown = 1;

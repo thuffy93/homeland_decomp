@@ -2,7 +2,7 @@
 // and the shared acceptance test.
 #include "game/TargetFilter.h"
 
-u8 SameSide(CCreature* a, CCreature* b);           // fn_3_854D8, Creature_2.cpp (placeholder)
+u8 SameSide(const CCreature* a, const CCreature* b);           // fn_3_854D8, Creature_2.cpp (placeholder)
 f32 CreatureDistance(CCreature* from, CCreature* to); // fn_3_86054 (placeholder)
 
 // Walks the non-empty slots of a 65-slot creature list.

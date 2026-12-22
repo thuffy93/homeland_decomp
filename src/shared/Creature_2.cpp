@@ -160,7 +160,7 @@ extern "C" int CreatureKindClass(int kind) {
 
 
 // Whether two creatures are on opposite sides (players and monsters).
-u8 SameSide(CCreature* a, CCreature* b) {
+u8 SameSide(const CCreature* a, const CCreature* b) {
     u16 type = a->mType;
     if (type & 0x10) {
         return (b->mType >> 5) & 1;
@@ -181,7 +181,7 @@ extern "C" u8 OnSameTeam(CCreature* a, CCreature* b) {
 }
 
 // The maximum HP (monsters get more with their level).
-s16 CCreature::GetMaxHp() {
+s16 CCreature::GetMaxHp() const {
     s16 hp = mBaseHp;
     if (!(mType & 0x20)) {
         f32 level = m20;
@@ -201,7 +201,7 @@ void Creature::SetHp(s16 hp) {
 // How hurt the creature is: 0 fine, 1 hurt, 2 badly.
 #pragma push
 #pragma optimization_level 2
-extern "C" int HurtLevel__FP9CCreature(CCreature* c) {
+extern "C" int HurtLevel__FP9CCreature(const CCreature* c) {
     s16 hp = c->mHp;
     if (hp > 0.5f * (s16)c->GetMaxHp()) {
         return 0;
@@ -256,7 +256,7 @@ int Creature::V24() {
 #endif
 #endif
 
-int CCreature::GetAgility() {
+int CCreature::GetAgility() const {
     u8 agility = GetBaseAgility();
     if (mBuffs & 0x2000) {
         AddClamp1To255(&agility, 10);
@@ -271,13 +271,13 @@ int CCreature::GetAgility() {
 
 #ifdef CREATURE_HOST
 #ifndef MODULE_SERVER // (not in the server's copy)
-int Creature::V28() {
+int Creature::V28() const {
     return 0;
 }
 #endif
 #endif
 
-int CCreature::GetMind() {
+int CCreature::GetMind() const {
     u8 mind = GetBaseMind();
     if (mBuffs & 0x2000) {
         AddClamp1To255(&mind, 10);
@@ -292,7 +292,7 @@ int CCreature::GetMind() {
 
 #ifdef CREATURE_HOST
 #ifndef MODULE_SERVER // (not in the server's copy)
-int Creature::V2C() {
+int Creature::V2C() const {
     return 0;
 }
 #endif
@@ -310,7 +310,7 @@ static inline const MonsterStats& MonsterStatsOf(int kind) {
 // A creature changed into a monster takes the monster's stats.
 #pragma push
 #pragma opt_common_subs off
-u8 CCreature::GetBaseForce() {
+u8 CCreature::GetBaseForce() const {
     if (unk2 == 8 && m24 != 0 && CreatureKindClass(m24) == 0x20) {
         int kind = m24;
         u8 force = MonsterStatsOf(kind).mA;
@@ -321,14 +321,14 @@ u8 CCreature::GetBaseForce() {
 }
 #pragma pop
 
-u8 CCreature::GetBaseAgility() {
+u8 CCreature::GetBaseAgility() const {
     if (unk2 == 8 && m24 != 0 && CreatureKindClass(m24) == 0x20) {
         return MonsterStatsOf(m24).mB;
     }
     return mBaseParams[1];
 }
 
-u8 CCreature::GetBaseMind() {
+u8 CCreature::GetBaseMind() const {
     if (unk2 == 8 && m24 != 0 && CreatureKindClass(m24) == 0x20) {
         return MonsterStatsOf(m24).mC;
     }
@@ -966,7 +966,7 @@ extern "C" u8 IsCreatureNearPoint(Camera* area, const Vec2* at, f32 size) {
 
 #ifdef CREATURE_HOST
 // Whether a creature of the other side is within a distance of a point.
-extern "C" u8 IsFoeNear(CCreature* c, const Vec2* at, f32 distance) {
+extern "C" u8 IsFoeNear(const CCreature* c, const Vec2* at, f32 distance) {
     CreatureIter it = AreaCreatures(c->GetCamera());
     f32 radius = c->mRadius;
     for (; it.mCur < it.mEnd; it.Next()) {
@@ -1204,7 +1204,7 @@ extern "C" u8 fn_2_1F9DC(SpotSearch* search, SpotState* st, f32 size) {
 
 // Whether the creature can walk straight from one point to another,
 // checking along the way.
-u8 WalkTo(SCreature* creature, int area, Vec2* from, Vec2* to, int mode) {
+u8 WalkTo(SCreature* creature, int area, const Vec2* from, const Vec2* to, int mode) {
     f32 step = 1.5f * CreatureBaseSpeed(creature->Base());
     f32 facing;
     f32 angle;

@@ -650,8 +650,8 @@ public:
     CREATURE_SLOT(int GetHitBonus(), { return 0; })      // slot 0x1C: equipment stats (players)
     CREATURE_SLOT(int GetEvadeBonus(), { return 0; })    // slot 0x20
     CREATURE_SLOT(int V24(), { return 0; })              // slots 0x24-0x38
-    CREATURE_SLOT(int V28(), { return 0; })
-    CREATURE_SLOT(int V2C(), { return 0; })
+    CREATURE_SLOT(int V28() const, { return 0; })
+    CREATURE_SLOT(int V2C() const, { return 0; })
     CREATURE_SLOT(int V30(), { return 0; })
     CREATURE_SLOT(int V34(), { return 0; })
     CREATURE_SLOT(int V38(), { return 0; })
@@ -659,7 +659,7 @@ public:
     CREATURE_SLOT(int* V40(), { return 0; })
     CREATURE_SLOT(struct CreatureWeapon* GetWeapon(), { return 0; }) // slot 0x44
     virtual u16* V48();                                  // slot 0x48: the equipped item IDs (players)
-    virtual struct SCondition* V4C() = 0;                // slot 0x4C
+    virtual struct SCondition* V4C() const = 0;                // slot 0x4C
     virtual struct SCreatureStatus* GetStatus() = 0;     // slot 0x50
     virtual u8 V54(void* area, f32 step, f32* facing, f32* turn, f32* distance, int a, int b); // a free path
     virtual u8 V58(void* area, const Vec2* to);          // whether it can stand at to
@@ -673,7 +673,7 @@ public:
     virtual bool V78() const = 0;
     virtual Creature* V7C(int side) = 0;                 // slot 0x7C (client Resolve)
     virtual u8 V80() { return 0; }                       // slot 0x80 (client CanConnect)
-    virtual int V84() = 0;                               // slot 0x84 (client GetCamera)
+    virtual int V84() const = 0;                               // slot 0x84 (client GetCamera)
     CREATURE_SLOT(struct FlagAndValue* V88(), { return 0; }) // a charge
     CREATURE_SLOT(struct FlagAndValue* V8C(), { return 0; }) // players: the same charge as V88
 };
@@ -727,15 +727,15 @@ public:
     f32 CenterHeight();                         // CreatureGroundYKeepCells (placeholder)
     // Stats (Creature_2.cpp; placeholders). The Base* getters exclude
     // equipment and effects.
-    s16 GetMaxHp();          // fn_3_85544
+    s16 GetMaxHp() const;          // fn_3_85544
     void ApplyStats(); // fn_3_85EF8 (placeholder)
     int GetMaxPower();       // fn_3_85FC4
     int GetForce();           // fn_3_85740
-    int GetAgility();         // fn_3_857F8
-    int GetMind();            // fn_3_85894
-    u8 GetBaseForce();       // fn_3_85930
-    u8 GetBaseAgility();     // fn_3_859E0
-    u8 GetBaseMind();        // fn_3_85A60
+    int GetAgility() const;         // fn_3_857F8
+    int GetMind() const;            // fn_3_85894
+    u8 GetBaseForce() const;       // fn_3_85930
+    u8 GetBaseAgility() const;     // fn_3_859E0
+    u8 GetBaseMind() const;        // fn_3_85A60
     int GetAttack(int hand); // fn_3_85AE0
     int GetDefense();        // fn_3_85D18
     void ShowFieldReflect(int kind, int frame); // fn_3_20380 (placeholder)
@@ -759,15 +759,15 @@ public:
     virtual ~CCreature();
     virtual void SetRank(s8 a);              // slot 0x0C
     virtual u8 IsFriendOf(Creature* other);  // slot 0x14
-    virtual struct SCondition* V4C();        // slot 0x4C (its condition)
+    virtual struct SCondition* V4C() const;      // slot 0x4C (its condition)
     virtual struct SCreatureStatus* GetStatus(); // slot 0x50
     virtual u8 V68(int condition);           // whether it has the condition (placeholder)
     virtual bool V74() const;
     virtual bool V78() const;
     virtual CCreature* V7C(int a);           // slot 0x7C (placeholder)
-    virtual int V84();                       // slot 0x84: its camera (placeholder)
+    virtual int V84() const;                     // slot 0x84: its camera (placeholder)
     // Typed views of Creature's slots.
-    struct Camera* GetCamera() { return (struct Camera*)V84(); }
+    struct Camera* GetCamera() const { return (struct Camera*)V84(); }
 
     virtual void V90();
     virtual void SetStats(int a, int b, s16 c) ; // slot 0x94 (placeholder)
@@ -785,7 +785,7 @@ public:
     virtual void VC4(int which, u16 id); // sets who it holds (1) or is held by (0), placeholder
     virtual void VC8(CCreature* other, int a); // links it to another creature (placeholder)
     virtual int VCC(); // how far it is from the camera's view (0-3, placeholder)
-    virtual int VD0() = 0;
+    virtual int VD0() const = 0;
     virtual void VD4();
     virtual void VD8();
     virtual void VDC();

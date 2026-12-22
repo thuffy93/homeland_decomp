@@ -1047,7 +1047,7 @@ public:
     // are in SAbio_2 / alone SAbio).
     virtual u8 IsFriendOf(Creature* other); // slot 0x14
     virtual void SetHp(s16 hp);              // slot 0x18
-    virtual SCondition* V4C() { return &mParams; } // slot 0x4C (inline)
+    virtual SCondition* V4C() const { return (SCondition*)&mParams; } // slot 0x4C (inline)
     virtual struct SCreatureStatus* GetStatus() { return (struct SCreatureStatus*)&mParams; } // slot 0x50 (inline)
     // Finds a way around obstacles (placeholder; CCreature::V54).
     virtual u8 V54(void* zone, f32 step, f32* facing, f32* angle, f32* distance, int a, int b); // slot 0x54
@@ -1080,9 +1080,9 @@ public:
     virtual bool V78() const { return LinkId(1) != 0xFFFF; } // slot 0x78 (inline): linked on side 1
     virtual SCreature* V7C(int side) { return GetLinked(side); } // slot 0x7C (inline)
 #ifdef MODULE_SERVER
-    virtual int V84(); // slot 0x84: its zone (placeholder; passed to FindFreePos)
+    virtual int V84() const; // slot 0x84: its zone (placeholder; passed to FindFreePos)
 #else
-    virtual int V84() { return (int)mZone; } // (inline in alone; weak copy in SAbio)
+    virtual int V84() const { return (int)mZone; } // (inline in alone; weak copy in SAbio)
 #endif
     virtual void V90(int noWarp) = 0; // slot 0x90: a new creature (SZone::SetUpCreature; placeholder)
     virtual void V94() = 0;
@@ -1539,8 +1539,8 @@ public:
     virtual int GetEvadeBonus();
     virtual struct SBag* GetBag(); // (defined in SAbioBox.cpp, as the original)
     virtual int V24();
-    virtual int V28();
-    virtual int V2C();
+    virtual int V28() const;
+    virtual int V2C() const;
     virtual int V30();
     virtual int V34();
     virtual int V38();
@@ -1613,7 +1613,7 @@ public:
     int CollectFollowers();                 // the followers that can walk (m534)
     void ResetFollowers();
     void TouchFollowers();
-    int SumEquipped(int (*stat)(int id));
+    int SumEquipped(int (*stat)(int id)) const;
     int Bind(SCreature* monster);           // a monster starts binding it (1: bound)
     void OnBound(SCreature* monster);
     void Unbound(SCreature* monster, int cause);

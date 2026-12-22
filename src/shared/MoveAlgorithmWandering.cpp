@@ -19,7 +19,7 @@ f32 RandomSpreadF32(Random* r, f32 range);       // a spread in -range..range
 f32 NormalizeAngle(f32 angle);
 bool IsAngleNear(f32 a, f32 b, f32 tolerance);
 u8 FieldBlocked(CameraField* field, Vec3* pos, s16* area, int a, f32 radius);
-u8 WalkTo(SCreature* c, int a, Vec2* from, Vec2* to, int b); // alone 0x1FC54 (Creature_2.cpp; placeholder)
+u8 WalkTo(SCreature* c, int a, const Vec2* from, const Vec2* to, int b); // alone 0x1FC54 (Creature_2.cpp; placeholder)
 void SlideMoved(SCreature* creature);                         // alone 0xAD5D0 (placeholder)
 
 // A script value (as in ScriptValue1204A8.cpp).

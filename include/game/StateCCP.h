@@ -108,7 +108,7 @@ public:
     /* 0x0E */ u8 mBufB2[2];
     u8* BufB() const { return *(u8* const*)mBufB0; }
     /* 0x10 */ // vtable
-    virtual TState<T>* Get() { return mState; }
+    virtual TState<T>* Get() const { return mState; }
 };
 
 // A player (CPlayer.cpp): the common base of the local and remote players.
@@ -282,7 +282,7 @@ public:
     // Runs the player's action states (+0x404).
     class ActionStateCCPHandler : public TStateHandlerExtBuf<CControllablePlayer> {
     public:
-        virtual TState<CControllablePlayer>* Get(); // fn_3_1C364
+        virtual TState<CControllablePlayer>* Get() const; // fn_3_1C364
     };
 
     CControllablePlayer(u16 id, int type, int a, int b, int c, int d, s16 e, s16 f, const u8* techs);
@@ -319,11 +319,11 @@ public:
     u8 CanWalk();          // fn_3_1AE24: walks by the pad (placeholder)
     void WalkTo(const Vec2* to, int mode); // fn_3_1B51C (placeholder)
     f32 AreaDistance(const Vec2* pos);      // fn_3_1B570 (placeholder)
-    s16 BumpDelay(CCreature* other);       // fn_3_1B5CC (placeholder)
-    u8 CanAct();                           // fn_3_1B67C (placeholder)
+    s16 BumpDelay(CCreature* other) const; // fn_3_1B5CC (placeholder)
+    u8 CanAct() const;                         // fn_3_1B67C (placeholder)
     void SeekBinder();                     // fn_3_1B754: binds the nearest free monster (placeholder)
     u8 CanReach(CCreature* monster);       // fn_3_1BA0C (placeholder)
-    int GetInputMode();    // fn_3_1C30C (placeholder)
+    int GetInputMode() const;// fn_3_1C30C (placeholder)
     void UseTechnique(int technique, const int* cls, CCreature* target, int arg); // fn_3_1DC68 (placeholder)
 
     // The controllable player's own virtuals (slots 0x110-0x130); 0x110-0x128
@@ -430,8 +430,8 @@ public:
     virtual int GetHitBonus();
     virtual int GetEvadeBonus();
     virtual int V24();
-    virtual int V28();
-    virtual int V2C();
+    virtual int V28() const;
+    virtual int V2C() const;
     virtual int V30();
     virtual int V34();
     virtual int V38();
@@ -445,7 +445,7 @@ public:
     virtual void VAC(s16 hp, s16 power);
     virtual class SlotArray3* VB8();
     virtual void VC8(CCreature* other, int a);
-    virtual int VD0();
+    virtual int VD0() const;
     virtual void VDC();
     virtual void VE8(CCreature* monster);
     virtual void VEC(CCreature* monster);
@@ -459,7 +459,7 @@ public:
     virtual Menu* V128();
     virtual u8 IsActing();
 
-    class Item* GetEquipped(int slot); // fn_3_2CE88
+    class Item* GetEquipped(int slot) const; // fn_3_2CE88
 };
 CMyPlayer* ToMyPlayer(CControllablePlayer* player); // fn_3_322B4: hangs unless kind 0x4011
 
@@ -475,7 +475,7 @@ public:
     virtual int* V40();
     virtual u16* V48();
     virtual void V98(int a, int b);
-    virtual int VD0();
+    virtual int VD0() const;
     virtual void VDC();
 
     /* 0x404 */ char mName[0xD];

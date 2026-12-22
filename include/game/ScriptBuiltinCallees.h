@@ -116,20 +116,20 @@ u8 FieldBlocked__FP11CameraFieldP4Vec3Psif(void*, Vec3*, s16*, int, f32);
 #define SBC_14310 FieldBlocked__FP11CameraFieldP4Vec3Psif
 int GroundY__11CameraFieldFPC4Vec3f(void*, void*, f32);
 #define SBC_14A84 GroundY__11CameraFieldFPC4Vec3f
-int RouteNodeKind__FP11CameraFieldUsPUs(void*, int, void*);
-#define SBC_16C9C RouteNodeKind__FP11CameraFieldUsPUs
+int RouteNodeKind__FPC11CameraFieldUsPUs(void*, int, void*);
+#define SBC_16C9C RouteNodeKind__FPC11CameraFieldUsPUs
 u8 RoutePoint__FP11CameraFieldUsP4Vec2(u16, f32*);
 #define SBC_16D20 RoutePoint__FP11CameraFieldUsP4Vec2
-void RouteMarkerLine__FP11CameraFieldUsP4Vec2P4Vec2(void*, int, Vec2*, Vec2*);
-#define SBC_16D98 RouteMarkerLine__FP11CameraFieldUsP4Vec2P4Vec2
+void RouteMarkerLine__FPC11CameraFieldUsP4Vec2P4Vec2(void*, int, Vec2*, Vec2*);
+#define SBC_16D98 RouteMarkerLine__FPC11CameraFieldUsP4Vec2P4Vec2
 u8 RouteSpot__FP11CameraFieldUsP4Vec2Pf(u16, f32*, int*);
 #define SBC_16E3C RouteSpot__FP11CameraFieldUsP4Vec2Pf
 u8 FieldMark__FP11CameraFieldUsP4Vec2(int, u16, int*);
 #define SBC_17AD0 FieldMark__FP11CameraFieldUsP4Vec2
 u8 IsBlocked__11CameraFieldFPC4Vec2PC4Vec2(void*, void*, void*);
 #define SBC_17D54 IsBlocked__11CameraFieldFPC4Vec2PC4Vec2
-u8 RouteRandomPoint__FP11CameraFieldUsP4Vec2(int, u16, int*);
-#define SBC_18240 RouteRandomPoint__FP11CameraFieldUsP4Vec2
+u8 RouteRandomPoint__FPC11CameraFieldUsP4Vec2(int, u16, int*);
+#define SBC_18240 RouteRandomPoint__FPC11CameraFieldUsP4Vec2
 int Writer__10mpsMessageFv(void*);
 #define SBC_1B184 Writer__10mpsMessageFv
 int Finish__10mpsMessageFv(void*);
@@ -138,14 +138,14 @@ int Reset__10mpsMessageFv(void*);
 #define SBC_1B1AC Reset__10mpsMessageFv
 int Broadcast__21mpsPlayerServerSystemFPUsUsP10mpsMessage(void*, void*, u16, void*);
 #define SBC_1B4F8 Broadcast__21mpsPlayerServerSystemFPUsUsP10mpsMessage
-int GetMaxHp__9CCreatureFv(int);
-#define SBC_1D714 GetMaxHp__9CCreatureFv
+int GetMaxHp__9CCreatureCFv(int);
+#define SBC_1D714 GetMaxHp__9CCreatureCFv
 int GetForce__9CCreatureFv(int);
 #define SBC_1D990 GetForce__9CCreatureFv
-int GetAgility__9CCreatureFv(int);
-#define SBC_1DA50 GetAgility__9CCreatureFv
-int GetMind__9CCreatureFv(int);
-#define SBC_1DAF4 GetMind__9CCreatureFv
+int GetAgility__9CCreatureCFv(int);
+#define SBC_1DA50 GetAgility__9CCreatureCFv
+int GetMind__9CCreatureCFv(int);
+#define SBC_1DAF4 GetMind__9CCreatureCFv
 int GetAttack__9CCreatureFi(int, int);
 #define SBC_1DD48 GetAttack__9CCreatureFi
 int GetDefense__9CCreatureFv(int);
@@ -3285,20 +3285,20 @@ u8 FieldBlocked__FP11CameraFieldP4Vec3Psif(void*, Vec3*, s16*, int, f32);
 #define SBC_14310 FieldBlocked__FP11CameraFieldP4Vec3Psif
 int GroundY__11CameraFieldFPC4Vec3f(void*, void*, f32);
 #define SBC_14A84 GroundY__11CameraFieldFPC4Vec3f
-int RouteNodeKind__FP11CameraFieldUsPUs(void*, int, void*);
-#define SBC_16C9C RouteNodeKind__FP11CameraFieldUsPUs
+int RouteNodeKind__FPC11CameraFieldUsPUs(void*, int, void*);
+#define SBC_16C9C RouteNodeKind__FPC11CameraFieldUsPUs
 u8 RoutePoint__FP11CameraFieldUsP4Vec2(u16, f32*);
 #define SBC_16D20 RoutePoint__FP11CameraFieldUsP4Vec2
-void RouteMarkerLine__FP11CameraFieldUsP4Vec2P4Vec2(void*, int, Vec2*, Vec2*);
-#define SBC_16D98 RouteMarkerLine__FP11CameraFieldUsP4Vec2P4Vec2
+void RouteMarkerLine__FPC11CameraFieldUsP4Vec2P4Vec2(void*, int, Vec2*, Vec2*);
+#define SBC_16D98 RouteMarkerLine__FPC11CameraFieldUsP4Vec2P4Vec2
 u8 RouteSpot__FP11CameraFieldUsP4Vec2Pf(u16, f32*, int*);
 #define SBC_16E3C RouteSpot__FP11CameraFieldUsP4Vec2Pf
 u8 FieldMark__FP11CameraFieldUsP4Vec2(int, u16, int*);
 #define SBC_17AD0 FieldMark__FP11CameraFieldUsP4Vec2
 u8 IsBlocked__11CameraFieldFPC4Vec2PC4Vec2(void*, void*, void*);
 #define SBC_17D54 IsBlocked__11CameraFieldFPC4Vec2PC4Vec2
-u8 RouteRandomPoint__FP11CameraFieldUsP4Vec2(int, u16, int*);
-#define SBC_18240 RouteRandomPoint__FP11CameraFieldUsP4Vec2
+u8 RouteRandomPoint__FPC11CameraFieldUsP4Vec2(int, u16, int*);
+#define SBC_18240 RouteRandomPoint__FPC11CameraFieldUsP4Vec2
 int LocalMessageWriter(void*);
 #define SBC_1B184 LocalMessageWriter
 int FinishLocalMessage(void*);
@@ -3307,14 +3307,14 @@ int RewindLocalMessage(void*);
 #define SBC_1B1AC RewindLocalMessage
 int LocalLinkQueueToClient(void*, void*, u16, void*);
 #define SBC_1B4F8 LocalLinkQueueToClient
-int GetMaxHp__9CCreatureFv(int);
-#define SBC_1D714 GetMaxHp__9CCreatureFv
+int GetMaxHp__9CCreatureCFv(int);
+#define SBC_1D714 GetMaxHp__9CCreatureCFv
 int GetForce__9CCreatureFv(int);
 #define SBC_1D990 GetForce__9CCreatureFv
-int GetAgility__9CCreatureFv(int);
-#define SBC_1DA50 GetAgility__9CCreatureFv
-int GetMind__9CCreatureFv(int);
-#define SBC_1DAF4 GetMind__9CCreatureFv
+int GetAgility__9CCreatureCFv(int);
+#define SBC_1DA50 GetAgility__9CCreatureCFv
+int GetMind__9CCreatureCFv(int);
+#define SBC_1DAF4 GetMind__9CCreatureCFv
 int GetAttack__9CCreatureFi(int, int);
 #define SBC_1DD48 GetAttack__9CCreatureFi
 int GetDefense__9CCreatureFv(int);

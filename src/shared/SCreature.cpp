@@ -159,7 +159,7 @@ void TellPlayer(SCreature* player, int a);          // alone 0xB3BE4 (SPlayer.cp
 
 int DropFrames(int frames);
 
-u8 SameSide(CCreature* a, CCreature* b);
+u8 SameSide(const CCreature* a, const CCreature* b);
 
 SAccountPlayer* FirstAccountPlayer();
 
@@ -354,7 +354,7 @@ void StateHit(SCreature* c, SCreature* by, s16 motion, s16* time); // alone 0xE9
 
 u8 CanWalkTo(SCreature* c, SZone* zone, Vec2* to, int a);          // alone 0x200B4 (Creature_2.cpp; placeholder)
 
-u8 WalkTo(SCreature* c, int a, Vec2* from, Vec2* to, int b);       // alone 0x1FC54 (Creature_2.cpp; placeholder)
+u8 WalkTo(SCreature* c, int a, const Vec2* from, const Vec2* to, int b);       // alone 0x1FC54 (Creature_2.cpp; placeholder)
 
 
 extern int lbl_804D6DA4; // online (main.dol)

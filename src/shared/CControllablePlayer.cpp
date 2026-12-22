@@ -77,7 +77,7 @@ CCreature* fn_3_BDB8(Camera* camera, CCreature* self, const Vec2* at, int level)
 u8 IsInChainOf__FP9CCreatureP9CCreature(CCreature* creature, CCreature* other);
 void MovePlayerDraggingHeld(CControllablePlayer* player, const Vec2* to); // (placeholder)
 void ClampHeldFacing(CCreature* creature);         // (CCreature.cpp)
-CCreature* fn_3_22EC0(CCreature* creature, int a); // the creature holding it
+CCreature* fn_3_22EC0(const CCreature* creature, int a); // the creature holding it
 extern const char* const lbl_3_rodata_26B08;
 }
 f32 GetDirAngle(s8 dir);
@@ -745,7 +745,7 @@ f32 CControllablePlayer::AreaDistance(const Vec2* pos) {
 }
 
 // How long it pushes against another creature before it complains.
-s16 CControllablePlayer::BumpDelay(CCreature* other) {
+s16 CControllablePlayer::BumpDelay(CCreature* other) const {
     if (mBumps >= 1) {
         return 60;
     }
@@ -756,7 +756,7 @@ s16 CControllablePlayer::BumpDelay(CCreature* other) {
     return 15;
 }
 
-u8 CControllablePlayer::CanAct() {
+u8 CControllablePlayer::CanAct() const {
     u8 can = 0;
     if (mHp > 0 && !V74() && mWarpCount == 0 && GetInputMode() != 3 && GetInputMode() != 7) {
         can = 1;
@@ -950,8 +950,8 @@ void CControllablePlayer::VF8() {
 }
 
 // Asks to break free of a binder.
-void BreakBind(CControllablePlayer* player, void* escape) {
-    u16 escapeId = ((CCreature*)escape)->mId;
+void BreakBind(CControllablePlayer* player, const void* escape) {
+    u16 escapeId = ((const CCreature*)escape)->mId;
     u16 id = player->mId;
     if (NetMsgBegin(0x145)) {
         NetMsgWriteU16(id);
@@ -997,7 +997,7 @@ void CControllablePlayer::ReturnToNormal() {
 }
 
 // The current action state's ID (0 if none).
-int CControllablePlayer::GetInputMode() {
+int CControllablePlayer::GetInputMode() const {
     ActionStateCCP* state = (ActionStateCCP*)mStates.Get();
     if (state) {
         return state->GetId();
@@ -1005,7 +1005,7 @@ int CControllablePlayer::GetInputMode() {
     return 0;
 }
 
-TState<CControllablePlayer>* CControllablePlayer::ActionStateCCPHandler::Get() {
+TState<CControllablePlayer>* CControllablePlayer::ActionStateCCPHandler::Get() const {
     return mState;
 }
 

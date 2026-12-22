@@ -157,10 +157,10 @@ extern "C" u16 RouteNodeAt(CameraField* f, const Vec2* pos);
 struct RouteGates;
 
 extern "C" {
-void RouteWalk(CameraField* f, const Vec2* pos, s8 dir, RouteGates* gates, f32 radius, f32 speed);
-u16 RouteFirstGate(CameraField* f, const Vec2* from, const Vec2* to, s8 dir, f32* t, RouteGates* gates, f32 radius,
+void RouteWalk(const CameraField* f, const Vec2* pos, s8 dir, RouteGates* gates, f32 radius, f32 speed);
+u16 RouteFirstGate(const CameraField* f, const Vec2* from, const Vec2* to, s8 dir, f32* t, RouteGates* gates, f32 radius,
                    f32 speed);
-u16 RouteNextGate(CameraField* f, u16 node, const Vec2* from, const Vec2* to, s8 dir, f32* t, RouteGates* gates,
+u16 RouteNextGate(const CameraField* f, u16 node, const Vec2* from, const Vec2* to, s8 dir, f32* t, RouteGates* gates,
                   f32 radius, f32 speed);
 void FieldHideObject(CameraField* f, u16 i);
 void FieldShowObject(CameraField* f, u16 i, u8 setTime, int time);
@@ -1060,12 +1060,12 @@ void FollowRemove(CameraFollow* f, TFHModelSubstance* model);
 
 extern s32 lbl_804D6DA4; // nonzero: two players
 
-static inline u32 RouteNodeCount(CameraField* f) {
+static inline u32 RouteNodeCount(const CameraField* f) {
     return f->mRoute.mPointCount + f->mRoute.mMarkerCount + f->mRoute.mAreaCount + f->mRoute.mSpotCount;
 }
 
 // The same total narrowed to u16 (the route walkers).
-static inline u16 RouteNodeCount16(CameraField* f) {
+static inline u16 RouteNodeCount16(const CameraField* f) {
     return f->mRoute.mPointCount + f->mRoute.mMarkerCount + f->mRoute.mAreaCount + f->mRoute.mSpotCount;
 }
 
@@ -1551,7 +1551,7 @@ void CameraField::LoadFile5(SerLoader* loader, int heap) {
 
 // Where a node of the route data is: its kind (0 point, 1 marker, 2 area,
 // 3 spot; 5 none) and its index among those.
-int RouteNodeKind(CameraField* f, u16 id, u16* index) {
+int RouteNodeKind(const CameraField* f, u16 id, u16* index) {
     u16 node = id;
     if (node < f->mRoute.mPointCount) {
         *index = id;
@@ -1586,12 +1586,12 @@ u8 RoutePoint(CameraField* f, u16 node, Vec2* out) {
     return 1;
 }
 
-u8 RouteMarkerLine(CameraField* f, u16 node, Vec2* from, Vec2* to) {
+u8 RouteMarkerLine(const CameraField* f, u16 node, Vec2* from, Vec2* to) {
     u16 i;
     if (RouteNodeKind(f, node, &i) != 1) {
         return 0;
     }
-    RouteMarker* m = f->mRoute.mMarkers;
+    const RouteMarker* m = f->mRoute.mMarkers;
     from->x = m[i].m00;
     from->y = m[i].m04;
     to->x = m[i].m08;
@@ -1645,9 +1645,9 @@ struct RouteGates {
     int mCount;
 };
 
-u8 RouteCrossesMarker(CameraField* f, u16 marker, const Vec2* from, const Vec2* to, Vec2* hit);
-u8 RouteInArea(CameraField* f, u16 area, const Vec2* pos);
-u8 RouteAtSpot(CameraField* f, u16 spot, const Vec2* pos);
+u8 RouteCrossesMarker(const CameraField* f, u16 marker, const Vec2* from, const Vec2* to, Vec2* hit);
+u8 RouteInArea(const CameraField* f, u16 area, const Vec2* pos);
+u8 RouteAtSpot(const CameraField* f, u16 spot, const Vec2* pos);
 f32 GetDirAngle(s8 dir);
 bool IsAngleNear(f32 a, f32 b, f32 tolerance);
 extern "C" {
@@ -1658,7 +1658,7 @@ f32 Vec2Distance(const Vec2* from, const Vec2* to);
 }
 
 // Walks the gates from pos in direction dir.
-void RouteWalk(CameraField* f, const Vec2* pos, s8 dir, RouteGates* gates, f32 radius, f32 speed) {
+void RouteWalk(const CameraField* f, const Vec2* pos, s8 dir, RouteGates* gates, f32 radius, f32 speed) {
     f32 t;
     gates->mCount = 0;
     u16 gate = RouteFirstGate(f, pos, pos, dir, &t, gates, radius, speed);
@@ -1667,21 +1667,21 @@ void RouteWalk(CameraField* f, const Vec2* pos, s8 dir, RouteGates* gates, f32 r
     }
 }
 
-u16 RouteFirstGate(CameraField* f, const Vec2* from, const Vec2* to, s8 dir, f32* t, RouteGates* gates, f32 radius,
+u16 RouteFirstGate(const CameraField* f, const Vec2* from, const Vec2* to, s8 dir, f32* t, RouteGates* gates, f32 radius,
                    f32 speed) {
     return RouteNextGate(f, 0xFFFF, from, to, dir, t, gates, radius, speed);
 }
 
 // The next gate after node that the step from -> to passes (0xFFFF: none);
 // t is how far along a marker it was crossed.
-u16 RouteNextGate(CameraField* f, u16 node, const Vec2* from, const Vec2* to, s8 dir, f32* t, RouteGates* gates,
+u16 RouteNextGate(const CameraField* f, u16 node, const Vec2* from, const Vec2* to, s8 dir, f32* t, RouteGates* gates,
                   f32 radius, f32 speed) {
     Vec2 hit, a, b, ahead;
     Angle facing;
     f32 dirAngle;
     u16 index;
     f32 tol;
-    RouteNode* nodes = f->mRoute.mNodes;
+    const RouteNode* nodes = f->mRoute.mNodes;
     u16 n = RouteNodeCount(f);
     f32 reach = radius + speed;
     *t = 0.5f;
@@ -1861,16 +1861,16 @@ u16 RouteNodeAt(CameraField* f, const Vec2* pos) {
     return 0xFFFF;
 }
 
-u8 RouteAtSpot(CameraField* f, u16 spot, const Vec2* pos) {
-    Vec3* s = &f->mRoute.mSpots[spot];
+u8 RouteAtSpot(const CameraField* f, u16 spot, const Vec2* pos) {
+    const Vec3* s = &f->mRoute.mSpots[spot];
     Vec2 c;
     c.x = s->x;
     c.y = s->y;
     return Vec2Distance(&c, pos) <= s->z;
 }
 
-u8 RouteCrossesMarker(CameraField* f, u16 marker, const Vec2* from, const Vec2* to, Vec2* hit) {
-    RouteMarker* m = &f->mRoute.mMarkers[marker];
+u8 RouteCrossesMarker(const CameraField* f, u16 marker, const Vec2* from, const Vec2* to, Vec2* hit) {
+    const RouteMarker* m = &f->mRoute.mMarkers[marker];
     Vec2 a, b;
     a.x = m->m00;
     a.y = m->m04;
@@ -1879,8 +1879,8 @@ u8 RouteCrossesMarker(CameraField* f, u16 marker, const Vec2* from, const Vec2* 
     return SegmentIntersection(from, to, &a, &b, hit) != 0;
 }
 
-u8 RouteInArea(CameraField* f, u16 area, const Vec2* pos) {
-    RouteArea* a = &f->mRoute.mAreas[area];
+u8 RouteInArea(const CameraField* f, u16 area, const Vec2* pos) {
+    const RouteArea* a = &f->mRoute.mAreas[area];
     return FieldInTriangles(pos, a->mTriCount, a->mVertCount, a->mVerts, a->mTris) != 0;
 }
 
@@ -2023,7 +2023,7 @@ void RouteSpotRandomPoint(Vec3* spot, Vec2* out) {
 }
 
 // A random point of a node.
-u8 RouteRandomPoint(CameraField* f, u16 node, Vec2* out) {
+u8 RouteRandomPoint(const CameraField* f, u16 node, Vec2* out) {
     u16 i;
     switch (RouteNodeKind(f, node, &i)) {
     case 0: {

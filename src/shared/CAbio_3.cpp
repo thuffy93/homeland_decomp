@@ -17,7 +17,7 @@ class CAbio : public CCreature {
 public:
     CAbio(u16 id, int a, int b, int c, int d, u16 flags);
     virtual ~CAbio();
-    virtual int VD0();
+    virtual int VD0() const;
     virtual void VDC();
 
     /* 0x3B8 */ s8 mCharges; // hits left before it breaks (placeholder)
@@ -346,7 +346,7 @@ extern "C" void PsOn_0277(CAbio* c, const u8* msg) {
 CAbio::~CAbio() {
 }
 
-int CAbio::VD0() {
+int CAbio::VD0() const {
     return 1;
 }
 
@@ -354,7 +354,7 @@ int CAbio::VD0() {
 void CCreature::SetStats(int a, int b, s16 c) {
 }
 
-SCondition* CCreature::V4C() {
+SCondition* CCreature::V4C() const {
     return (SCondition*)&mCondition;
 }
 
@@ -431,11 +431,11 @@ int Creature::V24() {
     return 0;
 }
 
-int Creature::V28() {
+int Creature::V28() const {
     return 0;
 }
 
-int Creature::V2C() {
+int Creature::V2C() const {
     return 0;
 }
 

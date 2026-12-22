@@ -10,7 +10,7 @@ class CMyPlayer;
 
 class CControllablePlayer {
 public:
-    int GetInputMode();
+    int GetInputMode() const;
 };
 
 // The player's state machine (CControllablePlayer+0x404); data before the

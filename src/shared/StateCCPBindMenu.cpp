@@ -23,7 +23,7 @@ extern CCreature* gLocalPlayer;
 
 u8 CanControlCamera(CCreature* creature);                   // fn_3_23A40 (placeholder)
 void* FindBindEscape(CControllablePlayer* player);          // fn_3_3425C (placeholder)
-void BreakBind(CControllablePlayer* player, void* escape);  // fn_3_1BFC0 (placeholder)
+void BreakBind(CControllablePlayer* player, const void* escape);  // fn_3_1BFC0 (placeholder)
 void StruggleBind(CControllablePlayer* player);             // fn_3_1C488 (placeholder)
 
 // Walks the creatures binding a player (BindCCrIteratorPl.cpp). Placeholder.

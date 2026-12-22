@@ -1068,7 +1068,7 @@ extern "C" int fn_2_4776C(int id) {
 }
 #endif
 
-int SPlayer::V28() {
+int SPlayer::V28() const {
     return SumEquipped(fn_2_477C4);
 }
 #ifdef MODULE_SERVER
@@ -1077,7 +1077,7 @@ extern "C" int fn_2_477C4(int id) {
 }
 #endif
 
-int SPlayer::V2C() {
+int SPlayer::V2C() const {
     return SumEquipped(fn_2_4781C);
 }
 #ifdef MODULE_SERVER
@@ -1113,7 +1113,7 @@ extern "C" int fn_2_4791C(int id) {
 }
 #endif
 
-int SPlayer::SumEquipped(int (*stat)(int id)) {
+int SPlayer::SumEquipped(int (*stat)(int id)) const {
     int sum = 0;
     for (int i = 0; i < 3; i++) {
         SItem* item = PlayerEquipped((SAccountPlayer*)this, i);

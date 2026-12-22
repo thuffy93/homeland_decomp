@@ -210,7 +210,7 @@ int fn_3_2BFFC(int id);
 int fn_3_2C054(int id);
 int fn_3_2C0A8(int id);
 int fn_3_2C0FC(int id);
-int SumEquippedStat(CMyPlayer* player, int (*stat)(int id));
+int SumEquippedStat(const CMyPlayer* player, int (*stat)(int id));
 }
 
 // File statics common to many units; sUnkC is a pad channel here.
@@ -250,7 +250,7 @@ static MenuPoint sYesNoCenter(320, 160); // where yes/no rings open
 static Pool504 sPool;
 static u8 sPoolEnd[4];
 
-static inline SlotArray3* SlotsOf(CMyPlayer* p) {
+static inline SlotArray3* SlotsOf(const CMyPlayer* p) {
     return (SlotArray3*)p->mSlots;
 }
 
@@ -376,7 +376,7 @@ extern "C" int fn_3_2BF4C(int id) {
     return STAT(id, mForce);
 }
 
-int CMyPlayer::V28() {
+int CMyPlayer::V28() const {
     return SumEquippedStat(this, fn_3_2BFA4);
 }
 
@@ -384,7 +384,7 @@ extern "C" int fn_3_2BFA4(int id) {
     return STAT(id, mAgility);
 }
 
-int CMyPlayer::V2C() {
+int CMyPlayer::V2C() const {
     return SumEquippedStat(this, fn_3_2BFFC);
 }
 
@@ -417,7 +417,7 @@ extern "C" int fn_3_2C0FC(int id) {
 }
 
 // Sums one stat over the equipped items.
-extern "C" int SumEquippedStat(CMyPlayer* player, int (*stat)(int id)) {
+extern "C" int SumEquippedStat(const CMyPlayer* player, int (*stat)(int id)) {
     int sum = 0;
     for (int i = 0; i < 3; i++) {
         Item* item = player->GetEquipped(i);
@@ -439,7 +439,7 @@ void CMyPlayer::V98(int a, int b) {
     }
 }
 
-Item* CMyPlayer::GetEquipped(int slot) {
+Item* CMyPlayer::GetEquipped(int slot) const {
     return (Item*)SlotsOf(this)->Get(slot);
 }
 
@@ -3790,7 +3790,7 @@ CreatureWeapon* CMyPlayer::GetWeapon() {
     return (CreatureWeapon*)m7A0;
 }
 
-int CMyPlayer::VD0() {
+int CMyPlayer::VD0() const {
     return 0;
 }
 

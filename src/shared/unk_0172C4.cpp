@@ -28,7 +28,7 @@ void DestroyInstance(ModelSkeleton* model); // frees a model
 f32 RandomRangeF32(void* random, f32 lo, f32 hi); // a random number (main.dol)
 Vec2* Vec3ToVec2XZ(Vec2* out, const Vec3* in); // (x, z) (main.dol)
 f32 Vec2Distance(const Vec2* a, const Vec2* b);
-int GetInputMode__19CControllablePlayerFv(CCreature* player);
+int GetInputMode__19CControllablePlayerCFv(CCreature* player);
 extern void* gTFHCamera;   // the camera node in use (main.dol)
 extern Vec3 lbl_801703DC; // the eye (main.dol)
 extern u8 lbl_801ACAA4[]; // the random state (main.dol)
@@ -620,7 +620,7 @@ extern "C" u8 fn_3_18478(CameraFollow* f) {
             if (away) {
                 f->mMoveFrames = 0;
                 f->mCur.mHeld = 0;
-                if (c == gLocalPlayer && GetInputMode__19CControllablePlayerFv(gLocalPlayer) != 7) {
+                if (c == gLocalPlayer && GetInputMode__19CControllablePlayerCFv(gLocalPlayer) != 7) {
                     f->mFollowed = 0;
                 }
                 return 0;

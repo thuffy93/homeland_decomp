@@ -58,7 +58,7 @@ void PSMTXMultVecSR(const f32 m[3][4], const void* src, void* dst);
 void GXSetProjection(const f32 m[4][4], int type);
 void GXGetProjectionv(f32* p);
 void GXGetViewportv(f32* viewport);
-int GetInputMode__19CControllablePlayerFv(CCreature* player);
+int GetInputMode__19CControllablePlayerCFv(CCreature* player);
 extern s16 lbl_804D7CDC;
 extern s16 lbl_804D7CE6;
 extern u8 lbl_3_bss_5B748;
@@ -312,7 +312,7 @@ extern "C" void DrawNearbyFloatText() {
     f32 x;
     f32 z;
     u32 count = 0;
-    if (lbl_3_bss_5B748 || GetInputMode__19CControllablePlayerFv(gLocalPlayer) == 7) {
+    if (lbl_3_bss_5B748 || GetInputMode__19CControllablePlayerCFv(gLocalPlayer) == 7) {
         x = CAM(f32, 0x134);
         z = CAM(f32, 0x13C);
     } else {

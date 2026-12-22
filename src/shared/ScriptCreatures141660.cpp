@@ -57,7 +57,7 @@ void* ScriptCallAll(AmeThreadArray* threads, void* self, int argc, ScriptValue* 
 
 class CCreature {
 public:
-    int GetMaxHp();
+    int GetMaxHp() const;
     u8 IsUndead();
 
     /* 0x000 */ u8 unk0[0xE];
