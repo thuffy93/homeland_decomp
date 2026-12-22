@@ -58,6 +58,19 @@
 // (declaration orders: < +0.3); OnBound's unk2 == 0x68 is a signed compare
 // (an (int) cast gives it, not kept); PlayerStop without peephole off only
 // differs in the order of its two prologue copies but scores lower.
+// Measured (2026-12-22, full gate, proposed): MakeAttack(s16, u8 a, u8 flags,
+// int b) (the original keeps a and flags unnarrowed: mr, no clrlwi) makes
+// SCreature::MakeAttack exact and SPlayer's 89.26 -> 95.37; V110/V12C as
+// (const SCreature*) const (other->mType is loaded before the prologue
+// stores, as for a const pointer) raise them 82.61 -> 95.65 and 85.19 ->
+// 96.30; mTurnFlag as s8 (IsTurnWaitDone tests it with extsb.) raises
+// IsTurnWaitDone 93.39 -> 94.35. Dead ends: GetAttack returning s16 drops the
+// StatusMy page and the BlowPunch/GolemPunch MakeAttacks; a const
+// SCreatureRing4::At by itself costs NextFollowerTurn (99.09 -> 95.28) and
+// TickTrouble; BindEntry::operator== by value lowers fn_2_B53A8 (96.67 ->
+// 93.48) and dropping its opt_propagation pragma lowers it slightly;
+// Recv13C through a send helper (u16 id, u16 other) gets alone 95.24 but
+// server 80.85 (the two modules keep the values in different registers).
 #include "game/MaxPlayers.h"
 #include "types.h"
 // The unit's .rodata (both modules): the host blocks, then more
