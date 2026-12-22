@@ -7,62 +7,41 @@
 // V134 and Recv138/BC464/BC5F4/BC73C return early (HP gone, or warp
 // turns left): the original skips over an unconditional branch to the
 // epilogue (bgt .+8; b end) where ours folds it into one ble/bgt. Tried:
-// return, nested if, else return, do/while(0) with break, goto end, and
-// #pragma peephole off. (They used to hang there, which scored higher only
-// because the instruction count matched.)
-// Open (2026-12-16): The
-// ChainRing loops re-read the index for At's check but keep the count
-// (getters on ChainIter: More/Get/Next, an At taking const int&: no change;
-// #pragma opt_propagation off keeps the index and re-reads the count instead,
-// which scores higher (AnyChainSlotElapsed 97.94 -> 99.43, AnyChainBound
-// 97.58 -> 99.10, CollectChain 98.82 -> 99.49, CollectTroubled lower) but is
-// not the original's shape, so it is left out). VA0 calls
-// GetMaxHp before GetMaxPower and extends its result at each use (an int
-// return), but making GetMaxHp int lowers VA0 and three exact functions.
-// Open (2026-12-20): WarnLowHp's MemoValue holds a FrameTimer (the original
-// stores -1 into it before Start) and copies the timer as two words, and
-// MemoNewNode tests an s8 flag (extsb.): a FrameTimer member plus a block
-// copy and an s8 read get those instructions but score lower (90.30 ->
-// 90.21) for the register shuffle that remains; SCreatureMemo's value as a
-// struct and m4 as s8 (as PoolList.inc's Node) is the header-side lead.
-// Measured (2026-12-20, round 8): SCreatureMemoValue {m8; FrameTimer} in
-// SCreatureMemo, m4 as s8, node->mValue = v: the memo insertion then matches
-// instruction for instruction, but WarnLowHp scores 89.71 (the earlier
-// register shuffle remains), so it was not proposed.
-// V110/V12C end in srwi (bool returns) and V128's result is tested with
-// clrlwi. (not int): bool in SCreature.h raises V110 81.30 -> 82.61 and
-// V12C 81.85 -> 85.19. TellPlayer: a send helper for 0x211 compiles the
-// same; its kind test is signed (KindOf).
+// return, nested if, else return, empty then-branch, do/while and for loops
+// with return or break, switch, goto end, the test or the rest in an inline,
+// and #pragma peephole off. (They used to hang there, which scored higher
+// only because the instruction count matched.)
+// The iterators over the rings, the hand-holding chain and SortedFollowers
+// keep an s32 index (not int): At(int)'s own i is then a separate variable,
+// and the index is re-read for At's check while the count is kept, as in the
+// original. With an int member the two were merged, which the
+// opt_propagation/optimization_level pragmas used here before imitated.
+// Open: WarnLowHp's memo insertion matches PoolList.inc's (an s8 used flag, a
+// FrameTimer in the value, copied whole); what remains is that the original
+// computes &mMemos twice, once for the free slot and once for the rest, where
+// ours keeps the first one. #pragma opt_common_subs off gives the second
+// computation but scores the same and changes the rest.
 // fn_2_B5118 ends without clrlwi (bool-like), but declaring it bool
 // lowers the exact V64: fn_2_B5118 bool is exact, V64 (a u8 virtual) then
 // gains a clrlwi (100 -> 87.50); V64 would have to be bool down the
 // Creature hierarchy.
-// Header leads (measured with the full gate, 0 drops): CanMeetNow const
-// (the original loads m4EC above the prologue stores, as for a const this)
-// is exact; RemovePreBinder taking a const BindIter& (the callers pass the
-// iterator's address, no copy). Both landed. IsTurnWaitDone const (with NoFollowerTurn const
-// and a const SCreatureRing4::At) raises it 93.39 -> 96.61 but lowers
-// NextFollowerTurn and TickTrouble.
-// Also tried (round 8): FaceTarget's
-// second list[i] reuses the first load (a named local lowers it);
-// SortedFollowers adds the head offset before mItems' (pointer alias, sum
-// order: no gain); V11C as a BindIter walk (the original does not
-// strength-reduce i*8; 94.56 -> 95.15, not kept), opt pragmas lower it;
-// DropFarthestPreBinder/AnyBinderV64 set i = 0 before loading the count
-// (declaration orders: < +0.3); PlayerStop without peephole off only
-// differs in the order of its two prologue copies but scores lower.
-// Landed 2026-12-22: MakeAttack's a and flags are u8 (89.26 -> 95.37), V110
-// and V12C are const and take a const SCreature* (about 96), mTurnFlag is s8.
-// The binder walks are exact with BindList.h's by-value operator*. Dead ends: GetAttack returning s16 drops the
-// StatusMy page and the BlowPunch/GolemPunch MakeAttacks; a const
-// SCreatureRing4::At by itself costs NextFollowerTurn (99.09 -> 95.28) and
-// TickTrouble; BindEntry::operator== by value lowers fn_2_B53A8 (96.67 ->
-// 93.48) and dropping its opt_propagation pragma lowers it slightly.
-// Landed 2026-12-22 (senders): every message whose field order differed by
-// module goes through an inline fed by by-value getters (PosOf and the rest,
-// below); the handlers' message structs are const, which Recv13C, Recv13F and
-// Recv141 needed to be exact; Equip and Unequip read the item through a
-// SEquipment pointer.
+// Header leads (CCreature.h, SCreature.h): GetAttack returning s16 makes
+// MakeAttack exact (its result goes to MakeDamage's s16 unextended, and is
+// extended for the int constructor parameter), but alone it drops the
+// StatusMy page and the BlowPunch/GolemPunch MakeAttacks. GetMaxPower
+// returning s16, as GetMaxHp does, raises VA0 98.17 -> 99.63. IsTurnWaitDone
+// and NoFollowerTurn const with a const SCreatureRing4::At give the
+// original's early load (the drops this used to cause came from the int
+// index). GetAgility returning u8 lowers CanEscape.
+// Also tried: FaceTarget's second read of the monster reuses the first load
+// (a named local lowers it); V11C as a BindIter walk (the original does not
+// strength-reduce i*8), opt pragmas lower it; SendEncounter's flags |= is not
+// truncated in the original (s8, int and u32 flags, a struct, a sum: lower);
+// BindEntry::operator== by value lowers fn_2_B53A8.
+// Senders: every message whose field order differed by module goes through an
+// inline fed by by-value getters (PosOf and the rest, below); the handlers'
+// message structs are const, which Recv13C, Recv13F and Recv141 needed to be
+// exact; Equip and Unequip read the item through a SEquipment pointer.
 #include "game/MaxPlayers.h"
 #include "types.h"
 // The unit's .rodata (both modules): the host blocks, then more
@@ -563,6 +542,15 @@ void PlayerStop(SCreature* c, int result) {
     }
 }
 
+static inline void SendFallen(u16 id, u32 n, u16* ids) {
+    if (BeginHostMsg(0x1DA)) {
+        HostWriteU16(id);
+        HostWriteU32(n);
+        HostWriteData(ids, n * 2);
+        EndHostMsg();
+    }
+}
+
 // Lets go of the hands it holds: the fallen in the chain are named (0x1DA),
 // or the chain is rejoined in place (0x1D9).
 extern "C" void ReleaseHeldHands(SCreature* c) {
@@ -593,13 +581,7 @@ extern "C" void ReleaseHeldHands(SCreature* c) {
     }
     if (nFallen) {
         c->mZone->Touch();
-        u16 id = c->mId;
-        if (BeginHostMsg(0x1DA)) {
-            HostWriteU16(id);
-            HostWriteU32(nFallen);
-            HostWriteData(fallen, nFallen * 2);
-            EndHostMsg();
-        }
+        SendFallen(c->Base()->GetId(), nFallen, fallen);
         return;
     }
     u32 last = count - 1;
@@ -637,17 +619,17 @@ static GrantedTechnique sGranted[32][2] = {
     {{160, 52}, {0, 0}},    {{0, 0}, {0, 0}},       {{0, 0}, {0, 0}},       {{0, 0}, {0, 0}},
 };
 
-static inline int FindTechnique(SPlayer* p, u8 id) {
-    int n = *(int*)(p->m490 + 0x30);
+static inline int FindTechnique(const u8* list, u8 id) {
+    int n = *(int*)(list + 0x30);
     for (int i = 0; i < n; i++) {
-        if (id == p->m490[i]) {
+        if (id == list[i]) {
             return i;
         }
     }
     return -1;
 }
 
-static inline void SendGranted(u16 id, u32 flags, u32 n, u8* ids, s8 cause) {
+static inline void SendGranted(u16 id, u32 flags, u32 n, u8* ids, int cause) {
     if (BeginHostMsg(0x211)) {
         HostWriteU16(id);
         HostWriteU32(flags);
@@ -669,9 +651,9 @@ void TellPlayer(SCreature* c, int cause) {
     static const u32 kFlagB = 0x10000;
     static const u32 kFlagC = 0x1000;
     static const u32 kFlagD = 0x20000;
-    u32 kept = 0;
-    u32 all = 0;
     u32 lead = 0;
+    u32 all = 0;
+    u32 kept = 0;
     SCreature* m = c;
     while (m) {
         if (m->mActive49) {
@@ -711,15 +693,15 @@ void TellPlayer(SCreature* c, int cause) {
     for (int i = 0; i < PLAYER_GRANTS; i++) {
         granted[i] = 0;
     }
-    for (SCreature* m = c->GetLinked(1); m; m = m->GetLinked(1)) {
+    for (m = c->GetLinked(1); m; m = m->GetLinked(1)) {
         if (!m->mActive49 && (m->mType & 0x10)) {
             for (int j = 0; j < 2; j++) {
                 GrantedTechnique* g = &sGranted[m->unk2 - 1][j];
                 int slot = g->mSlot;
                 if (slot) {
                     int tech = g->mTechnique;
-                    if (FindTechnique((SPlayer*)c, tech) < 0) {
-                        if (FindTechnique(WorldKeyB(m), tech) >= 0) {
+                    if (FindTechnique(((SPlayer*)c)->m490, tech) < 0) {
+                        if (FindTechnique(WorldKeyB(m)->m490, tech) >= 0) {
                             granted[slot - 0x9D] = 1;
                         } else if (KindOf(m) == 0x11 && j == 0) {
                             granted[slot - 0x9D] = 1;
@@ -737,9 +719,7 @@ void TellPlayer(SCreature* c, int cause) {
     if (n > PLAYER_GRANTS) {
         HANG();
     }
-    u32 size = n;
-    s8 arg = cause;
-    for (SCreature* m = c; m; m = m->GetLinked(1)) {
+    for (m = c; m; m = m->GetLinked(1)) {
         SPlayer* p = (m->mType & 0x10) ? (SPlayer*)m : 0;
         if (p) {
             ForgetTechniques9DToAF(p->m490);
@@ -759,11 +739,11 @@ void TellPlayer(SCreature* c, int cause) {
             p->mResistFlags = flags;
             if (c == p) {
                 HostSendEscaped(p);
-                SendGranted(p->Base()->GetId(), flags, size, ids, arg);
+                SendGranted(p->Base()->GetId(), flags, n, ids, (s8)cause);
             } else {
                 u8 none[PLAYER_GRANTS]; // (the original sends an empty buffer of its own)
                 HostSendEscaped(p);
-                SendGranted(p->Base()->GetId(), flags, 0, none, arg);
+                SendGranted(p->Base()->GetId(), flags, 0, none, (s8)cause);
             }
         }
     }
@@ -851,19 +831,20 @@ void SPlayer::MoveGroup() {
 }
 
 SCreature* SPlayer::MoveFollowers(SCreature* ahead) {
+    SCreature* last = ahead;
     u8 still = 1;
     int n = CollectFollowers();
     for (int i = 0; i < n; i++) {
-        m534[i]->RedirectMove(i, (int)ahead);
+        m534[i]->RedirectMove(i, (int)last);
         if (m534[i]->mActionPending) {
             still = 0;
         }
-        ahead = m534[i];
+        last = m534[i];
     }
     if (still) {
         m554 = 1;
     }
-    return ahead;
+    return last;
 }
 
 // Whether a creature is free to walk after another: able to act, alive,
@@ -1155,13 +1136,14 @@ bool SPlayer::V110(const SCreature* other) const {
     if (!(other->mType & 0x20)) {
         return 0;
     }
-    if (!V10C() || !other->V10C()) {
+    const SMonster* monster = (const SMonster*)other;
+    if (!V10C() || !monster->V10C()) {
         return 0;
     }
-    if (fn_2_B5118(this, other)) {
+    if (fn_2_B5118(this, monster)) {
         return 0;
     }
-    return !SameTeam(this, other);
+    return !SameTeam(this, monster);
 }
 
 // The monsters binding it from near.
@@ -1835,13 +1817,14 @@ bool SPlayer::V12C(const SCreature* other) const {
     if (!(other->mType & 0x20)) {
         return 0;
     }
-    if (!V128() || !other->V128()) {
+    const SMonster* monster = (const SMonster*)other;
+    if (!V128() || !monster->V128()) {
         return 0;
     }
-    if (fn_2_B5118(this, other) || V130(other)) {
+    if (fn_2_B5118(this, monster) || V130(monster)) {
         return 0;
     }
-    return !SameTeam(this, other);
+    return !SameTeam(this, monster);
 }
 
 u8 SPlayer::V70() const {
@@ -2216,15 +2199,13 @@ void SPlayer::OnDamaged(SCreature* by, s16 amount, s16 power, u8* result, u8 sho
 
 // Its attack: with its weapon when it holds one and is well.
 PhenomenonDamage* SPlayer::MakeAttack(s16 power, u8 a, u8 flags, int b) {
-    u8 weapon = a;
+    PhenomenonDamage* p;
     if (GetStatus()->mState != 0x21) {
-        weapon = 0;
+        a = 0;
     }
     SWeapon* w = (SWeapon*)PlayerEquipped((SAccountPlayer*)this, 0);
-    PhenomenonDamage* p;
-    if (weapon && w) {
-        u8 crit = CriticalChance(Base());
-        p = w->MakeDamage(this, Base()->GetAttack(b), crit, power, flags);
+    if (a && w) {
+        p = w->MakeDamage(this, Base()->GetAttack(b), CriticalChance(Base()), power, flags);
     } else {
         p = new PhenomenonDamageNormal(1, (s16)Base()->GetAttack(b), power);
         p->SetCritical(CriticalChance(Base()));
@@ -2747,10 +2728,14 @@ void EraseFollower(SCreature* leader, SCreature* c) {
 }
 
 // Its second-ring followers stop.
+// The creature stops where it is (it follows p no more).
+static inline void StandStill(SCreature* c, SPlayer* p) {
+    c->SetMove(new (p) MoveAlgorithmNull(p));
+}
+
 extern "C" void StopSecondRingFollowers(SPlayer* p) {
     while (p->mFollowers2.mCount > 0) {
-        SCreature* c = p->mFollowers2.mItems[p->mFollowers2.mHead];
-        c->SetMove(new (p) MoveAlgorithmNull(p));
+        StandStill(p->mFollowers2.mItems[p->mFollowers2.mHead], p);
     }
     if (p->mFollowers2.mCount != 0) {
         HANG();
@@ -3367,9 +3352,9 @@ void SPlayer::NearParty(ScriptObject* list) {
     int n = leader->CollectChain(0, NEAR_PARTY_MAX, all, 0.0f);
     Vec2 pos = leader->mPos;
     NearEntry hands[NEAR_PARTY_MAX];
-    int m;
-    SCreature* c;
-    for (c = ResolveFirst(leader), m = 0; c; c = c->GetLinked(1)) {
+    SCreature* first = ResolveFirst(leader);
+    int m = 0;
+    for (SCreature* c = first; c; c = c->GetLinked(1)) {
         if (c != this) {
             NearEntry* h = &hands[m];
             h->mCreature = c;
@@ -3442,15 +3427,14 @@ struct MemoIter {
     SCreatureMemo* mNode;
 };
 struct MemoValue {
+    MemoValue(EventSCreature* obj, s16 time) : mObj(obj) { mTimer.Start(time); }
     EventSCreature* mObj;
-    u32 mTimer0;
-    u32 mTimer1;
-    FrameTimer& Timer() { return *(FrameTimer*)&mTimer0; }
+    FrameTimer mTimer;
 };
 static inline SCreatureMemo* MemoNewNode(SCreatureMemos* memos) {
     SCreatureMemo* node = memos->mItems;
     for (int k = 0; k < 2; k++, node++) {
-        if (!(s8)node->m4) {
+        if (!*(s8*)&node->m4) {
             return node;
         }
     }
@@ -3464,9 +3448,7 @@ static inline void MemoInsert(SCreatureMemos* memos, MemoIter pos, const MemoVal
             SCreatureMemo* node = MemoNewNode(memos);
             if (node) {
                 node->m4 = 1;
-                node->m8 = (SCreatureTimed*)v.mObj;
-                node->mC = v.mTimer0;
-                node->m10 = v.mTimer1;
+                *(MemoValue*)&node->m8 = v;
                 node->m0 = *p;
                 *p = node;
             }
@@ -3489,17 +3471,37 @@ static inline bool FindMemoSlot(SCreatureMemos* memos, void** buf, u32* size) {
             HANG();
         }
         if (!((1 << (i & 7)) & (s8)(&memos->m34)[i >> 3])) {
+            *buf = memos->m30 + memos->m2C * i;
             *size = memos->m2C;
-            *buf = memos->m30 + *size * i;
             return true;
         }
     }
     return false;
 }
 
+// Marks the pool slot an object was made in as used.
+static inline void MarkMemoSlot(SCreatureMemos* memos, void* p) {
+    u8* obj = (u8*)p;
+    if (memos->m30 > obj) {
+        HANG();
+    }
+    if (obj > memos->m30 + memos->m2C) {
+        HANG();
+    }
+    u32 slot = (u32)(obj - memos->m30) / memos->m2C;
+    if (slot >= 2) {
+        HANG();
+    }
+    (&memos->m34)[slot >> 3] |= 1 << (slot & 7);
+}
+
+static inline void AddMemo(SCreatureMemos* memos, EventSCreature* e, s16 time) {
+    MarkMemoSlot(memos, e);
+    MemoValue add(e, time);
+    MemoInsert(memos, MemoIter(memos, 0), add);
+}
+
 // Warns once that Luki is about to transform (a memo that fires after time).
-#pragma push
-#pragma opt_common_subs off
 void SPlayer::WarnLowHp(s16 time) {
     if (!gLukiWarned) {
         SCreatureMemos* memos = &mMemos;
@@ -3507,29 +3509,11 @@ void SPlayer::WarnLowHp(s16 time) {
         u32 size;
         if (FindMemoSlot(memos, &buf, &size)) {
             EventSCreature* e = new (buf, size) EventSPlayerLukiTransform;
-            memos = &mMemos;
-            if (memos->m30 > (u8*)e) {
-                HANG();
-            }
-            if ((u8*)e > memos->m30 + memos->m2C) {
-                HANG();
-            }
-            u32 slot = (u32)((u8*)e - memos->m30) / memos->m2C;
-            if (slot >= 2) {
-                HANG();
-            }
-            (&memos->m34)[slot >> 3] |= 1 << (slot & 7);
-            MemoValue add;
-            add.mObj = e;
-            add.Timer().Start(time);
-            MemoIter end = MemoIter(memos, 0);
-            MemoIter pos = end;
-            MemoInsert(memos, pos, add);
+            AddMemo(memos, e, time);
             gLukiWarned = 1;
         }
     }
 }
-#pragma pop
 
 void PlayerCallBBE94(SAccountPlayer* player, int a);
 
