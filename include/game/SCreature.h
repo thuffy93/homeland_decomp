@@ -1209,6 +1209,7 @@ public:
 // (src/shared/CreatureFlags.inc).
 #pragma push
 #pragma optimization_level 0
+#pragma scheduling off
 #ifdef MODULE_SERVER
 // The server's copies of Creature's slots 0x10, 0x5C and 0x60 are inline.
 inline bool Creature::V5C() {
