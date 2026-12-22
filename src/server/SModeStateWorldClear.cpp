@@ -3,8 +3,11 @@
 // score and tells the clients (0x178), waits for the logged players to
 // leave, reports the log to the master server, deletes the world and waits
 // for every client to confirm; reports failure (8). Placeholder names.
-// NONMATCHING: draft. The constructor (99.3%), WaitLeft (96.9%), Report
-// (98.1%) and WaitClients (97.3%) differ in register order.
+// NONMATCHING: WaitLeft (99.3%) and Report (99.5%): only r4 and r5 (the ring's
+// count and the ring) are swapped, in both. The s32 count next to an int index
+// is what makes the original reload the index but reuse the count, as in
+// shared/MsConnect.inc. Not it: the count check's other forms or a getter for
+// it, a const ring, operator[], the wrap as an inline, an s32 index.
 #include "types.h"
 #include "game/ModeState.h"
 #include "game/SSocketMS.h"
@@ -62,7 +65,7 @@ struct StatRing {
         int mAccount;
         int mValue;
     };
-    Entry& At(const int& i) {
+    Entry& At(int i) {
         if (i >= mCount) {
             HANG();
         }
@@ -86,7 +89,7 @@ struct StatRing {
     }
     /* 0x000 */ Entry mEntries[35];
     /* 0x118 */ u32 mHead;
-    /* 0x11C */ int mCount;
+    /* 0x11C */ s32 mCount;
 };
 
 // A walk over the ring.
