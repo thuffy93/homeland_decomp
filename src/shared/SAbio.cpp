@@ -5,8 +5,14 @@
 // the cell's exit in the direction it comes from (0x212, 0x213). Also the
 // weak copies of SCreature's inline virtuals live here (SCreature.h).
 // Placeholder names.
-// NONMATCHING (server only; every function is exact in alone): the server's
-// weak Creature::GetName and V60 come from SCreature.h.
+// NONMATCHING: every function written here is exact in both modules. What is
+// left comes from SCreature.h:
+// - The server's weak Creature::GetName and V60: with `scheduling off` around
+//   them in the header GetName is exact and V60 goes from 93.47 to 94.95.
+// - The order of the weak copies (alone.rel fails its SHA-1 with this unit
+//   flipped to Matching): ours emits GetStatus, V4C, V78, V84 and
+//   GetEquipSlots earlier than the original, and WorldObject13C before
+//   LetOutOfJail instead of after V7C.
 #include "types.h"
 #include "game/HostRodata.h"
 #include "game/SCreature.h"
