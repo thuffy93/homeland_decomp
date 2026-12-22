@@ -302,8 +302,10 @@ reads them first, so no order of plain locals matches both. **Solved in SCreatur
   `HpOf(c)`. Reading `mId` directly or through a local does not match.
 - Bind positions and angles to `const Vec2&` / `const Angle&` parameters.
 
-It made AddExpInfo, AgilityDelay, SwapPlaces and StopSpell exact in both modules. Not yet tried
-in SCitizen, SSubPlayer, SAbioBox, SAbio and SPlayer, which have the same split.
+It made AddExpInfo, AgilityDelay, SwapPlaces and StopSpell exact in both modules, and then
+SSubPlayer's SendSubPlayerInfo and KeepUp. An s8 value sent with no `extsb` (m162) is read as
+`*(s8*)&c->m162`; `*(const s8*)` still extends. SCitizen, SAbioBox, SAbio and SPlayer have the
+same split.
 
 ## Gotchas
 
