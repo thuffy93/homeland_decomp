@@ -1,7 +1,7 @@
 // TakeBackBalloon (client and alone): the shared balloon drawn at a fixed
 // spot on the screen (lbl_3_bss_5C12C, drawn as a draw task), a Balloon
 // with lines 50 characters wide. Placeholder names.
-// NONMATCHING: draft.
+// Matching (alone and client).
 #include "types.h"
 
 #ifdef MODULE_ALONE
@@ -56,16 +56,20 @@ class TakeBackBalloon : public Balloon {
 public:
     TakeBackBalloon() {}
 
+    // All inline, Draw written first: the original emits Line and LogLine
+    // after DrawTakeBackBalloon (their first use) and the rest after
+    // __sinit, Draw ahead of SetLineChar.
+
+    virtual void Draw(CCreature* owner, int height) {}
     virtual void SetLineChar(int line, int i, char c) { mWideLines[line][i] = c; }
     virtual void SetLine(int line, const char* text) { strcpy(mWideLines[line], text); }
     virtual s16 Width() { return 0x32; }
-    virtual char* Line(int line);
+    virtual char* Line(int line) { return mWideLines[line]; }
     virtual void SetLogChar(int line, int i, char c) { mWideLog[line][i] = c; }
     virtual s16 LogWidth() { return 0x32; }
-    virtual char* LogLine(int line);
+    virtual char* LogLine(int line) { return mWideLog[line]; }
     virtual char* Buffer() { return mWideBuffer; }
     virtual s16 BufferSize() { return 0x96; }
-    virtual void Draw(CCreature* owner, int height) {}
 
     /* 0x1A4 */ char mWideLines[3][0x33];
     /* 0x23D */ char mWideLog[3][0x33];
@@ -74,6 +78,11 @@ public:
 };
 
 extern "C" TakeBackBalloon lbl_3_bss_5C12C;
+
+// Sets the text colour.
+static inline void SetColor(const TextColor& color) {
+    GXSetChanMatColor(4, color);
+}
 
 // Draws it (a draw task).
 extern "C" void DrawTakeBackBalloon(TakeBackBalloon* b) {
@@ -135,13 +144,13 @@ extern "C" void DrawTakeBackBalloon(TakeBackBalloon* b) {
         DrawBalloonFrame(left, top, boxW, height, 0, &sBoxColor, nameW, nameH, 0x10);
     }
     fn_8002FFD4();
-    GXSetChanMatColor(4, lbl_804D5C8C);
+    SetColor(lbl_804D5C8C);
     lbl_804D7CDC = 0x140;
     lbl_804D7CE6 = 2;
     for (int i = 0; i < lines; i++) {
         PrintfFontText(textX, 332.0f + i * 0x16, 0, b->Line(i));
     }
-    GXSetChanMatColor(4, lbl_804D5C9C);
+    SetColor(lbl_804D5C9C);
     int i;
     int k = b->mLogPos;
     for (i = 0; i < logs;) {
@@ -154,7 +163,7 @@ extern "C" void DrawTakeBackBalloon(TakeBackBalloon* b) {
     }
     if (b->mName[0] && (b->unk104 || logs + lines != 0)) {
         fn_8002FFD4();
-        GXSetChanMatColor(4, lbl_804D5C98);
+        SetColor(lbl_804D5C98);
         lbl_804D7CDC = 0x100;
         lbl_804D7CE6 = 2;
         PrintfFontText(textX, nameY, 0, b->mName);
@@ -165,18 +174,10 @@ extern "C" void DrawTakeBackBalloon(TakeBackBalloon* b) {
         SetScreenProjection();
         Setup2DTexturedTinted();
         fn_8002FAA4(1, 3, sMarkColor);
-        EmitTexQuadS16(&lbl_800F47C8, (int)(bx - 12.0f), (int)((by - 12.0f) + b->mBlinkFrame), (int)(12.0f + bx),
-                    (int)((12.0f + by) + b->mBlinkFrame), 0);
+        EmitTexQuadS16(&lbl_800F47C8, (s16)(bx - 12.0f), (s16)((by - 12.0f) + b->mBlinkFrame), (s16)(12.0f + bx),
+                    (s16)((12.0f + by) + b->mBlinkFrame), 0);
         EndPrims2D();
     }
-}
-
-char* TakeBackBalloon::Line(int line) {
-    return mWideLines[line];
-}
-
-char* TakeBackBalloon::LogLine(int line) {
-    return mWideLog[line];
 }
 
 extern "C" {
