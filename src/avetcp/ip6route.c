@@ -1,5 +1,7 @@
 /* AVE-TCP: ip6route (m2c draft; see docs/avetcp.md).
- * NONMATCHING: m2c draft. */
+ * Every function matches. The callees need their real prototypes: a call
+ * through `T f();` promotes each s16 argument, which changes the caller's
+ * registers. */
 #include "avetcp/avetcp.h"
 #include "ip6.h"
 #include "ip6route.h"
@@ -23,18 +25,18 @@ s32 AT_VP_SetVptrLocal();
 s32 AT_VP_FreeBuffs();
 void * AT_VP_AllocBuffs();
 s16 AT_DL_RawSend(s16 n, s32 a, s32 b, s32 c, s32 d);
-s16 AT_DL_Ctl_MultiCast();
-s16 AT_DL_Ctl_UniCast();
+s16 AT_DL_Ctl_MultiCast(s16 n, s32 a, s32 b, void *addr);
+s16 AT_DL_Ctl_UniCast(s16 n, s32 a, s32 b, void *addr);
 s32 AT_DL_Get_MacAddress(s16 n, s32 a, s32 b);
 s16 AT_DL_Get_MacAddressLen(s16 n, s32 a);
 s16 AT_DL_Get_MTU(s16 n, s16 kind);
 s32 AT_DL_Close(s16 n, s32 a);
-s16 AT_DL_Open();
-s16 AT_DL_GetEUI64();
+s16 AT_DL_Open(s16 n, s32 a, s32 b, void *addr);
+s16 AT_DL_GetEUI64(s16 n, void *id);
 s16 AT_DL_NeedRD(s16 n);
-s16 AT_DL_NeedND();
-s16 AT_DL_NeedDAD();
-s32 AT_DL_IsLoopback();
+s16 AT_DL_NeedND(s16 n);
+s16 AT_DL_NeedDAD(s16 n);
+s16 AT_DL_IsLoopback(s16 n);
 s16 AT_ICMP6_Recv();
 s32 AT_ICMP6_SendError();
 s16 AT_NDP_Resolve();
@@ -50,7 +52,7 @@ s32 AT_TASK_SetReceiver();
 s16 AT_TCP_Recv();
 s16 AT_UDP_Recv();
 s32 AT_API_Ip6Recv();
-s16 AT_API_IERCall();
+s16 AT_API_IERCall(s16 ifn, u32 event, void *info, u32 cb);
 
 s32 AT_IP6_Term(void);
 s32 AT_IP6_Init(void);
@@ -87,7 +89,7 @@ s16 AT_IP6_GetPathMTU();
 s32 AT_IP6_SetPathMTU(u8 *addr, s16 mtu);
 s16 AT_IP6_GetMTU(s16 arg0);
 s32 AT_IP6_SrcAddrSel(u8 *out, u8 *dst, s16 n);
-s32 AT_IP6_InfoList();
+s32 AT_IP6_InfoList(s16 idx, BufCursor *cur, s16 len, s32 arg3);
 s32 AT_IP6_IfDown(s16 arg0);
 struct Nd6PrefixInfo;
 s16 AT_IP6_AutoAlias(struct Nd6PrefixInfo *pi, s16 idx);
@@ -95,8 +97,8 @@ s16 AT_IP6_IfUp(u8 *in, s16 plen, s16 arg2, s16 idx, s32 arg4);
 s32 AT_IP6_IsReachable(u8 *arg0, s32 arg1);
 u8 *AT_IP6_RouteSearch(u8 *arg0, s32 arg1);
 s16 AT_IP6_RouteAdd(u8 *addr, s16 plen, u8 *gw, s16 ifn, s16 kind, s16 origin);
-s16 AT_IP6_NeedRD(s32 n);
-s32 AT_IP6_NeedND(s32 n);
+s16 AT_IP6_NeedRD(s16 n);
+s16 AT_IP6_NeedND(s16 n);
 s16 AT_IP6_IsMyAddr(s32 arg0);
 s16 AT_IP6_IsMyIfAddr(s32 arg0, s16 arg1);
 s32 AT_IP6_IsPreferred(s32 arg0, s16 arg1);
@@ -105,7 +107,7 @@ s32 AT_IP6_IsTentative(s32 arg0, s16 arg1);
 s32 AT_IP6_IsAnycast(u8 *arg0, s16 arg1);
 s32 AT_IP6_IsSolicited(u8 *arg0, s16 arg1);
 s32 AT_IP6_IsIfSiteLocal(u8 *arg0, s16 arg1);
-s32 AT_IP6_GetLongestMatchLen(u8 *arg0, u8 *arg1);
+s16 AT_IP6_GetLongestMatchLen(u8 *arg0, u8 *arg1);
 s16 AT_IP6_GetScope(u8 *arg0);
 s16 AT_IP6_GetIfMacAddr(s32 arg0, s16 arg1, s16 arg2);
 s32 AT_IP6_GetIfLinkLocal(u8 *arg0, s16 arg1);
@@ -583,13 +585,12 @@ typedef struct Nd6Event {
 
 /* A neighbour-discovery event on interface idx. It goes to the user's
  * hook (AT_API_IERCall) when one is set. The stack acts on it itself
- * unless the hook returns other than 1.
- * NONMATCHING (99%): the original keeps ok in r3 across the hook call
- * (not r4 plus a mr) and its frame is 8 bytes bigger. An s32 ok is worse. */
+ * unless the hook returns other than 1. */
 s32 AT_IP6_RouteIer(s16 idx, u32 event, u8 *info) {
     Nd6State *st = (Nd6State *)AT_Ip6RouteParam;
     Nd6Event *ev = (Nd6Event *)info;
     u8 zero[0x10];
+    s32 unused0[2]; /* sizes the original frame */
     Nd6If *ifp;
     s16 i;
     Nd6Route *r;
@@ -864,12 +865,12 @@ s16 AT_IP6_GetMTU(s16 arg0) {
 s32 AT_IP6_SrcAddrSel(u8 *out, u8 *dst, s16 n) {
     Nd6TickGlob *g = (Nd6TickGlob *)AT_Ip6RouteParam;
     u8 *best = NULL;
-    s32 bestLen = 0;
+    s16 bestLen = 0;
     Nd6IfEnt *ifp;
+    s16 k;
     Nd6AddrEnt *a;
     s16 scope;
-    s32 len;
-    s16 k;
+    s16 len;
 
     if (n < 0 || n >= g->mIfCount) {
         return -6;
@@ -879,7 +880,7 @@ s32 AT_IP6_SrcAddrSel(u8 *out, u8 *dst, s16 n) {
     if (ifp->mUsed == 1) {
         if (ifp->mScope == scope) {
             len = AT_IP6_GetLongestMatchLen(ifp->mAddr, dst);
-            if ((s16)len > 0) {
+            if (len > 0) {
                 bestLen = len;
                 best = ifp->mAddr;
             }
@@ -890,7 +891,7 @@ s32 AT_IP6_SrcAddrSel(u8 *out, u8 *dst, s16 n) {
         for (a = ifp->mAddrs, k = 0; a != NULL && k < g->mMaxAddrs; a = a->mNext, k++) {
             if (a->mScope == scope) {
                 len = AT_IP6_GetLongestMatchLen(a->mAddr, dst);
-                if ((s16)len > (s16)bestLen) {
+                if (len > bestLen) {
                     bestLen = len;
                     best = a->mAddr;
                 }
@@ -944,35 +945,28 @@ typedef struct {
 } Nd6RtrGlob;
 
 
-s32 AT_IP6_InfoList(idx, cur, len, arg3)
-    s16 idx;
-    BufCursor *cur;
-    s16 len;
-    s32 arg3;
-{
-    Nd6RtrGlob *g;
-    u8 *addr;
+s32 AT_IP6_InfoList(s16 idx, BufCursor *cur, s16 len, s32 arg3) {
+    Nd6Rec rec;
+    BufCursor bc;
+    Nd6RtrGlob *g = (Nd6RtrGlob *)AT_Ip6RouteParam;
     s16 i;
     s32 count;
     Nd6RtrEnt *ent;
     Nd6PfxNode *node;
-    Nd6Rec rec;
-    BufCursor bc;
 
-    g = (Nd6RtrGlob *)AT_Ip6RouteParam;
     if (idx < 0 || idx >= g->mRtrCount) {
         return -0x10A;
     }
-    ent = &g->mRtrs[idx];
+    ent = g->mRtrs;
+    ent += idx;
     if (ent->mState != 1) {
         return -2;
     }
-    if ((u32)len < 0x1C) {
+    if (len < sizeof(rec)) {
         return -2;
     }
-    addr = rec.mAddr;
     rec.mType = 6;
-    AT_memcpy(addr, ent->mAddr, 0x10);
+    AT_memcpy(rec.mAddr, ent->mAddr, 0x10);
     rec.mA = ent->mA;
     rec.mB = ent->mB;
     rec.mC = ent->mC;
@@ -982,9 +976,9 @@ s32 AT_IP6_InfoList(idx, cur, len, arg3)
     node = ent->mPfx;
     count = 1;
     i = 0;
-    for (len -= 0x1C; (u32)len >= 0x1C && node != NULL && i < g->mPfxMax; len -= 0x1C) {
+    for (len -= 0x1C; len >= sizeof(rec) && node != NULL && i < g->mPfxMax; len -= 0x1C) {
         rec.mType = 6;
-        AT_memcpy(addr, node->mAddr, 0x10);
+        AT_memcpy(rec.mAddr, node->mAddr, 0x10);
         rec.mA = node->mA;
         rec.mB = node->mB;
         rec.mC = 0;
@@ -1006,6 +1000,7 @@ s32 AT_IP6_InfoList(idx, cur, len, arg3)
 
 /* Removes interface idx's addresses, its routes and its multicast groups. */
 s32 AT_IP6_IfDown(s16 idx) {
+    s16 ok;
     s16 k;
     Nd6Route *r;
     u8 gate[0x10];
@@ -1015,12 +1010,12 @@ s32 AT_IP6_IfDown(s16 idx) {
     Nd6AddrEnt *next;
     u8 grp[0x10];
     s16 n;
-    s16 ok;
 
-    if (idx < 0 || idx >= *(s16 *)(st + 0x02)) {
+    if (idx < 0 || idx >= FIELD(st, s16 *, 0x02)) {
         return -0x10A;
     }
-    ifp = &FIELD(st, Nd6If **, 0x1C)[idx];
+    ifp = FIELD(st, Nd6If **, 0x1C);
+    ifp += idx;
     if (ifp->mState != 1) {
         return 0;
     }
@@ -1056,8 +1051,8 @@ s32 AT_IP6_IfDown(s16 idx) {
         if (r->mState == 1 && r->mIf == idx) {
             r->mState = 0;
         }
-        r++;
         n--;
+        r++;
     }
     AT_IP6_GetSolicited(grp, ifp->mAddr);
     AT_DL_Ctl_MultiCast(idx, ifp->mIf, 2, grp);
@@ -1082,15 +1077,14 @@ s32 AT_IP6_IfDown(s16 idx) {
  * link's EUI-64 (RFC 4862 5.5.3): refreshes the lifetimes when the
  * address is already there, else adds it with its routes and its
  * solicited-node group.
- * NONMATCHING (98%): the frame is 16 bytes bigger in the original. The second
- * "valid > a->mValid" test is in the original too. */
+ * The second "valid > a->mValid" test is in the original too. */
 s16 AT_IP6_AutoAlias(Nd6PrefixInfo *pi, s16 idx) {
-    Nd6State *st = (Nd6State *)AT_Ip6RouteParam;
+    s16 k;
     u8 addr[0x10];
     u8 gate[0x10];
     u8 grp[0x10];
     Nd6If *ifp;
-    Nd6AddrEnt *a;
+    s16 onlink;
     Nd6AddrEnt *last;
     Nd6Route *rt;
     u8 *prefix;
@@ -1098,16 +1092,18 @@ s16 AT_IP6_AutoAlias(Nd6PrefixInfo *pi, s16 idx) {
     s16 n;
     s16 bits;
     u8 m;
-    s16 k;
+    u8 *b;
+    Nd6State *st = (Nd6State *)AT_Ip6RouteParam;
     s16 found;
-    s16 onlink;
+    Nd6AddrEnt *a;
     s16 r;
     u32 valid;
 
     if (idx <= 0 || idx >= FIELD(st, s16 *, 0x02)) {
         return -0x10A;
     }
-    ifp = &FIELD(st, Nd6If **, 0x1C)[idx];
+    ifp = FIELD(st, Nd6If **, 0x1C);
+    ifp += idx;
     if (ifp->mState != 1) {
         return -2;
     }
@@ -1116,14 +1112,15 @@ s16 AT_IP6_AutoAlias(Nd6PrefixInfo *pi, s16 idx) {
     if (r < 0) {
         return r;
     }
-    plen = pi->mLen;
     prefix = pi->mAddr;
-    if (plen > 0) {
+    if ((plen = pi->mLen) > 0) {
         n = plen / 8;
         AT_memcpy(addr, prefix, n);
-        if ((bits = plen % 8) != 0) {
+        bits = plen % 8;
+        if (bits != 0) {
             m = 0xFF >> bits;
-            addr[n] = (m & addr[n]) | (prefix[n] & ~m);
+            b = &addr[n];
+            *b = (m & *b) | (prefix[n] & ~m);
         }
     }
     if (Ip6Cmp(addr, ifp->mAddr) == 0) {
@@ -1151,13 +1148,13 @@ s16 AT_IP6_AutoAlias(Nd6PrefixInfo *pi, s16 idx) {
             return 0;
         }
     }
-    for (a = st->mAddrPool, k = 0; k < st->mAddrMax; k++, a++) {
+    for (a = st->mAddrPool, k = 0; k < FIELD(st, s16 *, 0x04); k++, a++) {
         if (a->mUsed == 0) {
             a->mUsed = 1;
             break;
         }
     }
-    if (k >= st->mAddrMax) {
+    if (k >= FIELD(st, s16 *, 0x04)) {
         return -0x10A;
     }
     r = AT_DL_Ctl_UniCast(idx, ifp->mIf, 1, addr);
@@ -1189,7 +1186,7 @@ s16 AT_IP6_AutoAlias(Nd6PrefixInfo *pi, s16 idx) {
         ifp->mAddrs = a;
     } else {
         last = ifp->mAddrs;
-        for (; k < st->mAddrMax; k++) {
+        for (; k < FIELD(st, s16 *, 0x04); k++) {
             if (last->mNext == NULL) {
                 break;
             }
@@ -1216,8 +1213,7 @@ s16 AT_IP6_AutoAlias(Nd6PrefixInfo *pi, s16 idx) {
         if (r >= 0) {
             return 0;
         }
-        plen = pi->mLen;
-        Nd6DelRoute(st, addr, plen, addr);
+        Nd6DelRoute(st, addr, pi->mLen, addr);
     del_host:
         if (AT_DL_IsLoopback(idx) == 0) {
             Nd6DelRoute(st, addr, 0x80, gate);
@@ -1237,10 +1233,7 @@ s16 AT_IP6_AutoAlias(Nd6PrefixInfo *pi, s16 idx) {
 /* Brings interface idx up with address addr/plen. When addr's interface
  * id is zero it is made from the link's EUI-64. Adds the host route
  * through interface 0 and the on-link route, and joins the all-nodes,
- * all-routers and solicited-node groups.
- * NONMATCHING (97%): the original's locals sit 16 bytes lower, idx is
- * re-extended at each use instead of kept extended, and it tests AT_DL_IsLoopback as an s16. Declaring that s16 here costs the
- * exact AT_IP6_NeedND, so it stays s32. */
+ * all-routers and solicited-node groups. */
 s16 AT_IP6_IfUp(u8 *in, s16 plen, s16 arg2, s16 idx, s32 arg4) {
     Nd6State *st = (Nd6State *)AT_Ip6RouteParam;
     u8 addr[0x10];
@@ -1250,6 +1243,7 @@ s16 AT_IP6_IfUp(u8 *in, s16 plen, s16 arg2, s16 idx, s32 arg4) {
     s16 n;
     s16 bits;
     u8 m;
+    u8 *b;
     s16 mtu;
     s16 onlink;
     s16 ok;
@@ -1258,7 +1252,8 @@ s16 AT_IP6_IfUp(u8 *in, s16 plen, s16 arg2, s16 idx, s32 arg4) {
     if (idx < 0 || idx >= FIELD(st, s16 *, 0x02)) {
         return -0x10A;
     }
-    ifp = &FIELD(st, Nd6If **, 0x1C)[idx];
+    ifp = FIELD(st, Nd6If **, 0x1C);
+    ifp += idx;
     if (ifp->mState == 1) {
         return -2;
     }
@@ -1278,7 +1273,8 @@ s16 AT_IP6_IfUp(u8 *in, s16 plen, s16 arg2, s16 idx, s32 arg4) {
             bits = plen % 8;
             if (bits != 0) {
                 m = 0xFF >> bits;
-                addr[n] = (m & addr[n]) | (in[n] & ~m);
+                b = &addr[n];
+                *b = (m & *b) | (in[n] & ~m);
             }
         }
     }
@@ -1533,13 +1529,13 @@ s16 AT_IP6_RouteAdd(u8 *addr, s16 plen, u8 *gw, s16 ifn, s16 kind, s16 origin) {
 
 
 
-s16 AT_IP6_NeedRD(s32 n) {
+s16 AT_IP6_NeedRD(s16 n) {
     return AT_DL_NeedND(n);
 }
 
 
 
-s32 AT_IP6_NeedND(s32 n) {
+s16 AT_IP6_NeedND(s16 n) {
     return AT_DL_IsLoopback(n);
 }
 
@@ -1844,10 +1840,10 @@ s32 AT_IP6_IsIfSiteLocal(u8 *arg0, s16 arg1) {
 
 
 
-s32 AT_IP6_GetLongestMatchLen(u8 *a, u8 *b) {
+s16 AT_IP6_GetLongestMatchLen(u8 *a, u8 *b) {
     s16 i;
     s16 k;
-    s32 n;
+    s16 n;
 
     n = 0;
     for (i = 0; i < 0x10; i++, a++, b++) {
@@ -2009,27 +2005,36 @@ s16 AT_IP6_GetIfMacAddr(s32 arg0, s16 arg1, s16 arg2) {
 
 
 
+/* Interface n's entry, or NULL when it isn't up. */
+static inline u8 *Ip6IfEntry(s16 n) {
+    u8 *ifp;
+
+    if (n < 0 || n >= *(s16 *)(AT_Ip6RouteParam + 2)) {
+        return NULL;
+    }
+    ifp = *(u8 **)(AT_Ip6RouteParam + 0x1C);
+    ifp += n * 0x30;
+    if (*(s16 *)ifp != 1) {
+        return NULL;
+    }
+    return ifp;
+}
+
 s32 AT_IP6_GetIfLinkLocal(u8 *arg0, s16 arg1) {
     u8 *st;
     u8 *ifp;
     s16 j;
     u8 *a;
     s16 n;
+    u8 *p;
 
     st = AT_Ip6RouteParam;
-    if (arg1 < 0 || arg1 >= *(s16 *)(st + 2)) {
-        ifp = NULL;
-    } else {
-        ifp = *(u8 **)(st + 0x1C);
-        ifp += arg1 * 0x30;
-        if (*(s16 *)ifp != 1) {
-            ifp = NULL;
-        }
-    }
+    ifp = Ip6IfEntry(arg1);
     if (ifp == NULL) {
         return -0x10A;
     }
-    if (Ip6IsLinkLocal(ifp + 4) != 0) {
+    p = ifp + 4;
+    if (Ip6IsLinkLocal(p)) {
         AT_memcpy(arg0, ifp + 4, 0x10);
         return 0;
     }
@@ -2037,7 +2042,8 @@ s32 AT_IP6_GetIfLinkLocal(u8 *arg0, s16 arg1) {
     j = 0;
     n = *(s16 *)(st + 4);
     for (; a != NULL && j < n; a = *(u8 **)(a + 0x28), j++) {
-        if (Ip6IsLinkLocal(a + 2) != 0) {
+        p = a + 2;
+        if (Ip6IsLinkLocal(p)) {
             AT_memcpy(arg0, a + 2, 0x10);
             return 0;
         }
