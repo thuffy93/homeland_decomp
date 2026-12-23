@@ -4,18 +4,15 @@
 // their messages to the game (an mpsGameObject), while keeping its own link
 // to the master server. This unit: setup, teardown and the update loop.
 // Placeholder names.
-// NONMATCHING: every function is exact; .data and the weak template functions are not in the
-// original's order, and server.rel comes out 280 bytes too long with this unit linked:
-// - The 280 bytes are weak copies the link should drop: mpsUniMessageFactory<mpsMessage>'s
-//   Create and Release and mtStack<mpsMessage*>'s Push and Pop. The original keeps them in
-//   SSocketMS_2, where symbols.txt has them as mpsMessagePool and mpsMessageStack (this unit's
-//   original vtable points at them), so the names don't meet.
-// - Order (2026-12-23): with ~mtStack not marked inline, all but one function
-//   (~mpsUniMessageFactory<mpsMessage>) and one vtable pair (mtObject_static's and this class's)
-//   fall into place, but the factories' destructors then call ~mtStack, which the original
-//   inlines. Marked inline, the code is exact and the order is not. No help: about 1,250
-//   combinations of where the constructors and destructors are defined and marked inline, the
-//   template declarations' order, and -inline auto and levels 1, 2, 3 and 8.
+// NONMATCHING: every function is exact, but .data and the weak template functions are not in the
+// original's order. With this unit linked server.rel has the right size and differs only in that
+// (the factory's and stack's other weak copies are dropped for SSocketMS_2's, as in the original).
+// Tried (2026-12-23): with ~mtStack not marked inline, all but one function
+// (~mpsUniMessageFactory<mpsMessage>) and one vtable pair (mtObject_static's and this class's)
+// fall into place, but the factories' destructors then call ~mtStack, which the original
+// inlines. Marked inline, the code is exact and the order is not. No help: about 1,250
+// combinations of where the constructors and destructors are defined and marked inline, the
+// template declarations' order, and -inline auto and levels 1, 2, 3 and 8.
 // Update's listener test is the inline Accept: written in place it leaves the accept block's
 // session and zero-extended id in each other's registers (99.7%).
 // Built with GC/1.3.2 (2026-12-20): fn_4_E9654 keeps the original's copy of

@@ -110,7 +110,7 @@ void SSocketMS::Close2() {
 }
 
 void SSocketMS::AcquireMessage() {
-    mMsg = gServerSystem->mPool.Acquire(0);
+    mMsg = gServerSystem->mLinkMessages.Create(0);
     if (!mMsg) {
         HANG();
     }
@@ -121,7 +121,7 @@ void SSocketMS::Close() {
         OnError(0);
     }
     if (mMsg) {
-        gServerSystem->mPool.Release(mMsg);
+        gServerSystem->mLinkMessages.Release(mMsg);
     }
     Reset();
 }
@@ -946,15 +946,17 @@ u8 SSocketMS::Unk24() {
     return mGotPing != 0;
 }
 
-// The mps library's message pool, instantiated here.
-void mpsMessagePool::Release(mpsMessage* msg) {
+// The mps library's message factory and stack, instantiated here.
+template <>
+void mpsUniMessageFactory<mpsMessage>::Release(mpsMessage* msg) {
     if (msg) {
         msg->Unk0C();
-        mStack.Push(msg);
+        mPool.Push(msg);
     }
 }
 
-u8 mpsMessageStack::Push(mpsMessage* msg) {
+template <>
+u8 mtStack<mpsMessage*>::Push(mpsMessage* msg) {
     if (mTop >= mCapacity - 1) {
         return 0;
     }
@@ -962,15 +964,17 @@ u8 mpsMessageStack::Push(mpsMessage* msg) {
     return 1;
 }
 
-mpsMessage* mpsMessagePool::Acquire(int flags) {
+template <>
+mpsMessage* mpsUniMessageFactory<mpsMessage>::Create(int flags) {
     mpsMessage* msg = 0;
-    if (mStack.mTop != -1) {
-        msg = mStack.Pop();
+    if (mPool.mTop != -1) {
+        msg = mPool.Pop();
     }
     return msg;
 }
 
-mpsMessage* mpsMessageStack::Pop() {
+template <>
+mpsMessage* mtStack<mpsMessage*>::Pop() {
     if (mTop == -1) {
         return 0;
     }

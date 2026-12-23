@@ -58,24 +58,30 @@ public:
     /* 0x4 */ u16 mId;
 };
 
-struct mpsMessageStack {
-    /* 0x0 */ int unk0;
-    /* 0x4 */ int mCapacity;
-    /* 0x8 */ mpsMessage** mData;
-    /* 0xC */ int mTop; // -1 when empty
+// The library's stack and message factory (mtStream.h, mpsServerSystem.h), as
+// far as the game's code uses them. SSocketMS_2.cpp instantiates them for
+// mpsMessage, and the link keeps its copies for the library too.
+template <class T>
+class mtStack {
+public:
+    u8 Push(T value);
+    T Pop();
 
-    u8 Push(mpsMessage* msg);
-    mpsMessage* Pop();
+    /* 0x0 */ int unk0; // vtable
+    /* 0x4 */ int mCapacity;
+    /* 0x8 */ T* mData;
+    /* 0xC */ int mTop; // -1 when empty
 };
 
-class mpsMessagePool {
+template <class T>
+class mpsUniMessageFactory {
 public:
-    virtual ~mpsMessagePool();
-    virtual mpsMessage* Acquire(int flags);
+    virtual ~mpsUniMessageFactory();
+    virtual mpsMessage* Create(int flags);
     virtual void Release(mpsMessage* msg);
 
-    /* 0x4 */ int unk4;
-    /* 0x8 */ mpsMessageStack mStack;
+    /* 0x4 */ int unk4; // mtObject_static's vtable
+    /* 0x8 */ mtStack<mpsMessage*> mPool;
 };
 
 struct mpsLinkState {
@@ -95,7 +101,7 @@ public:
     /* 0x000 */ u8 unk0[0x19C];
     /* 0x19C */ int mBusy;
     /* 0x1A0 */ u8 unk1A0[0x5C];
-    /* 0x1FC */ mpsMessagePool mPool;
+    /* 0x1FC */ mpsUniMessageFactory<mpsMessage> mLinkMessages;
     /* 0x214 */ u8 unk214[0x8C];
     /* 0x2A0 */ mpsLinkState* mLink;
 };
