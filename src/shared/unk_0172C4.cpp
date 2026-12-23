@@ -1,7 +1,15 @@
 // The camera that follows the local player (client and alone): its model,
 // the eye from the target, distance, pitch and roll, tweens of each, a
 // shake, following a creature and scripted views. Placeholder names.
-// NONMATCHING: draft.
+// NONMATCHING: three functions.
+// - ShakeAt (90.8) is exact as a bool, its declaration in game/Camera.h included.
+// - fn_3_17478 (99.2): the scripted camera's distance is subtracted and stored in the
+//   order y, x, z but loaded y, z, x. All six statement orders, a pointer to the
+//   vector, a constructor and inlines for the difference are no better.
+// - fn_3_18478 (99.9): two position temporaries swap stack slots and y's sum its
+//   operands. mvit/homeland gets 100% with an inline for the comparison and
+//   mHeight read through a one-line accessor used only there. Without the accessor the
+//   inline scores 98.7; it is not used, for lack of other evidence.
 #include "game/CCreature.h"
 #include "game/Camera.h"
 #include "game/main/TFHSubstNode.h"
@@ -340,14 +348,15 @@ extern "C" void fn_3_17B30(CameraFollow* f, const Vec3* at) {
         while (true) {
         }
     }
+    f32 x;
     f32 up = f->mCur.mDistance * (f32)sin(Radians(-f->mCur.mPitch));
     f32 flat = f->mCur.mDistance * (f32)cos(Radians(-f->mCur.mPitch));
     f32 roll = Radians(-f->mRoll);
-    f32 x = flat * (f32)sin(roll);
-    f32 z = flat * (f32)cos(roll);
+    x = flat * (f32)sin(roll);
+    flat *= (f32)cos(roll);
     f->mCur.mFocus.x = f->mCur.mTarget.x + x;
     f->mCur.mFocus.y = f->mCur.mTarget.y + up;
-    f->mCur.mFocus.z = f->mCur.mTarget.z + z;
+    f->mCur.mFocus.z = f->mCur.mTarget.z + flat;
 }
 #endif
 
@@ -381,9 +390,9 @@ static inline void StartMove(CameraFollow* f, const Vec3* pos, int frames, int e
     f->mMoveTo = *pos;
     Vec3 d;
     Vec3* pd = &d;
-    pd->x = f->mMoveTo.x - f->mMoveFrom.x;
     pd->y = f->mMoveTo.y - f->mMoveFrom.y;
     pd->z = f->mMoveTo.z - f->mMoveFrom.z;
+    pd->x = f->mMoveTo.x - f->mMoveFrom.x;
     f->mMoveStep.x = d.x * step;
     f->mMoveStep.y = d.y * step;
     f->mMoveStep.z = d.z * step;
