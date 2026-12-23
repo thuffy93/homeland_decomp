@@ -66,7 +66,7 @@ class List10C {
 public:
     static void* operator new(unsigned long size);
     static void operator delete(void* p);
-    List10C(void* a, void* b, void* c, int d, u8 e, s16 f, u16 g, u8 h);
+    List10C(void* a, void* b, void* c, int d, bool e, s16 f, u16 g, u8 h);
     ~List10C();
     int UseA();
     int UseB();
@@ -102,7 +102,7 @@ void List10C::operator delete(void* p) {
     pool->Free(pool->IndexOf(p));
 }
 
-List10C::List10C(void* a, void* b, void* c, int d, u8 e, s16 f, u16 g, u8 h) {
+List10C::List10C(void* a, void* b, void* c, int d, bool e, s16 f, u16 g, u8 h) {
     mCount = 0;
     mHead = 0;
     mTail = 0;

@@ -4,7 +4,7 @@
 // zones (each move is a SZoneCollectInfo: the players' ids, the target
 // zone and position). Callees without stable names go through
 // game/ScriptBuiltinCallees.h. Names are placeholders.
-// NONMATCHING: StartList (97%, see below), CommitList (99.9%: SendListIds'
+// NONMATCHING: CommitList (99.9%: SendListIds'
 // map and kind loads swap r0 and r4) and, server only, ListNodeEnter
 // (99.5%: node and zone swap r28 and r29). Alone's .data counts the weak
 // PlayerNetIDArray vtable copy as extra (the linker kept SNetStartupTask's).
@@ -16,9 +16,6 @@
 // orders, and a const List10C* read in full or through locals; ListNodeEnter
 // with its message in an inline (values, a const creature or view: 95%), its
 // locals in any order, and const or getter forms of the creature and zone.
-// StartList is exact once List10C's constructor takes `bool e` and fresh is
-// `bool fresh = !sListPool.HasValue(value)`: that renames the constructor's
-// symbol (List10C520.cpp, symbols.txt), so it is not done here.
 // MoveMaps, MovePlayers and MoveAll pass the zone a player is leaving to
 // FlagZone, as the original does. An earlier draft passed 0, which scored
 // higher for MoveMaps at the time but left those zones'
@@ -111,7 +108,7 @@ public:
     PoolEntry10C* Add();
     static void* operator new(unsigned long size);
     static void operator delete(void* p);
-    List10C(void* a, void* b, void* c, int d, u8 e, s16 f, u16 g, u8 h);
+    List10C(void* a, void* b, void* c, int d, bool e, s16 f, u16 g, u8 h);
     ~List10C();
     int UseA();
     int UseB();
@@ -579,7 +576,7 @@ void StartList(SZone* zone, int obj, int kind, int d, s16 value, u16 g) {
         ok = 1;
     }
     int map = zone != 0 ? *(int*)((u8*)zone + ZONE_MAP) : -1;
-    u8 fresh = sListPool.HasValue(value) == 0;
+    bool fresh = !sListPool.HasValue(value);
     sList = new List10C((void*)map, (void*)obj, (void*)kind, d, fresh, value, g, ok);
 }
 
