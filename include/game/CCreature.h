@@ -661,7 +661,7 @@ public:
     virtual u16* V48();                                  // slot 0x48: the equipped item IDs (players)
     virtual struct SCondition* V4C() const = 0;                // slot 0x4C
     virtual struct SCreatureStatus* GetStatus() = 0;     // slot 0x50
-    virtual u8 V54(void* area, f32 step, f32* facing, f32* turn, f32* distance, int a, int b); // a free path
+    virtual u8 V54(void* area, f32 step, const f32* facing, f32* turn, f32* distance, int a, int b); // a free path
     virtual u8 V58(void* area, const Vec2* to);          // whether it can stand at to
     virtual bool V5C();                                  // whether it can act (server: below SCreature)
     virtual bool V60();                                  // whether it can be acted on
@@ -680,12 +680,8 @@ public:
 
 // Whether it is linked to another creature on either side (held or
 // holding).
-inline u8 CreatureLinked(Creature* c) {
-    u8 linked = 0;
-    if (c->V74() || c->V78()) {
-        linked = 1;
-    }
-    return linked;
+inline bool CreatureLinked(Creature* c) {
+    return c->V74() || c->V78();
 }
 
 class CCreature : public Creature {

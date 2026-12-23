@@ -1048,7 +1048,7 @@ public:
     virtual u8 IsFriendOf(Creature* other); // slot 0x14
     virtual void SetHp(s16 hp);              // slot 0x18
     // Finds a way around obstacles (placeholder; CCreature::V54).
-    virtual u8 V54(void* zone, f32 step, f32* facing, f32* angle, f32* distance, int a, int b); // slot 0x54
+    virtual u8 V54(void* zone, f32 step, const f32* facing, f32* angle, f32* distance, int a, int b); // slot 0x54
     // Slots 0x5C/0x60 (inline): whether it can act / be acted on (none of
     // the 0x4 (+0x22), 0x20 and 0x40 (+0x21) flags; V60 also needs it not
     // paused and alive, flagged 0x2 or linked). Placeholder names.
@@ -1073,6 +1073,14 @@ public:
     bool NotFlag22(u8 f) const { return !Flag22(f); }
     bool NotFlag21(u8 f) const { return !Flag21(f); }
     bool HpIsZero() const { return mHp <= 0; } // zero or below
+    // Flagged 2: can be acted on even at zero HP.
+    u8 IsKept() const {
+        if (mFlags22 & 2) {
+            return 1;
+        }
+        return 0;
+    }
+    bool IsAliveOrKept() const { return !HpIsZero() || IsKept(); }
     virtual u8 V68(int a); // slot 0x68 (placeholder)
     virtual bool V74() const { return LinkId(0) != 0xFFFF; } // slot 0x74 (inline): linked on side 0
     virtual SCreature* V7C(int side) { return GetLinked(side); } // slot 0x7C (inline)
@@ -1219,7 +1227,7 @@ inline bool Creature::V5C() {
            ((SCreature*)this)->NotFlag21(0x40);
 }
 inline bool Creature::V60() {
-    return !(s8)unk4B[0] && ((!((SCreature*)this)->HpIsZero() || ((SCreature*)this)->Flag22(2)) || (V74() || V78())) &&
+    return !(s8)unk4B[0] && (((SCreature*)this)->IsAliveOrKept() || CreatureLinked(this)) &&
            ((SCreature*)this)->NotFlag22(4) && ((SCreature*)this)->NotFlag21(0x20) && ((SCreature*)this)->NotFlag21(0x40);
 }
 extern const char* gCitizenNames[];
@@ -1985,7 +1993,7 @@ struct SpotSearch {
     /* 0x28 */ u16 m28;
     /* 0x2A */ s16 m2A;
 };
-u8 FindSpot(SCreature* creature, SpotSearch* search, Vec2* out); // alone 0x1F604 (Creature_2.cpp; placeholder)
+u8 FindSpot(SCreature* creature, const SpotSearch* search, Vec2* out); // alone 0x1F604 (Creature_2.cpp; placeholder)
 // `out` is really the first member of a search state the callers keep on the
 // stack; they set its restart byte (+0x14) to 1 first (see SpotState in
 // Creature_2.cpp, SCreature.cpp, STechniqueFeatRedirectCreature.cpp).

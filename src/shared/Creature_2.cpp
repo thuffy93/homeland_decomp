@@ -793,9 +793,7 @@ extern "C" int CheckStepTarget(CCreature* c, Camera* area, const Vec2* to, int m
 
 // A free way to step along: sweeps the facing either side (how far and in
 // what steps by kind) and takes the side that gets furthest.
-// NONMATCHING (99.7%): exact once facing is a const f32* read in place (both
-// base locals dropped), which needs the virtual's declaration changed.
-u8 Creature::V54(void* area_, f32 range, f32* facing, f32* turn, f32* distance, int kind, int mode) {
+u8 Creature::V54(void* area_, f32 range, const f32* facing, f32* turn, f32* distance, int kind, int mode) {
     u8 skipAllies = 0;
     f32 limit;
     f32 step;
@@ -860,10 +858,9 @@ u8 Creature::V54(void* area_, f32 range, f32* facing, f32* turn, f32* distance, 
     f32 rightAngle = leftAngle;
     f32 bestLeft = dist;
     f32 bestRight = bestLeft;
-    f32 base = *facing;
     while (left > -limit) {
         Angle a;
-        a.value = base;
+        a.value = *facing;
         a += left;
         u8 done = FindFreeStepAngles((CCreature*)this, (Camera*)area_, &a.value, mode, skipAllies, &dist, &lo, &hi,
                              range * (f32)cos(65.0f * (left / 90.0f)));
@@ -880,10 +877,9 @@ u8 Creature::V54(void* area_, f32 range, f32* facing, f32* turn, f32* distance, 
             left += lo;
         }
     }
-    base = *facing;
     while (right < limit) {
         Angle a;
-        a.value = base;
+        a.value = *facing;
         a += right;
         u8 done = FindFreeStepAngles((CCreature*)this, (Camera*)area_, &a.value, mode, skipAllies, &dist, &lo, &hi,
                              range * (f32)cos(70.0f * (right / 90.0f)));
@@ -1083,9 +1079,7 @@ static inline void LeaveCell(SZone* zone, u16 cell) {
 
 // Searches rings of spots around a position, both sides by turns; resumes
 // where it stopped.
-// search is const: its fields' loads are hoisted out of the loops. SCreature.h
-// declares it without the const, so this goes by the symbol's name.
-extern "C" u8 FindSpot__FP9SCreatureP10SpotSearchP4Vec2(SCreature* creature, const SpotSearch* search, Vec2* out) {
+u8 FindSpot(SCreature* creature, const SpotSearch* search, Vec2* out) {
     SpotState* st = (SpotState*)out;
     if (st->mRestart) {
         st->mRestart = 0;

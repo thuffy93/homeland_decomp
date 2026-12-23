@@ -3230,7 +3230,7 @@ f32 SlideStep(SCreature* creature, f32 distance) {
     return distance < max ? distance : max;
 }
 
-u8 SCreature::V54(void* zone_, f32 step, f32* facing, f32* angle, f32* distance, int a, int b) {
+u8 SCreature::V54(void* zone_, f32 step, const f32* facing, f32* angle, f32* distance, int a, int b) {
     SZone* zone = (SZone*)zone_;
     if (Base()->Creature::V54((Camera*)zone, step, facing, angle, distance, a, b)) {
         if (V5C()) {
