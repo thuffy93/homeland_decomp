@@ -386,7 +386,7 @@ static inline void SendPlayer(u16 id, const Vec2& pos, const Angle& facing, u16 
     }
 }
 #else
-static void SendPlayer(s16 id, const Vec2* pos, const f32* facing, s16 kind, u32 look, u8 m44, s8 m161, s8 m162,
+static void SendPlayer(u16 id, const Vec2& pos, const Angle& facing, u16 kind, u32 look, u8 m44, s8 m161, s8 m162,
                        f32 m58, f32 m5C, u8 noWarp, s16 hp, s16 power, u8 m14, u32 exp, const char* name,
                        const u16* items, u32 charge, const u8* look4, u32 mask, u8 m40, u16 m24, u8 m160, s8 m20,
                        u8 m48, u8 flags);
@@ -438,10 +438,10 @@ void SPlayer::V90(int noWarp) {
                HpOf(p), PowerOf(p), LevelOf(p), p->mExp, p->GetName(), items, *p->GetCharge(), look4,
                p->mParams.GetMask(), p->mState40, p->m24, p->m160, p->mSkill20, p->mFlags48, flags.Bits());
 #else
-    s16 id = p->Base()->GetId();
+    u16 id = p->Base()->GetId();
     Vec2 pos = p->mPos;
     Angle facing = FacingOf(p);
-    s16 kind = ModelOf(p);
+    u16 kind = ModelOf(p);
     s16 hp = HpOf(p);
     s16 power = PowerOf(p);
     u8 level = LevelOf(p);
@@ -449,7 +449,7 @@ void SPlayer::V90(int noWarp) {
     u32 mask = p->mParams.GetMask();
     int* charge = p->GetCharge();
     const char* name = p->GetName();
-    SendPlayer(id, &pos, &facing.value, kind, look, p->m44, p->m161, *(s8*)&p->m162, p->m58, p->m5C, noWarp, hp, power, level, exp,
+    SendPlayer(id, pos, facing, kind, look, p->m44, p->m161, *(s8*)&p->m162, p->m58, p->m5C, noWarp, hp, power, level, exp,
                name, items, *charge, look4, mask, p->mState40, p->m24, p->m160, p->mSkill20, p->mFlags48,
                flags.Bits());
 #endif
@@ -466,16 +466,16 @@ void SPlayer::V90(int noWarp) {
 }
 
 #ifndef MODULE_SERVER
-static void SendPlayer(s16 id, const Vec2* pos, const f32* facing, s16 kind, u32 look, u8 m44, s8 m161, s8 m162,
+static void SendPlayer(u16 id, const Vec2& pos, const Angle& facing, u16 kind, u32 look, u8 m44, s8 m161, s8 m162,
                        f32 m58, f32 m5C, u8 noWarp, s16 hp, s16 power, u8 m14, u32 exp, const char* name,
                        const u16* items, u32 charge, const u8* look4, u32 mask, u8 m40, u16 m24, u8 m160, s8 m20,
                        u8 m48, u8 flags) {
     if (BeginHostMsg(0x17E)) {
-        HostWriteS16((int)id);
-        HostWriteFloat(pos->x);
-        HostWriteFloat(pos->y);
-        HostWriteFloat(*facing);
-        HostWriteS16((int)kind);
+        HostWriteU16(id);
+        HostWriteFloat(pos.x);
+        HostWriteFloat(pos.y);
+        HostWriteFloat(facing.value);
+        HostWriteU16(kind);
         HostWriteU32(look);
         HostWriteU8(m44);
         HostWriteS8(m161);
@@ -2077,19 +2077,19 @@ bool SPlayer::VB8() {
 
 // A walk over a follower ring.
 struct FollowerRingIter {
-    FollowerRingIter(SCreatureRing4* ring) : mRing(ring), mIndex(0) {}
+    FollowerRingIter(const SCreatureRing4* ring) : mRing(ring), mIndex(0) {}
     SCreature* Get() { return mRing->At(mIndex); }
     void Next() {
         if (mIndex < mRing->mCount) {
             mIndex++;
         }
     }
-    SCreatureRing4* mRing;
+    const SCreatureRing4* mRing;
     s32 mIndex;
 };
 
 // Whether its turn must still wait (a follower or the queue holds one).
-u8 SPlayer::IsTurnWaitDone() {
+u8 SPlayer::IsTurnWaitDone() const {
     if (mFollowers.mCount > 0 && m5AD) {
         if (!NoFollowerTurn()) {
             return 1;
@@ -2802,7 +2802,7 @@ void SPlayer::BA1E8() {
     }
 }
 
-u8 SPlayer::NoFollowerTurn() {
+u8 SPlayer::NoFollowerTurn() const {
     if (mFollowers.mCount <= 0) {
         HANG();
     }

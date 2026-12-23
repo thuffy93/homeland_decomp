@@ -1515,7 +1515,7 @@ SFellow* FellowOf(SCreature* creature); // fn_2_C4B88 (SFellow.cpp; placeholder)
 // Up to four creatures in a ring buffer (SPlayer+0x504/+0x51C: its
 // followers). Placeholder names.
 struct SCreatureRing4 {
-    SCreature* At(int i) {
+    SCreature* At(int i) const {
         if (i >= mCount) {
             HANG();
         }
@@ -1604,7 +1604,7 @@ public:
     virtual void V174(class mpsStream* stream); // slot 0x174: reads the saved state
     virtual void V178(class mpsStream* stream); // slot 0x178: writes the saved state
 
-    u8 IsTurnWaitDone();  // (placeholder)
+    u8 IsTurnWaitDone() const;  // (placeholder)
     void OnIdle();        // (placeholder)
     void EndTurnWait();   // (placeholder)
     void BA1E8();         // (placeholder)
@@ -1639,7 +1639,7 @@ public:
     u8 StartActionTurn();
     u8 AnyBinderV64(SCreature* other);
     void TickFollowerTurn();
-    u8 NoFollowerTurn();
+    u8 NoFollowerTurn() const;
     void NextFollowerTurn();
     void TickTrouble();
     u8 AnyChainSlotElapsed(int extra);
