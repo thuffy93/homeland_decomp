@@ -4,13 +4,9 @@
 // four) and leader, and its turn wait; it announces itself with message
 // 0x17E. Placeholder names.
 // NONMATCHING: draft (in progress).
-// V134 and Recv138/BC464/BC5F4/BC73C return early (HP gone, or warp
-// turns left): the original skips over an unconditional branch to the
-// epilogue (bgt .+8; b end) where ours folds it into one ble/bgt. Tried:
-// return, nested if, else return, empty then-branch, do/while and for loops
-// with return or break, switch, goto end, the test or the rest in an inline,
-// and #pragma peephole off. (They used to hang there, which scored higher
-// only because the instruction count matched.)
+// Early returns: V134 and Recv138/139/13A/13B test everything in one guard,
+// if (a || b) { return; }; its last test then skips an unconditional branch to
+// the epilogue (bgt .+8; b end), as in SMonster's V134 and FaceTarget.
 // The iterators over the rings, the hand-holding chain and SortedFollowers
 // keep an s32 index (not int): At(int)'s own i is then a separate variable,
 // and the index is re-read for At's check while the count is kept, as in the
@@ -28,16 +24,13 @@
 // Header leads (CCreature.h, SCreature.h): GetAttack returning s16 makes
 // MakeAttack exact (its result goes to MakeDamage's s16 unextended, and is
 // extended for the int constructor parameter), but alone it drops the
-// StatusMy page and the BlowPunch/GolemPunch MakeAttacks. GetMaxPower
-// returning s16, as GetMaxHp does, raises VA0 98.17 -> 99.63. IsTurnWaitDone
+// StatusMy page and the BlowPunch/GolemPunch MakeAttacks. IsTurnWaitDone
 // and NoFollowerTurn const with a const SCreatureRing4::At give the
 // original's early load (the drops this used to cause came from the int
 // index). GetAgility returning u8 lowers CanEscape.
 // Also tried: FaceTarget's second read of the monster reuses the first load
 // (a named local lowers it); V11C as a BindIter walk (the original does not
-// strength-reduce i*8), opt pragmas lower it; SendEncounter's flags |= is not
-// truncated in the original (s8, int and u32 flags, a struct, a sum: lower);
-// BindEntry::operator== by value lowers fn_2_B53A8.
+// strength-reduce i*8), opt pragmas lower it; BindEntry::operator== by value lowers fn_2_B53A8.
 // Senders: every message whose field order differed by module goes through an
 // inline fed by by-value getters (PosOf and the rest, below); the handlers'
 // message structs are const, which Recv13C, Recv13F and Recv141 needed to be
@@ -178,6 +171,12 @@ struct CreatureRef {
     void Refresh();
     SCreature* mCreature;
 };
+
+// A manual message's stream: every sender opens it through this (0x189, 0x18B,
+// 0x1D9, 0x207).
+static inline mpsStream* BeginManualMsg(u16 id) {
+    return (mpsStream*)gSManualMsgSender.Begin(id);
+}
 
 // Seven flags packed into a byte, in order.
 struct PackedFlags7 {
@@ -584,15 +583,15 @@ extern "C" void ReleaseHeldHands(SCreature* c) {
         SendFallen(c->Base()->GetId(), nFallen, fallen);
         return;
     }
-    u32 last = count - 1;
-    for (u32 i = 0; i < last; i++) {
+    u32 i;
+    for (i = 0; i < count - 1; i++) {
         chain[i]->Leave(1, 0, 0);
     }
-    for (; last; last--) {
-        chain[last]->ConnectHands(chain[last - 1], 1.0f, 1, 1);
+    for (i = count - 1; i; i--) {
+        chain[i]->ConnectHands(chain[i - 1], 1.0f, 1, 1);
     }
     c->mZone->Touch();
-    mpsStream* out = (mpsStream*)gSManualMsgSender.Begin(0x1D9);
+    mpsStream* out = BeginManualMsg(0x1D9);
     out->WriteS16(c->mId);
     out->WriteU32(count);
     for (u32 i = 0; i < count; i++) {
@@ -831,8 +830,8 @@ void SPlayer::MoveGroup() {
 }
 
 SCreature* SPlayer::MoveFollowers(SCreature* ahead) {
-    SCreature* last = ahead;
     u8 still = 1;
+    SCreature* last = ahead;
     int n = CollectFollowers();
     for (int i = 0; i < n; i++) {
         m534[i]->RedirectMove(i, (int)last);
@@ -2008,14 +2007,12 @@ struct ScriptValue {
 
 // A remote action reaches it (onHaveRemoteAction).
 void SPlayer::V134(SCreature* helper) {
-    if (!m4EC && ActionId(this) != 2) {
-        if (mHp <= 0) {
-            return;
-        }
-        if (VB8() && mParams.mSlots[2] != 4 && !ActConfused()) {
-            ScriptValue arg = ScriptValue::Make(ScriptRawOf(helper->ScriptSelf()));
-            CallMethod("onHaveRemoteAction", 1, (int)&arg);
-        }
+    if (m4EC || ActionId(this) == 2 || mHp <= 0) {
+        return;
+    }
+    if (VB8() && mParams.mSlots[2] != 4 && !ActConfused()) {
+        ScriptValue arg = ScriptValue::Make(ScriptRawOf(helper->ScriptSelf()));
+        CallMethod("onHaveRemoteAction", 1, (int)&arg);
     }
 }
 
@@ -2341,7 +2338,7 @@ void SPlayer::SetPowerTo(int power) {
 // Its stats changed: keeps its HP and power in step with the maxima.
 void SPlayer::VA0() {
     s16 maxHp = Base()->GetMaxHp();
-    s16 maxPower = Base()->GetMaxPower();
+    int maxPower = Base()->GetMaxPower();
     Base()->ApplyStats();
     s16 hp = mHp;
     if (Base()->GetMaxHp() > maxHp) {
@@ -2350,7 +2347,7 @@ void SPlayer::VA0() {
         hp = Base()->GetMaxHp();
     }
     SetHp(hp);
-    if ((s16)Base()->GetMaxPower() > maxPower) {
+    if ((s16)Base()->GetMaxPower() > (s16)maxPower) {
         mPower += Base()->GetMaxPower() - maxPower;
     } else if (mPower > (s16)Base()->GetMaxPower()) {
         mPower = Base()->GetMaxPower();
@@ -2358,14 +2355,11 @@ void SPlayer::VA0() {
     PlayerInit490(m490, this, 0);
     u8 tell = 0;
     if (KindOf(this) == 1 && unk14 >= 10 && !(mResistFlags & 0x3F)) {
-        mResistFlags |= 1 << RandomRangeU8(&lbl_801ACAA4, 0, 5);
+        u8 bit = RandomRangeU8(&lbl_801ACAA4, 0, 5);
+        mResistFlags = (1 << bit) | mResistFlags;
         tell = 1;
     }
-    u8 linked = 0;
-    if (V74() || V78()) {
-        linked = 1;
-    }
-    if (linked) {
+    if (CreatureLinked(this)) {
         tell = 1;
     }
     if (tell) {
@@ -2815,8 +2809,9 @@ void SPlayer::NextFollowerTurn() {
         SCreature* next = 0;
         SortedFollowers sorted(this);
         while (sorted.mIndex < sorted.mRingPtr->mCount) {
-            if (mTurnFollower == sorted.Get()) {
-                if (((SPlayer*)mTurnFollower)->TakeFollowerTurn()) {
+            SCreature* c = sorted.Get();
+            if (c == mTurnFollower) {
+                if (((SPlayer*)c)->TakeFollowerTurn()) {
                     if (sorted.mIndex < sorted.mRingPtr->mCount) {
                         sorted.mIndex++;
                     }
@@ -2859,7 +2854,7 @@ extern "C" u8 IsTargetedByAny(SActionQueue* queue, u16 id, int count, const u16*
 struct ChainCreature;
 struct ChainRing5 {
     ChainRing5() {}
-    SCreature* At(int i) {
+    ChainCreature* At(int i) {
         if (i >= (int)mCount) {
             HANG();
         }
@@ -2869,7 +2864,7 @@ struct ChainRing5 {
         }
         return mItems[j];
     }
-    SCreature* mItems[5];
+    ChainCreature* mItems[5];
     u32 mHead;
     u32 mCount;
 };
@@ -2936,7 +2931,7 @@ void SPlayer::TickTrouble() {
 u8 SPlayer::AnyChainSlotElapsed(int extra) {
     ChainRing it = ChainRing::Gather((ChainCreature*)this);
     while (it.mIterIndex < (int)it.mIter->mCount) {
-        if (it.mIter->At(it.mIterIndex)->AnySlotElapsed(extra)) {
+        if (((SCreature*)it.mIter->At(it.mIterIndex))->AnySlotElapsed(extra)) {
             return 1;
         }
         if (it.mIterIndex < (int)it.mIter->mCount) {
@@ -2953,7 +2948,7 @@ void SPlayer::CollectTroubled(ScriptObject* list) {
     u16 ids[5];
     ChainRing it = ChainRing::Gather((ChainCreature*)this);
     while (it.mIterIndex < (int)it.mIter->mCount) {
-        ids[k++] = it.mIter->At(it.mIterIndex)->mId;
+        ids[k++] = ((SCreature*)it.mIter->At(it.mIterIndex))->mId;
         count++;
         if (it.mIterIndex < (int)it.mIter->mCount) {
             it.mIterIndex++;
@@ -2966,7 +2961,7 @@ void SPlayer::CollectTroubled(ScriptObject* list) {
     if (mLeader) {
         ChainRing it2 = ChainRing::Gather((ChainCreature*)this);
         while (it2.mIterIndex < (int)it2.mIter->mCount) {
-            SCreature* m = it2.mIter->At(it2.mIterIndex);
+            SCreature* m = (SCreature*)it2.mIter->At(it2.mIterIndex);
             if (this != m && CreatureDistance(Base(), m->Base()) < 36.0f && m->AnySlotElapsedFor(this) &&
                 !IsTargetedByAny(&mZone->mActions, m->mId, count, ids)) {
                 SetScriptElement(list, n++, ScriptValue::Make(ScriptRawOf(m->ScriptSelf())));
@@ -3223,15 +3218,15 @@ int SPlayer::CollectChain(u8 withSelf, int max, NearEntry* out, f32 range) {
     int n = 0;
     ChainRing it = ChainRing::Gather((ChainCreature*)this);
     while (it.mIterIndex < (int)it.mIter->mCount) {
-        SCreature* c = it.mIter->At(it.mIterIndex);
+        SCreature* c = (SCreature*)it.mIter->At(it.mIterIndex);
         if (withSelf || c != this) {
             f32 r = Base()->mRadius;
             f32 rc = c->Base()->mRadius;
             f32 d = (Vec2Distance(&pos, &c->mPos) - r) - rc;
             if (!(range > 0.0f) || !(d > range)) {
-                out[n].mCreature = c;
-                out[n].mDistance = d;
-                n++;
+                NearEntry& e = out[n++];
+                e.mCreature = c;
+                e.mDistance = d;
                 if (n >= max) {
                     break;
                 }
@@ -3353,10 +3348,12 @@ void SPlayer::NearParty(ScriptObject* list) {
     Vec2 pos = leader->mPos;
     NearEntry hands[NEAR_PARTY_MAX];
     SCreature* first = ResolveFirst(leader);
+    NearEntry* h;
+    SCreature* c;
     int m = 0;
-    for (SCreature* c = first; c; c = c->GetLinked(1)) {
+    for (c = first; c; c = c->GetLinked(1)) {
         if (c != this) {
-            NearEntry* h = &hands[m];
+            h = &hands[m];
             h->mCreature = c;
             h->mDistance = Vec2Distance(&pos, &c->mPos);
             m++;
@@ -3598,7 +3595,7 @@ void SPlayer::CheckLukiRevert() {
 u8 SPlayer::AnyChainBound() {
     ChainRing it = ChainRing::Gather((ChainCreature*)this);
     while (it.mIterIndex < (int)it.mIter->mCount) {
-        if (it.mIter->At(it.mIterIndex)->CanGuard()) {
+        if (((SCreature*)it.mIter->At(it.mIterIndex))->CanGuard()) {
             return 1;
         }
         if (it.mIterIndex < (int)it.mIter->mCount) {
@@ -3656,19 +3653,17 @@ static inline void SendWalk(u16 id, u8 mode, const Vec2& pos, Angle facing) {
 }
 
 extern "C" void Recv138(SPlayer* p, const PsPutAt* msg) {
-    if (!p->CanGuard()) {
-        if (p->mNoWarp > 0) {
-            return;
-        }
-        p->TouchFollowers();
-        p->mPos = msg->mPos;
-        if (!(p->mFlags23 & 0x10)) {
-            p->mFacing = msg->mFacing;
-        }
-        p->mActionPending = 1;
-        HostAddressParty(p);
-        SendWalk(p->Base()->GetId(), msg->mMode, PosOf(p), *(const Angle*)&msg->mFacing);
+    if (p->CanGuard() || p->mNoWarp > 0) {
+        return;
     }
+    p->TouchFollowers();
+    p->mPos = msg->mPos;
+    if (!(p->mFlags23 & 0x10)) {
+        p->mFacing = msg->mFacing;
+    }
+    p->mActionPending = 1;
+    HostAddressParty(p);
+    SendWalk(p->Base()->GetId(), msg->mMode, PosOf(p), *(const Angle*)&msg->mFacing);
 }
 
 void SlideMoved(SCreature* creature);
@@ -3677,47 +3672,46 @@ void HostAddressOthers(SPlayer* player);
 
 // 0x139: its hand-holding chain moved (0x18B).
 extern "C" void Recv139(SPlayer* p, mpsStream* in) {
-    if (!p->CanGuard()) {
-        if (p->mNoWarp > 0) {
-            return;
-        }
-        p->TouchFollowers();
-        Vec2 pos;
-        u32 count;
-        CreatureRef it;
-        it.mCreature = 0;
-        f32 facing;
-        SlotA first;
-        u16 id;
-        u8 mode;
-        in->ReadU16(&id);
-        in->ReadU8(&mode);
-        in->ReadU32(&count);
-        first.Set(p);
-        u32 n = 0;
-        it = *(CreatureRef*)&first;
-        while (it.mCreature && n < count) {
-            SCreature* c = ((SlotA*)&it)->Get();
-            in->ReadVec2(&pos.x);
-            in->ReadAngle(&facing);
-            c->mPos = pos;
-            if (!(c->mFlags23 & 0x10)) {
-                c->mFacing = facing;
-            }
-            SlideMoved(c);
-            if (c->mType & 0x10) {
-                PlayerStop(WorldKeyB(c), 0);
-            }
-            it.Refresh();
-            n++;
-        }
-        HostAddressParty(p);
-        mpsStream* out = (mpsStream*)gSManualMsgSender.Begin(0x18B);
-        out->WriteS16(p->mId);
-        out->WriteU8(mode);
-        p->WriteChain(out, n);
-        gSManualMsgSender.Send();
+    if (p->CanGuard() || p->mNoWarp > 0) {
+        return;
     }
+    p->TouchFollowers();
+    SCreature* c;
+    Vec2 pos;
+    u32 count;
+    CreatureRef it;
+    it.mCreature = 0;
+    f32 facing;
+    SlotA first;
+    u16 id;
+    u8 mode;
+    in->ReadU16(&id);
+    in->ReadU8(&mode);
+    in->ReadU32(&count);
+    first.Set(p);
+    u32 n = 0;
+    it = *(CreatureRef*)&first;
+    while (it.mCreature && n < count) {
+        c = ((SlotA*)&it)->Get();
+        in->ReadVec2(&pos.x);
+        in->ReadAngle(&facing);
+        c->mPos = pos;
+        if (!(c->mFlags23 & 0x10)) {
+            c->mFacing = facing;
+        }
+        SlideMoved(c);
+        if (c->mType & 0x10) {
+            PlayerStop(WorldKeyB(c), 0);
+        }
+        it.Refresh();
+        n++;
+    }
+    HostAddressParty(p);
+    mpsStream* out = BeginManualMsg(0x18B);
+    out->WriteS16(p->mId);
+    out->WriteU8(mode);
+    p->WriteChain(out, n);
+    gSManualMsgSender.Send();
 }
 
 static inline void SendPlaced(u16 id, u8 mode, const Vec2& pos, const Angle& facing) {
@@ -3734,59 +3728,55 @@ static inline void SendPlaced(u16 id, u8 mode, const Vec2& pos, const Angle& fac
 // 0x13A: it stopped somewhere (0x188).
 extern "C" void Recv13A(SPlayer* p, const PsPutAt* msg) {
     p->ResetFollowers();
-    if (!p->CanGuard()) {
-        if (p->mNoWarp > 0) {
-            return;
-        }
-        p->mPos = msg->mPos;
-        if (!(p->mFlags23 & 0x10)) {
-            p->mFacing = msg->mFacing;
-        }
-        p->mActionPending = 0;
-        HostAddressParty(p);
-        SendPlaced(p->Base()->GetId(), msg->mMode, PosOf(p), FacingOf(p));
+    if (p->CanGuard() || p->mNoWarp > 0) {
+        return;
     }
+    p->mPos = msg->mPos;
+    if (!(p->mFlags23 & 0x10)) {
+        p->mFacing = msg->mFacing;
+    }
+    p->mActionPending = 0;
+    HostAddressParty(p);
+    SendPlaced(p->Base()->GetId(), msg->mMode, PosOf(p), FacingOf(p));
 }
 
 // 0x13B: its chain stopped (0x189).
 extern "C" void Recv13B(SPlayer* p, mpsStream* in) {
-    if (!p->CanGuard()) {
-        if (p->mNoWarp > 0) {
-            return;
-        }
-        Vec2 pos;
-        u32 count;
-        f32 facing;
-        CreatureRef it;
-        it.mCreature = 0;
-        SlotA first;
-        u16 id;
-        u8 mode;
-        in->ReadU16(&id);
-        in->ReadU8(&mode);
-        in->ReadU32(&count);
-        first.Set(p);
-        u32 n = 0;
-        it = *(CreatureRef*)&first;
-        while (it.mCreature && n < count) {
-            SCreature* c = ((SlotA*)&it)->Get();
-            in->ReadVec2(&pos.x);
-            in->ReadAngle(&facing);
-            c->mPos = pos;
-            if (!(c->mFlags23 & 0x10)) {
-                c->mFacing = facing;
-            }
-            c->mActionPending = 0;
-            it.Refresh();
-            n++;
-        }
-        HostAddressParty(p);
-        mpsStream* out = (mpsStream*)gSManualMsgSender.Begin(0x189);
-        out->WriteS16(p->mId);
-        out->WriteU8(mode);
-        p->WriteChain(out, n);
-        gSManualMsgSender.Send();
+    if (p->CanGuard() || p->mNoWarp > 0) {
+        return;
     }
+    Vec2 pos;
+    u32 count;
+    f32 facing;
+    CreatureRef it;
+    it.mCreature = 0;
+    SlotA first;
+    u16 id;
+    u8 mode;
+    in->ReadU16(&id);
+    in->ReadU8(&mode);
+    in->ReadU32(&count);
+    first.Set(p);
+    u32 n = 0;
+    it = *(CreatureRef*)&first;
+    while (it.mCreature && n < count) {
+        SCreature* c = ((SlotA*)&it)->Get();
+        in->ReadVec2(&pos.x);
+        in->ReadAngle(&facing);
+        c->mPos = pos;
+        if (!(c->mFlags23 & 0x10)) {
+            c->mFacing = facing;
+        }
+        c->mActionPending = 0;
+        it.Refresh();
+        n++;
+    }
+    HostAddressParty(p);
+    mpsStream* out = BeginManualMsg(0x189);
+    out->WriteS16(p->mId);
+    out->WriteU8(mode);
+    p->WriteChain(out, n);
+    gSManualMsgSender.Send();
 }
 
 struct PsStepAside {
@@ -3956,8 +3946,8 @@ extern "C" void Recv143(SPlayer* p, const PsMoveTo* msg) {
     }
 }
 
-static const u8 sEncounterBound[1] = {1};
-static const u8 sEncounterMonsterFirst[1] = {2};
+static const u8 sEncounterBound = 1;
+static const u8 sEncounterMonsterFirst = 2;
 
 static inline void SendMeeting(u16 id, const Vec2& pos, const Angle& facing, u16 monster, const Vec2& monsterPos, const Angle& monsterFacing, u8 flags) {
     if (BeginHostMsg(0x206)) {
@@ -3981,14 +3971,14 @@ extern "C" void SendEncounter(SPlayer* p, SMonster* m) {
     }
     u8 flags = 0;
     if (*(s8*)&p->m5A0) {
-        flags = sEncounterBound[0];
+        flags |= sEncounterBound;
     }
     if (*(s8*)&m->m48E) {
-        flags |= sEncounterMonsterFirst[0];
+        flags |= sEncounterMonsterFirst;
     }
     p->mZone->Touch();
     if (p->V78()) {
-        mpsStream* out = (mpsStream*)gSManualMsgSender.Begin(0x207);
+        mpsStream* out = BeginManualMsg(0x207);
         out->WriteS16(p->mId);
         out->WriteU8(flags);
         out->WriteS16(m->mId);
