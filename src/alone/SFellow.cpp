@@ -5,7 +5,6 @@
 // when it falls. Also the host's named helpers on the player (PlayerSetName,
 // PlayerCallC4ADC) and the fellow casts (WorldAccountPlayer, FellowOf).
 // Placeholder names.
-// NONMATCHING: VAC (99.3%): the original moves reason before this (mr r30 first).
 #include "types.h"
 #ifdef MODULE_SERVER
 #include "server/unk_0369DC.h"
@@ -127,21 +126,18 @@ void SFellow::OnDying() {
     }
 }
 
-#pragma push
-#pragma optimization_level 1
 u8 SFellow::VAC(int* reason) {
-    int busy = 0;
-    *reason = busy;
+    *reason = 0;
+    bool busy = 0;
     if (V74() && V78()) {
         busy = 1;
     }
-    if ((u8)busy) {
+    if (busy) {
         *reason = 2;
         return 0;
     }
     return 1;
 }
-#pragma pop
 
 #endif
 #ifndef MODULE_SERVER

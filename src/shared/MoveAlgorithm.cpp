@@ -2,14 +2,6 @@
 // creature): stepping, the moves of a blocked or confused creature, the
 // clients' move messages, and the searches the algorithms share.
 // Placeholder names.
-//
-// NONMATCHING (alone and server alike): FindWatched allocates its saved
-// registers in another order (batch 58: autowrap.py over member reads and
-// call arguments found nothing). The original numbers `zone` among the
-// compiler temporaries (reading owner->mZone through an identity template
-// gives 98.2%, not landed) and also colours the inner loop's near[] base
-// early, which takes one more interference neighbour than ours has (29 of
-// the 30 needed). declorder.py and tricks.py found nothing else.
 #include "game/HostRodata.h"
 #include "game/SCreature.h"
 #include "game/StateS.h"
@@ -318,6 +310,9 @@ void MoveAlgorithm::ToNull() {
     mOwner->SetMove(new (mOwner) MoveAlgorithmNull(mOwner));
 }
 
+static inline SZone* ZoneOf(const SCreature* c) { return c->mZone; }
+static inline const Vec2& PosOf(const SCreature* c) { return c->mPos; }
+
 SCreature* MoveAlgorithm::FindWatched(SCreature* owner, f32 range) {
     SCreature* near[NEAR_MAX];
     SCreature* found[NEAR_MAX];
@@ -327,10 +322,10 @@ SCreature* MoveAlgorithm::FindWatched(SCreature* owner, f32 range) {
     Vec3 cat;
     Vec2 cp;
     int n = SortByReach(owner, near, range);
-    pos = owner->mPos;
+    pos = PosOf(owner);
     int count = 0;
     f32 radius = owner->Base()->mRadius;
-    SZone* zone = owner->mZone;
+    SZone* zone = ZoneOf(owner);
     Vec2ToXZ(&at, &owner->mPos);
     f32 ground = 0.0f;
     if (zone && ((Camera*)zone)->GetField()) {
@@ -365,7 +360,7 @@ SCreature* MoveAlgorithm::FindWatched(SCreature* owner, f32 range) {
         found[count] = c;
         hidden[count] = 0;
         for (int j = 0; j < i; j++) {
-            f32 d = DistanceToSegment(&near[j]->mPos, &pos, &cp);
+            f32 d = DistanceToSegment(&PosOf(near[j]), &pos, &cp);
             if (d >= 0.0f && d < radius + near[j]->Base()->mRadius) {
                 hidden[count] = 1;
                 break;

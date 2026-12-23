@@ -2,14 +2,6 @@
 // player's follower list): keeps to one of eight spots behind the target,
 // walks after it, or takes the leader's trail when the leader is busy.
 // Placeholder names.
-//
-// NONMATCHING (alone and server alike): Update allocates this/leader/owner
-// to r31/r30/r29 where the original has r30/r29/r31 (the CanMove inline's
-// owner temp has 27 previous neighbours; the original's apparently >28).
-// Batch 58 tried: owner copied into a local for CanMove (28 neighbours,
-// still one short), masks/int copies inside a CanMove copy, CanMove written
-// out with named locals, autowrap.py (every member read and call argument
-// through Rd/Id/Cv template inlines, and pairs).
 #include "game/HostRodata.h"
 #include "game/SCreature.h"
 #include "game/Condition.h"
@@ -78,12 +70,18 @@ static inline int ActionId(SCreature* c) {
     return c->mActionStates.Cur() ? c->mActionStates.Cur()->GetId() : 0;
 }
 
-// Whether a creature is free to walk (as in SCreature::UpdateMove).
-static inline bool CanMove(SCreature* c) {
+// Whether a creature is free to walk, in steps (as in SPlayer.cpp): it is alive
+// and can act, nothing holds it, it may move, and it is not busy or a statue.
+static inline bool CanAct(SCreature* c) {
     bool ok = !c->V4C()->IsActionBlocked();
     if (ok) {
         ok = c->mHp > 0;
     }
+    return ok;
+}
+
+static inline bool CanActAlone(SCreature* c) {
+    bool ok = CanAct(c);
     if (ok) {
         ok = !c->CanGuard();
     }
@@ -97,12 +95,22 @@ static inline bool CanMove(SCreature* c) {
         if (!h) h = c->V78();
         ok = !h;
     }
+    return ok;
+}
+
+static inline bool CanStep(SCreature* c) {
+    bool ok = CanActAlone(c);
     if (ok) {
         ok = !(c->mFlags23 & 8);
     }
     if (ok) {
         ok = c->mNoWarp <= 0;
     }
+    return ok;
+}
+
+static inline bool CanMove(SCreature* c) {
+    bool ok = CanStep(c);
     if (ok) {
         ActionStateSCreature* state = c->mActionStates.Cur();
         bool busy = state != 0;
