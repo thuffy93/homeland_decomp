@@ -272,7 +272,13 @@ public:
     /* 0x04 */ PartyObject* mObjects[4];
     /* 0x14 */ s8 mIndex;
 };
-extern const char* const gTechniqueNames[];
+#ifdef MODULE_ALONE
+// Alone has two name tables; the messages use the second, the shown names (unk_00C5B4.cpp).
+#define TECHNIQUE_SHOWN_NAMES gTechniqueMasks
+#else
+#define TECHNIQUE_SHOWN_NAMES gTechniqueNames
+#endif
+extern const char* const TECHNIQUE_SHOWN_NAMES[];
 struct WindDestinations {
     bool None() const {
         for (int i = 1; i-- != 0;) {
@@ -1842,7 +1848,7 @@ extern "C" void LearnTechniques(CControllablePlayer* player, int count, const u8
         } else if (n > 0) {
             int* a = added;
             for (int i = 0; i < n; i++) {
-                sprintf(buf, lbl_3_rodata_26B5C, gTechniqueNames[a[i]]);
+                sprintf(buf, lbl_3_rodata_26B5C, TECHNIQUE_SHOWN_NAMES[a[i]]);
                 fn_8000C728(lbl_804D6FB8, buf, 1);
             }
         }
