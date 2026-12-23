@@ -149,3 +149,17 @@ These units have every function at 100% but are still NonMatching, for other rea
   differs (`build/scratch/secdiff.py <mod/Unit>` shows the first difference).
 - **Client ManualMsgSender:** the original holds the weak `__vt__15ManualMsgRecver`
   copy, which our ManualMsgSender doesn't emit.
+
+## Exact units that still fail the link (2026-12-23)
+
+SCitizen, SThoughtBeing and alone SAbio had every function exact and failed their REL's
+SHA-1 when flipped. Extra weak copies in our object were not the cause: the link drops a weak
+copy another object keeps, with the RTTI and strings only it used. The causes were:
+
+- **C functions out of order:** with `extern "C"` on each definition MWCC can emit them in
+  another order. Put them in one `extern "C" { }` block.
+- **A constant nothing uses in .rodata:** a function the linker stripped left it behind. A
+  placeholder function with that constant restores it (SCitizen's `CitizenUnused`).
+- **Weak copies the link keeps, in another order:** MWCC emits a class's inline virtuals in
+  declaration order, not slot order, and a const/non-const overload pair in reverse. So the
+  order of the kept copies gives the class's declaration order.
