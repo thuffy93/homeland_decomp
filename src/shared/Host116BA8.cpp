@@ -25,7 +25,6 @@ int SBC_8001A938(int* random, int lo, int hi);
 }
 extern int gNetObjects;
 
-
 #ifdef MODULE_SERVER
 #define PLAYER_MAX 0x23
 #else
@@ -75,7 +74,6 @@ struct TeamPlayer {
     void* m4EC;
 };
 
-
 struct Random;
 extern Random lbl_801ACAA4; // the game's random generator (main.dol)
 
@@ -110,11 +108,11 @@ static const TeamBasePos sTeamBases[13] = {
     {23, 4}, {7, 28}, {28, 13}, {51, 12}, {69, 5}, {81, 48}, {107, 30},
     {131, 6}, {121, 14}, {142, 8}, {155, 16}, {159, 18}, {193, 2},
 };
+
 s8 TeamCall1175A0(int leader);
-
-
 TeamInfo* GetTeam(s8 team);
 int TeamCall117150();
+int TeamCall117194(s8 level, s8 count, s8* members);
 u8 TeamCall11739C(s8 team);
 int TeamCall11745C(s8 team);
 s8 TeamCall1174EC(s16 id);
@@ -135,6 +133,111 @@ void ClearTeams() {
 
 void Host116C18() {}
 
+static inline void SendTeamMsg(u16 id, s8 team) {
+    if (BeginHostMsg(0x1F4)) {
+        HostWriteU16(id);
+        HostWriteS8(team);
+        EndHostMsg();
+    }
+}
+
+// Tells the clients a player's team.
+static inline void SendTeam(TeamPlayer* p) {
+    SBC_A341C((int)p->mZone);
+    SendTeamMsg(p->Id(), p->Team());
+}
+
+void TeamStartPoint(int team, int* zone, u16* point);
+
+static inline TeamPlayer* PlayerAt(PoolIter& it) {
+    return (TeamPlayer*)it.Get();
+}
+
+// Deals the players into the five teams in rank order, back and forth
+// (0 1 2 3 4 4 3 2 1 0 0 1 ...), and sends each to its team's start.
+#pragma push
+#pragma opt_loop_invariants off
+void AssignTeams() {
+    int n = 0;
+    TeamPlayer* players[PLAYER_MAX];
+    for (u8 rank = 50; rank >= 1; rank--) {
+        PoolIter it = PoolIter(&gNetObjects, 0, PLAYER_MAX, 0x8011);
+        for (; it.mIndex < it.mEnd; it.Next()) {
+            TeamPlayer* p = PlayerAt(it);
+            if (rank == p->mRank) {
+                players[n++] = p;
+            }
+        }
+    }
+    if (n <= 0) {
+        HANG();
+    }
+    int sizes[5];
+    for (int k = 0; k < 5; k++) {
+        sizes[k] = 0;
+    }
+    s8 team = 0;
+    int step = 1;
+    for (int i = 0; i < n; i++) {
+        TeamPlayer* p = players[i];
+        p->mTeam = team;
+        int zone;
+        u16 point;
+        TeamStartPoint(team, &zone, &point);
+        SBC_C0148((int)p, zone, point, (int)"\x83\x58\x83\x5E\x81\x5B\x83\x67\x82\xBF\x82\xC4\x82\xF1", 1);
+        SendTeam(p);
+        sizes[team]++;
+        team = team + step;
+        if (team == 5) {
+            step = -1;
+            team = 4;
+        } else if (team < 0) {
+            step = 1;
+            team = 0;
+        }
+    }
+    PoolIter it = PoolIter(&gNetObjects, 0, PLAYER_MAX, 0x8011);
+    for (; it.mIndex < it.mEnd; it.Next()) {
+        TeamPlayer* p = PlayerAt(it);
+        ((SCreature*)p)->Halt(1, 0);
+        SBC_B98EC((int)p);
+        SBC_BEF04((int)p);
+        SBC_BED18((int)p, 0);
+        if (p->m4EC == 0) {
+            SBC_B5D0C((int)p, 1);
+        }
+    }
+}
+#pragma pop
+
+int TeamCall116EE4() {
+    TeamCall117194(sDefaultLevels[0], 2, (s8*)sDefaultTeam0);
+    TeamCall117194(sDefaultLevels[1], 1, (s8*)sDefaultTeam1);
+    TeamCall117194(sDefaultLevels[2], 2, (s8*)sDefaultTeam2);
+    TeamCall117194(sDefaultLevels[3], 4, (s8*)sDefaultTeam3);
+    TeamCall117194(sDefaultLevels[4], 5, (s8*)sDefaultTeam4);
+    TeamCall117194(sDefaultLevels[5], 1, (s8*)sDefaultTeam5);
+    TeamCall117194(sDefaultLevels[6], 1, (s8*)sDefaultTeam6);
+    TeamCall117194(sDefaultLevels[7], 2, (s8*)sDefaultTeam7);
+    TeamCall117194(sDefaultLevels[8], 6, (s8*)sDefaultTeam8);
+    TeamCall117194(sDefaultLevels[9], 4, (s8*)sDefaultTeam9);
+    TeamCall117194(sDefaultLevels[10], 2, (s8*)sDefaultTeam10);
+    TeamCall117194(sDefaultLevels[11], 3, (s8*)sDefaultTeam11);
+    TeamCall117194(sDefaultLevels[12], 3, (s8*)sDefaultTeam12);
+}
+
+void ResetTeams() {
+    if (SBC_109F80()) {
+        ClearTeams();
+        PoolIter it = PoolIter(&gNetObjects, 0, PLAYER_MAX, 0x8011);
+        for (; it.mIndex < it.mEnd; it.Next()) {
+            TeamPlayer* p = PlayerAt(it);
+            p->mTeam = -1;
+            SendTeam(p);
+        }
+    }
+}
+
 int TeamCall117150() {
     int n = 0;
     for (TeamNode* t = sTeams.mHead; t != 0;) {
@@ -152,6 +255,33 @@ MemberList TeamCall117180() {
     list.mHead = sTeams.mHead;
     return list;
 }
+
+#pragma push
+#pragma opt_dead_assignments off
+int TeamCall117194(s8 level, s8 count, s8* members) {
+    if (sTeams.Count() >= 13) {
+        HANG();
+    }
+    if (level > 10) {
+        HANG();
+    }
+    if (level < 2) {
+        HANG();
+    }
+    TeamInfo info;
+    info.mLeader = -2;
+    info.mLevel = level;
+    info.mFirst = sTeamMembers.mCount;
+    info.mCount = count;
+    sTeams.Insert(sTeams.End(), info);
+    if (count + sTeamMembers.mCount >= 50) {
+        HANG();
+    }
+    for (int i = 0; i < count; i++) {
+        sTeamMembers.Add(((s16*)members)[i]);
+    }
+}
+#pragma pop
 
 static inline s16 MemberAt(int i) {
     if (i >= sTeamMembers.mCount) {
@@ -256,97 +386,20 @@ s8 TeamCall1175A0(int leader) {
     return sum;
 }
 
-static inline void SendTeamMsg(u16 id, s8 team) {
-    if (BeginHostMsg(0x1F4)) {
-        HostWriteU16(id);
-        HostWriteS8(team);
-        EndHostMsg();
-    }
-}
+// A position in a team's members: the team and a member index.
+union MemberCursor {
+    struct {
+        TeamInfo* mTeam;
+        int mIndex;
+    } s;
+    u64 v;
+};
 
-// Tells the clients a player's team.
-static inline void SendTeam(TeamPlayer* p) {
-    SBC_A341C((int)p->mZone);
-    SendTeamMsg(p->Id(), p->Team());
-}
-
-static inline int Min(int a, int b) {
-    return a < b ? a : b;
-}
-
-void TeamStartPoint(int team, int* zone, u16* point);
-
-static inline TeamPlayer* PlayerAt(PoolIter& it) {
-    return (TeamPlayer*)it.Get();
-}
-
-// Deals the players into the five teams in rank order, back and forth
-// (0 1 2 3 4 4 3 2 1 0 0 1 ...), and sends each to its team's start.
-#pragma push
-#pragma opt_loop_invariants off
-void AssignTeams() {
-    int n = 0;
-    TeamPlayer* players[PLAYER_MAX];
-    for (u8 rank = 50; rank >= 1; rank--) {
-        PoolIter it = PoolIter(&gNetObjects, 0, PLAYER_MAX, 0x8011);
-        for (; it.mIndex < it.mEnd; it.Next()) {
-            TeamPlayer* p = PlayerAt(it);
-            if (rank == p->mRank) {
-                players[n++] = p;
-            }
-        }
-    }
-    if (n <= 0) {
-        HANG();
-    }
-    int sizes[5];
-    for (int k = 0; k < 5; k++) {
-        sizes[k] = 0;
-    }
-    s8 team = 0;
-    int step = 1;
-    for (int i = 0; i < n; i++) {
-        TeamPlayer* p = players[i];
-        p->mTeam = team;
-        int zone;
-        u16 point;
-        TeamStartPoint(team, &zone, &point);
-        SBC_C0148((int)p, zone, point, (int)"\x83\x58\x83\x5E\x81\x5B\x83\x67\x82\xBF\x82\xC4\x82\xF1", 1);
-        SendTeam(p);
-        sizes[team]++;
-        team = team + step;
-        if (team == 5) {
-            step = -1;
-            team = 4;
-        } else if (team < 0) {
-            step = 1;
-            team = 0;
-        }
-    }
-    PoolIter it = PoolIter(&gNetObjects, 0, PLAYER_MAX, 0x8011);
-    for (; it.mIndex < it.mEnd; it.Next()) {
-        TeamPlayer* p = PlayerAt(it);
-        ((SCreature*)p)->Halt(1, 0);
-        SBC_B98EC((int)p);
-        SBC_BEF04((int)p);
-        SBC_BED18((int)p, 0);
-        if (p->m4EC == 0) {
-            SBC_B5D0C((int)p, 1);
-        }
-    }
-}
-#pragma pop
-
-void ResetTeams() {
-    if (SBC_109F80()) {
-        ClearTeams();
-        PoolIter it = PoolIter(&gNetObjects, 0, PLAYER_MAX, 0x8011);
-        for (; it.mIndex < it.mEnd; it.Next()) {
-            TeamPlayer* p = PlayerAt(it);
-            p->mTeam = -1;
-            SendTeam(p);
-        }
-    }
+u64 TeamMembersOf(s8 team) {
+    MemberCursor c;
+    c.s.mTeam = GetTeam(team);
+    c.s.mIndex = c.s.mTeam->mFirst;
+    return c.v;
 }
 
 #pragma push
@@ -363,6 +416,10 @@ int CountTeamPlayers(int team) {
     return n;
 }
 #pragma pop
+
+static inline int Min(int a, int b) {
+    return a < b ? a : b;
+}
 
 // Up to 5 team numbers.
 struct TeamChoice {
@@ -430,217 +487,6 @@ s8 TeamCall1178DC(s8* out, s8 rank) {
     return n;
 }
 
-void TeamStartPoint(int team, int* zone, u16* point) {
-    *zone = 0xB3;
-    *point = 0xE;
-}
-
-u16 TeamZone(s8 team) {
-    return sTeamZones[team];
-}
-
-void TeamBase(s8 team, s16* out) {
-    if (team >= 13) {
-        HANG();
-    }
-    out[0] = sTeamBases[team].mZone;
-    out[1] = sTeamBases[team].mPoint;
-}
-
-#pragma push
-#pragma opt_dead_assignments off
-int TeamCall117194(s8 level, s8 count, s8* members) {
-    if (sTeams.Count() >= 13) {
-        HANG();
-    }
-    if (level > 10) {
-        HANG();
-    }
-    if (level < 2) {
-        HANG();
-    }
-    TeamInfo info;
-    info.mLeader = -2;
-    info.mLevel = level;
-    info.mFirst = sTeamMembers.mCount;
-    info.mCount = count;
-    sTeams.Insert(sTeams.End(), info);
-    if (count + sTeamMembers.mCount >= 50) {
-        HANG();
-    }
-    for (int i = 0; i < count; i++) {
-        sTeamMembers.Add(((s16*)members)[i]);
-    }
-}
-#pragma pop
-
-int TeamCall116EE4() {
-    TeamCall117194(sDefaultLevels[0], 2, (s8*)sDefaultTeam0);
-    TeamCall117194(sDefaultLevels[1], 1, (s8*)sDefaultTeam1);
-    TeamCall117194(sDefaultLevels[2], 2, (s8*)sDefaultTeam2);
-    TeamCall117194(sDefaultLevels[3], 4, (s8*)sDefaultTeam3);
-    TeamCall117194(sDefaultLevels[4], 5, (s8*)sDefaultTeam4);
-    TeamCall117194(sDefaultLevels[5], 1, (s8*)sDefaultTeam5);
-    TeamCall117194(sDefaultLevels[6], 1, (s8*)sDefaultTeam6);
-    TeamCall117194(sDefaultLevels[7], 2, (s8*)sDefaultTeam7);
-    TeamCall117194(sDefaultLevels[8], 6, (s8*)sDefaultTeam8);
-    TeamCall117194(sDefaultLevels[9], 4, (s8*)sDefaultTeam9);
-    TeamCall117194(sDefaultLevels[10], 2, (s8*)sDefaultTeam10);
-    TeamCall117194(sDefaultLevels[11], 3, (s8*)sDefaultTeam11);
-    TeamCall117194(sDefaultLevels[12], 3, (s8*)sDefaultTeam12);
-}
-
-void ReadTeams(mpsStream* s) {
-    for (int i = 0; i < 13; i++) {
-        TeamInfo info;
-        s->ReadS8(&info.mLeader);
-        s->ReadS8(&info.mLevel);
-        s->ReadS8(&info.mFirst);
-        s->ReadS8(&info.mCount);
-        if (info.mCount != 0) {
-            sTeams.Insert(sTeams.End(), info);
-        }
-    }
-    for (int j = 0; j < 50; j++) {
-        s16 id;
-        s->ReadU16((u16*)&id);
-        if (id != -1) {
-            sTeamMembers.Add(id);
-        }
-    }
-}
-
-// A set of up to 5 teams.
-struct TeamSet {
-    TeamSet() { mCount = 0; }
-    void Remove(int team) {
-        int i;
-        for (i = 0; i < mCount; i++) {
-            if (team == mTeams[i]) {
-                break;
-            }
-        }
-        if (i < mCount) {
-            for (mCount--; i < mCount; i++) {
-                mTeams[i] = mTeams[i + 1];
-            }
-        }
-    }
-    int At(int i) {
-        if (i < 0 || i >= mCount) {
-            HANG();
-        }
-        return mTeams[i];
-    }
-
-    int IndexOf(int team) {
-        for (int i = 0; i < mCount; i++) {
-            if (team == mTeams[i]) {
-                return i;
-            }
-        }
-        return -1;
-    }
-    void Add(int team) {
-        if (IndexOf(team) < 0 && mCount < 5) {
-            mTeams[mCount++] = team;
-        }
-    }
-
-    int mTeams[5];
-    int mCount;
-};
-
-struct CreatureIter {
-    CreatureIter(void* table, int from, int count);
-    void Next();
-
-    void** mBegin;
-    void** mEnd;
-    void** mCur;
-};
-
-static inline void AddTeam(TeamSet* set, int team) {
-    if (team == -1) {
-        HANG();
-    }
-    set->Add(team);
-}
-
-// The teams of the creatures in an area.
-void CollectTeams(void* area, TeamSet* out) {
-    out->mCount = 0;
-    CreatureIter it = CreatureIter(area, 0, PLAYER_MAX);
-    for (; it.mCur < it.mEnd; it.Next()) {
-        AddTeam(out, ((TeamPlayer*)*it.mCur)->mTeam);
-    }
-}
-
-struct SPlayer;
-
-// Sends a player every team's leader and level.
-void SendTeamList(SPlayer* player) {
-    u16 id;
-    s8 leaders[16];
-    s8 levels[16];
-    s8 n = 0;
-    for (TeamIter it = sTeams.Begin(); it.mNode != 0; ++it) {
-        TeamInfo& t = *it;
-        s8 i = n++;
-        leaders[i] = t.mLeader;
-        levels[i] = t.mLevel;
-    }
-    SBC_A31D0((int)player);
-    id = *(u16*)player;
-    if (BeginHostMsg(0x263)) {
-        HostWriteU16(id);
-        HostWriteS8(n);
-        HostWriteData(leaders, n);
-        HostWriteData(levels, n);
-        EndHostMsg();
-    }
-}
-
-void WriteTeams(mpsStream* s) {
-    int n = 0;
-    for (TeamIter it = sTeams.Begin(); it.mNode != 0; ++it) {
-        s->WriteS8((*it).mLeader);
-        s->WriteS8((*it).mLevel);
-        s->WriteS8((*it).mFirst);
-        s->WriteS8((*it).mCount);
-        n++;
-    }
-    for (; n < 13; n++) {
-        s->WriteS8(-1);
-        s->WriteS8(0);
-        s->WriteS8(0);
-        s->WriteS8(0);
-    }
-    int j;
-    for (j = 0; j < sTeamMembers.mCount; j++) {
-        s->WriteS16(sTeamMembers.At(j));
-    }
-    for (; j < 50; j++) {
-        s->WriteS16(-1);
-    }
-}
-
-// A position in a team's members: the team and a member index.
-union MemberCursor {
-    struct {
-        TeamInfo* mTeam;
-        int mIndex;
-    } s;
-    u64 v;
-};
-
-u64 TeamMembersOf(s8 team) {
-    MemberCursor c;
-    c.s.mTeam = GetTeam(team);
-    c.s.mIndex = c.s.mTeam->mFirst;
-    return c.v;
-}
-
 struct CellIter {
     CellIter(void* array, int start, int count);
     void Next();
@@ -705,13 +551,53 @@ int TeamCall117950(void* p) {
 }
 #pragma pop
 
-struct ScriptObj;
+// A set of up to 5 teams.
+struct TeamSet {
+    TeamSet() { mCount = 0; }
+    void Remove(int team) {
+        int i;
+        for (i = 0; i < mCount; i++) {
+            if (team == mTeams[i]) {
+                break;
+            }
+        }
+        if (i < mCount) {
+            for (mCount--; i < mCount; i++) {
+                mTeams[i] = mTeams[i + 1];
+            }
+        }
+    }
+    int At(int i) {
+        if (i < 0 || i >= mCount) {
+            HANG();
+        }
+        return mTeams[i];
+    }
+
+    int IndexOf(int team) {
+        for (int i = 0; i < mCount; i++) {
+            if (team == mTeams[i]) {
+                return i;
+            }
+        }
+        return -1;
+    }
+    void Add(int team) {
+        if (IndexOf(team) < 0 && mCount < 5) {
+            mTeams[mCount++] = team;
+        }
+    }
+
+    int mTeams[5];
+    int mCount;
+};
+void CollectTeams(void* area, TeamSet* out);
+
 struct ScriptValue {
     ScriptValue() {}
     static ScriptValue Make(int raw);
     int mRaw;
 };
-
 
 static inline int ZoneId(SZone* zone) {
     return zone->MapId();
@@ -810,11 +696,13 @@ struct ZoneList {
 };
 
 void TeamBase(s8 team, s16* out);
+
 u16 TeamZone(s8 team);
 
 // Starts a team's round: players of the other teams in its members' zones
 // go to its base (flagged when the base zone is one of them), its own
 // players there to its leader's start, then the zones restart.
+
 int TeamCall117D8C(s8 team) {
     ZoneList zones;
     MemberPos c;
@@ -862,6 +750,117 @@ int TeamCall117D8C(s8 team) {
         }
         if (i >= zones.mCount) {
             HANG();
+        }
+    }
+}
+
+struct CreatureIter {
+    CreatureIter(void* table, int from, int count);
+    void Next();
+
+    void** mBegin;
+    void** mEnd;
+    void** mCur;
+};
+
+static inline void AddTeam(TeamSet* set, int team) {
+    if (team == -1) {
+        HANG();
+    }
+    set->Add(team);
+}
+
+// The teams of the creatures in an area.
+void CollectTeams(void* area, TeamSet* out) {
+    out->mCount = 0;
+    CreatureIter it = CreatureIter(area, 0, PLAYER_MAX);
+    for (; it.mCur < it.mEnd; it.Next()) {
+        AddTeam(out, ((TeamPlayer*)*it.mCur)->mTeam);
+    }
+}
+
+void TeamStartPoint(int team, int* zone, u16* point) {
+    *zone = 0xB3;
+    *point = 0xE;
+}
+
+u16 TeamZone(s8 team) {
+    return sTeamZones[team];
+}
+
+void TeamBase(s8 team, s16* out) {
+    if (team >= 13) {
+        HANG();
+    }
+    out[0] = sTeamBases[team].mZone;
+    out[1] = sTeamBases[team].mPoint;
+}
+
+struct SPlayer;
+
+// Sends a player every team's leader and level.
+void SendTeamList(SPlayer* player) {
+    u16 id;
+    s8 leaders[16];
+    s8 levels[16];
+    s8 n = 0;
+    for (TeamIter it = sTeams.Begin(); it.mNode != 0; ++it) {
+        TeamInfo& t = *it;
+        s8 i = n++;
+        leaders[i] = t.mLeader;
+        levels[i] = t.mLevel;
+    }
+    SBC_A31D0((int)player);
+    id = *(u16*)player;
+    if (BeginHostMsg(0x263)) {
+        HostWriteU16(id);
+        HostWriteS8(n);
+        HostWriteData(leaders, n);
+        HostWriteData(levels, n);
+        EndHostMsg();
+    }
+}
+
+void WriteTeams(mpsStream* s) {
+    int n = 0;
+    for (TeamIter it = sTeams.Begin(); it.mNode != 0; ++it) {
+        s->WriteS8((*it).mLeader);
+        s->WriteS8((*it).mLevel);
+        s->WriteS8((*it).mFirst);
+        s->WriteS8((*it).mCount);
+        n++;
+    }
+    for (; n < 13; n++) {
+        s->WriteS8(-1);
+        s->WriteS8(0);
+        s->WriteS8(0);
+        s->WriteS8(0);
+    }
+    int j;
+    for (j = 0; j < sTeamMembers.mCount; j++) {
+        s->WriteS16(sTeamMembers.At(j));
+    }
+    for (; j < 50; j++) {
+        s->WriteS16(-1);
+    }
+}
+
+void ReadTeams(mpsStream* s) {
+    for (int i = 0; i < 13; i++) {
+        TeamInfo info;
+        s->ReadS8(&info.mLeader);
+        s->ReadS8(&info.mLevel);
+        s->ReadS8(&info.mFirst);
+        s->ReadS8(&info.mCount);
+        if (info.mCount != 0) {
+            sTeams.Insert(sTeams.End(), info);
+        }
+    }
+    for (int j = 0; j < 50; j++) {
+        s16 id;
+        s->ReadU16((u16*)&id);
+        if (id != -1) {
+            sTeamMembers.Add(id);
         }
     }
 }
