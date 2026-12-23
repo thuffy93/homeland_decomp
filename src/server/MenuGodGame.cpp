@@ -101,7 +101,7 @@ public:
         gCommentTitle = 0;
         gCommentInput = 0;
     }
-    virtual const char* GetLabel(void* user) {
+    virtual const char* GetLabel(void* user) const {
         return lbl_4_rodata_26314[0];
     }
     virtual int IsEnabled(void* user) {
@@ -143,7 +143,7 @@ public:
 class MIRingGameConfig : public MIRingGameKick {
 public:
     MIRingGameConfig() {}
-    virtual const char* GetLabel(void* user) {
+    virtual const char* GetLabel(void* user) const {
         if (mOn) {
             return lbl_804D96C8[0];
         }
@@ -161,7 +161,7 @@ public:
 class MIRingGameLog : public MenuItemRing {
 public:
     MIRingGameLog() {}
-    virtual const char* GetLabel(void* user) {
+    virtual const char* GetLabel(void* user) const {
         return lbl_4_rodata_262FC[0];
     }
     virtual int Run(void* user, Menu* menu) const {
@@ -177,7 +177,7 @@ public:
 class MIRingGameWorldClearLobbyExit : public MenuItemRing {
 public:
     MIRingGameWorldClearLobbyExit() {}
-    virtual const char* GetLabel(void* user) {
+    virtual const char* GetLabel(void* user) const {
         return lbl_804D96B4[0];
     }
     virtual int Run(void* user, Menu* menu) const {
@@ -190,7 +190,7 @@ public:
 class MIRingGameStart : public MenuItemRing {
 public:
     MIRingGameStart() {}
-    virtual const char* GetLabel(void* user) {
+    virtual const char* GetLabel(void* user) const {
         return lbl_804D96B8[0];
     }
     virtual int Run(void* user, Menu* menu) const {
@@ -203,7 +203,7 @@ public:
 class MIRingGameExit : public MenuItemRing {
 public:
     MIRingGameExit() {}
-    virtual const char* GetLabel(void* user) {
+    virtual const char* GetLabel(void* user) const {
         return lbl_804D96B0[0];
     }
     virtual int Run(void* user, Menu* menu) const {
@@ -216,7 +216,7 @@ public:
 class MIRingGameSave : public MenuItemRing {
 public:
     MIRingGameSave() {}
-    virtual const char* GetLabel(void* user) {
+    virtual const char* GetLabel(void* user) const {
         return lbl_804D96AC[0];
     }
     virtual int IsEnabled(void* user) {

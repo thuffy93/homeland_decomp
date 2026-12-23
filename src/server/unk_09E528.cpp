@@ -125,7 +125,7 @@ public:
 class MenuGodTechChase {
 public:
     typedef int (*Handler)(void* user, MenuGodTechChase* menu);
-    static void* operator new(unsigned long size) { return fn_80013694(size); }
+    static void* operator new(unsigned long size) { return Menu::operator new(size); }
     MenuGodTechChase(const MenuPoint& pos, void* user, MenuStack* stack, const ChaseEntry* entries, int count,
                      Handler handler);
     u8 unk0[0x14];
@@ -557,7 +557,7 @@ int CastMiracle() {
 // which this unit can't include; only its constructor is needed here).
 class MenuGodTargetSelect {
 public:
-    static void* operator new(unsigned long size) { return fn_80013694(size); }
+    static void* operator new(unsigned long size) { return Menu::operator new(size); }
     MenuGodTargetSelect(MenuStack* stack, const char* text);
     u8 unk0[0x1C];
 };

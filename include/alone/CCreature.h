@@ -64,7 +64,7 @@
 #define lbl_3_rodata_26CC4 lbl_2_rodata_3A7E0
 #define lbl_3_rodata_367D0 lbl_2_rodata_4A138
 #define lbl_3_rodata_367D8 lbl_2_rodata_4A140
-#define SetPower__9CCreatureFi SetPower__9CCreatureFi // (by hand: not paired by the generator)
+#define SetPower__9CCreatureFs SetPower__9CCreatureFs // (by hand: not paired by the generator)
 #define FindFreePos__FP9CCreatureP4Vec2iiP4Vec2PfiiffUs FindFreePos__FP9CCreatureP4Vec2iiP4Vec2PfiiffUs // (by hand: not paired by the generator)
 #define fn_3_87148 CanWalkTo__FP9SCreatureP5SZonePC4Vec2i // (by hand: not paired by the generator)
 #define ResolveRoot__FP9CCreature ResolveRoot__FP9SCreature // (by hand: not paired by the generator)

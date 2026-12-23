@@ -43,7 +43,7 @@ extern char lbl_8017CCD0[];  // the player's name
 extern const char* const lbl_3_rodata_26F40;
 extern const char* const lbl_3_rodata_26F44;
 extern const char* const lbl_3_rodata_26F48;
-void* fn_80013694(unsigned long size); // the menu heap
+void* __nw__4MenuFUl(unsigned long size); // the menu heap
 }
 
 // The menus and frames used here (RelMenu.h/RelFrame.h clash with
@@ -58,7 +58,7 @@ struct MenuPoint {
 
 class MenuYesNo {
 public:
-    static void* operator new(unsigned long size) { return fn_80013694(size); }
+    static void* operator new(unsigned long size) { return __nw__4MenuFUl(size); }
     MenuYesNo(const MenuPoint& pos, void* user, MenuStack* stack, int (*callback)(void* user, int choice), int a,
               const char** texts, u8 b, u8 c);
 

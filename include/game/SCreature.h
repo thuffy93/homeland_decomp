@@ -1090,7 +1090,7 @@ public:
     virtual void V90(int noWarp) = 0; // slot 0x90: a new creature (SZone::SetUpCreature; placeholder)
     virtual void V94() = 0;
     virtual void V98();
-    virtual void SetPowerTo(int power); // slot 0x9C
+    virtual void SetPowerTo(s16 power); // slot 0x9C
     virtual void VA0() {} // slot 0xA0 (inline)
     virtual bool V78() const { return LinkId(1) != 0xFFFF; } // slot 0x78 (inline): linked on side 1
     virtual u16 LinkId(int a) const { return m158[(u8)a]; } // slot 0xA4 (inline): the ID of a linked creature
@@ -1593,7 +1593,7 @@ public:
     virtual void OnRevive(int a);
     virtual void VEC(u32 kind);
     virtual void VF0(u32 kind);
-    virtual void SetPowerTo(int power);
+    virtual void SetPowerTo(s16 power);
     virtual void VA0();
     virtual u8 V144(void* thread, int priority);
     virtual void OnAsk(SCreature* asker);

@@ -2,13 +2,8 @@
 // going home (or retreating), saving and saving before quitting. Saving
 // asks first, and is refused while a fellow is in danger or a creature is
 // near. Placeholder names. (The client's is src/client/MenuGame.cpp.)
-// NONMATCHING: three Run methods (94-95%) and AskQuitGame (95.5%).
-// The inline Menu::operator new is the cause: its wrapper's temporaries change the
-// caller's registers. The original calls the operator itself. With it only declared in
-// game/main/Menu.h and game/RelMenu.h, and main.dol's fn_80013694 named
-// __nw__4MenuFUl, all four are exact as written (mvit/homeland found this).
-// Linking needs one more thing: our IsSafeToSave is emitted after fn_2_81100, though
-// it comes before CanSaveHere here and in the original.
+// NONMATCHING: every function is exact, but it does not link yet: our IsSafeToSave is
+// emitted after fn_2_81100, though it comes before CanSaveHere here and in the original.
 #include "types.h"
 #include "game/common.h"
 #include "game/main/Frame.h"
@@ -22,11 +17,11 @@ class CControllablePlayer;
 class CMyPlayer;
 struct Camera;
 
+u8 HostA0280(); // saving is possible (Host0A00F8.cpp)
 extern "C" {
 void fn_2_1BF14(MenuStack* stack);                   // the config menu (unk_072470's alone copy)
 u8 CanGoHome();                                     // whether the player may go home (AmiRingSingleCS.cpp)
 int fn_2_54894(void* player, Menu* menu, u8 retreat); // goes home (AmiRingSingleCS.cpp)
-u8 fn_2_A0280();                                     // saving is possible
 u8 fn_2_74B84(int map);                              // the map forbids saving
 void GameModeQuit();
 void fn_8000C728(void* log, const char* text, int a); // adds a line to the message log (main.dol)
@@ -147,7 +142,7 @@ static inline u8 SaveOk(u8 report) {
 
 class MIRingGameConfig : public MenuItemRing {
 public:
-    virtual const char* GetLabel(void* user) { return lbl_804D96C4; }
+    virtual const char* GetLabel(void* user) const { return lbl_804D96C4; }
     virtual int Run(void* user, Menu* menu) const {
         fn_2_1BF14(menu->mStack);
         return 0;
@@ -156,7 +151,7 @@ public:
 
 class MIRingGameLog : public MenuItemRing {
 public:
-    virtual const char* GetLabel(void* user) { return lbl_804D96C0; }
+    virtual const char* GetLabel(void* user) const { return lbl_804D96C0; }
     virtual int Run(void* user, Menu* menu) const {
         int n = gSysMsgSheet.mHead;
         if (n == 0) {
@@ -200,7 +195,7 @@ public:
 
 class MIRingGameReturnHome : public MIRingGameRetreat {
 public:
-    virtual const char* GetLabel(void* user) { return mRetreat ? lbl_2_rodata_3A958 : lbl_804D96B0; }
+    virtual const char* GetLabel(void* user) const { return mRetreat ? lbl_2_rodata_3A958 : lbl_804D96B0; }
     virtual int IsEnabled(void* user) {
         if (mRetreat) {
             return 1;
@@ -228,7 +223,7 @@ public:
 
 class MIRingGameSaveAndExit : public MIRingGameRetreat {
 public:
-    virtual const char* GetLabel(void* user) { return mRetreat ? lbl_2_rodata_3A958 : lbl_804D96B0; }
+    virtual const char* GetLabel(void* user) const { return mRetreat ? lbl_2_rodata_3A958 : lbl_804D96B0; }
     virtual int IsEnabled(void* user) {
         if (mRetreat) {
             return 1;
@@ -256,7 +251,7 @@ public:
 
 class MIRingGameSave : public MenuItemRing {
 public:
-    virtual const char* GetLabel(void* user) { return lbl_804D96AC; }
+    virtual const char* GetLabel(void* user) const { return lbl_804D96AC; }
     virtual int IsEnabled(void* user) { return ((int (*)(CControllablePlayer*))CanSaveHere)((CControllablePlayer*)user); }
     virtual int Run(void* user, Menu* menu) const {
         if (SaveOk(1)) {
@@ -371,7 +366,7 @@ extern "C" u8 CanSaveHere(CControllablePlayer* p) {
     if (p && ((u8*)ToMyPlayer(p))[0x5A] == 4) {
         return 0;
     }
-    if (!fn_2_A0280() || fn_2_74B84(*(int*)((u8*)&gCamera + 0xC0))) {
+    if (!HostA0280() || fn_2_74B84(*(int*)((u8*)&gCamera + 0xC0))) {
         return 0;
     }
     return 1;

@@ -64,7 +64,7 @@ class SpiralItem {
 public:
     /* 0x0 */ int m0;
 
-    virtual const char* GetLabel(void* user) = 0;
+    virtual const char* GetLabel(void* user) const = 0;
     virtual Color GetColor(void* user) = 0;
     virtual u8 IsEnabled(void* user) const = 0;
     virtual int Run(void* user, Menu* menu) const = 0;

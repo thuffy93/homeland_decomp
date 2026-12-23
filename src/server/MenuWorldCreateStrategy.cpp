@@ -256,7 +256,8 @@ void MenuWorldCreateStrategy::ShowHelp(int sel) {
 
 void MenuWorldCreateStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const {
     char buf[0x64];
-    Color color = kItemColor;
+    Color color;
+    color = kItemColor;
     GXSetChanMatColor(4, *(const TextColor*)&color);
     PrintfFontText(pos.x, pos.y, 0, sRowLabels[index]);
     const char* text = 0;

@@ -2,7 +2,8 @@
 // allows, aimed with the stick or stepped through, marked with spinning
 // models round the player. The state is a block of the player's data.
 // Placeholder names.
-// NONMATCHING: TargetingMarkerColor only.
+// NONMATCHING: every function is exact, but the modules' SHA-1 fails with it linked
+// (tried 2026-12-23; .data scores 78%, not looked into).
 // - The flags are read through TechniqueKind, a small object made from the class number
 //   at each test: the original's (gTechniqueClass + 4) + idx*8 (addi 4 + lhzx) comes from
 //   two such objects holding the same number. One object, or helpers taking an int, fold
@@ -11,14 +12,7 @@
 // - TechniquePickMode's end: "int mode = 1; if (area == 0x1000) mode = 2;" gives the
 //   original's li/bnelr/li (used); ternaries and early returns fold to a compare.
 // - TargetingMarkerColor: each table copies one white key through the stack. MWCC does
-//   exactly that when the key colour is a plain struct and the initializer names an
-//   object of that struct, or of a class derived from it ({0.0f, COLOR_WHITE}). A cast of
-//   COLOR_WHITE (to a reference, pointer or derived type, or in a helper) reads it straight
-//   from memory instead. So Color itself would have to derive from a plain struct of
-//   its four bytes, in common.h; MotionStateCCSpellDoppelganger's Tint has the same table.
-//   That gives 100% here, but breaks client/MenuWorldFilterStrategy, which is Matching.
-//   mvit/homeland gets 100% by passing only the first of the three white keys through an
-//   inline that returns the word in a struct; not used, as nothing sets that key apart.
+//   that when the key colour is Color's plain base struct and the initializer names a Color.
 // - fn_3_568D0 needs opt_propagation off (opt_dead_assignments off does the
 //   same): the original loads mTechnique before the table's address; without the pragma the
 //   table comes first and the two addresses swap r4/r5 (99.90). Tried without it: the
@@ -491,7 +485,8 @@ static inline f32 CosF(f32 x) {
 
 // Tints a creature's model with a copy of the colour.
 static inline void TintCreature(CCreature* c, const Color& color) {
-    Color tint = color;
+    Color tint;
+    tint = color;
     ((Appearance*)c->mModel)->SetColor(0, &tint);
 }
 
@@ -737,17 +732,16 @@ extern "C" void fn_3_568D0(TechniqueTargeting* t) {
 // A colour key of the markers' blink.
 struct ColorKey {
     f32 mTime;
-    u32 mColor;
+    ColorBytes mColor;
 };
 
-#define WHITE (*(const u32*)&COLOR_WHITE)
 
 // The markers' colour now (yellow for the local player, cyan otherwise).
 extern "C" Color TargetingMarkerColor(TechniqueTargeting* t) {
     static ColorKey sMine[4] = {
-        {0.0f, WHITE}, {30.0f, 0xFFFF40FF}, {60.0f, WHITE}, {-1.0f, WHITE}};
+        {0.0f, COLOR_WHITE}, {30.0f, {0xFF, 0xFF, 0x40, 0xFF}}, {60.0f, COLOR_WHITE}, {-1.0f, COLOR_WHITE}};
     static ColorKey sOther[4] = {
-        {0.0f, WHITE}, {30.0f, 0x40FFFFFF}, {60.0f, WHITE}, {-1.0f, WHITE}};
+        {0.0f, COLOR_WHITE}, {30.0f, {0x40, 0xFF, 0xFF, 0xFF}}, {60.0f, COLOR_WHITE}, {-1.0f, COLOR_WHITE}};
     const ColorKey* keys = t->mActor->mType == 0x4011 ? sMine : sOther;
     extern Color fn_80007F40(const ColorKey* keys, f32 time);
     return fn_80007F40(keys, t->mBlink);

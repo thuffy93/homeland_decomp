@@ -119,12 +119,12 @@ struct MenuPoint {
     MenuPoint(s16 ax, s16 ay) : x(ax), y(ay) {}
 };
 
-extern "C" void* fn_80013694(u32 size);
+extern "C" void* __nw__4MenuFUl(u32 size);
 
 // The spiral menu (main.dol).
 class MenuSpiral {
 public:
-    static void* operator new(unsigned long size) { return fn_80013694(size); }
+    static void* operator new(unsigned long size) { return __nw__4MenuFUl(size); }
     MenuSpiral(const void* center, void* user, MenuStack* stack, void* desc, int sel, int offset);
     u8 unk0[0x10];
 };

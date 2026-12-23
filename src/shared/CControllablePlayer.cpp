@@ -123,7 +123,7 @@ class MenuTargetSelect;
 class MenuDirSelect;
 extern "C" {
 void UpdateShownTechniques(CControllablePlayer* player); // (placeholder)
-void* fn_80013694(unsigned long size);        // Menu's operator new (main.dol)
+void* __nw__4MenuFUl(unsigned long size);        // Menu's operator new (main.dol)
 int AttackMenuChoseBinder(void* user, MenuTargetSelect* menu, void* target);
 int EscapeMenuChoseDirection(void* user, MenuDirSelect* menu, const Angle* angle);
 extern const char* const lbl_3_rodata_26E3C; // "escape" (placeholder)
@@ -138,7 +138,7 @@ public:
     /* 0x0 */ int m0;
     /* 0x4 */ // vtable
 
-    virtual const char* GetLabel(void* user) = 0;
+    virtual const char* GetLabel(void* user) const = 0;
     virtual void Update(void* user, Menu* menu) {}
     virtual int IsEnabled(void* user) { return 1; }
     virtual int Run(void* user, Menu* menu) const = 0;
@@ -147,7 +147,7 @@ public:
 class CControllablePlayer::BmiRingAttack : public MenuItemRing {
 public:
     BmiRingAttack();
-    virtual const char* GetLabel(void* user);
+    virtual const char* GetLabel(void* user) const;
     virtual int IsEnabled(void* user);
     virtual int Run(void* user, Menu* menu) const;
     virtual const char* GetHelp(void* user);
@@ -155,14 +155,14 @@ public:
 class CControllablePlayer::BmiRingDefense : public MenuItemRing {
 public:
     BmiRingDefense();
-    virtual const char* GetLabel(void* user);
+    virtual const char* GetLabel(void* user) const;
     virtual int IsEnabled(void* user);
     virtual int Run(void* user, Menu* menu) const;
 };
 class CControllablePlayer::BmiRingEscape : public MenuItemRing {
 public:
     BmiRingEscape();
-    virtual const char* GetLabel(void* user);
+    virtual const char* GetLabel(void* user) const;
     virtual int IsEnabled(void* user);
     virtual int Run(void* user, Menu* menu) const;
 };
@@ -203,7 +203,7 @@ class MenuRingYesNo;
 typedef int (*MenuRingYesNoCallback)(void* user, int choice, MenuRingYesNo* menu);
 class MenuRingYesNo {
 public:
-    static void* operator new(unsigned long size) { return fn_80013694(size); }
+    static void* operator new(unsigned long size) { return __nw__4MenuFUl(size); }
     MenuRingYesNo(const MenuPoint& center, void* user, MenuStack* stack, MenuRingYesNoCallback callback, u8 flag,
                   u8 swap, const MenuPoint& offset, const char* caption);
 
@@ -400,7 +400,7 @@ struct DirSelectDesc {
 };
 class MenuTargetSelect {
 public:
-    static void* operator new(unsigned long size) { return fn_80013694(size); }
+    static void* operator new(unsigned long size) { return __nw__4MenuFUl(size); }
     MenuTargetSelect(void* user, MenuStack* stack, const TargetSelectDesc* desc, const int* technique,
                      CControllablePlayer* player);
 
@@ -408,7 +408,7 @@ public:
 };
 class MenuDirSelect {
 public:
-    static void* operator new(unsigned long size) { return fn_80013694(size); }
+    static void* operator new(unsigned long size) { return __nw__4MenuFUl(size); }
     MenuDirSelect(void* user, MenuStack* stack, const DirSelectDesc* desc, CControllablePlayer* player);
 
     u8 unk0[0x34];
@@ -1199,7 +1199,7 @@ bool CControllablePlayer::BindMenuItemEscape::IsUsable(void* user) {
 CControllablePlayer::BmiRingAttack::BmiRingAttack() {
 }
 
-const char* CControllablePlayer::BmiRingAttack::GetLabel(void* user) {
+const char* CControllablePlayer::BmiRingAttack::GetLabel(void* user) const {
     return lbl_3_rodata_26E34;
 }
 
@@ -1262,7 +1262,7 @@ const char* CControllablePlayer::BmiRingAttack::GetHelp(void* user) {
 CControllablePlayer::BmiRingDefense::BmiRingDefense() {
 }
 
-const char* CControllablePlayer::BmiRingDefense::GetLabel(void* user) {
+const char* CControllablePlayer::BmiRingDefense::GetLabel(void* user) const {
     return lbl_3_rodata_26E38;
 }
 
@@ -1288,7 +1288,7 @@ int CControllablePlayer::BmiRingDefense::Run(void* user, Menu* menu) const {
 CControllablePlayer::BmiRingEscape::BmiRingEscape() {
 }
 
-const char* CControllablePlayer::BmiRingEscape::GetLabel(void* user) {
+const char* CControllablePlayer::BmiRingEscape::GetLabel(void* user) const {
     if (((u8*)&((CControllablePlayer*)user)->mCondition)[2] == 3) {
         return lbl_3_rodata_26E40;
     }

@@ -56,8 +56,6 @@ void CloseMenusFromTop(MenuStack* stack, Menu* menu);
 void CloseMenusFrom(MenuStack* stack, Menu* menu);
 Menu* MenuAtOffset(MenuStack* stack, Menu* menu, s16 offset);
 
-// Menu's operator new (the REL code calls it by this name).
-void* fn_80013694(unsigned long size);
 }
 
 // The window of a menu (MenuFrame.cpp).
@@ -249,7 +247,7 @@ public:
     /* 0x0 */ int m0;
     /* 0x4 */ // vtable (data members are declared first)
 
-    virtual const char* GetLabel(void* user) = 0;
+    virtual const char* GetLabel(void* user) const = 0;
     virtual void Update(void* user, Menu* menu) {}
     virtual int IsEnabled(void* user) { return 1; }
     // Runs the item (menu is the ring menu); returns the menu code.
@@ -321,7 +319,7 @@ public:
 // Base of the menus (Menu.cpp).
 class Menu {
 public:
-    static void* operator new(unsigned long size) { return fn_80013694(size); }
+    static void* operator new(unsigned long size);
     static void operator delete(void* p);
 
     Menu(MenuStack* stack);

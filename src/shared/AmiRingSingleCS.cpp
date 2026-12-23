@@ -82,15 +82,15 @@ static inline int CanAct(void* user) {
 class AmiRingStatus : public MenuItemRing {
 public:
     AmiRingStatus();
-    virtual const char* GetLabel(void* user);
+    virtual const char* GetLabel(void* user) const;
     virtual int IsEnabled(void* user);
     virtual int Run(void* user, Menu* menu) const;
-    bool CanShow(void* user);
+    bool CanShow(void* user) const;
 };
 
 AmiRingStatus::AmiRingStatus() : MenuItemRing(0x40) {}
 
-const char* AmiRingStatus::GetLabel(void* user) {
+const char* AmiRingStatus::GetLabel(void* user) const {
     if (!lbl_804D6DA4) {
         return lbl_3_rodata_26DF8;
     }
@@ -109,7 +109,7 @@ int AmiRingStatus::Run(void* user, Menu* menu) const {
     return 0;
 }
 
-bool AmiRingStatus::CanShow(void* user) {
+bool AmiRingStatus::CanShow(void* user) const {
     P(user)->GetCamera();
     return lbl_3_bss_5B78A == 0;
 }
@@ -117,14 +117,14 @@ bool AmiRingStatus::CanShow(void* user) {
 class AmiRingTechnique : public MenuItemRing {
 public:
     AmiRingTechnique();
-    virtual const char* GetLabel(void* user);
+    virtual const char* GetLabel(void* user) const;
     virtual int IsEnabled(void* user);
     virtual int Run(void* user, Menu* menu) const;
 };
 
 AmiRingTechnique::AmiRingTechnique() : MenuItemRing(0xF00000) {}
 
-const char* AmiRingTechnique::GetLabel(void* user) {
+const char* AmiRingTechnique::GetLabel(void* user) const {
     if (*(int*)((u8*)user + 0x4B0) == 0) {
         return sNone;
     }
@@ -149,14 +149,14 @@ int AmiRingTechnique::Run(void* user, Menu* menu) const {
 class AmiRingItemInventory : public MenuItemRing {
 public:
     AmiRingItemInventory();
-    virtual const char* GetLabel(void* user);
+    virtual const char* GetLabel(void* user) const;
     virtual int IsEnabled(void* user);
     virtual int Run(void* user, Menu* menu) const;
 };
 
 AmiRingItemInventory::AmiRingItemInventory() : MenuItemRing(0) {}
 
-const char* AmiRingItemInventory::GetLabel(void* user) {
+const char* AmiRingItemInventory::GetLabel(void* user) const {
     return lbl_3_rodata_26E00;
 }
 
@@ -177,14 +177,14 @@ int AmiRingItemInventory::Run(void* user, Menu* menu) const {
 class AmiRingConnectHands : public MenuItemRing {
 public:
     AmiRingConnectHands();
-    virtual const char* GetLabel(void* user);
+    virtual const char* GetLabel(void* user) const;
     virtual int IsEnabled(void* user);
     virtual int Run(void* user, Menu* menu) const;
 };
 
 AmiRingConnectHands::AmiRingConnectHands() : MenuItemRing(0x20) {}
 
-const char* AmiRingConnectHands::GetLabel(void* user) {
+const char* AmiRingConnectHands::GetLabel(void* user) const {
     return lbl_3_rodata_26E1C;
 }
 
@@ -200,14 +200,14 @@ int AmiRingConnectHands::Run(void* user, Menu* menu) const {
 class AmiRingChat : public MenuItemRing {
 public:
     AmiRingChat();
-    virtual const char* GetLabel(void* user);
+    virtual const char* GetLabel(void* user) const;
     virtual int IsEnabled(void* user);
     virtual int Run(void* user, Menu* menu) const;
 };
 
 AmiRingChat::AmiRingChat() : MenuItemRing(0xF) {}
 
-const char* AmiRingChat::GetLabel(void* user) {
+const char* AmiRingChat::GetLabel(void* user) const {
     return !lbl_804D6DA4 ? sNone : lbl_3_rodata_26E18;
 }
 
@@ -223,7 +223,7 @@ int AmiRingChat::Run(void* user, Menu* menu) const {
 class AmiRingAsk : public MenuItemRing {
 public:
     AmiRingAsk();
-    virtual const char* GetLabel(void* user);
+    virtual const char* GetLabel(void* user) const;
     virtual int IsEnabled(void* user);
     virtual int Run(void* user, Menu* menu) const;
 };
@@ -234,7 +234,7 @@ static inline PlayerHud* HudOf(void* user) {
     return &P(user)->GetData()->mHud;
 }
 
-const char* AmiRingAsk::GetLabel(void* user) {
+const char* AmiRingAsk::GetLabel(void* user) const {
     CCreature* t = HudOf(user)->Target();
     if (t) {
         if (t->mSunk) {
@@ -327,14 +327,14 @@ extern "C" int fn_3_39544(void* user, Menu* menu, u8 retreat);
 class AmiRingRetreat : public MenuItemRing {
 public:
     AmiRingRetreat();
-    virtual const char* GetLabel(void* user);
+    virtual const char* GetLabel(void* user) const;
     virtual int IsEnabled(void* user);
     virtual int Run(void* user, Menu* menu) const;
 };
 
 AmiRingRetreat::AmiRingRetreat() : MenuItemRing(0) {}
 
-const char* AmiRingRetreat::GetLabel(void* user) {
+const char* AmiRingRetreat::GetLabel(void* user) const {
     if (((s8*)user)[0x49]) {
         return lbl_3_rodata_26E24;
     }
@@ -407,14 +407,14 @@ static int OnGoHome(void* user, int choice, MenuRingYesNo* menu) {
 class AmiRingSingleCS : public MenuItemRing {
 public:
     AmiRingSingleCS();
-    virtual const char* GetLabel(void* user);
+    virtual const char* GetLabel(void* user) const;
     virtual int IsEnabled(void* user);
     virtual int Run(void* user, Menu* menu) const;
 };
 
 AmiRingSingleCS::AmiRingSingleCS() : MenuItemRing(0) {}
 
-const char* AmiRingSingleCS::GetLabel(void* user) {
+const char* AmiRingSingleCS::GetLabel(void* user) const {
     return lbl_3_rodata_26E20;
 }
 

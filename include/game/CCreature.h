@@ -692,7 +692,7 @@ public:
     void InitModel(int model, int a); // fn_3_21738 (placeholder)
     void UpdateModel();               // fn_3_217D4 (placeholder)
     // Host-side helpers, in alone and server (placeholders).
-    void SetPower(int power);  // alone fn_2_1E254
+    void SetPower(s16 power);  // alone fn_2_1E254
     s16 AddPower(int amount);  // alone fn_2_1E344: the new power
     u8 IsUndead();             // alone fn_2_2088C: healing hurts it
     void SetModelFlag(u8 value); // byte in the object at +0x300 (fn_3_206A8)
@@ -725,7 +725,7 @@ public:
     // equipment and effects.
     s16 GetMaxHp() const;          // fn_3_85544
     void ApplyStats(); // fn_3_85EF8 (placeholder)
-    int GetMaxPower();       // fn_3_85FC4
+    s16 GetMaxPower();       // fn_3_85FC4
     int GetForce();           // fn_3_85740
     int GetAgility() const;         // fn_3_857F8
     int GetMind() const;            // fn_3_85894

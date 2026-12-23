@@ -806,7 +806,7 @@ void SCreature::SetHp(s16 hp) {
     UpdateB0A80(0);
 }
 
-void SCreature::SetPowerTo(int power) {
+void SCreature::SetPowerTo(s16 power) {
     Base()->SetPower(power);
 }
 
@@ -2273,12 +2273,13 @@ void SCreature::ClearZoneJump() {
     mZoneJump.mId = 0xFFFF;
 }
 
+#pragma push
+#pragma opt_propagation off // (power stays an int copy of the s16)
 void SCreature::TickPower() {
     m166 += mZone->mFrames;
     s16 max = mPower; // (one variable holds the power, then the maximum)
     int power = max;
-    max = Base()->GetMaxPower();
-    if ((s16)power == max) {
+    if ((s16)power == (max = Base()->GetMaxPower())) {
         if (m166 >= 0) {
             EndActing(true);
         }
@@ -2294,6 +2295,7 @@ void SCreature::TickPower() {
         }
     }
 }
+#pragma pop
 
 void SCreature::EndActing(bool notify) {
     m165 = 0;

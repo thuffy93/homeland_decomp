@@ -26,7 +26,7 @@ static inline const char* LabelD96C0() { return lbl_804D96C0[0]; }
 class GodCmiRingDown : public MenuItemRing {
 public:
     GodCmiRingDown();
-    virtual const char* GetLabel(void* user) { return Label26304(); }
+    virtual const char* GetLabel(void* user) const { return Label26304(); }
     virtual int IsEnabled(void* user);
     virtual int Run(void* user, Menu* menu) const;
 };
@@ -35,7 +35,7 @@ public:
 class GodCmiRingUp : public MenuItemRing {
 public:
     GodCmiRingUp();
-    virtual const char* GetLabel(void* user) { return Label26308(); }
+    virtual const char* GetLabel(void* user) const { return Label26308(); }
     virtual int IsEnabled(void* user);
     virtual int Run(void* user, Menu* menu) const;
 };
@@ -44,7 +44,7 @@ public:
 class GodCmiRingChargeSheet : public MenuItemRing {
 public:
     GodCmiRingChargeSheet();
-    virtual const char* GetLabel(void* user) { return LabelD96C0(); }
+    virtual const char* GetLabel(void* user) const { return LabelD96C0(); }
     virtual int Run(void* user, Menu* menu) const;
 };
 
@@ -52,7 +52,7 @@ public:
 class GodCmiRingGodTechnique : public MenuItemRing {
 public:
     GodCmiRingGodTechnique();
-    virtual const char* GetLabel(void* user) { return Label26300(); }
+    virtual const char* GetLabel(void* user) const { return Label26300(); }
     virtual int IsEnabled(void* user);
     virtual int Run(void* user, Menu* menu) const;
 };
@@ -61,7 +61,7 @@ public:
 class GodCmiRingTalk : public MenuItemRing {
 public:
     GodCmiRingTalk();
-    virtual const char* GetLabel(void* user) { return Label26310(); }
+    virtual const char* GetLabel(void* user) const { return Label26310(); }
     virtual int Run(void* user, Menu* menu) const;
 };
 
@@ -69,7 +69,7 @@ public:
 class GodCmiRingChase : public MenuItemRing {
 public:
     GodCmiRingChase();
-    virtual const char* GetLabel(void* user) { return Label2630C(); }
+    virtual const char* GetLabel(void* user) const { return Label2630C(); }
     virtual int IsEnabled(void* user);
     virtual int Run(void* user, Menu* menu) const;
 };

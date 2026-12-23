@@ -19,7 +19,7 @@ public:
     /* 0x0 */ int m0; // shortcuts: the button mask
     /* 0x4 */ // vtable (data members are declared first)
 
-    virtual const char* GetLabel(void* user) = 0;
+    virtual const char* GetLabel(void* user) const = 0;
     virtual void Update(void* user, Menu* menu) {}
     virtual int IsEnabled(void* user) { return 1; }
     // Runs the item (menu is the ring menu); returns the menu code.

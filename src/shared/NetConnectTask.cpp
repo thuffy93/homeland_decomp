@@ -72,7 +72,7 @@ void PasswordUpdate(void* in);
 void PasswordAsk(void* in, void* user, PasswordCallback callback);
 void PasswordRetry(void* in, void* user, PasswordCallback callback);
 void FindConnection(NetConnectTask* task, FindCallback callback, int arg);
-void* fn_80013694(u32 size);
+void* __nw__4MenuFUl(u32 size);
 MenuStack* MenuStackForPlayer(int player);
 void fn_80029A78(int sound, int volume, int pan, int a, int b, int c);
 void AddLoadingProgress(int n);
@@ -90,7 +90,7 @@ public:
     ConnectQuestion(const MenuPoint& pos, void* user, MenuStack* stack, MenuYesNoCallback callback, int a,
                     const char** texts, u8 b, u8 c)
         : MenuYesNo(pos, user, stack, callback, a, texts, b, c) {}
-    static void* operator new(u32 size) { return fn_80013694(size); }
+    static void* operator new(u32 size) { return __nw__4MenuFUl(size); }
 };
 
 static NetConnectTask* sTask;

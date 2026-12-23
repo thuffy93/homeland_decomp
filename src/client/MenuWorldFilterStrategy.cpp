@@ -235,7 +235,8 @@ void MenuWorldFilterStrategy::ShowHelp(int sel) {
 
 void MenuWorldFilterStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const {
     char buf[0x68];
-    Color color = kItemColor;
+    Color color;
+    color = kItemColor;
     if (!(frame->mFrameFlags & 1) || (mEditing && index != 2)) {
         color = kGreyColor;
     }

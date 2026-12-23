@@ -4,7 +4,7 @@
 #include "game/StateCCP.h"
 #include "game/NetMsg.h"
 
-extern "C" void* fn_80013694(u32 size); // menu object allocator (main.dol)
+extern "C" void* __nw__4MenuFUl(u32 size); // menu object allocator (main.dol)
 extern "C" void CloseAllMenus(void* menu); // close the open menus (main.dol)
 
 typedef void (*MenuCallback)(void* user);
@@ -12,7 +12,7 @@ typedef void (*MenuCallback)(void* user);
 // The status window (MenuJintoriStatus.cpp). Placeholder names.
 class MenuJintoriStatus {
 public:
-    static void* operator new(u32 size) { return fn_80013694(size); }
+    static void* operator new(u32 size) { return __nw__4MenuFUl(size); }
     MenuJintoriStatus(void* user, void* menu, MenuCallback onClose, MenuCallback onCancel);
     void Open(int a, int b); // fn_3_7160C
 

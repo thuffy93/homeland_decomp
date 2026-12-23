@@ -21,7 +21,7 @@ Menu::~Menu() {
     UnregisterMenu(this);
 }
 
-extern "C" void* fn_80013694(unsigned long size) {
+void* Menu::operator new(unsigned long size) {
     return MenuCellAlloc(size);
 }
 

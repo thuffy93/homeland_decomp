@@ -38,7 +38,7 @@ public:
 
 extern u8 gNetObjects[];
 extern "C" {
-void* fn_80013694(u32 size); // allocates
+void* __nw__4MenuFUl(u32 size); // allocates
 void* fn_8001983C(void* array, u16 id); // ObjArray: the object with an ID
 void fn_8000C728(void* log, const char* text, int a); // adds a line to the message log
 extern void* lbl_804D6FB8; // the message log

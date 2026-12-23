@@ -18,8 +18,6 @@ class Menu;
 class MenuStrategy;
 struct MenuPos;
 
-extern "C" void* fn_80013694(unsigned long size); // Menu's operator new (main.dol)
-
 // A point or size in screen pixels.
 struct MenuPoint {
     MenuPoint() {}
@@ -186,7 +184,7 @@ public:
 
 class Menu {
 public:
-    static void* operator new(unsigned long size) { return fn_80013694(size); }
+    static void* operator new(unsigned long size);
     static void operator delete(void* p);
 
     Menu(MenuStack* stack);

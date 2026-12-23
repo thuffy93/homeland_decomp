@@ -5,5 +5,8 @@
 // sits right after the common statics; a TU's own small statics start at
 // +0x51, e.g. guarded local statics in MModeMovie.cpp and CPlayer.cpp).
 // Placeholder until the real declaration is known.
-static u8 sUnkRelPrefixData[0x25];
+// Its last byte is a variable of its own: CMyPlayer's constructor reads it as
+// one (header statics are laid out in reverse, so it follows the array).
+static u8 sUnkRelPrefixByte;
+static u8 sUnkRelPrefixData[0x24];
 #include "prefix.pch++"

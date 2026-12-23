@@ -75,7 +75,7 @@ struct StatIter {
 // that header's Frame clashes with SocketBase.h's.
 class MenuStack;
 typedef int (*MenuYesNoCallback)(void* user, int choice);
-extern "C" void* fn_80013694(u32 size); // Menu's operator new
+extern "C" void* __nw__4MenuFUl(u32 size); // Menu's operator new
 
 struct MenuPoint {
     MenuPoint(u16 ax, u16 ay) : x(ax), y(ay) {}
@@ -85,7 +85,7 @@ struct MenuPoint {
 
 class MenuYesNo {
 public:
-    static void* operator new(u32 size) { return fn_80013694(size); }
+    static void* operator new(u32 size) { return __nw__4MenuFUl(size); }
     MenuYesNo(const MenuPoint& pos, void* user, MenuStack* stack, MenuYesNoCallback callback, int a,
               const char** texts, u8 b, u8 c);
 

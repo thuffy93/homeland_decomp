@@ -2339,7 +2339,7 @@ static inline void SendPower(u16 id, s16 power) {
     }
 }
 
-void SPlayer::SetPowerTo(int power) {
+void SPlayer::SetPowerTo(s16 power) {
     SCreature::SetPowerTo(power);
     if (m4EC) {
         HostSendEscaped(this);
@@ -2350,7 +2350,7 @@ void SPlayer::SetPowerTo(int power) {
 // Its stats changed: keeps its HP and power in step with the maxima.
 void SPlayer::VA0() {
     s16 maxHp = Base()->GetMaxHp();
-    int maxPower = Base()->GetMaxPower();
+    s16 maxPower = Base()->GetMaxPower();
     Base()->ApplyStats();
     s16 hp = mHp;
     if (Base()->GetMaxHp() > maxHp) {
@@ -2359,9 +2359,9 @@ void SPlayer::VA0() {
         hp = Base()->GetMaxHp();
     }
     SetHp(hp);
-    if ((s16)Base()->GetMaxPower() > (s16)maxPower) {
+    if (Base()->GetMaxPower() > maxPower) {
         mPower += Base()->GetMaxPower() - maxPower;
-    } else if (mPower > (s16)Base()->GetMaxPower()) {
+    } else if (mPower > Base()->GetMaxPower()) {
         mPower = Base()->GetMaxPower();
     }
     PlayerInit490(m490, this, 0);

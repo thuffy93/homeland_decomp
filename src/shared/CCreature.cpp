@@ -2860,10 +2860,10 @@ extern "C" void PsOn_019A(CCreature* c, const u8* msg) {
     c->SetHp(*(const s16*)(msg + 2));
 }
 
-extern "C" void SetPower__9CCreatureFi(CCreature* c, s16 power);
+extern "C" void SetPower__9CCreatureFs(CCreature* c, s16 power);
 
 extern "C" void PsOn_019B(CCreature* c, const u8* msg) {
-    SetPower__9CCreatureFi(c, *(const s16*)(msg + 2));
+    SetPower__9CCreatureFs(c, *(const s16*)(msg + 2));
 }
 
 extern "C" void SetExpNow(CCreature* c, int exp);
@@ -2871,7 +2871,7 @@ extern "C" void SetExpNow(CCreature* c, int exp);
 extern "C" void PsOn_019C(CCreature* c, const u8* msg) {
     SetExpNow(c, *(const int*)(msg + 4));
     c->SetHp(*(const s16*)(msg + 8));
-    SetPower__9CCreatureFi(c, *(const s16*)(msg + 0xA));
+    SetPower__9CCreatureFs(c, *(const s16*)(msg + 0xA));
 }
 
 extern "C" void PsOn_0199(CCreature* c, const u8* msg) {
@@ -3025,7 +3025,7 @@ extern "C" void PsOn_01BE(CCreature* c, mpsStream* s) {
         ReadActionTargets(&targets, s->mCur, size);
         CToolItem::ShowGot(item, c, FindCreature(from));
         StartItemMotion(c, item, &targets);
-        SetPower__9CCreatureFi(c, power);
+        SetPower__9CCreatureFs(c, power);
     } else {
         ActionTargetList none;
         MotionStateCCTechniqueOpMsg* state = new (c) MotionStateCCTechniqueOpMsg(0x71, &none);
@@ -3054,7 +3054,7 @@ extern "C" void PsOn_01BF(CCreature* c, mpsStream* s) {
     u32 size;
     s->ReadU32(&size);
     ReadActionTargets(&targets, s->mCur, size);
-    SetPower__9CCreatureFi(c, power);
+    SetPower__9CCreatureFs(c, power);
     StartTechniqueMotion(c, technique, &targets);
     if (c->mType == 0x4011) {
         return;
@@ -3083,7 +3083,7 @@ public:
 
 // A technique failed.
 extern "C" void PsOn_01C0(CCreature* c, const u8* msg) {
-    SetPower__9CCreatureFi(c, *(const s16*)(msg + 2));
+    SetPower__9CCreatureFs(c, *(const s16*)(msg + 2));
     c->ChangeMotion(new (c) MotionStateCCMissCast(0x89, msg[4], msg[5]));
 }
 
@@ -3283,7 +3283,7 @@ public:
 
 // Attacks the one target in the message.
 extern "C" void PsOn_01B4(CCreature* c, const u8* msg) {
-    SetPower__9CCreatureFi(c, *(const s16*)(msg + 4));
+    SetPower__9CCreatureFs(c, *(const s16*)(msg + 4));
     if (!FindCreature(*(const u16*)(msg + 2))) {
         while (true) {
         }

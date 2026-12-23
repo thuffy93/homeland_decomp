@@ -487,21 +487,18 @@ void CCreature::ApplyStats() {
     }
 }
 
-extern "C" void SetPower__9CCreatureFi(CCreature* c, s16 power) {
+extern "C" void SetPower__9CCreatureFs(CCreature* c, s16 power) {
     c->mPower = power;
     c->mPower = c->mPower > 0 ? c->mPower : 0;
-    int max = c->GetMaxPower();
-    c->mPower = c->mPower < (s16)max ? c->mPower : max;
+    s16 max = c->GetMaxPower();
+    c->mPower = c->mPower < max ? c->mPower : max;
 }
 
 // NONMATCHING (77%): the original converts m20 first and keeps the int-to-
 // float constant's address in r7, base in r8 and its xoris in r6. Tried
 // base * (m20 / 12.0f) as one expression, a float local for the ratio, the
 // operands swapped, int/s16 locals, power read straight from m18.
-// Returning s16 makes AddPower exact in a scratch build, but breaks alone.rel
-// and server.rel (matching heal/technique units treat the result as an
-// int), so it returns int (tested 2026-12-16).
-int CCreature::GetMaxPower() {
+s16 CCreature::GetMaxPower() {
     s16 base = m18;
     int v = base * (m20 / 12.0f);
     s16 power = base;

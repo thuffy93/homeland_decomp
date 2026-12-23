@@ -387,7 +387,8 @@ void NetUpdate() {
 // NONMATCHING: one load (lbl_3_bss_54BE0.mState) is scheduled before the color copy
 // in ours, after its first byte in the original.
 void NetDrawStatus() {
-    Color color = lbl_804D994C;
+    Color color;
+    color = lbl_804D994C;
     if (lbl_3_bss_54BE0.mState == 5 && fn_3_8BCD0((u32)lbl_3_bss_54BE0.mRtt)) {
         color = lbl_804D9948;
     }

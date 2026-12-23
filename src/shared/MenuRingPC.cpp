@@ -52,7 +52,7 @@ class MIRingPC : public MenuItemRing {
 public:
     MIRingPC(int command) : mCommand(command) {}
 
-    virtual const char* GetLabel(void* user) {
+    virtual const char* GetLabel(void* user) const {
         RingUse use = GetUse(user);
         const int& kind = use.mKind;
         return kind < 7 ? lbl_3_data_14804[kind] : sRingPCNone;

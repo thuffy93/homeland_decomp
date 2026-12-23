@@ -11,7 +11,7 @@ class MIRingYesNo_Yes : public MenuItemRing {
 public:
     // The translation patch NUL-padded the English label to the Japanese
     // one's length.
-    virtual const char* GetLabel(void* user) { return "Yes\0"; }
+    virtual const char* GetLabel(void* user) const { return "Yes\0"; }
     virtual int IsEnabled(void* user) { return 1; }
     virtual int Run(void* user, Menu* menu) const {
         MenuRingYesNo* m = static_cast<MenuRingYesNo*>(menu);
@@ -22,7 +22,7 @@ public:
 // The "no" item.
 class MIRingYesNo_No : public MenuItemRing {
 public:
-    virtual const char* GetLabel(void* user) { return "No\0\0\0\0"; }
+    virtual const char* GetLabel(void* user) const { return "No\0\0\0\0"; }
     virtual int IsEnabled(void* user) { return 1; }
     virtual int Run(void* user, Menu* menu) const {
         MenuRingYesNo* m = static_cast<MenuRingYesNo*>(menu);

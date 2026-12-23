@@ -1,7 +1,7 @@
 // CMyPlayer: the local player (client). Placeholder names: the plain ones
 // (OpenBackpack, PutOnItem, ...) describe what the function does and are
 // not original.
-// NONMATCHING: all 197 functions written, all but five exact (alone six).
+// NONMATCHING: all 197 functions written, all but one exact.
 // .rodata matches. The .data layout is partly modeled: the shared menu item
 // vtables differ.
 // Open:
@@ -10,15 +10,6 @@
 //   technique block takes the address of two locals, which adds a neighbour.
 //   Declaration orders, a table pointer, named or unnamed pad, item and mask,
 //   and opt_propagation off tried in every combination (98.9 at best).
-// Exact only with a shared-header change (measured 2026-12-23, not applied):
-// - TmiSpiral::GetLabel: GetLabel const in the menu item classes.
-// - CMyPlayer::CMyPlayer: byte 0x24 of sUnkRelPrefixData is a variable of its
-//   own (prefix_rel.pch++).
-// - TmiSpiral::GetColor: the original copies the returned colour as one word.
-//   It does when Color derives from a plain struct of its four bytes
-//   (common.h); a word-copy copy constructor does too, but costs functions
-//   elsewhere.
-// - UpdateLevelUpWindow (alone): Menu's operator new is out of line.
 #ifdef MODULE_ALONE
 #include "alone/CMyPlayer_2.h"
 #define IsTechniqueFlagged IsPowerAttack // (alone's name, as in CAbio.cpp)
@@ -268,7 +259,7 @@ CMyPlayer::CMyPlayer(u16 id, int a, int b, int c, int d, s16 e, s16 f, u8 level,
     mDelayedMaxPower = GetMaxPower();
     m7A6 = 0;
     mBindersDown = 0;
-    SetInputMode(sUnkRelPrefixData[0x24]);
+    SetInputMode(sUnkRelPrefixByte);
     fn_3_37C1C(PlayerDataOf(0), this);
     mBag = (PlayerBag*)new CBackpack(0xFFFF, 0);
     if (!mBag) {
@@ -472,13 +463,8 @@ extern "C" void UpdateLevelUpWindow(CMyPlayer* p) {
     if (p->mLevelUpTimer >= 1 && !p->unk48) {
         p->mLevelUpTimer--;
         if (p->mLevelUpTimer == 0) {
-#ifdef MODULE_ALONE // (declared the other way round in alone)
-            u8 to = p->mLevelTo;
-            u8 from = p->mLevelFrom;
-#else
             u8 from = p->mLevelFrom;
             u8 to = p->mLevelTo;
-#endif
 #ifdef MODULE_ALONE
             if (!lbl_804D6DA4) {
                 if (p->mHp > 0 && to > from) {
@@ -1325,7 +1311,7 @@ void CMyPlayer::VAC(s16 hp, s16 power) {
 class CControllablePlayer::BmiRingAttack : public MenuItemRing {
 public:
     BmiRingAttack();
-    virtual const char* GetLabel(void* user);
+    virtual const char* GetLabel(void* user) const;
     virtual int IsEnabled(void* user);
     virtual int Run(void* user, Menu* menu) const;
     virtual const char* GetHelp(void* user);
@@ -1333,14 +1319,14 @@ public:
 class CControllablePlayer::BmiRingDefense : public MenuItemRing {
 public:
     BmiRingDefense();
-    virtual const char* GetLabel(void* user);
+    virtual const char* GetLabel(void* user) const;
     virtual int IsEnabled(void* user);
     virtual int Run(void* user, Menu* menu) const;
 };
 class CControllablePlayer::BmiRingEscape : public MenuItemRing {
 public:
     BmiRingEscape();
-    virtual const char* GetLabel(void* user);
+    virtual const char* GetLabel(void* user) const;
     virtual int IsEnabled(void* user);
     virtual int Run(void* user, Menu* menu) const;
 };
@@ -1381,7 +1367,7 @@ static CControllablePlayer::BmiRingEscape sRingEscape;
 class MIRingSingleCS : public MenuItemRing {
 public:
     MIRingSingleCS(int command, const char* label) : mCommand(command), mLabel(label) {}
-    virtual const char* GetLabel(void* user) {
+    virtual const char* GetLabel(void* user) const {
         return mLabel;
     }
     virtual int Run(void* user, Menu* menu) const {
@@ -1407,7 +1393,7 @@ extern const char* const lbl_3_rodata_26E94; // "take the lead" (placeholder)
 class MIRingCHTurn : public MenuItemRing {
 public:
     MIRingCHTurn() {}
-    virtual const char* GetLabel(void* user) {
+    virtual const char* GetLabel(void* user) const {
         return lbl_3_rodata_26E94;
     }
     // While holding hands (and not leading).
@@ -1432,7 +1418,7 @@ public:
 class MIRingCHDisconnect : public MenuItemRing {
 public:
     MIRingCHDisconnect() {}
-    virtual const char* GetLabel(void* user) {
+    virtual const char* GetLabel(void* user) const {
         return lbl_3_rodata_26E90;
     }
     virtual int IsEnabled(void* user) {
@@ -1456,7 +1442,7 @@ public:
 class MIRingCHConnect : public MenuItemRing {
 public:
     MIRingCHConnect() {}
-    virtual const char* GetLabel(void* user) {
+    virtual const char* GetLabel(void* user) const {
         return lbl_3_rodata_26E8C;
     }
     virtual int IsEnabled(void* user) {
@@ -1609,7 +1595,7 @@ extern "C" Menu* fn_3_2E050(CMyPlayer* p) {
 extern "C" void* __ct__12MenuStatusMyFP9CCreatureP9MenuStack(void* menu, CMyPlayer* p, void* stack);
 
 Menu* CMyPlayer::V11C() {
-    void* menu = fn_80013694(0x38);
+    void* menu = Menu::operator new(0x38);
     if (menu) {
         menu = __ct__12MenuStatusMyFP9CCreatureP9MenuStack(menu, this, mMenu);
     }
@@ -1623,7 +1609,7 @@ public:
 
     /* 0x0 */ int m0;
 
-    virtual const char* GetLabel(void* user) = 0;
+    virtual const char* GetLabel(void* user) const = 0;
     virtual Color GetColor(void* user) { return COLOR_WHITE; }
     virtual u8 IsEnabled(void* user) const { return 1; }
     virtual int Run(void* user, Menu* menu) const = 0;
@@ -1634,7 +1620,7 @@ public:
 class TmiSpiral : public MenuItemSpiral {
 public:
     TmiSpiral() {}
-    virtual const char* GetLabel(void* user);
+    virtual const char* GetLabel(void* user) const;
     virtual Color GetColor(void* user);
     virtual u8 IsEnabled(void* user) const;
     virtual int Run(void* user, Menu* menu) const;
@@ -1877,7 +1863,7 @@ class MenuRingYesNo;
 typedef int (*MenuRingYesNoCallback)(void* user, int choice, MenuRingYesNo* menu);
 class MenuRingYesNo {
 public:
-    static void* operator new(unsigned long size) { return fn_80013694(size); }
+    static void* operator new(unsigned long size) { return Menu::operator new(size); }
     MenuRingYesNo(const MenuPoint& center, void* user, MenuStack* stack, MenuRingYesNoCallback callback, u8 flag,
                   u8 swap, const MenuPoint& offset, const char* caption);
 
@@ -1998,7 +1984,7 @@ extern "C" int OnItemMenuChoice(CMyPlayer* p, Menu* menu, CItem* item, const int
         int cls = ItemTechniqueClass(id);
         if (fn_3_84C70(&cls)) {
             MenuCallbacks callbacks = {OnItemTargetChosen, fn_3_2F2B8};
-            void* m = fn_80013694(0x2C);
+            void* m = Menu::operator new(0x2C);
             if (m) {
                 fn_3_6B458(m, p, menu->mStack, &callbacks, &cls, p);
             }
@@ -2142,7 +2128,7 @@ extern "C" int OnUseAnswer(void* user, int choice, MenuRingYesNo* menu) {
                 int arg = cls;
                 if (fn_3_84C70(&arg)) {
                     MenuCallbacks callbacks = {OnItemTargetChosen, fn_3_2F2B8};
-                    void* m = fn_80013694(0x2C);
+                    void* m = Menu::operator new(0x2C);
                     if (m) {
                         fn_3_6B458(m, p, menu->mStack, &callbacks, &arg, p);
                     }
@@ -2644,11 +2630,7 @@ void fn_3_17074(CameraField* field, f32 height);            // (placeholder)
 }
 
 static inline u8 SameColor(const Color& a, const Color& b) {
-    u8 same = 0;
-    if (a.r == b.r && a.g == b.g && a.b == b.b && a.a == b.a) {
-        same = 1;
-    }
-    return same;
+    return a.r == b.r && a.g == b.g && a.b == b.b && a.a == b.a;
 }
 
 // Aims the camera at a point, unless it is locked (mode 3).
@@ -2916,7 +2898,7 @@ extern "C" void PsOn_0222(CMyPlayer* p, mpsStream* s) {
 class MIRingAme : public MenuItemRing {
 public:
     MIRingAme() : mIndex(0) {}
-    virtual const char* GetLabel(void* user);
+    virtual const char* GetLabel(void* user) const;
     virtual int Run(void* user, Menu* menu) const;
 
     /* 0x08 */ char mText[0x20];
@@ -3296,21 +3278,21 @@ void* fn_2_88F0C(void* menu, void* stack, CMyPlayer* p);
 }
 
 extern "C" void PsOn_0233(CMyPlayer* p) {
-    void* m = fn_80013694(0x64);
+    void* m = Menu::operator new(0x64);
     if (m) {
         fn_2_87BAC(m, p->mRemoteMenu, p);
     }
 }
 
 extern "C" void PsOn_0234(CMyPlayer* p) {
-    void* m = fn_80013694(0x64);
+    void* m = Menu::operator new(0x64);
     if (m) {
         fn_2_884F8(m, p->mRemoteMenu, p);
     }
 }
 
 extern "C" void PsOn_0235(CMyPlayer* p) {
-    void* m = fn_80013694(0x84);
+    void* m = Menu::operator new(0x84);
     if (m) {
         fn_2_88F0C(m, p->mRemoteMenu, p);
     }
@@ -3780,7 +3762,7 @@ CMyPlayer* ToMyPlayer(CControllablePlayer* player) {
 }
 
 
-const char* MIRingAme::GetLabel(void* user) {
+const char* MIRingAme::GetLabel(void* user) const {
     return mText;
 }
 
@@ -3792,7 +3774,7 @@ int MIRingAme::Run(void* user, Menu* menu) const {
 
 const char* AbioName(int id); // a technique's name (CAbio.cpp)
 
-const char* TmiSpiral::GetLabel(void* user) {
+const char* TmiSpiral::GetLabel(void* user) const {
     return AbioName(m0);
 }
 

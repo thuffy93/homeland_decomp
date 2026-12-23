@@ -4,8 +4,10 @@
 #include "types.h"
 
 // RGBA8 color. The constructor is out-of-line (fn_80007CF4).
-struct Color {
+struct ColorBytes {
     u8 r, g, b, a;
+};
+struct Color : ColorBytes {
     Color() {}
     Color(u8 r, u8 g, u8 b, u8 a);
 };

@@ -12,7 +12,7 @@ void CloseAllMenus(void* menu);                            // close the open men
 void fn_8000C728(void* window, const char* text, int a); // show a message (main.dol)
 extern void* lbl_804D6FB8;                               // the message window (main.dol)
 void fn_8001878C(mpsStream* stream, char* out, u32 size); // read a fixed-size string (main.dol)
-void* fn_80013694(u32 size);                             // menu object allocator (main.dol)
+void* __nw__4MenuFUl(u32 size);                             // menu object allocator (main.dol)
 }
 extern const char* const gMsgNoTeleTarget; // placeholder name
 
@@ -51,7 +51,7 @@ struct MoneySpec {
 // MenuTeletalkStrategy.cpp). Placeholders.
 class MenuBackpackTeleTransport {
 public:
-    static void* operator new(u32 size) { return fn_80013694(size); }
+    static void* operator new(u32 size) { return __nw__4MenuFUl(size); }
     MenuBackpackTeleTransport(const MenuPoint& pos, CMyPlayer* owner, void* system, const BackpackSpec& spec);
 
     /* 0x00 */ u8 unk0[4];
@@ -63,7 +63,7 @@ public:
 
 class MenuMoney {
 public:
-    static void* operator new(u32 size) { return fn_80013694(size); }
+    static void* operator new(u32 size) { return __nw__4MenuFUl(size); }
     MenuMoney(const MenuPoint& pos, void* user, void* system, MoneySpec* spec, int a, int money);
 
     /* 0x00 */ u8 unk0[0x20];
@@ -73,7 +73,7 @@ public:
 
 class MenuTeletalk {
 public:
-    static void* operator new(u32 size) { return fn_80013694(size); }
+    static void* operator new(u32 size) { return __nw__4MenuFUl(size); }
     MenuTeletalk(void* system, CMyPlayer* owner, u32 count, char (*names)[13]);
 
     /* 0x00 */ u8 unk0[0x24];
