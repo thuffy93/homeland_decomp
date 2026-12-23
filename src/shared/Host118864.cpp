@@ -4,17 +4,7 @@
 // this unit's .rodata (referenced by their labels for now). Callees without
 // stable names go through game/ScriptBuiltinCallees.h. Names are
 // placeholders.
-// NONMATCHING: WorldCallG (99.7%) and FindCaptureTarget (98.6%), register
-// numbering only. WorldCallG: the zone list's Add gets the added value and its
-// result in r10/r9 where the original has r9/r10; tricks.py's identity wrapper
-// on the argument (zones.Add(Id(CAPTURE_ZONES[i]))) makes it exact, so the
-// value reached Add through some inline. Not found: u8 Add (the MapSet of
-// ZoneManager1088DC.cpp), const T& parameters, a named value or result, a
-// pointer walk. FindCaptureTarget: c should be coloured before field, pt and
-// i; wrapping both FieldMark calls in an inline (field, pt->mArea, &c->mPos)
-// gives 99.1% but nothing in the code shows such a helper. Declaring the
-// locals at the top in other orders did not help. The .rodata is generated
-// (Host118864.rodata.inc) and matches.
+// The .rodata is generated (Host118864.rodata.inc) and matches.
 #include "types.h"
 #include "game/common.h"
 #include "game/TeamPool.h"
@@ -379,9 +369,10 @@ const CaptureTarget* GetCaptureTarget(u32 i) {
 
 void* FindCaptureTarget(void* p) {
     SCitizen* self = (SCitizen*)p;
+    CCreature* c;
     CameraField* field = ((Camera*)self->mZone)->GetField();
     const CaptureTarget* t = GetCaptureTarget(self->mCapture);
-    TargetPoint* pt = t->mPoints;
+    const TargetPoint* pt = t->mPoints;
     for (u32 i = 0; i < t->mCount; i++, pt++) {
         Angle dir;
         dir.value = GetDirAngle(pt->mDir);
@@ -389,7 +380,7 @@ void* FindCaptureTarget(void* p) {
             if (pt->mDoor == -1 || pt->mDoorOpen != sDoorBits.Test(pt->mDoor)) {
                 CreatureIter it = CreatureIter(self->mZone, 0, PLAYER_MAX);
                 for (; it.mCur < it.mEnd; it.Next()) {
-                    CCreature* c = (CCreature*)*it.mCur;
+                    c = (CCreature*)*it.mCur;
                     if (FieldMark(field, pt->mArea, &c->mPos)) {
                         u32 k;
                         for (k = 0; k < pt->mPartnerCount; k++) {
@@ -480,6 +471,12 @@ void CallCaptureSub(SZone* zone) {
     }
 }
 
+static inline void MustAdd(UniqueList<int, 40>& zones, int zone) {
+    if (!zones.Add(zone)) {
+        HANG();
+    }
+}
+
 void WorldCallG(void* a) {
     if ((u32)gHostValue < 3) {
         CellIter it = CellIter(gNetObjects, 0, PLAYER_MAX);
@@ -490,9 +487,7 @@ void WorldCallG(void* a) {
         }
         UniqueList<int, 40> zones;
         for (int i = 0; i < 10; i++) {
-            if (!zones.Add(CAPTURE_ZONES[i])) {
-                HANG();
-            }
+            MustAdd(zones, CAPTURE_ZONES[i]);
         }
         SBC_109580(zones.mItems, CAPTURE_SETTINGS[gHostValue].m0, 0, 0, 1, CAPTURE_SETTINGS[gHostValue].m4, 0);
         ClearDoorFlags();
