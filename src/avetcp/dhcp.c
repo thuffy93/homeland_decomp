@@ -1,7 +1,8 @@
 /* AVE-TCP: the DHCP client. A state machine run by a timer task: discover
  * (state 1), request (2), bound (3), renew (4), rebind (5) and inform (6),
  * with the messages built in dhcp_sendBuf and the options it learns kept
- * in a table of 12 entries (dhcp_inf_tbl). */
+ * in a table of 12 entries (dhcp_inf_tbl).
+ * Every function matches. */
 #include "avetcp/avetcp.h"
 
 void AT_memset(void* dst, s32 c, u32 size);            /* fills bytes */
@@ -126,13 +127,11 @@ static DhcpOption dhcp_inf_tbl[12] = {
     {16, 0, 0, 256, (u8*)&dhcp_hostname},
 };
 
-/* The timer task: steps the state, and counts down the lease.
- * NONMATCHING (99%): the original branches over a jump for the
- * infinite-lease return (bne; b), where this gives one beq. Wrapping the
- * rest in != -1 changes nothing. */
+/* The timer task: steps the state, and counts down the lease. */
 void dhcp_timer(void) {
     s32 now;
     s32 unused0; /* sizes the original frame */
+    s32 elapsed;
 
     dhcp_errno = 0;
     if (dhcp_state == 1) {
@@ -146,8 +145,9 @@ void dhcp_timer(void) {
             return;
         }
         AT_GetCurrentMiliSec(&now);
-        dhcp_msTimer += now - dhcp_lastTime;
+        elapsed = now - dhcp_lastTime;
         dhcp_lastTime = now;
+        dhcp_msTimer += elapsed;
         dhcp_leaseTimer += dhcp_msTimer / 1000;
         dhcp_msTimer %= 1000;
         if (dhcp_leaseTimer >= dhcp_leaseTime) {
@@ -184,8 +184,8 @@ s32 dhcp_get_param(u8* msg) {
     u8* v;
     s32 mask;
     u32 n;
-    s32 unused0; /* frame filler */
-    s32 unused1; /* frame filler */
+    u32 net;
+    s32 unused0; /* sizes the original frame */
 
     opts = msg + 0xEC;
     DHCP_set_inf(0xF, 4, msg + 0x10);
@@ -211,7 +211,8 @@ s32 dhcp_get_param(u8* msg) {
         DHCP_set_inf(2, 4, v);
     } else {
         DHCP_set_inf(2, 0, 0);
-        dhcp_getBcAddr = (dhcp_getIpAddr & dhcp_getNetMask) | (dhcp_getNetMask ^ 0xFFFFFFFF);
+        net = dhcp_getIpAddr & dhcp_getNetMask;
+        dhcp_getBcAddr = net | (dhcp_getNetMask ^ 0xFFFFFFFF);
     }
     if (dhcp_pIpAddr != 0) {
         *dhcp_pIpAddr = dhcp_getIpAddr;
@@ -254,6 +255,25 @@ s32 dhcp_get_param(u8* msg) {
 }
 
 
+
+/* Appends the parameter request list (option 55): five of the client's own,
+ * then those added by the user. The end of what it wrote. */
+static inline u8* DhcpPutParams(u8* p) {
+    u8* q;
+    s16 i;
+
+    *p++ = 0x37;
+    *p++ = dhcp_addpara_num + 5;
+    *p++ = 1;
+    *p++ = 3;
+    *p++ = 6;
+    *p++ = 0xF;
+    *p++ = 0x1C;
+    for (i = 0, q = dhcp_addpara_list; i < dhcp_addpara_num; i++) {
+        *p++ = *q++;
+    }
+    return p;
+}
 
 /* Builds the inform message (DHCPINFORM): its length. */
 s32 dhcp_compose_release(u8* m) {
@@ -306,11 +326,8 @@ s32 dhcp_compose_release(u8* m) {
 /* Builds the request message (DHCPREQUEST): its length. */
 s32 dhcp_compose_request(u8* m) {
     u32 lease;
-    s16 i;
     u16 n;
     u8* p;
-    u8* q;
-    s32 unused0; /* frame filler */
 
     AT_memset(m, 0, 0x5DC);
     m[0] = 1;
@@ -334,18 +351,7 @@ s32 dhcp_compose_request(u8* m) {
     *p++ = 1;
     AT_memcpy(p, dhcp_mac_addr, 6);
     p += 6;
-    *p++ = 0x37;
-    q = dhcp_addpara_list;
-    *p++ = dhcp_addpara_num + 5;
-    i = 0;
-    *p++ = 1;
-    *p++ = 3;
-    *p++ = 6;
-    *p++ = 0xF;
-    *p++ = 0x1C;
-    for (; i < dhcp_addpara_num; i++) {
-        *p++ = *q++;
-    }
+    p = DhcpPutParams(p);
     if (dhcp_state != 4 && dhcp_state != 5) {
         *p++ = 0x36;
         *p++ = 4;
@@ -386,15 +392,11 @@ s32 dhcp_compose_request(u8* m) {
 /* Builds the discover message (DHCPDISCOVER): its length. */
 s32 dhcp_compose_discover(u8* m) {
     u32 lease;
-    s16 i;
     u16 n;
     u8* p;
-    u8* q;
-    s32 unused0; /* frame filler */
 
     AT_memset(m, 0, 0x5DC);
     m[0] = 1;
-    i = 0;
     m[1] = 1;
     m[2] = 6;
     m[3] = 0;
@@ -414,17 +416,7 @@ s32 dhcp_compose_discover(u8* m) {
     *p++ = 1;
     AT_memcpy(p, dhcp_mac_addr, 6);
     p += 6;
-    *p++ = 0x37;
-    *p++ = dhcp_addpara_num + 5;
-    q = dhcp_addpara_list;
-    *p++ = 1;
-    *p++ = 3;
-    *p++ = 6;
-    *p++ = 0xF;
-    *p++ = 0x1C;
-    for (; i < dhcp_addpara_num; i++) {
-        *p++ = *q++;
-    }
+    p = DhcpPutParams(p);
     if (dhcp_reqLeaseTime != 0) {
         *p++ = 0x33;
         *p++ = 4;
@@ -455,22 +447,22 @@ s32 dhcp_compose_discover(u8* m);
 s32 dhcp_udp_receiver(s16 query, UdpRecvInfo* info);
 
 /* Brings the interface up with address 0 (to send from before there is
- * one). */
-static inline s16 DhcpIfZero(void) {
-    DhcpIfAddr cfg;
-
-    cfg.mFamily = 4;
-    cfg.mAddr = 0;
-    cfg.mMask = -1;
-    cfg.mGateway = -1;
-    return if_config(dhcp_ifnum, &cfg);
+ * one), through the caller's cfg. */
+static inline s16 DhcpIfZero(DhcpIfAddr* cfg) {
+    cfg->mFamily = 4;
+    cfg->mAddr = 0;
+    cfg->mMask = -1;
+    cfg->mGateway = -1;
+    return if_config(dhcp_ifnum, cfg);
 }
 
 /* The wait before retry count (in ms): the backoff for the count, plus
  * or minus a random second (RFC 2131 4.1). */
 static inline u32 DhcpRetryWait(u32 count) {
+    s32 jitter;
     u32 r;
     s32 wait;
+    s32 ms;
 
     if (count >= 5) {
         wait = backoff_511[4];
@@ -478,10 +470,18 @@ static inline u32 DhcpRetryWait(u32 count) {
         wait = backoff_511[count];
     }
     AT_GetCounter(&r);
-    return r % 2000 + wait * 1000 - 1000;
+    jitter = r % 2000 - 1000;
+    ms = wait * 1000;
+    wait = jitter + ms;
+    return wait;
 }
 
-/* Sends the len-byte message in gMsg (at least 300 bytes) to server
+/* A message's length on the wire: at least 300 bytes. */
+static inline s32 DhcpPadLen(s32 len) {
+    return len > 300 ? len : 300;
+}
+
+/* Sends the len-byte message in gMsg (padded to 300 bytes) to server
  * port 67 from address 0. */
 static inline s16 DhcpSend(s16 h, s32 len, s32 server) {
     AveAddr from;
@@ -492,7 +492,7 @@ static inline s16 DhcpSend(s16 h, s32 len, s32 server) {
     to.mFamily = 4;
     *(s32*)from.mAddr = 0;
     *(s32*)to.mAddr = server;
-    piece.mLen = len > 300 ? len : 300;
+    piece.mLen = DhcpPadLen(len);
     piece.mAddr = (u32)gMsg;
     return udp_send(h, &from, &to, 0x43, 0, 1, &piece);
 }
@@ -502,13 +502,15 @@ static inline s16 DhcpSend(s16 h, s32 len, s32 server) {
  * the retries run out. */
 s32 dhcp_release(void) {
     s32 now;
+    s32 unused0; /* sizes the original frame */
+    DhcpIfAddr cfg;
     s32 n;
 
     AT_GetCurrentMiliSec(&now);
     switch (dhcp_sub_state) {
     case 0:
         CLOSE_SOCK();
-        if (DhcpIfZero() != 0) {
+        if (DhcpIfZero(&cfg) != 0) {
             dhcp_errno = 3;
             dhcp_sub_state = -1;
             dhcp_state = -2;
@@ -532,8 +534,8 @@ s32 dhcp_release(void) {
             dhcp_sub_state = -1;
             dhcp_state = -2;
         } else {
-            retransCount_345--;
             lastTime_344 = now;
+            retransCount_345--;
             if (retransCount_345 <= 0) {
                 CLOSE_SOCK();
                 dhcp_state = 0;
@@ -550,11 +552,10 @@ s32 dhcp_release(void) {
 
 
 /* Request, renew and rebind (states 2, 4 and 5): sends DHCPREQUEST and
- * waits for the ACK, retrying.
- * NONMATCHING (96%): the frame is 16 bytes bigger in the original, and a
- * few stores are scheduled differently. */
+ * waits for the ACK, retrying. */
 s32 dhcp_request(void) {
     s32 now;
+    s32 unused0; /* sizes the original frame */
     s32 n;
     s32 server;
     u32 left;
@@ -648,29 +649,32 @@ s32 dhcp_request(void) {
 
 
 /* Discover (state 1): brings the interface up with no address, opens the
- * socket and sends DHCPDISCOVER until an offer comes.
- * NONMATCHING (93%): the original frame is 24 bytes bigger (its locals sit
- * higher), which shifts every stack offset; the code is otherwise close. */
+ * socket and sends DHCPDISCOVER until an offer comes. */
 s32 dhcp_discover(void) {
     s32 now;
+    s32 unused0; /* sizes the original frame */
+    DhcpIfAddr cfg;
+    s32 unused1; /* sizes the original frame */
+    DhcpIfAddr cfg2;
     AveAddr any;
+    s32 unused2; /* sizes the original frame */
     s32 n;
 
     AT_GetCurrentMiliSec(&now);
     switch (dhcp_sub_state) {
     case 0:
         CLOSE_SOCK();
-        if (DhcpIfZero() != 0) {
+        if (DhcpIfZero(&cfg) != 0) {
             if_down(dhcp_ifnum, 4);
-            if (DhcpIfZero() != 0) {
+            if (DhcpIfZero(&cfg2) != 0) {
                 dhcp_sub_state = -1;
                 dhcp_state = -2;
                 dhcp_errno = 3;
                 break;
             }
         }
-        any.mFamily = 4;
         dhcp_if_up = 1;
+        any.mFamily = 4;
         *(s32*)any.mAddr = 0;
         if ((dhcp_nh = udp_open(0, 0x44, &any, 0x43, 0, (RecvCallback)dhcp_udp_receiver)) < 0) {
             if_down(dhcp_ifnum, 4);
@@ -863,8 +867,7 @@ s32 dhcp_udp_receiver(s16 query, UdpRecvInfo* info) {
         info->m4 = (s32)dhcp_tmpRecvBuf;
         return 0;
     }
-    m = dhcp_tmpRecvBuf;
-    opts = m + 0xEC;
+    opts = (m = dhcp_tmpRecvBuf) + 0xEC;
     if (m[0] != 2 || m[1] != 1 || m[2] != 6) {
         return 0;
     }
@@ -972,14 +975,40 @@ s32 DHCP_request_nb(s32 unused, s32 a, u32 lease, s32 b, u32* addr, u32* mask, u
 
 
 
+/* Reads interface n's MAC address, bringing it up with address 0 for
+ * that. */
+static inline s32 DhcpGetMac(s16 n) {
+    DhcpIfAddr cfg;
+
+    cfg.mFamily = 4;
+    cfg.mAddr = 0;
+    cfg.mMask = 0;
+    cfg.mGateway = 0;
+    if (if_config(n, &cfg) < 0) {
+        return -1;
+    }
+    if (if_get(n, &cfg, 0x1C, dhcp_mac_addr) < 0) {
+        if_down(n, 4);
+        return -1;
+    }
+    if_down(n, 4);
+    return 0;
+}
+
+/* Clears the option table. */
+static inline void DhcpClearInf(void) {
+    u32 j;
+
+    for (j = 0; j < 12; j++) {
+        dhcp_inf_tbl[j].mSet = 0;
+        AT_memset(dhcp_inf_tbl[j].mData, 0, dhcp_inf_tbl[j].mSize);
+    }
+}
+
 /* Starts the client on interface n: clears its state and the option table,
  * checks the interface, and starts the timer task. */
 s32 DHCP_init(s16 n) {
-    DhcpIfAddr cfg;
     s16 i;
-    u32 j;
-    s32 r;
-    DhcpOption* o;
 
     if (dhcp_ifnum >= 0) {
         return -1;
@@ -992,16 +1021,8 @@ s32 DHCP_init(s16 n) {
         dhcp_addpara_list[i] = 0;
     }
     dhcp_if_up = set_if_state(0);
-    j = 0;
     dhcp_nh = -1;
-    o = dhcp_inf_tbl;
-    do {
-        o->mSet = 0;
-        AT_memset(o->mData, 0, o->mSize);
-        j++;
-        o++;
-    } while (j < 12);
-    r = 0;
+    DhcpClearInf();
     dhcp_pIpAddr = 0;
     dhcp_pNetMask = 0;
     dhcp_pBcAddr = 0;
@@ -1011,9 +1032,6 @@ s32 DHCP_init(s16 n) {
     dhcp_reqLeaseTime = 0;
     AT_memset(dhcp_hostname, 0, 0x100);
     dhcp_msTimer = 0;
-    cfg.mFamily = 4;
-    cfg.mAddr = 0;
-    cfg.mMask = 0;
     dhcp_lastTime = 0;
     dhcp_leaseTime = 0;
     dhcp_t1Time = 0;
@@ -1025,16 +1043,7 @@ s32 DHCP_init(s16 n) {
     dhcp_timeout = 0;
     dhcp_errno = 0;
     dhcp_ifnum = n;
-    cfg.mGateway = 0;
-    if (if_config(n, &cfg) < 0) {
-        r = -1;
-    } else if (if_get(n, &cfg, 0x1C, dhcp_mac_addr) < 0) {
-        if_down(n, 4);
-        r = -1;
-    } else {
-        if_down(n, 4);
-    }
-    if (r != 0) {
+    if (DhcpGetMac(dhcp_ifnum) != 0) {
         dhcp_errno = 3;
         dhcp_ifnum = -1;
         return -1;
@@ -1161,24 +1170,22 @@ s16 len;
 const void* data;
 {
     DhcpOption* o;
-    s16* kind;
     u8* end;
     s32 i;
     s32 r;
 
     o = dhcp_inf_tbl;
     r = -1;
-    for (i = 0; i < 12; i++, o++) {
+    for (i = 0; i < 12; o++, i++) {
         if (id == o->mId) {
-            kind = &dhcp_inf_tbl[i].mKind;
             r = 0;
-            switch (*kind) {
+            switch (dhcp_inf_tbl[i].mKind) {
             case 0:
             case 1:
                 if (data != 0) {
                     dhcp_inf_tbl[i].mSet = 1;
                     AT_memcpy(dhcp_inf_tbl[i].mData, data, dhcp_inf_tbl[i].mSize);
-                    if (*kind == 0) {
+                    if (dhcp_inf_tbl[i].mKind == 0) {
                         end = dhcp_inf_tbl[i].mData;
                         if (len < dhcp_inf_tbl[i].mSize) {
                             end += len;
