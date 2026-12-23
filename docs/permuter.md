@@ -307,8 +307,16 @@ reads them first, so no order of plain locals matches both. **Solved in SCreatur
 
 It made AddExpInfo, AgilityDelay, SwapPlaces and StopSpell exact in both modules, and then
 SSubPlayer's SendSubPlayerInfo and KeepUp. An s8 value sent with no `extsb` (m162) is read as
-`*(s8*)&c->m162`; `*(const s8*)` still extends. SCitizen, SAbioBox, SAbio and SPlayer have the
-same split.
+`*(s8*)&c->m162`; `*(const s8*)` still extends. SCitizen, SAbioBox, SAbio, SMonster, SThoughtBeing
+and SPlayer had the same split, and the method solved it in all of them (2026-12-22). Details that
+mattered: the kind getter returns `const u16&` or int (a u16 by value costs registers in the
+server); a sender sometimes needs one more inline level for its stack slots; and the
+`optimization_level 1` pragmas on the old plain-local versions were false fits.
+
+**Iterator index type** (SPlayer, 22 copies): if the original re-reads a ring or chain iterator's
+index for `At(int)`'s check but keeps the count, the index member is `s32`, not `int`. That
+replaced several `opt_propagation off` pragmas. For a `SCreatureList` walk that zeroes the index
+and copies it (`li`, then `mr`), use a small iterator struct with an `int` index instead.
 
 ## Gotchas
 
