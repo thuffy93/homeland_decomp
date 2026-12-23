@@ -25,12 +25,6 @@
 // numbered before the second's; MWCC expands both copies level by level, so
 // they alternate. All stmt/return-expression mixes of the chain (512), member
 // functions, inline_bottom_up and inline_depth do not change that.
-// Header changes that make three more exact, measured with no drops:
-// - fn_2_B5118: bool, with every V64, SMonster::Fights and CMonster::IsBoundBy
-//   bool too (fn_2_B5118 alone as bool lowers V64 and Fights).
-// - MakeAttack: CCreature::GetAttack returning s16, with the locals that take
-//   it in BlowPunch, GolemPunch and the StatusMy page as int.
-// - PlayerCallBBE94: its cause a u8 parameter (renames the symbol, ...PlayerUc).
 // SortByKind (99.6): only the two loaded creatures' registers are swapped;
 // locals, getters and comparison inlines do not change it.
 // TellPlayer (server 99.6): n and m swap registers; n as a u32 raises server
@@ -157,7 +151,7 @@ void HostBD28(void* p, u16 a);
 u8 WorldQuery1();
 u8 WorldQuery2();
 SItem* PlayerEquipped(SAccountPlayer* player, int slot);
-void PlayerCallBBFA0(SAccountPlayer* player, int a);
+void PlayerCallBBFA0(SAccountPlayer* player, u8 a);
 SCreature* ResolveFirst(SCreature* c);
 u8 FieldBlocked(CameraField* field, Vec3* at, s16* cells, int flags, f32 radius);
 extern int lbl_804D6DA4; // offline flag, an int (system_save.cpp)
@@ -1140,7 +1134,7 @@ bool SPlayer::V10C() const {
     return V114() != 8;
 }
 
-extern "C" u8 fn_2_B5118(const SCreature* player, const SCreature* monster);
+extern "C" bool fn_2_B5118(const SCreature* player, const SCreature* monster);
 
 // Whether it can bind the monster.
 bool SPlayer::V110(const SCreature* other) const {
@@ -1201,7 +1195,7 @@ SCreatureList SPlayer::GetWatchers(int flags) const {
     return list;
 }
 
-extern "C" u8 fn_2_B5118(const SCreature* player, const SCreature* monster) {
+extern "C" bool fn_2_B5118(const SCreature* player, const SCreature* monster) {
     const SPlayer* p = (const SPlayer*)player;
     BindEntry key = {0, 1};
     key.mId = monster->mId;
@@ -3531,7 +3525,7 @@ void SPlayer::WarnLowHp(s16 time) {
     }
 }
 
-void PlayerCallBBE94(SAccountPlayer* player, int a);
+void PlayerCallBBE94(SAccountPlayer* player, u8 a);
 
 void SPlayer::ResetLowHp() {
     gLukiWarned = 0;
@@ -3563,12 +3557,12 @@ static inline void SendTransform(u16 id, s8 on, s16 hp) {
     }
 }
 
-void PlayerCallBBE94(SAccountPlayer* player, int cause) {
+void PlayerCallBBE94(SAccountPlayer* player, u8 cause) {
     if (!((SPlayer*)player)->IsLukiKind()) {
         HANG();
     }
     if (WorldQuery2()) {
-        if ((u8)cause > gLukiCause) {
+        if (cause > gLukiCause) {
             gLukiCause = cause;
         }
     } else {
@@ -3587,11 +3581,11 @@ static inline s16 Min16(s16 a, s16 b) {
     return a < b ? a : b;
 }
 
-void PlayerCallBBFA0(SAccountPlayer* player, int cause) {
+void PlayerCallBBFA0(SAccountPlayer* player, u8 cause) {
     if (!((SPlayer*)player)->IsLukiKind()) {
         HANG();
     }
-    if (WorldQuery2() && (u8)cause >= gLukiCause) {
+    if (WorldQuery2() && cause >= gLukiCause) {
         fn_2_102250(0);
         player->unk2 = 0x11;
         player->Base()->ApplyStats();
@@ -4331,7 +4325,7 @@ CreatureWeapon* SPlayer::GetWeapon() {
     return (CreatureWeapon*)m4D8;
 }
 
-u8 SPlayer::V64(Creature* target_) {
+bool SPlayer::V64(Creature* target_) {
     SCreature* target = (SCreature*)target_;
     return fn_2_B5118(this, target);
 }

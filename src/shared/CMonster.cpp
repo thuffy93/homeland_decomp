@@ -22,7 +22,7 @@ void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
 }
 extern const char* gMsgMonsterEscaped; // shown when it escapes
 // The players' binding of a monster (CPlayer.cpp). Placeholder names.
-u8 BindsMonster(const CPlayer* player, const CMonster* monster);
+bool BindsMonster(const CPlayer* player, const CMonster* monster);
 u8 PreBindsMonster(const CPlayer* player, const CMonster* monster);
 void UpdatePreBind(CPlayer* player, CMonster* monster);
 void UpdateBind(CPlayer* player, CMonster* monster);
@@ -264,7 +264,7 @@ u8 CMonster::CanGuard() const {
     return 0;
 }
 
-u8 CMonster::IsBoundBy(CCreature* other) {
+bool CMonster::IsBoundBy(CCreature* other) {
     if (other->mType & 0x10) {
         return BindsMonster((CPlayer*)other, this);
     }

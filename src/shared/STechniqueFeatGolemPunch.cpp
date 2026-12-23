@@ -15,7 +15,7 @@ PhenomenonDamage* STechniqueFeatGolemPunch::MakeAttack(SCreature* owner, s16* mo
     PhenomenonDamage* phenomenon;
     *motion = VariantA(0x37, owner->unk2);
     *time = VariantB(0x37, owner->unk2);
-    s16 attack = owner->Base()->GetAttack(1);
+    int attack = owner->Base()->GetAttack(1);
     switch (mId) {
     case 0x69: {
         phenomenon = new PhenomenonDamageNormal(1, attack, *time);

@@ -79,7 +79,7 @@ CCreature* fn_8001983C(void* objects, u16 id);
 u8 SameTeam(SCreature* a, SCreature* b);
 f32 CreatureSpeed(SCreature* c);
 IdPair* QueuedPairFor(SActionQueue* queue, u16 id); // the pair queued for a creature
-u8 fn_2_B5118(const SCreature* player, const SCreature* monster);  // the player fights it (SPlayer.cpp)
+bool fn_2_B5118(const SCreature* player, const SCreature* monster);  // the player fights it (SPlayer.cpp)
 void fn_2_B53A8(SCreature* player, SCreature* monster, int cause, int b); // the player stops fighting it
 u8 AddPlayerPreBinder(SCreature* player, SCreature* monster);  // the player may fight it
 void fn_2_B7EDC(SCreature* player, SCreature* monster, int cause); // the player leaves it
@@ -591,7 +591,7 @@ u8 SMonster::CanGuard() const {
     return 0;
 }
 
-u8 SMonster::Fights(const SCreature* player) const {
+bool SMonster::Fights(const SCreature* player) const {
     if (player->mType & 0x10) {
         return fn_2_B5118(player, this);
     }
@@ -1104,7 +1104,7 @@ void SMonster::VF8() {
     TickGround();
 }
 
-u8 SMonster::V64(Creature* other_) {
+bool SMonster::V64(Creature* other_) {
     SCreature* other = (SCreature*)other_;
     return Fights(other);
 }

@@ -1440,7 +1440,7 @@ public:
     virtual int GetEvadeBonus();
     virtual int V30();
     virtual int V34();
-    virtual u8 V64(Creature* other);
+    virtual bool V64(Creature* other);
     virtual u8 CanGuard() const; // a player is fighting it (placeholder name)
     virtual u8 V70() const;      // a player is near it in battle (placeholder)
     virtual void V90(int noWarp);
@@ -1486,7 +1486,7 @@ public:
     void MissSwing(SCreature* target);
     void NopC7B58();
     void NopC7B5C();
-    u8 Fights(const SCreature* player) const; // the player fights it
+    bool Fights(const SCreature* player) const; // the player fights it
 
     // A 2-bit mark per player (MonsterList480.cpp; units that define
     // MonsterList480 first may define SMONSTER_MARKS to see it as one).
@@ -1601,7 +1601,7 @@ public:
     virtual struct SEquipSlots* GetEquipSlots();
     virtual const int* GetCharge() const;
     virtual CreatureWeapon* GetWeapon();
-    virtual u8 V64(Creature* target);
+    virtual bool V64(Creature* target);
     virtual u8 V80();
     // Its own virtuals (slots 0x154-0x178; SCreature's end at 0x150).
     virtual void V154(u8* out); // slot 0x154: 4 bytes of the look (placeholder)

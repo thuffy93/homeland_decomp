@@ -95,7 +95,7 @@ void STechniqueFeatBlowPunch::Execute(SCreature* owner, s16* time) {
 Phenomenon* STechniqueFeatBlowPunch::MakeAttack(SCreature* owner, s16* motion, s16* time) {
     *motion = VariantA(0x3B, owner->unk2);
     *time = VariantB(0x3B, owner->unk2);
-    s16 attack = owner->Base()->GetAttack(1);
+    int attack = owner->Base()->GetAttack(1);
     PhenomenonStrokeBlow* phenomenon = new PhenomenonStrokeBlow(attack, *time, 20.0f);
     phenomenon->mCritical = CriticalChance(owner->Base());
     return phenomenon;

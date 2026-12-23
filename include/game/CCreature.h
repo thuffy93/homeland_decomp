@@ -665,7 +665,7 @@ public:
     virtual u8 V58(void* area, const Vec2* to);          // whether it can stand at to
     virtual bool V5C();                                  // whether it can act (server: below SCreature)
     virtual bool V60();                                  // whether it can be acted on
-    virtual u8 V64(Creature* other) { return 0; }        // slot 0x64: an ally (client IsAlly)
+    virtual bool V64(Creature* other) { return 0; }        // slot 0x64: an ally (client IsAlly)
     virtual u8 V68(int condition);                       // whether it has the condition
     CREATURE_SLOT(u8 CanGuard() const, { return 0; })          // slot 0x6C
     CREATURE_SLOT(u8 V70() const, { return 0; })
@@ -732,7 +732,7 @@ public:
     u8 GetBaseForce() const;       // fn_3_85930
     u8 GetBaseAgility() const;     // fn_3_859E0
     u8 GetBaseMind() const;        // fn_3_85A60
-    int GetAttack(int hand); // fn_3_85AE0
+    s16 GetAttack(int hand); // fn_3_85AE0
     int GetDefense();        // fn_3_85D18
     void ShowFieldReflect(int kind, s16 frame); // fn_3_20380 (placeholder)
     void EndFieldReflect();                     // fn_3_24938 (placeholder)

@@ -353,7 +353,7 @@ static inline int LevelOf(CCreature* c) {
 }
 
 // The attack: the force, raised by a charge the creature has the power for.
-int CCreature::GetAttack(int hand) {
+s16 CCreature::GetAttack(int hand) {
     s16 attack = (u8)GetForce();
     if (hand == 0 && fn_3_87650(this) && m20 > 0) {
         int skill = m20;

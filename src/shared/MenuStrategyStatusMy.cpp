@@ -759,7 +759,7 @@ extern "C" void StatusMyDrawStatsPage(const MenuStrategyStatusMy* s, const MenuP
     PrintfFontText(pos.x + 10, pos.y + 0x78, 0, "    Mind:");
     strcpy(text, "  Attack:");
     PrintfFontText(pos.x + 0xA0, pos.y + 0x50, 0, text);
-    s16 before = s->mPlayer->GetAttack(1);
+    int before = s->mPlayer->GetAttack(1);
     base->SetCompareColor((s16)s->mPlayer->GetAttack(0), before);
     FormatNumberRight((s16)s->mPlayer->GetAttack(0), text, 3);
     PrintfFontText(pos.x + 0xA0 + TextPixelWidth("  Attack:"), pos.y + 0x50, 0, text);

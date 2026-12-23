@@ -67,14 +67,14 @@ public:
     void StartBind(CCreature* binder); // (the binder is unused)
     void EndBind(CCreature* binder); // (the binder is unused)
     virtual u8 CanGuard() const;
-    u8 IsBoundBy(CCreature* other);
+    bool IsBoundBy(CCreature* other);
     virtual int VD0() const;
     virtual void VDC();
     virtual BinderList VA4(int flags) const;
     virtual void VA8();
     virtual void VB0(const Vec2* to);
     virtual u8 V70() const;
-    virtual u8 V64(Creature* other) { return IsBoundBy((CCreature*)other); } // IsAlly
+    virtual bool V64(Creature* other) { return IsBoundBy((CCreature*)other); } // IsAlly
 
     /* 0x3B8 */ ActionStateCMonsterHandler mStates;
     /* 0x3CC */ u8 m3CC;

@@ -314,10 +314,10 @@ void UpdatePreBind(CPlayer* player, CMonster* monster) {
     }
 }
 
-u8 CPlayer::V64(Creature* other_) {
+bool CPlayer::V64(Creature* other_) {
     CCreature* other = (CCreature*)other_;
     if (other->mType & 0x20) {
-        return ((u8 (*)(const CPlayer*, const CMonster*))BindsMonster)(this, (CMonster*)other); // (read as a u8)
+        return BindsMonster(this, (CMonster*)other);
     }
     return 0;
 }

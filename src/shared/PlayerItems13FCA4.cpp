@@ -10,8 +10,8 @@ void* CurrentWorld13C();
 SAccountPlayer* WorldAccountPlayer(void* world);             // alone 0xC4B74
 int PlayerSetName(SAccountPlayer* player, const char* name); // alone 0xC47BC
 SItem* PlayerEquipped(SAccountPlayer* player, int slot);     // alone 0xAAD48
-int PlayerCallBBE94(SAccountPlayer* player, int a);
-int PlayerCallBBFA0(SAccountPlayer* player, int a);
+int PlayerCallBBE94(SAccountPlayer* player, u8 a);
+int PlayerCallBBFA0(SAccountPlayer* player, u8 a);
 int PlayerCallC4ADC(SAccountPlayer* player, int a);
 int ItemSubtype(int item);
 SItem* MakeItem(int item);                     // alone 0x10FAC8
