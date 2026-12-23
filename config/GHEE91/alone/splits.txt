@@ -3972,14 +3972,14 @@ alone/unk_107200.cpp:
 	.text       start:0x00107200 end:0x00107AB4
 	.ctors      start:0x00000908 end:0x0000090C
 	.rodata     start:0x0005C530 end:0x0005C538
-	.data       start:0x0002B6C0 end:0x0002B740
+	.data       start:0x0002B6C0 end:0x0002B7E0
 	.bss        start:0x00057D78 end:0x00057DE8
 
 alone/SerLoader_3.cpp:
 	.text       start:0x00107AB4 end:0x001088DC
 	.ctors      start:0x0000090C end:0x00000910
 	.rodata     start:0x0005C538 end:0x0005C540
-	.data       start:0x0002B740 end:0x0002B7F8
+	.data       start:0x0002B7E0 end:0x0002B7F8
 	.bss        start:0x00057DE8 end:0x00057E40
 
 alone/unk_1088DC.cpp:
