@@ -555,9 +555,6 @@ void AT_DNS_TimerUdpSend(DnsQuery* q);
 AveAddr* AT_DNS_SelectNameServer(DnsQuery* q);
 
 
-/* Retries: each query whose timer ran out is asked again, of the next
- * server, or fails when all were tried. A query for any family that had an
- * answer for one asks once more for the other (type 1, then 0x1C). */
 /* Retries a query for both families: asks server s for the A records, then
  * leaves the message as the AAAA one. */
 static inline void DnsSendBoth(DnsQuery* q) {
@@ -581,6 +578,9 @@ static inline void DnsSendBoth(DnsQuery* q) {
     q->mTried++;
 }
 
+/* Retries: each query whose timer ran out is asked again, of the next
+ * server, or fails when all were tried. A query for any family that had an
+ * answer for one asks once more for the other (type 1, then 0x1C). */
 void AT_DNS_TimerControlBlock(void) {
     s32 unused0[2]; /* sizes the original frame */
     s16 i;
