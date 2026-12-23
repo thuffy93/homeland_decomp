@@ -152,7 +152,7 @@ static inline u8 SaveOk(u8 report) {
 class MIRingGameConfig : public MenuItemRing {
 public:
     virtual const char* GetLabel(void* user) { return lbl_804D96C4; }
-    virtual int Run(void* user, Menu* menu) {
+    virtual int Run(void* user, Menu* menu) const {
         fn_2_1BF14(menu->mStack);
         return 0;
     }
@@ -161,7 +161,7 @@ public:
 class MIRingGameLog : public MenuItemRing {
 public:
     virtual const char* GetLabel(void* user) { return lbl_804D96C0; }
-    virtual int Run(void* user, Menu* menu) {
+    virtual int Run(void* user, Menu* menu) const {
         int n = gSysMsgSheet.mHead;
         if (n == 0) {
             fn_8000C728(lbl_804D6FB8, lbl_804D96A4, 0);
@@ -211,7 +211,7 @@ public:
         }
         return ((int (*)(CControllablePlayer*))CanSaveHere)((CControllablePlayer*)user); // (read as an int)
     }
-    virtual int Run(void* user, Menu* menu) {
+    virtual int Run(void* user, Menu* menu) const {
         if (mRetreat) {
             return fn_2_54894(user, menu, 0);
         }
@@ -239,7 +239,7 @@ public:
         }
         return ((int (*)(CControllablePlayer*))CanSaveHere)((CControllablePlayer*)user); // (read as an int)
     }
-    virtual int Run(void* user, Menu* menu) {
+    virtual int Run(void* user, Menu* menu) const {
         if (mRetreat) {
             return fn_2_54894(user, menu, 0);
         }
@@ -262,7 +262,7 @@ class MIRingGameSave : public MenuItemRing {
 public:
     virtual const char* GetLabel(void* user) { return lbl_804D96AC; }
     virtual int IsEnabled(void* user) { return ((int (*)(CControllablePlayer*))CanSaveHere)((CControllablePlayer*)user); }
-    virtual int Run(void* user, Menu* menu) {
+    virtual int Run(void* user, Menu* menu) const {
         if (SaveOk(1)) {
             u8 two = TwoPlayers();
             MenuRingYesNo* m = new MenuRingYesNo(Point(0x140, 0xF0), user, MenuStackOf(menu), fn_2_80D98, 1, 1, Point(0, 0),

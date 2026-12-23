@@ -167,7 +167,7 @@ public:
     virtual const char* GetLabel(void* user) = 0;
     virtual void Update(void* user, Menu* menu) {}
     virtual int IsEnabled(void* user) { return 1; }
-    virtual int Run(void* user, Menu* menu) = 0;
+    virtual int Run(void* user, Menu* menu) const = 0;
     virtual const char* GetHelp(void* user) { return 0; }
 };
 class CControllablePlayer::BmiRingAttack : public MenuItemRing {
@@ -175,7 +175,7 @@ public:
     BmiRingAttack();
     virtual const char* GetLabel(void* user);
     virtual int IsEnabled(void* user);
-    virtual int Run(void* user, Menu* menu);
+    virtual int Run(void* user, Menu* menu) const;
     virtual const char* GetHelp(void* user);
 };
 class CControllablePlayer::BmiRingDefense : public MenuItemRing {
@@ -183,14 +183,14 @@ public:
     BmiRingDefense();
     virtual const char* GetLabel(void* user);
     virtual int IsEnabled(void* user);
-    virtual int Run(void* user, Menu* menu);
+    virtual int Run(void* user, Menu* menu) const;
 };
 class CControllablePlayer::BmiRingEscape : public MenuItemRing {
 public:
     BmiRingEscape();
     virtual const char* GetLabel(void* user);
     virtual int IsEnabled(void* user);
-    virtual int Run(void* user, Menu* menu);
+    virtual int Run(void* user, Menu* menu) const;
 };
 extern "C" {
 extern const char* const lbl_3_rodata_26E34; // "attack" (placeholder)
@@ -1187,7 +1187,7 @@ int CControllablePlayer::BmiRingAttack::IsEnabled(void* user) {
     return usable;
 }
 
-int CControllablePlayer::BmiRingAttack::Run(void* user, Menu* menu) {
+int CControllablePlayer::BmiRingAttack::Run(void* user, Menu* menu) const {
     CControllablePlayer* player = (CControllablePlayer*)user;
     MenuCallback callback = {(int (*)(void*))AttackMenuChoseBinder, 0};
     void* m = fn_80013694(0x2C);
@@ -1258,7 +1258,7 @@ int CControllablePlayer::BmiRingDefense::IsEnabled(void* user) {
     return enabled;
 }
 
-int CControllablePlayer::BmiRingDefense::Run(void* user, Menu* menu) {
+int CControllablePlayer::BmiRingDefense::Run(void* user, Menu* menu) const {
     StruggleBind((CControllablePlayer*)user);
     return 1;
 }
@@ -1291,7 +1291,7 @@ int CControllablePlayer::BmiRingEscape::IsEnabled(void* user) {
     return usable;
 }
 
-int CControllablePlayer::BmiRingEscape::Run(void* user, Menu* menu) {
+int CControllablePlayer::BmiRingEscape::Run(void* user, Menu* menu) const {
     u16 id;
     CControllablePlayer* player = (CControllablePlayer*)user;
     if (((u8*)&player->mCondition)[2] == 3) {

@@ -228,7 +228,7 @@ static void OnDownFaded(int a, int b, void* data);
 #define sDungeonMap lbl_4_bss_5A158
 static inline int& DungeonMap() { return sDungeonMap[0]; }
 
-int GodCmiRingDown::Run(void* user, Menu* menu) {
+int GodCmiRingDown::Run(void* user, Menu* menu) const {
     GodState* screen = (GodState*)user;
     GodPick* pick = *(GodPick**)((u8*)user + 0x18);
     if (pick == 0) {
@@ -307,7 +307,7 @@ int GodCmiRingUp::IsEnabled(void* user) {
     return Screen(user)->GetId() != 1 ? 1 : 0;
 }
 
-int GodCmiRingUp::Run(void* user, Menu* menu) {
+int GodCmiRingUp::Run(void* user, Menu* menu) const {
     Screen(user)->Cancel();
     fn_80029A78(0x217, 100, 0x40, 0, 0, 0);
     return 1;
@@ -316,7 +316,7 @@ int GodCmiRingUp::Run(void* user, Menu* menu) {
 GodCmiRingChargeSheet::GodCmiRingChargeSheet() : MenuItemRing(0x40) {
 }
 
-int GodCmiRingChargeSheet::Run(void* user, Menu* menu) {
+int GodCmiRingChargeSheet::Run(void* user, Menu* menu) const {
     int n = gSysMsgSheet.mCount;
     if (n == 0) {
         GodShowMessage(gActingList.mState, LabelD96A4());
@@ -343,7 +343,7 @@ int GodCmiRingGodTechnique::IsEnabled(void* user) {
 static int OnSpiralChosen(void* user, Menu* menu);
 
 // Opens the god technique spiral at the one used last.
-int GodCmiRingGodTechnique::Run(void* user, Menu* menu) {
+int GodCmiRingGodTechnique::Run(void* user, Menu* menu) const {
     static GtmiSpiral sItems[0x17];
     static GtmiSpiral* sPtrs[0x17];
     static SpiralDesc sDesc = {0, sPtrs, OnSpiralChosen};
@@ -386,7 +386,7 @@ static void OnTalkChange();
 static inline u8 Port() { return lbl_4_rodata_29E70[0]; }
 static void OnTalkDone(int result);
 
-int GodCmiRingTalk::Run(void* user, Menu* menu) {
+int GodCmiRingTalk::Run(void* user, Menu* menu) const {
     fn_8001BCF4(0x2A, Port(), OnTalkChange, OnTalkDone, 0, 0, -1, 3);
     sTalkText = new FrameText(0x44, 0x64, 0x15, 2);
     return 1;
@@ -437,7 +437,7 @@ void ShowChase(u8 send, SPlayer* to); // unk_09E528
 GodCmiRingChase::GodCmiRingChase() : MenuItemRing(0x20) {
 }
 
-int GodCmiRingChase::Run(void* user, Menu* menu) {
+int GodCmiRingChase::Run(void* user, Menu* menu) const {
     ShowChase(0, 0);
     return 0;
 }

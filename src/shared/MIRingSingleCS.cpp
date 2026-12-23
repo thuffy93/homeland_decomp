@@ -1,11 +1,7 @@
 // The player's command ring items: ring commands sent to the host, and
 // the hand connect, disconnect and turn items. CMyPlayer_2.cpp builds the
 // instances. The unit's name is a placeholder (its first class).
-// NONMATCHING: MIRingSingleCS::Run (client, 80.8%): the original loads mCommand
-// above the register saves, as for a const `this`. It is exact as a const
-// method, but Run is virtual, so that means `Run(...) const` in MenuItemRing
-// and every ring item (a header and symbol change). A const local pointer to
-// `this`, a const mCommand, an s8 mCommand and an inline sender don't do it.
+// NONMATCHING: every function is exact.
 // The unit can't link as it is: its .data is in another order, and flipping
 // the alone copy fails alone.rel's SHA-1. It is probably not a source file but
 // the tail of CMyPlayer_2.cpp, which it follows directly in both modules: with
@@ -27,7 +23,7 @@ const char* MIRingSingleCS::GetLabel(void* user) {
     return mLabel;
 }
 
-int MIRingSingleCS::Run(void* user, Menu* menu) {
+int MIRingSingleCS::Run(void* user, Menu* menu) const {
     s8 command = mCommand;
     u16 id = ((CCreature*)user)->mId;
     if (NetMsgBegin(0x15C)) {
@@ -53,7 +49,7 @@ int MIRingCHTurn::IsEnabled(void* user) {
     return enabled;
 }
 
-int MIRingCHTurn::Run(void* user, Menu* menu) {
+int MIRingCHTurn::Run(void* user, Menu* menu) const {
     u16 id = ((CCreature*)user)->mId;
     if (NetMsgBegin(0x151)) {
         NetMsgWriteU16(id);
@@ -75,7 +71,7 @@ int MIRingCHDisconnect::IsEnabled(void* user) {
     return enabled;
 }
 
-int MIRingCHDisconnect::Run(void* user, Menu* menu) {
+int MIRingCHDisconnect::Run(void* user, Menu* menu) const {
     u16 id = ((CCreature*)user)->mId;
     if (NetMsgBegin(0x150)) {
         NetMsgWriteU16(id);
@@ -98,7 +94,7 @@ int MIRingCHConnect::IsEnabled(void* user) {
 }
 
 // Asks the creature pointed at to hold hands, and waits for the host.
-int MIRingCHConnect::Run(void* user, Menu* menu) {
+int MIRingCHConnect::Run(void* user, Menu* menu) const {
     u16 id;
     CControllablePlayer* p = (CControllablePlayer*)user;
     u16 target = 0xFFFF;

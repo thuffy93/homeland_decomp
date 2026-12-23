@@ -67,7 +67,7 @@ public:
         }
         return ok;
     }
-    virtual int Run(void* user, Menu* menu) {
+    virtual int Run(void* user, Menu* menu) const {
         CMyPlayer* p = (CMyPlayer*)user;
         CItem* item = PickedItem(p);
         RingUse use = GetUse(p);

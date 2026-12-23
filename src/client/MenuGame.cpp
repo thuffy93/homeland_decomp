@@ -50,7 +50,7 @@ struct Point : public MenuPoint {
 class MIRingGameConfig : public MenuItemRing {
 public:
     virtual const char* GetLabel(void* user) { return lbl_804D96C4; }
-    virtual int Run(void* user, Menu* menu) {
+    virtual int Run(void* user, Menu* menu) const {
         fn_3_72470(menu->mStack);
         return 0;
     }
@@ -59,7 +59,7 @@ public:
 class MIRingGameLog : public MenuItemRing {
 public:
     virtual const char* GetLabel(void* user) { return lbl_804D96C0; }
-    virtual int Run(void* user, Menu* menu) {
+    virtual int Run(void* user, Menu* menu) const {
         int n = gSysMsgSheet.mHead;
         if (n == 0) {
             fn_8000C728(lbl_804D6FB8, lbl_804D96A4, 0);
@@ -115,7 +115,7 @@ public:
         }
         return 1;
     }
-    virtual int Run(void* user, Menu* menu) {
+    virtual int Run(void* user, Menu* menu) const {
         if (mRetreat) {
             return fn_3_39544(user, menu, 0);
         } else {

@@ -81,7 +81,7 @@ public:
     AmiRingStatus();
     virtual const char* GetLabel(void* user);
     virtual int IsEnabled(void* user);
-    virtual int Run(void* user, Menu* menu);
+    virtual int Run(void* user, Menu* menu) const;
     bool CanShow(void* user);
 };
 
@@ -104,7 +104,7 @@ int AmiRingStatus::IsEnabled(void* user) {
     return 1;
 }
 
-int AmiRingStatus::Run(void* user, Menu* menu) {
+int AmiRingStatus::Run(void* user, Menu* menu) const {
     P(user)->V11C();
     return 0;
 }
@@ -119,7 +119,7 @@ public:
     AmiRingTechnique();
     virtual const char* GetLabel(void* user);
     virtual int IsEnabled(void* user);
-    virtual int Run(void* user, Menu* menu);
+    virtual int Run(void* user, Menu* menu) const;
 };
 
 AmiRingTechnique::AmiRingTechnique() : MenuItemRing(0xF00000) {}
@@ -141,7 +141,7 @@ int AmiRingTechnique::IsEnabled(void* user) {
     return 1;
 }
 
-int AmiRingTechnique::Run(void* user, Menu* menu) {
+int AmiRingTechnique::Run(void* user, Menu* menu) const {
     P(user)->V120();
     return 0;
 }
@@ -151,7 +151,7 @@ public:
     AmiRingItemInventory();
     virtual const char* GetLabel(void* user);
     virtual int IsEnabled(void* user);
-    virtual int Run(void* user, Menu* menu);
+    virtual int Run(void* user, Menu* menu) const;
 };
 
 AmiRingItemInventory::AmiRingItemInventory() : MenuItemRing(0) {}
@@ -169,7 +169,7 @@ int AmiRingItemInventory::IsEnabled(void* user) {
     return ok;
 }
 
-int AmiRingItemInventory::Run(void* user, Menu* menu) {
+int AmiRingItemInventory::Run(void* user, Menu* menu) const {
     OpenBackpack(user);
     return 0;
 }
@@ -179,7 +179,7 @@ public:
     AmiRingConnectHands();
     virtual const char* GetLabel(void* user);
     virtual int IsEnabled(void* user);
-    virtual int Run(void* user, Menu* menu);
+    virtual int Run(void* user, Menu* menu) const;
 };
 
 AmiRingConnectHands::AmiRingConnectHands() : MenuItemRing(0x20) {}
@@ -192,7 +192,7 @@ int AmiRingConnectHands::IsEnabled(void* user) {
     return CanAct(user);
 }
 
-int AmiRingConnectHands::Run(void* user, Menu* menu) {
+int AmiRingConnectHands::Run(void* user, Menu* menu) const {
     fn_3_2E050(user);
     return 0;
 }
@@ -202,7 +202,7 @@ public:
     AmiRingChat();
     virtual const char* GetLabel(void* user);
     virtual int IsEnabled(void* user);
-    virtual int Run(void* user, Menu* menu);
+    virtual int Run(void* user, Menu* menu) const;
 };
 
 AmiRingChat::AmiRingChat() : MenuItemRing(0xF) {}
@@ -215,7 +215,7 @@ int AmiRingChat::IsEnabled(void* user) {
     return P(user)->CanStartTalk();
 }
 
-int AmiRingChat::Run(void* user, Menu* menu) {
+int AmiRingChat::Run(void* user, Menu* menu) const {
     P(user)->StartTalk();
     return 0;
 }
@@ -225,7 +225,7 @@ public:
     AmiRingAsk();
     virtual const char* GetLabel(void* user);
     virtual int IsEnabled(void* user);
-    virtual int Run(void* user, Menu* menu);
+    virtual int Run(void* user, Menu* menu) const;
 };
 
 AmiRingAsk::AmiRingAsk() : MenuItemRing(0) {}
@@ -273,7 +273,7 @@ static inline void WaitMessage(CControllablePlayer* p) {
     ChangeState(p, new (p) StateCCPWaitMessage);
 }
 
-int AmiRingAsk::Run(void* user, Menu* menu) {
+int AmiRingAsk::Run(void* user, Menu* menu) const {
     CControllablePlayer* p = P(user);
     CCreature* t = HudOf(p)->Target();
     if (t) {
@@ -329,7 +329,7 @@ public:
     AmiRingRetreat();
     virtual const char* GetLabel(void* user);
     virtual int IsEnabled(void* user);
-    virtual int Run(void* user, Menu* menu);
+    virtual int Run(void* user, Menu* menu) const;
 };
 
 AmiRingRetreat::AmiRingRetreat() : MenuItemRing(0) {}
@@ -345,7 +345,7 @@ int AmiRingRetreat::IsEnabled(void* user) {
     return CanGoHome();
 }
 
-int AmiRingRetreat::Run(void* user, Menu* menu) {
+int AmiRingRetreat::Run(void* user, Menu* menu) const {
     return fn_3_39544(user, menu, 1);
 }
 
@@ -403,7 +403,7 @@ public:
     AmiRingSingleCS();
     virtual const char* GetLabel(void* user);
     virtual int IsEnabled(void* user);
-    virtual int Run(void* user, Menu* menu);
+    virtual int Run(void* user, Menu* menu) const;
 };
 
 AmiRingSingleCS::AmiRingSingleCS() : MenuItemRing(0) {}
@@ -416,7 +416,7 @@ int AmiRingSingleCS::IsEnabled(void* user) {
     return CanAct(user);
 }
 
-int AmiRingSingleCS::Run(void* user, Menu* menu) {
+int AmiRingSingleCS::Run(void* user, Menu* menu) const {
     fn_3_2E2E4(user);
     return 0;
 }

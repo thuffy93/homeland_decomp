@@ -111,7 +111,7 @@ public:
         }
         return 0;
     }
-    virtual int Run(void* user, Menu* menu) {
+    virtual int Run(void* user, Menu* menu) const {
         gCommentRecord = lbl_8017C690;
         char* text = gCommentRecord.mComment;
         u8 port = lbl_4_rodata_29E70.mPort;
@@ -149,7 +149,7 @@ public:
         }
         return lbl_804D96C4[0];
     }
-    virtual int Run(void* user, Menu* menu) {
+    virtual int Run(void* user, Menu* menu) const {
         if (mOn) {
             Open__11MenuGodKickFssPvPFPvPv_v(0x3C, 0x8C, user, AskKick);
             return 0;
@@ -164,7 +164,7 @@ public:
     virtual const char* GetLabel(void* user) {
         return lbl_4_rodata_262FC[0];
     }
-    virtual int Run(void* user, Menu* menu) {
+    virtual int Run(void* user, Menu* menu) const {
         GodChargeSheet* sheet = &gGodChargeSheet;
         if (sheet->mHead == 0) {
             GodShowMessage(Screen(), lbl_4_rodata_26330[0]);
@@ -180,7 +180,7 @@ public:
     virtual const char* GetLabel(void* user) {
         return lbl_804D96B4[0];
     }
-    virtual int Run(void* user, Menu* menu) {
+    virtual int Run(void* user, Menu* menu) const {
         MenuRingYesNo* m = new MenuRingYesNo(Pt(0x140, 0xF0), user, StackOf(menu), OnRestart, 1, 0, Pt(0, 0),
                                              *(const char* const*)lbl_4_rodata_262F0);
         PlaceRingCaption(m->mFrame);
@@ -193,7 +193,7 @@ public:
     virtual const char* GetLabel(void* user) {
         return lbl_804D96B8[0];
     }
-    virtual int Run(void* user, Menu* menu) {
+    virtual int Run(void* user, Menu* menu) const {
         MenuRingYesNo* m = new MenuRingYesNo(Pt(0x140, 0xF0), user, StackOf(menu), OnStart, 1, 0, Pt(0, 0),
                                              *(const char* const*)lbl_4_rodata_262F4);
         PlaceRingCaption(m->mFrame);
@@ -206,7 +206,7 @@ public:
     virtual const char* GetLabel(void* user) {
         return lbl_804D96B0[0];
     }
-    virtual int Run(void* user, Menu* menu) {
+    virtual int Run(void* user, Menu* menu) const {
         MenuRingYesNo* m = new MenuRingYesNo(Pt(0x140, 0xF0), user, StackOf(menu), OnExit, 1, 0, Pt(0, 0),
                                              *(const char* const*)lbl_4_rodata_262EC);
         PlaceRingCaption(m->mFrame);
@@ -222,7 +222,7 @@ public:
     virtual int IsEnabled(void* user) {
         return 1;
     }
-    virtual int Run(void* user, Menu* menu) {
+    virtual int Run(void* user, Menu* menu) const {
         MenuRingYesNo* m = new MenuRingYesNo(Pt(0x140, 0xF0), user, StackOf(menu), OnSave, 1, 1, Pt(0, 0),
                                              *(const char* const*)lbl_804D96CC);
         PlaceRingCaption(m->mFrame);

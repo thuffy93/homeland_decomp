@@ -23,7 +23,7 @@ public:
     virtual void Update(void* user, Menu* menu) {}
     virtual int IsEnabled(void* user) { return 1; }
     // Runs the item (menu is the ring menu); returns the menu code.
-    virtual int Run(void* user, Menu* menu) = 0;
+    virtual int Run(void* user, Menu* menu) const = 0;
     virtual const char* GetHelp(void* user) { return 0; }
 };
 
@@ -32,7 +32,7 @@ class MIRingSingleCS : public MenuItemRing {
 public:
     MIRingSingleCS(int command, const char* label) : mCommand(command), mLabel(label) {}
     virtual const char* GetLabel(void* user);
-    virtual int Run(void* user, Menu* menu);
+    virtual int Run(void* user, Menu* menu) const;
 
     /* 0x8 */ int mCommand;
     /* 0xC */ const char* mLabel;
@@ -44,21 +44,21 @@ public:
     MIRingCHTurn() {}
     virtual const char* GetLabel(void* user);
     virtual int IsEnabled(void* user);
-    virtual int Run(void* user, Menu* menu);
+    virtual int Run(void* user, Menu* menu) const;
 };
 class MIRingCHDisconnect : public MenuItemRing {
 public:
     MIRingCHDisconnect() {}
     virtual const char* GetLabel(void* user);
     virtual int IsEnabled(void* user);
-    virtual int Run(void* user, Menu* menu);
+    virtual int Run(void* user, Menu* menu) const;
 };
 class MIRingCHConnect : public MenuItemRing {
 public:
     MIRingCHConnect() {}
     virtual const char* GetLabel(void* user);
     virtual int IsEnabled(void* user);
-    virtual int Run(void* user, Menu* menu);
+    virtual int Run(void* user, Menu* menu) const;
 };
 
 #endif

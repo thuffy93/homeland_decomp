@@ -1337,7 +1337,7 @@ public:
     BmiRingAttack();
     virtual const char* GetLabel(void* user);
     virtual int IsEnabled(void* user);
-    virtual int Run(void* user, Menu* menu);
+    virtual int Run(void* user, Menu* menu) const;
     virtual const char* GetHelp(void* user);
 };
 class CControllablePlayer::BmiRingDefense : public MenuItemRing {
@@ -1345,14 +1345,14 @@ public:
     BmiRingDefense();
     virtual const char* GetLabel(void* user);
     virtual int IsEnabled(void* user);
-    virtual int Run(void* user, Menu* menu);
+    virtual int Run(void* user, Menu* menu) const;
 };
 class CControllablePlayer::BmiRingEscape : public MenuItemRing {
 public:
     BmiRingEscape();
     virtual const char* GetLabel(void* user);
     virtual int IsEnabled(void* user);
-    virtual int Run(void* user, Menu* menu);
+    virtual int Run(void* user, Menu* menu) const;
 };
 
 // A ring menu's layout and the menu (main.dol Menu.h).
@@ -1527,7 +1527,7 @@ public:
     virtual const char* GetLabel(void* user) = 0;
     virtual Color GetColor(void* user) { return COLOR_WHITE; }
     virtual u8 IsEnabled(void* user) const { return 1; }
-    virtual int Run(void* user, Menu* menu) = 0;
+    virtual int Run(void* user, Menu* menu) const = 0;
     virtual const char* GetHelp(void* user) { return 0; }
 };
 
@@ -1538,7 +1538,7 @@ public:
     virtual const char* GetLabel(void* user);
     virtual Color GetColor(void* user);
     virtual u8 IsEnabled(void* user) const;
-    virtual int Run(void* user, Menu* menu);
+    virtual int Run(void* user, Menu* menu) const;
     virtual const char* GetHelp(void* user);
 };
 
@@ -2794,7 +2794,7 @@ class MIRingAme : public MenuItemRing {
 public:
     MIRingAme() : mIndex(0) {}
     virtual const char* GetLabel(void* user);
-    virtual int Run(void* user, Menu* menu);
+    virtual int Run(void* user, Menu* menu) const;
 
     /* 0x08 */ char mText[0x20];
     /* 0x28 */ int mIndex;
@@ -3647,7 +3647,7 @@ const char* MIRingAme::GetLabel(void* user) {
     return mText;
 }
 
-int MIRingAme::Run(void* user, Menu* menu) {
+int MIRingAme::Run(void* user, Menu* menu) const {
     u16 id = ((CCreature*)user)->mId;
     SendShopReply(id, mIndex);
     return 1;
@@ -3702,7 +3702,7 @@ u8 TmiSpiral::IsEnabled(void* user) const {
 
 extern "C" int TechniqueMenuChose(CControllablePlayer* player, Menu* menu, u8 id); // (CControllablePlayer.cpp)
 
-int TmiSpiral::Run(void* user, Menu* menu) {
+int TmiSpiral::Run(void* user, Menu* menu) const {
     return TechniqueMenuChose((CControllablePlayer*)user, menu, m0);
 }
 

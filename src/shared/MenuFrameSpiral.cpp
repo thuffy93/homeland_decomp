@@ -73,7 +73,7 @@ public:
     virtual const char* GetLabel(void* user) = 0;
     virtual Color GetColor(void* user) = 0;
     virtual u8 IsEnabled(void* user) const = 0;
-    virtual int Run(void* user, Menu* menu) = 0;
+    virtual int Run(void* user, Menu* menu) const = 0;
     virtual const char* GetHelp(void* user) = 0;
 };
 

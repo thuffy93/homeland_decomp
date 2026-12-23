@@ -28,7 +28,7 @@ public:
     GodCmiRingDown();
     virtual const char* GetLabel(void* user) { return Label26304(); }
     virtual int IsEnabled(void* user);
-    virtual int Run(void* user, Menu* menu);
+    virtual int Run(void* user, Menu* menu) const;
 };
 
 // Up: back to the screen before.
@@ -37,7 +37,7 @@ public:
     GodCmiRingUp();
     virtual const char* GetLabel(void* user) { return Label26308(); }
     virtual int IsEnabled(void* user);
-    virtual int Run(void* user, Menu* menu);
+    virtual int Run(void* user, Menu* menu) const;
 };
 
 // The charge sheet.
@@ -45,7 +45,7 @@ class GodCmiRingChargeSheet : public MenuItemRing {
 public:
     GodCmiRingChargeSheet();
     virtual const char* GetLabel(void* user) { return LabelD96C0(); }
-    virtual int Run(void* user, Menu* menu);
+    virtual int Run(void* user, Menu* menu) const;
 };
 
 // The god techniques (a spiral of GtmiSpiral items).
@@ -54,7 +54,7 @@ public:
     GodCmiRingGodTechnique();
     virtual const char* GetLabel(void* user) { return Label26300(); }
     virtual int IsEnabled(void* user);
-    virtual int Run(void* user, Menu* menu);
+    virtual int Run(void* user, Menu* menu) const;
 };
 
 // Talk to everyone.
@@ -62,7 +62,7 @@ class GodCmiRingTalk : public MenuItemRing {
 public:
     GodCmiRingTalk();
     virtual const char* GetLabel(void* user) { return Label26310(); }
-    virtual int Run(void* user, Menu* menu);
+    virtual int Run(void* user, Menu* menu) const;
 };
 
 // Chase (follow a creature).
@@ -71,7 +71,7 @@ public:
     GodCmiRingChase();
     virtual const char* GetLabel(void* user) { return Label2630C(); }
     virtual int IsEnabled(void* user);
-    virtual int Run(void* user, Menu* menu);
+    virtual int Run(void* user, Menu* menu) const;
 };
 
 #endif
