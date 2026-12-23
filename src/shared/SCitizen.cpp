@@ -287,7 +287,8 @@ void SCitizen::UpdateCapture() {
 }
 
 // Stripped by the linker in the original; only its constant (the double 1.0)
-// is left, between UpdateCapture's constants and CitizenNearPlayer's.
+// is left, between UpdateCapture's constants and CitizenNearPlayer's. The name
+// and body are placeholders (as RunAwayUnused).
 f64 CitizenUnused(f32 x) {
     return 1.0 + x;
 }
