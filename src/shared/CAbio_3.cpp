@@ -314,7 +314,7 @@ extern "C" void PsOn_0276(CAbio* c, const u8* msg) {
             words = lbl_3_rodata_26C3C;
             break;
         default:
-            sprintf((char*)words, lbl_3_rodata_26C34);
+            sprintf(text, lbl_3_rodata_26C34, msg[5]);
             break;
         }
         c->GetBalloon()->Set(words);
