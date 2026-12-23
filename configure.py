@@ -2570,7 +2570,7 @@ config.libs += [
             Object(Matching, "server/SSocketMS_2.cpp"),
             Object(Matching, "server/SSocketMS_3.cpp"),
             Object(Matching, "server/unk_0706EC.cpp"),
-            Object(NonMatching, "server/StateClientNone.cpp"),
+            Object(Matching, "server/StateClientNone.cpp"),
             Object(Matching, "server/unk_071734.cpp"),
             Object(Matching, "server/unk_071A74.cpp"),
             Object(NonMatching, "server/StateClientCreateAccount.cpp"),

@@ -5,9 +5,6 @@
 // messages a client may send before it has logged in, the switches between
 // its login steps, closing it, its 0x108-0x10C message handlers and the
 // idle state StateClientNone. Names are placeholders.
-// NONMATCHING (server only): Close (96%): `this` has 29 interference
-// neighbours (the log line's stack buffer adds r1), so it is allocated
-// before the state pointer and the two swap r30/r31.
 #include "types.h"
 #include "game/common.h"
 #include "game/HostClient.h"
@@ -276,7 +273,8 @@ void Client::Close() {
     StateClient* s = State();
     if (s->GetId() != 0) {
         s->OnClose(this);
-        mHandler.Change(new (this) StateClientNone);
+        StateClientNone* none = new (this) StateClientNone;
+        mHandler.Change(none);
     }
     if (mPlayer) {
 #ifdef MODULE_SERVER
