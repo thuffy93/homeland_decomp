@@ -102,3 +102,8 @@ module (`--units` lists the complete units). To log a commit, build it and run
 - `config/GHEE91/` — `config.yml`, plus per-module `symbols.txt` / `splits.txt`
 - `src/`, `include/` — decompiled source (as it's written). [`docs/code_map.md`](docs/code_map.md) says which files hold which game systems; [`docs/code_index.md`](docs/code_index.md) lists every file
 - `build/GHEE91/<module>/asm/` — generated disassembly for reference / decomp.me
+
+## Credits
+
+- [mvit/homeland](https://github.com/mvit/homeland) (CC0): a decompilation of the Japanese version
+  (GHEJ91). Commits that port work from it say which functions.
