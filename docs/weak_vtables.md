@@ -137,6 +137,13 @@ These units have every function at 100% but are still NonMatching, for other rea
   None of r1–r11 reproduces the base-first order: a weak base vtable, `dynamic_cast`,
   and earlier virtual calls all failed. Defining its three virtuals `inline` in the
   .cpp (no key function) makes the vtable weak but keeps the order. Still open.
+  Lead (2026-12-23, server StateClientCreateAccount, which has the same problem, as does
+  StateClientLogin): the original's order is TState<Client>, StateClient, the derived class, each
+  name followed by its own RTTI. The bases do move ahead of the derived class when the key function
+  (`Update`) is defined *before* the constructor, but then StateClient's name comes before
+  TState's, and the original's `.text` has the constructor first, so this is not the answer. No
+  effect there: explicit `TState<Client>` specializations, user constructors in the bases, pure or
+  inline base virtuals, another virtual as the key.
 - **CellArray, ManualMsgSender, SNetStartupTask, unk_09EEF8 and the
   other table units, FramePlayDataInfo_2:** the .data or .rodata content or order
   differs (`build/scratch/secdiff.py <mod/Unit>` shows the first difference).

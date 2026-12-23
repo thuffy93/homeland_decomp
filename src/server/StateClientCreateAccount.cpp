@@ -3,7 +3,10 @@
 // player and puts it in the world's starting zone (the god zone while the
 // world is being made, where it is confirmed at once). Names are
 // placeholders.
-// NONMATCHING: Fail (99.6%): the new state takes r29, not r30.
+// NONMATCHING: every function is exact; .data has the derived class's type name and RTTI before
+// the base classes', where the original has the bases first (docs/weak_vtables.md, the
+// PhenomenonGeneric entry). Linked as Matching, server.rel is the right size and differs only in
+// that data and its relocations.
 #include "types.h"
 #include "game/common.h"
 #include "game/HostClient.h"
@@ -18,6 +21,8 @@ u8 CanStartList(int id, s16 value);
 void StartList4(SZone* zone, int obj, int kind, int d);
 void AddToListHere(SCreature* c, u16 v, f32 f);
 void CommitList();
+bool Host13508(int account);    // (Host0A00F8.cpp)
+int Host13430();                // (Host0A00F8.cpp)
 
 struct WorldRecord {
     u8 unk0[2];
@@ -30,7 +35,7 @@ struct ModeHeader {
 extern ModeHeader* gCurrentMode;
 
 #define gHostReady lbl_4_bss_54520
-#define AccountInUse fn_4_13508
+#define AccountInUse Host13508
 #define gDirectIp lbl_804D6DCC
 #define ClientMode Get__9SModeGameFv
 #define ZoneById fn_4_57FA4
@@ -44,8 +49,6 @@ extern u8 lbl_4_bss_3029;
 extern int lbl_4_bss_53FAC;       // the game's phase
 extern int gWorldId;
 s32 fn_80005F9C(void);
-u8 AccountInUse(u32 account);
-int fn_4_13430(void);
 int fn_4_14910(u32 account, ClientName* name);
 SAccountPlayer* fn_4_14024(u16 a, int* b, u32 account, ClientName* name);
 void fn_4_5866C(ZoneEntry* exit);
@@ -114,7 +117,7 @@ void StateClientCreateAccount::Start() {
         return;
     }
     if (lbl_4_bss_3029 != 0) {
-        int e = fn_4_13430();
+        int e = Host13430();
         Fail(e);
         return;
     }
@@ -162,7 +165,8 @@ void StateClientCreateAccount::Start() {
 void StateClientCreateAccount::Fail(int code) {
     HostAddressAccount(mClient);
     SendResult(code, 0);
-    mClient->mHandler.Change(new (mClient) StateClientNone);
+    StateClientNone* s = new (mClient) StateClientNone;
+    mClient->mHandler.Change(s);
 }
 
 // The player cannot be put in the world yet.
