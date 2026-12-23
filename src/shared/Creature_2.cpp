@@ -186,8 +186,6 @@ void Creature::SetHp(s16 hp) {
 }
 
 // How hurt the creature is: 0 fine, 1 hurt, 2 badly.
-#pragma push
-#pragma optimization_level 2
 extern "C" int HurtLevel__FP9CCreature(const CCreature* c) {
     s16 hp = c->mHp;
     if (hp > 0.5f * (s16)c->GetMaxHp()) {
@@ -198,7 +196,6 @@ extern "C" int HurtLevel__FP9CCreature(const CCreature* c) {
     }
     return 2;
 }
-#pragma pop
 
 #ifdef CREATURE_HOST
 static inline s16 MinS16(s16 a, s16 b) {
