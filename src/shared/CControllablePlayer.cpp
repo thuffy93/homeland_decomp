@@ -9,8 +9,6 @@
 //   prologue, but the symbol name says int (header + symbols.txt change).
 // - SetStats: a and b look like u8 parameters (passed on unmasked, masked for
 //   the compare); that is a change to the virtual in CCreature.h.
-// - CanWalk (99.98): only r0/r3 swapped in the mTarget42E compare. Getters,
-//   locals, their types, operand order and swapped arms tried.
 // - CanReach (99.69): the second CanBind copy's results get their registers
 //   in another order (SPlayer.cpp's BindOnMeet has the same miss). Nesting
 //   depth, declaration order, bool/u8 and const parameters tried.
@@ -612,10 +610,10 @@ static inline void SendBump(u16 id, Angle facing, u16 other) {
 
 // Walks by the pad; returns whether it moved.
 u8 CControllablePlayer::CanWalk() {
-    u8 walked = 0;
     mWalkMode = 0;
     PlayerPad* pad = &mPad;
     u8 hit = 0;
+    u8 walked = 0;
     s8 last = *(s8*)&mWalkFlag; // (an s8, though StateCCP.h has it as u8)
     mWalkFlag = fn_80022DE0(pad) ? fn_80022728(lbl_8030A138[pad->mPort].mStickX,
                                                 ((s8*)&lbl_8030A138[pad->mPort])[3])
