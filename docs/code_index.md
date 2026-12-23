@@ -7,7 +7,7 @@ source) are not listed; the shared source names the units that build it.
 
 Imported libraries, not listed: `MSL_C` (59), `Runtime.PPCEABI.H` (8), `TRK_MINNOW_DOLPHIN` (28), `dolphin` (90), `linkall` (3), `musyx` (25).
 
-## src/shared (681 files)
+## src/shared (680 files)
 
 Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 
@@ -38,10 +38,10 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `CBackpack.cpp` | 120 | alone/CBackpack, client/CBackpack | CBackpack (client and alone): the bag item, holding up to 14 items in a list over its slot block; deleting it deletes its contents. |
 | `CCitizen.cpp` | 83 | alone/CCitizen, client/CCitizen | A townsperson (alone and client): an NPC with a name, either picked from the citizen name table or set later, shown over its head. |
 | `CCondition.cpp` | 210 | alone/CCondition, client/CCondition | CCondition, the client's status conditions (client and alone): a creature's conditions, the text that floats up when one starts or ends, and the conditions' names. |
-| `CControllablePlayer.cpp` | 2093 | alone/CControllablePlayer, client/CControllablePlayer | The player controlled from this console (client): input, menus, action states and techniques. |
+| `CControllablePlayer.cpp` | 2112 | alone/CControllablePlayer, client/CControllablePlayer | The player controlled from this console (client): input, menus, action states and techniques. |
 | `CCreature.cpp` | 4076 | alone/CCreature, client/CCreature | A creature on the client (alone and client): its construction, stats as shown, model, motions, effects, conditions and the host's messages about it. |
 | `CEquipment.cpp` | 62 | alone/CEquipment, client/CEquipment | An item that can be equipped (alone and client): equipping it records its ID in the owner's slot for its subtype and in the equipment slot array. |
-| `CItem.cpp` | 59 | alone/CItem, client/CItem | Pooled items (alone and client). |
+| `CItem.cpp` | 63 | alone/CItem, client/CItem | Pooled items (alone and client). |
 | `CManualMsgRecver.inc` | 35 | alone/CManualMsgRecver, client/CManualMsgRecver | Reads the current incoming client message. |
 | `CManualMsgSender.inc` | 29 | alone/CManualMsgSender, client/CManualMsgSender | Client-side ManualMsgSender: sends through the NetMsg API. |
 | `CModeGame.cpp` | 631 | alone/CModeGame, client/CModeGame | CModeGame (client and alone): the play mode. |
@@ -51,7 +51,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `CMoneyItem.cpp` | 50 | alone/CMoneyItem, client/CMoneyItem | Money (alone and client). |
 | `CMonster.cpp` | 423 | alone/CMonster, client/CMonster | A monster on the client (alone and client): its action states (moving, about to bind, binding, escaping), the players binding it, and the host messages about it. |
 | `CMyPlayer.cpp` | 951 | alone/CMyPlayer, client/CMyPlayer | The creature manager (client): the object table, creating and finding creatures. |
-| `CMyPlayer_2.cpp` | 3799 | alone/CMyPlayer_2, client/CMyPlayer_2 | CMyPlayer: the local player (client). Placeholder names: the plain ones (OpenBackpack, PutOnItem, ...) describe what the function does and are not original. |
+| `CMyPlayer_2.cpp` | 3907 | alone/CMyPlayer_2, client/CMyPlayer_2 | CMyPlayer: the local player (client). Placeholder names: the plain ones (OpenBackpack, PutOnItem, ...) describe what the function does and are not original. |
 | `CNetPlayer.cpp` | 249 | alone/CNetPlayer, client/CNetPlayer | CNetPlayer: a remote player (client). Placeholder names. |
 | `CPlayer.cpp` | 1225 | alone/CPlayer, client/CPlayer | A player (client): the common base of the local and remote players, with the creatures binding it. |
 | `CPlayerNetIDArray.cpp` | 30 | alone/CPlayerNetIDArray, client/CPlayerNetIDArray | The player network ID array (alone and client): looks a player up by network ID. |
@@ -59,7 +59,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `CSocketPS.inc` | 319 | alone/CSocketPS, client/CSocketPS | CSocketPS methods and session handlers, shared by client/ and alone/ CSocketPS.cpp (alone: no keepalive timeout, no 0x103, no shutdown notice). |
 | `CSocketPS_pre.inc` | 130 | alone/CSocketPS, client/CSocketPS | Shared by client/CSocketPS.cpp and alone/CSocketPS.cpp (see there). |
 | `CStaticDiscLoader.cpp` | 123 | alone/CStaticDiscLoader, client/CStaticDiscLoader | The static disc pack (client and alone; CModeStateLoginServer loads it): the model packs, maps and textures every field shares, read once. |
-| `CSubPlayer.cpp` | 224 | alone/CSubPlayer, client/CSubPlayer | A sub player (client): the second local player on the same console, summoned beside the main one. |
+| `CSubPlayer.cpp` | 226 | alone/CSubPlayer, client/CSubPlayer | A sub player (client): the second local player on the same console, summoned beside the main one. |
 | `CThoughtBeing.cpp` | 78 | alone/CThoughtBeing, client/CThoughtBeing | A creature that notices the players (alone and client): it tells the server when either player comes within reach, and waits five frames after one leaves before... |
 | `CToolItem.cpp` | 23 | alone/CToolItem, client/CToolItem | Tool items (alone and client). |
 | `CZone.cpp` | 386 | alone/CZone, client/CZone | CZone (client and alone): the zone's destructor, and the cut-scene "keep" messages: the players listed are held still (and later let go) while the zone plays a scene. |
@@ -71,17 +71,17 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `Creature.cpp` | 253 | alone/unk_01CDAC, client/Creature, server/unk_0E3168 | The technique classes (client Creature.cpp, alone unk_01CDAC, server unk_0E3168): their table and what a class targets. |
 | `CreatureArray14A140.cpp` | 66 | alone/unk_14A140, server/unk_0DE9F0 | Script arrays of creatures (class "CreatureArray") (alone unk_14A140, server unk_0DE9F0). |
 | `CreatureFactory.inc` | 579 | alone/unk_0C8F48, server/SPlayer | The host's creature pool and factory (server SPlayer.cpp, alone unk_0C8F48.cpp): gNetObjects (a TObjArray<SCreature>), the per-creature state buffers, the creature... |
-| `CreatureFlags.inc` | 37 | alone/CAbio_2, alone/Creature_2, client/CAbio_3, client/Creature_2, server/Creature | CCreature::V5C/V60's flag tests (Creature_2.cpp in alone, CAbio_3.cpp in the client). |
-| `Creature_2.cpp` | 1560 | alone/Creature_2, client/Creature_2, server/Creature | The Creature base (client and alone Creature_2, server Creature; the splitter's unit names): a creature's setup, stats with their equipment and condition bonuses,... |
+| `CreatureFlags.inc` | 51 | alone/CAbio_2, alone/Creature_2, client/CAbio_3, client/Creature_2, server/Creature | CCreature::V5C/V60's flag tests (Creature_2.cpp in alone, CAbio_3.cpp in the client). |
+| `Creature_2.cpp` | 1556 | alone/Creature_2, client/Creature_2, server/Creature | The Creature base (client and alone Creature_2, server Creature; the splitter's unit names): a creature's setup, stats with their equipment and condition bonuses,... |
 | `CurrentGrid11A3EC.cpp` | 56 | alone/unk_11A3EC, server/unk_0AE644 | The current cell grid (alone unk_11A3EC, server unk_0AE644). |
 | `DoubleBuffer.cpp` | 23 | alone/unk_0A4794, server/unk_071A74 | A message double buffer helper (alone unk_0A4794, server unk_071A74): two 0x44-byte buffers, and a pointer to the one in use; returns the other one. |
 | `Effect.cpp` | 91 | alone/Effect, client/Effect | The effect base (client and alone): an effect is one of the game's pooled objects (unk_093C34.cpp), deleted when its Update reports it done. |
-| `EffectCCr.cpp` | 275 | alone/EffectCCr, client/EffectCCr | The base of the effects on a creature (alone and client): the models are placed at the owner's joint with its rotation and scale as the spec says, follow it, and end... |
+| `EffectCCr.cpp` | 265 | alone/EffectCCr, client/EffectCCr | The base of the effects on a creature (alone and client): the models are placed at the owner's joint with its rotation and scale as the spec says, follow it, and end... |
 | `EffectCCrBeam.cpp` | 86 | alone/EffectCCrBeam, client/EffectCCrBeam | A beam from a creature to a joint of another (alone and client): a second model is stretched each frame so its length reaches the target joint. |
 | `EffectCCrDirForCr.cpp` | 37 | alone/EffectCCrDirForCr, client/EffectCCrDirForCr | An effect on one creature turned toward another (alone and client). |
 | `EffectCCrFeatBlockGas.cpp` | 92 | alone/EffectCCrFeatBlockGas, client/EffectCCrFeatBlockGas | A gas drifting from one creature to another's chest (alone and client; the feat block's hit): every fifth frame it closes a share of the distance and leaves a puff... |
 | `EffectCCrField.cpp` | 45 | alone/EffectCCrField, client/EffectCCrField | A field around a creature (alone and client): the variant follows the field kind; a shown field ends when its creature's field kind is reset (0x21), its shadow... |
-| `EffectCCrFieldReflectSingle.cpp` | 40 | alone/EffectCCrFieldReflectSingle, client/EffectCCrFieldReflectSingle | The flash of a field reflecting at its source (alone and client), turned toward the source. |
+| `EffectCCrFieldReflectSingle.cpp` | 42 | alone/EffectCCrFieldReflectSingle, client/EffectCCrFieldReflectSingle | The flash of a field reflecting at its source (alone and client), turned toward the source. |
 | `EffectCCrFireShot.cpp` | 100 | alone/EffectCCrFireShot, client/EffectCCrFireShot | A fire that runs along the ground from one creature to another (alone and client): every third frame it closes a share of the distance and leaves a burst (an... |
 | `EffectCCrIceShot.cpp` | 128 | alone/EffectCCrIceShot, client/EffectCCrIceShot | Ice that runs along the ground from one creature to another (alone and client): like the fire shot, but each shard is offset by a random wobble turned toward the... |
 | `EffectCCrMeditate.cpp` | 25 | alone/EffectCCrMeditate, client/EffectCCrMeditate | The meditation aura (alone and client): ends when its creature leaves the meditation motion (0x39). |
@@ -99,7 +99,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `EffectCamera.cpp` | 122 | alone/EffectCamera, client/EffectCamera | A camera effect (client and alone): from its delay on, the game camera looks through the camera node of an effect model (a single model, or a one-part model group,... |
 | `EffectFlash.cpp` | 63 | alone/EffectFlash, client/EffectFlash | A white screen flash (alone and client): at its start frame the camera shakes around the point, then the screen fades from white over three frames. |
 | `EffectScreen.cpp` | 185 | alone/EffectScreen, client/EffectScreen | A screen effect (client and alone): an effect model kept a fixed distance in front of the camera (1.5 / tan(fov / 2) along its view), turned to face it, every frame... |
-| `EffectStd.cpp` | 138 | alone/EffectStd, client/EffectStd | A standalone effect at a position (alone and client): after a delay it creates either an animated model group or a single model, and ends when its duration runs out... |
+| `EffectStd.cpp` | 120 | alone/EffectStd, client/EffectStd | A standalone effect at a position (alone and client): after a delay it creates either an animated model group or a single model, and ends when its duration runs out... |
 | `ErrorTexts.inc` | 122 | alone/unk_003930, client/unk_003308, server/unk_003250 | Generated from the client asm (identical in the server): the error texts. |
 | `EventSPlayerLukiTransform.cpp` | 16 | alone/EventSPlayerLukiTransform, server/EventSPlayerLukiTransform | Luki's transformation (server and alone; RTTI "EventSPlayerLukiTransform"): a creature memo event that resets the player's low-HP warning when it fires (queued by... |
 | `FieldDiscLoader.cpp` | 284 | alone/unk_074118, client/SerLoaderLinear | The field loader (client SerLoaderLinear.cpp, alone unk_074118; the original's debug string calls it CZoneDiscLoader): the current field's files are read from the... |
@@ -143,7 +143,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `HostCall13C158.cpp` | 16 | alone/unk_13C158, server/unk_0D0AB8 | Looks up an object of the current world and hands it a value; the lookup must succeed (alone unk_13C158, server unk_0D0AB8). |
 | `HostForwarders140D98.cpp` | 31 | alone/unk_140D98, server/unk_0D5AC8 | Five forwarders into the host's object code (alone unk_140D98, server unk_0D5AC8). |
 | `HostGame1437C8.cpp` | 281 | alone/unk_1437C8, server/unk_0D92B0 | Single-player script helpers of the host (alone unk_1437C8; server unk_0D92B0 has the same functions as stubs): the account player's and its companions' script... |
-| `HostMsg0A3084.cpp` | 264 | alone/unk_0A3084, server/unk_06CE00 | The host's message routing (alone unk_0A3084, server unk_06CE00): the outgoing message, its recipients (player account ids), the begin/end pair and the global... |
+| `HostMsg0A3084.cpp` | 262 | alone/unk_0A3084, server/unk_06CE00 | The host's message routing (alone unk_0A3084, server unk_06CE00): the outgoing message, its recipients (player account ids), the begin/end pair and the global... |
 | `HostQuery13C280.cpp` | 18 | alone/unk_13C280, server/unk_0D0BE0 | Asks the current world about an object (alone unk_13C280, server unk_0D0BE0). |
 | `HostQuery1426CC.cpp` | 18 | alone/unk_1426CC, server/unk_0D73FC | Two queries on the host's world object (alone unk_1426CC, server unk_0D73FC). |
 | `HostSay.cpp` | 252 | alone/unk_0A07F0, server/unk_013804 | The host's text messages to the clients (alone unk_0A07F0, server unk_013804): a line of text (message 0x171) to everyone, one player or a zone, a clear (0x173) and a... |
@@ -157,9 +157,8 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `ItemQueries140B6C.cpp` | 71 | alone/unk_140B6C, server/unk_0D589C | Item queries for scripts (alone unk_140B6C, server unk_0D589C). |
 | `List10C520.cpp` | 257 | alone/unk_10C520, server/unk_0635F4 | A pooled linked list of object references with some event data (alone unk_10C520, server unk_0635F4): allocated from a cell pool, nodes from a node pool... |
 | `ListIter10CC00.cpp` | 42 | alone/unk_10CC00, server/unk_063CD4 | A walk along a linked list (next pointer at +0x24) (alone unk_10CC00, server unk_063CD4). |
-| `MIRingSingleCS.cpp` | 113 | alone/MIRingSingleCS, client/MIRingSingleCS | The player's command ring items: ring commands sent to the host, and the hand connect, disconnect and turn items. |
 | `ManualMsgRecver.cpp` | 33 | alone/unk_003EF4, client/unk_00396C, server/unk_0038B4 | ManualMsgRecver (client unk_00396C, alone unk_003EF4, server unk_0038B4): reassembles a large message (see ManualMsgSender) in its buffer, reading through the... |
-| `ManualMsgSender.cpp` | 66 | alone/ManualMsgSender, client/unk_003610, server/unk_003558 | The large-message sender (alone ManualMsgSender.cpp; client unk_003610, server unk_003558). |
+| `ManualMsgSender.cpp` | 57 | alone/ManualMsgSender, client/unk_003610, server/unk_003558 | The large-message sender (alone ManualMsgSender.cpp; client unk_003610, server unk_003558). |
 | `MenuBackpackDropStrategy.cpp` | 85 | alone/MenuBackpackDropStrategy, client/MenuBackpackDropStrategy | The backpack menu for dropping an item (alone and client): only items with kind flag 4 can be chosen; the choice (or -1 when cancelled, if the menu allows cancelling)... |
 | `MenuBackpackFeatDuplicateItemStrategy.cpp` | 53 | alone/MenuBackpackFeatDuplicateItemStrategy, client/MenuBackpackFeatDuplicateItemStrategy | The backpack menu of the "duplicate item" feat (alone and client): only items with kind flag 8 can be chosen. |
 | `MenuBackpackFeatImbibeItemStrategy.cpp` | 53 | alone/MenuBackpackFeatImbibeItemStrategy, client/MenuBackpackFeatImbibeItemStrategy | The backpack menu of the "imbibe item" feat (alone and client): only items with kind flag 4 can be chosen. |
@@ -216,7 +215,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `MotionStateCCDamagedZapWidely.cpp` | 98 | alone/MotionStateCCDamagedZapWidely, client/MotionStateCCDamagedZapWidely | A creature is hit by a wide zap (alone and client): like Damaged, plus an optional knockback and the model flashing white/black every two frames. |
 | `MotionStateCCDevilTransform.cpp` | 95 | alone/MotionStateCCDevilTransform, client/MotionStateCCDevilTransform | A creature transforms into a devil or back (alone and client): an effect and sound, with the camera pulled back to watch; on exit the new form is set, announced, and... |
 | `MotionStateCCDivideMove.cpp` | 52 | alone/MotionStateCCDivideMove, client/MotionStateCCDivideMove | A clone made by the "divide" feat (alone and client): hidden until its frame, then it appears at the leader and walks to its own spot. |
-| `MotionStateCCDodged.cpp` | 66 | alone/MotionStateCCDodged, client/MotionStateCCDodged | A creature dodges (alone and client): shows the "dodged" message and, for the first five frames, sways the model sideways from its position. |
+| `MotionStateCCDodged.cpp` | 62 | alone/MotionStateCCDodged, client/MotionStateCCDodged | A creature dodges (alone and client): shows the "dodged" message and, for the first five frames, sways the model sideways from its position. |
 | `MotionStateCCDroped.cpp` | 74 | alone/MotionStateCCDroped, client/MotionStateCCDroped | A creature is dropped in (alone and client): it falls from above, growing from half size, for a number of frames. |
 | `MotionStateCCFearsomeBlocked.cpp` | 53 | alone/MotionStateCCFearsomeBlocked, client/MotionStateCCFearsomeBlocked | A creature is blocked by something fearsome (alone and client): plays the motion, changes expression and plays a reaction as it starts. |
 | `MotionStateCCFeatAttackTwice.cpp` | 66 | alone/MotionStateCCFeatAttackTwice, client/MotionStateCCFeatAttackTwice | The "attack twice" feat (alone and client): two hits on fixed frames (later for creature kinds 0x73/0x74), with a glow on the attacker. |
@@ -234,15 +233,15 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `MotionStateCCFeatExploitToRevival.cpp` | 37 | alone/MotionStateCCFeatExploitToRevival, client/MotionStateCCFeatExploitToRevival | The "exploit to revival" feat (alone and client): its own motion when the caster targets itself; shows its message when it starts. |
 | `MotionStateCCFeatField.cpp` | 159 | alone/MotionStateCCFeatField, client/MotionStateCCFeatField | Field feats (alone and client): up to three waves of a field effect around the caster, each with a screen shake and sound after the first; a message names the field... |
 | `MotionStateCCFeatHeal.cpp` | 63 | alone/MotionStateCCFeatHeal, client/MotionStateCCFeatHeal | The "heal" feat (alone and client): a healing shot to the single target (its look depends on the technique and the caster's weapon kind); the target is healed when... |
-| `MotionStateCCFeatHighJumpKick.cpp` | 226 | alone/MotionStateCCFeatHighJumpKick, client/MotionStateCCFeatHighJumpKick | The high jump kick (alone and client): the creature leaps up (a height table), homes in on the target's joint until the hit frame, then flies in an arc to the landing... |
+| `MotionStateCCFeatHighJumpKick.cpp` | 227 | alone/MotionStateCCFeatHighJumpKick, client/MotionStateCCFeatHighJumpKick | The high jump kick (alone and client): the creature leaps up (a height table), homes in on the target's joint until the hit frame, then flies in an arc to the landing... |
 | `MotionStateCCFeatMeditate.cpp` | 47 | alone/MotionStateCCFeatMeditate, client/MotionStateCCFeatMeditate | The "meditate" feat (alone and client): holds a pose once the motion has played, and renews a meditation aura every 52 frames. |
 | `MotionStateCCFeatPenetrateGuardAttack.cpp` | 65 | alone/MotionStateCCFeatPenetrateGuardAttack, client/MotionStateCCFeatPenetrateGuardAttack | The "penetrate guard" attack (alone and client): technique 0x18; if the target is guarding, its guard is broken (guard effect replayed) and restored on exit. |
 | `MotionStateCCFeatRedirectCreature.cpp` | 34 | alone/MotionStateCCFeatRedirectCreature, client/MotionStateCCFeatRedirectCreature | The "redirect creature" feat (alone and client): the creature is moved to the point given by its first target (kind 0x2B), unless told to stay. |
 | `MotionStateCCFeatRemoteAttack.cpp` | 60 | alone/MotionStateCCFeatRemoteAttack, client/MotionStateCCFeatRemoteAttack | The "remote attack" feat (alone and client): a shot from the attack motion's end to the single target, which is hit on arrival. |
 | `MotionStateCCFeatRevertDisguise.cpp` | 105 | alone/MotionStateCCFeatRevertDisguise, client/MotionStateCCFeatRevertDisguise | The "revert disguise" feat (alone and client): on the message frame the caster's model parts are restored (with a sound for kinds 0x6B-0x75) and it wobbles back to... |
 | `MotionStateCCFeatRockstoneWidely.cpp` | 70 | alone/MotionStateCCFeatRockstoneWidely, client/MotionStateCCFeatRockstoneWidely | The wide "rockstone" feats (alone and client): techniques 0x8C and 0x8D drop rocks on every target (each with its own effect and name message). |
-| `MotionStateCCFeatSearchTreasure.cpp` | 85 | alone/MotionStateCCFeatSearchTreasure, client/MotionStateCCFeatSearchTreasure | The "search treasure" feat (alone and client): marks every target with a pointer effect and a sound, then on the message frame says how many treasures were found (or... |
-| `MotionStateCCFeatSentinelBeam.cpp` | 189 | alone/MotionStateCCFeatSentinelBeam, client/MotionStateCCFeatSentinelBeam | The sentinel's beam (alone and client): the beam effect fires at the target while bone 8 (the head) eases round from straight ahead to the target, holds, then eases... |
+| `MotionStateCCFeatSearchTreasure.cpp` | 92 | alone/MotionStateCCFeatSearchTreasure, client/MotionStateCCFeatSearchTreasure | The "search treasure" feat (alone and client): marks every target with a pointer effect and a sound, then on the message frame says how many treasures were found (or... |
+| `MotionStateCCFeatSentinelBeam.cpp` | 192 | alone/MotionStateCCFeatSentinelBeam, client/MotionStateCCFeatSentinelBeam | The sentinel's beam (alone and client): the beam effect fires at the target while bone 8 (the head) eases round from straight ahead to the target, holds, then eases... |
 | `MotionStateCCFeatSentinelFlash.cpp` | 115 | alone/MotionStateCCFeatSentinelFlash, client/MotionStateCCFeatSentinelFlash | The sentinel's flash (alone and client): every target is hit (the last one 40 frames later), and the screen flashes from black to white and back over frames 92-135;... |
 | `MotionStateCCFeatSentinelZapWidely.cpp` | 76 | alone/MotionStateCCFeatSentinelZapWidely, client/MotionStateCCFeatSentinelZapWidely | The sentinel's wide zap (alone and client): targets are hit in order of their angle from the sentinel (a sweep), with an effect and sounds; when the local player is... |
 | `MotionStateCCFeatSlashAround.cpp` | 76 | alone/MotionStateCCFeatSlashAround, client/MotionStateCCFeatSlashAround | The "slash around" feat (alone and client): hits every target, two frames apart from the end of motion 0x6A; shows the feat's name unless the caster is a kind that... |
@@ -253,7 +252,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `MotionStateCCFeatUnfailingAttack.cpp` | 45 | alone/MotionStateCCFeatUnfailingAttack, client/MotionStateCCFeatUnfailingAttack | The "unfailing attack" feat (alone and client): technique 0x18, motion 0x1D; its first target is triggered on the motion's first frame. |
 | `MotionStateCCFeatWarp.cpp` | 86 | alone/MotionStateCCFeatWarp, client/MotionStateCCFeatWarp | The "warp" feat (alone and client): the caster warps out (swell, then a column of light), moves to the target point on frame 21 and warps back in there, as in... |
 | `MotionStateCCFeatZapWidely.cpp` | 31 | alone/MotionStateCCFeatZapWidely, client/MotionStateCCFeatZapWidely | The "zap widely" feat (alone and client). |
-| `MotionStateCCFieldReflect.cpp` | 230 | alone/MotionStateCCFieldReflect, client/MotionStateCCFieldReflect | Field reflect (alone and client): a creature standing in a reflecting field turns an attack back. |
+| `MotionStateCCFieldReflect.cpp` | 226 | alone/MotionStateCCFieldReflect, client/MotionStateCCFieldReflect | Field reflect (alone and client): a creature standing in a reflecting field turns an attack back. |
 | `MotionStateCCGetouted.cpp` | 99 | alone/MotionStateCCGetouted, client/MotionStateCCGetouted | A creature is put out (alone and client): it spins and spirals outward from where it stood, rising, for 60 frames; for the local player the camera stops following... |
 | `MotionStateCCGetoutedIn.cpp` | 76 | alone/MotionStateCCGetoutedIn, client/MotionStateCCGetoutedIn | A creature is put back in (alone and client): it spirals down from above over 60 frames, with a sound/effect at its position. |
 | `MotionStateCCGolemAceOut.cpp` | 132 | alone/MotionStateCCGolemAceOut, client/MotionStateCCGolemAceOut | The golem "ace" jumps out (alone and client): after a delay it leaps from one point to another over 45 frames, spinning and growing from half size, with an effect and... |
@@ -273,7 +272,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `MotionStateCCPhAddExpMoney.cpp` | 53 | alone/MotionStateCCPhAddExpMoney, client/MotionStateCCPhAddExpMoney | A creature gains experience and/or money (alone and client): shows how much above it as it starts. |
 | `MotionStateCCPhImbibeItem.cpp` | 32 | alone/MotionStateCCPhImbibeItem, client/MotionStateCCPhImbibeItem | A creature drinks an item (alone and client): shows the item's message over it. |
 | `MotionStateCCPhRevealForce.cpp` | 59 | alone/MotionStateCCPhRevealForce, client/MotionStateCCPhRevealForce | "Reveal force" (alone and client): an effect on the creature, coloured by how many condition slots are in use (red, yellow, green keys). |
-| `MotionStateCCPlasmaDash.cpp` | 168 | alone/MotionStateCCPlasmaDash, client/MotionStateCCPlasmaDash | The plasma dash (alone and client): the creature streaks to a point, accelerating over the first 80% of the way and easing out, stretched along its direction and... |
+| `MotionStateCCPlasmaDash.cpp` | 183 | alone/MotionStateCCPlasmaDash, client/MotionStateCCPlasmaDash | The plasma dash (alone and client): the creature streaks to a point, accelerating over the first 80% of the way and easing out, stretched along its direction and... |
 | `MotionStateCCReflectBySentinelShield.cpp` | 113 | alone/MotionStateCCReflectBySentinelShield, client/MotionStateCCReflectBySentinelShield | A sentinel reflects an attack with its shield (alone and client): the shield bone turns toward the attacker a step at a time; when the reflect frame comes, a message,... |
 | `MotionStateCCRetreat.cpp` | 121 | alone/MotionStateCCRetreat, client/MotionStateCCRetreat | A creature retreats (alone and client): after a delay it hops back to a point over 15 frames in an arc, with a sound; ShowMessage snaps it there unless its current... |
 | `MotionStateCCRevive.cpp` | 61 | alone/MotionStateCCRevive, client/MotionStateCCRevive | A creature revives (alone and client): shows the revive message, rises for 30 frames, then hovers; back to idle once it has life again. |
@@ -281,11 +280,11 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `MotionStateCCSpellAbsorb.cpp` | 185 | alone/MotionStateCCSpellAbsorb, client/MotionStateCCSpellAbsorb | The absorb spells (alone and client): life or power is drained from every target (target kinds 0xA and 0xC); a shot flies back from each one that gave something, and... |
 | `MotionStateCCSpellAbsorbReflected.cpp` | 28 | alone/MotionStateCCSpellAbsorbReflected, client/MotionStateCCSpellAbsorbReflected | A reflected "absorb" spell hits its caster (alone and client). |
 | `MotionStateCCSpellBlast.cpp` | 54 | alone/MotionStateCCSpellBlast, client/MotionStateCCSpellBlast | The "blast" spells (alone and client): targets are hit 4 frames apart, in list order. |
-| `MotionStateCCSpellDevilCurse.cpp` | 55 | alone/MotionStateCCSpellDevilCurse, client/MotionStateCCSpellDevilCurse | The devil's curse spell (alone and client): a cursed shot to the target, which is hit after a delay that grows with distance. |
+| `MotionStateCCSpellDevilCurse.cpp` | 56 | alone/MotionStateCCSpellDevilCurse, client/MotionStateCCSpellDevilCurse | The devil's curse spell (alone and client): a cursed shot to the target, which is hit after a delay that grows with distance. |
 | `MotionStateCCSpellDoppelganger.cpp` | 318 | alone/MotionStateCCSpellDoppelganger, client/MotionStateCCSpellDoppelganger | The doppelganger spell (alone and client): the caster (and up to three clones, the targets' creatures) vanish while twelve images circle a triangle (two clones) or a... |
 | `MotionStateCCSpellFire.cpp` | 70 | alone/MotionStateCCSpellFire, client/MotionStateCCSpellFire | The fire spells (alone and client): a fireball to the single target, small, medium or large by technique; the target is hit when it lands. |
 | `MotionStateCCSpellFrost.cpp` | 28 | alone/MotionStateCCSpellFrost, client/MotionStateCCSpellFrost | The frost spell (alone and client): each target is hit at its hit frame and gets a frost effect facing the caster. |
-| `MotionStateCCSpellLightning.cpp` | 151 | alone/MotionStateCCSpellLightning, client/MotionStateCCSpellLightning | The lightning spells (alone and client): each target is struck after a delay that grows with its index; with no target the bolt lands in front of the caster. |
+| `MotionStateCCSpellLightning.cpp` | 165 | alone/MotionStateCCSpellLightning, client/MotionStateCCSpellLightning | The lightning spells (alone and client): each target is struck after a delay that grows with its index; with no target the bolt lands in front of the caster. |
 | `MotionStateCCSpellPlasmaDash.cpp` | 22 | alone/MotionStateCCSpellPlasmaDash, client/MotionStateCCSpellPlasmaDash | The "plasma dash" spell (alone and client): when the caster is its own first target, it takes the facing stored with that target. |
 | `MotionStateCCSpellWideDefault.cpp` | 27 | alone/MotionStateCCSpellWideDefault, client/MotionStateCCSpellWideDefault | Area spells (alone and client): each target is hit later the farther it is from the caster. |
 | `MotionStateCCTechBeam.cpp` | 39 | alone/MotionStateCCTechBeam, client/MotionStateCCTechBeam | A technique that fires a beam at each target (alone and client), after showing its operation message; the spec comes from the constructing code. |
@@ -305,13 +304,13 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `MotionStateCCWarpIn.cpp` | 62 | alone/MotionStateCCWarpIn, client/MotionStateCCWarpIn | A creature warps in (alone and client): starts as a thin column of light and widens back to normal size over 14 frames, with a sound/effect at its position. |
 | `MotionStateCCWarpOut.cpp` | 66 | alone/MotionStateCCWarpOut, client/MotionStateCCWarpOut | A creature warps out (alone and client): it swells for 6 frames, then thins into a column of light and vanishes, with a sound/effect at its position. |
 | `MotionStateCCYMove.cpp` | 113 | alone/MotionStateCCYMove, client/MotionStateCCYMove | A creature moves vertically to a height (alone and client) on a ballistic arc: given a launch speed and gravity, Enter solves for the number of frames (if not given)... |
-| `MotionStateCCreature.cpp` | 244 | alone/MotionStateCCreature, client/MotionStateCCreature | The base of a creature's motion states: their allocator (two buffers in the creature's motion machine, used in turn) and the host's motion messages' factory. |
+| `MotionStateCCreature.cpp` | 238 | alone/MotionStateCCreature, client/MotionStateCCreature | The base of a creature's motion states: their allocator (two buffers in the creature's motion machine, used in turn) and the host's motion messages' factory. |
 | `MotionStateCMFakeDead.cpp` | 47 | alone/MotionStateCMFakeDead, client/MotionStateCMFakeDead | A monster plays dead (alone and client) for 90 frames; on exit it says its line. |
 | `MotionStateCSPReturn.cpp` | 39 | alone/MotionStateCSPReturn, client/MotionStateCSPReturn | A creature returns (sinks away spinning) (alone and client): each frame the model turns and drops a little further. |
-| `MoveAlgorithm.cpp` | 656 | alone/MoveAlgorithm, server/MoveAlgorithm | The base of the host creatures' move algorithms (a TState2 state of the creature): stepping, the moves of a blocked or confused creature, the clients' move messages,... |
+| `MoveAlgorithm.cpp` | 651 | alone/MoveAlgorithm, server/MoveAlgorithm | The base of the host creatures' move algorithms (a TState2 state of the creature): stepping, the moves of a blocked or confused creature, the clients' move messages,... |
 | `MoveAlgorithmAttention.cpp` | 140 | alone/MoveAlgorithmAttention, server/MoveAlgorithmAttention | Standing and facing a creature while it stays within range, telling the clients now and then; once it is gone or too far, back to the script's "behave". |
 | `MoveAlgorithmBackTo.cpp` | 96 | alone/MoveAlgorithmBackTo, server/MoveAlgorithmBackTo | Backing away to a point (facing away from it), telling the clients each step. |
-| `MoveAlgorithmFollow.cpp` | 423 | alone/MoveAlgorithmFollow, server/MoveAlgorithmFollow | Following a player (a fellow follows its owner; others join the player's follower list): keeps to one of eight spots behind the target, walks after it, or takes the... |
+| `MoveAlgorithmFollow.cpp` | 431 | alone/MoveAlgorithmFollow, server/MoveAlgorithmFollow | Following a player (a fellow follows its owner; others join the player's follower list): keeps to one of eight spots behind the target, walks after it, or takes the... |
 | `MoveAlgorithmMethodTimer.cpp` | 58 | alone/MoveAlgorithmMethodTimer, server/MoveAlgorithmMethodTimer | Calls one of the creature's script methods ("behave" by default) every interval. |
 | `MoveAlgorithmMoveTo.cpp` | 78 | alone/MoveAlgorithmMoveTo, server/MoveAlgorithmMoveTo | Walking to a point at the creature's walking speed, going around obstacles; gives up after being stuck for a few frames. |
 | `MoveAlgorithmMoveVia.cpp` | 70 | alone/MoveAlgorithmMoveVia, server/MoveAlgorithmMoveVia | Walking through a waypoint: done once it is within a step, or after being stuck for a while. |
@@ -348,7 +347,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `PhenomenonDevilCurse.cpp` | 123 | alone/PhenomenonDevilCurse, server/PhenomenonDevilCurse | Curses the target: raises its curse gauge (the charge at V88) by a chance from the source's and the target's best of mind and agility; a target whose gauge is already... |
 | `PhenomenonDevilVeil.cpp` | 12 | alone/PhenomenonDevilVeil, server/PhenomenonDevilVeil | Placeholder names. |
 | `PhenomenonDivide.cpp` | 61 | alone/PhenomenonDivide, server/PhenomenonDivide | Splits the source creature: a copy of it appears behind it. |
-| `PhenomenonDoppelganger.cpp` | 127 | alone/PhenomenonDoppelganger, server/PhenomenonDoppelganger | Placeholder names. |
+| `PhenomenonDoppelganger.cpp` | 126 | alone/PhenomenonDoppelganger, server/PhenomenonDoppelganger | Placeholder names. |
 | `PhenomenonDummy.cpp` | 77 | alone/PhenomenonDummy, server/PhenomenonDummy | STechniqueFeatCancel and the PhenomenonDummy result it sends (the unit is named after the phenomenon's RTTI string). |
 | `PhenomenonDuplicateItem.cpp` | 33 | alone/PhenomenonDuplicateItem, server/PhenomenonDuplicateItem | Duplicates an item in the target's bag for twice its price. |
 | `PhenomenonExchangeLife.cpp` | 23 | alone/PhenomenonExchangeLife, server/PhenomenonExchangeLife | Swaps the HP of the source and the target (unless either is at 0). |
@@ -363,7 +362,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `PhenomenonImbibeItem.cpp` | 9 | alone/PhenomenonImbibeItem, server/PhenomenonImbibeItem | Placeholder names. |
 | `PhenomenonLightning.cpp` | 9 | alone/PhenomenonLightning, server/PhenomenonLightning | Lightning damage, with condition 3. Placeholder names. |
 | `PhenomenonMoveLocDir.cpp` | 27 | alone/PhenomenonMoveLocDir, server/PhenomenonMoveLocDir | Puts the target at a point with a facing. |
-| `PhenomenonPlasmaDash.cpp` | 98 | alone/PhenomenonPlasmaDash, server/PhenomenonPlasmaDash | Dashes the target along a direction: it turns that way and moves in steps of 1.5 times its speed for as far as the way is clear and the field lets it walk. |
+| `PhenomenonPlasmaDash.cpp` | 100 | alone/PhenomenonPlasmaDash, server/PhenomenonPlasmaDash | Dashes the target along a direction: it turns that way and moves in steps of 1.5 times its speed for as far as the way is clear and the field lets it walk. |
 | `PhenomenonRedirectCreature.cpp` | 28 | alone/PhenomenonRedirectCreature, server/PhenomenonRedirectCreature | Moves the target to a point. Placeholder names. |
 | `PhenomenonRetreat.cpp` | 30 | alone/PhenomenonRetreat, server/PhenomenonRetreat | Pushes the target back to a point, facing away from it. |
 | `PhenomenonRevealForce.cpp` | 11 | alone/PhenomenonRevealForce, server/PhenomenonRevealForce | Placeholder names. |
@@ -387,7 +386,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `PhenomenonTemporarySubStr.cpp` | 4 | alone/PhenomenonTemporarySubStr, server/PhenomenonTemporarySubStr | Placeholder names. |
 | `PhenomenonThroughWall.cpp` | 21 | alone/PhenomenonThroughWall, server/PhenomenonThroughWall | Placeholder names. |
 | `PhenomenonTransfer.cpp` | 42 | alone/PhenomenonTransfer, server/PhenomenonTransfer | Moves the target to a point with a facing (not models 0x10E/0x10F). |
-| `PhenomenonTransform.cpp` | 187 | alone/PhenomenonTransform, server/PhenomenonTransform | Changes the target into another model. Placeholder names. |
+| `PhenomenonTransform.cpp` | 178 | alone/PhenomenonTransform, server/PhenomenonTransform | Changes the target into another model. Placeholder names. |
 | `PhenomenonWarp.cpp` | 19 | alone/PhenomenonWarp, server/PhenomenonWarp | Placeholder names. |
 | `PhenomenonWind.cpp` | 12 | alone/PhenomenonWind, server/PhenomenonWind | Wind damage; it may also cause condition 6. |
 | `PhenomenonZoneJumpOut.cpp` | 210 | alone/PhenomenonZoneJumpOut, server/PhenomenonZoneJumpOut | A zone jump-out tool's jump: checks that the jump can be made from the target's zone, then sets the creature's pending zone change (or, to a player, warps next to... |
@@ -398,7 +397,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `RandomScript145948.cpp` | 55 | alone/unk_145948, server/unk_0D9ADC | Random-number builtins (alone unk_145948, server unk_0D9ADC): a range, a percent chance and a weighted pick over script integers. |
 | `Req147768.cpp` | 937 | alone/unk_147768, server/unk_0DBC38 | Player requests from scripts (alone unk_147768, server unk_0DBC38): message boxes, choices and notices sent to a player's client, with the calling script thread... |
 | `RingPairIter0BDFB8.cpp` | 64 | alone/unk_0BDFB8, server/unk_02F954 | Walks the items of two 4-slot ring buffers, the first then the second (alone unk_0BDFB8, server unk_02F954). |
-| `SAbio.cpp` | 321 | alone/SAbio, server/SAbio_2 | SAbio (alone; server SAbio_2.cpp; type flag 0x80): a still creature, the base of the boxes. |
+| `SAbio.cpp` | 319 | alone/SAbio, server/SAbio_2 | SAbio (alone; server SAbio_2.cpp; type flag 0x80): a still creature, the base of the boxes. |
 | `SAbioBox.cpp` | 537 | alone/SAbioBox, server/SAbioBox | SAbioBox (server and alone; type 0x8081): a box players ask to open, the base of SAbioBoxStable/SAbioBoxUnstable. |
 | `SAbioBoxStable.cpp` | 123 | alone/SAbioBoxStable, server/SAbioBoxStable | SAbioBoxStable (server and alone): one of 250 boxes whose state (0: shut, 1: opened, 2: broken) is kept in a table that is saved with the game. |
 | `SAbioBoxUnstable.cpp` | 139 | alone/SAbioBoxUnstable, server/SAbioBoxUnstable | SAbioBoxUnstable (server and alone): a box of a kind from the box table (0x4A bytes each). |
@@ -407,7 +406,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `SActionQueue.cpp` | 313 | alone/unk_0CA068, server/unk_03B364 | stores and the pair's loads); the rest exact. |
 | `SBackpack.cpp` | 323 | alone/SBackpack, server/SBackpack | SBackpack (server and alone): a host player's bag, an item holding up to 14 items in a list over its slot block. |
 | `SBondItem.cpp` | 8 | alone/SBondItem, server/SBondItem | A bond: a zone jump-out tool of kind 3. Placeholder names. |
-| `SCitizen.cpp` | 322 | alone/SCitizen, server/SCitizen | SCitizen (server and alone; type 0x8040): a townsperson with a name, announced with its name (messages 0x180, 0x278). |
+| `SCitizen.cpp` | 327 | alone/SCitizen, server/SCitizen | SCitizen (server and alone; type 0x8040): a townsperson with a name, announced with its name (messages 0x180, 0x278). |
 | `SCondition.cpp` | 476 | alone/SCondition, server/SCondition | A host creature's conditions (SCreature+0x16C): Condition plus the frames each slot's condition still lasts, and the messages that show them. |
 | `SCreature.cpp` | 4510 | alone/SCreature, server/SCreature | A creature on the host (alone and server). |
 | `SEquipment.cpp` | 73 | alone/SEquipment, server/SEquipment | Equipment: items worn in one of the owner's equipment slots (weapon, shield, necklace; the slot is the item's subtype). |
@@ -421,13 +420,13 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `SNecklace.cpp` | 20 | alone/SNecklace, server/SNecklace | A necklace: equipment that takes the owner's necklace slot. |
 | `SPlayer.cpp` | 4332 | alone/SPlayer, server/SPlayer_2 | SPlayer (alone SPlayer, server SPlayer_2): the host side of a player creature. |
 | `SPlayerNetIDArray.cpp` | 33 | alone/SPlayerNetIDArray, server/SPlayerNetIDArray | The host's player network ID array (server and alone): looks a player up by network ID among the network objects (the client's is CPlayerNetIDArray). |
-| `SShield.cpp` | 133 | alone/SShield, server/SShield | Shields: their effects when the owner guards, and their uses. |
+| `SShield.cpp` | 127 | alone/SShield, server/SShield | Shields: their effects when the owner guards, and their uses. |
 | `SSubPlayer.cpp` | 279 | alone/SSubPlayer, server/SSubPlayer | SSubPlayer (server and alone; type 0x8012): an NPC companion named from gCitizenNames who joins hands with its partner player. |
-| `STechnique.cpp` | 267 | alone/STechnique, server/STechnique | The host techniques' base (STechnique) and the factory that builds a technique by ID in a caller's buffer. |
+| `STechnique.cpp` | 263 | alone/STechnique, server/STechnique | The host techniques' base (STechnique) and the factory that builds a technique by ID in a caller's buffer. |
 | `STechniqueChangeCondition.cpp` | 186 | alone/STechniqueChangeCondition, server/STechniqueChangeCondition | A technique (feat or spell) on the host. Placeholder names. |
 | `STechniqueDirectAttack.inc` | 84 | alone/STechniqueFeatBlowAway, alone/STechniqueFeatDirectAttack, alone/STechniqueFeatDirectAttackNTimes, alone/STechniqueFeatRemoteAttack, alone/STechniqueFeatSlashAround, alone/StateSCreatureAttack, server/STechniqueFeatBlowAway, server/STechniqueFeatDirectAttack, server/STechniqueFeatDirectAttackNTimes, server/STechniqueFeatRemoteAttack, server/STechniqueFeatSlashAround, server/StateSCreatureAttack | Shared by the direct attack units (STechniqueFeatDirectAttack.cpp, STechniqueFeatDirectAttackNTimes.cpp). |
 | `STechniqueFactory.inc` | 1218 | alone/STechnique, server/STechnique | Generated by build/scratch/stgen.py from the alone/server asm: the technique factories (STechnique.cpp), one per class, and their table. |
-| `STechniqueFeatAbsorb.cpp` | 169 | alone/STechniqueFeatAbsorb, server/STechniqueFeatAbsorb | A technique (feat or spell) on the host. Placeholder names. |
+| `STechniqueFeatAbsorb.cpp` | 167 | alone/STechniqueFeatAbsorb, server/STechniqueFeatAbsorb | A technique (feat or spell) on the host. Placeholder names. |
 | `STechniqueFeatAttackTwice.cpp` | 73 | alone/STechniqueFeatAttackTwice, server/STechniqueFeatAttackTwice | A technique (feat or spell) on the host. Placeholder names. |
 | `STechniqueFeatBarrage.cpp` | 57 | alone/STechniqueFeatBarrage, server/STechniqueFeatBarrage | A technique (feat or spell) on the host. Placeholder names. |
 | `STechniqueFeatBlock.cpp` | 141 | alone/STechniqueFeatBlock, server/STechniqueFeatBlock | A technique (feat or spell) on the host. Placeholder names. |
@@ -441,7 +440,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `STechniqueFeatDemilitarize.cpp` | 21 | alone/STechniqueFeatDemilitarize, server/STechniqueFeatDemilitarize | A technique (feat or spell) on the host. Placeholder names. |
 | `STechniqueFeatDevilForceVeil.cpp` | 45 | alone/STechniqueFeatDevilForceVeil, server/STechniqueFeatDevilForceVeil | A technique (feat or spell) on the host. Placeholder names. |
 | `STechniqueFeatDirectAttack.cpp` | 51 | alone/STechniqueFeatDirectAttack, server/STechniqueFeatDirectAttack | A technique (feat or spell) on the host. Placeholder names. |
-| `STechniqueFeatDirectAttackNTimes.cpp` | 87 | alone/STechniqueFeatDirectAttackNTimes, server/STechniqueFeatDirectAttackNTimes | A technique (feat or spell) on the host. Placeholder names. |
+| `STechniqueFeatDirectAttackNTimes.cpp` | 94 | alone/STechniqueFeatDirectAttackNTimes, server/STechniqueFeatDirectAttackNTimes | A technique (feat or spell) on the host. Placeholder names. |
 | `STechniqueFeatDivide.cpp` | 35 | alone/STechniqueFeatDivide, server/STechniqueFeatDivide | A technique (feat or spell) on the host. Placeholder names. |
 | `STechniqueFeatDuplicateItem.cpp` | 80 | alone/STechniqueFeatDuplicateItem, server/STechniqueFeatDuplicateItem | A technique (feat or spell) on the host. Placeholder names. |
 | `STechniqueFeatEarthquake.cpp` | 52 | alone/STechniqueFeatEarthquake, server/STechniqueFeatEarthquake | A technique (feat or spell) on the host. Placeholder names. |
@@ -483,7 +482,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `STechniqueFeatSentinelZapWidely.cpp` | 49 | alone/STechniqueFeatSentinelZapWidely, server/STechniqueFeatSentinelZapWidely | A technique (feat or spell) on the host. Placeholder names. |
 | `STechniqueFeatSlashAround.cpp` | 222 | alone/STechniqueFeatSlashAround, server/STechniqueFeatSlashAround | A technique (feat or spell) on the host. Placeholder names. |
 | `STechniqueFeatSmallJump.cpp` | 54 | alone/STechniqueFeatSmallJump, server/STechniqueFeatSmallJump | A technique (feat or spell) on the host. Placeholder names. |
-| `STechniqueFeatSpotRadiation.cpp` | 115 | alone/STechniqueFeatSpotRadiation, server/STechniqueFeatSpotRadiation | A technique (feat or spell) on the host. Placeholder names. |
+| `STechniqueFeatSpotRadiation.cpp` | 111 | alone/STechniqueFeatSpotRadiation, server/STechniqueFeatSpotRadiation | A technique (feat or spell) on the host. Placeholder names. |
 | `STechniqueFeatStealItem.cpp` | 23 | alone/STechniqueFeatStealItem, server/STechniqueFeatStealItem | A technique (feat or spell) on the host. Placeholder names. |
 | `STechniqueFeatStealMoney.cpp` | 23 | alone/STechniqueFeatStealMoney, server/STechniqueFeatStealMoney | A technique (feat or spell) on the host. Placeholder names. |
 | `STechniqueFeatSubPlayerReturn.cpp` | 40 | alone/STechniqueFeatSubPlayerReturn, server/STechniqueFeatSubPlayerReturn | A technique (feat or spell) on the host. Placeholder names. |
@@ -500,11 +499,11 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `STechniqueFeatZapWidely.cpp` | 58 | alone/STechniqueFeatZapWidely, server/STechniqueFeatZapWidely | A technique (feat or spell) on the host. Placeholder names. |
 | `STechniqueSpellAbsorbLife.cpp` | 75 | alone/STechniqueSpellAbsorbLife, server/STechniqueSpellAbsorbLife | A technique (feat or spell) on the host. Placeholder names. |
 | `STechniqueSpellAbsorbPow.cpp` | 77 | alone/STechniqueSpellAbsorbPow, server/STechniqueSpellAbsorbPow | A technique (feat or spell) on the host. Placeholder names. |
-| `STechniqueSpellBlast.cpp` | 233 | alone/STechniqueSpellBlast, server/STechniqueSpellBlast | A technique (feat or spell) on the host. Placeholder names. |
+| `STechniqueSpellBlast.cpp` | 231 | alone/STechniqueSpellBlast, server/STechniqueSpellBlast | A technique (feat or spell) on the host. Placeholder names. |
 | `STechniqueSpellDevilCurse.cpp` | 41 | alone/STechniqueSpellDevilCurse, server/STechniqueSpellDevilCurse | A technique (feat or spell) on the host. Placeholder names. |
 | `STechniqueSpellDoppelganger.cpp` | 60 | alone/STechniqueSpellDoppelganger, server/STechniqueSpellDoppelganger | A technique (feat or spell) on the host. Placeholder names. |
 | `STechniqueSpellFire.cpp` | 96 | alone/STechniqueSpellFire, server/STechniqueSpellFire | A technique (feat or spell) on the host. Placeholder names. |
-| `STechniqueSpellFrost.cpp` | 119 | alone/STechniqueSpellFrost, server/STechniqueSpellFrost | A technique (feat or spell) on the host. Placeholder names. |
+| `STechniqueSpellFrost.cpp` | 109 | alone/STechniqueSpellFrost, server/STechniqueSpellFrost | A technique (feat or spell) on the host. Placeholder names. |
 | `STechniqueSpellHealLife.cpp` | 107 | alone/STechniqueSpellHealLife, server/STechniqueSpellHealLife | A technique (feat or spell) on the host. Placeholder names. |
 | `STechniqueSpellLightning.cpp` | 223 | alone/STechniqueSpellLightning, server/STechniqueSpellLightning | A technique (feat or spell) on the host. Placeholder names. |
 | `STechniqueSpellMove.cpp` | 118 | alone/STechniqueSpellMove, server/STechniqueSpellMove | A technique (feat or spell) on the host. Placeholder names. |
@@ -513,7 +512,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `STechniqueSpellRevival.cpp` | 86 | alone/STechniqueSpellRevival, server/STechniqueSpellRevival | A technique (feat or spell) on the host. Placeholder names. |
 | `STechniqueSpellSummonGolem.cpp` | 51 | alone/STechniqueSpellSummonGolem, server/STechniqueSpellSummonGolem | A technique (feat or spell) on the host. Placeholder names. |
 | `STechniqueSpellTemporaryParam.cpp` | 130 | alone/STechniqueSpellTemporaryParam, server/STechniqueSpellTemporaryParam | A technique (feat or spell) on the host. Placeholder names. |
-| `SThoughtBeing.cpp` | 92 | alone/SThoughtBeing, server/SThoughtBeing | SThoughtBeing (server and alone; type 0x8100): a creature that only runs its states and script: it is announced like any creature (message 0x181), and a player... |
+| `SThoughtBeing.cpp` | 91 | alone/SThoughtBeing, server/SThoughtBeing | SThoughtBeing (server and alone; type 0x8100): a creature that only runs its states and script: it is announced like any creature (message 0x181), and a player... |
 | `SToolBoomerang.cpp` | 77 | alone/SToolBoomerang, server/SToolBoomerang | The boomerangs: thrown at a target, each with its own damage. |
 | `SToolGolemEgg.cpp` | 32 | alone/SToolGolemEgg, server/SToolGolemEgg | A golem egg: summons the item's golem (a sub player) next to the target. |
 | `SToolGolemEggAce.cpp` | 31 | alone/SToolGolemEggAce, server/SToolGolemEggAce | The golem egg ace: creates a capsule golem in front of the target. |
@@ -536,7 +535,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `ScriptThread11A5D0.cpp` | 1429 | alone/unk_11A5D0, server/unk_0AE828 | The script VM's thread (alone unk_11A5D0, server unk_0AE828): a bytecode interpreter. |
 | `ScriptThreads11DA24.cpp` | 213 | alone/unk_11DA24, server/unk_0B1BA4 | The script thread pool, "AmeThreadArray" (alone unk_11DA24, server unk_0B1BA4): a CellArray of 42 threads of 0x378 bytes. |
 | `ScriptValue1204A8.cpp` | 207 | alone/unk_1204A8, server/unk_0B4628 | The script VM's value type (alone unk_1204A8, server unk_0B4628). |
-| `SerLoader.cpp` | 2140 | alone/SerLoader, client/SerLoader, server/SerLoader | The zone map (alone/server/client SerLoader.cpp; Camera.h's CameraField): a zone's objects, the following camera, the ground mesh (cells of triangles on the x/z... |
+| `SerLoader.cpp` | 2062 | alone/SerLoader, client/SerLoader, server/SerLoader | The zone map (alone/server/client SerLoader.cpp; Camera.h's CameraField): a zone's objects, the following camera, the ground mesh (cells of triangles on the x/z... |
 | `SerLoaderLinear.cpp` | 349 | alone/unk_107200, server/SerLoaderLinear | The zone disc loader (alone unk_107200; server SerLoaderLinear.cpp, the original file name). |
 | `SlotPairs.cpp` | 33 | alone/unk_0CB23C, server/unk_03C5FC | Two one-pointer holders with out-of-line accessors (alone unk_0CB23C, server unk_03C5FC). |
 | `SocketBase.inc` | 119 | alone/SocketBase, client/SocketBase, server/SocketBase | Base of the network sockets. Shared by alone, client and server; each src/<module>/SocketBase.cpp includes this file. |
@@ -558,13 +557,13 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `StateCMonsterBindEscape.cpp` | 22 | alone/StateCMonsterBindEscape, client/StateCMonsterBindEscape | A monster breaking out of a bind: moved to a point, facing it (alone and client). |
 | `StateCMonsterMove.cpp` | 15 | alone/StateCMonsterMove, client/StateCMonsterMove | A monster moving (alone and client). The movement itself is driven by the host's 0x188 messages through the creature's mover. |
 | `StateCMonsterPreBind.cpp` | 14 | alone/StateCMonsterPreBind, client/StateCMonsterPreBind | A monster about to be bound (alone and client). |
-| `StateClientLogin.cpp` | 338 | alone/StateClientLogin, server/StateClientLogin | A client logging in (alone/server StateClientLogin): the server checks the client's version, the direct-IP mode and the world, then loads the account's player (alone... |
-| `StateClientNone.cpp` | 347 | alone/StateClientNone, server/StateClientNone | A connected client's record (alone/server StateClientNone): its allocation in the client pool, its state machine (TState<Client>'s base virtuals are here), the... |
+| `StateClientLogin.cpp` | 346 | alone/StateClientLogin, server/StateClientLogin | A client logging in (alone/server StateClientLogin): the server checks the client's version, the direct-IP mode and the world, then loads the account's player (alone... |
+| `StateClientNone.cpp` | 345 | alone/StateClientNone, server/StateClientNone | A connected client's record (alone/server StateClientNone): its allocation in the client pool, its state machine (TState<Client>'s base virtuals are here), the... |
 | `StateSAccountPlayerEquip.cpp` | 56 | alone/StateSAccountPlayerEquip, server/StateSAccountPlayerEquip | An account player equipping or taking off an item. |
-| `StateSCreatureAttack.cpp` | 115 | alone/StateSCreatureAttack, server/StateSCreatureAttack | A plain attack on the target. Placeholder names. |
+| `StateSCreatureAttack.cpp` | 106 | alone/StateSCreatureAttack, server/StateSCreatureAttack | A plain attack on the target. Placeholder names. |
 | `StateSCreatureCanNotAction.cpp` | 36 | alone/StateSCreatureCanNotAction, server/StateSCreatureCanNotAction | A creature that cannot act this turn; the clients are told why. |
 | `StateSCreatureDoAction.cpp` | 199 | alone/StateSCreatureDoAction, server/StateSCreatureDoAction | The base of the host action states: waits for the creature's turn in the zone's action queue, acts, recovers, then finishes. |
-| `StateSCreatureEscape.cpp` | 103 | alone/StateSCreatureEscape, server/StateSCreatureEscape | Escaping from a fight: the creature moves to a free spot in a direction (a monster tries all 16), then runs off. |
+| `StateSCreatureEscape.cpp` | 99 | alone/StateSCreatureEscape, server/StateSCreatureEscape | Escaping from a fight: the creature moves to a free spot in a direction (a monster tries all 16), then runs off. |
 | `StateSCreatureEvent.cpp` | 636 | alone/StateSCreatureEvent, server/StateSCreatureEvent | A creature running a script event (talking to players, who queue up to take part). |
 | `StateSCreatureGuardStart.cpp` | 30 | alone/StateSCreatureGuardStart, server/StateSCreatureGuardStart | Raising the guard. Placeholder names. |
 | `StateSCreatureNormal.cpp` | 34 | alone/StateSCreatureNormal, server/StateSCreatureNormal | A host creature standing ready; a player idling counts up to an idle event. |
@@ -612,27 +611,27 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `ZoneApi132450.m2c.inc` | 163 | alone/unk_132450, server/unk_0C6868 | m2c drafts for this unit (tools/codegen/m2cdrive.py); only functions that match are kept. |
 | `ZoneCollect10CF60.cpp` | 186 | alone/unk_10CF60, server/unk_064034 | SZoneCollectInfoArray (alone unk_10CF60, server unk_064034): a CellArray of eight zone collect infos (0x5C bytes each, in this unit's .bss) whose cells are also kept... |
 | `ZoneJoinSync.cpp` | 379 | alone/SerLoader_3, server/unk_05E8AC | A zone's state for a player who joins it (alone SerLoader_3, server unk_05E8AC; no RTTI, placeholder names): the camera (0x288), the cells (0x280), the field's... |
-| `ZoneManager1088DC.cpp` | 1738 | alone/unk_1088DC, server/PlayerNetIDArray | The zone manager (alone unk_1088DC, server PlayerNetIDArray.cpp): the pools of object lists and their nodes, the object list being built (an event: a set of objects... |
+| `ZoneManager1088DC.cpp` | 1748 | alone/unk_1088DC, server/PlayerNetIDArray | The zone manager (alone unk_1088DC, server PlayerNetIDArray.cpp): the pools of object lists and their nodes, the object list being built (an event: a set of objects... |
 | `ZoneSlots.cpp` | 62 | alone/unk_020CA0, server/unk_0E6C28 | A zone's object-table slots (alone unk_020CA0, server unk_0E6C28): the free-slot search SZone::AddCreature uses, the player and monster counts and SZone::IsFull. |
 | `ZoneSound115D38.cpp` | 310 | alone/unk_115D38, server/unk_0A9C5C | A zone's sound state on the host (alone unk_115D38, server unk_0A9C5C): the three music slots, the ambience, the jingle and the flags, each set with a message to... |
-| `mpsAuth.cpp` | 26 | server/mpsAuth | The network library's auth message (server). |
+| `mpsAuth.cpp` | 24 | server/mpsAuth | The network library's auth message (server). |
 | `mpsAuth.inc` | 45 | server/mpsAuth | The server's auth message (mtStreamOutputBuffer.cpp). |
 | `mpsCipherManager.cpp` | 371 | client/mpsCipherManager, server/mpsCipherManager | The network library's cipher manager: the session handshake and the packet encryption. |
-| `mpsCommunicationModule.cpp` | 449 | client/mpsCommunicationModule, server/mpsCommunicationModule | The network library's TCP session (mpsCommunicationModule): a state machine over the main.dol TCP stack (mState; Run polls mSubState and the transfers). |
+| `mpsCommunicationModule.cpp` | 448 | client/mpsCommunicationModule, server/mpsCommunicationModule | The network library's TCP session (mpsCommunicationModule): a state machine over the main.dol TCP stack (mState; Run polls mSubState and the transfers). |
 | `mpsListenModule.cpp` | 264 | server/mpsListenModule | The network library's listen module (server): accepts sessions into a pool of mpsCommunicationModules. |
 | `mpsMessage.cpp` | 212 | client/mpsMessage, server/mpsMessage | The network library's message (server; the client keeps only WriteTo). |
 | `mpsMultiCipherManager.cpp` | 26 | server/mpsMultiCipherManager | The network library's per-session cipher manager table (server). |
 | `mpsNetwork.cpp` | 1850 | client/mpsNetwork, server/mpsNetwork | The network library's bring-up: DHCP or PPPoE over the main.dol stack, reported through the configuration's callback; the socket callback tables. |
 | `mpsPing.cpp` | 193 | client/mpsPing | The network library's ping manager and library-level messages (client). |
-| `mpsReceiveBuffer.cpp` | 189 | client/mpsReceiveBuffer, server/mpsReceiveBuffer | The network library's session receive buffer. |
+| `mpsReceiveBuffer.cpp` | 183 | client/mpsReceiveBuffer, server/mpsReceiveBuffer | The network library's session receive buffer. |
 | `mpsSendBuffer.cpp` | 186 | client/mpsSendBuffer, server/mpsSendBuffer | The network library's session send buffer. |
 | `mpsServer2.inc` | 60 | server/mpsMultiCipherManager | The server's multi-session cipher table (mtStreamOutputBuffer.cpp). |
-| `mtBlowfishCipherModule.cpp` | 288 | client/mtBlowfishCipherModule, server/mtBlowfishCipherModule | The network library's Blowfish cipher module. |
+| `mtBlowfishCipherModule.cpp` | 291 | client/mtBlowfishCipherModule, server/mtBlowfishCipherModule | The network library's Blowfish cipher module. |
 | `mtBlowfishTables.inc` | 267 | client/mtBlowfishCipherModule, server/mtBlowfishCipherModule | The Blowfish initial P array and S-boxes (stored XORed with 0xB2; decoded in place on first use). |
 | `mtCipherModule.cpp` | 85 | client/mtCipherModule, server/mtCipherModule | The network library's cipher module base (a key buffer). |
 | `mtDynamicMemoryManager.cpp` | 30 | client/mtDynamicMemoryManager, server/mtDynamicMemoryManager | The network library's dynamic memory manager (a heap-backed one). |
-| `mtIntervalTimer.cpp` | 26 | server/mtIntervalTimer | The network library's interval timers (server). |
-| `mtIntervalTimer.inc` | 132 | server/mtIntervalTimer | mtIntervalTimer (server; mtStreamOutputBuffer.cpp): per-slot timers against a time the owner updates (mNow). |
+| `mtIntervalTimer.cpp` | 25 | server/mtIntervalTimer | The network library's interval timers (server). |
+| `mtIntervalTimer.inc` | 131 | server/mtIntervalTimer | mtIntervalTimer (server; mtStreamOutputBuffer.cpp): per-slot timers against a time the owner updates (mNow). |
 | `mtNetStreamInputBuffer.cpp` | 104 | client/mtNetStreamInputBuffer, server/mtNetStreamInputBuffer | The network library's network-order input stream. |
 | `mtNetStreamOutputBuffer.cpp` | 103 | client/mtNetStreamOutputBuffer, server/mtNetStreamOutputBuffer | The network library's network-order output stream. |
 | `mtStaticMemoryManager.cpp` | 108 | client/mtStaticMemoryManager, server/mtStaticMemoryManager | The network library's static memory manager: blocks carved from one buffer, each with its size in the word before it. |
@@ -904,7 +903,7 @@ alone.rel only (offline play; the host runs in the same process).
 | `MenuGame.cpp` | 469 | The game menu (alone): the ring of the config menu, the message log, going home (or retreating), saving and saving before quitting. |
 | `MenuGodTechniqueBuyStrategy.cpp` | 217 | The god technique shop's buy menu (alone): the god techniques (1-21) the player does not have yet, greyed out when unaffordable. |
 | `NetConnectTask.cpp` | 94 | The network connect sequence (alone; see src/shared/NetConnectTask.cpp for client and server): only the look-up, through the local link or the other alone connection,... |
-| `SFellow.cpp` | 217 | SFellow (alone; type 0x8014): an NPC named from gCitizenNames who travels with the player (SPlayer::mLeader: the player it follows, 0 when free). |
+| `SFellow.cpp` | 213 | SFellow (alone; type 0x8014): an NPC named from gCitizenNames who travels with the player (SPlayer::mLeader: the player it follows, 0 when free). |
 | `SManualMsgRecver.cpp` | 40 | alone: the server side runs locally, so fields are read straight from the incoming main.dol stream. |
 | `SManualMsgSender.cpp` | 51 | alone: server-side ManualMsgSender writing straight into the main.dol stream object owned by unk_0A3084.cpp. |
 | `SModeStateAloneWorldCreate.cpp` | 209 | The offline game mode's world-creation state (alone; RTTI "SModeStateAloneWorldCreate"): loads the shared zone 0x12B and sets up the creatures its map texts list... |
@@ -1040,11 +1039,11 @@ server.rel only (the built-in host and the god view).
 | `SSocketMS.cpp` | 507 | The end of a hosted world (server.rel): the god's "end the game" sequence. |
 | `SSocketMS_2.cpp` | 978 | A host's connection to the master server (server.rel). |
 | `SSocketMS_3.cpp` | 80 | WorldPublisher (placeholder name): registers the host's world with the master server. |
-| `StateClientCreateAccount.cpp` | 199 | A client making a new account (server only): the server checks the client's version, the world's password and the host, makes the account's player and puts it in the... |
+| `StateClientCreateAccount.cpp` | 203 | A client making a new account (server only): the server checks the client's version, the world's password and the host, makes the account's player and puts it in the... |
 | `TState_GodSystem.cpp` | 654 | The god system's screen machine (server TState_GodSystem; gActingList, a GodStateHandler): the world, dungeon and detail screens it switches between, the countdown to... |
 | `mpsGameObject.cpp` | 26 | mpsGameObject (server.rel, the network library): the base of the game's message sink; its data callbacks run the connection that called back. |
-| `mpsPSCipherManager.cpp` | 261 | mpsPSCipherManager (server.rel, the network library): the players' ciphers (a shared send key, a receive key per player), and the library heap. |
-| `mpsPlayerServerSystem.cpp` | 745 | The server's network system (server.rel; the network library, GC/1.3.2): mpsPlayerServerSystem, the singleton (gServerSystem) that listens for player connections,... |
+| `mpsPSCipherManager.cpp` | 262 | mpsPSCipherManager (server.rel, the network library): the players' ciphers (a shared send key, a receive key per player), and the library heap. |
+| `mpsPlayerServerSystem.cpp` | 748 | The server's network system (server.rel; the network library, GC/1.3.2): mpsPlayerServerSystem, the singleton (gServerSystem) that listens for player connections,... |
 | `mpsPlayerServerSystem_2.cpp` | 853 | mpsPlayerServerSystem (server.rel, the network library), part 2: the players' connections and their states, the master-server link and its states, and mpsGameMessage. |
 | `unk_001920.cpp` | 748 | A data-table unit (server), generated from the original's .rodata/.data. |
 | `unk_001F78.cpp` | 8 | The item kind table, gItemKind (server; same bytes as client unk_0023A0). |
