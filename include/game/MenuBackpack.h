@@ -81,7 +81,7 @@ public:
 class MenuBackpack : public Menu {
 public:
     MenuBackpack(const MenuPoint& pos, BackpackOwner* owner, MenuStack* stack, const MenuGrid* grid);
-    virtual ~MenuBackpack();
+    virtual ~MenuBackpack() {}
 
     /* 0x10 */ MenuBackpackStrategy mStrategy;
 };

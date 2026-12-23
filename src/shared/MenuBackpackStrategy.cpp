@@ -1,7 +1,4 @@
 // The backpack menu and its strategy (alone and client).
-// NONMATCHING: every function is exact, but .data is in another order. With
-// ~MenuBackpack() defined inline in MenuBackpack.h (a shared header) the
-// strategy's vtable comes first, as in the original.
 #ifdef MODULE_ALONE
 #define fn_3_2C5B0 fn_2_47C80 // link-all: the alone names
 #define fn_3_2D0CC fn_2_4879C
@@ -260,5 +257,3 @@ int MenuBackpackStrategy::IndexOf(Item* item) {
 int MenuBackpackStrategy::MoneyIndex() const {
     return ListIndexOf(&mOwner->mBackpack->mList, 0x77, 0);
 }
-
-MenuBackpack::~MenuBackpack() {}
