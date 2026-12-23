@@ -10,26 +10,17 @@ static u8 IsHit(PhenomenonResult* r);
 
 STechniqueFeatDirectAttackNTimes::STechniqueFeatDirectAttackNTimes(TechniqueParam& param) : STechnique(param) {}
 
-// NONMATCHING: Execute (98.4%): registers only. The original gives time, owner,
-// this and the hits offset r31-r28, then .rodata, msg, target, motion, damage,
-// i and phenomenon r27-r21; ours takes the second group first. The allocator
-// leaves this/owner/time at 26-27 neighbours, just under its limit, so the
-// original has a few more values alive beside them. Inlining IsHit adds enough
-// (but the original calls it: 92.0%). Tried without effect or worse: the power
-// cost as inlines (as StateSCreatureAttack's), getters for zone, hp, kind,
-// skill, level and power, the hits as a list with an Add inline, the receive
-// and weapon steps as inlines, hits[n++] (97.2%), every tricks.py rewrite.
 void STechniqueFeatDirectAttackNTimes::Execute(SCreature* owner, s16* time) {
     TechniqueMsg msg;
     s16 stun;
     SCreature* target = owner->mZone->Find(mTarget);
     owner->OnTechniqueTarget(target);
     *time = Power(owner);
-    int n = 0;
     s16 motion = -1;
     int damage = 0;
     stun = 0;
     ActionTarget hits[4];
+    int n = 0;
     for (int i = 0; i < Count(); i++) {
         if (i >= 4) {
             HANG();

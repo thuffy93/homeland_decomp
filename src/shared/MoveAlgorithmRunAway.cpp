@@ -3,18 +3,6 @@
 // either side. The script is told "onSafe" once nobody is near or time is
 // up; citizen 0x249 calls "onCornered" when a player reaches it. Placeholder
 // names.
-// NONMATCHING: Update (99.99%): AwayFromBoth's out/a/b stack slots come out in
-// the reverse order (original out 0x10, a 0xC, b 0x8). Tried: a function-scope or
-// block `Angle out`, Away taking pointers/const refs/returning Angle, an
-// AngleR (with ctor) return, AwayFromBoth returning Angle.
-// Batch 57: a standalone harness of the AngleTo/Away/AwayFromBoth tail
-// reproduces the slot order; decomp-permuter with --stack-diffs (15 min) found
-// only ties.
-// Batch 59: within one inline expansion the first-created slot is the lowest
-// (ours: out 0x8, then the call's a/b copies 0xC/0x10); the call's by-value
-// copies always come out a below b. Tried: Away(f32, f32) with Angle locals,
-// explicit copies, reversed/nested inline params, out as an Away param or a
-// block local in Update, AwayFromBoth called directly, AngleTo inside Away.
 #include "game/HostRodata.h"
 #include "game/SCreature.h"
 #include "game/Angle.h"
@@ -47,15 +35,17 @@ struct NearIter {
     void** mCur;
 };
 
-static void AwayFromBoth(Angle* out, Angle a, Angle b);
+static void AwayFromBoth(Angle* out, const Angle& a, const Angle& b);
 static inline f32 AngleTo(SCreature* from, SCreature* to) {
     f32 a;
     AngleBetween(&a, from->Base(), to->Base());
     return a;
 }
-static inline f32 Away(Angle a, Angle b) {
+static inline f32 Away(const Angle& a, const Angle& b) {
+    Angle to = b;
+    Angle from = a;
     Angle out;
-    AwayFromBoth(&out, a, b);
+    AwayFromBoth(&out, from, to);
     return out.value;
 }
 static inline f32 Reverse(f32 a) {
@@ -186,7 +176,7 @@ f32 RunAwayUnused(f32 x) {
 
 // Away from two directions: opposite their middle (or opposite a when they
 // are nearly the same).
-static void AwayFromBoth(Angle* out, Angle a, Angle b) {
+static void AwayFromBoth(Angle* out, const Angle& a, const Angle& b) {
     if (IsAngleNear(a.value, b.value, 0.34906587f)) {
         out->value = NormalizeAngle(a.value + NormalizeAngle(3.1415927f));
         return;
