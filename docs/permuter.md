@@ -314,6 +314,12 @@ mattered: the kind getter returns `const u16&` or int (a u16 by value costs regi
 server); a sender sometimes needs one more inline level for its stack slots; and the
 `optimization_level 1` pragmas on the old plain-local versions were false fits.
 
+**Const pointer plus member access every time** (SerLoader, 27 copies, 2026-12-23): take the object as a
+pointer to const and write `f->mWalls[i]`, `w->mVerts[i0].x` in full at each use, with no caching locals.
+MWCC then hoists the loads itself, which gives the original's load order, registers and indexed loads
+(`lfsx`, `lhzx`). Either change alone scores the same or lower, so an old "const: no gain" note does not
+rule this out. It replaced `opt_common_subs off` and `opt_loop_invariants off`.
+
 **Iterator index type** (SPlayer, 22 copies): if the original re-reads a ring or chain iterator's
 index for `At(int)`'s check but keeps the count, the index member is `s32`, not `int`. That
 replaced several `opt_propagation off` pragmas. For a `SCreatureList` walk that zeroes the index
