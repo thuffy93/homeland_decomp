@@ -2,12 +2,11 @@
 // delay that grows with its index; with no target the bolt lands in front
 // of the caster. The effect's size depends on the technique. Strike also
 // plays a remote caster's lightning on one target (called from CCreature).
-// NONMATCHING: Enter (99.7%): a temporary and v swap stack slots, and the original
-// passes GetFrame's s16 to PlaySoundAt without an extsh, so it takes an s16 delay
-// there (99.95 with that; ours, in unk_08381C.cpp, takes an int). v in an inline
-// helper, returned by value or not, does not move it. The s16 delay lowers unk_05A9F0's
-// MotionEffectSound (100 to 93.5), which loads the delay last: also with the sound by
-// reference, a named position, casts, or a u8 volume.
+// NONMATCHING: Enter (99.8%): one instruction. The original passes GetFrame's s16 to
+// PlaySoundAt without an extsh, as if the delay were an s16 (100% with that declared
+// here). But PlaySoundAt (unk_08381C.cpp) takes an int by its other callers: an s16
+// delay lowers unk_05A9F0's MotionEffectSound from 100 to 93.5, which loads the delay
+// last, also with the sound by reference, a named position, casts, or a u8 volume.
 #include "game/StateCC.h"
 #include "game/Effect.h"
 
@@ -36,6 +35,24 @@ static inline void SetPos(EffectStdSpec& spec, Vec3 pos) {
     spec.mPos.x = pos.x;
     spec.mPos.y = pos.y;
     spec.mPos.z = pos.z;
+}
+
+// Moves a point along the ground.
+static inline void Step(Vec3& at, const Vec2& by) {
+    Vec3 v;
+    Vec2ToXZ(&v, &by);
+    at.x += v.x;
+    at.y += v.y;
+    at.z += v.z;
+}
+
+static inline void DropBolt(EffectStdSpec& bolt, const Vec3& pos) {
+    SetPos(bolt, pos);
+    DropIfDead(new (4) EffectStd(&bolt));
+}
+
+static inline void Flash(MotionPlayer& player, CCreature* at) {
+    DropIfDead(new (4) EffectFlash(player.GetFrame(), at->GetPosition()));
 }
 
 void MotionStateCCSpellLightning::Enter(CCreature* owner) {
@@ -72,7 +89,7 @@ void MotionStateCCSpellLightning::Enter(CCreature* owner) {
         DropIfDead(new (4) EffectCCr(&spec, target));
     }
     if (mTargets.mCount != 0 && mTechnique != 0x97) {
-        DropIfDead(new (4) EffectFlash(mPlayer.GetFrame(), owner->GetPosition()));
+        Flash(mPlayer, owner);
     }
     if (mTargets.mCount == 0) {
         EffectStdSpec bolt = sBoltSpec;
@@ -88,15 +105,10 @@ void MotionStateCCSpellLightning::Enter(CCreature* owner) {
         Vec2 offset;
         offset.y = dir.y * radius;
         offset.x = dir.x * radius;
-        Vec3 v;
-        Vec2ToXZ(&v, &offset);
-        pos.x += v.x;
-        pos.y += v.y;
-        pos.z += v.z;
-        SetPos(bolt, pos);
-        DropIfDead(new (4) EffectStd(&bolt));
+        Step(pos, offset);
+        DropBolt(bolt, pos);
         PlaySoundAt(0x97, pos, 100, mPlayer.GetFrame());
-        DropIfDead(new (4) EffectFlash(mPlayer.GetFrame(), owner->GetPosition()));
+        Flash(mPlayer, owner);
     }
 }
 
