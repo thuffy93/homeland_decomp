@@ -5,8 +5,12 @@
 // file-static heap blocks.
 // NONMATCHING: Spin (98%): the original loads 1.732 before the radius (the
 // copy taken with propagation off keeps the multiply at run time), and the
-// angle adds come out with their operands swapped. Tint (85%): the original spills the white colour to a
-// stack temporary while filling the key table.
+// angle adds come out with their operands swapped. Tint (88%): the original loads
+// the white once and spills it to one stack temporary while filling the key table;
+// ours spills it for each ToKey. ToKey on the first key only, with the other two read
+// directly, gives the one spill (93.8), but nothing explains the mix. Then only the
+// call is left: the key table's lis comes before the tick's conversion (f32, int and
+// s16 locals or inlines for the tick, a pointer to the keys and a wrapper: no change).
 #include "game/StateCC.h"
 #include "game/Camera.h"
 
