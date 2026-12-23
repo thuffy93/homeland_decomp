@@ -103,7 +103,7 @@ u8 mpsSendBuffer::Create(u32 size, u16 maxMessage) {
     return 1;
 }
 
-void mpsSendBuffer::Reset(int mode) {
+void mpsSendBuffer::Reset() {
     mSent = 0;
     mEnd = 0;
     mBuilding = 0;

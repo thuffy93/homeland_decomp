@@ -1,7 +1,6 @@
 // The network library's TCP session (mpsCommunicationModule): a state
 // machine over the main.dol TCP stack (mState; Run polls mSubState and the
 // transfers).
-// NONMATCHING: draft.
 #define MPSCOMM_STATES_OUT_OF_CLASS
 #include "types.h"
 #include "game/mtStream.h"
@@ -240,7 +239,7 @@ void mpsCommunicationModule::Close() {
     mReceiveResult = 0;
     mKeepAlive = 0;
     mLastPing = 0;
-    mOut.Reset(0);
+    mOut.Reset();
     mIn.Reset();
     for (u16 i = 0; i < mTrafficSize; i++) {
         mTrafficTimes[i] = 0;

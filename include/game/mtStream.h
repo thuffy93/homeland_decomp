@@ -339,7 +339,7 @@ public:
     u8 Send();
     NetMessage* Begin(u16 size);
     void SetCallback(void* cb, void* ctx);
-    void Reset(int mode);
+    void Reset();
     u8 Create(u32 size, u16 maxMessage);
     static void Reserve(u32 size, u16 maxMessage);
 
