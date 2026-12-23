@@ -31,7 +31,6 @@ extern "C" void* SBC_8001983C(void* objects, int id); // a net object by id (mai
 
 #define HANG() while (true) {}
 
-
 class mpsStream {
 public:
     void WriteU8(u8 v);
@@ -180,7 +179,30 @@ extern ScriptObj* gScriptManager; // its first word: the running thread
 static char sArgTexts[0x7D0];
 static char sItemTexts[0x7D4];
 
+#ifdef MODULE_SERVER
+// Server-only requests (the account-player API calls them).
+class SCreature;
+void* ToAccountPlayer(SCreature* c);
+void ShowChase(u8 send, SPlayer* to); // unk_09E528
+// Sends the god's log to a player (unk_09D27C).
+class SAccountPlayer;
+struct GodLogSender {
+    void Start(SAccountPlayer* player);
+    void Tick();
+    u8 unk0[8];
+};
+extern GodLogSender gGodLogSender;
+void NilDone(Request* r);
+#endif
+
 void RequestDone(Request* r);
+void TextDone(Request* r);
+void RequestDropped(Request* r);
+void CancelRequest(Request* r);
+void CancelRequest148DEC(void* thread, Request* r);
+u8 Reply(Request* r, ScriptValue answer);
+int SendMessageBox(Request* r, u32 a1, u32 a2, const char* text, u32 a4, u32 a5, u8 a6, int count, f32 wait,
+                   ScriptValue* args);
 
 // Starts a request (-2: one is waiting, -3: the player can't answer).
 int BeginRequest(Request* r) {
@@ -194,9 +216,6 @@ int BeginRequest(Request* r) {
     r->mWaiter = running;
     return 0;
 }
-
-int SendMessageBox(Request* r, u32 a1, u32 a2, const char* text, u32 a4, u32 a5, u8 a6, int count, f32 wait,
-                   ScriptValue* args);
 
 int MessageBox1477A8(Request* r, int argc, ScriptValue* argv) {
     int err = BeginRequest(r);
@@ -372,6 +391,41 @@ int Notice147F1C(Request* r, int a, int b) {
     return -3;
 }
 
+// The length of a script list (slot 0), as in TechniqueQueries14558C.cpp.
+static inline int ScriptCount(ScriptObject* obj) {
+    return GetScriptSlot(obj, 0).ToInt();
+}
+
+static inline void SendPairs(u16 id, s8 n, s16* ids, int* values) {
+    if ((u8)SBC_A35EC(0x228)) {
+        SEND_ID(id);
+        SEND_S8(n);
+        SEND_DATA(ids, n * 2);
+        SEND_DATA(values, n * 4);
+        SBC_A3668();
+    }
+}
+
+// Asks with up to 15 (id, value) pairs from a script list; the answers go
+// to out.
+int AskPairs(Request* r, ScriptObject* list, ScriptObject* out) {
+    int err = BeginRequest(r);
+    if (err != 0) {
+        return err;
+    }
+    r->mList = out;
+    s8 n = ScriptCount(list) / 2;
+    s16 ids[15];
+    int values[15];
+    for (int i = 0; i < n; i++) {
+        ids[i] = GetScriptElement(list, i * 2).ToInt();
+        values[i] = GetScriptElement(list, i * 2 + 1).ToInt();
+    }
+    HostSendEscaped(r->mPlayer);
+    SendPairs(r->mPlayer->GetId(), n, ids, values);
+    SBC_C0AAC((int)r->mPlayer, (int)r->mWaiter, (int)RequestDone);
+    return -3;
+}
 
 static inline void SendPlayerNotice(Request* r, int msg) {
     HostSendEscaped(r->mPlayer);
@@ -382,6 +436,84 @@ static inline void SendPlayerNotice(Request* r, int msg) {
         SBC_A3668();
     }
 }
+
+int AskChoice(Request* r, int choice) {
+    int err = BeginRequest(r);
+    if (err != 0) {
+        return err;
+    }
+    r->mChoice = choice;
+    SendPlayerNotice(r, 0x229);
+    SBC_C0AAC((int)r->mPlayer, (int)r->mWaiter, (int)RequestDone);
+    return -3;
+}
+
+// Asks for a text (shown with two strings); returns the answer buffer.
+char* AskText(Request* r, int a, int b, u32 c, const char* text1, const char* text2, u8 d, f32 wait) {
+    r->mText[0] = 0;
+    if (!(wait >= 0.0f)) {
+        return r->mText;
+    }
+    ScriptObj* running = gScriptManager;
+    if (r->mWaiter != 0) {
+        return r->mText;
+    }
+    if (*(u32*)((u8*)r->mPlayer + 0x4EC) == 0) {
+        return r->mText;
+    }
+    r->mWaiter = running;
+    HostSendEscaped(r->mPlayer);
+    u32 len1;
+    u32 len2 = strlen(text2) + 1;
+    len1 = strlen(text1) + 1;
+    SPlayer* p = r->mPlayer;
+    u16 id = p->mId;
+    if ((u8)SBC_A35EC(0x22B)) {
+        SEND_ID(id);
+        SEND_F32(wait);
+        SEND_S16((s16)a);
+        SEND_S16((s16)b);
+        SEND_U32(c);
+        SEND_U32(len1);
+        SEND_DATA((void*)text1, len1);
+        SEND_U32(len2);
+        SEND_DATA((void*)text2, len2);
+        SEND_U8(d);
+        SBC_A3668();
+    }
+    SBC_C0AAC((int)r->mPlayer, (int)r->mWaiter, (int)TextDone);
+    return r->mText;
+}
+
+#pragma push
+#ifdef MODULE_SERVER
+#pragma optimization_level 1
+#endif
+int AskPosition(Request* r, int a, int b, u32 c, u32 d, u32 e) {
+    ScriptObj* running = gScriptManager;
+    if (r->mWaiter != 0) {
+        return 0xFA0A1EFE;
+    }
+    if (*(u32*)((u8*)r->mPlayer + 0x4EC) == 0) {
+        return 0xFA0A1EFE;
+    }
+    r->mWaiter = running;
+    HostSendEscaped(r->mPlayer);
+    SPlayer* p = r->mPlayer;
+    u16 id = p->mId;
+    if ((u8)SBC_A35EC(0x22C)) {
+        SEND_ID(id);
+        SEND_S16((s16)a);
+        SEND_S16((s16)b);
+        SEND_U32(c);
+        SEND_U32(d);
+        SEND_U32(e);
+        SBC_A3668();
+    }
+    SBC_C0AAC((int)r->mPlayer, (int)r->mWaiter, (int)RequestDone);
+    return 0xFA0A1EFD;
+}
+#pragma pop
 
 // Asks the player and waits for the answer.
 static inline int Ask(Request* r, int msg, int result) {
@@ -420,87 +552,6 @@ int Ask148700(Request* r) {
     return Ask(r, 0x245, 0);
 }
 
-void CancelRequest(Request* r);
-
-void CancelRequest148DEC(void* thread, Request* r) {
-    CancelRequest(r);
-}
-
-void CancelRequest(Request* r) {
-    SendPlayerNotice(r, 0x22E);
-    if (gScriptManager != 0) {
-        gScriptManager->RemoveWait((void*)CancelRequest148DEC, r);
-    }
-}
-
-// Resumes the waiting thread with the answer (replaces its top value). The
-// answer is taken by value: the original reads it before the pop's store,
-// which mwcc only does for an object it knows nothing else points to.
-u8 Reply(Request* r, ScriptValue answer) {
-    ScriptObj* t = r->mWaiter;
-    if (t == 0) {
-        return 0;
-    }
-    if (t->mState != 2) {
-        r->mWaiter = 0;
-        return 0;
-    }
-    t->mStack.Pop();
-    ScriptObj* w = r->mWaiter;
-    w->mStack.Push(answer);
-    SBC_C0B08((int)r->mPlayer, (int)r->mWaiter);
-    r->mWaiter = 0;
-    return 1;
-}
-
-void ReplyInt149110(Request* r, int v) {
-    Reply(r, ScriptValue::Make((v << 2) | 1));
-}
-
-void ReplyInt149414(Request* r, int v) {
-    Reply(r, ScriptValue::Make((v << 2) | 1));
-}
-
-void ReplyInt1495C4(Request* r, int v) {
-    Reply(r, ScriptValue::Make((v << 2) | 1));
-}
-
-void ReplyInt149610(Request* r, int v) {
-    Reply(r, ScriptValue::Make((v << 2) | 1));
-}
-
-void ReplyU814937C(Request* r, int v) {
-    Reply(r, ScriptValue::Make(((v << 2) & 0x3FC) | 1));
-}
-
-void ReplyU81493C8(Request* r, int v) {
-    Reply(r, ScriptValue::Make(((v << 2) & 0x3FC) | 1));
-}
-
-void ReplyU16149460(Request* r, int v) {
-    Reply(r, ScriptValue::Make(((v << 2) & 0x3FFFC) | 1));
-}
-
-void ReplyU161494AC(Request* r, int v) {
-    Reply(r, ScriptValue::Make(((v << 2) & 0x3FFFC) | 1));
-}
-
-void RequestDone(Request* r) {
-    SendPlayerNotice(r, 0x227);
-    Reply(r, ScriptValue::Make(-0xB));
-}
-
-int AskChoice(Request* r, int choice) {
-    int err = BeginRequest(r);
-    if (err != 0) {
-        return err;
-    }
-    r->mChoice = choice;
-    SendPlayerNotice(r, 0x229);
-    SBC_C0AAC((int)r->mPlayer, (int)r->mWaiter, (int)RequestDone);
-    return -3;
-}
-
 static inline void SendItemFlags(u16 id) {
     u8* flags = gItemFlags;
     if ((u8)SBC_A35EC(0x246)) {
@@ -522,79 +573,97 @@ int AskItems(Request* r) {
     return 0;
 }
 
-// Answers with a text (at most 0x40 characters).
-void ReplyText(Request* r, int len, const char* text) {
-    if (r->mWaiter != 0) {
-        if (len >= 0x41) {
-            HANG();
+#ifdef MODULE_SERVER
+int ServerAskDCE9C(Request* r) {
+    if (BeginRequest(r) != 0) {
+        return 0;
+    }
+    ShowChase(1, r->mPlayer);
+    SBC_C0AAC((int)r->mPlayer, (int)r->mWaiter, (int)NilDone);
+    return 0;
+}
+#endif
+
+struct PoolView {
+    u8 unk0[4];
+    u8* mCells;
+    u8 unk8[4];
+    int mCellSize;
+};
+
+struct PoolIter {
+    PoolIter(void* array, int start, int count, int kind);
+    void Next();
+    void* Get() { return mArray->mCells + mIndex * mArray->mCellSize; }
+
+    PoolView* mArray;
+    int unk4;
+    int unk8;
+    int mEnd;
+    int mIndex;
+};
+
+#ifdef MODULE_SERVER
+#define PLAYER_MAX 0x23
+#else
+#define PLAYER_MAX 0x12
+#endif
+
+// A player as seen here: its team, its name (a virtual; vtable at +0x54) and
+// whether it can answer.
+struct TeamPlayerBase {
+    u8 unk0[0x4C];
+    s8 mTeam;
+    u8 unk4D[0x54 - 0x4D];
+};
+
+// The creature's own vtable follows the base's data, at +0x54.
+struct TeamPlayer : TeamPlayerBase {
+    virtual void V8();
+    virtual void VC();
+    virtual const char* Name(); // slot 0x10
+    u8 unk58[0x4EC - 0x58];
+    int mCanAnswer;
+};
+
+// Sends the names of a team's players (at most 7).
+int AskTeamMembers(Request* r, int team, int b, int c) {
+    int err = BeginRequest(r);
+    if (err != 0) {
+        return err;
+    }
+    u8 answers[7];
+    char names[7][0xD];
+    PoolIter it = PoolIter(gNetObjects, 0, PLAYER_MAX, 0x8011);
+    s16 n = 0;
+    for (; it.mIndex < it.mEnd; it.Next()) {
+        TeamPlayer* p = (TeamPlayer*)it.Get();
+        if (team == p->mTeam) {
+            const char* name = p->Name();
+            int i = n;
+            strcpy(names[i], name);
+            answers[i] = p->mCanAnswer != 0;
+            n++;
         }
-        strncpy(r->mText, text, len);
-        r->mText[len] = 0;
-        SBC_C0B08((int)r->mPlayer, (int)r->mWaiter);
-        r->mWaiter = 0;
     }
-}
-
-// Answers with a net object's script value (nil: none).
-void ReplyObject(Request* r, int id) {
-    void* o = SBC_8001983C(gNetObjects, id);
-    if (o != 0) {
-        Reply(r, ScriptValue::Make(ScriptRawOf((u8*)o + 0x60)));
-        return;
-    }
-    Reply(r, gScriptNil);
-}
-
-void ReplyOne(Request* r) {
-    Reply(r, ScriptValue::Make(1));
-}
-
-void TextDone(Request* r) {
-    SendPlayerNotice(r, 0x227);
-    ReplyText(r, 0, "");
-}
-
-void RequestDropped(Request* r) {
-    SendPlayerNotice(r, 0x227);
-    r->mWaiter = 0;
-}
-
-int Notice148E9C(Request* r, int a, int b, const char* text) {
-    int err = BeginRequest(r);
-    if (err != 0) {
-        return err;
+    int count = n;
+    if (count > 7) {
+        HANG();
     }
     HostSendEscaped(r->mPlayer);
-    u32 len = strlen(text) + 1;
-    u16 id = r->mPlayer->GetId();
-    if ((u8)SBC_A35EC(0x22F)) {
-        SEND_ID(id);
-        SEND_S16((s16)a);
-        SEND_S16((s16)b);
-        SEND_U32(len);
-        SEND_DATA((void*)text, len);
-        SBC_A3668();
+    mpsStream* s = (mpsStream*)SENDER->Begin(0x23F);
+    s->WriteS16(r->mPlayer->mId);
+    s->WriteS16(n);
+    s->WriteS16(c);
+    s->WriteS8(b);
+    s->WriteS8(team);
+    for (int j = 0; j < count; j++) {
+        s->WriteData(names[j], 0xD);
+        s->WriteS8(answers[j]);
     }
+    SENDER->Send();
     SBC_C0AAC((int)r->mPlayer, (int)r->mWaiter, (int)RequestDone);
-    return -3;
-}
-
-int Notice148F98(Request* r, int a, int b) {
-    int err = BeginRequest(r);
-    if (err != 0) {
-        return err;
-    }
-    HostSendEscaped(r->mPlayer);
-    SPlayer* p = r->mPlayer;
-    u16 id = p->mId;
-    if ((u8)SBC_A35EC(0x230)) {
-        SEND_ID(id);
-        SEND_S16((s16)a);
-        SEND_S16((s16)b);
-        SBC_A3668();
-    }
-    SBC_C0AAC((int)r->mPlayer, (int)r->mWaiter, (int)RequestDone);
-    return -3;
+    return 0;
 }
 
 int Notice148A34(Request* r, int v) {
@@ -612,35 +681,6 @@ int Notice148A34(Request* r, int v) {
     }
     SBC_C0AAC((int)r->mPlayer, (int)r->mWaiter, (int)RequestDone);
     return 0;
-}
-
-// Answers with a result and a list of ids.
-void ReplyList(Request* r, u8 count, u16* ids, int result) {
-    if (Reply(r, ScriptValue::Make((result << 2) | 1))) {
-        for (int i = 0; i < count; i++) {
-            SetScriptElement(r->mList, i, ScriptValue::Make((ids[i] << 2) | 1));
-        }
-    }
-}
-
-// Answers with a result and objects (kept in the request).
-void ReplyObjects(Request* r, u8 count, u16* ids, int result) {
-    if (Reply(r, ScriptValue::Make((result << 2) | 1))) {
-        r->mCount = count;
-        r->mResult = result;
-        for (int i = 0; i < count; i++) {
-            r->mIds[i] = ids[i];
-        }
-        for (int j = 0; j < count; j++) {
-            u8* o = (u8*)SBC_8001983C(gIdObjects, ids[j]);
-            SetScriptElement((ScriptObject*)r->mChoice, j, ScriptValue::Make((*(u16*)(o + 2) << 2) | 1));
-        }
-    }
-}
-
-// The length of a script list (slot 0), as in TechniqueQueries14558C.cpp.
-static inline int ScriptCount(ScriptObject* obj) {
-    return GetScriptSlot(obj, 0).ToInt();
 }
 
 // A message box whose arguments are a script list (count in slot 0, the
@@ -700,214 +740,56 @@ void ShowText(Request* r, int a, int b, const char* text) {
     }
 }
 
-static inline void SendPairs(u16 id, s8 n, s16* ids, int* values) {
-    if ((u8)SBC_A35EC(0x228)) {
-        SEND_ID(id);
-        SEND_S8(n);
-        SEND_DATA(ids, n * 2);
-        SEND_DATA(values, n * 4);
-        SBC_A3668();
+void CancelRequest148DEC(void* thread, Request* r) {
+    CancelRequest(r);
+}
+
+void CancelRequest(Request* r) {
+    SendPlayerNotice(r, 0x22E);
+    if (gScriptManager != 0) {
+        gScriptManager->RemoveWait((void*)CancelRequest148DEC, r);
     }
 }
 
-// Asks with up to 15 (id, value) pairs from a script list; the answers go
-// to out.
-int AskPairs(Request* r, ScriptObject* list, ScriptObject* out) {
+int Notice148E9C(Request* r, int a, int b, const char* text) {
     int err = BeginRequest(r);
     if (err != 0) {
         return err;
     }
-    r->mList = out;
-    s8 n = ScriptCount(list) / 2;
-    s16 ids[15];
-    int values[15];
-    for (int i = 0; i < n; i++) {
-        ids[i] = GetScriptElement(list, i * 2).ToInt();
-        values[i] = GetScriptElement(list, i * 2 + 1).ToInt();
-    }
     HostSendEscaped(r->mPlayer);
-    SendPairs(r->mPlayer->GetId(), n, ids, values);
+    u32 len = strlen(text) + 1;
+    u16 id = r->mPlayer->GetId();
+    if ((u8)SBC_A35EC(0x22F)) {
+        SEND_ID(id);
+        SEND_S16((s16)a);
+        SEND_S16((s16)b);
+        SEND_U32(len);
+        SEND_DATA((void*)text, len);
+        SBC_A3668();
+    }
     SBC_C0AAC((int)r->mPlayer, (int)r->mWaiter, (int)RequestDone);
     return -3;
 }
 
-#pragma push
-#ifdef MODULE_SERVER
-#pragma optimization_level 1
-#endif
-int AskPosition(Request* r, int a, int b, u32 c, u32 d, u32 e) {
-    ScriptObj* running = gScriptManager;
-    if (r->mWaiter != 0) {
-        return 0xFA0A1EFE;
-    }
-    if (*(u32*)((u8*)r->mPlayer + 0x4EC) == 0) {
-        return 0xFA0A1EFE;
-    }
-    r->mWaiter = running;
-    HostSendEscaped(r->mPlayer);
-    SPlayer* p = r->mPlayer;
-    u16 id = p->mId;
-    if ((u8)SBC_A35EC(0x22C)) {
-        SEND_ID(id);
-        SEND_S16((s16)a);
-        SEND_S16((s16)b);
-        SEND_U32(c);
-        SEND_U32(d);
-        SEND_U32(e);
-        SBC_A3668();
-    }
-    SBC_C0AAC((int)r->mPlayer, (int)r->mWaiter, (int)RequestDone);
-    return 0xFA0A1EFD;
-}
-#pragma pop
-
-void TextDone(Request* r);
-
-// Asks for a text (shown with two strings); returns the answer buffer.
-char* AskText(Request* r, int a, int b, u32 c, const char* text1, const char* text2, u8 d, f32 wait) {
-    r->mText[0] = 0;
-    if (!(wait >= 0.0f)) {
-        return r->mText;
-    }
-    ScriptObj* running = gScriptManager;
-    if (r->mWaiter != 0) {
-        return r->mText;
-    }
-    if (*(u32*)((u8*)r->mPlayer + 0x4EC) == 0) {
-        return r->mText;
-    }
-    r->mWaiter = running;
-    HostSendEscaped(r->mPlayer);
-    u32 len1;
-    u32 len2 = strlen(text2) + 1;
-    len1 = strlen(text1) + 1;
-    SPlayer* p = r->mPlayer;
-    u16 id = p->mId;
-    if ((u8)SBC_A35EC(0x22B)) {
-        SEND_ID(id);
-        SEND_F32(wait);
-        SEND_S16((s16)a);
-        SEND_S16((s16)b);
-        SEND_U32(c);
-        SEND_U32(len1);
-        SEND_DATA((void*)text1, len1);
-        SEND_U32(len2);
-        SEND_DATA((void*)text2, len2);
-        SEND_U8(d);
-        SBC_A3668();
-    }
-    SBC_C0AAC((int)r->mPlayer, (int)r->mWaiter, (int)TextDone);
-    return r->mText;
-}
-
-struct PoolView {
-    u8 unk0[4];
-    u8* mCells;
-    u8 unk8[4];
-    int mCellSize;
-};
-
-struct PoolIter {
-    PoolIter(void* array, int start, int count, int kind);
-    void Next();
-    void* Get() { return mArray->mCells + mIndex * mArray->mCellSize; }
-
-    PoolView* mArray;
-    int unk4;
-    int unk8;
-    int mEnd;
-    int mIndex;
-};
-
-#ifdef MODULE_SERVER
-#define PLAYER_MAX 0x23
-#else
-#define PLAYER_MAX 0x12
-#endif
-
-// A player as seen here: its team, its name (a virtual; vtable at +0x54) and
-// whether it can answer.
-struct TeamPlayerBase {
-    u8 unk0[0x4C];
-    s8 mTeam;
-    u8 unk4D[0x54 - 0x4D];
-};
-// The creature's own vtable follows the base's data, at +0x54.
-struct TeamPlayer : TeamPlayerBase {
-    virtual void V8();
-    virtual void VC();
-    virtual const char* Name(); // slot 0x10
-    u8 unk58[0x4EC - 0x58];
-    int mCanAnswer;
-};
-
-// Sends the names of a team's players (at most 7).
-int AskTeamMembers(Request* r, int team, int b, int c) {
+int Notice148F98(Request* r, int a, int b) {
     int err = BeginRequest(r);
     if (err != 0) {
         return err;
     }
-    u8 answers[7];
-    char names[7][0xD];
-    PoolIter it = PoolIter(gNetObjects, 0, PLAYER_MAX, 0x8011);
-    s16 n = 0;
-    for (; it.mIndex < it.mEnd; it.Next()) {
-        TeamPlayer* p = (TeamPlayer*)it.Get();
-        if (team == p->mTeam) {
-            const char* name = p->Name();
-            int i = n;
-            strcpy(names[i], name);
-            answers[i] = p->mCanAnswer != 0;
-            n++;
-        }
-    }
-    int count = n;
-    if (count > 7) {
-        HANG();
-    }
     HostSendEscaped(r->mPlayer);
-    mpsStream* s = (mpsStream*)SENDER->Begin(0x23F);
-    s->WriteS16(r->mPlayer->mId);
-    s->WriteS16(n);
-    s->WriteS16(c);
-    s->WriteS8(b);
-    s->WriteS8(team);
-    for (int j = 0; j < count; j++) {
-        s->WriteData(names[j], 0xD);
-        s->WriteS8(answers[j]);
+    SPlayer* p = r->mPlayer;
+    u16 id = p->mId;
+    if ((u8)SBC_A35EC(0x230)) {
+        SEND_ID(id);
+        SEND_S16((s16)a);
+        SEND_S16((s16)b);
+        SBC_A3668();
     }
-    SENDER->Send();
     SBC_C0AAC((int)r->mPlayer, (int)r->mWaiter, (int)RequestDone);
-    return 0;
+    return -3;
 }
 
 #ifdef MODULE_SERVER
-// Server-only requests (the account-player API calls them).
-class SCreature;
-void* ToAccountPlayer(SCreature* c);
-void ShowChase(u8 send, SPlayer* to); // unk_09E528
-// Sends the god's log to a player (unk_09D27C).
-class SAccountPlayer;
-struct GodLogSender {
-    void Start(SAccountPlayer* player);
-    void Tick();
-    u8 unk0[8];
-};
-extern GodLogSender gGodLogSender;
-extern "C" {
-}
-
-void NilDone(Request* r);
-
-int ServerAskDCE9C(Request* r) {
-    if (BeginRequest(r) != 0) {
-        return 0;
-    }
-    ShowChase(1, r->mPlayer);
-    SBC_C0AAC((int)r->mPlayer, (int)r->mWaiter, (int)NilDone);
-    return 0;
-}
-
 int ServerAskDD7EC(Request* r) {
     int err = BeginRequest(r);
     if (err != 0) {
@@ -917,9 +799,129 @@ int ServerAskDD7EC(Request* r) {
     SBC_C0AAC((int)r->mPlayer, (int)r->mWaiter, (int)RequestDone);
     return -3;
 }
+#endif
 
+// Resumes the waiting thread with the answer (replaces its top value). The
+// answer is taken by value: the original reads it before the pop's store,
+// which mwcc only does for an object it knows nothing else points to.
+u8 Reply(Request* r, ScriptValue answer) {
+    ScriptObj* t = r->mWaiter;
+    if (t == 0) {
+        return 0;
+    }
+    if (t->mState != 2) {
+        r->mWaiter = 0;
+        return 0;
+    }
+    t->mStack.Pop();
+    ScriptObj* w = r->mWaiter;
+    w->mStack.Push(answer);
+    SBC_C0B08((int)r->mPlayer, (int)r->mWaiter);
+    r->mWaiter = 0;
+    return 1;
+}
+
+void ReplyInt149110(Request* r, int v) {
+    Reply(r, ScriptValue::Make((v << 2) | 1));
+}
+
+// Answers with a text (at most 0x40 characters).
+void ReplyText(Request* r, int len, const char* text) {
+    if (r->mWaiter != 0) {
+        if (len >= 0x41) {
+            HANG();
+        }
+        strncpy(r->mText, text, len);
+        r->mText[len] = 0;
+        SBC_C0B08((int)r->mPlayer, (int)r->mWaiter);
+        r->mWaiter = 0;
+    }
+}
+
+// Answers with a result and a list of ids.
+void ReplyList(Request* r, u8 count, u16* ids, int result) {
+    if (Reply(r, ScriptValue::Make((result << 2) | 1))) {
+        for (int i = 0; i < count; i++) {
+            SetScriptElement(r->mList, i, ScriptValue::Make((ids[i] << 2) | 1));
+        }
+    }
+}
+
+// Answers with a result and objects (kept in the request).
+void ReplyObjects(Request* r, u8 count, u16* ids, int result) {
+    if (Reply(r, ScriptValue::Make((result << 2) | 1))) {
+        r->mCount = count;
+        r->mResult = result;
+        for (int i = 0; i < count; i++) {
+            r->mIds[i] = ids[i];
+        }
+        for (int j = 0; j < count; j++) {
+            u8* o = (u8*)SBC_8001983C(gIdObjects, ids[j]);
+            SetScriptElement((ScriptObject*)r->mChoice, j, ScriptValue::Make((*(u16*)(o + 2) << 2) | 1));
+        }
+    }
+}
+
+void ReplyU814937C(Request* r, int v) {
+    Reply(r, ScriptValue::Make(((v << 2) & 0x3FC) | 1));
+}
+
+void ReplyU81493C8(Request* r, int v) {
+    Reply(r, ScriptValue::Make(((v << 2) & 0x3FC) | 1));
+}
+
+void ReplyInt149414(Request* r, int v) {
+    Reply(r, ScriptValue::Make((v << 2) | 1));
+}
+
+void ReplyU16149460(Request* r, int v) {
+    Reply(r, ScriptValue::Make(((v << 2) & 0x3FFFC) | 1));
+}
+
+void ReplyU161494AC(Request* r, int v) {
+    Reply(r, ScriptValue::Make(((v << 2) & 0x3FFFC) | 1));
+}
+
+// Answers with a net object's script value (nil: none).
+void ReplyObject(Request* r, int id) {
+    void* o = SBC_8001983C(gNetObjects, id);
+    if (o != 0) {
+        Reply(r, ScriptValue::Make(ScriptRawOf((u8*)o + 0x60)));
+        return;
+    }
+    Reply(r, gScriptNil);
+}
+
+void ReplyOne(Request* r) {
+    Reply(r, ScriptValue::Make(1));
+}
+
+void ReplyInt1495C4(Request* r, int v) {
+    Reply(r, ScriptValue::Make((v << 2) | 1));
+}
+
+void ReplyInt149610(Request* r, int v) {
+    Reply(r, ScriptValue::Make((v << 2) | 1));
+}
+
+void RequestDone(Request* r) {
+    SendPlayerNotice(r, 0x227);
+    Reply(r, ScriptValue::Make(-0xB));
+}
+
+#ifdef MODULE_SERVER
 void NilDone(Request* r) {
     SendPlayerNotice(r, 0x227);
     Reply(r, gScriptNil);
 }
 #endif
+
+void TextDone(Request* r) {
+    SendPlayerNotice(r, 0x227);
+    ReplyText(r, 0, "");
+}
+
+void RequestDropped(Request* r) {
+    SendPlayerNotice(r, 0x227);
+    r->mWaiter = 0;
+}
