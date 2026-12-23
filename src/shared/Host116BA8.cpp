@@ -2,12 +2,12 @@
 // with an intrusive list, the team members (player ids) in one list, and
 // the five-team assignment of the players. Callees without stable names go
 // through game/ScriptBuiltinCallees.h. Names are placeholders.
-// NONMATCHING: AssignTeams (98.7%), ResetTeams (99.5%), TeamCall117194 (99%),
-// TeamCall117950 (99.2%), ZoneOccupied (99.9%: the script argument and value swap
-// stack slots; declaration orders tried), TeamCall117D8C (99.9%: frame) and
-// CollectTeams (99.8%): register choice only. SendTeam reads the team as an int
-// (the original sign-extends it at the load); declaring the team s8 or the id
-// first, or passing both to a helper, scores lower.
+// NONMATCHING: TeamCall117194 (99%) and TeamCall117950 (99.2%): neither returns
+// a value, so r3 is free in their loops. Declared void (here and in
+// TeamScript144AD0.cpp), and with TeamMembers::Add taking const s16&
+// (TeamPool.h) for the first, both are exact.
+// A player's team and id reach SendTeamMsg through by-value getters (the team as
+// an int): plain locals swap registers in AssignTeams and ResetTeams.
 // All functions are written, and the data sections match.
 #include "types.h"
 #include "game/HostRodata.h"
@@ -61,6 +61,9 @@ struct PoolIter {
 
 // The players' fields used here.
 struct TeamPlayer {
+    u16 Id() const { return mId; }
+    int Team() const { return mTeam; }
+
     u16 mId;
     u8 unk2[0x14 - 2];
     u8 mRank;
@@ -253,16 +256,18 @@ s8 TeamCall1175A0(int leader) {
     return sum;
 }
 
-// Tells the clients a player's team.
-static inline void SendTeam(TeamPlayer* p) {
-    SBC_A341C((int)p->mZone);
-    int team = p->mTeam;
-    u16 id = p->mId;
+static inline void SendTeamMsg(u16 id, s8 team) {
     if (BeginHostMsg(0x1F4)) {
         HostWriteU16(id);
         HostWriteS8(team);
         EndHostMsg();
     }
+}
+
+// Tells the clients a player's team.
+static inline void SendTeam(TeamPlayer* p) {
+    SBC_A341C((int)p->mZone);
+    SendTeamMsg(p->Id(), p->Team());
 }
 
 static inline int Min(int a, int b) {
@@ -271,16 +276,21 @@ static inline int Min(int a, int b) {
 
 void TeamStartPoint(int team, int* zone, u16* point);
 
+static inline TeamPlayer* PlayerAt(PoolIter& it) {
+    return (TeamPlayer*)it.Get();
+}
+
 // Deals the players into the five teams in rank order, back and forth
 // (0 1 2 3 4 4 3 2 1 0 0 1 ...), and sends each to its team's start.
+#pragma push
+#pragma opt_loop_invariants off
 void AssignTeams() {
-    u8 rank;
     int n = 0;
     TeamPlayer* players[PLAYER_MAX];
-    for (rank = 50; rank >= 1; rank--) {
+    for (u8 rank = 50; rank >= 1; rank--) {
         PoolIter it = PoolIter(&gNetObjects, 0, PLAYER_MAX, 0x8011);
         for (; it.mIndex < it.mEnd; it.Next()) {
-            TeamPlayer* p = (TeamPlayer*)it.Get();
+            TeamPlayer* p = PlayerAt(it);
             if (rank == p->mRank) {
                 players[n++] = p;
             }
@@ -293,8 +303,8 @@ void AssignTeams() {
     for (int k = 0; k < 5; k++) {
         sizes[k] = 0;
     }
-    int step = 1;
     s8 team = 0;
+    int step = 1;
     for (int i = 0; i < n; i++) {
         TeamPlayer* p = players[i];
         p->mTeam = team;
@@ -315,7 +325,7 @@ void AssignTeams() {
     }
     PoolIter it = PoolIter(&gNetObjects, 0, PLAYER_MAX, 0x8011);
     for (; it.mIndex < it.mEnd; it.Next()) {
-        TeamPlayer* p = (TeamPlayer*)it.Get();
+        TeamPlayer* p = PlayerAt(it);
         ((SCreature*)p)->Halt(1, 0);
         SBC_B98EC((int)p);
         SBC_BEF04((int)p);
@@ -325,13 +335,14 @@ void AssignTeams() {
         }
     }
 }
+#pragma pop
 
 void ResetTeams() {
     if (SBC_109F80()) {
         ClearTeams();
         PoolIter it = PoolIter(&gNetObjects, 0, PLAYER_MAX, 0x8011);
         for (; it.mIndex < it.mEnd; it.Next()) {
-            TeamPlayer* p = (TeamPlayer*)it.Get();
+            TeamPlayer* p = PlayerAt(it);
             p->mTeam = -1;
             SendTeam(p);
         }
@@ -549,16 +560,19 @@ struct CreatureIter {
     void** mCur;
 };
 
+static inline void AddTeam(TeamSet* set, int team) {
+    if (team == -1) {
+        HANG();
+    }
+    set->Add(team);
+}
+
 // The teams of the creatures in an area.
 void CollectTeams(void* area, TeamSet* out) {
     out->mCount = 0;
     CreatureIter it = CreatureIter(area, 0, PLAYER_MAX);
     for (; it.mCur < it.mEnd; it.Next()) {
-        u8 team = ((TeamPlayer*)*it.mCur)->mTeam;
-        if ((s8)team == -1) {
-            HANG();
-        }
-        out->Add((s8)team);
+        AddTeam(out, ((TeamPlayer*)*it.mCur)->mTeam);
     }
 }
 
@@ -694,8 +708,8 @@ int TeamCall117950(void* p) {
 struct ScriptObj;
 struct ScriptValue {
     ScriptValue() {}
+    static ScriptValue Make(int raw);
     int mRaw;
-    void Make(int raw);
 };
 
 
@@ -744,12 +758,10 @@ void ZoneOccupied(void* who, int team) {
         SBC_1091D4(ZoneId(zone), 0, 0, 4);
         return;
     }
-    int value = (team << 2) | 1;
     ScriptValue args[1];
     args[0].mRaw = -1;
-    ScriptValue v;
-    v.Make(value);
-    args[0] = v;
+    int value = (team << 2) | 1;
+    args[0] = ScriptValue::Make(value);
     zone->CallScript("onJintoriOccupiedBossZone", 1, args, 2);
     MemberPos c;
     *(u64*)&c = TeamMembersOf(TeamCall1174EC(ZoneId(zone)));
@@ -758,9 +770,7 @@ void ZoneOccupied(void* who, int team) {
         if (z != 0 && z != zone && z->mState == SZone::kStateRunning) {
             ScriptValue args2[1];
             args2[0].mRaw = -1;
-            ScriptValue w;
-            w.Make(value);
-            args2[0] = w;
+            args2[0] = ScriptValue::Make(value);
             z->CallScript("onJintoriOccupiedSubZone", 1, args2, 2);
         }
     }
@@ -825,6 +835,8 @@ int TeamCall117D8C(s8 team) {
             list.Add(p);
         }
     }
+    TeamPlayer* own;
+    int i;
     u8 inside = 1;
     s16 base[2];
     TeamBase(team, base);
@@ -835,15 +847,15 @@ int TeamCall117D8C(s8 team) {
     list.Clear();
     CellIter it2 = CellIter(&gNetObjects, 0, PLAYER_MAX);
     for (; it2.mIndex < it2.mEnd; it2.Next()) {
-        TeamPlayer* p = (TeamPlayer*)it2.Get();
-        int zone = SBC_1090C0(p);
-        if (leader == p->mTeam && zones.Contains(zone)) {
-            list.Add(p);
+        own = (TeamPlayer*)it2.Get();
+        int zone = SBC_1090C0(own);
+        if (leader == own->mTeam && zones.Contains(zone)) {
+            list.Add(own);
         }
     }
     int count = TeamCall117304(team);
     SBC_109954((int*)list.mItems, count, 0, 1, 1, TeamZone(team));
-    for (int i = 0; i < zones.mCount; i++) {
+    for (i = 0; i < zones.mCount; i++) {
         void* z = (void*)SBC_1017EC((void*)zones.At(i));
         if (z != 0) {
             SBC_104260(z);
