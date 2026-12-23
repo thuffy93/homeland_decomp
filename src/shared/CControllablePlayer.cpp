@@ -551,7 +551,7 @@ void CControllablePlayer::UpdateShownPower() {
 }
 
 // Level changes: learns or forgets the techniques of the levels between.
-void CControllablePlayer::SetStats(int a, int b, s16 c) {
+void CControllablePlayer::SetStats(u8 a, u8 b, s16 c) {
     CPlayer::SetStats(a, b, c);
     LevelUpInfo info;
     ((CLevelUpCreature*)this)->GetLevelUp(&info, a, b);

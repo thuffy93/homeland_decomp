@@ -351,7 +351,7 @@ int CAbio::VD0() const {
 }
 
 // CCreature's defaults.
-void CCreature::SetStats(int a, int b, s16 c) {
+void CCreature::SetStats(u8 a, u8 b, s16 c) {
 }
 
 SCondition* CCreature::V4C() const {

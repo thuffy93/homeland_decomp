@@ -126,7 +126,7 @@ public:
     virtual FlagAndValue* V88() { return (FlagAndValue*)&m400; }
     virtual FlagAndValue* V8C() { return (FlagAndValue*)&m400; }
     virtual u8 VC0() { return mWarn != 0; }
-    virtual void SetStats(int a, int b, s16 c); // fn_3_33D94
+    virtual void SetStats(u8 a, u8 b, s16 c); // fn_3_33D94
     virtual void VB0(const Vec2* to);           // EscapeTo (fn_3_351B0)
 
     // CCreature overrides (CPlayer.cpp).
@@ -295,7 +295,7 @@ public:
 
     // CCreature and CPlayer overrides (CControllablePlayer.cpp).
     virtual void V90();                              // fn_3_1AA94
-    virtual void SetStats(int a, int b, s16 c);      // fn_3_1ACC0
+    virtual void SetStats(u8 a, u8 b, s16 c);      // fn_3_1ACC0
     virtual u8 SetControl(int a, int b, int c, int d); // fn_3_1ADB0
     virtual void VA8();                              // fn_3_1C0EC
     virtual void VAC(s16 hp, s16 power);             // fn_3_1C1A8

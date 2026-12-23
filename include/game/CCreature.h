@@ -770,7 +770,7 @@ public:
     struct Camera* GetCamera() const { return (struct Camera*)V84(); }
 
     virtual void V90();
-    virtual void SetStats(int a, int b, s16 c) ; // slot 0x94 (placeholder)
+    virtual void SetStats(u8 a, u8 b, s16 c) ; // slot 0x94 (placeholder)
     virtual void V98(u8 a, u8 b); // placeholder
     virtual u8 SetControl(int a, int b, int c, int d); // slot 0x9C: whether anything changed (placeholder)
     virtual u8 VA0() const;

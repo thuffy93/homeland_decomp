@@ -262,7 +262,7 @@ void CPlayer::VDC() {
     CCreature::VDC();
 }
 
-void CPlayer::SetStats(int a, int b, s16 c) {
+void CPlayer::SetStats(u8 a, u8 b, s16 c) {
     ApplyStats();
     if (c == -1) {
         mDelayedMaxHp = GetMaxHp();
