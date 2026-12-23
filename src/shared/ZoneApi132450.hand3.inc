@@ -163,6 +163,7 @@ class SCreature {
 public:
     ScriptValue CallMethod(const char* name, int argc, int args);
     void SetNoWarp(s16 frames, void (*done)(SCreature*));
+    void ClearFlags21x10(int a);
 };
 
 class SPlayer {
@@ -499,12 +500,12 @@ void Zone133FE8(ScriptObject* list, int kind) {
     int n;
     SBC_14A260((void*)list, (void**)cs, &n);
     SBC_A341C(self);
-    int k = kind;
+    const int k = kind;
     for (int i = 0; i < n; i++) {
         s16 f = DropFrames(k);
         SCreature* c = cs[i];
         c->SetNoWarp(f, 0);
-        SBC_AD178((int)c, k);
+        c->ClearFlags21x10(k);
     }
 }
 
