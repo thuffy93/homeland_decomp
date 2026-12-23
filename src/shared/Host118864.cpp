@@ -5,6 +5,11 @@
 // stable names go through game/ScriptBuiltinCallees.h. Names are
 // placeholders.
 // The .rodata is generated (Host118864.rodata.inc) and matches.
+// NONMATCHING: every function is exact, but the unit doesn't link: our .rodata ends with
+// one extra 0.0f, VEC3_ZERO's in __sinit. The original has it at sJail5F9A8, so sJail5F9A0,
+// 5F9A4 (0.08726647f, 1.5707964f) and 5F9A8 are really float literals. Using literals and
+// defining the later tables after the functions puts the first two in place, but not the
+// 0.0f, and moves the tables read through unions to .data.
 #include "types.h"
 #include "game/common.h"
 #include "game/TeamPool.h"

@@ -16,6 +16,7 @@
 //   COLOR_WHITE (to a reference, pointer or derived type, or in a helper) reads it straight
 //   from memory instead. So Color itself would have to derive from a plain struct of
 //   its four bytes, in common.h; MotionStateCCSpellDoppelganger's Tint has the same table.
+//   That gives 100% here, but breaks client/MenuWorldFilterStrategy, which is Matching.
 //   mvit/homeland gets 100% by passing only the first of the three white keys through an
 //   inline that returns the word in a struct; not used, as nothing sets that key apart.
 // - fn_3_568D0 needs opt_propagation off (opt_dead_assignments off does the
