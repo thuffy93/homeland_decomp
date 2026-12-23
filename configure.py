@@ -2799,7 +2799,7 @@ config.libs += [
             Object(NonMatching, "server/mpsPlayerServerSystem.cpp", cflags=[*cflags_netlib, "-DMODULE_SERVER"], mw_version=NETLIB_TU_MW_VERSION),
             Object(NonMatching, "server/mpsPlayerServerSystem_2.cpp", cflags=[*cflags_netlib, "-DMODULE_SERVER"], mw_version=NETLIB_MW_VERSION),
             Object(Matching, "server/mpsGameObject.cpp", cflags=[*cflags_netlib, "-DMODULE_SERVER"], mw_version=NETLIB_MW_VERSION),
-            Object(NonMatching, "server/mpsPSCipherManager.cpp", cflags=[*cflags_netlib, "-DMODULE_SERVER"], mw_version="GC/1.3.2"),
+            Object(Matching, "server/mpsPSCipherManager.cpp", cflags=[*cflags_netlib, "-DMODULE_SERVER"], mw_version="GC/1.3.2"),
             Object(Matching, "server/mtDynamicMemoryManager.cpp", source="shared/mtDynamicMemoryManager.cpp", cflags=[*cflags_netlib_deferred, "-DMODULE_SERVER"], mw_version=NETLIB_TU_MW_VERSION),
             Object(Matching, "server/mtStaticMemoryManager.cpp", source="shared/mtStaticMemoryManager.cpp", cflags=[*cflags_netlib_deferred, "-DMODULE_SERVER"], mw_version=NETLIB_TU_MW_VERSION),
             Object(NonMatching, "server/mtStreamInputBuffer.cpp", source="shared/mtStreamInputBuffer.cpp", cflags=[*cflags_netlib_deferred, "-DMODULE_SERVER"], mw_version=NETLIB_TU_MW_VERSION),

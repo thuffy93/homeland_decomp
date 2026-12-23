@@ -1,11 +1,6 @@
 // mpsPSCipherManager (server.rel, the network library): the players'
 // ciphers (a shared send key, a receive key per player), and the library
 // heap. Placeholder names.
-// NONMATCHING: draft. Setup (99.6%): the plain-id min/max loop keeps
-// plainIds[i] in r4 and re-extends it (clrlwi) for the max compare, where
-// ours reloads it; the earlier id loop's counter is r22 (ours r20).
-// Batch 59 tried: the id in a u16/int/u32/s32 local (with (u16) casts at the
-// compares), a const u16& to it, `(id = plainIds[i]) < mPlainMin`.
 #include "types.h"
 #define MPSCOMM_STATES_DECL_ONLY
 #include "game/mpsServerSystem.h"
@@ -51,6 +46,13 @@ void mpsPSCipherManager::Rekey() {
     Reset();
 }
 
+// Fills the shared send key with random bytes.
+static inline void RandomKey(mpsPSCipherManager* m) {
+    for (u16 i = 0; i < m->mKeyLength; i++) {
+        m->mKeyData[i] = rand() % 256;
+    }
+}
+
 u8 mpsPSCipherManager::Setup(u16 maxId, u8* key, u16 keyLength, u16 sendLength, u16 recvLength, u16 blockLength,
                              u16* plainIds, u16 plainCount) {
     if (!key || !keyLength || !sendLength || !recvLength || !blockLength) {
@@ -73,9 +75,7 @@ u8 mpsPSCipherManager::Setup(u16 maxId, u8* key, u16 keyLength, u16 sendLength, 
                         if (mSendKey->Create(sendLength)) {
                             mKeyData = (u8*)mtHeapAlloc(sendLength);
                             if (mKeyData) {
-                                for (u16 i = 0; i < mKeyLength; i++) {
-                                    mKeyData[i] = rand() % 256;
-                                }
+                                RandomKey(this);
                                 mSendKey->SetKey(mKeyData, mKeyLength);
                                 for (u16 i = 0; i <= maxId; i++) {
                                     mtCipherModule* recv = new mtBlowfishCipherModule;
@@ -83,14 +83,14 @@ u8 mpsPSCipherManager::Setup(u16 maxId, u8* key, u16 keyLength, u16 sendLength, 
                                         goto fail;
                                     }
                                     if (!recv->Create(recvLength)) {
-                                        goto fail;
+                                        goto bad;
                                     }
                                     mpsCipherManager* m = new mpsCipherManager;
                                     if (!m) {
                                         goto fail;
                                     }
                                     if (!m->Setup(mKey, mSendKey, recv, sendLength, recvLength, blockLength)) {
-                                        goto fail;
+                                        goto bad;
                                     }
                                     Register(i, m);
                                     mManagers[i] = m;
@@ -100,11 +100,12 @@ u8 mpsPSCipherManager::Setup(u16 maxId, u8* key, u16 keyLength, u16 sendLength, 
                                     mPlainMin = 0xFFFF;
                                     mPlainMax = 0;
                                     for (u16 i = 0; i < plainCount; i++) {
-                                        if (plainIds[i] < mPlainMin) {
-                                            mPlainMin = plainIds[i];
+                                        const u16 id = plainIds[i];
+                                        if (id < mPlainMin) {
+                                            mPlainMin = id;
                                         }
-                                        if (mPlainMax < plainIds[i]) {
-                                            mPlainMax = plainIds[i];
+                                        if (mPlainMax < id) {
+                                            mPlainMax = id;
                                         }
                                     }
                                     mPlain = (u8*)mtHeapAlloc((mPlainMax - mPlainMin + 1) * 2);
