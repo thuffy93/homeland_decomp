@@ -634,7 +634,7 @@ extern "C" void PsOn_017C(const u8* msg) {
         p->SetExpression(((const s8*)msg)[0x19], -1);
     }
     if (((const s8*)msg)[0x1A]) {
-        p->Knockback(((const s8*)msg)[0x1A], -1, *(const f32*)(msg + 0x1C), *(const f32*)(msg + 0x20));
+        p->Knockback(((const s8*)msg)[0x1A], *(const f32*)(msg + 0x1C), *(const f32*)(msg + 0x20), -1);
     }
     if (((const s8*)msg)[0x7F]) {
         GuardNow(p);
