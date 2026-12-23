@@ -1,9 +1,5 @@
 // A technique (feat or spell) on the host. Placeholder names.
 // Hit is a const method (the technique ID load is scheduled early).
-// NONMATCHING: MakeWind (98.7%):
-// the range and the condition-weights pointer swap registers, and the
-// original reads the creature kind for VariantB inside the new expression
-// (after the null check, before GetAgility); a local comes closest.
 #include "game/HostRodata.h"
 #include "game/STechnique.h"
 #include "game/StateCC.h"
@@ -164,6 +160,10 @@ void STechniqueSpellBlast::Hit(SCreature* owner, SCreature* target, u32 index, T
     msg->Add(&result);
 }
 
+// (SpellDamage ends the same way.)
+static inline int AtLeast0(int v) { return v & ~(v >> 31); }
+static inline int KindOf(const SCreature* c) { return c->unk2; }
+
 PhenomenonDamage* STechniqueSpellBlast::MakeWind(SCreature* owner, int id, u32 index, u8 middle) {
     AttackInfo info;
     f32 agility;
@@ -204,10 +204,8 @@ PhenomenonDamage* STechniqueSpellBlast::MakeWind(SCreature* owner, int id, u32 i
     falloff = pow(0.8f, (f32)index);
     f32 damage = SpellDamage(base, (u8)owner->Base()->GetMind(), scale, range, middle);
     damage *= falloff;
-    int amount = RoundF(damage);
-    amount = amount & ~(amount >> 31);
-    u16 who = owner->unk2;
-    return new PhenomenonWind(2, amount, VariantB(0x79, who), 1, agility * (u8)owner->Base()->GetAgility(), info);
+    int amount = AtLeast0(RoundF(damage));
+    return new PhenomenonWind(2, amount, VariantB(0x79, KindOf(owner)), 1, agility * (u8)owner->Base()->GetAgility(), info);
 }
 
 int STechniqueSpellBlast::Rate(SCreature* owner, bool flag) {

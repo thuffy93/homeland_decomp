@@ -1,16 +1,7 @@
 // A technique (feat or spell) on the host. Placeholder names.
-// NONMATCHING: MakePhenomenon (97%): the range and the info pointer swap
-// registers, the cold phenomenon's conversion temporaries take new stack
-// slots (frame 0xC0, not 0xB0), and the model ID is loaded after GetMind.
 #include "game/HostRodata.h"
 #include "game/STechnique.h"
 #include "game/StateCC.h"
-
-// The damage (an inline: the conversions are its own temporaries).
-static inline int FrostDamage(f32 base, u8 mind, f32 scale, u16 range, u8 middle) {
-    int value = (int)base + mind * (int)scale / 0xFF + RandomRangeOrMiddle(&lbl_801ACAA4, -range, range, middle);
-    return value & ~(value >> 31);
-}
 
 // The frost spells: cold damage from the owner's mind, and a chance of a
 // condition.
@@ -42,8 +33,8 @@ void STechniqueSpellFrost::ApplyTo(SCreature* owner, SCreature* target, Techniqu
     msg->Add(&result);
 }
 
-#pragma push
-#pragma opt_propagation off
+static inline int KindOf(const SCreature* c) { return c->unk2; }
+
 Phenomenon* STechniqueSpellFrost::MakePhenomenon(SCreature* owner, int id, u8 middle) {
     u16 range;
     AttackInfo info;
@@ -89,10 +80,9 @@ Phenomenon* STechniqueSpellFrost::MakePhenomenon(SCreature* owner, int id, u8 mi
         info = AttackInfo(0xF0, 5, 0x14A, 1, 0, 0);
         break;
     }
-    int amount = FrostDamage(base, owner->Base()->GetMind(), mind, range, middle);
-    return new PhenomenonCold(2, amount, VariantB(0x7C, owner->unk2), condition * (u8)owner->Base()->GetMind(), info);
+    int amount = SpellDamage(base, (u8)owner->Base()->GetMind(), mind, range, middle);
+    return new PhenomenonCold(2, amount, VariantB(0x7C, KindOf(owner)), condition * (u8)owner->Base()->GetMind(), info);
 }
-#pragma pop
 
 int STechniqueSpellFrost::V20(SCreature* owner, SCreature* target, bool flag) {
     Phenomenon* phenomenon = MakePhenomenon(owner, mId, 1);
