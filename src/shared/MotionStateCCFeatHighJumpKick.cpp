@@ -1,9 +1,11 @@
 // The high jump kick (alone and client): the creature leaps up (a height
 // table), homes in on the target's joint until the hit frame, then flies
 // in an arc to the landing point the host chose (the move target).
-// NONMATCHING: Enter (97%): register allocation (the original keeps the owner
-// in r31 above the locals). Update (99.8%): the homing step's y/z position
-// components swap float registers.
+// NONMATCHING: every function is exact, but Enter only with a bare "mTargets[0];"
+// (the original checks the bounds three times before the first target's mStay
+// is read) and opt_propagation off. No natural form found for either: a named
+// first target, kind, move or stay value, or an inline taking the target or the
+// array (98.0 at best); without the pragma 97.1.
 #include "game/StateCC.h"
 #include "game/Camera.h"
 
@@ -78,11 +80,10 @@ void MotionStateCCFeatHighJumpKick::Enter(CCreature* owner) {
         if (mTargets.mCount != 2) {
             HANG();
         }
-        ActionTarget& t = mTargets[1];
-        CCreature* target = FindCreature(t.mId);
+        u16 id = mTargets[1].mId;
+        CCreature* target = FindCreature(id);
         s16 frame = GetHitFrame(owner, target);
-        mTargets[1];
-        t.Apply(owner, frame, &mParam);
+        mTargets[1].Apply(owner, frame, &mParam);
         mPhase = 0;
         mFrame = 0;
         mHitAt = frame - 2;
