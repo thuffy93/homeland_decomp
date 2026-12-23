@@ -2,9 +2,6 @@
 // split into choice lines ("!" at a line's start greys it out) shown as a
 // MenuGray, the choice (or a cancel) sent back to the host (0x11F); with a
 // caption, a time-out and a text frame of its own. Placeholder names.
-// NONMATCHING: fn_3_6F2E8 (97.4%): register order. Lead from mvit/homeland, not measured here: exact
-// once Menu's operator new is a call out of line instead of an inline wrapper, with p declared before
-// width, "p += strlen(p) + 1" and "cursor -= skipped" in place of sel.
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/unk_06F2E8.h"
@@ -72,10 +69,10 @@ void fn_3_6F6AC(TalkWindow* w);
 extern "C" void fn_3_6F2E8(TalkWindow* w, const MenuPoint* pos, void* user, MenuStack* stack, int lines, int length,
                            const char* text, int cursor) {
     memcpy(w, text, length);
+    char* p = w->mText;
     int width = 0x28;
     int n = 0;
     int skipped = 0;
-    char* p = w->mText;
     for (int i = 0; i < lines; i++) {
         if (*p == 0) {
             p++;
@@ -100,25 +97,24 @@ extern "C" void fn_3_6F2E8(TalkWindow* w, const MenuPoint* pos, void* user, Menu
         if (textWidth > width) {
             width = textWidth;
         }
-        p += strlen(p);
+        p += strlen(p) + 1;
         w->mItems[n].mHandler = fn_3_6F500;
-        p++;
         n++;
     }
     if (length != p - w->mText) {
         while (true) {
         }
     }
-    int sel = cursor - skipped;
-    if (sel >= n) {
-        sel = n - 1;
+    cursor -= skipped;
+    if (cursor >= n) {
+        cursor = n - 1;
     }
     w->mDesc.mGrid.Set(n, n, 1, 1, 0x14);
     w->mDesc.mGrid.mWidth = width + 0x1A;
     w->mDesc.mItems = w->mItems;
     w->mDesc.mCancel = fn_3_6F564;
     w->mMenu = new MenuGray(*pos, user, stack, (const TMenuFixDesc<void, MenuGray>*)&w->mDesc, w->mEnabled);
-    w->mMenu->mFrame->SetCursor(sel);
+    w->mMenu->mFrame->SetCursor(cursor);
 }
 
 extern "C" void fn_3_6F4B8(TalkWindow* w) {
