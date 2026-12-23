@@ -4306,8 +4306,8 @@ u8 EnemyBindableInPreBindDistanceFilterObj::Test(SCreature* c) const {
     return ok;
 }
 
-void* SPlayer::V108() {
-    return &m4CC;
+const SEquipSlots* SPlayer::GetEquipSlots() const {
+    return (const SEquipSlots*)&m4CC;
 }
 
 SEquipSlots* SPlayer::GetEquipSlots() {

@@ -1047,8 +1047,6 @@ public:
     // are in SAbio_2 / alone SAbio).
     virtual u8 IsFriendOf(Creature* other); // slot 0x14
     virtual void SetHp(s16 hp);              // slot 0x18
-    virtual SCondition* V4C() const { return (SCondition*)&mParams; } // slot 0x4C (inline)
-    virtual struct SCreatureStatus* GetStatus() { return (struct SCreatureStatus*)&mParams; } // slot 0x50 (inline)
     // Finds a way around obstacles (placeholder; CCreature::V54).
     virtual u8 V54(void* zone, f32 step, f32* facing, f32* angle, f32* distance, int a, int b); // slot 0x54
     // Slots 0x5C/0x60 (inline): whether it can act / be acted on (none of
@@ -1077,18 +1075,13 @@ public:
     bool HpIsZero() const { return mHp <= 0; } // zero or below
     virtual u8 V68(int a); // slot 0x68 (placeholder)
     virtual bool V74() const { return LinkId(0) != 0xFFFF; } // slot 0x74 (inline): linked on side 0
-    virtual bool V78() const { return LinkId(1) != 0xFFFF; } // slot 0x78 (inline): linked on side 1
     virtual SCreature* V7C(int side) { return GetLinked(side); } // slot 0x7C (inline)
-#ifdef MODULE_SERVER
-    virtual int V84() const; // slot 0x84: its zone (placeholder; passed to FindFreePos)
-#else
-    virtual int V84() const { return (int)mZone; } // (inline in alone; weak copy in SAbio)
-#endif
     virtual void V90(int noWarp) = 0; // slot 0x90: a new creature (SZone::SetUpCreature; placeholder)
     virtual void V94() = 0;
     virtual void V98();
     virtual void SetPowerTo(int power); // slot 0x9C
     virtual void VA0() {} // slot 0xA0 (inline)
+    virtual bool V78() const { return LinkId(1) != 0xFFFF; } // slot 0x78 (inline): linked on side 1
     virtual u16 LinkId(int a) const { return m158[(u8)a]; } // slot 0xA4 (inline): the ID of a linked creature
     virtual void SetLink(int side, u16 id) { m158[(u8)side] = id; } // slot 0xA8 (inline): 0xFFFF unlinks
     virtual u8 VAC(int* reason) { // slot 0xAC (placeholder)
@@ -1118,6 +1111,10 @@ public:
     virtual void VEC(u32 kind); // slot 0xEC: SetTimer (placeholder)
     virtual void VF0(u32 kind); // slot 0xF0: ClearTimer (placeholder)
     virtual void UpdateMove(); // slot 0xF4: runs the move algorithm (placeholder)
+    // SAbio's weak copies (emitted in declaration order) give this class's
+    // order: V78, V84 and these two are declared away from their slots.
+    virtual struct SCreatureStatus* GetStatus() { return (struct SCreatureStatus*)&mParams; } // slot 0x50 (inline)
+    virtual SCondition* V4C() const { return (SCondition*)&mParams; } // slot 0x4C (inline)
     virtual void VF8() {} // slot 0xF8 (inline)
     virtual void Escape() { // slot 0xFC (inline; every creature kind overrides it)
         while (true) {
@@ -1125,7 +1122,7 @@ public:
     }
     virtual struct SBag* GetBag() { return 0; } // slot 0x100 (inline; placeholder)
     virtual struct SEquipSlots* GetEquipSlots() { return 0; } // slot 0x104 (inline; placeholder)
-    virtual void* V108() { return 0; } // slot 0x108 (inline): the equipped items (placeholder)
+    virtual const struct SEquipSlots* GetEquipSlots() const { return 0; } // slot 0x108 (inline): a const overload, which MWCC emits before the one above
     virtual bool V10C() const { return 0; } // slot 0x10C (inline)
     virtual bool V110(const SCreature* other) const { return 0; } // slot 0x110 (inline)
     virtual u8 V114() const { return 0; } // slot 0x114 (inline; placeholder; a size class?)
@@ -1138,6 +1135,11 @@ public:
     virtual bool V12C(const SCreature* other) const { return 0; } // slot 0x12C (inline)
     virtual bool V130(const SCreature* other) const { return 0; } // slot 0x130 (inline; placeholder)
     virtual void V134(SCreature* helper) {} // slot 0x134 (inline): an ally helps (placeholder)
+#ifdef MODULE_SERVER
+    virtual int V84() const; // slot 0x84: its zone (placeholder; passed to FindFreePos)
+#else
+    virtual int V84() const { return (int)mZone; } // (inline in alone; weak copy in SAbio)
+#endif
     // Before a technique of this creature is applied to target (placeholder).
     virtual void OnTechniqueTarget(SCreature* target); // slot 0x138
     virtual void EnterZone(SZone* zone, const Vec2& pos); // slot 0x13C
@@ -1584,7 +1586,7 @@ public:
     virtual void VA0();
     virtual u8 V144(void* thread, int priority);
     virtual void OnAsk(SCreature* asker);
-    virtual void* V108();
+    virtual const struct SEquipSlots* GetEquipSlots() const;
     virtual struct SEquipSlots* GetEquipSlots();
     virtual int* V40();
     virtual CreatureWeapon* GetWeapon();

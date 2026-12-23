@@ -9,11 +9,6 @@
 // left comes from SCreature.h:
 // - The server's weak Creature::GetName and V60: with `scheduling off` around
 //   them in the header GetName is exact and V60 goes from 93.47 to 94.95.
-// - The order of the weak copies (alone.rel fails its SHA-1 with this unit
-//   flipped to Matching). MWCC emits a class's inline virtuals in declaration
-//   order, and a const/non-const overload pair in reverse. So the original
-//   declares V78 after VA0, V84 after V134 and slots 0x4C/0x50 before VF8;
-//   0x104/0x108 are such a pair (0x4C/0x50 too, or declared 0x50 first).
 #include "types.h"
 #include "game/HostRodata.h"
 #include "game/SCreature.h"

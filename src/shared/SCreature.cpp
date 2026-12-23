@@ -1678,7 +1678,7 @@ void GiftStop(SCreature* owner) {
 }
 
 SItem* PlayerEquipped(SAccountPlayer* player, int i) {
-    struct Triple* t = (struct Triple*)player->V108();
+    struct Triple* t = (struct Triple*)((const SAccountPlayer*)player)->GetEquipSlots();
     if (t) {
         return (SItem*)TripleAt(t, i);
     }
