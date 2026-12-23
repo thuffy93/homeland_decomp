@@ -1,9 +1,5 @@
 // The play-data info window (start.rel): the play time of the chosen play
 // data. Names are placeholders.
-// NONMATCHING: data only (the functions match). This disc's r3 translation
-// patch rewrote both strings (see docs/code_scope.md): the English time
-// format fills its 0x14-byte slot with no NUL (the following 0.0f constant
-// ends it), so .rodata is 8 bytes short of what this source emits.
 #include "game/RelFrame.h"
 
 extern "C" {
@@ -12,7 +8,9 @@ extern TextColor lbl_804D5C8C; // normal text colour (main.dol)
 }
 
 static const char* sLabel = "  Play Time:";
-static const char sTimeFormat[] = "%03d hours %02d mins";
+// This disc's translation patch filled the whole 20-byte slot, leaving no NUL
+// (the 0.0f after it ends the string); see docs/code_scope.md.
+static const char sTimeFormat[20] = {'%', '0', '3', 'd', ' ', 'h', 'o', 'u', 'r', 's', ' ', '%', '0', '2', 'd', ' ', 'm', 'i', 'n', 's'};
 
 class FramePlayDataInfo : public Frame {
 public:

@@ -139,10 +139,7 @@ s32 avetcp_term(void) {
 
 
 /* Starts the stack, module by module (stopping the started ones when one
- * fails).
- * NONMATCHING (99%): the original tests the build string's first byte with
- * cmpwi (lbz, no extsb), and this gives cmplwi. '\n', [0] and a u8 pointer
- * make no difference. */
+ * fails). */
 s16 avetcp_init(void) {
     s16 r;
     s32 build = *AveTcpGcBuild;

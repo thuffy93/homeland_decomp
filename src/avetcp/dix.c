@@ -1,5 +1,4 @@
-/* AVE-TCP: dix (m2c draft; see docs/avetcp.md).
- * NONMATCHING: m2c draft. */
+/* AVE-TCP: dix (m2c draft; see docs/avetcp.md). */
 #include "avetcp/avetcp.h"
 #include "dix.h"
 

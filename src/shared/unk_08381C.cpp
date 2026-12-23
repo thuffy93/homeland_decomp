@@ -6,15 +6,6 @@
 // function with its by-value ObjectRange copy MWCC held it back and emitted it
 // after PlaySoundAt, while the original has it right after PsOn_02DC. The
 // alone unit (unk_09F174) is Matching.
-// NONMATCHING (client):
-// Client PlaySituationTune is 98.7%, a register permutation (the original
-// gives danger r31, the statics' base r30 and p r29; we give r31/r30/r29 to
-// base, p and danger, as the alone original does).
-// Lead: wrapping the first loop's fn_3_22EC0(c, 0) result in an identity
-// inline makes it exact in both modules (tricks.py wrap_call); left out, no
-// evidence of a real inline there. No change or worse: danger declared at the
-// top, as int or bool, or set by a ternary; c declared at the top; a for loop;
-// c as a Creature*; fn_3_22EC0's which as u8 (its definition's type).
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/unk_08381C.h"

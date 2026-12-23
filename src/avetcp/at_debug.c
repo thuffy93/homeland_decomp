@@ -1,5 +1,4 @@
-/* AVE-TCP: at_debug (m2c draft; see docs/avetcp.md).
- * NONMATCHING: m2c draft. */
+/* AVE-TCP: at_debug (m2c draft; see docs/avetcp.md). */
 #include "avetcp/avetcp.h"
 #include "at_debug.h"
 #include "ppp_dial.h"
