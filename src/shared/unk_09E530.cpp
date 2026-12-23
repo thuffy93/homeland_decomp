@@ -2,7 +2,6 @@
 // TCellArray<Spot> of the pulsing ground markers (unk_09ECDC), set up,
 // released, updated and drawn as screen-space quads over the field.
 // Placeholder names.
-// NONMATCHING: draft.
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/unk_09E530.h"
@@ -138,8 +137,9 @@ void UpdateSpots() {
 // Draws the spots as quads, then shades the field behind them.
 void DrawSpots() {
     if (lbl_3_bss_5B78C) {
+    u8* player = gLocalPlayer;
     u8 menu = 0;
-    if (gLocalPlayer[0x72D] && *(u32*)(gLocalPlayer + 0x730) >= 4) {
+    if (player[0x72D] && *(u32*)(player + 0x730) >= 4) {
         menu = 1;
     }
     switch (menu) {
@@ -184,12 +184,10 @@ void DrawSpots() {
                 PSMTX44MultVec(gTFHProjMtx, &size, &size);
                 if (!(pos.x + size.y <= -1.0f) && !(pos.x - size.y >= 1.0f) && !(pos.y + size.y <= -1.0f) &&
                     !(pos.y - size.y >= 1.0f)) {
-                    f32 u = 0.5f + pos.x / 2.0f;
-                    f32 v = 0.5f + -0.5f * pos.y;
+                    pos.x = origin.x + (0.5f + 0.5f * pos.x) * (f32)vp->mWidth;
+                    pos.y = origin.y + (0.5f + -0.5f * pos.y) * (f32)vp->mHeight;
                     size.y = 0.5f * size.y * (f32)vp->mHeight;
                     size.x = size.y / 0.8958333f;
-                    pos.x = origin.x + u * (f32)vp->mWidth;
-                    pos.y = origin.y + v * (f32)vp->mHeight;
                     GXBegin(0x80, 0, 4);
                     GXWGFifo.f32 = pos.x - size.x;
                     GXWGFifo.f32 = pos.y - size.y;
