@@ -1,9 +1,8 @@
 // The "revert disguise" feat (alone and client): on the message frame the
 // caster's model parts are restored (with a sound for kinds 0x6B-0x75) and
 // it wobbles back to full size.
-// NONMATCHING: Revert (97.8%): the original copies the owner to another
-// saved register before the part loop.
 #include "game/StateCC.h"
+#include "game/StateCCP.h"
 
 extern "C" double sin(double);
 void PlaySoundAt(int sound, const Vec3& pos, int volume, int delay); // placeholder name
@@ -92,9 +91,10 @@ void MotionStateCCFeatRevertDisguise::Revert(CCreature* owner) {
             }
         }
         if (owner->mType & 0x10) {
+            CPlayer* player = (CPlayer*)owner;
             const u8* parts = mTargets[0].mDisguise.mParts;
             for (u32 i = 0; i < 4; i++) {
-                owner->SetPart(i, parts[i]);
+                player->SetPart(i, parts[i]);
             }
         }
     }
