@@ -717,7 +717,10 @@ extern "C" void* memset(void* dst, int c, unsigned long n);
 struct SCreatureMemoArray {
     // Trivially copyable (passed by value through a stack temporary).
     struct Iterator {
-        Iterator(SCreatureMemoArray* list, SCreatureMemo* node) : mList(list), mNode(node) {}
+        Iterator(SCreatureMemoArray* list, SCreatureMemo* node) {
+            mNode = node;
+            mList = list;
+        }
         Iterator& operator=(const Iterator& o) {
             mList = o.mList;
             mNode = o.mNode;
@@ -787,7 +790,7 @@ struct SCreatureMemos : public SCreatureMemoArray {
         m34 = 0;
     }
     void Tick(SCreature* c) {
-        Iterator it = Begin();
+        Iterator it(this, mCount);
         while (!it.IsEnd()) {
             Iterator cur = it;
             ++it;
