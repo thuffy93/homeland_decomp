@@ -4,8 +4,7 @@
 // allocates a cell and appends it; removing unlinks it and frees the cell.
 // GameManagerCallA/B keep the names HostCall10D340.cpp calls them by.
 // Names are placeholders.
-// NONMATCHING: GameManagerCallB (99.9%): the found iterator and its copy
-// for Erase take each other's stack slots.
+
 #include "types.h"
 #include "game/common.h"
 #include "game/main/CellArray.h"
@@ -162,7 +161,9 @@ void* GameManagerCallA(void* manager, void* size) {
 void GameManagerCallB(void* manager, void* p) {
     SZoneCollectInfoArray* self = (SZoneCollectInfoArray*)manager;
     SZoneCollectInfo* info = (SZoneCollectInfo*)p;
-    self->mList.Erase(self->mList.Find(info));
+    // Bound to a reference: Erase's by-value copy sits below the found iterator, a caller's temporary.
+    const CollectIter& it = self->mList.Find(info);
+    self->mList.Erase(it);
     self->mCells.Free(self->mCells.IndexOf(info));
 }
 

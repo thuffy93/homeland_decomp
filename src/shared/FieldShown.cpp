@@ -4,9 +4,7 @@
 // unless the player's shown condition is 6, its input mode is 13 or it is
 // in the fourth step or later of an action. On a change the field and the
 // background colour are switched. Names are placeholders.
-// NONMATCHING (96%): the input-mode test is made a flag (cntlzw) in the
-// original, and the two colours' stack slots are swapped. (TCellArray<
-// Particle>'s RTTI and vtable, once split here, are ParticleSystem's.)
+// (TCellArray<Particle>'s RTTI and vtable, once split here, are ParticleSystem's.)
 #include "types.h"
 #include "game/common.h"
 #include "game/Camera.h"
@@ -36,6 +34,10 @@ static inline u8 IsMenuMode(CControllablePlayer* p) {
     return menu;
 }
 
+static inline void SetBackground(GXColor c) {
+    SetClearColor(&c);
+}
+
 static u8 sShown = 1;
 // Switch even if nothing changed: a global, as CModeGame sets it on entry.
 #ifdef MODULE_ALONE
@@ -44,6 +46,21 @@ static u8 sShown = 1;
 #define sFirst lbl_3_data_1F6C9
 #endif
 u8 sFirst = 1;
+
+// Whether the field shows: not in a menu view, nor late in an action.
+static inline u8 FieldVisible(u8 inMenu, CMyPlayer* pl) {
+    u8 shown = 0;
+    if (!inMenu) {
+        u8 busy = 0;
+        if (pl->unk72D && pl->unk730 >= 4) {
+            busy = 1;
+        }
+        if (!busy) {
+            shown = 1;
+        }
+    }
+    return shown;
+}
 
 void UpdateFieldShown() {
     CControllablePlayer* p = (CControllablePlayer*)gLocalPlayer;
@@ -55,21 +72,11 @@ void UpdateFieldShown() {
     if (((u8*)p)[0x308] != 6 && !IsMenuMode(p)) {
         inMenu = 0;
     }
-    u8 shown = 0;
-    if (!inMenu) {
-        u8 busy = 0;
-        if (pl->unk72D && pl->unk730 >= 4) {
-            busy = 1;
-        }
-        if (!busy) {
-            shown = 1;
-        }
-    }
+    u8 shown = FieldVisible(inMenu, pl);
     if (sFirst || sShown != shown) {
         if (shown) {
             FieldSetVisible(gCamera.GetField(), 1);
-            GXColor c = *(GXColor*)(CAMERA + CAM_OFS(0x200));
-            SetClearColor(&c);
+            SetBackground(*(GXColor*)(CAMERA + CAM_OFS(0x200)));
             fn_3_9CAEC(1);
         } else {
             GXColor black = {0, 0, 0, 0xFF};

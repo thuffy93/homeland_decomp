@@ -5,16 +5,6 @@
 // The class names and their strings are shared/unk_08BB6C.cpp in all three
 // modules (alone unk_01CCC8, linked just before this unit; server unk_0E36F4,
 // just after), so the __sinit loads each name by its own symbol.
-// NONMATCHING: draft (client, alone).
-// - fn_3_84C70: the original addresses the flags as (gTechniqueClass + 4) +
-//   idx*8 (addi 4 + lhzx; unk_055370 StartTechniqueTargeting has the same form); ours is add
-//   + lhz 4. Tried: u16/int/ref/pointer locals, index casts and locals, helpers
-//   returning a reference/pointer/value, the u8-flag shape of
-//   MotionStateCCTechnique, sub-struct views, other optimizer pragmas, reading
-//   the flags twice (with and without opt_common_subs), a u16 pointer to the
-//   first flags indexed by cls * 4 (folds back to add + lhz 4).
-//   Nor does unk_055370's TechniqueKind object, passed by value, reference or made
-//   at each test (86.5 at best, against 90.2).
 #ifdef MODULE_ALONE
 #include "alone/Creature.h"
 #endif
@@ -79,15 +69,20 @@ static inline bool IsUntargeted(const int* cls) {
 
 // An area class that doesn't face its target.
 static inline bool IsArea(const int* cls) {
-    u32 flags = gTechniqueClass[*cls].mFlags;
+    // The classes' flags as one u16 table with a stride of 4: the original adds the field's
+    // offset to the table's address before the index.
+    const u16* table = &gTechniqueClass->mFlags;
+    u32 flags = table[*cls * 4];
     return (flags & 0x3000) == 0x3000 && (flags & 3) != 1;
 }
 
 // Whether a technique class needs a target picked.
 #pragma push
+#pragma optimization_level 1
 #pragma opt_common_subs off
 extern "C" bool fn_3_84C70(const int* cls) {
-    return !(IsUntargeted(cls) || IsArea(cls));
+    int k = *cls;
+    return !(k == 2 || k == 0 || k == 3 || IsArea(cls));
 }
 #pragma pop
 

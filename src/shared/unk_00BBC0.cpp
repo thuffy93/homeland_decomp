@@ -3,7 +3,8 @@
 // route nodes' flags, and the nearest creature in the way of a point.
 // Placeholder names. The alone unit also holds the host's FindSpotNear
 // and a name lookup, not written here.
-// NONMATCHING: draft.
+// NONMATCHING: FindSpotNear (alone, server; 99.8%). It is exact with a const Vec2* start,
+// which changes its mangled name.
 #include "types.h"
 #ifdef MODULE_SERVER
 #include "server/unk_00BBC0.h"
@@ -22,12 +23,6 @@ f32 Vec2Distance(const Vec2* a, const Vec2* b); // the distance between two poin
 }
 u8 RouteLink(CameraField* f, u16 node, u16* to, u16* how); // SerLoader.cpp
 
-// A zone cell. Placeholder names.
-struct ZonePointCell {
-    /* 0x00 */ Vec3 mPos;
-    /* 0x0C */ u16 mId;
-    /* 0x10 */ f32 mValue;
-};
 
 // Zone::mLoader's offset.
 static const int kLoaderOffset = ZONE_SLOTS * 4 + 4;
@@ -36,9 +31,6 @@ static inline Zone* ZoneOf(Camera* camera) {
     return (Zone*)camera;
 }
 
-static inline ZonePointCell* CellsOf(Zone* zone) {
-    return (ZonePointCell*)zone->mCells;
-}
 
 static inline u32 NodeCount(CameraField* f) {
     return f->mRoute.mPointCount + f->mRoute.mMarkerCount + f->mRoute.mAreaCount + f->mRoute.mSpotCount;
@@ -56,9 +48,9 @@ CameraField* Camera::GetField() {
 extern "C" u8 fn_3_BBDC(Camera* camera, const Vec3* pos, u16 id, f32 value) {
     Zone* zone = ZoneOf(camera);
     if (zone->m4CC < 0x20) {
-        CellsOf(zone)[zone->m4CC].mPos = *pos;
-        CellsOf(zone)[zone->m4CC].mId = id;
-        CellsOf(zone)[zone->m4CC].mValue = value;
+        *(Vec3*)&zone->mCells[zone->m4CC].m0 = *pos;
+        zone->mCells[zone->m4CC].mC = id;
+        zone->mCells[zone->m4CC].m10 = value;
         zone->m4CC++;
         return 1;
     }
@@ -68,13 +60,13 @@ extern "C" u8 fn_3_BBDC(Camera* camera, const Vec3* pos, u16 id, f32 value) {
 extern "C" u8 fn_3_BC48(Camera* camera, u16 id) {
     Zone* zone = ZoneOf(camera);
     for (int i = 0; i < zone->m4CC; i++) {
-        if (CellsOf(zone)[i].mId == id) {
+        if (zone->mCells[i].mC == id) {
             for (i++; i < zone->m4CC; i++) {
-                CellsOf(zone)[i - 1].mPos.x = CellsOf(zone)[i].mPos.x;
-                CellsOf(zone)[i - 1].mPos.y = CellsOf(zone)[i].mPos.y;
-                CellsOf(zone)[i - 1].mPos.z = CellsOf(zone)[i].mPos.z;
-                CellsOf(zone)[i - 1].mId = CellsOf(zone)[i].mId;
-                CellsOf(zone)[i - 1].mValue = CellsOf(zone)[i].mValue;
+                zone->mCells[i - 1].m0 = zone->mCells[i].m0;
+                zone->mCells[i - 1].m4 = zone->mCells[i].m4;
+                zone->mCells[i - 1].m8 = zone->mCells[i].m8;
+                zone->mCells[i - 1].mC = zone->mCells[i].mC;
+                zone->mCells[i - 1].m10 = zone->mCells[i].m10;
             }
             zone->m4CC--;
             return 1;
@@ -110,10 +102,11 @@ extern "C" void ClearUnlinkedRouteNodes(Camera* camera) {
 #ifndef MODULE_SERVER // (not in the server's copy)
 extern "C" CCreature* fn_3_BDB8(Camera* camera, CCreature* self, const Vec2* at, int level) {
     CreatureIter it = CreatureIter(camera);
+    CCreature* c;
     CCreature* best = 0;
     f32 bestDist = -1.0f;
     while (it.mCur < it.mEnd) {
-        CCreature* c = *it.mCur;
+        c = *it.mCur;
         if (c != self && IsCreatureBlockingAt(self, at, c, level)) {
             f32 d = Vec2Distance(&c->mPos, at);
             if (bestDist < 0.0f || bestDist > d) {

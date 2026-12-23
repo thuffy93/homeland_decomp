@@ -182,19 +182,18 @@ struct SortEntry {
 
 static int CompareSortEntries(const void* pa, const void* pb);
 
-// NONMATCHING (99.87%): the one miss is (key + 4) << 16 built through r0
-// where the original reuses the key's register. The parameter is non-const:
+// The parameter is non-const:
 // with a const ItemList* MWCC hoists list->mItems and list->mCount out of
 // both loops, where the original reloads them as ItemListErase does.
 void SortItems(ItemList* list) {
     SortEntry entries[14];
     int i;
     for (i = 0; i < list->mCount; i++) {
+        int key;
         Item* item = list->mItems[i];
         entries[i].mItem = item;
         entries[i].mIndex = i;
         int kind = item->mKind;
-        int key;
         if (kind == 1) {
             key = 0;
         } else {
@@ -208,7 +207,8 @@ void SortItems(ItemList* list) {
             } else if (key == 0xA3) {
                 key = 4;
             } else {
-                key = (key + 4) << 16;
+                key += 4;
+                key <<= 16;
                 if (kind == 4 && !(item->mState & 1)) {
                     key++;
                 }

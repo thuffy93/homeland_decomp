@@ -14,12 +14,7 @@
 // loop test's load) and the registers differ. Tried: prefix ++ returning a
 // copy or a reference, the find as an iterator method on a temporary, the
 // iterator passed by value, operator* through ZoneQueue::At(int / const
-// int&), while/for forms, swapped compares. OnZoneHeader (95.5%): the
-// colours match apart from bytes 1 and 3 swapping registers; the name loop
-// adds 0x23D to i where ours adds it to sZone. Writing the destination as
-// unk0[i + 0x23DU] (an unsigned offset) gives that shape and 99.3%, but
-// nothing natural was found that does it (u32 i, sizeof bounds, casts to
-// u8* and char/s8 arrays don't).
+// int&), while/for forms, swapped compares.
 #include "types.h"
 #include "game/common.h"
 #include "game/main/CellArray.h"
@@ -297,9 +292,7 @@ struct ZoneHeader {
 
 // The zone fields the header fills.
 struct ZoneHeaderView {
-    u8 unk0[0x23D + ZONE_NAME_DELTA];
-    u8 mName[0xC];
-    u8 unk249[0x50E - 0x249];
+    u8 unk0[0x50E + ZONE_NAME_DELTA];
     Color mColors[4];
     Color mBaseColors[4];
     u8 unk52E[0x539 - 0x52E];
@@ -307,21 +300,26 @@ struct ZoneHeaderView {
 };
 #define ZONE_VIEW ((ZoneHeaderView*)sZone)
 
+// Sets a colour. (The parameters' order is a guess from the order the bytes are loaded in.)
+static inline Color& SetColor(Color& dst, u8 r, u8 a, u8 b, u8 g) {
+    dst.r = r;
+    dst.g = g;
+    dst.b = b;
+    dst.a = a;
+    return dst;
+}
+
 // The zone header: its name, its four palettes and a flag.
 void OnZoneHeader(int a, int b, void* data) {
     ZoneHeader* hdr = (ZoneHeader*)data;
     for (int i = 0; i < 0xC; i++) {
-        ZONE_VIEW->mName[i] = hdr->mName[i];
+        sZone->unk23D[i] = hdr->mName[i];
     }
     ZoneReadName((u8*)sZone + 0xCC + ZONE_MAP_DELTA, hdr->mNameKind, hdr->mNameData);
-    Color c0 = hdr->mColors[0];
-    ZONE_VIEW->mColors[0] = ZONE_VIEW->mBaseColors[0] = c0;
-    Color c1 = hdr->mColors[1];
-    ZONE_VIEW->mColors[1] = ZONE_VIEW->mBaseColors[1] = c1;
-    Color c2 = hdr->mColors[2];
-    ZONE_VIEW->mColors[2] = ZONE_VIEW->mBaseColors[2] = c2;
-    Color c3 = hdr->mColors[3];
-    ZONE_VIEW->mColors[3] = ZONE_VIEW->mBaseColors[3] = c3;
+    ZONE_VIEW->mColors[0] = SetColor(ZONE_VIEW->mBaseColors[0], hdr->mColors[0].r, hdr->mColors[0].a, hdr->mColors[0].b, hdr->mColors[0].g);
+    ZONE_VIEW->mColors[1] = SetColor(ZONE_VIEW->mBaseColors[1], hdr->mColors[1].r, hdr->mColors[1].a, hdr->mColors[1].b, hdr->mColors[1].g);
+    ZONE_VIEW->mColors[2] = SetColor(ZONE_VIEW->mBaseColors[2], hdr->mColors[2].r, hdr->mColors[2].a, hdr->mColors[2].b, hdr->mColors[2].g);
+    ZONE_VIEW->mColors[3] = SetColor(ZONE_VIEW->mBaseColors[3], hdr->mColors[3].r, hdr->mColors[3].a, hdr->mColors[3].b, hdr->mColors[3].g);
     if (hdr->m64 != 0xFFFFFFFF) { // -1: none
         ZONE_VIEW->mFlag539 = 1;
     }

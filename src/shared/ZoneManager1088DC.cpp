@@ -4,16 +4,13 @@
 // zones (each move is a SZoneCollectInfo: the players' ids, the target
 // zone and position). Callees without stable names go through
 // game/ScriptBuiltinCallees.h. Names are placeholders.
-// NONMATCHING: CommitList (99.9%: SendListIds'
-// map and kind loads swap r0 and r4) and, server only, ListNodeEnter
+// NONMATCHING: server only, ListNodeEnter
 // (99.5%: node and zone swap r28 and r29). Alone's .data counts the weak
 // PlayerNetIDArray vtable copy as extra (the linker kept SNetStartupTask's).
 // The move creators (exact): SZoneCollectInfo's constructor takes the serial
 // (a const reference) and the Angle ahead of x and y, x and y come through
 // by-value getters, and the target is a u16.
-// Tried without gain (2026-12-23): CommitList's message inlines with about
-// 1,000 sampled mixes of s16/int/const& parameters, by-value or const& getters, parameter
-// orders, and a const List10C* read in full or through locals; ListNodeEnter
+// Tried without gain (2026-12-23): ListNodeEnter
 // with its message in an inline (values, a const creature or view: 95%), its
 // locals in any order, and const or getter forms of the creature and zone.
 // MoveMaps, MovePlayers and MoveAll pass the zone a player is leaving to
@@ -583,6 +580,9 @@ void StartList(SZone* zone, int obj, int kind, int d, s16 value, u16 g) {
 static inline int CountOf(List10C* list) {
     return list->mCount;
 }
+static inline int MapOf(List10C* list) {
+    return list->mB;
+}
 static inline void SendListIds(s16 b, u8 kind, int n, u16* ids) {
     if (BeginHostMsg(0x2C5)) {
         HostWriteS16(b);
@@ -604,6 +604,8 @@ static inline void SendListAround(u8 kind, int n, u16* ids) {
 // Commits the list being built: an empty one is dropped, a kind-4 one
 // runs at once; otherwise its objects join it, the players are told
 // (0x2C5 to the objects, 0x2CB to the players around) and it waits.
+#pragma push
+#pragma opt_dead_assignments off
 void CommitList() {
     if (sList->mCount == 0) {
         delete sList;
@@ -631,7 +633,7 @@ void CommitList() {
         ListObjects(sList, objects);
         ListObjectIds(sList, ids);
         HostAddressPlayers((SPlayer**)objects, sList->mCount);
-        SendListIds(sList->mB, sList->m20, CountOf(sList), ids);
+        SendListIds(MapOf(sList), sList->m20, CountOf(sList), ids);
         CollectPlayers(sList, user, objects, &count);
         HostAddressPlayers((SPlayer**)objects, count);
         SendListAround(sList->m20, CountOf(sList), ids);
@@ -645,6 +647,7 @@ void CommitList() {
     sList->SetNext((List10C*)1);
     sList = 0;
 }
+#pragma pop
 
 // Adds an object to the list being built.
 void AddToList(SCreature* c, void* b, u16 v, const f32* pos, const f32* dir, f32 f) {

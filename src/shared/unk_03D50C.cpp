@@ -1,7 +1,7 @@
 // A creature's delayed motion effects (client and alone; creature+0x3AC):
 // up to 8 queued motion states, each started when its delay runs out (one
 // queued while full drops the oldest). Placeholder names.
-// NONMATCHING: draft.
+
 #include "types.h"
 #include "alone/unk_03D50C.h"
 #include "game/CCreature.h"
@@ -34,6 +34,7 @@ public:
 
     class Iterator {
     public:
+        Iterator() : mList(0), mNode(0) {}
         Iterator(TPoolList* list, Node* node) : mList(list), mNode(node) {}
         T& operator*() {
             if (!mNode) {
@@ -148,7 +149,8 @@ extern "C" void QueueCreatureMotion(CreatureMotionQueue* q, const EffectParam* p
 
 // A frame: starts the motions whose delay ran out.
 extern "C" void UpdateCreatureMotionQueue(CreatureMotionQueue* q) {
-    CreatureMotionQueue::List::Iterator it = q->mList.Begin();
+    CreatureMotionQueue::List::Iterator it;
+    it = q->mList.Begin();
     while (it.mNode) {
         CreatureMotionQueue::List::Iterator cur = it;
         ++it;

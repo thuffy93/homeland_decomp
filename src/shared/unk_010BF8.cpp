@@ -2,19 +2,13 @@
 // unk_010E38, server unk_00C2E4): the slots, the sealed letters and the
 // condition mask. The client's linker dropped the host-only functions.
 // Placeholder names.
-// NONMATCHING: three functions.
+// NONMATCHING: IsSealed.
 // - IsSealed: scheduling only; the original loads mSlots[6] before saving r31.
+//   As a const method it should match (the reference has it const); that needs game/Condition.h
+//   and the symbol's name in all three modules changed.
 //   An int compare (Id(6) == 9) gets that order but gives cmpwi; u8/u32
 //   locals, 9u, an early return, a flag result, a pointer walk, a u8
 //   accessor (header test) and a shared SealForm inline don't.
-// - IsTextSealed, SealText: the original keeps c as a value converted from
-//   the char load (the while test's clrlwi. into its own register, reused by
-//   the shift with a full rlwimi mask) and tests IsLead on the raw byte; ours
-//   folds the conversion into the load. Not fixed by: u16/u32/int c or
-//   IsLead parameter, an int/u16/u32 copy of c (CSE'd with IsLead's
-//   argument), (u32)/(u16) casts, "+" or "*", while ((c = *p++)), while (*p),
-//   char c with (u8) casts (gives extsb). Walking text itself, not a u8 copy,
-//   gave the original's registers for text in SealText.
 #include "types.h"
 #include "game/Condition.h"
 #include "game/common.h"
@@ -101,14 +95,16 @@ u8 Condition::IsSealed(u16 letter) {
 
 #ifndef MODULE_CLIENT
 u8 Condition::IsTextSealed(const char* text) {
-    u8 c = *text++;
-    while (c) {
+    const u8* p = (const u8*)text;
+    u8 c = *p++;
+    int lead;
+    while ((lead = c) != 0) {
         if (IsLead(c)) {
-            if (IsSealed((c << 8) | (u8)*text++)) {
+            if (IsSealed((lead << 8) | *p++)) {
                 return 1;
             }
         }
-        c = *text++;
+        c = *p++;
     }
     return 0;
 }
@@ -119,10 +115,11 @@ const char* Condition::SealText(const char* text) {
         }
     }
     char* out = sSealed;
+    int lead;
     u8 c = *text++;
-    while (c) {
+    while ((lead = c) != 0) {
         if (IsLead(c)) {
-            u16 ch = (c << 8) | (u8)*text++;
+            u16 ch = (lead << 8) | (u8)*text++;
             if (IsSealed(ch)) {
                 ch = 0x817E;
             }

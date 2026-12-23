@@ -21,7 +21,7 @@ void fn_2_A0ED4(); // the network layer's frame (placeholder)
 void AddLoadingProgress(int a);
 SZone* fn_2_1018F8(s16 map);                     // the zone of a map (placeholder)
 void fn_2_101E68(ZoneEntry* entry);              // the start zone (placeholder)
-SCreature* fn_2_C92AC(int index);                // a creature by its object index (placeholder)
+SCreature* fn_2_C92AC(int index, int name);      // makes a creature at an object index (placeholder)
 void fn_2_C90B0(int a, int map, const u8* looks, int b, void* c); // creates the players (placeholder)
 extern s32 lbl_804D6DA4; // the number of players
 extern s32 lbl_804D6D48; // the game kind (0xC: story)
@@ -40,7 +40,9 @@ struct MapTextIter {
     /* 0x0 */ void* mCur;
 };
 void BeginMapTexts(MapTextIter* it);
-void FindPlace(Vec2* out, struct Camera* area, const Vec2* pos, struct PlaceObject* obj, u8 strict);
+// FindPlace seen as returning its spot (the out pointer is the hidden return slot), as in SZone.cpp.
+extern "C" Vec2 FindPlace__FP4Vec2P6CameraPC4Vec2P11PlaceObjectUc(struct Camera* area, const Vec2* pos,
+                                                                 struct PlaceObject* obj, u8 strict);
 SAccountPlayer* FirstAccountPlayer();
 void StartList4(SZone* zone, int obj, int kind, int d);
 void AddToListHere(SCreature* c, u16 v, f32 f);
@@ -63,12 +65,8 @@ public:
     void WaitPlaced();
 
     bool ZoneReady() const {
-        u8 ready = 0;
         int state = *(int*)((u8*)mZone + 0x4D0);
-        if (state >= 2 && state <= 3) {
-            ready = 1;
-        }
-        return ready;
+        return state >= 2 && state <= 3;
     }
 
     /* 0x0C */ int mStep; // 0 load shared, 1 set it up, 2 players, 3 place, 4 wait, 6 done
@@ -127,17 +125,19 @@ void SModeStateAloneWorldCreate::LoadShared() {
 
 // Sets up the creatures the shared zone's map texts list.
 void SModeStateAloneWorldCreate::SetUpShared() {
+    Vec2 at;
     if (ZoneReady()) {
         AddLoadingProgress(10);
+        MapTextIter it;
         MapTextIter begin;
         BeginMapTexts(&begin);
         int index = 2;
-        for (MapTextIter it = begin; !it.IsEnd(); it.Next()) {
-            if (*it.Get() != 0x12) {
-                SCreature* c = fn_2_C92AC(index);
-                Vec2 pos;
-                FindPlace(&pos, (struct Camera*)mZone, &VEC2_ZERO, (struct PlaceObject*)c, 0);
-                Vec2 at = pos;
+        for (it = begin; !it.IsEnd(); it.Next()) {
+            int name = *it.Get();
+            if (name != 0x12) {
+                SCreature* c = fn_2_C92AC(index, name);
+                at = FindPlace__FP4Vec2P6CameraPC4Vec2P11PlaceObjectUc((struct Camera*)mZone, &VEC2_ZERO,
+                                                                       (struct PlaceObject*)c, 0);
                 mZone->AddCreature(c, &at);
                 c->CallMethod("_onInitialize", 0, 0);
                 c->CallMethod("onInitialize", 0, 0);
@@ -151,8 +151,10 @@ void SModeStateAloneWorldCreate::SetUpShared() {
 // Creates the players and loads the start zone.
 void SModeStateAloneWorldCreate::CreatePlayers() {
     int map;
-    if (lbl_804D6DA4 == 1 && lbl_804D6D48 == 0xC) {
-        int chapter = lbl_804D6DD8;
+    int chapter;
+    int players = lbl_804D6DA4;
+    if (players == 1 && lbl_804D6D48 == 0xC) {
+        chapter = lbl_804D6DD8;
         if ((u8)chapter >= 15) {
             HANG();
         }
@@ -172,7 +174,7 @@ void SModeStateAloneWorldCreate::CreatePlayers() {
         map = lbl_804D6DA0;
     }
     u8 looks[4];
-    if (lbl_804D6DA4 == 0) {
+    if (players == 0) {
         for (int i = 0; i < 4; i++) {
             looks[i] = 0xFF;
         }
@@ -196,7 +198,8 @@ void SModeStateAloneWorldCreate::PlacePlayer() {
         AddLoadingProgress(10);
         SAccountPlayer* p = FirstAccountPlayer();
         StartList4(*(SZone**)((u8*)p + 0x110), mEntry.mMap, 1, 0);
-        AddToListHere((SCreature*)p, mEntry.mPoint, 0.5f);
+        int point = mEntry.mPoint;
+        AddToListHere((SCreature*)p, point, 0.5f);
         CommitList();
         mStep = 4;
     }

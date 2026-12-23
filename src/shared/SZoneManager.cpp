@@ -5,8 +5,8 @@
 // the world), the 24 entry positions, the world's flags and their messages
 // (0x2C0, 0x2C1) and the world ID. Other units call these by their address
 // names (server; alone/SZoneManager.h maps them). Placeholder names.
-// NONMATCHING: the update, request, free and sleep loops (97-99.7%) differ
-// in registers; EntryTrack (82.5%) loads the position's y first.
+// NONMATCHING: EntryTrack (82.5%) loads both coordinates before storing: exact with a
+// const Vec2* parameter, which SCreature.cpp, SAbio.cpp and the symbol name don't have yet.
 #include "game/MaxPlayers.h"
 #include "types.h"
 #ifdef MODULE_ALONE
@@ -164,6 +164,7 @@ void ZoneManagerTerm() {
 
 // Updates up to five zones, round robin.
 void ZoneManagerUpdate() {
+    SZone* zone;
     SleepZones();
 #ifdef MODULE_SERVER
     int n = 4;
@@ -172,7 +173,7 @@ void ZoneManagerUpdate() {
     for (int n = 5; n-- != 0;) {
 #endif
         if (sCursor < ZONE_MAX) {
-            SZone* zone = (SZone*)fn_80019178(&sZones, sCursor);
+            zone = (SZone*)fn_80019178(&sZones, sCursor);
             if (zone != NULL) {
                 zone->Update();
                 if (zone->mState == SZone::kStateSleeping) {
@@ -236,15 +237,16 @@ void RequestZone(int map) {
 
 // Frees the zone idle the longest (or the one the god view shows).
 u8 FreeOldestZone(int* map) {
+    SZone* zone;
     *map = -1;
 #ifdef MODULE_SERVER
     SZone* shown = (SZone*)gActingList.CurrentZone();
 #endif
     int now = GetModeFrameCount();
-    int most = 0;
     SZone* oldest = NULL;
+    int most = 0;
     for (CellArrayIterator3 it = CellArrayIterator3(&sZones); !it.IsEnd(); it.Next()) {
-        SZone* zone = (SZone*)it.Get();
+        zone = (SZone*)it.Get();
 #ifdef MODULE_SERVER
         if (zone != shown && zone->CanSleep()) {
 #else
@@ -279,8 +281,9 @@ u8 FreeZone() {
 
 // Puts the zones without players to sleep and frees the sleeping ones.
 void SleepZones() {
+    SZone* zone;
     for (int i = 0; i < sZones.mCount; i++) {
-        SZone* zone = (SZone*)fn_80019178(&sZones, i);
+        zone = (SZone*)fn_80019178(&sZones, i);
         if (zone != NULL) {
             if (zone->mState != SZone::kStateSleeping && *(s8*)&zone->m538 && zone->CanSleep()) {
                 zone->Sleep();
