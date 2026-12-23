@@ -15,22 +15,22 @@ u8 WriteAuth(mtStreamOutputBuffer* out, MpsAuth* auth) {
     return 1;
 }
 
-// The server object's message pool and send (other units).
-class mpsMessagePool {
-public:
-    virtual ~mpsMessagePool();
-    virtual mpsMessage* Acquire(int flags);
-    virtual void Release(mpsMessage* msg);
-};
-extern "C" {
-extern u8* lbl_4_bss_BD7F4; // the server
-u8 fn_4_EB40C(u8* server, mpsMessage* msg);
+static inline mpsPlayerServerSystem* Server() {
+    return gServerSystem;
+}
+
+// The master-server link's messages.
+static inline mpsMessage* NewLinkMessage(mpsPlayerServerSystem* server) {
+    return server->mLinkMessages.Create(0);
+}
+
+static inline void FreeLinkMessage(mpsPlayerServerSystem* server, mpsMessage* msg) {
+    server->mLinkMessages.Release(msg);
 }
 
 u8 mpsSendAuth(MpsAuth* auth) {
-    mpsMessage* msg;
-    u8* server = lbl_4_bss_BD7F4;
-    msg = ((mpsMessagePool*)(server + 0x1FC))->Acquire(0);
+    mpsPlayerServerSystem* server = Server();
+    mpsMessage* msg = NewLinkMessage(server);
     if (!msg) {
         return 0;
     }
@@ -40,6 +40,6 @@ u8 mpsSendAuth(MpsAuth* auth) {
     if (ok) {
         ok = fn_4_EB40C(server, msg);
     }
-    ((mpsMessagePool*)(server + 0x1FC))->Release(msg);
+    FreeLinkMessage(server, msg);
     return ok;
 }

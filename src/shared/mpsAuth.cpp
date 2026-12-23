@@ -1,9 +1,7 @@
 // The network library's auth message (server).
-// NONMATCHING: draft.
 #define MPSCOMM_STATES_DECL_ONLY
 #include "types.h"
-#include "game/mtStream.h"
-#include "game/NetMessage.h"
+#include "game/mpsServerSystem.h"
 
 extern "C" {
 void* memcpy(void* dst, const void* src, u32 n);
