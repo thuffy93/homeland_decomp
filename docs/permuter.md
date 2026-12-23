@@ -320,6 +320,13 @@ MWCC then hoists the loads itself, which gives the original's load order, regist
 (`lfsx`, `lhzx`). Either change alone scores the same or lower, so an old "const: no gain" note does not
 rule this out. It replaced `opt_common_subs off` and `opt_loop_invariants off`.
 
+A `const T*` local copied from a non-const parameter of the same type does not trigger the hoist (Creature_2's
+FindSpot, FindFreePos): the parameter itself must be const. An `opt_loop_invariants off` or `opt_lifetimes off`
+near such a loop is suspect.
+
+**Flag inlines:** `u8 f = 0; if (a || b) f = 1; return f;` is worth retrying as a bool that returns `a || b`
+(Creature V54 and V60, PlaySituationTune).
+
 **Iterator index type** (SPlayer, 22 copies): if the original re-reads a ring or chain iterator's
 index for `At(int)`'s check but keeps the count, the index member is `s32`, not `int`. That
 replaced several `opt_propagation off` pragmas. For a `SCreatureList` walk that zeroes the index
