@@ -2,7 +2,13 @@
 // from one point to another, growing from half size and falling, over a
 // number of frames.
 // NONMATCHING: the constructor (91%): the original loads the points again for
-// the member copies after computing the steps (no reuse of the loads).
+// the steps after the member copies (no reuse of the loads), as MWCC does when
+// they are not read through a const parameter. Exact only with the const cast
+// away (`Vec2& f = (Vec2&)from;` and the same for `to`), which has no reason
+// but the compiler. The callers (CCreature.cpp) pass temporaries: by value they get a
+// second copy (67%), and MWCC refuses them for a Vec2&. No change or worse: const
+// pointers, f32 pointers, inlines for the step or the copy, a Vec2 difference,
+// the steps from the members, the steps first.
 #include "game/StateCC.h"
 #include "game/StateCCP.h"
 
