@@ -3,42 +3,23 @@
 // NONMATCHING: all functions written except an unreferenced empty one at
 // 0x1EFD8; .text 94%. The weak TState<CControllablePlayer> Update, Enter
 // and Exit copies would need inline bodies in TState.h.
-// Open misses (2026-12-16):
+// Open misses (2026-12-23):
 // - The constructor's 8th parameter reads as s16 in the original (lha from
 //   the stack slot's low half; this in r31): declaring it s16 matches the
 //   prologue, but the symbol name says int (header + symbols.txt change).
-// - CanWalk: the original tests mWarping with extsb. (s8 in StateCCP.h
-//   gives +0.14%); PadPressed(pad, 9) as an inline gets the run flag's
-//   shape but not its registers.
-// - CanAct, BumpDelay and BreakBind are exact (2026-12-22): const methods, and
-//   a const void* escape.
-// - CanReach: IsDead is computed branch-free in the original (cntlzw;
-//   rlwnm), as in CCreature.cpp's fn_3_2469C at optimization_level 1;
-//   no O4 form tried (<=, !(>), u8/int returns, locals) gives it.
-// - BindMenuItemAttack/BmiRingAttack::Run: the stack is loaded before the
-//   technique 4 is stored. The callee is MenuTargetSelect's constructor;
-//   a new-expression gets the load order but stores 4 before the
-//   allocation.
+// - SetStats: a and b look like u8 parameters (passed on unmasked, masked for
+//   the compare); that is a change to the virtual in CCreature.h.
+// - CanWalk (99.98): only r0/r3 swapped in the mTarget42E compare. Getters,
+//   locals, their types, operand order and swapped arms tried.
+// - CanReach (99.69): the second CanBind copy's results get their registers
+//   in another order (SPlayer.cpp's BindOnMeet has the same miss). Nesting
+//   depth, declaration order, bool/u8 and const parameters tried.
 // - TechniqueMenuChose: lbl_3_data_1B0F0 (CZone's .data) is read as lis; addi;
-//   lbz 0; extsb (also in CMyPlayer_2); volatile, array, struct and inline
-//   reads did not reproduce it.
-// - TechniqueYesNoChose: the compare tree (beq; bge; b; b) wants extra case labels
-//   (case 0/2: break gives 95.4%); none are evidenced, so not used.
-// - SetStats: GetLevelUp's from/to are passed unmasked (its parameters
-//   are int-like in the original; placeholder signature shared by four
-//   files). GetLevelUp(int, int) makes SetStats exact but drops
-//   GetLevelUp itself in CCreature.cpp to 86% (2026-12-20), so the u8
-//   parameters stand.
-// - CanWalk (2026-12-20): mWalkFlag as s8 (with an s8 last) gives the
-//   original's unextended dir = last, but breaks a matching unit's
-//   alone/client SHA-1 (a matching user, probably StateCCPNormal's
-//   Walk call, not checked); mWarping as s8 is +0.13% (header proposal). A file-local PadPressed(pad, 9) inline (as
-//   menu_switch.cpp's) costs 0.1%. `char dir` scores higher but char is
-//   unsigned here, so dir == -1 would never hold.
-// - BmiRingEscape::IsEnabled: the original copies usable's zero into
-//   held (mr); CanStruggle(player) and chained assignments do not.
-// - TechniqueTargetChose, PsOn_0263: register order only; declaration orders,
-//   a pair pointer and an s8 count tried.
+//   lbz r3; extsb r3,r3 (also in CMyPlayer_2). A one-byte struct copied by
+//   value gives the addi and lbz r3 but also stores the copy; volatile,
+//   const, array, reference and getter reads change nothing.
+// - LearnTechniques (99.83): added's and the format's addresses swap
+//   registers in the last loop; getters, locals and log inlines tried.
 #ifdef MODULE_ALONE
 #ifdef MODULE_ALONE
 #define lbl_3_data_5090 gProvideExpAmount // link-all: the alone name (tools/linkall/map_nowhere.py)
@@ -398,11 +379,15 @@ struct TechniqueClassId {
 
     int mClass;
 };
-static inline TechniqueClassId TechniqueClassOf(int id) {
+// The class index of a technique.
+static inline int TechniqueClassIndex(int id) {
     if (id < 1 || id >= 0xFB) {
         HANG();
     }
-    return TechniqueClassId(gTechniqueInfo[id].mClass);
+    return gTechniqueInfo[id].mClass;
+}
+static inline TechniqueClassId TechniqueClassOf(int id) {
+    return TechniqueClassId(TechniqueClassIndex(id));
 }
 
 // The menus that pick a creature or a direction (MenuTargetSelect_Strategy.cpp,
@@ -1188,15 +1173,17 @@ int CControllablePlayer::BindMenuItemEscape::Run(void* user) {
 }
 
 // Whether the player can break free: not linked to another creature and
-// not locked by a condition.
-static inline bool CanStruggle(CControllablePlayer* player) {
-    bool usable = false;
+// not locked by a condition. The shortcut menu's entry answers a bool, the
+// ring menu's an int.
+template <class T>
+static inline T CanStruggle(CControllablePlayer* player) {
+    T usable = 0;
     bool held = false;
     if (player->V74() || player->V78()) {
         held = true;
     }
     if (!held && !((Condition*)(player->V4C()))->IsActionLocked()) {
-        usable = true;
+        usable = 1;
     }
     return usable;
 }
@@ -1208,7 +1195,7 @@ bool CControllablePlayer::BindMenuItemEscape::IsUsable(void* user) {
         return 1;
     }
     mLabel = lbl_3_rodata_26E3C;
-    return CanStruggle(player);
+    return CanStruggle<bool>(player);
 }
 
 CControllablePlayer::BmiRingAttack::BmiRingAttack() {
@@ -1311,21 +1298,11 @@ const char* CControllablePlayer::BmiRingEscape::GetLabel(void* user) {
 }
 
 int CControllablePlayer::BmiRingEscape::IsEnabled(void* user) {
-    u8 held;
-    int usable;
     CControllablePlayer* player = (CControllablePlayer*)user;
     if (((u8*)&player->mCondition)[2] == 3) {
         return 1;
     }
-    usable = 0;
-    held = 0;
-    if (player->V74() || player->V78()) {
-        held = 1;
-    }
-    if (!held && !((Condition*)(player->V4C()))->IsActionLocked()) {
-        usable = 1;
-    }
-    return usable;
+    return CanStruggle<int>(player);
 }
 
 int CControllablePlayer::BmiRingEscape::Run(void* user, Menu* menu) const {
@@ -1561,7 +1538,7 @@ u8 CTechniqueUser::CanUseTechnique(int id) {
     if (mCondition.mSlots[0xB] == 0x11 && ((u32)(id - 0x37) <= 1 || id == 0x39)) {
         return 0;
     }
-    if (GetTechnique(id).mClass == 4 && !CanGuard()) {
+    if (TechniqueClassIndex(id) == 4 && !CanGuard()) {
         return 0;
     }
     switch (id) {
@@ -1724,6 +1701,29 @@ void CControllablePlayer::V100(int reason) {
     }
 }
 
+static inline CCreature* CreatureOf(u16 id) {
+    return fn_8001983C(gObjectTable, id);
+}
+static inline void SetPos(CCreature* creature, const Vec2& pos) {
+    creature->mPos = pos;
+}
+// Names the linked creature the move gave way to (message 0x14E).
+static inline void SendEscape(u16 id, u16 target) {
+    if (NetMsgBegin(0x14E)) {
+        NetMsgWriteU16(id);
+        NetMsgWriteU16(target);
+        NetMsgEnd();
+    }
+}
+// Tells the host which creature blocked the way (message 0x15B).
+static inline void SendBlocked(u16 blocker, u16 id) {
+    if (NetMsgBegin(0x15B)) {
+        NetMsgWriteU16(blocker);
+        NetMsgWriteU16(id);
+        NetMsgEnd();
+    }
+}
+
 // Moves the player to to, dragging the creatures it holds along.
 extern "C" void MovePlayerDraggingHeld(CControllablePlayer* player, const Vec2* to) {
     if (player->V74()) {
@@ -1735,15 +1735,14 @@ extern "C" void MovePlayerDraggingHeld(CControllablePlayer* player, const Vec2* 
     CCreature* chain[CAMERA_SLOTS];
     u32 n = 0;
     CCreature* c = player;
-    do {
+    for (; n < CAMERA_SLOTS; n++) {
         chain[n] = c;
         old[n] = c->mPos;
         if (c->mHolding == 0xFFFF) {
             break;
         }
-        c = fn_8001983C(gObjectTable, c->mHolding);
-        n++;
-    } while (n < CAMERA_SLOTS);
+        c = CreatureOf(c->mHolding);
+    }
     player->mPos = *to;
     u32 count = n + 1;
     if (count < 2) {
@@ -1797,7 +1796,7 @@ extern "C" void MovePlayerDraggingHeld(CControllablePlayer* player, const Vec2* 
             }
             if (back == 1) {
                 for (u32 j = i - 1; j < last; j++) {
-                    chain[j]->mPos = old[j];
+                    SetPos(chain[j], old[j]);
                 }
                 last = i - 1;
             }
@@ -1819,22 +1818,16 @@ extern "C" void MovePlayerDraggingHeld(CControllablePlayer* player, const Vec2* 
     }
     if (escape != 0xFFFF) {
         player->SetControl(1, 0, 0, 0);
-        u16 id = player->mId;
-        if (NetMsgBegin(0x14E)) {
-            NetMsgWriteU16(id);
-            NetMsgWriteU16(escape);
-            NetMsgEnd();
-        }
+        SendEscape(IdOf(player), escape);
         ChangeState(player, new (player) StateCCPWaitMessage);
     } else if (blocker != 0xFFFF) {
         player->SetControl(1, 0, 0, 0);
-        u16 id = player->mId;
-        if (NetMsgBegin(0x15B)) {
-            NetMsgWriteU16(blocker);
-            NetMsgWriteU16(id);
-            NetMsgEnd();
-        }
+        SendBlocked(blocker, IdOf(player));
     }
+}
+
+static inline bool Knows(const CControllablePlayer* player, int id) {
+    return player->mTechs.IndexOf(id) >= 0;
 }
 
 // Techniques learned (count up to 0x13); the new ones are announced.
@@ -1845,9 +1838,8 @@ extern "C" void LearnTechniques(CControllablePlayer* player, int count, const u8
     int added[0x13];
     int n = 0;
     for (int i = 0; i < count; i++) {
-        int id = ids[i];
-        if (player->mTechs.IndexOf(id) < 0) {
-            added[n++] = id;
+        if (!Knows(player, ids[i])) {
+            added[n++] = ids[i];
         }
     }
     ForgetTechniques9DToAF(&player->mTechs);
