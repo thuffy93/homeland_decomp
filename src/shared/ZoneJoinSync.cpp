@@ -6,15 +6,7 @@
 // (0x183-0x185 in chunked messages), the sounds and the script's
 // _onAfterClientSoundInit. Other units call these by their address names
 // (server; alone/SerLoader_3.h maps them).
-// NONMATCHING: ZoneSendLinks (99.4%) differs only in registers: the
-// original gives filter r31 and s and n r30/r29 in all three blocks; ours
-// gives the later blocks' s and n r31/r30 and the first block's r24/r25.
-// Scoped s/n per block, other declaration orders, the filter test as an
-// inline and the blocks as inlines (96-97%) didn't help. ZoneSendState
-// (99.4-99.6%) schedules the jump-kind table's lbzx after li r3,0x279, where
-// the original has it before; an s8 table, a named kind or map local, an
-// inline lookup and other index forms didn't move it. Alone's .data also
-// holds weak SerLoader RTTI this source does not emit.
+// Alone's .data also holds weak SerLoader RTTI this source does not emit.
 #include "game/MaxPlayers.h"
 #include "types.h"
 #ifdef MODULE_ALONE
@@ -238,6 +230,10 @@ static inline void SendNode(u16 id, u8 used, u8 kind) {
     }
 }
 
+static inline int MapJumpKind(int map) {
+    return ((const s8*)gMapJumpKind)[map];
+}
+
 void ZoneSendState(SZone* zone) {
     CameraState* cam = &zone->mLoader.mHead.mFollow.mCur;
     if (cam->mMode == 2) {
@@ -272,7 +268,7 @@ void ZoneSendState(SZone* zone) {
     SendColors(0x2B8, zone->mColor0.r, zone->mColor0.g, zone->mColor0.b, zone->mColor1.r, zone->mColor1.g, zone->mColor1.b, 0);
     SendColors(0x2B9, zone->mColor2.r, zone->mColor2.g, zone->mColor2.b, zone->mColor3.r, zone->mColor3.g, zone->mColor3.b, 0);
     SendFog(0, zone->mColor8.r, zone->mColor8.g, zone->mColor8.b, zone->mColor8.a, zone->m53C);
-    SendFlag(0x279, ((const s8*)gMapJumpKind)[zone->MapId()]);
+    SendFlag(0x279, MapJumpKind(zone->MapId()));
     SendFlag(0x2B6, zone->m2D190);
     SendFlag(0x2B7, zone->m2D191);
     SendFlag(0x2B1, *(s8*)&zone->m53A);
@@ -301,12 +297,19 @@ void ZoneSendCreatures(SZone* zone, SAccountPlayer* player, void* filter) {
     }
 }
 
+// The filter rejects the player a creature stands for.
+static inline bool RejectsPlayer(void* filter, SCreature* c) {
+    SPlayer* p = WorldKeyB(c);
+    return RangeFilterRejects(filter, p);
+}
+
 void ZoneSendLinks(SZone* zone, SAccountPlayer* player, void* filter) {
+    {
     mpsStream* s = (mpsStream*)gSManualMsgSender.Begin(0x183);
     int n = 0;
     for (ObjectRange r = ObjectRange((Camera*)zone); r.mCur < r.mEnd; r.Next()) {
-        SCreature* c = (SCreature*)*r.mCur;
-        if (filter == NULL || !(c->mType & 0x10) || !RangeFilterRejects(filter, WorldKeyB(c))) {
+        SCreature* c = AsCreature(*r.mCur);
+        if (filter == NULL || !(c->mType & 0x10) || !RejectsPlayer(filter, c)) {
             u16 id = c->LinkId(1);
             if (id != 0xFFFF) {
                 s->WriteS16(c->mId);
@@ -319,8 +322,10 @@ void ZoneSendLinks(SZone* zone, SAccountPlayer* player, void* filter) {
         s->WriteS16(-1);
     }
     gSManualMsgSender.Send();
-
-    s = (mpsStream*)gSManualMsgSender.Begin(0x184);
+    }
+    {
+    int n;
+    mpsStream* s = (mpsStream*)gSManualMsgSender.Begin(0x184);
     n = 0;
     for (ObjectRange r = ObjectRange((Camera*)zone); r.mCur < r.mEnd; r.Next()) {
         SPlayer* p = AsPlayer(AsCreature(*r.mCur));
@@ -344,8 +349,10 @@ void ZoneSendLinks(SZone* zone, SAccountPlayer* player, void* filter) {
         s->WriteS16(-1);
     }
     gSManualMsgSender.Send();
-
-    s = (mpsStream*)gSManualMsgSender.Begin(0x185);
+    }
+    {
+    int n;
+    mpsStream* s = (mpsStream*)gSManualMsgSender.Begin(0x185);
     n = 0;
     for (ObjectRange r = ObjectRange((Camera*)zone); r.mCur < r.mEnd; r.Next()) {
         SPlayer* p = AsPlayer(AsCreature(*r.mCur));
@@ -369,6 +376,7 @@ void ZoneSendLinks(SZone* zone, SAccountPlayer* player, void* filter) {
         s->WriteS16(-1);
     }
     gSManualMsgSender.Send();
+    }
 }
 
 void ZoneSendSound(SZone* zone, SAccountPlayer* player, void* filter) {
