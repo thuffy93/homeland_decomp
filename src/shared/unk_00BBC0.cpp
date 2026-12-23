@@ -3,8 +3,7 @@
 // route nodes' flags, and the nearest creature in the way of a point.
 // Placeholder names. The alone and server units also hold the
 // host's FindSpotNear and the places' names.
-// NONMATCHING: FindSpotNear (alone, server; 99.8%). It is exact with a const Vec2* start,
-// which changes its mangled name.
+// Every function is exact; the client's unit isn't linked yet: its .bss is 0x28 bytes short.
 #include "types.h"
 #ifdef MODULE_SERVER
 #include "server/unk_00BBC0.h"
@@ -125,23 +124,22 @@ CCreature* fn_3_BDB8(Camera* camera, CCreature* self, const Vec2* at, int level)
 #if defined(MODULE_ALONE) || defined(MODULE_SERVER)
 class SZone;
 class SCreature;
-u8 CanWalkTo(SCreature* c, SZone* zone, Vec2* to, int flag); // Creature_2.cpp
-extern "C" int FindFreePos__FP9CCreatureP4Vec2iiP4Vec2PfiiffUs(CCreature* c, Vec2* out, int a, SZone* area, Vec2* from, f32* angle, int tries, int b, f32 range,
+u8 CanWalkTo(SCreature* c, SZone* zone, const Vec2* to, int flag); // Creature_2.cpp
+extern "C" int FindFreePos__FP9CCreatureP4Vec2iiP4Vec2PfiiffUs(CCreature* c, Vec2* out, int a, SZone* area, const Vec2* from, const f32* angle, int tries, int b, f32 range,
                 f32 step, u16 exclude); // Creature_2.cpp
 
 extern "C" char* strcpy(char* dst, const char* src);
 
 // A free spot for c near to, searching rings step apart up to range: to
 // itself if c can walk there, else the first free position on a ring.
-// FindSpotNear(SZone*, Vec2*, SCreature*, Vec2*, f32*, f32, f32), defined
+// FindSpotNear(SZone*, Vec2*, SCreature*, const Vec2*, f32*, f32, f32), defined
 // with C linkage so that it stays in address order with the fn_3_ ones.
-extern "C" u8 FindSpotNear__FP5SZoneP4Vec2P9SCreatureP4Vec2Pfff(SZone* zone, Vec2* out, SCreature* c, Vec2* to, f32* angle, f32 range, f32 step) {
+extern "C" u8 FindSpotNear__FP5SZoneP4Vec2P9SCreaturePC4Vec2Pfff(SZone* zone, Vec2* out, SCreature* c, const Vec2* to, f32* angle, f32 range, f32 step) {
     f32 r;
     for (r = 0.0f; r <= range; r += step) {
         if (r == 0.0f) {
             if (CanWalkTo(c, zone, to, 0)) {
-                Vec2 v = *to;
-                *out = v;
+                *out = *to;
                 return 1;
             }
         } else if (FindFreePos__FP9CCreatureP4Vec2iiP4Vec2PfiiffUs((CCreature*)c, out, 1, zone, to, angle, 8, 0, r, 0.3926991f, 0xFFFF)) {

@@ -111,7 +111,7 @@ void SetScriptElement(ScriptObject* obj, int index, ScriptValue value);
 ScriptValue GetScriptSlot(ScriptObject* obj, int index);
 ScriptValue GetScriptElement(ScriptObject* obj, int index);
 int ScriptRawOf(void* p);
-u8 ScriptArrayContains(ScriptObject* obj, const ScriptValue* value);
+u8 ScriptArrayContains(ScriptObject* obj, ScriptValue* value);
 const char* ScriptValueText(ScriptValue* v);
 void* ScriptNameId(const char* name);
 void* WorldLookup(void* obj);

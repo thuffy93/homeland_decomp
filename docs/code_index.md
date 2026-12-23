@@ -18,7 +18,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `AliveStateSCreature.cpp` | 15 | alone/unk_0DA074, server/unk_04B998 | Allocation and lookup of a host creature's life states (alone unk_0DA074, server unk_04B998). |
 | `AliveStateSCreatureHPZero.cpp` | 96 | alone/AliveStateSCreatureHPZero, server/AliveStateSCreatureHPZero | HP reached zero: after a delay the creature dies (an account player or a sub-player is sent back instead), then it is removed. |
 | `AliveStateSCreatureRevive.cpp` | 25 | alone/AliveStateSCreatureRevive, server/AliveStateSCreatureRevive | A creature coming back to life after a delay. |
-| `AmeArray.cpp` | 114 | alone/AmeInstance_4, server/AmeInstance_4 | Script arrays (server and alone AmeInstance_4; RTTI "AmeArray", script class "Array"; see game/AmeInstance.h): slot 0 holds the count (a script int) and slots 1.. |
+| `AmeArray.cpp` | 111 | alone/AmeInstance_4, server/AmeInstance_4 | Script arrays (server and alone AmeInstance_4; RTTI "AmeArray", script class "Array"; see game/AmeInstance.h): slot 0 holds the count (a script int) and slots 1.. |
 | `AmeCreature.cpp` | 73 | alone/AmeCreature, server/AmeCreature | A creature's script object (server and alone AmeCreature; RTTI "AmeCreature"): an AmeInstance of owner kind 4 with 32 slots and its creature's object ID; its class... |
 | `AmeInstance.cpp` | 84 | alone/AmeInstance, server/AmeInstance | The script object base (server and alone AmeInstance; see game/AmeInstance.h). |
 | `AmeInstanceArray.cpp` | 110 | alone/AmeInstance_3, server/AmeInstance_3 | The script object pool (server and alone AmeInstance_3; RTTI "AmeInstanceArray"): 32 cells of 0xBC bytes (TObjArray<AmeInstance>) and each cell's owning script... |
@@ -26,7 +26,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `AmeZone.cpp` | 29 | alone/AmeInstance_2, server/AmeInstance_2 | A zone's script object (server and alone AmeInstance_2; RTTI "AmeZone"): an AmeInstance of owner kind 5 with 32 slots and its zone. |
 | `AmiRingSingleCS.cpp` | 440 | alone/AmiRingRetreat, client/AmiRingSingleCS | The player's command ring items (client and alone; CMyPlayer_2's rings use them): status, techniques, items, joining hands, chat, asking (the creature or place the... |
 | `Appearance.cpp` | 66 | alone/Appearance, client/Appearance | A creature's appearance (alone and client): its model skeleton, placed and turned through the root bone, and tinted. |
-| `AppearanceCCreature.cpp` | 2234 | alone/AppearanceCCreature, client/AppearanceCCreature | A creature's model (alone and client): the skeleton with its animations, scale and pose, the creature-level effects drawn with it, and the per-frame updates. |
+| `AppearanceCCreature.cpp` | 2236 | alone/AppearanceCCreature, client/AppearanceCCreature | A creature's model (alone and client): the skeleton with its animations, scale and pose, the creature-level effects drawn with it, and the per-frame updates. |
 | `AppearanceCNpc.cpp` | 50 | alone/AppearanceCNpc, client/AppearanceCNpc | An NPC's model (alone and client): allocated from a pool of 30 cells, updated together once a frame. |
 | `AppearanceCPlayer.cpp` | 708 | alone/AppearanceCPlayer, client/AppearanceCPlayer | A player's model (alone and client), from a pool of 35 cells (18 in alone). |
 | `Balloon.cpp` | 1497 | alone/Balloon, client/Balloon, server/Balloon | The name and speech balloon over a creature: its text lines and log, typing a pending message out a character at a time (with the message's wait, speed and pause... |
@@ -51,7 +51,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `CMoneyItem.cpp` | 50 | alone/CMoneyItem, client/CMoneyItem | Money (alone and client). |
 | `CMonster.cpp` | 423 | alone/CMonster, client/CMonster | A monster on the client (alone and client): its action states (moving, about to bind, binding, escaping), the players binding it, and the host messages about it. |
 | `CMyPlayer.cpp` | 951 | alone/CMyPlayer, client/CMyPlayer | The creature manager (client): the object table, creating and finding creatures. |
-| `CMyPlayer_2.cpp` | 3907 | alone/CMyPlayer_2, client/CMyPlayer_2 | CMyPlayer: the local player (client). Placeholder names: the plain ones (OpenBackpack, PutOnItem, ...) describe what the function does and are not original. |
+| `CMyPlayer_2.cpp` | 3930 | alone/CMyPlayer_2, client/CMyPlayer_2 | CMyPlayer: the local player (client). Placeholder names: the plain ones (OpenBackpack, PutOnItem, ...) describe what the function does and are not original. |
 | `CNetPlayer.cpp` | 249 | alone/CNetPlayer, client/CNetPlayer | CNetPlayer: a remote player (client). Placeholder names. |
 | `CPlayer.cpp` | 1217 | alone/CPlayer, client/CPlayer | A player (client): the common base of the local and remote players, with the creatures binding it. |
 | `CPlayerNetIDArray.cpp` | 30 | alone/CPlayerNetIDArray, client/CPlayerNetIDArray | The player network ID array (alone and client): looks a player up by network ID. |
@@ -523,7 +523,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `SToolZoneJumpOut.cpp` | 118 | alone/SToolZoneJumpOut, server/SToolZoneJumpOut | The zone jump-out tools (wings, bonds...): the user jumps out of the zone when the use finishes. |
 | `SWeapon.cpp` | 212 | alone/SWeapon, server/SWeapon | Weapons: their attacks' damage and side effects, and the charge some swords build up. |
 | `SZone.cpp` | 1763 | alone/SZone, server/SZone | A zone on the host (alone and ->): its creatures, script image and action queue. |
-| `SZoneManager.cpp` | 465 | alone/SZoneManager, server/SZoneManager | The host's zone manager (server SZoneManager, alone SZoneManager; named by its pool's "SZoneManager"): the pool of loaded zones (TObjArray<SZone>), updated a few at a... |
+| `SZoneManager.cpp` | 463 | alone/SZoneManager, server/SZoneManager | The host's zone manager (server SZoneManager, alone SZoneManager; named by its pool's "SZoneManager"): the pool of loaded zones (TObjArray<SZone>), updated a few at a... |
 | `SZonePointLoc.cpp` | 85 | alone/SZonePointLoc, server/SZonePointLoc | SZonePointLoc (alone and server SZonePointLoc.cpp): a map and a position, saved and loaded through its virtual Write/Read; and a zone entry (a map, a point and a name). |
 | `SaveLoad14A8CC.cpp` | 435 | alone/unk_14A8CC, server/unk_0DF17C | Loading a saved game (alone unk_14A8CC, server unk_0DF17C): reads the save's sections (SSystem, SZoneManager, Item, AmeGlobal, BoxStable, Jailbreak, Devil, Podium,... |
 | `SaveWrite14B41C.cpp` | 369 | alone/unk_14B41C, server/unk_0DFBB8 | Writing a saved game (alone unk_14B41C, server unk_0DFBB8), the counterpart of SaveLoad14A8CC.cpp: the same sections, then the players (alone: the account player and... |
@@ -646,13 +646,13 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `unk_002724.cpp` | 38 | client/unk_002724 | A data-table unit (client): generated by data2c from the original's .rodata/.data, plus the common header's statics. |
 | `unk_003308.cpp` | 109 | alone/unk_003930, client/unk_003308, server/unk_003250 | The error texts (client, alone and server): an error code's message (network errors from 1000 by number, the others by search; a text starting with '*' is shown with... |
 | `unk_005DA8.cpp` | 114 | client/unk_005DA8, server/unk_005570 | The world picker (client): the 49 world groups in a scroll menu, then the chosen group's worlds (unless it has just one), calling back with the world. |
-| `unk_00BBC0.cpp` | 503 | alone/unk_00B1AC, client/unk_00BBC0, server/unk_009E60 | The zone's camera-side helpers (client and alone; gCamera is the zone): its map, the zone cells (32 points with an ID and a value), the route nodes' flags, and the... |
+| `unk_00BBC0.cpp` | 501 | alone/unk_00B1AC, client/unk_00BBC0, server/unk_009E60 | The zone's camera-side helpers (client and alone; gCamera is the zone): its map, the zone cells (32 points with an ID and a value), the route nodes' flags, and the... |
 | `unk_00C880.cpp` | 49 | alone/unk_00C4D0, client/unk_00C880 | A data-table unit (client unk_00C880 and alone unk_00C4D0): generated by data2c from the original's .rodata/.data, plus the common header's statics. |
 | `unk_00C964.cpp` | 524 | client/unk_00C964 | A data-table unit (client): generated by data2c from the original's .rodata/.data, plus the common header's statics. |
 | `unk_00CA48.cpp` | 11 | alone/unk_00C698, client/unk_00CA48 | A data-table unit (client unk_00CA48 and alone unk_00C698): generated by data2c from the original's .rodata/.data, plus the common header's statics. |
 | `unk_00CCA8.cpp` | 11 | alone/unk_00CBB4, client/unk_00CCA8 | A data-table unit (client unk_00CCA8 and alone unk_00CBB4): generated by data2c from the original's .rodata/.data, plus the common header's statics. |
 | `unk_00D3A8.cpp` | 11 | alone/unk_00D548, client/unk_00D3A8 | A data-table unit (client unk_00D3A8 and alone unk_00D548): generated by data2c from the original's .rodata/.data, plus the common header's statics. |
-| `unk_010BF8.cpp` | 235 | alone/unk_010E38, client/unk_010BF8, server/unk_00C2E4 | Condition, a creature's status conditions (client unk_010BF8, alone unk_010E38, server unk_00C2E4): the slots, the sealed letters and the condition mask. |
+| `unk_010BF8.cpp` | 228 | alone/unk_010E38, client/unk_010BF8, server/unk_00C2E4 | Condition, a creature's status conditions (client unk_010BF8, alone unk_010E38, server unk_00C2E4): the slots, the sealed letters and the condition mask. |
 | `unk_0172C4.cpp` | 713 | alone/unk_0187F0, client/unk_0172C4, server/unk_012C94 | The camera that follows the local player (client and alone): its model, the eye from the target, distance, pitch and roll, tweens of each, a shake, following a... |
 | `unk_018E70.cpp` | 14 | alone/unk_01A39C, client/unk_018E70 | A data-table unit (client unk_018E70 and alone unk_01A39C): generated by data2c from the original's .rodata/.data, plus the common header's statics. |
 | `unk_018F54.cpp` | 182 | alone/unk_01A480, client/unk_018F54 | The HUD marker (client unk_018F54, alone unk_01A480): a model and its animation shown over the creature or place the HUD points at. |

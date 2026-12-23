@@ -39,7 +39,7 @@ int DiscReadElapsedTime();
 int MemoryCardOpSeconds();
 void* PS_FIND_OBJECT(u16 id);        // game object by network ID
 int PS_GET_NET_STATE(CSocket* socket);
-void fn_8000C7D8(void* window, u8* text, int len, int);
+void fn_8000C7D8(void* window, const u8* text, int len, int);
 void fn_8000C728(void* window, const char* text, int);
 void fn_8000C980(void* window);
 void FormatFullWidthNumber(s32 value, char* out);
@@ -116,7 +116,7 @@ void PsHandlerStub2(u8* p) {}
 void PsOn_016E(CSocketPS* self, u8* msg);
 void PsOn_016F(CSocketPS* self, u8* msg);
 void PsOn_0170(CSocketPS* self, u8* msg);
-void PsOn_0171(CSocketPS* self, u8* msg);
+void PsOn_0171(CSocketPS* self, const u8* msg);
 void PsOn_0172(CSocketPS* self, u8* msg);
 void PsOn_0173(CSocketPS* self, u8* msg);
 void PsOn_0174(CSocketPS* self, u8* msg);

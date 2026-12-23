@@ -18,7 +18,7 @@ f32 DistanceToSegment(const Vec2* p, const Vec2* a, const Vec2* b); // distance 
 }
 f32 NormalizeAngle(f32 angle);
 bool IsAngleNear(f32 a, f32 b, f32 tolerance);
-u8 CanWalkTo(SCreature* c, SZone* zone, Vec2* to, int a); // alone 0x200B4 (Creature_2.cpp; placeholder)
+u8 CanWalkTo(SCreature* c, SZone* zone, const Vec2* to, int a); // alone 0x200B4 (Creature_2.cpp; placeholder)
 u8 IsBlockedAt(SCreature* c, Vec2* pos);                  // alone 0x1EB54 (Creature_2.cpp; placeholder)
 u8 FieldBlocked(CameraField* field, Vec3* pos, s16* area, int a, f32 radius);
 u8 SameSide(const CCreature* a, const CCreature* b);

@@ -262,7 +262,7 @@ int HurtLevel(SCreature* c);            // alone 0x1D814 (Creature_2.cpp; placeh
 
 int AddHp(SCreature* c, s16 amount);         // alone 0x1D910 (Creature_2.cpp; placeholder)
 
-void EntryTrack(int entry, Vec2* pos);       // alone 0x101FF0 (SZone.cpp; placeholder)
+void EntryTrack(int entry, const Vec2* pos);       // alone 0x101FF0 (SZone.cpp; placeholder)
 
 extern const u32 gTechniqueMasks[];
 
@@ -365,7 +365,7 @@ extern s8 gWorldFlagA;
 
 void StateHit(SCreature* c, SCreature* by, s16 motion, s16* time); // alone 0xE9B64 (placeholder)
 
-u8 CanWalkTo(SCreature* c, SZone* zone, Vec2* to, int a);          // alone 0x200B4 (Creature_2.cpp; placeholder)
+u8 CanWalkTo(SCreature* c, SZone* zone, const Vec2* to, int a);          // alone 0x200B4 (Creature_2.cpp; placeholder)
 
 u8 WalkTo(SCreature* c, int a, const Vec2* from, const Vec2* to, int b);       // alone 0x1FC54 (Creature_2.cpp; placeholder)
 
@@ -2930,7 +2930,7 @@ struct ZoneRegions {
 
 // A free spot near pos, searched in rings of step up to radius
 // (unk_00B1AC.cpp; placeholder).
-u8 FindSpotNear(SZone* zone, Vec2* out, SCreature* c, Vec2* pos, f32* facing, f32 radius, f32 step);
+u8 FindSpotNear(SZone* zone, Vec2* out, SCreature* c, const Vec2* pos, f32* facing, f32 radius, f32 step);
 
 static inline void AddOffset(Vec2* dst, const Vec2* src, f32 dx, f32 dy) {
     f32 y = src->y + dy;

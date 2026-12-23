@@ -20,9 +20,9 @@ f32 GetDirAngle(s8 dir);
 f32 NormalizeAngle(f32 angle);
 int GetModeFrameCount();
 int UnkModeFrameFunc(int start);
-void EntryTrack(int entry, Vec2* pos);
+void EntryTrack(int entry, const Vec2* pos);
 void AngleBetween(f32* angle, CCreature* from, CCreature* to);
-u8 CanWalkTo(SCreature* c, SZone* zone, Vec2* to, int a);
+u8 CanWalkTo(SCreature* c, SZone* zone, const Vec2* to, int a);
 
 // A jail cell's exit, and a cell.
 struct JailExit {

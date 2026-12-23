@@ -15,7 +15,7 @@ void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance);
 f32 Vec2Length(const Vec2* v); // length
 }
 f32 NormalizeAngle(f32 angle);
-u8 CanWalkTo(SCreature* c, SZone* zone, Vec2* to, int a); // alone 0x200B4 (Creature_2.cpp; placeholder)
+u8 CanWalkTo(SCreature* c, SZone* zone, const Vec2* to, int a); // alone 0x200B4 (Creature_2.cpp; placeholder)
 void SlideMoved(SCreature* creature);                     // alone 0xAD5D0 (placeholder)
 // Joins / leaves a player's follower list (SPlayer.cpp; placeholder names).
 void PushFollower(SCreature* player, SCreature* follower);  // SPlayer.cpp: its 4-entry follower ring

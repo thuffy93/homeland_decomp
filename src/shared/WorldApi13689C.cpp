@@ -441,7 +441,7 @@ f32 NormalizeAngle(f32 angle);
 void MonsterStop(SMonster* monster, int how);
 void GiftPrepare(SCreature* c);
 void AngleBetween(f32* angle, CCreature* from, CCreature* to);
-u8 CanWalkTo(SCreature* c, SZone* zone, Vec2* to, int flag);
+u8 CanWalkTo(SCreature* c, SZone* zone, const Vec2* to, int flag);
 u8 RouteRandomPoint(const CameraField* field, u16 node, Vec2* out);
 extern "C" void StepAlongAnglePtr(Vec2* pos, f32* angle, f32 distance);
 void SendTechniqueAs(SCreature* owner, int id, TechniqueMsg* msg);

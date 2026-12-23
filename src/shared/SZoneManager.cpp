@@ -5,8 +5,6 @@
 // the world), the 24 entry positions, the world's flags and their messages
 // (0x2C0, 0x2C1) and the world ID. Other units call these by their address
 // names (server; alone/SZoneManager.h maps them). Placeholder names.
-// NONMATCHING: EntryTrack (82.5%) loads both coordinates before storing: exact with a
-// const Vec2* parameter, which SCreature.cpp, SAbio.cpp and the symbol name don't have yet.
 #include "game/MaxPlayers.h"
 #include "types.h"
 #ifdef MODULE_ALONE
@@ -386,7 +384,7 @@ Vec2* EntryPos(int i) {
     return &sEntryPos[i];
 }
 
-void EntryTrack(int i, Vec2* pos) {
+void EntryTrack(int i, const Vec2* pos) {
     if ((u32)i >= 0x18) {
         HANG();
     }

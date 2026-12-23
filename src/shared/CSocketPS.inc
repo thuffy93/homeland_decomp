@@ -255,8 +255,8 @@ void PsOn_0170(CSocketPS* self, u8* msg) {
     self->Finish105(msg);
 }
 
-void PsOn_0171(CSocketPS* self, u8* msg) {
-    fn_8000C7D8(lbl_804D6FB8, msg + 4, *(u16*)(msg + 0x196), 1);
+void PsOn_0171(CSocketPS* self, const u8* msg) {
+    fn_8000C7D8(lbl_804D6FB8, msg + 4, *(const u16*)(msg + 0x196), 1);
 }
 
 void PsOn_0172(CSocketPS* self, u8* msg) {

@@ -1,9 +1,6 @@
 // Script arrays (server and alone AmeInstance_4; RTTI "AmeArray", script
 // class "Array"; see game/AmeInstance.h): slot 0 holds the count (a script
 // int) and slots 1.. the elements. Placeholder names.
-// NONMATCHING: ScriptArrayContains (87%): exact with a non-const value parameter (the original
-// reloads it for each compare) and GetScriptSlot(obj, 0).ToInt() for Count(obj), but the symbol
-// name, ZoneApi132450 and script_callees.tsv say const.
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/Ame.h"
@@ -74,8 +71,8 @@ ScriptValue GetScriptElement(ScriptObject* obj, int i) {
     return GetScriptSlot(obj, i + 1);
 }
 
-bool ScriptArrayContains(ScriptObject* obj, const ScriptValue* value) {
-    int n = Count(obj);
+bool ScriptArrayContains(ScriptObject* obj, ScriptValue* value) {
+    int n = GetScriptSlot(obj, 0).ToInt();
     for (int i = 0; i < n; i++) {
         if (GetScriptSlot(obj, i + 1) == *value) {
             return true;

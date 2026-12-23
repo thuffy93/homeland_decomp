@@ -7,7 +7,7 @@ unsigned char FieldBlocked(CameraField* field, Vec3* at, short* cells, int flags
 #define fn_3_13FC4 fn_4_FA30
 #define HurtLevel__FP9CCreature HurtLevel__FP9SCreature
 #define IsBlockedAt__FP9CCreaturePC4Vec2 IsBlockedAt__FP9SCreatureP4Vec2
-#define fn_3_87148 CanWalkTo__FP9SCreatureP5SZoneP4Vec2i
+#define fn_3_87148 CanWalkTo__FP9SCreatureP5SZonePC4Vec2i
 #define ResolveRoot__FP9CCreature ResolveRoot__FP9SCreature
 #define fn_3_875A0 ResolveFirst__FP9SCreature
 #define IsInChainOf__FP9CCreatureP9CCreature IsInChainOf__FP9SCreatureP9SCreature

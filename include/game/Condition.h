@@ -30,7 +30,7 @@ public:
     u8 IsActionLocked();                            // fn_3_10C7C: bound, asleep or frozen
     void ClearLetters();                            // fn_3_10CAC
     u16 Seal(u16 letter);                           // fn_3_10CD0: 0 when full
-    u8 IsSealed(u16 letter);                        // fn_3_10D40
+    u8 IsSealed(u16 letter) const;                  // fn_3_10D40
     u8 IsTextSealed(const char* text);              // alone fn_2_1101C (host only)
     const char* SealText(const char* text);         // alone fn_2_110E0 (host only): sealed letters crossed out
     u32 GetMask();                                  // alone fn_2_111F4 (host only)

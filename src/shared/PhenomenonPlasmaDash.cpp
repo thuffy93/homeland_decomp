@@ -35,7 +35,7 @@ void RouteWalk(CameraField* f, const Vec2* pos, s8 dir, RouteGates* gates, f32 r
 }
 u16 RouteFirstStep(CameraField* f, const Vec2* from, const Vec2* to, RouteGates* gates, Vec2* hit);
 int VariantB(int id, int kind); // Variants114DA4.cpp (returns an s16; declared int here)
-u8 CanWalkTo(SCreature* c, SZone* zone, Vec2* to, int a); // Creature_2.cpp (placeholder)
+u8 CanWalkTo(SCreature* c, SZone* zone, const Vec2* to, int a); // Creature_2.cpp (placeholder)
 
 PhenomenonPlasmaDash::PhenomenonPlasmaDash(const f32& angle, f32 distance) : Phenomenon(0x5A, 0x21) {
     mAngle = angle;

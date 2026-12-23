@@ -305,7 +305,7 @@ its direct callees), the quickest hint of what a message does.
 | 0x016e | 0 | (none) | `PsOn_016E__FP9CSocketPSPUc (CSocketPS.cpp)` | StateClientNone |  |
 | 0x016f | 0 | s32, s32@0x4, u8[13]@0x8, s8@0x15 | `PsOn_016F__FP9CSocketPSPUc (CSocketPS.cpp)` | StateClientCreateAccount |  |
 | 0x0170 | 0 | u16, s32@0x4, u16@0x8, s32@0xc | `PsOn_0170__FP9CSocketPSPUc (CSocketPS.cpp)` | StateClientLogin |  |
-| 0x0171 | 0 | s32, u8@0x4, u16@0x196 | `PsOn_0171__FP9CSocketPSPUc (CSocketPS.cpp)` | PhenomenonTeleTransport, unk_013804, unk_09E528 |  |
+| 0x0171 | 0 | s32, u8@0x4, u16@0x196 | `PsOn_0171__FP9CSocketPSPCUc (CSocketPS.cpp)` | PhenomenonTeleTransport, unk_013804, unk_09E528 |  |
 | 0x0172 | 0 | s32 | `PsOn_0172__FP9CSocketPSPUc (CSocketPS.cpp)` | SAccountPlayer, SPlayer, StateSCreatureEvent, unk_0D1578 | はなしかけられなかった。 |
 | 0x0173 | 0 | (none) | `PsOn_0173__FP9CSocketPSPUc (CSocketPS.cpp)` | unk_013804 |  |
 | 0x0174 | 0 | s32 | `PsOn_0174__FP9CSocketPSPUc (CSocketPS.cpp)` | unk_013804 |  |

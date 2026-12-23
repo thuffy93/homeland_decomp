@@ -2,13 +2,6 @@
 // unk_010E38, server unk_00C2E4): the slots, the sealed letters and the
 // condition mask. The client's linker dropped the host-only functions.
 // Placeholder names.
-// NONMATCHING: IsSealed.
-// - IsSealed: scheduling only; the original loads mSlots[6] before saving r31.
-//   As a const method it should match (the reference has it const); that needs game/Condition.h
-//   and the symbol's name in all three modules changed.
-//   An int compare (Id(6) == 9) gets that order but gives cmpwi; u8/u32
-//   locals, 9u, an early return, a flag result, a pointer walk, a u8
-//   accessor (header test) and a shared SealForm inline don't.
 #include "types.h"
 #include "game/Condition.h"
 #include "game/common.h"
@@ -81,7 +74,7 @@ u16 Condition::Seal(u16 letter) {
     return 0;
 }
 
-u8 Condition::IsSealed(u16 letter) {
+u8 Condition::IsSealed(u16 letter) const {
     if (mSlots[6] == 9) {
         u16 c = ApplyKanaMark(KatakanaToHiragana(letter), 0x81A0);
         for (int i = 0; i < 8; i++) {

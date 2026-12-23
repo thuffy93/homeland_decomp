@@ -2950,8 +2950,8 @@ int Notice148F98__FP7Requestii(int, int, int);
 #define SBC_148F98 Notice148F98__FP7Requestii
 int GetScriptElement__FP12ScriptObjecti(void*, int);
 #define SBC_149AE0 GetScriptElement__FP12ScriptObjecti
-u8 ScriptArrayContains__FP12ScriptObjectPC11ScriptValue(int, int*);
-#define SBC_149B50 ScriptArrayContains__FP12ScriptObjectPC11ScriptValue
+u8 ScriptArrayContains__FP12ScriptObjectP11ScriptValue(int, int*);
+#define SBC_149B50 ScriptArrayContains__FP12ScriptObjectP11ScriptValue
 int GetScriptObject__FPv(int);
 #define SBC_149DB0 GetScriptObject__FPv
 int ReadCreatureArray__FP12ScriptObjectPPvPi(void*, void**, int*);
@@ -6119,8 +6119,8 @@ int Notice148F98__FP7Requestii(int, int, int);
 #define SBC_148F98 Notice148F98__FP7Requestii
 int GetScriptElement__FP12ScriptObjecti(void*, int);
 #define SBC_149AE0 GetScriptElement__FP12ScriptObjecti
-u8 ScriptArrayContains__FP12ScriptObjectPC11ScriptValue(int, int*);
-#define SBC_149B50 ScriptArrayContains__FP12ScriptObjectPC11ScriptValue
+u8 ScriptArrayContains__FP12ScriptObjectP11ScriptValue(int, int*);
+#define SBC_149B50 ScriptArrayContains__FP12ScriptObjectP11ScriptValue
 int GetScriptObject__FPv(int);
 #define SBC_149DB0 GetScriptObject__FPv
 int ReadCreatureArray__FP12ScriptObjectPPvPi(void*, void**, int*);
