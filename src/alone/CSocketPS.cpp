@@ -6,7 +6,7 @@
 #define PS_FIND_OBJECT fn_2_44538
 #define PS_GET_NET_STATE SocketStatus
 #define PS_ON_MODE11 GameModeOnSaveSettings
-#define PS_SYSTEM_TEXTS lbl_2_data_1AFB8
+#define PS_SYSTEM_TEXTS gPsSystemTexts
 #define PS_WAIT_FRAME_TIME lbl_2_rodata_3AA24
 
 #include "shared/CSocketPS_pre.inc"

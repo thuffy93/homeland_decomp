@@ -451,7 +451,7 @@ int Creature::V38() {
     return 0;
 }
 
-int* Creature::V40() {
+const int* Creature::GetCharge() const {
     return 0;
 }
 
@@ -487,7 +487,7 @@ u8 Creature::V70() const {
     return 0;
 }
 
-FlagAndValue* Creature::V8C() {
+FlagAndValue* Creature::V88() const {
     return 0;
 }
 #endif

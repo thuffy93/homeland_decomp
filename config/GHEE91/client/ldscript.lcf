@@ -16,7 +16,5 @@ FORCEACTIVE
 // is referenced, so the original build must have forced these in.
 FORCEFILES
 {
-    unk_057FFC.o
-    unk_083738.o
     unk_084904.o
 }

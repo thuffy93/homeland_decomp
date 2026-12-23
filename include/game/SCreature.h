@@ -1596,7 +1596,7 @@ public:
     virtual void OnAsk(SCreature* asker);
     virtual const struct SEquipSlots* GetEquipSlots() const;
     virtual struct SEquipSlots* GetEquipSlots();
-    virtual int* V40();
+    virtual const int* GetCharge() const;
     virtual CreatureWeapon* GetWeapon();
     virtual u8 V64(Creature* target);
     virtual u8 V80();
@@ -1929,7 +1929,7 @@ public:
 
     virtual const char* GetName();          // slot 0x10 (alone fn_2_BF130)
     virtual FlagAndValue* V88();            // slot 0x88
-    virtual FlagAndValue* V8C();            // slot 0x8C
+    virtual FlagAndValue* V88() const;      // slot 0x8C
     virtual void V94();                     // slot 0x94
     virtual u8 VAC(int* reason);           // slot 0xAC
     virtual void VB0(int side, SCreature* other); // slot 0xB0

@@ -231,7 +231,7 @@ const char* CNetPlayer::GetName() {
     return mName;
 }
 
-int* CNetPlayer::V40() {
+const int* CNetPlayer::GetCharge() const {
     return &m414;
 }
 

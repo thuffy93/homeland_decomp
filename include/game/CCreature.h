@@ -656,7 +656,7 @@ public:
     CREATURE_SLOT(int V34(), { return 0; })
     CREATURE_SLOT(int V38(), { return 0; })
     CREATURE_SLOT(int* GetCharge(), { return 0; })       // slot 0x3C: the weapon charge
-    CREATURE_SLOT(int* V40(), { return 0; })
+    CREATURE_SLOT(const int* GetCharge() const, { return 0; })
     CREATURE_SLOT(struct CreatureWeapon* GetWeapon(), { return 0; }) // slot 0x44
     virtual u16* V48();                                  // slot 0x48: the equipped item IDs (players)
     virtual struct SCondition* V4C() const = 0;                // slot 0x4C
@@ -675,7 +675,7 @@ public:
     virtual u8 V80() { return 0; }                       // slot 0x80 (client CanConnect)
     virtual int V84() const = 0;                               // slot 0x84 (client GetCamera)
     CREATURE_SLOT(struct FlagAndValue* V88(), { return 0; }) // a charge
-    CREATURE_SLOT(struct FlagAndValue* V8C(), { return 0; }) // players: the same charge as V88
+    CREATURE_SLOT(struct FlagAndValue* V88() const, { return 0; }) // slot 0x8C: its const overload
 };
 
 // Whether it is linked to another creature on either side (held or

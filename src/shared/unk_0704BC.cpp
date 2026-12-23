@@ -13,7 +13,7 @@
 #include "game/common.h"
 
 extern "C" void* memcpy(void* dst, const void* src, u32 n);
-extern "C" const char* const lbl_3_rodata_26F60[7]; // the destinations' names
+extern const char* const gDestinationNames[7]; // the destinations' names
 
 struct MenuSize {
     s16 x;
@@ -79,7 +79,7 @@ void OpenWindMenu(const MenuSize& size, CMyPlayer* owner, void* menu, s8 remote,
     memcpy(&sDests, dests, 1);
     for (u32 i = 0; i < 7; i++) {
         if (dests->Test(i)) {
-            sItems[n].mLabel = lbl_3_rodata_26F60[i];
+            sItems[n].mLabel = gDestinationNames[i];
             sItems[n].mHandler = (MenuScroll::Handler)fn_3_705E8;
             n++;
         }

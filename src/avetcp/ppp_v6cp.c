@@ -1,5 +1,4 @@
-/* AVE-TCP: ppp_v6cp (m2c draft; see docs/avetcp.md).
- * NONMATCHING: m2c draft. */
+/* AVE-TCP: ppp_v6cp (m2c draft; see docs/avetcp.md). */
 #include "avetcp/avetcp.h"
 #include "ppp_v6cp.h"
 
@@ -133,8 +132,6 @@ typedef struct AvePools {
     /* 0x10A8 */ AveQueue mFree;
 } AvePools;
 
-static u8 ipv6cp_constants[0x3c];
-static u8 cont_ipv6cp_s[0x6c];
 s16 ipv6cp_negotiate = 6;
 u32 ipv6cp_default[6] = {0, 0, 0, 0, 0, 0};
 u8 ipv6cp_option_length[12] = {0, 10, 6, 6, 0, 0, 0, 0, 0, 6, 0, 6};
@@ -251,10 +248,15 @@ typedef struct Ip6cpFsmDef {
     Ip6cpOptSet mOpts[2]; /* ours, the peer's */
 } Ip6cpFsmDef;
 
+/* The definition with its two option sets. The symbol names list the sets as
+ * their own object (cont_ipv6cp_s), but the code reaches both from one base. */
+static Ip6cpFsmDef ipv6cp_constants;
+
+
 
 void PP_ipv6cp_init(u8 *arg0) {
     u8 *gb = (u8 *)ipv6cp_default;
-    Ip6cpFsmDef *d = (Ip6cpFsmDef *)ipv6cp_constants;
+    Ip6cpFsmDef *d = &ipv6cp_constants;
     u8 *fsm = arg0 + 0xD4;
     Ip6cpOptSet *o;
 

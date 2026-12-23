@@ -2690,7 +2690,7 @@ SAccountPlayer* ToAccountPlayer(SCreature* creature) {
     return (SAccountPlayer*)creature;
 }
 
-FlagAndValue* SAccountPlayer::V8C() {
+FlagAndValue* SAccountPlayer::V88() const {
     return (FlagAndValue*)m5B4;
 }
 

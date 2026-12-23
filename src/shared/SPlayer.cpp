@@ -4314,8 +4314,8 @@ SEquipSlots* SPlayer::GetEquipSlots() {
     return (SEquipSlots*)&m4CC;
 }
 
-int* SPlayer::V40() {
-    return (int*)&m4E0;
+const int* SPlayer::GetCharge() const {
+    return &m4E0;
 }
 
 CreatureWeapon* SPlayer::GetWeapon() {

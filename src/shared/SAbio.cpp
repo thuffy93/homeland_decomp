@@ -5,10 +5,6 @@
 // the cell's exit in the direction it comes from (0x212, 0x213). Also the
 // weak copies of SCreature's inline virtuals live here (SCreature.h).
 // Placeholder names.
-// NONMATCHING: every function written here is exact in both modules. What is
-// left comes from SCreature.h:
-// - The server's weak Creature::GetName and V60: with `scheduling off` around
-//   them in the header GetName is exact and V60 goes from 93.47 to 94.95.
 #include "types.h"
 #include "game/HostRodata.h"
 #include "game/SCreature.h"

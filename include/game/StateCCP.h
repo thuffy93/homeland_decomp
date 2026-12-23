@@ -124,7 +124,7 @@ public:
     // Inline overrides; their weak copies landed in other units.
     virtual u8 V80() { return 1; } // slot 0x80 (CanConnect)
     virtual FlagAndValue* V88() { return (FlagAndValue*)&m400; }
-    virtual FlagAndValue* V8C() { return (FlagAndValue*)&m400; }
+    virtual FlagAndValue* V88() const { return (FlagAndValue*)&m400; }
     virtual u8 VC0() { return mWarn != 0; }
     virtual void SetStats(u8 a, u8 b, s16 c); // fn_3_33D94
     virtual void VB0(const Vec2* to);           // EscapeTo (fn_3_351B0)
@@ -436,7 +436,7 @@ public:
     virtual int V34();
     virtual int V38();
     virtual int* GetCharge(); // fn_3_29B18, in CMyPlayer.cpp
-    virtual int* V40(); // placeholder
+    virtual const int* GetCharge() const;
     virtual struct CreatureWeapon* GetWeapon();
     virtual u16* V48();
     virtual void V90();
@@ -472,7 +472,7 @@ public:
     virtual const char* GetName();
     virtual int* GetCharge();             // CMyPlayer.cpp
     virtual CreatureWeapon* GetWeapon();  // CAbio_2.cpp
-    virtual int* V40();
+    virtual const int* GetCharge() const;
     virtual u16* V48();
     virtual void V98(u8 a, u8 b);
     virtual int VD0() const;

@@ -3886,7 +3886,7 @@ PlayerData* CMyPlayer::GetData() {
     return (PlayerData*)PlayerDataOf(0);
 }
 
-int* CMyPlayer::V40() {
+const int* CMyPlayer::GetCharge() const {
     return &m79C;
 }
 

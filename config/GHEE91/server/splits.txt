@@ -1318,14 +1318,14 @@ server/PlayerNetIDArray.cpp:
 	.text       start:0x0005F898 end:0x00062E3C
 	.ctors      start:0x00000304 end:0x00000308
 	.rodata     start:0x0001FF28 end:0x00020780
-	.data       start:0x0000A630 end:0x0000A6E8
+	.data       start:0x0000A630 end:0x0000A7B0
 	.bss        start:0x000536B0 end:0x000537E0
 
 server/CellArray.cpp:
 	.text       start:0x00062E3C end:0x000631A8
 	.ctors      start:0x00000308 end:0x0000030C
 	.rodata     start:0x00020780 end:0x00020788
-	.data       start:0x0000A6E8 end:0x0000A7C8
+	.data       start:0x0000A7B0 end:0x0000A7C8
 	.bss        start:0x000537E0 end:0x00053838
 
 server/unk_0631A8.cpp:
@@ -2306,13 +2306,13 @@ server/STechniqueSpellDoppelganger.cpp:
 server/unk_0949E4.cpp:
 	.text       start:0x000949E4 end:0x00094BFC
 	.ctors      start:0x00000540 end:0x00000544
-	.rodata     start:0x00025048 end:0x00026170
+	.rodata     start:0x00025048 end:0x00025050
 	.bss        start:0x00059790 end:0x000597E8
 
 server/unk_094BFC.cpp:
 	.text       start:0x00094BFC end:0x00094CE0
 	.ctors      start:0x00000544 end:0x00000548
-	.rodata     start:0x00026170 end:0x00026178
+	.rodata     start:0x00025050 end:0x00026178
 	.bss        start:0x000597E8 end:0x00059840
 
 server/unk_094CE0.cpp:

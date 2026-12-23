@@ -607,14 +607,14 @@ alone/MenuJintoriMemberStrategy.cpp:
 alone/AppearanceCCreature.cpp:
 	.text       start:0x00023A40 end:0x0002809C
 	.ctors      start:0x0000016C end:0x00000170
-	.rodata     start:0x00031C30 end:0x00036424
+	.rodata     start:0x00031C30 end:0x00032750
 	.data       start:0x0000C2A0 end:0x0000C8E8
 	.bss        start:0x000073E0 end:0x00008958
 
 alone/unk_02809C.cpp:
 	.text       start:0x0002809C end:0x00028180
 	.ctors      start:0x00000170 end:0x00000174
-	.rodata     start:0x00036424 end:0x00036428
+	.rodata     start:0x00032750 end:0x00036428
 	.bss        start:0x00008958 end:0x000089B0
 
 alone/unk_028180.cpp:
@@ -1897,18 +1897,21 @@ alone/unk_0748D0.cpp:
 	.text       start:0x000748D0 end:0x000749BC
 	.ctors      start:0x00000454 end:0x00000458
 	.rodata     start:0x0003A3E0 end:0x0003AA78
+	.data       start:0x000183E8 end:0x0001ADF0
 	.bss        start:0x00044F28 end:0x00044F80
 
 alone/unk_0749BC.cpp:
 	.text       start:0x000749BC end:0x00074AA0
 	.ctors      start:0x00000458 end:0x0000045C
 	.rodata     start:0x0003AA78 end:0x0003AA80
+	.data       start:0x0001ADF0 end:0x0001AFE8
 	.bss        start:0x00044F80 end:0x00044FD8
 
 alone/unk_074AA0.cpp:
 	.text       start:0x00074AA0 end:0x00074B84
 	.ctors      start:0x0000045C end:0x00000460
 	.rodata     start:0x0003AA80 end:0x0003AAA0
+	.data       start:0x0001AFE8 end:0x0001B058
 	.bss        start:0x00044FD8 end:0x00045030
 
 alone/unk_074B84.cpp:
@@ -1921,7 +1924,7 @@ alone/SerLoader_2.cpp:
 	.text       start:0x00074CB0 end:0x00076160
 	.ctors      start:0x00000464 end:0x00000468
 	.rodata     start:0x0003AAD0 end:0x0003AB70
-	.data       start:0x000183E8 end:0x0001B060
+	.data       start:0x0001B058 end:0x0001B060
 	.bss        start:0x00045088 end:0x000450F0
 
 alone/unk_076160.cpp:
@@ -2399,13 +2402,13 @@ alone/CZone.cpp:
 alone/unk_09EEF8.cpp:
 	.text       start:0x0009EEF8 end:0x0009F090
 	.ctors      start:0x0000057C end:0x00000580
-	.rodata     start:0x0004A710 end:0x000505C8
+	.rodata     start:0x0004A710 end:0x0004A9E8
 	.bss        start:0x00049788 end:0x000497E0
 
 alone/unk_09F090.cpp:
 	.text       start:0x0009F090 end:0x0009F174
 	.ctors      start:0x00000580 end:0x00000584
-	.rodata     start:0x000505C8 end:0x000505D0
+	.rodata     start:0x0004A9E8 end:0x000505D0
 	.bss        start:0x000497E0 end:0x00049838
 
 alone/unk_09F174.cpp:
@@ -3983,14 +3986,14 @@ alone/unk_1088DC.cpp:
 	.text       start:0x001088DC end:0x0010BD68
 	.ctors      start:0x00000910 end:0x00000914
 	.rodata     start:0x0005C540 end:0x0005CD98
-	.data       start:0x0002B7F8 end:0x0002B828
+	.data       start:0x0002B7F8 end:0x0002B920
 	.bss        start:0x00057E40 end:0x00057F70
 
 alone/CellArray_2.cpp:
 	.text       start:0x0010BD68 end:0x0010C0D4
 	.ctors      start:0x00000914 end:0x00000918
 	.rodata     start:0x0005CD98 end:0x0005CDA0
-	.data       start:0x0002B828 end:0x0002B938
+	.data       start:0x0002B920 end:0x0002B938
 	.bss        start:0x00057F70 end:0x00057FC8
 
 alone/unk_10C0D4.cpp:
@@ -4191,13 +4194,13 @@ alone/SNecklace.cpp:
 alone/unk_114DA4.cpp:
 	.text       start:0x00114DA4 end:0x00114FBC
 	.ctors      start:0x0000098C end:0x00000990
-	.rodata     start:0x0005DB78 end:0x0005ECA0
+	.rodata     start:0x0005DB78 end:0x0005DB80
 	.bss        start:0x00058EC8 end:0x00058F20
 
 alone/unk_114FBC.cpp:
 	.text       start:0x00114FBC end:0x001150A0
 	.ctors      start:0x00000990 end:0x00000994
-	.rodata     start:0x0005ECA0 end:0x0005ECA8
+	.rodata     start:0x0005DB80 end:0x0005ECA8
 	.bss        start:0x00058F20 end:0x00058F78
 
 alone/unk_1150A0.cpp:

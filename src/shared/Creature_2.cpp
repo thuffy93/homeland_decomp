@@ -62,7 +62,7 @@ double ceil(double x);
 s16 AddClamp0To999(s16* value, int delta); // within 0..999
 u8 AddClamp1To255(u8* value, int delta);   // within 1..255
 s16 AddClamp1To999(s16* value, int delta); // within 1..999
-u8 fn_3_87740(CCreature* c);
+u8 fn_3_87740(const CCreature* c);
 }
 
 #ifdef CREATURE_HOST
@@ -1408,16 +1408,16 @@ struct FlagAndValue {
     u8 IsSet();
 };
 
-extern "C" u8 fn_3_87740(CCreature* c) {
-    if (c->V8C()) {
-        return c->V8C()->IsSet();
+extern "C" u8 fn_3_87740(const CCreature* c) {
+    if (c->V88()) {
+        return c->V88()->IsSet();
     }
     return 0;
 }
 
 #ifdef CREATURE_HOST
 #ifndef MODULE_SERVER // (not in the server's copy)
-FlagAndValue* Creature::V8C() {
+FlagAndValue* Creature::V88() const {
     return 0;
 }
 #endif
@@ -1473,7 +1473,7 @@ int Creature::GetEvadeBonus() {
     return 0;
 }
 
-int* Creature::V40() {
+const int* Creature::GetCharge() const {
     return 0;
 }
 

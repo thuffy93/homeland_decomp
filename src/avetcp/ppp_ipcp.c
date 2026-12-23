@@ -1,5 +1,4 @@
-/* AVE-TCP: ppp (m2c draft; see docs/avetcp.md).
- * NONMATCHING: m2c draft. */
+/* AVE-TCP: ppp (m2c draft; see docs/avetcp.md). */
 #include "avetcp/avetcp.h"
 #include "ppp_api.h"
 #include "ppp_fsm.h"
@@ -274,8 +273,9 @@ typedef struct PppFsmHead {
     u8 *mPeer;     /* 0xC */
 } PppFsmHead;
 
-u8 cont_ipcp_s[0x9c];
-u8 ipcp_constants[0x3c];
+/* The definition with its two option sets. The symbol names list the sets as
+ * their own object (cont_ipcp_s), but the code reaches both from one base. */
+u8 ipcp_constants[sizeof(PppFsmDef)];
 const u32 ipcp_default[9] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
 const u8 ipcp_option_length[20] = {0, 10, 6, 6, 0, 0, 0, 0, 0, 6, 0, 6};
 
@@ -357,7 +357,6 @@ s32 PP_ipcp_monitor(PppFsmHead *fsm) {
 
 
 
-#define LCP_DEF (*(PppFsmDef *)ipcp_constants)
 
 void PP_ipcp_init(u8 *arg0) {
     u8 *gb = (u8 *)ipcp_default;

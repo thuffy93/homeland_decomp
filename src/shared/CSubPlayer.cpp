@@ -92,7 +92,7 @@ public:
     CSubPlayer(u16 id, int a, int b, int c, int d, s16 e, s16 f, u8 type, int g);
     virtual ~CSubPlayer();
     virtual FlagAndValue* V88();
-    virtual FlagAndValue* V8C();
+    virtual FlagAndValue* V88() const;
     virtual void V90();
     virtual int VD0() const;
     virtual void VDC();
@@ -217,7 +217,7 @@ int CSubPlayer::VD0() const {
     return 0;
 }
 
-FlagAndValue* CSubPlayer::V8C() {
+FlagAndValue* CSubPlayer::V88() const {
     return 0;
 }
 
