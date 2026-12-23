@@ -45,7 +45,8 @@ CameraField* Camera::GetField() {
     return &ZoneOf(this)->mLoader;
 }
 
-extern "C" u8 fn_3_BBDC(Camera* camera, const Vec3* pos, u16 id, f32 value) {
+extern "C" {
+u8 fn_3_BBDC(Camera* camera, const Vec3* pos, u16 id, f32 value) {
     Zone* zone = ZoneOf(camera);
     if (zone->m4CC < 0x20) {
         *(Vec3*)&zone->mCells[zone->m4CC].m0 = *pos;
@@ -57,7 +58,7 @@ extern "C" u8 fn_3_BBDC(Camera* camera, const Vec3* pos, u16 id, f32 value) {
     return 0;
 }
 
-extern "C" u8 fn_3_BC48(Camera* camera, u16 id) {
+u8 fn_3_BC48(Camera* camera, u16 id) {
     Zone* zone = ZoneOf(camera);
     for (int i = 0; i < zone->m4CC; i++) {
         if (zone->mCells[i].mC == id) {
@@ -75,7 +76,7 @@ extern "C" u8 fn_3_BC48(Camera* camera, u16 id) {
     return 0;
 }
 
-extern "C" void fn_3_BCE4(Camera* camera, u16 node, u8 used, u32 kind) {
+void fn_3_BCE4(Camera* camera, u16 node, u8 used, u32 kind) {
     CameraField* f = &ZoneOf(camera)->mLoader;
     if (node >= NodeCount(f)) {
         while (true) {
@@ -86,7 +87,7 @@ extern "C" void fn_3_BCE4(Camera* camera, u16 node, u8 used, u32 kind) {
 }
 
 // Clears the nodes without a link.
-extern "C" void ClearUnlinkedRouteNodes(Camera* camera) {
+void ClearUnlinkedRouteNodes(Camera* camera) {
     Zone* zone = ZoneOf(camera);
     u32 n = NodeCount(&zone->mLoader);
     for (u32 i = 0; i < n; i++) {
@@ -100,7 +101,7 @@ extern "C" void ClearUnlinkedRouteNodes(Camera* camera) {
 
 // The nearest creature in the way of at.
 #ifndef MODULE_SERVER // (not in the server's copy)
-extern "C" CCreature* fn_3_BDB8(Camera* camera, CCreature* self, const Vec2* at, int level) {
+CCreature* fn_3_BDB8(Camera* camera, CCreature* self, const Vec2* at, int level) {
     CreatureIter it = CreatureIter(camera);
     CCreature* c;
     CCreature* best = 0;
@@ -119,6 +120,7 @@ extern "C" CCreature* fn_3_BDB8(Camera* camera, CCreature* self, const Vec2* at,
     return best;
 }
 #endif
+}
 
 #if defined(MODULE_ALONE) || defined(MODULE_SERVER)
 class SZone;

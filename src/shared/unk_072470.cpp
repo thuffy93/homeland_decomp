@@ -2,7 +2,6 @@
 // sound volumes (0-100 in steps of 5, heard as they change) and (client)
 // the bind permission switch, with the account ID shown meanwhile; OK
 // stores them and says so, cancel puts the volumes back. Placeholder names.
-// NONMATCHING: draft.
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/unk_072470.h"
@@ -47,14 +46,6 @@ public:
     /* 0xC8 */ u8 mStrategy[0x18]; // RelMenu.h
 };
 
-// MenuText::Place (MenuText_Strategy.cpp). Its MenuPoint is RelMenu.h's,
-// which has constructors, so it is returned through a hidden pointer and the
-// position is passed by address. This file's MenuPoint (main/Menu.h) has no
-// constructors, so declaring Place with it here would pass the arguments in the
-// wrong registers. Declared by its linker name with the real convention.
-extern "C" void Place__8MenuTextF9MenuPointPCci(MenuPoint* out, const MenuPoint* pos, const char* text,
-                                                int fontSize);
-
 // A menu point built in place (as GodGameMenu.h's).
 struct Point : public MenuPoint {
     Point(u16 px, u16 py) {
@@ -63,6 +54,11 @@ struct Point : public MenuPoint {
     }
     Point(const Point& other) { *(u32*)this = *(const u32*)&other; }
 };
+
+// MenuText::Place (MenuText_Strategy.cpp). Its MenuPoint is RelMenu.h's, which has constructors, so
+// it is returned through a hidden pointer and the position is passed by address; this file's
+// MenuPoint (main/Menu.h) has none. Declared by its linker name with Point, which is passed the same way.
+extern "C" Point Place__8MenuTextF9MenuPointPCci(Point pos, const char* text, int fontSize);
 
 #ifndef MODULE_ALONE
 class FrameAccountID : public Frame {
@@ -268,10 +264,7 @@ extern "C" int fn_3_72A94(MenuSwitch* menu, void* user, int sel) {
 #ifndef MODULE_ALONE
     fn_3_73290();
 #endif
-    MenuPoint from = sSavedPos;
-    MenuPoint at;
-    Place__8MenuTextF9MenuPointPCci(&at, &from, lbl_804D95CC, 0x14);
-    MenuPoint pos = at;
+    Point pos = Place__8MenuTextF9MenuPointPCci(sSavedPos, lbl_804D95CC, 0x14);
     MenuText* text = new MenuText(pos, 0, menu->mStack, 0, 0);
     strcpy(text->mText, lbl_804D95CC);
     int height = MenuText::TextHeight(text->mText, text->mFrame->mFontSize);

@@ -42,21 +42,22 @@ extern "C" {
 int lbl_2_bss_2C88 __attribute__((aligned(8))); // the host is connected (8-aligned in the original's .bss)
 }
 
-extern "C" int fn_2_1B2A8(LocalLink* link) {
+extern "C" {
+int fn_2_1B2A8(LocalLink* link) {
     lbl_2_bss_2C88 = 1;
     return 0;
 }
 
-extern "C" int fn_2_1B2C0(LocalLink* link) {
+int fn_2_1B2C0(LocalLink* link) {
     lbl_2_bss_2C88 = 1;
     return 0;
 }
 
-extern "C" void fn_2_1B2D8(LocalLink* link) {
+void fn_2_1B2D8(LocalLink* link) {
     lbl_2_bss_2C88 = 0;
 }
 
-extern "C" int fn_2_1B2E8(LocalLink* link) {
+int fn_2_1B2E8(LocalLink* link) {
     return 0;
 }
 
@@ -64,7 +65,7 @@ static int sFrame = -1;
 
 // Once a frame: the host receives the queued messages and follows the
 // link's state.
-extern "C" void UpdateLocalLink(LocalLink* link) {
+void UpdateLocalLink(LocalLink* link) {
     int frame = GetModeFrameCount();
     if (sFrame == frame) {
         return;
@@ -95,7 +96,7 @@ extern "C" void UpdateLocalLink(LocalLink* link) {
 }
 
 // Queues a message to the client (when the first listed client is 0).
-extern "C" void LocalLinkQueueToClient(void* user, u16* clients, u16 count, LocalMessage* msg) {
+void LocalLinkQueueToClient(void* user, u16* clients, u16 count, LocalMessage* msg) {
     MsgQueue* q = &lbl_2_bss_69F4;
     while (count-- != 0) {
         if (clients[count] == 0) {
@@ -109,14 +110,14 @@ extern "C" void LocalLinkQueueToClient(void* user, u16* clients, u16 count, Loca
     }
 }
 
-extern "C" u32 fn_2_1B598(void* user, int a, int toHost) {
+u32 fn_2_1B598(void* user, int a, int toHost) {
     if (toHost == 0) {
         return lbl_2_bss_69F4.mSize;
     }
     return lbl_2_bss_69B0.mSize;
 }
 
-extern "C" u32 fn_2_1B5C0(void* user, u16 client, int toHost) {
+u32 fn_2_1B5C0(void* user, u16 client, int toHost) {
     if (client != 0) {
         while (true) {
         }
@@ -125,4 +126,5 @@ extern "C" u32 fn_2_1B5C0(void* user, u16 client, int toHost) {
         return MsgWriterRemaining(&lbl_2_bss_69F4.mWriter);
     }
     return MsgWriterRemaining(&lbl_2_bss_69B0.mWriter);
+}
 }

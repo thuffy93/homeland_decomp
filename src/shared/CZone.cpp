@@ -43,7 +43,9 @@ struct SystemMode {
 };
 extern SystemMode lbl_804605AC;
 
-static u8 sUnused = 3;
+// The reason the wind items can't be used here, or 0 (set by message 0x279, unk_07FD90.cpp; read by
+// the item menu, CMyPlayer_2.cpp).
+extern "C" u8 lbl_3_data_1B0F0 = 3;
 
 // The mode between two zones (CModeGameMoveZone.cpp).
 class CModeGameMoveZone : public Mode {
@@ -159,15 +161,16 @@ static inline CPlayer* ToPlayer(CCreature* c) {
     return (c->mType & 0x10) ? (CPlayer*)c : 0;
 }
 
-extern "C" void fn_3_82588() {
+extern "C" {
+void fn_3_82588() {
     lbl_3_bss_5BB68.mCount = 0;
     ZoneScene<int>::sId = -1;
     gInputLocked = 0;
 }
 
-extern "C" void fn_3_82900();
+void fn_3_82900();
 
-extern "C" void fn_3_825B0() {
+void fn_3_825B0() {
     switch (gInputLocked) {
     case 2:
         break;
@@ -179,11 +182,11 @@ extern "C" void fn_3_825B0() {
     }
 }
 
-extern "C" void PsOn_02C2() {
+void PsOn_02C2() {
     LoginOnZoneDataEnd(ModeState::GetIfId(&gCurrentMode->mState, 4));
 }
 
-extern "C" void PsOn_02C3(const u8* msg) {
+void PsOn_02C3(const u8* msg) {
     PlayMode(11);
     if ((lbl_3_bss_5BBB8 = msg[0]) == 0) {
         FadeLayerOut(0, 0x1E);
@@ -192,7 +195,7 @@ extern "C" void PsOn_02C3(const u8* msg) {
     gInputLocked = 5;
 }
 
-extern "C" void PsOn_02C4() {
+void PsOn_02C4() {
     CControllablePlayer* p;
     Mode* mode;
     if (gCurrentMode->mId == 11) {
@@ -213,7 +216,7 @@ extern "C" void PsOn_02C4() {
     gInputLocked = 0;
 }
 
-extern "C" void PsOn_02C5(const KeepMsg* msg) {
+void PsOn_02C5(const KeepMsg* msg) {
     PlayMode(11);
     int n = msg->mCount;
     for (int i = 0; i < n; i++) {
@@ -236,7 +239,7 @@ extern "C" void PsOn_02C5(const KeepMsg* msg) {
     gInputLocked = 3;
 }
 
-extern "C" void PsOn_02C6() {
+void PsOn_02C6() {
     PlayMode(11);
     if (gInputLocked != 3) {
         while (true) {
@@ -253,7 +256,7 @@ extern "C" void PsOn_02C6() {
 }
 
 // Each kept player is let go.
-extern "C" void fn_3_82900() {
+void fn_3_82900() {
     Mode* mode;
     if (gCurrentMode->mId == 11) {
         mode = gCurrentMode;
@@ -276,15 +279,15 @@ extern "C" void fn_3_82900() {
     gInputLocked = 1;
 }
 
-extern "C" void PsOn_02C7() {
+void PsOn_02C7() {
     ((CModeGameMoveZone*)PlayMode(12))->OnZoneDataEnd();
     fn_3_2CDD8((CMyPlayer*)gLocalPlayer);
     *(bool*)&lbl_3_data_1452C = lbl_3_bss_5B78A == 0;
 }
 
-extern "C" void fn_3_82B0C();
+void fn_3_82B0C();
 
-extern "C" void PsOn_02C8(const KindMsg* msg) {
+void PsOn_02C8(const KindMsg* msg) {
     PlayMode(11);
     IdSetAssign(&lbl_3_bss_5BB68, msg->mIds, msg->mCount);
     if ((lbl_3_bss_5BBB8 = msg->mKind) == 11) {
@@ -297,7 +300,7 @@ extern "C" void PsOn_02C8(const KindMsg* msg) {
 }
 
 // Each kept player arrives by the entrance of the stored kind.
-extern "C" void fn_3_82B0C() {
+void fn_3_82B0C() {
     for (IdSet::Iter it(&lbl_3_bss_5BB68); !it.IsEnd(); ++it) {
         CCreature* c = FindCreature(*it);
         if (!c) {
@@ -314,7 +317,7 @@ extern "C" void fn_3_82B0C() {
 }
 
 // Each kept player is freed and returns to normal control.
-extern "C" void PsOn_02C9() {
+void PsOn_02C9() {
     Mode* mode;
     if (gCurrentMode->mId == 11) {
         mode = gCurrentMode;
@@ -347,7 +350,7 @@ extern "C" void PsOn_02C9() {
     gInputLocked = 6;
 }
 
-extern "C" void PsOn_02CA() {
+void PsOn_02CA() {
     gInputLocked = 0;
 }
 
@@ -364,7 +367,7 @@ static inline CCreature* FindNpc(u16 id) {
     return c;
 }
 
-extern "C" void PsOn_02CB(const KindMsg* msg) {
+void PsOn_02CB(const KindMsg* msg) {
     for (int i = 0; i < msg->mCount; i++) {
         CCreature* c = FindNpc(msg->mIds[i]);
         LeaveByExit(c, msg->mKind);
@@ -372,25 +375,26 @@ extern "C" void PsOn_02CB(const KindMsg* msg) {
     }
 }
 
-extern "C" void PsOn_02CC(const IdsMsg* msg) {
+void PsOn_02CC(const IdsMsg* msg) {
     int n = msg->mCount;
     for (int i = 0; i < n; i++) {
         DeleteCreature(FindNpc(msg->mIds[i]));
     }
 }
 
-extern "C" void PsOn_02CD(const KindMsg* msg) {
+void PsOn_02CD(const KindMsg* msg) {
     int n = msg->mCount;
     for (int i = 0; i < n; i++) {
         ArriveByEntrance(FindNpc(msg->mIds[i]), msg->mKind);
     }
 }
 
-extern "C" void PsOn_02CE(const IdsMsg* msg) {
+void PsOn_02CE(const IdsMsg* msg) {
     int n = msg->mCount;
     for (int i = 0; i < n; i++) {
         CCreature* c = FindNpc(msg->mIds[i]);
         c->mFlags36D &= ~1;
         c->unk48 &= ~1;
     }
+}
 }

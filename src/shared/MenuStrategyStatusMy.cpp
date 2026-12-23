@@ -136,27 +136,6 @@ struct ConditionState {
     u8 mSlots[8];
 };
 
-// The tests are out-of-line functions (the condition table takes their
-// addresses) built without scheduling at optimization level 0: the
-// original converts the constant to u8 at run time after the load, and
-// the loaded byte goes to r4.
-#pragma push
-#pragma optimization_level 0
-#pragma scheduling off
-bool ConditionState::IsConfused() const { return Has(1, 1); }
-bool ConditionState::IsSlow() const { return Has(2, 2); }
-bool ConditionState::IsBound() const { return Has(2, 3); }
-bool ConditionState::IsAsleep() const { return Has(2, 4); }
-bool ConditionState::IsInvisible() const { return Has(3, 5); }
-bool ConditionState::IsBlind() const { return Has(4, 6); }
-bool ConditionState::IsDeaf() const { return Has(5, 7); }
-bool ConditionState::IsHellEared() const { return Has(5, 8); }
-bool ConditionState::IsMouthSealed() const { return Has(6, 10); }
-bool ConditionState::IsLetterSealed() const { return Has(6, 9); }
-bool ConditionState::IsPoisoned() const { return Has(7, 11); }
-bool ConditionState::IsBadlyPoisoned() const { return Has(7, 12); }
-#pragma pop
-
 typedef bool (ConditionState::*ConditionTest)() const;
 
 struct StatusCondition {
@@ -207,6 +186,27 @@ void MenuFrameStatusMy::Draw() {
     pos.y = mY + 8;
     ((MenuStrategy*)mStrategy)->DrawItem(0, pos, this);
 }
+
+// The tests are out-of-line functions (the condition table takes their
+// addresses) built without scheduling at optimization level 0: the
+// original converts the constant to u8 at run time after the load, and
+// the loaded byte goes to r4.
+#pragma push
+#pragma optimization_level 0
+#pragma scheduling off
+bool ConditionState::IsBadlyPoisoned() const { return Has(7, 12); }
+bool ConditionState::IsPoisoned() const { return Has(7, 11); }
+bool ConditionState::IsLetterSealed() const { return Has(6, 9); }
+bool ConditionState::IsMouthSealed() const { return Has(6, 10); }
+bool ConditionState::IsHellEared() const { return Has(5, 8); }
+bool ConditionState::IsDeaf() const { return Has(5, 7); }
+bool ConditionState::IsBlind() const { return Has(4, 6); }
+bool ConditionState::IsInvisible() const { return Has(3, 5); }
+bool ConditionState::IsAsleep() const { return Has(2, 4); }
+bool ConditionState::IsBound() const { return Has(2, 3); }
+bool ConditionState::IsSlow() const { return Has(2, 2); }
+bool ConditionState::IsConfused() const { return Has(1, 1); }
+#pragma pop
 
 // The menu's frame, sized for the screen (set at start).
 struct RawPoint {
@@ -857,6 +857,13 @@ static inline const ConditionState* ShownConditions(CCreature* c) {
     return (const ConditionState*)&c->mShownCondition;
 }
 
+// The status colours.
+static Color sColorDark(0, 0, 0, 0xFF);
+static Color sColorUp(0x80, 0xFF, 0x80, 0xFF);
+static Color sColorDown(0xFF, 0x80, 0x80, 0xFF);
+static Color sColorBlue(0x3A, 0x61, 0xDB, 0xFF);
+static Color sColorWhite(0xFF, 0xFF, 0xFF, 0xFF);
+
 // The player's conditions (or, with none, whether it is well, inactive or
 // buffed).
 extern "C" void StatusMyDrawConditions(const MenuStrategyStatusMy* s, const MenuPoint& pos) {
@@ -970,10 +977,3 @@ extern "C" u8 StatusMyButtonDownOrHeld(const MenuStrategyStatusMy* s, u32 mask, 
     }
     return fn_80022DE0(pad) ? (u8)((mask & lbl_8030A138[pad->mPort].mButtons) != 0) : (u8)0;
 }
-
-// The status colours.
-static Color sColorDark(0, 0, 0, 0xFF);
-static Color sColorUp(0x80, 0xFF, 0x80, 0xFF);
-static Color sColorDown(0xFF, 0x80, 0x80, 0xFF);
-static Color sColorBlue(0x3A, 0x61, 0xDB, 0xFF);
-static Color sColorWhite(0xFF, 0xFF, 0xFF, 0xFF);

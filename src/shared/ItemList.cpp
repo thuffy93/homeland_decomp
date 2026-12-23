@@ -1,6 +1,5 @@
 // ItemList (client, alone and server): the items of a bag over a slot
 // block: added, removed, found, counted and sorted. Placeholder names.
-// NONMATCHING: draft.
 #include "types.h"
 #include "game/ItemList.h"
 #include "game/Item.h"
