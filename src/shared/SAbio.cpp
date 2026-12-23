@@ -124,12 +124,11 @@ static inline void SendAbio(u16 id, const Vec2& pos, const Angle& facing, u16 ki
     }
 }
 
-// Tells the clients about it. m162 is read as an s8, like m161: the original
-// writes both from a plain lbz with no extsb.
+// Tells the clients about it.
 void SAbio::V90(int noWarp) {
     u32 look = 0;
     memcpy(&look, &unk21, 3);
-    SendAbio(Base()->GetId(), PosOf(this), FacingOf(this), KindOf(this), look, m44, m161, *(s8*)&m162, m58, m5C,
+    SendAbio(Base()->GetId(), PosOf(this), FacingOf(this), KindOf(this), look, m44, m161, m162, m58, m5C,
              noWarp, m3EU, 0);
 }
 

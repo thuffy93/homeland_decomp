@@ -168,8 +168,7 @@ void SCitizen::V90(int noWarp) {
     if ((mActionStates.Cur() ? mActionStates.Cur()->GetId() : 0) == 3) {
         dying = 1;
     }
-    // (m162 is read as an s8: the original sends the lbz with no extsb)
-    SendCitizen(Base()->GetId(), PosOf(this), FacingOf(this), CreatureBaseSpeed(this), KindOf(this), look, m44, m161, *(s8*)&m162, m58, m5C, noWarp, HpOf(this), m3EU, mParams.GetMask(), m24, m160, dying, mActive49);
+    SendCitizen(Base()->GetId(), PosOf(this), FacingOf(this), CreatureBaseSpeed(this), KindOf(this), look, m44, m161, m162, m58, m5C, noWarp, HpOf(this), m3EU, mParams.GetMask(), m24, m160, dying, mActive49);
     SendName(Base()->GetId(), mName);
 }
 

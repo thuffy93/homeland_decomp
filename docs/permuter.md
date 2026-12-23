@@ -306,8 +306,9 @@ reads them first, so no order of plain locals matches both. **Solved in SCreatur
 - Bind positions and angles to `const Vec2&` / `const Angle&` parameters.
 
 It made AddExpInfo, AgilityDelay, SwapPlaces and StopSpell exact in both modules, and then
-SSubPlayer's SendSubPlayerInfo and KeepUp. An s8 value sent with no `extsb` (m162) is read as
-`*(s8*)&c->m162`; `*(const s8*)` still extends. SCitizen, SAbioBox, SAbio, SMonster, SThoughtBeing
+SSubPlayer's SendSubPlayerInfo and KeepUp. A byte sent with `HostWriteS8` and no
+`extsb` means the field itself is an s8 (m162, retyped in SCreature.h once every sender used
+this form). SCitizen, SAbioBox, SAbio, SMonster, SThoughtBeing
 and SPlayer had the same split, and the method solved it in all of them (2026-12-22). Details that
 mattered: the kind getter returns `const u16&` or int (a u16 by value costs registers in the
 server); a sender sometimes needs one more inline level for its stack slots; and the

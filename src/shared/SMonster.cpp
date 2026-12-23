@@ -325,13 +325,12 @@ static inline void SendLeft(u16 id, u16 who) {
     }
 }
 
-// Tells the clients about it, and its team. m162 is read as an s8: the
-// original sends the lbz with no extsb.
+// Tells the clients about it, and its team.
 void SMonster::V90(int noWarp) {
     u32 look = 0;
     memcpy(&look, &unk21, 3);
     SendMonster(Base()->GetId(), PosOf(this), FacingOf(this), CreatureSpeed(this), KindOf(this), look, m44, m161,
-                *(s8*)&m162, m58, m5C, noWarp, HpOf(this), mParams.GetMask(), unk4A, m165, mState40, m24, m160,
+                m162, m58, m5C, noWarp, HpOf(this), mParams.GetMask(), unk4A, m165, mState40, m24, m160,
                 mActive49);
     if (WorldQuery1()) {
         SendTeam(Base()->GetId(), mTeam4C);

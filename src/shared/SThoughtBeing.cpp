@@ -55,12 +55,11 @@ static inline void SendThoughtBeing(u16 id, const Vec2& pos, const Angle& facing
     }
 }
 
-// Tells the clients about it. m162 is read as an s8: the original sends the
-// lbz with no extsb.
+// Tells the clients about it.
 void SThoughtBeing::V90(int noWarp) {
     u32 look = 0;
     memcpy(&look, &unk21, 3);
-    SendThoughtBeing(Base()->GetId(), PosOf(this), FacingOf(this), KindOf(this), look, m44, m161, *(s8*)&m162, m58,
+    SendThoughtBeing(Base()->GetId(), PosOf(this), FacingOf(this), KindOf(this), look, m44, m161, m162, m58,
                      m5C, noWarp);
 }
 

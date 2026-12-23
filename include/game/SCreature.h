@@ -1166,7 +1166,7 @@ public:
     /* 0x15E */ s16 m15E; // frames on a harmful ground (TickGround)
     /* 0x160 */ u8 m160;  // 0x3F at first
     /* 0x161 */ s8 m161;  // -1 at first
-    /* 0x162 */ u8 m162;
+    /* 0x162 */ s8 m162;
     /* 0x163 */ s8 mActionPending; // StartAction tells the clients (placeholder)
     /* 0x164 */ u8 mActing; // placeholder
     /* 0x165 */ s8 m165;

@@ -89,9 +89,7 @@ void SAbioBox::V90(int noWarp) {
     }
     u32 look = 0;
     memcpy(&look, &unk21, 3);
-    // (m162 is written as a signed byte with no extsb: the field is an s8, as
-    // SAccountPlayer.cpp also reads it; the header has a u8)
-    SendState(Base()->GetId(), PosOf(this), FacingOf(this), KindOf(this), look, m44, m161, *(s8*)&m162, m58, m5C, noWarp, m3EU, state);
+    SendState(Base()->GetId(), PosOf(this), FacingOf(this), KindOf(this), look, m44, m161, m162, m58, m5C, noWarp, m3EU, state);
 }
 
 // A new game: no stable box is open.

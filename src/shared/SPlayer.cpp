@@ -434,7 +434,7 @@ void SPlayer::V90(int noWarp) {
     flags.Push(ActionId(p) == 3);
     flags.Push(p->mActive49);
 #ifdef MODULE_SERVER
-    SendPlayer(p->Base()->GetId(), PosOf(p), FacingOf(p), ModelOf(p), look, p->m44, p->m161, *(s8*)&p->m162, p->m58, p->m5C, noWarp,
+    SendPlayer(p->Base()->GetId(), PosOf(p), FacingOf(p), ModelOf(p), look, p->m44, p->m161, p->m162, p->m58, p->m5C, noWarp,
                HpOf(p), PowerOf(p), LevelOf(p), p->mExp, p->GetName(), items, *p->GetCharge(), look4,
                p->mParams.GetMask(), p->mState40, p->m24, p->m160, p->mSkill20, p->mFlags48, flags.Bits());
 #else
@@ -449,7 +449,7 @@ void SPlayer::V90(int noWarp) {
     u32 mask = p->mParams.GetMask();
     int* charge = p->GetCharge();
     const char* name = p->GetName();
-    SendPlayer(id, pos, facing, kind, look, p->m44, p->m161, *(s8*)&p->m162, p->m58, p->m5C, noWarp, hp, power, level, exp,
+    SendPlayer(id, pos, facing, kind, look, p->m44, p->m161, p->m162, p->m58, p->m5C, noWarp, hp, power, level, exp,
                name, items, *charge, look4, mask, p->mState40, p->m24, p->m160, p->mSkill20, p->mFlags48,
                flags.Bits());
 #endif

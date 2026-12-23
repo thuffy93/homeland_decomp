@@ -140,8 +140,7 @@ static inline void SendTeam(u16 id, s8 team) {
     }
 }
 
-// Tells the clients about it. m162 is read as an s8, like m161: the original
-// writes both from a plain lbz with no extsb (SPlayer.cpp calls this).
+// Tells the clients about it. (SPlayer.cpp calls this.)
 extern "C" void SendSubPlayerInfo(SSubPlayer* p) {
     u32 look = 0;
     memcpy(&look, &p->unk21, 3);
@@ -151,7 +150,7 @@ extern "C" void SendSubPlayerInfo(SSubPlayer* p) {
     if (!leader) {
         HANG();
     }
-    HostSendSubPlayer(p->Base()->GetId(), PosOf(p), FacingOf(p), KindOf(p), look, p->m44, p->m161, *(s8*)&p->m162,
+    HostSendSubPlayer(p->Base()->GetId(), PosOf(p), FacingOf(p), KindOf(p), look, p->m44, p->m161, p->m162,
                       p->m58, p->m5C, HpOf(p), PowerOf(p), leader->Base()->GetBaseMind(), state,
                       p->mParams.GetMask(), p->mActive49);
     if (WorldQuery1()) {
