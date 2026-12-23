@@ -2,7 +2,7 @@
 // allows, aimed with the stick or stepped through, marked with spinning
 // models round the player. The state is a block of the player's data.
 // Placeholder names.
-// NONMATCHING: draft.
+// NONMATCHING: TargetingMarkerColor only.
 // - The flags are read through TechniqueKind, a small object made from the class number
 //   at each test: the original's (gTechniqueClass + 4) + idx*8 (addi 4 + lhzx) comes from
 //   two such objects holding the same number. One object, or helpers taking an int, fold
@@ -16,15 +16,8 @@
 //   COLOR_WHITE (to a reference, pointer or derived type, or in a helper) reads it straight
 //   from memory instead. So Color itself would have to derive from a plain struct of
 //   its four bytes, in common.h; MotionStateCCSpellDoppelganger's Tint has the same table.
-// - MarkTechniqueTargets: only n and the marked loops' offset are left, swapped (r29/r31).
-//   No change: n declared earlier or split from its init, i declared first, the marked
-//   count or the object lookup in inlines, ids read through a getter. Worse: n as u16,
-//   s16 or u32, the player list or the searches in an inline, mMarked through a getter.
-// - StepTechniqueTarget: along takes dz's f26 where the original has dx's f27. Declaring
-//   dx, along, dz in that order at the top of the block gives f27, but then the scheduler
-//   swaps the two products of across (99.92). No change or worse: the operands or
-//   products of across in other orders or named, squares through a helper, a Vec2 for
-//   (dx, dz), dx or along reused, the pow result kept as a double.
+//   mvit/homeland gets 100% by passing only the first of the three white keys through an
+//   inline that returns the word in a struct; not used, as nothing sets that key apart.
 // - fn_3_568D0 needs opt_propagation off (opt_dead_assignments off does the
 //   same): the original loads mTechnique before the table's address; without the pragma the
 //   table comes first and the two addresses swap r4/r5 (99.90). Tried without it: the
@@ -508,6 +501,7 @@ extern "C" void MarkTechniqueTargets(TechniqueTargeting* t, TargetList* list, u8
     static const u32 sOnTarget = 0xFF8080FF;
     static const u32 sOffTarget = 0x808080FF;
     static const u32 sDim = 0xA0A0FFFF;
+    CCreature* seen;
     int mode = TechniquePickMode(t);
     if (mode == 0) {
         Root(t->mAimModel)->mVisible = 0;
@@ -517,7 +511,7 @@ extern "C" void MarkTechniqueTargets(TechniqueTargeting* t, TargetList* list, u8
         TargetFilter::Clear(found.mItems);
         t->mFilter->Collect(all.mItems, 0);
         t->mFilter->FromList(found.mItems, all.mItems);
-        u16 ids[MAX_PLAYERS + 1]; // the players listed
+        u16 ids[MAX_PLAYERS]; // the players listed
         int n = 0;
         for (TargetIter it(*list); !it.IsDone(); it.Next()) {
             CCreature* c = TargetAt(it);
@@ -658,18 +652,18 @@ extern "C" void MarkTechniqueTargets(TechniqueTargeting* t, TargetList* list, u8
     }
     if (t->mActor->mType == 0x4011) {
         for (ObjectRange r = ObjectRange(&gCamera); r.mCur < r.mEnd; r.Next()) {
-            CCreature* c = *r.mCur;
-            if (c == t->mActor) {
+            seen = *r.mCur;
+            if (seen == t->mActor) {
                 continue;
             }
-            if ((c->mType & 0x80) || ((u8*)c->GetStatus())[0xB] == 0x10 || HiddenFromLocal(c)) {
-                ((Appearance*)c->mModel)->SetColor(0, &COLOR_WHITE);
-            } else if (Contains(*list, c)) {
-                ((Appearance*)c->mModel)->SetColor(0, &COLOR_WHITE);
+            if ((seen->mType & 0x80) || ((u8*)seen->GetStatus())[0xB] == 0x10 || HiddenFromLocal(seen)) {
+                ((Appearance*)seen->mModel)->SetColor(0, &COLOR_WHITE);
+            } else if (Contains(*list, seen)) {
+                ((Appearance*)seen->mModel)->SetColor(0, &COLOR_WHITE);
             } else {
                 Color dim;
                 *(u32*)&dim = *(const u32*)&sDim;
-                TintCreature(c, dim);
+                TintCreature(seen, dim);
             }
         }
     }
@@ -855,15 +849,15 @@ extern "C" void StepTechniqueTarget(TechniqueTargeting* t, TargetList* list, Pla
         CCreature* c = it.Get();
         f32 d = Vec2Distance(&c->mPos, &t->mFrom);
         if (stepped && d > 0.0f) {
+            f32 along;
             f32 dx = c->mPos.x - t->mFrom.x;
             f32 dz = c->mPos.y - t->mFrom.y;
             f32 angle;
             fn_800087E0(&angle, &t->mFrom, &c->mPos);
             AngleDistance(*(Angle*)&angle, way);
-            f32 along = pow(dz * cs - dx * sn, 2.0);
+            along = pow(dz * cs - dx * sn, 2.0);
             f32 across = dz * sn + dx * cs;
-            across *= 3.0f;
-            d = along + (f32)pow(across, 2.0);
+            d = along + (f32)pow(across *= 3.0f, 2.0); // multiplied in the argument, as in the original
             if (d > 0.0f) {
                 d = SqrtF(d);
             }
