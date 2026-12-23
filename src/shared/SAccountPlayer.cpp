@@ -3,40 +3,28 @@
 // the request replies from the clients. Placeholder names.
 // NONMATCHING: a few functions are not exact yet. The layout is in
 // game/SCreature.h (class SAccountPlayer). Leads, tried but not used:
-// - SendAppear: alone reads id, pos, facing, kind, hp, power, level, exp and
-//   resist before GetCharge, the server after GetMask. Reading them in the
-//   call through getters gives server 96.9 but alone 93.3; as plain fields,
-//   alone loses more. With HostSendAppear taking const Vec2& pos and
-//   const f32& facing, bound to by-value getter results, the server gets
-//   97.6 and alone 95.7 (the alone symbol name changes too); alone then
-//   reads kind first and copies facing as a float where the original
-//   copies a word. The bag count is written as a byte and then masked twice
-//   more for the array sizes ((u8)n * 2, (u8)n); a u8/u16/s16 count or
-//   parameter, or (u8) casts, make MWCC drop every mask instead (it knows
-//   the lbz result is zero-extended).
-// - Recv10F: fetching the items through a typed lookup inline,
-//   SItem* IdItem(u16 id) { return (SItem*)fn_8001983C(gIdObjects, id); },
-//   at mine and the two BagAdd calls gives alone 99.81, server 99.75 (from
-//   97.9); rsearch found it as an identity wrapper, so it is not used. Nested
-//   ifs for the && chains and an int myKind change nothing.
-// - CollectParty, PartyReady: PartyIter's copy-initialised form (WarpTo)
-//   makes the FollowerIter loops worse.
-// - PayRequest, V15C, Recv11B: one pair of registers swapped; VAC: a compare
-//   and a store in the other order. Local, operand and declaration order
-//   changes do not help.
-// - SetHandsLeader: the original sign-extends the team byte; an int local or
-//   an int-returning getter does not reproduce it, nor do an s8 or int
-//   setter parameter or (u8)/(s16) casts (no change at all).
-// - V15C: list->mB != mZone->mMap gives the original operand order but
-//   loads mMap into r0 instead of r3 (99.86 -> 99.71).
-// - Recv132: reading the id after data and size makes the server copy exact
-//   but costs alone its match (100 -> 99.7).
-// - KickAccountPlayer (server): exact when the connection's id reaches fn_4_EB34C
-//   through an inline taking const u16&. mpsPlayerServerSystem::Disconnect
-//   is not that inline: with const u16& three exact functions of
-//   mpsPlayerServerSystem_2.cpp no longer match.
+// - Recv10F: only the copy of mine's lookup result differs (the original
+//   moves r3 straight to its register, ours goes through r0), and the
+//   server swaps msg's and myKind's registers. A lookup that is only a typed
+//   wrapper (SItem* IdItem(u16 id)) at mine gives alone 99.81, server 99.75;
+//   it came from an identity-wrapper search, so it is not used. Declaration
+//   order, a typed declaration of fn_8001983C and an int myKind do not help.
+// - CollectParty, PartyReady: the follower ring and its count swap r4 and r5
+//   in the loop test. Getters for the index, the count and the ring (int,
+//   s32, u32, by value or const reference, const or not), other iterator
+//   shapes and the optimizer pragmas: no better. Without the u32 read of the
+//   index 97.37; with a const count getter instead 99.02.
+// - Recv11B: the party pointer and the iterator's cursor swap r28 and r29.
+//   The loops in inlines, or on &party directly: 98.71.
+// - VAC: the original stores *reason before it tests the state (ours after
+//   the compare). A zero shared through a local (SSubPlayer's VAC), const
+//   getters and the optimizer pragmas do not help.
+// - SetHandsLeader: the original sign-extends the team byte (lbz, extsb,
+//   stb). peephole off keeps the extsb but costs the rest (86.25); getters
+//   and setters of every integer type change nothing.
 #include "game/StateS.h"
 #include "game/HostMsg.h"
+#include "game/Angle.h"
 #include "game/main/mpsStream.h"
 #include "game/SItem.h"
 #include "game/StateCC.h"
@@ -207,25 +195,9 @@ struct PartyIter {
 };
 
 
-// A player's followers: a ring of four at SPlayer+0x504 (placeholder names).
-struct FollowerQueue {
-    SCreature* At(int i) {
-        if (i >= mCount) {
-            HANG();
-        }
-        u32 k = mHead + i;
-        if (k >= 4) {
-            k -= 4;
-        }
-        return mItems[k];
-    }
-    SCreature* mItems[4];
-    u32 mHead;
-    int mCount;
-};
-
+// A walk over a player's followers (placeholder names).
 struct FollowerIter {
-    FollowerIter(FollowerQueue* q) : mQueue(q), mIndex(0) {}
+    FollowerIter(SCreatureRing4* q) : mQueue(q), mIndex(0) {}
     ~FollowerIter() {}
     bool Valid() { return mIndex < mQueue->mCount; }
     void Next() {
@@ -233,8 +205,10 @@ struct FollowerIter {
             mIndex++;
         }
     }
+    // (read as a u32, as STechniqueSpellPlasmaDash.cpp's PartyIter: the original
+    // reloads the index here but reuses the count the loop condition loaded)
     SCreature* Get() { return mQueue->At(*(u32*)&mIndex); }
-    FollowerQueue* mQueue;
+    SCreatureRing4* mQueue;
     int mIndex;
 };
 
@@ -460,27 +434,234 @@ extern "C" {
 void Player490Save(void* obj, void* out);       // the object at SPlayer+0x490 (placeholder)
 }
 
+// What the senders are given (as in SCreature.cpp): by-value getters give both
+// modules' load order from one source. Placeholder names.
+static inline Vec2 PosOf(const SCreature* c) { return c->mPos; }
+static inline Angle FacingOf(const SCreature* c) { return *(const Angle*)&c->mFacing; }
+static inline s16 HpOf(const SCreature* c) { return c->mHp; }
+static inline s16 PowerOf(const SCreature* c) { return c->mPower; }
+static inline int KindOf(const SCreature* c) { return c->unk2; }
+static inline u32 ExpOf(const SCreature* c) { return c->mExp; }
+static inline u8 LevelOf(const SCreature* c) { return c->unk14; }
+static inline u32 ResistOf(const SCreature* c) { return c->mResistFlags; }
+
+// Message 0x1F4: a creature's team.
+static inline void SendTeam(u16 id, s8 team) {
+    if (BeginHostMsg(0x1F4)) {
+        HostWriteU16(id);
+        HostWriteS8(team);
+        EndHostMsg();
+    }
+}
+
+// Message 0x265: the event a creature is in.
+static inline void SendEvent(u16 id, int event) {
+    if (BeginHostMsg(0x265)) {
+        HostWriteU16(id);
+        HostWriteSize(event);
+        EndHostMsg();
+    }
+}
+
+// Message 0x236: how a player escaped.
+static inline void SendEscapedHow(u16 id, s8 how) {
+    if (BeginHostMsg(0x236)) {
+        HostWriteU16(id);
+        HostWriteS8(how);
+        EndHostMsg();
+    }
+}
+
+// Message 0x217: a player's look parts.
+static inline void SendLook(u16 id, u8* look) {
+    if (BeginHostMsg(0x217)) {
+        HostWriteU16(id);
+        HostWriteData(look, 4);
+        EndHostMsg();
+    }
+}
+
+// Message 0x23A: a player's money.
+static inline void SendMoney(u16 id, int money) {
+    if (BeginHostMsg(0x23A)) {
+        HostWriteU16(id);
+        HostWriteSize(money);
+        EndHostMsg();
+    }
+}
+
+// Message 0x23B: a player's score and its rate.
+static inline void SendScore(u16 id, int score, s16 rate) {
+    if (BeginHostMsg(0x23B)) {
+        HostWriteU16(id);
+        HostWriteSize(score);
+        HostWriteS16(rate);
+        EndHostMsg();
+    }
+}
+
+// Message 0x23C: m5C6 (it rises each time the player falls).
+static inline void SendFalls(u16 id, u8 count) {
+    if (BeginHostMsg(0x23C)) {
+        HostWriteU16(id);
+        HostWriteU8(count);
+        EndHostMsg();
+    }
+}
+
+// Message 0x172: a notice for the player (why it cannot move).
+static inline void SendNotice(int reason) {
+    if (BeginHostMsg(0x172)) {
+        HostWriteSize(reason);
+        EndHostMsg();
+    }
+}
+
+// Message 0x21C: whether a route node is used.
+static inline void SendNodeUsed(u16 id, s8 used) {
+    if (BeginHostMsg(0x21C)) {
+        HostWriteU16(id);
+        HostWriteS8(used);
+        EndHostMsg();
+    }
+}
+
+// Message 0x21D: the route step is over.
+static inline void SendRouteDone(u16 id) {
+    if (BeginHostMsg(0x21D)) {
+        HostWriteU16(id);
+        EndHostMsg();
+    }
+}
+
+// Message 0x268: the player can go on.
+static inline void SendTurn(u16 id) {
+    if (BeginHostMsg(0x268)) {
+        HostWriteU16(id);
+        EndHostMsg();
+    }
+}
+
+// Message 0x249: a shown item was refused.
+static inline void SendGiftRefused(u16 id) {
+    if (BeginHostMsg(0x249)) {
+        HostWriteU16(id);
+        EndHostMsg();
+    }
+}
+
+// Message 0x1DF: a player got an item of this kind.
+static inline void SendGiven(u16 id, u16 kind) {
+    if (BeginHostMsg(0x1DF)) {
+        HostWriteU16(id);
+        HostWriteU16(kind);
+        EndHostMsg();
+    }
+}
+
+// Message 0x21E: whether the player returns home.
+static inline void SendReturnHome(u16 id, u8 ok) {
+    if (BeginHostMsg(0x21E)) {
+        HostWriteU16(id);
+        HostWriteU8(ok);
+        EndHostMsg();
+    }
+}
+
+// Message 0x21A: the busy time ran out.
+static inline void SendDevilized(u16 id, s8 a, s8 freed) {
+    if (BeginHostMsg(0x21A)) {
+        HostWriteU16(id);
+        HostWriteS8(a);
+        HostWriteS8(freed);
+        EndHostMsg();
+    }
+}
+
+// Message 0x1FC: the player is in its zone and free.
+static inline void SendArrived(u16 id, s8 a) {
+    if (BeginHostMsg(0x1FC)) {
+        HostWriteU16(id);
+        HostWriteS8(a);
+        EndHostMsg();
+    }
+}
+
+// Message 0x220: the player's bag was sorted.
+static inline void SendBagSorted(u16 id) {
+    if (BeginHostMsg(0x220)) {
+        HostWriteU16(id);
+        EndHostMsg();
+    }
+}
+
+// Message 0x238: an item was not thrown away.
+static inline void SendDiscarded(u16 id, u16 slot, s8 ok) {
+    if (BeginHostMsg(0x238)) {
+        HostWriteU16(id);
+        HostWriteU16(slot);
+        HostWriteS8(ok);
+        EndHostMsg();
+    }
+}
+
+// Message 0x1F3: a creature plays a motion (as in SCitizen.cpp).
+static inline void SendMotion(u16 id, u32 motion) {
+    if (BeginHostMsg(0x1F3)) {
+        HostWriteU16(id);
+        HostWriteSize(motion);
+        HostWriteU8(100);
+        HostWriteS16(0);
+        EndHostMsg();
+    }
+}
+
+// Message 0x1F5: experience gained (as in SCreature.cpp).
+static inline void SendExp(u16 id, u8 kind, int text, u32 size, u8* data) {
+    if (BeginHostMsg(0x1F5)) {
+        HostWriteU16(id);
+        HostWriteU8(kind);
+        HostWriteU32(text);
+        HostWriteSize(size);
+        HostWriteData(data, size);
+        EndHostMsg();
+    }
+}
+
+// (By the name alone's symbol table gives it: its parameter types there are a
+// guess that predates the references.)
+#define HostSendAppear HostSendAppear__FUsP4Vec2PfUsUlUcScScffssUcUlUlPvPvUlPvPvScUcUlsUsUcScScUcScUl
+extern "C" {
 #ifdef MODULE_SERVER
 #define APPEAR_INLINE inline
 #include "shared/SAccountPlayerAppear.inc"
 #else
 #define APPEAR_INLINE
-void HostSendAppear(u16 id, Vec2* pos, f32* facing, u16 kind, u32 look3, u8 b44, s8 b161, s8 b162,
-                    f32 f58, f32 f5C, s16 hp, s16 power, u8 level, u32 exp, u32 resist, void* state,
-                    void* look, u32 mask, void* letters, void* params, s8 b4A, u8 b40, u32 w5C0,
-                    s16 h5C4, u16 h24, u8 b160, s8 busy, s8 b49, u8 b5C6, s8 skill, u32 charge);
+void HostSendAppear(u16 id, const Vec2& pos, const Angle& facing, u16 kind, u32 look3, u8 b44, s8 b161,
+                    s8 b162, f32 f58, f32 f5C, s16 hp, s16 power, u8 level, u32 exp, u32 resist,
+                    void* state, void* look, u32 mask, void* letters, void* params, s8 b4A, u8 b40,
+                    u32 w5C0, s16 h5C4, u16 h24, u8 b160, s8 busy, s8 b49, u8 b5C6, s8 skill,
+                    u32 charge);
 #endif
+}
+
+static inline u16 PointOf(const ZoneEntry* e) { return e->mPoint; }
+static inline u16 BagIdOf(const SBag* bag) { return *(const u16*)bag; }
+
+static inline void WriteItemArrays(u16* ids, u16* kinds, u8* flags, u32 n) {
+    HostWriteData(ids, n * 2);
+    HostWriteData(kinds, n * 2);
+    HostWriteData(flags, n);
+}
 
 // Message 0x21F: the items in a player's bag.
-static inline void HostSendBag(u16 id, u16 bag, int money, int n, u16* ids, u16* kinds, u8* flags) {
+static inline void HostSendBag(u16 id, u16 bag, int money, u8 n, u16* ids, u16* kinds, u8* flags) {
     if (BeginHostMsg(0x21F)) {
         HostWriteU16(id);
         HostWriteU16(bag);
         HostWriteSize(money);
         HostWriteU8(n);
-        HostWriteData(ids, n * 2);
-        HostWriteData(kinds, n * 2);
-        HostWriteData(flags, n);
+        WriteItemArrays(ids, kinds, flags, n);
         EndHostMsg();
     }
 }
@@ -488,50 +669,30 @@ static inline void HostSendBag(u16 id, u16 bag, int money, int n, u16* ids, u16*
 // Tells the clients about this player: its appearance (0x17C), its bag
 // (0x21F) and its state.
 void SAccountPlayer::SendAppear() {
-    s16 hp;
-    s16 power;
-    u8 level;
-    u8 busy;
-    int* charge;
-    u32 resist;
-    u32 exp;
-    u16 kind;
-    u16 id;
     u8 state[0x2E];
     u16 ids[14];
     u16 kinds[14];
     u16 letters[8];
     u8 flags[14];
-    Vec2 pos;
     u32 look3;
     u8 look[4];
     s8 params[3];
-    f32 facing;
     look3 = 0;
     memcpy(&look3, &unk21, 3);
     Player490Save(m490, state);
     V154(look);
-    busy = 0;
+    u8 busy = 0;
     if (ActionId(this) == 3) {
         busy = 1;
     }
     mParams.GetLetters(letters, params);
-    resist = mResistFlags;
-    exp = mExp;
-    level = unk14;
-    power = mPower;
-    hp = mHp;
-    kind = unk2;
-    *(u32*)&facing = *(u32*)&mFacing;
-    pos = mPos;
-    id = mId;
-    charge = GetCharge();
-    HostSendAppear(id, &pos, &facing, kind, look3, m44, m161, *(s8*)&m162, m58, m5C, hp, power, level,
-                   exp, resist, state, look, mParams.GetMask(), letters, params, unk4A, mState40, m5C0,
-                   m5C4, *(u16*)&m24, m160, busy, mActive49, m5C6, mSkill20, *charge);
+    HostSendAppear(Base()->GetId(), PosOf(this), FacingOf(this), KindOf(this), look3, m44, m161, *(s8*)&m162,
+                   m58, m5C, HpOf(this), PowerOf(this), LevelOf(this), ExpOf(this), ResistOf(this), state,
+                   look, mParams.GetMask(), letters, params, unk4A, mState40, m5C0, m5C4, m24, m160, busy,
+                   mActive49, m5C6, mSkill20, *GetCharge());
     SBag* bag = (SBag*)m4C8;
     if (bag) {
-        int n = bag->mCount;
+        s32 n = bag->mCount;
         if (n > 0) {
             ItemArrayIter it = ItemArrayIter(bag->mItems, bag->mCount, 0);
             int i = 0;
@@ -541,52 +702,27 @@ void SAccountPlayer::SendAppear() {
                 kinds[i] = item->mId;
                 flags[i] = item->mState;
             }
-            HostSendBag(mId, *(u16*)m4C8, GetMoney(), n, ids, kinds, flags);
+            HostSendBag(Base()->GetId(), BagIdOf((SBag*)m4C8), GetMoney(), n, ids, kinds, flags);
         }
     }
     if (ActionId(this) == 2) {
-#ifdef MODULE_SERVER
-        int event = CreatureEventId(this);
-        u16 me = mId;
-#else
-        int event = CreatureEventId(this);
-        u16 me = mId;
-#endif
-        if (BeginHostMsg(0x265)) {
-            HostWriteU16(me);
-            HostWriteSize(event);
-            EndHostMsg();
-        }
+        SendEvent(Base()->GetId(), CreatureEventId(this));
     }
     if (WorldQuery1()) {
-#ifdef MODULE_SERVER
-        u16 me = mId;
-        s8 team = mTeam4C;
-#else
-        s8 team = mTeam4C;
-        u16 me = mId;
-#endif
-        if (BeginHostMsg(0x1F4)) {
-            HostWriteU16(me);
-            HostWriteS8(team);
-            EndHostMsg();
-        }
+        SendTeam(Base()->GetId(), mTeam4C);
     }
     PlayerSendState(this);
 }
 
 #ifndef MODULE_SERVER
+extern "C" {
 #include "shared/SAccountPlayerAppear.inc"
+}
 #endif
 
 void SAccountPlayer::SendEscaped(int how) {
     HostSendEscaped(this);
-    u16 id = mId;
-    if (BeginHostMsg(0x236)) {
-        HostWriteU16(id);
-        HostWriteS8(how);
-        EndHostMsg();
-    }
+    SendEscapedHow(Base()->GetId(), how);
 }
 
 void SAccountPlayer::SetJumpCost(int cost) {
@@ -602,10 +738,8 @@ u8 SAccountPlayer::CanJumpTo(SCreature* other) {
 }
 
 // Gives another player a jump slot (show: say so).
-#pragma push
-#pragma optimization_level 3
 u8 SAccountPlayer::SetHandsPartner(SAccountPlayer* other, int show) {
-    u16 id = other->mId;
+    u16 id = other->Base()->GetId();
     if (id == mId) {
         return 0;
     }
@@ -628,8 +762,6 @@ u8 SAccountPlayer::SetHandsPartner(SAccountPlayer* other, int show) {
     }
     HANG();
 }
-#pragma pop
-
 void SAccountPlayer::SetHandsAll(u8 both) {
     PoolIter it = PoolIter(&gNetObjects, 0, PLAYER_MAX, 0x8011);
     for (; it.mIndex < it.mEnd; it.Next()) {
@@ -703,12 +835,7 @@ void SAccountPlayer::SetLookPart(int part, u8 send) {
         u8 look[4];
         V154(look);
         mZone->Touch();
-        u16 id = mId;
-        if (BeginHostMsg(0x217)) {
-            HostWriteU16(id);
-            HostWriteData(look, 4);
-            EndHostMsg();
-        }
+        SendLook(Base()->GetId(), look);
     }
 }
 
@@ -751,12 +878,12 @@ void SAccountPlayer::Escape() {
     }
 }
 
-// Identity inline: passing a value through it changes MWCC's register allocation (docs/permuter.md).
-template <class T> static inline const T PassConst(const T v) { return v; }
+static inline u16 NetIdOf(const SItem* item) { return item->mNetId; }
+
 u8 SAccountPlayer::ShowGift() {
     SItem* gift = (SItem*)BagHasRoom(GetBag());
     if (gift && !m4EC && mHp > 0) {
-        SetAction(new (this) StateSCreatureShowGift(PassConst(gift->mNetId), 0, 0xFFFF, 0));
+        SetAction(new (this) StateSCreatureShowGift(NetIdOf(gift), 0, 0xFFFF, 0));
         return 1;
     }
     return 0;
@@ -767,59 +894,24 @@ int SAccountPlayer::GetMoney() {
 }
 
 int SAccountPlayer::SetMoney(int amount, u8 send) {
-#ifdef MODULE_SERVER
-    int money;
-    u16 id;
-#else
-    u16 id;
-    int money;
-#endif
     int rest = mAccount->SetAmount(amount);
     if (send) {
         HostSendEscaped(this);
-        id = mId;
-        money = mAccount->mAmount;
-        if (BeginHostMsg(0x23A)) {
-            HostWriteU16(id);
-            HostWriteSize(money);
-            EndHostMsg();
-        }
+        SendMoney(Base()->GetId(), mAccount->mAmount);
     }
     return rest;
 }
 
 int SAccountPlayer::AddMoney(int amount, int send) {
-#ifdef MODULE_SERVER
-    int money;
-    u16 id;
-#else
-    u16 id;
-    int money;
-#endif
     int rest = mAccount->AddAmount(amount);
     if ((u8)send) {
         HostSendEscaped(this);
-        id = mId;
-        money = mAccount->mAmount;
-        if (BeginHostMsg(0x23A)) {
-            HostWriteU16(id);
-            HostWriteSize(money);
-            EndHostMsg();
-        }
+        SendMoney(Base()->GetId(), mAccount->mAmount);
     }
     return rest;
 }
 
 void SAccountPlayer::SetScore(int score, s16 rate) {
-#ifdef MODULE_SERVER
-    int sc;
-    s16 r;
-    u16 id;
-#else
-    u16 id;
-    int sc;
-    s16 r;
-#endif
     m5C0 = score;
     if (m5C0 < 0) {
         m5C0 = 0;
@@ -834,21 +926,7 @@ void SAccountPlayer::SetScore(int score, s16 rate) {
         m5C4 = 100;
     }
     HostSendEscaped(this);
-#ifdef MODULE_SERVER
-    id = mId;
-    r = m5C4;
-    sc = m5C0;
-#else
-    r = m5C4;
-    sc = m5C0;
-    id = mId;
-#endif
-    if (BeginHostMsg(0x23B)) {
-        HostWriteU16(id);
-        HostWriteSize(sc);
-        HostWriteS16(r);
-        EndHostMsg();
-    }
+    SendScore(Base()->GetId(), m5C0, m5C4);
 }
 
 int SAccountPlayer::Score() {
@@ -922,7 +1000,7 @@ void SAccountPlayer::CollectParty(PlayerParty* party) {
     if (partner) {
         party->Add(partner);
     }
-    for (FollowerIter it((FollowerQueue*)&leader->mFollowers); it.Valid(); it.Next()) {
+    for (FollowerIter it(&leader->mFollowers); it.Valid(); it.Next()) {
         party->Add(it.Get());
     }
     if (!lbl_804D6DA4) {
@@ -939,7 +1017,7 @@ void SAccountPlayer::CollectParty(PlayerParty* party) {
         }
         if (p->m4EC) {
             party->Add(p);
-            for (FollowerIter it((FollowerQueue*)&p->mFollowers); it.Valid(); it.Next()) {
+            for (FollowerIter it(&p->mFollowers); it.Valid(); it.Next()) {
                 if (!IsInChainOf(leader, it.Get())) {
                     party->Add(it.Get());
                 }
@@ -997,7 +1075,7 @@ u8 SAccountPlayer::CanMoveParty(int* reason) {
 
 // Whether all of p's followers can move along with this player.
 u8 SAccountPlayer::PartyReady(SAccountPlayer* p) {
-    for (FollowerIter it((FollowerQueue*)&p->mFollowers); it.Valid(); it.Next()) {
+    for (FollowerIter it(&p->mFollowers); it.Valid(); it.Next()) {
         SCreature* c = it.Get();
         if (c->CanGuard() || (c->mHp <= 0 && ResolveFirst(c) != this)) {
             return 0;
@@ -1034,6 +1112,8 @@ static inline bool InMode(ModeHeader* mode, int id) {
     return mode ? mode->mId == id : false;
 }
 
+static inline s32 MapOf(const SZone* zone) { return zone->mMap; }
+
 // Joins a warp list.
 void SAccountPlayer::V15C(List10C* list) {
     SPlayer::V15C(list);
@@ -1045,7 +1125,7 @@ void SAccountPlayer::V15C(List10C* list) {
         }
     }
     if (list->m32) {
-        if (mZone->mMap != list->mB) {
+        if (MapOf(mZone) != list->mB) {
             m622 = -1;
             m624 = 0;
         }
@@ -1102,10 +1182,7 @@ void SAccountPlayer::V168() {
     SPlayer::V168();
     if (m624) {
         HostSendEscaped(this);
-        if (BeginHostMsg(0x172)) {
-            HostWriteSize(1);
-            EndHostMsg();
-        }
+        SendNotice(1);
         m624 = 0;
     }
 }
@@ -1113,10 +1190,7 @@ void SAccountPlayer::V168() {
 void SAccountPlayer::UpdateHome() {
     if (m622 != -1 && CanStartList(m622, -1)) {
         HostSendEscaped(this);
-        if (BeginHostMsg(0x172)) {
-            HostWriteSize(2);
-            EndHostMsg();
-        }
+        SendNotice(2);
         m622 = -1;
         m624 = 0;
     }
@@ -1147,13 +1221,6 @@ static inline const char* RateUpText() { return lbl_4_rodata_263A4[0]; }
 // Sends the player home (how 2: it fell, losing half its money; in a
 // two-player game its rate rises; placeholder names).
 void SAccountPlayer::ReturnHome(int how, int b) {
-#ifdef MODULE_SERVER
-    u8 n;
-    u16 id;
-#else
-    u16 id;
-    u8 n;
-#endif
     if (how == 2) {
         Halt(1, 0);
         SetMoney(GetMoney() / 2, 1);
@@ -1172,25 +1239,14 @@ void SAccountPlayer::ReturnHome(int how, int b) {
             if (m5C6 < 99) {
                 m5C6++;
                 HostSendEscaped(this);
-#ifdef MODULE_SERVER
-                id = mId;
-                n = m5C6;
-#else
-                n = m5C6;
-                id = mId;
-#endif
-                if (BeginHostMsg(0x23C)) {
-                    HostWriteU16(id);
-                    HostWriteU8(n);
-                    EndHostMsg();
-                }
+                SendFalls(Base()->GetId(), m5C6);
             }
         }
     }
     if (lbl_804D6DA4 == 0) {
         SetWarpFlag(0);
     }
-    WarpHere(mHome.mMap, how, b, *(volatile u16*)&mHome.mPoint, 0.5f);
+    WarpHere(mHome.mMap, how, b, PointOf(&mHome), 0.5f);
 }
 
 void SAccountPlayer::SetHomePoint() {
@@ -1203,6 +1259,16 @@ extern const char* const lbl_4_rodata_263FC[]; // (placeholder)
 void StopFollowingLeader(SAccountPlayer* p);            // (SPlayer.cpp; placeholder)
 }
 static inline const char* Label263FC() { return lbl_4_rodata_263FC[0]; }
+
+// Message 0x1B0: the rejoin text, for a player.
+static inline void SendRejoinText(u16 id, int len) {
+    if (BeginHostMsg(0x1B0)) {
+        HostWriteU16(id);
+        HostWriteSize(len);
+        HostWriteData((void*)Label263FC(), len);
+        EndHostMsg();
+    }
+}
 #endif
 
 // A player logging in again takes its place next to its leader
@@ -1216,14 +1282,7 @@ void SAccountPlayer::Rejoin() {
     if (AliveStateId() == 2 && mLeader) {
         OnRevive(2);
         mZone->Touch();
-        int len = strlen(Label263FC()) + 1;
-        u16 id = mId;
-        if (BeginHostMsg(0x1B0)) {
-            HostWriteU16(id);
-            HostWriteSize(len);
-            HostWriteData((void*)Label263FC(), len);
-            EndHostMsg();
-        }
+        SendRejoinText(Base()->GetId(), strlen(Label263FC()) + 1);
     }
     StopFollowingLeader(this);
     Halt(1, 0);
@@ -1275,16 +1334,11 @@ void SAccountPlayer::Arrive() {
     GiftPrepare(this);
     GiftStop(this);
     Halt(1, 0);
-    while (((FollowerQueue*)&mFollowers)->mCount > 0) {
-        RemoveFollower(*(SCreature**)((u8*)this + 0x504 + ((FollowerQueue*)&mFollowers)->mHead * 4));
+    while (mFollowers.mCount > 0) {
+        RemoveFollower(mFollowers.mItems[mFollowers.mHead]);
     }
     HostAddressParty(this);
-    u16 id = mId;
-    if (BeginHostMsg(0x1FC)) {
-        HostWriteU16(id);
-        HostWriteS8(0);
-        EndHostMsg();
-    }
+    SendArrived(Base()->GetId(), 0);
 #ifdef MODULE_SERVER
     gActingList.CreatureCall10(mId);
 #endif
@@ -1324,13 +1378,6 @@ void HostLogLine(const char* text, int a, int b, int c); // a log line (placehol
 
 // A new player's first zone: home, money, team.
 void SAccountPlayer::InitAccount() {
-#ifdef MODULE_SERVER
-    s8 team;
-    u16 id;
-#else
-    u16 id;
-    s8 team;
-#endif
     ZoneEntryInit(&mHome);
 #ifdef MODULE_SERVER
     lbl_4_bss_54548.Request2015(1, (s32*)&m5B8);
@@ -1349,18 +1396,7 @@ void SAccountPlayer::InitAccount() {
     if (WorldQuery1() && mTeam4C == -1) {
         mTeam4C = PickSmallestTeam();
         mZone->Touch();
-#ifdef MODULE_SERVER
-        id = mId;
-        team = mTeam4C;
-#else
-        team = mTeam4C;
-        id = mId;
-#endif
-        if (BeginHostMsg(0x1F4)) {
-            HostWriteU16(id);
-            HostWriteS8(team);
-            EndHostMsg();
-        }
+        SendTeam(Base()->GetId(), mTeam4C);
         SetHandsAll(1);
     }
 }
@@ -1560,12 +1596,14 @@ void SAccountPlayer::BuyItems(ScriptObject* items, int cost) {
     }
 }
 
+static inline const u16& IdAt(const RequestItems* r, int i) { return r->mIds[i]; }
+
 // Pays for a request's items (the request's money and item list).
 void SAccountPlayer::PayRequest() {
     RequestItems* data = (RequestItems*)&mRequest.unk8[8];
     AddMoney(data->mMoney, 1);
     for (int i = 0; i < data->mCount; i++) {
-        u16 id = data->mIds[i];
+        u16 id = IdAt(data, i);
         fn_8001983C(gIdObjects, id);
         ((SBag*)m4C8)->Discard(id);
     }
@@ -1784,13 +1822,7 @@ void SAccountPlayer::FinishBusy(SAccountPlayer* by, u8 nobody) {
         freed = 1;
     }
     mZone->Touch();
-    u16 id = mId;
-    if (BeginHostMsg(0x21A)) {
-        HostWriteU16(id);
-        HostWriteS8(0);
-        HostWriteS8(freed);
-        EndHostMsg();
-    }
+    SendDevilized(Base()->GetId(), 0, freed);
     SCondition* cond = &mParams;
     if ((int)cond->mSlots[cond->Find(5)] == 5) {
         cond->Clear(5);
@@ -1815,8 +1847,7 @@ void SAccountPlayer::FinishBusy(SAccountPlayer* by, u8 nobody) {
         if (mFollowers.mCount > 0) {
             PlayerDropFollowers(this);
         }
-        // (a volatile read: the original loads the point before the map)
-        WarpHere(mHome.mMap, 0, 1, *(volatile u16*)&mHome.mPoint, 0.5f);
+        WarpHere(mHome.mMap, 0, 1, PointOf(&mHome), 0.5f);
     }
 }
 
@@ -1883,7 +1914,8 @@ void FormatFullWidthLetters(char** out, long value);      // formats a number (m
 extern void* gClientsActive;                   // the network connection set
 extern const char* const lbl_4_rodata_263B8[]; // "%s (%s) was kicked" (unk_094DC4.cpp)
 
-// Kicks a player off the server (MenuGodGame; placeholder name).
+static inline u16 ClientId(const SPlayer* c) { return *(const u16*)c->m4EC; }
+// Kicks off the server (MenuGodGame; placeholder name).
 extern "C" u8 KickAccountPlayer(SAccountPlayer* p) {
     char buf[0x100];
     char id[0x100];
@@ -1891,7 +1923,7 @@ extern "C" u8 KickAccountPlayer(SAccountPlayer* p) {
         return 0;
     }
     fn_4_13540(p->m5B8);
-    fn_4_EB34C(gClientsActive, *(u16*)p->m4EC);
+    fn_4_EB34C(gClientsActive, ClientId(p));
     char* out = id;
     FormatFullWidthLetters(&out, p->m5B8);
     sprintf(buf, lbl_4_rodata_263B8[0], p->GetName(), id);
@@ -1937,11 +1969,6 @@ extern "C" void PlayerPutAt(SPlayer* p, PlayerSpot* spot); // (SPlayer.cpp; plac
 static inline bool NodeUsed(CameraField* f, u16 node) { return f->mRoute.mNodes[node].mKind != 0; }
 
 void SAccountPlayer::Recv116(const MsgRoute* msg) {
-#ifdef MODULE_SERVER
-    int r;
-#else
-    u16 id;
-#endif
     RouteDest d;
     PlayerSpot spot;
     int reason = -1;
@@ -1968,18 +1995,7 @@ void SAccountPlayer::Recv116(const MsgRoute* msg) {
         } else {
             if (msg->mUsed != d.mUsed) {
                 HostSendEscaped(this);
-#ifdef MODULE_SERVER
-                u16 id = mId;
-                s8 used = d.mUsed;
-#else
-                s8 used = d.mUsed;
-                u16 id = mId;
-#endif
-                if (BeginHostMsg(0x21C)) {
-                    HostWriteU16(id);
-                    HostWriteS8(used);
-                    EndHostMsg();
-                }
+                SendNodeUsed(Base()->GetId(), d.mUsed);
             }
             if (d.mUsed) {
                 spot.mPos.x = msg->mX;
@@ -1992,25 +2008,9 @@ void SAccountPlayer::Recv116(const MsgRoute* msg) {
         }
     }
     HostSendEscaped(this);
-#ifdef MODULE_SERVER
-    u16 id = mId;
-#else
-    id = mId;
-#endif
-    if (BeginHostMsg(0x21D)) {
-        HostWriteU16(id);
-        EndHostMsg();
-    }
+    SendRouteDone(Base()->GetId());
     if (failed) {
-#ifdef MODULE_SERVER
-        r = reason;
-#else
-        int r = reason;
-#endif
-        if (BeginHostMsg(0x172)) {
-            HostWriteSize(r);
-            EndHostMsg();
-        }
+        SendNotice(reason);
     }
 }
 
@@ -2018,15 +2018,7 @@ void SAccountPlayer::Recv116(const MsgRoute* msg) {
 void SAccountPlayer::Recv10D(const void* msg) {
     SortItems((ItemList*)((u8*)GetBag() + 0x4C));
     HostSendEscaped(this);
-    u16 id = mId;
-    if (BeginHostMsg(0x220)) {
-#ifdef MODULE_SERVER
-        HostWriteU16(id);
-#else
-        HostWriteS16(id);
-#endif
-        EndHostMsg();
-    }
+    SendBagSorted(Base()->GetId());
 }
 
 // Message 0x10E: shows an item to a creature (gift; placeholder layout).
@@ -2041,7 +2033,6 @@ extern s8* const gTextAskBusy;  // alone 0x5EE08 (unk_115184.cpp; placeholder)
 extern s8* const gTextAskBusy2; // alone 0x5EE0C (placeholder)
 
 void SAccountPlayer::Recv10E(const MsgGift* msg) {
-    u16 id;
     if (msg->mItem == 0xFFFF) {
         HANG();
     }
@@ -2088,11 +2079,7 @@ void SAccountPlayer::Recv10E(const MsgGift* msg) {
         }
     refused:
         HostSendEscaped(this);
-        id = mId;
-        if (BeginHostMsg(0x249)) {
-            HostWriteU16(id);
-            EndHostMsg();
-        }
+        SendGiftRefused(Base()->GetId());
     }
 }
 
@@ -2101,6 +2088,12 @@ void BagTake(SBag* bag, SItem* item); // alone 0x110894 (placeholder)
 extern s8* const gTextGiftTimeout;    // (unk_115184.cpp; placeholder)
 extern s8* const gTextGiftRefused;
 extern s8* const gTextGiftBagFull;
+
+// Puts the item with an ID into a creature's bag.
+static inline void GiveItem(SCreature* to, u16 id) {
+    SItem* item = (SItem*)fn_8001983C(gIdObjects, id);
+    BagAdd(to->GetBag(), item, 1);
+}
 
 // Message 0x10F: trades an item (or money) for what another player shows.
 void SAccountPlayer::Recv10F(const MsgGift* msg) {
@@ -2205,24 +2198,14 @@ void SAccountPlayer::Recv10F(const MsgGift* msg) {
             BagTake(GetBag(), mine);
         }
         if (!gave) {
-            BagAdd(GetBag(), (SItem*)fn_8001983C(gIdObjects, obj), 1);
+            GiveItem(this, obj);
         }
         if (!got) {
-            BagAdd(other->GetBag(), (SItem*)fn_8001983C(gIdObjects, itemId), 1);
+            GiveItem(other, itemId);
         }
         HostAddressZone(this);
-        u16 id = mId;
-        if (BeginHostMsg(0x1DF)) {
-            HostWriteU16(id);
-            HostWriteU16(kind);
-            EndHostMsg();
-        }
-        u16 otherId = other->mId;
-        if (BeginHostMsg(0x1DF)) {
-            HostWriteU16(otherId);
-            HostWriteU16(myKind);
-            EndHostMsg();
-        }
+        SendGiven(Base()->GetId(), kind);
+        SendGiven(other->Base()->GetId(), myKind);
         other->Escape();
     }
 }
@@ -2256,53 +2239,24 @@ void SAccountPlayer::Recv111(const MsgU16* msg) {
     }
     if (ActionId(this) != 2) {
         HostSendEscaped(this);
-        u16 id = mId;
-        if (BeginHostMsg(0x268)) {
-            HostWriteU16(id);
-            EndHostMsg();
-        }
+        SendTurn(Base()->GetId());
     }
 }
 
 // Message 0x112: throws away an item from the bag.
 void SAccountPlayer::Recv112(const MsgU16* msg) {
-#ifdef MODULE_SERVER
-    int slot;
-    u16 id;
-#else
-    u16 id;
-    int slot;
-#endif
     SItem* item = GetBag()->Find(msg->mValue);
     if (item) {
         if (mFlags48) {
             HostSendEscaped(this);
-            slot = msg->mValue;
-            id = mId;
-            if (BeginHostMsg(0x238)) {
-                HostWriteU16(id);
-                HostWriteU16(slot);
-                HostWriteS8(0);
-                EndHostMsg();
-            }
+            SendDiscarded(Base()->GetId(), msg->mValue, 0);
         } else {
             if (item->mState & 1) {
                 Unequip(item, 1);
             }
             GetBag()->Discard(msg->mValue);
             HostSendEscaped(this);
-#ifdef MODULE_SERVER
-            u16 id = mId;
-#else
-            id = mId;
-#endif
-            if (BeginHostMsg(0x1F3)) {
-                HostWriteU16(id);
-                HostWriteSize(10);
-                HostWriteU8(100);
-                HostWriteS16(0);
-                EndHostMsg();
-            }
+            SendMotion(Base()->GetId(), 10);
         }
     }
 }
@@ -2317,7 +2271,7 @@ void SAccountPlayer::Recv113(const void* msg) {
         if (!busy) {
             SItem* gift = (SItem*)BagHasRoom(GetBag());
             if (gift && m4EC && ActionId(this) != 3) {
-                SetAction(new (this) StateSCreatureShowGift(PassConst(gift->mNetId), 0, 0xFFFF, 1));
+                SetAction(new (this) StateSCreatureShowGift(NetIdOf(gift), 0, 0xFFFF, 1));
             }
         }
     }
@@ -2389,19 +2343,13 @@ extern "C" void PlayEventTune(int a, int b, int c); // a jingle (placeholder)
 // The return-home event ended: tells the client and sends the player home.
 void ReturnHomeDone(void* obj, SAccountPlayer* p) {
     HostSendEscaped(p);
-    u16 id = p->mId;
-    if (BeginHostMsg(0x21E)) {
-        HostWriteU16(id);
-        HostWriteU8(1);
-        EndHostMsg();
-    }
+    SendReturnHome(p->Base()->GetId(), 1);
     p->ReturnHome(2, 1);
 }
 
 // Message 0x114: the player gives up and returns home (a devil retreats).
 void SAccountPlayer::Recv114(const void* msg) {
     s16 map;
-    u16 id;
     if (mFlags48) {
         return;
     }
@@ -2420,16 +2368,8 @@ void SAccountPlayer::Recv114(const void* msg) {
     map = mHome.mMap;
     if (!CanStartList(map, -1)) {
         HostSendEscaped(this);
-        if (BeginHostMsg(0x172)) {
-            HostWriteSize(1);
-            EndHostMsg();
-        }
-        id = mId;
-        if (BeginHostMsg(0x21E)) {
-            HostWriteU16(id);
-            HostWriteU8(0);
-            EndHostMsg();
-        }
+        SendNotice(1);
+        SendReturnHome(Base()->GetId(), 0);
         m622 = map;
         m624 = 0;
         return;
@@ -2657,8 +2597,6 @@ void SAccountPlayer::Recv131(const MsgInt* msg) {
 }
 
 // Message 0x132: sets the player's experience.
-// Identity inline: passing a value through it changes MWCC's register allocation (docs/permuter.md).
-template <class T> static inline T ReadRef(T& v) { return v; }
 void SAccountPlayer::Recv132(const MsgInt* msg) {
     PhenomenonAddExp exp(msg->mValue - mExp);
     PhenomenonResult res;
@@ -2668,17 +2606,7 @@ void SAccountPlayer::Recv132(const MsgInt* msg) {
     TechniqueMsg tm;
     tm.Add(&res);
     mZone->Touch();
-    u16 id = ReadRef(mId);
-    u8* data = tm.mWriter.Begin();
-    u32 size = tm.mWriter.Size();
-    if (BeginHostMsg(0x1F5)) {
-        HostWriteU16(id);
-        HostWriteU8(6);
-        HostWriteU32(0);
-        HostWriteSize(size);
-        HostWriteData(data, size);
-        EndHostMsg();
-    }
+    SendExp(Base()->GetId(), 6, 0, tm.mWriter.Size(), tm.mWriter.Begin());
 }
 
 // Message 0x133: duplicates an item in the bag.
@@ -2722,11 +2650,7 @@ void SAccountPlayer::Recv119(const MsgU16* msg) {
         }
         if (ActionId(this) != 2) {
             HostSendEscaped(this);
-            u16 id = mId;
-            if (BeginHostMsg(0x268)) {
-                HostWriteU16(id);
-                EndHostMsg();
-            }
+            SendTurn(Base()->GetId());
         }
     }
 }
@@ -2739,11 +2663,7 @@ void SAccountPlayer::Recv11A(const MsgU16* msg) {
         }
         if (ActionId(this) != 2) {
             HostSendEscaped(this);
-            u16 id = mId;
-            if (BeginHostMsg(0x268)) {
-                HostWriteU16(id);
-                EndHostMsg();
-            }
+            SendTurn(Base()->GetId());
         }
     }
 }
@@ -2819,10 +2739,3 @@ void ItemArrayIter::Next() {
     }
 }
 #endif
-
-// A party member that cannot move along: guarding, or down and not
-// revived by the leader.
-static inline int Team(SCreature* c) { return c->mTeam4C; }
-static inline bool IsStuck(SCreature* c, SAccountPlayer* leader) {
-    return c->CanGuard() || (c->mHp <= 0 && ResolveFirst(c) != leader);
-}
