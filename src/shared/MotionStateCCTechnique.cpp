@@ -1,17 +1,13 @@
 // MotionStateCCTechnique: base of the technique motions (feats, spells,
 // ...) (alone and client).
-// NONMATCHING: the constructor (99.998%) and Prepare (98.8%).
-// - Constructor: the original's switch loads mTechnique (0x3F0) into r3, and the default
-//   case loads it again; ours loads mParam.b (0x3E8), the same value. Switching on
-//   mTechnique itself (directly, through a local, a u32 cast or a const int& helper)
-//   makes MWCC keep the value for the default case and drop that second load (99.23);
-//   the technique parameter is worse (98.6), and so is storing mParam.b first (98.7).
+// NONMATCHING: Prepare (98.8%).
 // - Prepare: the original keeps the technique class in a
 // small object (TechniqueKind, as in unk_055370) on the stack and reloads it for
 // the 0x40 test. Ours stores one copy more, IsMagicKind's by-value parameter; by
 // reference or as an int the table is no longer addressed from its flags (addi 4 +
 // lhzx) and it scores lower. Not it: the bound check in the constructor, CanHit
-// taking an int or the object by value, bool results.
+// taking an int or the object by value, bool results, the tests as members of
+// TechniqueKind, opt_common_subs off (as the constructor has).
 #ifdef MODULE_ALONE
 #include "alone/Item.h"
 #endif
@@ -67,12 +63,15 @@ static inline u8 CanHit(const TechniqueKind& kind) {
     return r;
 }
 
+// The original reads mTechnique again for the switch and once more in the default case.
+#pragma push
+#pragma opt_common_subs off
 MotionStateCCTechnique::MotionStateCCTechnique(int technique, const ActionTargetList* targets)
     : MotionStateCCAction(targets, &sTechniqueParam, 0xE1, 0) {
     mTechnique = technique;
     mParam.a = 1;
     mParam.b = mTechnique;
-    switch (mParam.b) {
+    switch (mTechnique) {
     case 0x5:
     case 0x6:
     case 0x7:
@@ -484,18 +483,22 @@ MotionStateCCTechnique::MotionStateCCTechnique(int technique, const ActionTarget
     case 0xF4:
         mMotion = 0x8C;
         break;
-    default:
-        if (InRange(mTechnique, 0xB0, 0xF0)) {
+    default: {
+        int id = mTechnique;
+        if (InRange(id, 0xB0, 0xF0)) {
             mMotion = 0x89;
-        } else if (InRange(mTechnique, 1, 0xAF)) {
+        } else if (InRange(id, 1, 0xAF)) {
             mMotion = 2;
         }
         break;
+    }
     }
     if ((u32)(TechniqueClassFlags(TechniqueClassIndex(mTechnique)) & 3) == 1) {
         mMode = 1;
     }
 }
+
+#pragma pop
 
 void MotionStateCCTechnique::Enter(CCreature* owner) {
     Prepare(owner);
