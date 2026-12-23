@@ -597,16 +597,41 @@ void CControllablePlayer::SetControlLater(int a, int b) {
     }
 }
 
+// An object's ID, by value.
+static inline u16 IdOf(const CCreature* creature) {
+    return creature->mId;
+}
+static inline u16 BeamNodeOf(const CCreature* creature) {
+    return creature->mBeamNode;
+}
+static inline u8 PadPressed(PlayerPad* pad, int button) {
+    if (fn_80022DE0(pad)) {
+        return (lbl_8030A138[pad->mPort].mPressed >> button) & 1;
+    }
+    return 0;
+}
+// The direction is an int here, as in CModeGameAccessory's DirDistance: the
+// original extends dir once for the test and the call.
+static inline f32 DirAngle(int dir) {
+    return GetDirAngle(dir);
+}
+// Tells the host the player pushed into another creature (message 0x13C).
+static inline void SendBump(u16 id, Angle facing, u16 other) {
+    if (NetMsgBegin(0x13C)) {
+        NetMsgWriteU16(id);
+        NetMsgWriteFloatPtr(&facing.value);
+        NetMsgWriteU16(other);
+        NetMsgEnd();
+    }
+}
+
 // Walks by the pad; returns whether it moved.
-#pragma push
-#pragma optimization_level 2
 u8 CControllablePlayer::CanWalk() {
     u8 walked = 0;
     mWalkMode = 0;
     PlayerPad* pad = &mPad;
-    u8 last;
     u8 hit = 0;
-    last = mWalkFlag;
+    s8 last = *(s8*)&mWalkFlag; // (an s8, though StateCCP.h has it as u8)
     mWalkFlag = fn_80022DE0(pad) ? fn_80022728(lbl_8030A138[pad->mPort].mStickX,
                                                 ((s8*)&lbl_8030A138[pad->mPort])[3])
                                  : -1;
@@ -616,7 +641,7 @@ u8 CControllablePlayer::CanWalk() {
         s8 dir = fn_80022944(&m420, &mPad);
         if (mWalkMode == 0) {
             PlayerPad* p = &mPad;
-            u8 run = fn_80022DE0(p) ? (lbl_8030A138[p->mPort].mPressed >> 9) & 1 : 0;
+            u8 run = PadPressed(p, 9);
             if (run && (mFlags22 & 0x10) && !V78()) {
                 run = 0;
             }
@@ -653,7 +678,7 @@ u8 CControllablePlayer::CanWalk() {
             CancelInput();
         } else {
             Angle facing;
-            facing.value = GetDirAngle(dir);
+            facing.value = DirAngle(dir);
             m434 = facing.value;
             if (!(mFlags23 & 0x10)) {
                 mFacing = facing.value;
@@ -686,7 +711,7 @@ u8 CControllablePlayer::CanWalk() {
                         CCreature* other = fn_3_BDB8(&gCamera, this, &at, level);
                         if (other && !other->mMover.mActive) {
                             hit = 1;
-                            if (mTarget42E == other->mBeamNode) {
+                            if (mTarget42E == BeamNodeOf(other)) {
                                 if (mPushTimer < 0xFF) {
                                     mPushTimer++;
                                 }
@@ -705,21 +730,13 @@ u8 CControllablePlayer::CanWalk() {
                                     }
                                     mBumpTimer = 0;
                                     if (mType == 0x4011) {
-                                        u16 otherId = other->mId;
-                                        Angle angle = facing;
-                                        u16 id = mId;
-                                        if (NetMsgBegin(0x13C)) {
-                                            NetMsgWriteU16(id);
-                                            NetMsgWriteFloatPtr(&angle.value);
-                                            NetMsgWriteU16(otherId);
-                                            NetMsgEnd();
-                                        }
+                                        SendBump(IdOf(this), facing, IdOf(other));
                                     } else {
                                         { FloatText* ft = &other->mFloatText; ft->ShowColored(lbl_3_rodata_26B08, gFloatTextColor); }
                                     }
                                 }
                             } else {
-                                mTarget42E = other->mBeamNode;
+                                mTarget42E = BeamNodeOf(other);
                                 mPushTimer = 0;
                                 mBumpTimer = 0;
                                 mBumps = 0;
@@ -752,7 +769,6 @@ u8 CControllablePlayer::CanWalk() {
     }
     return walked;
 }
-#pragma pop
 
 void CControllablePlayer::WalkTo(const Vec2* to, int mode) {
     MovePlayerDraggingHeld(this, to);
@@ -1451,12 +1467,9 @@ extern "C" int TechniqueMenuChose(CControllablePlayer* player, MenuTechnique* me
     return 3;
 }
 
-// The ID of the technique chosen, and an object's.
+// The ID of the technique chosen.
 static inline int ChosenTechnique(const CControllablePlayer* player) {
     return player->m4BC;
-}
-static inline u16 IdOf(const CCreature* creature) {
-    return creature->mId;
 }
 // Asks the host to use a technique (message 0x14B).
 static inline void SendUseTechnique(u16 id, u8 technique, u16 cls, u16 target, u32 arg) {
@@ -1978,29 +1991,21 @@ extern "C" void PsOn_0262(CControllablePlayer* player, const u8* msg) {
 }
 
 // The jintori status window.
-#pragma push
-#pragma optimization_level 2
-#pragma push
-#pragma opt_common_subs off
 extern "C" void PsOn_0263(CControllablePlayer* player, const u8* msg) {
-    int count = (s8)msg[2];
-    if (count > 13) {
+    if ((s8)msg[2] > 13) {
         while (true) {
         }
     }
     u8 pairs[13][2];
-    for (s8 i = 0; i < count; i++) {
-        u8* pair = pairs[i];
-        pair[0] = msg[3 + i];
-        pair[1] = msg[0x10 + i];
+    for (s8 i = 0; i < (s8)msg[2]; i++) {
+        pairs[i][0] = msg[3 + i];
+        pairs[i][1] = msg[0x10 + i];
     }
     ActionStateCCP* state = (ActionStateCCP*)player->mStates.Get();
     if (state->GetId() == 14) {
         ((StateCCPMenuJintoriStatus*)player->mStates.Get())->OpenWindow(player, (s8)msg[2], pairs[0]);
     }
 }
-#pragma pop
-#pragma pop
 
 extern "C" void PsOn_0261(CControllablePlayer* player) {
     ChangeState(player, new (player) StateCCPEscaped);
