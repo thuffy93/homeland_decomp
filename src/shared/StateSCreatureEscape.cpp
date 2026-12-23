@@ -1,13 +1,5 @@
 // Escaping from a fight: the creature moves to a free spot in a direction
 // (a monster tries all 16), then runs off. Placeholder names.
-// NONMATCHING: Act (alone 99.87%, server 98.3%). Batch 57: `s8 e =
-// mEscaped;` before SendEscape puts the id load where the original has it, and
-// the up-front order pos/id/e/n/i is the best of 144 orders (alone); the rodata
-// step pointer still gets r28 instead of r29.
-// Batch 58: the step pointer is a backend temp numbered before the watchers
-// loop's temps, so it is coloured after them. Tried: the step constant
-// through inlines, a Turn(Angle&) helper, autowrap.py. Server also loads
-// the id before x/y.
 #include "game/StateS.h"
 #include "game/HostMsg.h"
 
@@ -26,7 +18,8 @@ bool StateSCreatureEscape::IsBlocked(SCreature* owner) {
     return !owner->CanGuard();
 }
 
-static inline void SendEscape(s8 escaped, u16 id, f32 x, f32 y, Angle dir) {
+// The message's fields in its order.
+static inline void SendEscape(u16 id, s8 escaped, f32 x, f32 y, Angle dir) {
     if (BeginHostMsg(0x1B8)) {
         HostWriteU16(id);
         HostWriteS8(escaped);
@@ -37,14 +30,20 @@ static inline void SendEscape(s8 escaped, u16 id, f32 x, f32 y, Angle dir) {
     }
 }
 
+// A walk over a creature list (as in SPlayer.cpp).
+struct ListIter {
+    ListIter(SCreatureList& list) : mList(&list), mIndex(0) {}
+    bool IsEnd() const { return mIndex >= mList->mCount; }
+    SCreature* operator*() const { return (*mList)[mIndex]; }
+    void operator++() { mIndex++; }
+    SCreatureList* mList;
+    int mIndex;
+};
+
 void StateSCreatureEscape::Act(SCreature* owner) {
     Vec2 pos;
-    u16 id;
-    s8 e;
-    int n;
-    int i;
     if (owner->mType & 0x20) {
-        for (i = 0; i < 16; i++) {
+        for (int i = 0; i < 16; i++) {
             if (owner->FindEscapePos(&mDir, &pos)) {
                 mEscaped = 1;
                 break;
@@ -57,9 +56,7 @@ void StateSCreatureEscape::Act(SCreature* owner) {
     owner->mZone->Touch();
     f32 x = pos.x;
     f32 y = pos.y;
-    e = mEscaped;
-    id = owner->mId;
-    SendEscape(e, id, x, y, mDir);
+    SendEscape(owner->Base()->GetId(), mEscaped, x, y, mDir);
     if (!mEscaped) {
         pos = owner->mPos;
         mTimer = 30;
@@ -69,9 +66,8 @@ void StateSCreatureEscape::Act(SCreature* owner) {
             owner->mFacing = mDir.value;
         }
         SCreatureList watchers = owner->GetWatchers(1);
-        n = watchers.mCount;
-        for (i = 0; i < n; i++) {
-            watchers[i]->OnWatchedEscaped(owner);
+        for (ListIter it(watchers); !it.IsEnd(); ++it) {
+            (*it)->OnWatchedEscaped(owner);
         }
         mTimer = 14;
         owner->OnEscaped();
