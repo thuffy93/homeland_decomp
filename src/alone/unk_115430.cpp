@@ -1,8 +1,7 @@
 // Alone: the map texts (by map: a code and a name; pointers to the strings in
 // .data, which the gift texts of unk_115184 use too) and an iterator over the
 // maps other than the current one. Names are placeholders.
-// NONMATCHING: FindMapText ends with a blr after its hang; Next (78%):
-// load order.
+
 // Generated from the original's bytes (tools/codegen/data2c.py).
 #include "types.h"
 #include "game/common.h"
@@ -123,7 +122,8 @@ void MapTextIter::Next() {
     if (mIndex >= 18) {
         return;
     }
-    if (kMapTexts[mIndex].mMap == lbl_804D6DA0) {
+    const MapText* text = &kMapTexts[mIndex];
+    if (text->mMap == lbl_804D6DA0) {
         mIndex++;
     }
 }

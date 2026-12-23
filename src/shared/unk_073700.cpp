@@ -1,12 +1,7 @@
 // The text that floats over a creature (client and alone): three lines
 // that fade, a new one pushing the others up; numbers pop in bigger; drawn
 // for the creatures near the player. Placeholder names.
-// NONMATCHING: DrawNearbyFloatText (99.9%): only the float registers around the two
-// __fabs calls differ (the original puts dz in the register of the loaded
-// mPos.y and takes the fabs of dx in place). Tried without effect or worse:
-// __fabsf, fabs folded into the declarations, separate names for the absolute
-// values, dz first, a Dist(a, b) inline (fabs inside or outside), e->mText
-// first, declaration orders (declorder.py), tricks.py and rsearch.py.
+
 #include "types.h"
 
 // Unreferenced in this unit; kept as in the original (see HostRodata.h).
@@ -23,6 +18,7 @@ static f32 sUp[3];
 
 #include "game/CCreature.h"
 #include "game/Camera.h"
+#include "game/Zone.h"
 #include "game/common.h"
 #ifdef MODULE_ALONE
 #include "alone/unk_073700.h"
@@ -319,7 +315,7 @@ extern "C" void DrawNearbyFloatText() {
         x = gLocalPlayer->mPos.x;
         z = gLocalPlayer->mPos.y;
     }
-    FloatTextEntry entries[64];
+    FloatTextEntry entries[ZONE_SLOTS]; // one per creature slot of the zone
     for (ObjectRange r = ObjectRange(&gCamera); r.mCur < r.mEnd;) {
         CCreature* c = *r.mCur;
         r.Next();
@@ -330,12 +326,10 @@ extern "C" void DrawNearbyFloatText() {
         if (!c->FieldCheckA()) {
             continue;
         }
-        f32 dx = x - c->mPos.x;
-        f32 dz = z - c->mPos.y;
-        dx = __fabs(dx);
-        dz = __fabs(dz);
+        double dx = __fabs(x - c->mPos.x);
+        f32 dz = __fabs(z - c->mPos.y);
         e->mText = &c->mFloatText;
-        e->mDistance = SqrtF(dx * dx + dz * dz);
+        e->mDistance = SqrtF((f32)dx * (f32)dx + dz * dz);
         if (!(e->mDistance > 50.0f)) {
             count++;
         }

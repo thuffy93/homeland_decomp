@@ -2,7 +2,6 @@
 // through two message queues (game/MsgQueue.h) instead of a socket. Once
 // a frame the host's GameObject receives the queued messages; messages to
 // the client are queued the other way. Placeholder names.
-// NONMATCHING: draft.
 #include "game/LocalLink.h"
 #include "game/main/mpsStream.h"
 #include "game/common.h"
@@ -73,12 +72,13 @@ extern "C" void UpdateLocalLink(LocalLink* link) {
     sFrame = frame;
     Countdowns* c = &lbl_2_bss_2CF0;
     if (c->mA <= 0) {
+        MsgQueue* q = &lbl_2_bss_69B0;
         MemReader* reader;
         u32 size;
-        while (lbl_2_bss_69B0.BeginRead(&reader, &size)) {
+        while (q->BeginRead(&reader, &size)) {
             LocalMessage msg(reader, size);
             sHost.OnReceive(&msg);
-            lbl_2_bss_69B0.EndRead();
+            q->EndRead();
         }
         c->mA = lbl_2_bss_2CF0.mStartA;
     }

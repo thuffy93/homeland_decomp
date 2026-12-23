@@ -2,7 +2,7 @@
 // list of the allowed destinations; the choice (or a cancel, -1) goes to
 // the host when the request came from there, and to the player's wind
 // migration state. Placeholder names.
-// NONMATCHING: draft.
+
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/unk_0704BC.h"
@@ -22,7 +22,11 @@ struct MenuSize {
 
 // Wind destinations allowed (7 bits).
 struct WindDestinations {
-    WindDestinations() { mBits[0] = 0; }
+    WindDestinations() {
+        for (int i = sizeof(mBits); i-- > 0;) {
+            mBits[i] = 0;
+        }
+    }
     bool Test(u32 i) const {
         if (i >= 7) {
             while (true) {
@@ -93,8 +97,9 @@ void OpenWindMenu(const MenuSize& size, CMyPlayer* owner, void* menu, s8 remote,
 }
 
 extern "C" int fn_3_705E8(CControllablePlayer* p, MenuScroll* menu, int sel) {
-    u32 i;
+    u16 id;
     int k = 0;
+    u32 i;
     for (i = 0; i < 7; i++) {
         if (sDests.Test(i)) {
             if (k == sel) {
@@ -104,7 +109,7 @@ extern "C" int fn_3_705E8(CControllablePlayer* p, MenuScroll* menu, int sel) {
         }
     }
     if (sRemote) {
-        u16 id = p->mId;
+        id = p->mId;
         if (NetMsgBegin(0x11F)) {
             NetMsgWriteU16(id);
             NetMsgWriteS32(i);

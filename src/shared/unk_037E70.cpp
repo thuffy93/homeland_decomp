@@ -1,7 +1,7 @@
 // CreatureMover (client and alone): walks a creature to a point a step a
 // frame, facing the way it goes (or backwards, or a creature it watches),
 // and gives up when it stops getting nearer. Placeholder names.
-// NONMATCHING: draft.
+
 #include "types.h"
 
 // Unreferenced in this unit; kept as in the original (see HostRodata.h).
@@ -67,6 +67,20 @@ void CreatureMover::Start(CCreature* creature, const Vec2* to, const f32* angle,
     }
 }
 
+// Turns a creature toward another (unless its facing is locked); the host's movers have the same helper.
+static inline void FaceToward(CCreature* creature, CCreature* target) {
+    if (target) {
+        Vec2* to = &target->mPos;
+        if (creature->mPos != *to) {
+            f32 angle;
+            fn_800087E0(&angle, &creature->mPos, to);
+            if (!(creature->mFlags23 & 0x10)) {
+                creature->mFacing = angle;
+            }
+        }
+    }
+}
+
 void CreatureMover::Update(CCreature* creature) {
     if (mPaused) {
         return;
@@ -76,6 +90,7 @@ void CreatureMover::Update(CCreature* creature) {
         if (IsCreatureInWayAt(creature, &gCamera, &creature->mPos, 0)) {
             level = 3;
         }
+        f32 angle;
         f32 distance = Vec2Distance(&creature->mPos, &mTo);
         if (distance < 0.1f) {
             if (mForce || fn_3_206D8(creature, &mTo, level)) {
@@ -88,7 +103,7 @@ void CreatureMover::Update(CCreature* creature) {
             f32 dir;
             f32 a;
             fn_800087E0(&a, (const Vec2*)&creature->mPos, &mTo);
-            f32 angle = a;
+            angle = a;
             if (creature->V74() && !(creature->mFlags21 & 0x80)) {
                 creature->SetFacing(NormalizeAngle(angle + NormalizeAngle(0.7853982f)));
                 creature->SetModelFlag(1);
@@ -136,12 +151,7 @@ void CreatureMover::Update(CCreature* creature) {
         CCreature* target = FindCreature(mFaceId);
         if (target) {
             creature->mTurning = 0;
-            const Vec2& to = target->mPos;
-            if (target && creature->mPos != to) {
-                f32 angle;
-                fn_800087E0(&angle, (const Vec2*)&creature->mPos, &to);
-                creature->SetFacing(angle);
-            }
+            FaceToward(creature, target);
         } else {
             mFaceId = 0xFFFF;
         }

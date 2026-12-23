@@ -1,7 +1,7 @@
 // The client end of the local link (alone; see unk_01B2A4.cpp): the
 // client's connection calls and its NetMessage, whose messages go to the
 // host's queue and come from the client's. Placeholder names.
-// NONMATCHING: draft.
+
 #include "game/LocalLink.h"
 #include "game/NetMessage.h"
 #include "game/main/mpsStream.h"
@@ -113,7 +113,8 @@ extern "C" void fn_2_1AB5C(LocalClient* c, int a) {
 }
 
 u8 NetMessage::WriteS8(s8 value) {
-    sOut->WriteS8(value);
+    int v = value;
+    sOut->WriteS8(v);
     return 1;
 }
 

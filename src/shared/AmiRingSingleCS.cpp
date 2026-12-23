@@ -98,10 +98,7 @@ const char* AmiRingStatus::GetLabel(void* user) {
 }
 
 int AmiRingStatus::IsEnabled(void* user) {
-    if (!lbl_804D6DA4) {
-        return CanShow(user);
-    }
-    return 1;
+    return !lbl_804D6DA4 ? CanShow(user) : true;
 }
 
 int AmiRingStatus::Run(void* user, Menu* menu) const {
@@ -382,20 +379,26 @@ extern "C" int fn_3_39544(void* user, Menu* menu, u8 retreat) {
     return 0;
 }
 
+// (The original saves the player in r31 inside the yes case, not on entry.)
+#pragma push
+#pragma opt_propagation off
 static int OnGoHome(void* user, int choice, MenuRingYesNo* menu) {
     switch (choice) {
-    case 1:
+    case 1: {
+        void* player = user;
 #ifdef MODULE_ALONE
         if (fn_2_74B84(*(int*)((u8*)&gCamera + 0xC0))) {
             GameModeEnd(CurrentGameMode(), 2, 1);
             return 3;
         }
 #endif
-        fn_3_301B4(user);
+        fn_3_301B4(player);
         return 3;
+    }
     }
     return 1;
 }
+#pragma pop
 
 #ifndef MODULE_ALONE
 class AmiRingSingleCS : public MenuItemRing {
