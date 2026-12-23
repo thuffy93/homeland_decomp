@@ -3,7 +3,7 @@
 
 // The REL code's view of main.dol's ring menu items (Menu.h's MenuItemRing,
 // which can't be included beside game/RelMenu.h), and the player's command
-// ring items (MIRingSingleCS.cpp; CMyPlayer_2.cpp builds the instances).
+// ring items (CMyPlayer_2.cpp has the hand items and ring commands).
 // Placeholder names.
 
 #include "types.h"
@@ -25,40 +25,6 @@ public:
     // Runs the item (menu is the ring menu); returns the menu code.
     virtual int Run(void* user, Menu* menu) const = 0;
     virtual const char* GetHelp(void* user) { return 0; }
-};
-
-// A ring command sent to the host (message 0x15C), with its label.
-class MIRingSingleCS : public MenuItemRing {
-public:
-    MIRingSingleCS(int command, const char* label) : mCommand(command), mLabel(label) {}
-    virtual const char* GetLabel(void* user);
-    virtual int Run(void* user, Menu* menu) const;
-
-    /* 0x8 */ int mCommand;
-    /* 0xC */ const char* mLabel;
-};
-
-// Hands: turn (taking the lead), disconnect and connect.
-class MIRingCHTurn : public MenuItemRing {
-public:
-    MIRingCHTurn() {}
-    virtual const char* GetLabel(void* user);
-    virtual int IsEnabled(void* user);
-    virtual int Run(void* user, Menu* menu) const;
-};
-class MIRingCHDisconnect : public MenuItemRing {
-public:
-    MIRingCHDisconnect() {}
-    virtual const char* GetLabel(void* user);
-    virtual int IsEnabled(void* user);
-    virtual int Run(void* user, Menu* menu) const;
-};
-class MIRingCHConnect : public MenuItemRing {
-public:
-    MIRingCHConnect() {}
-    virtual const char* GetLabel(void* user);
-    virtual int IsEnabled(void* user);
-    virtual int Run(void* user, Menu* menu) const;
 };
 
 #endif

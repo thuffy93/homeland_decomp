@@ -2,9 +2,8 @@
 // (OpenBackpack, PutOnItem, ...) describe what the function does and are
 // not original.
 // NONMATCHING: all 197 functions written (.text 92%); about 173 match.
-// The .data and .bss layout is partly modeled: the item ring classes'
-// methods sit in the next split (CNetPlayer.cpp), and the shared menu
-// item vtables differ. The ring menu constructor calls are the furthest
+// The .data and .bss layout is partly modeled: the shared menu item
+// vtables differ. The ring menu constructor calls are the furthest
 // off (the arguments' temporaries are scheduled differently).
 // Dead ends (2026-12-16):
 // - TmiSpiral::GetColor: the original copies the returned colour as one word;
@@ -1387,7 +1386,116 @@ static CControllablePlayer::BmiRingAttack sRingAttack;
 static CControllablePlayer::BmiRingDefense sRingDefense;
 static CControllablePlayer::BmiRingEscape sRingEscape;
 
-// The hand ring items (MIRingSingleCS.cpp).
+// A ring command sent to the host (message 0x15C), with its label (online only).
+class MIRingSingleCS : public MenuItemRing {
+public:
+    MIRingSingleCS(int command, const char* label) : mCommand(command), mLabel(label) {}
+    virtual const char* GetLabel(void* user) {
+        return mLabel;
+    }
+    virtual int Run(void* user, Menu* menu) const {
+        s8 command = mCommand;
+        u16 id = ((CCreature*)user)->mId;
+        if (NetMsgBegin(0x15C)) {
+            NetMsgWriteU16(id);
+            NetMsgWriteS8(command);
+            NetMsgEnd();
+        }
+        return 3;
+    }
+
+    /* 0x8 */ int mCommand;
+    /* 0xC */ const char* mLabel;
+};
+
+extern const char* const lbl_3_rodata_26E8C; // "connect hands" (placeholder)
+extern const char* const lbl_3_rodata_26E90; // "let go" (placeholder)
+extern const char* const lbl_3_rodata_26E94; // "take the lead" (placeholder)
+
+// Hands: turn (taking the lead), disconnect and connect.
+class MIRingCHTurn : public MenuItemRing {
+public:
+    MIRingCHTurn() {}
+    virtual const char* GetLabel(void* user) {
+        return lbl_3_rodata_26E94;
+    }
+    // While holding hands (and not leading).
+    virtual int IsEnabled(void* user) {
+        int enabled = 0;
+        CControllablePlayer* p = (CControllablePlayer*)user;
+        if (!p->CanGuard() && !p->V74() && p->V78()) {
+            enabled = 1;
+        }
+        return enabled;
+    }
+    virtual int Run(void* user, Menu* menu) const {
+        u16 id = ((CCreature*)user)->mId;
+        if (NetMsgBegin(0x151)) {
+            NetMsgWriteU16(id);
+            NetMsgEnd();
+        }
+        return 3;
+    }
+};
+
+class MIRingCHDisconnect : public MenuItemRing {
+public:
+    MIRingCHDisconnect() {}
+    virtual const char* GetLabel(void* user) {
+        return lbl_3_rodata_26E90;
+    }
+    virtual int IsEnabled(void* user) {
+        int enabled = 0;
+        CControllablePlayer* p = (CControllablePlayer*)user;
+        if (p->V74() || p->V78()) {
+            enabled = 1;
+        }
+        return enabled;
+    }
+    virtual int Run(void* user, Menu* menu) const {
+        u16 id = ((CCreature*)user)->mId;
+        if (NetMsgBegin(0x150)) {
+            NetMsgWriteU16(id);
+            NetMsgEnd();
+        }
+        return 3;
+    }
+};
+
+class MIRingCHConnect : public MenuItemRing {
+public:
+    MIRingCHConnect() {}
+    virtual const char* GetLabel(void* user) {
+        return lbl_3_rodata_26E8C;
+    }
+    virtual int IsEnabled(void* user) {
+        int enabled = 0;
+        CControllablePlayer* p = (CControllablePlayer*)user;
+        if (!p->CanGuard() && !p->V74()) {
+            enabled = 1;
+        }
+        return enabled;
+    }
+    // Asks the creature pointed at to hold hands, and waits for the host.
+    virtual int Run(void* user, Menu* menu) const {
+        u16 id;
+        CControllablePlayer* p = (CControllablePlayer*)user;
+        u16 target = 0xFFFF;
+        CCreature* t = p->GetData()->mHud.Target();
+        if (t) {
+            target = t->mId;
+        }
+        id = p->mId;
+        if (NetMsgBegin(0x14F)) {
+            NetMsgWriteU16(id);
+            NetMsgWriteU16(target);
+            NetMsgEnd();
+        }
+        ChangeState(p, new (p) StateCCPWaitMessage);
+        return 3;
+    }
+};
+
 static MIRingCHConnect sConnect;
 static MIRingCHDisconnect sDisconnect;
 static MIRingCHTurn sTurn;
