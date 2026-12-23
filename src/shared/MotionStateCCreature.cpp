@@ -1,20 +1,17 @@
 // The base of a creature's motion states: their allocator (two buffers in
 // the creature's motion machine, used in turn) and the host's motion
 // messages' factory. Placeholder names.
-// NONMATCHING: fn_3_3DAB8 (fn_2_58DA8 in alone) at 97.8%. What is left:
-// - the YMove and DamagedZapWidely arguments are loaded in message-offset
-//   order in the original. Constructors taking (f32, s16, f32, f32, u8, int)
-//   and (int, int, int, f32, f32, s16) -- the message order, and the order
-//   the ZapWidely constructor stores them -- give 99.7%, keep both
-//   constructors exact and make CCreature PsOn_01E9 exact; that needs the
-//   two symbols renamed (__ct__18MotionStateCCYMoveFfsffUci,
-//   __ct__29MotionStateCCDamagedZapWidelyFiiiffs), so it is left as a proposal.
+// NONMATCHING: fn_3_3DAB8 (fn_2_58DA8 in alone) at 99.7%. What is left:
 // - Dodged's and ParamChanged's results get r27/r26 where the original has
 //   r30 (ParamChanged's four saved arguments then r26-r29, not r27-r30).
 //   Tried without effect or worse: member-initialiser lists, the
 //   constructors out of the class, value/reference parameters, int reaction,
 //   char* format, the arguments as named locals (either order), a typed
-//   message struct, other optimizer/scheduling pragmas (level 3 is best).
+//   message struct, other optimizer/scheduling pragmas, the result in a
+//   local of the base or the derived type, a Set() inline in the constructor,
+//   a factory inline for these two or for the two Ph ones (worse), a common
+//   base for the Ph ones. So these two "this" pointers are coloured before
+//   their arguments, where PhAddExpMoney's and PhRevealForce's are not.
 #ifdef MODULE_ALONE
 #include "alone/MotionStateCCreature.h"
 #endif
@@ -174,8 +171,6 @@ struct JumpParams {
 // A motion state the host started on the creature, from its message.
 // The message comes as a plain (non-const) pointer: read through a const one,
 // the argument loads are scheduled differently (90.3% -> 97.8%).
-#pragma push
-#pragma optimization_level 3
 extern "C" MotionStateCCreature* fn_3_3DAB8(CCreature* c, int kind, void* params) {
     switch (kind) {
     case 1:
@@ -232,7 +227,6 @@ extern "C" MotionStateCCreature* fn_3_3DAB8(CCreature* c, int kind, void* params
         }
     }
 }
-#pragma pop
 
 void MotionStateCCreature::ShowMessage(CCreature* owner) {
     while (true) {

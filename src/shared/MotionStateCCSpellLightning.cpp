@@ -5,7 +5,9 @@
 // NONMATCHING: Enter (99.7%): a temporary and v swap stack slots, and the original
 // passes GetFrame's s16 to PlaySoundAt without an extsh, so it takes an s16 delay
 // there (99.95 with that; ours, in unk_08381C.cpp, takes an int). v in an inline
-// helper, returned by value or not, does not move it.
+// helper, returned by value or not, does not move it. The s16 delay lowers unk_05A9F0's
+// MotionEffectSound (100 to 93.5), which loads the delay last: also with the sound by
+// reference, a named position, casts, or a u8 volume.
 #include "game/StateCC.h"
 #include "game/Effect.h"
 

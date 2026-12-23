@@ -1,7 +1,12 @@
 // The devil's curse spell (alone and client): a cursed shot to the target,
 // which is hit after a delay that grows with distance.
 // NONMATCHING: Enter (97.8%): the delay argument is narrowed after the other
-// arguments are set up in the original.
+// arguments are set up in the original. That is what an s16 passed to an unsigned
+// parameter gives: with EffectCCrShot's constructor taking "u32 frames" (Effect.h;
+// MotionStateCCTechShot passes it a u32 field) and
+//     s16 delay = AtLeast(CreatureDistance(owner, target), 1);
+// (an inline maximum of two s16s, "a > b ? a : b") Enter is exact. With an int
+// parameter no form of the delay (s16 or int, ternary, if or inline) gets there.
 #include "game/StateCC.h"
 #include "game/Effect.h"
 

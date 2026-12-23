@@ -2,8 +2,11 @@
 // accelerating over the first 80% of the way and easing out, stretched
 // along its direction and hidden mid-dash; the camera is dragged along
 // for the local player.
-// NONMATCHING: Update (95.7%): float register choices in the speed curve and
-// the model stretch, and the camera fallback height is kept in f31.
+// NONMATCHING: Update (99.8%): focus.y (the ground plus 2.5) and focus.z swap f4
+// and f5 while the camera is moved. No change or worse: focus.y through a named
+// local, += or an inline; the sum with the offset written by hand, as its own
+// local or in either order; operator+ and - with a named result or by-value
+// parameters; rsearch.py (2500 tries).
 #include "game/StateCC.h"
 #include "game/StateCCP.h"
 #include "game/Camera.h"
@@ -80,6 +83,19 @@ void MotionStateCCPlasmaDash::Enter(CCreature* owner) {
     }
 }
 
+// The ground's height under a point.
+static inline f32 GroundAt(const Vec3& at, f32 fallback) {
+    Vec3 ground = at;
+    return gCamera.GetField()->GroundY(&ground, fallback);
+}
+
+// Moves the camera to a new target, keeping the eye's offset from it.
+static inline void MoveView(CameraState* view, const Vec3& target) {
+    Vec3 eye = target + (view->mFocus - view->mTarget);
+    view->mTarget = target;
+    view->mFocus = eye;
+}
+
 void MotionStateCCPlasmaDash::Update(CCreature* owner) {
     if (owner->mMover.mActive) {
         owner->ToIdleMotion();
@@ -104,8 +120,11 @@ void MotionStateCCPlasmaDash::Update(CCreature* owner) {
     owner->mPos.x = pos.x;
     owner->mPos.y = pos.y;
     f32 stretch = t <= 0.5f ? moved : dist * (1.0f - t);
-    const CreatureModelInfo& info = gModelInfo[owner->unk2];
-    owner->mModel->SetScale3(1.0f, 1.0f, (stretch + info.mLength * info.mScale) / (info.mLength * info.mScale));
+    const CreatureModelInfo* info = gModelInfo;
+    info += owner->unk2;
+    f32 length = info->mLength * info->mScale;
+    stretch += length;
+    owner->mModel->SetScale3(1.0f, 1.0f, stretch / length);
     if (owner->mType == 0x4011) {
         Camera* camera = &gCamera;
         Vec3 focus;
@@ -119,12 +138,8 @@ void MotionStateCCPlasmaDash::Update(CCreature* owner) {
             Vec2ToXZ(&to, &mTo);
             focus = to;
         }
-        f32 fallback = camera->mFollow.mFollowPos.y;
-        Vec3 ground = focus;
-        focus.y = 2.5f + gCamera.GetField()->GroundY(&ground, fallback);
-        Vec3 offset = camera->mFollow.mCur.mFocus - camera->mFollow.mCur.mTarget;
-        camera->mFollow.mCur.mTarget = focus;
-        camera->mFollow.mCur.mFocus = focus + offset;
+        focus.y = 2.5f + GroundAt(focus, camera->mFollow.mFollowPos.y);
+        MoveView(&camera->mFollow.mCur, focus);
     }
     if (0.0f == t || 1.0f == t) {
         owner->mModel->SetVisible(1);
