@@ -1,37 +1,25 @@
 // CMyPlayer: the local player (client). Placeholder names: the plain ones
 // (OpenBackpack, PutOnItem, ...) describe what the function does and are
 // not original.
-// NONMATCHING: all 197 functions written (.text 92%); about 173 match.
-// The .data and .bss layout is partly modeled: the shared menu item
-// vtables differ. The ring menu constructor calls are the furthest
-// off (the arguments' temporaries are scheduled differently).
-// Dead ends (2026-12-16):
-// - TmiSpiral::GetColor: the original copies the returned colour as one word;
-//   ours copies bytes. A word-copy copy constructor on Color (common.h) takes
-//   it to 99.6 but costs 19 functions elsewhere and client.rel's SHA-1.
-// - TmiSpiral::GetLabel: the lwz is scheduled before the stw; inline, const
-//   and local forms make no change.
-// - IsActing: the original keeps 0xE2 in r0 and runs GetTechnique's range
-//   check unfolded. Only a const int& parameter reproduces it, and that adds a
-//   rodata constant.
-// - CMyPlayer::CMyPlayer: an extra extsh on the s16 passed as int, and the
-//   sUnkRelPrefixData+0x24 address is not folded into the lbz.
-// - PsOn_0228: ItemListFree's result is narrowed to u8 before the call
-//   (clrlwi in the argument registers); an inline u8 helper does not help.
-// - UpdateLevelUpWindow (alone): from/to registers swap; declaration orders tried.
-// Dead ends (2026-12-20):
-// - PointedPlace (UseItemOnPointed, SendTypedLine): the original keeps the HUD place in
-//   a temporary and copies it (mr) before the 0xFFFF test; a ternary, an early
-//   return, a HudPlace inline, a second local and pragmas all fold the copy.
-// - ImbibeItem, OnDuplicateAnswer: id/target/item registers rotate; declaration
-//   orders, const, chained assignment, a shared send inline and pragmas tried.
-// - MIRingAme::Run, TmiSpiral::GetLabel: the original schedules a load ahead
-//   of a prologue store; local, order and optimization-level forms don't.
-// - WarpPlayer: the facing is copied as a word (lwz/stw), like GetColor.
-// - StateCCPEvent (PsOn_0240): the flag's two registers swap; member reads,
-//   a bool parameter and call-site locals are worse.
+// NONMATCHING: all 197 functions written, all but five exact (alone six).
+// .rodata matches. The .data layout is partly modeled: the shared menu item
+// vtables differ.
+// Open:
+// - OnHPZero: registers only. The table's address must be coloured first (r31);
+//   ours gets r26. IsActing's loop is the same and is right only because its
+//   technique block takes the address of two locals, which adds a neighbour.
+//   Declaration orders, a table pointer, named or unnamed pad, item and mask,
+//   and opt_propagation off tried in every combination (98.9 at best).
+// Exact only with a shared-header change (measured 2026-12-23, not applied):
+// - TmiSpiral::GetLabel: GetLabel const in the menu item classes.
+// - CMyPlayer::CMyPlayer: byte 0x24 of sUnkRelPrefixData is a variable of its
+//   own (prefix_rel.pch++).
+// - TmiSpiral::GetColor: the original copies the returned colour as one word; a
+//   word-copy copy constructor on Color (common.h) costs functions elsewhere.
+// - UpdateLevelUpWindow (alone): Menu's operator new is out of line.
 #ifdef MODULE_ALONE
 #include "alone/CMyPlayer_2.h"
+#define IsTechniqueFlagged IsPowerAttack // (alone's name, as in CAbio.cpp)
 #endif
 // The head of the file's constants (see HostRodata.h): the header blocks and
 // a size table this file never reads (the modules differ in a few words).
@@ -185,6 +173,7 @@ static const u32 sSizeTable[510] = {
 #include "game/main/mpsStream.h"
 #include "game/MenuBackpack.h"
 #include "game/MenuTechnique.h"
+#include "game/Angle.h"
 extern "C" {
 char* strcpy(char* dst, const char* src);
 char* strncpy(char* dst, const char* src, u32 n);
@@ -723,7 +712,7 @@ extern "C" void WarpPlayer(CMyPlayer* p, u16 target, int unused, bool wait, f32 
         ChangeState(p, new (p) StateCCPWaitMessage);
         p->SetControl(0, 0, 0, 0);
     }
-    f32 facing = p->mFacing;
+    Angle facing = *(const Angle*)&p->mFacing;
     Vec2 pos = p->mPos;
     u16 id = p->mId;
     if (NetMsgBegin(0x116)) {
@@ -732,7 +721,7 @@ extern "C" void WarpPlayer(CMyPlayer* p, u16 target, int unused, bool wait, f32 
         NetMsgWriteFloat(angle);
         NetMsgWriteS8(wait);
         NetMsgWriteVec2(&pos);
-        NetMsgWriteFloatPtr(&facing);
+        NetMsgWriteFloatPtr(&facing.value);
         NetMsgEnd();
     }
 }
@@ -804,18 +793,18 @@ extern "C" void PsOn_024D(CMyPlayer* p, const CameraMoveMsg* msg) {
     f->MoveTo(&to, msg->mFrames, msg->mA);
 }
 
+#pragma push
+#pragma opt_propagation off
 extern "C" void PsOn_024E(CMyPlayer* p, const CameraFollowMsg* msg) {
     CameraFollow* f = Follow();
     CCreature* c = FindCreature(msg->mTarget);
     f32 z = c->mPos.y;
     f32 height = f->mHeight;
     Vec3 root = c->mModel->Position();
-    Vec3 focus;
-    focus.x = c->mPos.x;
-    focus.y = root.y + height;
-    focus.z = z;
+    Vec3 focus(c->mPos.x, root.y + height, z);
     f->Follow(FindCreature(msg->mTarget), &focus, msg->mFrames, msg->mA);
 }
+#pragma pop
 
 extern "C" void PsOn_024F(CMyPlayer* p, const CameraValueMsg* msg) {
     Follow()->SetDistance(msg->mValue, msg->mFrames, msg->mA);
@@ -890,11 +879,6 @@ static inline CEquipment* ToEquipment(Item* item) {
     return (CEquipment*)item;
 }
 
-// An item's kind id, read through a const accessor.
-static inline u16 ItemIdOf(const Item* item) {
-    return item->mId;
-}
-
 // The equipment slot an item goes in.
 static inline int EquipSlot(CEquipment* e) {
     return ItemSubtype(e->mId);
@@ -925,19 +909,20 @@ extern "C" void TakeOffItem(CMyPlayer* p, Item* item, s16 frames) {
 }
 
 // Toggles an item; returns the item taken off, if any.
-extern "C" Item* ToggleEquip(CMyPlayer* p, CEquipment* item) {
+extern "C" Item* ToggleEquip(CMyPlayer* p, Item* item) {
     Item* off = 0;
-    int slot = ItemSubtype(ItemIdOf(item));
-    if (item->mState & 1) {
-        item->Equip(p, 0);
-        off = item;
+    CEquipment* e = (CEquipment*)item;
+    int slot = ItemSubtype(e->mId);
+    if (e->mState & 1) {
+        e->Equip(p, 0);
+        off = e;
     } else {
         CEquipment* cur = (CEquipment*)p->GetEquipped(slot);
         if (cur) {
             cur->Equip(p, 0);
             off = cur;
         }
-        item->Equip(p, 1);
+        e->Equip(p, 1);
     }
     return off;
 }
@@ -990,19 +975,14 @@ extern "C" u8 CanUseTechniqueItem(CMyPlayer* p, CItem* item) {
     return 1;
 }
 
-// The place the HUD points at, or the field area the player stands in.
-static inline u16 PointedPlace(CMyPlayer* p) {
+// The place the HUD points at (0xFFFF: none). The callers then take the field
+// area the player stands in.
+static inline u16 HudPlace(CMyPlayer* p) {
     PlayerData* d = p->GetData();
-    u16 place;
     if (d->mHud.mTarget.mMode == 2) {
-        place = d->mHud.mTarget.mPlace;
-    } else {
-        place = 0xFFFF;
+        return d->mHud.mTarget.mPlace;
     }
-    if (place == 0xFFFF) {
-        place = fn_3_16AB0(p->GetCamera()->GetField(), &p->mPos);
-    }
-    return place;
+    return 0xFFFF;
 }
 
 void CMyPlayer::UseItemTechnique(CControllablePlayer* owner, CItem* item, int a, int choice) {
@@ -1041,9 +1021,14 @@ extern "C" void UseItemOnPointed(CMyPlayer* p, CItem* item) {
                 NetMsgEnd();
             }
         } else {
-            u16 place = PointedPlace(p);
-            u16 itemId = item->mNetId;
-            u16 id = p->mId;
+            u16 itemId;
+            u16 id;
+            u16 place = HudPlace(p);
+            if (place == 0xFFFF) {
+                place = fn_3_16AB0(p->GetCamera()->GetField(), &p->mPos);
+            }
+            itemId = item->mNetId;
+            id = p->mId;
             if (NetMsgBegin(0x14A)) {
                 NetMsgWriteU16(id);
                 NetMsgWriteU16(itemId);
@@ -1141,9 +1126,13 @@ extern "C" void SendTypedLine(CMyPlayer* p) {
                 NetMsgEnd();
             }
         } else {
-            u16 place = PointedPlace(p);
             u16 me;
-            int len = strlen(line.mText) + 1;
+            int len;
+            u16 place = HudPlace(p);
+            if (place == 0xFFFF) {
+                place = fn_3_16AB0(p->GetCamera()->GetField(), &p->mPos);
+            }
+            len = strlen(line.mText) + 1;
             me = p->mId;
             if (NetMsgBegin(0x118)) {
                 NetMsgWriteU16(me);
@@ -1742,10 +1731,10 @@ extern "C" Menu* fn_3_2E2E4(CMyPlayer* p) {
 #ifdef MODULE_ALONE
 #define SHORTCUT_COUNT 6
 extern "C" u8 gModeUpdateType; // (main.dol)
-#define SHORTCUT_LAST_OK !gModeUpdateType &&
+#define SHORTCUT_LAST_OK() (!gModeUpdateType)
 #else
 #define SHORTCUT_COUNT 7
-#define SHORTCUT_LAST_OK
+#define SHORTCUT_LAST_OK() 1
 #endif
 static MenuItemRing* sShortcuts[SHORTCUT_COUNT] = {
     (MenuItemRing*)&gMenuPartB, (MenuItemRing*)&gMenuPartD, (MenuItemRing*)&gMenuPartF,
@@ -1774,7 +1763,11 @@ static inline u8 PadButton12Held(PlayerPad* pad) {
 }
 
 static inline int TechniqueClassOf(int id) {
-    int cls = GetTechnique(id).mClass;
+    if (id < 1 || id >= 0xFB) {
+        while (true) {
+        }
+    }
+    int cls = gTechniqueInfo[id].mClass;
     if (cls >= 0x1F) {
         while (true) {
         }
@@ -1783,6 +1776,8 @@ static inline int TechniqueClassOf(int id) {
 }
 
 // Runs a shortcut whose button is pressed.
+#pragma push
+#pragma opt_propagation off // (the original checks the range of a technique ID held in a variable)
 u8 CMyPlayer::IsActing() {
     for (u32 i = 0; i < SHORTCUT_COUNT; i++) {
         MenuItemRing* item = sShortcuts[i];
@@ -1795,24 +1790,30 @@ u8 CMyPlayer::IsActing() {
             return 1;
         }
     }
-    if (PadButton10Held(PadOf(this)) && TechsOf(this)->IndexOf(0xE2) >= 0 &&
+    PlayerPad* techPad = &mPad;
+    if (PadButton10Held(techPad) && TechsOf(this)->IndexOf(0xE2) >= 0 &&
         ((CTechniqueUser*)this)->CanUseTechnique(0xE2)) {
         CancelInput();
         SetControl(0, 0, 0, 0);
-        int cls = TechniqueClassOf(0xE2);
+        int tech = 0xE2;
+        int cls = TechniqueClassOf(tech);
         f32 facing = mFacing;
         CCreature* target = UnpickedClassTarget(&cls, this);
         UseTechnique(0xE2, &cls, target, *(int*)&facing);
         return 1;
     }
-    if (SHORTCUT_LAST_OK PadButton12Held(PadOf(this)) && fn_3_69F90()) {
-        CancelInput();
-        SetControl(0, 0, 0, 0);
-        fn_80029D18(20);
-        return 1;
+    if (SHORTCUT_LAST_OK()) {
+        PlayerPad* gamePad = &mPad;
+        if (PadButton12Held(gamePad) && fn_3_69F90()) {
+            CancelInput();
+            SetControl(0, 0, 0, 0);
+            fn_80029D18(20);
+            return 1;
+        }
     }
     return 0;
 }
+#pragma pop
 
 // The picked item's ring menu (MenuRingPC.cpp).
 class MenuRingPC : public MenuRing {
@@ -1896,13 +1897,13 @@ struct MenuCallbacks {
 
 extern "C" {
 void PlaceRingCaption(void* frame);                 // (main.dol)
-const char* CantActText();                      // why it can't (CCreature.cpp)
+const char* CantActText(int reason);            // why it can't (CCreature.cpp)
 extern s8 lbl_3_data_1B0F0;                    // (placeholder)
 u8 fn_3_84C70(const int* cls);                 // whether the class needs a target menu
 void fn_3_6B458(void* menu, CControllablePlayer* player, void* stack, const void* callback, const int* a,
                 CControllablePlayer* user);
 int OnThrowAwayAnswer(CMyPlayer* p, int choice, MenuRingYesNo* menu);
-int OnUseAnswer(CMyPlayer* p, int choice, MenuRingYesNo* menu);
+int OnUseAnswer(void* user, int choice, MenuRingYesNo* menu);
 int OnItemTargetChosen(CMyPlayer* p, Menu* menu, CCreature* target);
 int fn_3_2F2B8();
 int GivePicked(MenuMoney* menu, CMyPlayer* p);
@@ -1941,43 +1942,45 @@ extern "C" int OnItemMenuChoice(CMyPlayer* p, Menu* menu, CItem* item, const int
             return 0;
         }
         if (id == 0x8E) {
-            if (!lbl_3_data_1B0F0) {
-                MenuRingYesNo* m = new MenuRingYesNo(sYesNoCenter, p, MenuStackOf(menu), (MenuRingYesNoCallback)OnUseAnswer, 1,
+            int reason = lbl_3_data_1B0F0;
+            if (reason == 0) {
+                MenuRingYesNo* m = new MenuRingYesNo(sYesNoCenter, p, MenuStackOf(menu), OnUseAnswer, 1,
                                                      0, MenuPoint(0, 0), lbl_3_rodata_26BC8);
                 PlaceRingCaption(m->mFrame);
                 return 0;
             }
-            const char* text = CantActText();
+            const char* text = CantActText(reason);
             FloatText* ft = &p->mFloatText;
             ft->ShowColored(text, gFloatTextColor);
             return 0;
         }
         if (id == 0x8F) {
-            if (lbl_3_data_1B0F0 == 1) {
-                MenuRingYesNo* m = new MenuRingYesNo(sYesNoCenter, p, MenuStackOf(menu), (MenuRingYesNoCallback)OnUseAnswer, 1,
+            int reason = lbl_3_data_1B0F0;
+            if (reason == 1) {
+                MenuRingYesNo* m = new MenuRingYesNo(sYesNoCenter, p, MenuStackOf(menu), OnUseAnswer, 1,
                                                      0, MenuPoint(0, 0), lbl_3_rodata_26BC4);
                 PlaceRingCaption(m->mFrame);
                 return 0;
             }
-            const char* text = CantActText();
+            const char* text = CantActText(reason);
             FloatText* ft = &p->mFloatText;
             ft->ShowColored(text, gFloatTextColor);
             return 0;
         }
         if (id == 0x90) {
-            MenuRingYesNo* m = new MenuRingYesNo(sYesNoCenter, p, MenuStackOf(menu), (MenuRingYesNoCallback)OnUseAnswer, 1,
+            MenuRingYesNo* m = new MenuRingYesNo(sYesNoCenter, p, MenuStackOf(menu), OnUseAnswer, 1,
                                                  0, MenuPoint(0, 0), lbl_3_rodata_26BCC);
             PlaceRingCaption(m->mFrame);
             return 0;
         }
         if (id == 0x33) {
-            MenuRingYesNo* m = new MenuRingYesNo(sYesNoCenter, p, MenuStackOf(menu), (MenuRingYesNoCallback)OnUseAnswer, 1,
+            MenuRingYesNo* m = new MenuRingYesNo(sYesNoCenter, p, MenuStackOf(menu), OnUseAnswer, 1,
                                                  0, MenuPoint(0, 0), lbl_3_rodata_26C64);
             PlaceRingCaption(m->mFrame);
             return 0;
         }
         if (id == 0x55) {
-            MenuRingYesNo* m = new MenuRingYesNo(sYesNoCenter, p, MenuStackOf(menu), (MenuRingYesNoCallback)OnUseAnswer, 1,
+            MenuRingYesNo* m = new MenuRingYesNo(sYesNoCenter, p, MenuStackOf(menu), OnUseAnswer, 1,
                                                  0, MenuPoint(0, 0), lbl_3_rodata_26C6C);
             PlaceRingCaption(m->mFrame);
             return 0;
@@ -2097,27 +2100,25 @@ static inline MenuPoint PlaceCentred(const char* text) {
     return MenuText::Place(center, text, 20);
 }
 
-static inline void ShowText(CMyPlayer* p, const char* text) {
-    MenuPoint pos = PlaceCentred(text);
-    MenuText* m = new MenuText(pos, p, PlayerMenu(p), 0, 0);
-    strcpy(m->mText, text);
-    int h = MenuText::TextHeight(m->mText, m->mFrame->mFontSize);
-    int w = MenuText::TextWidth(m->mText, m->mFrame->mFontSize);
-    ((Frame*)m->mFrame)->SetSize(w, h);
-}
-
-// The answer to "use it?".
-extern "C" int OnUseAnswer(CMyPlayer* p, int choice, MenuRingYesNo* menu) {
+// The answer to "use it?". (As in MenuShopBuyStrategy::OnFull, each notice's centre point is
+// copied once more before the call: the original stores it, copies it and passes the copy.)
+extern "C" int OnUseAnswer(void* user, int choice, MenuRingYesNo* menu) {
     switch (choice) {
     case 0:
     case 2:
         break;
     case 1: {
+        CMyPlayer* p = (CMyPlayer*)user;
         CItem* item = PickedItem(p);
         if (item) {
             if ((int)item->mId == 0x33) {
                 if (p->mExp < 16000) {
-                    ShowText(p, lbl_3_rodata_26C60);
+                    MenuPoint pos = MenuText::Place(MenuPoint(MenuPoint(320, 240)), lbl_3_rodata_26C60, 20);
+                    MenuText* m = new MenuText(pos, p, PlayerMenu(p), 0, 0);
+                    strcpy(m->mText, lbl_3_rodata_26C60);
+                    int h = MenuText::TextHeight(m->mText, m->mFrame->mFontSize);
+                    int w = MenuText::TextWidth(m->mText, m->mFrame->mFontSize);
+                    ((Frame*)m->mFrame)->SetSize(w, h);
                     return 1;
                 }
                 if (p->V68(0x68)) {
@@ -2127,7 +2128,12 @@ extern "C" int OnUseAnswer(CMyPlayer* p, int choice, MenuRingYesNo* menu) {
                 }
             } else {
                 if ((int)item->mId == 0x55 && p->mExp < 16000) {
-                    ShowText(p, lbl_3_rodata_26C68);
+                    MenuPoint pos = MenuText::Place(MenuPoint(MenuPoint(320, 240)), lbl_3_rodata_26C68, 20);
+                    MenuText* m = new MenuText(pos, p, PlayerMenu(p), 0, 0);
+                    strcpy(m->mText, lbl_3_rodata_26C68);
+                    int h = MenuText::TextHeight(m->mText, m->mFrame->mFontSize);
+                    int w = MenuText::TextWidth(m->mText, m->mFrame->mFontSize);
+                    ((Frame*)m->mFrame)->SetSize(w, h);
                     return 1;
                 }
                 int cls = ItemTechniqueClass(item->mId);
@@ -2182,6 +2188,8 @@ public:
 
 // Gives the picked item (or an amount of money) to the creature pointed at.
 extern "C" int GivePicked(MenuMoney* menu, CMyPlayer* p) {
+    u16 itemId;
+    u16 id;
     int amount = 0;
     if (menu) {
         amount = menu->mStrategy.mInput.mValue;
@@ -2195,8 +2203,8 @@ extern "C" int GivePicked(MenuMoney* menu, CMyPlayer* p) {
     }
     CCreature* t = p->GetData()->mHud.Target();
     u16 targetId = t ? t->mId : (u16)0xFFFF;
-    u16 itemId = item->mNetId;
-    u16 id = p->mId;
+    itemId = item->mNetId;
+    id = p->mId;
     if (NetMsgBegin(0x10E)) {
         NetMsgWriteU16(id);
         NetMsgWriteU16(itemId);
@@ -2210,6 +2218,8 @@ extern "C" int GivePicked(MenuMoney* menu, CMyPlayer* p) {
 
 // Puts the picked item (or an amount of money) into the creature pointed at.
 extern "C" int PutPickedInto(MenuMoney* menu, CMyPlayer* p) {
+    u16 itemId;
+    u16 id;
     int amount = 0;
     if (menu) {
         amount = menu->mStrategy.mInput.mValue;
@@ -2227,8 +2237,8 @@ extern "C" int PutPickedInto(MenuMoney* menu, CMyPlayer* p) {
     if (node == 0xFFFF || targetId == 0xFFFF) {
         return 1;
     }
-    u16 itemId = item->mNetId;
-    u16 id = p->mId;
+    itemId = item->mNetId;
+    id = p->mId;
     if (NetMsgBegin(0x10F)) {
         NetMsgWriteU16(id);
         NetMsgWriteU16(itemId);
@@ -2332,25 +2342,32 @@ extern "C" void OpenImbibeBackpack(CMyPlayer* p) {
     new MenuBackpackFeatImbibeItem(MenuPoint(20, 0x56), (BackpackOwner*)p, PlayerMenu(p), &grid);
 }
 
+static inline void SendItemFeat(u16 id, u8 feat, u32 item, u16 target) {
+    if (NetMsgBegin(0x14B)) {
+        NetMsgWriteU16(id);
+        NetMsgWriteU8(feat);
+        NetMsgWriteU16(1);
+        NetMsgWriteU16(target);
+        NetMsgWriteU32(item);
+        NetMsgEnd();
+    }
+}
+
+// Uses the imbibe (0x26) or duplicate (0x27) feat on an item, aimed at
+// oneself, then waits for the host.
+static inline int UseItemFeat(CMyPlayer* p, u8 feat, u32 item) {
+    SendItemFeat(p->GetId(), feat, item, p->GetId());
+    ChangeState(p, new (p) StateCCPWaitMessage);
+    return 3;
+}
+
 // Sends the imbibe feat on an item.
 int ImbibeItem(BackpackOwner* owner, Item* item) {
     if (!item) {
         while (true) {
         }
     }
-    const u16 id = owner->mId;
-    u16 target = id;
-    u32 itemId = item->mNetId;
-    if (NetMsgBegin(0x14B)) {
-        NetMsgWriteU16(id);
-        NetMsgWriteU8(0x26);
-        NetMsgWriteU16(1);
-        NetMsgWriteU16(target);
-        NetMsgWriteU32(itemId);
-        NetMsgEnd();
-    }
-    ChangeState((CControllablePlayer*)owner, new ((CControllablePlayer*)owner) StateCCPWaitMessage);
-    return 3;
+    return UseItemFeat((CMyPlayer*)owner, 0x26, item->mNetId);
 }
 
 // Opens the backpack to duplicate an item (the duplicate feat).
@@ -2383,20 +2400,7 @@ int DuplicateItem(BackpackOwner* owner, Item* item, Menu* menu) {
 // The answer to "duplicate it?".
 extern "C" int OnDuplicateAnswer(void* user, int choice) {
     if (choice == 1) {
-        CMyPlayer* p = (CMyPlayer*)gLocalPlayer;
-        const u16 id = p->mId;
-        u32 item = p->mDuplicated;
-        u16 target = id;
-        if (NetMsgBegin(0x14B)) {
-            NetMsgWriteU16(id);
-            NetMsgWriteU8(0x27);
-            NetMsgWriteU16(1);
-            NetMsgWriteU16(target);
-            NetMsgWriteU32(item);
-            NetMsgEnd();
-        }
-        ChangeState(p, new (p) StateCCPWaitMessage);
-        return 3;
+        return UseItemFeat((CMyPlayer*)gLocalPlayer, 0x27, ((CMyPlayer*)gLocalPlayer)->mDuplicated);
     }
     return 1;
 }
@@ -2563,10 +2567,12 @@ static MenuItemRing* sHPZeroShortcuts[7] = {
 
 // Runs a shortcut whose button is pressed, with the HP at zero.
 u8 CMyPlayer::OnHPZero() {
+    MenuItemRing* item;
+    PlayerPad* pad = &mPad;
     for (u32 i = 0; i < 7; i++) {
-        MenuItemRing* item = sHPZeroShortcuts[i];
+        item = sHPZeroShortcuts[i];
         u32 mask = item->m0;
-        if (PadButtonsHeld(PadOf(this), mask) && strlen(item->GetLabel(this)) && (u8)item->IsEnabled(this)) {
+        if (PadButtonsHeld(pad, mask) && strlen(item->GetLabel(this)) && (u8)item->IsEnabled(this)) {
             CancelInput();
             SetControl(0, 0, 0, 0);
             fn_80029D18(20);
@@ -2574,11 +2580,14 @@ u8 CMyPlayer::OnHPZero() {
             return 1;
         }
     }
-    if (SHORTCUT_LAST_OK PadButton12Held(PadOf(this)) && fn_3_69F90()) {
-        CancelInput();
-        SetControl(0, 0, 0, 0);
-        fn_80029D18(20);
-        return 1;
+    if (SHORTCUT_LAST_OK()) {
+        PlayerPad* gamePad = &mPad;
+        if (PadButton12Held(gamePad) && fn_3_69F90()) {
+            CancelInput();
+            SetControl(0, 0, 0, 0);
+            fn_80029D18(20);
+            return 1;
+        }
     }
     return 0;
 }
@@ -2640,6 +2649,20 @@ static inline u8 SameColor(const Color& a, const Color& b) {
     return same;
 }
 
+// Aims the camera at a point, unless it is locked (mode 3).
+static inline void AimAt(CameraFollow* f, f32 x, f32 y, f32 z) {
+    if (f->mCur.mMode != 3) {
+        f32* at = LookAt(f);
+        at[0] = x;
+        at[1] = y;
+        at[2] = z;
+    }
+}
+// A colour as the word it is copied as.
+static inline u32 ColorWord(const Color& c) {
+    return *(const u32*)&c;
+}
+
 // The camera and the screen tint (darker while the player is inactive).
 #pragma push
 #pragma optimization_level 2
@@ -2648,27 +2671,17 @@ extern "C" void fn_3_302BC(CMyPlayer* p) {
     CameraFollow* f = &gCamera.mFollow;
     CCreature* followed = f->mFollowed;
     if (followed) {
-        f32 z = followed->mModel->Position().z;
-        AppearanceCCreature* model = followed->mModel;
-        Vec3 to(followed->mModel->Position().x, model->Position().y - p->GroundHeight(), z);
-        if (f->mCur.mMode != 3) {
-            f32* at = LookAt(f);
-            at[0] = to.x;
-            at[1] = to.y;
-            at[2] = to.z;
-        }
+        AppearanceCCreature* model;
+        // (the model is read again for the height, before the ground height)
+        AimAt(f, followed->mModel->Position().x, (model = followed->mModel, model->Position().y - p->GroundHeight()),
+              followed->mModel->Position().z);
     } else if ((u8)f->mCur.mMode != 3 && (u8)f->mCur.mMode != 2) {
-        Vec3 pos = p->GetPosition();
+        const Vec3& pos = p->GetPosition();
         f32 x = pos.x;
         f32 y = pos.y;
         f32 z = pos.z;
-        y -= p->GroundHeight();
-        if (f->mCur.mMode != 3) {
-            f32* at = LookAt(f);
-            at[0] = x;
-            at[1] = y;
-            at[2] = z;
-        }
+        f32 h = y - p->GroundHeight();
+        AimAt(f, x, h, z);
     }
     UpdateBindView(&p->unk72C);
     fn_3_17478(f);
@@ -2683,14 +2696,14 @@ extern "C" void fn_3_302BC(CMyPlayer* p) {
         *(u32*)&cur = *(const u32*)ScreenLayerColor(2);
         if (p->mActive49) {
             Color to;
-            *(u32*)&to = *(const u32*)&Color(0, 0, 0, 0xA0);
+            *(u32*)&to = ColorWord(Color(0, 0, 0, 0xA0));
             if (!SameColor(to, cur)) {
                 lbl_804605AC[2].mGroup = 1;
                 fn_80031090(2, &to, 10);
             }
         } else {
             Color to;
-            *(u32*)&to = *(const u32*)&Color(0, 0, 0, 0);
+            *(u32*)&to = ColorWord(Color(0, 0, 0, 0));
             if (!SameColor(to, cur)) {
                 lbl_804605AC[2].mGroup = 1;
                 fn_80031090(2, &to, 10);
@@ -2939,9 +2952,9 @@ extern "C" void PsOn_0223(CMyPlayer* p, mpsStream* s) {
     s->ReadU32(&length);
     fn_8001878C(s, lines, length);
     static MIRingAme sItems[8];
-    const char* line = lines;
-    u32 widest = 0;
     MIRingAme* item;
+    u32 widest = 0;
+    const char* line = lines;
     for (u32 i = 0; i < 8; i++) {
         u32 n = strlen(line);
         if (widest < n) {
@@ -3043,9 +3056,14 @@ struct ShopMsg {
     /* 0x24 */ int mPrices[16];
 };
 
+// The free slots of the player's backpack.
+static inline int FreeSlots(CMyPlayer* p) {
+    return ItemListFree(&((Backpack*)p->mBag)->mList);
+}
+
 extern "C" void PsOn_0228(CMyPlayer* p, const ShopMsg* msg) {
     Menu* m = new MenuShopBuy((BackpackOwner*)p, (MenuStack*)p->mRemoteMenu, msg->mCount, msg->mIds, msg->mPrices,
-                              (u8)ItemListFree(&((Backpack*)p->mBag)->mList));
+                              FreeSlots(p) & 0xFF);
     if (lbl_804D6DA4) {
         m->SetTimeout(300, 0);
     }
@@ -3124,16 +3142,25 @@ static inline int Digits(int n) {
     if (n == 0) {
         return 1;
     }
-    f32 l = log10((f32)(n < 0 ? -n : n));
+    if (n < 0) {
+        n = -n;
+    }
+    f32 l = log10((f32)n);
     return (int)l + 1;
 }
 
-extern "C" void PsOn_022C(CMyPlayer* p, const NumberMsg* msg) {
+// The digits of the wider bound.
+static inline int MaxDigits(const NumberMsg* msg) {
     int digits = Digits(msg->mMin);
     int maxDigits = Digits(msg->mMax);
     if (digits < maxDigits) {
         digits = maxDigits;
     }
+    return digits;
+}
+
+extern "C" void PsOn_022C(CMyPlayer* p, const NumberMsg* msg) {
+    int digits = MaxDigits(msg);
     sNumber.mDigits = digits;
     sNumber.mMin = msg->mMin;
     sNumber.mMax = msg->mMax;
@@ -3372,7 +3399,7 @@ extern "C" void PsOn_023A(CMyPlayer* p, const MoneyMsg* msg) {
 
 class StateCCPEvent : public ActionStateCCP {
 public:
-    StateCCPEvent(u16 event, u8 skippable) : mEvent(event), mSkippable(skippable), unk7(0), mMessage(10) {
+    StateCCPEvent(u16 event, bool skippable) : mEvent(event), mSkippable(skippable), unk7(0), mMessage(10) {
         if (skippable && !event) {
             while (true) {
             }
@@ -3398,7 +3425,7 @@ struct EventMsg {
 };
 
 extern "C" void PsOn_0240(CMyPlayer* p, const EventMsg* msg) {
-    ChangeState(p, new (p) StateCCPEvent(msg->mEvent, msg->mSkippable != 0));
+    ChangeState(p, new (p) StateCCPEvent(msg->mEvent, msg->mSkippable));
 }
 
 extern "C" void PsOn_0241(CMyPlayer* p) {
@@ -3814,39 +3841,36 @@ int TmiSpiral::Run(void* user, Menu* menu) const {
     return TechniqueMenuChose((CControllablePlayer*)user, menu, m0);
 }
 
-s16 TechniqueCost(CCreature* creature, int technique); // (CAbio.cpp)
+int TechniqueCost(CCreature* creature, int technique); // (CAbio.cpp; s16 there, as in STechnique.cpp)
 u8 IsTechniqueFlagged(int id);                          // (CAbio.cpp)
 extern "C" double pow(double x, double y);
 extern const char* const lbl_3_rodata_A284[]; // the technique names (placeholder)
 
-// The level read as an int (the original narrows it back to a u8).
-static inline int LevelOf(CCreature* c) {
-    return c->mLevel;
-}
-
-// The base of the extra cost: 14 up to level 3.
-static inline int BaseCost(int level) {
+// The power a direct attack costs (as STechniqueDirectAttack.inc's AttackCost).
+static inline int AttackCost(int lvl, int skill) {
+    u8 level = lvl;
+    if (skill == 0) {
+        return 0;
+    }
+    int base;
     switch (level) {
     case 1:
     case 2:
     case 3:
-        return 14;
+        base = 14;
+        break;
+    default:
+        base = (int)(13.5 * (level - 1) - 23.5);
+        break;
     }
-    return (int)(13.5 * (level - 1) - 23.5);
+    f32 r = pow((f32)((skill - 1) / 33.0), 0.26f);
+    int cost = (int)(base * (1.0 + skill / 12.0f) / (3.0 + 37.0 * (1.0 - r)));
+    return cost < 1 ? 1 : cost;
 }
 
 // The extra power a flagged technique costs at the player's level and m20.
 static inline int ExtraCost(CMyPlayer* p) {
-    int n = p->m20;
-    u8 level = LevelOf(p);
-    if (!n) {
-        return 0;
-    }
-    int base = BaseCost(level);
-    f32 t = (n - 1) / 33.0;
-    f32 curve = pow(t, 0.26f);
-    int extra = (int)(base * (1.0 + n / 12.0f) / (37.0 + 3.0 * (1.0 - curve)));
-    return extra < 1 ? 1 : extra;
+    return AttackCost(p->mLevel, p->m20);
 }
 
 extern char sHelp[0x80];
@@ -3854,18 +3878,16 @@ extern char sCost[0x20];
 extern char sExtra[0x24];
 
 // The technique's name and cost (plus the extra cost, when flagged).
-#pragma push
-#pragma opt_common_subs off
 const char* TmiSpiral::GetHelp(void* user) {
     int id = m0;
     CMyPlayer* p = (CMyPlayer*)user;
-    s16 cost = TechniqueCost(gLocalPlayer, id);
+    int cost = TechniqueCost(gLocalPlayer, id);
     if (IsTechniqueFlagged(id) && (s16)ExtraCost(p) > 0 && p->mPower >= (s16)(cost + (s16)ExtraCost(p))) {
-        FormatFullWidthNumber(cost, sCost);
+        FormatFullWidthNumber((s16)cost, sCost);
         FormatFullWidthNumber((s16)ExtraCost(p), sExtra);
         sprintf(sHelp, "%s \x81\x46%s\x81\x7B%s\x83\x70\x83\x45", lbl_3_rodata_A284[id], sCost, sExtra);
     } else {
-        FormatFullWidthNumber(cost, sCost);
+        FormatFullWidthNumber((s16)cost, sCost);
 #ifdef MODULE_ALONE
         sprintf(sHelp, "%s \x81\x46%s Pow", lbl_3_rodata_A284[id], sCost); // the r3 translation's
 #else
@@ -3874,7 +3896,6 @@ const char* TmiSpiral::GetHelp(void* user) {
     }
     return sHelp;
 }
-#pragma pop
 
 char sHelp[0x80];
 char sCost[0x20];
