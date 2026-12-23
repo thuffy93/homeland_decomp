@@ -4,36 +4,22 @@
 // an owned figure plays a short "taken" animation before returning to the
 // game (lbl_804D6DD8 holds the figure picked, 0xFF for none).
 //
-// NONMATCHING: UpdateMarker, Setup, DrawLabels, FigureDrawBackdrop.
+// NONMATCHING: Setup (99.67) only.
+// - One li is scheduled differently where mShown = mOwned.Get(i) is stored.
+//   With EffectModelInstance::mShown declared bool (game/Effect.h), Setup
+//   is exact.
 // - sFigures is const (it stays in .data in the original too): that lets
 //   the shelf position copies load ahead of their stores, as the original
 //   does in Take and Setup.
-// - Setup (99.6): the second "already out" figure index takes r24 where
-//   the original has r25, and one li moves in the owned test. int, u32 and
-//   const for shown/out don't change it.
-// - UpdateMarker: the original reloads mCursor after reading the marker's
-//   position, and range-checks it twice before the tint's mOwned.Get (one
-//   compare, two branches). A file-local IsOwned inline with its own check
-//   gives the double check (98.0 -> 98.8) but has no evidence, so it is
-//   not used. A by-value TFHColor argument for TintSubstanceMaterials is worse.
-// - DrawLabels: the Rect constructor's float-to-int temporaries take y's
-//   slot below x's in the original; reordering the constructor's stores,
-//   b[] initialisation or the x/y locals doesn't move them.
-//   The comment box: the original points at sBoxCenters[1] (base + 8) and
-//   reads y through it and x from the base; ours keeps the array base and
-//   adds 8 and 12. sBoxCenters[1][i] directly, &sBoxCenters[1][0], a Pos2
-//   array (pointer, + 1, copy) and a centred-rect inline for both boxes
-//   (which also reorders the .rodata pool) don't give it.
-// - FigureDrawBackdrop: only the angle and the cosine swap FPRs; declaration
-//   order, casts and operand order don't change it.
-// rsearch (1500 iterations each) found nothing for any of these.
+// - Rect's constructor converts y before x, both ahead of its stores.
 #include "types.h"
 
 static const u32 sGodUnk[8] = {0x6000, 0x6000, 0xC000, 0x4000, 0x10000, 0x4000, 0x14000, 0xC000};
 // The label windows' style.
 static const u32 sWindowStyle[2] = {0xEBEBEBE6, 0x10101010};
 // The name and comment windows' centres.
-static const f32 sBoxCenters[2][2] = {{320.0f, 80.0f}, {320.0f, 400.0f}};
+static const f32 sNameCenter[2] = {320.0f, 80.0f};
+static const f32 sCommentCenter[2] = {320.0f, 400.0f};
 static const char sHelpText[] = "\xBB\x42 Button\xB0: Quit & Return";
 // The camera's target (8-aligned in the original's .rodata).
 static const f32 sCamTarget[3] __attribute__((aligned(8))) = {0.0f, 3.5f, -10.0f};
@@ -165,10 +151,12 @@ struct Rect {
         b[1] = y;
         b[2] = w;
         b[3] = h;
-        mX0 = b[0];
-        mY0 = b[1];
-        mX1 = mX0 + (int)b[2];
-        mY1 = mY0 + (int)b[3];
+        int y0 = (int)b[1];
+        int x0 = (int)b[0];
+        mX0 = x0;
+        mY0 = y0;
+        mX1 = x0 + (int)b[2];
+        mY1 = y0 + (int)b[3];
     }
     int mX0;
     int mY0;
@@ -296,6 +284,16 @@ static inline const char* FigureName(int i) {
     return lbl_2_rodata_420C[i * 3];
 }
 
+// The original checks the index here and again in Get (one compare, two
+// branches).
+static inline bool Owned(const BitArray<15>& owned, u32 i) {
+    if (i >= 15) {
+        while (true) {
+        }
+    }
+    return owned.Get(i);
+}
+
 static inline int FigureModel(int i) {
     CheckFigure(i);
     return i == 14 ? 499 : i + 1;
@@ -402,6 +400,13 @@ static inline f32 SqrtD(double x) {
     return y;
 }
 
+static inline f32 CosF(f32 a) {
+    return (f32)cos(a);
+}
+static inline f32 SinF(f32 a) {
+    return (f32)sin(a);
+}
+
 #define GX_FIFO_S16 (*(volatile s16*)0xCC008000)
 #define GX_FIFO_U32 (*(volatile u32*)0xCC008000)
 
@@ -416,10 +421,9 @@ extern "C" void FigureDrawBackdrop() {
     GX_FIFO_S16 = 900;
     GX_FIFO_U32 = 0xFFFFC8FF;
     for (u32 i = 0; i <= 36; i++) {
-        f32 c = cos(0.17453294f * i);
-        f32 s = sin(0.17453294f * i);
-        s16 x = 320.0f + r * c;
-        s16 y = 240.0f + r * s;
+        f32 a = 0.17453294f * i;
+        s16 x = 320.0f + r * CosF(a);
+        s16 y = 240.0f + r * SinF(a);
         GX_FIFO_S16 = x;
         GX_FIFO_S16 = y;
         GX_FIFO_S16 = 900;
@@ -465,10 +469,7 @@ void CModeGameFigure::DrawLabels() {
     }
     SetScreenProjection();
     Setup2DTexturedWhite();
-    const f32* center = sBoxCenters[1];
-    f32 by = center[1] - 38.0f;
-    f32 bx = center[0] - 268.0f;
-    Rect box(bx, by, 536.0f, 76.0f);
+    Rect box(sCommentCenter[0] - 268.0f, sCommentCenter[1] - 38.0f, 536.0f, 76.0f);
     DrawWindowBackScaled(0, sWindowStyle, 0, &box, 1.0f);
     const char* text = lbl_2_rodata_3AA64[0];
     if (mCursor != 0xFF && fn_80006D30(mCursor)) {
@@ -524,6 +525,14 @@ void CModeGameFigure::Step() {
     }
 }
 
+// The two figures that are away.
+static inline int FigureOnDisplay() {
+    return lbl_804D6DAC;
+}
+static inline int FigureOut() {
+    return lbl_8017C660[0x2E];
+}
+
 void CModeGameFigure::Setup() {
     mShelf = CreateModuleInstance(0x9FC, 0, 0, 5);
     if (!mShelf) {
@@ -561,7 +570,7 @@ void CModeGameFigure::Setup() {
         mAnims[i]->mAnim->mLoop = true;
     }
     mTaken = NULL;
-    const int shown = lbl_804D6DAC;
+    int shown = FigureOnDisplay();
     if (shown != 0xFF && fn_80006D30(shown)) {
         mGone[0] = CreateModuleInstance(0x975, 0, 0, 5);
         if (!mGone[0]) {
@@ -576,7 +585,7 @@ void CModeGameFigure::Setup() {
     } else {
         mGone[0] = NULL;
     }
-    int out = lbl_8017C660[0x2E];
+    int out = FigureOut();
     if (out != 0xFF && fn_80006D30(out)) {
         mGone[1] = CreateModuleInstance(0x975, 0, 0, 5);
         if (!mGone[1]) {
@@ -916,6 +925,8 @@ void CModeGameFigure::Take() {
     }
 }
 
+#pragma push
+#pragma opt_common_subs off // mCursor is read again after the marker's position
 void CModeGameFigure::UpdateMarker(u8 smooth) {
     int model = FigureModel(mCursor);
     EffectScale pos = mMarker->Instance()->mPos;
@@ -948,7 +959,7 @@ void CModeGameFigure::UpdateMarker(u8 smooth) {
     EffectModelInstance* inst = mMarker->Instance();
     SetRot(inst, 1.5707964f, 0.0f, 0.0f);
     TFHColor c = *(const TFHColor*)&COLOR_WHITE;
-    if (!mOwned.Get(mCursor)) {
+    if (!Owned(mOwned, mCursor)) {
         *(Color*)&c = Color(0x80, 0x80, 0x80, 0xFF);
     }
     TintSubstanceMaterials(mMarker, &c);
@@ -974,3 +985,4 @@ void CModeGameFigure::UpdateMarker(u8 smooth) {
         mLabelDelay = 0;
     }
 }
+#pragma pop
