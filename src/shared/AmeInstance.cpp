@@ -1,7 +1,5 @@
 // The script object base (server and alone AmeInstance; see
 // game/AmeInstance.h). Placeholder names.
-// NONMATCHING: ScriptRelease (80%) loads the class after the reference's
-// address (the original loads it first).
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/Ame.h"
@@ -76,7 +74,7 @@ bool AmeInstance::IsClass(const char* name) {
 }
 
 // The variable of this name (the result is not used by the callers).
-extern "C" bool ScriptRelease__FPv(AmeInstance* obj, const char* name) {
+extern "C" bool ScriptRelease__FPv(const AmeInstance* obj, const char* name) {
     ScriptMemberRef ref;
     return obj->mClass->FindVariableByName(name, &ref);
 }

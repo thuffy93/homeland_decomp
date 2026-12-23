@@ -4,8 +4,8 @@
 // zones (each move is a SZoneCollectInfo: the players' ids, the target
 // zone and position). Callees without stable names go through
 // game/ScriptBuiltinCallees.h. Names are placeholders.
-// NONMATCHING: server only, ListNodeEnter
-// (99.5%: node and zone swap r28 and r29). Alone's .data counts the weak
+// Every function is exact, but three sit in another order than the original's (ListNodeEnter,
+// RunListNow, CommitMove), so the unit is not linked yet. Alone's .data counts the weak
 // PlayerNetIDArray vtable copy as extra (the linker kept SNetStartupTask's).
 // The move creators (exact): SZoneCollectInfo's constructor takes the serial
 // (a const reference) and the Angle ahead of x and y, x and y come through
@@ -1427,8 +1427,8 @@ struct ObjView {
 // position and angle).
 void ListNodeEnter(List10C* list, ListNode10C* node) {
     SCreature* c = node->mObject;
-    SZone* zone;
-    zone = (SZone*)list->UseB();
+    u16 id;
+    SZone* zone = (SZone*)list->UseB();
     SBC_10B214(node);
     SBC_10315C(zone, c, &((ObjView*)c)->mPos);
     node->mFlags |= 4;
@@ -1438,7 +1438,7 @@ void ListNodeEnter(List10C* list, ListNode10C* node) {
     HostAddressPlayers((SPlayer**)objects, list->mCount);
     f32 x = *(f32*)((u8*)c + 0x28);
     f32 y = *(f32*)((u8*)c + 0x2C);
-    u16 id = IdOf(c);
+    id = IdOf(c);
     AngleW angle = ((ObjView*)c)->mAngle;
     if (BeginHostMsg(0x203)) {
         HostWriteU16(id);
