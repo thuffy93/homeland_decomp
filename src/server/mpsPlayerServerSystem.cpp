@@ -60,7 +60,6 @@ static inline void ResetLinkState(mpsPlayerServerSystem* sys) {
     sys->mState = &mpsPlayerServerSystem::StateNone;
 }
 
-// Accepts a connection, runs every client's state, then the link's.
 // The next connection accepted, if the listener is up and has one.
 static inline mpsCommunicationModule* Accept(mpsListenModule* listener) {
     if (listener->mListening == 1) {
@@ -72,6 +71,7 @@ static inline mpsCommunicationModule* Accept(mpsListenModule* listener) {
     return 0;
 }
 
+// Accepts a connection, runs every client's state, then the link's.
 void mpsPlayerServerSystem::Update() {
     if (mTimers) {
         mTimer.mNow = OSGetTime();
