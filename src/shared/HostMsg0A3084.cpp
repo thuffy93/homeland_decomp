@@ -3,9 +3,6 @@
 // and the global SManualMsgSender. BeginHostMsg, EndHostMsg and gHostStream
 // keep their address names (game/HostMsg.h maps them per module). Names are
 // placeholders.
-// NONMATCHING: CloseHostMsg (95-99%), __sinit (95%); alone's first function
-// (SManualMsgRecver's deleting
-// destructor) is not written.
 #include "types.h"
 #include "game/common.h"
 #include "game/HostMsg.h"
@@ -43,6 +40,7 @@ struct HostRecipients {
     u16 mIds[PLAYER_MAX];
     int mCount;
 
+    HostRecipients() { mCount = 0; }
     void Add(HostAccount* a);
 };
 
@@ -87,7 +85,7 @@ struct HostMessage;
 struct ClientMessages {
     virtual void V8();
     virtual HostMessage* Get(int a);
-    virtual void Release();
+    virtual void Release(HostMessage* message);
 };
 struct ClientsActive {
     u8 unk0[0x9C];
@@ -135,7 +133,7 @@ void OpenHostMsg() {
 void CloseHostMsg() {
 #ifdef MODULE_SERVER
     if (gClientsActive != 0 && sMessage != 0) {
-        gClientsActive->mMessages->Release();
+        gClientsActive->mMessages->Release(sMessage);
         sMessage = 0;
     }
 #else
