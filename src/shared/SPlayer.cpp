@@ -12,11 +12,19 @@
 // and the index is re-read for At's check while the count is kept, as in the
 // original. With an int member the two were merged, which the
 // opt_propagation/optimization_level pragmas used here before imitated.
-// Open: WarnLowHp's memo insertion matches PoolList.inc's (an s8 used flag, a
-// FrameTimer in the value, copied whole); what remains is that the original
-// computes &mMemos twice, once for the free slot and once for the rest, where
-// ours keeps the first one. #pragma opt_common_subs off gives the second
-// computation but scores the same and changes the rest.
+// WarnLowHp (99.6): only r8 and r9 (the memo list and the slot index in
+// FindMemoSlot) are swapped. The memo's time is an int up to FrameTimer::Start,
+// and the list's address is computed a second time because AddMemo takes the
+// creature. With the address taken inside FindMemoSlot (index declared first)
+// r8/r9 match but this and time swap r30/r31 (99.5).
+// GatherAllies (99.5): exact when CanEncounter is a plain one-line call of the
+// predicate chain (the creature's temporary is then made before the chain's
+// results) and IsAlive holds IsDead's test in a local, so that the chain stays
+// within the 8 inline levels. Left out: an identity wrapper. BindOnMeet,
+// Approach and MeetBoth need all of the first CanEncounter copy's results
+// numbered before the second's; MWCC expands both copies level by level, so
+// they alternate. All stmt/return-expression mixes of the chain (512), member
+// functions, inline_bottom_up and inline_depth do not change that.
 // fn_2_B5118 ends without clrlwi (bool-like), but declaring it bool
 // lowers the exact V64: fn_2_B5118 bool is exact, V64 (a u8 virtual) then
 // gains a clrlwi (100 -> 87.50); V64 would have to be bool down the
@@ -29,7 +37,8 @@
 // original's early load (the drops this used to cause came from the int
 // index). GetAgility returning u8 lowers CanEscape.
 // Also tried: FaceTarget's second read of the monster reuses the first load
-// (a named local lowers it); V11C as a BindIter walk (the original does not
+// (a named local lowers it; so do operator->, a reference, an s32 or u32
+// index, and 12 optimizer pragmas do nothing); V11C as a BindIter walk (the original does not
 // strength-reduce i*8), opt pragmas lower it; BindEntry::operator== by value lowers fn_2_B53A8.
 // Senders: every message whose field order differed by module goes through an
 // inline fed by by-value getters (PosOf and the rest, below); the handlers'
@@ -433,7 +442,7 @@ void SPlayer::V90(int noWarp) {
     flags.Push(ActionId(p) == 3);
     flags.Push(p->mActive49);
 #ifdef MODULE_SERVER
-    SendPlayer(p->Base()->GetId(), PosOf(p), FacingOf(p), ModelOf(p), look, p->m44, p->m161, p->m162, p->m58, p->m5C, noWarp,
+    SendPlayer(p->Base()->GetId(), PosOf(p), FacingOf(p), KindOf(p), look, p->m44, p->m161, p->m162, p->m58, p->m5C, noWarp,
                HpOf(p), PowerOf(p), LevelOf(p), p->mExp, p->GetName(), items, *p->GetCharge(), look4,
                p->mParams.GetMask(), p->mState40, p->m24, p->m160, p->mSkill20, p->mFlags48, flags.Bits());
 #else
@@ -2225,9 +2234,6 @@ extern "C" void ResetKindSpeed(CCreature* c);
 #endif
 extern "C" void PlayerInit490(void* p, SCreature* owner, int a);
 
-// Whether it gets away from the monsters binding it: by its agility
-// against the fastest of them, better when none faces it, and with the
-// escape charm (item 0x46).
 // A monster kind's stats (kinds 0x27-0x147), as SMonster.cpp's StatsDirect.
 static inline const MonsterStats& StatsDirect(int kind) {
     if (kind < 0x27 || kind > 0x147) {
@@ -2236,6 +2242,17 @@ static inline const MonsterStats& StatsDirect(int kind) {
     return (gMonsterStats - 0x27)[kind];
 }
 
+// The higher of best and a creature's agility.
+static inline s16 Faster(s16 best, SCreature* m) {
+    if ((u8)m->Base()->GetAgility() > best) {
+        best = (u8)m->Base()->GetAgility();
+    }
+    return best;
+}
+
+// Whether it gets away from the monsters binding it: by its agility
+// against the fastest of them, better when none faces it, and with the
+// escape charm (item 0x46).
 u8 SPlayer::CanEscape(Angle* dir) {
     s16 fastest = -1;
     u8 unseen = 0;
@@ -2247,9 +2264,7 @@ u8 SPlayer::CanEscape(Angle* dir) {
                 return 0;
             }
             if (m->mParams.mSlots[2] != 4 && m->mParams.mSlots[2] != 3) {
-                if ((u8)m->Base()->GetAgility() > fastest) {
-                    fastest = (u8)m->Base()->GetAgility();
-                }
+                fastest = Faster(fastest, m);
                 f32 angle;
                 AngleBetween(&angle, Base(), m->Base());
                 if (IsAngleNear(dir->value, angle, 0.7853982f)) {
@@ -3492,7 +3507,8 @@ static inline void MarkMemoSlot(SCreatureMemos* memos, void* p) {
     (&memos->m34)[slot >> 3] |= 1 << (slot & 7);
 }
 
-static inline void AddMemo(SCreatureMemos* memos, EventSCreature* e, s16 time) {
+static inline void AddMemo(SCreature* c, EventSCreature* e, int time) {
+    SCreatureMemos* memos = &c->mMemos;
     MarkMemoSlot(memos, e);
     MemoValue add(e, time);
     MemoInsert(memos, MemoIter(memos, 0), add);
@@ -3506,7 +3522,7 @@ void SPlayer::WarnLowHp(s16 time) {
         u32 size;
         if (FindMemoSlot(memos, &buf, &size)) {
             EventSCreature* e = new (buf, size) EventSPlayerLukiTransform;
-            AddMemo(memos, e, time);
+            AddMemo(this, e, time);
             gLukiWarned = 1;
         }
     }
