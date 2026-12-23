@@ -1,9 +1,5 @@
 // Shields: their effects when the owner guards, and their uses. Placeholder
 // names.
-// NONMATCHING (server only, 98.6%): OnGuard: the original keeps the new
-// PhenomenonCondition in r27 and copies it into p (r26, shared with damage);
-// ours coalesces them. Alone matched once the 0x1BA message became an inline
-// with size as mCur - data (batch 58). Tried for server: `p = 0` up front.
 #include "game/HostRodata.h"
 #include "game/SCreature.h"
 #include "game/STechnique.h"
@@ -38,10 +34,8 @@ void SShield::OnEquip(SCreature* owner, u8 on, bool notify) {
     }
 }
 
-static inline void Send1BA(SCreature* o, TechniqueMsg* m, s16 power) {
-    u16 id = o->mId;
-    u8* data = m->mWriter.Begin();
-    u32 size = m->mWriter.mCur - data;
+// Message 0x1BA: what the shield did when its owner guarded.
+static inline void SendGuarded(u16 id, s16 power, int size, void* data) {
     if (BeginHostMsg(0x1BA)) {
         HostWriteU16(id);
         HostWriteS16(power);
@@ -87,7 +81,7 @@ void SShield::OnGuard(SCreature* owner, SCreature* attacker, s16 power, int a, i
         TechniqueMsg msg;
         msg.Add(&result);
         owner->mZone->Touch();
-        Send1BA(owner, &msg, power);
+        SendGuarded(owner->Base()->GetId(), power, msg.mWriter.Size(), msg.mWriter.Begin());
     }
 }
 

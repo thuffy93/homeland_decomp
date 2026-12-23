@@ -42,6 +42,8 @@ PhenomenonPlasmaDash::PhenomenonPlasmaDash(const f32& angle, f32 distance) : Phe
     mDistance = distance;
 }
 
+static inline const f32& FacingOf(const SCreature* c) { return c->mFacing; }
+
 void PhenomenonPlasmaDash::Apply(PhenomenonResult* out) {
     Phenomenon::Apply(out);
     if (mTarget->mHp > 0 && mTarget->GetStatus()->mKind != 4 && !mTarget->CanGuard()) {
@@ -57,11 +59,11 @@ void PhenomenonPlasmaDash::Apply(PhenomenonResult* out) {
             }
             f32 reach;
             CCreature* hit;
-            StepClear(mTarget->Base(), (Camera*)mTarget->mZone, &mTarget->mPos, &mTarget->mFacing, &reach, &hit, 0, 0,
-                      mDistance);
+            StepClear(mTarget->Base(), (Camera*)mTarget->mZone, &mTarget->mPos, &FacingOf(mTarget), &reach, &hit, 0, 0, mDistance);
             static f32 sStep = 1.5f * CreatureSpeed(mTarget->Base());
-            f32 step = sStep;
+            f32 step;
             f32 moved = 0.0f;
+            step = sStep;
             while (moved < reach) {
                 f32 s = reach - moved;
                 if (s > step) {
