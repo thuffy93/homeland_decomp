@@ -4,16 +4,18 @@
 // zones (each move is a SZoneCollectInfo: the players' ids, the target
 // zone and position). Callees without stable names go through
 // game/ScriptBuiltinCallees.h. Names are placeholders.
-// NONMATCHING: ZoneOf (98%), StartList (97%), PlaceNode, CommitList and
-// (server only) ListNodeEnter (99%+): register order (PlaceNode: the
-// node's list and point swap registers). Alone's .data counts the weak
+// NONMATCHING: StartList (97%, see below), CommitList (99.9%: SendListIds'
+// map and kind loads swap r0 and r4) and, server only, ListNodeEnter
+// (99.5%: node and zone swap r28 and r29). Alone's .data counts the weak
 // PlayerNetIDArray vtable copy as extra (the linker kept SNetStartupTask's).
 // The move creators (exact): SZoneCollectInfo's constructor takes the serial
 // (a const reference) and the Angle ahead of x and y, x and y come through
 // by-value getters, and the target is a u16.
-// Tried without gain (2026-12-20): PlaceNode with its four node fields
-// declared in any other order; CommitList with int kind/serial parameters
-// in its message inlines.
+// Tried without gain (2026-12-23): CommitList's message inlines with about
+// 1,000 sampled mixes of s16/int/const& parameters, by-value or const& getters, parameter
+// orders, and a const List10C* read in full or through locals; ListNodeEnter
+// with its message in an inline (values, a const creature or view: 95%), its
+// locals in any order, and const or getter forms of the creature and zone.
 // StartList is exact once List10C's constructor takes `bool e` and fresh is
 // `bool fresh = !sListPool.HasValue(value)`: that renames the constructor's
 // symbol (List10C520.cpp, symbols.txt), so it is not done here.
@@ -446,7 +448,7 @@ public:
 // game/ZonePools.h, its constructor and destructor in CellArray_10BD68.cpp).
 struct CollectIter {
     CollectIter(CollectNode* node) { mNode = node; }
-    SZoneCollectInfo* operator*() {
+    SZoneCollectInfo*& operator*() {
         if (mNode == 0) {
             HANG();
         }
@@ -581,6 +583,9 @@ void StartList(SZone* zone, int obj, int kind, int d, s16 value, u16 g) {
     sList = new List10C((void*)map, (void*)obj, (void*)kind, d, fresh, value, g, ok);
 }
 
+static inline int CountOf(List10C* list) {
+    return list->mCount;
+}
 static inline void SendListIds(s16 b, u8 kind, int n, u16* ids) {
     if (BeginHostMsg(0x2C5)) {
         HostWriteS16(b);
@@ -629,10 +634,10 @@ void CommitList() {
         ListObjects(sList, objects);
         ListObjectIds(sList, ids);
         HostAddressPlayers((SPlayer**)objects, sList->mCount);
-        SendListIds(sList->mB, sList->m20, sList->mCount, ids);
+        SendListIds(sList->mB, sList->m20, CountOf(sList), ids);
         CollectPlayers(sList, user, objects, &count);
         HostAddressPlayers((SPlayer**)objects, count);
-        SendListAround(sList->m20, sList->mCount, ids);
+        SendListAround(sList->m20, CountOf(sList), ids);
     }
     for (it.Reset(); !it.IsDone(); it.Next()) {
         u8* o = (u8*)it.mCur->mObject;
@@ -1431,10 +1436,10 @@ void ListNodeEnter(List10C* list, ListNode10C* node) {
     int count;
     ListObjects(list, objects);
     HostAddressPlayers((SPlayer**)objects, list->mCount);
-    AngleW angle = ((ObjView*)c)->mAngle;
     f32 x = *(f32*)((u8*)c + 0x28);
     f32 y = *(f32*)((u8*)c + 0x2C);
     u16 id = IdOf(c);
+    AngleW angle = ((ObjView*)c)->mAngle;
     if (BeginHostMsg(0x203)) {
         HostWriteU16(id);
         HostWriteFloat(x);
@@ -1494,11 +1499,15 @@ void ListState9(List10C* list) {
 void PlaceFollower(ListNode10C* node, SZone* zone);
 void PlaceBeside(ListNode10C* node, ListNode10C* lead, SZone* zone);
 
+static inline u16 PointOf(ListNode10C* node) {
+    return node->mPoint;
+}
+
 // Places a list node's object in the list's zone.
 void PlaceNode(ListNode10C* node) {
     List10C* list = node->mList;
     SCreature* c = node->mObject;
-    u16 point = node->mPoint;
+    u16 point = PointOf(node);
     int mode = node->mMode;
     SZone* zone = (SZone*)list->UseB();
     if (mode == 0) {
@@ -1557,7 +1566,7 @@ void PlaceNode(ListNode10C* node) {
         }
         f32 rest = 1.0f - node->mAlong;
         f32 len = Vec2Distance(&from, &to);
-        f32 size = C_SIZE(c);
+        const f32& size = C_SIZE(c);
         if (len < 2.0f * size) {
             StepAlongAnglePtr(&from, &dir, len / 2.0f);
         } else if (rest < 0.5f) {
