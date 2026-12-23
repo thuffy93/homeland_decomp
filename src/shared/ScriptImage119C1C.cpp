@@ -2,11 +2,10 @@
 // a name table (sorted by a one-byte hash), a string table and up to 192
 // script classes, loaded into a static buffer. IDs of 1000000 and up refer
 // to a second image. Names are placeholders.
-// NONMATCHING:
-// - Load (96%): the class-size bound check branches twice (ble; ble) in
-//   the original, and one size temporary sits in another register.
-// - NameId (94%): register assignment differs throughout (this, name, the
-//   hash and mid); declaration order has no effect.
+// NONMATCHING: Load (99.2%). The class-size bound check branches twice (ble; ble)
+// in the original, from one compare. Writing the same test twice, one inside the
+// other, makes Load exact (mvit/homeland does that), but it is dead code and is
+// not used here. A check made in an inline of its own would explain it.
 #include "types.h"
 #include "game/main/mpsStream.h"
 
@@ -48,7 +47,7 @@ public:
     ScriptClass* Find(const char* name);
     ScriptClass* At(int index);
     const char* Name(u32 id);
-    int NameId(const char* name);
+    int NameId(const char* name) const;
     const char* String(u32 id);
 
     /* 0x00 */ u8 mClassCount;
@@ -74,6 +73,7 @@ void ScriptImage::SetBuffer(u8* buffer, int size) {
 }
 
 void ScriptImage::Load(u8* data) {
+    int total;
     if (memcmp(data, "CNDY", 4) != 0) {
         while (true) {
         }
@@ -112,7 +112,7 @@ void ScriptImage::Load(u8* data) {
         }
     }
     int sizes[CLASS_MAX];
-    int total = 0;
+    total = 0;
     for (int i = 0; i < mClassCount; i++) {
         reader.ReadU32(&v);
         total += sizes[i] = (u16)v;
@@ -200,29 +200,36 @@ int ScriptNameId(void* image, const char* name) {
     return id == -1 ? -1 : id + ScriptImage::SECOND_IMAGE;
 }
 
-#pragma push
-#pragma opt_common_subs off
-int ScriptImage::NameId(const char* name) {
-    int mid;
-    u8 hash;
-    u8* hashes;
-    int lo;
-    int hi;
+int ScriptImage::NameId(const char* name) const {
+    u32 count;
+    u32 offset2;
+    char* names2;
+    u32* offsets;
+    u32* offsets2;
+    char* names;
+    u32 k;
+    int j;
+    u32 offset;
+    const u8* hashes;
+    const u8* hashes2;
+    const u8* p = (const u8*)name;
     u32 h = 0;
-    for (const u8* p = (const u8*)name; *p != 0; p++) {
-        h = h * 0x53 + *p;
-        h = (h ^ (h >> 8)) & 0xFF;
+    while (*p != 0) {
+        u32 m = h * 0x53;
+        h = m + *p++;
+        h ^= h >> 8;
+        h &= 0xFF;
     }
-    hash = h;
-    lo = 0;
-    hi = mNameCount;
-    hashes = mNameHashes;
+    u8 hash = h;
+    int lo = 0;
+    int hi = mNameCount;
+    int mid;
     while (lo < hi) {
         mid = (lo + hi) / 2;
-        if (hash == hashes[mid]) {
+        if (hash == mNameHashes[mid]) {
             break;
         }
-        if (hashes[mid] < hash) {
+        if (mNameHashes[mid] < hash) {
             lo = mid + 1;
         } else {
             hi = mid;
@@ -231,36 +238,32 @@ int ScriptImage::NameId(const char* name) {
     if (lo >= hi) {
         return -1;
     }
-    {
-        u8* hashes = mNameHashes;
-        u32* offsets = mNameOffsets;
-        char* names = mNames;
-        int j = mid;
-        do {
-            u32 offset = offsets[j];
-            if (strcmp(names + offset, name) == 0) {
-                return offset;
-            }
-        } while (j-- > 0 && hashes[j] == hash);
-    }
-    {
-        u8* hashes = mNameHashes;
-        u32* offsets = mNameOffsets;
-        char* names = mNames;
-        u32 count = mNameCount;
-        for (u32 k = mid + 1; hashes[k] == hash;) {
-            u32 offset = offsets[k];
-            if (strcmp(names + offset, name) == 0) {
-                return offset;
-            }
-            if (++k >= count) {
-                break;
-            }
+    hashes = mNameHashes;
+    offsets = mNameOffsets;
+    names = mNames;
+    j = mid;
+    do {
+        offset = offsets[j];
+        if (strcmp(names + offset, name) == 0) {
+            return offset;
+        }
+    } while (j-- > 0 && hash == hashes[j]);
+    hashes2 = mNameHashes;
+    offsets2 = mNameOffsets;
+    names2 = mNames;
+    count = mNameCount;
+    k = mid + 1;
+    while (hash == hashes2[k]) {
+        offset2 = offsets2[k];
+        if (strcmp(names2 + offset2, name) == 0) {
+            return offset2;
+        }
+        if (++k >= count) {
+            break;
         }
     }
     return -1;
 }
-#pragma pop
 
 const char* ScriptStringById(void* image, u32 id) {
     if ((int)id < ScriptImage::SECOND_IMAGE) {
