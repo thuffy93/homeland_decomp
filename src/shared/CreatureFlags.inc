@@ -29,9 +29,23 @@ static inline bool NotFlag21(const Creature* c, u8 mask) {
     return !Flag21(c, mask);
 }
 
+// Flagged 2: can be targeted even at zero HP.
+static inline u8 IsKept(const Creature* c) {
+    if (c->mFlags22 & 2) {
+        return 1;
+    }
+    return 0;
+}
+static inline bool IsAliveOrKept(const Creature* c) {
+    return !HpIsZero(c) || IsKept(c);
+}
+static inline bool IsLinked(Creature* c) {
+    return c->V74() || c->V78();
+}
+
 // Shown and free: not held in place, hidden or vanishing.
 #define CREATURE_V5C_BODY return NotFlag22(this, 4) && NotFlag21(this, 0x20) && NotFlag21(this, 0x40);
 // Can be targeted: present, alive (or a corpse that can be, or bound), and free.
 #define CREATURE_V60_BODY                                                                                 \
-    return !(s8)m4B && ((!HpIsZero(this) || Flag22(this, 2)) || (V74() || V78())) && NotFlag22(this, 4) && \
+    return !(s8)m4B && (IsAliveOrKept(this) || IsLinked(this)) && NotFlag22(this, 4) &&                   \
            NotFlag21(this, 0x20) && NotFlag21(this, 0x40);

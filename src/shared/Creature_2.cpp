@@ -9,22 +9,17 @@
 // - The stat getters, HurtLevel, IsFoeNear and WalkTo are exact (2026-12-22):
 //   the original's first load sits above the prologue stores because the
 //   method or the pointer parameter is const.
-// - GetDefense (99.96): the float-to-int temp takes its own stack slot; RoundF
-//   as a ternary, with (f32) casts, an int sum local or * 0.25f do not share it.
-//   FindFreeStepAngles: reading hit->mRadius inline or declaring hr at its use
-//   does worse.
 // - Client text and .rodata order: ours emits GroundType__FP9CCreature, IsStepFreeOfCreatures and
 //   IsBlockedAt__FP9CCreaturePC4Vec2 late (after the next functions, last first), which puts 0.1f
 //   after FindFreeStepAngles's constants and shifts FindFreeStepAngles's pool offsets by 4.
 //   They are extern "C" here; with C++ linkage (as alone's names
 //   GroundType__FP9CCreature and IsBlockedAt__FP9SCreatureP4Vec2 show) the
 //   order and the pool match. Needs the client symbols renamed.
-// - 2026-12-20: fn_2_1F9DC and FindSpot colour the parameters (search, st)
-//   above the hoisted locals in the original; ours colours them last. With
-//   bool found, fn_2_1F9DC keeps found in r3 as the original does but drops
-//   to 94.7 (colouring). Declaration orders (declorder: FindSpot 95.85 at
-//   best), distance/spread swapped and an inline for the step-and-test of
-//   FindFreePos__FP9CCreatureP4Vec2iiP4Vec2PfiiffUs (93.9) did not help. GetMaxPower: no single pragma, local
+// - 2026-12-23: loads the original hoists out of a loop come from a const
+//   pointer parameter whose fields are read in place, with no caching locals
+//   (fn_2_1F9DC, FindSpot, FindFreePos). A const local copy of a non-const
+//   parameter does not do it.
+// - GetMaxPower: no single pragma, local
 //   or operand order moves the int-to-float constant's load. AddPower:
 //   (s16)GetMaxPower() in the assignment adds a copy (96.4).
 //   GetMaxPower returning s16 (2026-12-20) makes AddPower and CSubPlayer's
@@ -206,21 +201,19 @@ extern "C" int HurtLevel__FP9CCreature(const CCreature* c) {
 #pragma pop
 
 #ifdef CREATURE_HOST
+static inline s16 MinS16(s16 a, s16 b) {
+    return a < b ? a : b;
+}
+static inline s16 MaxS16(s16 a, s16 b) {
+    return a > b ? a : b;
+}
+
 // Adds to the HP within 0 and the maximum: the new HP.
-// NONMATCHING (86%): the original compares hp without extending it again and
-// does not extend the clamped value before SetHp. Typing the second
-// ternary's 0 as s16 gives 94% (not kept: a cast only for codegen); int
-// locals, if-forms, MinOf/MaxOf templates and levels 2-4 do worse.
-#pragma push
-#pragma optimization_level 1
 int AddHp(SCreature* creature, s16 amount) {
     s16 hp = creature->mHp + amount;
-    s16 max = creature->Base()->GetMaxHp();
-    s16 clamped = hp < max ? hp : max;
-    creature->SetHp(clamped > 0 ? clamped : 0);
+    creature->SetHp(MaxS16(MinS16(hp, creature->Base()->GetMaxHp()), 0));
     return creature->mHp;
 }
-#pragma pop
 #endif
 
 // The force: base, a skill, a buff, equipment and a condition.
@@ -391,11 +384,17 @@ int Creature::V30() {
 #endif
 #endif
 
+static inline f32 FloorF(f32 x) {
+    return floor(x);
+}
+static inline f32 CeilF(f32 x) {
+    return ceil(x);
+}
 static inline f32 RoundF(f32 x) {
     if (x >= 0.0f) {
-        return floor(x + 0.5f);
+        return FloorF(x + 0.5f);
     }
-    return ceil(x - 0.5f);
+    return CeilF(x - 0.5f);
 }
 
 int CCreature::GetDefense() {
@@ -609,6 +608,10 @@ static inline f32 SqrtF(f32 x) {
     return y;
 }
 
+static inline f32 DotOf(const Vec2& a, const Vec2& b) {
+    return a.x * b.x + a.y * b.y;
+}
+
 // The nearest creature in the way of a step along an angle: whether none
 // is (mode 1 skips players, 2 takes only creatures with flag 2, 3 none).
 extern "C" u8 IsStepFreeOfCreatures(CCreature* self, Camera* area, const Vec2* from, const f32* angle, f32* outDist,
@@ -622,8 +625,9 @@ extern "C" u8 IsStepFreeOfCreatures(CCreature* self, Camera* area, const Vec2* f
     }
     Vec2 to = *from;
     StepAlongAnglePtr(&to, angle, range);
-    f32 dx = to.x - from->x;
-    f32 dy = to.y - from->y;
+    Vec2 step;
+    step.x = to.x - from->x;
+    step.y = to.y - from->y;
     f32 best = range;
     u8 clear = 1;
     CreatureIter it = AreaCreatures(area);
@@ -655,11 +659,11 @@ extern "C" u8 IsStepFreeOfCreatures(CCreature* self, Camera* area, const Vec2* f
         if (Vec2Length(&d) > range + reach) {
             continue;
         }
-        f32 along = d.x * dx + d.y * dy;
+        f32 along = DotOf(d, step);
         if (along <= 0.0f) {
             continue;
         }
-        f32 side = (d.x * -dy + d.y * dx) / range;
+        f32 side = (d.x * -step.y + d.y * step.x) / range;
         if (side < 0.0f) {
             side = -side;
         }
@@ -726,8 +730,10 @@ extern "C" bool IsBlockedAt__FP9CCreaturePC4Vec2(CCreature* c, const Vec2* to) {
 
 // NONMATCHING (98.5%): the original tests NormalizeAngle's result for > pi
 // in f1 before moving it into rel's register. Copying the result into a
-// second local first gives 99.9 (not kept: a redundant copy); a helper
-// returning the signed angle, a ternary, an Angle local and reusing a did not.
+// second local first gives 99.9 (not kept: a redundant copy); hit then still
+// loads into r4, not r5. A helper returning the signed angle, a ternary, an
+// Angle local, reusing a, an inline for the ratio, const pointers and 11
+// optimizer pragmas did not help.
 // The free angles around a step along an angle: whether nothing is in the
 // way; else the angle range to avoid and the distance to the creature.
 extern "C" u8 FindFreeStepAngles(CCreature* c, Camera* area, const f32* angle, int mode, u8 skipAllies, f32* outDist,
@@ -790,13 +796,9 @@ extern "C" int CheckStepTarget(CCreature* c, Camera* area, const Vec2* to, int m
 
 // A free way to step along: sweeps the facing either side (how far and in
 // what steps by kind) and takes the side that gets furthest.
-// NONMATCHING (98.8%): register colouring. Calling with (Camera*)area_ in
-// place of the area local puts the parameters in the original's registers
-// but the pool base and skipAllies then swap (98.45).
-#pragma push
-#pragma opt_lifetimes off
+// NONMATCHING (99.7%): exact once facing is a const f32* read in place (both
+// base locals dropped), which needs the virtual's declaration changed.
 u8 Creature::V54(void* area_, f32 range, f32* facing, f32* turn, f32* distance, int kind, int mode) {
-    Camera* area = (Camera*)area_;
     u8 skipAllies = 0;
     f32 limit;
     f32 step;
@@ -820,8 +822,8 @@ u8 Creature::V54(void* area_, f32 range, f32* facing, f32* turn, f32* distance, 
     case 1: {
         limit = 1.0471976f;
         step = 0.08726647f;
-        u8 moving = CreatureLinked(this);
-        if (moving) {
+        bool linked = V74() || V78();
+        if (linked) {
             skipAllies = 1;
         }
         break;
@@ -834,7 +836,7 @@ u8 Creature::V54(void* area_, f32 range, f32* facing, f32* turn, f32* distance, 
     f32 dist;
     f32 lo;
     f32 hi;
-    if (FindFreeStepAngles((CCreature*)this, area, facing, mode, skipAllies, &dist, &lo, &hi, range)) {
+    if (FindFreeStepAngles((CCreature*)this, (Camera*)area_, facing, mode, skipAllies, &dist, &lo, &hi, range)) {
         *turn = *facing;
         *distance = range;
         return 1;
@@ -847,7 +849,7 @@ u8 Creature::V54(void* area_, f32 range, f32* facing, f32* turn, f32* distance, 
             StepAlongAnglePtr(&ahead, facing, range);
             *turn = *facing;
             *distance = range;
-            if (!fn_3_87148((CCreature*)this, area, &mPos, 3) || ((CCreature*)this)->GetCamera()->GetField()->IsBlocked(&mPos, &back)) {
+            if (!fn_3_87148((CCreature*)this, (Camera*)area_, &mPos, 3) || ((CCreature*)this)->GetCamera()->GetField()->IsBlocked(&mPos, &back)) {
                 if (!IsBlockedAt__FP9CCreaturePC4Vec2((CCreature*)this, &ahead)) {
                     return 1;
                 }
@@ -866,7 +868,7 @@ u8 Creature::V54(void* area_, f32 range, f32* facing, f32* turn, f32* distance, 
         Angle a;
         a.value = base;
         a += left;
-        u8 done = FindFreeStepAngles((CCreature*)this, area, &a.value, mode, skipAllies, &dist, &lo, &hi,
+        u8 done = FindFreeStepAngles((CCreature*)this, (Camera*)area_, &a.value, mode, skipAllies, &dist, &lo, &hi,
                              range * (f32)cos(65.0f * (left / 90.0f)));
         if (bestLeft < dist) {
             bestLeft = dist;
@@ -886,7 +888,7 @@ u8 Creature::V54(void* area_, f32 range, f32* facing, f32* turn, f32* distance, 
         Angle a;
         a.value = base;
         a += right;
-        u8 done = FindFreeStepAngles((CCreature*)this, area, &a.value, mode, skipAllies, &dist, &lo, &hi,
+        u8 done = FindFreeStepAngles((CCreature*)this, (Camera*)area_, &a.value, mode, skipAllies, &dist, &lo, &hi,
                              range * (f32)cos(70.0f * (right / 90.0f)));
         if (bestRight < dist) {
             bestRight = dist;
@@ -914,9 +916,8 @@ u8 Creature::V54(void* area_, f32 range, f32* facing, f32* turn, f32* distance, 
     }
     Vec2 to = mPos;
     StepAlongAnglePtr(&to, turn, *distance);
-    return V58(area, &to) != 0;
+    return V58(area_, &to) != 0;
 }
-#pragma pop
 
 #ifdef CREATURE_HOST
 // (FieldBlocked is declared in alone/Creature_2.h.)
@@ -988,20 +989,18 @@ extern "C" int FindFreePos__FP9CCreatureP4Vec2iiP4Vec2PfiiffUs(CCreature* c, Vec
     if (r == 0 && ++found == want) {
         return 1;
     }
-    f32 base = *angle;
-    Vec2 start = *from;
     for (u32 i = 1; i <= count; i++) {
-        *out = start;
+        *out = *from;
         f32 off = step * i;
-        f32 a = NormalizeAngle(base + NormalizeAngle(off));
+        f32 a = NormalizeAngle(*angle + NormalizeAngle(off));
         StepAlongAnglePtr(out, &a, range);
         r = CheckStepTarget(c, area, out, mode, cell);
         outside = outside || r == 2;
         if (r == 0 && ++found == want) {
             return found;
         }
-        *out = start;
-        f32 b = NormalizeAngle(base - NormalizeAngle(off));
+        *out = *from;
+        f32 b = NormalizeAngle(*angle - NormalizeAngle(off));
         StepAlongAnglePtr(out, &b, range);
         r = CheckStepTarget(c, area, out, mode, cell);
         outside = outside || r == 2;
@@ -1039,8 +1038,14 @@ static const u32 sCellSearched = 0x10;
 #define ZONE_CELLS 0x1D4
 #define ZONE_CELL_COUNT 0xC8
 #endif
-static inline u32& CellFlags(SZone* zone, u16 cell) {
-    u8* cells = *(u8**)((u8*)zone + ZONE_CELLS);
+// One map cell (SCreature.cpp's ZoneRegion; placeholder names).
+struct SpotCell {
+    /* 0x00 */ u8 unk0[0x10];
+    /* 0x10 */ u32 mFlags; // 0x4: open; 0x10: blocked, or searched here
+    /* 0x14 */ u8 unk14[0x28];
+};
+static inline SpotCell& SpotCellAt(SZone* zone, u16 cell) {
+    SpotCell* cells = *(SpotCell**)((u8*)zone + ZONE_CELLS);
     if (!cells) {
         while (true) {
         }
@@ -1049,12 +1054,17 @@ static inline u32& CellFlags(SZone* zone, u16 cell) {
         while (true) {
         }
     }
-    return *(u32*)(cells + cell * 0x3C + 0x10);
+    return cells[cell];
+}
+
+// The mark is off while the step there is tested.
+static inline void ClearCell(SZone* zone, u16 cell) {
+    SpotCellAt(zone, cell).mFlags &= ~0x10;
 }
 
 // A searched cell keeps the mark only where it was set before.
 static inline void RestoreCell(SZone* zone, u16 cell) {
-    u32& flags = CellFlags(zone, cell);
+    u32& flags = SpotCellAt(zone, cell).mFlags;
     if (flags & 4) {
         flags |= sCellSearched;
     } else {
@@ -1062,13 +1072,23 @@ static inline void RestoreCell(SZone* zone, u16 cell) {
     }
 }
 
+// The same when the search ends. The original computes the cell's address
+// first here (mulli; add; lwz 0x10) and the flags' address in RestoreCell
+// (mulli; addi 0x10; lwzx).
+static inline void LeaveCell(SZone* zone, u16 cell) {
+    SpotCell& c = SpotCellAt(zone, cell);
+    if (c.mFlags & 4) {
+        c.mFlags |= sCellSearched;
+    } else {
+        c.mFlags &= ~0x10;
+    }
+}
+
 // Searches rings of spots around a position, both sides by turns; resumes
 // where it stopped.
-#pragma push
-#pragma opt_dead_assignments off
-#pragma push
-#pragma opt_loop_invariants off
-u8 FindSpot(SCreature* creature, SpotSearch* search, Vec2* out) {
+// search is const: its fields' loads are hoisted out of the loops. SCreature.h
+// declares it without the const, so this goes by the symbol's name.
+extern "C" u8 FindSpot__FP9SCreatureP10SpotSearchP4Vec2(SCreature* creature, const SpotSearch* search, Vec2* out) {
     SpotState* st = (SpotState*)out;
     if (st->mRestart) {
         st->mRestart = 0;
@@ -1078,31 +1098,24 @@ u8 FindSpot(SCreature* creature, SpotSearch* search, Vec2* out) {
     }
     st->mOutside = 0;
     u8 found = 0;
-    f32 step = search->mStep;
-    Vec2 origin = search->mPos;
-    s16 cell = search->m2A;
-    u32 steps = search->m20;
-    f32 distance = search->mDistance;
-    f32 spread = search->mSpread;
-    u32 rings = search->mTries;
-    for (; st->mRing <= rings; st->mRing++) {
-        f32 range = distance + spread * st->mRing;
-        for (; st->mStep <= steps; st->mStep++) {
+    for (; st->mRing <= (u32)search->mTries; st->mRing++) {
+        f32 range = search->mDistance + search->mSpread * st->mRing;
+        for (; st->mStep <= (u32)search->m20; st->mStep++) {
         again:
             if (found) {
                 return 1;
             }
             Angle a;
             a.value = NormalizeAngle(search->mAngle);
-            a += st->mStep * (step * (st->mOtherSide ? -1.0f : 1.0f));
-            Vec2 p = origin;
+            a += st->mStep * (search->mStep * (st->mOtherSide ? -1.0f : 1.0f));
+            Vec2 p = search->mPos;
             StepAlongAnglePtr(&p, &a.value, range);
-            if (cell >= 0) {
-                CellFlags(search->mZone, cell) |= sCellSearched;
+            if (search->m2A >= 0) {
+                SpotCellAt(search->mZone, search->m2A).mFlags |= sCellSearched;
             }
             if (!((Camera*)search->mZone)->GetField()->IsBlocked(&search->mPos, &p)) {
                 if (search->m2A >= 0) {
-                    CellFlags(search->mZone, search->m2A) &= ~0x10;
+                    ClearCell(search->mZone, search->m2A);
                 }
                 u16 within = search->m28;
                 int r = CheckStepTarget((CCreature*)creature, (Camera*)search->mZone, &p, search->m24, within);
@@ -1133,15 +1146,13 @@ u8 FindSpot(SCreature* creature, SpotSearch* search, Vec2* out) {
         return 1;
     }
     if (search->m2A >= 0) {
-        RestoreCell(search->mZone, search->m2A);
+        LeaveCell(search->mZone, search->m2A);
     }
     return 0;
 }
-#pragma pop
-#pragma pop
 
 // The same search for a free spot of a size in the zone.
-extern "C" u8 fn_2_1F9DC(SpotSearch* search, SpotState* st, f32 size) {
+extern "C" u8 fn_2_1F9DC(const SpotSearch* search, SpotState* st, f32 size) {
     if (st->mRestart) {
         st->mRestart = 0;
         st->mRing = 0;
@@ -1157,25 +1168,19 @@ extern "C" u8 fn_2_1F9DC(SpotSearch* search, SpotState* st, f32 size) {
         free = 0;
         break;
     }
-    u8 found = 0;
+    bool found = 0;
     st->mOutside = 0;
-    f32 step = search->mStep;
-    Vec2 origin = search->mPos;
-    u32 steps = search->m20;
-    f32 spread = search->mSpread;
-    f32 distance = search->mDistance;
-    u32 rings = search->mTries;
-    for (; st->mRing <= rings; st->mRing++) {
-        f32 range = distance + spread * st->mRing;
-        for (; st->mStep <= steps; st->mStep++) {
+    for (; st->mRing <= (u32)search->mTries; st->mRing++) {
+        f32 range = search->mDistance + search->mSpread * st->mRing;
+        for (; st->mStep <= (u32)search->m20; st->mStep++) {
         again:
             if (found) {
                 return 1;
             }
             Angle a;
             a.value = NormalizeAngle(search->mAngle);
-            a += st->mStep * (step * (st->mOtherSide ? -1.0f : 1.0f));
-            Vec2 p = origin;
+            a += st->mStep * (search->mStep * (st->mOtherSide ? -1.0f : 1.0f));
+            Vec2 p = search->mPos;
             StepAlongAnglePtr(&p, &a.value, range);
             found = search->mZone->IsFreeSpot(&p, free, size);
             if (found) {
