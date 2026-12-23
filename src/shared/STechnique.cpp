@@ -11,9 +11,6 @@
 #include "game/HostMsg.h"
 #include "game/main/mpsStream.h"
 
-// Unreferenced in this unit; kept as in the original.
-static const u32 sSTechniqueUnk[2] = {0, 0};
-
 extern "C" void* PlacementAlloc(u32 size, void* buf, u32 cap); // placement allocation with a size check (main.dol)
 
 // Builds an object in a technique buffer.
