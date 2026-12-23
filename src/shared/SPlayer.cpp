@@ -25,21 +25,24 @@
 // numbered before the second's; MWCC expands both copies level by level, so
 // they alternate. All stmt/return-expression mixes of the chain (512), member
 // functions, inline_bottom_up and inline_depth do not change that.
-// fn_2_B5118 ends without clrlwi (bool-like), but declaring it bool
-// lowers the exact V64: fn_2_B5118 bool is exact, V64 (a u8 virtual) then
-// gains a clrlwi (100 -> 87.50); V64 would have to be bool down the
-// Creature hierarchy.
-// Header leads (CCreature.h, SCreature.h): GetAttack returning s16 makes
-// MakeAttack exact (its result goes to MakeDamage's s16 unextended, and is
-// extended for the int constructor parameter), but alone it drops the
-// StatusMy page and the BlowPunch/GolemPunch MakeAttacks. IsTurnWaitDone
+// Header changes that make three more exact, measured with no drops:
+// - fn_2_B5118: bool, with every V64, SMonster::Fights and CMonster::IsBoundBy
+//   bool too (fn_2_B5118 alone as bool lowers V64 and Fights).
+// - MakeAttack: CCreature::GetAttack returning s16, with the locals that take
+//   it in BlowPunch, GolemPunch and the StatusMy page as int.
+// - PlayerCallBBE94: its cause a u8 parameter (renames the symbol, ...PlayerUc).
+// SortByKind (99.6): only the two loaded creatures' registers are swapped;
+// locals, getters and comparison inlines do not change it.
+// TellPlayer (server 99.6): n and m swap registers; n as a u32 raises server
+// to 99.8 but lowers alone from 99.98 to 99.8.
+// Header leads (CCreature.h, SCreature.h): IsTurnWaitDone
 // and NoFollowerTurn const with a const SCreatureRing4::At give the
 // original's early load (the drops this used to cause came from the int
 // index). GetAgility returning u8 lowers CanEscape.
 // Also tried: FaceTarget's second read of the monster reuses the first load
-// (a named local lowers it; so do operator->, a reference, an s32 or u32
-// index, and 12 optimizer pragmas do nothing); V11C as a BindIter walk (the original does not
-// strength-reduce i*8), opt pragmas lower it; BindEntry::operator== by value lowers fn_2_B53A8.
+// (a named local lowers it; operator->, an operator* that returns a
+// reference, and single optimizer pragmas do not help); V11C as a BindIter
+// walk (the original does not strength-reduce i*8), opt pragmas lower it; BindEntry::operator== by value lowers fn_2_B53A8.
 // Senders: every message whose field order differed by module goes through an
 // inline fed by by-value getters (PosOf and the rest, below); the handlers'
 // message structs are const, which Recv13C, Recv13F and Recv141 needed to be
