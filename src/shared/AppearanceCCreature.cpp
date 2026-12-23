@@ -2,8 +2,9 @@
 // scale and pose, the creature-level effects drawn with it, and the
 // per-frame updates. Names are placeholders.
 // NONMATCHING: all 71 functions written and in the original order; .data
-// and .rodata match. All but four match exactly. Left (98.9-99.8%): Scale,
-// IsState4C, UpdateIdle and V18.
+// matches. All but three match exactly. Left (99.2-99.8%): Scale, UpdateIdle
+// and V18. The original's constant pool also has a 7.0f (.rodata+0x6C) that
+// no function reads: some early function's unused expression.
 // What decided the ones done last, useful elsewhere in this file:
 // - MWCC only reuses a constant already in a register (li rX,0 becomes
 //   mr rX,rY) when that register holds a compiler temporary, such as an
@@ -34,12 +35,9 @@
 //   struct for the table, inlines taking the kind, the table or the entry,
 //   or a const Scale. A reference to the entry gives the right r3/r4 but
 //   puts the table address in r0.
-// - IsState4C: the original subtracts state from the member (subf r0,r0,
-//   r3); "state == m4C" gets that order but puts the member in r0. Named
-//   temporaries of any width, inline getters and comparisons, casts, if/else
-//   and a const member did not help. Only an accumulator gives the exact code
-//   ("int d = (s8)member; d -= state; return !d;" with a u8 member), which
-//   isn't how anyone would write this test, so it isn't used.
+//   mvit/homeland gets both exact with a range check whose body is empty
+//   ("if (!(0 <= mKind && mKind < COUNT)) {}", perhaps an assert compiled
+//   out). That is do-nothing code, so it isn't used here.
 #ifdef MODULE_ALONE
 #ifdef MODULE_ALONE
 #define gCreatureKindInfo lbl_2_rodata_18258 // link-all: the alone name (tools/linkall/map_nowhere.py)
@@ -1209,9 +1207,13 @@ bool AppearanceCCreature::HasCondition(int id) {
     return conditions.mSlots[conditions.Find(id)] == id;
 }
 
+#pragma push
+#pragma opt_propagation off
 bool AppearanceCCreature::IsState4C(s8 state) {
-    return mOwner->m4C == state;
+    int m = mOwner->m4C;
+    return state == m;
 }
+#pragma pop
 
 u8 AppearanceCCreature::IsCharged() {
     if (mOwner->V88()) {

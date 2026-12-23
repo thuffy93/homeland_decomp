@@ -1,12 +1,12 @@
 // A sub player (client): the second local player on the same console,
 // summoned beside the main one. Placeholder names.
 // NONMATCHING: all 18 functions written, 17 match. The constructor loads
-// sInputMode with addi + lbz 0 in the original (ours folds the low half
-// into the lbz). Tried: *sInputMode, a pointer or const u8& local, a u8
-// local, a plain (non-static) or const array, a one-field struct read
-// through an inline getter; s8, char, bool, volatile, int and one- or
-// two-dimensional types; the index as a parameter or a local; a static in the
-// constructor; every optimizer pragma. .data scores 63% (not looked into).
+// sInputMode with addi + lbz 0 in the original (ours folds the low half into
+// the lbz). The cause is in CCreature.h: with GetMaxPower returning s16
+// instead of int, this same source is exact. No local form helps (pointers,
+// references, inlines, types and pragmas tried); see Creature_2.cpp for what
+// the s16 costs elsewhere. .data scores 63%: the type names and vtables come
+// out in another order.
 #ifdef MODULE_ALONE
 #define lbl_3_rodata_26B0C lbl_2_rodata_3A62C // link-all: the alone name (tools/linkall/map_nowhere.py)
 #endif
