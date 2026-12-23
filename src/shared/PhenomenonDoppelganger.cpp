@@ -1,12 +1,4 @@
 // Placeholder names.
-// NONMATCHING: Apply (alone 97.5%, server 98.0%): register allocation (the
-// original gives this and out r30/r31; ours gives them r23/r24 and r31 to the
-// hoisted 0xFFFF). One scheduling hunk is left: the original loads copy's
-// vtable before mSource->mHp for SetHp. `int srcHp = mSource->mHp;
-// copy->SetHp(srcHp);` fixes that hunk (alone 98.2%, server 98.6%, then
-// only registers differ) but SetHp takes s16, so the int local was left out.
-// tricks.py's identity wrappers around the V84 cast, mSource->mZone and
-// ScriptClassAt's result reach 98.9% (leads, not landed); declorder: nothing.
 #include "game/HostRodata.h"
 #include "game/Phenomenon.h"
 #include "game/Angle.h"
@@ -21,6 +13,24 @@ ScriptClass* ScriptClassAt(void* image, int index);
 PhenomenonDoppelganger::PhenomenonDoppelganger(s16 kind, s16 power) : Phenomenon(0x5A, 0x21) {
     mKind10 = kind;
     mPower12 = power;
+}
+
+// Getters, read by value (the message's fields are passed in its order).
+static inline SZone* ZoneOf(const SCreature* c) { return c->mZone; }
+static inline s16 HpOf(const SCreature* c) { return c->mHp; }
+static inline s16 PowerOf(const SCreature* c) { return c->mPower; }
+static inline s8 SkillOf(const SCreature* c) { return c->mSkill20; }
+
+// Message 0x1DC: a creature's skill, HP and power.
+static inline void SendPoints(u16 id, s8 skill, s16 hp, s16 power, s8 flag) {
+    if (BeginHostMsg(0x1DC)) {
+        HostWriteU16(id);
+        HostWriteS8(skill);
+        HostWriteS16(hp);
+        HostWriteS16(power);
+        HostWriteS8(flag);
+        EndHostMsg();
+    }
 }
 
 // The source jumps next to the target and (a monster with brain 0x1B or
@@ -92,27 +102,16 @@ void PhenomenonDoppelganger::Apply(PhenomenonResult* out) {
     for (int i = 0; i < mKind10; i++) {
         r->mCopies[i] = 0xFFFF;
         if (mSource->V58((void*)mSource->V84(), &spots[i])) {
-            SZone* zone = mSource->mZone;
-            ScriptClass* cls = ScriptClassAt((u8*)zone + 0x540, monster->mCopyClass);
+            SZone* zone = ZoneOf(mSource);
+            ScriptClass* cls = ScriptClassAt(zone->ScriptImage(), monster->mCopyClass);
             if (cls) {
                 SCreature* copy = zone->Spawn(cls, monster->mCopyKind, 0, 0, spots[i].x, spots[i].y);
                 if (copy) {
                     copy->SetNoWarp(mPower12, 0);
                     copy->Face(mTarget);
-                    copy->SetHp(mSource->mHp);
+                    copy->SetHp(HpOf(mSource));
                     copy->mZone->Touch();
-                    int skill = copy->mSkill20;
-                    s16 hp = copy->mHp;
-                    s16 power = copy->mPower;
-                    u16 id = copy->mId;
-                    if (BeginHostMsg(0x1DC)) {
-                        HostWriteU16(id);
-                        HostWriteS8(skill);
-                        HostWriteS16(hp);
-                        HostWriteS16(power);
-                        HostWriteS8(0);
-                        EndHostMsg();
-                    }
+                    SendPoints(copy->Base()->GetId(), SkillOf(copy), HpOf(copy), PowerOf(copy), 0);
                     r->mCopies[i] = copy->mId;
                 }
             }
