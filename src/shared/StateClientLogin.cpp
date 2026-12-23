@@ -6,9 +6,17 @@
 // placeholders.
 // NONMATCHING: .data: the original emits the base classes' type names and
 // RTTI (TState<Client>, StateClient) before StateClientLogin's; ours puts
-// the derived name first. Start (99.9%, both): the 0x1FB block's id takes
-// r28, not r30. Server Join (96.5%): `this` has only 27 neighbours, so the
-// id is allocated before it (r31/r30 swap).
+// the derived name first. Start (99.9%, both): the login result's
+// client and map ids (server) and the 0x1FB block's id (alone) take each other's registers. Each copy
+// has an exact form, but not the same one (2026-12-23):
+//   server: SendResult(ClientIdOf(mClient), 0, IdOf(mPlayer), ...) with getters returning u16
+//           (alone falls to 99.7);
+//   alone:  the same getters returning const u16&, and the 0x1FB block sent through an inline
+//           taking (u16 id, s8 on) (server falls to 99.8).
+// About 240 combinations of getter, parameter and inline forms gave no common one.
+// Server Join (96.5%): `this` has only 27 interference neighbours (it needs 29), so the id is
+// allocated before it (r31/r30 swap). A getter for mZone adds one; an inline sender or id getter,
+// the shared `kind` local of the alone copy and named results add none.
 #include "types.h"
 #include "game/common.h"
 #include "game/HostClient.h"
