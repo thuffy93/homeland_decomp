@@ -961,13 +961,17 @@ static inline void SendHands(u16 id, const Angle& facing, const Vec2& pos, u16 o
     }
 }
 
-static inline void SwitchWatchers(SCreatureList& list, SPlayer* from, SPlayer* to) {
-    for (int i = 0; i < list.mCount; i++) {
-        CreatureCallC7BAC(list[i]->Base())->SwitchTarget(from, to);
-    }
-}
+// Walks a creature list.
+struct SCreatureListIter {
+    SCreatureListIter(SCreatureList* list) : mList(list), mIndex(0) {}
+    bool IsEnd() const { return mIndex >= mList->mCount; }
+    SCreature* operator*() { return (*mList)[mIndex]; }
+    void operator++() { mIndex++; }
 
-#pragma push
+    SCreatureList* mList;
+    int mIndex;
+};
+
 void SCreature::ConnectHands(SCreature* other, f32 a, int b, int c) {
     if (V78()) {
         HANG();
@@ -983,7 +987,9 @@ void SCreature::ConnectHands(SCreature* other, f32 a, int b, int c) {
         if (p->V70()) {
             SPlayer* first = ToPlayer(ResolveFirst(this));
             SCreatureList watchers = p->GetWatchers(2);
-            SwitchWatchers(watchers, p, first);
+            for (SCreatureListIter it(&watchers); !it.IsEnd(); ++it) {
+                CreatureCallC7BAC((*it)->Base())->SwitchTarget(p, first);
+            }
         }
     }
     f32 turn = NormalizeAngle(2.3561945f);
@@ -1013,28 +1019,31 @@ void SCreature::ConnectHands(SCreature* other, f32 a, int b, int c) {
         TellLeader(1);
     }
 }
-#pragma pop
 
 void SCreature::VB0(int side, SCreature* other) {
 }
 
 void SCreature::Halt(u8 a, u8 b) {
+    SCreature* first;
+    s8 n;
+    SCreature* next;
     SCreature* c = this;
     u8 linked = 0;
     if (c->V74() || c->V78()) {
         linked = 1;
     }
     if (linked) {
-        s8 n = 0;
+        n = 0;
+        SCreature* owner;
         SCreature* chain[ZONE_SLOTS];
-        SCreature* first = ResolveFirst(c);
+        first = ResolveFirst(c);
         SCreature* m = first;
         while (m) {
             chain[n] = m;
             m = m->GetLinked(1);
             n++;
         }
-        SCreature* next = c->GetLinked(1);
+        next = c->GetLinked(1);
         c->Leave(a, 1, b);
         while (next) {
             c = next;
@@ -1046,7 +1055,6 @@ void SCreature::Halt(u8 a, u8 b) {
                 }
             } else {
                 SCreature* player = (c->mType & 0x10) ? c : 0;
-                SCreature* owner;
                 if (player && (owner = *(SCreature**)((u8*)player + 0x500)) != 0) {
                     SCreature* p = player->GetLinked(0);
                     while (p) {
@@ -1066,12 +1074,13 @@ void SCreature::Halt(u8 a, u8 b) {
                 c->Leave(1, 1, b);
             }
         }
+        SCreature* member;
         s8 count = n;
         for (s8 i = 0; i < count; i++) {
-            SCreature* m = chain[i];
-            if (m == first || !m->V74()) {
-                m->SpreadRank(1);
-                m->TellLeader(1);
+            member = chain[i];
+            if (member == first || !member->V74()) {
+                member->SpreadRank(1);
+                member->TellLeader(1);
             }
         }
     }
@@ -1330,6 +1339,9 @@ u8 SCreature::FindHandsPos(Vec2* mine, Vec2* theirs, SCreature* other, int side)
     return 1;
 }
 
+// The flag sent with m3E.
+static inline bool M3EFlagOf(const SCreature* c) { return c->mFlags21 & 1; }
+
 // The 0x1DB message: the creature's m3E value and flag.
 static inline void SendM3E(u16 id, u16 v, s8 bit) {
     if (BeginHostMsg(0x1DB)) {
@@ -1351,7 +1363,7 @@ void SCreature::SetM3E(u16 value, u8 flag) {
         *(s8*)&unk21 &= ~1;
     }
     mZone->Touch();
-    SendM3E(Base()->GetId(), m3EU, unk21 & 1);
+    SendM3E(Base()->GetId(), m3EU, M3EFlagOf(this));
 }
 
 void SCreature::TellLeader(int a) {
@@ -1375,10 +1387,13 @@ static inline void SendRank(u16 id, s8 rank, s16 hp, s16 power, s8 cause) {
 
 // Gives the players of the chain their rank (the leader the highest; a
 // player that is out ranks 0) and tells the clients (placeholder).
-// NONMATCHING (alone 98.7%, server 96.2%): only the start differs. Lead: a
+// NONMATCHING (alone 98.7%, server 96.2%): only the start differs. Leads: a
 // file-local inline that just returns ResolveFirst(c), called for `first`,
 // makes alone exact and server 98.5% (server keeps no copy of `first`), so the
-// result probably passes through an inline the file does not have yet.
+// result probably passes through an inline the file does not have yet. A chain
+// iterator struct built from ResolveFirst(this) removes server's extra copies
+// (99.0%, registers only) but alone then lacks its copy (95.9%). mvit/homeland
+// matches alone with `first = (0, ResolveFirst(this))`, which is only a trick.
 // Dropping the `first` local helps server (98.1%) and hurts alone (96.3%).
 void SCreature::SpreadRank(int cause) {
     SCreature* first = ResolveFirst(this);
@@ -1405,37 +1420,49 @@ void SCreature::SpreadRank(int cause) {
     }
 }
 
-// NONMATCHING (96.8%): the original has no clrlwi after `mLeader != 0`.
-// Returning bool removes it but every caller (CCreature, FriendCb,
-// PhenomenonTransform) then drops, so the virtual is u8; a bool inline on
-// SPlayer did not help.
+// Whether a fellow follows a player.
+static inline u8 HasLeader(const SFellow* f) {
+    if (f->mLeader) {
+        return 1;
+    }
+    return 0;
+}
+
+// Players and their followers are friends, and monsters of monsters (level 1,
+// as CCreature::IsFriendOf).
+#pragma push
+#pragma optimization_level 1
 u8 SCreature::IsFriendOf(Creature* other_) {
     SCreature* other = (SCreature*)other_;
     if (other_ == this) {
         return 1;
     }
-    if (mType & 0x10) {
-        SFellow* fellow = FellowOf(other);
+    u16 type = mType;
+    if (type & 0x10) {
+        SFellow* fellow = FellowOf((SCreature*)other_);
         if (fellow) {
-            return fellow->mLeader != 0;
+            return HasLeader(fellow);
         }
-        return (other->mType & 0x10) != 0;
+        return (other->mType >> 4) & 1;
     }
-    if (mType & 0x20) {
-        return (other->mType & 0x20) != 0;
+    if (type & 0x20) {
+        return (other->mType >> 5) & 1;
     }
     return 0;
 }
+#pragma pop
+
+// The rank by reference: RescaleStats loads the byte and extends it into
+// another register (lbz, extsb).
+static inline const s8& RankRef(const SCreature* c) { return c->mSkill20; }
 
 // The HP and power a creature keeps when its rank changes from `from` to
 // `to`, in proportion to the maximums (placeholder).
-// NONMATCHING (99.9%): the rounded new HP lands in r30 instead of r26 (three
-// instructions). Separate locals per value, ternaries and a declaration of
-// newHp or v at the top do not change it.
 #pragma push
 #pragma optimization_level 2
+#pragma opt_propagation off
 void RescaleStats(s16* hp, s16* power, SCreature* c, s8 from, s8 to) {
-    s8 rank = RankOf(c);
+    s8 rank = RankRef(c);
     c->SetRank(from);
     int v = c->mHp;
     f32 hpRate = (s16)v / (f32)(s16)c->Base()->GetMaxHp();
@@ -2089,19 +2116,30 @@ void SCreature::EndPhenomenon() {
     }
 }
 
-// NONMATCHING (alone 94.2%, server 94.5%): the original sign-extends motion
-// before adding 0x17 (extsh r6,r31 / addi r6,r6,0x17 / extsh r27,r6), ours
-// drops the first extsh. motion is s16 (OnAttacked passes r5 on with no
-// extsh). An int motion with a (s16) inline does give the extsh, and so does
-// `int raised = motion + 0x17` with opt_dead_assignments off (97.6%, only
-// registers left), but neither fits. The senders' id and size also swap r25
-// and r26, inline or not; 60 helper forms for the sum gave nothing better.
+// The raised motion an extra hit plays (0x17 above the plain one). The
+// original extends the motion before adding, so it comes in as an int.
+static inline int HitMotion(int motion) {
+    return (s16)motion + 0x17;
+}
+
+// The 0x1B9 message: a special hit's motion and results.
+static inline void SendHitSpecial(u16 id, s16 motion, MsgWriter& w) {
+    u8* data = w.Begin();
+    u32 size = w.mCur - data;
+    if (BeginHostMsg(0x1B9)) {
+        HostWriteU16(id);
+        HostWriteS16(motion);
+        HostWriteSize(size);
+        HostWriteData(data, size);
+        EndHostMsg();
+    }
+}
+
+// A special hit: 1.8 times the damage as a random elemental or plain phenomenon.
 void SCreature::OnHitSpecial(SCreature* by, s16 motion, int damage) {
-    u32 size;
-    u8* data;
     int amount;
     s16 power;
-    power = motion + 0x17;
+    power = HitMotion(motion);
     Phenomenon* p = 0;
     amount = 1.8f * damage;
     switch (RandomRangeU8(&lbl_801ACAA4, 0, 5)) {
@@ -2136,16 +2174,7 @@ void SCreature::OnHitSpecial(SCreature* by, s16 motion, int damage) {
         TechniqueMsg msg;
         msg.Add(&res);
         mZone->Touch();
-        data = msg.mWriter.Begin();
-        size = msg.mWriter.Size();
-        u16 id = Base()->GetId();
-        if (BeginHostMsg(0x1B9)) {
-            HostWriteU16(id);
-            HostWriteS16(motion);
-            HostWriteSize(size);
-            HostWriteData(data, size);
-            EndHostMsg();
-        }
+        SendHitSpecial(Base()->GetId(), motion, msg.mWriter);
     }
 }
 
@@ -2802,10 +2831,10 @@ void SCreature::SetFacingMotion(int motion, f32* angle, f32 speed) {
 }
 
 // Faces a point (unless the facing is locked).
-static inline void FacePoint(SCreature* c, Vec2* to) {
+static inline void FacePoint(SCreature* c, const Vec2* to) {
     if (c->mPos != *to) {
         f32 angle;
-        fn_800087E0(&angle, &c->mPos, to);
+        fn_800087E0(&angle, &c->mPos, (Vec2*)to);
         if (!(c->mFlags23 & 0x10)) {
             c->mFacing = angle;
         }
@@ -2872,6 +2901,31 @@ struct ZoneRegions {
         }
         return items[i];
     }
+    // Sets a flag on every region.
+    void FlagAll(const u32& flag) {
+        Items();
+        for (u16 i = 0; i < Count(); i++) {
+            At(i).mFlags |= flag;
+        }
+    }
+    static void Block(u32& f, const u32& blocked) {
+        if (f & 4) {
+            f |= blocked;
+        } else {
+            f &= ~0x10;
+        }
+    }
+    // Blocks only the regions flagged 4.
+    void BlockFlagged(const u32& blocked) {
+        Items();
+        for (u16 i = 0; i < Count(); i++) {
+            ZoneRegion* items = Items();
+            if (i >= Count()) {
+                HANG();
+            }
+            Block(items[i].mFlags, blocked);
+        }
+    }
 };
 
 // A free spot near pos, searched in rings of step up to radius
@@ -2906,11 +2960,7 @@ u8 StepAside(SCreature* c, SCreature* other, f32* angle) {
     if (c->V4C()->IsActionBlocked() || c->CanGuard() || c->mFlags48 != 0 || c->mNoWarp > 0 || ActionId(c) == 2) {
         return 0;
     }
-    u8 linked = 0;
-    if (c->V74() || c->V78()) {
-        linked = 1;
-    }
-    if (linked) {
+    if (CreatureLinked(c)) {
         if (other->GetLinked(1) == c && !c->V78()) {
             return SwapPlaces(c, other);
         }
@@ -2938,11 +2988,7 @@ u8 StepAside(SCreature* c, SCreature* other, f32* angle) {
         PlaceAt(c, &best);
         return 1;
     }
-    linked = 0;
-    if (other->V74() || other->V78()) {
-        linked = 1;
-    }
-    if (!linked && SwapPlaces(c, other)) {
+    if (!CreatureLinked(other) && SwapPlaces(c, other)) {
         return 1;
     }
     if (FindFreePos(c->Base(), &spot, 1, c->V84(), &c->mPos, angle, 4, 0, 6.0f, 0.17453294f, 0xFFFF)
@@ -3031,24 +3077,11 @@ void SCreature::TurnToRegion(u16 region) {
     if (!((player && !*(void**)((u8*)player + 0x4EC)) || ((mType & 0x40) && (mFlags23 & 0x20)))) {
         return;
     }
-    ZoneRegions* regions = (ZoneRegions*)mZone;
-    regions->Items();
-    for (u16 i = 0; i < regions->Count(); i++) {
-        regions->At(i).mFlags |= kBlocked;
-    }
+    ((ZoneRegions*)mZone)->FlagAll(kBlocked);
     ZoneRegion* one = &((ZoneRegions*)mZone)->At(region);
     one->mFlags &= ~0x10;
     bool blocked = !CanWalkTo(this, mZone, &mPos, 3);
-    regions = (ZoneRegions*)mZone;
-    regions->Items();
-    for (u16 i = 0; i < regions->Count(); i++) {
-        u32& f = regions->At(i).mFlags;
-        if (f & 4) {
-            f |= kBlocked;
-        } else {
-            f &= ~0x10;
-        }
-    }
+    ((ZoneRegions*)mZone)->BlockFlagged(kBlocked);
     if (blocked) {
         TurnTo(region);
     }
@@ -3154,8 +3187,8 @@ static inline void SendMove(u16 id, const Vec2& pos, f32 speed, s16 motion, u8 f
 // Moves the creature to a point at once (placeholder name).
 void SCreature::MoveTo(const Vec2* pos, s16 motion, u8 face, f32 speed) {
     unk21 &= ~2;
-    if (face && mPos != *pos) {
-        FacePoint(this, (Vec2*)pos);
+    if (face && Base()->mPos != *pos) {
+        FacePoint(this, pos);
     }
     mPos = *pos;
     ResetTrail();
@@ -3627,8 +3660,7 @@ void SCreature::UpdateB062C() {
 void SCreature::SetSlot(int i, int extra) {
     static s16 sSlotTime[8] = {150, 0, 60, 60, 60, 60, 0, 0};
     if (m3FC[i] == 0) {
-        u32 now = GetModeFrameCount() + (s16)extra;
-        m3FC[i] = sSlotTime[i] + now;
+        m3FC[i] = sSlotTime[i] + GetModeFrameCount() + (s16)extra;
     }
 }
 
@@ -4281,16 +4313,19 @@ void CollectNear(SCreature* c, ScriptObject* out, u8 (*pred)(SCreature*, SCreatu
         int j;
         for (j = 0; j < n; j++) {
             if (d < list[j].mDistance) {
+                NearEntry* to;
                 for (int k = n; k > j; k--) {
-                    list[k].mCreature = list[k - 1].mCreature;
-                    list[k].mDistance = list[k - 1].mDistance;
+                    to = &list[k];
+                    to->mCreature = to[-1].mCreature;
+                    to->mDistance = to[-1].mDistance;
                 }
                 break;
             }
         }
         n++;
-        list[j].mCreature = other;
-        list[j].mDistance = d;
+        NearEntry& e = list[j];
+        e.mCreature = other;
+        e.mDistance = d;
     }
     if (n > 40) {
         n = 40;
