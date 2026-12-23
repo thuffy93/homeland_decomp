@@ -1,9 +1,5 @@
 // A creature is hit by a wide zap (alone and client): like Damaged, plus an
 // optional knockback and the model flashing white/black every two frames.
-// NONMATCHING: Enter: the original schedules "mr r3" before the lha of the
-// knockback frames (one swapped pair). An empty `if (owner && owner && owner) {}`
-// before the call (permuter) matches, perhaps a compiled-out assertion; local
-// copies, an inline wrapper and comparison forms do not.
 #include "game/StateCC.h"
 #include "game/StateCCP.h"
 
@@ -44,7 +40,7 @@ void MotionStateCCDamagedZapWidely::Enter(CCreature* owner) {
         ((CControllablePlayer*)owner)->mWarping = 1;
     }
     if (0.0f != mKnock) {
-        owner->Knockback(1, mKnockFrames, mKnock, mKnockPower);
+        owner->Knockback(1, mKnock, mKnockPower, mKnockFrames);
     }
     owner->mHeight = 1.0f;
     ShowDamage(owner);

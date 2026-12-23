@@ -150,7 +150,7 @@ extern "C" void ApplyNewCreatureHostState(CCreature* c, int anim, int expression
         c->SetExpression(expression, -1);
     }
     if (knockback) {
-        c->Knockback(knockback, -1, distance, power);
+        c->Knockback(knockback, distance, power, -1);
     }
     DropFrames(frames);
     ArriveByEntrance(c, frames);
@@ -2558,7 +2558,7 @@ extern "C" void fn_3_248D0(CCreature* c) {
 }
 
 // Shaken: sideways (1) or up and down (2), with a speed and size.
-void CCreature::Knockback(int kind, int frames, f32 speed, f32 size) {
+void CCreature::Knockback(int kind, f32 speed, f32 size, int frames) {
     if (kind == 0) {
         while (true) {
         }
@@ -3975,11 +3975,13 @@ extern "C" void PsOn_01E9(CCreature* c, const u8* msg) {
 }
 
 extern "C" void PsOn_01EC(CCreature* c, const u8* msg) {
-    c->Knockback(1, *(const s16*)(msg + 0xC), *(const f32*)(msg + 4), *(const f32*)(msg + 8));
+    s16 frames = *(const s16*)(msg + 0xC);
+    c->Knockback(1, *(const f32*)(msg + 4), *(const f32*)(msg + 8), frames);
 }
 
 extern "C" void PsOn_01ED(CCreature* c, const u8* msg) {
-    c->Knockback(2, *(const s16*)(msg + 0xC), *(const f32*)(msg + 4), *(const f32*)(msg + 8));
+    s16 frames = *(const s16*)(msg + 0xC);
+    c->Knockback(2, *(const f32*)(msg + 4), *(const f32*)(msg + 8), frames);
 }
 
 extern "C" void PsOn_01EE(CCreature* c) {
