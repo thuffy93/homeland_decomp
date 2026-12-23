@@ -3,10 +3,6 @@
 // player and puts it in the world's starting zone (the god zone while the
 // world is being made, where it is confirmed at once). Names are
 // placeholders.
-// NONMATCHING: every function is exact; .data has the derived class's type name and RTTI before
-// the base classes', where the original has the bases first (docs/weak_vtables.md, the
-// PhenomenonGeneric entry). Linked as Matching, server.rel is the right size and differs only in
-// that data and its relocations.
 #include "types.h"
 #include "game/common.h"
 #include "game/HostClient.h"

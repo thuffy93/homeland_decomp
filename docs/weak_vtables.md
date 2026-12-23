@@ -103,8 +103,7 @@ the rules below.
   derived class's RTTI first. With all virtuals inline (`virtual ~X() {}`), its
   vtable and RTTI follow the weak base copies. The weak base vtable in between is
   dropped at link when the original copy is named. This fixed MenuTechniqueSub, and
-  in MenuMap_Strategy it put `MenuMap`'s group after `Strategy`'s. **Try it on
-  PhenomenonGeneric** (below).
+  in MenuMap_Strategy it put `MenuMap`'s group after `Strategy`'s.
 - **The original has no weak base copies at all**, although its code stores the base
   vtables (an inlined constructor chain): in that TU the bases had key functions.
   This doesn't contradict the units that do have the copies, because the original
@@ -132,18 +131,6 @@ These units have every function at 100% but are still NonMatching, for other rea
 - **Initializer-only units** (only `__sinit` and the common statics; their .bss is
   0x58): the REL link strips them. They can't be Matching unless they own a
   referenced global.
-- **PhenomenonGeneric (alone and server):** the original builds the `Phenomenon` type
-  name and RTTI before the `PhenomenonGeneric` name. Ours puts the derived name first.
-  None of r1–r11 reproduces the base-first order: a weak base vtable, `dynamic_cast`,
-  and earlier virtual calls all failed. Defining its three virtuals `inline` in the
-  .cpp (no key function) makes the vtable weak but keeps the order. Still open.
-  Lead (2026-12-23, server StateClientCreateAccount, which has the same problem, as does
-  StateClientLogin): the original's order is TState<Client>, StateClient, the derived class, each
-  name followed by its own RTTI. The bases do move ahead of the derived class when the key function
-  (`Update`) is defined *before* the constructor, but then StateClient's name comes before
-  TState's, and the original's `.text` has the constructor first, so this is not the answer. No
-  effect there: explicit `TState<Client>` specializations, user constructors in the bases, pure or
-  inline base virtuals, another virtual as the key.
 - **CellArray, ManualMsgSender, SNetStartupTask, unk_09EEF8 and the
   other table units, FramePlayDataInfo_2:** the .data or .rodata content or order
   differs (`build/scratch/secdiff.py <mod/Unit>` shows the first difference).
@@ -163,3 +150,26 @@ copy another object keeps, with the RTTI and strings only it used. The causes we
 - **Weak copies the link keeps, in another order:** MWCC emits a class's inline virtuals in
   declaration order, not slot order, and a const/non-const overload pair in reverse. So the
   order of the kept copies gives the class's declaration order.
+
+## The order of a file's type info: last in, first out (2026-12-23)
+
+MWCC (GC/2.6) queues each class's vtable, with its RTTI and name strings, and writes the queue
+out in reverse. A class joins the queue
+
+- where its key function is defined, if it has one, or
+- where its vtable is first used (a constructor, or an inlined one), if all its virtuals are inline.
+
+Each group is the derived name, then any base type info not written yet, then its own RTTI and
+vtable. So an original with **a base's type info before the derived class's** had another class
+with the same base queued later in the file. When that class is all inline, the link drops its
+weak vtable with the RTTI and strings only it used, and the original shows just the base, moved
+ahead.
+
+This finished StateClientCreateAccount (StateClientNone, used in Fail, is all inline) and
+PhenomenonGeneric (PhenomenonDummy and PhenomenonGeneric are inline, and
+STechniqueFeatSearchTreasure declares Execute before ApplyTo, which makes Execute its key).
+
+Signs that a class was inline in the header: its virtuals are the last functions of the file that
+keeps them, in declaration order. A file that only uses such a class scores low on .data in the
+report (STechniqueSpellSummonGolem), because objects are compared before the link drops the copy.
+Judge those by the module's SHA-1.

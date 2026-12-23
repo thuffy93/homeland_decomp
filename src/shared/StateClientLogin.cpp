@@ -4,9 +4,7 @@
 // rejoins the world, waits for the client to load it (message 0x109) and
 // then for a few frames before it becomes playable. Names are
 // placeholders.
-// NONMATCHING: .data: the original emits the base classes' type names and
-// RTTI (TState<Client>, StateClient) before StateClientLogin's; ours puts
-// the derived name first. Start (99.9%, both): the login result's
+// NONMATCHING: Start (99.9%, both): the login result's
 // client and map ids (server) and the 0x1FB block's id (alone) take each other's registers. Each copy
 // has an exact form, but not the same one (2026-12-23):
 //   server: SendResult(ClientIdOf(mClient), 0, IdOf(mPlayer), ...) with getters returning u16

@@ -4,7 +4,7 @@
 // server also times clients out and keeps per-connection statistics), the
 // messages a client may send before it has logged in, the switches between
 // its login steps, closing it, its 0x108-0x10C message handlers and the
-// idle state StateClientNone. Names are placeholders.
+// idle state StateClientNone (all inline, HostClient.h). Names are placeholders.
 #include "types.h"
 #include "game/common.h"
 #include "game/HostClient.h"
@@ -331,15 +331,3 @@ void ClientOnMsg10C(Client* client, void* msg) {
     }
 #endif
 }
-
-void StateClientNone::Enter(Client* client) {}
-
-void StateClientNone::Update(Client* client) {}
-
-void StateClientNone::Exit(Client* client) {}
-
-int StateClientNone::GetId() {
-    return 0;
-}
-
-void StateClientNone::OnClose(Client* client) {}

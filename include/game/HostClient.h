@@ -38,11 +38,11 @@ public:
 // No login in progress (or done).
 class StateClientNone : public StateClient {
 public:
-    virtual void Update(Client* client);
-    virtual void Enter(Client* client);
-    virtual void Exit(Client* client);
-    virtual int GetId();
-    virtual void OnClose(Client* client);
+    virtual void Enter(Client* client) {}
+    virtual void Update(Client* client) {}
+    virtual void Exit(Client* client) {}
+    virtual int GetId() { return 0; }
+    virtual void OnClose(Client* client) {}
 };
 
 // What a client sends to log in (message 0x109's body; placeholders).

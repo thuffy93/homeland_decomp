@@ -137,25 +137,31 @@ public:
     PHENOMENON_DECLARE();
 };
 
-// Does nothing (defined with STechniqueFeatCancel, in the PhenomenonDummy
-// unit). Placeholder names.
+// Does nothing. Its virtuals are inline: a weak copy emitted in
+// PhenomenonGeneric.cpp sets that file's type info order (docs/weak_vtables.md);
+// the link keeps PhenomenonDummy.cpp's. Placeholder names.
 class PhenomenonDummy : public Phenomenon {
 public:
     PhenomenonDummy() : Phenomenon(0x5A, 0x21) {}
-    virtual int GetId();
-    virtual Phenomenon* Clone() const;
+    virtual Phenomenon* Clone() const { return new PhenomenonDummy(*this); }
+    virtual int GetId() { return 0; }
 };
 
-// A plain result: a kind and a value (defined with
-// STechniqueFeatSearchTreasure, in the PhenomenonGeneric unit). Placeholder
-// names.
+// A plain result: a kind and a value. Inline for the same reason (the link keeps
+// PhenomenonGeneric.cpp's copy). Placeholder names.
 class PhenomenonGeneric : public Phenomenon {
 public:
     PhenomenonGeneric(int kind, int value) : Phenomenon(0x5A, 0x21) {
         mKind10 = kind;
         mValue = value;
     }
-    PHENOMENON_DECLARE();
+    virtual Phenomenon* Clone() const { return new PhenomenonGeneric(*this); }
+    virtual int GetId() { return 0x3F; }
+    virtual void Apply(PhenomenonResult* out) {
+        Phenomenon::Apply(out);
+        out->mSuccess = mKind10;
+        out->mValueC = mValue;
+    }
     /* 0x10 */ int mKind10;
     /* 0x14 */ int mValue;
 };

@@ -67,11 +67,3 @@ void STechniqueFeatCancel::Cancel(SCreature* owner) {
         HANG();
     }
 }
-
-Phenomenon* PhenomenonDummy::Clone() const {
-    return new PhenomenonDummy(*this);
-}
-
-int PhenomenonDummy::GetId() {
-    return 0;
-}

@@ -1,12 +1,5 @@
 // STechniqueFeatSearchTreasure and the PhenomenonGeneric result it sends
 // (the unit is named after the phenomenon's RTTI string). Placeholder names.
-// NONMATCHING: .data only (all functions match): the original emits the
-// "Phenomenon" type name and RTTI before the "PhenomenonGeneric" name; ours
-// puts the derived name first. Linked as Matching, alone.rel differs in just
-// those 14 bytes (the weak inline copies here are dropped harmlessly). MWCC
-// emits the base first only for an intermediate class (STechnique before
-// STechniqueFeatSearchTreasure here), so the original reached this RTTI some
-// other way. GC/2.0 to 2.7 all give our order; 1.x and 3.x can't build the file.
 #include "game/STechnique.h"
 #include "game/TargetFilter.h"
 
@@ -15,8 +8,8 @@
 class STechniqueFeatSearchTreasure : public STechnique {
 public:
     STechniqueFeatSearchTreasure(TechniqueParam& param);
-    virtual void ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg);
     virtual void Execute(SCreature* owner, s16* time);
+    virtual void ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg);
 };
 
 // A hidden item on the ground (type 0x8081; placeholder).
@@ -66,18 +59,4 @@ void STechniqueFeatSearchTreasure::ApplyTo(SCreature* owner, SCreature* target, 
     result.mDamageResult = 0;
     target->Receive(&phenomenon, &result, owner);
     msg->Add(&result);
-}
-
-Phenomenon* PhenomenonGeneric::Clone() const {
-    return new PhenomenonGeneric(*this);
-}
-
-int PhenomenonGeneric::GetId() {
-    return 0x3F;
-}
-
-void PhenomenonGeneric::Apply(PhenomenonResult* out) {
-    Phenomenon::Apply(out);
-    out->mSuccess = mKind10;
-    out->mValueC = mValue;
 }
