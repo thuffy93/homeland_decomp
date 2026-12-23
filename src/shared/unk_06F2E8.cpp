@@ -2,7 +2,9 @@
 // split into choice lines ("!" at a line's start greys it out) shown as a
 // MenuGray, the choice (or a cancel) sent back to the host (0x11F); with a
 // caption, a time-out and a text frame of its own. Placeholder names.
-// NONMATCHING: draft.
+// NONMATCHING: fn_3_6F2E8 (97.4%): register order. Lead from mvit/homeland, not measured here: exact
+// once Menu's operator new is a call out of line instead of an inline wrapper, with p declared before
+// width, "p += strlen(p) + 1" and "cursor -= skipped" in place of sel.
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/unk_06F2E8.h"
