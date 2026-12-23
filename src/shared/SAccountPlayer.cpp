@@ -628,10 +628,6 @@ static inline void SendExp(u16 id, u8 kind, int text, u32 size, u8* data) {
     }
 }
 
-// (By the name alone's symbol table gives it: its parameter types there are a
-// guess that predates the references.)
-#define HostSendAppear HostSendAppear__FUsP4Vec2PfUsUlUcScScffssUcUlUlPvPvUlPvPvScUcUlsUsUcScScUcScUl
-extern "C" {
 #ifdef MODULE_SERVER
 #define APPEAR_INLINE inline
 #include "shared/SAccountPlayerAppear.inc"
@@ -643,7 +639,6 @@ void HostSendAppear(u16 id, const Vec2& pos, const Angle& facing, u16 kind, u32 
                     u32 w5C0, s16 h5C4, u16 h24, u8 b160, s8 busy, s8 b49, u8 b5C6, s8 skill,
                     u32 charge);
 #endif
-}
 
 static inline u16 PointOf(const ZoneEntry* e) { return e->mPoint; }
 static inline u16 BagIdOf(const SBag* bag) { return *(const u16*)bag; }
@@ -686,7 +681,7 @@ void SAccountPlayer::SendAppear() {
         busy = 1;
     }
     mParams.GetLetters(letters, params);
-    HostSendAppear(Base()->GetId(), PosOf(this), FacingOf(this), KindOf(this), look3, m44, m161, *(s8*)&m162,
+    HostSendAppear(Base()->GetId(), PosOf(this), FacingOf(this), KindOf(this), look3, m44, m161, m162,
                    m58, m5C, HpOf(this), PowerOf(this), LevelOf(this), ExpOf(this), ResistOf(this), state,
                    look, mParams.GetMask(), letters, params, unk4A, mState40, m5C0, m5C4, m24, m160, busy,
                    mActive49, m5C6, mSkill20, *GetCharge());
@@ -715,9 +710,7 @@ void SAccountPlayer::SendAppear() {
 }
 
 #ifndef MODULE_SERVER
-extern "C" {
 #include "shared/SAccountPlayerAppear.inc"
-}
 #endif
 
 void SAccountPlayer::SendEscaped(int how) {
