@@ -2,10 +2,9 @@
 // field turns an attack back. It runs beside the motion states
 // (creature+0x3B0) from a per-creature pool; at the reflect frame the
 // field shows and, by field kind, a message, effect and sound play.
-// NONMATCHING: Start (98.76%): only register allocation is left. The original
-// keeps every parameter in r22-r26, below all the locals; ours puts owner in
-// r31. Without opt_propagation off it drops to 94.6. Tried: 21 sets and orders
-// of hoisted locals, with target as a local or nested in the Delay call.
+// NONMATCHING (client): every function is exact, but the client link needs
+// EffectCCrFieldReflectSingle's destructor to be a strong copy in its own file: the
+// weak copy emitted here comes first in the client's link order and replaces it.
 #include "game/StateCC.h"
 #include "game/Effect.h"
 #include "game/main/CellArray.h"
@@ -141,20 +140,20 @@ void MotionStateCCFieldReflect::Update(CCreature* owner) {
     }
 }
 
-#pragma push
-#pragma opt_propagation off
+// The kind of field the creature stands in.
+static inline int FieldKindOf(CCreature* c) {
+    return ((CreatureStatus*)c->GetStatus())->mFieldKind;
+}
+
 void MotionStateCCFieldReflect::Start(CCreature* owner, int technique, CCreature* caster, s8 show,
                                       ActionTargetList* targets) {
-    s16 hit;
-    int kind;
-    kind = ((CreatureStatus*)owner->GetStatus())->mFieldKind;
+    int kind = FieldKindOf(owner);
     s16 frame = HitFrame(owner, caster, technique);
     ActionParam param = sParam;
     param.b = technique;
-    hit = frame;
     for (int i = 0; i < targets->mCount; i++) {
-        CCreature* target = FindCreature((*targets)[i].mId);
-        s16 at = hit + (s16)Delay(owner, target);
+        CCreature* target = FindCreature((*targets)[i].GetId());
+        s16 at = frame + (s16)Delay(owner, target);
         (*targets)[i].Apply(owner, at, &param);
     }
     if (show) {
@@ -162,11 +161,11 @@ void MotionStateCCFieldReflect::Start(CCreature* owner, int technique, CCreature
     }
     int index = gObjectTable.IndexOf(owner);
     owner->EndFieldReflect();
-    owner->mReflect = new (PlacementAlloc(0x1C, sPool[index], 0x1C))
+    void* memory = PlacementAlloc(0x1C, sPool[index], 0x1C);
+    owner->mReflect = new (memory)
         MotionStateCCFieldReflect(owner, kind, technique, caster, show, targets);
     owner->mReflect->Enter(owner);
 }
-#pragma pop
 
 int MotionStateCCFieldReflect::Delay(CCreature* owner, CCreature* target) {
     return 30;
