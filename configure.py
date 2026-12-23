@@ -2806,7 +2806,7 @@ config.libs += [
             Object(Matching, "server/mtNetStreamInputBuffer.cpp", source="shared/mtNetStreamInputBuffer.cpp", cflags=[*cflags_netlib_deferred, "-DMODULE_SERVER"], mw_version=NETLIB_TU_MW_VERSION),
             Object(Matching, "server/mtStreamOutputBuffer.cpp", source="shared/mtStreamOutputBuffer.cpp", cflags=[*cflags_netlib_deferred, "-DMODULE_SERVER"], mw_version=NETLIB_TU_MW_VERSION),
             Object(Matching, "server/mtNetStreamOutputBuffer.cpp", source="shared/mtNetStreamOutputBuffer.cpp", cflags=[*cflags_netlib_deferred, "-DMODULE_SERVER"], mw_version=NETLIB_TU_MW_VERSION),
-            Object(NonMatching, "server/mtIntervalTimer.cpp", source="shared/mtIntervalTimer.cpp", cflags=[*cflags_netlib_deferred, "-DMODULE_SERVER"], mw_version=NETLIB_TU_MW_VERSION),
+            Object(Matching, "server/mtIntervalTimer.cpp", source="shared/mtIntervalTimer.cpp", cflags=[*cflags_netlib_deferred, "-DMODULE_SERVER"], mw_version=NETLIB_TU_MW_VERSION),
             Object(NonMatching, "server/mpsCommunicationModule.cpp", source="shared/mpsCommunicationModule.cpp", cflags=[*cflags_netlib_deferred, "-DMODULE_SERVER"], mw_version=NETLIB_TU_MW_VERSION),
             Object(Matching, "server/mpsReceiveBuffer.cpp", source="shared/mpsReceiveBuffer.cpp", cflags=[*cflags_netlib_deferred, "-DMODULE_SERVER"], mw_version=NETLIB_TU_MW_VERSION),
             Object(Matching, "server/mpsSendBuffer.cpp", source="shared/mpsSendBuffer.cpp", cflags=[*cflags_netlib_deferred, "-DMODULE_SERVER"], mw_version=NETLIB_TU_MW_VERSION),
