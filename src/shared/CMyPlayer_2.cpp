@@ -14,8 +14,10 @@
 // - TmiSpiral::GetLabel: GetLabel const in the menu item classes.
 // - CMyPlayer::CMyPlayer: byte 0x24 of sUnkRelPrefixData is a variable of its
 //   own (prefix_rel.pch++).
-// - TmiSpiral::GetColor: the original copies the returned colour as one word; a
-//   word-copy copy constructor on Color (common.h) costs functions elsewhere.
+// - TmiSpiral::GetColor: the original copies the returned colour as one word.
+//   It does when Color derives from a plain struct of its four bytes
+//   (common.h); a word-copy copy constructor does too, but costs functions
+//   elsewhere.
 // - UpdateLevelUpWindow (alone): Menu's operator new is out of line.
 #ifdef MODULE_ALONE
 #include "alone/CMyPlayer_2.h"

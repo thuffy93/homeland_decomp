@@ -3,10 +3,10 @@
 // NONMATCHING: all 18 functions written, 17 match. The constructor loads
 // sInputMode with addi + lbz 0 in the original (ours folds the low half into
 // the lbz). The cause is in CCreature.h: with GetMaxPower returning s16
-// instead of int, this same source is exact. No local form helps (pointers,
-// references, inlines, types and pragmas tried); see Creature_2.cpp for what
-// the s16 costs elsewhere. .data scores 63%: the type names and vtables come
-// out in another order.
+// instead of int, this same source is exact and the unit links (.data scores
+// 63% only because of type info the link drops). SetPower and SetPowerTo must
+// then take s16 as well, or their callers change. No local form helps
+// (pointers, references, inlines, types and pragmas tried).
 #ifdef MODULE_ALONE
 #define lbl_3_rodata_26B0C lbl_2_rodata_3A62C // link-all: the alone name (tools/linkall/map_nowhere.py)
 #endif
