@@ -1,5 +1,4 @@
 // The network library's session receive buffer.
-// NONMATCHING: draft.
 #define MPSCOMM_STATES_DECL_ONLY
 #include "types.h"
 #include "game/mtStream.h"
@@ -136,28 +135,23 @@ NetMessage* mpsReceiveBuffer::Receive() {
         mMessageStart = mHead;
         mHaveLength = 1;
     }
-    u16 length = mMessageLength;
-    u16 max;
-    if (length == 0 || (max = mMaxMessage) < length) {
+    if (mMessageLength == 0 || mMaxMessage < mMessageLength) {
         mClosed = 1;
         return 0;
     }
-    u32 start = mMessageStart;
-    u32 tail = mTail;
-    if (start == tail || (start < tail && tail < start + length) || (tail < start && tail + mSize < start + length)) {
+    if (mMessageStart == mTail || (mMessageStart < mTail && mTail < mMessageStart + mMessageLength) || (mTail < mMessageStart && mTail + mSize < mMessageStart + mMessageLength)) {
         return 0;
     }
-    u32 size = mSize;
-    if (start + length <= size) {
-        mMessage.mBegin = mData + start;
+    if (mMessageStart + mMessageLength <= mSize) {
+        mMessage.mBegin = mData + mMessageStart;
         mMessage.mCur = mMessage.mBegin;
         mMessage.mSize = mMessageLength;
     } else {
-        if (max < length) {
+        if (mMaxMessage < mMessageLength) {
             return 0;
         }
-        u32 first = size - start;
-        memcpy(mScratch, mData + start, first);
+        u32 first = mSize - mMessageStart;
+        memcpy(mScratch, mData + mMessageStart, first);
         memcpy(mScratch + first, mData, mMessageLength - first);
         mMessage.mBegin = mScratch;
         mMessage.mCur = mScratch;
