@@ -4,19 +4,12 @@
 // picking one wears it on that part (picking it again or the clear spot
 // takes it off), "remove all" asks first, and leaving saves the parts
 // worn to lbl_8017C838. L and R turn the figure.
-// NONMATCHING: DrawScreen, UpdateView.
-// - DrawScreen (99.9): only the label Rect's float-to-int temporaries
-//   differ (the original has y's in the stack slot above x's, and the FPRs
-//   swapped), the same miss as CModeGameFigure::DrawLabels. Constructor
-//   store orders, int parameters, x/y argument locals and an assigned
-//   temporary don't move it.
-// - UpdateView (98.9): registers only. The original compares
-//   mShown[i] != mWorn[i] (it loads mShown first and stores mWorn's
-//   register), but that order alone scores lower (98.94 -> 98.89): the
-//   original colours the mWorn[i] row pointer first (r30, later shared with
-//   the pose) where ours gets it last (r25). int i, split declarations for
-//   pose and info, no model local and a pointer to mShown[i] don't change
-//   that. tricks.py on the unit (2026-12-21): no wins.
+// NONMATCHING: UpdateView (99.98): one pair of loads. The original compares
+// mShown[i] != mWorn[i] and loads mShown first; written that way, the row
+// pointers and this change registers (98.9). mvit/homeland gets 100% with both
+// arrays int and mShown[i] = *(u32*)&mWorn[i], a cast that does nothing, so it
+// is not used here. Getters for either array score 99.7 or less.
+// Rect's constructor converts y before x, both ahead of its stores.
 #include "types.h"
 
 static const u32 sGodUnk[8] = {0x6000, 0x6000, 0xC000, 0x4000, 0x10000, 0x4000, 0x14000, 0xC000};
@@ -75,7 +68,7 @@ f32 Vec2Distance(const Vec2* from, const Vec2* to); // distance
 extern s16 lbl_804D7CDC;
 extern s16 lbl_804D7CE6;
 extern int lbl_804605AC; // the system state
-extern int lbl_804D6DD8; // the figure picked on the shelf
+extern u32 lbl_804D6DD8; // the figure picked on the shelf
 extern int lbl_8017C838[4]; // the accessory worn on each part, 0xFF for none
 extern void* gTFHCamera;
 }
@@ -143,10 +136,14 @@ struct Rect {
         b[1] = y;
         b[2] = w;
         b[3] = h;
-        mX0 = b[0];
-        mY0 = b[1];
-        mX1 = mX0 + (int)b[2];
-        mY1 = mY0 + (int)b[3];
+        int x0;
+        int y0;
+        y0 = (int)b[1];
+        x0 = (int)b[0];
+        mX0 = x0;
+        mY0 = y0;
+        mX1 = x0 + (int)b[2];
+        mY1 = y0 + (int)b[3];
     }
     int mX0;
     int mY0;
@@ -221,7 +218,7 @@ public:
     /* 0x494 */ f32 mSlotScale[15];
     /* 0x4D0 */ f32 mTabFade[4];
     /* 0x4E0 */ int mWorn[4];
-    /* 0x4F0 */ int mShown[4]; // what mParts shows
+    /* 0x4F0 */ s32 mShown[4]; // what mParts shows
 };
 
 static inline f32 WrapAngle(f32 a) {
