@@ -3,27 +3,11 @@
 // script thread waiting for the reply (resumed by RequestDone). Callees
 // without stable names go through game/ScriptBuiltinCallees.h. Names are
 // placeholders.
-// NONMATCHING: SendChoice (99.4%: the original narrows the u8 a6 with a
-// clrlwi before WriteU8, where SendMessageBox passes its u8 as is; a (u8)
-// cast on it gives 100% but is a no-op cast, so it is left out; a u32 a6
-// matches too, but Host13E04C's call then gains a clrlwi), AskItems (96%:
-// the original computes the gItemFlags address straight into a saved
-// register before SBC_A35EC, ours computes it into r0 and copies it with an
-// mr; passing gItemFlags straight to SEND_DATA (73%), &gItemFlags, a void*,
-// int or const local, an inline accessor, a SendPlayerData-style inline, or
-// the local declared before HostSendEscaped or at the top don't fix it;
-// declared before p, the server copy is only the mr away but alone swaps
-// id and flags), Notice147E20, Notice148E9C and ShowText (99.6%, alone
-// only: len and id swap registers; declaring id or p first fixes alone but
-// breaks the exact server copy), AskRecord (99%, the same kind of swap),
-// AskPairs (99.9%, server 98.7%: id's register; declorder, the arrays
-// first, r->mList set later and a running j index don't fix it) and
-// AskTeamMembers (98.3%: the original keeps (int)n from the HANG check in
-// r25 for the send loop; an int count = n copy gets 99.7% and an explicit
-// (int)n in the HANG check 99.3% (then only p and n swap registers), but
-// neither has other evidence, so they are left out; n >= 8, a s16 j, j < n
-// as n > j and answers[n++] don't help). All functions are written; the
-// 8-byte .data and .rodata are not matched yet.
+// NONMATCHING: SendChoice (99.4%): the original narrows a6 with a clrlwi before
+// WriteU8, where SendMessageBox passes its u8 as is. With a6 u32, and e u32 in its
+// caller Host13E04C (HostApi13CB64.cpp), both are exact.
+// A request's player id is read with GetId() everywhere: read straight from mId, it
+// swaps registers with the text length in the alone copies.
 #include "types.h"
 #include "game/common.h"
 #include "game/ManualMsgSender.h"
@@ -129,6 +113,7 @@ const char* ScriptValueString(const ScriptValue* v, void* strings);
 void ScriptValueFormat(ScriptValue* v, char* out, void* strings);
 
 struct SPlayer {
+    const u16& GetId() const { return mId; }
     u16 mId;
 };
 void HostSendEscaped(SPlayer* player);
@@ -356,8 +341,7 @@ int Notice147E20(Request* r, int a, int b, const char* text) {
     }
     HostSendEscaped(r->mPlayer);
     u32 len = strlen(text) + 1;
-    SPlayer* p = r->mPlayer;
-    u16 id = p->mId;
+    u16 id = r->mPlayer->GetId();
     if ((u8)SBC_A35EC(0x225)) {
         SEND_ID(id);
         SEND_S16((s16)a);
@@ -517,6 +501,15 @@ int AskChoice(Request* r, int choice) {
     return -3;
 }
 
+static inline void SendItemFlags(u16 id) {
+    u8* flags = gItemFlags;
+    if ((u8)SBC_A35EC(0x246)) {
+        SEND_ID(id);
+        SEND_DATA(flags, 0xFB);
+        SBC_A3668();
+    }
+}
+
 // Sends the player the item flags and waits.
 int AskItems(Request* r) {
     int err = BeginRequest(r);
@@ -524,14 +517,7 @@ int AskItems(Request* r) {
         return err;
     }
     HostSendEscaped(r->mPlayer);
-    SPlayer* p = r->mPlayer;
-    u16 id = p->mId;
-    u8* flags = gItemFlags; // the original keeps the address in a saved register across the call
-    if ((u8)SBC_A35EC(0x246)) {
-        SEND_ID(id);
-        SEND_DATA(flags, 0xFB);
-        SBC_A3668();
-    }
+    SendItemFlags(r->mPlayer->GetId());
     SBC_C0AAC((int)r->mPlayer, (int)r->mWaiter, (int)RequestDone);
     return 0;
 }
@@ -580,8 +566,7 @@ int Notice148E9C(Request* r, int a, int b, const char* text) {
     }
     HostSendEscaped(r->mPlayer);
     u32 len = strlen(text) + 1;
-    SPlayer* p = r->mPlayer;
-    u16 id = p->mId;
+    u16 id = r->mPlayer->GetId();
     if ((u8)SBC_A35EC(0x22F)) {
         SEND_ID(id);
         SEND_S16((s16)a);
@@ -686,8 +671,7 @@ int AskRecord(Request* r, void* obj) {
     u8 buf[0x30];
     SBC_22884((u8*)obj + 0x490, buf);
     HostSendEscaped(r->mPlayer);
-    SPlayer* p = r->mPlayer;
-    u16 id = p->mId;
+    u16 id = r->mPlayer->GetId();
     if ((u8)SBC_A35EC(0x22A)) {
         SEND_ID(id);
         SEND_U32(len);
@@ -704,8 +688,7 @@ void ShowText(Request* r, int a, int b, const char* text) {
         gScriptManager->AddWait((void*)CancelRequest148DEC, r);
         HostSendEscaped(r->mPlayer);
         u32 len = strlen(text) + 1;
-        SPlayer* p = r->mPlayer;
-        u16 id = p->mId;
+        u16 id = r->mPlayer->GetId();
         if ((u8)SBC_A35EC(0x22D)) {
             SEND_ID(id);
             SEND_S16((s16)a);
@@ -714,6 +697,16 @@ void ShowText(Request* r, int a, int b, const char* text) {
             SEND_DATA((void*)text, len);
             SBC_A3668();
         }
+    }
+}
+
+static inline void SendPairs(u16 id, s8 n, s16* ids, int* values) {
+    if ((u8)SBC_A35EC(0x228)) {
+        SEND_ID(id);
+        SEND_S8(n);
+        SEND_DATA(ids, n * 2);
+        SEND_DATA(values, n * 4);
+        SBC_A3668();
     }
 }
 
@@ -733,15 +726,7 @@ int AskPairs(Request* r, ScriptObject* list, ScriptObject* out) {
         values[i] = GetScriptElement(list, i * 2 + 1).ToInt();
     }
     HostSendEscaped(r->mPlayer);
-    SPlayer* p = r->mPlayer;
-    u16 id = p->mId;
-    if ((u8)SBC_A35EC(0x228)) {
-        SEND_ID(id);
-        SEND_S8(n);
-        SEND_DATA(ids, n * 2);
-        SEND_DATA(values, n * 4);
-        SBC_A3668();
-    }
+    SendPairs(r->mPlayer->GetId(), n, ids, values);
     SBC_C0AAC((int)r->mPlayer, (int)r->mWaiter, (int)RequestDone);
     return -3;
 }
@@ -869,12 +854,15 @@ int AskTeamMembers(Request* r, int team, int b, int c) {
     for (; it.mIndex < it.mEnd; it.Next()) {
         TeamPlayer* p = (TeamPlayer*)it.Get();
         if (team == p->mTeam) {
-            strcpy(names[n], p->Name());
-            answers[n] = p->mCanAnswer != 0;
+            const char* name = p->Name();
+            int i = n;
+            strcpy(names[i], name);
+            answers[i] = p->mCanAnswer != 0;
             n++;
         }
     }
-    if (n > 7) {
+    int count = n;
+    if (count > 7) {
         HANG();
     }
     HostSendEscaped(r->mPlayer);
@@ -884,7 +872,7 @@ int AskTeamMembers(Request* r, int team, int b, int c) {
     s->WriteS16(c);
     s->WriteS8(b);
     s->WriteS8(team);
-    for (int j = 0; j < n; j++) {
+    for (int j = 0; j < count; j++) {
         s->WriteData(names[j], 0xD);
         s->WriteS8(answers[j]);
     }
