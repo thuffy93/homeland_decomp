@@ -1,14 +1,18 @@
 // Pooled items (alone and client).
-// NONMATCHING: the constructor (99.4%: the epilogue reloads the link
-// register before restoring r31 and r30 in the original).
 #include "game/Item.h"
 
 extern "C" u16 fn_800197F8(CellArray* pool, void* p); // the cell's ID (main.dol), placeholder
 
 extern CellArray gItemPool; // the item pool (unk_05B558.cpp)
 
+// The item's ID in the pool. An int, as the other pools' lookups by object are
+// (AmeThreadArray::IdOf, ZoneUpdate1017BC).
+static inline int PoolIdOf(CItem* item) {
+    return fn_800197F8(&gItemPool, item);
+}
+
 CItem::CItem(u16 netId, int id) : Item(id) {
-    mIndex = fn_800197F8(&gItemPool, this);
+    mIndex = PoolIdOf(this);
     mNetId = netId;
     mKind = 0;
     mState = 0;
