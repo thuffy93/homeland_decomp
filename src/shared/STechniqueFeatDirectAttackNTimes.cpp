@@ -10,8 +10,15 @@ static u8 IsHit(PhenomenonResult* r);
 
 STechniqueFeatDirectAttackNTimes::STechniqueFeatDirectAttackNTimes(TechniqueParam& param) : STechnique(param) {}
 
-// Draft: register allocation differs once IsHit is a call (the params get
-// r22-r24, not r29-r31); with IsHit inlined they match.
+// NONMATCHING: Execute (98.4%): registers only. The original gives time, owner,
+// this and the hits offset r31-r28, then .rodata, msg, target, motion, damage,
+// i and phenomenon r27-r21; ours takes the second group first. The allocator
+// leaves this/owner/time at 26-27 neighbours, just under its limit, so the
+// original has a few more values alive beside them. Inlining IsHit adds enough
+// (but the original calls it: 92.0%). Tried without effect or worse: the power
+// cost as inlines (as StateSCreatureAttack's), getters for zone, hp, kind,
+// skill, level and power, the hits as a list with an Add inline, the receive
+// and weapon steps as inlines, hits[n++] (97.2%), every tricks.py rewrite.
 void STechniqueFeatDirectAttackNTimes::Execute(SCreature* owner, s16* time) {
     TechniqueMsg msg;
     s16 stun;
