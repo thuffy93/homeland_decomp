@@ -754,6 +754,27 @@ fn_80084498 64 → 85.4%, fn_800A4F88 76 → 82.6%. No unit newly complete.
   everywhere, and reordering statements. dix_term shows the pattern without any early
   return, so the pass-22 rule isn't the whole story.
 
+## Polish pass 24 (ip6route, ndp, dhcp, dns)
+
+ip6route.c, dhcp.c and dns.c are Matching; in ndp.c only NeighAdd is left (99.1%). What
+worked, mostly on functions that differed only in registers or stack slots:
+
+- **Take prototypes and `s16` returns from the callee's definition.** A callee declared
+  without a prototype (`T f();`) gets its `s16` arguments promoted, which moves
+  registers in the caller (dns: `irq` is `s16` in every definition). AT_VP_SetVptrLocal takes
+  two arguments.
+- **Look for shared inlines.** Interleaved stack slots between two inlined copies point to
+  another inline that both share (dhcp: DhcpPutParams, DhcpPadLen; dns: DnsSend). An extra
+  `addi rX,rY,0` copy can be an inline that returns `s16`. A frame 8 bytes too big may need
+  `if ((ret = Inline(...)) < 0)`.
+- **`r = f(); return r;` inside an inline** changes the caller's registers (dns AddrCmp).
+- **Declaration order inside an inline counts too.** `s16 i; Type* p;` often beats the
+  reverse (dns AllocBuf, DnsFindName).
+- **`d = &gDns` and `gDns` are not the same.** Some functions use one, some both.
+- **`total = 0xC; ... total += n;`** replaced an `opt_propagation off` pragma
+  (AT_DNS_MakeAQuery). Try the plain accumulating form before a pragma.
+- **A dead `b` before a case block** is an earlier `case ...: break;`.
+
 ## Original names and file layout (PR #1)
 
 NewGBAXL's PR #1 gave AVE-TCP, NETCFG and MDM their original symbol names and split AVE-TCP into
