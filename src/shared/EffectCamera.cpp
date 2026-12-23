@@ -45,7 +45,7 @@ EffectCamera::~EffectCamera() {
 
 void EffectCamera::Init(const EffectSpec* spec) {
     mId = spec->mId;
-    mDelay = spec->unk4;
+    mDelay = spec->mStart;
 }
 
 u8 EffectCamera::Update() {

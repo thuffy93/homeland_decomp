@@ -22,7 +22,7 @@ static u8 sUnkC = 1;
 static f64 sUnk10 = 3.0;
 static f64 sUnk18 = 0.5;
 
-static const EffectSpec sSpec = {0x667, 0, 0, 1.0f, 6, 0, 0, 0, 0x100, 0};
+static const EffectSpec sSpec = {0x667, 0, 0, 1.0f, 6, 0, 0, 0, 1, 0};
 
 class MotionStateCCPhRevealForce : public MotionStateCCMES {
 public:

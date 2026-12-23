@@ -6,17 +6,17 @@
 
 extern const u8 gFieldVariants[4] = {0, 3, 2, 1};
 
-static EffectSpec sSpec = {0x69B, 0, 0, 1.0f, 0, 0, 3, 0, 1, 0};
+static EffectSpec sSpec = {0x69B, 0, 0, 1.0f, 0, 0, 3, 0, 0, 1};
 
 EffectCCrField::EffectCCrField(CCreature* owner, int kind, int show, int start, s16 frames) {
     if (!owner) {
         HANG();
     }
-    sSpec.unk4 = start;
+    sSpec.mStart = start;
     if (frames) {
-        sSpec.unk6 = frames;
+        sSpec.mDuration = frames;
     } else {
-        sSpec.unk6 = 0;
+        sSpec.mDuration = 0;
     }
     sSpec.mVariant = gFieldVariants[kind - 0x13];
     Init(&sSpec, owner);

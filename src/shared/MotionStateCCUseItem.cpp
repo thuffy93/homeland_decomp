@@ -5,8 +5,8 @@
 #include "game/Effect.h"
 
 static const ActionParam sUseItemParam = {6, 0};
-static const EffectSpec sWeaponSpec = {0x62F, 0, 0, 1.0f, 4, 0, 1, 0, 0x101, 0};
-static EffectSpec sShieldSpec = {0x62F, 0, 0, 1.0f, 4, 0, 1, 0, 0x101, 0};
+static const EffectSpec sWeaponSpec = {0x62F, 0, 0, 1.0f, 4, 0, 1, 0, 1, 1};
+static EffectSpec sShieldSpec = {0x62F, 0, 0, 1.0f, 4, 0, 1, 0, 1, 1};
 
 MotionStateCCUseItem::MotionStateCCUseItem(int item, const ActionTargetList* targets)
     : MotionStateCCAction(targets, &sUseItemParam, 0xE1, 0) {
@@ -67,7 +67,7 @@ void MotionStateCCUseItem::ShowWeapon(CCreature* owner) {
 }
 
 void MotionStateCCUseItem::ShowShield(CCreature* owner, s16 start) {
-    sShieldSpec.unk4 = start;
+    sShieldSpec.mStart = start;
     DropIfDead(new (4) EffectCCrShield(&sShieldSpec, owner));
 }
 

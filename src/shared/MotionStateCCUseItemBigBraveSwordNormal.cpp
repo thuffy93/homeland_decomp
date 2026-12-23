@@ -6,7 +6,7 @@
 
 f32 CreatureDistance(CCreature* from, CCreature* to); // fn_3_86054 (placeholder)
 
-static EffectSpec sSpec = {0x1685, 0, 0, 1.0f, 4, 0, 1, 0, 0x101, 0};
+static EffectSpec sSpec = {0x1685, 0, 0, 1.0f, 4, 0, 1, 0, 1, 1};
 
 static inline s16 MinS16(s16 a, s16 b) { return a < b ? a : b; }
 

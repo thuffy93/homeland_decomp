@@ -3,7 +3,7 @@
 #include "game/StateCC.h"
 #include "game/Effect.h"
 
-static const EffectSpec sExchangeLifeSpec = {0x5E5, 0x1E, -1, 1.0f, 4, 1, 1, 6, 1, 0};
+static const EffectSpec sExchangeLifeSpec = {0x5E5, 0x1E, -1, 1.0f, 4, 1, 1, 6, 0, 1};
 
 class MotionStateCCFeatExchangeLife : public MotionStateCCTechnique {
 public:

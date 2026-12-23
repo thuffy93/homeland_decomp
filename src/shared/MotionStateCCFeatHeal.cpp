@@ -7,7 +7,7 @@
 #include "game/StateCC.h"
 #include "game/Effect.h"
 
-static const EffectSpec sHealSpec = {0x61B, 0, -1, 1.0f, 7, 2, 1, 0, 0x101, 0};
+static const EffectSpec sHealSpec = {0x61B, 0, -1, 1.0f, 7, 2, 1, 0, 1, 1};
 
 class MotionStateCCFeatHeal : public MotionStateCCTechnique {
 public:
@@ -35,12 +35,12 @@ void MotionStateCCFeatHeal::Enter(CCreature* owner) {
     }
     switch (owner->mModel->GetWeaponKind()) {
     case 4:
-        spec.unkC = 9;
+        spec.mJoint = 9;
         break;
     }
     int kind = 4;
     if (target == owner) {
-        kind = spec.unkC;
+        kind = spec.mJoint;
     }
     EffectPtr<EffectCCrShotHeal> heal;
     heal.Set(new (4) EffectCCrShotHeal(&spec, owner, target, kind));

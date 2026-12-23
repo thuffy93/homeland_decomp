@@ -7,7 +7,7 @@
 s16 MotionLength(int motion, int kind); // fn_3_5B094 (placeholder)
 
 static const ActionParam sThrowItemParam = {6, 0};
-static const EffectSpec sThrowItemSpec = {0xF6, 0, -1, 1.0f, 5, 1, 1, 0, 1, 0};
+static const EffectSpec sThrowItemSpec = {0xF6, 0, -1, 1.0f, 5, 1, 1, 0, 0, 1};
 
 class MotionStateCCThrowItem : public MotionStateCCAction {
 public:
@@ -41,7 +41,7 @@ void MotionStateCCThrowItem::Enter(CCreature* owner) {
     s16 start = MotionLength(0, owner->unk2);
     s16 travel = EffectCCrShotThrow::TravelFrames(owner, target);
     EffectSpec spec = sThrowItemSpec;
-    spec.unk4 = start;
+    spec.mStart = start;
     if ((u32)mParam.b == 0x98) {
         spec.mId = 0x613;
     }

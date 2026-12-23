@@ -8,7 +8,7 @@
 s16 MotionLength(int motion, int kind);                 // fn_3_5B094 (placeholder)
 extern "C" void Vec2ToXZ(Vec3* out, const Vec2* in); // (x, 0, y) from a Vec2
 
-static const EffectSpec sThrowSpec = {0, 0, -1, 1.0f, 5, 1, 1, 0, 1, 0};
+static const EffectSpec sThrowSpec = {0, 0, -1, 1.0f, 5, 1, 1, 0, 0, 1};
 
 class MotionStateCCThrow : public MotionStateCCMES {
 public:
@@ -42,7 +42,7 @@ void MotionStateCCThrow::Enter(CCreature* owner) {
     }
     EffectSpec spec = sThrowSpec;
     spec.mId = mObject;
-    spec.unk4 = start;
+    spec.mStart = start;
     EffectCCr* effect;
     if (mFrames != -1) {
         effect = new (4) EffectCCrShotThrow(&spec, owner, &to, mFrames - (s16)start);

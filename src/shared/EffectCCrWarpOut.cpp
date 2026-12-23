@@ -5,7 +5,7 @@
 EffectCCrWarpOut::EffectCCrWarpOut(const EffectSpec* spec, CCreature* on, int frames) : EffectCCr(spec, on) {
     mFrames = frames;
     mGrow.x = mGrow.y = mGrow.z = 1.0f;
-    mEnd = mFrames + 0x15;
+    mSpec.mDuration = mFrames + 0x15;
 }
 
 EffectCCrWarpOut::~EffectCCrWarpOut() {}
@@ -19,7 +19,7 @@ u8 EffectCCrWarpOut::IsDone() {
     if (!model) {
         return 1;
     }
-    s16 t = mTime - mStart - mFrames;
+    s16 t = mTime - mSpec.mStart - mFrames;
     if (t < 0) {
         return 0;
     }

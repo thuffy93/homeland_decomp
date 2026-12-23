@@ -28,7 +28,7 @@ EffectCCrShot::EffectCCrShot(const EffectSpec* spec, CCreature* from, CCreature*
         HANG();
     }
     mTarget = to->mBeamNode;
-    mEnd = -1;
+    mSpec.mDuration = -1;
 }
 
 u8 EffectCCrShot::IsDone() {
@@ -40,12 +40,12 @@ u8 EffectCCrShot::IsDone() {
     if (!target) {
         return 1;
     }
-    if (mCheckField && !target->FieldCheckB()) {
+    if (mSpec.mCheckField && !target->FieldCheckB()) {
         return 1;
     }
     Vec3 to;
     target->mModel->GetJoint(&to, (u8)mJoint);
-    int left = mStart + mFrames - mTime;
+    int left = mSpec.mStart + mFrames - mTime;
     if (left < 0) {
         return 1;
     }
@@ -79,7 +79,7 @@ void EffectCCrShot::Move(EffectModel* model, const Vec3* to, f32 t) {
     inst->mPos.x = p.x = p.x + dx * t;
     inst->mPos.y = p.y = p.y + dy * t;
     inst->mPos.z = p.z = p.z + dz * t;
-    if (mMode == 2) {
+    if (mSpec.mFollowMode == 2) {
         f32 a = 1.5707964f - (f32)atan2(dz, dx);
         if (a < 0.0f) {
             a = 6.2831855f + a;

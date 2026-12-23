@@ -27,8 +27,8 @@ inline void* operator new(u32 size, void* p) {
 }
 
 static const ActionParam sParam = {3, 0};
-static const EffectSpec sSpec15 = {0x681, 0, 0, 1.0f, 0, 1, 1, 0, 1, 0};
-static const EffectSpec sSpec16 = {0x682, 0, 0, 1.0f, 0, 1, 1, 0, 1, 0};
+static const EffectSpec sSpec15 = {0x681, 0, 0, 1.0f, 0, 1, 1, 0, 0, 1};
+static const EffectSpec sSpec16 = {0x682, 0, 0, 1.0f, 0, 1, 1, 0, 0, 1};
 
 class MotionStateCCFieldReflect : public MotionStateCCreature {
 public:
@@ -210,14 +210,14 @@ void MotionStateCCFieldReflect::Reflect(CCreature* owner, u16 source, int kind, 
     }
     case 0x15: {
         EffectSpec spec = sSpec15;
-        spec.unk4 = delay;
+        spec.mStart = delay;
         DropIfDead(new (4) EffectCCr(&spec, owner));
         PlaySoundAt(0x8D, owner->GetPosition(), 100, delay);
         break;
     }
     case 0x16: {
         EffectSpec spec = sSpec16;
-        spec.unk4 = delay;
+        spec.mStart = delay;
         DropIfDead(new (4) EffectCCr(&spec, owner));
         PlaySoundAt(0x8D, owner->GetPosition(), 100, delay);
         break;

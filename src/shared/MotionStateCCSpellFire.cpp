@@ -8,7 +8,7 @@
 // Unreferenced in this unit; kept as in the original.
 static const u32 sSpellFireUnk[6] = {0, 0, 6, 0, 0xEBEBEBE6, 0x10101010};
 
-static const EffectSpec sFireSpec = {0x5F9, 0, -1, 1.0f, 0, 1, 1, 0, 1, 0};
+static const EffectSpec sFireSpec = {0x5F9, 0, -1, 1.0f, 0, 1, 1, 0, 0, 1};
 
 class MotionStateCCSpellFire : public MotionStateCCTechnique {
 public:
@@ -50,7 +50,7 @@ void MotionStateCCSpellFire::Enter(CCreature* owner) {
         break;
     }
     EffectSpec spec = sFireSpec;
-    spec.unk4 = mPlayer.GetFrame();
+    spec.mStart = mPlayer.GetFrame();
     spec.mVariant = size;
     EffectPtr<EffectCCrFireShot> fire;
     fire.Set(new (4) EffectCCrFireShot(&spec, owner, target, &scale));

@@ -26,7 +26,7 @@ u8 EffectCCrWeapon::IsDone() {
     if (!Owner()) {
         return 1;
     }
-    if (mMode == 0 || mMode == 2) {
+    if (mSpec.mFollowMode == 0 || mSpec.mFollowMode == 2) {
         Vec3 pos;
         GetWeaponPos(&pos);
         EffectModelRef it = EffectModelRef(this);

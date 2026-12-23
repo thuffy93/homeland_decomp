@@ -1058,15 +1058,15 @@ struct MsgEffect {
 extern "C" void PsOn_020D(CCreature* player, const MsgEffect* msg) {
     EffectSpec spec = {0, 0, 0, 0.0f, 0, 0, 0, 0, 0, 0};
     spec.mId = msg->mId;
-    spec.unk4 = msg->unk4;
-    spec.unk6 = msg->unk6;
+    spec.mStart = msg->unk4;
+    spec.mDuration = msg->unk6;
     spec.mScale = msg->mScale;
-    spec.unkC = msg->mBytes[0];
-    spec.unkD = msg->mBytes[1];
-    spec.unkE = msg->mBytes[2];
+    spec.mJoint = msg->mBytes[0];
+    spec.mFollowMode = msg->mBytes[1];
+    spec.mScaleMode = msg->mBytes[2];
     spec.mVariant = msg->mBytes[3];
-    ((s8*)&spec)[0x10] = msg->mBytes[4];
-    ((s8*)&spec)[0x11] = msg->mBytes[5];
+    spec.mAdditive = msg->mBytes[4];
+    spec.mCheckField = msg->mBytes[5];
     DropIfDead(new (4) EffectCCrWeapon(&spec, player));
 }
 
@@ -1117,7 +1117,7 @@ extern "C" void PsOn_0218(CCreature* player, const u8* msg) {
     if (((const s8*)msg)[2]) {
         player->unk2 = 0x12;
         ((AppearanceCPlayer*)player->mModel)->StartFlash(1);
-        EffectSpec spec = {0x628, 0, 0, 1.0f, 0, 0, 1, 0, 0x101, 0};
+        EffectSpec spec = {0x628, 0, 0, 1.0f, 0, 0, 1, 0, 1, 1};
         EffectPtr<EffectCCr> effect;
         effect.Set(new (4) EffectCCr(&spec, player));
         EffectCCr* e = effect.mEffect;
@@ -1128,7 +1128,7 @@ extern "C" void PsOn_0218(CCreature* player, const u8* msg) {
     } else {
         player->unk2 = 0x11;
         ((AppearanceCPlayer*)player->mModel)->StartFlash(0);
-        EffectSpec spec = {0x628, 0, 0, 1.0f, 0, 0, 1, 0, 0x101, 0};
+        EffectSpec spec = {0x628, 0, 0, 1.0f, 0, 0, 1, 0, 1, 1};
         EffectPtr<EffectCCr> effect;
         effect.Set(new (4) EffectCCr(&spec, player));
         EffectCCr* e = effect.mEffect;

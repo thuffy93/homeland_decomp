@@ -21,15 +21,15 @@ EffectCCrFeatBlockGas::EffectCCrFeatBlockGas(const EffectSpec* spec, CCreature* 
     mTarget = to->mBeamNode;
     mFrames = TravelFrames(from, to);
     mFirst = 1;
-    mEnd = -1;
-    mPuff.mId = mId;
-    mPuff.unk6 = 0;
-    mPuff.unk4 = 0;
+    mSpec.mDuration = -1;
+    mPuff.mId = mSpec.mId;
+    mPuff.mDuration = 0;
+    mPuff.mStart = 0;
     mPuff.mScale.x = scale->x;
     mPuff.mScale.y = scale->y;
     mPuff.mScale.z = scale->z;
-    mPuff.mVariant = mLayer;
-    mPuff.unk21 = mAdditive;
+    mPuff.mVariant = mSpec.mVariant;
+    mPuff.mAdditive = mSpec.mAdditive;
 }
 
 #pragma push
@@ -43,14 +43,14 @@ u8 EffectCCrFeatBlockGas::IsDone() {
     if (!target) {
         return 1;
     }
-    if (mCheckField && !target->FieldCheckB()) {
+    if (mSpec.mCheckField && !target->FieldCheckB()) {
         return 1;
     }
-    int left = mStart + mFrames - mTime;
+    int left = mSpec.mStart + mFrames - mTime;
     if (left >= 0 && left % 5 == 0) {
         if (mFirst) {
             mFirst = 0;
-            from->mModel->GetJoint(&mPos, mOwnerJoint);
+            from->mModel->GetJoint(&mPos, mSpec.mJoint);
         }
         Vec3 chest;
         target->mModel->GetJoint(&chest, 4);

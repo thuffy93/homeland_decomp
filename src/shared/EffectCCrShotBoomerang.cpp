@@ -61,7 +61,7 @@ u8 EffectCCrShotBoomerang::IsDone() {
     if (!target) {
         return 1;
     }
-    if (mCheckField && !target->FieldCheckB()) {
+    if (mSpec.mCheckField && !target->FieldCheckB()) {
         return 1;
     }
     EffectModelRef ref(this);
@@ -69,7 +69,7 @@ u8 EffectCCrShotBoomerang::IsDone() {
     if (!model) {
         return 1;
     }
-    f32 t = mTime - mStart;
+    f32 t = mTime - mSpec.mStart;
     if (t >= mFrames * 2) {
         return 1;
     }

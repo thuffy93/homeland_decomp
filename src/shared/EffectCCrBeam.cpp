@@ -54,7 +54,7 @@ u8 EffectCCrBeam::IsDone() {
     if (!target) {
         return 1;
     }
-    if (mCheckField && !target->FieldCheckB()) {
+    if (mSpec.mCheckField && !target->FieldCheckB()) {
         return 1;
     }
     EffectModelRef ref(this);

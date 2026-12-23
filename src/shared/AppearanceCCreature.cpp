@@ -1486,10 +1486,10 @@ void AppearanceCCreature::Hold(u16 target, u8 effect) {
     UpdateBind(1);
     other->mModel->UpdateBind(1);
     if (effect && !(other->mType & 0x80)) {
-        EffectSpec spec = {0x5ED, 0xF, 0, 1.0f, 10, 0, 1, 0, 0x101, 0};
+        EffectSpec spec = {0x5ED, 0xF, 0, 1.0f, 10, 0, 1, 0, 1, 1};
         DropIfDead(new (4) EffectCCr(&spec, mOwner));
-        spec.unkC = 4;
-        spec.unk4 += 30;
+        spec.mJoint = 4;
+        spec.mStart += 30;
         PointerSlot chain;
         for (chain.Set(fn_3_875A0(mOwner)); chain.mPtr; ((CreatureRef*)&chain)->Refresh()) {
             DropIfDead(new (4) EffectCCr(&spec, (CCreature*)chain.Get()));

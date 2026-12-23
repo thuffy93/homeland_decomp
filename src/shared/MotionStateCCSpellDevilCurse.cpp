@@ -7,7 +7,7 @@
 
 f32 CreatureDistance(CCreature* from, CCreature* to); // fn_3_86054 (placeholder)
 
-static const EffectSpec sCurseSpec = {0x5D7, 0, -1, 1.0f, 9, 2, 1, 5, 1, 0};
+static const EffectSpec sCurseSpec = {0x5D7, 0, -1, 1.0f, 9, 2, 1, 5, 0, 1};
 
 class MotionStateCCSpellDevilCurse : public MotionStateCCTechnique {
 public:
@@ -30,14 +30,14 @@ MotionStateCCSpellDevilCurse::MotionStateCCSpellDevilCurse(int technique, const 
 void MotionStateCCSpellDevilCurse::Enter(CCreature* owner) {
     Prepare(owner);
     EffectSpec spec = sCurseSpec;
-    spec.unk4 = mPlayer.GetFrame();
+    spec.mStart = mPlayer.GetFrame();
     CCreature* target = FindCreature(mTargets[0].GetId());
     if (!target) {
         HANG();
     }
     int delay = (int)CreatureDistance(owner, target);
     delay = (s16)delay > 1 ? delay : 1;
-    mTargets[0].Apply(owner, spec.unk4 + delay, &mParam);
+    mTargets[0].Apply(owner, spec.mStart + delay, &mParam);
     EffectPtr<EffectCCrShot> shot;
     shot.Set(new (4) EffectCCrShot(&spec, owner, target, 4, (s16)delay));
 }

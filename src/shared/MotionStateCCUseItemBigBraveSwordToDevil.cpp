@@ -3,7 +3,7 @@
 #include "game/StateCC.h"
 #include "game/Effect.h"
 
-static EffectSpec sSpec = {0x1687, 0, 0, 1.0f, 4, 0, 1, 0, 0x101, 0};
+static EffectSpec sSpec = {0x1687, 0, 0, 1.0f, 4, 0, 1, 0, 1, 1};
 
 class MotionStateCCUseItemBigBraveSwordToDevil : public MotionStateCCUseItem {
 public:

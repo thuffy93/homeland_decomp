@@ -3,7 +3,7 @@
 #include "game/StateCC.h"
 #include "game/Effect.h"
 
-static const EffectSpec sFrostSpec = {0x601, 0, 0, 1.0f, 0, 2, 1, 0, 1, 0};
+static const EffectSpec sFrostSpec = {0x601, 0, 0, 1.0f, 0, 2, 1, 0, 0, 1};
 
 class MotionStateCCSpellFrost : public MotionStateCCTechnique {
 public:

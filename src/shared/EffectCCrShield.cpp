@@ -14,7 +14,7 @@ u8 EffectCCrShield::IsDone() {
     if (!Owner()) {
         return 1;
     }
-    if (mMode == 0 || mMode == 2) {
+    if (mSpec.mFollowMode == 0 || mSpec.mFollowMode == 2) {
         Vec3 pos;
         GetShieldPos(&pos);
         EffectModelRef it = EffectModelRef(this);

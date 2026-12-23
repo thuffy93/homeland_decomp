@@ -7,7 +7,7 @@
 extern "C" void fn_80029A78(int sound, int volume, int pan, int a, int b, int c); // play a sound
 
 static const EffectScale sIceScale = {1.0f, 1.0f, 1.0f};
-static const EffectSpec sIceSpec = {0x620, 0, -1, 1.0f, 9, 1, 1, 0, 1, 0};
+static const EffectSpec sIceSpec = {0x620, 0, -1, 1.0f, 9, 1, 1, 0, 0, 1};
 
 class MotionStateCCFeatColdBreathRemotely : public MotionStateCCTechnique {
 public:
@@ -25,7 +25,7 @@ void MotionStateCCFeatColdBreathRemotely::Enter(CCreature* owner) {
     CCreature* target = FindCreature(mTargets[0].GetId());
     EffectScale scale = sIceScale;
     EffectSpec spec = sIceSpec;
-    spec.unk4 = mPlayer.GetFrame();
+    spec.mStart = mPlayer.GetFrame();
     spec.mVariant = 0;
     EffectPtr<EffectCCrIceShot> ice;
     ice.Set(new (4) EffectCCrIceShot(&spec, owner, target, &scale));

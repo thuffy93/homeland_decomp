@@ -41,7 +41,7 @@ u8 EffectCCrShotThrow::IsDone() {
     if (!target) {
         return 1;
     }
-    if (mCheckField && !target->FieldCheckB()) {
+    if (mSpec.mCheckField && !target->FieldCheckB()) {
         return 1;
     }
     EffectModelRef ref(this);
@@ -49,7 +49,7 @@ u8 EffectCCrShotThrow::IsDone() {
     if (!model) {
         return 1;
     }
-    int t = mTime - mStart;
+    int t = mTime - mSpec.mStart;
     int left = mFrames - t;
     if (t >= mFrames + 1) {
         return 1;

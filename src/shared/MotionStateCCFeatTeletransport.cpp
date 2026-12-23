@@ -4,7 +4,7 @@
 #include "game/StateCC.h"
 #include "game/Effect.h"
 
-static const EffectSpec sWarpOutSpec = {0xF6, 0, 0, 1.0f, 8, 0, 1, 0, 1, 0};
+static const EffectSpec sWarpOutSpec = {0xF6, 0, 0, 1.0f, 8, 0, 1, 0, 0, 1};
 
 class MotionStateCCFeatTeletransport : public MotionStateCCTechnique {
 public:
@@ -33,7 +33,7 @@ void MotionStateCCFeatTeletransport::Enter(CCreature* owner) {
     case 0:
     case 2:
     case 3: {
-        static EffectSpec sSpec = {0xF6, 0, mPlayer.GetLength(), 1.0f, 8, 0, 1, 0, 1, 0};
+        static EffectSpec sSpec = {0xF6, 0, mPlayer.GetLength(), 1.0f, 8, 0, 1, 0, 0, 1};
         EffectPtr<EffectCCr> effect;
         effect.Set(new (4) EffectCCr(&sSpec, owner));
         break;

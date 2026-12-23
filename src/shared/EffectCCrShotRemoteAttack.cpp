@@ -98,7 +98,7 @@ u8 EffectCCrShotRemoteAttack::IsDone() {
     if (!target) {
         return 1;
     }
-    if (mCheckField && !target->FieldCheckB()) {
+    if (mSpec.mCheckField && !target->FieldCheckB()) {
         return 1;
     }
     EffectModelRef it = EffectModelRef(this);
@@ -107,8 +107,8 @@ u8 EffectCCrShotRemoteAttack::IsDone() {
     }
     EffectScale to = TargetPosition();
     if (mPhase == 0) {
-        int left = mStart + mFrames - mTime;
-        if (mTime == mStart) {
+        int left = mSpec.mStart + mFrames - mTime;
+        if (mTime == mSpec.mStart) {
             Launch(&mPos, &mAngle);
             Place((EffectScale*)&mPos, (EffectScale*)&Vec3(0.0f, mAngle, 0.0f));
         } else if (Passed() || left < 0) {
@@ -119,14 +119,14 @@ u8 EffectCCrShotRemoteAttack::IsDone() {
         }
     }
     if (mPhase == 1) {
-        if (mTime > mStart + mFrames + 3) {
+        if (mTime > mSpec.mStart + mFrames + 3) {
             return 1;
         }
         f32 step = mSpeed / 2.0f;
         mPos += FieldVec3(Angle(mAngle).ToVec2() * step);
         Place((EffectScale*)&mPos, (EffectScale*)&Vec3(0.0f, mAngle, 0.0f));
         RGBA color = {0xFF, 0xFF, 0xFF, 0xFF};
-        color.a = 0xFF - (mFrames + (mTime - mStart)) * 0xFF / 3;
+        color.a = 0xFF - (mFrames + (mTime - mSpec.mStart)) * 0xFF / 3;
         SetColor(&color);
     }
     return 0;

@@ -399,7 +399,7 @@ void OnMonsterHit(CMonster* monster, mpsStream* stream) {
         target.Apply(monster, MinS16(frames, 60), &sHitParam);
     }
     if (!(monster->mFlags23 & 2)) {
-        EffectSpec spec = {0x5F5, 0, 0, 1.0f, 4, 1, 1, 3, 0x101, 0};
+        EffectSpec spec = {0x5F5, 0, 0, 1.0f, 4, 1, 1, 3, 1, 1};
         EffectCCr* effect = new (4) EffectCCr(&spec, monster);
         if (effect && !effect->mAlive) {
             delete effect;

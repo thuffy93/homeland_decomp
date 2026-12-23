@@ -842,14 +842,14 @@ static inline void StartEffect(const EffectStdSpec* spec) {
 extern "C" void PsOn_02BA(const void* msg) {
     EffectStdSpec spec = {0};
     spec.mId = M(int, 0);
-    spec.unk4 = M(s16, 4);
-    spec.unk6 = M(s16, 6);
+    spec.mStart = M(s16, 4);
+    spec.mDuration = M(s16, 6);
     spec.mPos.x = M(f32, 8);
     spec.mPos.y = M(f32, 0xC);
     spec.mPos.z = M(f32, 0x10);
     spec.mScale.z = spec.mScale.y = spec.mScale.x = M(f32, 0x14);
     spec.mVariant = M(u8, 0x18);
-    spec.unk21 = M(u8, 0x19);
+    spec.mAdditive = M(u8, 0x19);
     StartEffect(&spec);
 }
 
@@ -870,14 +870,14 @@ extern "C" void PsOn_02BB(const void* msg) {
     f32 y = field->GroundY(Vec2ToXZ(&w, &p), 0.0f);
     EffectStdSpec spec = {0};
     spec.mId = M(int, 0);
-    spec.unk4 = M(s16, 4);
-    spec.unk6 = M(s16, 6);
+    spec.mStart = M(s16, 4);
+    spec.mDuration = M(s16, 6);
     spec.mPos.x = p.x;
     spec.mPos.y = y + M(f32, 0xC);
     spec.mPos.z = p.y;
     spec.mScale.z = spec.mScale.y = spec.mScale.x = M(f32, 0x10);
     spec.mVariant = M(u8, 0x14);
-    spec.unk21 = M(u8, 0x15);
+    spec.mAdditive = M(u8, 0x15);
     StartEffect(&spec);
 }
 

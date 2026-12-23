@@ -13,8 +13,8 @@ extern "C" const char* const gMsgBoomerangMissed; // placeholder name
 static const u32 sBoomerangUnk[2] = {0, 0};
 static const ActionParam sBoomerangParam = {6, 0};
 static const u32 sBoomerangUnk2[2] = {0xEBEBEBE6, 0x10101010};
-static const EffectSpec sDrainSpec = {0x597, 0, 0, 1.0f, 5, 0, 1, 4, 0x101, 0};
-static const EffectSpec sBoomerangSpec = {0x58F, 0, -1, 1.0f, 4, 1, 1, 0, 1, 0};
+static const EffectSpec sDrainSpec = {0x597, 0, 0, 1.0f, 5, 0, 1, 4, 1, 1};
+static const EffectSpec sBoomerangSpec = {0x58F, 0, -1, 1.0f, 4, 1, 1, 0, 0, 1};
 
 // What a drained target carries (in ActionTarget's union).
 struct DrainTarget {
@@ -59,7 +59,7 @@ void MotionStateCCUseToolBoomerang::Enter(CCreature* owner) {
             mReturnFrame = start + travel * 2;
             mDrained = drained->mAmount;
             EffectSpec drain = sDrainSpec;
-            drain.unk4 = mReturnFrame;
+            drain.mStart = mReturnFrame;
             DropIfDead(new (4) EffectCCr(&drain, owner));
         }
     } else if (mTargets[0].mRaw[0xD] & 4) {
@@ -67,7 +67,7 @@ void MotionStateCCUseToolBoomerang::Enter(CCreature* owner) {
         text->ShowColored(gMsgBoomerangMissed, gFloatTextColor);
     }
     EffectSpec spec = sBoomerangSpec;
-    spec.unk4 = start;
+    spec.mStart = start;
     switch (mTool) {
     case 0x93:
         spec.mScale = 1.0f;

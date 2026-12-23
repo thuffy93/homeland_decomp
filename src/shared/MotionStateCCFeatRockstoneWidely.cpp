@@ -6,7 +6,7 @@
 extern "C" const char* const gMsgRockstone8C; // placeholder names
 extern "C" const char* const gMsgRockstone8D;
 
-static const EffectSpec sRockSpec = {0, 0, 0, 1.0f, 1, 2, 0, 0, 1, 0};
+static const EffectSpec sRockSpec = {0, 0, 0, 1.0f, 1, 2, 0, 0, 0, 1};
 
 class MotionStateCCFeatRockstoneWidely : public MotionStateCCTechnique {
 public:
@@ -42,21 +42,21 @@ void MotionStateCCFeatRockstoneWidely::Enter(CCreature* owner) {
     switch (mTechnique) {
     case 0x8C:
         spec.mId = 0x73D;
-        spec.unkC = 1;
-        spec.unkD = 2;
-        spec.unkE = 0;
-        spec.unk4 = mPlayer.GetFrame() - 16;
+        spec.mJoint = 1;
+        spec.mFollowMode = 2;
+        spec.mScaleMode = 0;
+        spec.mStart = mPlayer.GetFrame() - 16;
         break;
     case 0x8D:
         spec.mId = 0x167E;
-        spec.unkC = 0;
-        spec.unkD = 2;
-        spec.unkE = 0;
-        spec.unk4 = mPlayer.GetFrame() - 16;
+        spec.mJoint = 0;
+        spec.mFollowMode = 2;
+        spec.mScaleMode = 0;
+        spec.mStart = mPlayer.GetFrame() - 16;
         break;
     }
     s16 frame = mPlayer.GetFrame();
-    spec.unk4 = frame - 16;
+    spec.mStart = frame - 16;
     for (u32 i = 0; i < mTargets.mCount; i++) {
         ActionTarget& t = mTargets[i];
         CCreature* target = FindCreature(t.mId);

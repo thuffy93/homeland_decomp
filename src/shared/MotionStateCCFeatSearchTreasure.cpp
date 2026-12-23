@@ -13,7 +13,7 @@ extern "C" const char* const gMsgTreasureFound; // placeholder names
 extern "C" const char* const gMsgTreasureNone;
 extern "C" const char* const gMsgTreasureCant;
 
-static EffectSpec sMarkSpec = {0x661, 0, 0, 1.0f, 4, 2, 1, 1, 0x101, 0};
+static EffectSpec sMarkSpec = {0x661, 0, 0, 1.0f, 4, 2, 1, 1, 1, 1};
 
 class MotionStateCCFeatSearchTreasure : public MotionStateCCTechnique {
 public:
@@ -33,7 +33,7 @@ MotionStateCCFeatSearchTreasure::MotionStateCCFeatSearchTreasure(int technique, 
 
 void MotionStateCCFeatSearchTreasure::Enter(CCreature* owner) {
     Prepare(owner);
-    sMarkSpec.unk4 = mPlayer.GetFrame();
+    sMarkSpec.mStart = mPlayer.GetFrame();
     if (mTargets.mCount == 1 && mTargets[0].mKind == 0x3F) {
         return;
     }
@@ -49,7 +49,7 @@ void MotionStateCCFeatSearchTreasure::Enter(CCreature* owner) {
         mark.Set(new (4) EffectCCrDirForCr(&sMarkSpec, owner, target));
     }
     if (mTargets.mCount >= 1) {
-        PlaySoundAt(0xCC, owner->GetPosition(), 100, sMarkSpec.unk4);
+        PlaySoundAt(0xCC, owner->GetPosition(), 100, sMarkSpec.mStart);
     }
     mSearched = 1;
     mFound = mTargets.mCount;

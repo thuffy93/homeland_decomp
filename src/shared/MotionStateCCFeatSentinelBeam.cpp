@@ -25,7 +25,7 @@ struct Angle {
 
 
 static const u32 sUnk[6] = {0, 0, 6, 0, 0xEBEBEBE6, 0x10101010};
-static const EffectSpec sBeamSpec = {0x67B, 0, 0, 1.0f, 0, 1, 2, 0, 0x101, 0};
+static const EffectSpec sBeamSpec = {0x67B, 0, 0, 1.0f, 0, 1, 2, 0, 1, 1};
 
 static inline f32 WrapAngle(f32 a) {
     while (a < 0.0f) {

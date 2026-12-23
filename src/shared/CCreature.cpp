@@ -337,13 +337,13 @@ struct ConditionLook {
     /* 0x0C */ EffectSpec mEffect;
 };
 static const ConditionLook sConditionLooks[11] = {
-    {0x0, 0, 0x96, {0x69F, 0, 0, 1.0f, 4, 0, 0, 0, 0x101, 0}},
+    {0x0, 0, 0x96, {0x69F, 0, 0, 1.0f, 4, 0, 0, 0, 1, 1}},
     {0x1, 0x1E, 0x8A, {0x640, 0, 0, 1.0f, 5, 0, 0, 0, 0, 0}},
     {0x2, 0, 0x92, {0x68C, 0, 0, 1.0f, 0, 0, 0, 0, 0, 0}},
     {0x3, 0, 0x77, {0x592, 0, 0, 1.0f, 0, 0, 0, 1, 0, 0}},
     {0x4, 0x1A, 0xFB, {0x5FF, 0, 0, 1.0f, 5, 0, 0, 8, 0, 0}},
     {0x6, 0, 0x84, {0x5FF, 0, 0, 1.0f, 5, 0, 0, 4, 0, 0}},
-    {0x7, 0, 0x91, {0x688, 0, 0, 1.0f, 5, 0, 0, 1, 0x100, 0}},
+    {0x7, 0, 0x91, {0x688, 0, 0, 1.0f, 5, 0, 0, 1, 1, 0}},
     {0x9, 0x14, 0x7A, {0x679, 0, 0, 1.0f, 5, 0, 0, 0, 0, 0}},
     {0xA, 0x14, 0x90, {0x679, 0, 0, 1.0f, 5, 0, 0, 0, 0, 0}},
     {0xB, 0, 0x9B, {0x6AF, 0, 0, 1.0f, 5, 0, 1, 0, 0, 0}},
@@ -1705,19 +1705,19 @@ extern "C" void StartTechniqueMotion(CCreature* c, int technique, const ActionTa
             switch (technique) {
             case 0x65:
                 spec.mSpec.mVariant = 2;
-                spec.mSpec.unk6 = 13;
+                spec.mSpec.mDuration = 13;
                 break;
             case 0x66:
                 spec.mSpec.mVariant = 5;
-                spec.mSpec.unk6 = 13;
+                spec.mSpec.mDuration = 13;
                 break;
             case 0x67:
                 spec.mSpec.mVariant = 0;
-                spec.mSpec.unk6 = 13;
+                spec.mSpec.mDuration = 13;
                 break;
             case 0x68:
                 spec.mSpec.mVariant = 1;
-                spec.mSpec.unk6 = 13;
+                spec.mSpec.mDuration = 13;
                 break;
             }
             CHANGE(new (c) MotionStateCCTechBeam(technique, targets, spec));
@@ -3389,8 +3389,8 @@ extern "C" void PsOn_01BB(CCreature* c, const u8* msg) {
     switch (kind) {
     case 6: {
         f32 scale[3] = {1.0f, 1.0f, 1.0f};
-        EffectSpec spec = {0x5FB, 0, -1, 1.0f, 4, 1, 1, 0, 1, 0};
-        spec.unk4 = *(const s16*)(msg + 4);
+        EffectSpec spec = {0x5FB, 0, -1, 1.0f, 4, 1, 1, 0, 0, 1};
+        spec.mStart = *(const s16*)(msg + 4);
         spec.mVariant = 4;
         EffectPtr<EffectCCrFeatBlockGas> effect;
         effect.Set(new (4) EffectCCrFeatBlockGas(&spec, c, other, (const Vec3*)scale));
@@ -3399,8 +3399,8 @@ extern "C" void PsOn_01BB(CCreature* c, const u8* msg) {
     }
     case 5: {
         f32 scale[3] = {1.0f, 1.0f, 1.0f};
-        EffectSpec spec = {0x5FB, 0, -1, 1.0f, 4, 1, 1, 0, 1, 0};
-        spec.unk4 = *(const s16*)(msg + 4);
+        EffectSpec spec = {0x5FB, 0, -1, 1.0f, 4, 1, 1, 0, 0, 1};
+        spec.mStart = *(const s16*)(msg + 4);
         spec.mVariant = 8;
         EffectPtr<EffectCCrFeatBlockGas> effect;
         effect.Set(new (4) EffectCCrFeatBlockGas(&spec, c, other, (const Vec3*)scale));
@@ -3408,8 +3408,8 @@ extern "C" void PsOn_01BB(CCreature* c, const u8* msg) {
         break;
     }
     case 2: {
-        EffectSpec spec = {0x5E3, 0, 0, 1.0f, 0, 1, 0, 0, 0x101, 0};
-        spec.unk4 = *(const s16*)(msg + 4);
+        EffectSpec spec = {0x5E3, 0, 0, 1.0f, 0, 1, 0, 0, 1, 1};
+        spec.mStart = *(const s16*)(msg + 4);
         EffectCCr* effect = new (4) EffectCCr(&spec, other);
         if (effect && !effect->mAlive) {
             delete effect;
@@ -3890,15 +3890,15 @@ extern "C" void PsOn_01E6(CCreature* c) {
 extern "C" void PsOn_01E7(CCreature* c, const u8* msg) {
     EffectSpec spec = {0, 0, 0, 0.0f, 0, 0, 0, 0, 0, 0};
     spec.mId = *(const int*)(msg + 4);
-    spec.unk4 = *(const s16*)(msg + 8);
-    spec.unk6 = *(const s16*)(msg + 0xA);
+    spec.mStart = *(const s16*)(msg + 8);
+    spec.mDuration = *(const s16*)(msg + 0xA);
     spec.mScale = *(const f32*)(msg + 0xC);
-    spec.unkC = msg[0x10];
-    spec.unkD = msg[0x11];
-    spec.unkE = msg[0x12];
+    spec.mJoint = msg[0x10];
+    spec.mFollowMode = msg[0x11];
+    spec.mScaleMode = msg[0x12];
     spec.mVariant = msg[0x13];
-    ((s8*)&spec.unk10)[0] = ((const s8*)msg)[0x14];
-    ((s8*)&spec.unk10)[1] = ((const s8*)msg)[0x15];
+    spec.mAdditive = ((const s8*)msg)[0x14];
+    spec.mCheckField = ((const s8*)msg)[0x15];
     EffectPtr<EffectCCr> effect;
     effect.Set(new (4) EffectCCr(&spec, c));
     if (effect.mEffect) {

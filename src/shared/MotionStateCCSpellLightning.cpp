@@ -17,9 +17,9 @@ struct Angle {
     Vec2 ToVec2() const;
 };
 
-static const EffectSpec sSpec = {0x6A7, 0, 0, 1.0f, 0, 1, 1, 0, 1, 0};
-static const EffectStdSpec sBoltSpec = {0x6A7, 0, 0, {0.0f, 0.0f, 0.0f}, {1.0f, 1.0f, 1.0f}, 0, 1, 0};
-static const EffectSpec sRemoteSpec = {0x6A7, 0, 0, 1.0f, 0, 1, 1, 0, 1, 0};
+static const EffectSpec sSpec = {0x6A7, 0, 0, 1.0f, 0, 1, 1, 0, 0, 1};
+static const EffectStdSpec sBoltSpec = {0x6A7, 0, 0, {0.0f, 0.0f, 0.0f}, {1.0f, 1.0f, 1.0f}, 0, 1};
+static const EffectSpec sRemoteSpec = {0x6A7, 0, 0, 1.0f, 0, 1, 1, 0, 0, 1};
 static const ActionParam sRemoteParam = {1, 0x97};
 
 class MotionStateCCSpellLightning : public MotionStateCCTechnique {
@@ -44,20 +44,20 @@ void MotionStateCCSpellLightning::Enter(CCreature* owner) {
     case 0xF2:
     case 0xF3:
         spec.mId = 0x6A7;
-        spec.unk6 = 6;
+        spec.mDuration = 6;
         spec.mVariant = 0;
         break;
     case 0xBB:
     case 0xBD:
         spec.mId = 0x6A6;
-        spec.unk6 = 0xC;
+        spec.mDuration = 0xC;
         spec.mVariant = 1;
         break;
     case 0x97:
     case 0xBC:
     case 0xBE:
         spec.mId = 0x6A5;
-        spec.unk6 = 0xC;
+        spec.mDuration = 0xC;
         spec.mVariant = 2;
         break;
     }
@@ -66,7 +66,7 @@ void MotionStateCCSpellLightning::Enter(CCreature* owner) {
         CCreature* target = FindCreature(t.mId);
         s16 frame = GetHitFrame(owner, target);
         mTargets[i].Apply(owner, frame, &mParam);
-        spec.unk4 = frame;
+        spec.mStart = frame;
         DropIfDead(new (4) EffectCCr(&spec, target));
     }
     if (mTargets.mCount != 0 && mTechnique != 0x97) {
@@ -74,9 +74,9 @@ void MotionStateCCSpellLightning::Enter(CCreature* owner) {
     }
     if (mTargets.mCount == 0) {
         EffectStdSpec bolt = sBoltSpec;
-        bolt.unk4 = mPlayer.GetFrame();
+        bolt.mStart = mPlayer.GetFrame();
         bolt.mId = spec.mId;
-        bolt.unk6 = spec.unk6;
+        bolt.mDuration = spec.mDuration;
         bolt.mVariant = spec.mVariant;
         Vec3 pos;
         Vec2ToXZ(&pos, &owner->mPos);
@@ -123,17 +123,17 @@ void MotionStateCCSpellLightning::Strike(CCreature* caster, int technique, Actio
     switch (technique) {
     case 0x97:
         spec.mId = 0x6A7;
-        spec.unk6 = 6;
+        spec.mDuration = 6;
         spec.mVariant = 0;
         break;
     case 0x98:
         spec.mId = 0x6A6;
-        spec.unk6 = 0xC;
+        spec.mDuration = 0xC;
         spec.mVariant = 1;
         break;
     case 0x99:
         spec.mId = 0x6A5;
-        spec.unk6 = 0xC;
+        spec.mDuration = 0xC;
         spec.mVariant = 2;
         break;
     }
@@ -141,7 +141,7 @@ void MotionStateCCSpellLightning::Strike(CCreature* caster, int technique, Actio
     s16 frame = player.GetFrame();
     ActionParam param = sRemoteParam;
     (*targets)[0].Apply(caster, frame, &param);
-    spec.unk4 = frame;
+    spec.mStart = frame;
     DropIfDead(new (4) EffectCCr(&spec, target));
     player.Stop();
 }

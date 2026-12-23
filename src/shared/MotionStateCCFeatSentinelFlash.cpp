@@ -26,7 +26,7 @@ extern CCreature* gLocalPlayer;
 
 // Unreferenced in this unit; kept as in the original.
 static const u32 sSentinelFlashUnk[6] = {0, 0, 6, 0, 0xEBEBEBE6, 0x10101010};
-static const EffectSpec sFlashSpec = {0x67D, 0, 0, 1.0f, 0, 1, 1, 0, 1, 0};
+static const EffectSpec sFlashSpec = {0x67D, 0, 0, 1.0f, 0, 1, 1, 0, 0, 1};
 
 class MotionStateCCFeatSentinelFlash : public MotionStateCCTechnique {
 public:

@@ -1,10 +1,6 @@
 // A standalone effect at a position (alone and client): after a delay it
 // creates either an animated model group or a single model, and ends when its
 // duration runs out or, with no duration, when the animation ends.
-// NONMATCHING: Init (98.8%): solved, but it needs Effect.h. The effect holds
-// a whole EffectStdSpec at 0x10 (id to flag 0x31) and Init copies it with one
-// assignment; that is exact with no pragma, once EffectStdSpec loses its
-// unk22 (padding: the original doesn't copy it).
 #include "game/Effect.h"
 #include "game/Camera.h"
 #include "game/main/TFHSubstNode.h"
@@ -18,37 +14,23 @@ extern "C" void ModelGroupSetPos(EffectModelGroup* group, const Vec3* pos);  // 
 extern "C" void fn_80032728(EffectModelGroup* group, u8 variant);       // (main.dol)
 extern "C" void fn_8003A418(EffectModel* model, u8 variant);            // (main.dol)
 
-// The spec's vectors are copied as raw words.
-struct Words3 {
-    u32 a, b, c;
-};
-
 EffectStd::EffectStd(const EffectStdSpec* spec) {
     Init(spec);
 }
 
-#pragma push
-#pragma optimization_level 3
 void EffectStd::Init(const EffectStdSpec* spec) {
-    mId = spec->mId;
-    mDelay = spec->unk4;
-    mDuration = spec->unk6;
-    *(Words3*)&mPos = *(const Words3*)&spec->mPos;
-    *(Words3*)&mScale = *(const Words3*)&spec->mScale;
-    mVariant = spec->mVariant;
-    mFlag31 = spec->unk21;
+    mSpec = *spec;
     mNoShake = 0;
 }
-#pragma pop
 
 u8 EffectStd::Update() {
     u8 done = 0;
-    if (mTime >= mDelay) {
-        if (!mPlain && !mModel && mId != 0xFFFFFFFF) {
-            if (!mNoShake && Shake((Vec3*)&mPos)) {
+    if (mTime >= mSpec.mStart) {
+        if (!mPlain && !mModel && (u32)mSpec.mId != 0xFFFFFFFF) {
+            if (!mNoShake && Shake((Vec3*)&mSpec.mPos)) {
                 return 1;
             }
-            Start((Vec3*)&mPos);
+            Start((Vec3*)&mSpec.mPos);
         }
         done = IsDone();
     }
@@ -58,10 +40,10 @@ u8 EffectStd::Update() {
 
 void EffectStd::Start(const Vec3* pos) {
     EffectScale scale = {0.0f, 0.0f, 0.0f};
-    scale.x = mScale.x;
-    scale.y = mScale.y;
-    scale.z = mScale.z;
-    mModel = CreateAnimGroup(mId, 0, 0, 4);
+    scale.x = mSpec.mScale.x;
+    scale.y = mSpec.mScale.y;
+    scale.z = mSpec.mScale.z;
+    mModel = CreateAnimGroup(mSpec.mId, 0, 0, 4);
     if (mModel) {
         ModelGroupLoadModels(mModel);
         if (!mModel->mCount) {
@@ -69,11 +51,11 @@ void EffectStd::Start(const Vec3* pos) {
         }
         StartAnimGroup(mModel);
         ModelGroupSetPos(mModel, pos);
-        fn_80032728(mModel, mVariant);
+        fn_80032728(mModel, mSpec.mVariant);
         for (u32 i = 0; i < mModel->mCount; i++) {
             EffectModel* part = mModel->Part(i);
             part->Instance()->mScale = scale;
-            part->mFlag15 = mFlag31 != 0;
+            part->mFlag15 = mSpec.mAdditive != 0;
         }
         if (mPersist) {
             TFHSubstNodeAnimation* anim = mModel->mAnim;
@@ -81,17 +63,17 @@ void EffectStd::Start(const Vec3* pos) {
             anim->WrapTime();
             mModel->mAnim->mSpeed = -1.0f;
         }
-        if (mDuration) {
+        if (mSpec.mDuration) {
             mModel->mAnim->mLoop = true;
         }
     } else {
-        mPlain = CreateModuleInstance(mId, 0, 0, 4);
+        mPlain = CreateModuleInstance(mSpec.mId, 0, 0, 4);
         if (mPlain) {
             AddToDrawList(mPlain);
             *(Vec3*)&mPlain->Instance()->mPos = *pos;
             mPlain->Instance()->mScale = scale;
-            fn_8003A418(mPlain, mVariant);
-            mPlain->mFlag15 = mFlag31 != 0;
+            fn_8003A418(mPlain, mSpec.mVariant);
+            mPlain->mFlag15 = mSpec.mAdditive != 0;
         }
     }
 }
@@ -114,12 +96,12 @@ u8 EffectStd::Finished() {
     if (!mPlain && (!mModel || !mModel->mCount)) {
         return 1;
     }
-    if (mDuration >= 0) {
-        if (mDuration == 0) {
+    if (mSpec.mDuration >= 0) {
+        if (mSpec.mDuration == 0) {
             if (!mModel || AnimEnded(this)) {
                 return 1;
             }
-        } else if (mTime >= mDuration + mDelay) {
+        } else if (mTime >= mSpec.mDuration + mSpec.mStart) {
             return 1;
         }
     }

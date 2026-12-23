@@ -35,15 +35,15 @@ EffectCCrIceShot::EffectCCrIceShot(const EffectSpec* spec, CCreature* from, CCre
     mWobble.z = 0.0f;
     mWobble.y = 0.0f;
     mWobble.x = 0.0f;
-    mEnd = -1;
-    mBurst.mId = mId;
-    mBurst.unk6 = 0;
-    mBurst.unk4 = 0;
+    mSpec.mDuration = -1;
+    mBurst.mId = mSpec.mId;
+    mBurst.mDuration = 0;
+    mBurst.mStart = 0;
     mBurst.mScale.x = scale->x;
     mBurst.mScale.y = scale->y;
     mBurst.mScale.z = scale->z;
-    mBurst.mVariant = mLayer;
-    mBurst.unk21 = mAdditive;
+    mBurst.mVariant = mSpec.mVariant;
+    mBurst.mAdditive = mSpec.mAdditive;
 }
 
 static inline f32 Settle(const f32& v, f32 step) {
@@ -68,14 +68,14 @@ u8 EffectCCrIceShot::IsDone() {
     if (!target) {
         return 1;
     }
-    if (mCheckField && !target->FieldCheckB()) {
+    if (mSpec.mCheckField && !target->FieldCheckB()) {
         return 1;
     }
-    int left = mStart + mFrames - mTime;
+    int left = mSpec.mStart + mFrames - mTime;
     if (left >= 0 && left % 3 == 0) {
         if (mFirst) {
             mFirst = 0;
-            from->mModel->GetJoint(&mPos, mOwnerJoint);
+            from->mModel->GetJoint(&mPos, mSpec.mJoint);
         }
         Vec2 to;
         to.x = target->mPos.x;

@@ -6,7 +6,7 @@
 
 f32 CreatureDistance(CCreature* from, CCreature* to); // fn_3_86054 (placeholder)
 
-static const EffectSpec sHealWidelySpec = {0x61B, 0, -1, 1.0f, 7, 2, 1, 0, 0x101, 0};
+static const EffectSpec sHealWidelySpec = {0x61B, 0, -1, 1.0f, 7, 2, 1, 0, 1, 1};
 
 static inline s16 MinS16(s16 a, s16 b) { return a < b ? a : b; }
 
@@ -25,11 +25,11 @@ void MotionStateCCTechHealWidely::Enter(CCreature* owner) {
         EffectSpec spec = sHealWidelySpec;
         switch (owner->mModel->GetWeaponKind()) {
         case 4:
-            spec.unkC = 9;
+            spec.mJoint = 9;
             break;
         }
         EffectPtr<EffectCCrShotHeal> heal;
-        heal.Set(new (4) EffectCCrShotHeal(&spec, owner, owner, spec.unkC));
+        heal.Set(new (4) EffectCCrShotHeal(&spec, owner, owner, spec.mJoint));
         break;
     }
     }

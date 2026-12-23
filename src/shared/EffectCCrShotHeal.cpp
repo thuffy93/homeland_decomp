@@ -30,7 +30,7 @@ EffectCCrShotHeal::EffectCCrShotHeal(const EffectSpec* spec, CCreature* from, CC
     }
     mTarget = to->mBeamNode;
     mFrames = (s16)TravelFrames(from, to);
-    mEnd = -1;
+    mSpec.mDuration = -1;
 }
 
 u8 EffectCCrShotHeal::IsDone() {
@@ -42,7 +42,7 @@ u8 EffectCCrShotHeal::IsDone() {
     if (!target) {
         return 1;
     }
-    if (mCheckField && !target->FieldCheckB()) {
+    if (mSpec.mCheckField && !target->FieldCheckB()) {
         return 1;
     }
     EffectModelRef it = EffectModelRef(this);
@@ -51,16 +51,16 @@ u8 EffectCCrShotHeal::IsDone() {
         return 1;
     }
     EffectScale pos = model->Instance()->mPos;
-    s16 t = mTime - mStart;
+    s16 t = mTime - mSpec.mStart;
     if (t <= 8) {
         f32 s = t / 8.0f;
         EffectModelInstance* inst = model->Instance();
         inst->mScale.x = s;
         inst->mScale.y = s;
         inst->mScale.z = s;
-        owner->mModel->GetJoint((Vec3*)&pos, mOwnerJoint);
+        owner->mModel->GetJoint((Vec3*)&pos, mSpec.mJoint);
     } else if (t <= 40) {
-        owner->mModel->GetJoint((Vec3*)&pos, mOwnerJoint);
+        owner->mModel->GetJoint((Vec3*)&pos, mSpec.mJoint);
     } else if (t <= mFrames) {
         f32 k = 1.0f / (mFrames - t + 1);
         Vec3 to;

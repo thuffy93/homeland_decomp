@@ -5,7 +5,7 @@
 
 s16 MotionLength(int motion, int kind); // fn_3_5B094 (placeholder)
 
-static const EffectSpec sRemoteAttackSpec = {0x663, 0, -1, 1.0f, 0, 2, 1, 0, 1, 0};
+static const EffectSpec sRemoteAttackSpec = {0x663, 0, -1, 1.0f, 0, 2, 1, 0, 0, 1};
 
 class MotionStateCCFeatRemoteAttack : public MotionStateCCTechnique {
 public:
@@ -29,7 +29,7 @@ void MotionStateCCFeatRemoteAttack::Enter(CCreature* owner) {
     mMode = 2;
     Prepare(owner);
     EffectSpec spec = sRemoteAttackSpec;
-    spec.unk4 = MotionLength(1, owner->unk2);
+    spec.mStart = MotionLength(1, owner->unk2);
     spec.mVariant = 0;
     EffectPtr<EffectCCrShotRemoteAttack> shot;
     shot.Set(new (4) EffectCCrShotRemoteAttack(&spec, owner, target, 0));

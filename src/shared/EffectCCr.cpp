@@ -1,10 +1,10 @@
 // The base of the effects on a creature (alone and client): the models are
 // placed at the owner's joint with its rotation and scale as the spec says,
 // follow it, and end with the owner, the time or the animation.
-// NONMATCHING: Init (98.2%): solved, but it needs Effect.h. The effect holds
-// a whole EffectSpec at 0x14 (id to mCheckField) and Init copies it with one
-// assignment; that is exact with no pragma, once EffectSpec ends in two s8
-// fields (additive, check field) instead of unk10 and unk12.
+// The destructor is inline for every other unit but out of line (strong) here,
+// as in EffectCCrShot.cpp: the client links units with their own weak copies
+// first, while the original kept this unit's copy.
+#define EFFECTCCR_OWN_DTOR
 #include "game/Effect.h"
 #include "game/StateCC.h"
 #include "game/Camera.h"
@@ -32,32 +32,20 @@ EffectCCr::EffectCCr(const EffectSpec* spec, CCreature* on) {
     Init(spec, on);
 }
 
-#pragma push
-#pragma optimization_level 2
 void EffectCCr::Init(const EffectSpec* spec, CCreature* on) {
     mOwner = on->mBeamNode;
-    mId = spec->mId;
-    mStart = spec->unk4;
-    mEnd = spec->unk6;
-    mScale = spec->mScale;
-    mOwnerJoint = spec->unkC;
-    mMode = spec->unkD;
-    mScaleMode = spec->unkE;
-    mLayer = spec->mVariant;
-    mAdditive = ((const u8*)spec)[0x10];
-    mCheckField = ((const u8*)spec)[0x11];
+    mSpec = *spec;
     mFollow = 0;
     mColor = COLOR_WHITE;
 }
-#pragma pop
 
 u8 EffectCCr::Update() {
     u8 done = 0;
-    if (mTime >= mStart) {
+    if (mTime >= mSpec.mStart) {
         if (Expired()) {
             return 1;
         }
-        if (!mPlain && !mModel && (u32)mId != 0xFFFFFFFF) {
+        if (!mPlain && !mModel && (u32)mSpec.mId != 0xFFFFFFFF) {
             Vec3 pos;
             if (!GetPosition(&pos)) {
                 return 1;
@@ -95,7 +83,7 @@ u8 EffectCCr::Draw(void* scene) {
     GetRotation(&rot);
     EffectScale scale;
     GetScale(&scale);
-    mModel = CreateAnimGroup(mId, 0, 0, 4);
+    mModel = CreateAnimGroup(mSpec.mId, 0, 0, 4);
     if (mModel) {
         ModelGroupLoadModels(mModel);
         if (!mModel->mCount) {
@@ -108,11 +96,11 @@ u8 EffectCCr::Draw(void* scene) {
             anim->WrapTime();
             mModel->mAnim->mSpeed = -1.0f;
         }
-        if (mEnd != 0) {
+        if (mSpec.mDuration != 0) {
             mModel->mAnim->mLoop = 1;
         }
     } else {
-        mPlain = CreateModuleInstance(mId, 0, 0, 4);
+        mPlain = CreateModuleInstance(mSpec.mId, 0, 0, 4);
         if (!mPlain) {
             return 0;
         }
@@ -134,8 +122,8 @@ u8 EffectCCr::Draw(void* scene) {
         inst->mRot.y = WrapAngle(inst->mRot.y);
         inst->mRot.z = WrapAngle(inst->mRot.z);
         inst->mScale = scale;
-        fn_8003A418(model, mLayer);
-        s8 add = mAdditive;
+        fn_8003A418(model, mSpec.mVariant);
+        s8 add = mSpec.mAdditive;
         model->mFlag15 = add != 0;
         TintSubstanceMaterials(model, &mColor, add);
     }
@@ -145,7 +133,7 @@ u8 EffectCCr::Draw(void* scene) {
 u8 EffectCCr::GetPosition(Vec3* out) {
     CCreature* c = Owner();
     if (c && c->mModel) {
-        return c->mModel->GetJoint(out, mOwnerJoint);
+        return c->mModel->GetJoint(out, mSpec.mJoint);
     }
     out->x = out->y = out->z = 0.0f;
     return 0;
@@ -157,7 +145,7 @@ u8 EffectCCr::GetRotation(EffectScale* out) {
     CCreature* c = Owner();
     if (c) {
         ok = 1;
-        if (mMode == 2) {
+        if (mSpec.mFollowMode == 2) {
             EffectModelInstance* inst = ((EffectModel*)c->mModel->mSkeleton)->Instance();
             out->x = inst->mRot.x;
             out->y = inst->mRot.y;
@@ -174,7 +162,7 @@ u8 EffectCCr::GetScale(EffectScale* out) {
     if (c) {
         AppearanceCCreature* a = c->mModel;
         EffectModelInstance* inst = ((EffectModel*)a->mSkeleton)->Instance();
-        switch (mScaleMode) {
+        switch (mSpec.mScaleMode) {
         case 1:
             ok = 1;
             break;
@@ -195,17 +183,17 @@ u8 EffectCCr::GetScale(EffectScale* out) {
         }
     }
     if (ok) {
-        PSVECScale((Vec*)out, (Vec*)out, mScale);
+        PSVECScale((Vec*)out, (Vec*)out, mSpec.mScale);
     }
     return ok;
 }
 
 u8 EffectCCr::Expired() {
     CCreature* c = Owner();
-    if (!c || (mCheckField && !c->FieldCheckB())) {
+    if (!c || (mSpec.mCheckField && !c->FieldCheckB())) {
         return 1;
     }
-    s16 end = mEnd;
+    s16 end = mSpec.mDuration;
     if (end >= 0) {
         if (end == 0) {
             if (mModel) {
@@ -224,7 +212,7 @@ u8 EffectCCr::Expired() {
                     return 1;
                 }
             }
-        } else if (mTime >= end + mStart) {
+        } else if (mTime >= end + mSpec.mStart) {
             return 1;
         }
     }
@@ -232,7 +220,7 @@ u8 EffectCCr::Expired() {
 }
 
 u8 EffectCCr::IsDone() {
-    if (mMode == 0 || mMode == 2) {
+    if (mSpec.mFollowMode == 0 || mSpec.mFollowMode == 2) {
         Vec3 pos;
         if (!GetPosition(&pos)) {
             return 1;
@@ -244,7 +232,7 @@ u8 EffectCCr::IsDone() {
             inst->mPos.z = pos.z;
         }
     }
-    if (mScaleMode == 3) {
+    if (mSpec.mScaleMode == 3) {
         EffectScale scale;
         if (!GetScale(&scale)) {
             return 1;
@@ -253,7 +241,7 @@ u8 EffectCCr::IsDone() {
             it.Get()->Instance()->mScale = scale;
         }
     }
-    if (mMode == 2) {
+    if (mSpec.mFollowMode == 2) {
         EffectScale rot;
         if (!GetRotation(&rot)) {
             return 1;
@@ -273,3 +261,5 @@ u8 EffectCCr::V20(const Vec3* pos) {
     Vec2 at(pos->x, pos->z);
     return gCamera.mFollow.ShakeAt(&at, 37.5f);
 }
+
+EffectCCr::~EffectCCr() {}

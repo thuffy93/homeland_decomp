@@ -13,7 +13,7 @@ extern CCreature* gLocalPlayer;
 
 // Unreferenced in this unit; kept as in the original.
 static const u32 sSpotRadiationUnk[6] = {0, 0, 6, 0, 0xEBEBEBE6, 0x10101010};
-static const EffectSpec sRadiationSpec = {0xDF3, 0, 0, 2.5f, 0, 1, 1, 0, 1, 0};
+static const EffectSpec sRadiationSpec = {0xDF3, 0, 0, 2.5f, 0, 1, 1, 0, 0, 1};
 
 class MotionStateCCFeatSpotRadiation : public MotionStateCCTechnique {
 public:
@@ -52,7 +52,7 @@ void MotionStateCCFeatSpotRadiation::Enter(CCreature* owner) {
     Prepare(owner);
     fn_80029A78(0x1EA, 100, 0x40, 0, 0, 0);
     EffectSpec spec = sRadiationSpec;
-    spec.unk4 = mPlayer.GetFrame() - 10;
+    spec.mStart = mPlayer.GetFrame() - 10;
     CCreature* player;
     for (u32 i = 0; i < mTargets.mCount; i++) {
         ActionTarget& t = mTargets[i];

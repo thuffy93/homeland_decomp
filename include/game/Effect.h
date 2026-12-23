@@ -13,15 +13,15 @@ void* operator new(u32 size, int heap);
 // template and adjusted. Placeholder names.
 struct EffectSpec {
     /* 0x00 */ int mId;
-    /* 0x04 */ s16 unk4;
-    /* 0x06 */ s16 unk6;
+    /* 0x04 */ s16 mStart;      // the first frame
+    /* 0x06 */ s16 mDuration;   // 0: until the animation ends; <0: forever
     /* 0x08 */ f32 mScale;
-    /* 0x0C */ u8 unkC;
-    /* 0x0D */ u8 unkD;
-    /* 0x0E */ u8 unkE;
-    /* 0x0F */ u8 mVariant;
-    /* 0x10 */ u16 unk10;
-    /* 0x12 */ u16 unk12;
+    /* 0x0C */ u8 mJoint;       // the owner's
+    /* 0x0D */ u8 mFollowMode;  // 0, 2: follows the joint; 2: and turns
+    /* 0x0E */ u8 mScaleMode;   // 0/3: the owner's scale and mass, 1: plain, 2: the owner's
+    /* 0x0F */ u8 mVariant;     // the layer
+    /* 0x10 */ s8 mAdditive;
+    /* 0x11 */ s8 mCheckField; // only while the creature passes FieldCheckB (placeholder)
 };
 
 // A plain x/y/z scale (no constructor, so file-static constants stay in
@@ -112,13 +112,12 @@ struct EffectModelGroup {
 
 struct EffectStdSpec {
     /* 0x00 */ int mId;
-    /* 0x04 */ s16 unk4;
-    /* 0x06 */ s16 unk6;
+    /* 0x04 */ s16 mStart;    // the first frame
+    /* 0x06 */ s16 mDuration; // 0: until the animation ends; <0: forever
     /* 0x08 */ EffectScale mPos;
     /* 0x14 */ EffectScale mScale;
     /* 0x20 */ u8 mVariant;
-    /* 0x21 */ s8 unk21; /* from and into s8 fields (EffectCCrFireShot/IceShot mAdditive, EffectStd::mFlag31) */
-    /* 0x22 */ u16 unk22;
+    /* 0x21 */ s8 mAdditive;
 };
 
 class Effect {
@@ -144,7 +143,11 @@ public:
         mColor.a = 0;
     }
     void Init(const EffectSpec* spec, CCreature* on);  // fn_3_949B0 (placeholder)
+#ifdef EFFECTCCR_OWN_DTOR
+    virtual ~EffectCCr(); // EffectCCr.cpp has the strong copy (the original kept it)
+#else
     virtual ~EffectCCr() {}
+#endif
     // Placeholder names for the virtuals after the destructor.
     virtual u8 Update();   // slot 0x0C
     virtual u8 Draw(void* scene); // slot 0x10
@@ -157,17 +160,7 @@ public:
     u8 Expired();          // the owner gone or the time/animation over
 
     /* 0x10 */ u16 mOwner;  // the creature's object ID
-    /* 0x14 */ int mId;     // the model
-    /* 0x18 */ s16 mStart; // placeholder
-    /* 0x1A */ s16 mEnd;   // placeholder (0: until the animation ends, <0: never)
-    /* 0x1C */ f32 mScale;
-    /* 0x20 */ u8 mOwnerJoint; // placeholder
-    /* 0x21 */ u8 mMode;   // placeholder (0, 2: follows the joint; 2: and turns)
-    /* 0x22 */ u8 mScaleMode; // 0/3: the owner's scale and mass, 1: plain, 2: the owner's
-    /* 0x23 */ u8 mLayer;
-    /* 0x24 */ s8 mAdditive;
-    /* 0x25 */ s8 mCheckField; // only while the creature passes FieldCheckB (placeholder)
-    /* 0x26 */ u8 unk26[2];
+    /* 0x14 */ EffectSpec mSpec; // what it was made from, copied whole
     /* 0x28 */ u8 mFollow; // follows the creature (placeholder)
     /* 0x29 */ Color mColor; // placeholder
     /* 0x2D */ u8 unk2D[3];
@@ -448,14 +441,7 @@ public:
     virtual u8 Shake(const Vec3* pos);      // slot 0x18: shakes the camera near pos
     virtual ~EffectStd();
 
-    /* 0x10 */ u32 mId;
-    /* 0x14 */ s16 mDelay;
-    /* 0x16 */ s16 mDuration; // 0: until the animation ends; <0: forever
-    /* 0x18 */ EffectScale mPos;
-    /* 0x24 */ EffectScale mScale;
-    /* 0x30 */ u8 mVariant;
-    /* 0x31 */ s8 mFlag31;
-    /* 0x32 */ u8 unk32[2];
+    /* 0x10 */ EffectStdSpec mSpec; // what it was made from, copied whole
     /* 0x34 */ s8 mNoShake; // placeholder
 };
 

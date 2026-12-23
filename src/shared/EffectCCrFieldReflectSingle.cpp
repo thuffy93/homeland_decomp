@@ -5,7 +5,7 @@
 
 extern "C" void ModelGroupSetRot(void* model, const EffectScale* rotation); // set a model's rotation (main.dol)
 
-static EffectSpec sSpec = {0x661, 0, 0, 1.0f, 3, 0, 1, 0, 0x101, 0};
+static EffectSpec sSpec = {0x661, 0, 0, 1.0f, 3, 0, 1, 0, 1, 1};
 
 EffectCCrFieldReflectSingle::EffectCCrFieldReflectSingle(CCreature* owner, CCreature* source, int kind,
                                                          int delay) {
@@ -16,7 +16,7 @@ EffectCCrFieldReflectSingle::EffectCCrFieldReflectSingle(CCreature* owner, CCrea
         HANG();
     }
     mSource = source;
-    sSpec.unk4 = delay;
+    sSpec.mStart = delay;
     sSpec.mVariant = gFieldVariants[kind - 0x13];
     Init(&sSpec, owner);
 }

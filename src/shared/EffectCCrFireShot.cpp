@@ -25,26 +25,26 @@ EffectCCrFireShot::EffectCCrFireShot(const EffectSpec* spec, CCreature* from, CC
     mFrames = TravelFrames(from, to);
     Vec3 pos = from->mModel->Position();
     mPos = pos;
-    mEnd = -1;
-    mFire.mId = mId;
-    mFire.unk6 = 0;
-    mFire.unk4 = 0;
+    mSpec.mDuration = -1;
+    mFire.mId = mSpec.mId;
+    mFire.mDuration = 0;
+    mFire.mStart = 0;
     mFire.mScale.x = scale->x;
     mFire.mScale.y = scale->y;
     mFire.mScale.z = scale->z;
-    mFire.mVariant = mLayer;
-    mFire.unk21 = mAdditive;
+    mFire.mVariant = mSpec.mVariant;
+    mFire.mAdditive = mSpec.mAdditive;
 }
 
 #pragma push
 #pragma opt_common_subs off
 u8 EffectCCrFireShot::IsDone() {
-    int left = mStart + mFrames - mTime;
+    int left = mSpec.mStart + mFrames - mTime;
     CCreature* target = fn_8001983C(gObjectTable, mTarget);
     if (!target) {
         return 1;
     }
-    if (mCheckField && !target->FieldCheckB()) {
+    if (mSpec.mCheckField && !target->FieldCheckB()) {
         return 1;
     }
     if (left >= 0 && left % 3 == 0) {

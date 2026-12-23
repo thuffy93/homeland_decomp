@@ -22,7 +22,7 @@ static inline const u16 BeamNodeOf(CCreature* c) {
 void MotionStateCCTechBeam::Enter(CCreature* owner) {
     Prepare(owner);
     ShowOpMessage(owner);
-    mSpec.unk4 = mPlayer.GetFrame();
+    mSpec.mStart = mPlayer.GetFrame();
     for (u32 i = 0; i < mTargets.mCount; i++) {
         mTargets[i].Apply(owner, mPlayer.GetFrame(), &mParam);
         CCreature* target = FindCreature(mTargets[i].GetId());

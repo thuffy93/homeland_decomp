@@ -3,7 +3,7 @@
 #include "game/Effect.h"
 #include "game/StateCC.h"
 
-static EffectSpec sSpec = {0x5C1, 0, 0, 1.0f, 4, 0, 1, 0, 1, 0};
+static EffectSpec sSpec = {0x5C1, 0, 0, 1.0f, 4, 0, 1, 0, 0, 1};
 
 EffectCCrMeditate::EffectCCrMeditate(CCreature* on) : EffectCCr(&sSpec, on) {}
 

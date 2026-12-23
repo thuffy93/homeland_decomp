@@ -13,8 +13,8 @@ extern "C" const char* const gMsgAbsorbPower;
 void SpellAbsorbEffect(CCreature* creature, int kind, int amount);
 void SpellAbsorbFinish(CCreature* creature, int kind);
 
-static const EffectSpec sDrainSpec = {0x5E5, 0xA, -1, 1.0f, 4, 1, 1, 6, 1, 0};
-static const EffectSpec sAbsorbSpec = {0x597, 0, 0, 1.0f, 5, 0, 1, 4, 0x101, 0};
+static const EffectSpec sDrainSpec = {0x5E5, 0xA, -1, 1.0f, 4, 1, 1, 6, 0, 1};
+static const EffectSpec sAbsorbSpec = {0x597, 0, 0, 1.0f, 5, 0, 1, 4, 1, 1};
 
 // What an absorb target carries (in ActionTarget's union).
 struct AbsorbTarget {
