@@ -1,11 +1,4 @@
 // Changes the target into another model. Placeholder names.
-// NONMATCHING: Apply (99.1%): only the epilogue's addi r11 differs: ours
-// schedules it into the stall after the tail's lwz of mSource, the original
-// keeps it just before _restgpr. Tried without effect or worse: an explicit
-// return, the tail stores reordered, (mTarget = mSource)->m24, reading m24/m160
-// back from mTarget, a local for mSource; dropping either opt_* pragma (the
-// register order breaks). The slot count is an inline in the original (its
-// counter and the result get separate registers), as is SZone::Collect's.
 #include "game/Phenomenon.h"
 #include "game/Random.h"
 #include "game/Zone.h"
@@ -75,14 +68,13 @@ PhenomenonTransform::PhenomenonTransform(u8 kind, SCreature* source, SCreature* 
 }
 
 #pragma push
-#pragma opt_propagation off
-#pragma push
-#pragma opt_loop_invariants off
+#pragma opt_propagation off // without it one compare in the 0x3D loop has its operands swapped
 void PhenomenonTransform::Apply(PhenomenonResult* out) {
     ZoneTable list;
     u16 model = mSource->unk2;
     Phenomenon::Apply(out);
-    out->mBytes[3] = 0;
+    TransformResult* result = (TransformResult*)out;
+    result->mFailed = 0;
     SCreature* source = mSource;
     SCondition* cond = &source->mParams;
     if (cond->mSlots[0xB] != 0x21) {
@@ -97,7 +89,7 @@ void PhenomenonTransform::Apply(PhenomenonResult* out) {
                 cond->Add10(0x7FFF);
                 model = 0;
             } else {
-                out->mBytes[3] = 1;
+                result->mFailed = 1;
                 mKind14 = 0x3F;
             }
             break;
@@ -140,7 +132,7 @@ void PhenomenonTransform::Apply(PhenomenonResult* out) {
         case 0x3D: {
             FriendKindFilterObj filter(source);
             list = source->mZone->Collect((CreaturePredicate*)&filter, 0);
-            u16 n = CountSlots(list);
+            int n = CountSlots(list);
             if (n) {
                 mSource->mParams.Add11(0x7FFF);
                 SCreature* c;
@@ -171,10 +163,9 @@ void PhenomenonTransform::Apply(PhenomenonResult* out) {
     mTarget = mSource;
     mTarget->m24 = model;
     mTarget->m160 = mKind14;
-    out->mHalf8 = model;
-    out->mBytes[2] = mKind14;
+    out->mItem = model; // unsigned: a sign extension here moves the epilogue
+    result->mKind = mKind14;
 }
-#pragma pop
 #pragma pop
 
 u8 FriendKindFilterObj::Test(SCreature* creature) const {
