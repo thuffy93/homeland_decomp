@@ -6,57 +6,10 @@
 // Every function is compiled in every module; the REL linker drops the
 // unreferenced ones (so each module's .text has a different subset, but all
 // share the same .rodata), as FieldLoadFromMemory in all three.
-// NONMATCHING: register allocation in FieldBlocked, LoadFile4-6,
-// LoadObjects, IsBlocked and the area pickers; FieldDirOffset's
-// last integer register swap (dir vs the pool base).
-// 2026-12-20: IsBlocked is built with opt_common_subs off (its vertex loads
-// index with lfsx at index*8 + 4, which only CSE off gives; 87.8 -> 95.5,
-// the prologue copies of from/to are still scheduled differently).
-// RouteAreaRandomPoint is built with opt_loop_invariants off and reads the
-// triangle list as rows of three (i*6 + j*2 not hoisted); with the cross
-// product as an inline (arguments evaluated last to first) and total set
-// before the size check it is at 98.8, volatile registers only.
-// FieldBlocked's wall loop has the same lfsx vertex loads, but CSE off breaks
-// its Min3/Max3 value reuse (the original keeps v[0].z/v[1].z in registers
-// and reloads v[2].z) and the pts loop (84-85%, 91% with a Vec3* p for
-// pts[i]); not kept. With CSE on, `verts[tri[k]].x/.y` gives the lfsx shape
-// but loads tri[1], tri[2] after the first store (90.2); f32 or f32[2] views,
-// int/u32/u16 index locals and byte offsets don't give both. Writing the
-// four pts[] edge points one at a time (= or +=) doesn't move the prologue.
-// IsBlocked's prologue: a/b copies by constructor, by assignment or by
-// fields and every order of the five opening locals score the same or lower.
-// 2026-12-22: the original's early loads through the field pointer (before
-// the lr save or the argument copies) come from a const CameraField*:
-// FieldGround, RouteAtSpot, RouteCrossesMarker and RouteRandomPoint are exact
-// that way, and RouteNextGate gains (98.4 -> 99.65). No gain:
-// const on RouteLink, RouteNextStep or FieldBlocked's field; IsBlocked as a
-// const method drops (95.5 -> 95.1). FieldInTriangles: loading tri[0..2]
-// in order (a, b, c, with or without a tri pointer) gives the original's
-// load order but scores 98.2; indexing verts[tri[k]] directly 79.
-// Tried 2026-12-14, no gain:
-// - RouteAreaRandomPoint: the original indexes the triangle list in bytes
-//   (i*6 + j*2). `&tris[i * 3]`, pointer arithmetic and a {u16 v[3]} struct
-//   all score lower; reusing verts/tris in the second loop gains 0.4.
-//   (2026-12-16: the original loads verts/tris afresh before the second
-//   loop, as the scoped locals now do. 2026-12-20: the i*6 + j*2 indexing
-//   comes from rows of three under opt_loop_invariants off, see above.)
-// - IsBlocked: the original loads a wall triangle's three indices before
-//   the first store but then indexes with lfsx (index*8 + 4); index locals
-//   give the early loads but add+lfs. Inline tri[k], const, f32* views and
-//   vertex pointers don't give both. The edge loop's lhzx (i*4 + 2) also
-//   remains (u32/u16 counters, 2*i, index locals: no gain).
-// Tried 2026-12-16, no gain:
-// - FindGround: an int copy of the cached triangle (or pushing it through an
-//   int-taking inline) gives the original's extsh and 97.36 -> 97.92, but the
-//   registers stay permuted (the original colours t first, like an inline
-//   parameter); a shared per-triangle inline restructures it (79%).
-// - FieldGround: (2026-12-22: exact once field is a const CameraField*; the
-//   mVerts load is hoisted above the FindGround argument setup.)
-// - RouteNextGate: n, i and the constant-pool base are coloured differently;
-//   int n/i, RouteNodeCount16, an explicit sum and reordering the prologue
-//   statements all score the same or lower.
-// - IsBlocked: the original indexes edges with byte offsets (lhzx); index
-//   locals, Vec3 pointers and reordering the from/to copies score lower.
+// Written the way the original evidently was (2026-12-23): the queries take
+// const pointers and name the members each time (field->mWalls[i],
+// w->mVerts[i0].x) instead of caching them in locals. MWCC hoists the loads
+// itself, and only that gives its order, its registers and its indexed loads.
 #include "types.h"
 #include "game/common.h"
 #include "game/Camera.h"
@@ -115,8 +68,23 @@ extern "C" void fn_4_12D10(CameraFollow* f);
 #define FieldMark fn_3_16A18
 extern "C" u8 FieldMark(CameraField* f, u16 node, Vec2* pos);
 #define FieldBlocked fn_3_139D4
-extern "C" u8 FieldBlocked(CameraField* field, Vec3* pos, s16* cache, int count, f32 radius);
+#else
+#define FieldBlocked FieldBlocked__FP11CameraFieldP4Vec3Psif
 #endif
+// These five take const pointers (and FieldBlocked's count is an s8), but their
+// symbols and the other files' declarations (all ours, not the original's) still
+// say otherwise, so they are defined under the symbol names. IsBlocked is declared
+// in CameraField.
+#define RouteNextStep RouteNextStep__FP11CameraFieldUsPC4Vec2PC4Vec2P10RouteGatesP4Vec2
+#define RouteLink RouteLink__FP11CameraFieldUsPUsPUs
+#define RouteAreaRandomPoint RouteAreaRandomPoint__FP9RouteAreaP4Vec2
+extern "C" {
+u8 FieldBlocked(const CameraField* field, const Vec3* pos, s16* cache, s8 count, f32 radius);
+u16 RouteNextStep(const CameraField* f, u16 node, const Vec2* from, const Vec2* to, struct RouteGates* gates, Vec2* hit);
+u8 RouteLink(const CameraField* f, u16 node, u16* to, u16* how);
+u8 IsBlocked__11CameraFieldFPC4Vec2PC4Vec2(const CameraField* f, const Vec2* from, const Vec2* to);
+void RouteAreaRandomPoint(const RouteArea* a, Vec2* out);
+}
 
 #if defined(MODULE_ALONE)
 #define FieldHideObject fn_2_162B8
@@ -451,39 +419,36 @@ static const f64 sSqrtConsts[2] = {0.5, 3.0};
 
 u8 FieldTriAttr(const u8* attrs, s16 tri);
 
-static inline f32 Min3(f32 a, f32 b, f32 c) {
-    f32 m = a < b ? a : b;
-    return m < c ? m : c;
+static inline f32 MinOf(f32 a, f32 b) {
+    return a < b ? a : b;
 }
 
-static inline f32 Max3(f32 a, f32 b, f32 c) {
-    f32 m = a > b ? a : b;
-    return m > c ? m : c;
+static inline f32 MaxOf(f32 a, f32 b) {
+    return a > b ? a : b;
 }
 
 // Whether a circle (pos, radius; tested at count points around it: 1-4, or
 // 32) stands on walkable ground clear of the walls.
-u8 FieldBlocked(CameraField* field, Vec3* pos, s16* cache, int count, f32 radius) {
+u8 FieldBlocked(const CameraField* field, const Vec3* pos, s16* cache, s8 count, f32 radius) {
     f32 dx, dz;
     int cell;
     Vec3 v[3];
     Vec3 pts[32];
-    if ((s8)count > 0x20) {
+    if (count > 0x20) {
         HANG();
     }
-    Vec3 c = *pos;
-    pts[0] = c;
-    pts[1] = c;
-    pts[2] = c;
-    pts[3] = c;
-    pts[0].x = c.x + radius;
-    pts[1].z = c.z + radius;
-    pts[2].x = c.x - radius;
-    pts[3].z = c.z - radius;
-    if ((s8)count == 0x20) {
-        for (int i = 0; i < (s8)count; i++) {
+    pts[0] = *pos;
+    pts[0].x += radius;
+    pts[1] = *pos;
+    pts[1].z += radius;
+    pts[2] = *pos;
+    pts[2].x -= radius;
+    pts[3] = *pos;
+    pts[3].z -= radius;
+    if (count == 0x20) {
+        for (int i = 0; i < count; i++) {
             FieldDirOffset(i, &dx, &dz);
-            pts[i] = c;
+            pts[i] = *pos;
             pts[i].x += dx * radius;
             pts[i].z += dz * radius;
         }
@@ -497,38 +462,31 @@ u8 FieldBlocked(CameraField* field, Vec3* pos, s16* cache, int count, f32 radius
         return 0;
     }
     if (radius != 0.0f) {
-        FieldCell* cells = field->mCells;
-        for (int i = 0; i < (s8)count; i++) {
+        for (int i = 0; i < count; i++) {
             FieldGround(field, &pts[i], cache, &cell);
             if (cache[0] == -1) {
                 return 0;
             }
-            if (FieldTriAttr(cells[cell].mAttrs, cache[0]) == 0x10) {
+            if (FieldTriAttr(field->mCells[cell].mAttrs, cache[0]) == 0x10) {
                 return 0;
             }
         }
     }
-    FieldWall* walls = field->mWalls;
-    if (walls == 0) {
+    if (field->mWalls == 0) {
         return 1;
     }
-    f32 minZ = pos->z - radius;
-    FieldObject* objs = field->mObjects;
-    f32 minX = pos->x - radius;
-    u32 objCount = field->mHead.mObjectCount;
-    f32 maxZ = pos->z + radius;
-    u32 wallCount = field->mWallInfo.mWallCount;
-    f32 maxX = pos->x + radius;
-    for (u32 i = 0; i < wallCount; i++) {
-        FieldWall* w = &walls[i];
-        u16 o = w->mObject;
-        if (objs == 0) {
-            HANG();
-        }
-        if (o >= objCount) {
-            HANG();
-        }
-        if (!objs[o].HasWalls()) {
+    int t;
+    f32 minX;
+    f32 minZ;
+    f32 maxX;
+    f32 maxZ;
+    minZ = pos->z - radius;
+    minX = pos->x - radius;
+    maxZ = pos->z + radius;
+    maxX = pos->x + radius;
+    for (u32 i = 0; i < field->mWallInfo.mWallCount; i++) {
+        FieldWall* w = &field->mWalls[i];
+        if (!field->GetObject(w->mObject)->HasWalls()) {
             continue;
         }
         if (maxZ < w->mMinZ || minZ > w->mMaxZ || maxX < w->mMinX || minX > w->mMaxX) {
@@ -537,34 +495,36 @@ u8 FieldBlocked(CameraField* field, Vec3* pos, s16* cache, int count, f32 radius
         v[0].y = 0.0f;
         v[1].y = 0.0f;
         v[2].y = 0.0f;
-        for (int t = 0; t < w->mTriCount; t++) {
-            u16* tri = &w->mTris[t * 3];
-            Vec2* verts = w->mVerts;
-            Vec2* p0 = &verts[tri[0]];
-            Vec2* p1 = &verts[tri[1]];
-            Vec2* p2 = &verts[tri[2]];
-            v[0].x = p0->x;
-            v[0].z = p0->y;
-            v[1].x = p1->x;
-            v[1].z = p1->y;
-            v[2].x = p2->x;
-            v[2].z = p2->y;
-            if (maxZ < Min3(v[0].z, v[1].z, v[2].z)) {
+        for (t = 0; t < w->mTriCount; t++) {
+            int i0 = w->mTris[t * 3];
+            int i1 = w->mTris[t * 3 + 1];
+            int i2 = w->mTris[t * 3 + 2];
+            v[0].x = w->mVerts[i0].x;
+            v[0].z = w->mVerts[i0].y;
+            v[1].x = w->mVerts[i1].x;
+            v[1].z = w->mVerts[i1].y;
+            v[2].x = w->mVerts[i2].x;
+            v[2].z = w->mVerts[i2].y;
+            f32 triMinZ = MinOf(v[0].z, v[1].z);
+            if (maxZ < MinOf(triMinZ, v[2].z)) {
                 continue;
             }
-            if (minZ > Max3(v[0].z, v[1].z, v[2].z)) {
+            f32 triMaxZ = MaxOf(v[0].z, v[1].z);
+            if (minZ > MaxOf(triMaxZ, v[2].z)) {
                 continue;
             }
-            if (maxX < Min3(v[0].x, v[1].x, v[2].x)) {
+            f32 triMinX = MinOf(v[0].x, v[1].x);
+            if (maxX < MinOf(triMinX, v[2].x)) {
                 continue;
             }
-            if (minX > Max3(v[0].x, v[1].x, v[2].x)) {
+            f32 triMaxX = MaxOf(v[0].x, v[1].x);
+            if (minX > MaxOf(triMaxX, v[2].x)) {
                 continue;
             }
             if (InTriangleXZ(pos, &v[0], &v[1], &v[2])) {
                 return 0;
             }
-            for (int j = 0; j < (s8)count; j++) {
+            for (int j = 0; j < count; j++) {
                 if (InTriangleXZ(&pts[j], &v[0], &v[1], &v[2])) {
                     return 0;
                 }
@@ -582,15 +542,15 @@ u8 FieldInTriangles(const Vec2* p, u16 count, u16 vertCount, const Vec2* verts, 
     v[1].y = 0.0f;
     v[2].y = 0.0f;
     for (int i = 0; i < count; i++) {
-        const Vec2* b = &verts[tris[i * 3 + 1]];
-        const Vec2* a = &verts[tris[i * 3 + 0]];
-        const Vec2* c = &verts[tris[i * 3 + 2]];
-        v[0].x = a->x;
-        v[0].z = a->y;
-        v[1].x = b->x;
-        v[1].z = b->y;
-        v[2].x = c->x;
-        v[2].z = c->y;
+        int i0 = tris[i * 3];
+        int i1 = tris[i * 3 + 1];
+        int i2 = tris[i * 3 + 2];
+        v[0].x = verts[i0].x;
+        v[0].z = verts[i0].y;
+        v[1].x = verts[i1].x;
+        v[1].z = verts[i1].y;
+        v[2].x = verts[i2].x;
+        v[2].z = verts[i2].y;
         if (InTriangleXZ(&pt, &v[0], &v[1], &v[2])) {
             return 1;
         }
@@ -661,15 +621,18 @@ bool CameraField::HasGround(const Vec3* pos) {
 }
 
 // The height of the triangle under a point: the cached ones first.
+// Corner k (0..2) of a triangle.
+static inline const Vec3* VertexOf(const Vec3* verts, const u16* tris, int tri, int k) {
+    return &verts[tris[tri * 3 + k]];
+}
+
 f32 FindGround(const Vec3* pos, u16 count, const Vec3* verts, const u16* tris, s16* cache) {
-    int i;
-    for (i = 0; i < 4; i++) {
-        s16 t = cache[i];
-        if (t >= 0 && t < count) {
-            const u16* tri = &tris[t * 3];
-            const Vec3* a = &verts[tri[0]];
-            const Vec3* b = &verts[tri[1]];
-            const Vec3* c = &verts[tri[2]];
+    for (int i = 0; i < 4; i++) {
+        if (cache[i] >= 0 && cache[i] < count) {
+            int t = cache[i];
+            const Vec3* a = VertexOf(verts, tris, t, 0);
+            const Vec3* b = VertexOf(verts, tris, t, 1);
+            const Vec3* c = VertexOf(verts, tris, t, 2);
             if (InTriangleXZ(pos, a, b, c)) {
                 FieldCachePush(t, cache);
                 if (a->y == b->y && b->y == c->y) {
@@ -679,11 +642,10 @@ f32 FindGround(const Vec3* pos, u16 count, const Vec3* verts, const u16* tris, s
             }
         }
     }
-    for (i = 0; i < count; i++) {
-        const u16* tri = &tris[i * 3];
-        const Vec3* a = &verts[tri[0]];
-        const Vec3* b = &verts[tri[1]];
-        const Vec3* c = &verts[tri[2]];
+    for (int i = 0; i < count; i++) {
+        const Vec3* a = VertexOf(verts, tris, i, 0);
+        const Vec3* b = VertexOf(verts, tris, i, 1);
+        const Vec3* c = VertexOf(verts, tris, i, 2);
         if (InTriangleXZ(pos, a, b, c)) {
             FieldCachePush(i, cache);
             if (a->y == b->y && b->y == c->y) {
@@ -896,8 +858,7 @@ static inline ResData* ResOf(u32 id) {
 }
 
 static inline TFHSubstNodeTransform* RootOf(TFHModelSubstance* m) {
-    TFHSubstNode** nodes = m->mNodes;
-    return nodes != 0 ? (TFHSubstNodeTransform*)nodes[0] : 0;
+    return m->mNodes != 0 ? (TFHSubstNodeTransform*)m->mNodes[0] : 0;
 }
 
 static inline f32 WrapAngle(f32 a) {
@@ -912,16 +873,15 @@ static inline f32 WrapAngle(f32 a) {
 
 // The objects with their models and animations (file 3 for the client).
 void CameraField::LoadObjects(SerLoader* loader, int heap) {
-    CameraField* f = this;
     if (loader == 0) {
         return;
     }
-    loader->Read(&f->mHead.mObjectCount, 4);
-    f->mObjects = (FieldObject*)fn_800182A8(heap, f->mHead.mObjectCount * sizeof(FieldObject));
+    loader->Read(&mHead.mObjectCount, 4);
+    mObjects = (FieldObject*)fn_800182A8(heap, mHead.mObjectCount * sizeof(FieldObject));
     u32 total = 0;
-    f->CF_M10C = 0;
-    for (u32 i = 0; i < f->mHead.mObjectCount; i++) {
-        FieldObject* o = &f->mObjects[i];
+    CF_M10C = 0;
+    for (u32 i = 0; i < mHead.mObjectCount; i++) {
+        FieldObject* o = &mObjects[i];
         o->mModel = 0;
         o->mAnim = 0;
         o->mFlags = 0;
@@ -952,9 +912,9 @@ void CameraField::LoadObjects(SerLoader* loader, int heap) {
             animated = 1;
         }
         bool newModel = o->mModel != 0;
-        bool newAnim = anim != 0xFFFFFFFF;
+        bool newAnim = !(anim == 0xFFFFFFFF);
         for (u32 j = 0; j < i; j++) {
-            FieldObject* p = &f->mObjects[j];
+            FieldObject* p = &mObjects[j];
             if (model == p->mModelId) {
                 newModel = 0;
             }
@@ -1023,12 +983,19 @@ void CameraField::LoadObjects(SerLoader* loader, int heap) {
             }
         }
     }
-    f->CF_M10C = total;
-    if (f->mObjects == 0) {
+    CF_M10C = total;
+    if (mObjects == 0) {
         HANG();
     }
-    for (u16 i = 0; i < f->mHead.mObjectCount; i++) {
-        u32& flags = f->GetObject(i)->mFlags;
+    for (u16 i = 0; i < mHead.mObjectCount; i++) {
+        FieldObject* objs = mObjects;
+        if (objs == 0) {
+            HANG();
+        }
+        if (i >= mHead.mObjectCount) {
+            HANG();
+        }
+        u32& flags = objs[i].mFlags;
         if (flags & 4) {
             flags |= sObjNoWalls[0];
         } else {
@@ -1481,24 +1448,16 @@ void CameraField::LoadFile4(SerLoader* loader, int heap) {
     mMeshSize = total;
 }
 
-static inline f32 MinOf(f32 a, f32 b) {
-    return a < b ? a : b;
-}
-
-static inline f32 MaxOf(f32 a, f32 b) {
-    return a > b ? a : b;
-}
-
-
 // The walls (file 5).
 void CameraField::LoadFile5(SerLoader* loader, int heap) {
     if (loader == 0) {
         return;
     }
+    u32 size;
     u32 total = 0;
     loader->Read(&mWallInfo.mWallCount, 4);
     if (mWallInfo.mWallCount != 0) {
-        u32 size = mWallInfo.mWallCount * sizeof(FieldWall);
+        size = mWallInfo.mWallCount * sizeof(FieldWall);
         mWalls = (FieldWall*)fn_800182A8(heap, size);
         total = size;
     }
@@ -1507,34 +1466,30 @@ void CameraField::LoadFile5(SerLoader* loader, int heap) {
         loader->Read(&w->mObject, 2);
         loader->Read(&w->mTriCount, 2);
         loader->Read(&w->mVertCount, 2);
-        u32 vertSize = w->mVertCount * sizeof(Vec2);
-        w->mVerts = (Vec2*)fn_800182A8(heap, vertSize);
+        size = w->mVertCount * sizeof(Vec2);
+        w->mVerts = (Vec2*)fn_800182A8(heap, size);
         loader->Read(w->mVerts, w->mVertCount * sizeof(Vec2));
-        total += vertSize;
-        u32 triSize = w->mTriCount * 6;
-        w->mTris = (u16*)fn_800182A8(heap, triSize);
-        loader->Read(w->mTris, triSize);
+        total += size;
+        size = w->mTriCount * 6;
+        w->mTris = (u16*)fn_800182A8(heap, size);
+        loader->Read(w->mTris, size);
         w->mMinZ = 99999.0f;
-        total += triSize;
+        total += size;
         w->mMinX = 99999.0f;
         w->mMaxZ = -99999.0f;
         w->mMaxX = -99999.0f;
         for (int t = 0; t < w->mTriCount; t++) {
-            u16* tri = &w->mTris[t * 3];
-            int i0 = tri[0];
-            int i1 = tri[1];
-            int i2 = tri[2];
-            Vec2* b = &w->mVerts[i1];
-            Vec2* a = &w->mVerts[i0];
-            f32 minX = MinOf(a->x, b->x);
-            Vec2* c = &w->mVerts[i2];
-            minX = MinOf(c->x, minX);
-            f32 maxX = MaxOf(a->x, b->x);
-            maxX = MaxOf(c->x, maxX);
-            f32 minZ = MinOf(a->y, b->y);
-            minZ = MinOf(c->y, minZ);
-            f32 maxZ = MaxOf(a->y, b->y);
-            maxZ = MaxOf(c->y, maxZ);
+            int i0 = w->mTris[t * 3];
+            int i1 = w->mTris[t * 3 + 1];
+            int i2 = w->mTris[t * 3 + 2];
+            f32 minX = MinOf(w->mVerts[i0].x, w->mVerts[i1].x);
+            minX = MinOf(w->mVerts[i2].x, minX);
+            f32 maxX = MaxOf(w->mVerts[i0].x, w->mVerts[i1].x);
+            maxX = MaxOf(w->mVerts[i2].x, maxX);
+            f32 minZ = MinOf(w->mVerts[i0].y, w->mVerts[i1].y);
+            minZ = MinOf(w->mVerts[i2].y, minZ);
+            f32 maxZ = MaxOf(w->mVerts[i0].y, w->mVerts[i1].y);
+            maxZ = MaxOf(w->mVerts[i2].y, maxZ);
             w->mMinX = MinOf(w->mMinX, minX);
             w->mMinZ = MinOf(w->mMinZ, minZ);
             w->mMaxX = MaxOf(w->mMaxX, maxX);
@@ -1676,12 +1631,10 @@ u16 RouteNextGate(const CameraField* f, u16 node, const Vec2* from, const Vec2* 
     f32 dirAngle;
     u16 index;
     f32 tol;
-    const RouteNode* nodes = f->mRoute.mNodes;
-    u16 n = RouteNodeCount(f);
     f32 reach = radius + speed;
     *t = 0.5f;
-    for (u16 i = node + 1; i < n; i++) {
-        if (!nodes[i].mUsed) {
+    for (u16 i = node + 1; i < RouteNodeCount16(f); i++) {
+        if (!f->mRoute.mNodes[i].mUsed) {
             continue;
         }
         switch (RouteNodeKind(f, i, &index)) {
@@ -1743,20 +1696,16 @@ u16 RouteNextGate(const CameraField* f, u16 node, const Vec2* from, const Vec2* 
     return 0xFFFF;
 }
 
-u16 RouteNextStep(CameraField* f, u16 node, const Vec2* from, const Vec2* to, RouteGates* gates, Vec2* hit);
-
 u16 RouteFirstStep(CameraField* f, const Vec2* from, const Vec2* to, RouteGates* gates, Vec2* hit) {
     return RouteNextStep(f, 0xFFFF, from, to, gates, hit);
 }
 
 // The next node after node that the step from -> to enters (0xFFFF: none),
 // and where.
-u16 RouteNextStep(CameraField* f, u16 node, const Vec2* from, const Vec2* to, RouteGates* gates, Vec2* hit) {
+u16 RouteNextStep(const CameraField* f, u16 node, const Vec2* from, const Vec2* to, RouteGates* gates, Vec2* hit) {
     u16 index;
-    u16 n = RouteNodeCount16(f);
-    RouteNode* nodes = f->mRoute.mNodes;
-    for (u16 i = node + 1; i < n; i++) {
-        if (!nodes[i].mUsed) {
+    for (u16 i = node + 1; i < RouteNodeCount16(f); i++) {
+        if (!f->mRoute.mNodes[i].mUsed) {
             continue;
         }
         switch (RouteNodeKind(f, i, &index)) {
@@ -1800,7 +1749,7 @@ u16 RouteNextStep(CameraField* f, u16 node, const Vec2* from, const Vec2* to, Ro
 }
 
 // The link from a node: the node it leads to and how (false: none).
-u8 RouteLink(CameraField* f, u16 node, u16* to, u16* how) {
+u8 RouteLink(const CameraField* f, u16 node, u16* to, u16* how) {
     if (f->mRoute.mLinkCount == 0) {
         return 0;
     }
@@ -1811,12 +1760,11 @@ u8 RouteLink(CameraField* f, u16 node, u16* to, u16* how) {
     if (!f->mRoute.mNodes[node].mUsed) {
         return 0;
     }
-    u16* link = &f->mRoute.mLinks[l * 3];
-    if (link[1] == 0xFFFF) {
+    if (f->mRoute.mLinks[l * 3 + 1] == 0xFFFF) {
         return 0;
     }
-    *to = link[1];
-    *how = link[2];
+    *to = f->mRoute.mLinks[l * 3 + 1];
+    *how = f->mRoute.mLinks[l * 3 + 2];
     return 1;
 }
 
@@ -1881,58 +1829,40 @@ u8 RouteInArea(const CameraField* f, u16 area, const Vec2* pos) {
 
 
 // Whether the line from -> to crosses the ground mesh's edge or a wall.
-#pragma push
-#pragma opt_common_subs off
-u8 CameraField::IsBlocked(const Vec2* from, const Vec2* to) {
+u8 IsBlocked__11CameraFieldFPC4Vec2PC4Vec2(const CameraField* f, const Vec2* from, const Vec2* to) {
     Vec2 a = *from;
-    u16* edges = mEdges;
-    u16 n = mEdgeCount;
-    Vec3* verts = mVerts;
     Vec2 b = *to;
     Vec2 hit;
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < f->mEdgeCount; i++) {
         Vec2 p;
-        p.x = verts[edges[i * 2]].x;
-        p.y = verts[edges[i * 2]].z;
+        p.x = f->mVerts[f->mEdges[i * 2]].x;
+        p.y = f->mVerts[f->mEdges[i * 2]].z;
         Vec2 q;
-        q.x = verts[edges[i * 2 + 1]].x;
-        q.y = verts[edges[i * 2 + 1]].z;
+        q.x = f->mVerts[f->mEdges[i * 2 + 1]].x;
+        q.y = f->mVerts[f->mEdges[i * 2 + 1]].z;
         if (SegmentIntersection(&a, &b, &p, &q, &hit)) {
             return 1;
         }
     }
-    FieldWall* walls = mWalls;
-    if (walls != 0) {
-        u32 objCount = mHead.mObjectCount;
-        FieldObject* objs = mObjects;
-        u32 wallCount = mWallInfo.mWallCount;
-        for (u32 i = 0; i < wallCount; i++) {
-            FieldWall* w = &walls[i];
-            u16 o = w->mObject;
-            if (objs == 0) {
-                HANG();
-            }
-            if (o >= objCount) {
-                HANG();
-            }
-            if (!objs[o].HasWalls()) {
+    if (f->mWalls != 0) {
+        for (u32 i = 0; i < f->mWallInfo.mWallCount; i++) {
+            FieldWall* w = &f->mWalls[i];
+            if (!f->GetObject(w->mObject)->HasWalls()) {
                 continue;
             }
             for (int t = 0; t < w->mTriCount; t++) {
-                u16* tri = &w->mTris[t * 3];
-                Vec2* wv = w->mVerts;
-                int i0 = tri[0];
-                int i1 = tri[1];
-                int i2 = tri[2];
+                int i0 = w->mTris[t * 3];
+                int i1 = w->mTris[t * 3 + 1];
+                int i2 = w->mTris[t * 3 + 2];
                 Vec2 c0;
-                c0.x = wv[i0].x;
-                c0.y = wv[i0].y;
+                c0.x = w->mVerts[i0].x;
+                c0.y = w->mVerts[i0].y;
                 Vec2 c1;
-                c1.x = wv[i1].x;
-                c1.y = wv[i1].y;
+                c1.x = w->mVerts[i1].x;
+                c1.y = w->mVerts[i1].y;
                 Vec2 c2;
-                c2.x = wv[i2].x;
-                c2.y = wv[i2].y;
+                c2.x = w->mVerts[i2].x;
+                c2.y = w->mVerts[i2].y;
                 if (SegmentIntersection(&a, &b, &c0, &c1, &hit)) {
                     return 1;
                 }
@@ -1947,7 +1877,6 @@ u8 CameraField::IsBlocked(const Vec2* from, const Vec2* to) {
     }
     return 0;
 }
-#pragma pop
 
 void RandomPointInTriangle(Vec2* out, const Vec2* a, const Vec2* b, const Vec2* c);
 extern "C" f32 RandomTowardOne(Random* r); // 0..1
@@ -1960,9 +1889,7 @@ static inline f32 TriCross(const Vec2* a, const Vec2* b, const Vec2* c) {
 }
 
 // A random point in an area (its triangles weighted by their size).
-#pragma push
-#pragma opt_loop_invariants off
-void RouteAreaRandomPoint(RouteArea* a, Vec2* out) {
+void RouteAreaRandomPoint(const RouteArea* a, Vec2* out) {
     f32 weights[256];
     Vec2 tri[3];
     const Vec2* v[3];
@@ -1972,11 +1899,9 @@ void RouteAreaRandomPoint(RouteArea* a, Vec2* out) {
         HANG();
     }
     {
-        Vec2* verts = a->mVerts;
-        u16 (*tris)[3] = (u16 (*)[3])a->mTris;
         for (int i = 0; i < n; i++) {
             for (int j = 0; j < 3; j++) {
-                v[j] = &verts[tris[i][j]];
+                v[j] = &a->mVerts[((u16 (*)[3])a->mTris)[i][j]];
             }
             f32 cross = TriCross(v[0], v[1], v[2]);
             weights[i] = cross >= 0.0f ? cross / 2.0f : cross / -2.0f;
@@ -1995,16 +1920,13 @@ void RouteAreaRandomPoint(RouteArea* a, Vec2* out) {
         i = 0;
     }
     {
-        Vec2* verts = a->mVerts;
-        u16 (*tris)[3] = (u16 (*)[3])a->mTris;
         for (int j = 0; j < 3; j++) {
-            tri[j].x = verts[tris[i][j]].x;
-            tri[j].y = verts[tris[i][j]].y;
+            tri[j].x = a->mVerts[((u16 (*)[3])a->mTris)[i][j]].x;
+            tri[j].y = a->mVerts[((u16 (*)[3])a->mTris)[i][j]].y;
         }
     }
     RandomPointInTriangle(out, &tri[0], &tri[1], &tri[2]);
 }
-#pragma pop
 
 // A random point in a spot's circle.
 void RouteSpotRandomPoint(Vec3* spot, Vec2* out) {
