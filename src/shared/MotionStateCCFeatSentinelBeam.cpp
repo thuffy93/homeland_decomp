@@ -2,8 +2,6 @@
 // target while bone 8 (the head) eases round from straight ahead to the
 // target, holds, then eases back; the camera pulls back when the local
 // player is an ally.
-// NONMATCHING: Update (99.7%): float register choices in the ease computation
-// (the int-to-float constant and pi swap registers; case 3's distance gets f29).
 #include "game/StateCC.h"
 #include "game/Camera.h"
 #include "game/Effect.h"
@@ -111,6 +109,11 @@ void MotionStateCCFeatSentinelBeam::Exit(CCreature* owner) {
     MotionStateCCMES::Exit(owner);
 }
 
+// The frames played since start.
+static inline f32 FramesSince(const MotionPlayer& player, s16 start) {
+    return player.mCurFrame - start;
+}
+
 void MotionStateCCFeatSentinelBeam::Update(CCreature* owner) {
     ModelBone* bone = owner->mModel->mSkeleton->Bone(8);
     BoneRot rot = {0.0f, 0.0f, 0.0f};
@@ -142,7 +145,7 @@ void MotionStateCCFeatSentinelBeam::Update(CCreature* owner) {
     case 1: {
         f32 dist = mFrom.Distance(mTo);
         f32 from;
-        f32 c = cos(3.1415927f * ((f32)(mPlayer.mCurFrame - mStart) / (f32)(mEnd - mStart)));
+        f32 c = cos(3.1415927f * (FramesSince(mPlayer, mStart) / (f32)(mEnd - mStart)));
         f32 ease = 0.5f - 0.5f * c;
         if (mPlayer.mCurFrame < mEnd) {
             from = mFrom.value;
@@ -164,12 +167,12 @@ void MotionStateCCFeatSentinelBeam::Update(CCreature* owner) {
         }
         break;
     case 3: {
-        f32 dist = 6.2831855f - mFrom.Distance(mTo);
-        f32 from;
-        f32 c = cos(3.1415927f * ((f32)(mPlayer.mCurFrame - mStart) / (f32)(mEnd - mStart)));
+        f32 dist = mFrom.Distance(mTo);
+        dist = 6.2831855f - dist; // the long way round
+        f32 c = cos(3.1415927f * (FramesSince(mPlayer, mStart) / (f32)(mEnd - mStart)));
         f32 ease = 0.5f - 0.5f * c;
         if (mPlayer.mCurFrame < mEnd) {
-            from = mFrom.value;
+            f32 from = mFrom.value;
             rot.y = from - dist * ease * mFrom.Direction(mTo);
         } else {
             rot.y = mTo.value;
