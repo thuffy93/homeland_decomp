@@ -19,20 +19,13 @@ MsgWriter* ManualMsgSender::Begin(u16 msgId) {
     return &mWriter;
 }
 
-// NONMATCHING (~96%): the begin/size temporaries land in r4/r3 instead of
-// r3/r4, and one vtable load is scheduled differently.
 void ManualMsgSender::Send() {
-    u32 len;
-    u32 chunk;
-    u8* data;
-    u32 size;
     mWriter.Finish();
-    data = mWriter.Begin();
-    len = mWriter.Size();
-    if (len == 0) {
+    if (mWriter.Size() == 0) {
         return;
     }
-    size = len;
+    u8* data = mWriter.Begin();
+    u32 size = mWriter.Size();
     if (size + 4 <= MAX_MSG_SIZE) {
         if (BeginMsg(mMsgId)) {
             WriteU32(mWriter.Size());
@@ -44,13 +37,11 @@ void ManualMsgSender::Send() {
     if (!BeginMsg(mHeadId)) {
         return;
     }
-    WriteU16(mMsgId);
+    const u16 id = mMsgId;
+    WriteU16(id);
     EndMsg();
     while (size != 0) {
-        chunk = MAX_CHUNK;
-        if (size + 4 < MAX_MSG_SIZE) {
-            chunk = size;
-        }
+        u32 chunk = size + 4 < MAX_MSG_SIZE ? size : MAX_CHUNK;
         if (!BeginMsg(mChunkId)) {
             return;
         }
