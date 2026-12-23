@@ -2,7 +2,7 @@
 // that turns to the selection (stick directions pick the item that way),
 // fading in and out, with the selection's help in a box. Placeholder
 // names.
-// NONMATCHING: Init (69%) and fn_3_7A18 (99.85%).
+// NONMATCHING: Init (69%).
 // - Init: the original loads layout's three fields with no ordering against
 //   the stores to this (lwz 4 before stw 0x44, lwz 8 before stw 0x48), keeps
 //   this in r29 and layout in r28, and reads b's two halves after mState=1
@@ -17,12 +17,6 @@
 //   (best 78%, all with scrambled orders). The register swap (dbgvar.py):
 //   layout (30 neighbours) is coloured right after b and a, ahead of this;
 //   with the scalar locals it is coloured after this (71.7%).
-// - fn_3_7A18: ad = __fabs(d) goes straight into ad's register (the original
-//   has a temp), angle shares f29 with base (the original keeps it in f26),
-//   and the int/float conversion temps use other stack slots. __fabsf,
-//   fabs(), an Abs inline, a ternary base and moving angle's declaration
-//   don't help; neither do base + sign * bend (same code) or declaring ad
-//   after fade (99.7%).
 #include "game/RelMenu.h"
 #include "game/main/Pad.h"
 #include "game/common.h"
@@ -489,6 +483,10 @@ const char* MenuItemSpiral::GetHelp(void* user) {
 }
 
 extern "C" {
+// As MSL's math.h defines it.
+inline double fabs(double x) {
+    return __fabs(x);
+}
 double pow(double x, double y);
 double acos(double x);
 double sin(double x);
@@ -527,7 +525,7 @@ extern "C" void fn_3_7A18(MenuFrameSpiral* f, u32 i) {
     }
     u32 slot = Slot(i);
     f32 d = (f32)i - f->mPos;
-    f32 ad = __fabs(d);
+    f32 ad = fabs(d);
     f32 scale = 1.0f;
     f32 fade = scale;
     if (d >= 8.0f || d <= -8.0f) {
@@ -571,7 +569,7 @@ extern "C" void fn_3_7A18(MenuFrameSpiral* f, u32 i) {
             return;
         }
         d += MaxOf(4.0f - f->mTimer, 0.0f);
-        ad = __fabs(d);
+        ad = fabs(d);
         break;
     }
     case 1:
@@ -599,9 +597,10 @@ extern "C" void fn_3_7A18(MenuFrameSpiral* f, u32 i) {
     // (the pool holds 0.6f - 1.0f and 1.12f - 1.0f, not -0.4f and 0.12f).
     f32 size = 1.0f + (dd >= 0.0f ? (0.6f - 1.0f) * (dd / 4.0f) : (1.12f - 1.0f) * (dd / -3.0f));
     size *= scale;
+    f32 base;
+    f32 right;
     f32 angle = 0.7853982f * slot;
     if (slot & 1) {
-        f32 base;
         if (slot > 6) {
             base = 6.2831855f;
         } else if (slot > 2) {
@@ -611,32 +610,18 @@ extern "C" void fn_3_7A18(MenuFrameSpiral* f, u32 i) {
         }
         f32 bend = acos(0.53333336f);
         f32 sign = (slot & 3) == 3 ? -1.0f : 1.0f;
-        angle = sign * bend + base;
+        f32 turn = sign * bend;
+        angle = turn + base;
     }
     f32 s = sin(angle);
     f32 x = f->mX + reach * (160.0f * s);
     f32 c = cos(angle);
     f32 y = f->mY + reach * (60.0f * c);
-    f32 wx;
-    f32 sx = 116.0f * (size - 1.0f);
-    if (Between(slot, 1, 3)) {
-        wx = 1.0f;
-    } else if (Between(slot, 5, 7)) {
-        wx = -1.0f;
-    } else {
-        wx = 0.0f;
-    }
-    x += sx * wx;
+    x += 116.0f * (size - 1.0f) * (Between(slot, 1, 3) ? 1.0f : Between(slot, 5, 7) ? -1.0f : 0.0f);
     f32 wy;
     f32 sy = 20.0f * (size - 1.0f);
     bool u = slot <= 1 || slot >= 7;
-    if (u) {
-        wy = 1.0f;
-    } else if (Between(slot, 3, 5)) {
-        wy = -1.0f;
-    } else {
-        wy = 0.0f;
-    }
+    wy = u ? 1.0f : Between(slot, 3, 5) ? -1.0f : 0.0f;
     y += sy * wy;
     f32 left = x - 116.0f * size;
     f32 top = y - 20.0f * size;
@@ -654,7 +639,7 @@ extern "C" void fn_3_7A18(MenuFrameSpiral* f, u32 i) {
     GXSetTevOp(0, 0);
     DrawTexturePartScaled(left, top, 900.0f, size, size, 3, &sPlateL);
     DrawTexturePartInRect(box, 3, &sPlateM, 900.0f);
-    f32 right = left + 216.0f * size;
+    right = left + 216.0f * size;
     DrawTexturePartScaled(right, top, 900.0f, size, size, 3, &sPlateR);
     bool lit = false;
     switch (f->mState) {
@@ -682,8 +667,8 @@ extern "C" void fn_3_7A18(MenuFrameSpiral* f, u32 i) {
     const char* label = f->mItems[i]->GetLabel(f->mUser);
     fn_8002FFD4();
     GXSetChanMatColor(4, *(Color*)&text);
-    int w = TextPixelWidth(label);
-    PrintfFontText((int)(x - w / 2.0f), (int)(y - 0.5f * (s16)font), 0, label);
+    f32 w = TextPixelWidth(label);
+    PrintfFontText((int)(x - 0.5f * w), (int)(y - 0.5f * (s16)font), 0, label);
 }
 
 SpiralColor MenuItemSpiral::GetColor(void* user) {
