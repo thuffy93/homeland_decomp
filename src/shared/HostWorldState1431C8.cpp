@@ -1,10 +1,6 @@
 // World-state accessors and two script builtins of the host (alone
 // unk_1431C8, server unk_0D7EF8). The callees are not decompiled yet; all
 // names are placeholders.
-// NONMATCHING: SelectNthLargest (99.9%): code and frame match; the first
-// slot write's value temporaries and the second loop's count temporary
-// sit in swapped stack slots. The slot write goes through an inline (as in
-// CreatureArray14A140.cpp), which fixed the rest.
 #include "types.h"
 
 #define HANG() while (true) {}
@@ -187,6 +183,10 @@ static inline void SetSlotRaw(ScriptObject* obj, int index, int raw) {
     SetScriptSlot(obj, index, ScriptValue::Make(raw));
 }
 
+static inline void ClearScriptList(ScriptObject* obj) {
+    SetSlotRaw(obj, 0, 1); // (the script int 0)
+}
+
 static inline int ScriptCount(ScriptObject* obj) {
     return GetScriptSlot(obj, 0).ToInt();
 }
@@ -224,7 +224,7 @@ void SelectNthLargest(void* dstId, void* srcId, int n) {
             }
         }
     }
-    SetSlotRaw(dst, 0, 1);
+    ClearScriptList(dst);
     if (found) {
         int count = 0;
         for (int i = 0; i < ScriptCount(src); i++) {

@@ -1,8 +1,7 @@
 // Gathers a creature's group into a 5-slot ring: the creature itself, or
 // its leader, then the members linked to that one (alone unk_0BDD60, server
 // unk_02F6FC). Probably the hand-holding chain. Names are placeholders.
-// NONMATCHING: Gather (99.4%): in the member loop the original keeps the
-// ring pointer in r6 and the slot index in r5 (ours r8 and r4).
+
 #include "types.h"
 
 struct Ring4View {
@@ -33,8 +32,9 @@ struct ChainRing {
     void Gather(ChainCreature* c);
 
     void Push(void* p) {
-        if (mCount < 5) {
-            u32 j = mHead + mCount;
+        u32 n = mCount;
+        if (n < 5) {
+            u32 j = mHead + n;
             if (j >= 5) {
                 j -= 5;
             }
@@ -55,7 +55,6 @@ static inline int ChainValue(ChainCreature* c) {
 }
 
 void ChainRing::Gather(ChainCreature* c) {
-    int i;
     mHead = 0;
     mCount = 0;
     if (ChainValue(c) > 0) {
@@ -69,7 +68,7 @@ void ChainRing::Gather(ChainCreature* c) {
     }
     if (c) {
         Ring4View* members = &c->mMembers;
-        for (i = 0; i < members->mCount; i++) {
+        for (int i = 0; i < members->mCount; i++) {
             Push(members->At(i));
         }
     }

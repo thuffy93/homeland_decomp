@@ -443,21 +443,21 @@ public:
     SCreatureList World1382E0();
 };
 
-static inline int FillList(ScriptObject* obj, SCreatureList& list) {
-    int n = 0;
-    for (int i = 0; i < list.mCount; i++) {
-        SetScriptElement(obj, n, ScriptValue::Make(ScriptRawOf(&list[i]->mScriptObj)));
-        n++;
-    }
-    return n;
-}
+struct SCreatureListIter {
+    SCreatureListIter(SCreatureList* list) : mList(list), mIndex(0) {}
+    bool IsEnd() const { return mIndex >= mList->mCount; }
+    SCreature* operator*() { return (*mList)[mIndex]; }
+    void operator++() { mIndex++; }
+
+    SCreatureList* mList;
+    int mIndex;
+};
 
 static inline void SetCount(ScriptObject* obj, int n) {
     SetScriptSlot(obj, 0, ScriptValue::Make((n << 2) | 1));
 }
 
 void World138134(ScriptValue* out, SCreature* c, u8 kind) {
-    int n;
     SCreatureList (WorldWatchers::*get)();
     if (kind) {
         get = &WorldWatchers::World1382E0;
@@ -466,7 +466,11 @@ void World138134(ScriptValue* out, SCreature* c, u8 kind) {
     }
     ScriptObject* obj = CheckScriptZero(out);
     SCreatureList list = (((WorldWatchers*)c)->*get)();
-    n = FillList(obj, list);
+    int n = 0;
+    for (SCreatureListIter it(&list); !it.IsEnd(); ++it) {
+        SetScriptElement(obj, n, ScriptValue::Make(ScriptRawOf(&(*it)->mScriptObj)));
+        n++;
+    }
     SetCount(obj, n);
 }
 
@@ -827,14 +831,17 @@ void World13ACC4(void* obj, int frames, int show) {
     c->ConnectHands(other, frames, 0, (u8)(show != 0));
 }
 
-bool World13AE38() {
-    u8 linked;
-    SCreature* c = CurrentWorld13C();
-    linked = 0;
+// Whether a creature holds no hand and is held by none.
+static inline bool IsUnlinked(SCreature* c) {
+    u8 linked = 0;
     if (c->V74() || c->V78()) {
         linked = 1;
     }
-    return linked;
+    return linked == 0;
+}
+
+bool World13AE38() {
+    return !IsUnlinked(CurrentWorld13C());
 }
 
 AmeCreature* World13AEB4() {
@@ -908,24 +915,32 @@ static inline u16 WTechniqueFlags(int cls) {
     return gTechniqueClass[cls].mFlags;
 }
 
-void World13B2E0(int id, int arg, void* target) {
+static inline int WTechniqueClassChecked(int id) {
+    int cls = WTechniqueClassId(id);
+    if (cls >= 0x1F) {
+        HANG();
+    }
+    return cls;
+}
+
+// (The original keeps the id in a local of its own next to the parameter, and binds the checked
+// class to a reference: its temporary is stored at 0x8(r1) and never read back.)
+void World13B2E0(int tech, int arg, void* target) {
+    const int id = tech;
     SCreature* c = CurrentWorld13C();
     if (ActionId(c) == 2) {
         HANG();
     }
     u16 tid;
     if (target) {
-        int cls = WTechniqueClassId(id);
+        int cls = WTechniqueClassId(tech);
         if ((u32)(WTechniqueFlags(cls) & 3) != 1) {
             tid = 0xFFFF;
         } else {
             tid = WorldLookup(target)->mId;
         }
     } else {
-        int cls = WTechniqueClassId(id);
-        if (cls >= 0x1F) {
-            HANG();
-        }
+        const int& cls = WTechniqueClassChecked(id);
         if (id != 0xF8 && (u32)(gTechniqueClass[cls].mFlags & 3) == 1) {
             return;
         }

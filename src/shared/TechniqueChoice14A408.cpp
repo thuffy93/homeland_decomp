@@ -3,9 +3,7 @@
 // first. Adding one drops weaker candidates of the same group and key, and
 // ties land at a random place among equals. Choose then picks one at random
 // in proportion to its weight. Names are placeholders.
-// NONMATCHING: Add (96%): the compaction loop's start index is not folded
-// to a constant in the original (it keeps a "start < 10" guard and a
-// computed trip count), and registers differ from there.
+
 #include "types.h"
 #include "game/Random.h"
 
@@ -37,9 +35,9 @@ struct TechniqueChoice {
     int mChosen;
 
     void RemoveWeaker(u16 group, u32 key, int best) {
-        int count = 0;
+        int count;
         int i;
-        for (i = 0; i < MAX; i++) {
+        for (i = count = 0; i < MAX; i++) {
             TechniqueCandidate* c = &mCandidates[i];
             if (c->mWeight == 0) {
                 break;
@@ -48,7 +46,7 @@ struct TechniqueChoice {
                 continue;
             }
             if (i != count) {
-                mCandidates[count] = mCandidates[i];
+                mCandidates[count] = *c;
             }
             count++;
         }
@@ -76,7 +74,7 @@ void TechniqueChoice::Reset() {
 }
 
 #pragma push
-#pragma opt_dead_assignments off
+#pragma opt_common_subs off
 void TechniqueChoice::Add(int weight, int technique, u32 key, int margin) {
     if (weight <= 0) {
         return;
@@ -118,7 +116,8 @@ void TechniqueChoice::Add(int weight, int technique, u32 key, int margin) {
         i = fn_8001A938(&lbl_801ACAA4, i, end);
     }
     for (int j = MAX - 1; j > i; j--) {
-        mCandidates[j] = mCandidates[j - 1];
+        TechniqueCandidate* d = &mCandidates[j];
+        *d = d[-1];
     }
     mCandidates[i].mWeight = weight;
     mCandidates[i].mTechnique = technique;

@@ -1,4 +1,4 @@
-// NONMATCHING: SaveTechniqueList 99% (the count's register).
+
 // A player's technique list on the host (alone unk_0223B8, server
 // unk_0E7110; SPlayer+0x490): client unk_08BDC4's TechniqueArray with the
 // host's additions, which tell the clients what was learnt or forgotten
@@ -212,17 +212,16 @@ void ForgetTechniques9DToAF(TechniqueArray* a) {
 }
 
 // Copies the list to out (0x2E bytes, zero-filled); returns the count.
-int SaveTechniqueList(TechniqueArray* a, u8* out) {
-    int count = a->mCount;
+int SaveTechniqueList(const TechniqueArray* a, u8* out) {
     int i;
     int n = 0;
-    for (i = 0; i < count; i++) {
-        if (i < 0 || i >= count) {
+    for (i = 0; i < a->mCount; i++) {
+        if (i < 0 || i >= a->mCount) {
             while (true) {
             }
         }
         out[n++] = a->mIds[i];
-        if (i >= count) {
+        if (i >= a->mCount) {
             while (true) {
             }
         }

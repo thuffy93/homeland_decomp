@@ -4,7 +4,6 @@
 // different tracks a day), and, alone, starting the zone's music and
 // ambience (the server plays the field music instead). Names are
 // placeholders.
-// NONMATCHING: FieldMusic (99%) and PlayZoneMusic (99%): register allocation.
 #include "types.h"
 static const u32 sGodUnk[8] = {0x6000, 0x6000, 0xC000, 0x4000, 0x10000, 0x4000, 0x14000, 0xC000};
 #include "game/common.h"
@@ -134,7 +133,8 @@ u32 FieldMusic(u32 kind) {
     case 16:
         if (lbl_804D6D59 == 0) {
             u32 u[11] = {1, 2, 4, 5, 6, 7, 9, 0xA, 0xB, 0xC, 0xE};
-            u32 i = (lbl_804D6DC0 + (sPlayDay % 3) * 15) % 11;
+            u32 offset = (sPlayDay % 3) * 15;
+            u32 i = (offset + lbl_804D6DC0) % 11;
             if (i >= 11) {
                 HANG();
             }

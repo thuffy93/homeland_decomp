@@ -4,10 +4,7 @@
 // routine (homeland-decomp-39's STechnique code). The callees are reached
 // through game/ScriptBuiltinCallees.h by alone address (SBC_<address>), so
 // their renames need no change here. Names are placeholders.
-// NONMATCHING: the three optional-target wrappers (98.5%) give the saved
-// registers to tech/b/flag in another order; Rate100130 (96%) uses one
-// more saved register; Rate100130Alone (95%) sets up the tech argument
-// before the switch.
+
 #include "types.h"
 #include "game/Phenomenon.h"
 #include "game/ScriptBuiltinCallees.h"
@@ -131,14 +128,18 @@ int RateTechnique(void* a, int tech, void* b, int flag) {
         return callee(src, tech, WorldLookup(b), flag != 0);       \
     }
 
+// The technique is read into a const local after the first lookup here and in the condition
+// rates: the original keeps it as a local (its register comes after b's and flag's, and
+// Rate100130Alone copies it before the switch).
 #define RATE4_OPT(name, callee)                                    \
     int name(void* a, int tech, void* b, int flag) {               \
         void* src = WorldLookup(a);                                \
+        const int technique = tech;                                \
         void* target = 0;                                          \
         if (b != 0) {                                              \
             target = WorldLookup(b);                               \
         }                                                          \
-        return callee(src, tech, target, flag != 0);               \
+        return callee(src, technique, target, flag != 0);          \
     }
 
 #define RATE3(name, callee)                                        \
@@ -185,15 +186,16 @@ RATE4_OPT(RateFDF0CWrap, SBC_FDF0C)
 
 int Rate100130(void* a, int tech, void* b, int flag) {
     void* src = WorldLookup(a);
+    const int technique = tech;
     void* target = WorldLookup(b);
     bool f = flag != 0;
-    switch (tech) {
+    switch (technique) {
     case 0x23:
     case 0xDA:
-        return SBC_100130(src, tech, target, f);
+        return SBC_100130(src, technique, target, f);
     default: {
         char text[0x100];
-        sprintf(text, NO_RATE, gTechniqueNames[tech]);
+        sprintf(text, NO_RATE, gTechniqueNames[technique]);
         return 0;
     }
     }
@@ -201,17 +203,18 @@ int Rate100130(void* a, int tech, void* b, int flag) {
 
 int Rate100130Alone(void* a, int tech, int flag) {
     void* src = WorldLookup(a);
+    const int technique = tech;
     bool f = flag != 0;
-    switch (tech) {
+    switch (technique) {
     case 0x24:
     case 0x25:
     case 0xD8:
     case 0xD9:
     case 0xDB:
-        return SBC_100130(src, tech, 0, f);
+        return SBC_100130(src, technique, 0, f);
     default: {
         char text[0x100];
-        sprintf(text, NO_RATE, gTechniqueNames[tech]);
+        sprintf(text, NO_RATE, gTechniqueNames[technique]);
         return 0;
     }
     }

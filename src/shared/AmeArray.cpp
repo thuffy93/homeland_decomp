@@ -1,9 +1,9 @@
 // Script arrays (server and alone AmeInstance_4; RTTI "AmeArray", script
 // class "Array"; see game/AmeInstance.h): slot 0 holds the count (a script
 // int) and slots 1.. the elements. Placeholder names.
-// NONMATCHING: ScriptArrayContains (87%) and GetScriptObject (83%: a blr
-// after its hang loop), Init (98%: an unsigned count check), and stack
-// slots in SetScriptElement and ScriptArrayCopy.
+// NONMATCHING: ScriptArrayContains (87%): exact with a non-const value parameter (the original
+// reloads it for each compare) and GetScriptSlot(obj, 0).ToInt() for Count(obj), but the symbol
+// name, ZoneApi132450 and script_callees.tsv say const.
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/Ame.h"
@@ -25,6 +25,16 @@ static inline int Count(ScriptObject* obj) {
     return GetScriptSlot(obj, 0).ToInt();
 }
 
+// Writes a slot. The value goes by reference: the original keeps the setter's by-value copy
+// below the caller's temporaries, which a direct call does not.
+static inline void SetSlot(ScriptObject* obj, int i, const ScriptValue& value) {
+    SetScriptSlot(obj, i, value);
+}
+
+static inline void SetCount(ScriptObject* obj, int n) {
+    SetSlot(obj, 0, IntValue(n));
+}
+
 AmeArray::AmeArray(AmeInstanceArray* array) : AmeInstance(0, array, mSlotBuf, 0x29) {}
 
 AmeArray::AmeArray(int owner, AmeInstanceArray* array) : AmeInstance(owner, array, mSlotBuf, 0x29) {}
@@ -38,7 +48,7 @@ void AmeArray::Init() {
         HANG();
     }
     SetScriptClass((ScriptObject*)this, cls);
-    SetScriptSlot((ScriptObject*)this, 0, ScriptValue::Make(1));
+    SetCount((ScriptObject*)this, 0);
 }
 
 // Sets element i, growing the array with nils.
@@ -46,14 +56,14 @@ void SetScriptElement(ScriptObject* obj, int i, ScriptValue value) {
     if (i < 0 || i >= 0x28) {
         HANG();
     }
-    int n = Count(obj);
+    int n = GetScriptSlot(obj, 0).ToInt();
     if (n <= i) {
         for (int j = n; j < i; j++) {
-            SetScriptSlot(obj, j, gScriptNil);
+            SetSlot(obj, j, gScriptNil);
         }
-        SetScriptSlot(obj, 0, IntValue(i + 1));
+        SetSlot(obj, 0, IntValue(i + 1));
     }
-    SetScriptSlot(obj, i + 1, value);
+    SetSlot(obj, i + 1, value);
 }
 
 ScriptValue GetScriptElement(ScriptObject* obj, int i) {
@@ -88,9 +98,9 @@ void GetScriptInts(ScriptObject* obj, int* out) {
 }
 
 void ScriptArrayCopy(void* dst, ScriptObject* src) {
-    SetScriptSlot((ScriptObject*)dst, 0, IntValue(Count(src)));
+    SetCount((ScriptObject*)dst, Count(src));
     for (int i = 0; i < Count(src); i++) {
-        SetScriptSlot((ScriptObject*)dst, i + 1, GetScriptSlot(src, i + 1));
+        SetSlot((ScriptObject*)dst, i + 1, GetScriptSlot(src, i + 1));
     }
 }
 

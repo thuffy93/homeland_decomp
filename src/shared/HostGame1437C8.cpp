@@ -4,8 +4,6 @@
 // a script array, the menu/save hooks, whether the player may save here,
 // and two flags. Callees without stable names keep their address names.
 // Names are placeholders.
-// NONMATCHING: CallOnCreatures (95.5%): its three ScriptValue temporaries
-// take other stack slots and &args[2] is hoisted out of the loop.
 #include "types.h"
 #include "game/common.h"
 #include "game/ScriptBuiltinCallees.h"
@@ -175,16 +173,24 @@ void CompanionLeave() {
 }
 
 // args[0]: which creatures, args[1]: the method name, then its arguments.
+// The list's count (a script int in slot 0).
+static inline int ScriptCount(ScriptObject* list) {
+    return GetScriptSlot(list, 0).ToInt();
+}
+
+#pragma push
+#pragma opt_loop_invariants off // the original computes &args[2] inside the loop
 void CallOnCreatures(int argc, ScriptValue* args) {
 #ifndef MODULE_SERVER
     if (argc < 2) {
         HANG();
     }
+    void* context;
     ScriptObject* list = ScriptObjArrayAlloc(ScriptCall11A8EC(gScriptManager));
-    void* context = ((ScriptManagerView*)gScriptManager)->mContext;
+    context = ((ScriptManagerView*)gScriptManager)->mContext;
     SCreature* player = FirstAccountPlayer();
     SBC_BB650((int)player, (int)list, args[0].ToInt() != 0, 100000.0f);
-    int n = GetScriptSlot(list, 0).ToInt();
+    int n = ScriptCount(list);
     for (int i = 0; i < n; i++) {
         SCreature* c = WorldLookup(ScriptValueText(&(ScriptValue&)GetScriptElement(list, i)));
         c->CallMethod(ScriptValueString(&args[1], context), argc - 2, (int)&args[2]);
@@ -192,6 +198,7 @@ void CallOnCreatures(int argc, ScriptValue* args) {
     ScriptCall11E770(list);
 #endif
 }
+#pragma pop
 
 void OpenMenu(int menu) {
     SBC_A0B58(menu, 0);
