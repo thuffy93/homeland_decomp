@@ -17,7 +17,7 @@ extern "C" double atan2(double y, double x);
 
 static const u8 sUnused[8] = {0xEB, 0xEB, 0xEB, 0xE6, 0x10, 0x10, 0x10, 0x10};
 
-EffectCCrShot::EffectCCrShot(const EffectSpec* spec, CCreature* from, CCreature* to, int joint, int frames)
+EffectCCrShot::EffectCCrShot(const EffectSpec* spec, CCreature* from, CCreature* to, int joint, u32 frames)
     : EffectCCr(spec, from) {
     mJoint = joint;
     mFrames = frames;

@@ -2,10 +2,6 @@
 // field turns an attack back. It runs beside the motion states
 // (creature+0x3B0) from a per-creature pool; at the reflect frame the
 // field shows and, by field kind, a message, effect and sound play.
-// NONMATCHING (client): every function is exact, but the client link needs
-// EffectCCrFieldReflectSingle's destructor to be a strong copy in its own file: the
-// weak copy emitted here comes first in the client's link order and replaces it.
-// Declaring that destructor in Effect.h and defining it there links (5/5 SHA-1).
 #include "game/StateCC.h"
 #include "game/Effect.h"
 #include "game/main/CellArray.h"

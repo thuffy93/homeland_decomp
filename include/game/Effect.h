@@ -169,7 +169,7 @@ public:
 // Shots and beams between two creatures (EffectCCr*.cpp).
 class EffectCCrShot : public EffectCCr {
 public:
-    EffectCCrShot(const EffectSpec* spec, CCreature* from, CCreature* to, int joint, int frames);
+    EffectCCrShot(const EffectSpec* spec, CCreature* from, CCreature* to, int joint, u32 frames);
 #ifdef EFFECTCCRSHOT_OWN_DTOR
     virtual ~EffectCCrShot(); // EffectCCrShot.cpp has the strong copy (the original kept it)
 #else
@@ -234,6 +234,7 @@ public:
 class EffectCCrFieldReflectSingle : public EffectCCr {
 public:
     EffectCCrFieldReflectSingle(CCreature* owner, CCreature* source, int kind, int delay);
+    virtual ~EffectCCrFieldReflectSingle();
     virtual u8 IsDone();
 
     /* 0x30 */ CCreature* mSource;

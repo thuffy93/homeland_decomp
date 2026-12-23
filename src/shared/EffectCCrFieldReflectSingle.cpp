@@ -38,3 +38,5 @@ u8 EffectCCrFieldReflectSingle::IsDone() {
     }
     return 0;
 }
+
+EffectCCrFieldReflectSingle::~EffectCCrFieldReflectSingle() {}
