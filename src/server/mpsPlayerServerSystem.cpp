@@ -4,11 +4,12 @@
 // their messages to the game (an mpsGameObject), while keeping its own link
 // to the master server. This unit: setup, teardown and the update loop.
 // Placeholder names.
-// NONMATCHING: Update is a saved-register permutation (the accept block's session and
-// zero-extended id swapped). It comes out exact (2026-12-20) when the listener test
-// (listening == 1, then mIdle, then Poll) is a static inline returning the session,
-// but nothing in the original's instructions shows an inline there, so it is left
-// out; plain forms of the test (&&, a ternary, session = 0 first) score lower.
+// NONMATCHING: every function is exact; .data and the weak template functions are not in the
+// original's order (the original emits mtQueue<u16>'s vtable before mtStack's and the
+// factories', and the constructors before Reserve/Make), so server.rel comes out 280 bytes
+// too long with this unit linked.
+// Update's listener test is the inline Accept: written in place it leaves the accept block's
+// session and zero-extended id in each other's registers (99.7%).
 // Built with GC/1.3.2 (2026-12-20): fn_4_E9654 keeps the original's copy of
 // &gServerConfig (addi r30,r31,0) that every later non-zero-offset field access goes
 // through, which GC/1.3 never does (mpsClientCipherManager.cpp's fn_3_A0030 note);
@@ -60,20 +61,22 @@ static inline void ResetLinkState(mpsPlayerServerSystem* sys) {
 }
 
 // Accepts a connection, runs every client's state, then the link's.
+// The next connection accepted, if the listener is up and has one.
+static inline mpsCommunicationModule* Accept(mpsListenModule* listener) {
+    if (listener->mListening == 1) {
+        if (!listener->mIdle) {
+            return 0;
+        }
+        return listener->Poll();
+    }
+    return 0;
+}
+
 void mpsPlayerServerSystem::Update() {
     if (mTimers) {
         mTimer.mNow = OSGetTime();
     }
-    mpsCommunicationModule* session;
-    if (mListener.mListening == 1) {
-        if (!mListener.mIdle) {
-            session = 0;
-        } else {
-            session = mListener.Poll();
-        }
-    } else {
-        session = 0;
-    }
+    mpsCommunicationModule* session = Accept(&mListener);
     if (session) {
         if (mFree.mHead != mFree.mTail) {
             u16 id = mFree.Pop();
