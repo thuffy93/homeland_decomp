@@ -1,10 +1,4 @@
 // A technique (feat or spell) on the host. Placeholder names.
-// NONMATCHING: Absorb (alone 99.43%, server 99.34%): the spell loop's
-// index/count/id registers rotate (ours i r7, count r5, id r6; original r6,
-// r7, r5). Batch 59: ClassFlags returning int (narrowed into the u16 local)
-// gives the original's lhz + clrlwi. Tried for the loop: i declared up front
-// (before or after count), the list declared first, i++ instead of Next, the
-// id in a local, the loop as an inline, autowrap.py (and pairs).
 #include "game/STechnique.h"
 #include "game/StateS.h"
 #include "game/StateCC.h"
@@ -36,12 +30,6 @@ struct STechniqueList {
         }
         return mIds[i];
     }
-    int Next(int i) {
-        if (i >= mCount) {
-            HANG();
-        }
-        return i + 1;
-    }
 
     /* 0x00 */ u8 mIds[0x30];
     /* 0x30 */ int mCount;
@@ -62,6 +50,21 @@ static inline u8 IsSpell(const u8& id) {
     }
     return spell;
 }
+
+// A walk over the technique list.
+struct TechniqueIter {
+    TechniqueIter(STechniqueList* list) : mList(list), mIndex(0) {}
+    bool IsEnd() const { return mIndex >= mList->mCount; }
+    const u8& operator*() const { return mList->At(mIndex); }
+    void operator++() {
+        if (mIndex >= mList->mCount) {
+            HANG();
+        }
+        mIndex++;
+    }
+    STechniqueList* mList;
+    int mIndex;
+};
 
 STechniqueFeatAbsorb::STechniqueFeatAbsorb(int id, int kind, u16 target) : STechnique(id, kind, target) {
     mStarted = 0;
@@ -127,12 +130,8 @@ static inline SCreature* PickOne(SCreatureList& list) {
 
 void STechniqueFeatAbsorb::Absorb(SCreature* owner) {
     if (mStarted) {
-        u16 id;
-        u16 target;
         owner->mZone->Touch();
-        target = mTarget;
-        id = owner->mId;
-        SendAbsorbed(id, target, 0);
+        SendAbsorbed(owner->Base()->GetId(), mTarget, 0);
         return;
     }
     mStarted = 1;
@@ -140,17 +139,16 @@ void STechniqueFeatAbsorb::Absorb(SCreature* owner) {
     SPlayer* player = WorldKeyB(PickOne(watchers));
     u8 spells[0x30];
     int count = 0;
-    STechniqueList* list = (STechniqueList*)player->m490;
-    for (int i = 0; i < list->mCount; i = list->Next(i)) {
-        if (IsSpell(list->At(i)) && InfoFlag(list->At(i)) == 0) {
-            spells[count++] = list->At(i);
+    for (TechniqueIter it((STechniqueList*)player->m490); !it.IsEnd(); ++it) {
+        if (IsSpell(*it) && InfoFlag(*it) == 0) {
+            spells[count++] = *it;
         }
     }
     StateSCreatureUseTechnique* state = (StateSCreatureUseTechnique*)owner->mActionStates.mCurrent;
     state->mPhase = 0;
     state->mWait = VariantB(0x32, owner->unk2);
     owner->mZone->Touch();
-    SendAbsorbed(owner->mId, player->mId, 1);
+    SendAbsorbed(owner->Base()->GetId(), player->Base()->GetId(), 1);
     if (count > 0) {
         int spell = spells[RandomRangeS8(&lbl_801ACAA4, 0, count - 1)];
         u16 target = mTarget;

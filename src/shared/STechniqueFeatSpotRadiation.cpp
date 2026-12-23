@@ -1,8 +1,4 @@
 // A technique (feat or spell) on the host. Placeholder names.
-// NONMATCHING: ApplyAround (96.6%): the loop's virtual ApplyTo call loads the
-// vtable one instruction earlier in the original (scheduling).
-// Batch 57 tried: this->ApplyTo, a self pointer, a target copy, the
-// first ApplyTo before the iterator (much worse).
 #include "game/STechnique.h"
 #include "game/TargetFilter.h"
 
@@ -77,7 +73,7 @@ void STechniqueFeatSpotRadiation::ApplyAround(SCreature* owner, TechniqueMsg* ms
         HANG();
     }
     delete filter;
-    FilterListIter it(list);
+    FilterListIter it = FilterListIter(list);
     ApplyTo(owner, target, msg);
     for (u8 count = 0; it.More(); it.Next(), count++) {
         if (count >= max) {

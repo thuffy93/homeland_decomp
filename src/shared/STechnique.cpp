@@ -2,14 +2,6 @@
 // technique by ID in a caller's buffer. Placeholder names. The factories
 // and their table are generated (build/scratch/stgen.py) into
 // STechniqueFactory.inc.
-//
-// NONMATCHING (alone and server alike): Started (95.6%: the loop's offset
-// starts as `mr` from the index).
-// Batch 57 tried: `int i` at function top, `int i = 0;` before the
-// loop (in and outside the if); decomp-permuter on a faithful harness (15 min)
-// found nothing. Batch 58: autowrap.py (member reads and call arguments
-// through inlines) and an inline Zero() start, a `start` local, s32/u64
-// indices found nothing.
 #include "game/STechnique.h"
 #include "game/SCreature.h"
 #include "game/StateS.h"
@@ -224,20 +216,27 @@ u8 CanStrikeFar(SCreature* owner) {
     return CanStrikeFarAt(owner->Base()) != 0;
 }
 
+// Ends the phenomenon of each creature the owner has targeted (an inline in
+// the original: the zeroed counter is copied into the offset register).
+static inline void EndTargetPhenomena(SCreature* owner) {
+    int i;
+    SCreatureIdList* list = &owner->mTargeted;
+    for (i = 0; i < list->mCount; i++) {
+        SZone* zone = owner->mZone;
+        SCreature* c = zone->Find(list->At(i));
+        if (!c) {
+            HANG();
+        }
+        c->EndPhenomenon();
+        if (i >= list->mCount) {
+            HANG();
+        }
+    }
+}
+
 void STechnique::Started(SCreature* owner) {
     if (TechniqueC14C(mId)) {
-        SCreatureIdList* list = &owner->mTargeted;
-        for (int i = 0; i < list->mCount; i++) {
-            SZone* zone = owner->mZone;
-            SCreature* c = zone->Find(list->At(i));
-            if (!c) {
-                HANG();
-            }
-            c->EndPhenomenon();
-            if (i >= list->mCount) {
-                HANG();
-            }
-        }
+        EndTargetPhenomena(owner);
     }
 }
 
