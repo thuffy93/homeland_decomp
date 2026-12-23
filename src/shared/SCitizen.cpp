@@ -3,8 +3,6 @@
 // the jailbreak event it waits at its post, turning every so often (0x1F3),
 // and is freed (0x1E3/0x1E7) once its target's switch is taken. The host
 // code also reaches it as WorldNames13F. Placeholder names.
-// NONMATCHING (link only): every function is exact, but our object emits weak
-// SCreature virtuals that the original's lacks, and its .data is larger.
 #include "types.h"
 #include "game/HostRodata.h"
 #include "game/SCreature.h"
@@ -286,6 +284,12 @@ void SCitizen::UpdateCapture() {
     SendPlace(&to);
     mZone->Touch();
     SendMotion(Base()->GetId(), 0xCE);
+}
+
+// Stripped by the linker in the original; only its constant (the double 1.0)
+// is left, between UpdateCapture's constants and CitizenNearPlayer's.
+f64 CitizenUnused(f32 x) {
+    return 1.0 + x;
 }
 
 // The citizen behind a creature (type flag 0x40).
