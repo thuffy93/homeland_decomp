@@ -4,12 +4,6 @@
 // Placeholder names. The server's copy (server Balloon.cpp) has no drawing,
 // typing sounds or talk input: those are left out under MODULE_SERVER
 // (include/server/Balloon.h maps the client names).
-// NONMATCHING: NextMessageChar (99.1) only: b and IsLead's result swap r5 and r6.
-// It is exact, and the three units then link with the right SHA-1, with both
-// `u16 c = 0; c |= b;` for `u16 c = b;` and plain `u8*` casts for `const u8*`
-// (either alone is not). Neither changes what it does and nothing else shows the
-// original wrote that, so it is not used. Also tried: no b, b as u16/int/u32, c
-// declared first, IsLead(b).
 // What the original's code shows, for the next edit:
 // - Register order follows the locals' declaration order: the lists that open
 //   Draw, AddIcon and fn_3_9EA0's points[] block are in the order that matches.
@@ -118,12 +112,8 @@ extern const u16 sFlag2;
 
 // A Shift-JIS lead byte, a control code (0xFD, 0xFE) or a whole character.
 static inline bool IsLead(int c) {
-    bool lead = 0;
-    if (((u16)c >= 0x81 && (u16)c <= 0x9F) || ((u16)c >= 0xE0 && (u16)c <= 0xEF) || (u16)c == 0xFD ||
-        (u16)c == 0xFE || (u16)c >= 0x100) {
-        lead = 1;
-    }
-    return lead;
+    return ((u16)c >= 0x81 && (u16)c <= 0x9F) || ((u16)c >= 0xE0 && (u16)c <= 0xEF) || (u16)c == 0xFD ||
+           (u16)c == 0xFE || (u16)c >= 0x100;
 }
 
 Balloon::Balloon() {

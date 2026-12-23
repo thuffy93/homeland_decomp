@@ -3,7 +3,9 @@
 // (SCreature.h) through the Bag* functions: adding, taking and removing
 // items (each told to the clients), the money item, and saving/loading the
 // contents with what is equipped. Placeholder names.
-// NONMATCHING: draft.
+// NONMATCHING: the server's BagAdd (99.45): 0x237's four saved fields get other registers.
+// Plain locals in the sender (state, id, net ID, owner) make it 99.73 there but break the
+// alone copy; by-value, reference and int getters and one more inline level change nothing.
 #include "types.h"
 #include "game/SCreature.h"
 #include "game/SItem.h"
@@ -46,6 +48,13 @@ static inline SPlayer* OwnerOf(SBag* bag) {
     return (SPlayer*)((SBackpack*)bag)->mOwner;
 }
 
+static inline const u16& IdOf(const SPlayer* player) {
+    return player->mId;
+}
+static inline const u16& NetIdOf(const SItem* item) {
+    return item->mNetId;
+}
+
 SBackpack::SBackpack(SPlayer* owner) : SItem(5, 0x76) {
     Host1FF0(&mList);
     Host2004(&mList, (int)mSlots, 14);
@@ -64,11 +73,7 @@ SBackpack::~SBackpack() {
 }
 
 // Adds an item (telling the clients when notify is set); 0 when full.
-static inline void SendBagAdded(SPlayer* owner, SItem* item) {
-    u8 state = item->mState;
-    u16 id = item->mId;
-    u16 netId = item->mNetId;
-    u16 ownerId = owner->mId;
+static inline void SendBagAdded(u16 ownerId, u16 netId, u16 id, u8 state) {
     if (BeginHostMsg(0x237)) {
         HostWriteU16(ownerId);
         HostWriteU16(netId);
@@ -82,7 +87,7 @@ u8 BagAdd(SBag* bag, SItem* item, int notify) {
     if (added) {
     if ((u8)notify) {
         HostSendEscaped(OwnerOf(bag));
-        SendBagAdded(OwnerOf(bag), item);
+        SendBagAdded(OwnerOf(bag)->mId, item->mNetId, item->mId, item->mState);
         item->V2C((SBackpack*)bag);
     }
     return 1;
@@ -103,24 +108,32 @@ u8 BagDuplicate(SBag* bag, int id) {
     return 0;
 }
 
+static inline void SendBagRemoved(u16 ownerId, u16 netId) {
+    if (BeginHostMsg(0x238)) {
+        HostWriteU16(ownerId);
+        HostWriteU16(netId);
+        HostWriteS8(1);
+        EndHostMsg();
+    }
+}
+
+// Takes an item out of the list; returns its net ID.
+static inline u16 DropItem(SBag* bag, SItem* item) {
+    u16 netId = NetIdOf(item);
+    item->V30((SBackpack*)bag);
+    ItemListRemove(ListOf(bag), item);
+    return netId;
+}
+
 // Takes an item out and deletes it, telling the clients.
 #pragma push
 #pragma opt_common_subs off
 u8 BagRemove(SBag* bag, SItem* item) {
     if (item && ListHas(ListOf(bag), item)) {
-        u16 netId = item->mNetId;
-        item->V30((SBackpack*)bag);
-        ItemListRemove(ListOf(bag), item);
+        u16 netId = DropItem(bag, item);
         delete item;
         HostSendEscaped(OwnerOf(bag));
-        SPlayer* owner = OwnerOf(bag);
-        u16 ownerId = owner->mId;
-        if (BeginHostMsg(0x238)) {
-            HostWriteU16(ownerId);
-            HostWriteU16(netId);
-            HostWriteS8(1);
-            EndHostMsg();
-        }
+        SendBagRemoved(IdOf(OwnerOf(bag)), netId);
         return 1;
     }
     return 0;
@@ -132,18 +145,9 @@ u8 BagRemove(SBag* bag, SItem* item) {
 #pragma opt_common_subs off
 u8 BagTake(SBag* bag, SItem* item) {
     if (item && ListHas(ListOf(bag), item)) {
-        u16 netId = item->mNetId;
-        item->V30((SBackpack*)bag);
-        ItemListRemove(ListOf(bag), item);
+        u16 netId = DropItem(bag, item);
         HostSendEscaped(OwnerOf(bag));
-        SPlayer* owner = OwnerOf(bag);
-        u16 ownerId = owner->mId;
-        if (BeginHostMsg(0x238)) {
-            HostWriteU16(ownerId);
-            HostWriteU16(netId);
-            HostWriteS8(1);
-            EndHostMsg();
-        }
+        SendBagRemoved(IdOf(OwnerOf(bag)), netId);
         return 1;
     }
     return 0;

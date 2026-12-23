@@ -1,10 +1,7 @@
 // The territory battle's standings window (client and alone): the groups
 // sorted by rank, seven rows shown, scrolled with the d-pad. Placeholder
 // names.
-// NONMATCHING: draft. Notes (2026-12-14):
-// - DrawJintoriStatusWindow: the original zero-extends x and y again only for the fill
-//   call (later Piece calls just sign-extend). int locals with (u16) casts,
-//   and an inline fill helper (u16 or int params), don't reproduce it.
+// NONMATCHING: Open only.
 // - Open: register-only now: the first loop's (s8)count lands in r6, the original's
 //   in r0 (its loop temps take r6). Reading src as JintoriEntry* raised it; tried a
 //   named s8 bound (before or after mCount), a while loop, rank-first stores, a
@@ -14,9 +11,6 @@
 //   it is a hoisted loop invariant like the second loop's. `mCount = (u8)count` makes
 //   Open exact but is a do-nothing cast, so it is not used; u8 mCount breaks Input,
 //   Draw and CanScrollDown. Also tried `i < mCount` (worse).
-// - DrawJintoriStatusWindow (2026-12-21): also tried s16 x/y (converted eagerly in
-//   the prologue), loading through an s16 view, MenuPoint by value, a copy of *at,
-//   inline getters, and the whole body as an inline with u16/s16/int x, y.
 #include "game/RelMenu.h"
 #include "game/main/Pad.h"
 #include "game/common.h"
@@ -317,7 +311,8 @@ extern "C" void DrawJintoriStatusWindow(MenuFrameJintoriStatus* f, const MenuPoi
     u16 y = at->y;
     if (fill) {
         Setup2DColoredDepth();
-        DrawFilledRect(x + 0x14, y + 0x14, 0, w + 0xA, h + 0xA, &sColorRow);
+        // The original zero-extends x and y here: an unsigned sum, passed on without narrowing.
+        DrawFilledRect(x + 0x14u, y + 0x14u, 0, w + 0xA, h + 0xA, &sColorRow);
     }
     Setup2DTexturedTinted();
     fn_8002FBA4(3, Color(0xFF, 0xFF, 0xFF, 0xFF));
@@ -325,11 +320,12 @@ extern "C" void DrawJintoriStatusWindow(MenuFrameJintoriStatus* f, const MenuPoi
     int x1 = x + 0x18;
     int y1 = y + 0x18;
     Piece(&lbl_800F4698, x1, y, w + x1, y1);
+    // (The repeated sums are in the original's order: each is shared from its second use.)
+    Piece(&lbl_800F46A8, w + x1, y, x + 0x30 + w, y1);
     int x2 = w + x1;
-    Piece(&lbl_800F46A8, x2, y, x + w + 0x30, y1);
-    int x3 = x + w + 0x30;
+    Piece(&lbl_800F46B8, x, y1, x1, h + y1);
     int y2 = h + y1;
-    Piece(&lbl_800F46B8, x, y1, x1, y2);
+    int x3 = x + 0x30 + w;
     Piece(&lbl_800F46C8, x2, y1, x3, y2);
     Piece(&lbl_800F46D8, x, y2, x1, y2 + 0x40);
     Piece(&lbl_800F46E8, x1, y2, x2, y2 + 0x40);

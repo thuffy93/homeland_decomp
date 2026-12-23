@@ -3,7 +3,6 @@
 // its uses are spent, and is removed at 900. Opening it rolls one of its
 // kind's weighted rewards (WorldStateQuery13C); an item that did not fit
 // the opener's bag is kept for their next try. Placeholder names.
-// NONMATCHING: draft.
 #ifdef MODULE_ALONE
 #define lbl_4_rodata_17A58 lbl_2_rodata_50650 // link-all: the alone name (tools/linkall/map_nowhere.py)
 #endif
@@ -18,25 +17,33 @@
 #define sBoxTable lbl_2_rodata_50650
 #endif
 
-extern const u8 sBoxTable[]; // the box/monster table (0x4A bytes each)
+
 extern "C" bool AbioBoxGiveItem(SAbioBox* box, SCreature* by, int item); // gives an item (SAbioBox.cpp)
 u8 WorldStateQuery13C(void* obj, void* by, int kind, u16 a, s16 b);
 extern "C" s16 RandomRangeS16(Random* r, s16 lo, s16 hi); // lo..hi (main.dol)
+
+// One reward: taken when the roll is under mUpTo.
+struct BoxReward {
+    /* 0x0 */ s16 mUpTo;
+    /* 0x2 */ u8 mKind;
+    /* 0x4 */ u16 mValue;
+    /* 0x6 */ s16 mArg;
+};
 
 // A kind's entry.
 struct BoxKind {
     /* 0x00 */ u8 mOpenKind;
     /* 0x01 */ u8 mUsesLo;
     /* 0x02 */ u8 mUsesHi;
-    /* 0x03 */ u8 mRewards;
+    /* 0x03 */ u8 mRewardCount;
     /* 0x04 */ s16 mOpenLo;
     /* 0x06 */ s16 mOpenHi;
-    /* 0x08 */ u8 unk8[0x4A - 0x08];
+    /* 0x08 */ s16 mTotal; // the rolls go from 0 to this
+    /* 0x0A */ BoxReward mRewards[8];
 };
 
-static inline const u8* KindEntry(int kind) {
-    return sBoxTable + kind * 0x4A;
-}
+extern const BoxKind sBoxTable[];
+
 
 SAbioBoxUnstable::SAbioBoxUnstable(int a, int kind) : SAbioBox(a) {
     mPending = 0;
@@ -47,7 +54,7 @@ SAbioBoxUnstable::SAbioBoxUnstable(int a, int kind) : SAbioBox(a) {
 
 void SAbioBoxUnstable::SetKind(int kind) {
     mBoxKind = kind;
-    BoxKind k = *(const BoxKind*)KindEntry(kind);
+    BoxKind k = sBoxTable[kind];
     mState = RandomRangeU8(&lbl_801ACAA4, k.mUsesLo, k.mUsesHi);
     if (mState) {
         m44 = 0xFF;
@@ -88,12 +95,11 @@ void SAbioBoxUnstable::Vanish() {
 // Opened: rolls a reward, or gives the item it is still holding.
 void SAbioBoxUnstable::OnOpen(SCreature* by) {
     if (mPending == 0) {
-        const u8* k = KindEntry(mBoxKind);
-        s16 roll = RandomRangeS16(&lbl_801ACAA4, 0, *(const s16*)(k + 8));
-        for (int i = 0; i < k[3]; i++) {
-            const u8* r = k + i * 8;
-            if (roll < *(const s16*)(r + 0xA)) {
-                WorldStateQuery13C(this, by, r[0xC], *(const u16*)(r + 0xE), *(const s16*)(r + 0x10));
+        const BoxKind* k = &sBoxTable[mBoxKind];
+        s16 roll = RandomRangeS16(&lbl_801ACAA4, 0, k->mTotal);
+        for (int i = 0; i < k->mRewardCount; i++) {
+            if (roll < k->mRewards[i].mUpTo) {
+                WorldStateQuery13C(this, by, k->mRewards[i].mKind, k->mRewards[i].mValue, k->mRewards[i].mArg);
                 return;
             }
         }

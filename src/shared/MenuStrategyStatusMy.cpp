@@ -1,18 +1,6 @@
 // The local player's status menu (alone and client): pages of the party,
 // the player's stats and level, and their conditions, switched with the
 // shoulder buttons and slid in and out. Placeholder names.
-// NONMATCHING: Draw (MenuFrameStatusMy, 94.05%); the rest is exact. The
-// original copies y1 (mr) before the edges and recomputes y1 - 8 there
-// instead of reusing the inner fill's. An edges inline, a whole-box inline
-// (worse: args before the colour), every order and s16/int/u16 mix of the four
-// corner locals don't do it. Tried 2026-12-22: const corners, a rect pointer,
-// a (x, y, w, h) corner inline, optimizer pragmas and changing y1 in place
-// don't either. Lead: a const s16 y1 copied to one s16 for the fill and to
-// another for the edges gives the original's instructions but for one (extsh
-// where it has the mr) and the registers, 98.14%. Not kept: the copies have no
-// reason to be there. The original's y1 is probably converted twice from one
-// int; inside and edges inlines with every s16/int/const parameter mix, nested
-// or not, reach 98.11% at best.
 #include "game/RelMenu.h"
 #include "game/CCreature.h"
 #include "game/main/Pad.h"
@@ -180,6 +168,16 @@ static inline TextColor MarkColor(const MenuFrame* frame) {
     return (frame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4;
 }
 
+// The box's lower corners and its edges.
+static inline void DrawEdges(s16 x0, s16 y0, s16 x1, s16 y1) {
+    EmitTexQuadS16(&lbl_800F4558, x0, y1 - 8, x0 + 16, y1 + 8, 0);
+    EmitTexQuadS16(&lbl_800F4548, x1 - 8, y1 - 8, x1 + 8, y1 + 8, 0);
+    EmitTexQuadS16(&lbl_800F4578, x0 + 8, y0, x1 - 8, y0 + 8, 0);
+    EmitTexQuadS16(&lbl_800F4568, x0, y0 + 8, x0 + 8, y1 - 8, 0);
+    EmitTexQuadS16(&lbl_800F4598, x0 + 16, y1 - 8, x1 - 8, y1 + 8, 0);
+    EmitTexQuadS16(&lbl_800F4588, x1 - 8, y0 + 16, x1 + 8, y1 - 8, 0);
+}
+
 void MenuFrameStatusMy::Draw() {
     if (mOpenTimer) {
         DrawWindow__9MenuFrameFv(this);
@@ -187,10 +185,14 @@ void MenuFrameStatusMy::Draw() {
     }
     MenuPoint pos;
     TextColor color = MarkColor(this);
-    s16 y1 = mBottom;
-    s16 x1 = mRight;
-    s16 x0 = mX;
-    s16 y0 = mY;
+    // Declared in register order, assigned in load order. The edges get the bottom unnarrowed
+    // (the original keeps both the int and its s16 copy).
+    s16 y0, x0, y1, x1;
+    y1 = mBottom;
+    int bottom = mBottom;
+    y0 = mY;
+    x0 = mX;
+    x1 = mRight;
     int style = mStyle;
     Setup2DTexturedTinted();
     fn_8002FAA4(1, style, color);
@@ -199,12 +201,7 @@ void MenuFrameStatusMy::Draw() {
     fn_8002FAA4(8, 2, color);
     EmitTexQuadS16(&lbl_800F4528, x0, y0, x0 + 8, y0 + 8, 0);
     EmitTexQuadS16(&lbl_800F4538, x1 - 8, y0, x1 + 8, y0 + 16, 0);
-    EmitTexQuadS16(&lbl_800F4558, x0, y1 - 8, x0 + 16, y1 + 8, 0);
-    EmitTexQuadS16(&lbl_800F4548, x1 - 8, y1 - 8, x1 + 8, y1 + 8, 0);
-    EmitTexQuadS16(&lbl_800F4578, x0 + 8, y0, x1 - 8, y0 + 8, 0);
-    EmitTexQuadS16(&lbl_800F4568, x0, y0 + 8, x0 + 8, y1 - 8, 0);
-    EmitTexQuadS16(&lbl_800F4598, x0 + 16, y1 - 8, x1 - 8, y1 + 8, 0);
-    EmitTexQuadS16(&lbl_800F4588, x1 - 8, y0 + 16, x1 + 8, y1 - 8, 0);
+    DrawEdges(x0, y0, x1, bottom);
     EndPrims2D();
     pos.x = mX + 8;
     pos.y = mY + 8;
