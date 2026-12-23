@@ -1,19 +1,14 @@
 // A player (client): the common base of the local and remote players, with
 // the creatures binding it. Placeholder names.
-// NONMATCHING: all 69 functions written; all but
-// PsOn_0204 and PsOn_0205 match. The .data can't match:
+// NONMATCHING: all 69 functions match. The .data can't match:
 // this unit emits a weak __vt__15BindCCrIterator that the linker dropped (it
 // kept the copy at 0x7894), shifting what follows.
 // RemovePreBinder/RemoveNearBinder take a const BindIter& (their callers
 // pass the iterator itself, no copy); EndPreBind/EndBind get the player
 // as an unused binder argument (like StartBind; r4 at both calls).
 // PsOn_020D (exact): the two bytes at EffectSpec+0x10/0x11 are s8.
-// PsOn_0204/0205: the original keeps both arrays' addresses in registers for
-// the compare and the copy but moves the count off the player; references to
-// either or both arrays, other bodies of TechniqueArray's operator= and
-// pragmas all scored lower. 0205's opt_dead_assignments pragma is doubtful:
-// with a FloatText* local and no pragma its loop differs only in r24/r25
-// (99.25, against 99.38 as it is).
+// PsOn_0204/0205 take a CPlayer and downcast at each access to the technique lists, once the
+// type is checked: with a CControllablePlayer* parameter the lists' addresses are folded.
 #include "game/MaxPlayers.h"
 #ifdef MODULE_ALONE
 #include "alone/CPlayer.h"
@@ -787,7 +782,7 @@ static inline bool IsMyPlayerType(CCreature* c) {
     return is;
 }
 
-extern "C" void PsOn_0204(CControllablePlayer* player, const MsgTechnique* msg) {
+extern "C" void PsOn_0204(CPlayer* player, const MsgTechnique* msg) {
     if (!msg->mForget) {
         char buf[0x100];
         sprintf(buf, lbl_3_rodata_26C90, AbioName(msg->mId));
@@ -801,12 +796,11 @@ extern "C" void PsOn_0204(CControllablePlayer* player, const MsgTechnique* msg) 
         u8 id = msg->mId;
         bool ok;
         if (msg->mForget) {
-            ok = player->mTechs.Remove(1, &id);
+            ok = ((CControllablePlayer*)player)->mTechs.Remove(1, &id);
         } else {
-            ok = player->mTechs.Add(1, &id);
+            ok = ((CControllablePlayer*)player)->mTechs.Add(1, &id);
         }
-        TechniqueArray& shown = player->mTechsShown;
-        shown = player->mTechs;
+        ((CControllablePlayer*)player)->mTechsShown = ((CControllablePlayer*)player)->mTechs;
         if (!ok) {
             while (true) {
             }
@@ -822,28 +816,26 @@ struct MsgTechniques {
     u8 mIds[0x2E];
     s8 mAnnounce;
 };
-#pragma push
-#pragma opt_dead_assignments off
-extern "C" void PsOn_0205(CControllablePlayer* player, const MsgTechniques* msg) {
+extern "C" void PsOn_0205(CPlayer* player, const MsgTechniques* msg) {
     if (msg->mAnnounce && !msg->mForget) {
+        FloatText* text;
         for (int i = 0; i < msg->mCount; i++) {
             char buf[0x100];
             sprintf(buf, lbl_3_rodata_26C90, AbioName(msg->mIds[i]));
-            player->mFloatText.ShowColored(buf, gFloatTextColor);
+            text = &player->mFloatText;
+            text->ShowColored(buf, gFloatTextColor);
         }
     }
     bool local = IsMyPlayerType(player);
     if (local) {
         if (msg->mForget) {
-            player->mTechs.Remove(msg->mCount, msg->mIds);
+            ((CControllablePlayer*)player)->mTechs.Remove(msg->mCount, msg->mIds);
         } else {
-            player->mTechs.Add(msg->mCount, msg->mIds);
+            ((CControllablePlayer*)player)->mTechs.Add(msg->mCount, msg->mIds);
         }
-        TechniqueArray& shown = player->mTechsShown;
-        shown = player->mTechs;
+        ((CControllablePlayer*)player)->mTechsShown = ((CControllablePlayer*)player)->mTechs;
     }
 }
-#pragma pop
 
 // The player's buffs changed (message 0x211): announces new ones to the
 // local player.

@@ -5,7 +5,6 @@
 // Alone runs over the local link (game/LocalLink.h) instead of the mps
 // library: the same calls, no authentication, and messages are taken at
 // the link's interval. Placeholder names.
-// NONMATCHING: draft.
 #include "types.h"
 #include "game/CSocket.h"
 #include "game/common.h"
@@ -317,7 +316,10 @@ extern "C" void SocketReceiveMessages(CSocket* s) {
     c->mB = c->mStartB;
 #endif
     s->Unk30();
-    while (s->mReceiveMode == 0) {
+    while (true) {
+        if (s->mReceiveMode != 0) {
+            break;
+        }
         NetMessage* msg = MPS_RECV(s->mSession);
         if (!msg) {
             return;
@@ -353,12 +355,10 @@ void CSocket::Connect(int ctx, int cb, const char* host, int port) {
 }
 
 void CSocket::OnError(int code) {
-    int state = mState;
-    if (state < 6) {
-        if (state == 0) {
-            return;
-        }
-    } else if (state < 8) {
+    switch (mState) {
+    case 0:
+    case 6:
+    case 7:
         return;
     }
     if (!mSession) {

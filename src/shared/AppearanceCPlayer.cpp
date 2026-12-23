@@ -6,10 +6,7 @@
 // - up to four models attached for motions, and one held model;
 // - a 60-frame flash between two model variants.
 // Names are placeholders.
-// NONMATCHING (alone and client): 26/28 functions match. Close:
-// - LoadSlot 98.9% (scheduling around the gItemModels index; slot*2 lands in
-//   r0 not r6). Tried: a pointer/reference to the entry, int model, the
-//   mSlotItems store before/after both loads, --item; declorder and tricks.
+// NONMATCHING (alone and client): 27/28 functions match. Close:
 // - UpdateTrail 97.9% (register choice: root r29 not r25, vertices r19 not
 //   r26, after/after2 r27/r26 not r30/r31; the tip/base subtractions are
 //   scheduled x,y,z where the original interleaves tip.x, base.x, ...).
@@ -306,9 +303,10 @@ void AppearanceCPlayer::LoadSlot(int item) {
         while (true) {
         }
     }
-    int anim = gItemModels[item - 1].mAnim;
+    int anim;
     mSlotItems[slot] = item;
     u32 model = gItemModels[item - 1].mModel;
+    anim = gItemModels[item - 1].mAnim;
     switch (slot) {
     case 0:
         mSlotModels[slot] = CreateModuleInstance(model, mSlotBuffers[0], 0x1400, 4);

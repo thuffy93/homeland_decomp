@@ -2,20 +2,8 @@
 // "keep" messages: the players listed are held still (and later let go)
 // while the zone plays a scene. gInputLocked says how far along it is.
 // Placeholder names.
-// NONMATCHING: five functions open.
-// - fn_3_825B0: the original's switch keeps an empty `case 3` (cmpwi 3, beq
-//   end, bge, cmpwi 5); ours drops it. Tried case 3 with return, braces,
-//   an empty if, default, case order, a named switch value, every
-//   optimizer pragma: no change or worse.
-// - PsOn_02C4, fn_3_82900, PsOn_02C9: the original loads the mode into r3
-//   and copies it (mr r28,r3) into the saved register; ours loads straight
-//   into it (the load and `mode` coalesce in regalloc; the load is a
-//   frontend CSE temp with a higher @ number than `mode`). Tried ModeIf by
-//   value, by reference, as a template, with if/else or two returns, a
-//   null-check helper, the body in an inline, every optimizer pragma.
-// - fn_3_82B0C: 98.6%, i and the set pointer swap r28/r29 (the set's
-//   address is a CSE temp, declared after i). Tried decl orders, Count(),
-//   a reference, a kind parameter (worse).
+// The mode is tested in place in three functions, not with PlayMode: the original loads it into
+// r3 and copies it (mr) to its saved register there.
 #ifdef MODULE_ALONE
 #define gClientFrame gAloneFrame // link-all: the alone name (tools/linkall/map_nowhere.py)
 #endif
@@ -85,6 +73,24 @@ ZoneCell::ZoneCell() {}
 template <class T, int N>
 class TUniqueSet {
 public:
+    // Walks the ids in order.
+    class Iter {
+    public:
+        Iter(const TUniqueSet* set) : mSet(set), mIndex(0) {}
+        bool IsEnd() const { return mIndex >= mSet->mCount; }
+        const T& operator*() const { return (*mSet)[mIndex]; }
+        void operator++() {
+            if (mIndex >= mSet->mCount) {
+                while (true) {
+                }
+            }
+            mIndex++;
+        }
+
+        const TUniqueSet* mSet;
+        int mIndex;
+    };
+
     TUniqueSet() { mCount = 0; }
     const T& operator[](int i) const {
         if (i < 0 || i >= mCount) {
@@ -98,6 +104,8 @@ public:
     int mCount;
 };
 typedef TUniqueSet<u16, PLAYER_ID_MAX> IdSet;
+// Instantiated here: MWCC defers an extern "C" function that is the first to use a template member.
+template class TUniqueSet<u16, PLAYER_ID_MAX>;
 extern "C" void IdSetAssign(IdSet* set, const u16* ids, int count);
 
 class PlayerNetIDArray : public TUniqueSet<u16, PLAYER_ID_MAX> {
@@ -161,7 +169,7 @@ extern "C" void fn_3_82900();
 
 extern "C" void fn_3_825B0() {
     switch (gInputLocked) {
-    case 3:
+    case 2:
         break;
     case 4:
         if (lbl_3_bss_5BBBC != gClientFrame) {
@@ -185,8 +193,18 @@ extern "C" void PsOn_02C3(const u8* msg) {
 }
 
 extern "C" void PsOn_02C4() {
-    Mode* mode = PlayMode(11);
-    CControllablePlayer* p = (CControllablePlayer*)gLocalPlayer;
+    CControllablePlayer* p;
+    Mode* mode;
+    if (gCurrentMode->mId == 11) {
+        mode = gCurrentMode;
+    } else {
+        mode = 0;
+    }
+    if (!mode) {
+        while (true) {
+        }
+    }
+    p = (CControllablePlayer*)gLocalPlayer;
     p->unk48 &= ~2;
     if (p->GetInputMode() == 8) {
         p->ReturnToNormal();
@@ -234,27 +252,26 @@ extern "C" void PsOn_02C6() {
     }
 }
 
-// Each kept player is let go. The loops over the kept players sit in
-// helpers: inlined, they start the index offset as a copy of i, as the
-// original does.
-static inline void ReleaseAll(CPlayerNetIDArray* keep) {
-    for (int i = 0; i < keep->mCount; i++) {
-        CPlayer* p = ToPlayer(FindCreature((*keep)[i]));
+// Each kept player is let go.
+extern "C" void fn_3_82900() {
+    Mode* mode;
+    if (gCurrentMode->mId == 11) {
+        mode = gCurrentMode;
+    } else {
+        mode = 0;
+    }
+    if (!mode) {
+        while (true) {
+        }
+    }
+    for (IdSet::Iter it(&lbl_3_bss_5BB68); !it.IsEnd(); ++it) {
+        CPlayer* p = ToPlayer(FindCreature(*it));
         if (!p) {
             while (true) {
             }
         }
         p->V10C();
-        if (i >= keep->mCount) {
-            while (true) {
-            }
-        }
     }
-}
-
-extern "C" void fn_3_82900() {
-    Mode* mode = PlayMode(11);
-    ReleaseAll(&lbl_3_bss_5BB68);
     GameModeMoveZone(mode);
     gInputLocked = 1;
 }
@@ -280,9 +297,9 @@ extern "C" void PsOn_02C8(const KindMsg* msg) {
 }
 
 // Each kept player arrives by the entrance of the stored kind.
-static inline void ArriveAll(CPlayerNetIDArray* keep) {
-    for (int i = 0; i < keep->mCount; i++) {
-        CCreature* c = FindCreature((*keep)[i]);
+extern "C" void fn_3_82B0C() {
+    for (IdSet::Iter it(&lbl_3_bss_5BB68); !it.IsEnd(); ++it) {
+        CCreature* c = FindCreature(*it);
         if (!c) {
             while (true) {
             }
@@ -292,22 +309,24 @@ static inline void ArriveAll(CPlayerNetIDArray* keep) {
             }
         }
         ArriveByEntrance(c, lbl_3_bss_5BBB8);
-        if (i >= keep->mCount) {
-            while (true) {
-            }
-        }
     }
-}
-
-extern "C" void fn_3_82B0C() {
-    ArriveAll(&lbl_3_bss_5BB68);
     gInputLocked = 2;
 }
 
 // Each kept player is freed and returns to normal control.
-static inline void FreeAll(CPlayerNetIDArray* keep) {
-    for (int i = 0; i < keep->mCount; i++) {
-        CCreature* c = FindCreature((*keep)[i]);
+extern "C" void PsOn_02C9() {
+    Mode* mode;
+    if (gCurrentMode->mId == 11) {
+        mode = gCurrentMode;
+    } else {
+        mode = 0;
+    }
+    if (!mode) {
+        while (true) {
+        }
+    }
+    for (IdSet::Iter it(&lbl_3_bss_5BB68); !it.IsEnd(); ++it) {
+        CCreature* c = FindCreature(*it);
         c->unk48 &= ~1;
         c->mFlags36D &= ~1;
         if (!c) {
@@ -323,16 +342,7 @@ static inline void FreeAll(CPlayerNetIDArray* keep) {
         if (controllable) {
             ((CControllablePlayer*)c)->V130();
         }
-        if (i >= keep->mCount) {
-            while (true) {
-            }
-        }
     }
-}
-
-extern "C" void PsOn_02C9() {
-    Mode* mode = PlayMode(11);
-    FreeAll(&lbl_3_bss_5BB68);
     GameModeEnteredZone(mode);
     gInputLocked = 6;
 }
