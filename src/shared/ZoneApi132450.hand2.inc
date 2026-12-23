@@ -35,8 +35,8 @@ struct MarkEntry {
     u16 mId;
     u8 mHit;
 };
-#define sMarkCount (*(u16*)&SBD_A9622)
-#define sMarks ((MarkEntry*)&SBD_A9624)
+#define sMarkCount SBD_A9622
+#define sMarks (&SBD_A9624) // 33 entries
 
 u8* Zone132450(int id) {
     u8* c = (u8*)SBC_103EFC((void*)SBC_11AA58(), id);
@@ -71,23 +71,18 @@ void Zone132FD4(int name) {
 #endif
 }
 
-static inline MarkEntry* MarkAt(int i) {
-    return &((MarkEntry*)&SBD_A9624)[(u16)i];
-}
-
 void Zone1338C8(int id) {
     if (sMarkCount < 0x20) {
-        u16 i = sMarkCount++;
-        sMarks[i].mId = id;
-        MarkAt(i)->mHit = 0;
+        sMarks[sMarkCount].mId = id;
+        sMarks[sMarkCount].mHit = 0;
+        sMarkCount++;
     }
 }
 
 void Zone133904(int id) {
-    u16 n = sMarkCount;
-    for (u16 i = 0; i < n; i++) {
+    for (u16 i = 0; i < sMarkCount; i++) {
         if (id == sMarks[i].mId) {
-            MarkAt(i)->mHit = 1;
+            sMarks[i].mHit = 1;
             return;
         }
     }

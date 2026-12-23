@@ -95,6 +95,6 @@ u8 EffectCCrFireShot::Draw(void* scene) {
     return 1;
 }
 
-u8 EffectCCrFireShot::V20(const Vec3* pos) {
+bool EffectCCrFireShot::V20(const Vec3* pos) {
     return 0;
 }

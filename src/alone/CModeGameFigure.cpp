@@ -4,10 +4,6 @@
 // an owned figure plays a short "taken" animation before returning to the
 // game (lbl_804D6DD8 holds the figure picked, 0xFF for none).
 //
-// NONMATCHING: Setup (99.67) only.
-// - One li is scheduled differently where mShown = mOwned.Get(i) is stored.
-//   With EffectModelInstance::mShown declared bool (game/Effect.h), Setup
-//   is exact.
 // - sFigures is const (it stays in .data in the original too): that lets
 //   the shelf position copies load ahead of their stores, as the original
 //   does in Take and Setup.

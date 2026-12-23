@@ -57,7 +57,7 @@ u8 EffectFlash::Draw() {
     return 0;
 }
 
-u8 EffectFlash::Begin(const Vec3* pos) {
+bool EffectFlash::Begin(const Vec3* pos) {
     Vec2 at(pos->x, pos->z);
     return gCamera.mFollow.ShakeAt(&at, 37.5f);
 }

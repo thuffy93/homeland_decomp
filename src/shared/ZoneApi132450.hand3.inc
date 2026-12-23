@@ -577,7 +577,7 @@ struct MapSet {
     }
 };
 
-void Zone13553C(void* list, int map, u16 point, int a, int b) {
+void Zone13553C(void* list, int map, int point, int a, int b) {
     ScriptObject* obj = GetScriptObject(list);
     MapSet maps;
     maps.mCount = 0;
@@ -590,10 +590,10 @@ void Zone13553C(void* list, int map, u16 point, int a, int b) {
             ZHANG();
         }
     }
-    MoveMaps(&maps, map, 0, a, b != 0, point, 0);
+    MoveMaps(&maps, map, 0, a, (bool)b, point, 0);
 }
 
-void Zone135684(void* list, int map, u16 point, int a, int b, const char* c) {
+void Zone135684(void* list, int map, int point, int a, int b, const char* c) {
     ScriptObject* obj = GetScriptObject(list);
     MapSet maps;
     maps.mCount = 0;
@@ -606,7 +606,7 @@ void Zone135684(void* list, int map, u16 point, int a, int b, const char* c) {
             ZHANG();
         }
     }
-    MoveMaps(&maps, map, 0, a, b != 0, point, c);
+    MoveMaps(&maps, map, 0, a, (bool)b, point, c);
 }
 
 // A player's followers (SPlayer+0x504; a ring of 4).
@@ -656,7 +656,7 @@ struct FollowerIter {
 // with the symbol renamed, so not kept). Tried without gain: the follower
 // walk as an inline function, a named or reference-bound name value, the
 // locals declared in other orders.
-void Zone1357D0(ScriptValue* names, int map, u16 point, int a, int b) {
+void Zone1357D0(ScriptValue* names, int map, int point, int a, int b) {
     SPlayer* p;
     ScriptObject* obj = CheckScriptZero(names);
     SCreature* players[MAX_PLAYERS];
@@ -691,7 +691,7 @@ void Zone1357D0(ScriptValue* names, int map, u16 point, int a, int b) {
             ZHANG();
         }
     }
-    MovePlayers(players, map, 0, a, b != 0, point);
+    MovePlayers(players, map, 0, a, (bool)b, point);
 }
 
 void Zone135A0C(f32 f, f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1) {

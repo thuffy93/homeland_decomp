@@ -3,9 +3,6 @@
 // script thread waiting for the reply (resumed by RequestDone). Callees
 // without stable names go through game/ScriptBuiltinCallees.h. Names are
 // placeholders.
-// NONMATCHING: SendChoice (99.4%): the original narrows a6 with a clrlwi before
-// WriteU8, where SendMessageBox passes its u8 as is. With a6 u32, and e u32 in its
-// caller Host13E04C (HostApi13CB64.cpp), both are exact.
 // A request's player id is read with GetId() everywhere: read straight from mId, it
 // swaps registers with the text length in the alone copies.
 #include "types.h"
@@ -317,7 +314,7 @@ int SendMessageBox(Request* r, u32 a1, u32 a2, const char* text, u32 a4, u32 a5,
     return -3;
 }
 
-int SendChoice(Request* r, u32 a1, u32 a2, const char* title, u32 a4, u32 a5, u8 a6, const char** items) {
+int SendChoice(Request* r, u32 a1, u32 a2, const char* title, u32 a4, u32 a5, u32 a6, const char** items) {
     int err = BeginRequest(r);
     mpsStream* s;
     if (err != 0) {

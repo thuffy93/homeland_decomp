@@ -124,7 +124,7 @@ struct TeamMembers {
         }
         return mIds[i];
     }
-    void Add(s16 id) {
+    void Add(const s16& id) {
         mIds[mCount++] = id;
         if (mCount > 50) {
             HANG();

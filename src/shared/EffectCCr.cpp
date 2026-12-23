@@ -257,7 +257,7 @@ u8 EffectCCr::IsDone() {
     return 0;
 }
 
-u8 EffectCCr::V20(const Vec3* pos) {
+bool EffectCCr::V20(const Vec3* pos) {
     Vec2 at(pos->x, pos->z);
     return gCamera.mFollow.ShakeAt(&at, 37.5f);
 }

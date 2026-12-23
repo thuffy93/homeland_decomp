@@ -123,6 +123,6 @@ u8 EffectCCrIceShot::Draw(void* scene) {
     return 1;
 }
 
-u8 EffectCCrIceShot::V20(const Vec3* pos) {
+bool EffectCCrIceShot::V20(const Vec3* pos) {
     return 0;
 }

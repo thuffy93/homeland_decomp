@@ -2,10 +2,6 @@
 // with an intrusive list, the team members (player ids) in one list, and
 // the five-team assignment of the players. Callees without stable names go
 // through game/ScriptBuiltinCallees.h. Names are placeholders.
-// NONMATCHING: TeamCall117194 (99%) and TeamCall117950 (99.2%): neither returns
-// a value, so r3 is free in their loops. Declared void (here and in
-// TeamScript144AD0.cpp), and with TeamMembers::Add taking const s16&
-// (TeamPool.h) for the first, both are exact.
 // A player's team and id reach SendTeamMsg through by-value getters (the team as
 // an int): plain locals swap registers in AssignTeams and ResetTeams.
 // All functions are written, and the data sections match.
@@ -112,7 +108,7 @@ static const TeamBasePos sTeamBases[13] = {
 s8 TeamCall1175A0(int leader);
 TeamInfo* GetTeam(s8 team);
 int TeamCall117150();
-int TeamCall117194(s8 level, s8 count, s8* members);
+void TeamCall117194(s8 level, s8 count, s8* members);
 u8 TeamCall11739C(s8 team);
 int TeamCall11745C(s8 team);
 s8 TeamCall1174EC(s16 id);
@@ -258,7 +254,7 @@ MemberList TeamCall117180() {
 
 #pragma push
 #pragma opt_dead_assignments off
-int TeamCall117194(s8 level, s8 count, s8* members) {
+void TeamCall117194(s8 level, s8 count, s8* members) {
     if (sTeams.Count() >= 13) {
         HANG();
     }
@@ -530,7 +526,7 @@ struct PlayerList {
 // Sends each team's players to its start point.
 #pragma push
 #pragma opt_dead_assignments off
-int TeamCall117950(void* p) {
+void TeamCall117950(void* p) {
     PlayerList list;
     for (int team = 0; team < 5; team++) {
         int zone;

@@ -87,6 +87,6 @@ u8 EffectCCrFeatBlockGas::Draw(void* scene) {
     return 1;
 }
 
-u8 EffectCCrFeatBlockGas::V20(const Vec3* pos) {
+bool EffectCCrFeatBlockGas::V20(const Vec3* pos) {
     return 0;
 }

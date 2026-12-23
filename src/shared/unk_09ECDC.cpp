@@ -31,12 +31,6 @@ extern "C" {
 extern u32 lbl_3_bss_5F728[6]; // (SpotSystem's TCellArray<Spot>, unk_09E530)
 #define sPool (*(TCellArray<Spot>*)lbl_3_bss_5F728)
 
-// The pool's destructor (the template's, weak in the original).
-TCellArray<Spot>* fn_3_9ECDC(TCellArray<Spot>* pool) {
-    pool->~TCellArray<Spot>();
-    return pool;
-}
-
 void* SpotAlloc(u32 size) {
     return sPool.Alloc(size);
 }

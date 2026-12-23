@@ -7,7 +7,7 @@
 const char* TeamName(int team);
 const char* AreaName(int area);
 int TeamCall116EE4();
-int TeamCall117194(s8 team, s8 count, s8* members);
+void TeamCall117194(s8 team, s8 count, s8* members);
 int TeamCall117304(s8 team);
 int TeamCall117150();
 int TeamCall117414(s8 team, int leader);
@@ -18,7 +18,7 @@ int TeamCall1174EC(s16 id);
 int TeamCall1175A0(int leader); // (returns s8 in Host116BA8.cpp; the original widens it here)
 s8 TeamCall1178DC(s8* out, s8 team);
 int TeamCall1173DC(s16 id);
-int TeamCall117950(void* p);
+void TeamCall117950(void* p);
 int TeamCall117D8C(s8 team);
 
 struct ScriptValue {
@@ -86,7 +86,7 @@ int TeamSetMembers(int team, ScriptValue* list) {
     ScriptObject* obj = GetScriptObject(ScriptValueText(list));
     ScriptArrayBytes(obj, members);
     int count = GetScriptSlot(obj, 0).ToInt();
-    return TeamCall117194((s8)team, (s8)count, members);
+    TeamCall117194((s8)team, (s8)count, members);
 }
 
 int TeamScript117304(int team) {
@@ -176,7 +176,7 @@ int TeamScript1173DC(int id) {
 }
 
 int TeamScript117950(HostObj* obj) {
-    return TeamCall117950(obj->m98);
+    TeamCall117950(obj->m98);
 }
 
 int TeamScript117D8C(int team) {

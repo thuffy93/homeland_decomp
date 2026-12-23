@@ -241,7 +241,7 @@ SItem* ItemAt(const struct ItemList* list, int i);
 u8 PlayerIsActive(void* player, int how);
 u8 RoutePoint(CameraField* field, u16 point, Vec2* pos);
 u8 RouteSpot(CameraField* field, u16 point, Vec2* pos, f32* angle);
-void SendChoice(Request* req, u32 a, u32 b, const char* text, u32 c, u32 d, u8 e, const char** choices);
+void SendChoice(Request* req, u32 a, u32 b, const char* text, u32 c, u32 d, u32 e, const char** choices);
 int HostA047C(int music);
 int HostA049C(int music);
 
@@ -553,7 +553,7 @@ int Host13D910();
 void Host13DC8C(int world, int map, int point, const char* name);
 void Host13DD64(const char* name);
 int Host13DF08(int i);
-void Host13E04C(u32 a, u32 b, const char* text, u32 c, u32 d, u8 e, const char* c0, const char* c1, const char* c2, const char* c3, const char* c4, const char* c5, const char* c6, const char* c7);
+void Host13E04C(u32 a, u32 b, const char* text, u32 c, u32 d, u32 e, const char* c0, const char* c1, const char* c2, const char* c3, const char* c4, const char* c5, const char* c6, const char* c7);
 const char* Host13E6FC(int music);
 const char* Host13E75C(int music);
 u16 Host13EA18();
@@ -1016,7 +1016,7 @@ int Host13E000(int p0, int p1) {
 #endif
 }
 
-void Host13E04C(u32 a, u32 b, const char* text, u32 c, u32 d, u8 e, const char* c0, const char* c1,
+void Host13E04C(u32 a, u32 b, const char* text, u32 c, u32 d, u32 e, const char* c0, const char* c1,
                 const char* c2, const char* c3, const char* c4, const char* c5, const char* c6, const char* c7) {
     SAccountPlayer* me = Acc();
     const char* choices[8];

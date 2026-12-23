@@ -68,7 +68,7 @@ struct EffectModelInstance {
     /* 0x02C */ EffectScale mRot;
     /* 0x038 */ EffectScale mScale;
     /* 0x044 */ u8 unk44[0xCC];
-    /* 0x110 */ u8 mShown;
+    /* 0x110 */ bool mShown;
 
     EffectModelInstance* Child(u32 i) { return i < mDef->mChildCount ? mChildren[i] : 0; }
 };
@@ -154,7 +154,7 @@ public:
     virtual u8 GetRotation(EffectScale* out); // slot 0x14
     virtual u8 GetScale(EffectScale* out);  // slot 0x18
     virtual u8 IsDone();   // slot 0x1C
-    virtual u8 V20(const Vec3* pos); // slot 0x20: shakes the camera near pos
+    virtual bool V20(const Vec3* pos); // slot 0x20: shakes the camera near pos
     CCreature* Owner() const; // fn_3_94B50 (placeholder)
     u8 GetPosition(Vec3* out); // the owner's joint
     u8 Expired();          // the owner gone or the time/animation over
@@ -176,7 +176,7 @@ public:
     virtual ~EffectCCrShot() {}
 #endif
     virtual u8 IsDone();
-    virtual u8 V20(const Vec3* pos) { return 0; }
+    virtual bool V20(const Vec3* pos) { return 0; }
     void Move(EffectModel* model, const Vec3* to, f32 t);
 
     /* 0x30 */ u16 mTarget; // object ID of the creature hit
@@ -200,7 +200,7 @@ public:
     EffectCCrShotHeal(const EffectSpec* spec, CCreature* from, CCreature* to, int joint);
     virtual ~EffectCCrShotHeal();
     virtual u8 IsDone();
-    virtual u8 V20(const Vec3* pos);
+    virtual bool V20(const Vec3* pos);
     static s16 TravelFrames(CCreature* from, CCreature* to);
 
     /* 0x30 */ u16 mTarget; // object ID of the creature healed
@@ -247,7 +247,7 @@ public:
     virtual ~EffectFlash();
     virtual u8 Update();
     virtual u8 Draw();                   // slot 0x10
-    virtual u8 Begin(const Vec3* pos);   // slot 0x14
+    virtual bool Begin(const Vec3* pos);   // slot 0x14
     void Setup(s16 start, const Vec3* pos);
 
     /* 0x10 */ s16 mStart;
@@ -280,7 +280,7 @@ public:
     virtual ~EffectCCrFireShot();
     virtual u8 Draw(void* scene);
     virtual u8 IsDone();
-    virtual u8 V20(const Vec3* pos);
+    virtual bool V20(const Vec3* pos);
     static int TravelFrames(CCreature* from, CCreature* to); // fn_3_96B9C (placeholder)
 
     /* 0x30 */ u16 mTarget;
@@ -336,7 +336,7 @@ public:
     virtual ~EffectCCrIceShot();
     virtual u8 Draw(void* scene);
     virtual u8 IsDone();
-    virtual u8 V20(const Vec3* pos);
+    virtual bool V20(const Vec3* pos);
     static int TravelFrames(CCreature* from, CCreature* to); // fn_3_971EC (placeholder)
 
     /* 0x30 */ u16 mTarget;
@@ -439,7 +439,7 @@ public:
     virtual void Start(const Vec3* pos);    // slot 0x10: creates the model
     u8 Finished();
     virtual u8 IsDone();                    // slot 0x14
-    virtual u8 Shake(const Vec3* pos);      // slot 0x18: shakes the camera near pos
+    virtual bool Shake(const Vec3* pos);      // slot 0x18: shakes the camera near pos
     virtual ~EffectStd();
 
     /* 0x10 */ EffectStdSpec mSpec; // what it was made from, copied whole
@@ -474,7 +474,7 @@ public:
     EffectCCrShotExploitToRecover(const EffectSpec* spec, CCreature* from, CCreature* to, int kind);
     virtual ~EffectCCrShotExploitToRecover();
     virtual u8 IsDone();
-    virtual u8 V20(const Vec3* pos);
+    virtual bool V20(const Vec3* pos);
     static int TravelFrames(CCreature* from, CCreature* to); // fn_3_999B4 (placeholder)
 
     /* 0x30 */ u16 mTarget;
@@ -491,7 +491,7 @@ public:
     virtual ~EffectCCrFeatBlockGas();
     virtual u8 Draw(void* scene);
     virtual u8 IsDone();
-    virtual u8 V20(const Vec3* pos);
+    virtual bool V20(const Vec3* pos);
     static int TravelFrames(CCreature* from, CCreature* to);
 
     /* 0x30 */ u16 mTarget;

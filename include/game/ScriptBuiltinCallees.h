@@ -413,11 +413,11 @@ extern int lbl_4_bss_B9B10;
 #endif
 #define SBD_A95D0 lbl_4_bss_B9B10
 #ifdef SBD_DECLARE
-extern int lbl_4_bss_B9B62;
+extern u16 lbl_4_bss_B9B62;
 #endif
 #define SBD_A9622 lbl_4_bss_B9B62
 #ifdef SBD_DECLARE
-extern int lbl_4_bss_B9B64;
+extern struct MarkEntry lbl_4_bss_B9B64;
 #endif
 #define SBD_A9624 lbl_4_bss_B9B64
 int CountChain__9SCreatureFv(int);
@@ -1442,12 +1442,12 @@ void Zone1354AC__Fiiii(int, int, int, int);
 #define SBC_1354AC Zone1354AC__Fiiii
 void Zone135504__Fiiiii(int, int, int, int, int);
 #define SBC_135504 Zone135504__Fiiiii
-void Zone13553C__FPviUsii(void*, int, int, int, int);
-#define SBC_13553C Zone13553C__FPviUsii
-void Zone135684__FPviUsiiPCc(void*, int, int, int, int, const char*);
-#define SBC_135684 Zone135684__FPviUsiiPCc
-void Zone1357D0__FP11ScriptValueiUsii(void*, int, int, int, int);
-#define SBC_1357D0 Zone1357D0__FP11ScriptValueiUsii
+void Zone13553C__FPviiii(void*, int, int, int, int);
+#define SBC_13553C Zone13553C__FPviiii
+void Zone135684__FPviiiiPCc(void*, int, int, int, int, const char*);
+#define SBC_135684 Zone135684__FPviiiiPCc
+void Zone1357D0__FP11ScriptValueiiii(void*, int, int, int, int);
+#define SBC_1357D0 Zone1357D0__FP11ScriptValueiiii
 void Zone1359B0__Fii(int, int);
 #define SBC_1359B0 Zone1359B0__Fii
 void Zone1359E0__Fi(int);
@@ -2140,8 +2140,8 @@ int Host13DFB4__Fii(int, ScriptValue*);
 #define SBC_13DFB4 Host13DFB4__Fii
 int Host13E000__Fii(int, ScriptValue*);
 #define SBC_13E000 Host13E000__Fii
-int Host13E04C__FUlUlPCcUlUlUcPCcPCcPCcPCcPCcPCcPCcPCc(int, int, const char*, int, int, int, const char*, const char*, const char*, const char*, const char*, const char*, const char*, const char*);
-#define SBC_13E04C Host13E04C__FUlUlPCcUlUlUcPCcPCcPCcPCcPCcPCcPCcPCc
+int Host13E04C__FUlUlPCcUlUlUlPCcPCcPCcPCcPCcPCcPCcPCc(int, int, const char*, int, int, int, const char*, const char*, const char*, const char*, const char*, const char*, const char*, const char*);
+#define SBC_13E04C Host13E04C__FUlUlPCcUlUlUlPCcPCcPCcPCcPCcPCcPCcPCc
 int Host13E0FC__Fiiii(int, int, const char*);
 #define SBC_13E0FC Host13E0FC__Fiiii
 int Host13E164__Fii(int, int);
@@ -2906,8 +2906,8 @@ int MessageBox147914__FP7RequestiP11ScriptValue(int, int, int);
 #define SBC_147914 MessageBox147914__FP7RequestiP11ScriptValue
 int MessageBox1479D8__FP7RequestiP11ScriptValue(int, int, int);
 #define SBC_1479D8 MessageBox1479D8__FP7RequestiP11ScriptValue
-int SendChoice__FP7RequestUlUlPCcUlUlUcPPCc(int, int, int, int, int, int, int, int*);
-#define SBC_147C94 SendChoice__FP7RequestUlUlPCcUlUlUcPPCc
+int SendChoice__FP7RequestUlUlPCcUlUlUlPPCc(int, int, int, int, int, int, int, int*);
+#define SBC_147C94 SendChoice__FP7RequestUlUlPCcUlUlUlPPCc
 int Notice147E20__FP7RequestiiPCc(int, int, int, int);
 #define SBC_147E20 Notice147E20__FP7RequestiiPCc
 int Notice147F1C__FP7Requestii(int, int, int);
@@ -3582,11 +3582,11 @@ extern int lbl_2_bss_A95D0;
 #endif
 #define SBD_A95D0 lbl_2_bss_A95D0
 #ifdef SBD_DECLARE
-extern int lbl_2_bss_A9622;
+extern u16 lbl_2_bss_A9622;
 #endif
 #define SBD_A9622 lbl_2_bss_A9622
 #ifdef SBD_DECLARE
-extern int lbl_2_bss_A9624;
+extern struct MarkEntry lbl_2_bss_A9624;
 #endif
 #define SBD_A9624 lbl_2_bss_A9624
 int CountChain__9SCreatureFv(int);
@@ -4611,12 +4611,12 @@ void Zone1354AC__Fiiii(int, int, int, int);
 #define SBC_1354AC Zone1354AC__Fiiii
 void Zone135504__Fiiiii(int, int, int, int, int);
 #define SBC_135504 Zone135504__Fiiiii
-void Zone13553C__FPviUsii(void*, int, int, int, int);
-#define SBC_13553C Zone13553C__FPviUsii
-void Zone135684__FPviUsiiPCc(void*, int, int, int, int, const char*);
-#define SBC_135684 Zone135684__FPviUsiiPCc
-void Zone1357D0__FP11ScriptValueiUsii(void*, int, int, int, int);
-#define SBC_1357D0 Zone1357D0__FP11ScriptValueiUsii
+void Zone13553C__FPviiii(void*, int, int, int, int);
+#define SBC_13553C Zone13553C__FPviiii
+void Zone135684__FPviiiiPCc(void*, int, int, int, int, const char*);
+#define SBC_135684 Zone135684__FPviiiiPCc
+void Zone1357D0__FP11ScriptValueiiii(void*, int, int, int, int);
+#define SBC_1357D0 Zone1357D0__FP11ScriptValueiiii
 void Zone1359B0__Fii(int, int);
 #define SBC_1359B0 Zone1359B0__Fii
 void Zone1359E0__Fi(int);
@@ -5309,8 +5309,8 @@ int Host13DFB4__Fii(int, ScriptValue*);
 #define SBC_13DFB4 Host13DFB4__Fii
 int Host13E000__Fii(int, ScriptValue*);
 #define SBC_13E000 Host13E000__Fii
-int Host13E04C__FUlUlPCcUlUlUcPCcPCcPCcPCcPCcPCcPCcPCc(int, int, const char*, int, int, int, const char*, const char*, const char*, const char*, const char*, const char*, const char*, const char*);
-#define SBC_13E04C Host13E04C__FUlUlPCcUlUlUcPCcPCcPCcPCcPCcPCcPCcPCc
+int Host13E04C__FUlUlPCcUlUlUlPCcPCcPCcPCcPCcPCcPCcPCc(int, int, const char*, int, int, int, const char*, const char*, const char*, const char*, const char*, const char*, const char*, const char*);
+#define SBC_13E04C Host13E04C__FUlUlPCcUlUlUlPCcPCcPCcPCcPCcPCcPCcPCc
 int Host13E0FC__Fiiii(int, int, const char*);
 #define SBC_13E0FC Host13E0FC__Fiiii
 int Host13E164__Fii(int, int);
@@ -6075,8 +6075,8 @@ int MessageBox147914__FP7RequestiP11ScriptValue(int, int, int);
 #define SBC_147914 MessageBox147914__FP7RequestiP11ScriptValue
 int MessageBox1479D8__FP7RequestiP11ScriptValue(int, int, int);
 #define SBC_1479D8 MessageBox1479D8__FP7RequestiP11ScriptValue
-int SendChoice__FP7RequestUlUlPCcUlUlUcPPCc(int, int, int, int, int, int, int, int*);
-#define SBC_147C94 SendChoice__FP7RequestUlUlPCcUlUlUcPPCc
+int SendChoice__FP7RequestUlUlPCcUlUlUlPPCc(int, int, int, int, int, int, int, int*);
+#define SBC_147C94 SendChoice__FP7RequestUlUlPCcUlUlUlPPCc
 int Notice147E20__FP7RequestiiPCc(int, int, int, int);
 #define SBC_147E20 Notice147E20__FP7RequestiiPCc
 int Notice147F1C__FP7Requestii(int, int, int);

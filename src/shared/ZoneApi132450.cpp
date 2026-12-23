@@ -2,15 +2,7 @@
 // Generated from the assembly: simple call chains only; the callees are
 // reached through game/ScriptBuiltinCallees.h by their alone address.
 // Function names are placeholders (their alone address).
-// NONMATCHING: five functions here, and two more in server.
-// - Zone1338C8 (95.7) and Zone133904 (80) are exact when the marks and their count
-//   have their own types (MarkEntry, u16) instead of a cast int: index sMarks by
-//   sMarkCount and count up last. ScriptBuiltinCallees.h declares both as int, so
-//   that needs a change in script_callees.tsv.
-// - Zone13553C/Zone135684 (99.1%/97.3%): the original keeps `point` raw (mr r27,r5)
-//   and narrows it at the MoveMaps call. Both are exact with `(bool)b, (u16)point` in
-//   the call, but on a u16 parameter that cast does nothing; an int parameter needs
-//   the functions renamed (...Us... -> ...i...) in symbols.txt.
+// NONMATCHING: Zone1357D0 here, and two more in server.
 // - Zone1357D0: see its comment.
 #include "types.h"
 #include "game/MaxPlayers.h"

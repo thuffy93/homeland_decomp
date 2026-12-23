@@ -104,6 +104,6 @@ s16 EffectCCrShotHeal::TravelFrames(CCreature* from, CCreature* to) {
 
 EffectCCrShotHeal::~EffectCCrShotHeal() {}
 
-u8 EffectCCrShotHeal::V20(const Vec3* pos) {
+bool EffectCCrShotHeal::V20(const Vec3* pos) {
     return 0;
 }

@@ -1,8 +1,7 @@
 // The camera that follows the local player (client and alone): its model,
 // the eye from the target, distance, pitch and roll, tweens of each, a
 // shake, following a creature and scripted views. Placeholder names.
-// NONMATCHING: three functions.
-// - ShakeAt (90.8) is exact as a bool, its declaration in game/Camera.h included.
+// NONMATCHING: two functions.
 // - fn_3_17478 (99.2): the scripted camera's distance is subtracted and stored in the
 //   order y, x, z but loaded y, z, x. All six statement orders, a pointer to the
 //   vector, a constructor and inlines for the difference are no better.
@@ -376,7 +375,7 @@ extern "C" void SetFixedView(CameraFollow* f, f32 fov, const Vec3* eye, const Ve
 
 // Whether a point is farther than a distance from the target.
 #ifndef MODULE_SERVER
-u8 CameraFollow::ShakeAt(const Vec2* pos, f32 radius) {
+bool CameraFollow::ShakeAt(const Vec2* pos, f32 radius) {
     Vec2 at;
     Vec3ToVec2XZ(&at, &mCur.mTarget);
     return Vec2Distance(&at, pos) > radius;

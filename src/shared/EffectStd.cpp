@@ -112,7 +112,7 @@ u8 EffectStd::IsDone() {
     return Finished() != 0;
 }
 
-u8 EffectStd::Shake(const Vec3* pos) {
+bool EffectStd::Shake(const Vec3* pos) {
     Vec2 at(pos->x, pos->z);
     return gCamera.mFollow.ShakeAt(&at, 37.5f);
 }
