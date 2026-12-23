@@ -10,9 +10,10 @@
 // - The server's weak Creature::GetName and V60: with `scheduling off` around
 //   them in the header GetName is exact and V60 goes from 93.47 to 94.95.
 // - The order of the weak copies (alone.rel fails its SHA-1 with this unit
-//   flipped to Matching): ours emits GetStatus, V4C, V78, V84 and
-//   GetEquipSlots earlier than the original, and WorldObject13C before
-//   LetOutOfJail instead of after V7C.
+//   flipped to Matching). MWCC emits a class's inline virtuals in declaration
+//   order, and a set of overloads in reverse, so the original declares V78
+//   after VA0, V84 after V134 and slots 0x4C/0x50 before VF8, and the pairs
+//   0x4C/0x50 and 0x104/0x108 are const/non-const overloads of one name.
 #include "types.h"
 #include "game/HostRodata.h"
 #include "game/SCreature.h"
@@ -259,7 +260,8 @@ static inline void SendNotLetOut(u16 id) {
 
 // A creature asks a jailer to be let out: it steps out through the cell's
 // exit on its side (0x212), and the clients are told it is done (0x213).
-extern "C" void LetOutOfJail(SAbio* a, SCreature* who) {
+extern "C" {
+void LetOutOfJail(SAbio* a, SCreature* who) {
     if (!(a->mFlags23 & 8)) {
         HANG();
     }
@@ -309,6 +311,7 @@ extern "C" void LetOutOfJail(SAbio* a, SCreature* who) {
     }
     zone->Touch();
     SendNotLetOut(who->Base()->GetId());
+}
 }
 
 // The abio behind a world object (type flag 0x80).

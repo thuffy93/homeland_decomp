@@ -2,9 +2,6 @@
 // its states and script: it is announced like any creature (message
 // 0x181), and a player touching it (message 0x162) starts its onTouch.
 // Placeholder names.
-// NONMATCHING (link only): every function is exact, but our object emits weak
-// SCreature virtuals that the original's lacks, and its .data is larger; both
-// RELs fail their SHA-1 with the unit flipped (as SCitizen).
 #include "types.h"
 #include "game/Angle.h"
 #include "game/SCreature.h"
@@ -77,16 +74,18 @@ void SThoughtBeing::Escape() {
     SetAction(new (this) StateSCreatureNormal);
 }
 
+extern "C" {
 // Starts its onTouch with the toucher.
-extern "C" void ThoughtBeingOnTouch(SCreature* being, void* toucher) {
+void ThoughtBeingOnTouch(SCreature* being, void* toucher) {
     ScriptValue arg = ScriptValue::Make(ScriptRawOf((u8*)toucher + 0x60));
     being->StartOwnScript("onTouch", 1, &arg);
 }
 
 // Message 0x162: a player touched it.
-extern "C" void Recv162(SCreature* player, const u16* msg) {
+void Recv162(SCreature* player, const u16* msg) {
     SCreature* being = player->mZone->Find(msg[1]);
     if (being) {
         ThoughtBeingOnTouch(player, WorldKeyB(being));
     }
+}
 }
