@@ -151,6 +151,11 @@ copy another object keeps, with the RTTI and strings only it used. The causes we
   declaration order, not slot order, and a const/non-const overload pair in reverse. So the
   order of the kept copies gives the class's declaration order.
 
+## Finding a unit boundary in .data (2026-12-23)
+
+An initializer's constant, padding to 8 bytes, then a table is where one file's data ends and the
+next one's begins. Several units linked once such a table moved to its real owner.
+
 ## The order of a file's type info: last in, first out (2026-12-23)
 
 MWCC (GC/2.6) queues each class's vtable, with its RTTI and name strings, and writes the queue
