@@ -12,12 +12,6 @@
 // - CanReach (99.69): the second CanBind copy's results get their registers
 //   in another order (SPlayer.cpp's BindOnMeet has the same miss). Nesting
 //   depth, declaration order, bool/u8 and const parameters tried.
-// - TechniqueMenuChose: lbl_3_data_1B0F0 (CZone's .data) is read as lis; addi;
-//   lbz r3; extsb r3,r3 (also in CMyPlayer_2). A one-byte struct copied by
-//   value gives the addi and lbz r3 but also stores the copy; volatile,
-//   const, array, reference and getter reads change nothing.
-// - LearnTechniques (99.83): added's and the format's addresses swap
-//   registers in the last loop; getters, locals and log inlines tried.
 #ifdef MODULE_ALONE
 #ifdef MODULE_ALONE
 #define lbl_3_data_5090 gProvideExpAmount // link-all: the alone name (tools/linkall/map_nowhere.py)
@@ -223,7 +217,7 @@ extern "C" {
 void OpenImbibeBackpack(CControllablePlayer* player); // (CMyPlayer_2.cpp)
 void OpenDuplicateBackpack(CControllablePlayer* player); // (CMyPlayer_2.cpp)
 void OpenFieldTechniqueMenu(CControllablePlayer* player); // (placeholder)
-const char* CantActText();                     // why it can't (CCreature.cpp)
+const char* CantActText(int reason);           // why it can't (CCreature.cpp)
 u8 fn_3_84C70(const int* cls);                // whether the class needs a target menu
 CCreature* UnpickedClassTarget(const int* cls, CControllablePlayer* player); // the default target
 void PlaceRingCaption(void* frame);                // (main.dol)
@@ -1405,32 +1399,32 @@ extern "C" int TechniqueMenuChose(CControllablePlayer* player, MenuTechnique* me
     case 0x11:
         OpenFieldTechniqueMenu(player);
         return 0;
-    case 0xE0:
-        if (lbl_3_data_1B0F0 == 1) {
+    case 0xE0: {
+        int reason = lbl_3_data_1B0F0;
+        if (reason == 1) {
             MenuRingYesNo* m = new MenuRingYesNo(sYesNoCenter, player, StackOf(menu), TechniqueYesNoChose, 1, 0,
                                                  MenuPoint(0, 0), lbl_3_rodata_26BC4);
             PlaceRingCaption(m->mFrame);
             return 0;
         }
-        {
-            const char* text = CantActText();
-            FloatText* ft = &player->mFloatText;
-            ft->ShowColored(text, gFloatTextColor);
-        }
+        const char* text = CantActText(reason);
+        FloatText* ft = &player->mFloatText;
+        ft->ShowColored(text, gFloatTextColor);
         return 1;
-    case 0xE1:
-        if (lbl_3_data_1B0F0 == 0) {
+    }
+    case 0xE1: {
+        int reason = lbl_3_data_1B0F0;
+        if (reason == 0) {
             MenuRingYesNo* m = new MenuRingYesNo(sYesNoCenter, player, StackOf(menu), TechniqueYesNoChose, 1, 0,
                                                  MenuPoint(0, 0), lbl_3_rodata_26BC8);
             PlaceRingCaption(m->mFrame);
             return 0;
         }
-        {
-            const char* text = CantActText();
-            FloatText* ft = &player->mFloatText;
-            ft->ShowColored(text, gFloatTextColor);
-        }
+        const char* text = CantActText(reason);
+        FloatText* ft = &player->mFloatText;
+        ft->ShowColored(text, gFloatTextColor);
         return 1;
+    }
     }
     if (fn_3_84C70(cls)) {
         TargetSelectDesc desc = {TechniqueTargetChose, 0};
@@ -1824,10 +1818,6 @@ extern "C" void MovePlayerDraggingHeld(CControllablePlayer* player, const Vec2* 
     }
 }
 
-static inline bool Knows(const CControllablePlayer* player, int id) {
-    return player->mTechs.IndexOf(id) >= 0;
-}
-
 // Techniques learned (count up to 0x13); the new ones are announced.
 extern "C" void LearnTechniques(CControllablePlayer* player, int count, const u8* ids, u8 announce) {
     if (count > 0x13) {
@@ -1835,9 +1825,11 @@ extern "C" void LearnTechniques(CControllablePlayer* player, int count, const u8
     }
     int added[0x13];
     int n = 0;
+    int id;
     for (int i = 0; i < count; i++) {
-        if (!Knows(player, ids[i])) {
-            added[n++] = ids[i];
+        id = ids[i];
+        if (player->mTechs.IndexOf(id) < 0) {
+            added[n++] = id;
         }
     }
     ForgetTechniques9DToAF(&player->mTechs);
@@ -1848,8 +1840,9 @@ extern "C" void LearnTechniques(CControllablePlayer* player, int count, const u8
             sprintf(buf, lbl_3_rodata_26B60, n);
             fn_8000C728(lbl_804D6FB8, buf, 1);
         } else if (n > 0) {
+            int* a = added;
             for (int i = 0; i < n; i++) {
-                sprintf(buf, lbl_3_rodata_26B5C, gTechniqueNames[added[i]]);
+                sprintf(buf, lbl_3_rodata_26B5C, gTechniqueNames[a[i]]);
                 fn_8000C728(lbl_804D6FB8, buf, 1);
             }
         }
