@@ -1645,7 +1645,7 @@ config.libs += [
             Object(Matching, "alone/StateClientNone.cpp"),
             Object(Matching, "alone/unk_0A4454.cpp"),
             Object(Matching, "alone/unk_0A4794.cpp"),
-            Object(NonMatching, "alone/StateClientLogin.cpp"),
+            Object(Matching, "alone/StateClientLogin.cpp"),
             Object(Matching, "alone/unk_0A5180.cpp"),
             Object(Matching, "alone/SAbio.cpp", source="shared/SAbio.cpp"),
             Object(Matching, "alone/SAbioBox.cpp", source="shared/SAbioBox.cpp"),

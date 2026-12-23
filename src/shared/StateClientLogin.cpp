@@ -4,17 +4,13 @@
 // rejoins the world, waits for the client to load it (message 0x109) and
 // then for a few frames before it becomes playable. Names are
 // placeholders.
-// NONMATCHING: Start (99.9%, both): the login result's
-// client and map ids (server) and the 0x1FB block's id (alone) take each other's registers. Each copy
-// has an exact form, but not the same one (2026-12-23):
-//   server: SendResult(ClientIdOf(mClient), 0, IdOf(mPlayer), ...) with getters returning u16
-//           (alone falls to 99.7);
-//   alone:  the same getters returning const u16&, and the 0x1FB block sent through an inline
-//           taking (u16 id, s8 on) (server falls to 99.8).
-// About 240 combinations of getter, parameter and inline forms gave no common one.
-// Server Join (96.5%): `this` has only 27 interference neighbours (it needs 29), so the id is
-// allocated before it (r31/r30 swap). A getter for mZone adds one; an inline sender or id getter,
-// the shared `kind` local of the alone copy and named results add none.
+// NONMATCHING: server Start (99.9%): the login result's client and map ids take
+// each other's registers (r28/r30). Reading the client and player ids of the result
+// through getters returning u16 makes it exact there but drops alone (exact now) to
+// 99.8. About 7,000 combinations of getter, parameter, inline and local forms for the
+// result and the 0x1FB block gave no form exact in both; rewriting the server-only
+// parts (error, busy, WorldOpen) doesn't change it.
+// IdOf returns int: the narrowing at each use is what numbers the ids as in the original.
 #include "types.h"
 #include "game/common.h"
 #include "game/HostClient.h"
@@ -87,6 +83,14 @@ static inline int ActionId(SCreature* c) {
     return c->mActionStates.Cur() ? c->mActionStates.Cur()->GetId() : 0;
 }
 #endif
+
+static inline int IdOf(SAccountPlayer* p) {
+    return p->mId;
+}
+
+static inline SZone* ZoneOf(SAccountPlayer* p) {
+    return p->mZone;
+}
 
 StateClientLogin::StateClientLogin(Client* client, const LoginInfo* info)
     : mPhase(0), mClient(client), mPlayer(0), mVersion(info->mVersion), mAccount(info->mAccount),
@@ -196,7 +200,7 @@ void StateClientLogin::Start() {
     mPlayer->mFlags48 |= 2;
     HostAddressParty(mPlayer);
     {
-        u16 id = mPlayer->mId;
+        u16 id = IdOf(mPlayer);
         if (BeginHostMsg(0x1FB)) {
             HostWriteU16(id);
             HostWriteS8(1);
@@ -215,7 +219,7 @@ void StateClientLogin::Join() {
     if (mClient->Room() > 50) {
         HostAddressParty(mPlayer);
         {
-            u16 id = mPlayer->mId;
+            u16 id = IdOf(mPlayer);
             if (BeginHostMsg(0x1FC)) {
                 HostWriteU16(id);
                 HostWriteS8(1);
@@ -224,7 +228,7 @@ void StateClientLogin::Join() {
         }
         mClient->mPlayer = mPlayer;
         mPlayer->SetPending(mClient);
-        ZoneSendJoin(mPlayer->mZone, mPlayer);
+        ZoneSendJoin(ZoneOf(mPlayer), mPlayer);
         HostAddressAccount(mClient);
         if (BeginHostMsg(0x2C2)) {
             EndHostMsg();
