@@ -58,7 +58,7 @@ static inline u8 saturate(int x)
 
 static void init_global_constants()
 {
-  int i;
+  int i, j;
   int n;
 
   for (i = 0, n = -0x80; i < 0x200; i++, n++) {
@@ -66,8 +66,8 @@ static void init_global_constants()
   }
 
   divTable[0] = 0;
-  for (i = 1; i < 0x10; i++) {
-    divTable[i] = 0x1000 / (i * 16) * 16;
+  for (j = 1; j < 0x10; j++) {
+    divTable[j] = 0x1000 / (j * 16) * 16;
   }
 
   mcdivTable[0] = 0;
@@ -325,6 +325,7 @@ static inline int getDeltaDC(VideoState* ws, BitBufferWithTree* dcval, BitBuffer
 
 #pragma push
 #pragma optimization_level 3
+#pragma opt_dead_assignments off
 static void IpicDcvDec(VideoState* ws)
 {
   int c;
@@ -332,16 +333,16 @@ static void IpicDcvDec(VideoState* ws)
   _tagHVQData* prev;
   int run;
   int pred;
-  u16 h_block;
+  int h_block;
   int v_block;
   int nblocks_hb;
   int i, j;
 
   for (c = 0; c < HVQM_PLANE_COUNT; c++) {
+    curr       = ws->pln[c].blockInfoTop;
     h_block    = ws->pln[c].nblocks_h;
     v_block    = ws->pln[c].nblocks_v;
     nblocks_hb = ws->pln[c].nblocks_hb;
-    curr       = ws->pln[c].blockInfoTop;
     run        = 0;
     for (j = v_block; j > 0; j--) {
       // pointer to previous line
@@ -349,15 +350,15 @@ static void IpicDcvDec(VideoState* ws)
       // first prediction on a line is only the previous line's value
       pred = prev->dcv;
       for (i = h_block; i > 0; i--) {
-        u8 curr_dcv;
+        int curr_dcv;
         u8 prev_dcv;
 
         curr_dcv = pred + getDeltaDC(ws, &ws->dcval[c], &ws->dcrun[c], &run);
         prev++;
-        prev_dcv    = prev->dcv;
+        prev_dcv = prev->dcv;
         curr++->dcv = curr_dcv;
         // next prediction on this line is the mean of left (current) and top values
-        pred = (prev_dcv + curr_dcv + 1) >> 1;
+        pred = (prev_dcv + (u8)curr_dcv + 1) >> 1;
       }
       // skip right border of this line and left border of next line
       curr += 2;
@@ -952,11 +953,11 @@ static void IpicPlaneDec(VideoState* ws, int p, u8* outbuf)
   int nblocks_hb;
   int downblock;
   int j;
-  u16 imgWidth;
+  u32 imgWidth;
   u16 h_block;
 
   imgWidth = ws->pln[p].plane_width;
-  downblock = imgWidth * 4;
+  downblock = (u32)ws->pln[p].plane_width * 4;
   j = ws->pln[p].nblocks_v;
   h_block = ws->pln[p].nblocks_h;
   nblocks_hb = ws->pln[p].nblocks_hb;
