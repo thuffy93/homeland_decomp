@@ -3,9 +3,6 @@
 // 0x146 god flag bits (set/cleared through the acting list's transport,
 // which starts or stops the god's event), and two option bits. Callees
 // keep their address names. Names are placeholders.
-// NONMATCHING (server): SetGodOption
-// (77%): the original rebuilds the flag byte's address for the store
-// instead of reusing it.
 #include "types.h"
 #include "game/common.h"
 #ifdef MODULE_SERVER
@@ -111,20 +108,15 @@ void GodScreenWith(int screen, int a) {
 #endif
 }
 
-#pragma push
-#pragma optimization_level 1
 void SetGodOption(u8 which, int on) {
 #ifdef MODULE_SERVER
     if (which >= 2) {
         HANG();
     }
-    u8 old = lbl_804D6DFA;
-    int bit = 1 << which;
-    u8 v = old & ~bit;
     if (on != 0) {
-        v = old | bit;
+        lbl_804D6DFA |= 1 << which;
+    } else {
+        lbl_804D6DFA &= ~(1 << which);
     }
-    lbl_804D6DFA = v;
 #endif
 }
-#pragma pop

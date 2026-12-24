@@ -118,7 +118,7 @@ int MasterResultToNetError(int result);      // result code -> error code
 void fn_800073A4(Pending2007* p);
 void fn_8000777C(StatLog* log);
 void fn_80006350(void (*cb)(int));
-void fn_800060D8(int a, int b);
+void fn_800060D8(int index, int a, int b, int c, int d); // c, d stored as bytes
 MenuStack* MenuStackForPlayer(int player);
 void fn_80021BFC(int);
 void MS_SHOW_MESSAGE(const char* text, int a, const char* title, void* ctx, void (*cb)(MsConnect*));
@@ -577,7 +577,7 @@ void MsConnect::On2012(MsConnect* self, const Ms2012ReplyData* reply) {
     self->m2012Reply = *reply;
     if (reply->result == 0) {
         self->mJoinResult = 1;
-        fn_800060D8(2, reply->b);
+        fn_800060D8(2, reply->b, reply->c, reply->d, reply->e);
     }
     self->mState = 14;
 }

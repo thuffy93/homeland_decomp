@@ -1,7 +1,6 @@
 // The password entry (client): a message first (shown again for each
 // retry), then the software keyboard, the text shown masked; calls back
 // with the text, or on cancel. Placeholder names.
-// NONMATCHING: draft.
 #ifdef MODULE_SERVER
 #include "server/unk_089100.h"
 #endif
@@ -20,7 +19,7 @@ const char* fn_8001C28C();       // the text entered so far
 void fn_800200D4(char* dst, int size, const char* src);
 void fn_3_42EC(int message, int a, int b, void* user, void (*onClose)()); // a message box (MS_SHOW_MESSAGE)
 extern int lbl_800E2EC0[];       // the messages, by retry (main.dol)
-extern int lbl_804D966C;         // the retries
+extern const int lbl_804D966C;   // the retries
 extern const char* lbl_804D9668; // the prompt
 extern s16 lbl_804D58A8;         // text entry window position (main.dol)
 extern s16 lbl_804D58AA;
@@ -112,9 +111,8 @@ extern "C" void fn_3_89258(PasswordInput* in) {
 }
 
 extern "C" void fn_3_892B4() {
-    int max = lbl_804D966C;
     sCurrent->mTries++;
-    if (sCurrent->mTries < max) {
+    if (sCurrent->mTries < lbl_804D966C) {
         sCurrent->mState = 1;
     } else {
         sCurrent->mTries = 0;
