@@ -307,7 +307,8 @@ extern "C" void DrawFilledRect(s16 x, s16 y, s16 z, u16 w, u16 h, const GXColor*
 // NONMATCHING (98.7%): register numbers only; the original gives y r26, z r25,
 // x + w r24 and x r23, ours starts with x. Vertex and quad helpers with s16 or
 // int parameters, named x + w and y + h, and named int copies in every order
-// score the same or lower.
+// score the same or lower. s32 (long) parameters in VertexCI give 98.9 but
+// permute more registers; single pragmas and commuted sums do not help.
 extern "C" void DrawFilledRectFadeBorder(s16 x, s16 y, s16 z, u16 w, u16 h, u16 border,
                             const GXColor* color) {
     u32 c = (color->r << 24) | ((color->g << 16) & 0xFF0000) | ((color->b << 8) & 0xFF00) |

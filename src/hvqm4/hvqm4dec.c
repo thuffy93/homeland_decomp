@@ -323,6 +323,10 @@ static inline int getDeltaDC(VideoState* ws, BitBufferWithTree* dcval, BitBuffer
   }
 }
 
+// NONMATCHING (99.8%): the original loads nblocks_hb into r0 (ours r4), and
+// nblocks_h before nblocks_v (ours the other way). Every order of the setup
+// statements and declarations, the types of the locals, a plane pointer, and
+// optimization levels 2 and 4 score the same or lower.
 #pragma push
 #pragma optimization_level 3
 #pragma opt_dead_assignments off
@@ -1973,6 +1977,10 @@ static s32 GetMCAot1(VideoState* ws, s32 sum[16], u8* nestTop, int nestWidth, in
   return (sum[0] + sum[1] + sum[2] + sum[3] + sum[4] + sum[5] + sum[6] + sum[7] + sum[8] + sum[9] + sum[10] + sum[11] + sum[12] + sum[13] + sum[14] + sum[15]) >> 4;
 }
 
+// NONMATCHING (97.3%): the callee-saved registers are permuted. Stepping
+// pointers to the two plane descriptions with every local declared at the top
+// reaches 98.4% after a search over the declaration order; per-plane inlines,
+// indexed arrays, a counted-down loop and pragmas score the same or lower.
 static void MCBlockDecMCNest(VideoState* ws, MCHandler* mch, int tx, int ty)
 {
   int c, i;
@@ -2248,6 +2256,10 @@ u32 HVQM4BuffSize(SeqObj* obj)
   return sizeof(VideoState) + (y_blocks + unblocks_v * 2) * sizeof(u16);
 }
 
+// NONMATCHING (98.4%): the inlined setHVQPlaneDesc's `samp == 2` shifts are
+// srwi in the original; ours keep a u8 mask (rlwinm). An (s8) result gives the
+// srwi but moves other registers; int parameters, ?1:0, a helper for the test,
+// other field types and pragmas do not help.
 void HVQM4SetBuffer(SeqObj* obj, void* buf)
 {
   VideoState* ws;

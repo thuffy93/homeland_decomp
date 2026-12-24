@@ -1483,7 +1483,8 @@ void fn_80037E6C() {
 #pragma push
 #pragma opt_common_subs off
 // NONMATCHING (97.3%): scratch registers r0 and r6 only. An entry pointer or
-// reference scores 69%; n++ in place and indexing by the global are the same.
+// reference scores 69%; n++ in place, an int n, a named next count and indexing
+// by the global are the same.
 int fn_8003870C(TFHSubstNodeTransform* transform, TFHSubstNodeObjectPolygon* polygon) {
     if (lbl_804D81FC >= 7100) {
         return -1;
@@ -2131,7 +2132,8 @@ loop_3:
 // Turns the fog on (with the camera's near and far) or off.
 // NONMATCHING (98.6%): the original keeps the fog type in r4, the camera in r5
 // and loads mFar before mNear. A lens local, near/far locals, the type read
-// first and early returns score lower or the same.
+// first, early returns, an inline for the call and single pragmas score lower
+// or the same.
 void SetRenderFog(s8 on) {
     if (lbl_804D8238 != 0 && on != lbl_804D8248) {
         lbl_804D8248 = on;

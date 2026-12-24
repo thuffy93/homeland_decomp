@@ -496,7 +496,8 @@ extern "C" int PrintfFontText(s16 x, int y, s16 z, const char* format, ...) {
 // NONMATCHING (99.5%): the original keeps the sign-extended x in r0 and the
 // glyph size in r6; ours swaps the scratch registers at the start. The
 // operand order of right, a named pad (s16 or int), an inline for it, and
-// the order of the declarations score the same or lower.
+// the order of the declarations score the same or lower. Every other mix of
+// s16 and int parameters here and in PutFontText scores lower.
 extern "C" int DrawFullWidthNumber(s16 x, int y, int value) {
     bool negative = value < 0;
     int right = (s16)(-lbl_804D7CDC / 16 + 5) + x;
@@ -630,7 +631,9 @@ extern "C" void DrawGameFontChar(int x, int y, int z, int xChar, int yChar) {
 // code from the raw one; ours loads *text between the copy's last stores. A
 // u32 c gives 96.0 (the order is right) but folds the two registers into one.
 // Not fixed by: a named raw char beside c, every |/+ and operand order of the
-// code, const or pointer forms of the table, or the declaration order.
+// code, const or pointer forms of the table, the declaration order, reading
+// through a u8 pointer, other helpers for the lead byte, or single pragmas.
+// NextRomFontGlyph's table copy has no tail words, so it does not show this.
 extern "C" const char* NextGameFontGlyph(const char* text, void** image, s32* x, s32* y, s32* width) {
     GlyphRange ranges[9] = {
         {0x8140, 0x817E, 0x000}, {0x8180, 0x81AC, 0x03F}, {0x824F, 0x8258, 0x06C},
