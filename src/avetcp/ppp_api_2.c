@@ -428,9 +428,7 @@ s32 AT_PPP_Stat(u8 *arg0) {
 
 
 /* Starts a connection with the settings in arg0, copied into the control
- * block; -1 if PPP is not configured or already running.
- * NONMATCHING (99.7%): the constants 1 and 0 for the status flags sit in
- * r4/r3, where the original has r3/r4. */
+ * block; -1 if PPP is not configured or already running. */
 s16 AT_PPP_Start(u8 *arg0) {
     u8 *g;
     s16 r;
@@ -587,7 +585,9 @@ static inline void PppReport(PppCb *cfg) {
  * NONMATCHING (99.7%): the first lines. The original puts pppcb's address
  * straight in r31, between loading the 2 and the 0 for the two flags; here
  * it's formed in r3 and copied. Tried: every order of the three statements,
- * cfg set at its declaration, pppcb as a struct or used directly. */
+ * cfg set at its declaration, pppcb as a struct or used directly. Defining
+ * pppcb in this file (as if it were one with ppp_api.c) changes nothing
+ * here, and breaks AT_PPP_Stat, which loads PP_ppp_str's own address. */
 s32 ppp_open_sub(void) {
     struct {
         s32 m00;
