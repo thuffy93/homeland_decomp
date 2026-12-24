@@ -812,14 +812,14 @@ main.dol's game code: the engine the RELs run on.
 | `TFHSubstNodeConstraintPoint.cpp` | 34 | TFHSubstNodeConstraintPoint, the instance of a point constraint: it moves the constrained matrix to the target's position. |
 | `TFHSubstNodeConstraintScale.cpp` | 47 | TFHSubstNodeConstraintScale, the instance of a scale constraint: it scales the constrained matrix by the lengths of the target matrix's axes. |
 | `TFHSubstNodeMaterial.cpp` | 300 | the non-virtual part of TFHSubstNodeMaterial, the base of the material substances: the constructor, the draw pass, and the GX setup shared by the standard and... |
-| `TFHSubstNodeMaterialEx.cpp` | 353 | TFHSubstNodeMaterialEx, the substance of an extended material: lighting channels, textures and TEV stages set up directly from the node's GX records, with animatable... |
-| `TFHSubstNodeMaterialStandard.cpp` | 519 | TFHSubstNodeMaterialStandard, the substance of a standard material: texture slots blended in TEV stages over the lit material color, then an environment map and a... |
+| `TFHSubstNodeMaterialEx.cpp` | 351 | TFHSubstNodeMaterialEx, the substance of an extended material: lighting channels, textures and TEV stages set up directly from the node's GX records, with animatable... |
+| `TFHSubstNodeMaterialStandard.cpp` | 517 | TFHSubstNodeMaterialStandard, the substance of a standard material: texture slots blended in TEV stages over the lit material color, then an environment map and a... |
 | `TFHSubstNodeObjectCamera.cpp` | 125 | TFHSubstNodeObjectCamera, the substance of a camera node: builds the renderer's projection and view matrices. |
 | `TFHSubstNodeObjectLightAmbient.cpp` | 23 | TFHSubstNodeObjectLightAmbient, the substance of an ambient light. |
 | `TFHSubstNodeObjectLightPoint.cpp` | 83 | TFHSubstNodeObjectLightPoint, the substance of a point (or spot) light. |
 | `TFHSubstNodeObjectPolygon.cpp` | 332 | TFHSubstNodeObjectPolygon, the substance of a polygon mesh: binds its materials and joints, morphs its vertex arrays, builds the skinning matrices and draws its... |
 | `TFHSubstNodeTexture.cpp` | 45 | TFHSubstNodeTexture, the substance of a texture node: the GX texture (and palette) objects of the selected image. |
-| `TFHSubstNodeTransform.cpp` | 415 | TFHSubstNodeTransform, the substance of a transform node: binds its children, constraints and object, and builds its matrix from the animated pose, the constraints... |
+| `TFHSubstNodeTransform.cpp` | 408 | TFHSubstNodeTransform, the substance of a transform node: binds its children, constraints and object, and builds its matrix from the animated pose, the constraints... |
 | `TFHSubstNodeTransformJoint.cpp` | 46 | TFHSubstNodeTransformJoint, a transform substance with a joint orientation and a skinning matrix. |
 | `TFHSubstPrimitive.cpp` | 57 | TFHSubstPrimitive, the instance of one primitive (display list) of a polygon mesh. |
 | `angle.cpp` | 122 | Angle helpers (radians). main.dol 0x800082B4-0x80008738. |
@@ -955,7 +955,7 @@ client.rel only (online play against a host).
 |---|---|---|
 | `CModeGameInit.cpp` | 231 |  |
 | `CModeStateInputServerIP.cpp` | 162 | CModeStateInputServerIP (client): the server's IP address typed in (unk_0896BC.cpp's entry); a changed address is stored (and in the link settings), the game ID... |
-| `CModeStateSelectWorld.cpp` | 419 | CModeStateSelectWorld (client): choosing a world. |
+| `CModeStateSelectWorld.cpp` | 426 | CModeStateSelectWorld (client): choosing a world. |
 | `CModeStateWorldIn.cpp` | 470 | CModeStateWorldIn (client): entering the chosen world. |
 | `CNetStartupTask.cpp` | 431 | 26 of 28 functions match (including the compiler-generated destructors of the three global objects); see the NONMATCHING notes below. |
 | `CSocketMS.cpp` | 463 | Client connection to the master server (njzbnpup.chunsoft.co.jp:12417). |
@@ -1035,7 +1035,7 @@ server.rel only (the built-in host and the god view).
 | `SSocketMS_2.cpp` | 982 | A host's connection to the master server (server.rel). |
 | `SSocketMS_3.cpp` | 80 | WorldPublisher (placeholder name): registers the host's world with the master server. |
 | `StateClientCreateAccount.cpp` | 199 | A client making a new account (server only): the server checks the client's version, the world's password and the host, makes the account's player and puts it in the... |
-| `TState_GodSystem.cpp` | 654 | The god system's screen machine (server TState_GodSystem; gActingList, a GodStateHandler): the world, dungeon and detail screens it switches between, the countdown to... |
+| `TState_GodSystem.cpp` | 656 | The god system's screen machine (server TState_GodSystem; gActingList, a GodStateHandler): the world, dungeon and detail screens it switches between, the countdown to... |
 | `mpsGameMessage.cpp` | 28 | mpsGameMessage (server.rel, the network library; its RTTI name): a message with the player it is from in its header. |
 | `mpsGameObject.cpp` | 26 | mpsGameObject (server.rel, the network library): the base of the game's message sink; its data callbacks run the connection that called back. |
 | `mpsPSCipherManager.cpp` | 262 | mpsPSCipherManager (server.rel, the network library): the players' ciphers (a shared send key, a receive key per player), and the library heap. |

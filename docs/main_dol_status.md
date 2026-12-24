@@ -28,7 +28,7 @@ These differ only in register allocation or scheduling unless noted.
 | `comp_decompress.cpp` | COMP decompressor | one `li`/`lwz` pair scheduled differently |
 | `Font.cpp` | Font.cpp | 19/22; PutFontText (99.7%), DrawFullWidthNumber (99.5%), NextGameFontGlyph (94.8%) |
 | `catmull_rom.cpp` | spline point | fn_800091C0 (86%): float register and scheduling differences (sound_3d.cpp matched in batch 60: `dx -= c` in place keeps the offset's FPR) |
-| `TFHSubstNodeMaterialStandard.cpp`, `TFHSubstNodeMaterialEx.cpp`, `TFHSubstNodeObjectPolygon.cpp`, `TFHSubstNodeTransform.cpp` | TFH material, transform and polygon substances | the Vfunc18 link-binding loops; MaterialEx also has SetupTev (97.5%, register order) |
+| `TFHSubstNodeMaterialEx.cpp` | TFH extended material | SetupTev (97.5%, register order) |
 
 ## Lessons
 
