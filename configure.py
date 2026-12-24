@@ -1044,7 +1044,7 @@ config.libs += [
             Object(NonMatching, "hvqm4/hvqm4dec.c"),
             Object(Matching, "hvqm4/HVQM4Adpcm.c"),
             Object(Matching, "hvqm4/HVQM4Pcm16.c"),
-            Object(NonMatching, "hvqm4/HVQM4Adp8x.c"),
+            Object(Matching, "hvqm4/HVQM4Adp8x.c"),
             Object(Matching, "hvqm4/HVQM4DecSnd.c"),
             Object(Matching, "hvqm4/HVQM4PlayerEx.c", extra_cflags=cflags_hvqm4player),
             Object(Matching, "hvqm4/HVQM4Bufa.c", extra_cflags=cflags_hvqm4player),

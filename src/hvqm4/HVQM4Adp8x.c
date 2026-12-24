@@ -3,9 +3,6 @@
  * Based on ShulkMaster/mk-da (CC0-1.0), commit 3d6f17751309eb5e7cb5b6162c21360cbb5a35bf,
  * src/hvqm4/, which in turn builds on the projectPiki/pikmin decomp (CC0-1.0) via
  * SomeJakeGuy/lm-decomp libs/hvqm4. See docs/code_scope.md.
- * NONMATCHING: HVQM4DecodeAdp8xCh2 (98.7%): table and sample1 swap r6/r9.
- * Batch 59 tried: all 240 orders of the locals (and play_track's place);
- * decomp-permuter on a standalone copy (10 min) found nothing better.
  */
 #include "hvqm4snd.h"
 
@@ -123,11 +120,10 @@ static int* _dect[3] = {
 void HVQM4DecodeAdp8xCh2(HVQM4AdpcmState* state, const u8* code, s16* out,
                        u32 flags, u32 samples, int track) {
   static int play_track;
-  int* table;
   u32 bytes;
   int initial;
-  int sample1;
-  int sample2;
+  int* table;
+  const u8* cursor;
   if (code == NULL) {
     return;
   }
@@ -143,34 +139,36 @@ void HVQM4DecodeAdp8xCh2(HVQM4AdpcmState* state, const u8* code, s16* out,
     bytes += 4;
   }
   bytes *= play_track;
-  code += bytes;
+  cursor = code + bytes;
   if (initial) {
-    state[0].sample = (s16)((code[0] << 8) | code[1]);
-    state[1].sample = (s16)((code[2] << 8) | code[3]);
-    code += 4;
+    state[0].sample = (s16)((cursor[0] << 8) | cursor[1]);
+    state[1].sample = (s16)((cursor[2] << 8) | cursor[3]);
+    cursor += 4;
   }
-  sample1 = state[0].sample;
-  sample2 = state[1].sample;
-  for (; samples != 0; samples--) {
-    sample1 += table[code[0]];
-    if (sample1 < -32768) {
-      sample1 = -32768;
+  {
+    int sample1 = state[0].sample;
+    int sample2 = state[1].sample;
+    for (; samples != 0; samples--) {
+      sample1 += table[cursor[0]];
+      if (sample1 < -32768) {
+        sample1 = -32768;
+      }
+      if (sample1 > 32767) {
+        sample1 = 32767;
+      }
+      out[1] = sample1;
+      sample2 += table[cursor[1]];
+      if (sample2 < -32768) {
+        sample2 = -32768;
+      }
+      if (sample2 > 32767) {
+        sample2 = 32767;
+      }
+      out[0] = sample2;
+      cursor += 2;
+      out += 2;
     }
-    if (sample1 > 32767) {
-      sample1 = 32767;
-    }
-    out[1] = sample1;
-    sample2 += table[code[1]];
-    if (sample2 < -32768) {
-      sample2 = -32768;
-    }
-    if (sample2 > 32767) {
-      sample2 = 32767;
-    }
-    out[0] = sample2;
-    code += 2;
-    out += 2;
+    state[0].sample = sample1;
+    state[1].sample = sample2;
   }
-  state[0].sample = sample1;
-  state[1].sample = sample2;
 }
