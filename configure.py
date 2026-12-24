@@ -1233,7 +1233,7 @@ config.libs += [
             Object(Matching, "game/TFHSubstNodeConstraintScale.cpp"),
             Object(Matching, "game/TFHSubstNodeMaterial.cpp"),
             Object(Matching, "game/TFHSubstNodeMaterialStandard.cpp"),
-            Object(NonMatching, "game/TFHSubstNodeMaterialEx.cpp"),
+            Object(Matching, "game/TFHSubstNodeMaterialEx.cpp"),
             Object(Matching, "game/TFHSubstNodeObjectCamera.cpp"),
             Object(Matching, "game/TFHSubstNodeObjectLightAmbient.cpp"),
             Object(Matching, "game/TFHSubstNodeObjectLightPoint.cpp"),

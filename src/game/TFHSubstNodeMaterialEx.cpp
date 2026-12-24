@@ -252,19 +252,19 @@ static inline u32 TexCoordOf(const TFHMatExB* stage) {
 }
 
 enum GXTexGenSrc { GX_TG_COLOR0 = 19, GX_TG_COLOR1 = 20 };
-// NONMATCHING (97.5%): register order. Optimizer pragmas, dropping matColors,
-// const and pointer forms of the node's tables, a node local, and a search over
-// the declaration order gain nothing.
 void TFHSubstNodeMaterialEx::SetupTev(TFHTevState* state) {
-    u8 lights = mOwner->mLightMask;
+    const TFHModelSubstance* owner = mOwner;
+    u8 lights = owner->mLightMask;
     GXSetNumChans(GetNode()->mCountA);
     for (u32 i = 0; i < GetNode()->mCountA; i++) {
-        Color* matColors = mMatColors;
         TFHMatExA* chan = &GetNode()->mA[i];
+        const Color& mat = mMatColors[i];
         switch (chan->mLighting) {
-        case 0:
-            GXSetChanCtrl(sChannels[i], 1, chan->mAmbSrc, chan->mMatSrc, LoadMaskLights(lights), 2, 1);
+        case 0: {
+            u32 mask = LoadMaskLights(lights);
+            GXSetChanCtrl(sChannels[i], 1, chan->mAmbSrc, chan->mMatSrc, mask, 2, 1);
             break;
+        }
         case 1: {
             if (!(lbl_804D8200 < lbl_804D81FC)) {
                 while (true) {}
@@ -274,8 +274,8 @@ void TFHSubstNodeMaterialEx::SetupTev(TFHTevState* state) {
             pos.x = m[0][3];
             pos.y = m[1][3];
             pos.z = m[2][3];
-            GXSetChanCtrl(sChannels[i], 1, chan->mAmbSrc, chan->mMatSrc, LoadMaskSpecularLights(lights, &pos, chan->mRange), 0,
-                          0);
+            u32 mask = LoadMaskSpecularLights(lights, &pos, chan->mRange);
+            GXSetChanCtrl(sChannels[i], 1, chan->mAmbSrc, chan->mMatSrc, mask, 0, 0);
             break;
         }
         case 2: {
@@ -292,7 +292,7 @@ void TFHSubstNodeMaterialEx::SetupTev(TFHTevState* state) {
             GXSetChanCtrl(sChannels[i], 0, 0, chan->mMatSrc, 0, 2, 2);
             break;
         }
-        GXSetChanMatColor(sChannels[i], matColors[i]);
+        GXSetChanMatColor(sChannels[i], mat);
         Color* amb;
         if (m18 < chan->mAmbCount) {
             amb = &chan->mAmbColors[m18];
