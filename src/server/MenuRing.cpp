@@ -327,7 +327,7 @@ void GodState::CloseMenus() {
         sCountdownTitle->mFlags |= sFrameClose[0];
         sCountdownTitle = 0;
     }
-    CloseAllMenus((MenuStack*)gActingList.m1BC);
+    CloseAllMenus((MenuStack*)gActingList.mHandler.m1BC);
 }
 
 // GodState::ShowMessage; the other units call it by this name.
@@ -366,7 +366,7 @@ Pt RingCenter(GodState* s) {
         f32 mX0, mY0, mX1, mY1;
     };
     ScreenPos c;
-    gActingList.GetScreenCursor(&c);
+    gActingList.mHandler.GetScreenCursor(&c);
     static Bounds sBounds(174.0f, 86.0f, 466.0f, 394.0f);
     if (c.x < sBounds.mX0) {
         c.x = sBounds.mX0;
@@ -429,8 +429,8 @@ public:
     GodCommandMenu(const Pt& center, void* user, MenuStack* stack)
         : MenuRing(center, user, stack, &sCommandLayout, 4, 1, Pt(0, 0), sEmpty) {}
     virtual ~GodCommandMenu() {
-        if (gActingList.mState != 0) {
-            ((GodState*)gActingList.mState)->OnCommandMenuClosed();
+        if (gActingList.mHandler.mState != 0) {
+            ((GodState*)gActingList.mHandler.mState)->OnCommandMenuClosed();
         }
     }
 };
@@ -438,7 +438,7 @@ public:
 
 void GodState::OpenCommandMenu() {
     fn_80029A78(0x14, 0x64, 0x40, 0, 0, 0);
-    new GodCommandMenu(RingCenter(this), this, (MenuStack*)gActingList.m1BC);
+    new GodCommandMenu(RingCenter(this), this, (MenuStack*)gActingList.mHandler.m1BC);
 }
 
 void GodState::OnCommandMenuClosed() {}
@@ -489,7 +489,7 @@ void GodState::OpenCountdownMenu() {
     MenuPoint p;
     *(u32*)&p = *(u32*)&sCountdownPos;
     p.y += 0x24;
-    new MenuFix(p, this, (MenuStack*)gActingList.m1BC, (const MenuFix::Desc*)&sCountdownDesc);
+    new MenuFix(p, this, (MenuStack*)gActingList.mHandler.m1BC, (const MenuFix::Desc*)&sCountdownDesc);
     fn_80029A78(0x14, 0x64, 0x40, 0, 0, 0);
 }
 

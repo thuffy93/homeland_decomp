@@ -102,7 +102,7 @@ void SEventLink::SendPage() {
     mText.GetPage(&text, &len);
     mText.NextPage();
 #ifdef MODULE_SERVER
-    gActingList.CreatureCall3((int)text, (s16)len, (s8)m7D, mOwner->Base()->GetId());
+    gActingList.mHandler.CreatureCall3((int)text, (s16)len, (s8)m7D, mOwner->Base()->GetId());
 #endif
     if (mPlayer) {
         HostSendEscaped(mPlayer);
@@ -158,7 +158,7 @@ void SEventLink::Close() {
         EndHostMsg();
     }
 #ifdef MODULE_SERVER
-    gActingList.CreatureCall6(mOwner->Base()->mId);
+    gActingList.mHandler.CreatureCall6(mOwner->Base()->mId);
 #endif
     mText.Clear();
     if (mScript) {
@@ -177,7 +177,7 @@ void SEventLink::Reset() {
         EndHostMsg();
     }
 #ifdef MODULE_SERVER
-    gActingList.CreatureCall7(mOwner->Base()->mId);
+    gActingList.mHandler.CreatureCall7(mOwner->Base()->mId);
 #endif
 }
 

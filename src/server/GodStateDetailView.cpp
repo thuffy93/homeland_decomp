@@ -121,7 +121,7 @@ void GodStateDetailView::Update(GodSystem* owner) {
 // The zone's map file is in.
 static void OnMapLoaded(int a, int b, void* data) {
     SetTexture2DPalette(0x45, data);
-    ((GodStateDetailView*)gActingList.mState)->Start();
+    ((GodStateDetailView*)gActingList.mHandler.mState)->Start();
 }
 
 // Keeps the scroll inside the map with the cursor centered.
@@ -149,7 +149,7 @@ static inline void ScrollToCursor(GodView* v, ScreenPos* sc) {
 void GodStateDetailView::Start() {
     mPhase = 2;
     GodPanelsInit();
-    GodState::Enter((GodSystem*)&gActingList);
+    GodState::Enter(&gActingList);
     GodShowMap(mZone);
     fn_80031268();
     fn_80030E50(0, 1, 5);
@@ -355,7 +355,7 @@ void GodStateDetailView::Cancel() {
 }
 
 void OnCancelDone(int a, int b, void* data) {
-    GodStateHandler* sys = &gActingList;
+    GodStateHandler* sys = &gActingList.mHandler;
     GodStateDetailView* self = (GodStateDetailView*)sys->mState;
     GodZone* zone = fn_4_57FA4(self->mZone);
     if (zone != 0 && GodMapKind(self->mZone) == 2) {

@@ -53,10 +53,10 @@ MenuGodTargetSelect::MenuGodTargetSelect(MenuStack* stack, const char* text) : M
     mFrame = frame;
     Show();
     HideStackMenus(mStack);
-    if (((GodState*)gActingList.mState)->GetId() != 3) {
+    if (((GodState*)gActingList.mHandler.mState)->GetId() != 3) {
         HANG();
     }
-    GodStateDetailView* view = (GodStateDetailView*)gActingList.mState;
+    GodStateDetailView* view = (GodStateDetailView*)gActingList.mHandler.mState;
     view->mFollowing = 1;
     view->ShowHint(text);
     sShowBalloons = 0;
@@ -65,10 +65,10 @@ MenuGodTargetSelect::MenuGodTargetSelect(MenuStack* stack, const char* text) : M
 MenuGodTargetSelect::~MenuGodTargetSelect() {
     sShowBalloons = 1;
     ShowStackMenus(mStack);
-    GodStateHandler* h = &gActingList;
+    GodStateHandler* h = &gActingList.mHandler;
     if (h != 0 && h->mState != 0 && ((GodState*)h->mState)->GetId() == 3) {
-        ((GodStateDetailView*)gActingList.mState)->mFollowing = 0;
-        ((GodState*)gActingList.mState)->HideHint();
+        ((GodStateDetailView*)gActingList.mHandler.mState)->mFollowing = 0;
+        ((GodState*)gActingList.mHandler.mState)->HideHint();
     }
 }
 
@@ -77,15 +77,15 @@ MenuGodTargetSelectStrategy::MenuGodTargetSelectStrategy(MenuGodTargetSelect* me
 }
 
 int MenuGodTargetSelectStrategy::Input(int sel, PlayerPad* pad) {
-    if (((GodState*)gActingList.mState)->GetId() != 3) {
+    if (((GodState*)gActingList.mHandler.mState)->GetId() != 3) {
         return 0;
     }
-    ((GodStateDetailView*)gActingList.mState)->Scroll((GodSystem*)&gActingList, pad);
+    ((GodStateDetailView*)gActingList.mHandler.mState)->Scroll(&gActingList, pad);
     if (PadCancelHeld(pad)) {
         fn_80029D18(3);
         MenuRing* ring = (MenuRing*)MenuAtOffset(mMenu->mStack, mMenu, -2);
-        if (ring != 0 && gActingList.mState != 0) {
-            ring->SetCenter(RingCenter((GodState*)gActingList.mState));
+        if (ring != 0 && gActingList.mHandler.mState != 0) {
+            ring->SetCenter(RingCenter((GodState*)gActingList.mHandler.mState));
         }
         CancelMiracle(mMenu);
         return 1;

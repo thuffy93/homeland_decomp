@@ -214,7 +214,7 @@ void fn_4_64E48(int time) {
             sTime = time;
             lbl_4_bss_53FAC = 3;
             sSocket->SetDisconnectCallback(0, (void*)fn_4_6519C);
-            gActingList.Forward2();
+            gActingList.mHandler.Forward2();
             sSocket->Request200F(0, 0, sTime, (s8)fn_4_14688(), (s8)fn_4_145F4());
         } else {
             fn_4_64D3C();
@@ -272,7 +272,7 @@ void fn_4_64F6C() {
     }
     sSocket->Request200F(0, (MsResultCallback)fn_4_651E0, 0, (s8)fn_4_14688(), (s8)fn_4_145F4());
     fn_4_659A0();
-    gActingList.Forward3();
+    gActingList.mHandler.Forward3();
     lbl_4_bss_53FAC = 4;
 }
 
@@ -390,7 +390,7 @@ void fn_4_65690() {
         if (sRepeat) {
             sTime = 18000;
         }
-        gActingList.Forward6();
+        gActingList.mHandler.Forward6();
         HostAddressAll();
         s8 repeat;
         int time = sTime;
@@ -423,7 +423,7 @@ void fn_4_65758() {
         lbl_4_bss_53FAC = 11;
     }
     if (lbl_4_bss_53FAC == 11) {
-        gActingList.Forward7();
+        gActingList.mHandler.Forward7();
     }
 }
 

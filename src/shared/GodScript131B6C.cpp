@@ -28,7 +28,7 @@ extern u8 lbl_804D6DFA;
 
 u8 IsActing(int id) {
 #ifdef MODULE_SERVER
-    return gActingList.HasFlag(id);
+    return gActingList.mHandler.HasFlag(id);
 #else
     return 0;
 #endif
@@ -36,7 +36,7 @@ u8 IsActing(int id) {
 
 void SetActing(int id) {
 #ifdef MODULE_SERVER
-    gActingList.ClearFlag(id);
+    gActingList.mHandler.ClearFlag(id);
 #endif
 }
 
@@ -47,7 +47,7 @@ void ClearGodFlag(int id) {
         HANG();
     }
     sMarked[(u32)i >> 3] &= ~(1 << (i & 7));
-    if (((GodState*)gActingList.mState)->GetId() == 1) {
+    if (((GodState*)gActingList.mHandler.mState)->GetId() == 1) {
         GodAreaTile* tile = FindMapTile(id);
         if (tile != 0) {
             RemoveLines(tile);
@@ -65,7 +65,7 @@ void SetGodFlag(int id) {
     }
     sMarked[(u32)i >> 3] |= 1 << (i & 7);
     GodAreaTile* tile;
-    if (((GodState*)gActingList.mState)->GetId() == 1 && (tile = ShowMapTile(id)) != 0) {
+    if (((GodState*)gActingList.mHandler.mState)->GetId() == 1 && (tile = ShowMapTile(id)) != 0) {
         AddLines(tile);
     }
 #endif
@@ -73,7 +73,7 @@ void SetGodFlag(int id) {
 
 int ActingQuery(int a) {
 #ifdef MODULE_SERVER
-    return gActingList.AddPoints(a);
+    return gActingList.mHandler.AddPoints(a);
 #else
     return 0;
 #endif

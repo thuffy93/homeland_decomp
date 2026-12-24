@@ -381,7 +381,7 @@ static void OnLinkDone(void* ctx, bool ok) {
     if (ok) {
         fn_4_EB2E8(gClientsActive);
         lbl_4_bss_54520 = 0;
-        gActingList.ResetShutdown();
+        gActingList.mHandler.ResetShutdown();
         lbl_4_bss_54548.OnError(0);
         sNetStartupTask.Abort();
     }

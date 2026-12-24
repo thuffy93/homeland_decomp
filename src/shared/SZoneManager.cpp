@@ -238,7 +238,7 @@ u8 FreeOldestZone(int* map) {
     SZone* zone;
     *map = -1;
 #ifdef MODULE_SERVER
-    SZone* shown = (SZone*)gActingList.CurrentZone();
+    SZone* shown = (SZone*)gActingList.mHandler.CurrentZone();
 #endif
     int now = GetModeFrameCount();
     SZone* oldest = NULL;

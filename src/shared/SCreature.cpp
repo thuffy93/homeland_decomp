@@ -3889,7 +3889,7 @@ void SCreature::Run1(s8* p) {
         mZone->Touch();
         SendRun1(Base()->GetId(), strlen(text) + 1, text);
 #ifdef MODULE_SERVER
-        gActingList.CreatureCall0((int)text, (s16)strlen(text), Base()->GetId());
+        gActingList.mHandler.CreatureCall0((int)text, (s16)strlen(text), Base()->GetId());
 #endif
     }
 }
@@ -3920,8 +3920,8 @@ void SCreature::SayB0F10(s8* p) {
         mZone->Touch();
         SendSay(Base()->GetId(), strlen(text) + 1, text);
 #ifdef MODULE_SERVER
-        gActingList.CreatureCall2(mId);
-        gActingList.CreatureCall0((int)text, (s16)strlen(text), Base()->GetId());
+        gActingList.mHandler.CreatureCall2(mId);
+        gActingList.mHandler.CreatureCall0((int)text, (s16)strlen(text), Base()->GetId());
 #endif
     }
 }

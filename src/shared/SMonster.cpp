@@ -1016,7 +1016,7 @@ void SMonster::ShareExp() {
     if (count) {
         int base = (f32)MonsterExp(Stats(unk2));
 #ifdef MODULE_SERVER
-        gActingList.AddPoints(base / 3 + 1);
+        gActingList.mHandler.AddPoints(base / 3 + 1);
 #endif
         if (base > 0) {
             f32 share = (f32)base / Sqrt((f32)count);

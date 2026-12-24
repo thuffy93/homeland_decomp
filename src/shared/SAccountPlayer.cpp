@@ -1338,7 +1338,7 @@ void SAccountPlayer::Arrive() {
     HostAddressParty(this);
     SendArrived(Base()->GetId(), 0);
 #ifdef MODULE_SERVER
-    gActingList.CreatureCall10(mId);
+    gActingList.mHandler.CreatureCall10(mId);
 #endif
     RunCallbacks();
     if (m165) {
@@ -1386,7 +1386,7 @@ void SAccountPlayer::InitAccount() {
     if (item) {
         BagAdd((SBag*)m4C8, item, 0);
     }
-    gActingList.Forward0(this);
+    gActingList.mHandler.Forward0(this);
 #endif
     if (lbl_804D6DA4 != 0) {
         SetMoney(30, 1);
@@ -1439,7 +1439,7 @@ void SAccountPlayer::LeaveWorld() {
     char buf[0x100];
     sprintf(buf, "%s\x82\xB3\x82\xF1\x82\xAA \x82\xB9\x82\xA9\x82\xA2\x82\xA9\x82\xE7 \x82\xBD\x82\xA2\x82\xB6\x82\xE5\x82\xA4\x82\xB5\x82\xDC\x82\xB5\x82\xBD\x81\x42", GetName()); // "%s left the world."
     HostSay(buf, 1, 0);
-    gActingList.Forward1(this);
+    gActingList.mHandler.Forward1(this);
 #endif
 }
 
@@ -2595,7 +2595,7 @@ static inline const char* Label263B0() { return lbl_4_rodata_263B0[0]; }
 // Message 0x130: the server shows a message on the god screen.
 void SAccountPlayer::Recv130(const void* msg) {
 #ifdef MODULE_SERVER
-    GodShowMessage(gActingList.mState, Label263B0());
+    GodShowMessage(gActingList.mHandler.mState, Label263B0());
 #endif
 }
 

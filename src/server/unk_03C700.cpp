@@ -124,7 +124,7 @@ void GameLeaverWaitGone(GameLeaver* l) {
         }
     }
     if (lbl_4_bss_53FAC == 0) {
-        gActingList.ClearAutoSave();
+        gActingList.mHandler.ClearAutoSave();
         l->mState = 2;
     } else {
         l->mIds.mCount = 0;

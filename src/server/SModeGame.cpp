@@ -68,7 +68,7 @@ struct NoticeReply {
 void SModeGame::Enter() {
     HostA05B0();
     lbl_804D79DD = 1;
-    gActingList.ToWorldView();
+    gActingList.mHandler.ToWorldView();
     mSocket = &lbl_4_bss_54548;
     mReporting = 1;
     mReportTimer = 1;
@@ -106,7 +106,7 @@ void SModeGame::Exit() {
     fn_4_EB2E8(gClientsActive);
     mSocket->OnError(0);
     HostA05E8();
-    gActingList.Shutdown();
+    gActingList.mHandler.Shutdown();
     DeleteUserFrames();
     lbl_804D79DD = 0;
 }
@@ -146,10 +146,10 @@ void SModeGame::SetStep(int step) {
     if (mStep != step) {
         switch (step) {
         case 1:
-            gActingList.Forward4();
+            gActingList.mHandler.Forward4();
             break;
         case 2:
-            gActingList.Forward5();
+            gActingList.mHandler.Forward5();
             break;
         }
         mStep = step;

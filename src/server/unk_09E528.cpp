@@ -203,12 +203,12 @@ static inline const GodMiracle* Miracle(int i) {
     return &lbl_4_rodata_2A0A8[i];
 }
 
-static inline bool CanPay(int i) { return gActingList.mPoints >= Miracle(i)->mCost; }
+static inline bool CanPay(int i) { return gActingList.mHandler.mPoints >= Miracle(i)->mCost; }
 u8 IsGodEnabled();
 
 // Whether what is picked suits a miracle.
 u8 CanTarget(int i) {
-    int points = gActingList.mPoints;
+    int points = gActingList.mHandler.mPoints;
     if (!IsGodEnabled()) {
         return 0;
     }
@@ -216,8 +216,8 @@ u8 CanTarget(int i) {
     if (points < m->mCost) {
         return 0;
     }
-    int screen = ((GodState*)gActingList.mState)->GetId();
-    SCreature* c = gActingList.CurrentPicked();
+    int screen = ((GodState*)gActingList.mHandler.mState)->GetId();
+    SCreature* c = gActingList.mHandler.CurrentPicked();
     switch (m->mTarget) {
     case 4:
         return 1;
@@ -247,7 +247,7 @@ u8 CanTarget(int i) {
 
 // Whether a miracle can be cast now.
 u8 CanCast(int i) {
-    int points = gActingList.mPoints;
+    int points = gActingList.mHandler.mPoints;
     if (!IsGodEnabled()) {
         return 0;
     }
@@ -255,11 +255,11 @@ u8 CanCast(int i) {
     if (points < m->mCost) {
         return 0;
     }
-    int screen = ((GodState*)gActingList.mState)->GetId();
+    int screen = ((GodState*)gActingList.mHandler.mState)->GetId();
     switch (i) {
     case 22:
     case 23:
-        if (gActingList.HasFlag(i - 0x16)) {
+        if (gActingList.mHandler.HasFlag(i - 0x16)) {
             return 0;
         }
         break;
@@ -274,7 +274,7 @@ u8 CanCast(int i) {
     case 20:
     case 21:
         if (screen == 3) {
-            SZone* zone = (SZone*)((GodStateDetailView*)gActingList.mState)->Zone();
+            SZone* zone = (SZone*)((GodStateDetailView*)gActingList.mHandler.mState)->Zone();
             if (zone != 0 && !zone->HasEvent()) {
                 return 0;
             }
@@ -325,7 +325,7 @@ void PayMiracle() {
     case 9:
         break;
     default:
-        gActingList.AddPoints(-Miracle(sMiracle)->mCost);
+        gActingList.mHandler.AddPoints(-Miracle(sMiracle)->mCost);
         break;
     }
 }
@@ -341,7 +341,7 @@ int StartMiracle(u32 i, MenuStack* stack) {
     case 3:
         break;
     case 2:
-        GodShowMessage((GodState*)gActingList.mState, lbl_4_rodata_26334);
+        GodShowMessage((GodState*)gActingList.mHandler.mState, lbl_4_rodata_26334);
         break;
     case 6:
         return 0;
@@ -409,7 +409,7 @@ int AskMiracle(u32 i, MenuStack* stack) {
 }
 
 void CancelMiracle(Menu* menu) {
-    ((GodState*)gActingList.mState)->m14 = 0;
+    ((GodState*)gActingList.mHandler.mState)->m14 = 0;
 }
 
 int CastMiracle();
@@ -419,7 +419,7 @@ int ConfirmMiracle(Menu* menu) {
     int r = CastMiracle();
     if (r == 1) {
         PayMiracle();
-        ((GodState*)gActingList.mState)->m14 = 0;
+        ((GodState*)gActingList.mHandler.mState)->m14 = 0;
         return 0;
     }
     const char* text;
@@ -471,7 +471,7 @@ int ConfirmMiracle(Menu* menu) {
         text = lbl_4_rodata_26368;
         break;
     }
-    GodShowMessage((GodState*)gActingList.mState, text);
+    GodShowMessage((GodState*)gActingList.mHandler.mState, text);
     fn_80029D18(0x11);
     return 0;
 }
@@ -585,7 +585,7 @@ int OnYesNo(void* user, int choice, MenuRingYesNo* menu) {
 
 // A blessing on the picked player.
 int CastBless() {
-    SCreature* c = gActingList.CurrentPicked();
+    SCreature* c = gActingList.mHandler.CurrentPicked();
     if (c == 0 || c->mZone == 0) {
         return 7;
     }
@@ -608,7 +608,7 @@ int CastBless() {
 
 // A monster of a kind at the cursor.
 int CastSummon(int kind) {
-    GodState* s = (GodState*)gActingList.mState;
+    GodState* s = (GodState*)gActingList.mHandler.mState;
     ScreenPos cur;
     s->GetCursor(&cur);
     Vec2 pos;
@@ -624,7 +624,7 @@ int CastSummon(int kind) {
     if (((GodZone*)zone)->m524 != 0) {
         return 0x12;
     }
-    if (gActingList.CurrentPicked() != 0) {
+    if (gActingList.mHandler.CurrentPicked() != 0) {
         return 9;
     }
     bool free;
@@ -658,7 +658,7 @@ int CastSummon(int kind) {
 // A monster of the zone's event near the cursor.
 int CastMonster() {
     int points;
-    GodState* s = (GodState*)gActingList.mState;
+    GodState* s = (GodState*)gActingList.mHandler.mState;
     SZone* zone = (SZone*)((GodStateDetailView*)s)->Zone();
     if (zone == 0) {
         return 9;
@@ -669,13 +669,13 @@ int CastMonster() {
     if (((GodZone*)zone)->m524 != 0) {
         return 0x12;
     }
-    if (gActingList.CurrentPicked() != 0) {
+    if (gActingList.mHandler.CurrentPicked() != 0) {
         return 9;
     }
     if (zone->IsFull()) {
         return 0xD;
     }
-    points = gActingList.mPoints;
+    points = gActingList.mHandler.mPoints;
     if (zone->EventAverage() > points) {
         return 0xE;
     }
@@ -692,7 +692,7 @@ int CastMonster() {
         Vec2 at = c->mPos;
         StartEffect(8, &at);
         fn_80029A78(0x21B, 0x64, 0x40, 0, 0, 0);
-        gActingList.AddPoints(zone->EventAverage() * -1);
+        gActingList.mHandler.AddPoints(zone->EventAverage() * -1);
         return 1;
     }
     return 9;
@@ -700,7 +700,7 @@ int CastMonster() {
 
 // A box at the cursor.
 int CastBox(s16 kind) {
-    GodState* s = (GodState*)gActingList.mState;
+    GodState* s = (GodState*)gActingList.mHandler.mState;
     ScreenPos cur;
     s->GetCursor(&cur);
     SZone* zone = (SZone*)((GodStateDetailView*)s)->Zone();
@@ -769,7 +769,7 @@ int CastLightning(int i) {
     int kind;
     LightningKind* k;
     int amount;
-    c = gActingList.CurrentPicked();
+    c = gActingList.mHandler.CurrentPicked();
     if (c == 0 || c->mZone == 0) {
         return 2;
     }
@@ -826,7 +826,7 @@ static inline int AliveId(SCreature* c) {
 // Healing the picked creature.
 static inline bool SameHp(const s16& a, const s16& b) { return a == b; }
 int CastHeal() {
-    SCreature* c = gActingList.CurrentPicked();
+    SCreature* c = gActingList.mHandler.CurrentPicked();
     if (c == 0 || c->mZone == 0) {
         return 2;
     }
@@ -867,7 +867,7 @@ int CastHeal() {
 
 // More strength for the picked creature for a while.
 int CastStrength() {
-    SCreature* c = gActingList.CurrentPicked();
+    SCreature* c = gActingList.mHandler.CurrentPicked();
     if (c == 0 || c->mZone == 0) {
         return 2;
     }
@@ -913,7 +913,7 @@ int CastStrength() {
 
 // Reviving the picked dead creature (the cost grows with its level).
 int CastRevive() {
-    SCreature* c = gActingList.CurrentPicked();
+    SCreature* c = gActingList.mHandler.CurrentPicked();
     if (c == 0 || c->mZone == 0) {
         return 2;
     }
@@ -930,7 +930,7 @@ int CastRevive() {
     f32 price = 16988.0f;
     price *= (f32)pow((f32)(level - 1) / 49.0f, 2.3f);
     s16 cost = price + 12.0f;
-    if (gActingList.mPoints < cost) {
+    if (gActingList.mHandler.mPoints < cost) {
         return 0xE;
     }
     Phenomenon* p = new PhenomenonRevivalAbsolute(VariantB(0xCE, c->unk2));
@@ -945,7 +945,7 @@ int CastRevive() {
     StartEffect(5, &at);
     fn_80029A78(0x1B, 0x64, 0x40, 0, 0, 0);
     delete p;
-    gActingList.AddPoints(-cost);
+    gActingList.mHandler.AddPoints(-cost);
     return 1;
 }
 
@@ -960,7 +960,7 @@ static inline u8 PadPort(const PlayerPad* pad) {
 }
 
 int CastWhisper() {
-    SCreature* c = gActingList.CurrentPicked();
+    SCreature* c = gActingList.mHandler.CurrentPicked();
     if (c == 0 || c->mZone == 0) {
         return 2;
     }
@@ -992,7 +992,7 @@ static void OnWhisperDone() {
                 sprintf(line, lbl_4_rodata_263A0, ((SCreature*)p)->GetName());
                 HostLogLine(line, 0, 0, 1);
                 HostLogLine(text, 0, 0, 1);
-                if (((GodState*)gActingList.mState)->GetId() == 3) {
+                if (((GodState*)gActingList.mHandler.mState)->GetId() == 3) {
                     Vec2 at = ((SCreature*)p)->mPos;
                     StartEffect(0xA, &at);
                 }
@@ -1049,7 +1049,7 @@ void ShowChase(u8 send, SPlayer* to) {
         HANG();
     }
     if (n == 0) {
-        GodShowMessage((GodState*)gActingList.mState, lbl_4_rodata_26348);
+        GodShowMessage((GodState*)gActingList.mHandler.mState, lbl_4_rodata_26348);
         return;
     }
     for (int i = 0; i < n; i++) {
@@ -1066,7 +1066,7 @@ void ShowChase(u8 send, SPlayer* to) {
         MenuPoint at;
         at.x = 0x50;
         at.y = 0x50;
-        new MenuGodTechChase(at, 0, (MenuStack*)gActingList.m1BC, entries, n, OnChase);
+        new MenuGodTechChase(at, 0, (MenuStack*)gActingList.mHandler.m1BC, entries, n, OnChase);
     } else {
         HostSendEscaped(to);
         mpsStream* s = (mpsStream*)gSManualMsgSender.Begin(0x23E);
@@ -1093,32 +1093,32 @@ int OnChase(void* user, MenuGodTechChase* menu) {
     }
     SCreature* c = FindCreature(menu->mStrategy.SelectedId());
     if (c == 0) {
-        GodShowMessage((GodState*)gActingList.mState, lbl_4_rodata_26318);
+        GodShowMessage((GodState*)gActingList.mHandler.mState, lbl_4_rodata_26318);
         return 1;
     }
     if (c->mFlags48 != 0) {
-        GodShowMessage((GodState*)gActingList.mState, lbl_4_rodata_2631C);
+        GodShowMessage((GodState*)gActingList.mHandler.mState, lbl_4_rodata_2631C);
         return 0;
     }
     GodZone* zone = (GodZone*)c->mZone;
     if (zone == 0) {
-        GodShowMessage((GodState*)gActingList.mState, lbl_4_rodata_2631C);
+        GodShowMessage((GodState*)gActingList.mHandler.mState, lbl_4_rodata_2631C);
         return 0;
     }
     if (zone->mState != 3) {
-        GodShowMessage((GodState*)gActingList.mState, lbl_4_rodata_2631C);
+        GodShowMessage((GodState*)gActingList.mHandler.mState, lbl_4_rodata_2631C);
         return 0;
     }
     if (GodMapValue(zone->mMap) == 0xFFFFFFFF) {
-        GodShowMessage((GodState*)gActingList.mState, lbl_4_rodata_26320);
+        GodShowMessage((GodState*)gActingList.mHandler.mState, lbl_4_rodata_26320);
         return 0;
     }
-    GodStateDetailView* s = new (&gActingList) GodStateDetailView;
+    GodStateDetailView* s = new (&gActingList.mHandler) GodStateDetailView;
     s->SetZone(zone->mMap);
-    if (((GodState*)gActingList.mState)->GetId() == 3) {
-        ((GodStateDetailView*)gActingList.mState)->mC4 = 1;
+    if (((GodState*)gActingList.mHandler.mState)->GetId() == 3) {
+        ((GodStateDetailView*)gActingList.mHandler.mState)->mC4 = 1;
     }
-    GodStateHandler* sys = &gActingList;
+    GodStateHandler* sys = &gActingList.mHandler;
     sys->Change(s);
     s16 x = c->mPos.x;
     s16 y = c->mPos.y - 0.3;
@@ -1135,10 +1135,10 @@ int UnlockOption(int i) {
     if (i >= 5) {
         HANG();
     }
-    if (gActingList.HasFlag(i)) {
+    if (gActingList.mHandler.HasFlag(i)) {
         return 2;
     }
-    gActingList.SetFlag(i);
+    gActingList.mHandler.SetFlag(i);
     HostLogLine(lbl_4_rodata_26374, 0, 0, 1);
     HostAddressAll();
     int size = strlen(lbl_4_rodata_26378) + 1;

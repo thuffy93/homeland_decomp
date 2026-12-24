@@ -3807,7 +3807,7 @@ extern "C" void Recv13D(SPlayer* p) {
         EndHostMsg();
     }
 #ifdef MODULE_SERVER
-    gActingList.CreatureCall4(p->mId);
+    gActingList.mHandler.CreatureCall4(p->mId);
 #endif
 }
 
@@ -3842,7 +3842,7 @@ extern "C" void Recv13E(SPlayer* p, const PsU16* msg) {
     u16 ids[2];
     ids[0] = msg->mValue;
     ids[1] = 0;
-    gActingList.CreatureCall1((int)ids, p->mId);
+    gActingList.mHandler.CreatureCall1((int)ids, p->mId);
 #endif
 }
 
@@ -3860,7 +3860,7 @@ extern "C" void Recv13F(SPlayer* p, const PsU16List* msg) {
     HostAddressParty(p);
     Send200(p->Base()->GetId(), msg->mCount, msg->mItems);
 #ifdef MODULE_SERVER
-    gActingList.CreatureCall1((int)msg->mItems, p->mId);
+    gActingList.mHandler.CreatureCall1((int)msg->mItems, p->mId);
 #endif
 }
 
@@ -3878,8 +3878,8 @@ extern "C" void Recv141(SPlayer* p, const PsU16List* msg) {
     HostAddressParty(p);
     Send201(p->Base()->GetId(), msg->mCount, msg->mItems);
 #ifdef MODULE_SERVER
-    gActingList.CreatureCall10(p->Base()->GetId());
-    gActingList.CreatureCall1((int)msg->mItems, p->Base()->GetId());
+    gActingList.mHandler.CreatureCall10(p->Base()->GetId());
+    gActingList.mHandler.CreatureCall1((int)msg->mItems, p->Base()->GetId());
 #endif
 }
 
@@ -3893,7 +3893,7 @@ extern "C" void Recv140(SPlayer* p) {
     }
     p->SetMark(&p->mPos);
 #ifdef MODULE_SERVER
-    gActingList.CreatureCall5(p->mId);
+    gActingList.mHandler.CreatureCall5(p->mId);
 #endif
 }
 
@@ -3906,7 +3906,7 @@ extern "C" void Recv142(SPlayer* p) {
         EndHostMsg();
     }
 #ifdef MODULE_SERVER
-    gActingList.Remove(p->mId);
+    gActingList.mHandler.Remove(p->mId);
 #endif
 }
 

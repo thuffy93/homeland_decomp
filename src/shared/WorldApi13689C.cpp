@@ -1370,7 +1370,7 @@ void World1386E0() {
         SBC_A3668();
     }
 #ifdef MODULE_SERVER
-    gActingList.Remove(*(u16*)((u8*)t0 + 0x0));
+    gActingList.mHandler.Remove(*(u16*)((u8*)t0 + 0x0));
 #endif
 }
 
@@ -1387,7 +1387,7 @@ void World138740() {
         SBC_A3668();
     }
 #ifdef MODULE_SERVER
-    gActingList.CreatureCall9(*(u16*)((u8*)t0 + 0x0));
+    gActingList.mHandler.CreatureCall9(*(u16*)((u8*)t0 + 0x0));
 #endif
 }
 

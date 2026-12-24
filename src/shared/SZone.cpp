@@ -998,7 +998,7 @@ void SZone::Activate() {
         HANG();
     }
 #ifdef MODULE_SERVER
-    gActingList.AddZone(this);
+    gActingList.mHandler.AddZone(this);
 #endif
 }
 void SZone::Deactivate() {
@@ -1006,7 +1006,7 @@ void SZone::Deactivate() {
         HANG();
     }
 #ifdef MODULE_SERVER
-    gActingList.RemoveZone(this);
+    gActingList.mHandler.RemoveZone(this);
 #endif
 }
 bool SZone::CanSleep() {

@@ -63,8 +63,8 @@ void DrawGodPoints() {
         return;
     }
     s8 digits[0x10];
-    int n = DecimalDigits(gActingList.mPoints, digits);
-    int length = PointsBarLength(gActingList.mPoints);
+    int n = DecimalDigits(gActingList.mHandler.mPoints, digits);
+    int length = PointsBarLength(gActingList.mHandler.mPoints);
     SetScreenProjection();
     Setup2DTexturedTinted();
     TextColor shadow = *(const TextColor*)sShadow;

@@ -66,7 +66,7 @@ void DrawMapBalloon(Balloon* b, const Vec2* pos, SCreature* owner) {
     int line;
     int logCount;
     ScreenPos cursor;
-    ((GodState*)gActingList.mState)->GetCursor(&cursor);
+    ((GodState*)gActingList.mHandler.mState)->GetCursor(&cursor);
     Vec2 cursorF = Vec2(cursor.x, cursor.y);
     GodMapToScreen(&cursorF, &cursor);
     Vec2 p = *pos;

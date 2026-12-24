@@ -69,8 +69,8 @@ void GodStateDungeonView::Cancel() {
 }
 
 static void OnBackToWorld(int a, int b, void* data) {
-    GodState* s = new (&gActingList) GodStateWorldView;
-    GodStateHandler* sys = &gActingList;
+    GodState* s = new (&gActingList.mHandler) GodStateWorldView;
+    GodStateHandler* sys = &gActingList.mHandler;
     sys->Change(s);
 }
 

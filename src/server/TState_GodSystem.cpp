@@ -1,15 +1,10 @@
 // The god system's screen machine (server TState_GodSystem; gActingList,
-// a GodStateHandler): the world, dungeon and detail screens it switches
+// whose GodStateHandler does the work): the world, dungeon and detail screens it switches
 // between, the countdown to the world's shutdown (announced every few
 // hundred frames, then a save), the autosave, the god's flags and points
 // (saved with the world), and the calls it forwards to the current screen
 // and to the detail screen's creatures. TState<GodSystem>'s base virtuals
 // are here. Names are placeholders.
-// NONMATCHING: the handler's implicit destructor (96%) has one null check fewer
-// than the original's. It is exact when gActingList is a class GodSystem whose
-// first member is the GodStateHandler (tested in a scratch copy): that is what
-// the (GodSystem*)&gActingList casts stand for. It needs the type changed in
-// GodState.h and at every use.
 #include "types.h"
 #include "game/common.h"
 #include "game/GodState.h"
@@ -40,7 +35,9 @@ public:
     virtual void Countdown(int seconds);
 };
 
-GodStateHandler gActingList;
+GodSystem gActingList;
+
+u8 HostA0280();
 
 extern "C" {
 int MenuStackForPlayer(int a);
@@ -51,7 +48,6 @@ void FormatFullWidthNumber(int value, char* out);
 int sprintf(char* out, const char* fmt, ...);
 void HostLogLine(const char* text, int a, int b, int c);
 void fn_4_EB2E8(void* clients);
-u8 fn_4_132E8(void);
 void fn_80029D50(int screen);
 int fn_4_14688(void);
 void fn_4_6564C(void); // SSocketMS.cpp
@@ -94,20 +90,20 @@ extern const char* const lbl_4_rodata_26370;
 extern CellArray sZones;
 
 void fn_4_956A4(GodStateHandler* h) {
-    gActingList.m1BC = MenuStackForPlayer(0);
+    gActingList.mHandler.m1BC = MenuStackForPlayer(0);
     int i = 10;
     while (i-- > 0) {
         h->mGodFlags[i] = 0;
     }
     h->mOptions = 0;
     h->mPoints = 0;
-    h->mOwner = (GodSystem*)&gActingList;
+    h->mOwner = &gActingList;
     h->mState = 0;
 }
 
 // Opens the world map.
 void GodStateHandler::ToWorldView() {
-    Change(new (&gActingList) GodStateWorldView);
+    Change(new (&gActingList.mHandler) GodStateWorldView);
     mCountdown = 0;
     mDelay = 0;
     mPhase = 0;
@@ -124,7 +120,7 @@ void TState<GodSystem>::Exit(GodSystem* owner) {
 
 void GodStateHandler::Shutdown() {
     if (mState != 0) {
-        mState->Exit((GodSystem*)&gActingList);
+        mState->Exit(&gActingList);
     }
     if (mState != 0) {
         mState->Exit(mOwner);
@@ -136,10 +132,10 @@ void GodStateHandler::Shutdown() {
 // A frame of the god system (a task).
 void UpdateGodSystemTask(void) {
     gGodLogSender.Tick();
-    if (lbl_804D7984 == 0 && !gActingList.TickShutdown()) {
-        gActingList.AutoSave();
-        if (gActingList.mState != 0) {
-            gActingList.mState->Update((GodSystem*)&gActingList);
+    if (lbl_804D7984 == 0 && !gActingList.mHandler.TickShutdown()) {
+        gActingList.mHandler.AutoSave();
+        if (gActingList.mHandler.mState != 0) {
+            gActingList.mHandler.mState->Update(&gActingList);
         }
     }
 }
@@ -194,7 +190,7 @@ u8 GodStateHandler::TickShutdown() {
         return 1;
     }
     case 4:
-        if (fn_4_132E8()) {
+        if (HostA0280()) {
             StartSave(OnShutdownSaved);
             mPhase = 5;
         }
@@ -209,7 +205,7 @@ u8 GodStateHandler::TickShutdown() {
     case 7:
         mDelay--;
         if (mDelay == 0) {
-            ((GodState*)gActingList.mState)->FadeOut(OnShutdownFaded);
+            ((GodState*)gActingList.mHandler.mState)->FadeOut(OnShutdownFaded);
             mPhase = 8;
         }
         return 1;
@@ -221,8 +217,8 @@ u8 GodStateHandler::TickShutdown() {
 }
 
 void GodStateHandler::Draw() {
-    if (gActingList.mState != 0) {
-        ((GodState*)gActingList.mState)->UpdateTexts();
+    if (gActingList.mHandler.mState != 0) {
+        ((GodState*)gActingList.mHandler.mState)->UpdateTexts();
     }
 }
 
@@ -270,9 +266,9 @@ void GodStateHandler::AddZone(SZone* zone) {
         ((GodState*)mState)->OnZoneAdded(zone);
         int m = z->mMap;
         if (m == 0x104 || m == 0x105) {
-            GodStateDetailView* s = new (&gActingList) GodStateDetailView;
+            GodStateDetailView* s = new (&gActingList.mHandler) GodStateDetailView;
             if (s != 0 && s->SetZone(z->mMap)) {
-                GodStateHandler* h = &gActingList;
+                GodStateHandler* h = &gActingList.mHandler;
                 h->Change(s);
             }
         }
@@ -390,8 +386,8 @@ void GodStateHandler::StartShutdown() {
         mCountdown = 0x96;
     }
     mAutoSave = -1;
-    if (((GodState*)gActingList.mState)->GetId() != 1) {
-        GodStateHandler* h = &gActingList;
+    if (((GodState*)gActingList.mHandler.mState)->GetId() != 1) {
+        GodStateHandler* h = &gActingList.mHandler;
         h->Change(new (h) GodStateWorldView);
     }
 }
@@ -430,14 +426,14 @@ void GodStateHandler::StartRestart() {
     mCountdown = 0x96;
     mAutoSave = -1;
     fn_4_6564C();
-    if (((GodState*)gActingList.mState)->GetId() != 1) {
-        GodStateHandler* h = &gActingList;
+    if (((GodState*)gActingList.mHandler.mState)->GetId() != 1) {
+        GodStateHandler* h = &gActingList.mHandler;
         h->Change(new (h) GodStateWorldView);
     }
 }
 
 static void OnShutdownSaved(int result) {
-    gActingList.mPhase = 6;
+    gActingList.mHandler.mPhase = 6;
 }
 
 void GodStateHandler::ClearAutoSave() {
@@ -450,7 +446,7 @@ void GodStateHandler::AutoSave() {
     if (mAutoSave > 0) {
         mAutoSave--;
     }
-    if (mAutoSave == 0 && fn_4_132E8()) {
+    if (mAutoSave == 0 && HostA0280()) {
         ((GodState*)mState)->CloseMenus();
         StartSave(OnAutoSaved);
         mAutoSave = 0x4650;
@@ -498,7 +494,7 @@ bool GodStateHandler::HasFlag(s16 i) {
 }
 
 void GodStateHandler::SaveNow() {
-    if (fn_4_132E8()) {
+    if (HostA0280()) {
         StartSave(OnAutoSaved);
         return;
     }

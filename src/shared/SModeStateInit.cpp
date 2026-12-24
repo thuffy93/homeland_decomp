@@ -54,7 +54,7 @@ SModeStateInit::SModeStateInit(Mode* owner) : ModeState(5, owner) {
 
 void SModeStateInit::Enter() {
 #ifdef MODULE_SERVER
-    gActingList.ToWorldView();
+    gActingList.mHandler.ToWorldView();
 #endif
     mStep = 0;
     mConnect.Start(this, OnConnected, 1, 0);

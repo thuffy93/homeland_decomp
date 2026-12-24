@@ -85,7 +85,7 @@ FrameText* gCommentInput;
 FrameText* gCommentTitle;
 WorldComment gCommentRecord;
 
-static inline GodState* Screen() { return (GodState*)gActingList.mState; }
+static inline GodState* Screen() { return (GodState*)gActingList.mHandler.mState; }
 // The menu's stack, read through a call: the yes/no questions then load it
 // before building their points.
 static inline MenuStack* StackOf(Menu* menu) { return menu->mStack; }
@@ -130,7 +130,7 @@ public:
     MIRingGameKick() : mOn(0) {}
     virtual void Update(void* user, Menu* menu) {
         if ((u8)IsEnabled(user)) {
-            PlayerPad pad = *(PlayerPad*)((u8*)gActingList.m1BC + 0x7C);
+            PlayerPad pad = *(PlayerPad*)((u8*)gActingList.mHandler.m1BC + 0x7C);
             if ((u8)(fn_80022DE0(&pad) ? (lbl_8030A138[pad.mPort].mButtons >> 6) & 1 : 0)) {
                 fn_80029D18(4);
                 mOn = !mOn;
@@ -170,7 +170,7 @@ public:
             GodShowMessage(Screen(), lbl_4_rodata_26330[0]);
             return 3;
         }
-        OpenChargeSheetLeft(sheet->mHead, (MenuStack*)gActingList.m1BC, sheet);
+        OpenChargeSheetLeft(sheet->mHead, (MenuStack*)gActingList.mHandler.m1BC, sheet);
         return 0;
     }
 };
@@ -270,7 +270,7 @@ MenuGodGame* OpenGodGameMenu(int mode) {
     sLayout.mItems[1] = &gGameComment;
     gGameConfig.mOn = 0;
     fn_80029D18(0x14);
-    MenuGodGame* m = new MenuGodGame(Pt(0x140, 0xF0), (MenuStack*)gActingList.m1BC, &sLayout, 4, 1, Pt(0, 0), "");
+    MenuGodGame* m = new MenuGodGame(Pt(0x140, 0xF0), (MenuStack*)gActingList.mHandler.m1BC, &sLayout, 4, 1, Pt(0, 0), "");
     gGodGameMenu = m;
     m->mKick = 0;
     return m;
@@ -302,7 +302,7 @@ void MenuGodGame::Update() {
 int OnSave(void* user, int choice, MenuRingYesNo* menu) {
     switch (choice) {
     case 1:
-        gActingList.SaveNow();
+        gActingList.mHandler.SaveNow();
         gGodGameMenu->Close();
         return 1;
     case 2:
@@ -315,7 +315,7 @@ int OnSave(void* user, int choice, MenuRingYesNo* menu) {
 int OnExit(void* user, int choice, MenuRingYesNo* menu) {
     switch (choice) {
     case 1:
-        gActingList.StartShutdown();
+        gActingList.mHandler.StartShutdown();
         gGodGameMenu->Close();
         return 1;
     case 2:
@@ -328,7 +328,7 @@ int OnExit(void* user, int choice, MenuRingYesNo* menu) {
 int OnRestart(void* user, int choice, MenuRingYesNo* menu) {
     switch (choice) {
     case 1:
-        gActingList.StartRestart();
+        gActingList.mHandler.StartRestart();
         gGodGameMenu->Close();
         return 1;
     case 2:
@@ -371,16 +371,16 @@ int OnKick(void* user, int choice, MenuRingYesNo* menu) {
             if (c->mZone != 0 && !c->mFlags48 && ((SAccountPlayer*)c)->m4EC != 0) {
                 if (c->mType == 0x8011) {
                     if (!KickAccountPlayer(c)) {
-                        GodShowMessage((GodState*)gActingList.mState, lbl_4_rodata_263B0[0]);
+                        GodShowMessage((GodState*)gActingList.mHandler.mState, lbl_4_rodata_263B0[0]);
                     }
                 } else {
-                    GodShowMessage((GodState*)gActingList.mState, lbl_4_rodata_263B0[0]);
+                    GodShowMessage((GodState*)gActingList.mHandler.mState, lbl_4_rodata_263B0[0]);
                 }
             } else {
-                GodShowMessage((GodState*)gActingList.mState, lbl_4_rodata_263B0[0]);
+                GodShowMessage((GodState*)gActingList.mHandler.mState, lbl_4_rodata_263B0[0]);
             }
         } else {
-            GodShowMessage((GodState*)gActingList.mState, lbl_4_rodata_263B0[0]);
+            GodShowMessage((GodState*)gActingList.mHandler.mState, lbl_4_rodata_263B0[0]);
         }
         gGodGameMenu->Close();
         return 1;

@@ -187,8 +187,8 @@ inline const char* GtmiSpiral::GetHelp(void* user) {
     if (id == 9) {
         sprintf(sHelp, "%s\x81\x69%d-%d\x81\x6A", MiracleDesc(id), 0xC, 0x4268);
     } else if (id == 6) {
-        if (((GodState*)gActingList.mState)->GetId() == 3) {
-            GodStateDetailView* s = (GodStateDetailView*)gActingList.mState;
+        if (((GodState*)gActingList.mHandler.mState)->GetId() == 3) {
+            GodStateDetailView* s = (GodStateDetailView*)gActingList.mHandler.mState;
             if (s->Zone() != 0) {
                 sprintf(sHelp, "%s\x81\x69%d\x81\x6A", MiracleDesc(id), ((SZone*)s->Zone())->EventAverage());
             } else {
@@ -253,23 +253,23 @@ int GodCmiRingDown::Run(void* user, Menu* menu) const {
         }
     }
     if (zone == 0 && other) {
-        GodShowMessage(gActingList.mState, Label26324());
+        GodShowMessage(gActingList.mHandler.mState, Label26324());
         return 3;
     }
     if (zone == 0) {
-        GodShowMessage(gActingList.mState, Label26318());
+        GodShowMessage(gActingList.mHandler.mState, Label26318());
         return 3;
     }
     if (fn_4_E6C7C(zone) == 0 && other) {
-        GodShowMessage(gActingList.mState, Label26324());
+        GodShowMessage(gActingList.mHandler.mState, Label26324());
         return 3;
     }
     if (zone->mState != 3) {
-        GodShowMessage(gActingList.mState, Label26318());
+        GodShowMessage(gActingList.mHandler.mState, Label26318());
         return 3;
     }
     if (fn_4_E6C7C(zone) == 0) {
-        GodShowMessage(gActingList.mState, Label26318());
+        GodShowMessage(gActingList.mHandler.mState, Label26318());
         return 3;
     }
     ScreenPos cursor;
@@ -277,17 +277,17 @@ int GodCmiRingDown::Run(void* user, Menu* menu) const {
     cursor.y = 0;
     screen->GetCursor(&cursor);
     StartSpecialFade(5);
-    GodStateDetailView* s = new (&gActingList) GodStateDetailView;
+    GodStateDetailView* s = new (&gActingList.mHandler) GodStateDetailView;
     s->SetZone(((GodAreaTile*)pick)->GetZone());
     s->SetCursor(&cursor);
-    GodStateHandler* h = &gActingList;
+    GodStateHandler* h = &gActingList.mHandler;
     h->Change(s);
     fn_80029A78(0x218, 100, 0x40, 0, 0, 0);
     return 3;
 }
 
 static void OnDownFaded(int a, int b, void* data) {
-    GodStateHandler* sys = &gActingList;
+    GodStateHandler* sys = &gActingList.mHandler;
     GodPick* pick = *(GodPick**)((u8*)sys->mState + 0x18);
     if (pick == 0) {
         fn_80031268();
@@ -296,7 +296,7 @@ static void OnDownFaded(int a, int b, void* data) {
     }
     GodStateDungeonView* s = new (sys) GodStateDungeonView;
     DungeonMap() = pick->mMap;
-    GodStateHandler* h = &gActingList;
+    GodStateHandler* h = &gActingList.mHandler;
     h->Change(s);
 }
 
@@ -319,10 +319,10 @@ GodCmiRingChargeSheet::GodCmiRingChargeSheet() : MenuItemRing(0x40) {
 int GodCmiRingChargeSheet::Run(void* user, Menu* menu) const {
     int n = gSysMsgSheet.mCount;
     if (n == 0) {
-        GodShowMessage(gActingList.mState, LabelD96A4());
+        GodShowMessage(gActingList.mHandler.mState, LabelD96A4());
         return 1;
     }
-    MenuStack* stack = (MenuStack*)gActingList.m1BC;
+    MenuStack* stack = (MenuStack*)gActingList.mHandler.m1BC;
     if (menu) {
         stack = menu->mStack;
     }
@@ -363,7 +363,7 @@ int GodCmiRingGodTechnique::Run(void* user, Menu* menu) const {
     if (!lbl_804D6DFF) {
         sel = 0;
     }
-    new MenuSpiral(&MenuPoint(0x140, 0x130), user, (MenuStack*)gActingList.m1BC, &sDesc, sel, (int)&MenuPoint(0x96, 0x186));
+    new MenuSpiral(&MenuPoint(0x140, 0x130), user, (MenuStack*)gActingList.mHandler.m1BC, &sDesc, sel, (int)&MenuPoint(0x96, 0x186));
     return 0;
 }
 

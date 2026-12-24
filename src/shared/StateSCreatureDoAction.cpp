@@ -67,7 +67,7 @@ void StateSCreatureDoAction::Exit(SCreature* owner) {
         EndHostMsg();
     }
 #ifdef MODULE_SERVER
-    gActingList.Remove(owner->mId);
+    gActingList.mHandler.Remove(owner->mId);
 #endif
 }
 

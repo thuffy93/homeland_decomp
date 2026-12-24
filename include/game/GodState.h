@@ -92,7 +92,13 @@ public:
     /* 0x1B8 */ int mPoints;       // 0..100000
     /* 0x1BC */ int m1BC;
 };
-extern GodStateHandler gActingList; // lbl_4_bss_59AB0
+// The god system. The handler is its first member: the original's implicit
+// destructor tests for null once for each of the two.
+class GodSystem {
+public:
+    /* 0x000 */ GodStateHandler mHandler;
+};
+extern GodSystem gActingList; // lbl_4_bss_59AB0
 
 // A screen of the god system.
 class GodState : public TState<GodSystem> {
