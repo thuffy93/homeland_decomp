@@ -1,5 +1,4 @@
-/* AVE-TCP: ppp_task (m2c draft; see docs/avetcp.md).
- * NONMATCHING: m2c draft. */
+/* AVE-TCP: ppp_task, PPP's task and its timers (see docs/avetcp.md). */
 #include "avetcp/avetcp.h"
 #include "ppp_api.h"
 #include "ppp_task.h"
@@ -66,7 +65,19 @@ typedef struct VjComp {
 } VjComp;
 
 extern TimerTask AT_PppTaskParam; /* defined at the end: MWCC addresses file-defined .bss above a function from the section base */
-static s32 Timer_list_top;
+
+/* A timer in the list. */
+typedef struct PppTimer {
+    /* 0x00 */ struct PppTimer *mNext;
+    /* 0x04 */ u32 mTimeout;   /* ms */
+    /* 0x08 */ u32 mPeriod;    /* the time out it was started with */
+    /* 0x0C */ s32 mStart;
+    /* 0x10 */ void (*mFunc)(void *arg);
+    /* 0x14 */ void *mArg;
+    /* 0x18 */ u8 mState;      /* 0 stopped, 1 running, 2 due */
+} PppTimer;
+
+static PppTimer *Timer_list_top;
 
 void AT_PPP_TASK_Term(void) {
     AT_PPP_TASK_UnAssign(&AT_PppTaskParam);
@@ -82,7 +93,7 @@ s32 AT_PPP_TASK_Init(void) {
 
 
 s32 PP_TimerDriverInitialize(void) {
-    Timer_list_top = 0;
+    Timer_list_top = NULL;
     return 0;
 }
 
@@ -112,66 +123,54 @@ loop_1:
 
 
 
+/* Receives, then runs the timers that are due. */
 void PP_timerproc(void) {
-    s32 sp8;
-    u8 temp_r5;
-    u8 *var_r31;
+    s32 now;
+    PppTimer *t;
 
     AT_WaitSemaphore(AT_PppTaskParam.mLock);
     AT_PPP_Recv();
-    AT_GetCurrentMiliSec(&sp8);
-    var_r31 = (u8 *) (Timer_list_top);
-loop_9:
-    if (var_r31 != NULL) {
-        temp_r5 = *(u8 *)(var_r31 + 0x18);
-        if ((temp_r5 == 1) && ((u32) (sp8 - *(s32 *)(var_r31 + 0xC)) > (u32) *(u32 *)(var_r31 + 8))) {
-            if ((var_r31 != NULL) && (temp_r5 == 1)) {
-                *(u8 *)(var_r31 + 0x18) = 0U;
+    AT_GetCurrentMiliSec(&now);
+    for (t = Timer_list_top; t != NULL; t = t->mNext) {
+        if (t->mState == 1 && now - t->mStart > t->mPeriod) {
+            if (t != NULL && t->mState == 1) {
+                t->mState = 0;
             }
-            *(u8 *)(var_r31 + 0x18) = 2U;
-            if (((s32 (*)(s32)) FIELD(var_r31, s32 (**)(s32), 0x10)) != NULL) {
-                *(u8 *)(var_r31 + 0x18) = 0U;
-                FIELD(var_r31, s32 (**)(s32), 0x10)(*(s32 *)(var_r31 + 0x14));
+            t->mState = 2;
+            if (t->mFunc != NULL) {
+                t->mState = 0;
+                t->mFunc(t->mArg);
             }
         }
-        var_r31 = FIELD(var_r31, u8 **, 0);
-        goto loop_9;
     }
     AT_SignalSemaphore(AT_PppTaskParam.mLock);
 }
 
 
-/* A free-list node (the next pointer first, a busy flag at 0x18). */
-typedef struct VjNode {
-    /* 0x00 */ struct VjNode* mNext;
-    /* 0x04 */ s32 m4;
-    /* 0x08 */ u8 unk8[0x10];
-    /* 0x18 */ u8 mBusy;
-} VjNode;
 
 
 void PP_set_timer(u8 *arg0, s32 arg1) {
-    VjNode* n = (VjNode*)arg0;
-    VjNode* p;
+    PppTimer* n = (PppTimer*)arg0;
+    PppTimer* p;
 
     if (n == NULL) {
         return;
     }
-    n->m4 = arg1;
-    if (*(VjNode**)&Timer_list_top == NULL) {
-        *(VjNode**)&Timer_list_top = n;
+    n->mTimeout = arg1;
+    if (Timer_list_top == NULL) {
+        Timer_list_top = n;
         n->mNext = NULL;
     } else {
-        for (p = *(VjNode**)&Timer_list_top; p->mNext != NULL; p = p->mNext) {
+        for (p = Timer_list_top; p->mNext != NULL; p = p->mNext) {
             if (p == n) {
-                n->mBusy = 0;
+                n->mState = 0;
                 return;
             }
         }
         p->mNext = n;
         n->mNext = NULL;
     }
-    n->mBusy = 0;
+    n->mState = 0;
 }
 
 
@@ -185,20 +184,11 @@ void PP_stop_timer(u8 *arg0) {
 }
 
 
-typedef struct PppTimer {
-    u8 pad0[4];
-    u32 mPeriod;
-    u32 mLeft;
-    u8 mTask[4];
-    u32 mTaskOn;
-    u8 pad14[4];
-    u8 mOn;
-} PppTimer;
 
 static inline void PppTimerStop(PppTimer *t) {
     if (t != NULL) {
-        if (t->mOn == 1) {
-            t->mOn = 0;
+        if (t->mState == 1) {
+            t->mState = 0;
         }
     }
 }
@@ -208,17 +198,17 @@ void PP_start_timer(u8 *arg0) {
     PppTimer *t = (PppTimer *) arg0;
 
     if (t != NULL) {
-        if (t->mOn == 1) {
+        if (t->mState == 1) {
             PppTimerStop(t);
         }
-        if (t->mPeriod != 0U) {
-            t->mLeft = t->mPeriod;
-            if (t->mLeft == 0U) {
-                t->mLeft = 1U;
+        if (t->mTimeout != 0U) {
+            t->mPeriod = t->mTimeout;
+            if (t->mPeriod == 0U) {
+                t->mPeriod = 1U;
             }
-            AT_GetCurrentMiliSec(t->mTask);
-            if (t->mTaskOn != 0U) {
-                t->mOn = 1;
+            AT_GetCurrentMiliSec(&t->mStart);
+            if (t->mFunc != NULL) {
+                t->mState = 1;
             }
         }
     }

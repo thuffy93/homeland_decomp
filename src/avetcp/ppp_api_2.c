@@ -1,5 +1,5 @@
-/* AVE-TCP: ppp (m2c draft; see docs/avetcp.md).
- * NONMATCHING: m2c draft. */
+/* AVE-TCP: starting, stopping and the status of PPP (see docs/avetcp.md).
+ * NONMATCHING: AT_PPP_Stat and ppp_open_sub (noted there). */
 #include "avetcp/avetcp.h"
 #include "ppp_api.h"
 #include "ppp_dial.h"
@@ -26,7 +26,7 @@ s32 AT_PPP_RTOS_Term();
 s32 AT_PPP_RTOS_Init();
 s16 PP_ComPppoeStatus();
 s16 PP_ComDialStatus();
-s16 PP_ComMdmSetup();
+s32 PP_ComMdmSetup();
 s32 PP_ComMdmWaitToneMode(s32 arg0);
 u16 PP_ComLineSence();
 s32 PP_ComClose();
@@ -503,26 +503,24 @@ s32 ppp_is_abort(void) {
 /* Close the link: wait out a running negotiation, then drop the
    connection state. */
 s32 ppp_close_sub(void) {
+    u8 *busy = pppcb + 0xD8;
+    u8 *state = pppcb + 0xDC;
     u8 *g = pppcb;
-    u8 *state = g + 0xDC;
-    u8 *busy = g + 0xD8;
-    void **lock;
 
     PP_fsm_close(state);
     if (*state == 6) {
-        lock = &AT_PppTaskParam.mLock;
         while (*busy != 0) {
-            AT_SignalSemaphore(lock[0]);
+            AT_SignalSemaphore(AT_PppTaskParam.mLock);
             PP_timerproc();
-            AT_WaitTaskWithMiliSec(FIELD(lock, s16 *, 8));
-            AT_WaitSemaphore(lock[0]);
+            AT_WaitTaskWithMiliSec(FIELD(&AT_PppTaskParam, s16 *, 8));
+            AT_WaitSemaphore(AT_PppTaskParam.mLock);
         }
     }
     PPP_CloseRequest = 0;
     PPP_ConnectionStatus = 7;
-    PP_pkd_ppp_close(0);
-    if (FIELD(g, s16 *, 0x22) != 0 && FIELD(g, u8 **, 0x60) != 0 && AT_strlen(FIELD(g, u8 **, 0x60)) != 0) {
-        PP_GoScript(FIELD(g, u8 **, 0x60), g);
+    PP_pkd_ppp_close();
+    if (*(s16 *)(g + 0x22) != 0 && *(u8 **)(g + 0x60) != 0 && AT_strlen(*(u8 **)(g + 0x60)) != 0) {
+        PP_GoScript(*(u8 **)(g + 0x60), g);
     }
     if ((s16) PPP_ComUsing != 0) {
         PP_ComClose();
@@ -576,6 +574,20 @@ typedef struct PppCb {
 } PppCb;
 
 
+/* Calls the status callback with the last error, the lock let go. */
+static inline void PppReport(PppCb *cfg) {
+    if (cfg->mReport != NULL) {
+        AT_SignalSemaphore(AT_PppTaskParam.mLock);
+        cfg->mReport(PPP_LastError, 0);
+        AT_WaitSemaphore(AT_PppTaskParam.mLock);
+    }
+}
+
+/* Dials or connects, then brings up LCP, the authentication and IPCP.
+ * NONMATCHING (99.7%): the first lines. The original puts pppcb's address
+ * straight in r31, between loading the 2 and the 0 for the two flags; here
+ * it's formed in r3 and copied. Tried: every order of the three statements,
+ * cfg set at its declaration, pppcb as a struct or used directly. */
 s32 ppp_open_sub(void) {
     struct {
         s32 m00;
@@ -592,17 +604,18 @@ s32 ppp_open_sub(void) {
     s16 temp_r3;
     s16 temp_r3_2;
     s16 temp_r3_3;
-    s32 var_r0;
+    s16 var_r0;
     s32 var_r30;
     u32 temp_r29;
     s16 ret;
     u8 *p;
     u8 *q;
-    PppCb *cfg = (PppCb *)pppcb;
-    s32 unused; /* the original left one */
+    PppCb *cfg;
+    s32 unused0; /* sizes the original frame */
 
-    PPP_ConnectionStatus = 2;
     PPP_OpenRequest = 0;
+    cfg = (PppCb *)pppcb;
+    PPP_ConnectionStatus = 2;
     AT_GetCurrentMiliSec(&ppp_interval_time);
     PPP_Executing = 1;
     if ((set_com_port(0, 0, cfg) != 0) || ((s16) PPP_CloseRequest != 0)) {
@@ -612,22 +625,14 @@ s32 ppp_open_sub(void) {
             PPP_LastError = 1;
         }
         PPP_ConnectionStatus = 8;
-        if (cfg->mReport != NULL) {
-            AT_SignalSemaphore(AT_PppTaskParam.mLock);
-            cfg->mReport(PPP_LastError, 0);
-            AT_WaitSemaphore(AT_PppTaskParam.mLock);
-        }
+        PppReport(cfg);
         return 0;
     }
     if (!(cfg->mFlags & 4)) {
         if ((cfg->m8A == 1) && ((s16)PP_ComMdmWaitToneMode(0) != 0)) {
             PPP_LastError = 1;
             PPP_ConnectionStatus = 8;
-            if (cfg->mReport != NULL) {
-                AT_SignalSemaphore(AT_PppTaskParam.mLock);
-                cfg->mReport(PPP_LastError, 0);
-                AT_WaitSemaphore(AT_PppTaskParam.mLock);
-            }
+            PppReport(cfg);
             return 0;
         }
         if (cfg->m1C != 0) {
@@ -635,14 +640,10 @@ s32 ppp_open_sub(void) {
         } else {
             var_r0 = PP_ComMdmSetup(0, 0, 0, 0, 0);
         }
-        if ((s16)var_r0 != 0) {
+        if (var_r0 != 0) {
             PPP_LastError = 1;
             PPP_ConnectionStatus = 8;
-            if (cfg->mReport != NULL) {
-                AT_SignalSemaphore(AT_PppTaskParam.mLock);
-                cfg->mReport(PPP_LastError, 0);
-                AT_WaitSemaphore(AT_PppTaskParam.mLock);
-            }
+            PppReport(cfg);
             return 0;
         }
         if (cfg->mFlags & 2) {
@@ -654,11 +655,7 @@ s32 ppp_open_sub(void) {
             if (temp_r3 != 0) {
                 PPP_LastError = temp_r3;
                 PPP_ConnectionStatus = 8;
-                if (cfg->mReport != NULL) {
-                    AT_SignalSemaphore(AT_PppTaskParam.mLock);
-                    cfg->mReport(PPP_LastError, 0);
-                    AT_WaitSemaphore(AT_PppTaskParam.mLock);
-                }
+                PppReport(cfg);
                 return 0;
             }
         }
@@ -676,11 +673,7 @@ loop_30:
                     if (temp_r3_2 != 0) {
                         PPP_LastError = temp_r3_2;
                         PPP_ConnectionStatus = 8;
-                        if (cfg->mReport != NULL) {
-                            AT_SignalSemaphore(AT_PppTaskParam.mLock);
-                            cfg->mReport(PPP_LastError, 0);
-                            AT_WaitSemaphore(AT_PppTaskParam.mLock);
-                        }
+                        PppReport(cfg);
                         return 0;
                     }
                     goto block_50;
@@ -691,11 +684,7 @@ loop_30:
             if (temp_r3_3 != 0) {
                 PPP_LastError = temp_r3_3;
                 PPP_ConnectionStatus = 8;
-                if (cfg->mReport != NULL) {
-                    AT_SignalSemaphore(AT_PppTaskParam.mLock);
-                    cfg->mReport(PPP_LastError, 0);
-                    AT_WaitSemaphore(AT_PppTaskParam.mLock);
-                }
+                PppReport(cfg);
                 return 0;
             }
 block_41:
@@ -707,11 +696,7 @@ block_41:
                     PPP_LastError = 0xC;
                 }
                 PPP_ConnectionStatus = 8;
-                if (cfg->mReport != NULL) {
-                    AT_SignalSemaphore(AT_PppTaskParam.mLock);
-                    cfg->mReport(PPP_LastError, 0);
-                    AT_WaitSemaphore(AT_PppTaskParam.mLock);
-                }
+                PppReport(cfg);
                 return 0;
             }
             AT_SignalSemaphore(AT_PppTaskParam.mLock);
@@ -768,11 +753,7 @@ block_58:
     if (PP_pkd_lcp_open(&dev) != 0) {
         PPP_LastError = 5;
         PPP_ConnectionStatus = 8;
-        if (cfg->mReport != NULL) {
-            AT_SignalSemaphore(AT_PppTaskParam.mLock);
-            cfg->mReport(PPP_LastError, 0);
-            AT_WaitSemaphore(AT_PppTaskParam.mLock);
-        }
+        PppReport(cfg);
         return 0;
     }
     if ((cfg->m02 == 6) || (cfg->m02 == 0)) {
@@ -784,11 +765,7 @@ block_58:
         if (PP_lcp_monitor((u8 *)cfg + 0xDC) != 0) {
             PPP_LastError = 5;
             PPP_ConnectionStatus = 8;
-            if (cfg->mReport != NULL) {
-                AT_SignalSemaphore(AT_PppTaskParam.mLock);
-                cfg->mReport(PPP_LastError, 0);
-                AT_WaitSemaphore(AT_PppTaskParam.mLock);
-            }
+            PppReport(cfg);
             return 0;
         }
         switch ((s16)cfg->m98 & 0x7F) {
@@ -798,11 +775,7 @@ block_58:
                 continue;
             }
             if (ret != 0) {
-            if (cfg->mReport != NULL) {
-                AT_SignalSemaphore(AT_PppTaskParam.mLock);
-                cfg->mReport(PPP_LastError, 0);
-                AT_WaitSemaphore(AT_PppTaskParam.mLock);
-            }
+            PppReport(cfg);
             return 0;
         }
             break;
@@ -812,11 +785,7 @@ block_58:
                 continue;
             }
             if (ret != 0) {
-            if (cfg->mReport != NULL) {
-                AT_SignalSemaphore(AT_PppTaskParam.mLock);
-                cfg->mReport(PPP_LastError, 0);
-                AT_WaitSemaphore(AT_PppTaskParam.mLock);
-            }
+            PppReport(cfg);
             return 0;
         }
             break;
@@ -829,11 +798,7 @@ block_58:
                     continue;
                 }
                 if (ret != 0) {
-            if (cfg->mReport != NULL) {
-                AT_SignalSemaphore(AT_PppTaskParam.mLock);
-                cfg->mReport(PPP_LastError, 0);
-                AT_WaitSemaphore(AT_PppTaskParam.mLock);
-            }
+            PppReport(cfg);
             return 0;
         }
             } else if (*(u16 *)(q + 0x24) == 0xC223) {
@@ -842,11 +807,7 @@ block_58:
                     continue;
                 }
                 if (ret != 0) {
-            if (cfg->mReport != NULL) {
-                AT_SignalSemaphore(AT_PppTaskParam.mLock);
-                cfg->mReport(PPP_LastError, 0);
-                AT_WaitSemaphore(AT_PppTaskParam.mLock);
-            }
+            PppReport(cfg);
             return 0;
         }
             }
@@ -857,11 +818,7 @@ block_58:
     if (PP_pkd_ipcp_open() != 0) {
         PPP_LastError = 7;
         PPP_ConnectionStatus = 8;
-        if (cfg->mReport != NULL) {
-            AT_SignalSemaphore(AT_PppTaskParam.mLock);
-            cfg->mReport(PPP_LastError, 0);
-            AT_WaitSemaphore(AT_PppTaskParam.mLock);
-        }
+        PppReport(cfg);
         return 0;
     }
     PPP_ConnectionStatus = 4;

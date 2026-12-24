@@ -1,5 +1,5 @@
-/* AVE-TCP: ppp (m2c draft; see docs/avetcp.md).
- * NONMATCHING: m2c draft. */
+/* AVE-TCP: ppp_dl, PPP as a data link for the TCP/IP stack (see
+ * docs/avetcp.md). */
 #include "avetcp/avetcp.h"
 #include "ppp_api.h"
 #include "ppp_dl.h"
@@ -381,19 +381,22 @@ s32 AT_PPP_Send(s16 arg0, s32 arg1, s32 arg2) {
 
 
 s32 AT_PPP_FreeBuff(s16 kind, u32 addr) {
+    PppBufPool *pool = (PppBufPool *)AT_PppDlParam;
+    u32 size;
     s16 i;
     s16 *used;
-    PppBufPool *pool = (PppBufPool *)AT_PppDlParam;
     u32 a;
+    s16 count;
 
     if (kind != 0 && kind != 1) {
         return -0x112;
     }
     used = pool->mUsed;
-    i = 0;
     a = pool->mBase;
-    for (; i < pool->mCount; a += pool->mSize, i++, used++) {
-        if (*used != 0 && a <= addr && addr < a + pool->mSize) {
+    size = pool->mSize;
+    count = pool->mCount;
+    for (i = 0; i < count; a += size, i++, used++) {
+        if (*used != 0 && a <= addr && addr < a + size) {
             *used = 0;
             return 0;
         }
@@ -517,13 +520,13 @@ s32 AT_PPP_GetEUI64(s16 id, u8 *out) {
     }
     mine = FIELD(o, u32 *, 8);
     his = FIELD(o, u32 *, 0xC);
-    *out++ = mine >> 24;
-    out[0] = mine >> 16;
-    out[1] = mine >> 8;
-    out[2] = mine;
-    out[3] = his >> 24;
-    out[4] = his >> 16;
-    out[5] = his >> 8;
-    out[6] = his;
+    *out++ = (mine >> 24) & 0xFF;
+    *out++ = (mine >> 16) & 0xFF;
+    *out++ = (mine >> 8) & 0xFF;
+    *out++ = mine & 0xFF;
+    *out++ = (his >> 24) & 0xFF;
+    *out++ = (his >> 16) & 0xFF;
+    *out++ = (his >> 8) & 0xFF;
+    *out++ = his & 0xFF;
     return 0;
 }

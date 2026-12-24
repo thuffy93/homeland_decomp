@@ -1,5 +1,5 @@
-/* AVE-TCP: ppp_lcp (m2c draft; see docs/avetcp.md).
- * NONMATCHING: m2c draft. */
+/* AVE-TCP: ppp_lcp, LCP's state machine and its options (RFC 1661; see
+ * docs/avetcp.md). */
 #include "avetcp/avetcp.h"
 #include "ppp_api.h"
 #include "ppp_lcp.h"
@@ -31,7 +31,7 @@ s32 PP_fsm_start();
 void PP_fsm_reset(u8 *fsm);
 s32 PP_fsm_send();
 s16 PP_ntohopt();
-s32 dolcp_auth();
+s32 dolcp_auth(u8 *arg0, s16 arg1);
 s16 PP_pullup();
 u16 PP_len_p();
 u32 PP_alloc_mbuf_work();
@@ -300,8 +300,51 @@ typedef struct LcpOpenCfg {
     /* 0xE */ s16 mPfc;   /* 0: compress the protocol field */
 } LcpOpenCfg;
 
+/* A PPP link, as far as LCP touches it. */
+typedef struct LcpPpp {
+    /* 0x000 */ u8 mPhase;
+    /* 0x001 */ u8 unk1;
+    /* 0x002 */ u8 mFlags;     /* 0x10, 0x20: authentication still to do */
+    /* 0x003 */ u8 unk3[0x69];
+    /* 0x06C */ u8 mIpcp[0x9C]; /* IPCP's FSM */
+    /* 0x108 */ s32 mSince;    /* when it came up, in seconds */
+    /* 0x10C */ u8 *mPeerName;
+} LcpPpp;
+
+/* LCP's FSM (as PP_fsm_* see it). */
+typedef struct LcpFsm {
+    /* 0x00 */ u8 unk0[0xC];
+    /* 0x0C */ LcpPpp *mPpp;
+    /* 0x10 */ u8 unk10[0x20];
+    /* 0x30 */ LcpSide *mOpts; /* ours, then the peer's */
+} LcpFsm;
+
 /* Per-option setters for one side (KA9Q's dolcp_* commands). */
-static inline void LcpSetMagic(LcpSide *s, u32 magic) {
+static inline void LcpSetMru(u8 *p, s16 mru) {
+    LcpSide *s = (LcpSide *)p;
+
+    if (mru >= 0x80 && mru <= 0x1000) {
+        s->mWant.mNeg |= 2;
+        s->mWant.mMru = mru;
+    }
+}
+
+static inline void LcpSetAccm(u8 *p, u32 accm) {
+    LcpSide *s = (LcpSide *)p;
+
+    s->mWant.mAccm = accm;
+    if (s->mWant.mAccm != 0xFFFFFFFF) {
+        s->mWant.mNeg |= 4;
+        s->mWill |= 4;
+    } else {
+        s->mWant.mNeg &= ~4;
+        s->mWill &= ~4;
+    }
+}
+
+static inline void LcpSetMagic(u8 *p, u32 magic) {
+    LcpSide *s = (LcpSide *)p;
+
     if (magic != 0) {
         s->mWant.mNeg |= 0x20;
     } else {
@@ -310,7 +353,9 @@ static inline void LcpSetMagic(LcpSide *s, u32 magic) {
     s->mWant.mMagic = magic;
 }
 
-static inline void LcpSetPfc(LcpSide *s, s16 off) {
+static inline void LcpSetPfc(u8 *p, s16 off) {
+    LcpSide *s = (LcpSide *)p;
+
     if (off == 0) {
         s->mWill |= 0x80;
     } else {
@@ -318,7 +363,9 @@ static inline void LcpSetPfc(LcpSide *s, s16 off) {
     }
 }
 
-static inline void LcpSetAcfc(LcpSide *s, s16 off) {
+static inline void LcpSetAcfc(u8 *p, s16 off) {
+    LcpSide *s = (LcpSide *)p;
+
     if (off == 0) {
         s->mWill |= 0x100;
     } else {
@@ -326,51 +373,34 @@ static inline void LcpSetAcfc(LcpSide *s, s16 off) {
     }
 }
 
-/* Opens LCP on fsm with the options in cfg.
- * NONMATCHING (92%): the original recomputes local + 1 (addi) for each
- * setter on the peer's side instead of folding the offset, and its frame
- * is 8 bytes bigger. Its second else-branch dolcp_auth call loads mAuth
- * with lha; a (s16) cast gives that (+0.4) but was not kept. */
-s32 PP_dolcp_open(u8 *fsm, LcpOpenCfg *cfg) {
+/* Opens LCP on arg0's FSM with the options in cfg. */
+s32 PP_dolcp_open(u8 *arg0, LcpOpenCfg *cfg) {
+    LcpFsm *fsm = (LcpFsm *)arg0;
     LcpSide *local;
-    u16 auth;
-    u16 mru;
 
-    PP_fsm_reset(fsm);
-    PP_doppp_active(fsm);
-    **(u8 **)(fsm + 0xC) = 1;
-    if (**(u8 **)(fsm + 0xC) >= 1) {
-        local = *(LcpSide **)(fsm + 0x30);
-        mru = cfg->mMru;
-        if ((s16)mru >= 0x80 && (s16)mru <= 0x1000) {
-            local->mWant.mNeg |= 2;
-            local->mWant.mMru = mru;
-        }
-        local->mWant.mAccm = cfg->mAccm;
-        if (local->mWant.mAccm != 0xFFFFFFFF) {
-            local->mWant.mNeg |= 4;
-            local->mWill |= 4;
-        } else {
-            local->mWant.mNeg &= ~4;
-            local->mWill &= ~4;
-        }
-        auth = cfg->mAuth;
-        if ((auth & 0x80) || auth == 4) {
-            dolcp_auth(local + 1, auth & 0x7F);
+    PP_fsm_reset((u8 *)fsm);
+    PP_doppp_active((u8 *)fsm);
+    fsm->mPpp->mPhase = 1;
+    if (fsm->mPpp->mPhase >= 1) {
+        local = fsm->mOpts;
+        LcpSetMru((u8 *)(local), cfg->mMru);
+        LcpSetAccm((u8 *)(local), cfg->mAccm);
+        if ((cfg->mAuth & 0x80) || cfg->mAuth == 4) {
+            dolcp_auth((u8 *)(local + 1), cfg->mAuth & 0x7F);
             if (ppp_open_mode & 2) {
-                dolcp_auth(local, cfg->mAuth & 0x7F);
+                dolcp_auth((u8 *)local, cfg->mAuth & 0x7F);
             }
         } else {
-            dolcp_auth(local + 1, auth);
-            dolcp_auth(local, cfg->mAuth);
+            dolcp_auth((u8 *)(local + 1), cfg->mAuth);
+            dolcp_auth((u8 *)local, cfg->mAuth);
         }
-        LcpSetMagic(local, cfg->mMagic);
-        LcpSetPfc(local, cfg->mPfc);
-        LcpSetAcfc(local, cfg->mAcfc);
-        LcpSetMagic(local + 1, cfg->mMagic);
-        LcpSetPfc(local + 1, cfg->mPfc);
-        LcpSetAcfc(local + 1, cfg->mAcfc);
-        PP_fsm_start(fsm);
+        LcpSetMagic((u8 *)(local), cfg->mMagic);
+        LcpSetPfc((u8 *)(local), cfg->mPfc);
+        LcpSetAcfc((u8 *)(local), cfg->mAcfc);
+        LcpSetMagic((u8 *)(local + 1), cfg->mMagic);
+        LcpSetPfc((u8 *)(local + 1), cfg->mPfc);
+        LcpSetAcfc((u8 *)(local + 1), cfg->mAcfc);
+        PP_fsm_start((u8 *)fsm);
     }
     return 0;
 }
@@ -383,63 +413,56 @@ void lcp_free(void) {
 
 
 
-void lcp_opening(u8 *arg0) {
-    u16 temp_r4_3;
-    s8 *temp_r30;
-    s8 *temp_r4;
-    u16 temp_r4_2;
-    s32 spC;
-    u8 *temp_r31;
+/* No authentication is left to do: note the time and start IPCP. */
+static inline void LcpUp(LcpPpp *ppp) {
+    u32 now;
 
-    temp_r31 = FIELD(arg0, u8 **, 0x30);
-    *FIELD(arg0, s8 **, 0xC) = 2;
-    temp_r4 = FIELD(arg0, s8 **, 0xC);
-    FIELD(temp_r4, u8 *, 2) &= 0xFFFFFFCF;
-    FIELD(FIELD(arg0, s8 **, 0xC), s32 *, 0x10C) = 0;
-    if (FIELD(temp_r31, s16 *, 0x1C) & 8) {
-        temp_r4_2 = FIELD(temp_r31, u16 *, 0x24);
-        switch ((s32) temp_r4_2) {                  /* switch 1; irregular */
-        case 0xC023:                                /* switch 1 */
-            PP_pap_local(FIELD(arg0, s8 **, 0xC));
+    if (!(ppp->mFlags & 0x30)) {
+        ppp->mPhase = 3;
+        AT_GetCurrentMiliSec(&now);
+        ppp->mSince = (s16)(now / 1000);
+        PP_fsm_start(ppp->mIpcp);
+    }
+}
+
+/* LCP is open: start the authentication agreed on, each way (0xC023 PAP,
+ * 0xC223 CHAP), or go straight on. */
+void lcp_opening(u8 *arg0) {
+    LcpFsm *fsm = (LcpFsm *)arg0;
+    LcpSide *opts = fsm->mOpts;
+
+    fsm->mPpp->mPhase = 2;
+    fsm->mPpp->mFlags &= ~0x30;
+    fsm->mPpp->mPeerName = NULL;
+    if (opts[0].mWork.mNeg & 8) {
+        switch (opts[0].mWork.mAuth) {
+        case 0xC023:
+            PP_pap_local(fsm->mPpp);
             break;
-        case 0xC223:                                /* switch 1 */
-            PP_chap_local(FIELD(arg0, s8 **, 0xC));
-            PP_chap_remote(FIELD(arg0, s8 **, 0xC));
+        case 0xC223:
+            PP_chap_local(fsm->mPpp);
+            PP_chap_remote(fsm->mPpp);
             break;
         }
     }
-    if (FIELD(temp_r31, s16 *, 0x50) & 8) {
-        temp_r4_3 = FIELD(temp_r31, u16 *, 0x58);
-        switch ((s32) temp_r4_3) {                  /* switch 2; irregular */
-        case 0xC023:                                /* switch 2 */
-            PP_pap_remote(FIELD(arg0, s8 **, 0xC));
+    if (opts[1].mWork.mNeg & 8) {
+        switch (opts[1].mWork.mAuth) {
+        case 0xC023:
+            PP_pap_remote(fsm->mPpp);
             break;
-        case 0xC223:                                /* switch 2 */
-            PP_chap_remote(FIELD(arg0, s8 **, 0xC));
-            PP_chap_local(FIELD(arg0, s8 **, 0xC));
+        case 0xC223:
+            PP_chap_remote(fsm->mPpp);
+            PP_chap_local(fsm->mPpp);
             break;
         }
     }
-    temp_r30 = FIELD(arg0, s8 **, 0xC);
-    if (!(FIELD(temp_r30, u8 *, 2) & 0x30)) {
-        FIELD(temp_r30, s8 *, 0) = 3;
-        AT_GetCurrentMiliSec(&spC);
-        FIELD(temp_r30, s32 *, 0x108) = (s32) (s16) (spC / 1000);
-        PP_fsm_start(temp_r30 + 0x6C);
-    }
+    LcpUp(fsm->mPpp);
 }
 
 
 
 void ppp_ready(u8 *arg0) {
-    u32 spC;
-
-    if (!(FIELD(arg0, u8 *, 2) & 0x30)) {
-        FIELD(arg0, s8 *, 0) = 3;
-        AT_GetCurrentMiliSec(&spC);
-        FIELD(arg0, s32 *, 0x108) = (s32) (s16) (spC / 1000);
-        PP_fsm_start(arg0 + 0x6C);
-    }
+    LcpUp((LcpPpp *)arg0);
 }
 
 

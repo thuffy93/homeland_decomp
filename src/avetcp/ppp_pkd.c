@@ -1,5 +1,5 @@
-/* AVE-TCP: ppp_pkd (m2c draft; see docs/avetcp.md).
- * NONMATCHING: m2c draft. */
+/* AVE-TCP: ppp_pkd, opening each of PPP's protocols in turn (see
+ * docs/avetcp.md). */
 #include "avetcp/avetcp.h"
 #include "ppp_api.h"
 
@@ -281,29 +281,29 @@ s16 PP_pkd_pap_open(void) {
 
 
 s32 PP_pkd_lcp_open(u8 *arg0) {
-    u8 *temp_r31;
-    u8 *temp_r3;
-    u8 *var_r3;
+    u8 *lcp;
+    u8 *opts;
+    u8 *side;
 
     PP_Com_reflush();
-    temp_r31 = PP_ppp_str + 4;
-    if (PP_dolcp_open(temp_r31, arg0) != 0) {
+    lcp = PP_ppp_str + 4;
+    if (PP_dolcp_open(lcp, arg0) != 0) {
         return -0x11;
     }
-    if (PP_lcp_monitor(temp_r31) != 0) {
+    if (PP_lcp_monitor(lcp) != 0) {
         return -0x11;
     }
-    if ((u16) *(u16 *)(arg0 + 6) == 4) {
-        temp_r3 = FIELD(temp_r31, u8 **, 0x30);
-        var_r3 = temp_r3 + 0x34;
+    if (*(u16 *)(arg0 + 6) == 4) {
+        opts = FIELD(lcp, u8 **, 0x30);
+        side = opts + 0x34;
         if (ppp_open_mode & 2) {
-            var_r3 = temp_r3;
+            side = opts;
         }
-        if ((u16) *(u16 *)(var_r3 + 0x24) == -0x3FDDU) {
-            *(u16 *)(arg0 + 6) = 0x80U;
+        if (*(u16 *)(side + 0x24) == 0xC023) {
+            *(u16 *)(arg0 + 6) = 0x80;
         }
-        if ((u16) *(u16 *)(var_r3 + 0x24) == -0x3DDDU) {
-            *(u16 *)(arg0 + 6) = 0x82U;
+        if (*(u16 *)(side + 0x24) == 0xC223) {
+            *(u16 *)(arg0 + 6) = 0x82;
         }
     }
     return 0;
