@@ -632,7 +632,7 @@ config.libs += [
             Object(NonMatching, "avetcp/ppp_v6cp_2.c"),
             Object(NonMatching, "avetcp/ppp_api.c"),
             Object(NonMatching, "avetcp/ppp_api_2.c"),
-            Object(NonMatching, "avetcp/ppp_chap.c"),
+            Object(Matching, "avetcp/ppp_chap.c"),
             Object(Matching, "avetcp/ppp_cmd.c"),
             Object(Matching, "avetcp/ppp_crc.c"),
             Object(NonMatching, "avetcp/ppp_dl.c"),
