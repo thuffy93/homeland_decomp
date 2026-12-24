@@ -1,15 +1,3 @@
-// NONMATCHING: Add/AddFor/IsTurn/Remove 88-98% (scheduling of the node
-// stores and the pair's loads); the rest exact.
-// Tried (2026-12-21), no net gain: every order of Insert's mUsed / value
-// copy / mNext / *p stores, copied by struct, by member or through T v
-// (the order here is best); a user-declared IdPair::operator= or a
-// by-value operator== (header); Insert walking Node* p = (Node*)this as
-// unk_093C34 does. Leads: in Add the ret Iterator's stores fall after the
-// value copy only when the pair's halves get a=r5/r3, b=r0 as in the
-// original (Insert's value copy after mUsed = 1 gives AddFor 94.3 but Add
-// 86.0); `pos.mNode = node; return pos;` gives Add 94.5, AddFor 94.9 but
-// reloads pos.mList where the original uses this. Find copying b before
-// a gives IsTurn 99.9 but drops AddFor/Remove.
 // The zone's turn queue of actions (SZone::mActions; alone unk_0CA068,
 // server unk_03B364): a pool list (game/main/PoolList.inc) of who acts on
 // whom, and the queries the action states make of it. Placeholder names.
@@ -17,9 +5,6 @@
 #include "game/common.h"
 #include "game/SCreature.h"
 #include "game/StateS.h"
-
-#ifdef MODULE_SERVER
-#endif
 
 // SActionQueue's real shape (SCreature.h's ActionSlotList has its layout).
 class ActionPool {
@@ -113,11 +98,8 @@ public:
                 if (!node) {
                     return Iterator();
                 }
-                T v;
-                v.a = value.a;
-                v.b = value.b;
                 node->mUsed = 1;
-                node->mValue = v;
+                node->mValue = value;
                 node->mNext = *p;
                 *p = node;
                 return Iterator(this, node);
@@ -136,11 +118,8 @@ public:
     }
 
     Iterator Find(const T& value) {
-        T v;
-        v.a = value.a;
-        v.b = value.b;
         for (Iterator it = Begin(); !it.IsEnd(); ++it) {
-            if (*it == v) {
+            if (*it == value) {
                 return it;
             }
         }
@@ -207,36 +186,36 @@ static inline bool Same(const ActionPool::Iterator& a, const ActionPool::Iterato
     return a.mList == b.mList && a.mNode == b.mNode;
 }
 
-static inline const IdPair& PairOf(ActionKey* key) {
-    return *(IdPair*)&key->mActorId;
+static inline const IdPair& PairOf(const ActionKey* key) {
+    return *(const IdPair*)&key->mActorId;
 }
 
 const IdPair gNoIdPair = {0xFFFF, 0xFFFF};
 
 // Queues the key's pair last.
-void SActionQueue::Add(ActionKey* key) {
-    if (!Pool(this)->Insert(Pool(this)->End(), PairOf(key)).IsValid()) {
+void SActionQueue::Add(const ActionKey* key) {
+    if (!((ActionPool*)this)->Insert(((ActionPool*)this)->End(), PairOf(key)).IsValid()) {
         while (true) {
         }
     }
 }
 
 // Queues the key's pair right after pair.
-void SActionQueue::AddFor(ActionKey* key, IdPair* pair) {
-    ActionPool::Iterator it = Pool(this)->Find(*pair);
+void SActionQueue::AddFor(const ActionKey* key, const IdPair* pair) {
+    ActionPool::Iterator it = ((ActionPool*)this)->Find(*pair);
     if (it.AtEnd()) {
         while (true) {
         }
     }
     ++it;
-    Pool(this)->Insert(it, PairOf(key));
+    ((ActionPool*)this)->Insert(it, PairOf(key));
 }
 
 // Whether the key's actor may act now: nothing queued before its pair
 // involves it (or, with a target, the target).
-u8 SActionQueue::IsTurn(ActionKey* key) {
-    ActionPool::Iterator begin = Pool(this)->Begin();
-    ActionPool::Iterator self = Pool(this)->Find(PairOf(key));
+u8 SActionQueue::IsTurn(const ActionKey* key) {
+    ActionPool::Iterator begin = ((ActionPool*)this)->Begin();
+    ActionPool::Iterator self = ((ActionPool*)this)->Find(PairOf(key));
     *self;
     if (key->mTargetId == 0xFFFF) {
         u16 actor = key->mActorId;
@@ -246,7 +225,7 @@ u8 SActionQueue::IsTurn(ActionKey* key) {
             }
         }
     } else {
-        const u16 actor = key->mActorId;
+        u16 actor = key->mActorId;
         for (ActionPool::Iterator it = begin; !Same(it, self); ++it) {
             if ((*it).b == actor || (*it).a == key->mTargetId || (*it).b == key->mTargetId) {
                 return 0;
@@ -257,8 +236,8 @@ u8 SActionQueue::IsTurn(ActionKey* key) {
 }
 
 // Drops pair from the queue (it must be there).
-void SActionQueue::Remove(IdPair* pair) {
-    if (!Pool(this)->Remove(*pair)) {
+void SActionQueue::Remove(const IdPair* pair) {
+    if (!((ActionPool*)this)->Remove(*pair)) {
         while (true) {
         }
     }
@@ -266,7 +245,7 @@ void SActionQueue::Remove(IdPair* pair) {
 
 // Whether id has a queued action.
 u8 SActionQueue::Has(u16 id) {
-    for (ActionPool::Iterator it = Pool(this)->Begin(); !it.IsEnd(); ++it) {
+    for (ActionPool::Iterator it = ((ActionPool*)this)->Begin(); !it.IsEnd(); ++it) {
         if ((*it).a == id) {
             return 1;
         }

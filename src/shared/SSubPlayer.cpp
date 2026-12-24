@@ -12,21 +12,21 @@
 
 #ifdef MODULE_SERVER
 #define Player490Init SyncTechniquesToLevel
-#define Player490SetA Remove__14TechniqueArrayFiPCUc
-#define Player490SetB Add__14TechniqueArrayFiPCUc
+#define Player490SetA Remove__14TechniqueArrayFUlPCUc
+#define Player490SetB Add__14TechniqueArrayFUlPCUc
 #define Player490Save SaveTechniqueList
 #else
 #define Player490Init SyncTechniquesToLevel
-#define Player490SetA Remove__14TechniqueArrayFiPCUc
-#define Player490SetB Add__14TechniqueArrayFiPCUc
+#define Player490SetA Remove__14TechniqueArrayFUlPCUc
+#define Player490SetB Add__14TechniqueArrayFUlPCUc
 #define Player490Save SaveTechniqueList
 #endif
 
 extern "C" {
 void* memcpy(void* dst, const void* src, u32 n);
 void Player490Init(void* obj, SCreature* owner, int a); // the object at SPlayer+0x490 (placeholders)
-void Player490SetA(void* obj, int count, const u8* ids);
-void Player490SetB(void* obj, int count, const u8* ids);
+void Player490SetA(void* obj, u32 count, const u8* ids);
+void Player490SetB(void* obj, u32 count, const u8* ids);
 void Player490Save(void* obj, void* out);
 void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
 void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance); // moves a point along an angle

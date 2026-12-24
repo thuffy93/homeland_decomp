@@ -204,11 +204,11 @@ struct ActionSlotList {
 };
 
 struct SActionQueue : public ActionSlotList {
-    void Add(ActionKey* key);                      // fn_2_CA0BC
-    void AddFor(ActionKey* key, IdPair* pair);     // fn_2_CA198
-    u8 IsTurn(ActionKey* key);                     // fn_2_CA2BC
+    void Add(const ActionKey* key);                  // fn_2_CA0BC
+    void AddFor(const ActionKey* key, const IdPair* pair); // fn_2_CA198
+    u8 IsTurn(const ActionKey* key);                // fn_2_CA2BC
     u8 Has(u16 id);                                // fn_2_CA514 (placeholder)
-    void Remove(IdPair* pair);                     // fn_2_CA420 (placeholder)
+    void Remove(const IdPair* pair);                // fn_2_CA420 (placeholder)
 };
 
 // A map and an entry point in it (placeholder names).

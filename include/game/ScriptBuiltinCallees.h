@@ -150,8 +150,8 @@ int GetAttack__9CCreatureFi(int, int);
 #define SBC_1DD48 GetAttack__9CCreatureFi
 int GetDefense__9CCreatureFv(int);
 #define SBC_1DF88 GetDefense__9CCreatureFv
-int GetMaxPower__9CCreatureFv(int);
-#define SBC_1E2B4 GetMaxPower__9CCreatureFv
+int GetMaxPower__9CCreatureCFv(int);
+#define SBC_1E2B4 GetMaxPower__9CCreatureCFv
 int AddPower__9CCreatureFi(int, int);
 #define SBC_1E344 AddPower__9CCreatureFi
 int ReachDistance__FP9CCreatureP9CCreature(int, int);
@@ -3303,8 +3303,8 @@ int GetAttack__9CCreatureFi(int, int);
 #define SBC_1DD48 GetAttack__9CCreatureFi
 int GetDefense__9CCreatureFv(int);
 #define SBC_1DF88 GetDefense__9CCreatureFv
-int GetMaxPower__9CCreatureFv(int);
-#define SBC_1E2B4 GetMaxPower__9CCreatureFv
+int GetMaxPower__9CCreatureCFv(int);
+#define SBC_1E2B4 GetMaxPower__9CCreatureCFv
 int AddPower__9CCreatureFi(int, int);
 #define SBC_1E344 AddPower__9CCreatureFi
 int ReachDistance__FP9CCreatureP9CCreature(int, int);

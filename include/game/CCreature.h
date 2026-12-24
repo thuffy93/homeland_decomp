@@ -630,13 +630,13 @@ public:
 #else
 #define CREATURE_SLOT(decl, body) virtual decl;
 #endif
-    // NONMATCHING (alone Creature_2, client CCreature, server SCreature weak
-    // copies, 65%): the original spills the hidden short argument (sth r4,8(r1),
-    // lha before the delete), uses a 0x20 frame and returns this. No other
-    // function in the binary has that shape. An out-of-class inline under
-    // optimization_level 0-3 or opt_propagation/dead_assignments/lifetimes/
-    // common_subs off does not reproduce it (O0/O1 reach ~71%).
-    virtual ~Creature() {}
+#ifdef CREATURE_OWN_DTOR
+    virtual ~Creature();
+#else
+    // Declared inline (defined below the class) so that SetRank stays the key
+    // function.
+    virtual inline ~Creature();
+#endif
     CREATURE_SLOT(void SetRank(s8 rank), { m20 = rank; }) // slot 0x0C
 #ifdef MODULE_SERVER
     // Declared inline (defined below SCreature) so that SetHp is the key
@@ -677,6 +677,17 @@ public:
     CREATURE_SLOT(struct FlagAndValue* V88(), { return 0; }) // a charge
     CREATURE_SLOT(struct FlagAndValue* V88() const, { return 0; }) // slot 0x8C: its const overload
 };
+
+// Its deleting destructor is unoptimized and unscheduled code, as GetName's.
+// Alone's Creature_2.cpp defines it out of line (CREATURE_OWN_DTOR); the other
+// units get this copy.
+#ifndef CREATURE_OWN_DTOR
+#pragma push
+#pragma optimization_level 0
+#pragma scheduling off
+inline Creature::~Creature() {}
+#pragma pop
+#endif
 
 // Whether it is linked to another creature on either side (held or
 // holding).
@@ -725,7 +736,7 @@ public:
     // equipment and effects.
     s16 GetMaxHp() const;          // fn_3_85544
     void ApplyStats(); // fn_3_85EF8 (placeholder)
-    s16 GetMaxPower();       // fn_3_85FC4
+    s16 GetMaxPower() const;       // fn_3_85FC4
     int GetForce();           // fn_3_85740
     int GetAgility() const;         // fn_3_857F8
     int GetMind() const;            // fn_3_85894

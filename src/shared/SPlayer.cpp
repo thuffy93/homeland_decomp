@@ -13,10 +13,8 @@
 // original. With an int member the two were merged, which the
 // opt_propagation/optimization_level pragmas used here before imitated.
 // Open: FaceTarget (97.7) is exact when SCreatureList::operator[] and
-// ListIter's operator* return a reference to the element (a header change;
-// CanEscape then needs its element read by value). TellPlayer (alone 99.98,
-// server 99.6) is exact with n as a u32, the count parameter of
-// TechniqueArray::Add unsigned and HostWriteData's size an int. V90 (server
+// ListIter's operator* return a reference, but CanEscape then only stays exact
+// with its element read through an identity wrapper, so that is not used. V90 (server
 // 99.97): id and team swap registers in the 0x1F4 message; passing
 // p->mTeam4C with no local makes server exact and alone 99.98.
 // To link (alone): .rodata has 90, 255 and 50 around the 36 after the last
@@ -124,7 +122,7 @@ void fn_8001B72C(char* dst, const char* src, int size); // a bounded copy (main.
 void qsort(void* base, u32 count, u32 size, int (*cmp)(const void*, const void*));
 int fn_2_C9CD0(SPlayer* p);                 // its slot in the zone (placeholder)
 void ForgetTechniques9DToAF(void* list);                // clears a technique list
-void Add__14TechniqueArrayFiPCUc(void* list, int n, const u8* ids); // sets it
+void Add__14TechniqueArrayFUlPCUc(void* list, u32 n, const u8* ids); // sets it
 Vec3* Vec2ToXZ(Vec3* out, const Vec2* pos);
 int fn_2_476BC(int id); // the equipment stats (CMyPlayer_2.cpp)
 int fn_2_47714(int id);
@@ -678,7 +676,7 @@ void TellPlayer(SCreature* c, int cause) {
     }
     u8 ids[PLAYER_GRANTS];
     s8 granted[PLAYER_GRANTS];
-    int n = 0;
+    u32 n = 0;
     for (int i = 0; i < PLAYER_GRANTS; i++) {
         granted[i] = 0;
     }
@@ -705,7 +703,7 @@ void TellPlayer(SCreature* c, int cause) {
             ids[n++] = i + 0x9D;
         }
     }
-    if (n > PLAYER_GRANTS) {
+    if ((int)n > PLAYER_GRANTS) { // (a signed compare in the original)
         HANG();
     }
     for (m = c; m; m = m->GetLinked(1)) {
@@ -713,7 +711,7 @@ void TellPlayer(SCreature* c, int cause) {
         if (p) {
             ForgetTechniques9DToAF(p->m490);
             if (c == p) {
-                Add__14TechniqueArrayFiPCUc(p->m490, n, ids);
+                Add__14TechniqueArrayFUlPCUc(p->m490, n, ids);
             }
             u32 flags = all;
             if (m == c) {
@@ -3078,7 +3076,7 @@ void SPlayer::V174(mpsStream* s) {
     s->ReadU8(&m160);
     u8 techniques[0x2E];
     fn_800187B8(s, techniques, 0x2E);
-    Add__14TechniqueArrayFiPCUc(m490, CountIds__14TechniqueArrayFPCUc(techniques), techniques);
+    Add__14TechniqueArrayFUlPCUc(m490, CountIds__14TechniqueArrayFPCUc(techniques), techniques);
     ForgetTechniques9DToAF(m490);
     s->ReadU32(&mResistFlags);
     u8 look4[4];

@@ -16,10 +16,10 @@ struct LearnedTechnique {
 };
 extern "C" const LearnedTechnique* const lbl_3_rodata_9DFC[0x26];
 
-bool TechniqueArray::Add(int count, const u8* ids) {
+bool TechniqueArray::Add(u32 count, const u8* ids) {
     int changed = 0;
     int failed = 0;
-    for (u32 i = 0; i < (u32)count; i++) {
+    for (u32 i = 0; i < count; i++) {
         u8 ok = AddOne(ids[i]);
         if (ok) {
             changed++;
@@ -34,10 +34,10 @@ bool TechniqueArray::Add(int count, const u8* ids) {
     return failed == 0;
 }
 
-bool TechniqueArray::Remove(int count, const u8* ids) {
+bool TechniqueArray::Remove(u32 count, const u8* ids) {
     int changed = 0;
     int failed = 0;
-    for (u32 i = 0; i < (u32)count; i++) {
+    for (u32 i = 0; i < count; i++) {
         u8 ok = RemoveOne(ids[i]);
         if (ok) {
             changed++;

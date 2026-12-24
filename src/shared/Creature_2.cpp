@@ -8,9 +8,6 @@
 // - The stat getters, HurtLevel, IsFoeNear and WalkTo: the original's first
 //   load sits above the prologue stores because the method or the pointer
 //   parameter is const.
-// - Open: GetMaxPower and alone's ~Creature. Both need CCreature.h: see
-//   GetMaxPower's note; the destructor is defined below the class, inline
-//   (out of line here in alone), with optimization_level 0 and scheduling off.
 // - Loads the original hoists out of a loop come from a const pointer
 //   parameter whose fields are read in place, with no caching locals
 //   (fn_2_1F9DC, FindSpot, FindFreePos). A const local copy of a non-const
@@ -18,6 +15,9 @@
 // - Each C function has its own extern "C" block: with extern "C" on the
 //   definition itself MWCC emits some of them late, which also reorders the
 //   constants.
+#ifdef MODULE_ALONE
+#define CREATURE_OWN_DTOR // ~Creature is defined out of line below
+#endif
 #include "game/CCreature.h"
 #include "game/StateCC.h"
 #include "game/Camera.h"
@@ -493,14 +493,9 @@ void SetPower__9CCreatureFs(CCreature* c, s16 power) {
 }
 }
 
-// NONMATCHING (77%): exact once GetMaxPower is const (a header change and its
-// symbols' names): s16 power = m18; AddClamp0To999(&power,
-// (int)(power * (m20 / 12.0f))); return power;
-s16 CCreature::GetMaxPower() {
-    s16 base = m18;
-    int v = base * (m20 / 12.0f);
-    s16 power = base;
-    AddClamp0To999(&power, v);
+s16 CCreature::GetMaxPower() const {
+    s16 power = m18;
+    AddClamp0To999(&power, (int)(power * (m20 / 12.0f)));
     return power;
 }
 
@@ -1493,7 +1488,14 @@ void fn_3_877A0(const u16* item, u8 use) {
 }
 
 #ifdef CREATURE_HOST
-// The base's deleting destructor.
+// The base's deleting destructor (out of line only in alone).
+#ifdef MODULE_ALONE
+#pragma push
+#pragma optimization_level 0
+#pragma scheduling off
+Creature::~Creature() {}
+#pragma pop
+#endif
 #endif
 
 #ifndef MODULE_SERVER // (not in the server's copy)

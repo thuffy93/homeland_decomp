@@ -65,7 +65,7 @@ inline void HostWriteSize(u32 value) {
 #endif
 }
 
-inline void HostWriteData(void* data, u32 size) {
+inline void HostWriteData(void* data, int size) {
 #ifdef MODULE_SERVER
     HostStreamWriteData(gHostStream, data, size, 0, 2);
 #else

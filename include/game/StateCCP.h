@@ -187,8 +187,8 @@ struct TechniqueArray {
         return *this;
     }
 
-    bool Add(int count, const u8* ids);    // fn_3_8BDC4
-    bool Remove(int count, const u8* ids); // fn_3_8BE58
+    bool Add(u32 count, const u8* ids);    // fn_3_8BDC4
+    bool Remove(u32 count, const u8* ids); // fn_3_8BE58
     static int CountIds(const u8* ids);  // fn_3_8C02C (placeholder)
     u8 AddOne(u8 id);                    // fn_3_8C088: whether it was added
     u8 RemoveOne(u8 id);                 // fn_3_8C100: whether it was there
