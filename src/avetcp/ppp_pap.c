@@ -193,8 +193,8 @@ void PP_pap_init(u8 *arg0) {
         *(s8 *)(f + 0) = 0;
         *(u8 *)(f + 3) = *(u8 *)(f + 4);
         *(u8 *)(f + 6) = *(u8 *)(f + 7);
-        *(void **)(f + 0x20) = (void *)pap_timeout;
-        *(u8 **)(f + 0x24) = f;
+        *(void **)(list + 0x10) = (void *)pap_timeout;
+        *(u8 **)(list + 0x14) = f;
         PP_set_timer(list, *(s32 *)(*(u8 **)(f + 0x2C) + 0xC));
     }
 }
