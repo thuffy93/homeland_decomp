@@ -796,6 +796,34 @@ GetSendWindow, ppp DlRecv; their NONMATCHING comments say what was tried. What w
 - **An unreferenced global can be stripped** when a unit is linked from source, which breaks the
   SHA-1 (pppoe's PoeNiInfo); `#pragma force_active on` keeps it.
 
+## Polish pass 26 (network core, system layer)
+
+icmp4, icmp6, udp, arp, tcp, tcpsock, vptr, at_rtos, api_2, task, mempool, buffer and sum are
+Matching, and so are mdm.c and NETCFGEtc.c. Still open here: dix_2 (AT_DIX_Term, AT_DIX_Open),
+dl (getrevbufflen, copyrevbufftoflat) and ethif (module_initialize); the comments in the source
+say what was tried. What worked:
+
+- **Give globals their real struct type** and name them directly. A `u8[]` reached through casts,
+  or stores through `(*(T *)Obj)`, make MWCC reload address-taken locals and shift registers. This
+  is what finished at_rtos and task.
+- **Pools go above their users, with real types.** Where a function names about three or more
+  objects of the file's `.bss`, MWCC goes through the section base, and otherwise uses the
+  symbol. Defining them below their users (see PR #1, below) only hides wrong references. A
+  lookup inline adds references: at_rtos needed a plain search loop in each function.
+- **A free argument register the original skips, or leaves alone, is a real argument** the draft
+  dropped. This was a behaviour bug in AT_TCP_Write, dl_receiver and AT_DixReceive. Check it first.
+- **`int` and `s32` (long) are not interchangeable:** they change copy merging and registers.
+- **`& 0xFF` and `(u8)` differ:** the cast can add a copy or merge loads (AT_MP_Init, AT_MP_Free).
+- **Frame offsets show parameter types.** Locals start after the parameters' home slots, sized by
+  type, and `s16`s pack in pairs. An address-taken local declared later sits lower.
+- **Search loops:** declare the counter before the pointer (`s16 n; Entry *e;`).
+- **`p = tab; p += i;`** and `p = base; p += off + x;` add in place; `&tab[i]` and one sum don't.
+- **`bge; b` where ours gives `blt`** is a folded copy: `n = f(); if (n < 0) { r = n; goto fail; }`.
+  An early return from an `s32` inline gives `beq; b`.
+- **A per-socket check as an inline with its own pointer local** (TcpCheck) fixed the registers of
+  whole functions.
+- **Separate `sum += w[k];` statements** keep the original load order; one expression is reordered.
+
 ## Original names and file layout (PR #1)
 
 NewGBAXL's PR #1 gave AVE-TCP, NETCFG and MDM their original symbol names and split AVE-TCP into
@@ -806,6 +834,7 @@ original objects. The code is ours, renamed. Merging it into main needed:
   `AlarmInfo`, `AT_NdpParam`, `AT_ReasmParam`, `AT_PppTaskParam`) above the functions that use
   them, and MWCC then addresses them from the section base (`...bss.0`) instead of one `lis` per
   symbol. Each file now declares them `extern` at the top and defines them at the end.
+  (Superseded for at_rtos in pass 26: with real types they belong above their users.)
 - **Struct arguments by address.** With `AT_PppTaskParam` typed as `TimerTask`, a few calls
   passed the struct by value; they pass `&AT_PppTaskParam` or its `mLock`.
 - **ethif's queues.** The original addresses `gPppoeRecvQueue`, `gEthSendQueue` and `Dcb` as
