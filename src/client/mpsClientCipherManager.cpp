@@ -1,9 +1,6 @@
 // The client's cipher manager: wraps a session, encrypting what it sends and
 // decrypting what it receives, with a key exchange. Placeholder member names.
-// NONMATCHING: Init (SetKey's and mClientKey.Create's vtable loads come before the
-// arguments; exact when both Init and BufferSize take a non-const config, which needs
-// the class header and symbols.txt changed),
-// Receive (msg in r30, not r29, in the inlined copy; inlines for its steps and other
+// NONMATCHING: Receive (msg in r30, not r29, in the inlined copy; inlines for its steps and other
 // locals are no better, nor are declaration orders, a const msg, the result or the held
 // message through msg, u32 size, or the plain branch inverted), .data.
 #define MPSCOMM_STOP_DECL_ONLY
@@ -28,7 +25,7 @@ static inline u32 Round8(u32 n) {
     return n;
 }
 
-static inline u16 BufferSize(const MpsCipherConfig* config) {
+static inline u16 BufferSize(MpsCipherConfig* config) {
     u32 block = config->mBlockLength + 8;
     block = Round8(block);
     u16 size = block + 2;
@@ -63,7 +60,7 @@ mpsClientCipherManager::~mpsClientCipherManager() {
 }
 
 // Counts the allocations Init makes.
-void mpsClientCipherManager::CountHeap(const MpsCipherConfig* config) {
+void mpsClientCipherManager::CountHeap(MpsCipherConfig* config) {
     u16 bufSize = BufferSize(config);
     mtBlowfishCipherModule::Reserve(config->mKeyLength);
     MpsHeapReserve(config->mKeyLength);
@@ -71,27 +68,24 @@ void mpsClientCipherManager::CountHeap(const MpsCipherConfig* config) {
     mtBlowfishCipherModule::Reserve(config->mSessionKeyLength);
     MpsHeapReserve(config->mSessionKeyLength);
     mpsCipherManager::Reserve(config->mSessionKeyLength, config->mClientKeyLength, config->mBlockLength);
-    const u16* ids = config->mPlainIds;
-    if (ids) {
-        if (config->mPlainIdCount) {
-            u16 min = 0xFFFF;
-            u16 max = 0;
-            for (int i = 0; i < config->mPlainIdCount; i++) {
-                u16 id = ids[i];
-                if (id < min) {
-                    min = id;
-                }
-                if (max < id) {
-                    max = id;
-                }
+    if (config->mPlainIds && config->mPlainIdCount) {
+        u16 min = 0xFFFF;
+        u16 max = 0;
+        for (int i = 0; i < config->mPlainIdCount; i++) {
+            u16 id = config->mPlainIds[i];
+            if (id < min) {
+                min = id;
             }
-            MpsHeapReserve(max - min + 1);
+            if (max < id) {
+                max = id;
+            }
         }
+        MpsHeapReserve(max - min + 1);
     }
     MpsHeapReserve(bufSize);
 }
 
-u8 mpsClientCipherManager::Init(const MpsCipherConfig* config) {
+u8 mpsClientCipherManager::Init(MpsCipherConfig* config) {
     int i;
     if (!config->mKey || !config->mKeyLength || !config->mClientKeyLength || !config->mSessionKeyLength || !config->mBlockLength) {
         return 0;

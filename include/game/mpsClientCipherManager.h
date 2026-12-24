@@ -40,8 +40,8 @@ public:
     mpsClientCipherManager();
     virtual ~mpsClientCipherManager();
 
-    static void CountHeap(const MpsCipherConfig* config);
-    u8 Init(const MpsCipherConfig* config);
+    static void CountHeap(MpsCipherConfig* config);
+    u8 Init(MpsCipherConfig* config);
     u8 Matches(const MpsCipherConfig* config);
     void ReleaseMessage();
     NetMessage* Receive();
