@@ -775,6 +775,27 @@ worked, mostly on functions that differed only in registers or stack slots:
   (AT_DNS_MakeAQuery). Try the plain accumulating form before a pragma.
 - **A dead `b` before a case block** is an earlier `case ...: break;`.
 
+## Polish pass 25 (TCP, IP, PPP)
+
+reasm.c, tcprecv.c, tcpsack.c, pppoe.c, ppp_chap.c and ppp_dial.c are Matching. ppp_dial_2.c was
+the second half of ppp_dial.c (one pooled `.rodata`, adjacent `.text`) and is merged into it.
+Still open: ip4 Forward, ip4route SrcAddrSel, ip6 Recv and Forward, tcpwin_3 PutRecvWindow and
+GetSendWindow, ppp DlRecv; their NONMATCHING comments say what was tried. What worked:
+
+- **A callee's real prototype** removes stray `extsh`/`clrlwi` and hoisted copies in the caller
+  (the notify callbacks, PP_qdata, AT_REASM_Reassemble). An untyped one can also hide missing
+  arguments: ip6 Recv passed uninitialised locals to AT_REASM_Reassemble.
+- **Packet input as `void *`**, copied to a typed local, for the Recv functions.
+- **Change the parameter itself** (`len -= hlen`) instead of keeping a second local.
+- **Index the pieces** (`list->mVecs[k].mLen`) rather than walking hand-made pointers; the
+  compiler makes the walking pointers.
+- **Separate index and pointer variables for each loop** when the registers differ between loops.
+- **Assign inside the compare** (`if (len > (room = a - b))`) when the operand order is off.
+- **A header struct filled in and written by an inline** explains frames 8 bytes too small (PppHdr).
+- **Compare registers up to renaming** first, to tell wrong code from a wrong allocation.
+- **An unreferenced global can be stripped** when a unit is linked from source, which breaks the
+  SHA-1 (pppoe's PoeNiInfo); `#pragma force_active on` keeps it.
+
 ## Original names and file layout (PR #1)
 
 NewGBAXL's PR #1 gave AVE-TCP, NETCFG and MDM their original symbol names and split AVE-TCP into
@@ -794,6 +815,5 @@ original objects. The code is ours, renamed. Merging it into main needed:
   `PP_qdata`) were carried over to the new files.
 
 Left over: `avetcp_init` (96.9% -> 94.6%: `cmplwi` for the build-string test and a changed
-`extsh` of `AT_TASK_Init`'s result) and `timeoutproc` (83.5% -> 82.7%, frame size) are slightly
-lower than before the merge. Moving the build string and `call_count_461` below `avetcp_init`
+`extsh` of `AT_TASK_Init`'s result) is slightly lower than before the merge. Moving the build string and `call_count_461` below `avetcp_init`
 didn't help; `call_count_461` is probably a function-local static in the original.
