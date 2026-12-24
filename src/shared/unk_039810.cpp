@@ -2,13 +2,9 @@
 // the creature or place in front of the player (the nearest within a
 // cone, keeping the current one in a wider cone) and puts the marker on it.
 // Placeholder names.
-// NONMATCHING: Update (97.3): the two `mTarget = best.mTarget` copies.
-// The original moves word 0 alone and words 1-2 as a pair (r3/r0); ours moves
-// the three words one by one through r0. Tried: copying through a pointer
-// (*&best.mTarget, a HudTarget* local), a local copy before the switch
-// (worse), best/c declared at the top, mMode as u32 and mPlace without the
-// m8 union in StateCCP.h (both worse). .rodata is 0x34 here, 0x38 in the
-// original (8 zero bytes after the floats, not 4).
+// NONMATCHING: Update (97.3) is exact once StateCCP.h's HudTarget holds the index and place
+// as a struct in its union (the copy then moves them as a pair). .rodata is 0x34
+// here, 0x38 in the original (8 zero bytes after the floats, not 4).
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/unk_039810.h"

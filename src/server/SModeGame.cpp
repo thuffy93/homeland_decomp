@@ -3,7 +3,8 @@
 // reports the world to the master server every so often, and clears the
 // world (SModeStateWorldClear) when the game ends. Placeholder names.
 // NONMATCHING: Get (85.7%) ends in an unreachable blr the original lacks;
-// OnPlayerList (99.7%) and OnNotice (84.6%) differ in scheduling.
+// OnPlayerList (99.7%) differs in scheduling. OnNotice (84.6%) is exact with
+// `const void* reply` (needs SModeGame.h and symbols.txt).
 #include "types.h"
 #include "game/SModeGame.h"
 #include "game/ModeState.h"

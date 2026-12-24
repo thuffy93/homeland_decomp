@@ -1,8 +1,7 @@
 // main.dol 0x80015418-0x80015FB8: the players' menu stacks (MenuStack, a
 // MenuList of the open menus, bottom first): the top menu has the focus.
 // The REL code calls these by their address names. Names are guesses.
-// NONMATCHING: MenuAtOffset (prologue scheduling only: the original loads the
-// list head before saving lr).
+// NONMATCHING: MenuAtOffset is exact with `const MenuStack* stack` (Menu.h).
 #include "game/main/Menu.h"
 
 extern "C" {

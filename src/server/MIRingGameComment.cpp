@@ -3,11 +3,6 @@
 // MenuGodGame.cpp's settings item. The game items themselves and their
 // keyboard callbacks belong to MenuGodGame.cpp's file (they address its
 // .bss from its base and follow its __sinit). Names are placeholders.
-// NONMATCHING: OpenGameSettings and the switch callbacks address
-// sSettings from this file's .bss base (several separate statics in the
-// original, one struct here). OpenGameSettings also hoists `li r3,0x44`
-// (operator new's size) to the top, so its temps avoid r3; ours puts sFlag3's
-// in r3 (autowrap had no candidates).
 #include "types.h"
 #include "game/common.h"
 #include "game/SCreature.h"
@@ -110,13 +105,18 @@ static s8 sFlag3;
 static s8 sSubtitles;
 
 
+// Whether a host option (kept as a signed byte) is on.
+static inline u8 IsOn(s8 setting) {
+    return setting != 0;
+}
+
 void OpenGameSettings(MenuStack* stack) {
     static u8 sSettingsEnabled[4] = {1, 1, 1, 1};
     int volume = (lbl_804D7B70 * 100 + 99) / 127;
-    sSubtitles = lbl_804D6DFF != 0;
-    sMusic = sOldMusic = lbl_804D6DFB != 0;
+    sSubtitles = IsOn(lbl_804D6DFF);
+    sMusic = sOldMusic = IsOn(lbl_804D6DFB);
     sVolume = sOldVolume = volume;
-    sFlag3 = lbl_804D6DFD != 0;
+    sFlag3 = IsOn(lbl_804D6DFD);
     new MenuSwitch(sPos, 0, stack, &sSettingsDesc, OnSettingsClosed, sSettingsEnabled);
     sAccount = new FrameAccountID();
 }

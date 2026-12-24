@@ -2,7 +2,9 @@
 // (unk_0896BC.cpp's entry); a changed address is stored (and in the link
 // settings), the game ID regenerated and saved. Cancelling asks whether
 // to go back. GetStatus: 1 done, 2 back. Placeholder names.
-// NONMATCHING: draft.
+// NONMATCHING: OnAddress (99.2%): the original has `changed` in r6 and the link state's
+// address in r4, ours r4 and r3. Not it: the globals used directly, references, other
+// types or places for `changed`, inline setters (by result, pointer or reference), tricks.py.
 #include "types.h"
 #include "game/ModeState.h"
 #include "game/RelMenu.h"

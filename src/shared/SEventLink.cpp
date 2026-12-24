@@ -1,4 +1,6 @@
-// NONMATCHING: SendPage 95-96% (the register order of the page senders' arguments).
+// NONMATCHING: SendPage 95-96%. It is exact in both modules with SCreature.h's m7C and m7D
+// as u8 instead of s8, the ids read with Base()->GetId(), the senders' parameters in
+// the order id, len, text, player, b, c, and (s8)m7D for the acting list.
 // A creature's event link (alone unk_0CA990, server unk_03BC38): a script
 // event's text, sent to the clients a page at a time (message 0x1A9 to the
 // player it talks to and 0x1A8 to the others; 0x1AB closes it, 0x1AC
