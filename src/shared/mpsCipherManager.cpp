@@ -1,17 +1,5 @@
 // The network library's cipher manager: the session handshake and the
 // packet encryption.
-// NONMATCHING: Decrypt, CheckEcho, Accept (where PacketChecksum's p is set) and
-// Respond (one mr/addi pair in the second checksum).
-// PacketChecksum's loop guards are cmplwi x,0 + ble in the original: the count is
-// compared with a variable that is 0. A literal folds into beq.
-// The packets' fields are read through MpsNetToHost: read directly, checksum, length
-// and seq take the registers of PacketChecksum's own variables.
-// Open: with p set from a data parameter after rest, Decrypt and CheckEcho are exact
-// and Accept is at 98%, but Encrypt and MakeHello drop to 79%. A second copy of
-// PacketChecksum with that change makes five of the six exact, but Respond then needs
-// the first copy for its check and Decrypt the second for the same thing, so it is not
-// used. No single form found: 24 orders of the setup lines, taking the whole
-// packet, wrappers for checking or writing, and inlines around the arguments.
 #define MPSCOMM_STATES_DECL_ONLY
 #include "types.h"
 #include "game/mtStream.h"
@@ -36,25 +24,24 @@ static inline u32 max_size() { return (u32)-2; }
 #pragma readonly_strings on
 
 // The packets' checksum: the words, then the bytes into the first byte,
-// folded to 16 bits, byte-swapped.
-static inline u16 PacketChecksum(const u8* p, u32 n) {
-    union {
-        u32 w;
-        u8 b[4];
-    } sum;
-    sum.w = 0;
+// folded to 16 bits, byte-swapped. (sum is a plain u32 whose first byte is reached
+// through a pointer: with a union, the stores to it could not alias the packet and the
+// callers' loads of the buffer would move.)
+static inline u16 PacketChecksum(const void* data, u32 n) {
+    u32 sum = 0;
     u32 words = n >> 2;
     u32 rest = n & 3;
-    u32 end = 0;
-    for (; words > end; words--) {
-        sum.w ^= *(u32*)p;
-        p += 4;
+    const u32* w = (const u32*)data;
+    u32 i = 0;
+    while (i++ < words) {
+        sum ^= *w++;
     }
-    for (; rest > end; rest--) {
-        sum.b[0] ^= *p;
-        p++;
+    const u8* p = (const u8*)w;
+    i = 0;
+    while (i++ < rest) {
+        ((u8*)&sum)[0] ^= *p++;
     }
-    u16 c = (sum.w >> 16) ^ (u16)sum.w;
+    u16 c = (sum >> 16) ^ (u16)sum;
     u8 t = ((u8*)&c)[0];
     ((u8*)&c)[0] = ((u8*)&c)[1];
     ((u8*)&c)[1] = t;
@@ -202,31 +189,25 @@ u8 mpsCipherManager::Accept(const u8* in, u32 size, u8* out, u32* outSize) {
 }
 
 u8 mpsCipherManager::Respond(const u8* in, u32 size, u8* out, u32* outSize) {
-    u16 checksum;
-    u16 length;
-    u16 length2;
-    u8* p;
-    u8* echo;
-    u32 rest;
     u32 n = mBufferSize;
     if (!mKey->Decrypt(in, size, mBuffer, &n)) {
         return 0;
     }
-    p = mBuffer;
+    u8* p = mBuffer;
     if (n < 2) {
         return 0;
     }
-    checksum = MpsNetToHost(*(u16*)p);
+    u16 checksum = MpsNetToHost(*(u16*)p);
     if (n - 2 < 2) {
         return 0;
     }
-    length = MpsNetToHost(*(u16*)(p + 2));
-    rest = n - 4;
+    u16 length = MpsNetToHost(*(u16*)(p + 2));
+    u32 rest = n - 4;
     p += 4;
     if (rest < length) {
         return 0;
     }
-    echo = p;
+    u8* echo = p;
     p += length;
     rest -= length;
     u16 keyLength = mKeyBufferSize;
@@ -243,7 +224,7 @@ u8 mpsCipherManager::Respond(const u8* in, u32 size, u8* out, u32* outSize) {
     if (rest < 2) {
         return 0;
     }
-    length2 = MpsNetToHost(*(u16*)p);
+    u16 length2 = MpsNetToHost(*(u16*)p);
     rest -= 2;
     p += 2;
     if (rest < length2) {
