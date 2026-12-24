@@ -215,6 +215,8 @@ void NetTerm() {
 
 // NONMATCHING: same instructions, but the static-block base lands in r31
 // instead of r30 (register allocation), and some stores are ordered differently.
+// The order of the settings matters: unk1C before unkC is closest. const settings,
+// pointers to the structs and inlines change nothing.
 static u8 NetSetup() {
     sCallback.ctx = NULL;
     sCallback.fn = NULL;
@@ -241,10 +243,10 @@ static u8 NetSetup() {
     lbl_3_bss_57F58.unk10 = 2;
     lbl_3_bss_57F58.msgIds = lbl_3_rodata_4A7A0;
     lbl_3_bss_57F58.msgIdCount = 0x1E6;
+    lbl_3_bss_57F58.unk1C = lbl_804D956C;
     lbl_3_bss_57F40.unkC = lbl_804D955C;
     lbl_3_bss_57F40.unk10 = lbl_804D9560;
     lbl_3_bss_57F40.unk14 = 0x400;
-    lbl_3_bss_57F58.unk1C = lbl_804D956C;
     lbl_3_bss_57F58.key2 = lbl_800E2E1C;
     lbl_3_bss_57F58.key2Length = strlen(lbl_800E2E1C);
     lbl_3_bss_57F58.unk26 = 0x10;

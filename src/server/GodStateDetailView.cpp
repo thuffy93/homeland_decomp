@@ -2,11 +2,14 @@
 // scrolled after the cursor (or a picked creature), the creatures marked on
 // it, a count of the players there, and the way back to the world or
 // dungeon map. Names are placeholders.
-// NONMATCHING: PickNext (95%): register allocation only. The original
-// colours this/sound into r30/r31 (ours: r23/r24, the rest shifted up) and
-// the slot walk's pointer into r3. Declaring sc/v at the top fixes the
-// volatile registers but adds two pool registers; reordering the locals,
-// the sound test or the if/switch does not move this/sound.
+// NONMATCHING: PickNext: the instructions are the original's; only the saved
+// registers differ. The original has this/sound in r30/r31 and the rest from
+// r29 down (ours: r23/r24, the rest from r31 down, in the same order). The
+// sHasTarget test (as in Start) and the iterator's operator* gave the code and
+// the volatile registers. Tried for this/sound: declaration orders, sc/v
+// declared or set earlier, and inlines for the ID, the pick, the flag tests, the
+// zone check, the target, the centering and the sound, alone and in 185
+// combinations.
 #include "types.h"
 #include "game/common.h"
 #include "game/GodState.h"
@@ -460,6 +463,7 @@ struct SlotIter {
             Next();
         }
     }
+    u8* operator*() { return (u8*)*p; }
     u8 More() { return p < t->mSlots + 0x41; }
     void Next() {
         while (*++p == 0 && p < t->mSlots + 0x41) {
@@ -480,7 +484,7 @@ void GodStateDetailView::UpdateMarks(u16* marks) {
     if (zone != 0) {
         ZoneTable t = ((SZone*)zone)->Collect(0, 0);
         for (SlotIter it(&t); it.More(); it.Next()) {
-            u8* c = (u8*)*it.p;
+            u8* c = *it;
             if (*(void**)(c + 0x110) == 0) {
                 HANG();
             }
@@ -559,7 +563,8 @@ void GodStateDetailView::PickNext(u8 sound) {
     if (zone == 0) {
         return;
     }
-    if (zone->mState == 3) {
+    switch (zone->mState) {
+    case 3: {
     u16 cur = 0xFFFF;
     if (mPicked != 0) {
         cur = mPicked->GetId();
@@ -569,7 +574,7 @@ void GodStateDetailView::PickNext(u8 sound) {
     u8 passed = 0;
     ZoneTable t = ((SZone*)zone)->Collect(0, 0);
     for (SlotIter it(&t); it.More(); it.Next()) {
-        u8* c = (u8*)*it.p;
+        u8* c = *it;
         if (*(void**)(c + 0x110) == 0) {
             HANG();
         }
@@ -604,13 +609,17 @@ void GodStateDetailView::PickNext(u8 sound) {
         ScreenPos* sc = &lbl_4_bss_695A4;
         GodView* v = &lbl_4_bss_69588;
         sHasTarget = 1;
-        sCursor = sTarget;
-        FocusOn(mFocus);
-        sHasTarget = 0;
+        if (sHasTarget) {
+            sCursor = sTarget;
+            FocusOn(mFocus);
+            sHasTarget = 0;
+        }
         ScrollToCursor(v, sc);
         if (sound && old != mPicked) {
             fn_80029A78(0x21A, 0x64, 0x40, 0, 0, 0);
         }
+    }
+        break;
     }
     }
 }
