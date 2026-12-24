@@ -3,8 +3,7 @@
  * thread and its message handlers, the checksum, the timer tasks, then the
  * TCP connection machinery: input (AT_TCP_Recv), output and
  * retransmission (AT_TCP_Rawsend), the connection table and the per-call
- * entry points.
- * NONMATCHING: m2c draft, partly cleaned up. */
+ * entry points. */
 #include "avetcp/avetcp.h"
 
 /* This file is still largely m2c output: fields are reached by offset. */
@@ -165,7 +164,6 @@ void AT_TCP_SackdClear(u8 *arg0);
 void AT_TCP_SackdMarkRetran(u8 *arg0, s32 arg1, s32 arg2);
 s32 AT_TCP_SackdGetNextRetran(Tcb *t, s32 *start, s32 *end);
 s16 AT_TCP_SackdCheckSndMax(u8 *arg0, s32 arg1);
-void AT_TCP_SackdUpdate(u8 *arg0, u8 *arg1, u8 *arg2, s16 arg3);
 s16 AT_TCP_GetStatus(s16 arg0);
 s32 AT_TCP_Cancel(s16 arg0, u16 arg1);
 s32 AT_TCP_Read(s16 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -476,25 +474,28 @@ static inline void TcpTimeWait(TcpInCb *t) {
     t->m2Msl = 0x78;
 }
 
-/* The timed-segment list as AT_TCP_SackdInsert sees it: up to 32 entries at 0x330. */
 /* The SACK scoreboard: the blocks the peer has reported, in order. Each
  * has its range, how far its following hole has been resent (mRxmit) and
- * when. The three words before the blocks are the same record for the
- * cumulatively acknowledged data, so mEnts[i - 1] reaches them for i == 0. */
+ * snd_max at that time (mSentMax). The three words before the blocks are
+ * the same for the cumulatively acknowledged data. */
 typedef struct SackBlk {
     u32 mStart;
     u32 mEnd;
     u32 mRxmit;
-    s32 mTime;
+    s32 mSentMax;
 } SackBlk;
 
 typedef struct TcbTimedTab {
-    u8 pad[0x320];
+    u8 unk0[0x238];
+    s32 mSndMax;               /* 0x238 */
+    u8 unk23C[0x2EC - 0x23C];
+    s32 mSentBytes;            /* 0x2EC: bytes resent and not yet acknowledged */
+    u8 unk2F0[0x320 - 0x2F0];
     s16 mCount;                /* 0x320: the last block (-1: none) */
     u8 pad322[2];
     u32 mAckEnd;               /* 0x324: acknowledged up to here */
     u32 mAckRxmit;             /* 0x328 */
-    s32 mAckTime;              /* 0x32C */
+    s32 mAckSentMax;           /* 0x32C */
     SackBlk mEnts[32];         /* 0x330 */
 } TcbTimedTab;
 
@@ -512,7 +513,7 @@ void AT_TCP_SackdInsert(u8 *arg0, s16 pos, s32 seq, s32 end) {
         t->mEnts[pos].mStart = seq;
         t->mEnts[pos].mEnd = end;
         t->mEnts[pos].mRxmit = end;
-        t->mEnts[pos].mTime = ((Tcb *)arg0)->mNow;
+        t->mEnts[pos].mSentMax = ((Tcb *)arg0)->mNow;
         t->mCount++;
     }
 }
@@ -535,53 +536,47 @@ void AT_TCP_SackdClear(u8 *arg0) {
 
 
 
-void AT_TCP_SackdMarkRetran(u8 *arg0, s32 arg1, s32 arg2) {
-    Tcb *t;
-    TcbTimed *e;
-    TcbTimed *p;
+/* Notes that [start, end) was sent again: moves mRxmit of each hole the
+ * range reaches (the first hole's is mAckRxmit). */
+void AT_TCP_SackdMarkRetran(u8 *arg0, s32 start, s32 end) {
+    TcbTimedTab *b = (TcbTimedTab *)arg0;
     s16 i;
 
-    t = (Tcb *) arg0;
-    t->mSentBytes += arg2 - arg1;
-    e = t->mTimed;
-    p = t->mTimed;
-    for (i = 0; i <= t->mTimedCount; i++) {
-        if ((s32) (arg1 - e->mEnd) < 0) {
+    ((Tcb *)arg0)->mSentBytes += end - start;
+    for (i = 0; i <= b->mCount; i++) {
+        if ((s32)(start - b->mEnts[i].mStart) < 0) {
             if (i == 0) {
-                if ((s32) (arg2 - e->mEnd) <= 0) {
-                    if ((s32) (arg2 - t->mTimed[0].mSeq) < 0) {
-                        return;
+                if ((s32)(end - b->mEnts[i].mStart) <= 0) {
+                    if ((s32)(end - b->mAckRxmit) >= 0) {
+                        b->mAckRxmit = end;
+                        b->mAckSentMax = ((Tcb *)arg0)->mNow;
                     }
-                    t->mTimed[0].mSeq = arg2;
-                    t->mTimed[0].mTime = t->mNow;
                     return;
                 }
-                t->mTimed[0].mSeq = e->mEnd;
-                t->mTimed[0].mTime = t->mNow;
+                b->mAckRxmit = b->mEnts[i].mStart;
+                b->mAckSentMax = ((Tcb *)arg0)->mNow;
             } else {
-                if ((s32) (arg2 - e->mEnd) <= 0) {
-                    if ((s32) (arg2 - t->mTimed[i].mSeq) < 0) {
-                        return;
+                if ((s32)(end - b->mEnts[i].mStart) <= 0) {
+                    if ((s32)(end - b->mEnts[i - 1].mRxmit) >= 0) {
+                        b->mEnts[i - 1].mRxmit = end;
+                        b->mEnts[i - 1].mSentMax = ((Tcb *)arg0)->mNow;
                     }
-                    t->mTimed[i].mSeq = arg2;
-                    t->mTimed[i].mTime = t->mNow;
                     return;
                 }
-                p->mSeq = e->mEnd;
-                p->mTime = t->mNow;
+                b->mEnts[i - 1].mRxmit = b->mEnts[i].mStart;
+                b->mEnts[i - 1].mSentMax = ((Tcb *)arg0)->mNow;
             }
         }
-        e++;
-        p++;
     }
 }
 
 
 
-/* Finds the first timed segment not yet acknowledged in full: its range
- * into *start and *end, and its length back (0 if there is none). */
+/* Finds the first hole not yet resent in full: what is left of it into
+ * *start and *end, and its length back (0 if there is none). */
 s32 AT_TCP_SackdGetNextRetran(Tcb *t, s32 *start, s32 *end) {
-    s16 last = t->mTimedCount;
+    TcbTimedTab *b = (TcbTimedTab *)t;
+    s16 last = b->mCount;
     s16 i;
 
     if (last == -1) {
@@ -589,15 +584,15 @@ s32 AT_TCP_SackdGetNextRetran(Tcb *t, s32 *start, s32 *end) {
         *start = 0;
         return 0;
     }
-    if ((s32)(t->mTimed[0].mSeq - t->mTimed[0].mEnd) < 0) {
-        *start = t->mTimed[0].mSeq;
-        *end = t->mTimed[0].mEnd;
+    if ((s32)(b->mAckRxmit - b->mEnts[0].mStart) < 0) {
+        *start = b->mAckRxmit;
+        *end = b->mEnts[0].mStart;
         return *end - *start;
     }
     for (i = 0; i < last; i++) {
-        if ((s32)(t->mTimed[i + 1].mSeq - t->mTimed[i + 1].mEnd) < 0) {
-            *start = t->mTimed[i + 1].mSeq;
-            *end = t->mTimed[i + 1].mEnd;
+        if ((s32)(b->mEnts[i].mRxmit - b->mEnts[i + 1].mStart) < 0) {
+            *start = b->mEnts[i].mRxmit;
+            *end = b->mEnts[i + 1].mStart;
             return *end - *start;
         }
     }
@@ -642,24 +637,12 @@ static inline void SackDelete(TcbTimedTab *b, s16 k) {
     }
 }
 
-/* Updates the scoreboard from a segment's acknowledgement (arg1) and its
+/* Updates the scoreboard from a segment's acknowledgement (h->mAck) and its
  * count SACK blocks: drops what is now acknowledged, then adds or merges
- * each block, taking newly covered bytes off mSentBytes.
- * NONMATCHING (93%): in the block search the original reloads r->mStart
- * and r->mEnd on each pass. MWCC keeps the values loaded at the top here,
- * with or without the start/end locals, and also with the search as an
- * inline. arg0 gets r27, not r31. */
-void AT_TCP_SackdUpdate(u8 *arg0, u8 *arg1, u8 *arg2, s16 count) {
-    Tcb *t = (Tcb *)arg0;
-    TcbTimedTab *b = (TcbTimedTab *)arg0;
-    TcpHdr *h = (TcpHdr *)arg1;
-    TcbRange *r;
-    u32 start;
-    u32 end;
-    s16 last;
+ * each block, taking newly covered bytes off mSentBytes. */
+void AT_TCP_SackdUpdate(TcbTimedTab *b, TcpHdr *h, TcbRange *sack, s16 count) {
     s16 n;
     s16 i;
-    s16 j;
 
     if ((s32)(h->mAck - b->mAckEnd) > 0) {
         for (;;) {
@@ -667,21 +650,21 @@ void AT_TCP_SackdUpdate(u8 *arg0, u8 *arg1, u8 *arg2, s16 count) {
                 break;
             }
             if ((s32)(h->mAck - b->mAckRxmit) > 0) {
-                t->mSentBytes -= b->mAckRxmit - b->mAckEnd;
+                b->mSentBytes -= b->mAckRxmit - b->mAckEnd;
                 b->mAckRxmit = h->mAck;
-                if (t->mSentBytes < 0) {
-                    t->mSentBytes = 0;
+                if (b->mSentBytes < 0) {
+                    b->mSentBytes = 0;
                 }
             } else {
-                t->mSentBytes -= h->mAck - b->mAckEnd;
-                if (t->mSentBytes < 0) {
-                    t->mSentBytes = 0;
+                b->mSentBytes -= h->mAck - b->mAckEnd;
+                if (b->mSentBytes < 0) {
+                    b->mSentBytes = 0;
                 }
             }
             if ((s32)(h->mAck - b->mEnts[0].mEnd) >= 0) {
                 /* the first block is acknowledged now */
                 b->mAckRxmit = b->mEnts[0].mRxmit;
-                b->mAckTime = b->mEnts[0].mTime;
+                b->mAckSentMax = b->mEnts[0].mSentMax;
                 b->mAckEnd = b->mEnts[0].mEnd;
                 SackDelete(b, 0);
                 continue;
@@ -695,100 +678,98 @@ void AT_TCP_SackdUpdate(u8 *arg0, u8 *arg1, u8 *arg2, s16 count) {
         b->mAckEnd = h->mAck;
     }
 
-    for (r = (TcbRange *)arg2, n = 0; n < count; n++, r++) {
-        end = r->mEnd;
-        start = r->mStart;
-        if ((s32)(start - end) >= 0) {
+    for (n = 0; n < count; n++) {
+        if ((s32)(sack[n].mStart - sack[n].mEnd) >= 0) {
             continue;
         }
-        if ((last = b->mCount) == -1) {
+        if (b->mCount == -1) {
             b->mAckRxmit = h->mAck;
-            b->mAckTime = t->mNow;
-            AT_TCP_SackdInsert(arg0, 0, r->mStart, r->mEnd);
+            b->mAckSentMax = b->mSndMax;
+            AT_TCP_SackdInsert((u8 *)b, 0, sack[n].mStart, sack[n].mEnd);
             continue;
         }
-        if ((s32)(end - b->mAckEnd) <= 0) {
+        if ((s32)(sack[n].mEnd - b->mAckEnd) <= 0) {
             continue;
         }
-        if ((s32)(start - b->mAckEnd) <= 0) {
+        if ((s32)(sack[n].mStart - b->mAckEnd) <= 0) {
             b->mCount = -1;
             b->mAckRxmit = b->mAckEnd;
             continue;
         }
-        if ((s32)(start - b->mEnts[0].mStart) <= 0) {
-            if ((s32)(start - b->mAckRxmit) < 0) {
-                t->mSentBytes -= b->mAckRxmit - start;
-                b->mAckRxmit = r->mStart;
-                if (t->mSentBytes < 0) {
-                    t->mSentBytes = 0;
+        if ((s32)(sack[n].mStart - b->mEnts[0].mStart) <= 0) {
+            if ((s32)(sack[n].mStart - b->mAckRxmit) < 0) {
+                b->mSentBytes -= b->mAckRxmit - sack[n].mStart;
+                b->mAckRxmit = sack[n].mStart;
+                if (b->mSentBytes < 0) {
+                    b->mSentBytes = 0;
                 }
             }
-            AT_TCP_SackdInsert(arg0, 0, r->mStart, r->mEnd);
+            AT_TCP_SackdInsert((u8 *)b, 0, sack[n].mStart, sack[n].mEnd);
             i = 0;
         } else {
-            for (i = 1; i <= last; i++) {
-                if ((s32)(r->mStart - b->mEnts[i].mStart) > 0) {
+            for (i = 1; i <= b->mCount; i++) {
+                if ((s32)(sack[n].mStart - b->mEnts[i].mStart) > 0) {
                     continue;
                 }
-                if ((s32)(r->mStart - b->mEnts[i - 1].mEnd) < 0) {
+                if ((s32)(sack[n].mStart - b->mEnts[i - 1].mEnd) < 0) {
                     /* it overlaps the block before */
-                    if ((s32)(r->mEnd - b->mEnts[i - 1].mEnd) < 0) {
+                    if ((s32)(sack[n].mEnd - b->mEnts[i - 1].mEnd) < 0) {
                         continue;
                     }
-                    if ((s32)(end - b->mEnts[i - 1].mRxmit) > 0) {
-                        t->mSentBytes -= b->mEnts[i - 1].mRxmit - b->mEnts[i - 1].mEnd;
-                        b->mEnts[i - 1].mEnd = r->mEnd;
-                        b->mEnts[i - 1].mRxmit = r->mEnd;
-                        if (t->mSentBytes < 0) {
-                            t->mSentBytes = 0;
+                    if ((s32)(sack[n].mEnd - b->mEnts[i - 1].mRxmit) > 0) {
+                        b->mSentBytes -= b->mEnts[i - 1].mRxmit - b->mEnts[i - 1].mEnd;
+                        b->mEnts[i - 1].mEnd = sack[n].mEnd;
+                        b->mEnts[i - 1].mRxmit = sack[n].mEnd;
+                        if (b->mSentBytes < 0) {
+                            b->mSentBytes = 0;
                         }
                     } else {
-                        t->mSentBytes -= end - b->mEnts[i - 1].mEnd;
-                        b->mEnts[i - 1].mEnd = r->mEnd;
-                        if (t->mSentBytes < 0) {
-                            t->mSentBytes = 0;
+                        b->mSentBytes -= sack[n].mEnd - b->mEnts[i - 1].mEnd;
+                        b->mEnts[i - 1].mEnd = sack[n].mEnd;
+                        if (b->mSentBytes < 0) {
+                            b->mSentBytes = 0;
                         }
                     }
-                    i--;
+                    i = i - 1;
                 } else {
-                    if ((s32)(start - b->mEnts[i - 1].mRxmit) < 0) {
-                        t->mSentBytes -= b->mEnts[i - 1].mRxmit - start;
-                        b->mEnts[i - 1].mRxmit = r->mStart;
-                        if (t->mSentBytes < 0) {
-                            t->mSentBytes = 0;
+                    if ((s32)(sack[n].mStart - b->mEnts[i - 1].mRxmit) < 0) {
+                        b->mSentBytes -= b->mEnts[i - 1].mRxmit - sack[n].mStart;
+                        b->mEnts[i - 1].mRxmit = sack[n].mStart;
+                        if (b->mSentBytes < 0) {
+                            b->mSentBytes = 0;
                         }
                     }
-                    AT_TCP_SackdInsert(arg0, i, r->mStart, r->mEnd);
+                    AT_TCP_SackdInsert((u8 *)b, i, sack[n].mStart, sack[n].mEnd);
                 }
                 break;
             }
             if (i == b->mCount + 1) {
-                AT_TCP_SackdInsert(arg0, i, r->mStart, r->mEnd);
+                AT_TCP_SackdInsert((u8 *)b, i, sack[n].mStart, sack[n].mEnd);
                 continue;
             }
         }
 
         /* merge the blocks after block i that it now reaches */
-        for (j = i + 1; j <= b->mCount && (s32)(b->mEnts[i].mEnd - b->mEnts[i + 1].mStart) >= 0;) {
+        while (i + 1 <= b->mCount && (s32)(b->mEnts[i].mEnd - b->mEnts[i + 1].mStart) >= 0) {
             if ((s32)(b->mEnts[i].mEnd - b->mEnts[i + 1].mEnd) >= 0) {
                 if ((s32)(b->mEnts[i + 1].mRxmit - b->mEnts[i].mEnd) > 0) {
-                    t->mSentBytes -= b->mEnts[i].mEnd - b->mEnts[i + 1].mEnd;
+                    b->mSentBytes -= b->mEnts[i].mEnd - b->mEnts[i + 1].mEnd;
                     b->mEnts[i].mRxmit = b->mEnts[i + 1].mRxmit;
-                    SackDelete(b, j);
-                    if (t->mSentBytes < 0) {
-                        t->mSentBytes = 0;
+                    SackDelete(b, i + 1);
+                    if (b->mSentBytes < 0) {
+                        b->mSentBytes = 0;
                     }
                 } else {
-                    t->mSentBytes -= b->mEnts[i + 1].mRxmit - b->mEnts[i + 1].mEnd;
-                    SackDelete(b, j);
-                    if (t->mSentBytes < 0) {
-                        t->mSentBytes = 0;
+                    b->mSentBytes -= b->mEnts[i + 1].mRxmit - b->mEnts[i + 1].mEnd;
+                    SackDelete(b, i + 1);
+                    if (b->mSentBytes < 0) {
+                        b->mSentBytes = 0;
                     }
                 }
             } else {
                 b->mEnts[i].mEnd = b->mEnts[i + 1].mEnd;
                 b->mEnts[i].mRxmit = b->mEnts[i + 1].mRxmit;
-                SackDelete(b, j);
+                SackDelete(b, i + 1);
             }
         }
     }
