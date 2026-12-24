@@ -2024,12 +2024,9 @@ avetcp/ppp_v6cp_2.c:
 	.sbss       start:0x804D8B48 end:0x804D8B50
 
 avetcp/ppp_api.c:
-	.text       start:0x800758FC end:0x800759FC
+	.text       start:0x800758FC end:0x80076B98
 	.bss        start:0x804A0748 end:0x804A0968
 	.sbss       start:0x804D8B50 end:0x804D8B70
-
-avetcp/ppp_api_2.c:
-	.text       start:0x800759FC end:0x80076B98
 
 avetcp/ppp_chap.c:
 	.text       start:0x80076B98 end:0x80077B3C
