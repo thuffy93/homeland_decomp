@@ -4,11 +4,14 @@
 // it asks the zone script ("checkSpawn"), picks an entry by weight, finds
 // a free point away from the players and spawns the creature there.
 // Names other than ZoneEvent::Init are placeholders.
-// NONMATCHING: EventSpawnAt (88%): the original keeps a flag byte before
-// the place arguments and a bigger frame; EventTrySpawn (95-96%) and the
-// server's EventAverageLevel (98%): register order.
+// NONMATCHING: EventTrySpawn (99.8%): the loop's hoisted `team + 2` and `p` have
+// each other's registers (r26, r27). Not it: p declared elsewhere, an accessor on
+// ObjectRange for it, the team test or the near test in an inline, the loop in one
+// (which loses the hoisted 50.0f), a named team + 2, continue, two returns.
+// The server's EventAverageLevel (98%): register order.
 #include "types.h"
 #include "game/common.h"
+#include "game/Angle.h"
 
 #define HANG() while (true) {}
 
@@ -224,12 +227,20 @@ SCreature* EventSpawnAt(ZoneEvent* ev, const Vec2* pos, int b) {
     return ev->mZone->Spawn(e->mClass, e->mKind, 0, b, st.mPos.x, st.mPos.y);
 }
 
+// A random facing.
+static inline Angle RandomFacing() {
+    Angle a;
+    a.value = NormalizeAngle(RandomRangeF32(lbl_801ACAA4, 0.0f, 6.2831855f));
+    return a;
+}
+
 // Spawns an entry at a free zone point, away from the players (and from
 // the players of the zone's team).
 void EventTrySpawn(ZoneEvent* ev) {
     if (!EventCheckSpawn(ev)) {
         return;
     }
+    u8* p;
     SpawnEntry* e = &ev->mEntries[EventPick(ev)];
     Vec2 pos;
     if (!ev->mZone->PickPos(e->mKind, ev->mId, 0, &pos)) {
@@ -246,9 +257,9 @@ void EventTrySpawn(ZoneEvent* ev) {
 #endif
     ObjectRange r = ObjectRange(ev->mZone, 0, PLAYER_MAX);
     for (; r.mCur < r.mEnd; r.Next()) {
-        u8* c = (u8*)*r.mCur;
-        if (*(void**)(c + 0x4EC) != 0 && Vec2Distance(&pos, (Vec2*)(c + 0x28)) <= 50.0f) {
-            if ((u32)(team + 2) <= 1 || team != (s8)c[0x4C]) {
+        p = (u8*)*r.mCur;
+        if (*(void**)(p + 0x4EC) != 0 && Vec2Distance(&pos, (Vec2*)(p + 0x28)) <= 50.0f) {
+            if (team == -1 || team == -2 || team != (s8)p[0x4C]) {
                 return;
             }
         }
@@ -260,8 +271,8 @@ void EventTrySpawn(ZoneEvent* ev) {
     if (!(*(u16*)((u8*)c + 4) & 0x20)) { // spawned creatures always have it
         HANG();
     }
-    f32 angle = NormalizeAngle(RandomRangeF32(lbl_801ACAA4, 0.0f, 6.2831855f));
-    c->SetFacing(&angle);
+    Angle angle = RandomFacing();
+    c->SetFacing(&angle.value);
     *(u16*)((u8*)c + 0x494 + C_SPAWN) = ev->mId;
     *(f32*)((u8*)c + 0x498 + C_SPAWN) = pos.x;
     *(f32*)((u8*)c + 0x49C + C_SPAWN) = pos.y;

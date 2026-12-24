@@ -1,10 +1,8 @@
 // main.dol 0x80024600-0x80024A3C: decompression of "COMP" files (an LZSS
 // variant with an 8 KiB window; see tools/comp.py). Names are guesses.
-// Draft: in DecompressComp the original schedules the li r3,4 for the heap
-// argument before the load of the decompressed size. Batch 58 tried: a new
-// local for the size, the load inside the call, u32 load, heap/size inlines,
-// a result temp, pragma levels 1-3 and scheduling off, decomp-permuter on a
-// faithful C harness (15 min, ties only).
+// NONMATCHING: every function matches; the original's .bss is 0x10 bytes longer.
+// sWindow of the usual LZSS size (WINDOW_SIZE + 0x12 - 1) links; its size in
+// symbols.txt has to change with it.
 
 extern "C" {
 void* memmove(void* dst, const void* src, unsigned long n);
@@ -107,15 +105,15 @@ static bool IsCompressed(const u8* data) {
 
 // Returns the decompressed copy (from heap 4), or data itself if it is not
 // compressed.
-extern "C" void* DecompressComp(const u8* data, int size) {
+extern "C" void* DecompressComp(u8* data, int size) {
     sBits = 0;
     sBitCount = 0;
     if (!IsCompressed(data)) {
-        return (void*)data;
+        return data;
     }
     sInSize = size;
+    size = *(const int*)(data + 4); // now the decompressed size
     sIn = data + 8;
-    size = *(int*)(data + 4); // now the decompressed size
     sOut = (u8*)fn_800182A8(4, size);
     if (sOut == 0) {
         return 0;
