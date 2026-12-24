@@ -73,7 +73,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `CreatureArray14A140.cpp` | 66 | alone/unk_14A140, server/unk_0DE9F0 | Script arrays of creatures (class "CreatureArray") (alone unk_14A140, server unk_0DE9F0). |
 | `CreatureFactory.inc` | 579 | alone/unk_0C8F48, server/SPlayer | The host's creature pool and factory (server SPlayer.cpp, alone unk_0C8F48.cpp): gNetObjects (a TObjArray<SCreature>), the per-creature state buffers, the creature... |
 | `CreatureFlags.inc` | 51 | alone/CAbio_2, alone/Creature_2, client/CAbio_3, client/Creature_2, server/Creature | CCreature::V5C/V60's flag tests (Creature_2.cpp in alone, CAbio_3.cpp in the client). |
-| `Creature_2.cpp` | 1627 | alone/Creature_2, client/Creature_2, server/Creature | The Creature base (client and alone Creature_2, server Creature; the splitter's unit names): a creature's setup, stats with their equipment and condition bonuses,... |
+| `Creature_2.cpp` | 1629 | alone/Creature_2, client/Creature_2, server/Creature | The Creature base (client and alone Creature_2, server Creature; the splitter's unit names): a creature's setup, stats with their equipment and condition bonuses,... |
 | `CurrentGrid11A3EC.cpp` | 56 | alone/unk_11A3EC, server/unk_0AE644 | The current cell grid (alone unk_11A3EC, server unk_0AE644). |
 | `DoubleBuffer.cpp` | 23 | alone/unk_0A4794, server/unk_071A74 | A message double buffer helper (alone unk_0A4794, server unk_071A74): two 0x44-byte buffers, and a pointer to the one in use; returns the other one. |
 | `Effect.cpp` | 91 | alone/Effect, client/Effect | The effect base (client and alone): an effect is one of the game's pooled objects (unk_093C34.cpp), deleted when its Update reports it done. |
@@ -407,7 +407,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `SAbioBoxUnstable.cpp` | 145 | alone/SAbioBoxUnstable, server/SAbioBoxUnstable | SAbioBoxUnstable (server and alone): a box of a kind from the box table (0x4A bytes each). |
 | `SAccountPlayer.cpp` | 2748 | alone/SAccountPlayer, server/SAccountPlayer | An account player on the host (alone and server): a player with an account (money), a look, its jump slots, its pending script request and the request replies from... |
 | `SAccountPlayerAppear.inc` | 44 | alone/SAccountPlayer, server/SAccountPlayer | Message 0x17C: an account player appears (SAccountPlayer.cpp includes this before SendAppear on the server, where it is inlined, and after it in alone, where it stays... |
-| `SActionQueue.cpp` | 313 | alone/unk_0CA068, server/unk_03B364 | stores and the pair's loads); the rest exact. |
+| `SActionQueue.cpp` | 292 | alone/unk_0CA068, server/unk_03B364 | The zone's turn queue of actions (SZone::mActions; alone unk_0CA068, server unk_03B364): a pool list (game/main/PoolList.inc) of who acts on whom, and the queries the... |
 | `SBackpack.cpp` | 327 | alone/SBackpack, server/SBackpack | SBackpack (server and alone): a host player's bag, an item holding up to 14 items in a list over its slot block. |
 | `SBondItem.cpp` | 8 | alone/SBondItem, server/SBondItem | A bond: a zone jump-out tool of kind 3. Placeholder names. |
 | `SCitizen.cpp` | 327 | alone/SCitizen, server/SCitizen | SCitizen (server and alone; type 0x8040): a townsperson with a name, announced with its name (messages 0x180, 0x278). |
@@ -422,7 +422,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `SMoneyItem.cpp` | 26 | alone/SMoneyItem, server/SMoneyItem | Money: a tool item holding an amount of 0-99999. |
 | `SMonster.cpp` | 1110 | alone/SMonster, server/SMonster | SMonster (server and alone; type 0x8020): a monster. |
 | `SNecklace.cpp` | 20 | alone/SNecklace, server/SNecklace | A necklace: equipment that takes the owner's necklace slot. |
-| `SPlayer.cpp` | 4322 | alone/SPlayer, server/SPlayer_2 | SPlayer (alone SPlayer, server SPlayer_2): the host side of a player creature. |
+| `SPlayer.cpp` | 4320 | alone/SPlayer, server/SPlayer_2 | SPlayer (alone SPlayer, server SPlayer_2): the host side of a player creature. |
 | `SPlayerNetIDArray.cpp` | 33 | alone/SPlayerNetIDArray, server/SPlayerNetIDArray | The host's player network ID array (server and alone): looks a player up by network ID among the network objects (the client's is CPlayerNetIDArray). |
 | `SShield.cpp` | 127 | alone/SShield, server/SShield | Shields: their effects when the owner guards, and their uses. |
 | `SSubPlayer.cpp` | 268 | alone/SSubPlayer, server/SSubPlayer | SSubPlayer (server and alone; type 0x8012): an NPC companion named from gCitizenNames who joins hands with its partner player. |
@@ -615,12 +615,12 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `ZoneSound115D38.cpp` | 310 | alone/unk_115D38, server/unk_0A9C5C | A zone's sound state on the host (alone unk_115D38, server unk_0A9C5C): the three music slots, the ambience, the jingle and the flags, each set with a message to... |
 | `mpsAuth.cpp` | 24 | server/mpsAuth | The network library's auth message (server). |
 | `mpsAuth.inc` | 45 | server/mpsAuth | The server's auth message (mtStreamOutputBuffer.cpp). |
-| `mpsCipherManager.cpp` | 371 | client/mpsCipherManager, server/mpsCipherManager | The network library's cipher manager: the session handshake and the packet encryption. |
+| `mpsCipherManager.cpp` | 359 | client/mpsCipherManager, server/mpsCipherManager | The network library's cipher manager: the session handshake and the packet encryption. |
 | `mpsCommunicationModule.cpp` | 448 | client/mpsCommunicationModule, server/mpsCommunicationModule | The network library's TCP session (mpsCommunicationModule): a state machine over the main.dol TCP stack (mState; Run polls mSubState and the transfers). |
 | `mpsListenModule.cpp` | 264 | server/mpsListenModule | The network library's listen module (server): accepts sessions into a pool of mpsCommunicationModules. |
 | `mpsMessage.cpp` | 212 | client/mpsMessage, server/mpsMessage | The network library's message (server; the client keeps only WriteTo). |
 | `mpsMultiCipherManager.cpp` | 26 | server/mpsMultiCipherManager | The network library's per-session cipher manager table (server). |
-| `mpsNetwork.cpp` | 1848 | client/mpsNetwork, server/mpsNetwork | The network library's bring-up: DHCP or PPPoE over the main.dol stack, reported through the configuration's callback; the socket callback tables. |
+| `mpsNetwork.cpp` | 1846 | client/mpsNetwork, server/mpsNetwork | The network library's bring-up: DHCP or PPPoE over the main.dol stack, reported through the configuration's callback; the socket callback tables. |
 | `mpsPing.cpp` | 187 | client/mpsPing | The network library's ping manager and library-level messages (client). |
 | `mpsReceiveBuffer.cpp` | 183 | client/mpsReceiveBuffer, server/mpsReceiveBuffer | The network library's session receive buffer. |
 | `mpsSendBuffer.cpp` | 186 | client/mpsSendBuffer, server/mpsSendBuffer | The network library's session send buffer. |
@@ -634,7 +634,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `mtNetStreamInputBuffer.cpp` | 104 | client/mtNetStreamInputBuffer, server/mtNetStreamInputBuffer | The network library's network-order input stream. |
 | `mtNetStreamOutputBuffer.cpp` | 103 | client/mtNetStreamOutputBuffer, server/mtNetStreamOutputBuffer | The network library's network-order output stream. |
 | `mtStaticMemoryManager.cpp` | 108 | client/mtStaticMemoryManager, server/mtStaticMemoryManager | The network library's static memory manager: blocks carved from one buffer, each with its size in the word before it. |
-| `mtStreamInputBuffer.cpp` | 400 | client/mtStreamInputBuffer, server/mtStreamInputBuffer | The network library's input stream (reads from a buffer) and the out-of-line mtString (old MSL basic_string<char>) members. |
+| `mtStreamInputBuffer.cpp` | 390 | client/mtStreamInputBuffer, server/mtStreamInputBuffer | The network library's input stream (reads from a buffer) and the out-of-line mtString (old MSL basic_string<char>) members. |
 | `mtStreamOutputBuffer.cpp` | 162 | client/mtStreamOutputBuffer, server/mtStreamOutputBuffer | The network library's output stream (writes into a buffer). |
 | `unk_000000.cpp` | 43 | alone/unk_000000, client/unk_000000, server/unk_000000, start/unk_000000 | The REL's prolog and epilog (every REL: start, alone, client, server): runs the static constructors, then the module's main; the epilog runs the destructors. |
 | `unk_000184.cpp` | 34 | alone/unk_000184, client/unk_000184, server/unk_000184, start/unk_000184 | The REL's copy of the runtime's global destructor chain (every REL; start has no __register_global_object; main.dol's is Runtime.PPCEABI.H/global_destructor_chain.c). |
@@ -1038,7 +1038,7 @@ server.rel only (the built-in host and the god view).
 | `mpsGameMessage.cpp` | 28 | mpsGameMessage (server.rel, the network library; its RTTI name): a message with the player it is from in its header. |
 | `mpsGameObject.cpp` | 26 | mpsGameObject (server.rel, the network library): the base of the game's message sink; its data callbacks run the connection that called back. |
 | `mpsPSCipherManager.cpp` | 262 | mpsPSCipherManager (server.rel, the network library): the players' ciphers (a shared send key, a receive key per player), and the library heap. |
-| `mpsPSClientStates.cpp` | 323 | mpsPlayerServerSystem (server.rel, the network library): a player connection's states, from accepted through the key exchange to running. |
+| `mpsPSClientStates.cpp` | 322 | mpsPlayerServerSystem (server.rel, the network library): a player connection's states, from accepted through the key exchange to running. |
 | `mpsPSClients.cpp` | 183 | mpsPlayerServerSystem (server.rel, the network library): sending to the players, the announcements they owe an answer to, and closing their connections. |
 | `mpsPSLink.cpp` | 170 | mpsPlayerServerSystem (server.rel, the network library): listening for players, the link to the master server, and the network itself. |
 | `mpsPSLinkStates.cpp` | 190 | mpsPlayerServerSystem (server.rel, the network library): the master-server link's states, from connecting through the key exchange to running. |
