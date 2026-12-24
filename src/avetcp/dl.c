@@ -8,7 +8,7 @@
 void AT_WaitSemaphore(void* lock);
 void AT_SignalSemaphore(void* lock);
 void AT_memset(void* dst, s32 c, u32 size); /* fills bytes */
-void AT_TASK_SendMessage(void* pkt);
+void AT_TASK_SendMessage(void* pkt, s16 len, s16 ifn, s16 h, s16 type);
 void AT_DL_Unassign(IfTable* t);
 void AT_DL_Assign(IfTable* t);
 
@@ -27,31 +27,45 @@ s16 AT_DL_Add(IfOps* ops, s16 flags);
 
 static IfTable AT_DlParam; /* the interfaces */
 
-/* Hands a received packet of type to the interface (IP, ARP and IPv6 go to
- * the IP input). */
-void dl_receiver(void* pkt, s32 a, s16 n, s32 b, u16 type) {
+/* Takes a received packet of len bytes from interface n: IP, ARP and IPv6 go
+ * to the IP task; any other type is given back to the driver. */
+void dl_receiver(void* pkt, s16 len, s16 n, s16 h, u16 type) {
     if (n < 0 || !(n < AT_DlParam.mCount)) {
         return;
     }
     switch (type) {
     default:
-        AT_DlParam.mEntries[n].mOps.mOutput(b, pkt);
+        ((s32 (*)(s16, void*))AT_DlParam.mEntries[n].mOps.mOutput)(h, pkt);
         break;
     case 0x800:
     case 0x806:
     case 0x86DD:
-        AT_TASK_SendMessage(pkt);
+        AT_TASK_SendMessage(pkt, len, n, h, type);
         break;
     }
 }
 
 
 
-/* A piece list's total length (its stored total if it matches). */
+/* The stored total of list if it is n (as an s16), else n.
+ * In getrevbufflen and copyrevbufftoflat the original assigns the result to
+ * total and returns that (mr r4,r0; mr r3,r4); here it goes to r3 with an
+ * extsh. The inline's early return with an s32 result is what gives the
+ * original's beq; b. Tried: ternaries and if/else in the callers, s16, s32
+ * and u16 results, parameters and totals, assigning to total or to n. */
+static inline s32 PktTotal(u8* list, s16 n) {
+    if (n != (s16)*(s32*)(list + 8)) {
+        return n;
+    }
+    return (s16)*(s32*)(list + 8);
+}
+
+/* A piece list's total length (its stored total if it matches).
+ * NONMATCHING (97%): see PktTotal. */
 s16 getrevbufflen(u8* list) {
-    s16* len;
-    s16 i;
     s16 total;
+    s16 i;
+    s16* len;
 
     total = 0;
     i = *(s32*)(list + 4);
@@ -62,30 +76,37 @@ s16 getrevbufflen(u8* list) {
         len -= 6;
         i--;
     }
-    return (total == (s16)*(s32*)(list + 8)) ? *(s32*)(list + 8) : total;
+    return PktTotal(list, total);
 }
 
 
 void AT_VP_SetVptrLocal(BufCursor* c, u32 addr);
 
 
-/* Copies a piece list into a flat buffer; returns the length. */
+/* Copies a piece list into a flat buffer; returns the length.
+ * NONMATCHING: see PktTotal. */
 s16 copyrevbufftoflat(u32 dst, u8* list) {
-    s32 unused0; /* frame filler */
+    s32 unused0; /* sizes the original frame */
     BufCursor c;
-    s16 total = 0;
-    s16 i = *(s32*)(list + 4);
-    s16* len = (s16*)(list + i * 0xC);
+    s16 total;
+    s16 i;
+    u32 p;
+    s16* len;
+
+    p = (u32)dst;
+    total = 0;
+    i = *(s32*)(list + 4);
+    len = (s16*)(list + i * 0xC);
 
     while (i > 0) {
-        AT_VP_SetVptrLocal(&c, dst);
+        AT_VP_SetVptrLocal(&c, (u32)p);
         AT_VP_Vmemcpy(&c, (BufCursor*)(list + (i - 1) * 0xC + 0x10), *len);
-        dst += *len;
+        p += *len;
         total += *len;
         len -= 6;
         i--;
     }
-    return (total == (s16)*(s32*)(list + 8)) ? *(s32*)(list + 8) : total;
+    return PktTotal(list, total);
 }
 
 

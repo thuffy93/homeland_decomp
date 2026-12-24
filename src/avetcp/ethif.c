@@ -34,7 +34,7 @@ void AT_DeleteTask(void* thread);
 void AT_GetCurrentMiliSec(s32* start);                           /* the time now */
 s32 AT_DixReceive(s32 a, s32 b, s32 len, u8* frame);      /* hands a frame to IP */
 void AT_TASK_ResetTimer(void (*task)(void));                   /* stops a timer task */
-void AT_TASK_SetTimer(s32 ms, s32 a, void (*task)(void), s32 b); /* starts one */
+void AT_TASK_SetTimer(s32 ms, s16 a, void (*task)(void)); /* starts one */
 void AT_GC_FreeBuffer(u8* frame);                            /* frees a frame */
 u8* AT_GC_AllocBuffer(u32 len);                               /* allocates one */
 EtherDesc* AT_GC_SeekBufstr(u8* frame);                      /* its descriptor */
@@ -162,19 +162,20 @@ void ether_send_callback(u8 status) {
 /* A received frame: its protocol, then its destination. */
 void check_dix_header(EtherIf* e, u8* frame, s32 len) {
     EtherProto* p;
-    u16* type;
     s32 i;
-    EtherQueues* q;
     s32 j;
     EtherMulti* m;
+    EtherQueues* q;
     u16 kind;
+    u16* type;
+    u8* src;
 
     p = e->mProtos;
     type = (u16*)(frame + 0xC);
     kind = 0;
-    i = 0;
     q = &gEthQ;
-    for (; i < 5; i++, p++) {
+    src = frame + 6;
+    for (i = 0; i < 5; i++, p++) {
         if (p->mKind != 0 && p->mType == *type) {
             kind = p->mKind;
             break;
@@ -183,7 +184,7 @@ void check_dix_header(EtherIf* e, u8* frame, s32 len) {
     if (i == 5) {
         return;
     }
-    if (AT_memcmp(frame + 6, e, 6) == 0) {
+    if (AT_memcmp(src, e, 6) == 0) {
         ETH_DROP(kind, frame);
         return;
     }
@@ -293,9 +294,13 @@ void module_terminate(EtherIf* e) {
 
 /* Starts: the adapter, its MAC and multicast addresses, the queues, the
  * send thread and the link poll.
- * NONMATCHING (97%): q's address goes through a scratch register
- * (addi r4,r4,0; addi r31,r4,0) where the original builds it in r31, and
- * the constant 1 at the end sits in r7, not r6. */
+ * NONMATCHING (98.4%): q's address goes through a scratch register
+ * (addi r4,r4,0; addi r31,r4,0) where the original builds it in r31.
+ * Tried: every mix of q and gEthQ in the six arguments, all declaration
+ * orders, q assigned later, the queue setup, adapter start and multicast
+ * loop as inlines, optimizer pragmas. With the adapter start as an inline
+ * and &gEthQ.mSendQ as the first argument the prologue is right, but then
+ * that argument reloads the address instead of copying r31. */
 s16 module_initialize(EtherIf* e) {
     EtherQueues* q = &gEthQ;
     s16 result;
@@ -343,7 +348,7 @@ s16 module_initialize(EtherIf* e) {
     gLinkCurrentStatus = 0;
     gLinkStatusCount = 1;
     gLinkStatusThresh = 1;
-    AT_TASK_SetTimer(100, 0, getLinkStatus, 1);
+    AT_TASK_SetTimer(100, 0, getLinkStatus);
     return 0;
 }
 
@@ -445,12 +450,15 @@ s32 pppoendi_dispEthernet(void) {
 /* Opens PPPoE: starts the adapter and registers the discovery and session
  * ethertypes; out gets our MAC and the broadcast address. */
 s32 pppoendi_initEthernet(u8* out) {
-    if (module_initialize(&gEth) < 0) {
+    EtherIf* e;
+
+    e = &gEth;
+    if (module_initialize(e) < 0) {
         return -1;
     }
-    receive_packet(&gEth, 2, 0x8863);
-    receive_packet(&gEth, 2, 0x8864);
-    AT_memcpy(out, &gEth, 6);
+    receive_packet(e, 2, 0x8863);
+    receive_packet(e, 2, 0x8864);
+    AT_memcpy(out, e, 6);
     AT_memcpy(out + 6, broadcast, 6);
     gPppoeInitFlag = 1;
     return 0;
