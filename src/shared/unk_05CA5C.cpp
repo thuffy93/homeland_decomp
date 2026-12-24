@@ -94,8 +94,7 @@ static inline void ResetLink() {
 
 #ifndef MODULE_ALONE
 // Waits out a network error message before going on.
-static inline void WaitNetError() {
-    void* settings = lbl_8017C848;
+static inline void WaitNetError(void* settings) {
     if (fn_3_746C8() && fn_80021388(settings) == 1) {
         InvalidateCaches();
         TextColor color = lbl_804D5C8C;
@@ -141,7 +140,8 @@ extern "C" void fn_3_5CB18() {
     DestroySpotSystem();
     FreeStaticPack();
 #ifndef MODULE_ALONE
-    WaitNetError();
+    void* settings = lbl_8017C848;
+    WaitNetError(settings);
 #endif
     fn_3_74360();
     fn_80036DA8(0xF7);
@@ -174,7 +174,8 @@ extern "C" void fn_3_5CC68() {
     fn_80029400();
     fn_80029594();
 #ifndef MODULE_ALONE
-    WaitNetError();
+    void* settings = lbl_8017C848;
+    WaitNetError(settings);
 #endif
     fn_3_74360();
     fn_80036DA8(0xF7);
