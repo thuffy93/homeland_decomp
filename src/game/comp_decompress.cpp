@@ -1,8 +1,5 @@
 // main.dol 0x80024600-0x80024A3C: decompression of "COMP" files (an LZSS
 // variant with an 8 KiB window; see tools/comp.py). Names are guesses.
-// NONMATCHING: every function matches; the original's .bss is 0x10 bytes longer.
-// sWindow of the usual LZSS size (WINDOW_SIZE + 0x12 - 1) links; its size in
-// symbols.txt has to change with it.
 
 extern "C" {
 void* memmove(void* dst, const void* src, unsigned long n);
@@ -19,7 +16,7 @@ static const u16 sMasks[] = {
     0x01FF, 0x03FF, 0x07FF, 0x0FFF, 0x1FFF, 0x3FFF, 0x7FFF, 0xFFFF,
 };
 
-static u8 sWindow[WINDOW_SIZE];
+static u8 sWindow[WINDOW_SIZE + 0x12 - 1]; // the usual LZSS buffer: the window and a longest match, less one
 static u8* sOut;
 static const u8* sIn;
 static int sInSize;

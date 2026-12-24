@@ -111,7 +111,7 @@ public:
     virtual void SetCursor(ScreenPos* pos) = 0;
     virtual int GetId();                   // fn_4_96000
     virtual void ShowLabel(const char* text, ScreenPos at); // fn_4_993A8 (placeholder)
-    virtual void Cancel();                 // fn_4_9A018
+    virtual void Cancel() {}               // fn_4_9A018
 
     void Tick(); // fn_4_98EB8
     // Fades the screen out, then calls done (fn_4_992F8).

@@ -934,7 +934,7 @@ void SAccountPlayer::OnDying() {
     HANG();
 }
 
-u8 SAccountPlayer::VAC(int* reason) {
+u8 SAccountPlayer::VAC(int* reason) const {
     ActionStateSCreature* s = mActionStates.Cur();
     *reason = 0;
     if ((s ? s->GetId() : 0) == 3) {

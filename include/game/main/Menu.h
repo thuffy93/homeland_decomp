@@ -54,7 +54,7 @@ bool PushMenu(MenuStack* stack, Menu* menu); // push
 void RemoveMenuFromStack(MenuStack* stack, Menu* menu); // remove
 void CloseMenusFromTop(MenuStack* stack, Menu* menu);
 void CloseMenusFrom(MenuStack* stack, Menu* menu);
-Menu* MenuAtOffset(MenuStack* stack, Menu* menu, s16 offset);
+Menu* MenuAtOffset(const MenuStack* stack, Menu* menu, s16 offset);
 
 }
 

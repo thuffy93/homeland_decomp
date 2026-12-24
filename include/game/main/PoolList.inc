@@ -73,7 +73,7 @@ public:
         memset(mNodes, 0, sizeof(mNodes));
     }
 
-    Iterator Begin() { return Iterator(this, mHead); }
+    Iterator Begin() const { return Iterator((POOL_LIST*)this, mHead); }
     Iterator End() { return Iterator(this, 0); }
 
     Node* AllocNode() {
@@ -113,7 +113,7 @@ public:
         return it.mList != 0;
     }
 
-    Iterator Find(const T& value) {
+    Iterator Find(const T& value) const {
         for (Iterator it = Begin(); !it.IsEnd(); ++it) {
             if (*it == value) {
                 return it;

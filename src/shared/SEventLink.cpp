@@ -1,6 +1,3 @@
-// NONMATCHING: SendPage 95-96%. It is exact in both modules with SCreature.h's m7C and m7D
-// as u8 instead of s8, the ids read with Base()->GetId(), the senders' parameters in
-// the order id, len, text, player, b, c, and (s8)m7D for the acting list.
 // A creature's event link (alone unk_0CA990, server unk_03BC38): a script
 // event's text, sent to the clients a page at a time (message 0x1A9 to the
 // player it talks to and 0x1A8 to the others; 0x1AB closes it, 0x1AC
@@ -77,7 +74,7 @@ u8 SEventLink::Cancel() {
     return 1;
 }
 
-static inline void SendPageToPlayer(const char* text, int len, u16 player, u16 id, int c, int b) {
+static inline void SendPageToPlayer(u16 id, int len, const char* text, u16 player, s8 b, s8 c) {
     if (BeginHostMsg(0x1A9)) {
         HostWriteU16(id);
         HostWriteSize(len);
@@ -89,7 +86,7 @@ static inline void SendPageToPlayer(const char* text, int len, u16 player, u16 i
     }
 }
 
-static inline void SendPageToAll(u16 id, const char* text, int len, int c) {
+static inline void SendPageToAll(u16 id, int len, const char* text, s8 c) {
     if (BeginHostMsg(0x1A8)) {
         HostWriteU16(id);
         HostWriteSize(len);
@@ -105,16 +102,16 @@ void SEventLink::SendPage() {
     mText.GetPage(&text, &len);
     mText.NextPage();
 #ifdef MODULE_SERVER
-    gActingList.CreatureCall3((int)text, (s16)len, m7D, mOwner->Base()->mId);
+    gActingList.CreatureCall3((int)text, (s16)len, (s8)m7D, mOwner->Base()->GetId());
 #endif
     if (mPlayer) {
         HostSendEscaped(mPlayer);
-        SendPageToPlayer(text, len, mPlayer->Base()->mId, mOwner->Base()->mId, m7D, m7C);
+        SendPageToPlayer(mOwner->Base()->GetId(), len, text, mPlayer->Base()->GetId(), m7C, m7D);
         HostAddressParty(mPlayer);
-        SendPageToAll(mOwner->Base()->mId, text, len, m7D);
+        SendPageToAll(mOwner->Base()->GetId(), len, text, m7D);
     } else {
         mOwner->mZone->Touch();
-        SendPageToAll(mOwner->Base()->mId, text, len, m7D);
+        SendPageToAll(mOwner->Base()->GetId(), len, text, m7D);
         mTimer = PageTime(text, len);
     }
     m7D = 1;

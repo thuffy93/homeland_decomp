@@ -103,13 +103,13 @@ struct TFHFCurveData {
     /* 0x4 */ f32 mAngleScale;
     /* 0x8 */ TFHFCurveKey* mKeys;
 
-    TFHFCurveKey* GetKeys() {
+    TFHFCurveKey* GetKeys() const {
         if (mKeys == 0) {
             while (true) {}
         }
         return mKeys;
     }
-    u32 GetCount() {
+    u32 GetCount() const {
         if (mCount == 0) {
             while (true) {}
         }
@@ -148,14 +148,14 @@ public:
 
     virtual u32 GetStateSize() const = 0;
     virtual void InitState(TFHFCurveState* state) const = 0;
-    virtual void Apply(void* target, TFHFCurveState* state, f32 time) = 0;
+    virtual void Apply(void* target, TFHFCurveState* state, f32 time) const = 0;
     virtual f32 GetEndTime() const = 0;
     virtual void Load(DataStream* stream, u32* heap);
 
     static void CalcSize(u32* size, DataStream* stream);
     static void CalcDataSize(u32* size, DataStream* stream);
     void LoadData(DataStream* stream, u32* heap, TFHFCurveData* data);
-    f32 Evaluate(TFHFCurveData* data, TFHFCurveState* state, f32 time);
+    f32 Evaluate(const TFHFCurveData* data, TFHFCurveState* state, f32 time) const;
 
     /* 0x4 */ TFHReference mRef;
 };
@@ -274,7 +274,7 @@ struct TFHTransformTarget {
 #define TFH_FCURVE_LEAF(name, base)                                       \
     class name : public base {                                            \
     public:                                                               \
-        virtual void Apply(void* target, TFHFCurveState* state, f32 time); \
+        virtual void Apply(void* target, TFHFCurveState* state, f32 time) const; \
     };
 
 TFH_FCURVE_LEAF(TFHFCurveMaterialColorA, TFHFCurveMaterialColor)
@@ -306,7 +306,7 @@ TFH_FCURVE_LEAF(TFHFCurveTransformVisibility, TFHFCurveStandard)
 class TFHFCurveObjectPolygonBlendWeight : public TFHFCurveStandard {
 public:
     virtual void Load(DataStream* stream, u32* heap);
-    virtual void Apply(void* target, TFHFCurveState* state, f32 time);
+    virtual void Apply(void* target, TFHFCurveState* state, f32 time) const;
     static void CalcSize(u32* size, DataStream* stream);
 
     /* 0x1C */ u8 mIndex;

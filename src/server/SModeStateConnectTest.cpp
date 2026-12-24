@@ -3,8 +3,6 @@
 // address, logs on to the master server and asks it for a matching server,
 // then connects to that one and asks it to test this host (0x2014), and
 // shows the outcome in a dialog; done (11) when it closes. Placeholder names.
-// NONMATCHING: OnMatchingServer is exact with `const MatchingReply* r`, which changes
-// its mangled name in symbols.txt.
 #include "types.h"
 #include "game/ModeState.h"
 #include "game/SSocketMS.h"
@@ -46,7 +44,7 @@ public:
     static void OnConnected(void* ctx, bool ok);
     void ConnectMaster();
     static void OnMasterConnected(void* ctx, int result);
-    static void OnMatchingServer(void* ctx, void* reply);
+    static void OnMatchingServer(void* ctx, const MatchingReply* r);
     void CloseMaster();
     void WaitClosed();
     void ConnectServer();
@@ -146,27 +144,20 @@ void SModeStateConnectTest::ConnectMaster() {
 void SModeStateConnectTest::OnMasterConnected(void* ctx, int result) {
     if (result == 0) {
         sInstance->mSocket->SetDisconnectCallback(sInstance, (void*)OnDisconnected);
-        sInstance->mSocket->GetMatchingServer(sInstance, OnMatchingServer);
+        sInstance->mSocket->GetMatchingServer(sInstance, (MsReplyCallback)OnMatchingServer);
         sInstance->mStep = 3;
         return;
     }
     sInstance->mStep = 9;
 }
 
-void SModeStateConnectTest::OnMatchingServer(void* ctx, void* reply) {
-    MatchingReply* r = (MatchingReply*)reply;
-    int result = r->mResult;
-    if (result == 0) {
-        u32 ip = r->mIp;
-        MatchingReply& s = sInstance->mServer;
-        u16 port = (int)r->mPort;
-        s.mResult = result;
-        s.mIp = ip;
-        s.mPort = port;
+void SModeStateConnectTest::OnMatchingServer(void* ctx, const MatchingReply* r) {
+    if (r->mResult == 0) {
+        sInstance->mServer = *r;
         sInstance->mStep = 4;
         return;
     }
-    sInstance->mSocket->OnError(MasterResultToNetError(result));
+    sInstance->mSocket->OnError(MasterResultToNetError(r->mResult));
 }
 
 void SModeStateConnectTest::CloseMaster() {

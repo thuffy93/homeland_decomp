@@ -9,7 +9,7 @@ double cos(double x);
 double sin(double x);
 }
 
-f32 TFHFCurve::Evaluate(TFHFCurveData* data, TFHFCurveState* state, f32 time) {
+f32 TFHFCurve::Evaluate(const TFHFCurveData* data, TFHFCurveState* state, f32 time) const {
     if (data == 0) {
         while (true) {}
     }

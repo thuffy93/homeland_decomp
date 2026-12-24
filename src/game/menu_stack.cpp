@@ -1,7 +1,6 @@
 // main.dol 0x80015418-0x80015FB8: the players' menu stacks (MenuStack, a
 // MenuList of the open menus, bottom first): the top menu has the focus.
 // The REL code calls these by their address names. Names are guesses.
-// NONMATCHING: MenuAtOffset is exact with `const MenuStack* stack` (Menu.h).
 #include "game/main/Menu.h"
 
 extern "C" {
@@ -154,13 +153,13 @@ extern "C" int OpenMenuCount(MenuStack* stack) {
 }
 
 // The menu offset places from menu (0 if none).
-extern "C" Menu* MenuAtOffset(MenuStack* stack, Menu* menu, s16 offset) {
+extern "C" Menu* MenuAtOffset(const MenuStack* stack, Menu* menu, s16 offset) {
     MenuList::Iterator it = stack->Find(menu);
     if (!it.mList) {
         while (true) {
         }
     }
-    it = stack->Advance(it, offset, false);
+    it = ((MenuStack*)stack)->Advance(it, offset, false);
     if (it.mList && !it.AtEnd()) {
         return *it;
     }

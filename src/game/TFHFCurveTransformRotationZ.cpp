@@ -10,7 +10,7 @@ static inline f32 WrapAngle(f32 a) {
     return a;
 }
 
-void TFHFCurveTransformRotationZ::Apply(void* target, TFHFCurveState* state, f32 time) {
+void TFHFCurveTransformRotationZ::Apply(void* target, TFHFCurveState* state, f32 time) const {
     TFHTransformTarget* node = (TFHTransformTarget*)target;
     if (node->mAnimated) {
         TFHVec3 v = node->mRot;

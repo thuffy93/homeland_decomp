@@ -3,16 +3,6 @@
 // with message 0x17D (its stats, its partner's mind and its state block),
 // and when it stays more than 20 away from its leader for 150 frames one of
 // the two is placed next to the other (message 0x214). Placeholder names.
-// NONMATCHING: what is left.
-// - VAC: the original loads mHp first (into r0), then stores busy's own
-//   register through the incoming r4 (li r31,0; stw r31,0(r4)), as SFellow's
-//   VAC does under optimization_level 1. Here level 1 gets the store but
-//   reloads r3 for V74 and puts the store after the compare (92.56);
-//   opt_propagation off gets everything but the store's place (95.12). u8 or
-//   int busy, *reason = busy = 0, hp as s16/int/none, levels 2-3 and
-//   opt_common_subs off: no better.
-//   The hp test and the busy test through inline getters (by value, each of
-//   u8/int/bool), with those pragmas: no better.
 #include "types.h"
 #include "game/SCreature.h"
 #include "game/Angle.h"
@@ -47,7 +37,7 @@ extern u8 gScriptClasses[];
 void* FindScriptClass(void* table, const char* name);
 void ScriptInit(void* self, void* cls, SCreature* owner);
 u8 WorldQuery1();
-f32 CreatureDistance(SCreature* a, SCreature* b);
+f32 CreatureDistance(CCreature* a, CCreature* b);
 f32 NormalizeAngle(f32 angle);
 int FindFreePos(CCreature* c, Vec2* out, int a, int b, Vec2* center, f32* facing, int c2, int d, f32 size, f32 step, u16 e);
 
@@ -174,17 +164,16 @@ int SSubPlayer::GetEvadeBonus() {
     return *(const s8*)&Bonus(unk2).unk7[0xD - 7];
 }
 
-u8 SSubPlayer::VAC(int* reason) {
-    int hp = mHp;
-    int busy = 0;
-    *reason = busy;
-    if (hp <= 0) {
+u8 SSubPlayer::VAC(int* reason) const {
+    *reason = 0;
+    if (mHp <= 0) {
         return 0;
     }
+    u8 busy = 0;
     if (V74() && V78()) {
         busy = 1;
     }
-    if ((u8)busy) {
+    if (busy) {
         *reason = 2;
         return 0;
     }
@@ -218,7 +207,7 @@ void SSubPlayer::KeepUp() {
     if (!other) {
         HANG();
     }
-    if (CreatureDistance(this, other) > 20.0f) {
+    if (CreatureDistance(Base(), other->Base()) > 20.0f) {
         mApartTime += mZone->mFrames;
         if (mApartTime > 150) {
             f32 x;

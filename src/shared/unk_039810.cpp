@@ -2,9 +2,6 @@
 // the creature or place in front of the player (the nearest within a
 // cone, keeping the current one in a wider cone) and puts the marker on it.
 // Placeholder names.
-// NONMATCHING: Update (97.3) is exact once StateCCP.h's HudTarget holds the index and place
-// as a struct in its union (the copy then moves them as a pair). .rodata is 0x34
-// here, 0x38 in the original (8 zero bytes after the floats, not 4).
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/unk_039810.h"
@@ -143,7 +140,7 @@ void PlayerHud::Update() {
     case 2:
         HudClearNamedCreature(this);
         mTarget = best.mTarget;
-        fn_3_191C8(&mMarker, &GetPlace(mTarget.mIndex)->mPos);
+        fn_3_191C8(&mMarker, &GetPlace(mTarget.p.mIndex)->mPos);
         break;
     default:
         Close();
@@ -224,7 +221,7 @@ void fn_3_39D74(PlayerHud* hud, HudCandidate* best) {
         f32 radius = hud->mOwner->mRadius;
         f32 d = Vec2Distance(&pos, &at) - radius;
         if (d < p->mRadius) {
-            f32 limit = hud->mTarget.mMode == 2 && p->mId != hud->mTarget.mPlace ? 0.7853982f : 1.5707964f;
+            f32 limit = hud->mTarget.mMode == 2 && p->mId != hud->mTarget.p.mPlace ? 0.7853982f : 1.5707964f;
             f32 angle;
             f32 a;
             fn_800087E0(&a, &pos, &at);
@@ -233,8 +230,8 @@ void fn_3_39D74(PlayerHud* hud, HudCandidate* best) {
             if (off < limit) {
                 HudTarget t;
                 t.mMode = 2;
-                t.mPlace = p->mId;
-                t.mIndex = i;
+                t.p.mPlace = p->mId;
+                t.p.mIndex = i;
                 HudKeepBetterTarget(hud, &t, best, d, off);
             }
         }

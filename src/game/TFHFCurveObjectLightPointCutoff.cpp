@@ -1,7 +1,7 @@
 #include "game/main/TFHFCurve.h"
 #include "PowerPC_EABI_Support/include/float.h"
 
-void TFHFCurveObjectLightPointCutoff::Apply(void* target, TFHFCurveState* state, f32 time) {
+void TFHFCurveObjectLightPointCutoff::Apply(void* target, TFHFCurveState* state, f32 time) const {
     TFHLightTarget* light = (TFHLightTarget*)target;
     light->mCutoff = Evaluate(&mData, state, time);
     if (light->mCutoff <= 0.0f) {

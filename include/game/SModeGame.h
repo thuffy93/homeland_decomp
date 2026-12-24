@@ -25,7 +25,7 @@ public:
     static void OnPlayerList(void* ctx, void* reply);
     static void OnReported(void* ctx, int result);
     static void OnText(void* ctx, const char* text);
-    static int OnNotice(void* ctx, void* reply);
+    static int OnNotice(void* ctx, const void* reply);
     void StopReporting();
     void ClearWorld(int kind);
     void UpdateClear();

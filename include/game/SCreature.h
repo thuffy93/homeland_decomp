@@ -620,8 +620,8 @@ struct SEventLink {
     /* 0x08 */ ScriptObj* mScript; // the event's script (0: none running)
     /* 0x0C */ EventText mText;
     /* 0x78 */ int mTimer;  // frames the page stays up (no player)
-    /* 0x7C */ s8 m7C;      // sent with message 0x1A9 (placeholder)
-    /* 0x7D */ s8 m7D;      // sent with messages 0x1A8/0x1A9 (placeholder)
+    /* 0x7C */ u8 m7C;      // sent with message 0x1A9 (placeholder)
+    /* 0x7D */ u8 m7D;      // sent with messages 0x1A8/0x1A9 (placeholder)
     /* 0x80 */ int mSpeed;  // frames per character (text code 0xFD sets it)
 };
 
@@ -1095,7 +1095,7 @@ public:
     virtual bool V78() const { return LinkId(1) != 0xFFFF; } // slot 0x78 (inline): linked on side 1
     virtual u16 LinkId(int a) const { return m158[(u8)a]; } // slot 0xA4 (inline): the ID of a linked creature
     virtual void SetLink(int side, u16 id) { m158[(u8)side] = id; } // slot 0xA8 (inline): 0xFFFF unlinks
-    virtual u8 VAC(int* reason) { // slot 0xAC (placeholder)
+    virtual u8 VAC(int* reason) const { // slot 0xAC (placeholder)
         *reason = 0;
         return 0;
     }
@@ -1301,7 +1301,7 @@ public:
     virtual u8 V80() { return 1; }
     virtual void V90(int noWarp);
     virtual void V94();
-    virtual u8 VAC(int* reason);
+    virtual u8 VAC(int* reason) const;
     virtual void VB0(int side, SCreature* other);
     virtual void Act(u16 target, int* kind);
     virtual void Escape();
@@ -1414,7 +1414,7 @@ public:
     virtual u8 V80() { return 1; }
     virtual void V90(int noWarp);
     virtual void V94();
-    virtual u8 VAC(int* reason);
+    virtual u8 VAC(int* reason) const;
     virtual void Escape();
     void UpdateCapture(); // fn_4_377A0
 
@@ -1733,7 +1733,7 @@ public:
     virtual void V90(int noWarp);
     virtual void V94();
     virtual void V98();
-    virtual u8 VAC(int* reason);
+    virtual u8 VAC(int* reason) const;
     virtual void OnHpZero();
     virtual void OnDying();
     virtual void UpdateMove();
@@ -1754,7 +1754,7 @@ public:
     virtual int GetHitBonus();
     virtual int GetEvadeBonus();
     virtual void V94();
-    virtual u8 VAC(int* reason);
+    virtual u8 VAC(int* reason) const;
     virtual SCreature* GetHandsLeader();
     void KeepUp(); // fn_4_36404
 
@@ -1934,7 +1934,7 @@ public:
     virtual FlagAndValue* V88();            // slot 0x88
     virtual FlagAndValue* V88() const;      // slot 0x8C
     virtual void V94();                     // slot 0x94
-    virtual u8 VAC(int* reason);           // slot 0xAC
+    virtual u8 VAC(int* reason) const;           // slot 0xAC
     virtual void VB0(int side, SCreature* other); // slot 0xB0
     virtual void OnHpZero();                // slot 0xCC
     virtual void OnDying();                 // slot 0xD0

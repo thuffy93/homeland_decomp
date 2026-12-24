@@ -1,6 +1,6 @@
 #include "game/main/TFHFCurve.h"
 
-void TFHFCurveTransformVisibility::Apply(void* target, TFHFCurveState* state, f32 time) {
+void TFHFCurveTransformVisibility::Apply(void* target, TFHFCurveState* state, f32 time) const {
     TFHTransformTarget* node = (TFHTransformTarget*)target;
     if (node->mAnimated) {
         f32 v = Evaluate(&mData, state, time);

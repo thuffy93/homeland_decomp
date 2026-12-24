@@ -5,7 +5,7 @@ void TFHFCurveObjectPolygonBlendWeight::Load(DataStream* stream, u32* heap) {
     TFHFCurveStandard::Load(stream, heap);
 }
 
-void TFHFCurveObjectPolygonBlendWeight::Apply(void* target, TFHFCurveState* state, f32 time) {
+void TFHFCurveObjectPolygonBlendWeight::Apply(void* target, TFHFCurveState* state, f32 time) const {
     ((TFHPolygonTarget*)target)->SetWeight((const u8)mIndex, Evaluate(&mData, state, time));
 }
 

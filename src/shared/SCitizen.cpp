@@ -195,7 +195,7 @@ void SCitizen::Escape() {
     }
 }
 
-u8 SCitizen::VAC(int* reason) {
+u8 SCitizen::VAC(int* reason) const {
     *reason = 0;
     u8 busy = 0;
     if (V74() && V78()) {

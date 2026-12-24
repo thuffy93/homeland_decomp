@@ -132,7 +132,7 @@ void SAbio::Act(u16 target, int* kind) {
     Escape();
 }
 
-u8 SAbio::VAC(int* reason) {
+u8 SAbio::VAC(int* reason) const {
     *reason = 0;
     if (V74()) {
         *reason = 2;

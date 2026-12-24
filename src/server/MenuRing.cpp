@@ -4,9 +4,6 @@
 // menus: the command ring (the ring items of GodCmiRingChase.cpp), their
 // button shortcuts, the start countdown menu and the game menu. Names are
 // placeholders.
-// NONMATCHING: every function and .data match, but Cancel comes before
-// ~GodCommandMenu. It belongs inline in GodState.h (`virtual void Cancel() {}`),
-// which puts its weak copy last, as in the original; the unit then links.
 #include "types.h"
 static const u32 sRodataMask[2] = {0xEBEBEBE6, 0x10101010};
 static const u32 sGodUnk[8] = {0x6000, 0x6000, 0xC000, 0x4000, 0x10000, 0x4000, 0x14000, 0xC000};
@@ -511,4 +508,3 @@ int OnCountdownCancel(void* user, MenuFix* menu) {
     return 1;
 }
 
-void GodState::Cancel() {}

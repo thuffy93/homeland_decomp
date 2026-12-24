@@ -126,7 +126,7 @@ void SFellow::OnDying() {
     }
 }
 
-u8 SFellow::VAC(int* reason) {
+u8 SFellow::VAC(int* reason) const {
     *reason = 0;
     bool busy = 0;
     if (V74() && V78()) {

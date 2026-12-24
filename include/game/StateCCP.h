@@ -21,12 +21,11 @@ inline u8 PadAnyFaceHeld(PlayerPad* pad) {
 struct HudTarget {
     /* 0x0 */ int mMode; // 0: nothing
     /* 0x4 */ union {
-        u16 mId;    // mode 1: the creature's object ID
-        u32 mIndex; // mode 2: the place's index
-    };
-    /* 0x8 */ union {
-        u16 mPlace; // mode 2: the place's ID
-        u32 m8;     // (a copy moves the whole word)
+        u16 mId;            // mode 1: the creature's object ID
+        struct Place {
+            u32 mIndex;     // the place's index
+            u16 mPlace;     // the place's ID
+        } p;                // mode 2
     };
 };
 

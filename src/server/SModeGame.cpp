@@ -2,9 +2,6 @@
 // game/SModeGame.h): starts the god system's world view and the network,
 // reports the world to the master server every so often, and clears the
 // world (SModeStateWorldClear) when the game ends. Placeholder names.
-// NONMATCHING: Get (85.7%) ends in an unreachable blr the original lacks;
-// OnPlayerList (99.7%) differs in scheduling. OnNotice (84.6%) is exact with
-// `const void* reply` (needs SModeGame.h and symbols.txt).
 #include "types.h"
 #include "game/SModeGame.h"
 #include "game/ModeState.h"
@@ -221,8 +218,8 @@ void SModeGame::OnText(void* ctx, const char* text) {
     HostSayToAll(text, 10);
 }
 
-int SModeGame::OnNotice(void* ctx, void* reply) {
-    SAccountPlayer* p = fn_4_1485C(((NoticeReply*)reply)->mAccount);
+int SModeGame::OnNotice(void* ctx, const void* reply) {
+    SAccountPlayer* p = fn_4_1485C(((const NoticeReply*)reply)->mAccount);
     if (p) {
         p->SetLeft();
     }

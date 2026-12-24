@@ -1,6 +1,6 @@
 #include "game/main/TFHFCurve.h"
 
-void TFHFCurveTransformScaleY::Apply(void* target, TFHFCurveState* state, f32 time) {
+void TFHFCurveTransformScaleY::Apply(void* target, TFHFCurveState* state, f32 time) const {
     TFHTransformTarget* node = (TFHTransformTarget*)target;
     if (node->mAnimated) {
         TFHVec3 v = node->mScale;

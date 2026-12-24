@@ -968,7 +968,7 @@ extern "C" u8 CanUseTechniqueItem(CMyPlayer* p, CItem* item) {
 static inline u16 HudPlace(CMyPlayer* p) {
     PlayerData* d = p->GetData();
     if (d->mHud.mTarget.mMode == 2) {
-        return d->mHud.mTarget.mPlace;
+        return d->mHud.mTarget.p.mPlace;
     }
     return 0xFFFF;
 }
