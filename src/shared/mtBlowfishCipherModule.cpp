@@ -1,14 +1,4 @@
 // The network library's Blowfish cipher module.
-// NONMATCHING: KeySchedule only (99.5%). The S-box unmask loop gets the outer base pointer
-// and the inner walking pointer in swapped registers (r4/r3 instead of r3/r4); the rest is exact.
-// Tried without effect: j+i*0x400 / (i<<10)+j / pointer-plus-index forms, block-scoped vs
-// function-scoped j, swapped loop counters, u32 counters, a [4][0x400] table with
-// sBlowfishS[i][j], an inline unmask helper, u8 casts on the constant, declorder.py;
-// per-row pointer variables (s[j], *s++, s += 0x400) are worse. 2026-12-23, also without effect:
-// the loop or the row in an inline taking the row, a table-pointer local, a reference or pointer
-// to the byte, u32 rows viewed as bytes, the loop counters' roles or scopes exchanged; one flat
-// loop, a row-pointer inline, u16 counters and counting down are worse. mwcc-debugger does not
-// support this compiler version, so no allocation dump.
 #define MPSCOMM_STATES_DECL_ONLY
 #include "types.h"
 #include "game/mtStream.h"
@@ -72,9 +62,12 @@ static u8 KeySchedule(u32** P, u32*** S, const u8* key, u16 length) {
         for (i = 0; i < 0x48; i++) {
             sBlowfishP[i] ^= 0xB2;
         }
-        for (i = 0; i < 4; i++) {
+        u8* p;
+        for (int row = 0; row < 4; row++) {
+            p = sBlowfishS + row * 0x400;
             for (int j = 0; j < 0x400; j++) {
-                sBlowfishS[i * 0x400 + j] ^= 0xB2;
+                *p ^= 0xB2;
+                p++;
             }
         }
         sDecoded = 1;
