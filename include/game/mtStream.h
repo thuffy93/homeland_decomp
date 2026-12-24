@@ -76,6 +76,9 @@ public:
     struct Rep {
         Rep(u32 n);
         ~Rep() { operator delete(mData); }
+        // (Accessors inferred from register allocation in assign and replace.)
+        u32 Refs() const { return mRefs; }
+        char* Data() const { return mData; }
         void Sharable() { mRefs = mRefs != 0 ? mRefs : 1; }
 
         /* 0x0 */ u32 mLength;
@@ -215,6 +218,16 @@ public:
     virtual mtStreamOutputBuffer& Write(const char* s);
     virtual mtStreamOutputBuffer& Write(const mtString& s);
 };
+
+// The network byte order is the host's. (The client has the 16-bit one as a function
+// that returns its argument, applied to a message ID; the 32-bit one is inferred from
+// the cipher manager's register allocation. Placeholder names.)
+inline u16 MpsNetToHost(u16 x) {
+    return x;
+}
+inline u32 MpsNetToHost32(u32 x) {
+    return x;
+}
 
 // A cipher holding its key (kept XORed with 0x17).
 class mtCipherModule : public mtObject_static {

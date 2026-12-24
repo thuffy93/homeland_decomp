@@ -1,8 +1,6 @@
 // mpsPlayerServerSystem (server.rel, the network library): a player connection's
 // states, from accepted through the key exchange to running.
 // Functions are in the reverse of their address order (-inline deferred). Placeholder names.
-// NONMATCHING: StateClientRun (the message's kind is in r3 in the original, r5 here),
-// .data (padding only).
 #include "types.h"
 #define MPSCOMM_STATES_OUT_OF_CLASS
 #include "game/mpsServerSystem.h"
@@ -241,7 +239,8 @@ void mpsPlayerServerSystem::StateClientRun(u16 id) {
         if (in->mSize >= 2) {
             u8* data = 0;
             u16 size = 0;
-            if (*(u16*)in->mBegin == 0x30) {
+            u16 kind = MpsNetToHost(*(u16*)in->mBegin);
+            if (kind == 0x30) {
                 u32 len = mCipherBufferSize;
                 if (!mCiphers->Decrypt(id, in->mBegin + 2, in->mSize - 2, mCipherBuffer, &len)) {
                     mReader.Detach();
@@ -251,8 +250,8 @@ void mpsPlayerServerSystem::StateClientRun(u16 id) {
                 }
                 data = mCipherBuffer;
                 size = len;
-            } else if (*(u16*)in->mBegin != 2) {
-                if (!mCiphers->IsEncrypted(*(u16*)in->mBegin)) {
+            } else if (kind != 2) {
+                if (!mCiphers->IsEncrypted(kind)) {
                     data = in->mBegin;
                     size = in->mSize;
                 } else {

@@ -1,6 +1,6 @@
 // The network library's input stream (reads from a buffer) and the
 // out-of-line mtString (old MSL basic_string<char>) members.
-// NONMATCHING: draft.
+// NONMATCHING: resize, .data.
 #define MPSCOMM_STATES_DECL_ONLY
 #include "types.h"
 #include "game/mtStream.h"
@@ -85,7 +85,6 @@ int mtStreamInputBuffer::sError = -1;
 
 // ---- mtString --------------------------------------------------------------
 
-
 static inline mtString::Rep* NewRep(const u32& n) {
     mtString::Rep* r = (mtString::Rep*)HeapAllocFailed(sizeof(mtString::Rep));
     if (!r) {
@@ -132,13 +131,15 @@ static inline mtString::Rep* Unshare(mtString::Rep* r, const u32& n, bool keep) 
 // NONMATCHING: the original reloads mCapacity before comparing newCap with it.
 // Tried without effect: mCapacity read through an inline at each of its three
 // reads (on r or mRep), the reallocation as a Reserve(r, want) inline (want
-// by value or reference), a for or do-while doubling loop, cap <<= 1.
+// by value or reference), a for or do-while doubling loop, cap <<= 1,
+// a Max inline for want, a Reserve method on Rep. The Data() accessor fixed the
+// other registers.
 void mtString::resize(u32 n, bool keep) {
     if (n > max_size()) {
         fprintf(stderr, "basic_string::length error.  Resizing out of range\n");
         abort();
     }
-    if (mRep->mRefs > 1) {
+    if (mRep->Refs() > 1) {
         u32 size = n;
         mRep = Unshare(mRep, size, keep);
     }
@@ -151,15 +152,15 @@ void mtString::resize(u32 n, bool keep) {
         u32 want = cap < r->mLength ? r->mLength : cap;
         u32 newCap = (want + 3) - (want & 3);
         if (newCap < r->mCapacity) {
-            char* old = r->mData;
+            char* old = r->Data();
             r->mData = NewChars(newCap + 1);
-            memcpy(r->mData, old, r->mLength + 1);
+            memcpy(r->Data(), old, r->mLength + 1);
             operator delete(old);
             r->mCapacity = newCap;
         } else if (newCap > r->mCapacity) {
-            char* old = r->mData;
+            char* old = r->Data();
             r->mData = NewChars(newCap + 1);
-            memcpy(r->mData, old, r->mLength + 1);
+            memcpy(r->Data(), old, r->mLength + 1);
             operator delete(old);
             r->mCapacity = newCap;
         }
@@ -200,26 +201,21 @@ mtString& mtString::erase(u32 pos, u32 n) {
     return replace(pos, n, 0, 0);
 }
 
-// NONMATCHING: the original loads mRefs again for the increment after testing
-// it. Testing it through an identity inline on the rep
-// (static inline u32 Refs(const Rep* r) { return r->mRefs; }, if (Refs(r) != 0))
-// makes this exact in both modules; left out as a wrapper. No effect: ++ or +=,
-// an AddRef/Grab inline for the increment, the test through str.mRep, == 0
-// with the branches swapped, optimizer pragmas. The whole share-or-copy step
-// as an inline is worse.
+// The original loads mRefs again for the increment after testing it, which the
+// Refs() accessor gives.
 mtString& mtString::assign(const mtString& str, u32 pos, u32 n) {
     if (pos > str.mRep->mLength) {
         fprintf(stderr, "basic_string::assign pos out of range");
         abort();
     }
     u32 len = Min(n, str.mRep->mLength - pos);
-    if (len == str.mRep->mLength && str.mRep->mRefs != 0) {
+    if (len == str.mRep->mLength && str.mRep->Refs() != 0) {
         if (mRep == str.mRep) {
             return *this;
         }
         Release();
         Rep* r = str.mRep;
-        if (r->mRefs != 0) {
+        if (r->Refs() != 0) {
             r->mRefs++;
         } else {
             Rep* copy = (Rep*)HeapAllocFailed(sizeof(Rep));
@@ -232,7 +228,7 @@ mtString& mtString::assign(const mtString& str, u32 pos, u32 n) {
                 copy->mCapacity = (r->mLength + 3) - (r->mLength & 3);
                 copy->mRefs = 1;
                 copy->mData = NewChars(copy->mCapacity + 1);
-                memcpy(copy->mData, r->mData, copy->mLength + 1);
+                memcpy(copy->Data(), r->Data(), copy->mLength + 1);
             }
             r = copy;
         }
@@ -242,7 +238,7 @@ mtString& mtString::assign(const mtString& str, u32 pos, u32 n) {
         resize(len, true);
     } else {
         resize(len, false);
-        memcpy(mRep->mData, str.mRep->mData + pos, len);
+        memcpy(mRep->Data(), str.mRep->Data() + pos, len);
     }
     return *this;
 }
@@ -251,13 +247,7 @@ mtString& mtString::assign(const mtString& str, u32 pos, u32 n) {
 // in-place move reads its source through a const char* of its own (the
 // original adds pos + n to the data pointer instead of sharing data + pos
 // with the destination).
-// NONMATCHING: in the copy path's tail memcpy the two mData loads take r7/r6,
-// the original r6/r7 (the source is loaded first). Reading the source through
-// an identity inline on the rep (static inline char* Chars(Rep* r) { return
-// r->mData; }, Chars(mRep) + pos + n) makes this exact in both modules; left out
-// as a wrapper. No effect: a named local for the source, destination or count,
-// parenthesised or reordered sums, a const char* source, an inline copy helper,
-// data()/length() inlines on the string.
+// The Data() accessor gives the original's load order in the copy path's tail.
 mtString& mtString::replace(u32 pos, u32 n1, u32 n2, char c) {
     if (pos > mRep->mLength) {
         fprintf(stderr, "basic_string::replace pos out of range\n");
@@ -270,22 +260,22 @@ mtString& mtString::replace(u32 pos, u32 n1, u32 n2, char c) {
     }
     u32 len = mRep->mLength;
     u32 newLength = n2 + (len - n);
-    if (mRep->mRefs > 1 || newLength > mRep->mCapacity) {
+    if (mRep->Refs() > 1 || newLength > mRep->mCapacity) {
         Rep* r = NewRep(newLength);
-        memcpy(r->mData, mRep->mData, pos);
+        memcpy(r->Data(), mRep->Data(), pos);
         if (n2) {
-            memset(r->mData + pos, (unsigned char)c, n2);
+            memset(r->Data() + pos, (unsigned char)c, n2);
         }
-        memcpy(r->mData + pos + n2, mRep->mData + pos + n, mRep->mLength - (pos + n));
+        memcpy(r->Data() + pos + n2, mRep->Data() + pos + n, mRep->mLength - (pos + n));
         r->mData[newLength] = sEos0;
         r->mLength = newLength;
         Release();
         mRep = r;
     } else {
-        const char* src = mRep->mData;
-        memmove(mRep->mData + pos + n2, src + pos + n, len - (pos + n));
+        const char* src = mRep->Data();
+        memmove(mRep->Data() + pos + n2, src + pos + n, len - (pos + n));
         if (n2) {
-            memset(mRep->mData + pos, (unsigned char)c, n2);
+            memset(mRep->Data() + pos, (unsigned char)c, n2);
         }
         mRep->mData[newLength] = sEos1;
         mRep->mLength = newLength;

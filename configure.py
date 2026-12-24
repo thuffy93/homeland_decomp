@@ -2802,7 +2802,7 @@ config.libs += [
             Object(NonMatching, "server/mpsPlayerServerSystem.cpp", cflags=[*cflags_netlib, "-DMODULE_SERVER"], mw_version=NETLIB_TU_MW_VERSION),
             Object(NonMatching, "server/mpsPSClients.cpp", cflags=[*cflags_netlib_deferred, "-DMODULE_SERVER"], mw_version=NETLIB_TU_MW_VERSION),
             Object(Matching, "server/mpsPSLink.cpp", cflags=[*cflags_netlib_deferred, "-DMODULE_SERVER"], mw_version=NETLIB_TU_MW_VERSION),
-            Object(NonMatching, "server/mpsPSClientStates.cpp", cflags=[*cflags_netlib_deferred, "-DMODULE_SERVER"], mw_version=NETLIB_TU_MW_VERSION),
+            Object(Matching, "server/mpsPSClientStates.cpp", cflags=[*cflags_netlib_deferred, "-DMODULE_SERVER"], mw_version=NETLIB_TU_MW_VERSION),
             Object(Matching, "server/mpsPSLinkStates.cpp", cflags=[*cflags_netlib_deferred, "-DMODULE_SERVER"], mw_version=NETLIB_TU_MW_VERSION),
             Object(Matching, "server/mpsGameMessage.cpp", cflags=[*cflags_netlib_deferred, "-DMODULE_SERVER"], mw_version=NETLIB_TU_MW_VERSION),
             Object(Matching, "server/mpsGameObject.cpp", cflags=[*cflags_netlib, "-DMODULE_SERVER"], mw_version=NETLIB_MW_VERSION),

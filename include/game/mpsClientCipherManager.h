@@ -13,11 +13,6 @@ void* MpsHeapAlloc(u32 size);
 void MpsHeapReserve(u32 size);  // (counts an allocation, for the heap size)
 }
 
-// The network byte order is the host's.
-inline u16 MpsNetToHost(u16 x) {
-    return x;
-}
-
 // A session (mtStreamOutputBuffer.cpp).
 typedef mpsCommunicationModule MpsSession;
 

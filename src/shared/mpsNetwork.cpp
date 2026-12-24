@@ -1036,11 +1036,8 @@ void* mpsGetListenDispatcher() {
 #endif
 
 // Brings the link up with the settings, waiting until it is done.
-// NONMATCHING (99.28%): the original keeps ConfigureDns's result apart and
-// ends with "li r3,0; beq; mr r3,r0". `if (error) return error; return 0;`
-// (and its else, !error, ternary forms) compiles branch-free; plain
-// `return ConfigureDns();`, `if (error == 0)` chains and a shared
-// configure inline with mpsNetPoll were no better.
+// The last step's error is kept apart from the result: the original ends with
+// li r3,0; beq; mr r3,r0.
 int mpsNetStartBlocking(mpsNetSettings* settings) {
     if (!sInitialized) {
         return 1;
@@ -1129,9 +1126,10 @@ int mpsNetStartBlocking(mpsNetSettings* settings) {
     if (error != 0) {
         return error;
     }
-    error = ConfigureDns();
-    if (error) {
-        return error;
+    int dnsError = ConfigureDns();
+    error = 0;
+    if (dnsError != 0) {
+        error = dnsError;
     }
     return error;
 }

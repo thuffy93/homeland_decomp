@@ -1,31 +1,17 @@
 // The network library's cipher manager: the session handshake and the
 // packet encryption.
-// NONMATCHING: draft. PacketChecksum (inlined in six functions): the original
-// tests both loop counts with cmplwi x,0 + ble (an unsigned > 0 kept as is);
-// `words >= 1` gets closest (cmplwi 1 + blt); > 0, != 0, 0 <, (int) casts and
-// counted for-loops give beq or a different loop. Tricks and pragmas: no win.
-// Also tried: u8/u16 counts (much worse), int counts, while (n-- > 0),
-// rest >= 1, separate down-counting indices. 2026-12-16: also tried > 0u,
-// !(x <= 0), if/break, `unsigned int`/u64 counts, up-counting loops (guard
-// is cmplwi 0 + ble but they add a cmplwi 8 unroll check), pointer-bound
-// loops, and every GC compiler version (all turn u32 > 0 into != 0). A
-// signed down-count (int i = words; i > 0) gives the target's loop shape
-// but srwi. + ble (a signed test). CheckEcho reads the checksum right after
-// the n < 2 test in the original (lhz before n - 2 < 2); doing that gives
-// the target's structure but costs registers (97.5 -> 93.9) while the loop
-// still differs, so it is left out for now.
-// 2026-12-20: hoisting the locals to the top in other orders (all 120 or a
-// 400 sample) helps only Respond; Decrypt, Accept, CheckEcho and MakeHello
-// don't move. CheckEcho's early checksum read stays at 93.9 in every order.
-// Lead, not landed: an identity wrapper around MakeHello's `total - 2`
-// argument gives 97.56 -> 98.62 (scheduling only); no natural form found
-// (keyLength + 6, computing total later: worse).
-// Loop forms also tried then, all worse: i != words / i <= words up-counts,
-// int i >= 1, i-- > 0, while (words--), if + do/while (--words), and a
-// const u32* walking pointer (helps three functions, costs three others).
-// Decrypt reads checksum and seq before the n - 8 test in the original;
-// reading them after it gives 93.6 -> 95.2 but not the original's order,
-// so it is not used.
+// NONMATCHING: Decrypt, CheckEcho, Accept (where PacketChecksum's p is set) and
+// Respond (one mr/addi pair in the second checksum).
+// PacketChecksum's loop guards are cmplwi x,0 + ble in the original: the count is
+// compared with a variable that is 0. A literal folds into beq.
+// The packets' fields are read through MpsNetToHost: read directly, checksum, length
+// and seq take the registers of PacketChecksum's own variables.
+// Open: with p set from a data parameter after rest, Decrypt and CheckEcho are exact
+// and Accept is at 98%, but Encrypt and MakeHello drop to 79%. A second copy of
+// PacketChecksum with that change makes five of the six exact, but Respond then needs
+// the first copy for its check and Decrypt the second for the same thing, so it is not
+// used. No single form found: 24 orders of the setup lines, taking the whole
+// packet, wrappers for checking or writing, and inlines around the arguments.
 #define MPSCOMM_STATES_DECL_ONLY
 #include "types.h"
 #include "game/mtStream.h"
@@ -56,14 +42,15 @@ static inline u16 PacketChecksum(const u8* p, u32 n) {
         u32 w;
         u8 b[4];
     } sum;
-    u32 words = n >> 2;
     sum.w = 0;
+    u32 words = n >> 2;
     u32 rest = n & 3;
-    for (; words >= 1; words--) {
+    u32 end = 0;
+    for (; words > end; words--) {
         sum.w ^= *(u32*)p;
         p += 4;
     }
-    for (; rest > 0; rest--) {
+    for (; rest > end; rest--) {
         sum.b[0] ^= *p;
         p++;
     }
@@ -168,11 +155,11 @@ u8 mpsCipherManager::Accept(const u8* in, u32 size, u8* out, u32* outSize) {
     if (n < 2) {
         return 0;
     }
-    const u16 checksum = *(u16*)p;
+    u16 checksum = MpsNetToHost(*(u16*)p);
     if (n - 2 < 2) {
         return 0;
     }
-    u16 length = *(u16*)(p + 2);
+    u16 length = MpsNetToHost(*(u16*)(p + 2));
     u8* q = p + 4;
     u32 rest = n - 4;
     if (rest < length) {
@@ -192,7 +179,7 @@ u8 mpsCipherManager::Accept(const u8* in, u32 size, u8* out, u32* outSize) {
     if (rest < 4) {
         return 0;
     }
-    mRecvSeq = *(u32*)(q + length);
+    mRecvSeq = MpsNetToHost32(*(u32*)(q + length));
     mRecvSeq--;
     u16 keyLength = mKeyBufferSize;
     mSendKey->GetKey(mKeyBuffer2, &keyLength);
@@ -229,11 +216,11 @@ u8 mpsCipherManager::Respond(const u8* in, u32 size, u8* out, u32* outSize) {
     if (n < 2) {
         return 0;
     }
-    checksum = *(u16*)p;
+    checksum = MpsNetToHost(*(u16*)p);
     if (n - 2 < 2) {
         return 0;
     }
-    length = *(u16*)(p + 2);
+    length = MpsNetToHost(*(u16*)(p + 2));
     rest = n - 4;
     p += 4;
     if (rest < length) {
@@ -256,7 +243,7 @@ u8 mpsCipherManager::Respond(const u8* in, u32 size, u8* out, u32* outSize) {
     if (rest < 2) {
         return 0;
     }
-    length2 = *(u16*)p;
+    length2 = MpsNetToHost(*(u16*)p);
     rest -= 2;
     p += 2;
     if (rest < length2) {
@@ -278,7 +265,7 @@ u8 mpsCipherManager::Respond(const u8* in, u32 size, u8* out, u32* outSize) {
     }
     u32 total = length2 + 4;
     p += length2;
-    mRecvSeq = *(u32*)p;
+    mRecvSeq = MpsNetToHost32(*(u32*)p);
     mRecvSeq--;
     p = mBuffer;
     *(u16*)(p + 2) = length2;
@@ -296,14 +283,15 @@ u8 mpsCipherManager::CheckEcho(const u8* in, u32 size) {
     if (n < 2) {
         return 0;
     }
+    u16 checksum = MpsNetToHost(*(u16*)p);
     if (n - 2 < 2) {
         return 0;
     }
-    u16 length = *(u16*)(p + 2);
+    u16 length = MpsNetToHost(*(u16*)(p + 2));
     if (n - 4 < length) {
         return 0;
     }
-    if (*(u16*)p != PacketChecksum(p + 2, length + 2)) {
+    if (checksum != PacketChecksum(p + 2, length + 2)) {
         return 0;
     }
     u8* echo = p + 4;
@@ -345,9 +333,9 @@ u8 mpsCipherManager::Decrypt(const u8* in, u32 size, u8* out, u32* outSize) {
             return 0;
         }
         u8* p = mBuffer;
-        u16 length = *(u16*)(p + 6);
-        u16 checksum = *(u16*)p;
-        u32 seq = *(u32*)(p + 2);
+        u16 length = MpsNetToHost(*(u16*)(p + 6));
+        u16 checksum = MpsNetToHost(*(u16*)p);
+        u32 seq = MpsNetToHost32(*(u32*)(p + 2));
         if (n - 8 < length) {
             return 0;
         }
