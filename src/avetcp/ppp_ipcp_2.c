@@ -1,5 +1,5 @@
-/* AVE-TCP: ppp_ipcp_2 (m2c draft; see docs/avetcp.md).
- * NONMATCHING: m2c draft. */
+/* AVE-TCP: ppp_ipcp_2, IPCP's options (RFC 1332, RFC 1877; see
+ * docs/avetcp.md). */
 #include "avetcp/avetcp.h"
 #include "ppp_ipcp.h"
 
@@ -202,21 +202,9 @@ s32 ipcp_nak(u8 *arg0, u8 *arg1, s32 arg2) {
 
 
 
-/* Whether an option type is in the 0x80..0x8F range. */
-static inline s32 IpcpIsExtType(u32 type) {
-    return type >= 0x80 && type < 0x90;
-}
-
 /* The mask bit number of an option type (0x80..0x8F take bits 8..23). */
-static inline u32 IpcpTypeBit(u32 type) {
-    if (type < 8) {
-        return type;
-    }
-    if (IpcpIsExtType(type)) {
-        return type - 0x78;
-    }
-    return 0;
-}
+#define IPCP_TYPE_BIT(type)                                                  \
+    ((type) < 8 ? (type) : (type) >= 0x80 && (type) < 0x90 ? (type) - 0x78 : 0)
 
 /* The IPCP options in o as a new mbuf chain (0: none). */
 static inline u32 IpcpBuildOpts(u8 *o) {
@@ -295,7 +283,7 @@ s16 ipcp_request(u8 *arg0, u8 *arg1, s32 arg2) {
             best = rc;
         }
         if (rc != 4) {
-            ctx->mMask |= 1 << IpcpTypeBit(opt[0]);
+            ctx->mMask |= 1 << IPCP_TYPE_BIT(opt[0]);
         }
         ipcp_option((u8 **) &result, (u8 *) &ctx->mMask, opt[0], opt[1], (s32) &arg2);
     }
@@ -314,9 +302,10 @@ s16 ipcp_request(u8 *arg0, u8 *arg1, s32 arg2) {
 
 
 s16 ipcp_check(s32 arg0, IpcpCtx *ctx, IpcpOpts *o, u8 *arg3, s16 arg4) {
-    s32 t;
-    s16 rc;
+    s32 cur;
+    s32 want;
     s16 left;
+    s16 rc;
     s16 v;
 
     rc = 2;
@@ -334,26 +323,28 @@ s16 ipcp_check(s32 arg0, IpcpCtx *ctx, IpcpOpts *o, u8 *arg3, s16 arg4) {
                 ctx->m2C = ctx->m8;
             }
         } else {
-            t = ctx->m54;
-            if (ctx->m78 == t) {
-                if (t == 0) {
+            cur = ctx->m78;
+            want = ctx->m54;
+            if (cur == want) {
+                if (want == 0) {
                     rc = 4;
                 }
-            } else if (t == 0) {
-                ctx->m30 = ctx->m78;
+            } else if (want == 0) {
+                ctx->m30 = cur;
             } else {
-                ctx->m78 = t;
+                ctx->m78 = want;
                 rc = 3;
             }
-            t = ctx->m8;
-            if (ctx->m7C == t) {
-                if (t == 0) {
+            cur = ctx->m7C;
+            want = ctx->m8;
+            if (cur == want) {
+                if (want == 0) {
                     rc = 4;
                 }
-            } else if (t == 0) {
-                ctx->m2C = ctx->m7C;
+            } else if (want == 0) {
+                ctx->m2C = cur;
             } else {
-                ctx->m7C = t;
+                ctx->m7C = want;
                 rc = 3;
             }
         }
@@ -383,9 +374,7 @@ s16 ipcp_check(s32 arg0, IpcpCtx *ctx, IpcpOpts *o, u8 *arg3, s16 arg4) {
                 if (v == -1) {
                     return -1;
                 }
-                v = v + 1;
-                o->mSlots = v;
-                if ((s16) v < 1) {
+                if ((o->mSlots = v + 1) < 1) {
                     o->mSlots = 1;
                     rc = 3;
                 } else if (o->mSlots > 16) {
@@ -396,8 +385,7 @@ s16 ipcp_check(s32 arg0, IpcpCtx *ctx, IpcpOpts *o, u8 *arg3, s16 arg4) {
                 if (v == -1) {
                     return -1;
                 }
-                o->mCompSlot = v;
-                if ((u8) v > 1) {
+                if ((o->mCompSlot = v) > 1) {
                     o->mCompSlot = 1;
                     rc = 3;
                 }
@@ -464,7 +452,7 @@ s16 ipcp_check(s32 arg0, IpcpCtx *ctx, IpcpOpts *o, u8 *arg3, s16 arg4) {
         rc = 4;
         break;
     }
-    if (!(o->mMask & (1 << IpcpTypeBit(arg3[0])))) {
+    if (!(o->mMask & (1 << IPCP_TYPE_BIT(arg3[0])))) {
         rc = 4;
     }
     if (left < 0) {
@@ -492,8 +480,6 @@ static inline s32 OptCode(s32 k) {
 }
 
 static inline void OptAddAll(u32 *buf, s32 maskp, s16 mask) {
-    s32 m;
-    u8 *len;
     s16 i;
 
     if (*buf == 0) {
@@ -502,11 +488,9 @@ static inline void OptAddAll(u32 *buf, s32 maskp, s16 mask) {
             return;
         }
     }
-    m = mask;
-    len = ipcp_option_length + 1;
-    for (i = 1; i < 0x20; len++, i++) {
-        if (m & (1 << i)) {
-            ipcp_option((u8 **)buf, (u8 *)maskp, OptCode(i), *len, 0);
+    for (i = 1; i < 0x20; i++) {
+        if (mask & (1 << i)) {
+            ipcp_option((u8 **)buf, (u8 *)maskp, OptCode(i), ipcp_option_length[i], 0);
         }
     }
 }
@@ -529,8 +513,6 @@ u32 ipcp_makereq(u8 *arg0) {
 
 
 void ipcp_makeoptions(u8 *arg0, s32 arg1, s16 arg2) {
-    u8 *len;
-    s32 m;
     s16 i;
 
     if (*(u32 *)arg0 == 0) {
@@ -539,11 +521,9 @@ void ipcp_makeoptions(u8 *arg0, s32 arg1, s16 arg2) {
             return;
         }
     }
-    m = arg2;
-    len = ipcp_option_length + 1;
-    for (i = 1; i < 0x20; len++, i++) {
-        if (m & (1 << i)) {
-            ipcp_option((u8 **)arg0, (u8 *)arg1, OptCode(i), *len, 0);
+    for (i = 1; i < 0x20; i++) {
+        if (arg2 & (1 << i)) {
+            ipcp_option((u8 **)arg0, (u8 *)arg1, OptCode(i), ipcp_option_length[i], 0);
         }
     }
 }

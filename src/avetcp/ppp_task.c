@@ -42,7 +42,7 @@ void PP_timerproc(void);
 void PP_set_timer(u8 *arg0, s32 arg1);
 void PP_stop_timer(u8 *arg0);
 void PP_start_timer(u8 *arg0);
-u32 PP_ntohtcp(u8 *arg0, u8 *arg1);
+u16 PP_ntohtcp(u8 *arg0, u8 *arg1);
 u16 **PP_htontcp(u8 *arg0, s32 arg1, u8 *arg2);
 
 /* VJ compression state (RFC 1144's struct slcompress). */

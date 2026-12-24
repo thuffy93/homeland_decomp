@@ -1,5 +1,4 @@
-/* AVE-TCP: ppp (m2c draft; see docs/avetcp.md).
- * NONMATCHING: m2c draft. */
+/* AVE-TCP: ppp_ip, IP headers and checksums for PPP (see docs/avetcp.md). */
 #include "avetcp/avetcp.h"
 
 /* still largely m2c output: fields are reached by offset */
@@ -283,8 +282,8 @@ u16 PP_cksum(u8 *p, u8 *pkt, u16 len) {
 
     if (p != NULL) {
         for (i = 0; i < 12; i += 2) {
-            sum += p[i] << 8;
-            sum += p[i + 1];
+            sum += *p++ << 8;
+            sum += *p++;
         }
     }
     x = PP_ChksumMbuf(sum, pkt, len);
@@ -328,50 +327,92 @@ s32 PP_ChksumMbuf(s32 sum, u8 *buf, u16 len) {
 
 
 
-u32 PP_ntohip(u8 *arg0, u8 **arg1) {
-    u8 sp14[0x14];
-    s32 temp_r3;
-    u32 temp_r31;
-    u8 *temp_r31_2;
+/* An IPv4 header as read off the wire. */
+typedef struct IpWireHdr {
+    u8 mVhl;
+    u8 mTos;
+    u16 mLen;
+    u16 mId;
+    u16 mOff;
+    u8 mTtl;
+    u8 mProto;
+    u16 mSum;
+    s32 mSrc;
+    s32 mDst;
+} IpWireHdr;
 
-    temp_r31_2 = *arg1;
-    if (PP_pullup(arg1, sp14, 0x14) != 0x14) {
-        return 0xFFFFU;
+/* The parsed header PP_ntohip fills in (and PP_htonip writes out). */
+typedef struct IpHdr {
+    s32 mSrc;      /* 0x00 */
+    s32 mDst;      /* 0x04 */
+    u16 mLen;      /* 0x08 */
+    u16 mId;       /* 0x0A */
+    u16 mOffset;   /* 0x0C: in bytes */
+    u16 mSum;      /* 0x0E */
+    u8 unk10;
+    u8 mDf;        /* 0x11 */
+    u8 mMf;        /* 0x12 */
+    u8 mVersion;   /* 0x13 */
+    u8 mTos;       /* 0x14 */
+    u8 mTtl;       /* 0x15 */
+    u8 mProto;     /* 0x16 */
+    u8 mOptLen;    /* 0x17 */
+    u8 mOpts[0x2C]; /* 0x18 */
+} IpHdr;
+
+/* An mbuf: where its data starts and how much there is. */
+typedef struct Mbuf {
+    u8 *mData;
+    u16 mLen;
+} Mbuf;
+
+u32 PP_ntohip(u8 *arg0, u8 **arg1) {
+    IpWireHdr h;
+    IpHdr *ip = (IpHdr *)arg0;
+    u8 *hp = (u8 *)&h;
+    Mbuf *bp = *(Mbuf **)arg1;
+    u16 off;
+    u16 hlen;
+    s32 len;
+
+    if (PP_pullup(arg1, hp, 0x14) != 0x14) {
+        return 0xFFFF;
     }
-    *(s8 *)(arg0 + 0x13) = (s8) ((sp14[0] >> 4U) & 0xF);
-    *(u8 *)(arg0 + 0x14) = (*(u8 *)(sp14 + 0x1));
-    *(u16 *)(arg0 + 8) = (*(u16 *)(sp14 + 0x2));
-    *(u16 *)(arg0 + 0xA) = (*(u16 *)(sp14 + 0x4));
-    *(s16 *)(arg0 + 0xC) = (s16) (((*(u16 *)(sp14 + 0x6)) * 8) & 0xFFF8);
-    if ((*(u16 *)(sp14 + 0x6)) & 0x2000) {
-        *(s8 *)(arg0 + 0x12) = 1;
+    ip->mVersion = (h.mVhl >> 4) & 0xF;
+    ip->mTos = h.mTos;
+    ip->mLen = h.mLen;
+    ip->mId = h.mId;
+    off = h.mOff;
+    ip->mOffset = (off & 0x1FFF) << 3;
+    if (off & 0x2000) {
+        ip->mMf = 1;
     } else {
-        *(s8 *)(arg0 + 0x12) = 0;
+        ip->mMf = 0;
     }
-    if ((*(u16 *)(sp14 + 0x6)) & 0x4000) {
-        *(s8 *)(arg0 + 0x11) = 1;
+    if (off & 0x4000) {
+        ip->mDf = 1;
     } else {
-        *(s8 *)(arg0 + 0x11) = 0;
+        ip->mDf = 0;
     }
-    *(u8 *)(arg0 + 0x15) = (*(u8 *)(sp14 + 0x8));
-    *(u8 *)(arg0 + 0x16) = (*(u8 *)(sp14 + 0x9));
-    *(u16 *)(arg0 + 0xE) = (*(u16 *)(sp14 + 0xA));
-    *(s32 *)(arg0 + 0) = (*(s32 *)(sp14 + 0xC));
-    *(s32 *)(arg0 + 4) = (*(s32 *)(sp14 + 0x10));
-    temp_r3 = *(u16 *)(arg0 + 8) - 0x14;
-    if (temp_r3 < (s32) *(u16 *)(temp_r31_2 + 4)) {
-        *(u16 *)(temp_r31_2 + 4) = (u16) temp_r3;
+    ip->mTtl = h.mTtl;
+    ip->mProto = h.mProto;
+    ip->mSum = h.mSum;
+    ip->mSrc = h.mSrc;
+    ip->mDst = h.mDst;
+    len = ip->mLen - 0x14;
+    if (len < bp->mLen) {
+        bp->mLen = len;
     }
-    temp_r31 = (sp14[0] * 4) & 0x3C;
-    if (temp_r31 < 0x14U) {
-        *(u8 *)(arg0 + 0x17) = 0U;
-        return 0xFFFFU;
+    hlen = (h.mVhl & 0xF) << 2;
+    if (hlen < 0x14) {
+        ip->mOptLen = 0;
+        return 0xFFFF;
     }
-    *(u8 *)(arg0 + 0x17) = (u8) (temp_r31 - 0x14);
-    if (((u8) *(u8 *)(arg0 + 0x17) != 0) && (PP_pullup(arg1, arg0 + 0x18, *(u8 *)(arg0 + 0x17)) < (s32) *(u8 *)(arg0 + 0x17))) {
-        return 0xFFFFU;
+    ip->mOptLen = hlen - 0x14;
+    if (ip->mOptLen != 0 && PP_pullup(arg1, ip->mOpts, ip->mOptLen) < ip->mOptLen) {
+        return 0xFFFF;
     }
-    return temp_r31;
+    return hlen;
 }
 
 

@@ -1,5 +1,4 @@
-/* AVE-TCP: ppp_v6cp_2 (m2c draft; see docs/avetcp.md).
- * NONMATCHING: m2c draft. */
+/* AVE-TCP: ppp_v6cp_2, IPV6CP's options (RFC 2472; see docs/avetcp.md). */
 #include "avetcp/avetcp.h"
 #include "ppp_v6cp.h"
 
@@ -113,23 +112,9 @@ s32 ipv6cp_nak(u8 *arg0, u8 *arg1, s32 arg2) {
 
 
 
-/* The original tests buf with `bne .+8; b skip` (98.7%). Tried without effect: if (buf != 0),
-   goto, do { break; } while (0); a store in the empty branch is worse. */
-/* Whether an option type is in the 0x80..0x8F range. */
-static inline s32 Ipv6cpIsExtType(u32 type) {
-    return type >= 0x80 && type < 0x90;
-}
-
 /* The mask bit number of an option type (0x80..0x8F take bits 8..23). */
-static inline u32 Ipv6cpTypeBit(u32 type) {
-    if (type < 8) {
-        return type;
-    }
-    if (Ipv6cpIsExtType(type)) {
-        return type - 0x78;
-    }
-    return 0;
-}
+#define IPV6CP_TYPE_BIT(type)                                                \
+    ((type) < 8 ? (type) : (type) >= 0x80 && (type) < 0x90 ? (type) - 0x78 : 0)
 
 /* The IPV6CP options in o as a new mbuf chain (0: none). */
 static inline u32 Ipv6cpBuildOpts(u8 *o) {
@@ -182,13 +167,9 @@ s16 ipv6cp_request(u8 *arg0, u8 *arg1, s32 arg2) {
     s32 left;
     s16 res;
     s16 r;
-    u8 *pkt;
-    u8 *self;
     u8 *out;
     u8 opt[2];
 
-    self = arg0;
-    pkt = arg1;
     res = 2;
     st = *(u8 **)(arg0 + 0x30);
     left = *(s16 *)(arg1 + 2);
@@ -210,26 +191,26 @@ s16 ipv6cp_request(u8 *arg0, u8 *arg1, s32 arg2) {
             res = r;
         }
         if (r != 4) {
-            *(s16 *)(st + 0x50) |= 1 << Ipv6cpTypeBit(opt[0]);
+            *(s16 *)(st + 0x50) |= 1 << IPV6CP_TYPE_BIT(opt[0]);
         }
         ipv6cp_option(&out, st + 0x50, opt[0], opt[1], (s32)&arg2);
         if (r > 3) {
-            PP_fsm_send(self, (u8)res, pkt[1], out);
+            PP_fsm_send(arg0, (u8)res, arg1[1], out);
         }
     }
     if (res == 3) {
-        if (self[6] != 0) {
-            self[6]--;
+        if (arg0[6] != 0) {
+            arg0[6]--;
         } else {
             res = 4;
-            PP_fsm_send(self, 4, pkt[1], out);
+            PP_fsm_send(arg0, 4, arg1[1], out);
         }
     }
     r = res;
     if (r > 3) {
         return (s16)(r != 2);
     }
-    PP_fsm_send(self, (u8)res, pkt[1], out);
+    PP_fsm_send(arg0, (u8)res, arg1[1], out);
     return (s16)(r != 2);
 }
 
@@ -279,7 +260,7 @@ s16 ipv6cp_check(s32 arg0, u8 *arg1, u8 *arg2, u8 *arg3, s16 arg4) {
         res = 4;
         break;
     }
-    if (!(*(s16 *)arg2 & (1 << Ipv6cpTypeBit(arg3[0])))) {
+    if (!(*(s16 *)arg2 & (1 << IPV6CP_TYPE_BIT(arg3[0])))) {
         res = 4;
     }
     if (left < 0) {
@@ -307,8 +288,6 @@ static inline s32 OptCode(s32 k) {
 }
 
 static inline void OptAddAll(u32 *buf, s32 maskp, s16 mask) {
-    s32 m;
-    u8 *len;
     s16 i;
 
     if (*buf == 0) {
@@ -317,11 +296,9 @@ static inline void OptAddAll(u32 *buf, s32 maskp, s16 mask) {
             return;
         }
     }
-    m = mask;
-    len = ipv6cp_option_length + 1;
-    for (i = 1; i < 0x20; len++, i++) {
-        if (m & (1 << i)) {
-            ipv6cp_option((u8 **)buf, (u8 *)maskp, OptCode(i), *len, 0);
+    for (i = 1; i < 0x20; i++) {
+        if (mask & (1 << i)) {
+            ipv6cp_option((u8 **)buf, (u8 *)maskp, OptCode(i), ipv6cp_option_length[i], 0);
         }
     }
 }
@@ -344,8 +321,6 @@ u32 ipv6cp_makereq(u8 *arg0) {
 
 
 void ipv6cp_makeoptions(u8 *arg0, s32 arg1, s16 arg2) {
-    u8 *len;
-    s32 m;
     s16 i;
 
     if (*(u32 *)arg0 == 0) {
@@ -354,11 +329,9 @@ void ipv6cp_makeoptions(u8 *arg0, s32 arg1, s16 arg2) {
             return;
         }
     }
-    m = arg2;
-    len = ipv6cp_option_length + 1;
-    for (i = 1; i < 0x20; len++, i++) {
-        if (m & (1 << i)) {
-            ipv6cp_option((u8 **)arg0, (u8 *)arg1, OptCode(i), *len, 0);
+    for (i = 1; i < 0x20; i++) {
+        if (arg2 & (1 << i)) {
+            ipv6cp_option((u8 **)arg0, (u8 *)arg1, OptCode(i), ipv6cp_option_length[i], 0);
         }
     }
 }

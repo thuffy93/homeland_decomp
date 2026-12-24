@@ -1,6 +1,5 @@
 /* AVE-TCP: Van Jacobson TCP/IP header compression (RFC 1144; see
- * docs/avetcp.md).
- * NONMATCHING: PP_slhc_compress (noted there). */
+ * docs/avetcp.md). */
 #include "avetcp/avetcp.h"
 
 /* still largely m2c output: fields are reached by offset */
@@ -19,7 +18,7 @@ s32 ppp_open_sub();
 u16 PP_cksum();
 s16 PP_ntohip();
 s8 ** PP_htonip();
-s8 ** PP_pushdown();
+s8 **PP_pushdown();
 u16 PP_pullup();
 u16 PP_len_p();
 u8 *PP_put16(u8 *p, u16 v);
@@ -36,7 +35,7 @@ void PP_timerproc(void);
 void PP_set_timer(u8 *arg0, s32 arg1);
 void PP_stop_timer(u8 *arg0);
 void PP_start_timer(u8 *arg0);
-u32 PP_ntohtcp(u8 *arg0, u8 *arg1);
+u16 PP_ntohtcp(u8 *arg0, u8 *arg1);
 u16 **PP_htontcp(u8 *arg0, s32 arg1, u8 *arg2);
 
 static u8 _slhc_work_buf[0x38];
@@ -111,8 +110,6 @@ typedef struct VjComp {
     /* 0x020 */ s32 mSearches;
     /* 0x024 */ s32 mMisses;
     /* 0x028 */ u8 unk28[0x10];
-    /* 0x038 */ VjCstate mRstates[16];
-    /* 0x8F8 */ VjCstate mTstates[16];
 } VjComp;
 
 /* RFC 1144: a delta in one byte, or 0 and two bytes. */
@@ -128,9 +125,9 @@ static inline s8 *VjEncode(s8 *cp, u16 n) {
 
 /* Compresses the TCP/IP headers of *bpp (RFC 1144): returns 0x40 (sent as
  * IP), 0x70 (uncompressed TCP, the state saved) or 0x80 (compressed).
- * NONMATCHING (99.4%): the original narrows the AT_memcpy length to s16
- * (an extsh) and picks other registers for csum and the length; only a
- * pointless (s16) cast would give the extsh. */
+ * deltaA carries the checksum and deltaS the length at the end, as in
+ * RFC 1144's own code. The length is narrowed to 16 bits for the copy (the
+ * original has an extsh there). */
 s32 PP_slhc_compress(u8 *arg0, s8 ***bpp, s16 cid) {
     static u8 new_seq[0x10];
     VjComp *comp = (VjComp *)arg0;
@@ -140,7 +137,6 @@ s32 PP_slhc_compress(u8 *arg0, s8 ***bpp, s16 cid) {
     VjCstate *lcs;
     VjCstate *cs;
     s8 *cp;
-    u16 csum;
     s16 hlen;
     s16 changes;
     VjTcp *oth;
@@ -258,7 +254,7 @@ s32 PP_slhc_compress(u8 *arg0, s8 ***bpp, s16 cid) {
     if (th.mPsh != 0) {
         changes |= 0x10;
     }
-    csum = th.mSum;
+    deltaA = th.mSum;
     cs->mHdr.mIp = iph;
     cs->mHdr.mTcp = th;
     deltaS = cp - (s8 *)new_seq;
@@ -271,8 +267,8 @@ s32 PP_slhc_compress(u8 *arg0, s8 ***bpp, s16 cid) {
         cp = *(*bpp = PP_pushdown(*bpp, deltaS + 3));
         *cp++ = changes;
     }
-    cp = (s8 *)PP_put16((u8 *)cp, csum);
-    AT_memcpy(cp, new_seq, deltaS);
+    cp = (s8 *)PP_put16((u8 *)cp, deltaA);
+    AT_memcpy(cp, new_seq, (s16)deltaS);
     comp->mCompressed++;
     return 0x80;
 
@@ -304,11 +300,11 @@ s32 *PP_slhc_init(s16 arg0, s16 arg1) {
     VjComp* comp = (VjComp*)_slhc_work_buf;
 
     if (arg0 > 0 && arg0 <= 16) {
-        comp->mRstate = comp->mRstates;
+        comp->mRstate = (VjCstate*)_rslots_work_buf;
         comp->mRslotLimit = arg0 - 1;
     }
     if (arg1 > 0 && arg1 <= 16) {
-        comp->mTstate = comp->mTstates;
+        comp->mTstate = (VjCstate*)_tslots_work_buf;
         comp->mTslotLimit = arg1 - 1;
     }
     comp->mXmitOldest = 0;

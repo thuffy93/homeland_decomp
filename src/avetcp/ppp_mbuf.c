@@ -1,5 +1,4 @@
-/* AVE-TCP: ppp_mbuf (m2c draft; see docs/avetcp.md).
- * NONMATCHING: m2c draft. */
+/* AVE-TCP: ppp_mbuf, the PPP code's buffers (see docs/avetcp.md). */
 #include "avetcp/avetcp.h"
 #include "ppp_mbuf.h"
 
@@ -66,20 +65,35 @@ s16 PP_dqdata(u8 *arg0, s32 arg1, u16 arg2) {
 
 
 
-#pragma push
-#pragma opt_propagation off
-s32 *PP_qdata(s32 arg0, u16 arg1) {
-    s32 *temp_r31;
-    s32 *head;
+/* An mbuf: where its data starts and how much there is. */
+typedef struct Mbuf {
+    u8 *mData;
+    u16 mLen;
+} Mbuf;
 
-    head = FIELD(AT_PppMbufParam, s32 **, 0xC);
-    *head = (s32) ((u8 *) head + ((FIELD(AT_PppMbufParam, s32 *, 0) + 0x83) & 0xFFFFFFFC));
-    temp_r31 = head;
-    AT_memcpy((void *) FIELD(temp_r31, s32 *, 0), (const void *) arg0, arg1);
-    FIELD(temp_r31, u16 *, 4) = arg1;
-    return temp_r31;
+/* The mbuf buffers (AT_PppMbufParam); names are descriptive. */
+typedef struct MbufParam {
+    s32 mSize;       /* 0x00: the space for data before it is moved up */
+    u32 *mWork;      /* 0x04: the work mbufs, mWorkWords words each */
+    s16 unk8;
+    s16 mWorkWords;  /* 0x0A */
+    Mbuf *mSend;     /* 0x0C: PP_qdata's mbuf */
+} MbufParam;
+
+#define gMbufParam (*(MbufParam *)AT_PppMbufParam)
+
+/* Where an empty mbuf's data starts, from its own address. */
+#define MBUF_DATA_START ((gMbufParam.mSize + 0x80 + 3) & ~3)
+
+s32 *PP_qdata(s32 arg0, u16 arg1) {
+    Mbuf *bp;
+
+    bp = gMbufParam.mSend;
+    bp->mData = (u8 *)gMbufParam.mSend + MBUF_DATA_START;
+    AT_memcpy(bp->mData, (const void *)arg0, arg1);
+    bp->mLen = arg1;
+    return (s32 *)bp;
 }
-#pragma pop
 
 
 
@@ -156,10 +170,10 @@ u16 PP_len_p(u8 *arg0) {
 
 
 u8 *PP_alloc_mbuf_work(u16 arg0) {
-    u8 *temp_r5;
+    Mbuf *bp;
 
-    temp_r5 = (u8 *) (FIELD(AT_PppMbufParam, s32 *, 4) + (arg0 * FIELD(AT_PppMbufParam, s16 *, 0xA) * 4));
-    FIELD(temp_r5, s32 *, 0) = (s32) (temp_r5 + ((FIELD(AT_PppMbufParam, s32 *, 0) + 0x83) & 0xFFFFFFFC));
-    FIELD(temp_r5, s16 *, 4) = 0;
-    return temp_r5;
+    bp = (Mbuf *)(gMbufParam.mWork + arg0 * gMbufParam.mWorkWords);
+    bp->mData = (u8 *)(gMbufParam.mWork + arg0 * gMbufParam.mWorkWords) + MBUF_DATA_START;
+    bp->mLen = 0;
+    return (u8 *)bp;
 }

@@ -1,5 +1,5 @@
-/* AVE-TCP: ppp_pap (m2c draft; see docs/avetcp.md).
- * NONMATCHING: m2c draft. */
+/* AVE-TCP: ppp_pap, PAP (RFC 1334; see docs/avetcp.md).
+ * NONMATCHING: pap_request and pap_check (noted there). */
 #include "avetcp/avetcp.h"
 #include "ppp_api.h"
 #include "ppp_task.h"
@@ -34,7 +34,7 @@ s32 PP_doppp_active();
 s32 PP_fsm_close();
 s32 PP_fsm_down();
 s32 PP_fsm_sendreq();
-s32 PP_fsm_send();
+s16 PP_fsm_send(void *fsm, u8 code, u8 id, void *bp);
 s16 PP_ntohcnf();
 s32 PP_ntohip();
 s32 PP_htonip();
@@ -67,18 +67,18 @@ s32 ppp_iostatus();
 
 void AT_PPP_PAP_Term(void);
 s32 AT_PPP_PAP_Init(void);
-s16 PP_pap_monitor(struct PppFsmHead *fsm);
+s16 PP_pap_monitor(u8 *arg0);
 void PP_pap_init(u8 *arg0);
 s32 PP_pap_remote(u8 *arg0);
 void PP_pap_local(u8 *arg0);
-void PP_pap_proc(u8 *arg0, s32 arg1);
+void PP_pap_proc(struct PapFsm *fsm, struct PapFrame *bp);
 s32 PP_dopap_user(u8 *arg0, u8 *arg1, u8 *arg2);
 void PP_pap_down(u8 *arg0);
 void pap_timeout(u8 *arg0);
 struct PapFsm;
 struct PapFrame;
 s16 pap_request(struct PapFsm *fsm, u8 *hdr, struct PapFrame *bp);
-s16 pap_check(u8 *arg0, u8 *arg1, s32 arg2);
+s16 pap_check(struct PapFsm *fsm, u8 *hdr, struct PapFrame *bp);
 u8 *pap_makereq(u8 *arg0);
 s32 PP_direct_pk_stat(void);
 s32 PP_direct_pk_recv(u8 *arg0, u16 arg1);
@@ -93,21 +93,110 @@ s32 PP_pkd_lcp_open(u8 *arg0);
 s16 set_com_port(s16 unused, s16 arg1, u8 *arg2);
 s16 PP_slhc_remember();
 
-static u8 pap_constants[0x3c];
-static u8 pap_s_pdv[0xc];
+/* A received frame (an mbuf: the data pointer and the bytes left). */
+typedef struct PapFrame {
+    u8 *mData;
+    u16 mLen;
+} PapFrame;
+
+/* The PAP buffers (AT_PppPapParam); names are descriptive. */
+typedef struct PapParam {
+    u8 *mUser;    /* 0x00: the peer's name */
+    u8 *mPass;    /* 0x04: the peer's password */
+    u8 *mMsg;     /* 0x08: the text of the peer's Ack or Nak */
+    u8 unkC[6];
+    u8 mTries;    /* 0x12 */
+    u8 mRetry;    /* 0x13 */
+    u16 mTimeout; /* 0x14: in seconds */
+} PapParam;
+
+/* What the PAP machine keeps (the fsm's protocol data). */
+typedef struct PapPdv {
+    u8 *mName;
+    u8 *mSecret;
+    const u8 *mMessage; /* 0x08: why it failed */
+} PapPdv;
+
+/* PAP's FSM definition: a PppFsmDef without the option sets. */
+typedef struct PapFsmDef {
+    const char *mName;
+    u16 mProto;
+    s16 mMaxCode;
+    u8 m8;
+    u8 mTries;      /* 0x09 */
+    u8 mRetry;      /* 0x0A */
+    u8 mB;
+    s32 mTimeout;   /* 0x0C, ms */
+    void *mFuncs[11];
+} PapFsmDef;
+
+/* The PPP link the PAP machine belongs to: the LCP machine at 4 and the
+ * name the peer logged in with at 0x10C. */
+typedef struct PapPpp {
+    u8 unk0[2];
+    u8 mFlags;
+    u8 unk3;
+    u8 mLcp[0x108];
+    u8 *mPeerName;
+} PapPpp;
+
+/* The timer in an FSM (PP_set_timer and so on). */
+typedef struct PapTimer {
+    u8 unk0[0x10];
+    void *mFunc; /* 0x10 */
+    void *mArg;  /* 0x14 */
+    u8 unk18[4];
+} PapTimer;
+
+/* The PAP state machine (as PP_fsm_* see it). */
+typedef struct PapFsm {
+    u8 mState;
+    u8 mId;         /* 0x01: our last request's id */
+    u8 mFlags;      /* 0x02: 0x10 and 0x20 the two authentication directions */
+    u8 mTries;      /* 0x03 */
+    u8 mTriesStart; /* 0x04 */
+    u8 unk5;
+    u8 mRetry;      /* 0x06 */
+    u8 mRetryStart; /* 0x07 */
+    s16 mFailed;    /* 0x08 */
+    u8 unkA[2];
+    PapPpp *mPpp;   /* 0x0C */
+    PapTimer mTimer; /* 0x10 */
+    PapFsmDef *mDef; /* 0x2C */
+    PapPdv *mPdv;   /* 0x30 */
+} PapFsm;
+
+/* A PAP packet's header. */
+typedef struct PapHdr {
+    u8 mCode;
+    u8 mId;
+    s16 mLen;
+} PapHdr;
+
+static PapFsmDef pap_constants;
+static PapPdv pap_s_pdv;
 static u8 pap_usrname_58[0x80];
 static u8 pap_password_59[0x80];
-static u8 AT_PppPapParam[0x18];
+static PapParam AT_PppPapParam;
 static u8 PP_tpp_c;
 
+/* The next byte of a frame, or -1 (as CHAP_GET8 in ppp_chap.c). */
+#define PAP_GET8(bpp) (PP_pullup((bpp), &PP_tpp_c, 1) != 1 ? -1 : (s16)PP_tpp_c)
+
+/* The next byte of a frame, straight from the first mbuf when it has more. */
+#define PAP_PULLCHAR(bpp)                                                    \
+    ((bpp) != NULL && *(bpp) != NULL && (*(bpp))->mLen > 1                   \
+         ? ((*(bpp))->mLen--, *(*(bpp))->mData++)                            \
+         : PAP_GET8(bpp))
+
 void AT_PPP_PAP_Term(void) {
-    AT_PPP_PAP_UnAssign(AT_PppPapParam);
+    AT_PPP_PAP_UnAssign(&AT_PppPapParam);
 }
 
 
 
 s32 AT_PPP_PAP_Init(void) {
-    AT_PPP_PAP_Assign(AT_PppPapParam);
+    AT_PPP_PAP_Assign(&AT_PppPapParam);
     return 0;
 }
 
@@ -124,8 +213,8 @@ typedef struct PppFsmHead {
 
 /* Waits for an FSM to open, polling the link with the lock let go; gives
  * up when the line drops, the FSM fails or its peer closes. */
-s16 PP_pap_monitor(PppFsmHead *fsm) {
-    u8 *g = PP_ppp_str;
+s16 PP_pap_monitor(u8 *arg0) {
+    PppFsmHead *fsm = (PppFsmHead *)arg0;
     u8 *peer = fsm->mPeer;
 
     fsm->mFailed = 0;
@@ -142,7 +231,7 @@ s16 PP_pap_monitor(PppFsmHead *fsm) {
             PPP_ConnectionStatus = 8;
             return -0x11;
         }
-        if (g[4] != 5) {
+        if (PP_ppp_str[4] != 5) {
             return -0x12;
         }
         AT_SignalSemaphore(AT_PppTaskParam.mLock);
@@ -157,48 +246,44 @@ s16 PP_pap_monitor(PppFsmHead *fsm) {
 
 
 void PP_pap_init(u8 *arg0) {
-    u8 *d = pap_constants;
-    u8 *f = arg0 + 0x38;
-    u8 *list;
-    u8 n;
+    PapFsm *fsm = (PapFsm *)(arg0 + 0x38);
+    PapTimer *timer;
 
-    if (*(u32 *)(arg0 + 0x68) == 0U) {
-        *(void **)(d + 0) = (void *)"Pap";
-        *(u16 *)(d + 4) = 0xC023;
-        *(s16 *)(d + 6) = 0xE;
-        *(s8 *)(d + 8) = 1;
-        *(s8 *)(d + 0xB) = 0;
-        *(u8 *)(d + 9) = *(u8 *)(d + 0x15A);
-        list = f + 0x10;
-        n = *(u8 *)(d + 0x15B);
-        *(u8 *)(d + 0xA) = n;
-        *(s32 *)(d + 0xC) = *(u16 *)(d + 0x15C) * 1000;
-        *(void **)(d + 0x10) = (void *)PP_fsm_no_action;
-        *(void **)(d + 0x14) = (void *)PP_fsm_no_action;
-        *(void **)(d + 0x18) = (void *)PP_fsm_no_action;
-        *(void **)(d + 0x1C) = (void *)PP_fsm_no_action;
-        *(void **)(d + 0x20) = (void *)PP_fsm_no_action;
-        *(void **)(d + 0x24) = (void *)PP_fsm_no_action;
-        *(void **)(d + 0x28) = (void *)pap_makereq;
-        *(void **)(d + 0x2C) = (void *)PP_fsm_no_check;
-        *(void **)(d + 0x30) = (void *)PP_fsm_no_check;
-        *(void **)(d + 0x34) = (void *)PP_fsm_no_check;
-        *(void **)(d + 0x38) = (void *)PP_fsm_no_check;
-        *(u8 **)(f + 0xC) = arg0;
-        *(u8 **)(f + 0x2C) = d;
-        *(u8 **)(f + 0x30) = d + 0x3C;
-        *(u8 *)(f + 4) = *(*(u8 **)(f + 0x2C) + 9);
-        *(u8 *)(f + 7) = *(*(u8 **)(f + 0x2C) + 0xA);
-        *(u8 *)(f + 5) = *(*(u8 **)(f + 0x2C) + 0xB);
-        *(s8 *)(f + 0) = 0;
-        *(u8 *)(f + 3) = *(u8 *)(f + 4);
-        *(u8 *)(f + 6) = *(u8 *)(f + 7);
-        *(void **)(list + 0x10) = (void *)pap_timeout;
-        *(u8 **)(list + 0x14) = f;
-        PP_set_timer(list, *(s32 *)(*(u8 **)(f + 0x2C) + 0xC));
+    if (fsm->mPdv == NULL) {
+        pap_constants.mName = "Pap";
+        pap_constants.mProto = 0xC023;
+        pap_constants.mMaxCode = 0xE;
+        pap_constants.m8 = 1;
+        pap_constants.mB = 0;
+        pap_constants.mTries = AT_PppPapParam.mTries;
+        timer = &fsm->mTimer;
+        pap_constants.mRetry = AT_PppPapParam.mRetry;
+        pap_constants.mTimeout = AT_PppPapParam.mTimeout * 1000;
+        pap_constants.mFuncs[0] = (void *)PP_fsm_no_action;
+        pap_constants.mFuncs[1] = (void *)PP_fsm_no_action;
+        pap_constants.mFuncs[2] = (void *)PP_fsm_no_action;
+        pap_constants.mFuncs[3] = (void *)PP_fsm_no_action;
+        pap_constants.mFuncs[4] = (void *)PP_fsm_no_action;
+        pap_constants.mFuncs[5] = (void *)PP_fsm_no_action;
+        pap_constants.mFuncs[6] = (void *)pap_makereq;
+        pap_constants.mFuncs[7] = (void *)PP_fsm_no_check;
+        pap_constants.mFuncs[8] = (void *)PP_fsm_no_check;
+        pap_constants.mFuncs[9] = (void *)PP_fsm_no_check;
+        pap_constants.mFuncs[10] = (void *)PP_fsm_no_check;
+        fsm->mPpp = (PapPpp *)arg0;
+        fsm->mDef = &pap_constants;
+        fsm->mPdv = &pap_s_pdv;
+        fsm->mTriesStart = fsm->mDef->mTries;
+        fsm->mRetryStart = fsm->mDef->mRetry;
+        fsm->unk5 = fsm->mDef->mB;
+        fsm->mState = 0;
+        fsm->mTries = fsm->mTriesStart;
+        fsm->mRetry = fsm->mRetryStart;
+        timer->mFunc = (void *)pap_timeout;
+        timer->mArg = fsm;
+        PP_set_timer(timer, fsm->mDef->mTimeout);
     }
 }
-
 
 
 s32 PP_pap_remote(u8 *arg0) {
@@ -219,86 +304,77 @@ void PP_pap_local(u8 *arg0) {
 
 
 
-void PP_pap_proc(u8 *arg0, s32 arg1) {
-    u8 *temp_r30;
-    s32 spC;
-    u8 sp10;
-    u8 *temp_r30_2;
-    u8 *temp_r30_3;
-    s16 sp12;
+/* One side of the authentication is done: clear its flag, open PAP when
+ * no side is left, and go on. */
+static inline void PapDone(PapFsm *fsm, u8 flag) {
+    PapPpp *ppp = fsm->mPpp;
 
-    spC = arg1;
-    temp_r30 = FIELD(arg0, u8 **, 0x30);
-    if (PP_ntohcnf(&sp10, &spC) == 0) {
-        sp12 -= 4;
-        PP_trim_mbuf(&spC, (u16) sp12);
-        switch ((s32) sp10) {                       /* irregular */
-        case 1:
-            if (pap_request((struct PapFsm *)(arg0), (u8 *)((u8*)&sp10), (struct PapFrame *)(spC)) == 0) {
-                temp_r30_2 = FIELD(arg0, u8 **, 0xC);
-                FIELD(arg0, u8 *, 2) &= 0xFFFFFFEF;
-                if (!(FIELD(arg0, u8 *, 2) & 0x30)) {
-                    FIELD(arg0, s8 *, 0) = 5;
-                }
-                PP_stop_timer(arg0 + 0x10);
-                FIELD(temp_r30_2, u8 *, 2) &= 0xFFFFFFEF;
-                ppp_ready(temp_r30_2);
-                return;
-            }
-            break;
-        case 2:
-            if (pap_check(arg0, &sp10, spC) == 0) {
-                temp_r30_3 = FIELD(arg0, u8 **, 0xC);
-                FIELD(arg0, u8 *, 2) &= 0xFFFFFFDF;
-                if (!(FIELD(arg0, u8 *, 2) & 0x30)) {
-                    FIELD(arg0, s8 *, 0) = 5;
-                }
-                PP_stop_timer(arg0 + 0x10);
-                FIELD(temp_r30_3, u8 *, 2) &= 0xFFFFFFDF;
-                ppp_ready(temp_r30_3);
-                return;
-            }
-            break;
-        case 3:
-            if (pap_check(arg0, &sp10, spC) == 0) {
-                PP_stop_timer(arg0 + 0x10);
-                FIELD(temp_r30, s32 *, 0) = 0;
-                FIELD(temp_r30, s32 *, 4) = 0;
-                FIELD(arg0, s16 *, 8) = 1;
-                FIELD(arg0, s8 *, 0) = 0;
-                PPP_AuthErr = 1;
-            }
-            break;
+    fsm->mFlags &= ~flag;
+    if (!(fsm->mFlags & 0x30)) {
+        fsm->mState = 5;
+    }
+    PP_stop_timer(&fsm->mTimer);
+    ppp->mFlags &= ~flag;
+    ppp_ready(ppp);
+}
+
+/* A PAP packet: Authenticate-Request, -Ack or -Nak. */
+void PP_pap_proc(PapFsm *fsm, PapFrame *bp) {
+    PapHdr hdr;
+    PapPdv *pdv = fsm->mPdv;
+
+    if (PP_ntohcnf(&hdr, &bp) != 0) {
+        return;
+    }
+    hdr.mLen -= 4;
+    PP_trim_mbuf(&bp, (u16)hdr.mLen);
+    switch (hdr.mCode) {
+    case 1:
+        if (pap_request(fsm, (u8 *)&hdr, bp) == 0) {
+            PapDone(fsm, 0x10);
         }
+        break;
+    case 2:
+        if (pap_check(fsm, (u8 *)&hdr, bp) == 0) {
+            PapDone(fsm, 0x20);
+        }
+        break;
+    case 3:
+        if (pap_check(fsm, (u8 *)&hdr, bp) == 0) {
+            PP_stop_timer(&fsm->mTimer);
+            pdv->mName = NULL;
+            pdv->mSecret = NULL;
+            fsm->mFailed = 1;
+            fsm->mState = 0;
+            PPP_AuthErr = 1;
+        }
+        break;
     }
 }
 
 
 
 s32 PP_dopap_user(u8 *arg0, u8 *arg1, u8 *arg2) {
-    u8 *buf;
-    u32 n;
-    u8 **out;
+    PapPdv *pdv = ((PapFsm *)arg2)->mPdv;
+    u32 ulen;
+    u32 plen;
 
-    buf = pap_constants;
-    out = FIELD(arg2, u8 ***, 0x30);
-    n = AT_strlen(arg0);
-    if (n >= 0x80U) {
-        n = 0x7FU;
+    ulen = AT_strlen(arg0);
+    if (ulen >= 0x80) {
+        ulen = 0x7F;
     }
-    AT_memcpy(buf + 0x48, arg0, n);
-    buf[0x48 + n] = 0;
-    n = AT_strlen(arg1);
-    if (n >= 0x80U) {
-        n = 0x7FU;
+    AT_memcpy(pap_usrname_58, arg0, ulen);
+    pap_usrname_58[ulen] = 0;
+    plen = AT_strlen(arg1);
+    if (plen >= 0x80) {
+        plen = 0x7F;
     }
-    AT_memcpy(buf + 0xC8, arg1, n);
-    buf[0xC8 + n] = 0;
-    out[0] = buf + 0x48;
-    out[1] = buf + 0xC8;
+    AT_memcpy(pap_password_59, arg1, plen);
+    pap_password_59[plen] = 0;
+    pdv->mName = pap_usrname_58;
+    pdv->mSecret = pap_password_59;
     return 0;
 }
-
 
 
 
@@ -340,36 +416,10 @@ void pap_timeout(u8 *arg0) {
 
 
 
-/* A received frame (an mbuf: the data pointer and the bytes left). */
-typedef struct PapFrame {
-    u8 *mData;
-    u16 mLen;
-} PapFrame;
-
-/* The PPP link the PAP machine belongs to: the LCP machine at 4 and the
- * name the peer logged in with at 0x10C. */
-typedef struct PapPpp {
-    u8 unk0[4];
-    u8 mLcp[0x108];
-    u8 *mPeerName;
-} PapPpp;
-
-/* The PAP state machine (as PP_fsm_* see it). */
-typedef struct PapFsm {
-    u8 unk0[6];
-    u8 mRetry;
-    u8 unk7[5];
-    PapPpp *mPpp;
-} PapFsm;
-
-static inline s16 PapPullChar(PapFrame **bpp) {
-    return PP_pullup(bpp, &PP_tpp_c, 1) != 1 ? -1 : PP_tpp_c;
+/* The next byte of a frame, or -1. */
+static inline s16 PapGet8(PapFrame **bpp) {
+    return PAP_GET8(bpp);
 }
-
-#define PAP_PULLCHAR(bpp)                                                    \
-    ((bpp) != NULL && *(bpp) != NULL && (*(bpp))->mLen > 1                   \
-         ? ((*(bpp))->mLen--, *(*(bpp))->mData++)                            \
-         : PapPullChar(bpp))
 
 /* 0 when the name and password check out (or nothing is checked). */
 static inline s16 PapVerify(u8 *user, u8 *pass) {
@@ -389,28 +439,33 @@ static inline s16 PapVerify(u8 *user, u8 *pass) {
 /* An Authenticate-Request: read the peer's name and password, check them
  * and answer with an Ack (2, " Welcome") or a Nak (3); the message's
  * first byte is overwritten with its length. Returns nonzero on a Nak.
- * NONMATCHING (96.7%): register numbering, and the original extends the
- * pulled byte to s16 (an extsh); an s32 PapPullChar returning
- * (s16)PP_tpp_c gives 97.4 but the cast only steers. */
+ * NONMATCHING (99.8%): two registers. The original has code in r28 and the
+ * answer's length in r30, here swapped. Declaration orders, a separate
+ * variable for the length, a type for it, and the answer in an inline (all
+ * parameter orders) don't change it. */
 s16 pap_request(PapFsm *fsm, u8 *arg1, PapFrame *bp) {
     u8 *user = NULL;
     u8 *pass = NULL;
-    u8 *cp;
     u8 *msg;
     s8 **mb;
     s16 len;
-    s16 i;
-    u8 code;
+    s16 code;
 
-    if ((len = PapPullChar(&bp)) != -1) {
-        cp = user = ((u8 **)AT_PppPapParam)[0];
+    if ((len = PAP_GET8(&bp)) != -1) {
+        s16 i;
+        u8 *cp;
+
+        cp = user = AT_PppPapParam.mUser;
         for (i = len; i-- > 0;) {
             *cp++ = PAP_PULLCHAR(&bp);
         }
         *cp = 0;
     }
-    if ((len = PapPullChar(&bp)) != -1) {
-        cp = pass = ((u8 **)AT_PppPapParam)[1];
+    if ((len = PAP_GET8(&bp)) != -1) {
+        s16 i;
+        u8 *cp;
+
+        cp = pass = AT_PppPapParam.mPass;
         for (i = len; i-- > 0;) {
             *cp++ = PAP_PULLCHAR(&bp);
         }
@@ -440,25 +495,28 @@ s16 pap_request(PapFsm *fsm, u8 *arg1, PapFrame *bp) {
 
 
 
-s16 pap_check(u8 *arg0, u8 *arg1, s32 arg2) {
-    s16 c;
+/* An Ack or Nak: keeps its text. Returns 0 when it could be read in full.
+ * NONMATCHING (99.0%): register numbering only (the original: total r31, the
+ * message's address r30, pdv r29, len r28). Declaration orders, inlines for
+ * the text and early returns don't give it. */
+s16 pap_check(PapFsm *fsm, u8 *hdr, PapFrame *bp) {
+    PapPdv *pdv;
+    s16 len;
     s16 n;
     s16 total;
-    u8 *st;
 
-    st = FIELD(arg0, u8 **, 0x30);
-    if (arg1[1] != arg0[1]) {
+    pdv = fsm->mPdv;
+    if (hdr[1] != fsm->mId) {
         return -1;
     }
-    c = PP_pullup(&arg2, &PP_tpp_c, 1) != 1 ? -1 : (s16)PP_tpp_c;
-    if (c != -1) {
-        if (c != 0) {
-            total = PP_len_p(arg2);
-            n = PP_dqdata(arg2, FIELD(AT_PppPapParam, s32 *, 8), c);
+    if ((len = PapGet8(&bp)) != -1) {
+        if (len != 0) {
+            total = PP_len_p(bp);
+            n = PP_dqdata(bp, AT_PppPapParam.mMsg, len);
             AT_PPP_AUTH_SetMessageLen(n);
-            FIELD(AT_PppPapParam, u8 **, 8)[n] = 0;
-            FIELD(st, u8 **, 8) = FIELD(AT_PppPapParam, u8 **, 8);
-            return n < c || c < total;
+            AT_PppPapParam.mMsg[n] = 0;
+            pdv->mMessage = AT_PppPapParam.mMsg;
+            return n < len || len < total;
         }
         AT_PPP_AUTH_SetMessageLen(0);
         return 0;

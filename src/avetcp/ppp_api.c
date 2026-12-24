@@ -1,5 +1,4 @@
-/* AVE-TCP: ppp_api (m2c draft; see docs/avetcp.md).
- * NONMATCHING: m2c draft. */
+/* AVE-TCP: ppp_api, the calls the game makes into PPP (see docs/avetcp.md). */
 #include "avetcp/avetcp.h"
 #include "ppp_api.h"
 #include "ppp_dial.h"
@@ -97,7 +96,6 @@ static inline void OptAddAll(u32 *buf, s32 maskp, s16 mask) {
 s32 AT_GC_PPP_Dial(u8 *arg0) {
     u32 m;
     u32 n;
-    u8 *q;
     u8 *buf;
 
     buf = *(u8 **)(AT_PppDialParam + 0x28);
@@ -111,9 +109,8 @@ s32 AT_GC_PPP_Dial(u8 *arg0) {
             return 1;
         }
         AT_memcpy(buf, *(u8 **)(arg0 + 0x94), m);
-        q = buf + m;
-        AT_memcpy(q, *(u8 **)(arg0 + 0x14), n);
-        q[n] = 0;
+        AT_memcpy(buf + m, *(u8 **)(arg0 + 0x14), n);
+        buf[m + n] = 0;
     } else {
         if (n > 0x3B) {
             return 1;

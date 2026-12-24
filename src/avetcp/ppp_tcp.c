@@ -1,5 +1,6 @@
-/* AVE-TCP: ppp_tcp (m2c draft; see docs/avetcp.md).
- * NONMATCHING: m2c draft. */
+/* AVE-TCP: ppp_tcp, TCP headers for the VJ compression (see
+ * docs/avetcp.md).
+ * NONMATCHING: PP_htontcp (noted there). */
 #include "avetcp/avetcp.h"
 
 /* The saved TCP/IP headers (0x84 bytes), copied as one struct. */
@@ -40,7 +41,7 @@ void PP_timerproc(void);
 void PP_set_timer(u8 *arg0, s32 arg1);
 void PP_stop_timer(u8 *arg0);
 void PP_start_timer(u8 *arg0);
-u32 PP_ntohtcp(u8 *arg0, u8 *arg1);
+u16 PP_ntohtcp(u8 *arg0, u8 *arg1);
 u16 **PP_htontcp(u8 *arg0, s32 arg1, u8 *arg2);
 
 /* VJ compression state (RFC 1144's struct slcompress). */
@@ -109,14 +110,14 @@ typedef struct {
     u8 mOpts[40];       /* 0x1C */
 } TcpSegIn;
 
-u32 PP_ntohtcp(u8 *arg0, u8 *arg1) {
+u16 PP_ntohtcp(u8 *arg0, u8 *arg1) {
     TcpWireHdr hdr;
     u8 *p;
     u16 len;
     u16 read;
-    u8 flags;
+    u16 flags;
     u16 n;
-    u32 hlen;
+    u16 hlen;
     TcpSegIn *seg = (TcpSegIn *)arg0;
     u8 c;
 
@@ -125,8 +126,8 @@ u32 PP_ntohtcp(u8 *arg0, u8 *arg1) {
     seg->mDport = hdr.mDport;
     seg->mSeq = hdr.mSeq;
     seg->mAck = hdr.mAck;
+    hlen = (hdr.mOff & 0xF0) >> 2;
     flags = hdr.mFlags;
-    hlen = (hdr.mOff >> 2) & 0x3C;
     seg->mUrg = flags & 0x20;
     seg->mAckf = flags & 0x10;
     seg->mPsh = flags & 8;
@@ -178,6 +179,14 @@ u32 PP_ntohtcp(u8 *arg0, u8 *arg1) {
 
 
 
+/* Writes the TCP header in front of arg1 (checksummed when the pseudo
+ * header arg2 is given).
+ * NONMATCHING (98.4%): one compare. The original tests the option length
+ * against 0 with `clrlwi r0; cmplwi r0, 0; ble`, where this gives `clrlwi.;
+ * beq`. MWCC only emits that when the 0 reaches the compare as an inline's
+ * argument: `static inline s32 f(u16 n, u16 m) { return n > m; }` called as
+ * f(olen, 0) is 100%, but nothing says what that inline was, so it's left
+ * out. >= 1, a named zero and the other casts don't give it. */
 u16 **PP_htontcp(u8 *arg0, s32 arg1, u8 *arg2) {
     struct {
         u16 mSport;
@@ -197,7 +206,6 @@ u16 **PP_htontcp(u8 *arg0, s32 arg1, u8 *arg2) {
     u8 *data;
     u8 t;
     u8 f;
-    u16 len;
 
     olen = 0;
     t = arg0[0x1B];
@@ -247,11 +255,10 @@ u16 **PP_htontcp(u8 *arg0, s32 arg1, u8 *arg2) {
     if ((u16)olen > 0) {
         AT_memcpy(hp + 0x14, arg0 + 0x1C, arg0[0x1B]);
     }
-    len = olen + 0x14;
-    AT_memcpy(data, hp, len);
+    AT_memcpy(data, hp, (u16)(olen + 0x14));
     if (arg2 != NULL) {
         h.mSum = PP_cksum(arg2, pkt, *(u16 *)(arg2 + 0xA));
     }
-    AT_memcpy(data, hp, len);
+    AT_memcpy(data, hp, (u16)(olen + 0x14));
     return pkt;
 }
