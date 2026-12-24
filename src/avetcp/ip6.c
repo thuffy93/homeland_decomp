@@ -239,11 +239,14 @@ static inline s16 Ip6InDstOpts(u8 *ext, s16 left, s16 plen, u8 *ip, s16 ifp) {
 
 /* A fragment: into reassembly (the whole datagram when it's complete). */
 static inline Ip6InBuf *Ip6InFrag(u8 *ext, s16 left, s16 plen, u8 *ip, s16 ifp, AveAddr *src) {
+    u16 off;
     Ip6InErr err;
-    u16 off = *(u16 *)(ext + 2);
-    u8 more = off & 1;
-    u16 offset = (off >> 3) & 0x1FFF;
+    u8 more;
+    u16 offset;
 
+    off = *(u16 *)(ext + 2);
+    more = off & 1;
+    offset = (off >> 3) & 0x1FFF;
     left -= 8;
     if (more && (left & 7)) {
         if (offset == 0) {
@@ -281,7 +284,8 @@ static inline Ip6InBuf *Ip6InWrap(u8 *ip, u8 *ext, s16 left, s16 plen) {
  * take.
  * NONMATCHING (99.2%): the instructions are the original's; four registers
  * differ (ifp/plen swapped, src.mAddr's address above left, frag and
- * delivered swapped) and Ip6InFrag's error record sits one word lower.
+ * delivered swapped). In Ip6InFrag, off is declared above the error record to
+ * put that where the original has it.
  * Declaration order doesn't move them, nor do named pointers to the two
  * addresses, plen kept in len, or s32/u8 types for left and delivered. */
 s32 AT_IP6_Recv(void *arg0, s16 len, s16 ifp) {
