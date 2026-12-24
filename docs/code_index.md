@@ -615,17 +615,17 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `ZoneSound115D38.cpp` | 310 | alone/unk_115D38, server/unk_0A9C5C | A zone's sound state on the host (alone unk_115D38, server unk_0A9C5C): the three music slots, the ambience, the jingle and the flags, each set with a message to... |
 | `mpsAuth.cpp` | 24 | server/mpsAuth | The network library's auth message (server). |
 | `mpsAuth.inc` | 45 | server/mpsAuth | The server's auth message (mtStreamOutputBuffer.cpp). |
-| `mpsCipherManager.cpp` | 359 | client/mpsCipherManager, server/mpsCipherManager | The network library's cipher manager: the session handshake and the packet encryption. |
+| `mpsCipherManager.cpp` | 340 | client/mpsCipherManager, server/mpsCipherManager | The network library's cipher manager: the session handshake and the packet encryption. |
 | `mpsCommunicationModule.cpp` | 448 | client/mpsCommunicationModule, server/mpsCommunicationModule | The network library's TCP session (mpsCommunicationModule): a state machine over the main.dol TCP stack (mState; Run polls mSubState and the transfers). |
 | `mpsListenModule.cpp` | 264 | server/mpsListenModule | The network library's listen module (server): accepts sessions into a pool of mpsCommunicationModules. |
 | `mpsMessage.cpp` | 212 | client/mpsMessage, server/mpsMessage | The network library's message (server; the client keeps only WriteTo). |
 | `mpsMultiCipherManager.cpp` | 26 | server/mpsMultiCipherManager | The network library's per-session cipher manager table (server). |
-| `mpsNetwork.cpp` | 1847 | client/mpsNetwork, server/mpsNetwork | The network library's bring-up: DHCP or PPPoE over the main.dol stack, reported through the configuration's callback; the socket callback tables. |
+| `mpsNetwork.cpp` | 1842 | client/mpsNetwork, server/mpsNetwork | The network library's bring-up: DHCP or PPPoE over the main.dol stack, reported through the configuration's callback; the socket callback tables. |
 | `mpsPing.cpp` | 187 | client/mpsPing | The network library's ping manager and library-level messages (client). |
 | `mpsReceiveBuffer.cpp` | 183 | client/mpsReceiveBuffer, server/mpsReceiveBuffer | The network library's session receive buffer. |
 | `mpsSendBuffer.cpp` | 186 | client/mpsSendBuffer, server/mpsSendBuffer | The network library's session send buffer. |
 | `mpsServer2.inc` | 60 | server/mpsMultiCipherManager | The server's multi-session cipher table (mtStreamOutputBuffer.cpp). |
-| `mtBlowfishCipherModule.cpp` | 291 | client/mtBlowfishCipherModule, server/mtBlowfishCipherModule | The network library's Blowfish cipher module. |
+| `mtBlowfishCipherModule.cpp` | 284 | client/mtBlowfishCipherModule, server/mtBlowfishCipherModule | The network library's Blowfish cipher module. |
 | `mtBlowfishTables.inc` | 267 | client/mtBlowfishCipherModule, server/mtBlowfishCipherModule | The Blowfish initial P array and S-boxes (stored XORed with 0xB2; decoded in place on first use). |
 | `mtCipherModule.cpp` | 85 | client/mtCipherModule, server/mtCipherModule | The network library's cipher module base (a key buffer). |
 | `mtDynamicMemoryManager.cpp` | 30 | client/mtDynamicMemoryManager, server/mtDynamicMemoryManager | The network library's dynamic memory manager (a heap-backed one). |
@@ -957,7 +957,7 @@ client.rel only (online play against a host).
 | `CModeStateInputServerIP.cpp` | 162 | CModeStateInputServerIP (client): the server's IP address typed in (unk_0896BC.cpp's entry); a changed address is stored (and in the link settings), the game ID... |
 | `CModeStateSelectWorld.cpp` | 426 | CModeStateSelectWorld (client): choosing a world. |
 | `CModeStateWorldIn.cpp` | 470 | CModeStateWorldIn (client): entering the chosen world. |
-| `CNetStartupTask.cpp` | 431 | 26 of 28 functions match (including the compiler-generated destructors of the three global objects); see the NONMATCHING notes below. |
+| `CNetStartupTask.cpp` | 421 | 27 of 28 functions match (including the compiler-generated destructors of the three global objects); see the NONMATCHING notes below. |
 | `CSocketMS.cpp` | 463 | Client connection to the master server (njzbnpup.chunsoft.co.jp:12417). |
 | `CSocketMS_2.cpp` | 114 | The world list query (client; CModeStateSelectWorld): connects to the master server and asks for the worlds matching a filter (0x2002). |
 | `CSocketPS.cpp` | 2899 | The client's connection to the world host (port 9003). |
@@ -967,10 +967,10 @@ client.rel only (online play against a host).
 | `MenuWorldFilterStrategy.cpp` | 421 | The world filter menu (client): the conditions for listing worlds (the region, a range, the name, and four more fixed choices), each row with a help caption. |
 | `NetMessage.cpp` | 131 | The client's messages: a read/write cursor over a buffer (NetMessage.h). |
 | `WorldChargeSheet.cpp` | 97 | The world charge sheet (client): the lines of the world's notices, up to 500 of 0x3B bytes, each with a tag. |
-| `mpsClientCipherManager.cpp` | 350 | The client's cipher manager: wraps a session, encrypting what it sends and decrypting what it receives, with a key exchange. |
+| `mpsClientCipherManager.cpp` | 351 | The client's cipher manager: wraps a session, encrypting what it sends and decrypting what it receives, with a key exchange. |
 | `mpsHeap.cpp` | 34 | The library heap of the client's mps layer. |
 | `mpsPingListener.cpp` | 38 | The client's listener for the server's pings (mpsPing.cpp): the port is set first, and the listener opened later. |
-| `mpsSession.cpp` | 616 | The session API over the session table: each handle is an index + 1, and a session may have a cipher manager that takes the calls. |
+| `mpsSession.cpp` | 619 | The session API over the session table: each handle is an index + 1, and a session may have a cipher manager that takes the calls. |
 | `unk_002484.cpp` | 294 | The item table (client, alone and server): each item's flags and stats, and its list of stat bonuses. |
 | `unk_00C2A0.cpp` | 32 | A flag byte and a 0-100 value (placeholder names). |
 | `unk_00CB2C.cpp` | 25 | Two holders that refresh the creature they point at through its virtual 0x7C (placeholder names). |
