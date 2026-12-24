@@ -1,5 +1,5 @@
 /* AVE-TCP: dix (m2c draft; see docs/avetcp.md).
- * NONMATCHING: m2c draft. */
+ * NONMATCHING: AT_DIX_Term and AT_DIX_Open. */
 #include "avetcp/avetcp.h"
 #include "dix.h"
 
@@ -37,7 +37,7 @@ s32 arp_add_addr(s16 h, s32 addr);
 s32 arp_close();
 s16 arp_resolve();
 s16 arp_open(s16 arg0, s16 arg1, s16 arg2, u16 arg3, s16 arg4, u8 *arg5, s32 arg6, s32 arg7);
-s32 dl_receiver();
+void dl_receiver(void *pkt, s16 len, s16 n, s16 h, u16 type);
 s16 getrevbufflen();
 s32 copyrevbufftoflat();
 s32 dl_del();
@@ -60,6 +60,12 @@ s32 AT_DIX_Close(s16 arg0);
 s16 AT_DIX_Open(s16 arg0, u16 arg1, s32 arg2, s32 arg3);
 s32 AT_DIX_GetEUI64(s16 arg0, u8 *arg1);
 
+/* Removes the interfaces and frees the DIX tables.
+ * NONMATCHING (95.6%): st's address goes through r0 (addi r0,r3; mr r30,r0)
+ * where the original builds it in r30; module_initialize in ethif.c has the
+ * same leftover. Tried: AT_DixParam in place of st at every use, st set
+ * later, the loop, the reset and the whole body as inlines, declaration
+ * orders, optimizer pragmas. */
 s32 AT_DIX_Term(void) {
     DixState* st;
     s16 n;
@@ -203,19 +209,11 @@ typedef struct DixHdr {
 } DixHdr;
 
 static inline DixProto *DixFindProto(DixRecvState *st, s16 key, u16 type) {
-    DixProto *e = st->mProtos;
     s16 n;
-    for (n = st->mProtoCount; n > 0; n--, e++) {
-        if (e->mUsed != 0 && e->mKey == key && e->mType == type) {
-            return e;
-        }
-    }
-    return 0;
-}
+    DixProto *e;
 
-/* DixFindProto over an explicit table. */
-static inline DixProto *DixFindIn(DixProto *e, s16 key, u16 type, s16 n) {
-    for (; n > 0; n--, e++) {
+    e = st->mProtos;
+    for (n = st->mProtoCount; n > 0; n--, e++) {
         if (e->mUsed != 0 && e->mKey == key && e->mType == type) {
             return e;
         }
@@ -225,8 +223,8 @@ static inline DixProto *DixFindIn(DixProto *e, s16 key, u16 type, s16 n) {
 
 /* Take a free receive slot for a frame of len bytes. */
 static inline DixSlot *DixAllocSlot(DixRecvState *st, s16 key, s16 proto, s16 ifno, s16 len) {
-    DixSlot *s;
     s16 n;
+    DixSlot *s;
     for (n = st->mSlotCount, s = st->mSlots; n > 0; n--, s++) {
         if (s->mUsed == 0) {
             s->mUsed = 1;
@@ -242,12 +240,12 @@ static inline DixSlot *DixAllocSlot(DixRecvState *st, s16 key, s16 proto, s16 if
 
 
 u8 *AT_DixReceive(s16 arg0, s16 arg1, s16 arg2, s32 arg3) {
-    DixHdr h;
     DixRecvState *st = (DixRecvState *)AT_DixParam;
     DixProto *e;
     DixSlot *s;
     DixProto *protos;
     s16 idx;
+    DixHdr h;
 
     AT_memcpy(h.mDst, (u8 *)arg3, 6);
     AT_memcpy(h.mSrc, (u8 *)arg3 + 6, 6);
@@ -271,7 +269,8 @@ u8 *AT_DixReceive(s16 arg0, s16 arg1, s16 arg2, s32 arg3) {
         return s->mData;
     } else if (arg1 == 1) {
         protos = st->mProtos;
-        if ((e = DixFindIn(protos, arg0, h.mType, st->mProtoCount)) == 0) {
+        e = DixFindProto(st, arg0, h.mType);
+        if (e == 0) {
             return 0;
         }
         s = e->mSlot;
@@ -289,7 +288,7 @@ u8 *AT_DixReceive(s16 arg0, s16 arg1, s16 arg2, s32 arg3) {
             OSRestoreInterrupts();
             return 0;
         }
-        dl_receiver(s->mData + 0xE, s->mLen - 0xE);
+        dl_receiver(s->mData + 0xE, s->mLen - 0xE, s->mIf, s->mProto, h.mType);
         return 0;
     }
     return 0;
@@ -311,10 +310,7 @@ static inline u8 *DixFindDev(u8 *st, s16 id) {
 }
 
 /* Sends a packet on a DIX (Ethernet II) protocol entry: builds the header
-   for a unicast (0), broadcast (1) or multicast (2) destination.
-   NONMATCHING (99%): the original loads the driver's send hook as
-   lwz 24(entry); this folds the 0x18 into an indexed lwzx. A DixDriver
-   local, array indexing and pointer addition all give the lwzx. */
+   for a unicast (0), broadcast (1) or multicast (2) destination. */
 s32 AT_DIX_RawSend(s16 arg0, s16 arg1, u8 *arg2, s32 arg3) {
     u8 *dev;
     u8 *ent;
@@ -552,8 +548,8 @@ typedef struct DixAll {
 
 /* The interface entry bound to interface ifno (0: none). */
 static inline DixEntry *DixFindEntry(DixAll *st, s16 ifno) {
-    DixEntry *e;
     s16 n;
+    DixEntry *e;
 
     e = st->mEntries;
     for (n = st->mEntryCount; n > 0; n--, e++) {
@@ -665,11 +661,10 @@ s32 AT_DIX_Close(s16 arg0) {
 
 /* A protocol entry for interface ifno and key with this type (0: none). */
 static inline DixProto *DixFindIfProto(DixAll *st, s16 key, u16 type) {
-    DixProto *e;
     s16 n;
+    DixProto *e;
 
-    e = st->mProtos;
-    for (n = st->mProtoCount; n > 0; n--, e++) {
+    for (n = st->mProtoCount, e = st->mProtos; n > 0; n--, e++) {
         if (e->mUsed != 0 && e->mKey == key && e->mType == type) {
             return e;
         }
@@ -679,8 +674,8 @@ static inline DixProto *DixFindIfProto(DixAll *st, s16 key, u16 type) {
 
 /* A free protocol entry (0: none). */
 static inline DixProto *DixAllocProto(DixAll *st) {
-    DixProto *e;
     s16 n;
+    DixProto *e;
 
     e = st->mProtos;
     for (n = st->mProtoCount; n > 0; n--, e++) {
@@ -695,18 +690,21 @@ static inline DixProto *DixAllocProto(DixAll *st) {
 
 /* Opens protocol arg1 (IPv4, IPv6 or ARP) on interface arg0; IPv4 also
  * opens its ARP side. Returns the protocol entry's index.
- * NONMATCHING (96%): the original keeps &st->mProtos in a register from the
- * duplicate check to the index computation, and tests the two call results
- * with bge; b, where this gives blt. FIELD in DixFindIfProto or in the
- * index computation doesn't reproduce the first; nested ifs, an inline for
- * the driver calls and assignment in the test don't give the second. */
+ * NONMATCHING (98.7%): one instruction out of order: the original computes
+ * tab (addi r9,r7,0x10) before loading the entry count for the duplicate
+ * check, this after. Tried: tab set earlier or passed to the inlines, every
+ * initialisation order in both inlines, AT_DixParam read directly. The two
+ * failure tests need n and r apart: r = n folds away and leaves the
+ * original's bge; b. */
 s16 AT_DIX_Open(s16 arg0, u16 arg1, s32 arg2, s32 arg3) {
     DixAll *st;
     DixEntry *e;
+    DixProto **tab;
     DixProto *p;
     DixDriver *d;
     s16 idx;
     s16 r;
+    s16 n;
 
     st = (DixAll *)AT_DixParam;
     e = DixFindEntry(st, arg0);
@@ -716,6 +714,7 @@ s16 AT_DIX_Open(s16 arg0, u16 arg1, s32 arg2, s32 arg3) {
     if (arg1 != 0x800 && arg1 != 0x86DD && arg1 != 0x806) {
         return -2;
     }
+    tab = &st->mProtos;
     if (DixFindIfProto(st, e->m4, arg1) != 0) {
         return -2;
     }
@@ -727,11 +726,13 @@ s16 AT_DIX_Open(s16 arg0, u16 arg1, s32 arg2, s32 arg3) {
     p->mType = arg1;
     p->mIf = arg0;
     p->mKey = e->m4;
-    d = &st->mDrivers[e->m4];
-    idx = p - st->mProtos;
+    idx = p - *tab;
+    d = st->mDrivers;
+    d += e->m4;
     if (d->mOpen != 0) {
-        r = d->mOpen(e->m4, arg1);
-        if (r < 0) {
+        n = d->mOpen(e->m4, arg1);
+        if (n < 0) {
+            r = n;
             goto fail;
         }
         if (d->mGetMac != 0) {
@@ -750,11 +751,12 @@ s16 AT_DIX_Open(s16 arg0, u16 arg1, s32 arg2, s32 arg3) {
     switch (arg1) {
     case 0x800:
         AT_ARP_ProbeCancel(arg0);
-        r = arp_open(arg0, idx, 1, arg1, 6, e->unk6, arg2, arg3);
-        if (r < 0) {
+        n = arp_open(arg0, idx, 1, arg1, 6, e->unk6, arg2, arg3);
+        if (n < 0) {
+            r = n;
             goto fail;
         }
-        *(s16 *)p->unk8 = r;
+        *(s16 *)p->unk8 = n;
         break;
     default:
         *(s16 *)p->unk8 = -1;
@@ -785,15 +787,16 @@ s32 AT_DIX_GetEUI64(s16 ifno, u8 *id) {
         if (st->mDrivers[e->m4].mGetMac(e->m4, mac) != 6) {
             return -0x111;
         }
-        id[0] = mac[0] | 2;
-        id[1] = mac[1];
-        id[2] = mac[2];
-        id[3] = 0xFF;
-        id[4] = 0xFE;
-        id[5] = mac[3];
-        id[6] = mac[4];
-        id[7] = mac[5];
-        return 0;
+    } else {
+        return -0x111;
     }
-    return -0x111;
+    id[0] = mac[0] | 2;
+    id[1] = mac[1];
+    id[2] = mac[2];
+    id[3] = 0xFF;
+    id[4] = 0xFE;
+    id[5] = mac[3];
+    id[6] = mac[4];
+    id[7] = mac[5];
+    return 0;
 }
