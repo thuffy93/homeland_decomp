@@ -71,7 +71,8 @@ public:
 // reference-counted rep), written out by hand for its out-of-line instances.
 extern "C" void* HeapAllocFailed(u32 size); // operator new (main.dol)
 
-class mtString {
+template <class charT>
+class mtBasicString {
 public:
     struct Rep {
         Rep(u32 n);
@@ -93,11 +94,11 @@ public:
         Tag() {}
     };
 
-    mtString(const char* s, u32 n, const Alloc& a = Alloc());
-    ~mtString();
-    mtString& replace(u32 pos, u32 n1, u32 n2, char c);
-    mtString& assign(const mtString& str, u32 pos, u32 n);
-    mtString& erase(u32 pos, u32 n);
+    mtBasicString(const char* s, u32 n, const Alloc& a = Alloc());
+    ~mtBasicString();
+    mtBasicString& erase(u32 pos, u32 n) { return replace(pos, n, 0, 0); }
+    mtBasicString& assign(const mtBasicString& str, u32 pos, u32 n);
+    mtBasicString& replace(u32 pos, u32 n1, u32 n2, char c);
     void init(const char* begin, const char* end, const Alloc& a, Tag t);
     void resize(u32 n, bool keep);
     void Release() {
@@ -112,8 +113,12 @@ public:
         }
     }
 
+    // (As char_traits': the constant bound to b is a one-byte object of its own.)
+    static void Assign(charT& a, const charT& b) { a = b; }
+
     /* 0x0 */ Rep* mRep;
 };
+typedef mtBasicString<char> mtString;
 
 // Reads values from a buffer; a read past the end sets the error to the
 // value's type code instead.

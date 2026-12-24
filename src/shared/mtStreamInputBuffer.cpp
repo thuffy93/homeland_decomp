@@ -1,6 +1,8 @@
 // The network library's input stream (reads from a buffer) and the
-// out-of-line mtString (old MSL basic_string<char>) members.
-// NONMATCHING: .data (every function is exact).
+// out-of-line mtString (old MSL basic_string<char>) members. They are a class
+// template's, instantiated implicitly: that puts them, and the terminators in
+// .data, where the original has them. The functions' order also needs erase
+// inline and called by Read, which auto inlining turns into Read's replace call.
 #define MPSCOMM_STATES_DECL_ONLY
 #include "types.h"
 #include "game/mtStream.h"
@@ -27,30 +29,6 @@ static inline u32 max_size() { return (u32)-2; }
 // replace, where three distinct strings would make GC/1.3.2 address them
 // from one pooled base register.
 #pragma pool_data off
-// (The terminators written. NONMATCHING: the original has them after the
-// vtables, as if created while instantiating a template; MWCC emits these
-// in definition order. They look like the constant temporaries MWCC puts in
-// .data when a constant is bound to a const char& (one 1-byte object per use
-// site, as with a char_traits-style assign(c1, char())): written that way here
-// they land between sError and the RTTI, and only inside a class template
-// member, instantiated at the end of the TU, do they follow the vtable (checked
-// with a test TU). So mtString was probably basic_string<char>; .data scores
-// worse with the temporaries alone, so the statics stay.
-// Tested 2026-12-24 on copies: with mtString as a class template instantiated
-// implicitly, every function stays exact in both modules and .data comes out in
-// the original's order. The seven functions then come out in the original's order
-// (replace, assign, erase, ~, ctor, init, resize) only if the class declares
-// them as ctor, ~, erase, assign, replace, init, resize, erase's body goes
-// through some inline, and a function of this file calls erase directly. None
-// here does, so the original probably had one the linker dropped (as it drops Seek
-// and mtReadData from the client). Not a file of its own: mtString's strings
-// start at a .rodata address that is not a multiple of 8, as no file's do.)
-#pragma explicit_zero_data on
-static char sEos0 = 0;
-static char sEos1 = 0;
-static char sEos2 = 0;
-static char sEos3 = 0;
-#pragma explicit_zero_data off
 
 // The position an offset from the start, end or cursor (whence 0-2) names.
 static inline u8 FindPosition(const u32& size, const u32& cur, int offset, int whence, u32& pos) {
@@ -137,7 +115,8 @@ static inline mtString::Rep* Unshare(mtString::Rep* r, const u32& n, bool keep) 
     return copy;
 }
 
-void mtString::resize(u32 n, bool keep) {
+template <class charT>
+void mtBasicString<charT>::resize(u32 n, bool keep) {
     if (n > max_size()) {
         fprintf(stderr, "basic_string::length error.  Resizing out of range\n");
         abort();
@@ -168,12 +147,13 @@ void mtString::resize(u32 n, bool keep) {
             r->mCapacity = newCap;
         }
     }
-    mRep->mData[n] = sEos3;
+    Assign(mRep->mData[n], charT());
     mRep->mLength = n;
     mRep->Sharable();
 }
 
-void mtString::init(const char* begin, const char* end, const Alloc& a, Tag t) {
+template <class charT>
+void mtBasicString<charT>::init(const char* begin, const char* end, const Alloc& a, Tag t) {
     Rep* r = (Rep*)HeapAllocFailed(sizeof(Rep));
     if (!r) {
         fprintf(stderr, "Memory allocation failure");
@@ -184,10 +164,11 @@ void mtString::init(const char* begin, const char* end, const Alloc& a, Tag t) {
     new (mRep) Rep(n);
     memcpy(mRep->mData, begin, n);
     mRep->mLength = n;
-    mRep->mData[n] = sEos2;
+    Assign(mRep->mData[n], charT());
 }
 
-mtString::mtString(const char* s, u32 n, const Alloc& a) {
+template <class charT>
+mtBasicString<charT>::mtBasicString(const char* s, u32 n, const Alloc& a) {
     mRep = 0;
     if (n > max_size()) {
         fprintf(stderr, "string constructor: n > max_size\n");
@@ -196,17 +177,15 @@ mtString::mtString(const char* s, u32 n, const Alloc& a) {
     init(s, s + n, a, Tag());
 }
 
-mtString::~mtString() {
+template <class charT>
+mtBasicString<charT>::~mtBasicString() {
     Release();
-}
-
-mtString& mtString::erase(u32 pos, u32 n) {
-    return replace(pos, n, 0, 0);
 }
 
 // The original loads mRefs again for the increment after testing it, which the
 // Refs() accessor gives.
-mtString& mtString::assign(const mtString& str, u32 pos, u32 n) {
+template <class charT>
+mtBasicString<charT>& mtBasicString<charT>::assign(const mtBasicString<charT>& str, u32 pos, u32 n) {
     if (pos > str.mRep->mLength) {
         fprintf(stderr, "basic_string::assign pos out of range");
         abort();
@@ -251,7 +230,8 @@ mtString& mtString::assign(const mtString& str, u32 pos, u32 n) {
 // original adds pos + n to the data pointer instead of sharing data + pos
 // with the destination).
 // The Data() accessor gives the original's load order in the copy path's tail.
-mtString& mtString::replace(u32 pos, u32 n1, u32 n2, char c) {
+template <class charT>
+mtBasicString<charT>& mtBasicString<charT>::replace(u32 pos, u32 n1, u32 n2, char c) {
     if (pos > mRep->mLength) {
         fprintf(stderr, "basic_string::replace pos out of range\n");
         abort();
@@ -270,7 +250,7 @@ mtString& mtString::replace(u32 pos, u32 n1, u32 n2, char c) {
             memset(r->Data() + pos, (unsigned char)c, n2);
         }
         memcpy(r->Data() + pos + n2, mRep->Data() + pos + n, mRep->mLength - (pos + n));
-        r->mData[newLength] = sEos0;
+        Assign(r->mData[newLength], charT());
         r->mLength = newLength;
         Release();
         mRep = r;
@@ -280,7 +260,7 @@ mtString& mtString::replace(u32 pos, u32 n1, u32 n2, char c) {
         if (n2) {
             memset(mRep->Data() + pos, (unsigned char)c, n2);
         }
-        mRep->mData[newLength] = sEos1;
+        Assign(mRep->mData[newLength], charT());
         mRep->mLength = newLength;
     }
     return *this;
@@ -363,7 +343,7 @@ READ(double, 9)
 
 // Reads a terminated string (sError 10 at the end, 11 if unterminated).
 mtStreamInputBuffer& mtStreamInputBuffer::Read(mtString& out) {
-    out.replace(0, npos, 0, 0);
+    out.erase(0, npos);
     u32 start = mPos;
     u32 end = mSize;
     if (start >= end) {
