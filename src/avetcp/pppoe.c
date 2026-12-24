@@ -69,7 +69,7 @@ void eth_receiver1(u8* frame, s32 len);
         break;                                                          \
     }
 
-u8 PoeNiInfo[0xc];
+u8 PoeNiInfo[0xc]; /* unused; see the end of the file */
 PppoeSession PoeSession[1];
 
 /* Builds the Ethernet and PPPoE headers of a frame; the frame's length
@@ -108,51 +108,157 @@ s16 createPADI(PppoeSession* s);
 s16 pppoendi_ethSend(void* frame, u16 len); /* ethif.c */
 void pppoendi_dispEthernet(int a); /* ethif.c; given 0, as in pppoe_2 */
 
-/* The end-of-list tag at p (4 bytes). */
-static inline s16 PutEndTag(u8* p) {
+/* The tag writers: each puts one tag at *p, advances *p past it and returns
+ * the tag's size (0 when the session has none, < 0 on an error). */
+
+/* The end-of-list tag (s unused; the tag writers share a signature). */
+static inline s16 PutEndTag(u8** p, PppoeSession* s) {
+    u16 t;
+    u16 n;
+    s16 size;
+
+    size = 0;
+    t = 0;
+    AT_memcpy(*p, &t, 2);
+    *p += 2;
+    size += 2;
+    n = 0;
+    AT_memcpy(*p, &n, 2);
+    *p += 2;
+    size += 2;
+    return size;
+}
+
+/* The service name. */
+static inline s16 PutServiceTag(u8** p, PppoeSession* s) {
+    u16 t;
+    u16 n;
+    s16 len;
+    s16 size;
+
+    size = 0;
+    t = 0x101;
+    AT_memcpy(*p, &t, 2);
+    *p += 2;
+    size += 2;
+    len = AT_strlen(PPPOE_SERVICE(s));
+    n = len;
+    AT_memcpy(*p, &n, 2);
+    *p += 2;
+    size += 2;
+    AT_memcpy(*p, PPPOE_SERVICE(s), len);
+    *p += len;
+    size += len;
+    return size;
+}
+
+/* The host's unique value: our cookie. */
+static inline s16 PutHostUniqTag(u8** p, PppoeSession* s) {
+    u16 t;
+    u16 n;
+    s16 size;
+
+    size = 0;
+    t = 0x103;
+    AT_memcpy(*p, &t, 2);
+    *p += 2;
+    size += 2;
+    n = 8;
+    AT_memcpy(*p, &n, 2);
+    *p += 2;
+    size += 2;
+    AT_memcpy(*p, s->mCookie, 8);
+    *p += 8;
+    size += 8;
+    return size;
+}
+
+/* The AC cookie the offer gave. */
+static inline s16 PutAcCookieTag(u8** p, PppoeSession* s) {
+    s16 size;
     u16 t;
     u16 n;
 
-    s16 len = 0;
+    size = 0;
+    if (s->m28 != 0) {
+        t = 0x104;
+        AT_memcpy(*p, &t, 2);
+        *p += 2;
+        size += 2;
+        n = s->m2C;
+        AT_memcpy(*p, &n, 2);
+        *p += 2;
+        size += 2;
+        AT_memcpy(*p, s->m28, s->m2C);
+        size += s->m2C;
+        *p += s->m2C;
+    }
+    return size;
+}
 
-    t = 0;
-    AT_memcpy(p, &t, 2);
-    p += 2;
-    len += 2;
-    n = 0;
-    AT_memcpy(p, &n, 2);
-    len += 2;
+/* The relay's session ID the offer gave. */
+static inline s16 PutRelayIdTag(u8** p, PppoeSession* s) {
+    s16 size;
+    u16 t;
+    u16 n;
+
+    size = 0;
+    if (s->m30 != 0) {
+        t = 0x110;
+        AT_memcpy(*p, &t, 2);
+        *p += 2;
+        size += 2;
+        n = s->m34;
+        AT_memcpy(*p, &n, 2);
+        *p += 2;
+        size += 2;
+        AT_memcpy(*p, s->m30, s->m34);
+        size += s->m34;
+        *p += s->m34;
+    }
+    return size;
+}
+
+
+/* The PADT tags: only the end of the list. */
+static inline s16 PutPadtTags(PppoeSession* s) {
+    u8* p;
+    s16 len;
+
+    p = s->mFrame + 0x14;
+    len = PutEndTag(&p, s);
+    if (len < 0) {
+        return -1;
+    }
     return len;
 }
 
 
-/* Builds the session's next discovery frame for its state.
- * NONMATCHING (98.5%): for the PADT the original materializes len (4) again
- * after the check, freeing r3 for the 0x8863 constant. */
+/* Builds the session's next discovery frame for its state. */
 s16 createPacket(PppoeSession* s) {
+    s16 rc;
     s16 len;
     u8* peer;
     u16 type;
     u8 code;
-    u8* p;
 
     switch (s->mState) {
     case 0:
     case 1:
-        len = createPADI(s);
-        if (len < 0) {
+        if ((rc = createPADI(s)) < 0) {
             goto out;
         }
+        len = rc;
         peer = s->m1A;
         type = 0x8863;
         code = 9;
         break;
     case 2:
     case 3:
-        len = createPADR(s);
-        if (len < 0) {
+        if ((rc = createPADR(s)) < 0) {
             goto out;
         }
+        len = rc;
         peer = s->mPeerMac;
         type = 0x8863;
         code = 0x19;
@@ -161,10 +267,10 @@ s16 createPacket(PppoeSession* s) {
         if (s->mId == 0) {
             return -1;
         }
-        p = s->mFrame + 0x14;
-        if ((len = PutEndTag(p)) < 0) {
+        if ((rc = PutPadtTags(s)) < 0) {
             goto out;
         }
+        len = rc;
         peer = s->mPeerMac;
         type = 0x8863;
         code = 0xA7;
@@ -172,10 +278,10 @@ s16 createPacket(PppoeSession* s) {
     default:
         return -1;
     }
-    len = createHeader(s->mFrame, peer, s->mMac, type, code, s->mId, len);
-    s->mFrameLen = len;
+    rc = createHeader(s->mFrame, peer, s->mMac, type, code, s->mId, len);
+    s->mFrameLen = rc;
 out:
-    return len;
+    return rc;
 }
 
 
@@ -183,77 +289,25 @@ out:
 /* The PADR tags: the service name, the cookie, and the AC cookie and relay
  * ID the offer gave. */
 s16 createPADR(PppoeSession* s) {
-    u16 t0;
-    u16 n0;
-    u16 t1;
-    u16 n1;
-    u16 t2;
-    u16 n2;
-    u16 t3;
-    u16 n3;
-    u16 end0;
-    u16 end1;
     u8* p;
-    s16 total;
     s16 len;
-    s16 cookie;
-    s16 relay;
+    s16 total;
 
     p = s->mFrame + 0x14;
-    t0 = 0x101;
-    AT_memcpy(p, &t0, 2);
-    len = AT_strlen(PPPOE_SERVICE(s));
-    n0 = len;
-    AT_memcpy(p + 2, &n0, 2);
-    p += 4;
-    AT_memcpy(p, PPPOE_SERVICE(s), len);
-    total = len + 4;
-    p += len;
-    if (total < 0) {
+    if ((len = PutServiceTag(&p, s)) < 0) {
         return -1;
     }
-    t1 = 0x103;
-    AT_memcpy(p, &t1, 2);
-    n1 = 8;
-    AT_memcpy(p + 2, &n1, 2);
-    AT_memcpy(p + 4, s->mCookie, 8);
-    cookie = 0;
-    total += 0xC;
-    p += 0xC;
-    if (s->m28 != 0) {
-        t2 = 0x104;
-        AT_memcpy(p, &t2, 2);
-        n2 = s->m2C;
-        AT_memcpy(p + 2, &n2, 2);
-        p += 4;
-        AT_memcpy(p, s->m28, s->m2C);
-        cookie = s->m2C + 4;
-        p += s->m2C;
-    }
-    if (cookie < 0) {
+    total = len;
+    total += PutHostUniqTag(&p, s);
+    if ((len = PutAcCookieTag(&p, s)) < 0) {
         return -1;
     }
-    total += cookie;
-    relay = 0;
-    if (s->m30 != 0) {
-        t3 = 0x110;
-        AT_memcpy(p, &t3, 2);
-        n3 = s->m34;
-        AT_memcpy(p + 2, &n3, 2);
-        p += 4;
-        AT_memcpy(p, s->m30, s->m34);
-        relay = s->m34 + 4;
-        p += s->m34;
-    }
-    if (relay < 0) {
+    total += len;
+    if ((len = PutRelayIdTag(&p, s)) < 0) {
         return -1;
     }
-    total += relay;
-    end0 = 0;
-    AT_memcpy(p, &end0, 2);
-    end1 = 0;
-    AT_memcpy(p + 2, &end1, 2);
-    return total + 4;
+    total += len;
+    return total + PutEndTag(&p, s);
 }
 
 
@@ -262,50 +316,21 @@ s16 createAcNameTag(u8** p, PppoeSession* s);
 
 /* The PADI tags: the service name, the AC name, the cookie. */
 s16 createPADI(PppoeSession* s) {
-    u16 end1;
-    u16 end0;
-    u16 n0;
-    u16 t1;
-    u16 n1;
-    u16 t0;
     u8* p;
     s16 len;
     s16 total;
-    s16 ac;
 
     p = s->mFrame + 0x14;
-    t0 = 0x101;
-    AT_memcpy(p, &t0, 2);
-    p += 2;
-    len = AT_strlen(PPPOE_SERVICE(s));
-    n0 = len;
-    AT_memcpy(p, &n0, 2);
-    p += 2;
-    AT_memcpy(p, PPPOE_SERVICE(s), len);
-    total = len + 4;
-    p += len;
-    if (total < 0) {
+    if ((len = PutServiceTag(&p, s)) < 0) {
         return -1;
     }
-    ac = createAcNameTag(&p, s);
-    if (ac < 0) {
+    total = len;
+    if ((len = createAcNameTag(&p, s)) < 0) {
         return -1;
     }
-    total += ac;
-    t1 = 0x103;
-    AT_memcpy(p, &t1, 2);
-    n1 = 8;
-    p += 2;
-    AT_memcpy(p, &n1, 2);
-    p += 2;
-    AT_memcpy(p, s->mCookie, 8);
-    end0 = 0;
-    p += 8;
-    AT_memcpy(p, &end0, 2);
-    end1 = 0;
-    p += 2;
-    AT_memcpy(p, &end1, 2);
-    return total + 0x10;
+    total += len;
+    total += PutHostUniqTag(&p, s);
+    return total + PutEndTag(&p, s);
 }
 
 
@@ -315,15 +340,18 @@ s16 createPADI(PppoeSession* s) {
 s16 createEndOfListTag(u8** p, PppoeSession* s) {
     u16 t;
     u16 n;
-    s16 unused0; /* sizes the original frame */
+    s16 size;
 
+    size = 0;
     t = 0;
     AT_memcpy(*p, &t, 2);
     *p += 2;
+    size += 2;
     n = 0;
     AT_memcpy(*p, &n, 2);
     *p += 2;
-    return 4;
+    size += 2;
+    return size;
 }
 
 
@@ -360,6 +388,20 @@ static inline void PoeRestart(PppoeSession* s, s32 timeout, s16 retries) {
     s->mRetries = retries;
 }
 
+/* Sends the frame the session has built. */
+static inline s16 PoeSend(PppoeSession* s) {
+    u16 n = s->mFrameLen;
+    return pppoendi_ethSend(s->mFrame, n);
+}
+
+/* Restarts the session's timer with twice the timeout and a retry less. */
+static inline void PoeBackOff(PppoeSession* s) {
+    s32 t = s->mTimeout * 2;
+    s16 n = s->mRetries - 1;
+
+    PoeRestart(s, t, n);
+}
+
 /* An LCP Terminate-Request (code 5, id 1) in a session frame. */
 static inline void PoeSendLcpTerm(PppoeSession* s) {
     u16 type;
@@ -374,7 +416,7 @@ static inline void PoeSendLcpTerm(PppoeSession* s) {
     n = 4;
     AT_memcpy(p + 4, &n, 2);
     s->mFrameLen = createHeader(s->mFrame, s->mPeerMac, s->mMac, 0x8864, 0, s->mId, 6);
-    pppoendi_ethSend(s->mFrame, s->mFrameLen);
+    PoeSend(s);
 }
 
 /* A PADT for the session. */
@@ -389,12 +431,11 @@ static inline void PoeSendPadt(PppoeSession* s) {
     }
     if (len >= 0) {
         s->mFrameLen = createHeader(s->mFrame, s->mPeerMac, s->mMac, 0x8863, 0xA7, s->mId, len);
-        pppoendi_ethSend(s->mFrame, s->mFrameLen);
+        PoeSend(s);
     }
 }
 
-/* The discovery timer: resends the session's frame or gives up.
- * NONMATCHING (94%): its frame is 8 bytes bigger in the original. */
+/* The discovery timer: resends the session's frame or gives up. */
 void timeoutproc(PppoeSession* s) {
     switch (s->mState) {
     case 0:
@@ -406,13 +447,13 @@ void timeoutproc(PppoeSession* s) {
                 }
                 s->mId = 0;
                 if (createPacket(s) >= 0) {
-                    pppoendi_ethSend(s->mFrame, s->mFrameLen);
+                    PoeSend(s);
                     s->mState = 1;
                     PoeRestart(s, 3000, 2);
-                    return;
                 }
+            } else {
+                PoeRestart(s, s->mTimeout, s->mRetries - 1);
             }
-            PoeRestart(s, s->mTimeout, s->mRetries - 1);
             return;
         }
         s->mTimeout = 0;
@@ -422,9 +463,9 @@ void timeoutproc(PppoeSession* s) {
     case 3:
         if (s->mRetries > 0) {
             if (createPacket(s) >= 0) {
-                pppoendi_ethSend(s->mFrame, s->mFrameLen);
+                PoeSend(s);
             }
-            PoeRestart(s, s->mTimeout * 2, s->mRetries - 1);
+            PoeBackOff(s);
             return;
         }
         s->mTimeout = 0;
@@ -450,14 +491,13 @@ s16 parsePADOTag(PppoeSession* s, u8* tags, u16 len);
 
 /* A received discovery frame: PADO (7), PADS (0x65) or PADT (0xA7). */
 s16 discoveryRecv(u8* frame, u16 len) {
-    u16 id;
+    s32 unused0; /* sizes the original frame */
     u8 code;
     u16 size;
     u8* pp;
     u8* tags;
     s16 result;
     PppoeSession* s;
-    s32 unused0; /* frame filler */
 
     pp = frame + 0xE;
     tags = pp + 6;
@@ -482,7 +522,7 @@ s16 discoveryRecv(u8* frame, u16 len) {
                 s->mState = 2;
                 result = createPacket(s);
                 if (result >= 0) {
-                    result = pppoendi_ethSend(s->mFrame, s->mFrameLen);
+                    result = PoeSend(s);
                     if (result == 0) {
                         s->mState = 3;
                         AT_GetCurrentMiliSec(&s->mStart);
@@ -509,6 +549,8 @@ s16 discoveryRecv(u8* frame, u16 len) {
                     }
                     s->mState = -1;
                 } else {
+                    u16 id;
+
                     s->mTimeout = 0;
                     AT_memcpy(&id, pp + 2, 2);
                     s->mId = id;
@@ -522,15 +564,15 @@ s16 discoveryRecv(u8* frame, u16 len) {
         if (s == 0) {
             result = 0;
         } else {
-            result = 0;
-            s->mTimeout = 0;
+            s->mTimeout = result = 0;
             parsePADTTag(s, tags, size);
             if (s->mState == 4) {
                 s->mState = 5;
                 if (createPacket(s) < 0) {
-                    break;
+                    result = 0;
+                } else {
+                    result = PoeSend(s);
                 }
-                result = pppoendi_ethSend(s->mFrame, s->mFrameLen);
             } else {
                 if (s->mState != -1) {
                     pppoendi_dispEthernet(0);
@@ -568,27 +610,27 @@ s16 parsePADTTag(PppoeSession* s, u8* tags, u16 len) {
 
 
 
-/* A PADS's tags: the relay ID, or an error (service, AC system, generic).
- * NONMATCHING (91%): the original's switch tests 0x110 first, then 0x202.
- * Here the tree splits at 0x201 first. More break-only cases (0x101-0x105)
- * and reordering the cases didn't change that. tags and len also get each
- * other's registers. */
+/* A PADS's tags: the relay ID, or an error (service, AC system, generic). */
 s16 parsePADSTag(PppoeSession* s, u8* tags, u16 len) {
     u16 type;
     u16 size;
     s16 result;
     u8* data;
+    u8* p;
 
+    p = tags;
     result = 1;
     while (len != 0) {
-        AT_memcpy(&type, tags, 2);
+        AT_memcpy(&type, p, 2);
         if (type == 0) {
             break;
         }
-        AT_memcpy(&size, tags + 2, 2);
-        data = tags + 4;
+        AT_memcpy(&size, p + 2, 2);
+        data = p + 4;
         switch (type) {
-        case 0x102:
+        case 0x101:
+            break;
+        case 0x103:
             break;
         case 0x110:
             s->m30 = data;
@@ -607,7 +649,7 @@ s16 parsePADSTag(PppoeSession* s, u8* tags, u16 len) {
             result = -1;
             goto out;
         }
-        tags += size + 4;
+        p += size + 4;
         len -= size + 4;
     }
 out:
@@ -619,6 +661,7 @@ out:
 /* A PADO's tags: does it offer our service (and AC name)? Takes its AC
  * cookie and relay ID. */
 s16 parsePADOTag(PppoeSession* s, u8* tags, u16 len) {
+    u8* p;
     u16 type;
     u16 size;
     s16 result;
@@ -633,13 +676,14 @@ s16 parsePADOTag(PppoeSession* s, u8* tags, u16 len) {
     if (PPPOE_AC_NAME(s)[0] != 0) {
         s->mAcNameOk = 0;
     }
+    p = tags;
     while (len != 0) {
-        AT_memcpy(&type, tags, 2);
+        AT_memcpy(&type, p, 2);
         if (type == 0) {
             break;
         }
-        AT_memcpy(&size, tags + 2, 2);
-        data = tags + 4;
+        AT_memcpy(&size, p + 2, 2);
+        data = p + 4;
         switch (type) {
         case 0x101:
             if (PPPOE_SERVICE(s)[0] != 0 &&
@@ -671,7 +715,7 @@ s16 parsePADOTag(PppoeSession* s, u8* tags, u16 len) {
             result = -1;
             goto out;
         }
-        tags += size + 4;
+        p += size + 4;
         len -= size + 4;
     }
 out:
@@ -680,3 +724,9 @@ out:
     }
     return result;
 }
+
+
+/* Nothing refers to PoeNiInfo, but the original's linked .bss keeps it: the
+ * linker strips it without force_active. The compiler reads the pragma's
+ * state for .bss objects at the end of the file, so it is set here. */
+#pragma force_active on

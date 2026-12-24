@@ -684,7 +684,7 @@ config.libs += [
             Object(Matching, "avetcp/dhcp.c"),
             Object(NonMatching, "avetcp/buffer.c"),
             Object(NonMatching, "avetcp/ethif.c"),
-            Object(NonMatching, "avetcp/pppoe.c"),
+            Object(Matching, "avetcp/pppoe.c"),
             Object(NonMatching, "avetcp/pppoe_2.c"),
             Object(NonMatching, "avetcp/ppp_dial.c"),
             Object(NonMatching, "avetcp/ppp_dial_2.c"),
