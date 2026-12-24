@@ -531,6 +531,8 @@ extern "C" void PsOn_0293(const void* msg) {
 // NONMATCHING (96.9%): one addi (Position's return slot) is scheduled three instructions early.
 // Not it: the target in one expression or by members, a shared inline, f first, the model
 // in a local, a named Vec3 copy of the position, other orders of h/z/me, tricks.py, declorder.py.
+// mvit/homeland gets it exact with an inline called as FollowBack(f, f = FOLLOW, gLocalPlayer, ...),
+// whose second parameter is never read; not used, it only steers the compiler.
 extern "C" void PsOn_0294(const void* msg) {
     if (gCamera.GetField()) {
         CCreature* const me = gLocalPlayer;

@@ -210,9 +210,13 @@ EventText::EventText() {
     Clear();
 }
 
+// The empty text is in .rodata.
+#pragma push
+#pragma readonly_strings on
 void EventText::Clear() {
     mEnd = mCur = "";
 }
+#pragma pop
 
 void EventText::Set(const char* text, bool shared) {
     if (shared) {

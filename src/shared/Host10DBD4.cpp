@@ -7,7 +7,8 @@
 // NONMATCHING: EventTrySpawn (99.8%): the loop's hoisted `team + 2` and `p` have
 // each other's registers (r26, r27). Not it: p declared elsewhere, an accessor on
 // ObjectRange for it, the team test or the near test in an inline, the loop in one
-// (which loses the hoisted 50.0f), a named team + 2, continue, two returns.
+// (which loses the hoisted 50.0f), a named team + 2, continue, two returns. mvit/homeland
+// gets it exact with p wrapped in a one-member struct; not used, there is no reason for one.
 // The server's EventAverageLevel (98%): register order.
 #include "types.h"
 #include "game/common.h"

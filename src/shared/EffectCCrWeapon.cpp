@@ -1,15 +1,6 @@
 // A glow on a creature's weapon (alone and client): each frame the effect's
 // models follow the weapon model's position (midway between two of its nodes)
 // and scale.
-// NONMATCHING: GetWeaponPos (97.9%): the original adds the y, z, then x
-// components, loading b's y and z before a's but adding a + b. Tried all six
-// member-assignment orders and named-local orders with a + b and b + a,
-// Vec3 temporaries of a and/or b, += forms, free and member operator+,
-// matrix-position inlines, a loop, autowrap; a C permuter harness got 80 -> 40
-// in 10 min. Best (99.7, only the x loads swapped, not kept because the order
-// is arbitrary and it still needs the pragma): b's position copied to a Vec3
-// in the order y, z, x, then a's, then mid.x/y/z = a + b. Without the pragma
-// most forms give the same 97.8 code.
 #include "game/Effect.h"
 #include "game/StateCC.h"
 
@@ -52,7 +43,14 @@ void EffectCCrWeapon::GetWeaponPos(Vec3* out) {
         f32 a[3][4];
         SubstanceNodeWorldMatrix(weapon, 2, b);
         SubstanceNodeWorldMatrix(weapon, 1, a);
-        Vec3 mid(a[0][3] + b[0][3], a[1][3] + b[1][3], a[2][3] + b[2][3]);
+        Vec3 mid;
+        f32 by = b[1][3];
+        f32 ay = a[1][3];
+        f32 bz = b[2][3];
+        f32 az = a[2][3];
+        mid.x = a[0][3] + b[0][3];
+        mid.y = ay + by;
+        mid.z = az + bz;
         PSVECScale(&mid, out, 0.5f);
     }
 }
