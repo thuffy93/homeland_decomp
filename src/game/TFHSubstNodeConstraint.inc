@@ -42,7 +42,7 @@ void CLS::Vfunc14(TFHModelSubstance* model) {
     }
 }
 
-void CLS::Vfunc18(TFHSubstLink* link) {
+void CLS::Vfunc18(const TFHSubstLink* link) {
     if (TFHLinkMatches(mNode->mTarget, link)) {
         mTarget = (TFHSubstNodeTransform*)link->mTarget;
     }

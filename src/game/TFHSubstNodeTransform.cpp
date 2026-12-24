@@ -223,24 +223,17 @@ void TFHSubstNodeTransform::Vfunc14(TFHModelSubstance* model) {
     }
 }
 
-static inline bool LinkMatches(const TFHReference* ref, u32 id, const TFHSubstLink* link) {
-    return ref->mId == id && (link->mIndex == 0xFFFFFFFF || ref->mIndex == link->mIndex);
-}
-
-void TFHSubstNodeTransform::Vfunc18(TFHSubstLink* link) {
+void TFHSubstNodeTransform::Vfunc18(const TFHSubstLink* link) {
     if (mChildren != 0) {
-        u32 id = link->mId;
         for (u32 i = 0; i < mNode->mRefCountA; i++) {
-            TFHReference* ref = &mNode->mRefsA[i];
-            if (LinkMatches(ref, id, link)) {
+            if (TFHLinkMatches(mNode->mRefsA[i], link)) {
                 mChildren[i] = (TFHSubstNodeTransform*)link->mTarget;
                 mChildren[i]->mParent = this;
             }
         }
     }
-    TFHSubstNodeConstraint** cons = mConstraints;
-    if (cons != 0) {
-        TFHBindLinks(cons, mNode->mRefsB, mNode->mRefCountB, link->mId, link->mIndex, link->mTarget);
+    if (mConstraints != 0) {
+        TFHBindLinks(mConstraints, mNode->mRefsB, mNode->mRefCountB, link);
     }
     if (TFHLinkMatches(mNode->mObject, link)) {
         mObject = (TFHSubstNodeObject*)link->mTarget;

@@ -269,12 +269,12 @@ void TFHSubstNodeObjectPolygon::Vfunc14(TFHModelSubstance* model) {
 }
 
 
-void TFHSubstNodeObjectPolygon::Vfunc18(TFHSubstLink* link) {
+void TFHSubstNodeObjectPolygon::Vfunc18(const TFHSubstLink* link) {
     if (mMaterials != 0) {
-        TFHBindLinks(mMaterials, mNode->mRefsA, mNode->mRefCountA, link->mId, link->mIndex, link->mTarget);
+        TFHBindLinks(mMaterials, mNode->mRefsA, mNode->mRefCountA, link);
     }
     if (mJoints != 0) {
-        TFHBindLinks(mJoints, mNode->mRefsB, mNode->mRefCountB, link->mId, link->mIndex, link->mTarget);
+        TFHBindLinks(mJoints, mNode->mRefsB, mNode->mRefCountB, link);
     }
 }
 

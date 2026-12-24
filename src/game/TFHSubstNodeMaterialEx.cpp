@@ -77,18 +77,16 @@ void TFHSubstNodeMaterialEx::Vfunc14(TFHModelSubstance* model) {
     }
 }
 
-static inline bool LinkMatches(const TFHReference* ref, u32 id, const TFHSubstLink* link) {
-    return ref->mId == id && (link->mIndex == 0xFFFFFFFF || ref->mIndex == link->mIndex);
+// Points node at the link's target if ref names it.
+static inline void BindLink(TFHSubstNodeTexture*& node, const TFHReference& ref, const TFHSubstLink* link) {
+    if (TFHLinkMatches(ref, link)) {
+        node = (TFHSubstNodeTexture*)link->mTarget;
+    }
 }
 
-void TFHSubstNodeMaterialEx::Vfunc18(TFHSubstLink* link) {
-    u32 id = link->mId;
+void TFHSubstNodeMaterialEx::Vfunc18(const TFHSubstLink* link) {
     for (u32 i = 0; i < GetNode()->mTexCount; i++) {
-        TFHReference* ref = GetNode()->mTexs[i].mRef;
-        TFHExTexture* tex = &mTextures[i];
-        if (LinkMatches(ref, id, link)) {
-            tex->mTex = (TFHSubstNodeTexture*)link->mTarget;
-        }
+        BindLink(mTextures[i].mTex, *GetNode()->mTexs[i].mRef, link);
     }
 }
 

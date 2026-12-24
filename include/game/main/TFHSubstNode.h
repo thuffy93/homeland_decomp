@@ -34,21 +34,17 @@ struct TFHSubstLink {
 
 // Whether ref names link's node.
 inline bool TFHLinkMatches(const TFHReference& ref, const TFHSubstLink* link) {
-    return ref.mId == link->mId && (link->mIndex == 0xFFFFFFFF || ref.mIndex == link->mIndex);
+    return ref.mId == link->mId && (link->mIndex == -1 || ref.mIndex == link->mIndex);
 }
 
 class TFHSubstNode;
 
-inline bool TFHLinkMatches(const TFHReference& ref, u32 id, u32 index) {
-    return ref.mId == id && (index == 0xFFFFFFFF || ref.mIndex == index);
-}
-
 // Binds the nodes refs name to link's target.
 template <class T>
-inline void TFHBindLinks(T** nodes, TFHReference* refs, u32 count, u32 id, u32 index, TFHSubstNode* target) {
+inline void TFHBindLinks(T** nodes, const TFHReference* refs, u32 count, const TFHSubstLink* link) {
     for (u32 i = 0; i < count; i++) {
-        if (TFHLinkMatches(refs[i], id, index)) {
-            nodes[i] = (T*)target;
+        if (TFHLinkMatches(refs[i], link)) {
+            nodes[i] = (T*)link->mTarget;
         }
     }
 }
@@ -56,8 +52,10 @@ inline void TFHBindLinks(T** nodes, TFHReference* refs, u32 count, u32 id, u32 i
 // Resolves the nodes refs name in model.
 template <class T>
 inline void TFHResolveRefs(T** nodes, TFHReference* refs, u32 count, TFHModelSubstance* model, u32 id) {
-    for (u32 i = 0; i < count; i++, refs++) {
-        TFHSubstNode* target = refs->Resolve(model, id);
+    u32 i;
+    TFHReference* ref;
+    for (i = 0, ref = refs; i < count; i++, ref++) {
+        TFHSubstNode* target = ref->Resolve(model, id);
         if (target != 0) {
             nodes[i] = (T*)target;
         }
@@ -77,7 +75,7 @@ public:
     // Resolve references to nodes of the same model / to an explicit
     // target / to nodes of another model with the given id.
     virtual void Vfunc14(TFHModelSubstance* model) {}
-    virtual void Vfunc18(TFHSubstLink* link) {}
+    virtual void Vfunc18(const TFHSubstLink* link) {}
     virtual void Vfunc1C(TFHModelSubstance* model, u32 id) {}
     virtual void Vfunc20() {
         Vfunc24();
@@ -163,7 +161,7 @@ public:
     virtual u32 GetId();
     virtual void Update();
     virtual void Vfunc14(TFHModelSubstance* model);
-    virtual void Vfunc18(TFHSubstLink* link);
+    virtual void Vfunc18(const TFHSubstLink* link);
     virtual void Vfunc1C(TFHModelSubstance* model, u32 id);
     virtual void Vfunc20();
     virtual void Vfunc24();
@@ -254,7 +252,7 @@ public:
         }                                                                  \
         virtual void Update() {}                                           \
         virtual void Vfunc14(TFHModelSubstance* model);                    \
-        virtual void Vfunc18(TFHSubstLink* link);                          \
+        virtual void Vfunc18(const TFHSubstLink* link);                    \
         virtual void Vfunc1C(TFHModelSubstance* model, u32 id);            \
         virtual bool Vfunc28();                                            \
         virtual int Vfunc2C() {                                            \
@@ -383,7 +381,7 @@ public:
     TFHSubstNodeMaterialEx(TFHNodeMaterialEx* node, u32* heap, TFHModelSubstance* owner);
     virtual void Update();
     virtual void Vfunc14(TFHModelSubstance* model);
-    virtual void Vfunc18(TFHSubstLink* link);
+    virtual void Vfunc18(const TFHSubstLink* link);
     virtual void Vfunc1C(TFHModelSubstance* model, u32 id);
     virtual void Vfunc24();
     virtual void SetTextureIndex(int index, u32 value);
@@ -431,7 +429,7 @@ public:
     virtual ~TFHSubstNodeMaterialStandard();
     virtual void Update();
     virtual void Vfunc14(TFHModelSubstance* model);
-    virtual void Vfunc18(TFHSubstLink* link);
+    virtual void Vfunc18(const TFHSubstLink* link);
     virtual void Vfunc1C(TFHModelSubstance* model, u32 id);
     virtual void Vfunc24();
     virtual void SetTextureIndex(int index, u32 value);
@@ -532,7 +530,7 @@ public:
     virtual u32 GetId();
     virtual void Update();
     virtual void Vfunc14(TFHModelSubstance* model);
-    virtual void Vfunc18(TFHSubstLink* link);
+    virtual void Vfunc18(const TFHSubstLink* link);
     virtual void Vfunc1C(TFHModelSubstance* model, u32 id);
     virtual void Vfunc24();
     virtual int Submit(TFHSubstNodeTransform* transform);
