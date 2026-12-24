@@ -2257,14 +2257,11 @@ avetcp/pppoe_2.c:
 	.text       start:0x800A3F0C end:0x800A474C
 
 avetcp/ppp_dial.c:
-	.text       start:0x800A474C end:0x800A47A0
+	.text       start:0x800A474C end:0x800A58C0
 	.rodata     start:0x800F5730 end:0x800F57F0
 	.bss        start:0x804A9118 end:0x804A9168
 	.sbss       start:0x804D8CE8 end:0x804D8CF8
 	.sdata2     start:0x804D9F50 end:0x804D9FA8
-
-avetcp/ppp_dial_2.c:
-	.text       start:0x800A47A0 end:0x800A58C0
 
 avetcp/at_debug.c:
 	.text       start:0x800A58C0 end:0x800A5970
