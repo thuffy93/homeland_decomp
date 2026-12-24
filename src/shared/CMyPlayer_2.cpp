@@ -3576,7 +3576,7 @@ struct ChaseEntry {
 class MenuGodTechChase : public Menu {
 public:
     typedef int (*Handler)(void* user, MenuGodTechChase* menu);
-    MenuGodTechChase(const MenuPoint& pos, void* user, MenuStack* stack, const ChaseEntry* entries, int count,
+    MenuGodTechChase(const MenuPoint& pos, void* user, MenuStack* stack, const ChaseEntry* entries, s16 count,
                      Handler handler);
 
     /* 0x10 */ u8 unk10[0x29C - 0x10]; // the strategy (see its unit)

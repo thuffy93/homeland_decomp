@@ -60,7 +60,7 @@ class MenuGodTechChase;
 
 class MenuGodTechChaseStrategy : public MenuStrategy {
 public:
-    MenuGodTechChaseStrategy(MenuGodTechChase* menu, void* user, const ChaseEntry* entries, int count);
+    MenuGodTechChaseStrategy(MenuGodTechChase* menu, void* user, const ChaseEntry* entries, s16 count);
     virtual int Input(int sel, PlayerPad* pad);
     virtual void DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const;
     virtual int Close();
@@ -75,7 +75,7 @@ class MenuGodTechChase : public Menu {
 public:
     typedef int (*Handler)(void* user, MenuGodTechChase* menu);
 
-    MenuGodTechChase(const MenuPoint& pos, void* user, MenuStack* stack, const ChaseEntry* entries, int count,
+    MenuGodTechChase(const MenuPoint& pos, void* user, MenuStack* stack, const ChaseEntry* entries, s16 count,
                      Handler handler);
     virtual ~MenuGodTechChase();
     virtual int GetResult() { return mStrategy.mResult; }
@@ -86,7 +86,7 @@ public:
 };
 
 MenuGodTechChaseStrategy::MenuGodTechChaseStrategy(MenuGodTechChase* menu, void* user, const ChaseEntry* entries,
-                                                   int count) {
+                                                   s16 count) {
     mMenu = menu;
     mUser = user;
     memcpy(mEntries, entries, sizeof(mEntries));
@@ -151,7 +151,7 @@ int MenuGodTechChaseStrategy::Close() {
 }
 
 MenuGodTechChase::MenuGodTechChase(const MenuPoint& pos, void* user, MenuStack* stack, const ChaseEntry* entries,
-                                   int count, Handler handler)
+                                   s16 count, Handler handler)
     : Menu(stack), mStrategy(this, user, entries, count) {
     MenuGrid grid = {count, 0x14, 0x114, 0x124, 12, 1};
     MenuFrame* frame = new MenuFrameScroll(pos, &grid, this, &mStrategy);

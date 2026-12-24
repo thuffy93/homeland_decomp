@@ -8,10 +8,8 @@
 // (the server's CameraFollow copies its tweens as sub-structs, Camera.h has
 // them flat); register allocation elsewhere; .data: this unit also emits
 // TState<GodSystem>'s weak RTTI and vtable.
-// Leads: ShowChase is exact once MenuGodTechChase's constructor (and its strategy's)
-// takes an s16 count: the original passes the raw n. 99.41 without. The bounds check
-// must be an unsigned constant (sizeof), not a cast of n: the cast numbers the
-// extended n before the sort's entry pointer.
+// ShowChase: the bounds check must be an unsigned constant (sizeof), not a cast of n:
+// the cast numbers the extended n before the sort's entry pointer.
 // CastLightning (99.59): only saved registers differ. effect has 28 register
 // neighbours where the original's needs 29. Tried: declaration orders at the top and
 // at first use, types and const of effect/amount/kind/k, the kinds table as a class,
@@ -111,7 +109,7 @@ class MenuGodTechChase {
 public:
     typedef int (*Handler)(void* user, MenuGodTechChase* menu);
     static void* operator new(unsigned long size) { return Menu::operator new(size); }
-    MenuGodTechChase(const MenuPoint& pos, void* user, MenuStack* stack, const ChaseEntry* entries, int count,
+    MenuGodTechChase(const MenuPoint& pos, void* user, MenuStack* stack, const ChaseEntry* entries, s16 count,
                      Handler handler);
     u8 unk0[0x14];
     MenuGodTechChaseStrategy mStrategy;
