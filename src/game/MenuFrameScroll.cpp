@@ -7,6 +7,8 @@
 // row (r53). Batch 60 tried: the operands swapped, `(int)` casts, a
 // `last`/`lastLine` local (with -- or -= 1; copy-propagated into the temp),
 // `int r = mTop + row`, `row & 0xFFFFFFFF`, and autowrap --pairs: no change.
+// Nor did inlines for the current and last line, row and col in a struct, or
+// a search over the declaration order of all the locals.
 #include "game/main/Menu.h"
 
 extern "C" {

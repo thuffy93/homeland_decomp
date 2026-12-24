@@ -304,6 +304,10 @@ extern "C" void DrawFilledRect(s16 x, s16 y, s16 z, u16 w, u16 h, const GXColor*
 }
 
 // A filled rectangle with a border of the given width fading out.
+// NONMATCHING (98.7%): register numbers only; the original gives y r26, z r25,
+// x + w r24 and x r23, ours starts with x. Vertex and quad helpers with s16 or
+// int parameters, named x + w and y + h, and named int copies in every order
+// score the same or lower.
 extern "C" void DrawFilledRectFadeBorder(s16 x, s16 y, s16 z, u16 w, u16 h, u16 border,
                             const GXColor* color) {
     u32 c = (color->r << 24) | ((color->g << 16) & 0xFF0000) | ((color->b << 8) & 0xFF00) |

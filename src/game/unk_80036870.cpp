@@ -1250,19 +1250,32 @@ void PrepareFrameDraw() {
         UpdateQueuedNodes();
     }
 }
+// Queues a node first (0) or last (1); null when it cannot. An inline: both
+// callers test its one result, and its iterators share the callers' frames.
+static inline TFHNodeList* QueueFirst(TFHSubstNode* node) {
+    TFHNodeList::It b = lbl_80467BCC.Begin();
+    return lbl_80467BCC.Insert(b, node);
+}
+static inline TFHNodeList* QueueLast(TFHSubstNode* node) {
+    TFHNodeList::It e = lbl_80467BCC.End();
+    return lbl_80467BCC.Insert(e, node);
+}
+static inline TFHNodeList* QueueNode(TFHSubstNode* node, int where) {
+    TFHNodeList* r = 0;
+    switch (where) {
+    case 0:
+        r = QueueFirst(node);
+        break;
+    case 1:
+        r = QueueLast(node);
+        break;
+    }
+    return r;
+}
 // Queues a node to update (0: first, 1: last), unless it is hidden.
 void QueueVisibleNodeUpdate(TFHSubstNode* node, int where) {
     if (!(((u8*)node)[4] & 2)) {
-        TFHNodeList* r = 0;
-        switch (where) {
-        case 0:
-            r = lbl_80467BCC.Insert(lbl_80467BCC.Begin(), node);
-            break;
-        case 1:
-            r = lbl_80467BCC.Insert(lbl_80467BCC.End(), node);
-            break;
-        }
-        if (r == 0) {
+        if (QueueNode(node, where) == 0) {
             while (true) {
             }
         }
@@ -1283,17 +1296,12 @@ void UpdateQueuedNodes() {
     }
 }
 // Queues a node to update (0: first, 1: last).
+// NONMATCHING (98.4%, QueueVisibleNodeUpdate too): the result and the new node
+// swap r6 and r7. The iterators' stack slots need QueueFirst and QueueLast to
+// name theirs; push methods on the list, other result types, a by-reference
+// result and rewritten NewNode loops give the same registers.
 void QueueNodeUpdate(TFHSubstNode* node, int where) {
-    TFHNodeList* r = 0;
-    switch (where) {
-    case 0:
-        r = lbl_80467BCC.Insert(lbl_80467BCC.Begin(), node);
-        break;
-    case 1:
-        r = lbl_80467BCC.Insert(lbl_80467BCC.End(), node);
-        break;
-    }
-    if (r == 0) {
+    if (QueueNode(node, where) == 0) {
         while (true) {
         }
     }
@@ -1327,12 +1335,17 @@ extern "C" const Mtx lbl_800F4DE0 = {
 };
 #pragma push
 #pragma opt_loop_invariants off
+// NONMATCHING (99.8%): two differences. The test of gTFHProjection is a
+// `beq; b` pair in the original, what a switch gives (`case 1:` / `default:`
+// scores 99.98; not kept, as nothing else says it was one); and the draw loop
+// takes the addresses of lbl_8046AAC0 and lbl_80486680 in the other order.
 void fn_80037E6C() {
     TFHRenderMode* rm = &lbl_801ACACC; // taken before the camera check
     if (gTFHCamera == 0) {
         return;
     }
     TFHSubstNodeObjectCamera* cam;
+    u32 pass;
     gTFHMaterial = 0;
     for (u32 i = 0; i < 3; i++) {
         lbl_8048668C[i] = 0;
@@ -1419,7 +1432,7 @@ void fn_80037E6C() {
         if (!culled) {
             e->m0 = (u32)m;
             e->mDepth = ((MtxPtr)e->m0)[2][3];
-            for (u32 pass = 0; pass < 3; pass++) {
+            for (pass = 0; pass < 3; pass++) {
                 if (e->mPolygon->IsInPass(pass)) {
                     u32 n = lbl_8048668C[pass];
                     if (n < lbl_801703D0[pass]) {
@@ -1445,7 +1458,7 @@ void fn_80037E6C() {
     lbl_804D8248 = 0;
     GXSetFog(GX_FOG_NONE, 0.0f, 1.0f, 0.1f, 1.0f, lbl_804D8244);
     fn_800389A0(0, 1, 1);
-    for (u32 pass = 0; pass < 3; pass++) {
+    for (pass = 0; pass < 3; pass++) {
         if (pass == 2 && lbl_8048668C[pass] != 0) {
             SetScreenProjection();
             ClearDepthToFar();
@@ -1469,6 +1482,8 @@ void fn_80037E6C() {
 // Submits a polygon to draw this frame (-1 when full).
 #pragma push
 #pragma opt_common_subs off
+// NONMATCHING (97.3%): scratch registers r0 and r6 only. An entry pointer or
+// reference scores 69%; n++ in place and indexing by the global are the same.
 int fn_8003870C(TFHSubstNodeTransform* transform, TFHSubstNodeObjectPolygon* polygon) {
     if (lbl_804D81FC >= 7100) {
         return -1;
@@ -1710,6 +1725,10 @@ static inline void TFHMtxScale(const Mtx m, f32& sx, f32& sy, f32& sz) {
 }
 #pragma push
 #pragma peephole off
+// NONMATCHING (97.1%): the light projection's sides sit in f25-f27 (ours
+// f29-f31) with one more copy of the top, and s and joint swap r27 and r28.
+// Inlines for the projection, other orders and spellings of the sides, and a
+// search over the declaration order give at most +0.1.
 void fn_800390B0() {
     if (gTFHCamera == 0) {
         return;
@@ -2110,8 +2129,11 @@ loop_3:
     lbl_804D8238 = arg0;
 }
 // Turns the fog on (with the camera's near and far) or off.
+// NONMATCHING (98.6%): the original keeps the fog type in r4, the camera in r5
+// and loads mFar before mNear. A lens local, near/far locals, the type read
+// first and early returns score lower or the same.
 void SetRenderFog(s8 on) {
-    if (lbl_804D8238 != 0 && lbl_804D8248 != on) {
+    if (lbl_804D8238 != 0 && on != lbl_804D8248) {
         lbl_804D8248 = on;
         if (on) {
             TFHCameraView* cam = (TFHCameraView*)gTFHCamera;

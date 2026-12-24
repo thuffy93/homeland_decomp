@@ -200,10 +200,10 @@ extern "C" void DrawFontChar(int x, int y, int z, int xChar, int yChar) {
     int cellWidth = lbl_804D7CD8->cellWidth;
     s16 size = lbl_804D7CDC + 32;
     s16 posRight = posLeft + lbl_804D7CDC;
-    int posBottom;
-    int posTop;
-    posTop = (s16)(y - lbl_804D7CD8->ascent * size / cellWidth) + size;
-    posBottom = (s16)(y + lbl_804D7CD8->descent * size / cellWidth) + size;
+    s16 posTop = y - lbl_804D7CD8->ascent * size / cellWidth;
+    s16 posBottom = y + lbl_804D7CD8->descent * size / cellWidth;
+    posTop += size;
+    posBottom += size;
     s16 texBottom = yChar + lbl_804D7CD8->cellHeight;
 
     GXBegin(0x80, 0, 4);
@@ -256,18 +256,18 @@ extern "C" void DrawCharCode(s16 x, s16 y, s16 z, u16 code) {
 
 // The width of the widest line, in pixels.
 extern "C" int TextPixelWidth(const char* text) {
-    int width = 0;
+    int width;
     int space;
-    int maxWidth = 0;
-    char c;
+    int maxWidth;
+    maxWidth = 0;
+    width = 0;
 
     while (*text != 0) {
-        c = *text;
-        if (c == '#') {
+        if (*text == '#') {
             text += 3;
             continue;
         }
-        if (c == '\n') {
+        if (*text == '\n') {
             if (width > maxWidth) {
                 maxWidth = width;
             }
@@ -276,9 +276,10 @@ extern "C" int TextPixelWidth(const char* text) {
             continue;
         }
         space = lbl_804D7CE4;
+        u8 c = *text;
         bool wide;
-        if (IsLeadByte((u8)c)) {
-            u16 code = ((u8)c << 8) + (u8)text[1];
+        if (IsLeadByte(c)) {
+            u16 code = (u8)text[1] + ((u8)*text << 8);
             if (code == 0x81CE) {
                 width += 0x30;
                 text += 2;
@@ -287,7 +288,7 @@ extern "C" int TextPixelWidth(const char* text) {
             if (code >= 0x824F && code <= 0x8258) {
                 space = 5;
             } else if (code == 0x815B || code == 0x8160) {
-                u16 next = ((u8)text[2] << 8) + (u8)text[3];
+                u16 next = (u8)text[3] + ((u8)text[2] << 8);
                 if (next == 0x815B || next == 0x8160) {
                     space = 5;
                 }
@@ -350,20 +351,31 @@ extern "C" int TextPixelHeight(const char* text) {
 extern "C" void SetFontColor(u16 color);
 
 // Draws text; returns its width in pixels.
+// NONMATCHING (99.7%): only narrow (original r27) and py (r24) are swapped.
+// Climbing over the locals' declaration order from three seeds, a local text
+// pointer, narrow as bool or u8, and the centring as an inline gain nothing.
 extern "C" int PutFontText(s16 x, int y, s16 z, const char* text) {
     s32 width;
     void* image;
     s32 fx;
     s32 fy;
+    s16 pz;
+    int advance;
+    int space;
+    s16 py;
+    s16 px;
+    u16 code;
+    int narrow;
+    int offset;
 
     if (lbl_804D7CD8 == 0) {
         return 0;
     }
     SetFontVtxFmt();
-    int advance = 0;
-    s16 py = y << 4;
-    s16 pz = z << 4;
-    s16 px = x << 4;
+    advance = 0;
+    py = y << 4;
+    pz = z << 4;
+    px = x << 4;
     while (*text != 0) {
         if ((u8)*text >= 0xB0 && (u8)*text <= 0xBF) {
             SetFontColor((u8)*text - 0xB0);
@@ -374,7 +386,8 @@ extern "C" int PutFontText(s16 x, int y, s16 z, const char* text) {
             if (text[1] >= '0' && text[1] <= '9') {
                 u16 color = (u16)((u8)text[1] - '0') * 10;
                 if (text[2] >= '0' && text[2] <= '9') {
-                    SetFontColor(color + (u16)((u8)text[2] - '0'));
+                    color += (u16)((u8)text[2] - '0');
+                    SetFontColor(color);
                 }
             }
             text += 3;
@@ -383,14 +396,12 @@ extern "C" int PutFontText(s16 x, int y, s16 z, const char* text) {
         if (*text == '\n') {
             advance = 0;
             text++;
-            py += lbl_804D7CE6 + lbl_804D7CDC;
+            py += lbl_804D7CDC + lbl_804D7CE6;
             continue;
         }
-        int space = lbl_804D7CE4;
-        u16 code;
-        int narrow;
+        space = lbl_804D7CE4;
         if (IsLeadByte((u8)*text)) {
-            code = ((u8)*text << 8) + (u8)text[1];
+            code = (u8)text[1] + ((u8)*text << 8);
             if (code == 0x81CE) {
                 advance += 0x30;
                 text += 2;
@@ -399,7 +410,7 @@ extern "C" int PutFontText(s16 x, int y, s16 z, const char* text) {
             if (code >= 0x824F && code <= 0x8258) {
                 space = 5;
             } else if (code == 0x815B || code == 0x8160) {
-                u16 next = ((u8)text[2] << 8) + (u8)text[3];
+                u16 next = (u8)text[3] + ((u8)text[2] << 8);
                 if (next == 0x815B || next == 0x8160) {
                     space = 5;
                 }
@@ -411,7 +422,6 @@ extern "C" int PutFontText(s16 x, int y, s16 z, const char* text) {
         }
         text = NextRomFontGlyph(text, &image, &fx, &fy, &width);
         LoadSheet(image, 0, lbl_804D7CD8->sheetFormat);
-        int offset;
         if (narrow == 0) {
             f32 f = (f32)lbl_804D7CDC * (f32)(24 - width) / 2.0f / 24.0f;
             if (f > 0.0f) {
@@ -425,7 +435,7 @@ extern "C" int PutFontText(s16 x, int y, s16 z, const char* text) {
         } else {
             offset = 0;
         }
-        DrawFontChar(px + (offset + advance), py, pz, fx, fy);
+        DrawFontChar(px + offset + advance, py, pz, fx, fy);
         if (narrow == 1) {
             advance += (lbl_804D7CDC / 16 / 2 - space / 2) << 4;
         } else {
@@ -444,11 +454,11 @@ extern "C" const char* NextRomFontGlyph(const char* text, void** image, s32* x, 
         {0x81F5, 0x81F7, 0x11},
         {0, 0, 0},
     };
-    const char c = *text;
+    u8 c = *text;
 
-    if (IsLeadByteI((u8)c)) {
+    if (IsLeadByteI(c)) {
         bool found = false;
-        u16 code = ((u8)c << 8) + (u8)text[1];
+        u16 code = (u8)text[1] | ((u8)*text << 8);
         for (int i = 0; ranges[i].first != 0; i++) {
             if (code >= ranges[i].first && code <= ranges[i].last) {
                 u16 cell = code + ranges[i].index - ranges[i].first;
@@ -483,6 +493,10 @@ extern "C" int PrintfFontText(s16 x, int y, s16 z, const char* format, ...) {
 }
 
 // Draws a number in full-width digits, right-aligned at x. Returns its width.
+// NONMATCHING (99.5%): the original keeps the sign-extended x in r0 and the
+// glyph size in r6; ours swaps the scratch registers at the start. The
+// operand order of right, a named pad (s16 or int), an inline for it, and
+// the order of the declarations score the same or lower.
 extern "C" int DrawFullWidthNumber(s16 x, int y, int value) {
     bool negative = value < 0;
     int right = (s16)(-lbl_804D7CDC / 16 + 5) + x;
@@ -549,33 +563,39 @@ extern "C" void DrawGameFontChar(int x, int y, int z, int xChar, int yChar);
 
 // Draws text in the game's own font; returns its width in pixels.
 extern "C" int DrawGameFontText(s16 x, int y, s16 z, const char* text) {
+    int advance;
     s32 width;
+    const char* p;
     void* image;
+    s16 px;
     s32 fx;
     s32 fy;
+    s16 py;
+    s16 pz;
+    int narrow;
+    p = text;
 
     if (lbl_804D7CD8 == 0) {
         return 0;
     }
     SetFontVtxFmt();
-    int advance = 0;
-    s16 py = y << 4;
-    s16 pz = z << 4;
-    s16 px = x << 4;
-    while (*text != 0) {
-        if (*text == '\n') {
+    advance = 0;
+    py = y << 4;
+    pz = z << 4;
+    px = x << 4;
+    while (*p != 0) {
+        if (*p == '\n') {
             advance = 0;
-            text++;
-            py += lbl_804D7CE6 + lbl_804D7CDC;
+            p++;
+            py += lbl_804D7CDC + lbl_804D7CE6;
             continue;
         }
-        int narrow;
-        if (IsLeadByte((u8)*text)) {
+        if (IsLeadByte((u8)*p)) {
             narrow = 0;
         } else {
             narrow = 1;
         }
-        text = NextGameFontGlyph(text, &image, &fx, &fy, &width);
+        p = NextGameFontGlyph(p, &image, &fx, &fy, &width);
         LoadSheet(image, 0, 2);
         DrawGameFontChar(px + advance, py, pz, fx, fy);
         if (narrow == 1) {
@@ -592,10 +612,10 @@ extern "C" void DrawGameFontChar(int x, int y, int z, int xChar, int yChar) {
     s16 size = lbl_804D7CDC;
     s16 posLeft = x;
     s16 posRight = posLeft + size;
-    int posTop;
-    int posBottom;
-    posBottom = (s16)(y + 0 * size / 20) + size;
-    posTop = (s16)(y - 20 * size / 20) + size;
+    s16 posTop = y - 20 * size / 20;
+    s16 posBottom = y;
+    posTop += size;
+    posBottom += size;
 
     GXBegin(0x80, 0, 4);
     FontVertex(posLeft, posTop, z, xChar, yChar);
@@ -605,22 +625,23 @@ extern "C" void DrawGameFontChar(int x, int y, int z, int xChar, int yChar) {
 }
 
 // The glyph of the next character in the game's font (texture 12).
-// NONMATCHING: the original loads *text as a char and keeps (u8)c in its own
-// register for both lead-byte tests, building the code from the raw char;
-// ours folds (u8)c into the load. Not fixed by: u8/u32/const c, IsLeadByte8,
-// "+" for "|", *text for c, other declaration orders. An identity wrapper
-// around the first IsLeadByteI argument helps a little (not kept).
+// NONMATCHING (94.8%): the original finishes copying the table before it loads
+// *text, then keeps the raw char (r5) beside its (u8) copy (r31), building the
+// code from the raw one; ours loads *text between the copy's last stores. A
+// u32 c gives 96.0 (the order is right) but folds the two registers into one.
+// Not fixed by: a named raw char beside c, every |/+ and operand order of the
+// code, const or pointer forms of the table, or the declaration order.
 extern "C" const char* NextGameFontGlyph(const char* text, void** image, s32* x, s32* y, s32* width) {
     GlyphRange ranges[9] = {
         {0x8140, 0x817E, 0x000}, {0x8180, 0x81AC, 0x03F}, {0x824F, 0x8258, 0x06C},
         {0x8260, 0x8279, 0x076}, {0x8281, 0x829A, 0x090}, {0x829F, 0x82F1, 0x0AA},
         {0x8340, 0x837E, 0x0FD}, {0x8380, 0x8396, 0x13C}, {0, 0, 0},
     };
-    char c = *text;
+    u8 c = *text;
     bool found = false;
 
-    if (IsLeadByteI((u8)c)) {
-        u16 code = ((u8)c << 8) | (u8)text[1];
+    if (IsLeadByteI(c)) {
+        u16 code = (u8)text[1] | ((u8)*text << 8);
         for (int i = 0; ranges[i].first != 0; i++) {
             if (code >= ranges[i].first && code <= ranges[i].last) {
                 u16 cell = code + ranges[i].index - ranges[i].first;
@@ -639,7 +660,7 @@ extern "C" const char* NextGameFontGlyph(const char* text, void** image, s32* x,
         *x = 1;
         *y = 1;
         *width = 18;
-        if (IsLeadByteI((u8)c)) {
+        if (IsLeadByteI(c)) {
             text += 2;
         } else {
             text += 1;

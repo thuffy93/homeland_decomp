@@ -254,6 +254,9 @@ static inline u32 TexCoordOf(const TFHMatExB* stage) {
 }
 
 enum GXTexGenSrc { GX_TG_COLOR0 = 19, GX_TG_COLOR1 = 20 };
+// NONMATCHING (97.5%): register order. Optimizer pragmas, dropping matColors,
+// const and pointer forms of the node's tables, a node local, and a search over
+// the declaration order gain nothing.
 void TFHSubstNodeMaterialEx::SetupTev(TFHTevState* state) {
     u8 lights = mOwner->mLightMask;
     GXSetNumChans(GetNode()->mCountA);

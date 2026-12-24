@@ -8,7 +8,9 @@
 // `addi r11,r1,32` right before _restgpr_28). Draw (99.8%): the original
 // keeps the copy `k = index` (mr r26,r31 after li r31,0); ours folds it to
 // li. Batch 60 tried k = 0, k = index = 0, k = row, k as int/u16/s8, index
-// as int, other declaration orders, and autowrap --pairs.
+// as int, other declaration orders, and autowrap --pairs; an iterator struct
+// and a chained assignment do no better. AddLine: return forms, inlines and
+// optimizer pragmas leave the epilogue as it is.
 #include "game/main/Frame.h"
 #include "game/main/Pad.h"
 #include "game/main/Sheet.h"
