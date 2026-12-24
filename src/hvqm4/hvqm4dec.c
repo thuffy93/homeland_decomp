@@ -951,6 +951,9 @@ static void IpicLineDec(VideoState* ws, u8* block, int blockWidth, StackState* i
   inter->low += 2;
 }
 
+// NONMATCHING (99.0%): a (u32) cast on the plane_width in downblock gives 100%, but it
+// changes no value, so it is not kept. Every mix of int, u32 and u16 for the two locals,
+// imgWidth * 4, a u suffix, sizeof and shifts score lower or the same.
 static void IpicPlaneDec(VideoState* ws, int p, u8* outbuf)
 {
   StackState inter;
@@ -961,7 +964,7 @@ static void IpicPlaneDec(VideoState* ws, int p, u8* outbuf)
   u16 h_block;
 
   imgWidth = ws->pln[p].plane_width;
-  downblock = (u32)ws->pln[p].plane_width * 4;
+  downblock = ws->pln[p].plane_width * 4;
   j = ws->pln[p].nblocks_v;
   h_block = ws->pln[p].nblocks_h;
   nblocks_hb = ws->pln[p].nblocks_hb;
