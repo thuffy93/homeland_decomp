@@ -1,6 +1,6 @@
 // The network library's bring-up: DHCP or PPPoE over the main.dol stack,
 // reported through the configuration's callback; the socket callback tables.
-// NONMATCHING: draft.
+// NONMATCHING: mpsNetPoll only (see its note).
 #define MPSCOMM_STATES_DECL_ONLY
 #include "types.h"
 #include "game/mtStream.h"
@@ -331,94 +331,6 @@ static inline void TakePppAddress(mpsPppState* p) {
 }
 
 static int PollPpp();
-
-// Starts PPPoE with the settings.
-// NONMATCHING (StartPpp, 98.97%): the original loads 0 twice at the end, once
-// for sStatus and once for the result; ours shares one register. Tried
-// without effect: a u8 or s16 result (worse), sStatus = 0 before the memset
-// (worse), the clear in its own inline, a result variable, typed zeros, a
-// status variable, the settings through a local pointer (worse).
-static inline int StartPppWith(mpsNetSettings* settings) {
-    s16 handle = ppp_init();
-    if (handle < 0) {
-        return 0x14;
-    }
-    sPppHandle = handle;
-    struct {
-        s16 mFlags;
-        s16 m2;
-        s16 m4;
-        u32 mUser;
-        u32 mPassword;
-        u32 mServiceName;
-        u32 m14;
-        u8 unk18[0xC];
-        s16 mNoAuth;
-        s16 mChap;
-        s16 mMtu;
-        u8 unk2A[0xA];
-        s16 m34;
-        s16 m36;
-        u8 unk38[4];
-        s16 mAccomp;
-        s16 mPcomp;
-        s16 mMagic;
-        u8 unk42[0x2A];
-    } config;
-    struct {
-        s16 m0;
-        s16 m2;
-        s16 m4;
-        s16 m6;
-        u8 unk8[0x40];
-        u32 m48;
-        u32 m4C;
-        u32 m50;
-        u32 m54;
-        u8 unk58[8];
-    } options;
-    memset(&options, 0, 0x60);
-    options.m0 = 1;
-    options.m2 = 1;
-    options.m4 = 1;
-    options.m6 = 0;
-    options.m48 = 0;
-    options.m4C = 0;
-    options.m50 = 0;
-    options.m54 = 0;
-    AT_ReadDebugBuffer(&options);
-    memset(&config, 0, 0x6C);
-    u32 device = sDevice;
-    config.mFlags = 1;
-    if (device - 0x04020000 == 0x200) {
-        config.mFlags |= 4;
-    }
-    config.m2 = 4;
-    config.m4 = 0;
-    config.m14 = 0;
-    config.mUser = settings->mUser;
-    config.mPassword = settings->mPassword;
-    if (device - 0x02020000 == 0) {
-        config.mServiceName = settings->mServiceName;
-    }
-    config.mNoAuth = settings->mUseAuth ? 0 : 1;
-    config.mChap = settings->mUseChap != 0;
-    config.mMtu = settings->mMtu;
-    config.m34 = 4;
-    if (device - 0x02020000 == 0) {
-        config.m36 = 0x5DC;
-    }
-    config.mAccomp = settings->mNoAccomp ? 0 : 1;
-    config.mPcomp = settings->mNoPcomp ? 0 : 1;
-    config.mMagic = settings->mNoMagic ? 0 : 1;
-    if (ppp_start(&config) < 0) {
-        return 0x14;
-    }
-    mpsPppState p;
-    memset(&p, 0, 0x38);
-    sStatus = 0;
-    return 0;
-}
 
 static int StartPpp();
 
@@ -1204,8 +1116,7 @@ void mpsGetAddressString(char* out) {
 #endif
 
 // Connects with PPPoE, waiting until it is done. It starts PPP itself (as
-// StartPppWith does) rather than through the inline: a failure returns
-// straight away.
+// StartPpp does).
 int mpsConnectPpp(mpsNetSettings* s) {
     s16 handle = ppp_init();
     if (handle < 0) {
@@ -1718,7 +1629,12 @@ int mpsNetStart(mpsNetSettings* settings) {
 
 // Polls the link coming up (0 fine so far, else the error).
 // NONMATCHING (99.37%): only the string base and jump-table base registers
-// are swapped (r30/r29). tricks.py and rsearch.py found nothing.
+// are swapped (r30/r29). tricks.py and rsearch.py found nothing. 2026-12-24, no
+// effect either: about 1,000 combinations of locals, small inlines and switch
+// shapes in WaitDhcp, ReleaseDhcp and this function. PollDhcp and mpsReleaseDhcp with
+// their bodies written once and inlined from here by `#pragma auto_inline on`
+// (as mpsClientCipherManager::Receive) score the same as the wrappers, so the
+// original may have had no wrappers.
 int mpsNetPoll() {
     int error = 0;
     switch (sSettings.mMode) {
@@ -1752,8 +1668,87 @@ int mpsNetPoll() {
     return error;
 }
 
+// Starts PPPoE with the settings.
 static int StartPpp() {
-    return StartPppWith(&sSettings);
+    s16 handle = ppp_init();
+    if (handle < 0) {
+        return 0x14;
+    }
+    sPppHandle = handle;
+    struct {
+        s16 m0;
+        s16 m2;
+        s16 m4;
+        s16 m6;
+        u8 unk8[0x40];
+        u32 m48;
+        u32 m4C;
+        u32 m50;
+        u32 m54;
+        u8 unk58[8];
+    } options;
+    struct {
+        s16 mFlags;
+        s16 m2;
+        s16 m4;
+        u32 mUser;
+        u32 mPassword;
+        u32 mServiceName;
+        u32 m14;
+        u8 unk18[0xC];
+        s16 mNoAuth;
+        s16 mChap;
+        s16 mMtu;
+        u8 unk2A[0xA];
+        s16 m34;
+        s16 m36;
+        u8 unk38[4];
+        s16 mAccomp;
+        s16 mPcomp;
+        s16 mMagic;
+        u8 unk42[0x2A];
+    } config;
+    memset(&options, 0, 0x60);
+    options.m0 = 1;
+    options.m2 = 1;
+    options.m4 = 1;
+    options.m6 = 0;
+    options.m48 = 0;
+    options.m4C = 0;
+    options.m50 = 0;
+    options.m54 = 0;
+    AT_ReadDebugBuffer(&options);
+    memset(&config, 0, 0x6C);
+    u32 device = sDevice;
+    config.mFlags = 1;
+    if (device - 0x04020000 == 0x200) {
+        config.mFlags |= 4;
+    }
+    config.m2 = 4;
+    config.m4 = 0;
+    config.m14 = 0;
+    config.mUser = sSettings.mUser;
+    config.mPassword = sSettings.mPassword;
+    if (device - 0x02020000 == 0) {
+        config.mServiceName = sSettings.mServiceName;
+    }
+    config.mNoAuth = sSettings.mUseAuth ? 0 : 1;
+    config.mChap = sSettings.mUseChap != 0;
+    config.mMtu = sSettings.mMtu;
+    config.m34 = 4;
+    if (device - 0x02020000 == 0) {
+        config.m36 = 0x5DC;
+    }
+    config.mAccomp = sSettings.mNoAccomp ? 0 : 1;
+    config.mPcomp = sSettings.mNoPcomp ? 0 : 1;
+    config.mMagic = sSettings.mNoMagic ? 0 : 1;
+    if (ppp_start(&config) < 0) {
+        return 0x14;
+    }
+    mpsPppState p;
+    memset(&p, 0, 0x38);
+    sStatus = 0;
+    return 0;
 }
 
 // Waits on PPP.
