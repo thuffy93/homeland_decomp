@@ -1,10 +1,11 @@
 // The client's cipher manager: wraps a session, encrypting what it sends and
 // decrypting what it receives, with a key exchange. Placeholder member names.
 // NONMATCHING: Init (SetKey's and mClientKey.Create's vtable loads come before the
-// arguments; reading only those three fields as non-const fixes it, but a non-const
-// config loses the checked lengths' registers, and a separate check inline is worse),
-// Receive (msg in r30, not r29; inlines for its steps and other locals are no better),
-// .data.
+// arguments; exact when both Init and BufferSize take a non-const config, which needs
+// the class header and symbols.txt changed),
+// Receive (msg in r30, not r29, in the inlined copy; inlines for its steps and other
+// locals are no better, nor are declaration orders, a const msg, the result or the held
+// message through msg, u32 size, or the plain branch inverted), .data.
 #define MPSCOMM_STOP_DECL_ONLY
 #include "game/mpsClientCipherManager.h"
 

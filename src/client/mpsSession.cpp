@@ -3,7 +3,10 @@
 // setup and the network link. Placeholder names.
 // NONMATCHING: MpsOpenSession (the compare of the two send sizes has its registers
 // swapped; own first in the compare gives the original's loads but not its cmplw;
-// so does buf's size read through an inline; compare helpers and other locals are worse), .data.
+// so does buf's size read through an inline; compare helpers and other locals are worse.
+// 2026-12-24, no better: const or non-const parameters, int, long and u32 sizes, the
+// session read again for each size, own filled or compared through pointers, inlines or
+// references, nested tests and other loop shapes), .data.
 // The link and library settings are not const in the original: with a const pointer
 // GC/1.3.2 moves all of the copy's loads above its stores.
 #define MPSCOMM_STOP_DECL_ONLY
