@@ -11,10 +11,7 @@
 // Leads (2026-12-20): ShowChase builds its MenuPoint after operator new, as RelMenu.h's
 // MenuPoint(u16, u16) constructor would; Menu.h's aggregate can't (a static
 // inline maker: +0.2 only). 
-// Round 14 (2026-12-21): CanTarget/CanCast load gActingList's address into
-// r3 where the original uses r4 (the pre-RA scheduler puts our lis before
-// the parameter copy); sys pointer/reference locals, declaration orders,
-// tricks.py and rsearch change nothing. CastLightning:
+// Round 14 (2026-12-21): CastLightning:
 // declaring effect/amount/kind at first use scores lower; declorder and
 // rsearch find nothing. ShowChase: naming Get()'s result before the cast
 // puts c's copy after the virtual-call load as in the original; the
@@ -204,12 +201,12 @@ static inline const GodMiracle* Miracle(int i) {
 }
 
 static inline bool CanPay(int i) { return gActingList.mHandler.mPoints >= Miracle(i)->mCost; }
-u8 IsGodEnabled();
+u8 IsGodEnabled(int i);
 
 // Whether what is picked suits a miracle.
 u8 CanTarget(int i) {
     int points = gActingList.mHandler.mPoints;
-    if (!IsGodEnabled()) {
+    if (!IsGodEnabled(i)) {
         return 0;
     }
     const GodMiracle* m = Miracle(i);
@@ -248,7 +245,7 @@ u8 CanTarget(int i) {
 // Whether a miracle can be cast now.
 u8 CanCast(int i) {
     int points = gActingList.mHandler.mPoints;
-    if (!IsGodEnabled()) {
+    if (!IsGodEnabled(i)) {
         return 0;
     }
     const GodMiracle* m = Miracle(i);
@@ -296,7 +293,8 @@ u8 CanCast(int i) {
     return 0;
 }
 
-u8 IsGodEnabled() {
+// (The miracle is passed but not used: the callers keep it in r3.)
+u8 IsGodEnabled(int i) {
     return fn_80006E08() != 0;
 }
 
@@ -305,14 +303,14 @@ s16 MiracleCost(int i) {
 }
 
 const char* MiracleName(int i) {
-    if (IsGodEnabled()) {
+    if (IsGodEnabled(i)) {
         return lbl_4_rodata_29FE8[i];
     }
     return lbl_4_rodata_29FE8[0];
 }
 
 const char* MiracleDesc(int i) {
-    if (IsGodEnabled()) {
+    if (IsGodEnabled(i)) {
         return lbl_4_rodata_2A048[i];
     }
     return lbl_4_rodata_2A048[0];
