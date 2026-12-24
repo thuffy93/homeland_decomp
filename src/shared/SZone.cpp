@@ -1199,6 +1199,10 @@ void SZone::Send286(int on) {
         EndHostMsg();
     }
 }
+static inline u16 IdOf(const SCreature* c) {
+    return c->mId;
+}
+
 // The same for every creature but one (placeholder).
 void SZone::Send287(int on, SCreature* except) {
     ZONE_NEED_CAMERA();
@@ -1214,7 +1218,7 @@ void SZone::Send287(int on, SCreature* except) {
         }
     }
     Touch();
-    u16 id = except->mId;
+    u16 id = IdOf(except);
     if (BeginHostMsg(0x287)) {
         HostWriteU8(on);
         HostWriteU16(id);

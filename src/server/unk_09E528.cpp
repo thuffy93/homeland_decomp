@@ -10,9 +10,7 @@
 // TState<GodSystem>'s weak RTTI and vtable.
 // Leads (2026-12-20): ShowChase builds its MenuPoint after operator new, as RelMenu.h's
 // MenuPoint(u16, u16) constructor would; Menu.h's aggregate can't (a static
-// inline maker: +0.2 only). OnChase (99.46%): only c and s swap registers
-// (declaration orders, sys/h, named id or position refs tried); an inline
-// ScreenPos(s16, s16) constructor would give the same order as its x, y locals.
+// inline maker: +0.2 only). 
 // Round 14 (2026-12-21): CanTarget/CanCast load gActingList's address into
 // r3 where the original uses r4 (the pre-RA scheduler puts our lis before
 // the parameter copy); sys pointer/reference locals, declaration orders,
@@ -1084,12 +1082,16 @@ void ShowChase(u8 send, SPlayer* to) {
     }
 }
 
+static inline SCreature* FindCreature(u16 id) {
+    return (SCreature*)fn_8001983C(gNetObjects, id);
+}
+
 // A player is chosen: the detail screen of its zone, centered on it.
 int OnChase(void* user, MenuGodTechChase* menu) {
     if (menu->mStrategy.SelectedId() == 0xFFFF) {
         return 1;
     }
-    SCreature* c = (SCreature*)fn_8001983C(gNetObjects, menu->mStrategy.SelectedId());
+    SCreature* c = FindCreature(menu->mStrategy.SelectedId());
     if (c == 0) {
         GodShowMessage((GodState*)gActingList.mState, lbl_4_rodata_26318);
         return 1;
