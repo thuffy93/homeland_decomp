@@ -61,28 +61,28 @@ void AT_ReceiveMessage(u32 arg0, s32 arg1, s32 arg2);
 void AT_SendMessage(u32 arg0);
 void AT_DeleteMessageBox(u32 arg0);
 s32 AT_CreateMessageBox(s32 *id);
-void AT_SignalSemaphore(void);
-void AT_WaitSemaphore(void);
+void AT_SignalSemaphore(s32 id);
+void AT_WaitSemaphore(s32 id);
 void AT_DeleteSemaphore(u32 arg0);
 s32 AT_CreateSemaphore(s32 *id);
 void AT_GetTaskId(u8 *arg0);
 void AT_WaitTaskWithMiliSec(s32 arg0);
 void alarmHandler(u8 *arg0);
 void AT_YieldExecution(void);
-void AT_WakeUpTask(void);
+void AT_WakeUpTask(s32 id);
 void AT_SleepTask(void);
 void AT_TerminateTask(s32 arg0);
-void AT_StartTask(void);
+void AT_StartTask(s32 id);
 void AT_DeleteTask(u32 arg0);
 s32 AT_CreateTask(s32 arg0, s32 *id);
 s32 entryPoint(void);
-void AT_strcat(void);
+s32 AT_strcat(char* dst, const char* src);
 s32 AT_strnicmp(u8 *arg0, u8 *arg1, u32 arg2);
-void AT_strncmp(void);
-void AT_strcmp(void);
-void AT_strcpy(void);
-void AT_strlen(void);
-void AT_memmove(void);
+s32 AT_strncmp(const char* a, const char* b, u32 n);
+s32 AT_strcmp(const char* a, const char* b);
+s32 AT_strcpy(char* dst, const char* src);
+u32 AT_strlen(const char* s);
+s32 AT_memmove(void* dst, const void* src, u32 n);
 s32 AT_memcmp(const void* a, const void* b, u32 n);
 void AT_memset(void* dst, s32 c, u32 n);
 s32 PP_ipv6cp_monitor(u8 *arg0);
@@ -196,8 +196,8 @@ typedef struct AveTask {
     /* 0x32C */ u8 unk32C[4];
 } AveTask;
 
-void AT_strcat(void) {
-    strcat();
+s32 AT_strcat(char* dst, const char* src) {
+    return strcat(dst, src);
 }
 
 
@@ -231,32 +231,32 @@ s32 AT_strnicmp(u8 *arg0, u8 *arg1, u32 arg2) {
 
 
 
-void AT_strncmp(void) {
-    strncmp();
+s32 AT_strncmp(const char* a, const char* b, u32 n) {
+    return strncmp(a, b, n);
 }
 
 
 
-void AT_strcmp(void) {
-    strcmp();
+s32 AT_strcmp(const char* a, const char* b) {
+    return strcmp(a, b);
 }
 
 
 
-void AT_strcpy(void) {
-    strcpy();
+s32 AT_strcpy(char* dst, const char* src) {
+    return strcpy(dst, src);
 }
 
 
 
-void AT_strlen(void) {
-    strlen();
+u32 AT_strlen(const char* s) {
+    return strlen(s);
 }
 
 
 
-void AT_memmove(void) {
-    memmove();
+s32 AT_memmove(void* dst, const void* src, u32 n) {
+    return memmove(dst, src, n);
 }
 
 
