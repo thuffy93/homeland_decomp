@@ -1957,7 +1957,7 @@ config.libs += [
             Object(Matching, "alone/AmeWord.cpp"),
             Object(Matching, "alone/unk_14A140.cpp"),
             Object(Matching, "alone/unk_14A408.cpp"),
-            Object(NonMatching, "alone/unk_14A8CC.cpp"),
+            Object(Matching, "alone/unk_14A8CC.cpp"),
             Object(Matching, "alone/unk_14B41C.cpp"),
         ],
     ),

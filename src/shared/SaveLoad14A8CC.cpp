@@ -4,7 +4,8 @@
 // its fellows), opens the zone, places the party there and waits until
 // everyone has arrived. Callees without stable names go through
 // game/ScriptBuiltinCallees.h. Names are placeholders.
-// NONMATCHING: PlaceParty (97%, callee-saved register order).
+// Every function is exact in both modules. The server's unit doesn't link yet:
+// its OpenSaveZone comes after PlaceParty there, not before PlacePartyIfLoaded.
 #include "types.h"
 #include "game/common.h"
 #include "game/ScriptBuiltinCallees.h"
@@ -217,41 +218,48 @@ void PlacePartyIfLoaded() {
     }
 }
 
+// The creature with a net id.
+static inline SCreature* Find(u16 id) {
+    return fn_8001983C(gNetObjects, id);
+}
+
 void PlaceParty() {
     void* zone = (void*)SBC_1017EC((void*)0x12B);
-    int i;
+    Vec2* pos;
+    SaveEntry* e;
     if (zone == 0) {
         HANG();
     }
-    for (i = 0; i < sCount; i++) {
+    for (int i = 0; i < sCount; i++) {
         SBC_10315C(zone, sEntries[i].mCreature, (void*)&VEC2_ZERO);
     }
-    for (i = 0; i < sCount; i++) {
-        SaveEntry* e = &sEntries[i];
-        if (e->mFollows) {
-            SBC_B96B0((int)sEntries[0].mCreature, (int)e->mCreature);
+    for (int i = 0; i < sCount; i++) {
+        SaveEntry* f = &sEntries[i];
+        if (f->mFollows) {
+            SBC_B96B0((int)sEntries[0].mCreature, (int)f->mCreature);
         }
     }
-    SCreature* prev = fn_8001983C(gNetObjects, sParty.mIds[0]);
-    for (i = 0; i < sParty.mCount - 1; i++) {
-        SCreature* c = fn_8001983C(gNetObjects, sParty.mIds[i + 1]);
+    SCreature* prev = Find(sParty.mIds[0]);
+    for (int i = 0; i < sParty.mCount - 1; i++) {
+        SCreature* c = Find(sParty.mIds[i + 1]);
         prev->ConnectHands(c, 1.0f, 0, 1);
         prev = c;
     }
     SBC_108A9C((void*)SBC_1017EC((void*)0x12B), sEntries[0].mKind, 5, 0);
     f32 angle = GetDirAngle(0);
-    Vec2* pos = &sEntries[0].mPos;
+    pos = &sEntries[0].mPos;
     SBC_109084(sEntries[0].mCreature, pos, &angle);
     if (lbl_804D6DA4 == 0) {
-        for (i = 1; i < sCount; i++) {
-            if (sEntries[i].mFollows) {
+        for (int i = 1; i < sCount; i++) {
+            e = &sEntries[i];
+            if (e->mFollows) {
                 f32 a = GetDirAngle(0);
-                SBC_109084(sEntries[i].mCreature, pos, &a);
+                SBC_109084(e->mCreature, pos, &a);
             }
         }
     } else {
-        for (i = 1; i < sCount; i++) {
-            SaveEntry* e = &sEntries[i];
+        for (int i = 1; i < sCount; i++) {
+            e = &sEntries[i];
             f32 a = GetDirAngle(0);
             SBC_109084(e->mCreature, &e->mPos, &a);
         }
