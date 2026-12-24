@@ -2,7 +2,11 @@
  * sl_uncompress_tcp design): a compressed frame's change mask, its
  * optional connection number, and the deltas applied to the saved
  * connection's headers, which are then put back in front of the data.
- * */
+ * NONMATCHING (99.98%): one instruction, the sum of the data's and the
+ * options' lengths near the end, has its two operands the other way round
+ * (add r27, r3, r0 in the original). Tried: every order and grouping of the
+ * sum, in one or two steps, with s16/u16/s32 for len, PP_len_p's result and
+ * mIpLen; the sum in an inline; len shared with changes or i. */
 #include "avetcp/avetcp.h"
 
 /* A buffer chain's head: the read position and the bytes left. */
@@ -18,7 +22,7 @@ typedef struct VjTcp {
     /* 0x08 */ s32 mAck;
     /* 0x0C */ u16 mWin;
     /* 0x0E */ u16 mSum;
-    /* 0x10 */ s16 mUrp;
+    /* 0x10 */ u16 mUrp;
     /* 0x12 */ u8 unk12[3];
     /* 0x15 */ u8 mUrg;
     /* 0x16 */ u8 unk16;
@@ -69,44 +73,28 @@ u16 PP_get16(u8* p);                         /* a big-endian word */
 Mbuf* PP_htontcp(VjTcp* th, Mbuf* m, s32 a);   /* puts the TCP header in front */
 Mbuf* PP_htonip(u8* ip, Mbuf* m, s32 a);      /* puts the IP header in front */
 
-/* The next byte (-1 at the end). */
-#define GETBYTE(m, v)                                         \
-    {                                                         \
-        s32 ok = 0;                                           \
-        s32 have = ok;                                        \
-        if ((m) != 0 && *(m) != 0) {                          \
-            have = 1;                                         \
-        }                                                     \
-        if (have && (*(m))->mLen > 1) {                       \
-            ok = 1;                                           \
-        }                                                     \
-        if (ok) {                                             \
-            (*(m))->mLen--;                                   \
-            (v) = *(*(m))->mPtr++;                            \
-        } else if (PP_pullup((m), &PP_tpp_c, 1) != 1) { \
-            (v) = -1;                                         \
-        } else {                                              \
-            (v) = (s16)PP_tpp_c;                          \
-        }                                                     \
-    }
+/* A byte read across buffers (-1 at the end). */
+#define GET8(m) (PP_pullup((m), &PP_tpp_c, 1) != 1 ? -1 : (s16)PP_tpp_c)
 
-/* A delta (one byte, or a 0 byte and a big-endian word) into d, then the
- * action; a short frame goes to bad. */
-#define DECODE(m, action)                                     \
-    {                                                         \
-        s32 d;                                                \
-        GETBYTE(m, d);                                        \
-        if (d == 0) {                                         \
-            if (PP_pullup((m), PP_tpp_buf, 2) != 2) {     \
-                d = -1;                                       \
-            } else {                                          \
-                d = PP_get16(PP_tpp_buf);                \
-            }                                                 \
-        }                                                     \
-        if (d == -1) {                                        \
-            goto bad;                                         \
-        }                                                     \
-        action;                                               \
+/* A big-endian word read across buffers (-1 at the end). */
+#define GET16(m) (PP_pullup((m), PP_tpp_buf, 2) != 2 ? -1 : PP_get16(PP_tpp_buf))
+
+/* The next byte, straight from the first buffer when it has more. */
+#define PULLCHAR(m)                                 \
+    ((m) != 0 && *(m) != 0 && (*(m))->mLen > 1      \
+         ? ((*(m))->mLen--, *(*(m))->mPtr++)        \
+         : GET8(m))
+
+/* A delta into x: one byte, or a 0 byte and a big-endian word. A short
+ * frame goes to bad. */
+#define DECODE(m, x)               \
+    {                              \
+        if ((x = PULLCHAR(m)) == 0) { \
+            x = GET16(m);          \
+        }                          \
+        if (x == -1) {             \
+            goto bad;              \
+        }                          \
     }
 
 static u8 PP_tpp_buf[4]; /* a word read across buffers */
@@ -117,16 +105,16 @@ s16 PP_slhc_uncompress(VjComp* comp, Mbuf** m) {
     s16 changes;
     VjState* cs;
     VjTcp* th;
+    s32 x;
 
     comp->mCompressedIn++;
     if (PP_len_p(*m) < 3) {
         comp->mErrorIn++;
         return 0;
     }
-    GETBYTE(m, changes);
+    changes = PULLCHAR(m);
     if (changes & NEW_C) {
-        s32 x;
-        GETBYTE(m, x);
+        x = PULLCHAR(m);
         if (x < 0 || x > comp->mMaxState) {
             goto bad;
         }
@@ -142,22 +130,15 @@ s16 PP_slhc_uncompress(VjComp* comp, Mbuf** m) {
     }
     cs = &comp->mStates[comp->mLastRecv];
     th = &cs->mTcp;
-    {
-        s32 sum;
-        if (PP_pullup(m, PP_tpp_buf, 2) != 2) {
-            sum = -1;
-        } else {
-            sum = PP_get16(PP_tpp_buf);
-        }
-        if (sum == -1) {
-            goto bad;
-        }
-        th->mSum = sum;
+    if ((x = GET16(m)) == -1) {
+        goto bad;
     }
+    th->mSum = x;
     th->mPush = (changes & TCP_PUSH_BIT) ? 1 : 0;
     switch (changes & SPECIALS_MASK) {
     case SPECIAL_I: {
-        s16 i = cs->mIpLen - (cs->mHlen + 0x28);
+        s16 i = cs->mIpLen;
+        i -= cs->mHlen + 0x28;
         th->mAck += i;
         th->mSeq += i;
         break;
@@ -168,28 +149,34 @@ s16 PP_slhc_uncompress(VjComp* comp, Mbuf** m) {
     default:
         if (changes & NEW_U) {
             th->mUrg = 1;
-            DECODE(m, th->mUrp = d);
+            DECODE(m, x);
+            th->mUrp = x;
         } else {
             th->mUrg = 0;
         }
         if (changes & NEW_W) {
-            DECODE(m, th->mWin += (s16)d);
+            DECODE(m, x);
+            th->mWin += (s16)x;
         }
         if (changes & NEW_A) {
-            DECODE(m, th->mAck += d);
+            DECODE(m, x);
+            th->mAck += x;
         }
         if (changes & NEW_S) {
-            DECODE(m, th->mSeq += d);
+            DECODE(m, x);
+            th->mSeq += x;
         }
         break;
     }
     if (changes & NEW_I) {
-        DECODE(m, cs->mIpId += d);
+        DECODE(m, x);
+        cs->mIpId += x;
     } else {
         cs->mIpId++;
     }
     {
-        s16 len = PP_len_p(*m) + cs->mHlen + 0x28;
+        s16 len = PP_len_p(*m);
+        len += cs->mHlen + 0x28;
         cs->mIpLen = len;
         *m = PP_htontcp(th, *m, 0);
         *m = PP_htonip(cs->mIp, *m, 0);
