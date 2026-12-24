@@ -24,10 +24,6 @@ struct Ro_sJail5F9A0 {
 struct Ro_sJail5F9A4 {
     u32 m0;
 };
-struct Ro_sJail5F9A8 {
-    u32 m0;
-    u32 m1;
-};
 struct Ro_sJail5F9B0 {
     u32 m0;
     u32 m1;
@@ -1764,7 +1760,6 @@ union RoU_sDoors {
 extern const RoU_sCaptureZones sCaptureZones;
 extern const Ro_sJail5F9A0 sJail5F9A0;
 extern const Ro_sJail5F9A4 sJail5F9A4;
-extern const Ro_sJail5F9A8 sJail5F9A8;
 extern const Ro_sJail5F9B0 sJail5F9B0;
 extern const Ro_sJail5F9C8 sJail5F9C8;
 extern const Ro_sJail5F9DC sJail5F9DC;
@@ -1915,8 +1910,12 @@ extern const RoU_sDoors sDoors;
 const RoU_sCaptureZones sCaptureZones = {{0xC4, 0xC5, 0xC6, 0xC7, 0xC8, 0xC9, 0xCA, 0xCB, 0xCC, 0xCD}};
 const Ro_sJail5F9A0 sJail5F9A0 = {0x3DB2B8C3};
 const Ro_sJail5F9A4 sJail5F9A4 = {0x3FC90FDB};
-const Ro_sJail5F9A8 sJail5F9A8 = {0x0, 0x0};
-const Ro_sJail5F9B0 sJail5F9B0 = {0x8347838B, 0x8355835E, 0x838F815B, 0x8250824F, 0x82A982A2, 0x0};
+// Stripped by the linker in the original; only its constant is left, which
+// __sinit reads for VEC3_ZERO. The name and body are placeholders.
+f32 JailUnused() {
+    return 0.0f;
+}
+const Ro_sJail5F9B0 sJail5F9B0 __attribute__((aligned(8))) = {0x8347838B, 0x8355835E, 0x838F815B, 0x8250824F, 0x82A982A2, 0x0};
 const Ro_sJail5F9C8 sJail5F9C8 = {0x8347838B, 0x8355835E, 0x838F815B, 0x825682A9, 0x82A20000};
 const Ro_sJail5F9DC sJail5F9DC = {0x8347838B, 0x8355835E, 0x838F815B, 0x825382A9, 0x82A20000};
 const RoU_sCaptureSettings sCaptureSettings = {{0xCD, 0x340000, &sJail5F9B0, 0xCA, 0x150000, &sJail5F9C8, 0xC7, 0x110000, &sJail5F9DC}};
