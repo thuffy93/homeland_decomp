@@ -21,6 +21,8 @@ nothing is, so on its own it still builds the matching files.)
 
 ## Status (2026-12-03)
 
+**2026-12-24:** a fresh worktree at 3de52a8a, with a duplicate definition of `lbl_800E2808` removed from `main_extra.c`, links all five files in 2 regen passes; check.py gives the same counts as below. Not booted. (If main.elf fails to link, gen_missing.py takes every main.dol symbol for missing and writes a broken `main_auto.s`: look for the first linker error, not the assembler's.)
+
 **2026-12-23:** a fresh worktree at 23c4cd05 links all five files, in 2 regen passes. check.py: 0 referenced traps, 0 overruns, 0 misaligned, 6 duplicated objects (24 at b37eade3 earlier that day), all of them AliveStateSCreature's type data in alone. Not booted.
 
 **2026-12-20:** a fresh worktree at 6e016e3f (after PR #2 moved ETH, MDM and NETCFG under `dolphin/` and renamed the HVQM4 files) still links all five files, in 2 regen passes; check.py: 0 referenced traps, 0 overruns. With the English text transplanted (every string placed, same reference counts as below) it boots in Dolphin into the attract demo.
@@ -30,9 +32,9 @@ Later the same day, a fresh worktree at ae9fb8e8 also linked all five files. che
 **All five files link:** main.dol, start, client, alone, server.
 
 - **main.dol:**
-  - KtieEditor defines all its own data. The bit table before it (`lbl_800E2808`), which SAccountPlayer reads, is in `src/linkall/main_extra.c`.
+  - KtieEditor defines all its own data. The bit table before it (`lbl_800E2808`), which SAccountPlayer reads, is no source's yet, so its split object links from the original.
   - The TFH renderer's zero-initialized objects are defined at the end of `src/game/unk_80036870.cpp`. Its initialized data is in `src/linkall/unk_80036870_data.c`, which also defines `M2C_STRUCT_COPY`, an m2c leftover used in `src/avetcp/ppp_*.c` that still needs replacing with the real struct copy.
-  - `src/linkall/main_extra.c` also defines `lbl_804D91A8`: REL sources name this MenuFrame constant, which main.dol's source only pools.
+  - `src/linkall/main_extra.c` defines `lbl_804D91A8`: REL sources name this MenuFrame constant, which main.dol's source only pools.
 - **RELs:** linked with generated and hand-written link-all files (below).
 - **Linker warnings:** "FORCEACTIVE symbol … is not a global symbol" for static functions and static initializers are harmless.
 
