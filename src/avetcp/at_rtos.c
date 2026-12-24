@@ -66,18 +66,18 @@ void AT_ReceiveMessage(u32 id, void *buf, u32 len);
 void AT_SendMessage(u32 id, void *data, u32 len);
 void AT_DeleteMessageBox(u32 id);
 s32 AT_CreateMessageBox(s32 *id);
-void AT_SignalSemaphore(void);
-void AT_WaitSemaphore(void);
+void AT_SignalSemaphore(s32 id);
+void AT_WaitSemaphore(s32 id);
 void AT_DeleteSemaphore(u32 arg0);
 s32 AT_CreateSemaphore(s32 *id);
 void AT_GetTaskId(u8 *arg0);
 void AT_WaitTaskWithMiliSec(s32 arg0);
 void alarmHandler(u8 *arg0);
 void AT_YieldExecution(void);
-void AT_WakeUpTask(void);
+void AT_WakeUpTask(s32 id);
 void AT_SleepTask(void);
 void AT_TerminateTask(s32 arg0);
-void AT_StartTask(void);
+void AT_StartTask(s32 id);
 void AT_DeleteTask(u32 arg0);
 s32 AT_CreateTask(s32 arg0, s32 *id);
 s32 entryPoint(void);
@@ -451,14 +451,14 @@ s32 AT_CreateMessageBox(s32 *id) {
 
 
 
-void AT_SignalSemaphore(void) {
-    OSUnlockMutex();
+void AT_SignalSemaphore(s32 id) {
+    OSUnlockMutex(id);
 }
 
 
 
-void AT_WaitSemaphore(void) {
-    OSLockMutex();
+void AT_WaitSemaphore(s32 id) {
+    OSLockMutex(id);
 }
 
 
@@ -556,29 +556,28 @@ void AT_YieldExecution(void) {
 
 
 
-void AT_WakeUpTask(void) {
-    OSResumeThread();
+void AT_WakeUpTask(s32 id) {
+    OSResumeThread(id);
 }
 
 
 
 void AT_SleepTask(void) {
-    OSGetCurrentThread();
-    OSSuspendThread();
+    OSSuspendThread(OSGetCurrentThread());
 }
 
 
 
 void AT_TerminateTask(s32 arg0) {
-    if (OSIsThreadTerminated() == 0) {
+    if (OSIsThreadTerminated(arg0) == 0) {
         OSCancelThread(arg0);
     }
 }
 
 
 
-void AT_StartTask(void) {
-    OSResumeThread();
+void AT_StartTask(s32 id) {
+    OSResumeThread(id);
 }
 
 
