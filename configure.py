@@ -2200,7 +2200,7 @@ config.libs += [
             Object(NonMatching, "client/unk_05CA5C.cpp", source="shared/unk_05CA5C.cpp"),
             Object(Matching, "client/CModeGameInit.cpp"),
             Object(Matching, "client/CModeGameMoveZone.cpp", source="shared/CModeGameMoveZone.cpp"),
-            Object(NonMatching, "client/CModeGame.cpp", source="shared/CModeGame.cpp"),
+            Object(Matching, "client/CModeGame.cpp", source="shared/CModeGame.cpp"),
             Object(Matching, "client/CModeStateInit.cpp"),
             Object(NonMatching, "client/CModeStateSelectWorld.cpp"),
             Object(Matching, "client/CModeStateWorldIn.cpp"),

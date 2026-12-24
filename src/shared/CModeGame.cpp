@@ -3,11 +3,6 @@
 // leaving (to the title, a lost connection or another zone) fades out and
 // moves to the next mode. Alone also opens the figure and accessory
 // modes (states 1, 2). Placeholder names.
-// NONMATCHING: draft. Update (82%): the original switches through a jump
-// table (cases 0-8); this one compiles to compares. The table's entries for
-// 1-5 go to the same place as out-of-range values (just past the switch), so
-// those cases are empty. Listing them (together, separately, with a default)
-// and dropping the (u32) cast all leave the code unchanged (2026-12-14).
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/CModeGame.h"
@@ -406,12 +401,9 @@ void CModeGame::Update() {
         fn_3_825B0();
         UpdateCreatures();
         break;
-    case 1:
-    case 2:
     case 3:
     case 4:
-    case 5:
-        break;
+        break; // saving, saved: the callbacks move on
     case 6:
         fn_3_5E6E4(this);
         break;
