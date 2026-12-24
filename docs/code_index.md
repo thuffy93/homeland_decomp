@@ -1174,12 +1174,12 @@ The AVE-TCP network stack in main.dol (C). See docs/avetcp.md.
 | `sum.c` | 300 |  |
 | `task.c` | 561 |  |
 | `tcp.c` | 1122 |  |
-| `tcprecv.c` | 1142 |  |
-| `tcpsack.c` | 795 |  |
+| `tcprecv.c` | 1141 |  |
+| `tcpsack.c` | 776 |  |
 | `tcpsock.c` | 1318 |  |
 | `tcpwin.c` | 611 |  |
 | `tcpwin_2.c` | 126 |  |
-| `tcpwin_3.c` | 898 |  |
+| `tcpwin_3.c` | 877 |  |
 | `udp.c` | 375 |  |
 | `vptr.c` | 365 |  |
 
