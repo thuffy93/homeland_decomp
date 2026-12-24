@@ -14,30 +14,30 @@ s32 AT_VP_SetVptrLocal();
 s32 AT_VP_FreeBuffs();
 void * AT_VP_AllocBuffs();
 s16 AT_ICMP4_Recv();
-s32 AT_ICMP4_SendError(void *icmp, void *pkt, s16 len, s32 ifn);
-s16 AT_IP4_PktSend();
+s32 AT_ICMP4_SendError(void *icmp, void *pkt, s16 len, s16 ifn);
+s16 AT_IP4_PktSend(IoList *list, u32 hop, s16 n);
 s16 AT_IP4_GetPathMTU(s16 arg0);
-s16 AT_IP4_SrcAddrSel();
+s16 AT_IP4_SrcAddrSel(u32 *out, u32 dst, s16 idx);
 void * AT_IP4_RouteSearch();
 s16 AT_IP4_IsMyAddr();
-s16 AT_IP4_IsBroadcast();
+s16 AT_IP4_IsBroadcast(u32 addr, s16 n);
 s16 AT_IP4_IsAnyAddress();
-s16 AT_IP4_IsMyIPDefined();
-u32 AT_IP4_GetIpEntry();
+s16 AT_IP4_IsMyIPDefined(s16 n);
+u32 AT_IP4_GetIpEntry(s16 n);
 s32 AT_REASM_FreeFragbuff();
-void * AT_REASM_Reassemble();
-u16 AT_sum();
+void * AT_REASM_Reassemble(void *pkt, u16 hlen, u16 len, s8 ttl, u32 id, AveAddr *from, u16 off, u8 more, s16 n);
+u16 AT_sum(void *w, s16 n);
 s32 AT_TASK_ResetReceiver();
 s32 AT_TASK_SetReceiver();
 s16 AT_TCP_Recv();
-s16 AT_UDP_Recv();
-s32 AT_API_Ip4Recv();
+s16 AT_UDP_Recv(IoList *list, AveAddr *from, AveAddr *to, s16 n);
+s32 AT_API_Ip4Recv(IoList *list, u32 from, u32 to, void *cb, s16 n);
 void AT_API_ASRCall(s16 n, s32 cb, s16 kind, s16 event);
 
 s32 AT_IP4_Term(void);
 s32 AT_IP4_Init(void);
-s32 AT_IP4_Recv(struct IpHdr *pkt, s16 len, s16 ifno);
-s16 AT_IP4_Forward(u32 dst, u32 src, struct IpHdr *pkt, s32 len, s32 ifin);
+s32 AT_IP4_Recv(void *pkt, s16 len, s16 ifno);
+s16 AT_IP4_Forward(u32 dst, u32 src, struct IpHdr *pkt, s16 len, s16 ifin);
 s16 AT_IP4_ApiSend(IoList *list, s16 arg1, u32 arg2, u32 arg3, u8 arg4, u8 arg5, u8 arg6);
 
 /* IP output (AT_IP4_Send): the stack's IP state, the header it builds, a route. */
@@ -123,8 +123,8 @@ s16 AT_IP4_Send(IoList *list, u32 arg1, u32 arg2, u8 arg3, u8 arg4, u8 arg5, s8 
 u16 AT_IP4_Chksum(s32 arg0, s32 arg1, s8 arg2, u8 *arg3, s16 arg4);
 u16 AT_IP4_DataChksum(IoList *list, s16 reverse);
 s32 AT_IP4_Close(s16 arg0);
-s32 AT_IP4_Open();
-s32 AT_IP4_Bind();
+s32 AT_IP4_Open(s16 s, u32 addr, u32 arg, void *cb);
+s32 AT_IP4_Bind(s16 s, u32 addr, u8 proto);
 s16 AT_IP4_Create(void);
 
 static u8 AT_Ip4Param[0x28];
@@ -161,26 +161,29 @@ s32 AT_IP4_Init(void) {
 
 
 
-s32 AT_IP4_Recv(IpHdr *pkt, s16 len, s16 ifno) {
+s32 AT_IP4_Recv(void *arg0, s16 len, s16 ifno) {
     AveAddr from;
     AveAddr to;
     IcmpErr err;
-    s32 pad0;
-    s32 pad1;
-    IoList *list;
-    RawSock *e;
-    IpState *ip;
+    s32 unused0[2]; /* sizes the original frame */
+    u16 frag;
     u32 total;
+    IpHdr *pkt;
+    u8 hlen;
+    IoList *list;
     s16 dlen;
     s16 reasm;
-    u32 hlen;
-    s16 handled;
-    s16 i;
     s16 rc;
+    RawSock *e;
+    s16 i;
+    s16 handled;
     s32 rc2;
-    u16 frag;
+    u8 more;
+    u16 off;
     u32 sum;
+    IpState *ip;
 
+    pkt = arg0;
     if (len < 5) {
         return -1;
     }
@@ -217,8 +220,14 @@ s32 AT_IP4_Recv(IpHdr *pkt, s16 len, s16 ifno) {
         return -1;
     }
     if (pkt->mFrag & ~0x4000) {
-        list = (IoList *) AT_REASM_Reassemble(pkt, hlen, dlen, pkt->mTtl, pkt->mId, &from, pkt->mFrag & 0x1FFF,
-                                      (pkt->mFrag & 0x2000) ? 1 : 0, ifno);
+        frag = pkt->mFrag;
+        if (frag & 0x2000) {
+            more = 1;
+        } else {
+            more = 0;
+        }
+        off = frag & 0x1FFF;
+        list = (IoList *) AT_REASM_Reassemble(pkt, hlen, dlen, pkt->mTtl, pkt->mId, &from, off, more, ifno);
         if (list == 0) {
             return 0;
         }
@@ -305,7 +314,7 @@ s32 AT_IP4_Recv(IpHdr *pkt, s16 len, s16 ifno) {
  * the buffer list twice.
  * NONMATCHING (94%): register numbering, and the original's frame is 8
  * bytes bigger (its locals sit at 34..47). */
-s16 AT_IP4_Forward(u32 dst, u32 src, IpHdr *pkt, s32 len, s32 ifin) {
+s16 AT_IP4_Forward(u32 dst, u32 src, IpHdr *pkt, s16 len, s16 ifin) {
     u16 frag;
     u16 csum;
     s16 w;
@@ -318,7 +327,7 @@ s16 AT_IP4_Forward(u32 dst, u32 src, IpHdr *pkt, s32 len, s32 ifin) {
     s16 dlen;
     s16 ifno;
     s16 mtu;
-    u16 size;
+    s32 size;
     s16 rem;
     s16 units;
     s16 n;
@@ -393,12 +402,12 @@ s16 AT_IP4_Forward(u32 dst, u32 src, IpHdr *pkt, s32 len, s32 ifin) {
             AT_memcpy(&pkt->mLen, &tot, 2);
             AT_memset(&pkt->mSum, 0, 2);
             sum = AT_sum(pkt, (s16)(hlen / 2));
-            sum = (sum >> 16) + sum;
+            sum = (sum >> 16) + (sum & 0xFFFF);
             sum += sum >> 16;
             csum = ~sum;
             AT_memcpy(&pkt->mSum, &csum, 2);
             list->mCount = 0;
-            list->unk8 = size;
+            list->unk8 = (u16)size;
             list->mVecs[list->mCount].mLen = size;
             AT_VP_SetVptrLocal(&list->mVecs[list->mCount].mCur, data);
             list->mCount++;
@@ -421,29 +430,31 @@ s16 AT_IP4_Forward(u32 dst, u32 src, IpHdr *pkt, s32 len, s32 ifin) {
             }
         } while (rem > 0);
         AT_VP_FreeBuffs(list);
-        return rc;
+    } else {
+        IoList *list;
+
+        AT_memset(&pkt->mSum, 0, 2);
+        sum = AT_sum(pkt, (s16)(hlen / 2));
+        sum = (sum >> 16) + (sum & 0xFFFF);
+        sum += sum >> 16;
+        csum = ~sum;
+        AT_memcpy(&pkt->mSum, &csum, 2);
+        list = (IoList *)AT_VP_AllocBuffs();
+        if (list == NULL) {
+            return -0x101;
+        }
+        list->mCount = 0;
+        list->unk8 = dlen;
+        list->mVecs[list->mCount].mLen = dlen;
+        AT_VP_SetVptrLocal(&list->mVecs[list->mCount].mCur, (u8 *)pkt + hlen);
+        list->mCount++;
+        list->unk8 += hlen;
+        list->mVecs[list->mCount].mLen = hlen;
+        AT_VP_SetVptrLocal(&list->mVecs[list->mCount].mCur, pkt);
+        list->mCount++;
+        rc = AT_IP4_PktSend(list, hop, ifno);
+        AT_VP_FreeBuffs(list);
     }
-    AT_memset(&pkt->mSum, 0, 2);
-    sum = AT_sum(pkt, (s16)(hlen / 2));
-    sum = (sum >> 16) + sum;
-    sum += sum >> 16;
-    csum = ~sum;
-    AT_memcpy(&pkt->mSum, &csum, 2);
-    list = (IoList *)AT_VP_AllocBuffs();
-    if (list == NULL) {
-        return -0x101;
-    }
-    list->mCount = 0;
-    list->unk8 = dlen;
-    list->mVecs[list->mCount].mLen = dlen;
-    AT_VP_SetVptrLocal(&list->mVecs[list->mCount].mCur, (u8 *)pkt + hlen);
-    list->mCount++;
-    list->unk8 += hlen;
-    list->mVecs[list->mCount].mLen = hlen;
-    AT_VP_SetVptrLocal(&list->mVecs[list->mCount].mCur, pkt);
-    list->mCount++;
-    rc = AT_IP4_PktSend(list, hop, ifno);
-    AT_VP_FreeBuffs(list);
     return rc;
 }
 
@@ -472,26 +483,26 @@ s16 AT_IP4_ApiSend(IoList *list, s16 arg1, u32 arg2, u32 arg3, u8 arg4, u8 arg5,
 
 
 s16 AT_IP4_Send(IoList *list, u32 arg1, u32 arg2, u8 arg3, u8 arg4, u8 arg5, s8 arg6) {
-    FragList frag;
-    s32 pad0;
-    s32 pad1;
-    IpState *ip;
-    IpHdr *hdr;
-    IpRoute *route;
-    u32 sum;
-    s16 rc;
-    s16 ifno;
-    s16 units;
-    s16 len;
-    s16 mtu;
-    s16 chunk;
-    s16 off;
-    u32 hop;
-    s16 n;
-    s16 rem;
-    s32 i;
-    s16 last;
     s32 j;
+    s16 rem;
+    s16 ifno;
+    IpHdr *hdr;
+    s16 rc;
+    s16 mtu;
+    u32 hop;
+    s16 len;
+    s16 chunk;
+    IpRoute *route;
+    s16 off;
+    FragList *fl;
+    u32 sum;
+    s16 n;
+    IpState *ip;
+    s16 last;
+    s32 k;
+    s32 i;
+    FragList frag;
+    s32 unused0[2]; /* sizes the original frame */
 
     ip = (IpState *) AT_Ip4Param;
     route = (IpRoute *) AT_IP4_RouteSearch(arg1, arg2);
@@ -551,7 +562,7 @@ s16 AT_IP4_Send(IoList *list, u32 arg1, u32 arg2, u8 arg3, u8 arg4, u8 arg5, s8 
         }
         hdr->mSum = 0;
         sum = AT_sum(hdr, 10);
-        sum = (sum >> 16) + sum;
+        sum = (sum >> 16) + (sum & 0xFFFF);
         sum += sum >> 16;
         hdr->mSum = ~sum;
         list->unk8 += 0x14;
@@ -560,49 +571,49 @@ s16 AT_IP4_Send(IoList *list, u32 arg1, u32 arg2, u8 arg3, u8 arg4, u8 arg5, s8 
         list->mCount++;
         return AT_IP4_PktSend(list, hop, ifno);
     }
+    off = 0;
     if (arg5 != 0) {
         return -2;
     }
-    off = 0;
-    chunk = (s16) ((mtu - 0x14) / 8) << 3;
-    units = chunk / 8;
+    chunk = (mtu - 0x14) / 8;
+    chunk *= 8;
     hdr->mFrag = 0;
     do {
+        fl = &frag;
         frag.mCount = 0;
         frag.mTotal = 0;
         rem = chunk;
         n = 0;
-        for (i = list->mCount - 1; rem > 0 && i >= 0; i--) {
-            rem -= list->mVecs[i].mLen;
-            n++;
+        for (k = list->mCount - 1; rem > 0 && k >= 0; k--, n++) {
+            rem -= list->mVecs[k].mLen;
         }
         i = list->mCount - 1;
         j = n - 1;
         rem = chunk;
         last = 0;
         while (rem > 0 && j >= 0) {
-            AT_memcpy(&frag.mVecs[j].mCur, &list->mVecs[i].mCur, 8);
+            AT_memcpy(&fl->mVecs[j].mCur, &list->mVecs[i].mCur, 8);
             if (list->mVecs[i].mLen > rem) {
-                frag.mVecs[j].mLen = rem;
+                fl->mVecs[j].mLen = rem;
                 frag.mTotal += rem;
                 list->mVecs[i].mLen -= rem;
-                list->unk8 -= rem;
+                list->unk8 = list->unk8 - rem;
                 AT_VP_IncVptr(&list->mVecs[i].mCur, rem);
                 rem = 0;
             } else {
-                frag.mVecs[j].mLen = list->mVecs[i].mLen;
+                fl->mVecs[j].mLen = list->mVecs[i].mLen;
                 frag.mTotal += list->mVecs[i].mLen;
                 list->unk8 -= list->mVecs[i].mLen;
                 rem -= list->mVecs[i].mLen;
                 if (i == 0) {
                     rem = list->mVecs[i].mLen;
                     last = 1;
-                    i--;
                     j--;
-                } else {
                     i--;
+                } else {
                     list->mCount--;
                     j--;
+                    i--;
                 }
             }
             frag.mCount++;
@@ -616,18 +627,18 @@ s16 AT_IP4_Send(IoList *list, u32 arg1, u32 arg2, u8 arg3, u8 arg4, u8 arg5, s8 
         hdr->mLen = frag.mTotal + 0x14;
         hdr->mSum = 0;
         sum = AT_sum(hdr, 10);
-        sum = sum + (sum >> 16);
+        sum = (sum >> 16) + (sum & 0xFFFF);
         sum += sum >> 16;
         hdr->mSum = ~sum;
         frag.mTotal += 0x14;
-        frag.mVecs[frag.mCount].mLen = 0x14;
-        AT_VP_SetVptrLocal(&frag.mVecs[frag.mCount].mCur, hdr);
+        fl->mVecs[frag.mCount].mLen = 0x14;
+        AT_VP_SetVptrLocal(&fl->mVecs[frag.mCount].mCur, hdr);
         frag.mCount++;
-        rc = AT_IP4_PktSend((IoList *) &frag, hop, ifno);
+        rc = AT_IP4_PktSend((IoList *) fl, hop, ifno);
         if (rc < 0) {
             return rc;
         }
-        off += units;
+        off += chunk / 8;
     } while (last != 1);
     return 0;
 }
@@ -667,61 +678,51 @@ u16 AT_IP4_DataChksum(IoList *list, s16 reverse) {
 
 
 
-s32 AT_IP4_Close(s16 arg0) {
-    u8 *temp_r31;
+s32 AT_IP4_Close(s16 s) {
+    RawSock *e;
 
-    if ((arg0 >= (s16) FIELD(AT_Ip4Param, s16 *, 0)) || (arg0 < 0)) {
+    if (s >= gIp->mRawCount || s < 0) {
         return -4;
     }
-    temp_r31 = (u8 *) (FIELD(AT_Ip4Param, s32 *, 4) + (arg0 * 0x1C));
-    if ((u16) FIELD(temp_r31, u16 *, 4) == 0) {
+    e = gIp->mRaw;
+    e += s;
+    if (e->mUsed == 0) {
         return -4;
     }
-    AT_API_ASRCall(arg0, FIELD(temp_r31, s32 *, 0x14), 1, 0xFF);
-    FIELD(temp_r31, u16 *, 4) = 0U;
+    AT_API_ASRCall(s, e->m14, 1, 0xFF);
+    e->mUsed = 0;
     return 0;
 }
 
 
 
-s32 AT_IP4_Open(arg0, arg1, arg2, arg3)
-s16 arg0;
-s32 arg1;
-s32 arg2;
-u32 arg3;
-{
-    struct RawEnt { u8 pad0[4]; u16 m4; u8 pad6[2]; s32 m8; u8 padC[4]; u32 m10; s32 m14; u8 pad18[4]; } *e;
-    struct RawTab { s16 mCount; u8 pad2[2]; struct RawEnt *mEnts; } *t;
+s32 AT_IP4_Open(s16 s, u32 addr, u32 arg, void *cb) {
+    RawSock *e;
 
-    t = (struct RawTab *)AT_Ip4Param;
-    if ((arg0 >= t->mCount) || (arg0 < 0)) {
+    if (s >= gIp->mRawCount || s < 0) {
         return -4;
     }
-    e = t->mEnts;
-    e += arg0;
-    if (e->m4 == 0) {
+    e = gIp->mRaw;
+    e += s;
+    if (e->mUsed == 0) {
         return -4;
     }
-    if (e->m10 != 0U) {
+    if (e->mCallback != NULL) {
         return -4;
     }
-    e->m8 = arg1;
-    e->m14 = arg2;
-    e->m10 = arg3;
+    e->mAddr = addr;
+    e->m14 = arg;
+    e->mCallback = cb;
     return 0;
 }
 
 
 
-s32 AT_IP4_Bind(arg0, arg1, arg2)
-s16 arg0;
-u32 arg1;
-u8 arg2;
-{
+s32 AT_IP4_Bind(s16 arg0, u32 arg1, u8 arg2) {
     IpState *ip;
-    RawSock *sock;
-    s16 i;
     s16 n;
+    s16 i;
+    RawSock *sock;
     RawSock *e;
 
     ip = gIp;
@@ -734,7 +735,8 @@ u8 arg2;
     if (arg1 != 0 && AT_IP4_IsMyAddr(arg1) < 0) {
         return -4;
     }
-    sock = &ip->mRaw[arg0];
+    sock = ip->mRaw;
+    sock += arg0;
     if (sock->mUsed == 0) {
         return -4;
     }
