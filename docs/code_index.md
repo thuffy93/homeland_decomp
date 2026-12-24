@@ -708,7 +708,7 @@ main.dol's game code: the engine the RELs run on.
 | `FrameAttachmentCaption.cpp` | 13 | FrameAttachmentCaption, a text frame that shows while the menu it is attached to is active. |
 | `FrameManager.cpp` | 216 | FrameManager (the name its cell pool is given), the heap the frames are allocated from (TCellArray<Frame>, named by its RTTI) and the list of live frames, which it... |
 | `FrameNotice.cpp` | 30 | FrameNotice, a window with one line of text that closes itself after a while. |
-| `FrameSystemMessage.cpp` | 476 | FrameSystemMessage, the message window at the bottom of the screen. |
+| `FrameSystemMessage.cpp` | 477 | FrameSystemMessage, the message window at the bottom of the screen. |
 | `FrameText.cpp` | 148 | FrameText, a window showing a block of text, either of a fixed size or sized to fit its text. |
 | `FrameTextArray.cpp` | 44 | FrameTextArray, a window listing lines of text, sized to fit them. |
 | `KtieEditor.cpp` | 2268 | The phone-keypad text entry (KtieEditor) of main.dol: the editor state (static), the input of text a reel at a time, its drawing, and the quick-chat words. |
@@ -730,7 +730,7 @@ main.dol's game code: the engine the RELs run on.
 | `MenuFrameDiscrete.cpp` | 110 | MenuFrameDiscrete, a row/column frame whose cursor skips the empty cells of its shortcut grid and which slides between two positions. |
 | `MenuFrameRing.cpp` | 608 | MenuFrameRing, the window of a ring menu (MenuRing, MenuRing.cpp): up to eight items around a ring, one per direction pair of the stick, with the selection grown and... |
 | `MenuFrameRowCol.cpp` | 319 | MenuFrameRowCol, a menu window whose items sit in a grid of rows and columns, with a pad-driven cursor. |
-| `MenuFrameScroll.cpp` | 237 | MenuFrameScroll, a row/column frame that shows mRows of its mLines rows and scrolls (smoothly) to follow the cursor, with a scroll bar. |
+| `MenuFrameScroll.cpp` | 238 | MenuFrameScroll, a row/column frame that shows mRows of its mLines rows and scrolls (smoothly) to follow the cursor, with a scroll bar. |
 | `MenuFrameWorldCreate.cpp` | 326 | MenuFrameWorldCreate, the shortcut frame of the server's world creation menu. |
 | `MenuGray.cpp` | 10 | MenuGray, a fixed list menu whose disabled items are drawn grey and refuse confirm (TMenuStrategyGray). |
 | `MenuManager.cpp` | 119 | MenuManager (the name its cell pool is given), the heap the menus are allocated from (TCellArray<Menu>, named by its RTTI) and the list of live menus, which it... |
@@ -826,7 +826,7 @@ main.dol's game code: the engine the RELs run on.
 | `bgm_player.cpp` | 330 | the background music player. A tune is a pair of DSP streams (sound/BGM/<name>_L.dsp and _R.dsp, played by bgm_stream.cpp) with a fading volume; a tune asked for... |
 | `bgm_stream.cpp` | 483 | one channel of streamed background music. |
 | `bgm_track.cpp` | 51 | the background music track: which one plays (0xFF: none) and at what volume. |
-| `catmull_rom.cpp` | 44 | a point on a Catmull-Rom spline through four control points. |
+| `catmull_rom.cpp` | 52 | a point on a Catmull-Rom spline through four control points. |
 | `cell_array_iterator.cpp` | 38 | CellArray::Iterator. Names are guesses. |
 | `color.cpp` | 124 | Color's constructor and colour interpolation: between two colours, and along a list of keyed colours (ending with a negative key). |
 | `comp_decompress.cpp` | 126 | decompression of "COMP" files (an LZSS variant with an 8 KiB window; see tools/comp.py). |
@@ -879,7 +879,7 @@ main.dol's game code: the engine the RELs run on.
 | `unk_80024EB4.cpp` | 5 | only the per-TU header statics remain (any code was dead-stripped at link), so the unit is just its __sinit. |
 | `unk_80028354.cpp` | 14 | Seven empty functions, presumably hooks whose bodies were compiled out of the release build. |
 | `unk_80032B5C.cpp` | 2 | only the per-TU header statics remain (any code was dead-stripped at link), so the unit is just its __sinit. |
-| `unk_80036870.cpp` | 2309 | m2c draft (build/scratch/tfhconv.py) The renderer: modules, instances, animation groups, node queues, lights, fog and the screen fade. |
+| `unk_80036870.cpp` | 2306 | m2c draft (build/scratch/tfhconv.py) The renderer: modules, instances, animation groups, node queues, lights, fog and the screen fade. |
 | `vec2.cpp` | 146 | 2D vector helpers (Vec2 on the ground plane): distance, facing angle, moving along an angle, normalizing, segment intersection and point-to-segment distance. |
 | `vec_helpers.cpp` | 67 | small vector helpers on the ground plane (x, z) and in 3D. |
 | `video.cpp` | 186 | video setup and the double-buffered frame swap: the render mode, GX FIFO and two external frame buffers, and the pre-retrace callback that shows a finished frame... |

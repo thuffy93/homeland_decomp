@@ -11,7 +11,7 @@ This page covers main.dol's game code (0x800056A0–0x8004B0CC): which units don
 - `unk_800210A4`: it holds only orphan `.sdata2` constants.
 
 ### Being polished
-- `unk_80036870`: the 14 KB TFH renderer, 51/59. Its globals (gTFHCamera, gTFHViewMtx, gTFHMaterial and others) and its helper signatures are known. The furthest off are fn_80038F68 (91.4%), fn_800390B0 and fn_8003870C (both about 97%).
+- `unk_80036870`: the 14 KB TFH renderer, 54/59. Its globals (gTFHCamera, gTFHViewMtx, gTFHMaterial and others) and its helper signatures are known. Still open: QueueNodeUpdate, QueueVisibleNodeUpdate and SetRenderFog (about 98%, registers), PrepareFrameDraw and fn_80037E6C (99.8%).
 - `MenuFrameRing.cpp` (MenuFrameRing): 14/15. DrawRingItem (99.9%): the inner rectangle's offset and width swap f1 and f3.
 
 ### Near-misses
@@ -28,7 +28,6 @@ These differ only in register allocation or scheduling unless noted.
 | `comp_decompress.cpp` | COMP decompressor | one `li`/`lwz` pair scheduled differently |
 | `Font.cpp` | Font.cpp | 19/22; PutFontText (99.7%), DrawFullWidthNumber (99.5%), NextGameFontGlyph (94.8%) |
 | `catmull_rom.cpp` | spline point | fn_800091C0 (86%): float register and scheduling differences (sound_3d.cpp matched in batch 60: `dx -= c` in place keeps the offset's FPR) |
-| `TFHSubstNodeMaterialEx.cpp` | TFH extended material | SetupTev (97.5%, register order) |
 
 ## Lessons
 
@@ -46,6 +45,11 @@ Found with `tools/mwcc_debug.sh`:
 - **Emission order:** an `extern "C"` on each definition also delays the weak inline functions those definitions use. One shared block fixes the order.
 - **A repeated bounds check** can be a separate count check (`if (mCount <= 0) HANG();`) before the first element is read.
 - **`IsEnabled` on ring items** returns `int` but its result is tested as a byte: write `(u8)` at the call.
+
+### Lessons from round 27 (2026-12-24)
+- **Test every optimizer pragma again after a structural fix.** Four in unk_80036870 were hiding wrong source: once the source was right, the functions were exact without them.
+- **A `const` pointer** (parameter or local) lets field loads move ahead of other code, into the prologue.
+- **Parameters in r30/r31 in the original but in low saved registers here** mean the original keeps more values in locals and passes them to calls. Look for those before trying declaration orders.
 
 ### Codegen patterns from round 25 (2026-12-23)
 - `bool b = x == k ? true : false;` can colour differently from `bool b = x == k;` (sound.cpp's fn_80029A78, 99.65 -> 100%).
