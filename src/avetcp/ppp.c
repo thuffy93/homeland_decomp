@@ -57,7 +57,7 @@ s16 WaitStringConnect();
 
 s32 AT_PPP_Recv(void);
 void AT_PPP_Proc(PppRxFrame *bp);
-s32 AT_PPP_DlRecv(u8 *data, u16 len, s16 proto);
+s32 AT_PPP_DlRecv(u8 *data, s32 len, s16 proto);
 s32 pp_init(void);
 s32 ppp_iostatus(s16 arg0);
 s16 ppp_send(PppRxFrame *bp, s16 type);
@@ -412,18 +412,11 @@ typedef struct PppRxSide {
 
 
 /* Passes a received frame up to the protocol bound for it: copies it
- * into a free receive buffer (cut to the buffer's size).
- * NONMATCHING: only the clamp's registers differ. The original sign-extends
- * len into r0, does the else arm as mr r0,r3 and then mr r29,r0; ours writes
- * r29 in each arm. Tried without success: ternaries and min inlines with
- * every mix of s16, u16, s32 and u32, a named s16 or s32 length, clamping
- * len itself, and the inline doing the copy. An s32 n with an s32 length for
- * dl_receiver leaves one difference, addi for extsh on AT_memcpy's size;
- * casting that to s16 moves the registers of the whole function. */
-s32 AT_PPP_DlRecv(u8 *data, u16 len, s16 proto) {
-    u8 *buf;
+ * into a free receive buffer (cut to the buffer's size). */
+s32 AT_PPP_DlRecv(u8 *data, s32 len, s16 proto) {
     s16 i;
     s16 k;
+    u8 *buf;
     s16 n;
     s16 *size;
     s16 step;
@@ -445,11 +438,7 @@ s32 AT_PPP_DlRecv(u8 *data, u16 len, s16 proto) {
     for (i = 0; i < PPP_RX.mBufCount; buf += step, i++, busy++) {
         if (*busy == 0) {
             *busy = 1;
-            if ((s16)len < *size) {
-                n = len;
-            } else {
-                n = *size;
-            }
+            n = (s16)len < *size ? (s16)len : *size;
             AT_memcpy(buf, data, n);
             dl_receiver(buf, n, PPP_RX.mId, k, PPP_RX.mBinds[k].mProto);
             return 0;
