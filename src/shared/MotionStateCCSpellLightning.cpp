@@ -2,16 +2,17 @@
 // delay that grows with its index; with no target the bolt lands in front
 // of the caster. The effect's size depends on the technique. Strike also
 // plays a remote caster's lightning on one target (called from CCreature).
-// NONMATCHING: Enter (99.8%): one instruction. The original passes GetFrame's s16 to
-// PlaySoundAt without an extsh, as if the delay were an s16 (100% with that declared
-// here). But PlaySoundAt (unk_08381C.cpp) takes an int by its other callers: an s16
-// delay lowers unk_05A9F0's MotionEffectSound from 100 to 93.5, which loads the delay
-// last, also with the sound by reference, a named position, casts, or a u8 volume.
+// NONMATCHING: Enter (99.8%): one extsh. PlaySoundAt (unk_08381C.cpp) really takes
+// (int, const Vec3&, u8 volume, s16 delay), like the main.dol function it calls: with that
+// declared Enter is exact. It needs the other files' declarations changed with it, and
+// unk_05A9F0.cpp's MotionDef pointers and table without const (which keeps
+// MotionEffectSound exact).
 #include "game/StateCC.h"
 #include "game/Effect.h"
 
 void PlaySoundAt(int sound, const Vec3& pos, int volume, int delay); // placeholder name
 extern "C" void Vec2ToXZ(Vec3* out, const Vec2* v); // (x, 0, y) (main.dol)
+extern "C" f32 CreatureGroundYKeepCells(CCreature* c); // CCreature.cpp
 
 struct Angle {
     f32 value;
@@ -99,7 +100,7 @@ void MotionStateCCSpellLightning::Enter(CCreature* owner) {
         bolt.mVariant = spec.mVariant;
         Vec3 pos;
         Vec2ToXZ(&pos, &owner->mPos);
-        pos.y = owner->GroundHeight() + owner->CenterHeight();
+        pos.y = CreatureGroundYKeepCells(owner) + owner->GroundHeight();
         f32 radius = owner->mRadius;
         Vec2 dir = ((const Angle*)&owner->mFacing)->ToVec2();
         Vec2 offset;
