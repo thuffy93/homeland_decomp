@@ -14,6 +14,14 @@
 // compound-assignment operators, free operator functions (temporaries stop
 // being stored), operands by value, scheduling/optimisation pragmas, and
 // GC/1.3.2-2.7 (identical code).
+// Comparing value by value (every instruction as the expression it computes, registers
+// ignored) shows the code after the 2.0 load is already the original's, in the same order; only
+// the m1/m2 part is scheduled differently. There the original computes x and y first and
+// z late, but stores x, y, z. Assigning z first in the constructor (z, x, y) gives the
+// late z and the nearest order, but then z is also stored first and the score drops. Tried
+// in that measure without a match, for all 36 constructor orders: the tangent or the whole
+// sum as an inline, operator/ by 2, 0.5f * v, constructor parameters by reference,
+// a Vec2 or Vec3 base class, the arithmetic inside the constructor, parameters by value.
 
 struct SplineVec {
     f32 x, y, z;

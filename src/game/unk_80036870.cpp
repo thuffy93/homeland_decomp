@@ -694,7 +694,7 @@ extern TFHLightEntry lbl_80486698[8]; // the lights submitted this frame
 extern u32 lbl_804D81FC; // their count
 extern TFHPolyEntry lbl_8046AAC0[7100]; // the polygons submitted this frame
 void GXLoadLightObjIndx(u32 index, u32 light);
-SerLoader* fn_80038F68(TFHSource* src, u32 id);
+SerLoader* fn_80038F68(const TFHSource* src, u32 id);
 void LoadFieldModules();
 void InitRenderer();
 extern TFHSource lbl_8016D418[]; // the field modules' sources
@@ -1333,12 +1333,10 @@ extern "C" const Mtx lbl_800F4DE0 = {
     {0.0f, -1.0f, 0.0f, 1.0f},
     {0.0f, 0.0f, 1.0f, 0.0f},
 };
-#pragma push
-#pragma opt_loop_invariants off
-// NONMATCHING (99.8%): two differences. The test of gTFHProjection is a
-// `beq; b` pair in the original, what a switch gives (`case 1:` / `default:`
-// scores 99.98; not kept, as nothing else says it was one); and the draw loop
-// takes the addresses of lbl_8046AAC0 and lbl_80486680 in the other order.
+// NONMATCHING (99.8%): one difference. The test of gTFHProjection is a
+// `beq; b` pair in the original, what a switch gives (`case GX_ORTHOGRAPHIC:` /
+// `default:` makes the function exact; not kept, as nothing else says it was one).
+// `!= 1` first and the side tests as an inline returning early score lower.
 void fn_80037E6C() {
     TFHRenderMode* rm = &lbl_801ACACC; // taken before the camera check
     if (gTFHCamera == 0) {
@@ -1478,24 +1476,16 @@ void fn_80037E6C() {
     DrawScreenFade();
     fn_800389A0(1, 0, 1);
 }
-#pragma pop
 // Submits a polygon to draw this frame (-1 when full).
-#pragma push
-#pragma opt_common_subs off
-// NONMATCHING (97.3%): scratch registers r0 and r6 only. An entry pointer or
-// reference scores 69%; n++ in place, an int n, a named next count and indexing
-// by the global are the same.
 int fn_8003870C(TFHSubstNodeTransform* transform, TFHSubstNodeObjectPolygon* polygon) {
     if (lbl_804D81FC >= 7100) {
         return -1;
     }
-    u32 n = lbl_804D81FC;
-    lbl_804D81FC = n + 1;
-    lbl_8046AAC0[n].mTransform = transform;
-    lbl_8046AAC0[n].mPolygon = polygon;
+    lbl_8046AAC0[lbl_804D81FC].mTransform = transform;
+    lbl_8046AAC0[lbl_804D81FC].mPolygon = polygon;
+    lbl_804D81FC++;
     return 0;
 }
-#pragma pop
 // Submits a light for this frame (-1 when full).
 int SubmitLight(TFHSubstNodeTransform* transform, TFHSubstNodeObjectLight* light) {
     if (lbl_804D8208 >= 8) {
@@ -1676,9 +1666,7 @@ void LoadRequiredModuleFile(int file, int b, void* data) {
 }
 // A loader over a module's source: memory segments (0), a disc file (1) or
 // an entry of a TFH pack file (2). Allocated from the tail of heap 4.
-#pragma push
-#pragma opt_dead_assignments off
-SerLoader* fn_80038F68(TFHSource* src, u32 id) {
+SerLoader* fn_80038F68(const TFHSource* src, u32 id) {
     SerLoader* s;
     switch (src->mKind) {
     case 0:
@@ -1700,7 +1688,6 @@ SerLoader* fn_80038F68(TFHSource* src, u32 id) {
     }
     return s;
 }
-#pragma pop
 // Renders the shadow texture: clears a 360x360 area, then draws each drawn
 // model's blob shadow (a textured quad at its shadow joint, scaled by the
 // joint's axes and the model's shadow size, faded by its alpha) seen from
@@ -1724,16 +1711,25 @@ static inline void TFHMtxScale(const Mtx m, f32& sx, f32& sy, f32& sz) {
     sy = PSVECMag(&ay);
     sz = PSVECMag(&az);
 }
-#pragma push
-#pragma peephole off
-// NONMATCHING (97.1%): the light projection's sides sit in f25-f27 (ours
-// f29-f31) with one more copy of the top, and s and joint swap r27 and r28.
-// Inlines for the projection, other orders and spellings of the sides, and a
-// search over the declaration order give at most +0.1.
+// The model and shadow locals are declared before the light's sides (their
+// registers show the order).
 void fn_800390B0() {
     if (gTFHCamera == 0) {
         return;
     }
+    u32 joint;
+    TFHModelSubstance* s;
+    f32 size;
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 sx;
+    f32 sy;
+    f32 sz;
+    f32 depth;
+    f32 left;
+    f32 right;
+    f32 top;
     static Vec eye = {180.0f, 180.0f, -100.0f};
     static Vec up = {0.0f, -1.0f, 0.0f};
     static Vec target = {180.0f, 180.0f, 0.0f};
@@ -1771,19 +1767,19 @@ void fn_800390B0() {
     FIFO_F32 = 0.0f;
     FIFO_F32 = 360.0f;
     GXSetScissor(4, 4, 352, 352);
-    f32 depth = 2.0f * (f32)__fabs(-1000.0);
+    depth = 2.0f * (f32)__fabs(-1000.0);
     Mtx light;
     PSMTXRotRad(light, 'x', 1.5707964f);
     light[0][3] = -lbl_801703DC.x;
     light[1][3] = lbl_801703DC.z;
     light[2][3] = -lbl_801703DC.y - depth;
     f32 k = ((TFHSubstNodeObjectCamera*)gTFHCamera)->mDistance / 160.0f;
-    f32 t = 30.0f * k;
-    f32 r = 50.0f * k;
-    f32 b = -t;
+    right = 30.0f * k;
+    top = 50.0f * k;
+    left = -(30.0f * k); // the bottom side too
     Mtx44 lproj;
-    C_MTXOrtho(lproj, r, b, b, t, -1000.0f + depth, 1000.0f + depth);
-    C_MTXLightOrtho((MtxPtr)gTFHEnvTexMtx, r, b, b, t, 0.5f, -0.5f, 0.5f, 0.5f);
+    C_MTXOrtho(lproj, top, left, left, right, -1000.0f + depth, 1000.0f + depth);
+    C_MTXLightOrtho((MtxPtr)gTFHEnvTexMtx, top, left, left, right, 0.5f, -0.5f, 0.5f, 0.5f);
     PSMTXConcat((MtxPtr)gTFHEnvTexMtx, light, (MtxPtr)gTFHEnvTexMtx);
     GXSetProjection(lproj, 1);
     GXSetCurrentMtx(0);
@@ -1806,9 +1802,9 @@ void fn_800390B0() {
     GXSetVtxAttrFmt(0, 0xD, 1, 1, 0);
     TFHIter<TFHModelList> it(lbl_80461DEC.mHead);
     while (!it.IsEnd()) {
-        TFHModelSubstance* s = it.Get()->mItem;
-        u32 joint = s->m18;
-        f32 size = s->m1C;
+        s = it.Get()->mItem;
+        joint = s->m18;
+        size = s->m1C;
         f32 alpha = s->m20;
         if (joint != 0xFFFFFFFF && alpha > 0.0f && size > 0.0f) {
             TFHSubstNode* root = s->mNodes != 0 ? s->mNodes[0] : 0;
@@ -1820,12 +1816,9 @@ void fn_800390B0() {
                     }
                 }
                 TFHSubstNodeTransform* j = (TFHSubstNodeTransform*)s->mNodes[joint];
-                f32 x = j->mMtx[0][3];
-                f32 y = j->mMtx[1][3];
-                f32 z = j->mMtx[2][3];
-                f32 sx;
-                f32 sy;
-                f32 sz;
+                x = j->mMtx[0][3];
+                y = j->mMtx[1][3];
+                z = j->mMtx[2][3];
                 TFHMtxScale(j->mMtx, sx, sy, sz);
                 Mtx tr;
                 Mtx sc;
@@ -1849,7 +1842,6 @@ void fn_800390B0() {
     GXSetViewport(0.0f, 0.0f, lbl_801ACACC.mFbWidth, lbl_801ACACC.mEfbHeight, 0.0f, 1.0f);
     GXSetScissor(0, 0, lbl_801ACACC.mFbWidth, lbl_801ACACC.mEfbHeight);
 }
-#pragma pop
 // The three work buffers' word counts (polygons per pass).
 extern "C" u32 lbl_801703D0[3] = {4000, 3000, 100};
 // The shadow light's position (src/shared/unk_0172C4.cpp writes it).
