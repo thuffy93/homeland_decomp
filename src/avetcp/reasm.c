@@ -4,7 +4,9 @@
  * TCP connection machinery: input (AT_TCP_Recv), output and
  * retransmission (AT_TCP_Rawsend), the connection table and the per-call
  * entry points.
- * NONMATCHING: m2c draft, partly cleaned up. */
+ * Every function matches. ReasmAllocFrag, ReasmAlloc and a few others reach
+ * a field by its offset (FIELD): the original keeps the field's address in a
+ * register there. */
 #include "avetcp/avetcp.h"
 
 /* This file is still largely m2c output: fields are reached by offset. */
@@ -59,7 +61,7 @@ s16 AT_IP_IsAnyAddress();
 s16 AT_IP_AddrCmp();
 s16 AT_IP_GetMssFromDstSrc();
 s32 AT_MP_Free();
-s16 AT_MP_Alloc();
+s16 AT_MP_Alloc(u8 *ref, s32 len, s16 kind);
 s32 AT_TCP_SetRecvReq();
 s32 AT_TCP_FinNotify();
 s32 AT_TCP_PutRecvWindow();
@@ -76,7 +78,8 @@ s32 AT_REASM_Term(void);
 s32 AT_REASM_Init(void);
 s32 AT_REASM_FreeFragbuff(u8 *arg0);
 u8 *AT_REASM_Reassemble(u8 *arg0, u16 arg1, u16 arg2, s8 arg3, u32 arg4, s32 arg5, u16 arg6, u8 arg7, s16 arg_sp8);
-u8 *AT_REASM_InsFragment(u8 *arg0, u8 *arg1, u16 arg2, u16 arg3, u16 arg4, u8 arg5, s16 arg6);
+struct ReasmEntry;
+u8 *AT_REASM_InsFragment(struct ReasmEntry *arg0, u8 *arg1, u16 arg2, u16 arg3, u16 arg4, u8 arg5, s16 arg6);
 void AT_REASM_Timer(void);
 s32 AT_REASM_SendIcmpError(u8 *arg0);
 /* IP reassembly: the list of datagrams being put together, and the
@@ -267,7 +270,7 @@ u8 *AT_REASM_Reassemble(u8 *arg0, u16 arg1, u16 arg2, s8 arg3, u32 arg4, s32 arg
     tbl = AT_ReasmParam;
     for (i = 0, e = *(u8 **)(tbl + 0x10); e != NULL && i < *(s16 *)tbl; e = *(u8 **)(e + 0x28), i++) {
         if ((s16)AT_IP_AddrCmp(e + 8, arg5) == 0 && *(u32 *)(e + 0x1C) == arg4) {
-            r = AT_REASM_InsFragment(e, arg0, arg1, arg6, arg2, arg7, arg_sp8);
+            r = AT_REASM_InsFragment((ReasmEntry *)e, arg0, arg1, arg6, arg2, arg7, arg_sp8);
             if (r == NULL) {
                 return NULL;
             }
@@ -279,7 +282,7 @@ u8 *AT_REASM_Reassemble(u8 *arg0, u16 arg1, u16 arg2, s8 arg3, u32 arg4, s32 arg
     if (e == NULL) {
         return NULL;
     }
-    r = AT_REASM_InsFragment(e, arg0, arg1, arg6, arg2, arg7, arg_sp8);
+    r = AT_REASM_InsFragment((ReasmEntry *)e, arg0, arg1, arg6, arg2, arg7, arg_sp8);
     if (r == NULL) {
         return NULL;
     }
@@ -291,10 +294,13 @@ u8 *AT_REASM_Reassemble(u8 *arg0, u16 arg1, u16 arg2, s8 arg3, u32 arg4, s32 arg
 
 /* Takes a free fragment record from the pool. */
 static inline ReasmFrag *ReasmAllocFrag(ReasmState *st) {
-    ReasmFrag *f = st->mFragPool;
+    s16 n;
     s16 i;
+    ReasmFrag *f;
 
-    for (i = 0; i < st->mFragCount; f++, i++) {
+    f = FIELD(st, ReasmFrag **, 0xC);
+    n = FIELD(st, s16 *, 2);
+    for (i = 0; i < n; f++, i++) {
         if (f->mUsed == 0) {
             f->mUsed = 1;
             f->mOffset = 0;
@@ -308,16 +314,22 @@ static inline ReasmFrag *ReasmAllocFrag(ReasmState *st) {
 
 /* Whether e's fragments run from offset 0 without a gap: 0 if so, else -1. */
 static inline s16 ReasmIsComplete(ReasmState *st, ReasmEntry *e) {
-    u16 next = 0;
-    ReasmFrag *f = e->mFrags;
-    s16 n = st->mFragCount;
-    s16 k = 0;
+    s16 max;
+    ReasmFrag *f;
+    u16 next;
+    s16 k;
+    s16 n;
 
+    next = 0;
+    f = e->mFrags;
+    n = FIELD(st, s16 *, 2);
+    k = 0;
+    max = st->mMaxFrags;
     while (f != NULL && n > 0) {
         if (f->mOffset != next) {
             return -1;
         }
-        if (++k > st->mMaxFrags) {
+        if (++k > max) {
             return -1;
         }
         n--;
@@ -330,28 +342,18 @@ static inline s16 ReasmIsComplete(ReasmState *st, ReasmEntry *e) {
 /* Adds a fragment (offset off in 8-byte units, len bytes after the hlen-byte
  * header at data) to datagram e. Once every fragment is in, returns the
  * datagram as a list of buffer pieces (the header, then each fragment) and
- * frees the fragment records; until then NULL.
- * NONMATCHING (94%): register allocation. The original keeps
- * AT_ReasmParam's address and the pool and count fields' addresses in
- * r28-r30 for the whole function; a local state pointer, the global in
- * the helpers, or a mix of the two each give a different allocation.
- * Ours also loads AT_ReasmParam's address twice (once for st, once for the
- * helpers); the original once. Tried 2026-12-21: st in both ReasmAllocFrag
- * calls 92.5; a helper taking &mFragPool and &mFragCount (through st or
- * the global) 92.5 / 94.1, no change. */
-u8 *AT_REASM_InsFragment(u8 *arg0, u8 *data, u16 hlen, u16 off, u16 len, u8 more, s16 arg6) {
-    ReasmEntry *e = (ReasmEntry *)arg0;
+ * frees the fragment records; until then NULL. */
+u8 *AT_REASM_InsFragment(ReasmEntry *e, u8 *data, u16 hlen, u16 off, u16 len, u8 more, s16 arg6) {
     ReasmState *st = (ReasmState *)AT_ReasmParam;
     BufCursor cur;
     ReasmFrag *f;
     ReasmFrag *p;
-    ReasmFrag *q;
+    s16 i;
     u16 o;
-    s16 n;
-    s16 size;
     IoList *io;
     IoVec *v;
-    s16 i;
+    ReasmFrag *q;
+    s16 n;
     s16 j;
 
     if (off == 0) {
@@ -360,11 +362,9 @@ u8 *AT_REASM_InsFragment(u8 *arg0, u8 *data, u16 hlen, u16 off, u16 len, u8 more
     } else {
         data += hlen;
     }
-    f = ReasmAllocFrag((ReasmState *)AT_ReasmParam);
-    if (f == NULL) {
+    if ((f = ReasmAllocFrag(st)) == NULL) {
         AT_REASM_CleanFragment((u8 *)e);
-        f = ReasmAllocFrag((ReasmState *)AT_ReasmParam);
-        if (f == NULL) {
+        if ((f = ReasmAllocFrag(st)) == NULL) {
             return NULL;
         }
     }
@@ -372,16 +372,15 @@ u8 *AT_REASM_InsFragment(u8 *arg0, u8 *data, u16 hlen, u16 off, u16 len, u8 more
     f->mLen = len;
     AT_VP_SetVptrLocal(&cur, data);
     if (off == 0) {
-        size = len + hlen;
-        if (AT_MP_Alloc(f->mBuf, size, 2) < 0) {
+        if (AT_MP_Alloc(f->mBuf, (s16)(len + hlen), 2) < 0) {
             AT_REASM_CleanFragment((u8 *)e);
-            if (AT_MP_Alloc(f->mBuf, size, 2) < 0) {
+            if (AT_MP_Alloc(f->mBuf, (s16)(len + hlen), 2) < 0) {
                 f->mUsed = 0;
                 f->mNext = NULL;
                 return NULL;
             }
         }
-        AT_VP_Vmemcpy(f->mBuf, &cur, size);
+        AT_VP_Vmemcpy(f->mBuf, &cur, len + hlen);
     } else {
         if (AT_MP_Alloc(f->mBuf, len, 2) < 0) {
             AT_REASM_CleanFragment((u8 *)e);
@@ -391,13 +390,12 @@ u8 *AT_REASM_InsFragment(u8 *arg0, u8 *data, u16 hlen, u16 off, u16 len, u8 more
                 return NULL;
             }
         }
-        AT_VP_Vmemcpy(f->mBuf, &cur, (s16)len);
+        AT_VP_Vmemcpy(f->mBuf, &cur, len);
     }
     f->mNext = NULL;
 
     /* into the list, in offset order */
-    p = e->mFrags;
-    if (p == NULL) {
+    if ((p = e->mFrags) == NULL) {
         e->m30 = f;
         e->mFrags = f;
     } else if ((o = f->mOffset) > e->m30->mOffset) {
@@ -407,7 +405,7 @@ u8 *AT_REASM_InsFragment(u8 *arg0, u8 *data, u16 hlen, u16 off, u16 len, u8 more
         f->mNext = p;
         e->mFrags = f;
     } else {
-        n = st->mFragCount;
+        n = FIELD(st, s16 *, 2);
         q = p->mNext;
         if (q == NULL) {
             AT_VP_FreeMempool(f->mBuf);
@@ -451,7 +449,7 @@ u8 *AT_REASM_InsFragment(u8 *arg0, u8 *data, u16 hlen, u16 off, u16 len, u8 more
     j = 0;
     io->unk8 = 0;
     i = 0;
-    for (f = e->mFrags, n = st->mFragCount; f != NULL && n > 0; n--, i++) {
+    for (f = e->mFrags, n = FIELD(st, s16 *, 2); f != NULL && n > 0; n--, i++) {
         if (i == 0) {
             /* the first fragment gives the header and its own data */
             AT_memcpy(&io->mVecs[0].mCur, f->mBuf, 8);
@@ -485,15 +483,15 @@ u8 *AT_REASM_InsFragment(u8 *arg0, u8 *data, u16 hlen, u16 off, u16 len, u8 more
 /* The reassembly timer: drops the datagrams whose time has run out. */
 void AT_REASM_Timer(void) {
     ReasmState *st = (ReasmState *)AT_ReasmParam;
-    ReasmEntry *e;
-    ReasmEntry *prev;
+    ReasmEntry **head = &st->mHead;
+    ReasmEntry **tail = &st->mTail;
     s16 i;
     ReasmEntry *dead;
     s16 k;
     ReasmFrag *f;
     ReasmFrag *fd;
-    ReasmEntry **head = &st->mHead;
-    ReasmEntry **tail = &st->mTail;
+    ReasmEntry *e;
+    ReasmEntry *prev;
 
     prev = NULL;
     for (i = 0, e = *head; e != NULL && i < st->mCount; i++) {
@@ -588,38 +586,33 @@ s32 AT_REASM_SendIcmpError(u8 *arg0) {
 
 
 s32 AT_REASM_FreeFragpkt(s32 arg0, u32 arg1) {
-    ReasmState *st;
-    ReasmEntry **head;
+    ReasmState *st = (ReasmState *)AT_ReasmParam;
+    ReasmEntry **head = &st->mHead;
     s16 i;
     ReasmEntry *e;
     ReasmEntry *prev;
 
-    st = (ReasmState *) AT_ReasmParam;
-    head = &st->mHead;
-    if (st->mHead == 0) {
+    if (*head == NULL) {
         return -1;
     }
-    e = st->mHead;
-    prev = 0;
-    i = 0;
-    while (e != 0 && i < st->mCount) {
+    prev = NULL;
+    for (e = *head, i = 0; e != NULL && i < st->mCount; i++) {
         if (AT_IP_AddrCmp(e->mAddr, arg0) == 0 && e->mId == arg1) {
-            if (prev != 0) {
+            if (prev != NULL) {
                 prev->mNext = e->mNext;
             } else {
                 *head = e->mNext;
             }
-            if (st->mTail == e) {
-                st->mTail = prev;
+            if (FIELD(st, ReasmEntry **, 0x14) == e) {
+                FIELD(st, ReasmEntry **, 0x14) = prev;
             }
             e->mUsed = 0;
-            e->mNext = 0;
+            e->mNext = NULL;
             e->m24 = 0;
             return 0;
         }
         prev = e;
         e = e->mNext;
-        i++;
     }
     return -1;
 }
@@ -627,10 +620,13 @@ s32 AT_REASM_FreeFragpkt(s32 arg0, u32 arg1) {
 
 /* Takes a free datagram entry (cleared), or NULL. */
 static inline ReasmEntry *ReasmAlloc(ReasmState *st) {
-    ReasmEntry *e = st->mEntries;
+    ReasmEntry *e;
+    s16 n;
     s16 i;
 
-    for (i = 0; i < st->mCount; i++, e++) {
+    e = FIELD(st, ReasmEntry **, 8);
+    n = st->mCount;
+    for (i = 0; i < n; i++, e++) {
         if (e->mUsed == 0) {
             e->mUsed = 1;
             e->m20 = 0;
@@ -662,12 +658,12 @@ u8 *AT_REASM_GetFragpkt(u8 *addr, u32 id, s8 ttl) {
             return NULL;
         }
     }
-    if (st->mHead == NULL) {
-        st->mTail = e;
-        st->mHead = e;
+    if (FIELD(st, ReasmEntry **, 0x10) == NULL) {
+        FIELD(st, ReasmEntry **, 0x14) = e;
+        FIELD(st, ReasmEntry **, 0x10) = e;
     } else {
-        st->mTail->mNext = e;
-        st->mTail = e;
+        FIELD(st, ReasmEntry **, 0x14)->mNext = e;
+        FIELD(st, ReasmEntry **, 0x14) = e;
     }
     AT_memcpy(e->mAddr, addr, 0x14);
     e->mId = id;

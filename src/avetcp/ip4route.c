@@ -10,19 +10,19 @@ s32 AT_IP4_ROUTE_Unassign();
 s32 AT_IP4_ROUTE_Assign();
 s32 AT_memset();
 s32 AT_VP_SetVptrLocal();
-s32 AT_DL_RawSend();
-s32 AT_DL_Send();
-s32 AT_DL_Ctl_UniCast();
+s32 AT_DL_RawSend(s16 n, s32 a, s32 b, void *c, s32 d);
+s32 AT_DL_Send(s16 n, s32 a, void *b, s32 c);
+s32 AT_DL_Ctl_UniCast(s16 n, s32 a, s32 b, void *c);
 s32 AT_DL_Get_MacAddress(s16 n, s32 a, s32 b);
 s32 AT_DL_Get_MacAddressLen(s16 n, s32 a);
 s16 AT_DL_Get_MTU(s16 n, s16 kind);
 s32 AT_DL_Close(s16 n, s32 a);
-s16 AT_DL_Open();
-s16 AT_DL_IsLoopback();
+s16 AT_DL_Open(s16 n, s32 a, s32 b, void *c);
+s16 AT_DL_IsLoopback(s16 n);
 
 s32 AT_IP4_RouteTerm(void);
 s32 AT_IP4_RouteInit(void);
-s32 AT_IP4_PktSend(s32 arg0, u32 arg1, s32 arg2);
+s32 AT_IP4_PktSend(s32 arg0, u32 arg1, s16 arg2);
 s16 AT_IP4_GetPathMTU(s16 arg0);
 s32 AT_IP4_SrcAddrSel(u8 *arg0, s32 arg1, s16 arg2);
 s32 AT_IP4_InfoList(s16 arg0, s32 arg1, s16 arg2, s32 arg3);
@@ -33,55 +33,13 @@ u8 *AT_IP4_RouteSearch(u32 arg0, u32 arg1);
 s32 AT_IP4_RecvRD(u32 arg0, u32 arg1, s32 arg2, u16 arg3, u32 arg4);
 static u8 AT_Ip4RouteParam[0x18];
 
-/* The interface (of n, each with up to max aliases) with address a; -1: none. */
-static inline s16 IfFindByAddr(u8 *e, s16 n, s16 max, u32 a) {
-    s16 j;
-    u8 *al;
-    s16 i;
-
-    for (i = 0; i < n; i++, e += 0x1C) {
-        if (*(s16 *)e == 1) {
-            if (*(u32 *)(e + 8) == a) {
-                return i;
-            }
-            for (al = *(u8 **)(e + 0x18), j = 0; al != NULL && j < max; al = *(u8 **)(al + 0x14), j++) {
-                if (*(u32 *)(al + 4) == a) {
-                    return i;
-                }
-            }
-        }
-    }
-    return -1;
-}
-
-/* The interface whose network (or an alias's) holds a; -1: none. */
-static inline s16 IfFindByNet(u8 *e, s16 n, s16 max, u32 a) {
-    s16 j;
-    u8 *al;
-    s16 i;
-
-    for (i = 0; i < n; i++, e += 0x1C) {
-        if (*(s16 *)e == 1) {
-            if (*(u32 *)(e + 0x10) == (*(u32 *)(e + 0x14) & a)) {
-                return i;
-            }
-            for (al = *(u8 **)(e + 0x18), j = 0; al != NULL && j < max; al = *(u8 **)(al + 0x14), j++) {
-                if (*(u32 *)(al + 0xC) == (*(u32 *)(al + 0x10) & a)) {
-                    return i;
-                }
-            }
-        }
-    }
-    return -1;
-}
-
 s16 AT_IP4_RouteAdd(u32 arg0, u32 arg1, u32 arg2, s16 arg3, u8 arg4, u16 arg5);
 s16 AT_IP4_IsMyAddr(u32 arg0);
 s32 AT_IP4_IsLoopbackAddr(s32 arg0);
 s32 AT_IP4_IsBroadcast(u32 arg0, s16 arg1);
 s32 AT_IP4_IsAnyAddress(u32 arg0);
 s32 AT_IP4_IsMyIPDefined(s16 arg0);
-s16 *AT_IP4_GetIpEntry();
+s16 *AT_IP4_GetIpEntry(s16 n);
 s32 AT_IP4_AddrCmp(s32 arg0, s32 arg1);
 
 s32 AT_IP4_RouteTerm(void) {
@@ -106,7 +64,7 @@ s32 AT_IP4_RouteInit(void) {
 
 /* Whether addr is a broadcast on interface n (cf. AT_IP4_IsBroadcast,
  * which looks the entry up itself). */
-static inline s16 Ip4IsBcast(s32 n, u32 addr) {
+static inline s16 Ip4IsBcast(s16 n, u32 addr) {
     u8 *e = (u8 *)AT_IP4_GetIpEntry(n);
 
     if (e == NULL) {
@@ -118,18 +76,15 @@ static inline s16 Ip4IsBcast(s32 n, u32 addr) {
     return 0;
 }
 
-/* Sends list arg0 to next hop arg1 on interface arg2, raw for broadcasts.
- * NONMATCHING (96%): the original keeps arg2 as passed and sign-extends a
- * copy for the range check and the index. Here the check uses it as is.
- * (s16) casts on the check, an s16 parameter and inline check/lookup
- * helpers all score lower. */
-s32 AT_IP4_PktSend(s32 arg0, u32 arg1, s32 arg2) {
+/* Sends list arg0 to next hop arg1 on interface arg2, raw for broadcasts. */
+s32 AT_IP4_PktSend(s32 arg0, u32 arg1, s16 arg2) {
     u8 *temp_r30;
 
     if ((arg2 < 0) || (arg2 >= (s16) FIELD(AT_Ip4RouteParam, s16 *, 2))) {
         return -0x109;
     }
-    temp_r30 = (u8 *) (FIELD(AT_Ip4RouteParam, s32 *, 0xC) + (arg2 * 0x1C));
+    temp_r30 = FIELD(AT_Ip4RouteParam, u8 **, 0xC);
+    temp_r30 += arg2 * 0x1C;
     if ((s16) FIELD(temp_r30, s16 *, 0) != 1) {
         return -6;
     }
@@ -186,7 +141,7 @@ typedef struct In4Route {
     /* 0x04 */ u32 mDst;
     /* 0x08 */ u32 mMask;
     /* 0x0C */ u32 mGate;
-    /* 0x10 */ u8 unk10[2];
+    /* 0x10 */ s16 mOrigin;
     /* 0x12 */ s16 mFlags2;  /* host route 1 */
 } In4Route;
 
@@ -305,26 +260,36 @@ static inline s16 In4DefaultGate(In4State *st, u32 *gate) {
     return 1;
 }
 
+/* Deletes the first host route to addr through gate. */
+static inline void In4DelHostRoute(In4State *st, u32 addr, u32 gate) {
+    s16 i;
+    In4Route *r;
+
+    for (i = 0, r = st->mRoutes; i < st->mRouteCount; i++, r++) {
+        if ((r->mFlags & 1) && r->mDst == addr && r->mGate == gate && (r->mFlags2 & 1) == 1) {
+            r->mFlags = 0;
+            break;
+        }
+    }
+}
+
 /* Removes interface idx's addresses and its routes. */
 s32 AT_IP4_IfDown(s16 idx) {
-    s32 unused0; /* frame filler */
-    s32 unused1; /* frame filler */
-    In4State *st = (In4State *)AT_Ip4RouteParam;
+    s16 k;
     In4If *ifp;
     In4Addr *a;
     In4Addr *next;
-    s16 i;
     u32 gate;
-    u32 dst;
     In4Route *r;
     s16 n;
-    s16 k;
+    In4State *st = (In4State *)AT_Ip4RouteParam;
     s16 ok;
 
     if (idx < 0 || idx >= FIELD(st, s16 *, 0x02)) {
         return -0x109;
     }
-    ifp = &FIELD(st, In4If **, 0x0C)[idx];
+    ifp = FIELD(st, In4If **, 0x0C);
+    ifp += idx;
     if (ifp->mState != 1) {
         return 0;
     }
@@ -334,13 +299,7 @@ s32 AT_IP4_IfDown(s16 idx) {
         if (AT_DL_IsLoopback(idx) == 0) {
             ok = In4DefaultGate(st, &gate);
             if (ok != 0) {
-                dst = a->mAddr;
-                for (i = 0, r = st->mRoutes; i < st->mRouteCount; i++, r++) {
-                    if ((r->mFlags & 1) && r->mDst == dst && r->mGate == gate && (r->mFlags2 & 1) == 1) {
-                        r->mFlags = 0;
-                        break;
-                    }
-                }
+                In4DelHostRoute(st, a->mAddr, gate);
             }
         }
         AT_DL_Ctl_UniCast(idx, ifp->mIf, 2, &a->mAddr);
@@ -357,13 +316,7 @@ s32 AT_IP4_IfDown(s16 idx) {
     if (AT_DL_IsLoopback(idx) == 0) {
         ok = In4DefaultGate(st, &gate);
         if (ok != 0) {
-            dst = ifp->mAddr;
-            for (i = 0, r = st->mRoutes; i < st->mRouteCount; i++, r++) {
-                if ((r->mFlags & 1) && r->mDst == dst && r->mGate == gate && (r->mFlags2 & 1) == 1) {
-                    r->mFlags = 0;
-                    break;
-                }
-            }
+            In4DelHostRoute(st, ifp->mAddr, gate);
         }
     }
     n = st->mRouteCount;
@@ -406,24 +359,21 @@ static inline void In4IfClose(In4If *ifp, s16 idx) {
  * through interface 0 and the route to the interface's network.
  * IfUp, IfDown and In4DefaultGate read mIfCount/mIfs by offset (FIELD):
  * the original keeps both fields' addresses in registers, which MWCC does for
- * a subscript on a cast pointer but not for st->member.
- * NONMATCHING (97%): the frame is 16 bytes bigger in the original, and idx
- * is re-extended at each use. */
+ * a subscript on a cast pointer but not for st->member. */
 s16 AT_IP4_IfUp(u32 addr, u32 mask, u32 bcast, s16 idx) {
-    In4State *st = (In4State *)AT_Ip4RouteParam;
-    In4If *ifp;
     s16 any;
+    In4If *ifp;
+    In4State *st = (In4State *)AT_Ip4RouteParam;
     s16 mtu;
     s16 r;
     s16 ok;
     u32 gate;
-    s16 i;
-    In4Route *rt;
 
-    if (idx < 0 || idx >= *(s16 *)(st + 0x02)) {
+    if (idx < 0 || idx >= FIELD(st, s16 *, 0x02)) {
         return -0x109;
     }
-    ifp = &FIELD(st, In4If **, 0x0C)[idx];
+    ifp = FIELD(st, In4If **, 0x0C);
+    ifp += idx;
     if (ifp->mState == 1) {
         return -2;
     }
@@ -468,12 +418,7 @@ s16 AT_IP4_IfUp(u32 addr, u32 mask, u32 bcast, s16 idx) {
     r = AT_IP4_RouteAdd(addr & mask, mask, addr, 0, 1, 0);
     if (r < 0) {
         if (AT_DL_IsLoopback(idx) == 0 && gate != 0xFFFFFFFF && any == 0) {
-            for (i = 0, rt = st->mRoutes; i < st->mRouteCount; i++, rt++) {
-                if ((rt->mFlags & 1) && rt->mDst == addr && rt->mGate == gate && (rt->mFlags2 & 1) == 1) {
-                    rt->mFlags = 0;
-                    break;
-                }
-            }
+            In4DelHostRoute(st, addr, gate);
         }
         In4IfClose(ifp, idx);
         return r;
@@ -554,7 +499,6 @@ u8 *AT_IP4_RouteSearch(u32 arg0, u32 arg1) {
  * route through oldgw gets a new host route. */
 s32 AT_IP4_RecvRD(u32 dst, u32 gw, s32 mask, u16 flags, u32 oldgw) {
     In4State *st = (In4State *)AT_Ip4RouteParam;
-    s16 n;
     s16 i;
     s16 dflt;
     In4Route *r;
@@ -562,8 +506,7 @@ s32 AT_IP4_RecvRD(u32 dst, u32 gw, s32 mask, u16 flags, u32 oldgw) {
     dflt = 0;
     i = 0;
     r = st->mRoutes;
-    n = st->mRouteCount;
-    for (; i < n; i++, r++) {
+    for (; i < st->mRouteCount; i++, r++) {
         if (!(r->mFlags & 1) || r->mGate != oldgw) {
             continue;
         }
@@ -601,78 +544,126 @@ s32 AT_IP4_RecvRD(u32 dst, u32 gw, s32 mask, u16 flags, u32 oldgw) {
 
 
 
-/* Adds a route to arg0/arg1 through gateway arg2 on the interface whose
- * address or network holds arg2.
- * NONMATCHING (93%): the original loads the interface table into a scratch
- * register and copies it for the first lookup; ours reads it per lookup, so
- * registers differ throughout. A named table local costs a saved register. */
-s16 AT_IP4_RouteAdd(u32 arg0, u32 arg1, u32 arg2, s16 arg3, u8 arg4, u16 arg5) {
-    u8 *t;
-    u8 *e;
+/* The interface that has address addr; -1: none. */
+static inline s16 In4FindIfByAddr(In4State *st, u32 addr) {
+    s16 max;
+    s16 i;
+    s16 n;
+    s16 k;
+    In4If *ifp;
+    In4Addr *a;
+
+    ifp = st->mIfs;
+    i = 0;
+    max = st->mAddrMax;
+    n = st->mIfCount;
+    for (; i < n; i++, ifp++) {
+        if (ifp->mState == 1) {
+            if (ifp->mAddr == addr) {
+                return i;
+            }
+            for (a = ifp->mAddrs, k = 0; a != NULL && k < max; a = a->mNext, k++) {
+                if (a->mAddr == addr) {
+                    return i;
+                }
+            }
+        }
+    }
+    return -1;
+}
+
+/* The interface whose network (or an alias's) holds addr; -1: none. */
+static inline s16 In4FindIfByNet(In4State *st, u32 addr) {
+    s16 max;
+    s16 i;
+    s16 n;
+    s16 k;
+    In4If *ifp;
+    In4Addr *a;
+
+    ifp = st->mIfs;
+    i = 0;
+    max = st->mAddrMax;
+    n = st->mIfCount;
+    for (; i < n; i++, ifp++) {
+        if (ifp->mState == 1) {
+            if (ifp->m10 == (ifp->m14 & addr)) {
+                return i;
+            }
+            for (a = ifp->mAddrs, k = 0; a != NULL && k < max; a = a->mNext, k++) {
+                if (a->mC == (a->m10 & addr)) {
+                    return i;
+                }
+            }
+        }
+    }
+    return -1;
+}
+
+/* Adds a route to dst/mask through gateway gate on the interface whose
+ * address or network holds gate. */
+s16 AT_IP4_RouteAdd(u32 dst, u32 mask, u32 gate, s16 origin, u8 kind, u16 flags) {
+    In4State *st = (In4State *)AT_Ip4RouteParam;
     s16 i;
     s16 idx;
-    u8 *slot;
-    s16 max;
-    s16 n;
+    In4Route *r;
+    In4Route *slot;
 
-    t = AT_Ip4RouteParam;
-    max = *(s16 *)(t + 4);
-    n = *(s16 *)(t + 2);
-    idx = IfFindByAddr(*(u8 **)(t + 0xC), n, max, arg2);
+    idx = In4FindIfByAddr(st, gate);
     if (idx < 0) {
-        idx = IfFindByNet(*(u8 **)(t + 0xC), n, max, arg2);
+        idx = In4FindIfByNet(st, gate);
         if (idx < 0) {
             return -2;
         }
     }
-    e = *(u8 **)(t + 8);
+    r = st->mRoutes;
     slot = NULL;
-    for (i = 0; i < *(s16 *)t; e += 0x14, i++) {
-        if (*(u16 *)e & 1) {
-            if (*(u32 *)(e + 4) == arg0 && (arg0 != 0 || arg1 != 0 || arg2 != 0 || arg4 != 1)) {
+    for (i = 0; i < st->mRouteCount; i++, r++) {
+        if (r->mFlags & 1) {
+            if (r->mDst == dst && (dst != 0 || mask != 0 || gate != 0 || kind != 1)) {
                 return -2;
             }
         } else {
-            slot = e;
+            slot = r;
             break;
         }
     }
     if (slot == NULL) {
         return -0x107;
     }
-    *(u32 *)(slot + 4) = arg0;
-    *(u32 *)(slot + 0xC) = arg2;
-    *(s16 *)(slot + 0x12) = arg4;
-    *(s16 *)(slot + 0x10) = arg3;
-    *(s16 *)(slot + 2) = idx;
-    switch (arg4) {
+    slot->mDst = dst;
+    slot->mGate = gate;
+    slot->mFlags2 = kind;
+    slot->mOrigin = origin;
+    slot->mIf = idx;
+    switch (kind) {
     case 1:
-        if (arg1 == 0xFFFFFFFF) {
-            *(s16 *)slot = 0xD;
+        if (mask == 0xFFFFFFFF) {
+            slot->mFlags = 0xD;
         } else {
-            *(s16 *)slot = 9;
+            slot->mFlags = 9;
         }
-        *(u32 *)(slot + 8) = arg1;
+        slot->mMask = mask;
         break;
     case 2:
-        *(s16 *)slot = arg5 | 1;
-        if (arg5 & 4) {
-            *(u32 *)(slot + 8) = 0xFFFFFFFF;
+        slot->mFlags = flags | 1;
+        if (flags & 4) {
+            slot->mMask = 0xFFFFFFFF;
         } else {
-            *(u32 *)(slot + 8) = arg1;
+            slot->mMask = mask;
         }
         break;
     case 3:
-        *(s16 *)slot = 0xB;
-        *(u32 *)(slot + 8) = arg1;
+        slot->mFlags = 0xB;
+        slot->mMask = mask;
         break;
     default:
-        if (arg1 == 0xFFFFFFFF) {
-            *(s16 *)slot = 0xF;
+        if (mask == 0xFFFFFFFF) {
+            slot->mFlags = 0xF;
         } else {
-            *(s16 *)slot = 0xB;
+            slot->mFlags = 0xB;
         }
-        *(u32 *)(slot + 8) = arg1;
+        slot->mMask = mask;
         break;
     }
     return 0;
@@ -772,9 +763,7 @@ s32 AT_IP4_IsMyIPDefined(s16 arg0) {
 
 
 
-s16 *AT_IP4_GetIpEntry(arg0)
-s16 arg0;
-{
+s16 *AT_IP4_GetIpEntry(s16 arg0) {
     s16 *temp_r3;
 
     if ((arg0 < 0) || (arg0 >= (s16) FIELD(AT_Ip4RouteParam, s16 *, 2))) {
