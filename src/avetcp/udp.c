@@ -21,7 +21,7 @@ s16 AT_IP_IsAnyAddress(AveAddr* a);              /* the address is unset */
 s16 AT_IP_AddrCmp(AveAddr* a, AveAddr* b);  /* compares addresses */
 s16 AT_IP_IsReachable(AveAddr* a, AveAddr* b);
 s16 AT_IP_SetSrcFromDst(AveAddr* a, AveAddr* b);
-s16 AT_IP_Send(IoList* list, AveAddr* to, AveAddr* from, s32 a, s32 b, s32 proto);
+s16 AT_IP_Send(IoList* list, AveAddr* to, AveAddr* from, u8* a, u8* b, s32 proto);
 s16 AT_IP_MatchMyIpaddr(AveAddr* a);
 s16 AT_DL_Set_MTU(s16 n, s16 mtu);
 s16 AT_API_UdpRecv(IoList* list, AveAddr* from, AveAddr* to, u16 port, RecvCallback cb, s16 n);
@@ -154,8 +154,8 @@ s32 AT_UDP_Recv(IoList* list, AveAddr* from, AveAddr* to, s32 a) {
 s16 AT_UDP_Send(s16 n, IoList* list, AveAddr* from, AveAddr* to, u16 port, AveAddr* via) {
     Ucb* u;
     s16 r;
-    s32 len;
     s32 k;
+    s32 total;
 
     if (n < 0 || n >= gUdp.mCount) {
         return -4;
@@ -188,15 +188,15 @@ s16 AT_UDP_Send(s16 n, IoList* list, AveAddr* from, AveAddr* to, u16 port, AveAd
         return r;
     }
     u->mLen = list->unk8 + 8;
-    len = list->unk8;
     k = list->mCount;
+    total = list->unk8 + 8;
     list->mVecs[k].mLen = 8;
-    list->unk8 = len + 8;
+    list->unk8 = total;
     AT_VP_SetVptrLocal(&list->mVecs[k].mCur, (u32)&u->mSrcPort);
     list->mCount++;
     u->mSum = 0;
     u->mSum = AT_IP_Chksum(from, to, 0x11, list, 1);
-    return AT_IP_Send(list, to, from, (s32)via + 4, (s32)via + 4, 0x11);
+    return AT_IP_Send(list, to, from, via->mAddr, via->mAddr, 0x11);
 }
 
 

@@ -1,102 +1,69 @@
-/* AVE-TCP: icmp6 (m2c draft; see docs/avetcp.md).
- * NONMATCHING: m2c draft. */
+/* AVE-TCP: ICMPv6: received messages, and sending errors and replies. */
 #include "avetcp/avetcp.h"
 
-/* still largely m2c output: fields are reached by offset */
-#define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
-#define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
+void AT_VP_SetVptrLocal(BufCursor *c, void *p);
+void AT_VP_FreeBuffs(IoList *list);
+IoList *AT_VP_AllocBuffs(void);
+s16 AT_IP6_Send(IoList *list, u8 *dst, u8 *src, u8 *opts, s8 next);
+u16 AT_IP6_Chksum(u8 *src, u8 *dst, s8 proto, IoList *list, s16 mode);
+s32 AT_IP6_SetPathMTU(u8 *addr, s16 mtu);
+s16 AT_IP6_SrcAddrSel(u8 *out, u8 *dst, s16 ifn);
+s16 AT_IP6_IsAnycast(u8 *addr, s16 ifn);
+s16 AT_IP6_IsMulticast(u8 *addr);
+s16 AT_IP6_IsUnspecified(u8 *addr);
+s16 AT_NDP_RecvRD(IoList *list, u8 *src, u8 *dst, s16 ifn);
+s16 AT_NDP_RecvNA(IoList *list, u8 *src, u8 *dst, s16 ifn);
+s16 AT_NDP_RecvNS(IoList *list, u8 *src, u8 *dst, s16 ifn);
+s16 AT_NDP_RecvRA(IoList *list, u8 *src, u8 *dst, s16 ifn);
+s16 AT_NDP_RecvRS(IoList *list, u8 *src, u8 *dst, s16 ifn);
+s32 AT_UDP_ComeIcmpUnreach(u16 port, u8 code);
 
-s32 AT_VP_SetVptrLocal();
-s32 AT_VP_FreeBuffs();
-void * AT_VP_AllocBuffs();
-s16 AT_IP4_Send();
-u16 AT_IP4_Chksum();
-u16 AT_IP4_DataChksum();
-s32 AT_IP4_GetPathMTU();
-s16 AT_IP4_SrcAddrSel();
-s32 AT_IP4_IsReachable();
-void * AT_IP4_RouteSearch();
-s32 AT_IP4_RecvRD();
-s32 AT_IP4_IsMyAddr();
-s16 AT_IP4_IsLoopbackAddr();
-s16 AT_IP4_IsBroadcast();
-s16 AT_IP4_IsAnyAddress();
-s32 AT_IP4_AddrCmp();
-s16 AT_IP6_Send();
-u16 AT_IP6_Chksum();
-s32 AT_IP6_SetPathMTU();
-s32 AT_IP6_GetMTU();
-s16 AT_IP6_SrcAddrSel();
-s32 AT_IP6_IsReachable();
-void * AT_IP6_RouteSearch();
-s32 AT_IP6_IsMyAddr();
-s16 AT_IP6_IsAnycast();
-s16 AT_IP6_IsMulticast();
-s16 AT_IP6_IsUnspecified();
-s32 AT_IP6_AddrCmp();
-s16 AT_NDP_RecvRD();
-s16 AT_NDP_RecvNA();
-s16 AT_NDP_RecvNS();
-s16 AT_NDP_RecvRA();
-s16 AT_NDP_RecvRS();
-s32 AT_UDP_ComeIcmpUnreach();
+s16 AT_ICMP6_SendInfo(u8 type, s8 code, u8 *src, u8 *dst, IoList *list, s16 ifn);
 
-s16 AT_ICMP4_Recv(u8 *arg0, s32 arg1, s32 arg2);
-s16 AT_ICMP4_SendError(u8 *arg0, u8 *arg1, s16 arg2, s32 arg3);
-s16 AT_ICMP4_SendInfo(u8 arg0, s8 arg1, s32 arg2, s32 arg3, u8 *arg4);
-s16 AT_ICMP6_Recv(u8 *arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4);
-s16 AT_ICMP6_SendError(u8 *arg0, u8 *arg1, s16 arg2, s32 arg3);
-s16 AT_ICMP6_SendInfo(u8 arg0, s8 arg1, s32 arg2, s32 arg3, u8 *arg4, s32 arg5);
-s16 AT_IP_Send(u8 *list, u8 *to, u8 *from, u8 *opt, s32 b, s32 proto);
-u16 AT_IP_Chksum(u8 *arg0, u8 *arg1);
-s16 AT_IP_SetSrcFromDst(u8 *arg0, u8 *arg1);
-s32 AT_IP_IsReachable(u8 *arg0, u8 *arg1);
-s32 AT_IP_MatchMyIpaddr(u8 *arg0);
-s16 AT_IP_IsBroadcast(u8 *arg0);
-s16 AT_IP_IsAnyAddress(u8 *arg0);
-s32 AT_IP_AddrCmp(u8 *arg0, u8 *arg1);
-s32 AT_IP_GetMssFromDstSrc(u8 *arg0, u8 *arg1);
+/* An ICMPv6 message: the 8-byte header. */
+typedef struct Icmp6Hdr {
+    u8 mType;
+    u8 mCode;
+    u16 mSum;
+    s32 mVal;
+} Icmp6Hdr;
 
-s16 AT_ICMP6_Recv(u8 *arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4) {
-    u8 *d;
+/* A received ICMPv6 message (its IPv6 header is the list's first piece):
+ * answers an echo, passes errors on to UDP and the path MTU, and hands
+ * the neighbour discovery messages (hop limit 255 only) to ndp.c. */
+s16 AT_ICMP6_Recv(IoList *in, u8 *src, u8 *dst, u8 hlim, s16 ifn) {
     s16 r;
+    IoVec *from;
     u32 i;
     IoVec *v;
     IoList *out;
+    s32 mtu;
     BufCursor cur;
     u8 inner[0x28];
-    struct {
-        u8 mType;
-        u8 mCode;
-        u16 mSum;
-        s32 mVal;
-    } hdr;
+    Icmp6Hdr hdr;
     u8 udp[8];
 
-    if ((u16)AT_IP6_Chksum(arg1, arg2, 0x3A, arg0, 0) != 0) {
+    if (AT_IP6_Chksum(src, dst, 0x3A, in, 0) != 0) {
         return -1;
     }
-    v = &((IoList *)arg0)->mVecs[1];
+    v = &in->mVecs[1];
     AT_VP_SetVptrLocal(&cur, &hdr);
     AT_VP_Vmemcpy(&cur, &v->mCur, 8);
     switch (hdr.mType) {
     case 0x80:
-        out = (IoList *)AT_VP_AllocBuffs();
+        out = AT_VP_AllocBuffs();
         if (out == NULL) {
             return -0x101;
         }
-        d = (u8 *)out;
-        i = 0;
-        out->mCount = ((IoList *)arg0)->mCount - 1;
-        out->unk8 = ((IoList *)arg0)->unk8 - ((IoList *)arg0)->mVecs[0].mLen;
-        arg0 += ((IoList *)arg0)->mCount * 0xC;
-        for (; i < out->mCount; i++) {
-            *(s16 *)(d + 0xC) = *(s16 *)arg0;
-            AT_memcpy(d + 0x10, arg0 + 4, 8);
-            arg0 -= 0xC;
-            d += 0xC;
+        out->mCount = in->mCount - 1;
+        out->unk8 = in->unk8 - in->mVecs[0].mLen;
+        from = (IoVec *)((u8 *)in + in->mCount * sizeof(IoVec));
+        for (i = 0; i < out->mCount; i++) {
+            out->mVecs[i].mLen = from->mLen;
+            from--;
+            AT_memcpy(&out->mVecs[i].mCur, &from[1].mCur, 8);
         }
-        r = AT_ICMP6_SendInfo(0x81, 0, arg2, arg1, (u8 *)out, arg4);
+        r = AT_ICMP6_SendInfo(0x81, 0, dst, src, out, ifn);
         AT_VP_FreeBuffs(out);
         return r;
     case 1:
@@ -115,68 +82,69 @@ s16 AT_ICMP6_Recv(u8 *arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4) {
         }
         return 0;
     case 2:
-        if (hdr.mVal > 0 && hdr.mVal < 0x8000) {
+        mtu = hdr.mVal;
+        if (mtu > 0 && mtu < 0x8000) {
             AT_VP_IncVptr(&v->mCur, 8);
             AT_VP_SetVptrLocal(&cur, inner);
             AT_VP_Vmemcpy(&cur, &v->mCur, 0x28);
-            AT_IP6_SetPathMTU(inner + 0x18, (s16)hdr.mVal);
+            AT_IP6_SetPathMTU(inner + 0x18, mtu);
         }
         return 0;
     case 0x85:
-        if (arg3 != 0xFF) {
+        if (hlim != 0xFF) {
             return -1;
         }
         switch (hdr.mCode) {
         case 0:
-            r = AT_NDP_RecvRS(arg0, arg1, arg2, arg4);
+            r = AT_NDP_RecvRS(in, src, dst, ifn);
             if (r < 0) {
                 return r;
             }
         }
         return 0;
     case 0x86:
-        if (arg3 != 0xFF) {
+        if (hlim != 0xFF) {
             return -1;
         }
         switch (hdr.mCode) {
         case 0:
-            r = AT_NDP_RecvRA(arg0, arg1, arg2, arg4);
+            r = AT_NDP_RecvRA(in, src, dst, ifn);
             if (r < 0) {
                 return r;
             }
         }
         return 0;
     case 0x87:
-        if (arg3 != 0xFF) {
+        if (hlim != 0xFF) {
             return -1;
         }
         switch (hdr.mCode) {
         case 0:
-            r = AT_NDP_RecvNS(arg0, arg1, arg2, arg4);
+            r = AT_NDP_RecvNS(in, src, dst, ifn);
             if (r < 0) {
                 return r;
             }
         }
         return 0;
     case 0x88:
-        if (arg3 != 0xFF) {
+        if (hlim != 0xFF) {
             return -1;
         }
         switch (hdr.mCode) {
         case 0:
-            r = AT_NDP_RecvNA(arg0, arg1, arg2, arg4);
+            r = AT_NDP_RecvNA(in, src, dst, ifn);
             if (r < 0) {
                 return r;
             }
         }
         return 0;
     case 0x89:
-        if (arg3 != 0xFF) {
+        if (hlim != 0xFF) {
             return -1;
         }
         switch (hdr.mCode) {
         case 0:
-            r = AT_NDP_RecvRD(arg0, arg1, arg2, arg4);
+            r = AT_NDP_RecvRD(in, src, dst, ifn);
             if (r < 0) {
                 return r;
             }
@@ -194,7 +162,7 @@ s16 AT_ICMP6_Recv(u8 *arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4) {
 
 
 
-s16 AT_ICMP6_SendError(u8 *arg0, u8 *arg1, s16 arg2, s32 arg3) {
+s16 AT_ICMP6_SendError(u8 *arg0, u8 *arg1, s16 arg2, s16 arg3) {
     u8 *dst;
     IoList *list;
     s16 r;
@@ -221,7 +189,7 @@ s16 AT_ICMP6_SendError(u8 *arg0, u8 *arg1, s16 arg2, s32 arg3) {
         AT_memcpy(addr, arg1 + 0x18, 0x10);
     }
     dst = arg1 + 8;
-    list = (IoList *)AT_VP_AllocBuffs();
+    list = AT_VP_AllocBuffs();
     if (list == NULL) {
         return -1;
     }
@@ -251,8 +219,7 @@ s16 AT_ICMP6_SendError(u8 *arg0, u8 *arg1, s16 arg2, s32 arg3) {
 
 
 
-s16 AT_ICMP6_SendInfo(u8 arg0, s8 arg1, s32 arg2, s32 arg3, u8 *arg4, s32 arg5) {
-    IoList* list = (IoList*)arg4;
+s16 AT_ICMP6_SendInfo(u8 arg0, s8 arg1, u8 *arg2, u8 *arg3, IoList *list, s16 arg5) {
     s16 r;
     struct {
         u8 mA;
@@ -280,8 +247,8 @@ s16 AT_ICMP6_SendInfo(u8 arg0, s8 arg1, s32 arg2, s32 arg3, u8 *arg4, s32 arg5) 
     hdr.mA = arg0;
     hdr.mB = arg1;
     hdr.mSum = 0;
-    hdr.mSum = AT_IP6_Chksum(arg2, arg3, 0x3A, arg4, 1);
-    if (AT_IP6_Send(arg4, arg3, arg2, 0, 0x3A) != 0) {
+    hdr.mSum = AT_IP6_Chksum(arg2, arg3, 0x3A, list, 1);
+    if (AT_IP6_Send(list, arg3, arg2, 0, 0x3A) != 0) {
         return -1;
     }
     return 0;
