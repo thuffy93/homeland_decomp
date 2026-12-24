@@ -50,13 +50,8 @@ const char* ScriptName(void* context, u32 id);
 // A native builtin (ScriptBuiltins120990.cpp).
 struct ScriptBuiltinEntry {
     ScriptValue (*mFunc)(int argc, ScriptValue* argv);
-    void* unk4;
+    int mArgCount;
 };
-#if defined(MODULE_ALONE)
-#define gScriptBuiltins lbl_2_data_2D9D0 // link-all: the table's real name (OpCallBuiltin)
-#elif defined(MODULE_SERVER)
-#define gScriptBuiltins lbl_4_data_14EE8
-#endif
 extern ScriptBuiltinEntry gScriptBuiltins[];
 ScriptObject* GetScriptObject(void* id);
 ScriptObject* CheckScriptZero(ScriptValue* v);

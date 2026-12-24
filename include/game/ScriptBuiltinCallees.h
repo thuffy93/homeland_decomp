@@ -195,14 +195,6 @@ extern int lbl_4_data_A7C8;
 #endif
 #define SBD_2B938 lbl_4_data_A7C8
 #ifdef SBD_DECLARE
-extern int lbl_4_data_16A48;
-#endif
-#define SBD_2F530 lbl_4_data_16A48
-#ifdef SBD_DECLARE
-extern int lbl_4_data_16A58;
-#endif
-#define SBD_2F540 lbl_4_data_16A58
-#ifdef SBD_DECLARE
 extern int lbl_4_bss_2EC0;
 #endif
 #define SBD_498D0 lbl_4_bss_2EC0
@@ -412,14 +404,6 @@ int StopSpell__9SCreatureFUc(int, int);
 extern int lbl_4_bss_B9B10;
 #endif
 #define SBD_A95D0 lbl_4_bss_B9B10
-#ifdef SBD_DECLARE
-extern u16 lbl_4_bss_B9B62;
-#endif
-#define SBD_A9622 lbl_4_bss_B9B62
-#ifdef SBD_DECLARE
-extern struct MarkEntry lbl_4_bss_B9B64;
-#endif
-#define SBD_A9624 lbl_4_bss_B9B64
 int CountChain__9SCreatureFv(int);
 #define SBC_A9784 CountChain__9SCreatureFv
 u8 FindHandsPos__9SCreatureFP4Vec2P4Vec2P9SCreaturei(void*, f32*, f32*, void*, int);
@@ -3364,14 +3348,6 @@ extern int lbl_2_data_2B938;
 #endif
 #define SBD_2B938 lbl_2_data_2B938
 #ifdef SBD_DECLARE
-extern int lbl_2_data_2F530;
-#endif
-#define SBD_2F530 lbl_2_data_2F530
-#ifdef SBD_DECLARE
-extern int lbl_2_data_2F540;
-#endif
-#define SBD_2F540 lbl_2_data_2F540
-#ifdef SBD_DECLARE
 extern int lbl_2_bss_498D0;
 #endif
 #define SBD_498D0 lbl_2_bss_498D0
@@ -3581,14 +3557,6 @@ int StopSpell__9SCreatureFUc(int, int);
 extern int lbl_2_bss_A95D0;
 #endif
 #define SBD_A95D0 lbl_2_bss_A95D0
-#ifdef SBD_DECLARE
-extern u16 lbl_2_bss_A9622;
-#endif
-#define SBD_A9622 lbl_2_bss_A9622
-#ifdef SBD_DECLARE
-extern struct MarkEntry lbl_2_bss_A9624;
-#endif
-#define SBD_A9624 lbl_2_bss_A9624
 int CountChain__9SCreatureFv(int);
 #define SBC_A9784 CountChain__9SCreatureFv
 u8 FindHandsPos__9SCreatureFP4Vec2P4Vec2P9SCreaturei(void*, f32*, f32*, void*, int);

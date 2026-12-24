@@ -6,15 +6,13 @@
 // (a loader over a block in memory) is defined inline; the server keeps its
 // weak destructor and Tell here, alone's copies went to
 // AppearanceCCreature. Names are placeholders.
-// NONMATCHING: ZoneLoad (90%): the iterator is now one object in memory,
-// as in the original (an iterator returned by value from a Begin() made a
-// second copy; one built by a constructor or by plain field stores went to
-// registers; the postfix ++ copy is what keeps it in memory). Still open:
-// the original reloads mIndex in operator*'s range check (ours reuses the
-// loop test's load) and the registers differ. Tried: prefix ++ returning a
-// copy or a reference, the find as an iterator method on a temporary, the
-// iterator passed by value, operator* through ZoneQueue::At(int / const
-// int&), while/for forms, swapped compares.
+// NONMATCHING: ZoneLoad (89.8%). The iterator's shape is from mvit/homeland: a
+// long index passed to an int parameter, which is why the original reloads it.
+// Still open: the registers from the index on. Exact only with
+// `s8 id = (u8)sZones.IndexOf(zone)`, a cast that changes nothing (IndexOf
+// returns int: main's CellArray.cpp matches so), so it isn't used. Tried: u8, s8
+// and int for the index, the find's parameter and an inline around IndexOf, and a
+// Push method on the queue.
 #include "types.h"
 #include "game/common.h"
 #include "game/main/CellArray.h"
@@ -105,11 +103,13 @@ struct ZoneQueue {
 };
 
 struct ZoneQueueIter {
-    u8& operator*() {
-        if (mIndex >= mQueue->mCount) {
+    ZoneQueueIter(ZoneQueue* q) : mQueue(q), mIndex(0) {}
+    u8& operator*() { return Get(mIndex); }
+    u8& Get(int index) {
+        if (index >= mQueue->mCount) {
             HANG();
         }
-        u32 i = mQueue->mHead + mIndex;
+        u32 i = mQueue->mHead + index;
         if (i >= ZONE_QUEUE_MAX) {
             i -= ZONE_QUEUE_MAX;
         }
@@ -124,7 +124,7 @@ struct ZoneQueueIter {
     }
 
     ZoneQueue* mQueue;
-    int mIndex;
+    long mIndex; // (long, so passing it to Get converts it: the original reloads it there)
 };
 
 static ZoneQueue sQueue;
@@ -154,11 +154,9 @@ void ResetZoneLoader() {
 
 static inline int QueueFind(ZoneQueue* q, u8 id) {
     int pos = 0;
-    ZoneQueueIter it;
-    it.mQueue = q;
-    it.mIndex = 0;
-    for (; it.mIndex < it.mQueue->mCount; it++, pos++) {
-        if (*it == id) {
+    for (ZoneQueueIter it(q); it.mIndex < it.mQueue->mCount; it++, pos++) {
+        u8 value = *it;
+        if (value == id) {
             return pos;
         }
     }
