@@ -34,7 +34,8 @@
 //   entry, gModelInfo + mKind, a ternary, a result variable, a wrapper
 //   struct for the table, inlines taking the kind, the table or the entry,
 //   or a const Scale. A reference to the entry gives the right r3/r4 but
-//   puts the table address in r0.
+//   puts the table address in r0 (so does a non-const table). A pointer stepped by
+//   the kind (as in MotionStateCCPlasmaDash) and a kind getter change nothing.
 //   mvit/homeland gets both exact with a range check whose body is empty
 //   ("if (!(0 <= mKind && mKind < COUNT)) {}", perhaps an assert compiled
 //   out). That is do-nothing code, so it isn't used here.

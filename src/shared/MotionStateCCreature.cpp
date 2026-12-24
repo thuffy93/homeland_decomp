@@ -13,6 +13,10 @@
 //   base for the Ph ones, each argument read through a pass-through inline
 //   (moves the argument registers only). So these two "this" pointers are coloured before
 //   their arguments, where PhAddExpMoney's and PhRevealForce's are not.
+//   ParamChanged's arguments read through a by-value inline (99.81%) do put
+//   both results in r30, but then its four arguments come out in reverse
+//   (r26-r29). With that: const parameters, a second inline level, PhAddExpMoney
+//   read the same way, factories: no better.
 #ifdef MODULE_ALONE
 #include "alone/MotionStateCCreature.h"
 #endif

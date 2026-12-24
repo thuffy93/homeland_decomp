@@ -15,7 +15,10 @@
 // with if/else returns; the ternary forms under opt_propagation,
 // opt_common_subs or opt_dead_assignments off (constant-propagates mPos
 // instead); 14 single optimizer pragmas around the handler (none helps;
-// optimization_level 2, peephole and scheduling off are worse).
+// optimization_level 2, peephole and scheduling off are worse). Also not: a switch on
+// the bit (93.7), || or ?: as a statement, the 1 as an inline's value or const
+// reference parameter (90.5 at best). The same beq/b in exact functions is always
+// c ? x : 0 with x a variable already in the result's register.
 #include "game/MaxPlayers.h"
 #ifdef MODULE_ALONE
 #include "alone/CMyPlayer.h"
