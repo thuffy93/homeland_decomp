@@ -93,13 +93,13 @@ s16 copyrevbufftoflat(u32 dst, u8* list) {
     u32 p;
     s16* len;
 
-    p = (u32)dst;
+    p = dst;
     total = 0;
     i = *(s32*)(list + 4);
     len = (s16*)(list + i * 0xC);
 
     while (i > 0) {
-        AT_VP_SetVptrLocal(&c, (u32)p);
+        AT_VP_SetVptrLocal(&c, p);
         AT_VP_Vmemcpy(&c, (BufCursor*)(list + (i - 1) * 0xC + 0x10), *len);
         p += *len;
         total += *len;
