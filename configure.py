@@ -1648,7 +1648,7 @@ config.libs += [
             Object(Matching, "alone/SAbioBoxStable.cpp", source="shared/SAbioBoxStable.cpp"),
             Object(Matching, "alone/SAbioBoxUnstable.cpp", source="shared/SAbioBoxUnstable.cpp"),
             Object(NonMatching, "alone/SCreature.cpp", source="shared/SCreature.cpp"),
-            Object(NonMatching, "alone/SPlayer.cpp", source="shared/SPlayer.cpp"),
+            Object(Matching, "alone/SPlayer.cpp", source="shared/SPlayer.cpp"),
             Object(Matching, "alone/SPlayerNetIDArray.cpp", source="shared/SPlayerNetIDArray.cpp"),
             Object(Matching, "alone/unk_0BDC7C.cpp"),
             Object(Matching, "alone/unk_0BDD60.cpp"),

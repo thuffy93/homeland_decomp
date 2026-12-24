@@ -3,7 +3,7 @@
 // players holding its hands lend it), its bag, its followers (two rings of
 // four) and leader, and its turn wait; it announces itself with message
 // 0x17E. Placeholder names.
-// NONMATCHING: draft (in progress).
+// NONMATCHING: server only (V90, below); alone is Matching.
 // Early returns: V134 and Recv138/139/13A/13B test everything in one guard,
 // if (a || b) { return; }; its last test then skips an unconditional branch to
 // the epilogue (bgt .+8; b end), as in SMonster's V134 and FaceTarget.
@@ -19,11 +19,10 @@
 // p->mTeam4C with no local makes server exact and alone 99.98 (the team in r25, not
 // r22), and dropping, reordering or retyping SendPlayer's locals or the 0x1FD sender's
 // arguments does not move it.
-// To link (alone): .rodata has 90, 255 and 50 around the 36 after the last
-// functions' 14 and before the 15 (0x53D8C) that ours lacks (a stripped
-// function's); the vtables and type info come NearerSortObj's group first,
-// ours last; the survivor lbl_2_data_22FD8 is TPtrArray<SCreature, 48>::
-// SortObj's vtable.
+// Data and function order: the sort and filter classes' methods are inline in their
+// classes (each vtable is then followed by its base's), the small getters at the end are
+// inline (emitted with the vtable), and TState<SCreature> and ActionStateSCreature have
+// key functions here, so this file has no copy of their vtables and type info.
 // Header leads (CCreature.h, SCreature.h): IsTurnWaitDone
 // and NoFollowerTurn const with a const SCreatureRing4::At give the
 // original's early load (the drops this used to cause came from the int
@@ -65,6 +64,17 @@ static const u32 sPlayerRodata[116] = {
 };
 #include "game/HostRodata.h"
 static const u32 sZoneSizes[8] = {0x6000, 0x6000, 0xC000, 0x4000, 0x10000, 0x4000, 0x14000, 0xC000};
+// This file's view of the state classes, with key functions (see the top).
+#define ACTION_STATE_KEY_FUNCTION
+#include "game/TState.h"
+class SCreature;
+template <>
+class TState<SCreature> {
+public:
+    virtual void Update(SCreature* owner);
+    virtual void Enter(SCreature* owner);
+    virtual void Exit(SCreature* owner);
+};
 #include "game/SCreature.h"
 #include "game/StateS.h"
 #include "game/HostMsg.h"
@@ -1453,14 +1463,30 @@ struct TPtrArray {
 // The creatures nearer to the owner first.
 struct NearerSortObj : public TPtrArray<SCreature, CAMERA_SLOTS>::SortObj {
     NearerSortObj(SCreature* owner) : mOwner(owner) {}
-    virtual int Compare(SCreature* a, SCreature* b) const;
+    virtual int Compare(SCreature* a, SCreature* b) const {
+        f32 da = CreatureDistance(mOwner->Base(), a->Base());
+        f32 db = CreatureDistance(mOwner->Base(), b->Base());
+        if (da == db) {
+            return 0;
+        }
+        if (da < db) {
+            return -1;
+        }
+        return 1;
+    }
     SCreature* mOwner;
 };
 
 // The enemies the owner could bind from where they stand.
 struct EnemyBindableInPreBindDistanceFilterObj : public SZone::FilterObj {
     EnemyBindableInPreBindDistanceFilterObj(SCreature* owner) : mOwner(owner) {}
-    virtual u8 Test(SCreature* creature) const;
+    virtual u8 Test(SCreature* c) const {
+        u8 ok = 0;
+        if (SameSide(mOwner->Base(), c->Base()) && mOwner->V110(c) && ReachDistance(mOwner->Base(), c->Base()) < 3.0f) {
+            ok = 1;
+        }
+        return ok;
+    }
     SCreature* mOwner;
 };
 
@@ -2275,6 +2301,13 @@ u8 SPlayer::VE0(Vec2* to) {
     return SCreature::VE0(to);
 }
 
+// A function of the original's that nothing calls: compiled and dropped at link in both
+// modules, it leaves its constants here in .rodata (a placeholder; its shape is a guess
+// that reproduces them).
+f32 UnusedAngle(f32 x) {
+    return 90.0f * (x / 255.0f);
+}
+
 SCreature* SPlayer::GetHandsLeader() {
     return 0;
 }
@@ -2992,8 +3025,8 @@ u8 SPlayer::TellTrouble() {
     return 0;
 }
 
-#ifdef MODULE_SERVER
-// The monsters near it that are wandering walk toward it (unk_09E528).
+// The monsters near it that are wandering walk toward it (unk_09E528). Only the server
+// calls it; in alone it is dropped at link and leaves its 50.0f in .rodata.
 extern "C" void AttractWanderingMonsters(SPlayer* p) {
     KindIter it = KindIter(p->mZone, MONSTER_FROM, MONSTER_COUNT, 0x8020);
     while (it.mCur < it.mEnd) {
@@ -3007,7 +3040,6 @@ extern "C" void AttractWanderingMonsters(SPlayer* p) {
         it.Next();
     }
 }
-#endif
 
 // Which of the seven jump points' maps it has visited (0x262).
 #define gVisitedMaps sMarked // SZoneManager.cpp
@@ -4276,47 +4308,27 @@ SPlayer* WorldKeyB(void* creature) {
 }
 
 
-int NearerSortObj::Compare(SCreature* a, SCreature* b) const {
-    f32 da = CreatureDistance(mOwner->Base(), a->Base());
-    f32 db = CreatureDistance(mOwner->Base(), b->Base());
-    if (da == db) {
-        return 0;
-    }
-    if (da < db) {
-        return -1;
-    }
-    return 1;
-}
-
-u8 EnemyBindableInPreBindDistanceFilterObj::Test(SCreature* c) const {
-    u8 ok = 0;
-    if (SameSide(mOwner->Base(), c->Base()) && mOwner->V110(c) && ReachDistance(mOwner->Base(), c->Base()) < 3.0f) {
-        ok = 1;
-    }
-    return ok;
-}
-
-const SEquipSlots* SPlayer::GetEquipSlots() const {
+inline const SEquipSlots* SPlayer::GetEquipSlots() const {
     return (const SEquipSlots*)&m4CC;
 }
 
-SEquipSlots* SPlayer::GetEquipSlots() {
+inline SEquipSlots* SPlayer::GetEquipSlots() {
     return (SEquipSlots*)&m4CC;
 }
 
-const int* SPlayer::GetCharge() const {
+inline const int* SPlayer::GetCharge() const {
     return &m4E0;
 }
 
-CreatureWeapon* SPlayer::GetWeapon() {
+inline CreatureWeapon* SPlayer::GetWeapon() {
     return (CreatureWeapon*)m4D8;
 }
 
-bool SPlayer::V64(Creature* target_) {
+inline bool SPlayer::V64(Creature* target_) {
     SCreature* target = (SCreature*)target_;
     return fn_2_B5118(this, target);
 }
 
-u8 SPlayer::V80() {
+inline u8 SPlayer::V80() {
     return 1;
 }

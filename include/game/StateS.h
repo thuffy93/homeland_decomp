@@ -23,7 +23,11 @@ public:
     // The current state, which must have the given ID.
     static ActionStateSCreature* Expect(ActionStateSCreatureHandler* machine, int id);
 
+#ifdef ACTION_STATE_KEY_FUNCTION
+    virtual int GetId(); // (out of line: the including file gets no copy of the vtable)
+#else
     virtual int GetId() { return 0; } // slot 0x14
+#endif
     virtual bool V18() { return 0; }    // slot 0x18; inline (weak copy in SCreature)
 };
 

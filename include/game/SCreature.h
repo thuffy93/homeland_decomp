@@ -1558,6 +1558,10 @@ public:
     virtual int V30();
     virtual int V34();
     virtual int V38();
+    // (GetEquipSlots before GetCharge: MWCC emits inline virtuals in the order their names
+    // first appear here, a name's last overload first)
+    virtual struct SEquipSlots* GetEquipSlots();
+    virtual const struct SEquipSlots* GetEquipSlots() const;
     virtual int* GetCharge();
     virtual u8 V58(void* area, const Vec2* to);
     virtual void V90(int noWarp);
@@ -1597,8 +1601,6 @@ public:
     virtual void VA0();
     virtual u8 V144(void* thread, int priority);
     virtual void OnAsk(SCreature* asker);
-    virtual const struct SEquipSlots* GetEquipSlots() const;
-    virtual struct SEquipSlots* GetEquipSlots();
     virtual const int* GetCharge() const;
     virtual CreatureWeapon* GetWeapon();
     virtual bool V64(Creature* target);
