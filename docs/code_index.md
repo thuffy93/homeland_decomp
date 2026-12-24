@@ -5,7 +5,7 @@ sentence of its header comment. The overview by game system is
 [code_map.md](code_map.md). Thin wrapper files (a single `#include` of a shared
 source) are not listed; the shared source names the units that build it.
 
-Imported libraries, not listed: `MSL_C` (59), `Runtime.PPCEABI.H` (8), `TRK_MINNOW_DOLPHIN` (28), `dolphin` (90), `linkall` (3), `musyx` (25).
+Imported libraries, not listed: `MSL_C` (59), `Runtime.PPCEABI.H` (8), `TRK_MINNOW_DOLPHIN` (28), `dolphin` (90), `linkall` (2), `musyx` (25).
 
 ## src/shared (679 files)
 
@@ -693,7 +693,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `unk_09E530.cpp` | 230 | alone/unk_034830, client/unk_09E530 | The spot system (client unk_09E530, alone unk_034830; named by its pool's "SpotSystem"): the TCellArray<Spot> of the pulsing ground markers (unk_09ECDC), set up,... |
 | `unk_09ECDC.cpp` | 96 | alone/unk_034FDC, client/unk_09ECDC | A pulsing marker, Spot by its pool's RTTI (client and alone; AppearanceCCreature's mMarker): from a cell pool, with a random phase; it grows to its height, then... |
 
-## src/game (184 files)
+## src/game (185 files)
 
 main.dol's game code: the engine the RELs run on.
 
@@ -703,15 +703,15 @@ main.dol's game code: the engine the RELs run on.
 | `CellArray.cpp` | 157 | CellArray, a fixed pool of equal-sized cells with one "used" byte per cell. |
 | `ChargeSheet.cpp` | 216 | ChargeSheet, the base of the text sheets: splitting a message into lines of up to 50 bytes (keeping Shift-JIS characters whole) and appending them to the ring of... |
 | `DiscLoad.cpp` | 118 | DiscLoad (the class name from its RTTI), one queued file read of the disc system (disc_system.cpp), allocated from its own pool. |
-| `Font.cpp` | 779 | Font.cpp, text drawn with the boot ROM's Shift-JIS font (after the demo library's DEMOPuts: LoadSheet and DrawFontChar are near-copies). |
+| `Font.cpp` | 800 | Font.cpp, text drawn with the boot ROM's Shift-JIS font (after the demo library's DEMOPuts: LoadSheet and DrawFontChar are near-copies). |
 | `Frame.cpp` | 301 | Frame, the base of the UI windows (its set-up, destructor, heap and placement), and the window drawing helpers: text in a window, the window background (nine pieces... |
 | `FrameAttachmentCaption.cpp` | 13 | FrameAttachmentCaption, a text frame that shows while the menu it is attached to is active. |
 | `FrameManager.cpp` | 216 | FrameManager (the name its cell pool is given), the heap the frames are allocated from (TCellArray<Frame>, named by its RTTI) and the list of live frames, which it... |
 | `FrameNotice.cpp` | 30 | FrameNotice, a window with one line of text that closes itself after a while. |
-| `FrameSystemMessage.cpp` | 474 | FrameSystemMessage, the message window at the bottom of the screen. |
+| `FrameSystemMessage.cpp` | 476 | FrameSystemMessage, the message window at the bottom of the screen. |
 | `FrameText.cpp` | 148 | FrameText, a window showing a block of text, either of a fixed size or sized to fit its text. |
 | `FrameTextArray.cpp` | 44 | FrameTextArray, a window listing lines of text, sized to fit them. |
-| `KtieEditor.cpp` | 2429 | The phone-keypad text entry (KtieEditor) of main.dol: the editor state (static), the input of text a reel at a time, its drawing, and the quick-chat words. |
+| `KtieEditor.cpp` | 2268 | The phone-keypad text entry (KtieEditor) of main.dol: the editor state (static), the input of text a reel at a time, its drawing, and the quick-chat words. |
 | `KtieEditorAlphabetL.cpp` | 53 | KtieEditorAlphabetL, the Latin letter mode of the keypad editor: a 4x4 grid of keys, each a string of two-byte cells (SJIS characters, or ASCII followed by a zero),... |
 | `KtieEditorHiragana.cpp` | 42 | KtieEditorHiragana, the hiragana mode of the keypad editor. |
 | `KtieEditorKatakana.cpp` | 42 | KtieEditorKatakana, the katakana mode of the keypad editor. |
@@ -726,12 +726,12 @@ main.dol's game code: the engine the RELs run on.
 | `MemoryCardStateSave.cpp` | 100 | MemoryCardStateSave, writing the save data buffer back to an existing save file (both copies of the slot areas, then the system area if it changed). |
 | `Menu.cpp` | 110 | Menu, the base of the menus: registration with the menu manager and the player's menu stack, and the per-frame pad handling that drives its frame. |
 | `MenuFix.cpp` | 9 | MenuFix, a fixed list of items, each with a handler (TMenuStrategyFix<void, MenuFix>). |
-| `MenuFrame.cpp` | 210 | MenuFrame, the window of a menu: its opening animation, item text setup, caption and auto-close timeout. |
+| `MenuFrame.cpp` | 206 | MenuFrame, the window of a menu: its opening animation, item text setup, caption and auto-close timeout. |
 | `MenuFrameDiscrete.cpp` | 110 | MenuFrameDiscrete, a row/column frame whose cursor skips the empty cells of its shortcut grid and which slides between two positions. |
 | `MenuFrameRing.cpp` | 608 | MenuFrameRing, the window of a ring menu (MenuRing, MenuRing.cpp): up to eight items around a ring, one per direction pair of the stick, with the selection grown and... |
 | `MenuFrameRowCol.cpp` | 319 | MenuFrameRowCol, a menu window whose items sit in a grid of rows and columns, with a pad-driven cursor. |
-| `MenuFrameScroll.cpp` | 235 | MenuFrameScroll, a row/column frame that shows mRows of its mLines rows and scrolls (smoothly) to follow the cursor, with a scroll bar. |
-| `MenuFrameWorldCreate.cpp` | 327 | MenuFrameWorldCreate, the shortcut frame of the server's world creation menu. |
+| `MenuFrameScroll.cpp` | 237 | MenuFrameScroll, a row/column frame that shows mRows of its mLines rows and scrolls (smoothly) to follow the cursor, with a scroll bar. |
+| `MenuFrameWorldCreate.cpp` | 326 | MenuFrameWorldCreate, the shortcut frame of the server's world creation menu. |
 | `MenuGray.cpp` | 10 | MenuGray, a fixed list menu whose disabled items are drawn grey and refuse confirm (TMenuStrategyGray). |
 | `MenuManager.cpp` | 119 | MenuManager (the name its cell pool is given), the heap the menus are allocated from (TCellArray<Menu>, named by its RTTI) and the list of live menus, which it... |
 | `MenuRing.cpp` | 18 | MenuRing, a menu whose items sit on a ring (its frame is a MenuFrameRing). |
@@ -811,15 +811,15 @@ main.dol's game code: the engine the RELs run on.
 | `TFHSubstNodeConstraintOrient.cpp` | 34 | TFHSubstNodeConstraintOrient, the instance of an orient constraint: it gives the constrained matrix the target's rotation (both stripped of translation and scale). |
 | `TFHSubstNodeConstraintPoint.cpp` | 34 | TFHSubstNodeConstraintPoint, the instance of a point constraint: it moves the constrained matrix to the target's position. |
 | `TFHSubstNodeConstraintScale.cpp` | 47 | TFHSubstNodeConstraintScale, the instance of a scale constraint: it scales the constrained matrix by the lengths of the target matrix's axes. |
-| `TFHSubstNodeMaterial.cpp` | 296 | the non-virtual part of TFHSubstNodeMaterial, the base of the material substances: the constructor, the draw pass, and the GX setup shared by the standard and... |
+| `TFHSubstNodeMaterial.cpp` | 300 | the non-virtual part of TFHSubstNodeMaterial, the base of the material substances: the constructor, the draw pass, and the GX setup shared by the standard and... |
 | `TFHSubstNodeMaterialEx.cpp` | 353 | TFHSubstNodeMaterialEx, the substance of an extended material: lighting channels, textures and TEV stages set up directly from the node's GX records, with animatable... |
 | `TFHSubstNodeMaterialStandard.cpp` | 519 | TFHSubstNodeMaterialStandard, the substance of a standard material: texture slots blended in TEV stages over the lit material color, then an environment map and a... |
 | `TFHSubstNodeObjectCamera.cpp` | 125 | TFHSubstNodeObjectCamera, the substance of a camera node: builds the renderer's projection and view matrices. |
 | `TFHSubstNodeObjectLightAmbient.cpp` | 23 | TFHSubstNodeObjectLightAmbient, the substance of an ambient light. |
 | `TFHSubstNodeObjectLightPoint.cpp` | 83 | TFHSubstNodeObjectLightPoint, the substance of a point (or spot) light. |
-| `TFHSubstNodeObjectPolygon.cpp` | 333 | TFHSubstNodeObjectPolygon, the substance of a polygon mesh: binds its materials and joints, morphs its vertex arrays, builds the skinning matrices and draws its... |
+| `TFHSubstNodeObjectPolygon.cpp` | 332 | TFHSubstNodeObjectPolygon, the substance of a polygon mesh: binds its materials and joints, morphs its vertex arrays, builds the skinning matrices and draws its... |
 | `TFHSubstNodeTexture.cpp` | 45 | TFHSubstNodeTexture, the substance of a texture node: the GX texture (and palette) objects of the selected image. |
-| `TFHSubstNodeTransform.cpp` | 414 | TFHSubstNodeTransform, the substance of a transform node: binds its children, constraints and object, and builds its matrix from the animated pose, the constraints... |
+| `TFHSubstNodeTransform.cpp` | 415 | TFHSubstNodeTransform, the substance of a transform node: binds its children, constraints and object, and builds its matrix from the animated pose, the constraints... |
 | `TFHSubstNodeTransformJoint.cpp` | 46 | TFHSubstNodeTransformJoint, a transform substance with a joint orientation and a skinning matrix. |
 | `TFHSubstPrimitive.cpp` | 57 | TFHSubstPrimitive, the instance of one primitive (display list) of a polygon mesh. |
 | `angle.cpp` | 122 | Angle helpers (radians). main.dol 0x800082B4-0x80008738. |
@@ -832,19 +832,19 @@ main.dol's game code: the engine the RELs run on.
 | `comp_decompress.cpp` | 126 | decompression of "COMP" files (an LZSS variant with an 8 KiB window; see tools/comp.py). |
 | `disc_system.cpp` | 556 | the disc system. Reads are queued as DiscLoad requests in a ring of 255 (sQueue) and run one after another from the DVD callback; the files are numbered: below 0x3C0F... |
 | `disc_system_data.inc` | 212 | Texture data must be 32-byte aligned for GX and DMA. |
-| `draw_2d.cpp` | 612 | 2D drawing on the GX FIFO. Sets up an orthographic screen projection (origin at the screen's centre, looked at from z = -100 with y down), switches between the vertex... |
+| `draw_2d.cpp` | 616 | 2D drawing on the GX FIFO. Sets up an orthographic screen projection (origin at the screen's centre, looked at from z = -100 with y down), switches between the vertex... |
 | `dvd.cpp` | 59 | thin wrappers over the SDK's DVD library (reads go at priority 2). |
 | `fades.cpp` | 436 | full-screen overlays (fades). Four layers, each drawn in one of three passes (its group), show a plain color, a fade to or from black or white, a fade between two... |
 | `heaps.cpp` | 309 | the game heaps. Six OS heaps carved from the arena (5 shares heap 4's handle; its blocks are tracked and capped at 3 MiB), operator new/delete, and placement allocation. |
 | `interrupt_lock.cpp` | 23 | a nesting interrupt lock. The first Lock disables interrupts and the matching last Unlock restores them. |
 | `ktie_editor_digits.cpp` | 60 | the digit and symbol mode of the keypad editor (a KtieEditorReelWord). |
-| `loading_screen.cpp` | 252 | the loading screen: a progress text and three lamps that light up as the load advances. |
+| `loading_screen.cpp` | 246 | the loading screen: a progress text and three lamps that light up as the load advances. |
 | `main.cpp` | 18 | the program entry. Sets up the heap (heaps.cpp) and the system (system_init.cpp), initializes the game (mode_loop.cpp) and runs frames until the frame function... |
 | `memory_card.cpp` | 194 | the memory card front end. Each request constructs its MemoryCardState in the one state buffer and records which operation is running (lbl_804D7984);... |
 | `memory_card_driver.cpp` | 685 | the memory card driver. One operation at a time (mount, create, write, read, format, error report) runs as a state machine in lbl_804D79BC; each step function runs it... |
 | `menu_stack.cpp` | 215 | the players' menu stacks (MenuStack, a MenuList of the open menus, bottom first): the top menu has the focus. |
 | `menu_switch.cpp` | 107 | MenuSwitch, a menu of items that switch between values with left/right. |
-| `message_log.cpp` | 308 | the message log: up to 15 lines of text on screen that fade in one after another (or type out a character at a time) and fade out together. |
+| `message_log.cpp` | 316 | the message log: up to 15 lines of text on screen that fade in one after another (or type out a character at a time) and fade out together. |
 | `mode_loop.cpp` | 223 | game initialization and the mode loop. Each mode is a REL module (0x3C0F + n) loaded from disc, linked, run through its prolog and epilog, and unlinked; fn_8000586C... |
 | `model_group.cpp` | 326 | an animated model group: one TFH animation (the TFHNodeAnimation of its data) and the models it animates, loaded from the ids the animation leaves unbound. |
 | `ms_pending_request.cpp` | 40 | a pending master-server request (id plus a 16-bit value; src/shared/MsConnect.inc calls it Pending2007), with set, clear, write and read. |
@@ -858,7 +858,7 @@ main.dol's game code: the engine the RELs run on.
 | `random_id.cpp` | 50 | a random 31-bit id with a counter, saved as two words (used by system_save.cpp). |
 | `save_buffer.cpp` | 54 | helpers over the save data buffer at 0x8031CF80 (defined here): the four slot areas, clearing it, and the player name stored in it. |
 | `settings_block.cpp` | 43 | the 0x80-byte settings block of unk_800081BC with two more bytes, and its serialization. |
-| `sound.cpp` | 1148 | the sound system on MusyX: the sound groups (pushed and popped as a stack, their sample data streamed from the disc through a 256 KiB window), the two background... |
+| `sound.cpp` | 1136 | the sound system on MusyX: the sound groups (pushed and popped as a stack, their sample data streamed from the disc through a 256 KiB window), the two background... |
 | `sound_3d.cpp` | 73 | playing a sound effect at a position in the world, quieter with distance from the camera's target and panned by its horizontal offset. |
 | `stat_log.cpp` | 173 | StatLog (the REL's MsConnect name), a saved record of three bytes and a list of up to 35 (id, value) entries kept in a ring buffer; Write pads the list with empty... |
 | `stream_cache.cpp` | 369 | streamed file reads with an ARAM cache. Up to eight files (the first 128 KB of each) can be preloaded into ARAM slots, one at a time, through two 32 KB staging... |
@@ -871,6 +871,7 @@ main.dol's game code: the engine the RELs run on.
 | `unk_80005C5C.cpp` | 11 | Two constant getters called once from the game init (mode_loop.cpp), which stores the first result in .sbss. |
 | `unk_800081BC.cpp` | 27 | Two helpers for a 0x80-byte settings block (settings_block.cpp embeds one at offset 0 and serializes all 0x80 bytes). |
 | `unk_800210A4.cpp` | 38 | the network settings (ports, buffer sizes, timeouts, screen positions), constants that the game modules read. |
+| `unk_800215D0.cpp` | 179 | the pointers to the game's notice texts, which the main.dol units and the game modules read. |
 | `unk_8002169C.cpp` | 2 | only the per-TU header statics remain (any code was dead-stripped at link), so the unit is just its __sinit. |
 | `unk_80021768.cpp` | 2 | only the per-TU header statics remain (any code was dead-stripped at link), so the unit is just its __sinit. |
 | `unk_80021834.cpp` | 2 | only the per-TU header statics remain (any code was dead-stripped at link), so the unit is just its __sinit. |
@@ -878,7 +879,7 @@ main.dol's game code: the engine the RELs run on.
 | `unk_80024EB4.cpp` | 5 | only the per-TU header statics remain (any code was dead-stripped at link), so the unit is just its __sinit. |
 | `unk_80028354.cpp` | 14 | Seven empty functions, presumably hooks whose bodies were compiled out of the release build. |
 | `unk_80032B5C.cpp` | 2 | only the per-TU header statics remain (any code was dead-stripped at link), so the unit is just its __sinit. |
-| `unk_80036870.cpp` | 2285 | m2c draft (build/scratch/tfhconv.py) The renderer: modules, instances, animation groups, node queues, lights, fog and the screen fade. |
+| `unk_80036870.cpp` | 2307 | m2c draft (build/scratch/tfhconv.py) The renderer: modules, instances, animation groups, node queues, lights, fog and the screen fade. |
 | `vec2.cpp` | 146 | 2D vector helpers (Vec2 on the ground plane): distance, facing angle, moving along an angle, normalizing, segment intersection and point-to-segment distance. |
 | `vec_helpers.cpp` | 67 | small vector helpers on the ground plane (x, z) and in 3D. |
 | `video.cpp` | 186 | video setup and the double-buffered frame swap: the render mode, GX FIFO and two external frame buffers, and the pre-retrace callback that shows a finished frame... |
