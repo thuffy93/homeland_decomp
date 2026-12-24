@@ -577,6 +577,7 @@ public:
     u8 Create(int capacity);
     u8 Push(T value);
     T Pop();
+    bool IsEmpty() { return mTop == -1; }
 
     /* 0x4 */ int mCapacity;
     /* 0x8 */ T* mData;
@@ -590,13 +591,8 @@ mtStack<T>::mtStack() {
     mTop = -1;
 }
 
-// (MTSTACK_DTOR_INLINE: inline in units that see the definition before
-// using it, like the server's mpsPlayerServerSystem.cpp; empty by default)
-#ifndef MTSTACK_DTOR_INLINE
-#define MTSTACK_DTOR_INLINE
-#endif
 template <class T>
-MTSTACK_DTOR_INLINE mtStack<T>::~mtStack() {
+mtStack<T>::~mtStack() {
     if (mData) {
         mtHeapFree(mData);
         mData = 0;

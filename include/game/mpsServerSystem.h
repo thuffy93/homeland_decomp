@@ -7,7 +7,6 @@
 // mpsPlayerServerSystem).
 
 #include "types.h"
-#define MTSTACK_DTOR_INLINE inline
 // (declared before mtStack: MWCC emits class template members at the end of
 // the TU in reverse order of the templates' first declarations)
 template <class T> class mtQueue;
@@ -303,7 +302,7 @@ u8 mpsUniMessageFactory<T>::Make(u16 count, u32 capacity) {
 
 template <class T>
 mpsUniMessageFactory<T>::~mpsUniMessageFactory() {
-    while (mPool.mTop != -1) {
+    while (!mPool.IsEmpty()) {
         delete mPool.Pop();
     }
 }
@@ -311,7 +310,7 @@ mpsUniMessageFactory<T>::~mpsUniMessageFactory() {
 template <class T>
 mpsMessage* mpsUniMessageFactory<T>::Create(int flags) {
     mpsMessage* msg = 0;
-    if (mPool.mTop != -1) {
+    if (!mPool.IsEmpty()) {
         msg = mPool.Pop();
     }
     return msg;
