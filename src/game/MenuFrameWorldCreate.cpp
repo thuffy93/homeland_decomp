@@ -239,8 +239,7 @@ void MenuFrameWorldCreate::DrawWindow() {
             Setup2DTexturedTinted();
             static const TextColor arrow = {0xFF, 0xFF, 0xFF, 0xC8};
             fn_8002FAA4(1, 3, arrow);
-            int ay = y + mArrowFrame;
-            EmitTexQuadS16(lbl_800F47C8, x - 12, ay - 12, x + 12, ay + 12, 0);
+            EmitTexQuadS16(lbl_800F47C8, x - 12, y - 12 + mArrowFrame, x + 12, y + 12 + mArrowFrame, 0);
             EndPrims2D();
         }
     }

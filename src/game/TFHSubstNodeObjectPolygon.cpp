@@ -196,11 +196,10 @@ void TFHSubstNodeObjectPolygon::Draw(int pass) {
     u8 desc = 0xFF;
     for (u32 i = 0; i < mNode->mPrimCount; i++) {
         if (mPrims[i]->IsInPass(pass, this)) {
-            u8 index = mPrims[i]->mPrim->mVtxDescIndex;
-            if (desc != index) {
-                desc = index;
+            if (desc != mPrims[i]->mPrim->mVtxDescIndex) {
+                desc = mPrims[i]->mPrim->mVtxDescIndex;
                 GXClearVtxDesc();
-                GXSetVtxDescv(mNode->mVtxDescs[index].mList);
+                GXSetVtxDescv(mNode->mVtxDescs[desc].mList);
             }
             mPrims[i]->Draw(this);
         }

@@ -206,14 +206,14 @@ void TFHSubstNodeTransform::Vfunc14(TFHModelSubstance* model) {
     for (u32 i = 0; i < mNode->mRefCountA; i++) {
         TFHReference& ref = mNode->mRefsA[i];
         if (ref.IsSet() && ref.mId == 0xFFFFFFFF) {
-            mChildren[i] = (TFHSubstNodeTransform*)model->GetNode(ref.mIndex);
+            mChildren[i] = (TFHSubstNodeTransform*)model->GetNode(mNode->mRefsA[i].mIndex);
             mChildren[i]->mParent = this;
         }
     }
     for (u32 i = 0; i < mNode->mRefCountB; i++) {
         TFHReference& ref = mNode->mRefsB[i];
         if (ref.IsSet() && ref.mId == 0xFFFFFFFF) {
-            mConstraints[i] = (TFHSubstNodeConstraint*)model->GetNode(ref.mIndex);
+            mConstraints[i] = (TFHSubstNodeConstraint*)model->GetNode(mNode->mRefsB[i].mIndex);
         }
     }
     TFHReference& ref = mNode->mObject;
@@ -250,8 +250,9 @@ void TFHSubstNodeTransform::Vfunc18(TFHSubstLink* link) {
 
 void TFHSubstNodeTransform::Vfunc1C(TFHModelSubstance* model, u32 id) {
     if (mChildren != 0) {
-        TFHReference* ref = mNode->mRefsA;
-        for (u32 i = 0; i < mNode->mRefCountA; i++, ref++) {
+        u32 i;
+        TFHReference* ref;
+        for (i = 0, ref = mNode->mRefsA; i < mNode->mRefCountA; i++, ref++) {
             TFHSubstNode* target = ref->Resolve(model, id);
             if (target != 0) {
                 mChildren[i] = (TFHSubstNodeTransform*)target;

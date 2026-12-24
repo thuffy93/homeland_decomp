@@ -253,6 +253,7 @@ static inline u32 TexCoordOf(const TFHMatExB* stage) {
     return coord;
 }
 
+enum GXTexGenSrc { GX_TG_COLOR0 = 19, GX_TG_COLOR1 = 20 };
 void TFHSubstNodeMaterialEx::SetupTev(TFHTevState* state) {
     u8 lights = mOwner->mLightMask;
     GXSetNumChans(GetNode()->mCountA);
@@ -329,11 +330,7 @@ void TFHSubstNodeMaterialEx::SetupTev(TFHTevState* state) {
                 break;
             case 5:
             case 6:
-                u32 color = 20;
-                if (src->mTexGen == 5) {
-                    color = 19;
-                }
-                GXSetTexCoordGen2(i, 10, color, 60, 0, 125);
+                GXSetTexCoordGen2(i, 10, src->mTexGen == 5 ? GX_TG_COLOR0 : GX_TG_COLOR1, 60, 0, 125);
                 break;
             }
         }

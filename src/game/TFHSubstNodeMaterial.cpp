@@ -5,6 +5,13 @@
 // texture coordinate generation and TEV stage helpers).
 #include "game/main/TFHSubstNode.h"
 
+// The texture matrices (GXEnum.h).
+enum GXTexMtx {
+    GX_TEXMTX0 = 30,
+    GX_TEXMTX9 = 57,
+    GX_IDENTITY = 60,
+};
+
 extern "C" {
 void PSMTXTrans(Mtx m, f32 x, f32 y, f32 z);
 void PSMTXScale(Mtx m, f32 x, f32 y, f32 z);
@@ -115,11 +122,6 @@ void TFHSubstNodeMaterial::Apply() {
     }
 }
 
-static inline void TFHLoadTexGenMtx(MtxPtr m, u32 texgen, u32 src, u32 mtx) {
-    GXLoadTexMtxImm(m, mtx, 1);
-    GXSetTexCoordGen2(texgen, 1, src, mtx, 0, 125);
-}
-
 void TFHSubstNodeMaterial::SetUVTexGen(u32 texgen, u32 texcoord, const TFHUVXform* xf) {
     Mtx t;
     Mtx m;
@@ -145,9 +147,11 @@ void TFHSubstNodeMaterial::SetUVTexGen(u32 texgen, u32 texcoord, const TFHUVXfor
         set = true;
     }
     if (set) {
-        TFHLoadTexGenMtx(m, texgen, 4 + texcoord, 30 + texgen * 3);
+        GXTexMtx mtx = (GXTexMtx)(GX_TEXMTX0 + texgen * 3);
+        GXLoadTexMtxImm(m, mtx, 1);
+        GXSetTexCoordGen2(texgen, 1, 4 + texcoord, mtx, 0, 125);
     } else {
-        GXSetTexCoordGen2(texgen, 1, 4 + texcoord, 57, 0, 125);
+        GXSetTexCoordGen2(texgen, 1, 4 + texcoord, GX_TEXMTX9, 0, 125);
     }
 }
 

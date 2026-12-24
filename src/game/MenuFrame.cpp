@@ -1,13 +1,10 @@
 // main.dol 0x8000DAF0-0x8000E38C: MenuFrame, the window of a menu: its
 // opening animation, item text setup, caption and auto-close timeout.
-// NONMATCHING: DrawWindow (99.6%): in the arrow's coordinates the original
-// computes x + 12 before x - 12 and keeps y + mArrowFrame in r4.
-// mwcc_debug: ay (a named local, or a low CSE temp without one) is coloured
-// after the four argument temps, so it gets r7. Batch 60 tried (also for
-// MenuFrameWorldCreate.cpp's copy): 48 int/s16 x0/y0/x1/y1 declaration orders, ay
-// through an inline or template getter, no ay at all, s16 ay, x0/x1 named
-// before ay (copy-propagated away), and a 15-minute permuter run on an exact
-// minimal harness (best 50, no zero).
+// NONMATCHING: only __sinit (96.2%): the original loads sFocusedColor one slot
+// later, after VEC2_ZERO's address. Tried without effect (2026-12-23): the
+// colour as a u32, a Color, a GXColor, an array, a struct member or through an
+// inline, the copy moved around the other constants, a literal initializer,
+// and every optimizer pragma.
 #include "game/main/Menu.h"
 
 extern "C" {
@@ -106,8 +103,7 @@ void MenuFrame::DrawWindow() {
             Setup2DTexturedTinted();
             static const TextColor arrow = {0xFF, 0xFF, 0xFF, 0xC8};
             fn_8002FAA4(1, 3, arrow);
-            int ay = y + mArrowFrame;
-            EmitTexQuadS16(lbl_800F47C8, x - 12, ay - 12, x + 12, ay + 12, 0);
+            EmitTexQuadS16(lbl_800F47C8, x - 12, y - 12 + mArrowFrame, x + 12, y + 12 + mArrowFrame, 0);
             EndPrims2D();
         }
     }
