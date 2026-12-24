@@ -1338,10 +1338,8 @@ extern "C" const Mtx lbl_800F4DE0 = {
     {0.0f, -1.0f, 0.0f, 1.0f},
     {0.0f, 0.0f, 1.0f, 0.0f},
 };
-// NONMATCHING (99.8%): one difference. The test of gTFHProjection is a
-// `beq; b` pair in the original, what a switch gives (`case GX_ORTHOGRAPHIC:` /
-// `default:` makes the function exact; not kept, as nothing else says it was one).
-// `!= 1` first and the side tests as an inline returning early score lower.
+// The test of gTFHProjection compiles to a `beq; b` pair in the original, which a
+// switch gives and an if doesn't.
 void fn_80037E6C() {
     TFHRenderMode* rm = &lbl_801ACACC; // taken before the camera check
     if (gTFHCamera == 0) {
@@ -1403,9 +1401,11 @@ void fn_80037E6C() {
                 fp.z = -((TFHSubstNodeObjectCamera*)gTFHCamera)->mNode->mFar;
                 PSMTXMultVec(m + 3, &fp, &fp);
                 if (TFHPlaneDist(axis, c, fp) > -r) {
-                    if (gTFHProjection == 1) {
+                    switch (gTFHProjection) {
+                    case GX_ORTHOGRAPHIC:
                         culled = 0;
-                    } else {
+                        break;
+                    default:
                         PSMTXMultVec(m + 3, &c, &cv);
                         PSMTXMultVecSR(t, &lbl_80486990, &pn);
                         if (PSVECMag(&pn) != 0.0f) {
@@ -1428,6 +1428,7 @@ void fn_80037E6C() {
                                 }
                             }
                         }
+                        break;
                     }
                 }
             }
