@@ -30,9 +30,9 @@ Later the same day, a fresh worktree at ae9fb8e8 also linked all five files. che
 **All five files link:** main.dol, start, client, alone, server.
 
 - **main.dol:**
-  - KtieEditor's data is defined (f2063be2).
+  - KtieEditor defines all its own data. The bit table before it (`lbl_800E2808`), which SAccountPlayer reads, is in `src/linkall/main_extra.c`.
   - The TFH renderer's zero-initialized objects are defined at the end of `src/game/unk_80036870.cpp`. Its initialized data is in `src/linkall/unk_80036870_data.c`, which also defines `M2C_STRUCT_COPY`, an m2c leftover used in `src/avetcp/ppp_*.c` that still needs replacing with the real struct copy.
-  - `src/linkall/main_extra.c` defines `lbl_804D91A8`: REL sources name this MenuFrame constant, which main.dol's source only pools.
+  - `src/linkall/main_extra.c` also defines `lbl_804D91A8`: REL sources name this MenuFrame constant, which main.dol's source only pools.
 - **RELs:** linked with generated and hand-written link-all files (below).
 - **Linker warnings:** "FORCEACTIVE symbol … is not a global symbol" for static functions and static initializers are harmless.
 

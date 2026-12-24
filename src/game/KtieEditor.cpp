@@ -2,9 +2,8 @@
 // (static), the input of text a reel at a time, its drawing, and the
 // quick-chat words. See include/game/main/KtieEditor.h. The editor object
 // lives in a 4-byte static slot (operator new). Placeholder names.
-// NONMATCHING: every function and byte matches. The unit can be flipped once
-// splits.txt starts its .rodata at 0x800E2888: the bit table before that belongs
-// to another unit (the code's .rodata base is lbl_800E2888).
+// The bit table before the unit's .rodata (lbl_800E2808) isn't part of it: the
+// code's .rodata base is lbl_800E2888.
 // MWCC merges a chain like
 // c == 0x8149 || c == 0x8148 into a range check when c is a u16 read
 // straight from memory; the original doesn't: its checks take a u32 and are

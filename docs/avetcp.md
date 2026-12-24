@@ -825,6 +825,17 @@ say what was tried. What worked:
   whole functions.
 - **Separate `sum += w[k];` statements** keep the original load order; one expression is reordered.
 
+### PPP (same pass)
+
+- **One `.bss` base across a file boundary means an artificial split.** `pppoe_2.c` was part of
+  `pppoe.c`; merging it back made `pppoe_proc` and `pppoe_open` exact.
+- **Generic `u8 *arg0` parameters with a typed local inside** match the option setters. `void *`
+  does not (PP_dolcp_open drops to 99.01%).
+- **The PULLCHAR macro is a `? :` expression** and shares one function-level `x`.
+- **Search loops that keep a result:** `found = &tab[i]`, with the loop indexing the table.
+- **Send lengths go through a `u16` local:** `n = s->mLen; send(p, n);`.
+- **Split long sums into two statements** when the original adds in two steps.
+
 ## Original names and file layout (PR #1)
 
 NewGBAXL's PR #1 gave AVE-TCP, NETCFG and MDM their original symbol names and split AVE-TCP into

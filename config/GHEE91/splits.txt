@@ -536,7 +536,7 @@ game/text_format.cpp:
 game/KtieEditor.cpp:
 	.text       start:0x8001BC04 end:0x800203F4
 	.ctors      start:0x800E255C end:0x800E2560
-	.rodata     start:0x800E2808 end:0x800E29E8
+	.rodata     start:0x800E2888 end:0x800E29E8
 	.data       start:0x800F7688 end:0x800F8348
 	.bss        start:0x80304B40 end:0x80309FD0
 	.sdata      start:0x804D5788 end:0x804D58C8
