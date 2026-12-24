@@ -1,15 +1,11 @@
-/* AVE-TCP: tcpwin_3 (m2c draft; see docs/avetcp.md).
- * NONMATCHING: m2c draft. */
+/* AVE-TCP: tcpwin_3 (see docs/avetcp.md).
+ * NONMATCHING: AT_TCP_PutRecvWindow and AT_TCP_GetSendWindow. */
 #include "avetcp/avetcp.h"
 
-/* still largely m2c output: fields are reached by offset */
-#define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
-#define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
-
 s32 AT_VP_SetVptrLocal();
-s32 AT_API_SendfNotify();
-s32 AT_API_RecvNotify();
-s32 AT_API_SendNotify();
+s32 AT_API_SendfNotify(s16 n, s32 cb, s16 result, void *rec);
+s32 AT_API_RecvNotify(s16 n, s32 cb, s16 result);
+s32 AT_API_SendNotify(s16 n, s32 cb, s16 result);
 
 s32 AT_TCP_PutRecvWindow(IoList *list, u16 off, Tcb *t);
 void AT_TCP_RecvWindowMerge(Tcb *t);
@@ -38,65 +34,72 @@ static inline void TcpUserClosing(Tcb *t, s16 id) {
 
 /* Takes in a segment's data (list, from byte off of its second piece on):
  * straight into the user's waiting buffer while there is one, the rest
- * into the receive ring. */
+ * into the receive ring.
+ * NONMATCHING: two spots. The original tests mBusy again after the last closing
+ * callback, as a loop does; a `while` whose body ends in `break` gives that code
+ * (99.9%), but nothing explains such a loop, so it is not used. And
+ * `n = room left` differs: the original loads mUserGot
+ * to r3 and mUserLen to r4 and subtracts straight into n (r30); `n -=` loads
+ * mUserLen into r30 first. `n = t->mUserLen - t->mUserGot` (as a statement, in
+ * the condition, through a room local or an inline) lets the compiler merge len
+ * with n or adds a copy, and moves the saved registers. */
 s32 AT_TCP_PutRecvWindow(IoList *list, u16 off, Tcb *t) {
     BufCursor dst;
     BufCursor src;
-    s16 id = TCB_INDEX(t);
-    u32 skip;
-    s16 i;
     u32 n;
+    s16 id = TCB_INDEX(t);
+    s16 i;
+    u32 skip;
     u32 len;
-    u32 room;
 
     if (!((t->mFlags2 >> 6) & 1)) {
-        n = list->mCount;
         skip = 0;
-        for (i = 1; i < n; i++) {
+        for (i = 1; i < (u32)list->mCount; i++) {
             if ((u16)list->mVecs[i].mLen > off) {
                 skip = off;
                 break;
             }
             off -= list->mVecs[i].mLen;
         }
-        if (i == n) {
+        if (i == (u32)list->mCount) {
             return 0;
         }
         if (t->mBusy != 0) {
             AT_memcpy(&dst, &t->mUserPos, 8);
-            while (i < list->mCount) {
+            while (i < (u32)list->mCount) {
                 AT_memcpy(&src, &list->mVecs[i].mCur, 8);
                 if (skip != 0) {
                     AT_VP_IncVptr(&src, skip);
                 }
-                len = list->mVecs[i].mLen - skip;
-                if ((room = t->mUserLen - t->mUserGot) >= len) {
-                    room = len;
-                    AT_VP_Vmemcpy(&dst, &src, room);
-                    t->mUserGot += room;
-                    t->mRecvRead += room;
+                n = t->mUserLen;
+                n -= t->mUserGot;
+                if (n >= (len = list->mVecs[i].mLen - skip)) {
+                    n = len;
+                    AT_VP_Vmemcpy(&dst, &src, n);
+                    t->mUserGot += n;
+                    t->mRecvRead += n;
                     if (t->mRecvRead >= t->mRecvSize) {
                         t->mRecvRead -= t->mRecvSize;
                     }
-                    t->mRecvWrite += room;
+                    t->mRecvWrite += n;
                     if (t->mRecvWrite >= t->mRecvSize) {
                         t->mRecvWrite -= t->mRecvSize;
                     }
-                    AT_VP_IncVptr(&dst, room);
+                    AT_VP_IncVptr(&dst, n);
                     skip = 0;
                     i++;
                 } else {
-                    AT_VP_Vmemcpy(&dst, &src, room);
-                    t->mUserGot += room;
-                    t->mRecvRead += room;
+                    AT_VP_Vmemcpy(&dst, &src, n);
+                    t->mUserGot += n;
+                    t->mRecvRead += n;
                     if (t->mRecvRead >= t->mRecvSize) {
                         t->mRecvRead -= t->mRecvSize;
                     }
-                    t->mRecvWrite += room;
+                    t->mRecvWrite += n;
                     if (t->mRecvWrite >= t->mRecvSize) {
                         t->mRecvWrite -= t->mRecvSize;
                     }
-                    skip += room;
+                    skip += n;
                 }
                 if (t->mUserLen == t->mUserGot) {
                     t->mBusy = 0;
@@ -105,7 +108,7 @@ s32 AT_TCP_PutRecvWindow(IoList *list, u16 off, Tcb *t) {
                         goto ring;
                     }
                     AT_memcpy(&dst, &t->mUserPos, 8);
-                    if (i >= list->mCount) {
+                    if (i >= (u32)list->mCount) {
                         TcpUserClosing(t, id);
                         goto done;
                     }
@@ -120,29 +123,27 @@ s32 AT_TCP_PutRecvWindow(IoList *list, u16 off, Tcb *t) {
         ring:
             AT_memcpy(&dst, &t->mRecvBuf, 8);
             AT_VP_IncVptr(&dst, t->mRecvWrite);
-            for (; i < list->mCount; i++) {
+            for (; i < (u32)list->mCount; i++) {
                 AT_memcpy(&src, &list->mVecs[i].mCur, 8);
                 if (skip != 0) {
                     AT_VP_IncVptr(&src, skip);
                 }
-                len = list->mVecs[i].mLen - skip;
-                room = t->mRecvSize - t->mRecvCount;
-                if (len > room) {
-                    len = room;
+                n = list->mVecs[i].mLen - skip;
+                if (n > t->mRecvSize - t->mRecvCount) {
+                    n = t->mRecvSize - t->mRecvCount;
                 }
-                t->mRecvCount += len;
-                if (t->mRecvWrite + len >= t->mRecvSize) {
+                t->mRecvCount += n;
+                if (t->mRecvWrite + n >= t->mRecvSize) {
                     AT_VP_Vmemcpy(&dst, &src, t->mRecvSize - t->mRecvWrite);
                     AT_memcpy(&dst, &t->mRecvBuf, 8);
                     AT_VP_IncVptr(&src, t->mRecvSize - t->mRecvWrite);
-                    room = t->mRecvSize - t->mRecvWrite;
+                    n -= t->mRecvSize - t->mRecvWrite;
                     t->mRecvWrite = 0;
-                    len -= room;
                 }
-                if (len != 0) {
-                    AT_VP_Vmemcpy(&dst, &src, len);
-                    t->mRecvWrite += len;
-                    AT_VP_IncVptr(&dst, len);
+                if (n != 0) {
+                    AT_VP_Vmemcpy(&dst, &src, n);
+                    t->mRecvWrite += n;
+                    AT_VP_IncVptr(&dst, n);
                 }
                 skip = 0;
             }
@@ -230,20 +231,19 @@ static inline void TcpOooRemove(Tcb *t, s16 k) {
 s32 AT_TCP_PutRecvWindowDisorder(IoList *list, u16 off, Tcb *t, TcpSeqHdr *seg) {
     BufCursor dst;
     BufCursor src;
-    u32 skip;
-    s32 total;
-    s32 gap;
-    u32 size;
-    u32 n;
+    s32 unused0[3]; /* sizes the original frame */
     u32 i;
+    u32 skip;
+    u32 len;
+    s16 k;
     u32 pos;
+    s32 start;
+    s32 total;
+    s32 end;
+    s32 gap;
     u32 room;
     s16 last;
-    s32 start;
-    s32 end;
     s32 d;
-    s16 k;
-    TcbRange *r;
 
     if (!((t->mFlags2 >> 6) & 1)) {
         skip = 0;
@@ -252,24 +252,22 @@ s32 AT_TCP_PutRecvWindowDisorder(IoList *list, u16 off, Tcb *t, TcpSeqHdr *seg) 
         if (gap <= 0) {
             return 0;
         }
-        size = t->mRecvSize;
-        if (gap + (list->unk8 - off) > size - t->mRecvCount) {
+        if (gap + (list->unk8 - off) > t->mRecvSize - t->mRecvCount) {
             return 0;
         }
-        n = list->mCount;
-        for (i = 0; i < n; i++) {
+        for (i = 0; i < list->mCount; i++) {
             if ((u16)list->mVecs[i].mLen > off) {
                 skip = off;
                 break;
             }
             off -= list->mVecs[i].mLen;
         }
-        if (i == n) {
+        if (i == list->mCount) {
             return 0;
         }
         pos = t->mRecvWrite + gap;
-        if (pos > size) {
-            pos -= size;
+        if (pos > t->mRecvSize) {
+            pos -= t->mRecvSize;
         }
         AT_memcpy(&dst, &t->mRecvBuf, 8);
         AT_VP_IncVptr(&dst, pos);
@@ -278,21 +276,19 @@ s32 AT_TCP_PutRecvWindowDisorder(IoList *list, u16 off, Tcb *t, TcpSeqHdr *seg) 
             if (skip != 0) {
                 AT_VP_IncVptr(&src, skip);
             }
-            skip = list->mVecs[i].mLen - skip;
-            room = t->mRecvSize - t->mRecvCount;
-            if (skip > room) {
-                skip = room;
+            if ((len = list->mVecs[i].mLen - skip) > (room = t->mRecvSize - t->mRecvCount)) {
+                len = room;
             }
-            total += skip;
-            if (pos + skip >= t->mRecvSize) {
+            total += len;
+            if (pos + len >= t->mRecvSize) {
                 AT_VP_Vmemcpy(&dst, &src, t->mRecvSize - pos);
                 AT_memcpy(&dst, &t->mRecvBuf, 8);
                 AT_VP_IncVptr(&src, t->mRecvSize - pos);
-                skip -= t->mRecvSize - pos;
+                len -= t->mRecvSize - pos;
             }
-            if (skip != 0) {
-                AT_VP_Vmemcpy(&dst, &src, skip);
-                AT_VP_IncVptr(&dst, (s16)skip);
+            if (len != 0) {
+                AT_VP_Vmemcpy(&dst, &src, len);
+                AT_VP_IncVptr(&dst, (s16)len);
             }
             skip = 0;
         }
@@ -310,16 +306,14 @@ s32 AT_TCP_PutRecvWindowDisorder(IoList *list, u16 off, Tcb *t, TcpSeqHdr *seg) 
             }
             for (k = 1; k <= last; k++) {
                 if ((s32)(start - t->mOoo[k].mStart) <= 0) {
-                    r = t->mOoo;
-                    r += k - 1;
-                    if ((s32)(start - r->mEnd) <= 0) {
-                        d = end - r->mEnd;
+                    if ((s32)(start - t->mOoo[k - 1].mEnd) <= 0) {
+                        d = end - t->mOoo[k - 1].mEnd;
                         if (d < 0) {
                             goto done;
                         }
-                        k--;
                         t->mOooBytes += d;
-                        r->mEnd = end;
+                        t->mOoo[k - 1].mEnd = end;
+                        k--;
                     } else {
                         AT_TCP_InsertDisorder((u8 *)t, k, start, end);
                     }
@@ -327,26 +321,21 @@ s32 AT_TCP_PutRecvWindowDisorder(IoList *list, u16 off, Tcb *t, TcpSeqHdr *seg) 
                 }
             }
             if (k == t->mOooCount + 1) {
-                r = t->mOoo;
-                r += k - 1;
-                if ((s32)(start - r->mEnd) <= 0) {
-                    d = end - r->mEnd;
+                if ((s32)(start - t->mOoo[k - 1].mEnd) <= 0) {
+                    d = end - t->mOoo[k - 1].mEnd;
                     if (d < 0) {
                         goto done;
                     }
-                    k--;
                     t->mOooBytes += d;
-                    r->mEnd = end;
+                    t->mOoo[k - 1].mEnd = end;
+                    k--;
                 } else {
                     AT_TCP_InsertDisorder((u8 *)t, k, start, end);
                 }
             }
         merge:
             t->mOooLast = k;
-            while (k + 1 <= t->mOooCount) {
-                if ((s32)(t->mOoo[k].mEnd - t->mOoo[k + 1].mStart) < 0) {
-                    break;
-                }
+            while (k + 1 <= t->mOooCount && (s32)(t->mOoo[k].mEnd - t->mOoo[k + 1].mStart) >= 0) {
                 if ((s32)(t->mOoo[k].mEnd - t->mOoo[k + 1].mEnd) >= 0) {
                     TcpOooRemove(t, k + 1);
                 } else {
@@ -478,18 +467,20 @@ typedef struct TcpSendRec {
 s32 AT_TCP_FreeSendWindow(u32 n, Tcb *t) {
     TcpSendRec rec;
     BufCursor ring;
+    BufCursor unused0; /* sizes the original frame */
     BufCursor src;
     BufCursor dst;
-    s16 id;
+    s32 unused1; /* sizes the original frame */
+    s16 id = TCB_INDEX(t);
     u32 left;
     s32 k;
-    u32 room;
-    s16 len;
-    u32 cnt;
-    IoVec *v;
     s16 i;
+    s16 j;
+    IoVec *v;
+    IoVec *w;
+    u32 room;
+    u32 len;
 
-    id = TCB_INDEX(t);
     if ((u32)((t->mFlags2 >> 7) & 1) == 1) {
         ring.mKind = 1;
         left = n;
@@ -533,26 +524,24 @@ s32 AT_TCP_FreeSendWindow(u32 n, Tcb *t) {
         return 0;
     }
     if (n != 0) {
-        cnt = t->mSendCount;
-        if (n <= cnt) {
-            t->mSendCount = cnt - n;
+        if (n <= t->mSendCount) {
+            t->mSendCount -= n;
             t->mSendRead += n;
             if (t->mSendRead >= t->mSendSize) {
                 t->mSendRead -= t->mSendSize;
             }
         } else {
+            n -= t->mSendCount;
             t->mSendCount = 0;
-            n -= cnt;
-            v = t->mSegs;
             t->mSendRead = t->mSendWrite;
             t->mSegBytes -= n;
-            for (i = 0; (u32)i < t->mSegCount && n != 0; i++, v++) {
-                len = v->mLen;
-                if (n >= (u32)len) {
+            v = t->mSegs;
+            for (i = 0; i < t->mSegCount && n != 0; v++, i++) {
+                if (n >= v->mLen) {
+                    n -= v->mLen;
                     v->mLen = 0;
-                    n -= len;
                 } else {
-                    v->mLen = len - n;
+                    v->mLen -= n;
                     AT_VP_IncVptr(&v->mCur, n);
                     n = 0;
                 }
@@ -562,25 +551,24 @@ s32 AT_TCP_FreeSendWindow(u32 n, Tcb *t) {
     if (t->mSegBytes != 0 && t->mSegBytes <= t->mSendSize - t->mSendCount) {
         AT_memcpy(&dst, &t->mSendBuf, 8);
         AT_VP_IncVptr(&dst, t->mSendWrite);
-        v = t->mSegs;
-        for (i = 0; (u32)i < t->mSegCount; v++, i++) {
-            if (v->mLen > 0) {
-                t->mSendCount += v->mLen;
-                room = t->mSendSize - t->mSendWrite;
-                if ((u32)v->mLen > room) {
-                    AT_VP_Vmemcpy(&dst, &v->mCur, room);
-                    AT_VP_IncVptr(&v->mCur, room);
-                    v->mLen -= room;
+        w = t->mSegs;
+        for (j = 0; j < t->mSegCount; w++, j++) {
+            if (w->mLen > 0) {
+                t->mSendCount += w->mLen;
+                if (w->mLen > (room = t->mSendSize - t->mSendWrite)) {
+                    AT_VP_Vmemcpy(&dst, &w->mCur, room);
+                    AT_VP_IncVptr(&w->mCur, room);
+                    w->mLen -= room;
                     t->mSegBytes -= room;
                     t->mSendWrite = 0;
                     AT_memcpy(&dst, &t->mSendBuf, 8);
                 }
-                len = v->mLen;
-                AT_VP_Vmemcpy(&dst, &v->mCur, len);
+                len = w->mLen;
+                AT_VP_Vmemcpy(&dst, &w->mCur, len);
                 t->mSendWrite += len;
                 AT_VP_IncVptr(&dst, len);
                 t->mSegBytes -= len;
-                v->mLen = 0;
+                w->mLen = 0;
             }
         }
         if (t->mSegBytes != 0) {
@@ -607,32 +595,39 @@ typedef struct SendRec {
 
 /* Gathers len bytes of t's send data from off on into out's pieces: from
  * the record ring (record mode), or from the byte ring and then the user
- * segments queued after it. */
+ * segments queued after it.
+ * NONMATCHING: the structure is right up to three spots. The original shifts
+ * out's pieces with two separate indices (i and i - 1 each get a walking
+ * pointer; `j = k - first, m = j - 1` gives that shape but costs registers
+ * here), stores mVecs[1].mLen without extending it first, and sets k = 1 after
+ * the memcpy (here 1 is shared with mCount). k, seg and the loop index
+ * then get other registers; declaration orders and shared locals searched. */
 s32 AT_TCP_GetSendWindow(u32 off, u32 len, IoList* out, Tcb* t) {
-    s32 idx;
     SendRec rec;
     BufCursor c30;
     BufCursor c28;
     BufCursor c20;
-    u32 left;
-    u32 pos;
-    s32 start;
-    s32 n;
-    s32 i;
-    s32 j;
-    IoVec* dst;
-    IoVec* src;
-    s16 tmp;
-    s32 seg;
     BufCursor c18;
-    s32 k;
-    u32 uoff;
-    u32 cnt;
-    IoVec* v;
+    s16 tmp;
+    s32 idx;
+    u16 uoff;
+    u32 left;
+    s32 seg;
+    s32 n;
     s32 first;
-    IoVec* p;
-    u32 got;
+    s32 room;
+    IoVec *p;
+    s32 n2;
+    s32 i;
+    s32 k;
+    IoVec *v;
+    s32 start;
+    u32 pos;
     s16 l;
+    IoVec *q;
+    s32 j;
+    u32 pos2;
+    s32 got;
 
     if ((u32)((t->mFlags2 >> 7) & 1) == 1) {
         c30.mKind = 1;
@@ -714,16 +709,15 @@ s32 AT_TCP_GetSendWindow(u32 off, u32 len, IoList* out, Tcb* t) {
         return -1;
     }
 
-    cnt = t->mSendCount;
     uoff = (u16)off;
     seg = -1;
     pos = uoff + t->mSendRead;
     k = 0;
-    if (off >= cnt + t->mSegBytes) {
+    if (off >= t->mSendCount + t->mSegBytes) {
         return -1;
     }
-    if (off < cnt) {
-        if (len + off <= cnt) {
+    if (off < t->mSendCount) {
+        if (len + off <= t->mSendCount) {
             if (t->mSendRead + off < t->mSendSize) {
                 if (len + (t->mSendRead + off) <= t->mSendSize) {
                     out->mCount = 1;
@@ -735,9 +729,9 @@ s32 AT_TCP_GetSendWindow(u32 off, u32 len, IoList* out, Tcb* t) {
                     AT_memcpy(&out->mVecs[0].mCur, &t->mSendBuf, 8);
                     AT_memcpy(&out->mVecs[1].mCur, &t->mSendBuf, 8);
                     AT_VP_IncVptr(&out->mVecs[1].mCur, pos);
-                    got = t->mSendSize - pos;
-                    out->mVecs[1].mLen = got;
-                    out->mVecs[0].mLen = len - got;
+                    room = t->mSendSize - pos;
+                    out->mVecs[1].mLen = room;
+                    out->mVecs[0].mLen = len - room;
                 }
             } else {
                 out->mCount = 1;
@@ -748,9 +742,9 @@ s32 AT_TCP_GetSendWindow(u32 off, u32 len, IoList* out, Tcb* t) {
             out->unk8 = len;
             return 0;
         }
-        len -= cnt - uoff;
+        len -= t->mSendCount - uoff;
     } else {
-        off -= cnt;
+        off -= t->mSendCount;
         p = t->mSegs;
         for (k = 0; k < t->mSegCount; p++, k++) {
             if (off < p->mLen) {
@@ -771,19 +765,14 @@ s32 AT_TCP_GetSendWindow(u32 off, u32 len, IoList* out, Tcb* t) {
                 out->mVecs[0].mLen = got;
                 k++;
                 while (k < t->mSegCount) {
-                    i = k - first;
-                    src = out->mVecs;
-                    src += i - 1;
-                    dst = &out->mVecs[i];
-                    for (; i > 0; i--) {
-                        AT_memcpy(&dst->mCur, &src->mCur, 8);
-                        dst->mLen = src->mLen;
-                        src--;
-                        dst--;
+                    for (j = k - first; j > 0; j--) {
+                        AT_memcpy(&out->mVecs[j].mCur, &out->mVecs[j - 1].mCur, 8);
+                        out->mVecs[j].mLen = out->mVecs[j - 1].mLen;
                     }
                     len -= got;
                     out->mCount++;
-                    AT_memcpy(&out->mVecs[0].mCur, &(++p)->mCur, 8);
+                    p++;
+                    AT_memcpy(&out->mVecs[0].mCur, &p->mCur, 8);
                     if ((s32)len <= p->mLen) {
                         out->mVecs[0].mLen = len;
                         out->unk8 += len;
@@ -797,62 +786,54 @@ s32 AT_TCP_GetSendWindow(u32 off, u32 len, IoList* out, Tcb* t) {
                 out->unk8 = 0;
                 out->mVecs[0].mLen = 0;
                 out->mVecs[1].mLen = 0;
-                return 0;
+                break;
             }
             off -= p->mLen;
         }
         return 0;
     }
 
-    p = &t->mSegs[i = 0];
-    for (; i < t->mSegCount; p++, i++) {
-        if (len <= p->mLen) {
+    q = &t->mSegs[n2 = 0];
+    for (; n2 < t->mSegCount; q++, n2++) {
+        if (len <= q->mLen) {
             out->mCount = 1;
-            AT_memcpy(&out->mVecs[0].mCur, &p->mCur, 8);
+            AT_memcpy(&out->mVecs[0].mCur, &q->mCur, 8);
             out->unk8 = len;
             out->mVecs[0].mLen = len;
             k = 1;
             break;
         }
-        len -= p->mLen;
+        len -= q->mLen;
     }
-    v = out->mVecs;
-    v += k;
-    p--;
-    i--;
-    while (i > -1) {
+    for (q--, n2--; n2 > -1; q--, n2--) {
         out->mCount++;
-        AT_memcpy(&v->mCur, &p->mCur, 8);
+        AT_memcpy(&out->mVecs[k].mCur, &q->mCur, 8);
+        out->unk8 += (out->mVecs[k].mLen = q->mLen);
         k++;
-        v->mLen = p->mLen;
-        out->unk8 += p->mLen;
-        p--;
-        i--;
-        v++;
     }
     v = &out->mVecs[k];
     if (seg < 0) {
-        pos = uoff;
-        pos += t->mSendRead;
-        if (pos < t->mSendSize) {
+        pos2 = uoff;
+        pos2 += t->mSendRead;
+        if (pos2 < t->mSendSize) {
             if (t->mSendRead + t->mSendCount <= t->mSendSize) {
                 out->mCount++;
                 AT_memcpy(&v->mCur, &t->mSendBuf, 8);
-                AT_VP_IncVptr(&v->mCur, pos);
+                AT_VP_IncVptr(&v->mCur, pos2);
                 v->mLen = t->mSendCount - uoff;
             } else {
                 out->mCount += 2;
                 AT_memcpy(&v->mCur, &t->mSendBuf, 8);
                 AT_memcpy(&v[1].mCur, &t->mSendBuf, 8);
-                AT_VP_IncVptr(&v[1].mCur, pos);
-                l = t->mSendSize - pos;
+                AT_VP_IncVptr(&v[1].mCur, pos2);
+                l = t->mSendSize - pos2;
                 v[1].mLen = l;
                 v->mLen = (t->mSendCount - uoff) - l;
             }
         } else {
             out->mCount++;
             AT_memcpy(&v->mCur, &t->mSendBuf, 8);
-            AT_VP_IncVptr(&v->mCur, pos - t->mSendSize);
+            AT_VP_IncVptr(&v->mCur, pos2 - t->mSendSize);
             v->mLen = t->mSendCount - uoff;
         }
         out->unk8 += t->mSendCount - uoff;
@@ -860,9 +841,7 @@ s32 AT_TCP_GetSendWindow(u32 off, u32 len, IoList* out, Tcb* t) {
         out->mCount++;
         AT_memcpy(&v->mCur, &t->mSegs[seg].mCur, 4);
         AT_VP_IncVptr(&v->mCur, uoff);
-        l = t->mSegFirstLen - uoff;
-        v->mLen = l;
-        out->unk8 += l;
+        out->unk8 += (v->mLen = t->mSegFirstLen - uoff);
     }
     return 0;
 }
