@@ -119,7 +119,11 @@ void WaitArrival();
 void PlacePartyIfLoaded();
 void FinishLoad();
 u8 ReadSave(mpsStream* s);
+#ifdef MODULE_SERVER
+void PlaceLoadedPlayers();
+#else
 void OpenSaveZone();
+#endif
 u8 ReadAccountPlayer(SaveEntry* e, mpsStream* s);
 u8 ReadFellow(SaveEntry* e, mpsStream* s);
 void ReadParty(mpsStream* s);
@@ -178,7 +182,11 @@ void LoadDone(int err, mpsStream* s) {
     if (err == 0) {
         AddLoadingProgress(1);
         if (ReadSave(s)) {
+#ifdef MODULE_SERVER
+            PlaceLoadedPlayers();
+#else
             OpenSaveZone();
+#endif
             return;
         }
         err = -0x7F;
@@ -257,10 +265,9 @@ void PlaceParty() {
 }
 
 #ifdef MODULE_SERVER
-// The server opens no zone here: this places each loaded player at its own spot and
-// waits, as PlaceParty does for a party. It shares nothing with alone's OpenSaveZone
-// but the placeholder name, and comes after PlaceParty in the original.
-void OpenSaveZone() {
+// The server opens no zone: it places each loaded player at its own spot and waits, as
+// PlaceParty does for a party.
+void PlaceLoadedPlayers() {
     SaveEntry* e;
     for (int i = 0; i < sCount; i++) {
         e = &sEntries[i];
