@@ -1,7 +1,6 @@
 // The play mode's set-up and tear-down (client and alone): the system,
 // sound and network parts, the creatures, items, models and task managers
 // started in order and stopped again. Placeholder names.
-// NONMATCHING: draft.
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/unk_05CA5C.h"

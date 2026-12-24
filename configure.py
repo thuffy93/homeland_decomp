@@ -2193,7 +2193,7 @@ config.libs += [
             Object(Matching, "client/unk_05C7B0.cpp", source="shared/unk_05C7B0.cpp"),
             Object(Matching, "client/unk_05C894.cpp", source="shared/unk_05C894.cpp"),
             Object(Matching, "client/unk_05C978.cpp", source="shared/unk_05C978.cpp"),
-            Object(NonMatching, "client/unk_05CA5C.cpp", source="shared/unk_05CA5C.cpp"),
+            Object(Matching, "client/unk_05CA5C.cpp", source="shared/unk_05CA5C.cpp"),
             Object(Matching, "client/CModeGameInit.cpp"),
             Object(Matching, "client/CModeGameMoveZone.cpp", source="shared/CModeGameMoveZone.cpp"),
             Object(Matching, "client/CModeGame.cpp", source="shared/CModeGame.cpp"),
