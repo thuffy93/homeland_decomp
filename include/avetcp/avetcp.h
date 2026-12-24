@@ -256,8 +256,7 @@ typedef struct PppoeConfig {
 #define PPPOE_AC_NAME(s) ((s)->mConfig.mAcName)
 #define PPPOE_SERVICE(s) ((s)->mConfig.mService)
 
-/* A PPPoE session (0xE18 bytes): pppoe_2.c (sessions) and pppoe.c
- * (discovery). */
+/* A PPPoE session (0xE18 bytes), see pppoe.c. */
 typedef struct PppoeSession {
     /* 0x000 */ s16 mState;   /* -1 free, 0 PADI, 1 PADO wait, 2 PADR, 3 PADS wait,
                                  4 open, 5 closing, 6 closed by the peer */

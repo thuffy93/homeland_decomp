@@ -2250,11 +2250,8 @@ avetcp/ethif.c:
 	.sdata2     start:0x804D9F48 end:0x804D9F50
 
 avetcp/pppoe.c:
-	.text       start:0x800A2FE0 end:0x800A3F0C
+	.text       start:0x800A2FE0 end:0x800A474C
 	.bss        start:0x804A82F0 end:0x804A9118
-
-avetcp/pppoe_2.c:
-	.text       start:0x800A3F0C end:0x800A474C
 
 avetcp/ppp_dial.c:
 	.text       start:0x800A474C end:0x800A58C0

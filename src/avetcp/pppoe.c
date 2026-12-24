@@ -4,10 +4,11 @@
  * IP, delivered to the IP layer, kind 2 is PPPoE discovery, queued for the
  * discovery code) and destination (our MAC, broadcast or a joined multicast
  * address); the link state is polled by a 100 ms timer task. Then the PPPoE
- * discovery stage: PADI/PADO/PADR/PADS/PADT and their tags. */
+ * discovery stage: PADI/PADO/PADR/PADS/PADT and their tags; and the
+ * sessions (one): finding one by a discovery tag or its ID, the session
+ * header for outgoing PPP frames (ethertype 0x8864), opening and closing. */
 #include "avetcp/avetcp.h"
 #include "ethif.h"
-#include "pppoe.h"
 
 void OSInitMessageQueue(OSMessageQueue* mq, void* msgArray, s32 msgCount);
 int OSSendMessage(OSMessageQueue* mq, void* msg, s32 flags);
@@ -69,8 +70,8 @@ void eth_receiver1(u8* frame, s32 len);
         break;                                                          \
     }
 
-u8 PoeNiInfo[0xc]; /* unused; see the end of the file */
 PppoeSession PoeSession[1];
+u8 PoeNiInfo[0xc]; /* the adapter's MAC (pppoendi_initEthernet) */
 
 /* Builds the Ethernet and PPPoE headers of a frame; the frame's length
  * (at least 60 bytes). */
@@ -106,7 +107,7 @@ s16 createHeader(u8* frame, u8* dst, u8* src, u16 ethertype, u8 code, u16 sessio
 s16 createPADR(PppoeSession* s);
 s16 createPADI(PppoeSession* s);
 s16 pppoendi_ethSend(void* frame, u16 len); /* ethif.c */
-void pppoendi_dispEthernet(int a); /* ethif.c; given 0, as in pppoe_2 */
+void pppoendi_dispEthernet(int a); /* ethif.c; given 0 */
 
 /* The tag writers: each puts one tag at *p, advances *p past it and returns
  * the tag's size (0 when the session has none, < 0 on an error). */
@@ -726,7 +727,345 @@ out:
 }
 
 
-/* Nothing refers to PoeNiInfo, but the original's linked .bss keeps it: the
- * linker strips it without force_active. The compiler reads the pragma's
- * state for .bss objects at the end of the file, so it is set here. */
-#pragma force_active on
+#define PPPOE_MAX 1
+
+void AT_PPP_DIAL_UnAssign(void* task);
+void AT_PPP_DIAL_Assign(void* task);
+
+#define sSessions PoeSession
+
+/* The session whose cookie tag (0x0103) is in the given discovery tags. */
+PppoeSession* searchSessionByHostUniqTag(u8* tagsIn, u16 len) {
+    u16 type;
+    u16 size;
+    PppoeSession* s;
+    PppoeSession* found;
+    u8* tags = tagsIn;
+    s16 i;
+    u8* cookie;
+
+    found = 0;
+    while (len != 0) {
+        AT_memcpy(&type, tags, 2);
+        if (type == 0) {
+            break;
+        }
+        AT_memcpy(&size, tags + 2, 2);
+        switch (type) {
+        case 0x103:
+            if (size != 8) {
+                found = 0;
+                goto out;
+            }
+            s = sSessions;
+            cookie = tags + 4;
+            i = 0;
+            found = 0;
+            for (; i < PPPOE_MAX; s++, i++) {
+                found = s;
+                if (AT_memcmp(cookie, found->mCookie, 8) == 0) {
+                    break;
+                }
+            }
+            if (i >= PPPOE_MAX) {
+                found = 0;
+                goto out;
+            }
+            break;
+        }
+        tags += size + 4;
+        len -= size + 4;
+    }
+out:
+    return found;
+}
+
+
+
+/* The session with the PPPoE header's session ID. */
+PppoeSession* searchSessionBySessionId(u8* frame, u16 len) {
+    u16 id;
+    PppoeSession* found;
+    s16 i;
+
+    if (len < 0x14) {
+        return 0;
+    }
+    AT_memcpy(&id, frame + 0x10, 2);
+    if (id == 0) {
+        return 0;
+    }
+    i = 0;
+    found = 0;
+    for (; i < PPPOE_MAX; i++) {
+        found = &sSessions[i];
+        if (id == found->mId) {
+            break;
+        }
+    }
+    if (i >= PPPOE_MAX) {
+        found = 0;
+    }
+    return found;
+}
+
+
+
+s16 pppoe_get_error(s16 n) {
+    if (n < 0 || n >= PPPOE_MAX) {
+        return -1;
+    }
+    return sSessions[n].m4;
+}
+
+
+
+s16 pppoe_state(s16 n) {
+    if (n < 0 || n >= PPPOE_MAX) {
+        return -1;
+    }
+    return sSessions[n].mState;
+}
+
+
+typedef struct AveTime {
+    s32 mSec;
+    s32 mSub;
+} AveTime;
+void timeoutproc(PppoeSession* s);            /* a session timed out */
+u16 pppoendi_getPacket(u8** frame, u16* len);        /* takes a received frame */
+void pppoendi_relPacket(u8* frame);                  /* releases it */
+s16 discoveryRecv(u8* frame, u16 len);          /* a discovery frame */
+
+
+/* Receives: expires timed-out sessions, then takes a frame and returns
+ * the number of the session its payload (copied to buf) is for. */
+s16 pppoe_proc(u8* buf, u16 size, u16* outLen) {
+    u16 type;
+    u8* frame;
+    u16 len;
+    s32 unused0; /* sizes the original frame */
+    u16 plen;
+    AveTime now;
+    s16 i;
+    PppoeSession* s;
+    s16 result;
+    u8* payload;
+    s16 n;
+
+    AT_GetCurrentMiliSec((s32*)&now);
+    for (s = sSessions, i = 0; i < PPPOE_MAX; s++, i++) {
+        if (s->mState != -1 && s->mTimeout != 0 && now.mSec - s->mStart > s->mTimeout) {
+            timeoutproc(s);
+        }
+    }
+    if (!pppoendi_getPacket(&frame, &len)) {
+        if (outLen != 0) {
+            *outLen = 0;
+        }
+        return 0;
+    }
+    AT_memcpy(&type, frame + 0xC, 2);
+    if (type != 0x8863 && type != 0x8864) {
+        result = 0;
+    } else if (AT_memcmp(frame, PoeNiInfo, 6) != 0) {
+        result = 0;
+    } else if (frame[0xE] != 0x11) {
+        result = 0;
+    } else if (type == 0x8863) {
+        result = discoveryRecv(frame, len);
+    } else {
+        result = 0;
+        AT_memcpy(&plen, frame + 0x12, 2);
+        payload = frame + 0x14;
+        if (buf != 0 && plen <= size) {
+            s = searchSessionBySessionId(frame, len);
+            if (s != 0 && s->mState == 4) {
+                n = s - sSessions;
+                AT_memcpy(buf, payload, plen);
+                if (outLen != 0) {
+                    *outLen = plen;
+                }
+                pppoendi_relPacket(frame);
+                return n;
+            }
+        }
+    }
+    pppoendi_relPacket(frame);
+    if (outLen != 0) {
+        *outLen = 0;
+    }
+    return result;
+}
+
+
+
+/* Sends a frame of the session's (its length is in the session). */
+static inline s16 PppoeSendFrame(PppoeSession* s, u8* frame) {
+    u16 n = s->mFrameLen;
+    return pppoendi_ethSend(frame, n);
+}
+
+/* Puts the Ethernet and PPPoE session headers in front of a PPP frame of
+ * len bytes and sends it. */
+s16 pppoe_send(s16 n, u8* frame, s16 len) {
+    PppoeSession* s;
+    u8* hdr;
+    u8* mac;
+    u8* peer;
+    u16 type;
+    u8 verType;
+    u8 code;
+    u16 id;
+    s16 size;
+
+    if (n < 0 || n >= PPPOE_MAX) {
+        return -1;
+    }
+    s = &sSessions[n];
+    if (s->mState != 4) {
+        return -1;
+    }
+    hdr = frame + 0xE;
+    verType = 0x11;
+    AT_memcpy(hdr, &verType, 1);
+    code = 0;
+    AT_memcpy(hdr + 1, &code, 1);
+    id = s->mId;
+    AT_memcpy(hdr + 2, &id, 2);
+    size = len;
+    AT_memcpy(hdr + 4, &size, 2);
+    peer = s->mPeerMac;
+    type = 0x8864;
+    mac = s->mMac;
+    AT_memcpy(frame, peer, 6);
+    AT_memcpy(frame + 6, mac, 6);
+    AT_memcpy(frame + 0xC, &type, 2);
+    s->mFrameLen = len + 0x14;
+    if (s->mFrameLen < 0x3C) {
+        s->mFrameLen = 0x3C;
+    }
+    return PppoeSendFrame(s, frame);
+}
+
+
+
+/* Closes a session (sending the terminate frame when it was open). */
+s32 pppoe_close(s16 n) {
+    PppoeSession* s;
+    s16 state;
+
+    if (n < 0 || n >= PPPOE_MAX) {
+        return -1;
+    }
+#define CLOSE_DOWN()            \
+    if (state != -1) {          \
+        pppoendi_dispEthernet(0);         \
+    }                           \
+    s->mState = -1;
+
+    s = &sSessions[n];
+    switch (state = s->mState) {
+    case 0:
+        CLOSE_DOWN();
+        break;
+    case 1:
+        CLOSE_DOWN();
+        break;
+    case 2:
+        CLOSE_DOWN();
+        break;
+    case 3:
+        s->mState = 5;
+        break;
+    case 4:
+        s->mState = 5;
+        if (createPacket(s) >= 0) {
+            PppoeSendFrame(s, s->mFrame);
+        }
+        break;
+    case 5:
+        if (state != -1) {
+            pppoendi_dispEthernet(0);
+        }
+        if (s->mId != 0) {
+            s->mState = 6;
+        } else {
+            s->mState = -1;
+        }
+        break;
+    }
+    return 0;
+}
+
+
+s16 pppoendi_initEthernet(u8* mac); /* the adapter's MAC */
+
+
+/* Opens a session with the given settings (reusing one the peer closed);
+ * returns its number, or -1. */
+s16 pppoe_open(const PppoeConfig* config) {
+    AveTime now;
+    PppoeSession* self;
+    s16 i;
+    PppoeSession* s;
+    PppoeSession* found;
+    s16 n;
+    s16 reused;
+
+    reused = 0;
+    for (i = 0; i < PPPOE_MAX; i++) {
+        s = &sSessions[i];
+        if (s->mState == 6) {
+            s->mState = -1;
+            reused = 1;
+            break;
+        }
+    }
+    i = 0;
+    found = 0;
+    for (; i < PPPOE_MAX; i++) {
+        found = s = &sSessions[i];
+        if (s->mState == -1) {
+            n = i;
+            break;
+        }
+    }
+    if (found == 0) {
+        return -1;
+    }
+    if (pppoendi_initEthernet(PoeNiInfo) < 0) {
+        return -1;
+    }
+    found->m4 = 0;
+    found->mConfig = *config;
+    found->m6 = reused;
+    self = found;
+    AT_GetCurrentMiliSec((s32*)&now);
+    AT_memcpy(found->mCookie, &self, 4);
+    AT_memcpy(found->mCookie + 4, &now, 4);
+    AT_memcpy(found->mMac, PoeNiInfo, 6);
+    AT_memcpy(found->m1A, PoeNiInfo + 6, 6);
+    found->m28 = 0;
+    found->m30 = 0;
+    found->mRetries = 0;
+    found->mTimeout = 0;
+    found->mState = 0;
+    AT_GetCurrentMiliSec(&found->mStart);
+    found->mTimeout = 200;
+    found->mRetries = 50;
+    return n;
+}
+
+
+
+s32 pppoe_disp(void) {
+    return 0;
+}
+
+
+
+s32 pppoe_init(void) {
+    sSessions[0].mState = -1;
+    return 0;
+}

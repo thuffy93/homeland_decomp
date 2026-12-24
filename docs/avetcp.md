@@ -793,8 +793,9 @@ GetSendWindow, ppp DlRecv; their NONMATCHING comments say what was tried. What w
 - **Assign inside the compare** (`if (len > (room = a - b))`) when the operand order is off.
 - **A header struct filled in and written by an inline** explains frames 8 bytes too small (PppHdr).
 - **Compare registers up to renaming** first, to tell wrong code from a wrong allocation.
-- **An unreferenced global can be stripped** when a unit is linked from source, which breaks the
-  SHA-1 (pppoe's PoeNiInfo); `#pragma force_active on` keeps it.
+- **An unreferenced function can be stripped** when a unit is linked from source, which breaks the
+  SHA-1; `#pragma force_active on` keeps it (api_2.c). For data, first check that the file isn't
+  one half of an artificial split: pppoe's PoeNiInfo looked unused until pass 26 merged pppoe_2.c.
 
 ## Polish pass 26 (network core, system layer)
 

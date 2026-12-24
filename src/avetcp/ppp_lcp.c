@@ -326,7 +326,9 @@ typedef struct LcpFsm {
     /* 0x30 */ LcpSide *mOpts; /* ours, then the peer's */
 } LcpFsm;
 
-/* Per-option setters for one side (KA9Q's dolcp_* commands). */
+/* Per-option setters for one side (KA9Q's dolcp_* commands). They take a byte
+ * pointer, as dolcp_auth does: with an LcpSide * or void * the peer's side is
+ * reached by folded offsets, which the original doesn't do. */
 static inline void LcpSetMru(u8 *p, s16 mru) {
     LcpSide *s = (LcpSide *)p;
 
@@ -390,8 +392,8 @@ s32 PP_dolcp_open(u8 *arg0, LcpOpenCfg *cfg) {
     fsm->mPpp->mPhase = 1;
     if (fsm->mPpp->mPhase >= 1) {
         local = fsm->mOpts;
-        LcpSetMru((u8 *)(local), cfg->mMru);
-        LcpSetAccm((u8 *)(local), cfg->mAccm);
+        LcpSetMru((u8 *)local, cfg->mMru);
+        LcpSetAccm((u8 *)local, cfg->mAccm);
         if ((cfg->mAuth & 0x80) || cfg->mAuth == 4) {
             dolcp_auth((u8 *)(local + 1), cfg->mAuth & 0x7F);
             if (ppp_open_mode & 2) {
@@ -401,9 +403,9 @@ s32 PP_dolcp_open(u8 *arg0, LcpOpenCfg *cfg) {
             dolcp_auth((u8 *)(local + 1), cfg->mAuth);
             dolcp_auth((u8 *)local, cfg->mAuth);
         }
-        LcpSetMagic((u8 *)(local), cfg->mMagic);
-        LcpSetPfc((u8 *)(local), cfg->mPfc);
-        LcpSetAcfc((u8 *)(local), cfg->mAcfc);
+        LcpSetMagic((u8 *)local, cfg->mMagic);
+        LcpSetPfc((u8 *)local, cfg->mPfc);
+        LcpSetAcfc((u8 *)local, cfg->mAcfc);
         LcpSetMagic((u8 *)(local + 1), cfg->mMagic);
         LcpSetPfc((u8 *)(local + 1), cfg->mPfc);
         LcpSetAcfc((u8 *)(local + 1), cfg->mAcfc);
