@@ -1,5 +1,5 @@
-/* AVE-TCP: ip4 (m2c draft; see docs/avetcp.md).
- * NONMATCHING: m2c draft. */
+/* AVE-TCP: IPv4 input, forwarding, output and raw sockets (see docs/avetcp.md).
+ * NONMATCHING: AT_IP4_Forward; see its comment. */
 #include "avetcp/avetcp.h"
 
 /* still largely m2c output: fields are reached by offset */
@@ -312,40 +312,41 @@ s32 AT_IP4_Recv(void *arg0, s16 len, s16 ifno) {
  * don't-fragment bit goes into a u8 (so it always reads 0), the fragment
  * offset starts from the field's low 8 bits only, and a failed send frees
  * the buffer list twice.
- * NONMATCHING (94%): register numbering, and the original's frame is 8
- * bytes bigger (its locals sit at 34..47). */
+ * NONMATCHING (98.3%): the instructions are the original's; the saved
+ * registers are numbered differently and the original's frame is 16 bytes
+ * bigger (frag at 0x2E, csum 0x2C, w 0x24, tot 0x22). dst, src, pkt and
+ * len take r20..r17 there, below the other locals. Annealing over the
+ * declaration order and the block each local sits in stops here; a checksum
+ * inline adds 8 bytes to the frame and changes nothing else. */
 s16 AT_IP4_Forward(u32 dst, u32 src, IpHdr *pkt, s16 len, s16 ifin) {
-    u16 frag;
-    u16 csum;
-    s16 w;
-    u16 tot;
-    IoList *list;
-    IpRoute *route;
-    u8 *data;
-    u32 hop;
-    u32 sum;
-    s16 dlen;
-    s16 ifno;
     s16 mtu;
-    s32 size;
-    s16 rem;
-    s16 units;
-    s16 n;
-    s16 tail;
+    s16 ifno;
+    u32 hop;
     s16 rc;
-    u16 flags;
-    u8 hlen;
+    IoList *list;
     s16 off;
+    u32 sum;
+    u8 *data;
+    s16 n;
+    IpRoute *route;
+    s16 rem;
+    u16 tot;
+    u8 hlen;
+    s16 w;
+    u16 frag;
+    u16 flags;
+    u16 csum;
+    s32 size;
     u8 df;
     u8 ttl;
 
     hlen = (pkt->mVhl & 0xF) << 2;
     if (hlen == 0x14) {
-        dlen = len - 0x14;
+        len -= 0x14;
     } else {
-        dlen = len - hlen;
+        len -= hlen;
     }
-    if (dlen <= 0) {
+    if (len <= 0) {
         return -1;
     }
     AT_memcpy(&frag, &pkt->mFrag, 2);
@@ -372,7 +373,9 @@ s16 AT_IP4_Forward(u32 dst, u32 src, IpHdr *pkt, s16 len, s16 ifin) {
     if (mtu < 0) {
         return mtu;
     }
-    if (mtu < hlen + dlen) {
+    if (mtu < hlen + len) {
+        s16 units;
+
         if (df) {
             return -1;
         }
@@ -380,10 +383,12 @@ s16 AT_IP4_Forward(u32 dst, u32 src, IpHdr *pkt, s16 len, s16 ifin) {
         if (list == NULL) {
             return -0x101;
         }
-        units = (mtu - hlen) / 8;
-        rem = dlen;
+        rem = len;
         data = (u8 *)pkt + hlen;
+        units = (mtu - hlen) / 8;
         do {
+            s16 tail;
+
             if (mtu > rem + hlen) {
                 frag = flags;
                 mtu = rem;
@@ -431,8 +436,6 @@ s16 AT_IP4_Forward(u32 dst, u32 src, IpHdr *pkt, s16 len, s16 ifin) {
         } while (rem > 0);
         AT_VP_FreeBuffs(list);
     } else {
-        IoList *list;
-
         AT_memset(&pkt->mSum, 0, 2);
         sum = AT_sum(pkt, (s16)(hlen / 2));
         sum = (sum >> 16) + (sum & 0xFFFF);
@@ -444,8 +447,8 @@ s16 AT_IP4_Forward(u32 dst, u32 src, IpHdr *pkt, s16 len, s16 ifin) {
             return -0x101;
         }
         list->mCount = 0;
-        list->unk8 = dlen;
-        list->mVecs[list->mCount].mLen = dlen;
+        list->unk8 = len;
+        list->mVecs[list->mCount].mLen = len;
         AT_VP_SetVptrLocal(&list->mVecs[list->mCount].mCur, (u8 *)pkt + hlen);
         list->mCount++;
         list->unk8 += hlen;

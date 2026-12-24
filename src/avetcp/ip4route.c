@@ -1,5 +1,5 @@
-/* AVE-TCP: ip4route (m2c draft; see docs/avetcp.md).
- * NONMATCHING: m2c draft. */
+/* AVE-TCP: IPv4 interfaces and routes (see docs/avetcp.md).
+ * NONMATCHING: AT_IP4_SrcAddrSel; see its comment. */
 #include "avetcp/avetcp.h"
 
 /* still largely m2c output: fields are reached by offset */
@@ -156,7 +156,12 @@ typedef struct In4State {
 } In4State;
 
 
-/* Finds interface idx's address on dst's network into *out. */
+/* Finds interface idx's address on dst's network into *out.
+ * NONMATCHING (99.5%): r6 and r7 are swapped. The original loads the address
+ * count over the state pointer (r6) and keeps the address in r7. Tried without
+ * effect: every declaration order, for/while forms, named address and mask
+ * locals, an inline same-network test, other types for the count and index,
+ * operand orders, the global used directly, and a random search. */
 s32 AT_IP4_SrcAddrSel(u8 *out, s32 dst, s16 idx) {
     In4State *st = (In4State *)AT_Ip4RouteParam;
     In4If *ifp;
