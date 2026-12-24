@@ -126,8 +126,6 @@ void lcp_stopping(void);
 void lcp_starting(u8 *arg0);
 void lcp_reset(u8 *arg0);
 
-static u8 lcp_constants[0x3c];
-static u8 lcp_init_data[0x6c];
 static const u32 lcp_default[6] = {0x5DC, 0xFFFFFFFF, 0, 0, 0, 0};
 
 static inline u32 OptKind(u32 k) {
@@ -206,7 +204,7 @@ s32 PP_lcp_monitor(PppFsmHead *fsm) {
 }
 
 
-// LCP's FSM definition (lcp_constants): name, protocol, timers, callbacks, option sets.
+// LCP's FSM definition (lcp_constants): name, protocol, timers, callbacks.
 typedef struct LcpTmpl {
     u32 w[6];
 } LcpTmpl;
@@ -227,14 +225,23 @@ typedef struct LcpFsmDef {
     s8 mB;
     s32 mTimeout;
     void *mFuncs[11];
-    LcpOptSet mOpts[2]; /* ours, the peer's */
 } LcpFsmDef;
+
+/* LCP's option sets: ours, the peer's. */
+typedef struct LcpInitData {
+    LcpOptSet mOpts[2];
+    s32 unk68;
+} LcpInitData;
+
+static LcpFsmDef lcp_constants;
+static LcpInitData lcp_init_data;
 
 
 void PP_lcp_init(u8 *arg0) {
     u8 *gb = (u8 *)lcp_default;
-    LcpFsmDef *d = (LcpFsmDef *)lcp_constants;
+    LcpFsmDef *d = &lcp_constants;
     u8 *fsm = arg0 + 4;
+    LcpInitData *init = &lcp_init_data;
     LcpOptSet *o;
 
     d->mName = (void *)"Lcp";
@@ -258,7 +265,7 @@ void PP_lcp_init(u8 *arg0) {
     d->mFuncs[10] = (void *)lcp_reject;
     FIELD(arg0, u8 **, 0x10) = arg0;
     FIELD(fsm, void **, 0x2C) = d;
-    o = d->mOpts;
+    o = (LcpOptSet *)init;
     FIELD(fsm, void **, 0x30) = o;
     o->mWant = *(LcpTmpl *)gb;
     o->mCount = 0x1AE;
