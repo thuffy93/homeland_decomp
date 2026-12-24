@@ -1,7 +1,11 @@
 // The IP address entry (client and alone): " a . b . c . d  OK" with the
 // field under the cursor bracketed; a byte is typed with a MenuNumber.
 // Calls back with the address, or on cancel. Placeholder names.
-// NONMATCHING: draft.
+// NONMATCHING: the static initializer (99.4%): the first two points' x values
+// (10 and 0x41) swap r4 and r5. Tried: MenuPoint's constructor and copy written
+// in other ways, points made by an inline or a derived type, s16/u16/int
+// arguments, a struct of four points, static/const/global, every GC compiler
+// from 2.0 to 2.7.
 #include "types.h"
 
 #include "game/RelFrame.h"

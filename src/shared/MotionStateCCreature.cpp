@@ -10,7 +10,8 @@
 //   message struct, other optimizer/scheduling pragmas, the result in a
 //   local of the base or the derived type, a Set() inline in the constructor,
 //   a factory inline for these two or for the two Ph ones (worse), a common
-//   base for the Ph ones. So these two "this" pointers are coloured before
+//   base for the Ph ones, each argument read through a pass-through inline
+//   (moves the argument registers only). So these two "this" pointers are coloured before
 //   their arguments, where PhAddExpMoney's and PhRevealForce's are not.
 #ifdef MODULE_ALONE
 #include "alone/MotionStateCCreature.h"

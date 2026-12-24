@@ -10,6 +10,10 @@
 // and sPlace before sDelayItems' stores). Tried: sPlace (and sWorld) or the
 // desc tables moved so sPlace is built first (61%), sDelayItems global,
 // sPlace static, MenuPlace's stores swapped or built through Point (no change).
+// Also without effect or worse: the labels non-const, through an inline or by
+// address; sWorld and sPlace as members of one state object; every GC compiler
+// from 2.0 to 2.7 and the common optimizer options (the other 18 functions
+// are exact with the current ones).
 #include "types.h"
 #include "game/common.h"
 #include "game/main/Menu.h"
