@@ -1,12 +1,7 @@
 /* AVE-TCP: Van Jacobson TCP/IP header decompression (RFC 1144; the BSD
  * sl_uncompress_tcp design): a compressed frame's change mask, its
  * optional connection number, and the deltas applied to the saved
- * connection's headers, which are then put back in front of the data.
- * NONMATCHING (99.98%): one instruction, the sum of the data's and the
- * options' lengths near the end, has its two operands the other way round
- * (add r27, r3, r0 in the original). Tried: every order and grouping of the
- * sum, in one or two steps, with s16/u16/s32 for len, PP_len_p's result and
- * mIpLen; the sum in an inline; len shared with changes or i. */
+ * connection's headers, which are then put back in front of the data. */
 #include "avetcp/avetcp.h"
 
 /* A buffer chain's head: the read position and the bytes left. */
@@ -175,8 +170,7 @@ s16 PP_slhc_uncompress(VjComp* comp, Mbuf** m) {
         cs->mIpId++;
     }
     {
-        s16 len = PP_len_p(*m);
-        len += cs->mHlen + 0x28;
+        s16 len = PP_len_p(*m) + 0x14 + 0x14 + cs->mHlen; /* + the two headers, the options */
         cs->mIpLen = len;
         *m = PP_htontcp(th, *m, 0);
         *m = PP_htonip(cs->mIp, *m, 0);
