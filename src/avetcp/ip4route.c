@@ -1,5 +1,4 @@
-/* AVE-TCP: IPv4 interfaces and routes (see docs/avetcp.md).
- * NONMATCHING: AT_IP4_SrcAddrSel; see its comment. */
+/* AVE-TCP: IPv4 interfaces and routes (see docs/avetcp.md). */
 #include "avetcp/avetcp.h"
 
 /* still largely m2c output: fields are reached by offset */
@@ -31,85 +30,6 @@ s16 AT_IP4_IfUp(u32 addr, u32 mask, u32 bcast, s16 idx);
 s32 AT_IP4_IsReachable(u32 arg0, u32 arg1);
 u8 *AT_IP4_RouteSearch(u32 arg0, u32 arg1);
 s32 AT_IP4_RecvRD(u32 arg0, u32 arg1, s32 arg2, u16 arg3, u32 arg4);
-static u8 AT_Ip4RouteParam[0x18];
-
-s16 AT_IP4_RouteAdd(u32 arg0, u32 arg1, u32 arg2, s16 arg3, u8 arg4, u16 arg5);
-s16 AT_IP4_IsMyAddr(u32 arg0);
-s32 AT_IP4_IsLoopbackAddr(s32 arg0);
-s32 AT_IP4_IsBroadcast(u32 arg0, s16 arg1);
-s32 AT_IP4_IsAnyAddress(u32 arg0);
-s32 AT_IP4_IsMyIPDefined(s16 arg0);
-s16 *AT_IP4_GetIpEntry(s16 n);
-s32 AT_IP4_AddrCmp(s32 arg0, s32 arg1);
-
-s32 AT_IP4_RouteTerm(void) {
-    AT_IP4_ROUTE_Unassign(AT_Ip4RouteParam);
-    FIELD(AT_Ip4RouteParam, s16 *, 0) = 0;
-    FIELD(AT_Ip4RouteParam, s16 *, 2) = 0;
-    FIELD(AT_Ip4RouteParam, s16 *, 4) = 0;
-    return 0;
-}
-
-
-
-s32 AT_IP4_RouteInit(void) {
-    AT_IP4_ROUTE_Assign(AT_Ip4RouteParam);
-    AT_memset(FIELD(AT_Ip4RouteParam, s32 *, 8), 0, FIELD(AT_Ip4RouteParam, s16 *, 0) * 0x14);
-    AT_memset(FIELD(AT_Ip4RouteParam, s32 *, 0xC), 0, FIELD(AT_Ip4RouteParam, s16 *, 2) * 0x14);
-    AT_memset(FIELD(AT_Ip4RouteParam, s32 *, 0x10), 0, FIELD(AT_Ip4RouteParam, s16 *, 4) * 0x18);
-    return 0;
-}
-
-
-
-/* Whether addr is a broadcast on interface n (cf. AT_IP4_IsBroadcast,
- * which looks the entry up itself). */
-static inline s16 Ip4IsBcast(s16 n, u32 addr) {
-    u8 *e = (u8 *)AT_IP4_GetIpEntry(n);
-
-    if (e == NULL) {
-        return 0;
-    }
-    if (FIELD(e, u32 *, 8) == 0 || addr == 0xFFFFFFFF || addr == FIELD(e, u32 *, 0xC)) {
-        return 1;
-    }
-    return 0;
-}
-
-/* Sends list arg0 to next hop arg1 on interface arg2, raw for broadcasts. */
-s32 AT_IP4_PktSend(s32 arg0, u32 arg1, s16 arg2) {
-    u8 *temp_r30;
-
-    if ((arg2 < 0) || (arg2 >= (s16) FIELD(AT_Ip4RouteParam, s16 *, 2))) {
-        return -0x109;
-    }
-    temp_r30 = FIELD(AT_Ip4RouteParam, u8 **, 0xC);
-    temp_r30 += arg2 * 0x1C;
-    if ((s16) FIELD(temp_r30, s16 *, 0) != 1) {
-        return -6;
-    }
-    if (arg1 == 0 || Ip4IsBcast(arg2, arg1)) {
-        return AT_DL_RawSend(arg2, FIELD(temp_r30, s16 *, 2), 1, &arg1, arg0);
-    }
-    return AT_DL_Send(arg2, FIELD(temp_r30, s16 *, 2), &arg1, arg0);
-}
-
-
-
-s16 AT_IP4_GetPathMTU(s16 arg0) {
-    u8 *temp_r3;
-
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(AT_Ip4RouteParam, s16 *, 2))) {
-        return -0x109;
-    }
-    temp_r3 = (u8 *) (FIELD(AT_Ip4RouteParam, s32 *, 0xC) + (arg0 * 0x1C));
-    if ((s16) FIELD(temp_r3, s16 *, 0) != 1) {
-        return -2;
-    }
-    return FIELD(temp_r3, s16 *, 4);
-}
-
-
 /* An IPv4 interface address (0x18 bytes). */
 typedef struct In4Addr {
     /* 0x00 */ s16 mState;
@@ -153,35 +73,107 @@ typedef struct In4State {
     /* 0x06 */ s16 mMinMtu;
     /* 0x08 */ In4Route *mRoutes;
     /* 0x0C */ In4If *mIfs;
+    /* 0x10 */ In4Addr *mAddrPool;
+    /* 0x14 */ u8 unk14[4];
 } In4State;
 
+static In4State AT_Ip4RouteParam; /* the IPv4 routing state */
 
-/* Finds interface idx's address on dst's network into *out.
- * NONMATCHING (99.5%): r6 and r7 are swapped. The original loads the address
- * count over the state pointer (r6) and keeps the address in r7. Tried without
- * effect: every declaration order, for/while forms, named address and mask
- * locals, an inline same-network test, other types for the count and index,
- * operand orders, the global used directly, and a random search. */
+s16 AT_IP4_RouteAdd(u32 arg0, u32 arg1, u32 arg2, s16 arg3, u8 arg4, u16 arg5);
+s16 AT_IP4_IsMyAddr(u32 arg0);
+s32 AT_IP4_IsLoopbackAddr(s32 arg0);
+s32 AT_IP4_IsBroadcast(u32 arg0, s16 arg1);
+s32 AT_IP4_IsAnyAddress(u32 arg0);
+s32 AT_IP4_IsMyIPDefined(s16 arg0);
+s16 *AT_IP4_GetIpEntry(s16 n);
+s32 AT_IP4_AddrCmp(s32 arg0, s32 arg1);
+
+s32 AT_IP4_RouteTerm(void) {
+    AT_IP4_ROUTE_Unassign(&AT_Ip4RouteParam);
+    AT_Ip4RouteParam.mRouteCount = 0;
+    AT_Ip4RouteParam.mIfCount = 0;
+    AT_Ip4RouteParam.mAddrMax = 0;
+    return 0;
+}
+
+
+
+s32 AT_IP4_RouteInit(void) {
+    AT_IP4_ROUTE_Assign(&AT_Ip4RouteParam);
+    AT_memset(AT_Ip4RouteParam.mRoutes, 0, AT_Ip4RouteParam.mRouteCount * 0x14);
+    AT_memset(AT_Ip4RouteParam.mIfs, 0, AT_Ip4RouteParam.mIfCount * 0x14);
+    AT_memset(AT_Ip4RouteParam.mAddrPool, 0, AT_Ip4RouteParam.mAddrMax * 0x18);
+    return 0;
+}
+
+
+
+/* Whether addr is a broadcast on interface n (cf. AT_IP4_IsBroadcast,
+ * which looks the entry up itself). */
+static inline s16 Ip4IsBcast(s16 n, u32 addr) {
+    u8 *e = (u8 *)AT_IP4_GetIpEntry(n);
+
+    if (e == NULL) {
+        return 0;
+    }
+    if (FIELD(e, u32 *, 8) == 0 || addr == 0xFFFFFFFF || addr == FIELD(e, u32 *, 0xC)) {
+        return 1;
+    }
+    return 0;
+}
+
+/* Sends list arg0 to next hop arg1 on interface arg2, raw for broadcasts. */
+s32 AT_IP4_PktSend(s32 arg0, u32 arg1, s16 arg2) {
+    u8 *temp_r30;
+
+    if ((arg2 < 0) || (arg2 >= AT_Ip4RouteParam.mIfCount)) {
+        return -0x109;
+    }
+    temp_r30 = (u8 *)AT_Ip4RouteParam.mIfs;
+    temp_r30 += arg2 * 0x1C;
+    if ((s16) FIELD(temp_r30, s16 *, 0) != 1) {
+        return -6;
+    }
+    if (arg1 == 0 || Ip4IsBcast(arg2, arg1)) {
+        return AT_DL_RawSend(arg2, FIELD(temp_r30, s16 *, 2), 1, &arg1, arg0);
+    }
+    return AT_DL_Send(arg2, FIELD(temp_r30, s16 *, 2), &arg1, arg0);
+}
+
+
+
+s16 AT_IP4_GetPathMTU(s16 arg0) {
+    u8 *temp_r3;
+
+    if ((arg0 < 0) || (arg0 >= AT_Ip4RouteParam.mIfCount)) {
+        return -0x109;
+    }
+    temp_r3 = (u8 *)&AT_Ip4RouteParam.mIfs[arg0];
+    if ((s16) FIELD(temp_r3, s16 *, 0) != 1) {
+        return -2;
+    }
+    return FIELD(temp_r3, s16 *, 4);
+}
+
+
+
+
+/* Finds interface idx's address on dst's network into *out. */
 s32 AT_IP4_SrcAddrSel(u8 *out, s32 dst, s16 idx) {
-    In4State *st = (In4State *)AT_Ip4RouteParam;
     In4If *ifp;
-    s16 max;
     s16 k;
     In4Addr *a;
 
-    if (idx < 0 || idx >= st->mIfCount) {
+    if (idx < 0 || idx >= AT_Ip4RouteParam.mIfCount) {
         return -6;
     }
-    ifp = &st->mIfs[idx];
+    ifp = &AT_Ip4RouteParam.mIfs[idx];
     if (ifp->mState == 1) {
         if ((ifp->m14 & ifp->mAddr) == (ifp->m14 & dst)) {
             *(u32 *)out = ifp->mAddr;
             return 0;
         }
-        a = ifp->mAddrs;
-        k = 0;
-        max = st->mAddrMax;
-        for (; a != 0 && k < max; a = a->mNext, k++) {
+        for (a = ifp->mAddrs, k = 0; a != NULL && k < AT_Ip4RouteParam.mAddrMax; a = a->mNext, k++) {
             if ((a->m10 & a->mAddr) == (a->m10 & dst)) {
                 *(u32 *)out = a->mAddr;
                 return 0;
@@ -204,7 +196,7 @@ s32 AT_IP4_InfoList(s16 idx, s32 out, s16 room, s32 arg) {
         u8 unk10[0xC];
     } rec;
     BufCursor c;
-    In4State *st = (In4State *)AT_Ip4RouteParam;
+    In4State *st = &AT_Ip4RouteParam;
     In4If *ifp;
     s16 k;
     s32 n;
@@ -287,7 +279,7 @@ s32 AT_IP4_IfDown(s16 idx) {
     u32 gate;
     In4Route *r;
     s16 n;
-    In4State *st = (In4State *)AT_Ip4RouteParam;
+    In4State *st = &AT_Ip4RouteParam;
     s16 ok;
 
     if (idx < 0 || idx >= FIELD(st, s16 *, 0x02)) {
@@ -368,7 +360,7 @@ static inline void In4IfClose(In4If *ifp, s16 idx) {
 s16 AT_IP4_IfUp(u32 addr, u32 mask, u32 bcast, s16 idx) {
     s16 any;
     In4If *ifp;
-    In4State *st = (In4State *)AT_Ip4RouteParam;
+    In4State *st = &AT_Ip4RouteParam;
     s16 mtu;
     s16 r;
     s16 ok;
@@ -452,10 +444,10 @@ u8 *AT_IP4_RouteSearch(u32 arg0, u32 arg1) {
     u32 masked;
 
     exact = NULL;
-    r = ((In4State*)AT_Ip4RouteParam)->mRoutes;
+    r = AT_Ip4RouteParam.mRoutes;
     net = NULL;
     def = NULL;
-    for (i = 0; i < ((In4State*)AT_Ip4RouteParam)->mRouteCount; i++, r++) {
+    for (i = 0; i < AT_Ip4RouteParam.mRouteCount; i++, r++) {
         flags = r->mFlags;
         masked = arg0 & r->mMask;
         if (!(flags & 1)) {
@@ -503,7 +495,7 @@ u8 *AT_IP4_RouteSearch(u32 arg0, u32 arg1) {
  * with flags & 4, else a network one) go through gw instead; a default
  * route through oldgw gets a new host route. */
 s32 AT_IP4_RecvRD(u32 dst, u32 gw, s32 mask, u16 flags, u32 oldgw) {
-    In4State *st = (In4State *)AT_Ip4RouteParam;
+    In4State *st = &AT_Ip4RouteParam;
     s16 i;
     s16 dflt;
     In4Route *r;
@@ -608,15 +600,15 @@ static inline s16 In4FindIfByNet(In4State *st, u32 addr) {
 /* Adds a route to dst/mask through gateway gate on the interface whose
  * address or network holds gate. */
 s16 AT_IP4_RouteAdd(u32 dst, u32 mask, u32 gate, s16 origin, u8 kind, u16 flags) {
-    In4State *st = (In4State *)AT_Ip4RouteParam;
+    In4State *st = &AT_Ip4RouteParam;
     s16 i;
     s16 idx;
     In4Route *r;
     In4Route *slot;
 
-    idx = In4FindIfByAddr(st, gate);
+    idx = In4FindIfByAddr(&AT_Ip4RouteParam, gate);
     if (idx < 0) {
-        idx = In4FindIfByNet(st, gate);
+        idx = In4FindIfByNet(&AT_Ip4RouteParam, gate);
         if (idx < 0) {
             return -2;
         }
@@ -678,7 +670,7 @@ s16 AT_IP4_RouteAdd(u32 dst, u32 mask, u32 gate, s16 origin, u8 kind, u16 flags)
 
 /* The interface that has address addr (-1: none). */
 s16 AT_IP4_IsMyAddr(u32 addr) {
-    In4State *st = (In4State *)AT_Ip4RouteParam;
+    In4State *st = &AT_Ip4RouteParam;
     s16 max;
     s16 i;
     s16 n;
@@ -721,10 +713,10 @@ s32 AT_IP4_IsBroadcast(u32 arg0, s16 arg1) {
     struct NTab { u8 pad0[2]; s16 mCount; u8 pad4[8]; struct NEnt *mEnts; };
     struct NEnt *e;
 
-    if ((arg1 < 0) || (arg1 >= ((struct NTab *)AT_Ip4RouteParam)->mCount)) {
+    if ((arg1 < 0) || (arg1 >= ((struct NTab *)&AT_Ip4RouteParam)->mCount)) {
         e = NULL;
     } else {
-        e = &((struct NTab *)AT_Ip4RouteParam)->mEnts[arg1];
+        e = &((struct NTab *)&AT_Ip4RouteParam)->mEnts[arg1];
         if (e->mState != 1) {
             e = NULL;
         }
@@ -752,10 +744,10 @@ s32 AT_IP4_IsAnyAddress(u32 arg0) {
 s32 AT_IP4_IsMyIPDefined(s16 arg0) {
     s16 *var_r3;
 
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(AT_Ip4RouteParam, s16 *, 2))) {
+    if ((arg0 < 0) || (arg0 >= AT_Ip4RouteParam.mIfCount)) {
         var_r3 = NULL;
     } else {
-        var_r3 = (s16 *)(FIELD(AT_Ip4RouteParam, s32 *, 0xC) + (arg0 * 0x1C));
+        var_r3 = (s16 *)&AT_Ip4RouteParam.mIfs[arg0];
         if ((s16) *var_r3 != 1) {
             var_r3 = NULL;
         }
@@ -771,10 +763,10 @@ s32 AT_IP4_IsMyIPDefined(s16 arg0) {
 s16 *AT_IP4_GetIpEntry(s16 arg0) {
     s16 *temp_r3;
 
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(AT_Ip4RouteParam, s16 *, 2))) {
+    if ((arg0 < 0) || (arg0 >= AT_Ip4RouteParam.mIfCount)) {
         return NULL;
     }
-    temp_r3 = (s16 *)(FIELD(AT_Ip4RouteParam, s32 *, 0xC) + (arg0 * 0x1C));
+    temp_r3 = (s16 *)&AT_Ip4RouteParam.mIfs[arg0];
     if ((s16) *temp_r3 != 1) {
         return NULL;
     }
