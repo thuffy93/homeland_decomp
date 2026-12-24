@@ -2131,11 +2131,8 @@ avetcp/arp.c:
 	.sbss       start:0x804D8BD0 end:0x804D8BF0
 
 avetcp/dix.c:
-	.text       start:0x800836E4 end:0x80083724
+	.text       start:0x800836E4 end:0x80084800
 	.bss        start:0x804A2220 end:0x804A2238
-
-avetcp/dix_2.c:
-	.text       start:0x80083724 end:0x80084800
 
 avetcp/dl.c:
 	.text       start:0x80084800 end:0x8008541C

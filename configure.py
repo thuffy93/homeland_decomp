@@ -656,7 +656,6 @@ config.libs += [
             Object(Matching, "avetcp/vptr.c"),
             Object(Matching, "avetcp/arp.c"),
             Object(Matching, "avetcp/dix.c"),
-            Object(NonMatching, "avetcp/dix_2.c"),
             Object(NonMatching, "avetcp/dl.c"),
             Object(Matching, "avetcp/dns.c"),
             Object(Matching, "avetcp/icmp4.c"),
