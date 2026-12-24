@@ -4,8 +4,6 @@
 // its task managers and god system), and shuts them down again. The main
 // loops (unk_01CA10.cpp, unk_0E0540.cpp) call these by their address names,
 // which they keep. Names are placeholders.
-// NONMATCHING (server): GameEnd/GameSuspend (97-98%): the card pointer
-// reaches its callee-saved register through r0 in the original.
 #include "types.h"
 #include "game/common.h"
 #include "game/ScriptBuiltinCallees.h"
@@ -49,7 +47,7 @@ void fn_80029510(void);
 void fn_80028DB4(u8 a);
 void fn_80029400(void);
 void fn_8002953C(void);
-int fn_80021388(void* p);
+int fn_80021388(struct NetSettings* settings); // the connection type (1: PPP)
 void fn_8000ADF0(void* a, void* b, int size);
 void fn_4_72EC8(void);
 void fn_4_72F24(void);
@@ -57,8 +55,8 @@ void fn_4_64CA8(void);
 void fn_4_956A4(void* list);
 void LoadGodMapTextures(void);
 void FreeGodMapTextures(void);
-u8 fn_4_69FD0(void);
-void fn_4_69EDC(void);
+u8 fn_4_69FD0(void);    // whether the network is busy (SNetStartupTask.cpp)
+void fn_4_69EDC(void);  // shuts the network down
 #else
 void fn_2_A0E40(void);
 #endif
@@ -70,6 +68,7 @@ extern int sSoundCount; // ZoneSound115D38.cpp
 #define SOUND_COUNT sSoundCount
 
 #ifdef MODULE_SERVER
+struct NetSettings;
 class STaskProcessManager {
 public:
     void Setup();
@@ -83,7 +82,7 @@ extern STaskDrawManager gTaskDrawManager;
 extern u8 gActingList[];
 extern u8 lbl_804D6DFC;
 extern u8 lbl_804D78C2;
-extern u8 lbl_8017C848[];
+extern NetSettings lbl_8017C848; // the network settings (system_save.cpp)
 extern void* lbl_804D9664;
 extern u32 lbl_804D5C8C;
 void InvalidateCaches();
@@ -138,10 +137,9 @@ extern "C" void GameStart(void) {
 }
 
 #ifdef MODULE_SERVER
-// Flushes the card and the frame before leaving.
-static inline void FlushCard() {
-    void* card = lbl_8017C848;
-    if (fn_4_69FD0() && fn_80021388(card) == 1) {
+// Shuts the network down; over PPP a last frame is drawn first.
+static inline void CloseNetwork(NetSettings* settings) {
+    if (fn_4_69FD0() && fn_80021388(settings) == 1) {
         InvalidateCaches();
         u32 word = lbl_804D5C8C;
         fn_8000ADF0(lbl_804D9664, &word, 0x14);
@@ -169,7 +167,8 @@ extern "C" void GameEnd(void) {
 #endif
     FreeCurrentGrid();
 #ifdef MODULE_SERVER
-    FlushCard();
+    NetSettings* settings = &lbl_8017C848;
+    CloseNetwork(settings);
     HostA0188();
     lbl_804D78C2 = 1;
 #else
@@ -184,6 +183,7 @@ extern "C" void GameSuspend(void) {
     fn_80029400();
     fn_8002953C();
     FreeGodMapTextures();
-    FlushCard();
+    NetSettings* settings = &lbl_8017C848;
+    CloseNetwork(settings);
 #endif
 }

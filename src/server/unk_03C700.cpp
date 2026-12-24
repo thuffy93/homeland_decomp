@@ -1,4 +1,3 @@
-// NONMATCHING: fn_4_3C92C (scheduling of the loop set-up).
 // The server game mode's leave-and-save machine (SModeGame::mClock): it
 // collects the account players who may leave, waits until they are gone,
 // lets the god system finish its save, then reports their accounts to the
@@ -140,23 +139,19 @@ void GameLeaverWaitSave(GameLeaver* l) {
 }
 
 // Once the save is done, reports the accounts.
-#pragma push
-#pragma opt_propagation off
 void fn_4_3C92C(GameLeaver* l) {
     if (lbl_804D7984 == 0) {
         SSocketMS* socket = &lbl_4_bss_54548;
-        AccountIds* list = &l->mIds;
+        AccountIdIter it(&l->mIds);
+        int n = 0;
         s32 ids[0x24];
-        int i = 0;
-        int n = i;
-        for (; i < list->mCount; i++) {
-            ids[n++] = list->Get(i);
+        for (; it.IsValid(); it.Next()) {
+            ids[n++] = it.Get();
         }
         socket->Request2015(n, ids);
         l->mIds.mCount = 0;
         l->mState = 0;
     }
 }
-#pragma pop
 
 }
