@@ -3,18 +3,14 @@
 // direction pair of the stick, with the selection grown and turned to the
 // top, a caption and the selected item's help box. Item buttons choose
 // their item directly. Names are placeholders.
-// NONMATCHING: Input (98.5%) and DrawRingItem (99.4%).
-// - Types in Menu.h: the original tests MenuItemRing::IsEnabled's result as a
-//   byte (clrlwi.), and passes PrintfFontText int coordinates (no extsh). With
-//   those Input is 98.7% and DrawRingItem 99.8%.
-// - Input: the rest is which registers this and the result of the choice
-//   get. Making the mCallback call in an inline of its own gives 100% with
-//   IsEnabled as a byte too; kept out, as it only wraps the call.
-// - DrawRingItem: register choices in the two rectangles and the label's
-//   position. Naming both left edges before the rectangles (+0.13), the
-//   turn (+0.02) and an f32 label width (+0.02) helps but is not kept; the
-//   last five instructions (the inner rectangle's offset and width swap f1
-//   and f3) resisted every statement order and naming tried.
+// NONMATCHING: DrawRingItem (99.9%).
+// - Only the inner rectangle's offset and width still swap registers (f1 and
+//   f3, five instructions). Statement orders, commuted operands, a fill
+//   helper, and naming the widths, right edges or bottoms in about 500
+//   combinations leave it or lose.
+// - The label's position is passed as floats (converted to s16 by the call),
+//   so Menu.h's PrintfFontText prototype fits this caller as it stands.
+// - MenuItemRing::IsEnabled's result is tested as a byte, as in the RELs.
 #include "game/common.h"
 #include "game/main/Menu.h"
 #include "game/main/Pad.h"
@@ -154,7 +150,7 @@ static inline void CheckItemButton(MenuFrameRing* f, PlayerPad* pad, u32 i) {
     if (f->ItemShown(i)) {
         if (PadButtonsHeld(pad, f->mItems[i]->m0)) {
             f->mSel = i;
-            if (f->mItems[i]->IsEnabled(f->mUser)) {
+            if ((u8)f->mItems[i]->IsEnabled(f->mUser)) {
                 fn_80029D18(0x10);
                 f->mChoice = f->mSel;
                 f->mState = 2;
@@ -183,7 +179,7 @@ int MenuFrameRing::Input(PlayerPad* pad) {
         }
         if (!mPaused) {
             if (PadConfirmHeld(pad)) {
-                if (ItemShown(mSel) && mItems[mSel]->IsEnabled(mUser)) {
+                if (ItemShown(mSel) && (u8)mItems[mSel]->IsEnabled(mUser)) {
                     fn_80029D18(0x10);
                     mChoice = mSel;
                     mState = 2;
@@ -254,7 +250,8 @@ int MenuFrameRing::Input(PlayerPad* pad) {
             case -1:
             case -2:
                 if (mCallback) {
-                    result = mCallback(mUser, mMenu, mChoice);
+                    int code = mCallback(mUser, mMenu, mChoice);
+                    result = code;
                 } else {
                     result = 1;
                 }
@@ -549,7 +546,8 @@ extern "C" void DrawRingItem(MenuFrameRing* frame, u32 index) {
         }
         f32 bend = acos(0.6363636255264282);
         f32 sign = (index & 3) == 3 ? -1.0f : 1.0f;
-        dir = sign * bend + base;
+        f32 turn = sign * bend;
+        dir = turn + base;
     }
     f32 scale = frame->mScale[index];
     f32 inner = 0.9f * scale;
@@ -564,15 +562,17 @@ extern "C" void DrawRingItem(MenuFrameRing* frame, u32 index) {
     f32 top = y - 32.0f * half;
     f32 innerTop = y - 32.0f * innerHalf;
     f32 innerLeft = x - radius * innerHalf;
+    f32 bodyLeft = left + 16.0f * scale;
+    f32 innerBodyLeft = innerLeft + 16.0f * inner;
     TexRect body;
-    body.u0 = left + 16.0f * scale;
+    body.u0 = bodyLeft;
     body.v0 = top;
-    body.u1 = body.u0 + scale * (radius - 32.0f);
+    body.u1 = bodyLeft + scale * (radius - 32.0f);
     body.v1 = top + 32.0f * scale;
     TexRect innerBody;
-    innerBody.u0 = innerLeft + 16.0f * inner;
+    innerBody.u0 = innerBodyLeft;
     innerBody.v0 = innerTop;
-    innerBody.u1 = innerBody.u0 + inner * (radius - 32.0f);
+    innerBody.u1 = innerBodyLeft + inner * (radius - 32.0f);
     innerBody.v1 = innerTop + 32.0f * inner;
     Setup2DTexturedTinted();
     GXSetBlendMode(1, 4, 5, 0);
@@ -592,8 +592,8 @@ extern "C" void DrawRingItem(MenuFrameRing* frame, u32 index) {
     lbl_804D7CDC = size * 16;
     lbl_804D7CE6 = 2;
     GXSetChanMatColor(4, text);
-    int w = TextPixelWidth(label);
-    PrintfFontText((int)(x - w / 2.0f), (int)(y - 0.5f * size), 0, label);
+    f32 w = TextPixelWidth(label);
+    PrintfFontText(x - 0.5f * w, y - 0.5f * size, 0, label);
 }
 
 // How many slots apart two items are around the ring.
