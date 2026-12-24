@@ -7,7 +7,7 @@ source) are not listed; the shared source names the units that build it.
 
 Imported libraries, not listed: `MSL_C` (59), `Runtime.PPCEABI.H` (8), `TRK_MINNOW_DOLPHIN` (28), `dolphin` (90), `linkall` (3), `musyx` (25).
 
-## src/shared (682 files)
+## src/shared (679 files)
 
 Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 
@@ -34,12 +34,12 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `BrainScript1402A8.cpp` | 189 | alone/unk_1402A8, server/unk_0D4FD8 | Script builtins on the current creature's AI state (alone unk_1402A8, server unk_0D4FD8): its home point, relations to other creatures, flags and timers. |
 | `CAbio.cpp` | 209 | alone/Creature, client/CAbio, server/SAbio | Technique helpers (client, alone Creature.cpp and server SAbio.cpp): names, the MP cost after the equipment's discount, the sort order (not in the server) and the... |
 | `CAbio_2.cpp` | 1863 | alone/CAbio, client/CAbio_2 | Applying an action's targets on the client (alone and client; the splitter's unit name): each kind of target has a handler, run when the host's action reaches the frame. |
-| `CAbio_3.cpp` | 493 | alone/CAbio_2, client/CAbio_3 | An abio (a non-player creature that isn't a monster; the splitter's unit name), its host messages, and CCreature's default virtuals (they live in this file). |
+| `CAbio_3.cpp` | 422 | alone/CAbio_2, client/CAbio_3 | An abio (a non-player creature that isn't a monster; the splitter's unit name), its host messages, and CCreature's default virtuals (they live in this file). |
 | `CBackpack.cpp` | 120 | alone/CBackpack, client/CBackpack | CBackpack (client and alone): the bag item, holding up to 14 items in a list over its slot block; deleting it deletes its contents. |
 | `CCitizen.cpp` | 83 | alone/CCitizen, client/CCitizen | A townsperson (alone and client): an NPC with a name, either picked from the citizen name table or set later, shown over its head. |
 | `CCondition.cpp` | 210 | alone/CCondition, client/CCondition | CCondition, the client's status conditions (client and alone): a creature's conditions, the text that floats up when one starts or ends, and the conditions' names. |
 | `CControllablePlayer.cpp` | 2103 | alone/CControllablePlayer, client/CControllablePlayer | The player controlled from this console (client): input, menus, action states and techniques. |
-| `CCreature.cpp` | 4078 | alone/CCreature, client/CCreature | A creature on the client (alone and client): its construction, stats as shown, model, motions, effects, conditions and the host's messages about it. |
+| `CCreature.cpp` | 4105 | alone/CCreature, client/CCreature | A creature on the client (alone and client): its construction, stats as shown, model, motions, effects, conditions and the host's messages about it. |
 | `CEquipment.cpp` | 62 | alone/CEquipment, client/CEquipment | An item that can be equipped (alone and client): equipping it records its ID in the owner's slot for its subtype and in the equipment slot array. |
 | `CItem.cpp` | 63 | alone/CItem, client/CItem | Pooled items (alone and client). |
 | `CManualMsgRecver.inc` | 35 | alone/CManualMsgRecver, client/CManualMsgRecver | Reads the current incoming client message. |
@@ -73,7 +73,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `CreatureArray14A140.cpp` | 66 | alone/unk_14A140, server/unk_0DE9F0 | Script arrays of creatures (class "CreatureArray") (alone unk_14A140, server unk_0DE9F0). |
 | `CreatureFactory.inc` | 579 | alone/unk_0C8F48, server/SPlayer | The host's creature pool and factory (server SPlayer.cpp, alone unk_0C8F48.cpp): gNetObjects (a TObjArray<SCreature>), the per-creature state buffers, the creature... |
 | `CreatureFlags.inc` | 51 | alone/CAbio_2, alone/Creature_2, client/CAbio_3, client/Creature_2, server/Creature | CCreature::V5C/V60's flag tests (Creature_2.cpp in alone, CAbio_3.cpp in the client). |
-| `Creature_2.cpp` | 1553 | alone/Creature_2, client/Creature_2, server/Creature | The Creature base (client and alone Creature_2, server Creature; the splitter's unit names): a creature's setup, stats with their equipment and condition bonuses,... |
+| `Creature_2.cpp` | 1627 | alone/Creature_2, client/Creature_2, server/Creature | The Creature base (client and alone Creature_2, server Creature; the splitter's unit names): a creature's setup, stats with their equipment and condition bonuses,... |
 | `CurrentGrid11A3EC.cpp` | 56 | alone/unk_11A3EC, server/unk_0AE644 | The current cell grid (alone unk_11A3EC, server unk_0AE644). |
 | `DoubleBuffer.cpp` | 23 | alone/unk_0A4794, server/unk_071A74 | A message double buffer helper (alone unk_0A4794, server unk_071A74): two 0x44-byte buffers, and a pointer to the one in use; returns the other one. |
 | `Effect.cpp` | 91 | alone/Effect, client/Effect | The effect base (client and alone): an effect is one of the game's pooled objects (unk_093C34.cpp), deleted when its Update reports it done. |
@@ -405,7 +405,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `SAbioBox.cpp` | 537 | alone/SAbioBox, server/SAbioBox | SAbioBox (server and alone; type 0x8081): a box players ask to open, the base of SAbioBoxStable/SAbioBoxUnstable. |
 | `SAbioBoxStable.cpp` | 123 | alone/SAbioBoxStable, server/SAbioBoxStable | SAbioBoxStable (server and alone): one of 250 boxes whose state (0: shut, 1: opened, 2: broken) is kept in a table that is saved with the game. |
 | `SAbioBoxUnstable.cpp` | 145 | alone/SAbioBoxUnstable, server/SAbioBoxUnstable | SAbioBoxUnstable (server and alone): a box of a kind from the box table (0x4A bytes each). |
-| `SAccountPlayer.cpp` | 2734 | alone/SAccountPlayer, server/SAccountPlayer | An account player on the host (alone and server): a player with an account (money), a look, its jump slots, its pending script request and the request replies from... |
+| `SAccountPlayer.cpp` | 2748 | alone/SAccountPlayer, server/SAccountPlayer | An account player on the host (alone and server): a player with an account (money), a look, its jump slots, its pending script request and the request replies from... |
 | `SAccountPlayerAppear.inc` | 44 | alone/SAccountPlayer, server/SAccountPlayer | Message 0x17C: an account player appears (SAccountPlayer.cpp includes this before SendAppear on the server, where it is inlined, and after it in alone, where it stays... |
 | `SActionQueue.cpp` | 313 | alone/unk_0CA068, server/unk_03B364 | stores and the pair's loads); the rest exact. |
 | `SBackpack.cpp` | 327 | alone/SBackpack, server/SBackpack | SBackpack (server and alone): a host player's bag, an item holding up to 14 items in a list over its slot block. |
@@ -422,7 +422,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `SMoneyItem.cpp` | 26 | alone/SMoneyItem, server/SMoneyItem | Money: a tool item holding an amount of 0-99999. |
 | `SMonster.cpp` | 1110 | alone/SMonster, server/SMonster | SMonster (server and alone; type 0x8020): a monster. |
 | `SNecklace.cpp` | 20 | alone/SNecklace, server/SNecklace | A necklace: equipment that takes the owner's necklace slot. |
-| `SPlayer.cpp` | 4326 | alone/SPlayer, server/SPlayer_2 | SPlayer (alone SPlayer, server SPlayer_2): the host side of a player creature. |
+| `SPlayer.cpp` | 4322 | alone/SPlayer, server/SPlayer_2 | SPlayer (alone SPlayer, server SPlayer_2): the host side of a player creature. |
 | `SPlayerNetIDArray.cpp` | 33 | alone/SPlayerNetIDArray, server/SPlayerNetIDArray | The host's player network ID array (server and alone): looks a player up by network ID among the network objects (the client's is CPlayerNetIDArray). |
 | `SShield.cpp` | 127 | alone/SShield, server/SShield | Shields: their effects when the owner guards, and their uses. |
 | `SSubPlayer.cpp` | 268 | alone/SSubPlayer, server/SSubPlayer | SSubPlayer (server and alone; type 0x8012): an NPC companion named from gCitizenNames who joins hands with its partner player. |
@@ -530,17 +530,18 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `SaveWrite14B41C.cpp` | 369 | alone/unk_14B41C, server/unk_0DFBB8 | Writing a saved game (alone unk_14B41C, server unk_0DFBB8), the counterpart of SaveLoad14A8CC.cpp: the same sections, then the players (alone: the account player and... |
 | `ScriptApi131E50.cpp` | 215 | alone/unk_131E50, server/unk_0C6204 | Host-side script helpers (alone unk_131E50, server unk_0C6204). |
 | `ScriptArrays140F24.cpp` | 210 | alone/unk_140F24, server/unk_0D5C54 | Script builtins on the current script array (alone unk_140F24, server unk_0D5C54): count, append, filter through a script predicate, drop nils and remove values. |
+| `ScriptBuiltinTable.inc` | 1763 | alone/unk_132450, server/unk_0C6868 | The script builtins (ScriptBuiltins120990.cpp) with their argument counts (-1: any number), in the scripts' builtin number order. |
 | `ScriptBuiltins120990.cpp` | 4113 | alone/unk_120990, server/unk_0B4B10 | The script builtin table (alone unk_120990, server unk_0B4B10): 876 builtins of the form ScriptValue F(int argc, ScriptValue* argv). |
 | `ScriptClass11E11C.cpp` | 171 | alone/unk_11E11C, server/unk_0B229C | A script class loaded from the compiled script image (alone unk_11E11C, server unk_0B229C): its name, parent class and tables of fields, methods and member variables,... |
 | `ScriptCreatures141660.cpp` | 334 | alone/unk_141660, server/unk_0D6390 | Script builtins on arrays of world objects (alone unk_141660, server unk_0D6390): new/copy/contains, calling or filtering by a script member, and filters on creatures... |
 | `ScriptImage119C1C.cpp` | 277 | alone/unk_119C1C, server/unk_0ADE74 | The compiled script image, "CNDY" (alone unk_119C1C, server unk_0ADE74): a name table (sorted by a one-byte hash), a string table and up to 192 script classes, loaded... |
 | `ScriptObjects1408A8.cpp` | 86 | alone/unk_1408A8, server/unk_0D55D8 | Script builtins on the script manager's objects (alone unk_1408A8, server unk_0D55D8). |
 | `ScriptStack11F16C.cpp` | 359 | alone/unk_11F16C, server/unk_0B32EC | The script VM's value stack and its operators (alone unk_11F16C, server unk_0B32EC). |
-| `ScriptThread11A5D0.cpp` | 1429 | alone/unk_11A5D0, server/unk_0AE828 | The script VM's thread (alone unk_11A5D0, server unk_0AE828): a bytecode interpreter. |
+| `ScriptThread11A5D0.cpp` | 1424 | alone/unk_11A5D0, server/unk_0AE828 | The script VM's thread (alone unk_11A5D0, server unk_0AE828): a bytecode interpreter. |
 | `ScriptThreads11DA24.cpp` | 213 | alone/unk_11DA24, server/unk_0B1BA4 | The script thread pool, "AmeThreadArray" (alone unk_11DA24, server unk_0B1BA4): a CellArray of 42 threads of 0x378 bytes. |
 | `ScriptValue1204A8.cpp` | 207 | alone/unk_1204A8, server/unk_0B4628 | The script VM's value type (alone unk_1204A8, server unk_0B4628). |
 | `SerLoader.cpp` | 2062 | alone/SerLoader, client/SerLoader, server/SerLoader | The zone map (alone/server/client SerLoader.cpp; Camera.h's CameraField): a zone's objects, the following camera, the ground mesh (cells of triangles on the x/z... |
-| `SerLoaderLinear.cpp` | 347 | alone/unk_107200, server/SerLoaderLinear | The zone disc loader (alone unk_107200; server SerLoaderLinear.cpp, the original file name). |
+| `SerLoaderLinear.cpp` | 345 | alone/unk_107200, server/SerLoaderLinear | The zone disc loader (alone unk_107200; server SerLoaderLinear.cpp, the original file name). |
 | `SlotPairs.cpp` | 33 | alone/unk_0CB23C, server/unk_03C5FC | Two one-pointer holders with out-of-line accessors (alone unk_0CB23C, server unk_03C5FC). |
 | `SocketBase.inc` | 119 | alone/SocketBase, client/SocketBase, server/SocketBase | Base of the network sockets. Shared by alone, client and server; each src/<module>/SocketBase.cpp includes this file. |
 | `StateCCPBindEscape.cpp` | 26 | alone/StateCCPBindEscape, client/StateCCPBindEscape | The local player breaks out of a bind: it is moved to a point, facing it, and returns to normal once the move ends (alone and client). |
@@ -606,11 +607,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `Variants114DA4.cpp` | 50 | alone/unk_114DA4, server/unk_0949E4 | Picks a creature's variant of an entry by its class: each entry lists its variants; one tagged with the class wins, else one tagged 0xFF, else the first (alone... |
 | `WorldApi13689C.cpp` | 2900 | alone/unk_13689C, server/unk_0CAEA0 | Host-side script API on creatures and the world (alone unk_13689C, server unk_0CAEA0). |
 | `WorldName13FAD8.cpp` | 46 | alone/unk_13FAD8, server/unk_0D4808 | Calls on the current world's name holder (alone unk_13FAD8, server unk_0D4808). |
-| `ZoneApi132450.cpp` | 472 | alone/unk_132450, server/unk_0C6868 | Host-side script API on the current zone (alone unk_132450, server unk_0C6868). |
-| `ZoneApi132450.hand.inc` | 222 | alone/unk_132450, server/unk_0C6868 | Hand-written part of ZoneApi132450.cpp (functions the generator can't do). |
-| `ZoneApi132450.hand2.inc` | 136 | alone/unk_132450, server/unk_0C6868 | Hand-written part 2 of ZoneApi132450.cpp (batch 52). |
-| `ZoneApi132450.hand3.inc` | 804 | alone/unk_132450, server/unk_0C6868 | Hand-written part 3 of ZoneApi132450.cpp (batch 53). |
-| `ZoneApi132450.m2c.inc` | 163 | alone/unk_132450, server/unk_0C6868 | m2c drafts for this unit (tools/codegen/m2cdrive.py); only functions that match are kept. |
+| `ZoneApi132450.cpp` | 1784 | alone/unk_132450, server/unk_0C6868 | Host-side script API on the current zone (alone unk_132450, server unk_0C6868), and the table of all the script builtins (ScriptBuiltinTable.inc). |
 | `ZoneCollect10CF60.cpp` | 187 | alone/unk_10CF60, server/unk_064034 | SZoneCollectInfoArray (alone unk_10CF60, server unk_064034): a CellArray of eight zone collect infos (0x5C bytes each, in this unit's .bss) whose cells are also kept... |
 | `ZoneJoinSync.cpp` | 387 | alone/SerLoader_3, server/unk_05E8AC | A zone's state for a player who joins it (alone SerLoader_3, server unk_05E8AC; no RTTI, placeholder names): the camera (0x288), the cells (0x280), the field's... |
 | `ZoneManager1088DC.cpp` | 1742 | alone/unk_1088DC, server/PlayerNetIDArray | The zone manager (alone unk_1088DC, server PlayerNetIDArray.cpp): the pools of object lists and their nodes, the object list being built (an event: a set of objects... |
@@ -623,7 +620,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `mpsListenModule.cpp` | 264 | server/mpsListenModule | The network library's listen module (server): accepts sessions into a pool of mpsCommunicationModules. |
 | `mpsMessage.cpp` | 212 | client/mpsMessage, server/mpsMessage | The network library's message (server; the client keeps only WriteTo). |
 | `mpsMultiCipherManager.cpp` | 26 | server/mpsMultiCipherManager | The network library's per-session cipher manager table (server). |
-| `mpsNetwork.cpp` | 1850 | client/mpsNetwork, server/mpsNetwork | The network library's bring-up: DHCP or PPPoE over the main.dol stack, reported through the configuration's callback; the socket callback tables. |
+| `mpsNetwork.cpp` | 1848 | client/mpsNetwork, server/mpsNetwork | The network library's bring-up: DHCP or PPPoE over the main.dol stack, reported through the configuration's callback; the socket callback tables. |
 | `mpsPing.cpp` | 187 | client/mpsPing | The network library's ping manager and library-level messages (client). |
 | `mpsReceiveBuffer.cpp` | 183 | client/mpsReceiveBuffer, server/mpsReceiveBuffer | The network library's session receive buffer. |
 | `mpsSendBuffer.cpp` | 186 | client/mpsSendBuffer, server/mpsSendBuffer | The network library's session send buffer. |
@@ -654,7 +651,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `unk_00CCA8.cpp` | 11 | alone/unk_00CBB4, client/unk_00CCA8 | A data-table unit (client unk_00CCA8 and alone unk_00CBB4): generated by data2c from the original's .rodata/.data, plus the common header's statics. |
 | `unk_00D3A8.cpp` | 11 | alone/unk_00D548, client/unk_00D3A8 | A data-table unit (client unk_00D3A8 and alone unk_00D548): generated by data2c from the original's .rodata/.data, plus the common header's statics. |
 | `unk_010BF8.cpp` | 228 | alone/unk_010E38, client/unk_010BF8, server/unk_00C2E4 | Condition, a creature's status conditions (client unk_010BF8, alone unk_010E38, server unk_00C2E4): the slots, the sealed letters and the condition mask. |
-| `unk_0172C4.cpp` | 713 | alone/unk_0187F0, client/unk_0172C4, server/unk_012C94 | The camera that follows the local player (client and alone): its model, the eye from the target, distance, pitch and roll, tweens of each, a shake, following a... |
+| `unk_0172C4.cpp` | 717 | alone/unk_0187F0, client/unk_0172C4, server/unk_012C94 | The camera that follows the local player (client and alone): its model, the eye from the target, distance, pitch and roll, tweens of each, a shake, following a... |
 | `unk_018E70.cpp` | 14 | alone/unk_01A39C, client/unk_018E70 | A data-table unit (client unk_018E70 and alone unk_01A39C): generated by data2c from the original's .rodata/.data, plus the common header's statics. |
 | `unk_018F54.cpp` | 182 | alone/unk_01A480, client/unk_018F54 | The HUD marker (client unk_018F54, alone unk_01A480): a model and its animation shown over the creature or place the HUD points at. |
 | `unk_020E34.cpp` | 56 | alone/unk_020E34, server/unk_0E6DEC | The players' network ID set (alone: up to 18 IDs, server: 36; CZone.cpp's PlayerNetIDArray): rebuilt from a list without duplicates, and pruned of the IDs whose... |
@@ -949,7 +946,7 @@ alone.rel only (offline play; the host runs in the same process).
 | `unk_1430C4.cpp` | 9 | Reads a cell of the current grid (CurrentGrid11A3EC.cpp) (server: unk_0D7DF4). |
 | `unk_146FFC.cpp` | 10 | Two fixed-answer queries (1 and 0) in alone. |
 
-## src/client (38 files)
+## src/client (42 files)
 
 client.rel only (online play against a host).
 
@@ -963,12 +960,16 @@ client.rel only (online play against a host).
 | `CSocketMS.cpp` | 463 | Client connection to the master server (njzbnpup.chunsoft.co.jp:12417). |
 | `CSocketMS_2.cpp` | 114 | The world list query (client; CModeStateSelectWorld): connects to the master server and asks for the worlds matching a filter (0x2002). |
 | `CSocketPS.cpp` | 2899 | The client's connection to the world host (port 9003). |
-| `MenuGame.cpp` | 203 | The game menu (client): a ring of the config menu, the message log and going home (or retreating), which asks first and saves when it can. |
+| `MenuGame.cpp` | 202 | The game menu (client): a ring of the config menu, the message log and going home (or retreating), which asks first and saves when it can. |
 | `MenuSwitchScroll.cpp` | 24 | A MenuSwitch in a scrolling frame (client). |
 | `MenuWorldChargeSheetStrategy.cpp` | 96 | The world charge sheet menu (client): the lines of the world's charge sheet; closing it (cancel, the sheet finishing, or the menu closing) tells the server with... |
 | `MenuWorldFilterStrategy.cpp` | 421 | The world filter menu (client): the conditions for listing worlds (the region, a range, the name, and four more fixed choices), each row with a help caption. |
+| `NetMessage.cpp` | 132 | The client's messages: a read/write cursor over a buffer (NetMessage.h). |
 | `WorldChargeSheet.cpp` | 97 | The world charge sheet (client): the lines of the world's notices, up to 500 of 0x3B bytes, each with a tag. |
-| `mpsClientCipherManager.cpp` | 1265 | The client's mps layer (client): the messages' read/write cursor (NetMessage), the session API over the session table (each handle is an index + 1; a session may have... |
+| `mpsClientCipherManager.cpp` | 347 | The client's cipher manager: wraps a session, encrypting what it sends and decrypting what it receives, with a key exchange. |
+| `mpsHeap.cpp` | 34 | The library heap of the client's mps layer. |
+| `mpsPingListener.cpp` | 38 | The client's listener for the server's pings (mpsPing.cpp): the port is set first, and the listener opened later. |
+| `mpsSession.cpp` | 615 | The session API over the session table: each handle is an index + 1, and a session may have a cipher manager that takes the calls. |
 | `unk_002484.cpp` | 294 | The item table (client, alone and server): each item's flags and stats, and its list of stat bonuses. |
 | `unk_00C2A0.cpp` | 32 | A flag byte and a 0-100 value (placeholder names). |
 | `unk_00CB2C.cpp` | 25 | Two holders that refresh the creature they point at through its virtual 0x7C (placeholder names). |
@@ -994,7 +995,7 @@ client.rel only (online play against a host).
 | `unk_08BC50.cpp` | 31 | Picks one of four main.dol tables by a value's band (<200, <500, <1000, >=1000), using the larger of two values. |
 | `unk_08BDC4.cpp` | 175 | TechniqueArray (client): the player's technique IDs, kept without repeats (at most 0x2E) and sorted, with an observer told of changes; and the techniques a kind... |
 
-## src/server (86 files)
+## src/server (90 files)
 
 server.rel only (the built-in host and the god view).
 
@@ -1003,7 +1004,7 @@ server.rel only (the built-in host and the god view).
 | `CellArray_2.cpp` | 45 | The lines between the god's world map tiles (server, "GodLineManager"): their cells, adding, finding and drawing them. |
 | `FrameGodNameText.cpp` | 76 | The god view's creature name frame (server): the name tinted by the creature's condition, with an icon when it is a player. |
 | `FrameJintoriPoint.cpp` | 61 | The territory game's score window (server; RTTI "FrameJintoriPoint"): the five teams' points, each with its team badge. |
-| `FrameWorldStatus.cpp` | 93 | The hosted world's status window (server; RTTI "FrameWorldStatus"): its name, the play time, the players, the password and the guidance count. |
+| `FrameWorldStatus.cpp` | 92 | The hosted world's status window (server; RTTI "FrameWorldStatus"): its name, the play time, the players, the password and the guidance count. |
 | `GameObject.cpp` | 511 | The host's game socket (server.rel; the class is GameObject, an mpsGameObject of the server's mps session). |
 | `GodAreaTile.cpp` | 116 | An area's or a dungeon's mark on the god's world map (server): its map record (the areas' and the dungeons' tables), hit testing within 16 pixels, and drawing it with... |
 | `GodChargeSheet.cpp` | 50 | The god's message log (server): a 500-line ChargeSheet read from the newest line back, and adding a line to a sheet with the play time (and a sound). |
@@ -1026,7 +1027,7 @@ server.rel only (the built-in host and the god view).
 | `SModeGameInit.cpp` | 247 | The host's game start mode (server; RTTI "SModeGameInit", mode 0x10): sets up the game tasks and the network, then runs the start flow of the boot mode: a new world... |
 | `SModeStateConnectTest.cpp` | 216 | The host game mode's connection test (server; RTTI "SModeStateConnectTest"): connects to the network, gets the local address, logs on to the master server and asks it... |
 | `SModeStateServerWorldCreate.cpp` | 188 | The host game mode's world-creation state (server; RTTI "SModeStateServerWorldCreate"): offline, sets the world up locally and saves it; otherwise shows the... |
-| `SModeStateWorldClear.cpp` | 380 | The host game mode's world-clear state (server; RTTI "SModeStateWorldClear"): when a world is cleared, logs each player's score and tells the clients (0x178), waits... |
+| `SModeStateWorldClear.cpp` | 374 | The host game mode's world-clear state (server; RTTI "SModeStateWorldClear"): when a world is cleared, logs each player's score and tells the clients (0x178), waits... |
 | `SModeStateWorldDestroy.cpp` | 101 | The host game mode's world-destroy state (server; RTTI "SModeStateWorldDestroy"): withdraws the world from the master server (unless offline), then deletes the saved... |
 | `SNetStartupTask.cpp` | 442 | Server network root (RTTI "SNetStartupTask"): owns the player server system (gClientsActive) and the master-server socket, configures the mps layer (buffer sizes,... |
 | `SSocketMS.cpp` | 507 | The end of a hosted world (server.rel): the god's "end the game" sequence. |
@@ -1034,10 +1035,14 @@ server.rel only (the built-in host and the god view).
 | `SSocketMS_3.cpp` | 80 | WorldPublisher (placeholder name): registers the host's world with the master server. |
 | `StateClientCreateAccount.cpp` | 199 | A client making a new account (server only): the server checks the client's version, the world's password and the host, makes the account's player and puts it in the... |
 | `TState_GodSystem.cpp` | 654 | The god system's screen machine (server TState_GodSystem; gActingList, a GodStateHandler): the world, dungeon and detail screens it switches between, the countdown to... |
+| `mpsGameMessage.cpp` | 28 | mpsGameMessage (server.rel, the network library; its RTTI name): a message with the player it is from in its header. |
 | `mpsGameObject.cpp` | 26 | mpsGameObject (server.rel, the network library): the base of the game's message sink; its data callbacks run the connection that called back. |
 | `mpsPSCipherManager.cpp` | 262 | mpsPSCipherManager (server.rel, the network library): the players' ciphers (a shared send key, a receive key per player), and the library heap. |
-| `mpsPlayerServerSystem.cpp` | 753 | The server's network system (server.rel; the network library, GC/1.3.2): mpsPlayerServerSystem, the singleton (gServerSystem) that listens for player connections,... |
-| `mpsPlayerServerSystem_2.cpp` | 853 | mpsPlayerServerSystem (server.rel, the network library), part 2: the players' connections and their states, the master-server link and its states, and mpsGameMessage. |
+| `mpsPSClientStates.cpp` | 323 | mpsPlayerServerSystem (server.rel, the network library): a player connection's states, from accepted through the key exchange to running. |
+| `mpsPSClients.cpp` | 183 | mpsPlayerServerSystem (server.rel, the network library): sending to the players, the announcements they owe an answer to, and closing their connections. |
+| `mpsPSLink.cpp` | 170 | mpsPlayerServerSystem (server.rel, the network library): listening for players, the link to the master server, and the network itself. |
+| `mpsPSLinkStates.cpp` | 190 | mpsPlayerServerSystem (server.rel, the network library): the master-server link's states, from connecting through the key exchange to running. |
+| `mpsPlayerServerSystem.cpp` | 752 | The server's network system (server.rel; the network library, GC/1.3.2): mpsPlayerServerSystem, the singleton (gServerSystem) that listens for player connections,... |
 | `unk_001920.cpp` | 748 | A data-table unit (server), generated from the original's .rodata/.data. |
 | `unk_001F78.cpp` | 8 | The item kind table, gItemKind (server; same bytes as client unk_0023A0). |
 | `unk_00205C.cpp` | 8 | A data-table unit (server), generated from the original's .rodata/.data. |
@@ -1057,7 +1062,7 @@ server.rel only (the built-in host and the god view).
 | `unk_00EC54.cpp` | 2 | Drop times, as linked into server (the client's unk_0130C4). |
 | `unk_015020.cpp` | 8 | A data-table unit (server), generated from the original's .rodata/.data. |
 | `unk_0369DC.cpp` | 4 | server unk_0369DC is the helpers of alone/SFellow.cpp (the player's name, putting a fellow in a zone, the home zone, the fellow casts); the server has no SFellow... |
-| `unk_03C700.cpp` | 152 | The server game mode's leave-and-save machine (SModeGame::mClock): it collects the account players who may leave, waits until they are gone, lets the god system... |
+| `unk_03C700.cpp` | 162 | The server game mode's leave-and-save machine (SModeGame::mClock): it collects the account players who may leave, waits until they are gone, lets the god system... |
 | `unk_05DEA0.cpp` | 8 | A server unit with only the common header's statics (its other code was inlined or dropped), plus the zone sort's order global. |
 | `unk_0706EC.cpp` | 74 | WorldWithdrawer (server unk_0706EC; see game/WorldWithdrawer.h): the counterpart of SSocketMS_3.cpp's WorldPublisher. |
 | `unk_072EC8.cpp` | 57 | The clients' delay logs (server, "ClientInfoArray"): a pool of 35 records, one per account, that StateClientNone fills with each client's timings. |
@@ -1074,7 +1079,7 @@ server.rel only (the built-in host and the god view).
 | `unk_09D6E8.cpp` | 98 | The god's points meter (server): the points as digits on a label and a bar whose length grows with their square root, drawn with a shadow. |
 | `unk_09DB68.cpp` | 212 | A creature's speech balloon on the god's map (server): the client's Balloon::Draw in 2D. |
 | `unk_09E444.cpp` | 94 | The god's miracles (server unk_09E444): each one's name, description, cost in points and what it needs picked (0: a creature, 1: a player, 2: a dead one, 3: nothing,... |
-| `unk_09E528.cpp` | 1165 | The god's miracles (server unk_09E528): whether one can be cast (the god's points, what is picked on the detail screen, the zone's event), asking for it (a yes/no... |
+| `unk_09E528.cpp` | 1162 | The god's miracles (server unk_09E528): whether one can be cast (the god's points, what is picked on the detail screen, the zone's event), asking for it (a yes/no... |
 | `unk_0A4860.cpp` | 667 | The god view's map screen (server unk_0A4860): the zone map scaled to the screen and scrolled, the creatures on it (each an icon from its kind, a team badge, and a... |
 | `unk_0A6020.cpp` | 564 | Screen effects (server unk_0A6020; the god view's icons): ten slots, each playing a sequence of sprite frames at a screen offset from a projected point, in one of... |
 | `unk_0AD988.cpp` | 5 | A server unit with only the common header's statics (its other code was inlined or dropped). |
