@@ -2,8 +2,7 @@
 // (static), the input of text a reel at a time, its drawing, and the
 // quick-chat words. See include/game/main/KtieEditor.h. The editor object
 // lives in a 4-byte static slot (operator new). Placeholder names.
-// NONMATCHING (.text 99.9%): register allocation only; the data sections
-// are still extern by their lbl_ names. MWCC merges a chain like
+// MWCC merges a chain like
 // c == 0x8149 || c == 0x8148 into a range check when c is a u16 read
 // straight from memory; the original doesn't: its checks take a u32 and are
 // passed a named u16 local (IsSentenceEnd in fn_8001C5B0 and fn_8001E178).
@@ -15,11 +14,7 @@
 // fn_800201F8 returns int (the final return c zero-extends, the table's char
 // only sign-extends). Loops that step a coordinate by 0x18 are written with
 // i * 0x18: MWCC makes the induction variable itself (a hand-written dy/dx
-// colours differently). Left: fn_8001E218
-// (99.7%) swaps len and wlen - 1 (r29/r20); without its opt_common_subs
-// pragma or with plain i/j loops it is much worse. DrawKtieColumnChars
-// (99.6%) swaps the second loop's i and x2 (r27/r29): separate counters and
-// declaration orders didn't help.
+// colours differently).
 #include "types.h"
 #include "game/common.h"
 #include "game/main/KtieEditor.h"
@@ -1613,9 +1608,9 @@ u16* fn_8001E178(void* ctx) {
 #pragma push
 #pragma opt_common_subs off
 void fn_8001E218(void* ctx, u16* text) {
+    int len;
     u16* last;
     u16* p;
-    u32 wlen;
     u16 next;
     int i;
     int matched;
@@ -1623,7 +1618,7 @@ void fn_8001E218(void* ctx, u16* text) {
     u16* w;
     int io;
     int jo;
-    int len;
+    int wlen;
     fn_8001E144();
     len = 0;
     last = 0;
@@ -1643,7 +1638,7 @@ void fn_8001E218(void* ctx, u16* text) {
             AddKtieCharScore(*(u16*)lbl_80309DC8, 50);
             continue;
         }
-        for (i = 0, io = 0; i < (int)(wlen - 1); i++, io += 2) {
+        for (i = 0, io = 0; i < wlen - 1; i++, io += 2) {
             w = (u16*)(lbl_80309DC8 + io);
             if (*last == *w) {
                 next = w[1];
@@ -2153,12 +2148,16 @@ void DrawKtieColumnChars(void* ctx) {
     GXSetChanMatColor(4, black);
     s16 y;
     s16 x;
+    int i;
+    int j;
+    s16 y2;
+    s16 x2;
     x = lbl_804D58A8 + 0x92;
     y = lbl_804D58AA + 0xB;
     if (gKtieCol == 4) {
         y += gKtieRow * 0x18;
     }
-    int i = 0;
+    i = 0;
     do {
         u16 c = lbl_804D7658[i];
         if (c == 0) {
@@ -2168,18 +2167,18 @@ void DrawKtieColumnChars(void* ctx) {
         i++;
         y += 0x18;
     } while (i < 4);
-    i = 0;
-    s16 x2 = lbl_804D58A8 + 0x74;
-    s16 y2 = lbl_804D58AA + 0xB;
+    j = 0;
+    x2 = lbl_804D58A8 + 0x74;
+    y2 = lbl_804D58AA + 0xB;
     do {
-        u16 c = lbl_804D7650[i];
+        u16 c = lbl_804D7650[j];
         if (c == 0) {
             break;
         }
         DrawCharCode(x2, y2, 0, c);
-        i++;
+        j++;
         y2 += 0x18;
-    } while (i < 4);
+    } while (j < 4);
 }
 void fn_8001FC88(void* ctx, s16* x, s16* y) {
     s16 px = gKtieCol * 0x18 + 7 + lbl_804D58A8;

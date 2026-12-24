@@ -1164,7 +1164,7 @@ config.libs += [
             Object(Matching, "game/bgm_stream.cpp"),
             Object(Matching, "game/stream_cache.cpp"),
             Object(Matching, "game/ramp.cpp"),
-            Object(NonMatching, "game/loading_screen.cpp"),
+            Object(Matching, "game/loading_screen.cpp"),
             Object(NonMatching, "game/Font.cpp"),
             Object(Matching, "game/textures_2d.cpp"),
             Object(NonMatching, "game/draw_2d.cpp"),

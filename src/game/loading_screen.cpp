@@ -1,9 +1,5 @@
 // main.dol 0x8002CBA0-0x8002D31C: the loading screen: a progress text and
 // three lamps that light up as the load advances. Names are guesses.
-// NONMATCHING: fn_8002CC98 (~98%): same code, saved registers assigned in a
-// different order (declaration-order permutations tried). Batch 60:
-// autowrap --pairs found nothing; a 15-minute permuter run on an exact C++
-// harness (TexRect with its operator=) found no zero.
 #include "game/main/Frame.h"
 
 // Texture coordinates of an icon in the 2D sheet.
@@ -120,12 +116,10 @@ extern "C" void fn_8002CC98(s16 x, s16 y) {
     IconSize size1 = {40, 40};
     IconSize size1b = {40, 40};
     IconSize size2 = {48, 56};
-    int i;
-    s16 w2;
-    s16 h2;
+    IconSize leftSize;
+    IconSize rightSize;
     int level;
-    s16 h;
-    s16 w;
+    int i;
     if (LoadingProgressPercent() >= 100) {
         level = 3;
     } else {
@@ -143,25 +137,25 @@ extern "C" void fn_8002CC98(s16 x, s16 y) {
     switch (lbl_804D7CB0) {
     case 0:
         rect = lbl_800F4BA8;
-        w = size0.w;
-        h = size0.h;
+        leftSize.w = size0.w;
+        leftSize.h = size0.h;
         break;
     case 1:
         rect = lbl_800F4BB8;
-        w = size1.w;
-        h = size1.h;
+        leftSize.w = size1.w;
+        leftSize.h = size1.h;
         break;
     case 2:
         rect = lbl_800F4BD8;
-        w = size2.w;
-        h = size2.h;
+        leftSize.w = size2.w;
+        leftSize.h = size2.h;
         break;
     }
     IconPos pos = {0, 0};
-    pos.x = 272 - w;
-    pos.y = y + (32 - h) / 2;
+    pos.x = 272 - leftSize.w;
+    pos.y = y + (32 - leftSize.h) / 2;
     fn_8002FAA4(1, 3, white);
-    EmitTexQuadS16(&rect, pos.x, pos.y, pos.x + w, pos.y + h, 0);
+    EmitTexQuadS16(&rect, pos.x, pos.y, pos.x + leftSize.w, pos.y + leftSize.h, 0);
     EndPrims2D();
 
     TexRect rect2;
@@ -169,19 +163,19 @@ extern "C" void fn_8002CC98(s16 x, s16 y) {
     case 0:
     case 2:
         rect2 = lbl_800F4BB8;
-        w2 = size1.w;
-        h2 = size1.h;
+        rightSize.w = size1.w;
+        rightSize.h = size1.h;
         break;
     case 1:
         rect2 = lbl_800F4BC8;
-        w2 = size1b.w;
-        h2 = size1b.h;
+        rightSize.w = size1b.w;
+        rightSize.h = size1b.h;
         break;
     }
     IconPos pos2 = {368, 0};
-    pos2.y = y + (32 - h2) / 2;
+    pos2.y = y + (32 - rightSize.h) / 2;
     fn_8002FAA4(1, 3, white);
-    EmitTexQuadS16(&rect2, pos2.x, pos2.y, pos2.x + w2, pos2.y + h2, 0);
+    EmitTexQuadS16(&rect2, pos2.x, pos2.y, pos2.x + rightSize.w, pos2.y + rightSize.h, 0);
     EndPrims2D();
 
     IconPos pos3 = {0, 0};
