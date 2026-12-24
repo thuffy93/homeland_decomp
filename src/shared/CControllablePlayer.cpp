@@ -1,14 +1,9 @@
 // The player controlled from this console (client): input, menus, action
 // states and techniques. Placeholder names.
-// NONMATCHING: every function is exact, but the unit doesn't link (2026-12-23): the
-// inline functions come out in another order (~ActionStateCCPHandler and its base,
-// Vec2(), CPlayer's VC0 and V104, PsOn_0261 and 0262), 16 bytes short.
-// Open misses (2026-12-23):
-// - The constructor's 8th parameter reads as s16 in the original (lha from
-//   the stack slot's low half; this in r31): declaring it s16 matches the
-//   prologue, but the symbol name says int (header + symbols.txt change).
-// - SetStats: a and b look like u8 parameters (passed on unmasked, masked for
-//   the compare); that is a change to the virtual in CCreature.h.
+// NONMATCHING: every function is exact, but the unit links only with two changes to
+// StateCCP.h (measured 2026-12-24): ActionStateCCPHandler::Get inline in its class (out of
+// line here, it puts the handler's type info too early in .data), and CPlayer's V88 pair
+// declared after V104 (the order the original keeps their inline copies in).
 #ifdef MODULE_ALONE
 #ifdef MODULE_ALONE
 #define lbl_3_data_5090 gProvideExpAmount // link-all: the alone name (tools/linkall/map_nowhere.py)
@@ -225,6 +220,7 @@ extern const char* const lbl_3_rodata_26BC4;
 extern const char* const lbl_3_rodata_26BC8;
 int TechniqueYesNoChose(void* user, int choice, MenuRingYesNo* menu);
 int TechniqueTargetChose(void* user, MenuTargetSelect* menu, void* picked);
+int fn_3_1D5B4(void* user, MenuTargetSelect* menu);
 }
 static MenuPoint sYesNoCenter(320, 160);
 f32 NormalizeAngle(f32 angle);
@@ -1425,7 +1421,7 @@ extern "C" int TechniqueMenuChose(CControllablePlayer* player, MenuTechnique* me
     }
     }
     if (fn_3_84C70(cls)) {
-        TargetSelectDesc desc = {TechniqueTargetChose, 0};
+        TargetSelectDesc desc = {TechniqueTargetChose, fn_3_1D5B4};
         new MenuTargetSelect(player, StackOf(menu), &desc, cls, player);
         return 0;
     }
@@ -1470,7 +1466,9 @@ extern "C" int TechniqueTargetChose(void* user, MenuTargetSelect* menu, void* pi
     return 3;
 }
 
-extern "C" int fn_3_1D5B4(void* user, Menu* menu) {
+// Cancelled: sets the menu stack's flag at 0x84, as OpenFieldTechniqueMenu does on
+// opening (its meaning is unknown).
+extern "C" int fn_3_1D5B4(void* user, MenuTargetSelect* menu) {
     ((u8*)((void**)menu)[1])[0x84] = 1;
     return 1;
 }
@@ -1714,8 +1712,11 @@ static inline void SendBlocked(u16 blocker, u16 id) {
     }
 }
 
+// One extern "C" block: with the specification on each definition MWCC emits the
+// inline functions they use, and some of the definitions, in another order.
+extern "C" {
 // Moves the player to to, dragging the creatures it holds along.
-extern "C" void MovePlayerDraggingHeld(CControllablePlayer* player, const Vec2* to) {
+void MovePlayerDraggingHeld(CControllablePlayer* player, const Vec2* to) {
     if (player->V74()) {
         while (true) {
         }
@@ -1817,7 +1818,7 @@ extern "C" void MovePlayerDraggingHeld(CControllablePlayer* player, const Vec2* 
 }
 
 // Techniques learned (count up to 0x13); the new ones are announced.
-extern "C" void LearnTechniques(CControllablePlayer* player, int count, const u8* ids, u8 announce) {
+void LearnTechniques(CControllablePlayer* player, int count, const u8* ids, u8 announce) {
     if (count > 0x13) {
         return;
     }
@@ -1849,7 +1850,7 @@ extern "C" void LearnTechniques(CControllablePlayer* player, int count, const u8
 }
 
 // An event starts; a talk in progress is put aside.
-extern "C" void StartPlayerEvent(CControllablePlayer* player, u32 message) {
+void StartPlayerEvent(CControllablePlayer* player, u32 message) {
     for (CCreature* c = (CCreature*)fn_3_875A0(player); c; c = fn_3_22EC0(c, 1)) {
         c->SetModelFlag(0);
     }
@@ -1878,6 +1879,7 @@ extern "C" void StartPlayerEvent(CControllablePlayer* player, u32 message) {
         }
     }
 }
+} // extern "C"
 
 void CControllablePlayer::V108() {
     CPlayer::V108();
@@ -1914,11 +1916,13 @@ void CControllablePlayer::V130() {
     }
 }
 
-extern "C" void PsOn_025E(CCreature* player, const u8* msg) {
+// The message handlers (one block, as above).
+extern "C" {
+void PsOn_025E(CCreature* player, const u8* msg) {
     SetPowerShown(player, *(const s16*)(msg + 2), 0);
 }
 
-extern "C" void PsOn_025F(CControllablePlayer* player) {
+void PsOn_025F(CControllablePlayer* player) {
     player->m444 = 0;
     if (player->GetInputMode() != 13) {
         if (player->VC0()) {
@@ -1929,12 +1933,12 @@ extern "C" void PsOn_025F(CControllablePlayer* player) {
     }
 }
 
-extern "C" void PsOn_0260(CControllablePlayer* player, const u8* msg) {
+void PsOn_0260(CControllablePlayer* player, const u8* msg) {
     player->m444 = msg[2];
 }
 
 // A message about the party (0x10-0x12) for the log.
-extern "C" void PsOn_0264(CControllablePlayer* player, const u8* msg) {
+void PsOn_0264(CControllablePlayer* player, const u8* msg) {
     switch (msg[2]) {
     case 0x10:
         fn_8000C728(lbl_804D6FB8, lbl_3_rodata_269C8, 1);
@@ -1949,7 +1953,7 @@ extern "C" void PsOn_0264(CControllablePlayer* player, const u8* msg) {
 }
 
 // The wind migration destinations.
-extern "C" void PsOn_0262(CControllablePlayer* player, const u8* msg) {
+void PsOn_0262(CControllablePlayer* player, const u8* msg) {
     if (((const s8*)msg)[2]) {
         CMyPlayer* me = player->mType == 0x4011 ? (CMyPlayer*)player : 0;
         if (!me) {
@@ -1972,7 +1976,7 @@ extern "C" void PsOn_0262(CControllablePlayer* player, const u8* msg) {
 }
 
 // The jintori status window.
-extern "C" void PsOn_0263(CControllablePlayer* player, const u8* msg) {
+void PsOn_0263(CControllablePlayer* player, const u8* msg) {
     if ((s8)msg[2] > 13) {
         while (true) {
         }
@@ -1988,16 +1992,16 @@ extern "C" void PsOn_0263(CControllablePlayer* player, const u8* msg) {
     }
 }
 
-extern "C" void PsOn_0261(CControllablePlayer* player) {
+void PsOn_0261(CControllablePlayer* player) {
     ChangeState(player, new (player) StateCCPEscaped);
 }
 
-extern "C" void PsOn_0265(CControllablePlayer* player, const u8* msg) {
+void PsOn_0265(CControllablePlayer* player, const u8* msg) {
     StartPlayerEvent(player, *(const u32*)(msg + 4));
 }
 
 // The event is over.
-extern "C" void PsOn_0266(CControllablePlayer* player, const u8* msg) {
+void PsOn_0266(CControllablePlayer* player, const u8* msg) {
     if (player->GetInputMode() == 7 && ((const s8*)msg)[2]) {
         StateCCPEvent* event = (StateCCPEvent*)player->mStates.Get();
         event->mKeepCamera = 1;
@@ -2011,17 +2015,18 @@ extern "C" void PsOn_0266(CControllablePlayer* player, const u8* msg) {
     }
 }
 
-extern "C" void PsOn_0267(CControllablePlayer* player, const u8* msg) {
+void PsOn_0267(CControllablePlayer* player, const u8* msg) {
     u8 on = ((const s8*)msg)[2] != 0;
     // mHud.mEnabled, stored by offset (a field access codes differently)
     ((u8*)player->GetData())[0x820 + sizeof(PlayerDataTargeting) + 0x1E] = on;
 }
 
-extern "C" void PsOn_0268(CControllablePlayer* player) {
+void PsOn_0268(CControllablePlayer* player) {
     if (player->GetInputMode() == 8) {
         player->ReturnToNormal();
     }
 }
+} // extern "C"
 
 extern "C" {
 bool IsFieldTechEntryUnlocked(CCreature* user, MenuScrollVariable* menu, s16 index, const char** label);
@@ -2058,7 +2063,7 @@ extern "C" bool IsFieldTechEntryUnlocked(CCreature* user, MenuScrollVariable* me
 
 extern "C" int fn_3_1EF14(CControllablePlayer* user, MenuScrollVariable* menu) {
     TechniqueClassId cls = TechniqueClassOf(0x11);
-    TargetSelectDesc desc = {TechniqueTargetChose, 0};
+    TargetSelectDesc desc = {TechniqueTargetChose, fn_3_1D5B4};
     new MenuTargetSelect(user, StackOf(menu), &desc, cls, user);
     return 0;
 }
