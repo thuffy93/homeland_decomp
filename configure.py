@@ -672,7 +672,7 @@ config.libs += [
             Object(NonMatching, "avetcp/sum.c"),
             Object(NonMatching, "avetcp/task.c"),
             Object(NonMatching, "avetcp/tcp.c"),
-            Object(NonMatching, "avetcp/tcprecv.c"),
+            Object(Matching, "avetcp/tcprecv.c"),
             Object(Matching, "avetcp/tcpsack.c"),
             Object(NonMatching, "avetcp/tcpsock.c"),
             Object(Matching, "avetcp/tcpwin.c"),

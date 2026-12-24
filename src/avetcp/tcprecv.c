@@ -3,8 +3,7 @@
  * thread and its message handlers, the checksum, the timer tasks, then the
  * TCP connection machinery: input (AT_TCP_Recv), output and
  * retransmission (AT_TCP_Rawsend), the connection table and the per-call
- * entry points.
- * NONMATCHING: m2c draft, partly cleaned up. */
+ * entry points. */
 #include "avetcp/avetcp.h"
 
 /* This file is still largely m2c output: fields are reached by offset. */
@@ -62,14 +61,14 @@ s32 AT_MP_Free();
 s16 AT_MP_Alloc();
 s32 AT_TCP_SetRecvReq();
 s32 AT_TCP_FinNotify();
-s32 AT_TCP_PutRecvWindow();
+s32 AT_TCP_PutRecvWindow(void *list, u16 off, void *t);
 s32 AT_TCP_PutRecvWindowDisorder(void *list, u16 off, void *t, void *seg);
 s32 AT_TCP_FreeSendWindow();
 s32 AT_TCP_GetSendWindow();
 s32 AT_TCP_PutSendWindow();
 s32 AT_API_RecvNotify();
 s32 AT_API_SendNotify();
-s32 AT_API_AcceptNotify();
+s32 AT_API_AcceptNotify(s16 n, s32 cb, s16 conn, u8 *addr, u16 lport, u16 fport);
 s32 AT_API_ASRCall();
 
 s32 AT_REASM_Term(void);
@@ -157,8 +156,7 @@ typedef struct TcpHdr {
     /* 0x12 */ u16 mUrgent;
 } TcpHdr;
 
-s32 AT_TCP_Recv(u8 *arg0, u8 *arg1, u8 *arg2);
-s32 AT_TCP_ParseOpt(u8 *arg0, u8 *arg1, s16 arg2, u8 *arg3);
+s32 AT_TCP_ParseOpt(Tcb *t, u8 *opt, s16 len, TcpHdr *hdr);
 void AT_TCP_SackdInsert(u8 *arg0, s16 arg1, s32 arg2, s32 arg3);
 s16 AT_TCP_SackdIsEmpty(u8 *arg0);
 void AT_TCP_SackdClear(u8 *arg0);
@@ -421,7 +419,8 @@ typedef struct TcpInGlob {
     /* 0x1E */ s16 mRexmtThresh;
     /* 0x20 */ u8 unk20[4];
     /* 0x24 */ s16 m2Msl;
-    /* 0x26 */ u8 unk26[0xA0 - 0x26];
+    /* 0x26 */ u8 unk26[0x78 - 0x26];
+    /* 0x78 */ TcbRange mSack[5];  /* the SACK blocks being read */
     /* 0xA0 */ s16 mA0;
 } TcpInGlob;
 
@@ -431,8 +430,7 @@ typedef struct TcpInPkt {
     /* 0x08 */ u32 mLen;
     /* 0x0C */ s16 mHdrLen;
     /* 0x0E */ u8 unkE[0xA];
-    /* 0x18 */ u32 m18;
-    /* 0x1C */ BufCursor mCur;
+    /* 0x18 */ IoVec mData;
 } TcpInPkt;
 
 #ifndef MIN
@@ -480,7 +478,7 @@ static inline void TcpTimeWait(TcpInCb *t) {
  * listener), runs the state machine on it (SYN handling, trimming to the
  * window, RST, ACK processing with fast retransmit and the RTT estimate,
  * window update, urgent data, data delivery and FIN), and answers. */
-s32 AT_TCP_Recv(u8 *arg0, u8 *src, u8 *dst) {
+s32 AT_TCP_Recv(TcpInPkt *m, u8 *src, u8 *dst) {
     s16 oflags;
     u32 tmp;
     TcpHdr hdr;
@@ -495,23 +493,22 @@ s32 AT_TCP_Recv(u8 *arg0, u8 *src, u8 *dst) {
     u8 *optp;
     s32 drop;
     s16 optlen;
-    TcpInPkt *m;
     u16 off;
     s32 needoutput;
+    IoVec *v;
     s32 todrop;
     s32 acked;
     u32 n;
     u32 win;
 
-    m = (TcpInPkt *)arg0;
-    optp = (u8 *)m + 0x18;
+    v = &m->mData;
     needoutput = 0;
-    drop = 0;
     iss = 0;
+    drop = 0;
     m->mLen = m->mLen - m->mHdrLen;
     m->mHdrLen = 0;
     {
-        u8 *p = (u8 *)AT_VP_GetVptrLocal(optp + 4);
+        u8 *p = (u8 *)AT_VP_GetVptrLocal(&v->mCur);
         AT_memcpy(&hdr.mSrcPort, p, 2);
         AT_memcpy(&hdr.mDstPort, p + 2, 2);
         AT_memcpy(&hdr.mSeq, p + 4, 4);
@@ -523,8 +520,7 @@ s32 AT_TCP_Recv(u8 *arg0, u8 *src, u8 *dst) {
         AT_memcpy(&hdr.mUrgent, p + 0x12, 2);
     }
     th = &hdr;
-    tiflags = hdr.mFlags;
-    oflags = tiflags;
+    oflags = tiflags = hdr.mFlags;
     off = hdr.mOffset >> 2;
     if (m->mLen < 0x14) {
         return -1;
@@ -534,7 +530,7 @@ s32 AT_TCP_Recv(u8 *arg0, u8 *src, u8 *dst) {
     }
     optlen = off - 0x14;
     if (optlen != 0) {
-        optp = (u8 *)AT_VP_GetVptrLocal(&m->mCur) + 0x14;
+        optp = (u8 *)AT_VP_GetVptrLocal(&v->mCur) + 0x14;
     } else {
         optp = NULL;
     }
@@ -585,7 +581,7 @@ findpcb:
         t->mKeep = t->m2D4;
     }
     if (optp != NULL && t->mState != 1) {
-        AT_TCP_ParseOpt((u8 *)t, optp, optlen, (u8 *)th);
+        AT_TCP_ParseOpt((Tcb *)t, optp, optlen, th);
     }
     t->mRcvWnd = (u16)(t->mRcvAdv - t->mRcvNxt);
 
@@ -609,7 +605,7 @@ findpcb:
             goto drop;
         }
         if (optp != NULL) {
-            AT_TCP_ParseOpt((u8 *)nt, optp, optlen, (u8 *)th);
+            AT_TCP_ParseOpt((Tcb *)nt, optp, optlen, th);
         }
         if (iss) {
             nt->mIss = iss;
@@ -700,7 +696,7 @@ findpcb:
             }
             todrop--;
         }
-        if (todrop > tlen || (todrop == tlen && !(tiflags & 1))) {
+        if (todrop > (s32)tlen || (todrop == tlen && !(tiflags & 1))) {
             if (!(tiflags & 1) || todrop != tlen + 1) {
                 goto dropafterack;
             }
@@ -720,7 +716,7 @@ findpcb:
     }
     todrop = (hdr.mSeq + tlen) - (t->mRcvNxt + t->mRcvWnd);
     if (todrop > 0) {
-        if (todrop >= tlen) {
+        if (todrop >= (s32)tlen) {
             if ((tiflags & 2) && t->mState == 10 && t->mRecvCount == 0 && (s32)(hdr.mSeq - t->mRcvNxt) > 0) {
                 iss = t->mRcvNxt + 0x1F400;
                 TNOTIFY(t, 4);
@@ -989,8 +985,9 @@ step6:
         if (hdr.mSeq == t->mRcvNxt && (t->mState == 4 || (t->mOpts & 0xC))) {
             tiflags = oflags & 1;
             t->mRcvNxt += tlen;
+            drop = off + drop;
             if (!(t->mOpts & 4)) {
-                AT_TCP_PutRecvWindow(m, (u16)(off + drop), t);
+                AT_TCP_PutRecvWindow(m, drop, t);
             }
             if (t->m53C == 0) {
                 if (t->m538 == 0) {
@@ -1001,7 +998,8 @@ step6:
             }
         } else {
             if ((s32)(hdr.mSeq - t->mRcvNxt) > 0) {
-                AT_TCP_PutRecvWindowDisorder(m, (u16)(off + drop), t, th);
+                drop = off + drop;
+                AT_TCP_PutRecvWindowDisorder(m, drop, t, th);
             }
             tiflags &= ~1;
             t->mTFlags |= 1;
@@ -1058,10 +1056,13 @@ dropwithreset:
             return -1;
         }
     } else {
+        u32 ack;
+
         if (tiflags & 2) {
             tlen++;
         }
-        if (AT_TCP_SendDirect(src, dst, hdr.mDstPort, hdr.mSrcPort, 0, hdr.mSeq + tlen, 0x14) < 0) {
+        ack = tlen + hdr.mSeq;
+        if (AT_TCP_SendDirect(src, dst, hdr.mDstPort, hdr.mSrcPort, 0, ack, 0x14) < 0) {
             return -1;
         }
     }
@@ -1077,36 +1078,33 @@ drop:
  * (on a SYN), SACK-permitted (when we offer SACK) and SACK blocks, which
  * go to AT_TCP_SackdUpdate. Then takes the smaller of the peer's MSS
  * and ours as the segment size.
- * NONMATCHING (96%): register allocation only. */
-s32 AT_TCP_ParseOpt(u8 *tcb, u8 *opt, s16 len, u8 *hdr) {
-    TcbRange *blocks = (TcbRange *)((u8 *)&AT_TcpParam + 0x78); /* [4] */
+ * The original works out the block buffer's address twice, once for the
+ * loop and once for the call (two values the compiler doesn't merge, both
+ * hoisted to the top), hence the two spellings. */
+s32 AT_TCP_ParseOpt(Tcb *t, u8 *opt, s16 len, TcpHdr *hdr) {
+    TcbRange *blocks = TIG->mSack;
     s32 n;
     s16 i;
     u8 olen;
     s16 k;
     u32 maxEnd;
     u8 *p;
-    u8 *cp;
-    TcbRange *b;
-    Tcb *t = (Tcb *)tcb;
     u16 mss;
     u32 v;
-    u8 kind;
 
-    for (cp = opt, i = 0; i < len; i += olen, cp += olen) {
-        kind = cp[0];
-        if (kind == 0) { /* end of options */
+    for (i = 0; i < len; i += olen, opt += olen) {
+        if (opt[0] == 0) { /* end of options */
             break;
         }
-        if (kind == 1) { /* no-op */
+        if (opt[0] == 1) { /* no-op */
             olen = 1;
             continue;
         }
-        olen = cp[1];
-        switch (kind) {
+        olen = opt[1];
+        switch (opt[0]) {
         case 2: /* MSS */
-            if (olen == 4 && (((TcpHdr *)hdr)->mFlags & 2)) {
-                AT_memcpy(&mss, cp + 2, 2);
+            if (olen == 4 && (hdr->mFlags & 2)) {
+                AT_memcpy(&mss, opt + 2, 2);
                 t->mPeerMss = mss;
             }
             break;
@@ -1118,25 +1116,26 @@ s32 AT_TCP_ParseOpt(u8 *tcb, u8 *opt, s16 len, u8 *hdr) {
         case 5: /* SACK blocks */
             maxEnd = t->mSndUna;
             if ((olen - 2) % 8 == 0 && olen <= 34 && olen >= 10) {
+                p = opt + 2;
                 n = (olen - 2) / 8;
-                for (b = blocks, p = cp + 2, k = 0; k < n; b++, k++) {
+                for (k = 0; k < n; k++) {
                     AT_memcpy(&v, p, 4);
-                    b->mStart = v;
+                    blocks[k].mStart = v;
                     AT_memcpy(&v, p + 4, 4);
+                    blocks[k].mEnd = v;
                     p += 8;
-                    b->mEnd = v;
-                    if ((s32)(b->mEnd - maxEnd) > 0) {
-                        maxEnd = b->mEnd;
+                    if ((s32)(blocks[k].mEnd - maxEnd) > 0) {
+                        maxEnd = blocks[k].mEnd;
                     }
                 }
-                AT_TCP_SackdUpdate(tcb, hdr, (u8 *)blocks, n);
-                if (AT_TCP_SackdCheckSndMax(tcb, maxEnd) != 0) {
+                AT_TCP_SackdUpdate((u8 *)t, (u8 *)hdr, (u8 *)&AT_TcpParam + 0x78, n);
+                if (AT_TCP_SackdCheckSndMax((u8 *)t, maxEnd) != 0) {
                     FIELD(t, u32 *, 0x328) = t->mSndUna;
                 }
             }
             break;
         }
     }
-    t->mMaxSeg = t->mPeerMss < AT_TCP_Mss(tcb) ? t->mPeerMss : AT_TCP_Mss(tcb);
+    t->mMaxSeg = t->mPeerMss < AT_TCP_Mss((u8 *)t) ? t->mPeerMss : AT_TCP_Mss((u8 *)t);
     return 0;
 }
