@@ -1,9 +1,5 @@
 // The player controlled from this console (client): input, menus, action
 // states and techniques. Placeholder names.
-// NONMATCHING: every function is exact, but the unit links only with two changes to
-// StateCCP.h (measured 2026-12-24): ActionStateCCPHandler::Get inline in its class (out of
-// line here, it puts the handler's type info too early in .data), and CPlayer's V88 pair
-// declared after V104 (the order the original keeps their inline copies in).
 #ifdef MODULE_ALONE
 #ifdef MODULE_ALONE
 #define lbl_3_data_5090 gProvideExpAmount // link-all: the alone name (tools/linkall/map_nowhere.py)
@@ -1019,10 +1015,6 @@ int CControllablePlayer::GetInputMode() const {
         return state->GetId();
     }
     return 0;
-}
-
-TState<CControllablePlayer>* CControllablePlayer::ActionStateCCPHandler::Get() const {
-    return mState;
 }
 
 void ChangeState(CControllablePlayer* owner, ActionStateCCP* state) {

@@ -122,8 +122,6 @@ public:
 
     // Inline overrides; their weak copies landed in other units.
     virtual u8 V80() { return 1; } // slot 0x80 (CanConnect)
-    virtual FlagAndValue* V88() { return (FlagAndValue*)&m400; }
-    virtual FlagAndValue* V88() const { return (FlagAndValue*)&m400; }
     virtual u8 VC0() { return mWarn != 0; }
     virtual void SetStats(u8 a, u8 b, s16 c); // fn_3_33D94
     virtual void VB0(const Vec2* to);           // EscapeTo (fn_3_351B0)
@@ -149,6 +147,10 @@ public:
     virtual void VFC(const f32* angle); // starts holding a monster
     virtual void V100(int reason);      // EndHold (fn_3_35584): lets go
     virtual void V104() {}
+    // Overrides (slot 0x88), declared here: CControllablePlayer keeps the inline
+    // copies in the order V80, V104, V88.
+    virtual FlagAndValue* V88() { return (FlagAndValue*)&m400; }
+    virtual FlagAndValue* V88() const { return (FlagAndValue*)&m400; }
     virtual void V108();                // fn_3_35A74
     virtual void V10C();                // fn_3_35A78
 
@@ -281,7 +283,7 @@ public:
     // Runs the player's action states (+0x404).
     class ActionStateCCPHandler : public TStateHandlerExtBuf<CControllablePlayer> {
     public:
-        virtual TState<CControllablePlayer>* Get() const; // fn_3_1C364
+        virtual TState<CControllablePlayer>* Get() const { return mState; } // fn_3_1C364
     };
 
     CControllablePlayer(u16 id, int type, int a, int b, int c, int d, s16 e, s16 f, const u8* techs);
