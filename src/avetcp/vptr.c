@@ -7,11 +7,18 @@ void AT_VP_Unassign(SlotTable* t);
 void AT_VP_Assign(SlotTable* t);
 s16 AT_MP_Free(BufCursor* c);
 
-/* A packet handle's address (0 if the buffer number is out of range). */
-#define PKT_OK(h) (gPktTable.mCount >= (s16)((h) >> 24))
-#define PKT_ADDR(h, e)                                                            \
-    ((e) = (PktBuf*)(gPktTable.mBufs + (s16)((h) >> 24) * 0x3C),                  \
-     (e)->mSegs[(s16)(u8)((h) >> 16)].mOffset + ((u16)(h) + (e)->mBase))
+/* A packet buffer (0x3C bytes) of gPktTable, as in mempool.c. */
+typedef struct PktSlot {
+    s16 mState;
+    u16 mOff;
+    u16 mLen;
+} PktSlot;
+typedef struct PktBlk {
+    u32 mBase;                /* 0x00: the buffer's data */
+    s32 mFree;                /* 0x04 */
+    s32 mFreeBytes;           /* 0x08 */
+    PktSlot mSlot[8];         /* 0x0C */
+} PktBlk;
 
 static SlotTable AT_BuffsParam;
 
@@ -56,9 +63,6 @@ s32 AT_VP_FreeMempool(BufCursor* c) {
 }
 
 
-#define PKT_ENTRY(h) ((PktBuf*)(gPktTable.mBufs + (s16)((h) >> 24) * 0x3C))
-#define PKT_ADDR2(h) (PKT_ENTRY(h)->mSegs[(s16)(u8)((h) >> 16)].mOffset + ((u16)(h) + PKT_ENTRY(h)->mBase))
-
 /* IoVec/IoList: include/avetcp/avetcp.h. */
 
 u16 AT_sum(); /* the ones' complement sum of words */
@@ -79,6 +83,8 @@ u16 AT_VP_ChksumBuffs(IoList* list, s16 reverse) {
         u16 w;
         u8 b[2];
     } pair;
+    PktBlk* e;
+    u32 p;
 
     sum = 0;
     odd = 0;
@@ -96,10 +102,14 @@ u16 AT_VP_ChksumBuffs(IoList* list, s16 reverse) {
                 data = (const u8*)c->mAddr;
                 break;
             case 2:
-                if (!PKT_OK(c->mAddr)) {
+                if (gPktTable.mCount < (s16)(c->mAddr >> 24)) {
                     return 0;
                 }
-                data = (const u8*)PKT_ADDR2(c->mAddr);
+                e = (PktBlk*)gPktTable.mBufs;
+                e += (s16)(c->mAddr >> 24);
+                p = e->mBase;
+                p += e->mSlot[(s16)(u8)(c->mAddr >> 16)].mOff + (u16)c->mAddr;
+                data = (const u8*)p;
                 break;
             case 3:
                 data = (const u8*)v[1].mCur.mAddr;
@@ -134,10 +144,14 @@ u16 AT_VP_ChksumBuffs(IoList* list, s16 reverse) {
                 data = (const u8*)c->mAddr;
                 break;
             case 2:
-                if (!PKT_OK(c->mAddr)) {
+                if (gPktTable.mCount < (s16)(c->mAddr >> 24)) {
                     return 0;
                 }
-                data = (const u8*)PKT_ADDR2(c->mAddr);
+                e = (PktBlk*)gPktTable.mBufs;
+                e += (s16)(c->mAddr >> 24);
+                p = e->mBase;
+                p += e->mSlot[(s16)(u8)(c->mAddr >> 16)].mOff + (u16)c->mAddr;
+                data = (const u8*)p;
                 break;
             case 3:
                 data = (const u8*)list->mVecs[i].mCur.mAddr;
@@ -192,9 +206,10 @@ void AT_VP_IncVptr(BufCursor* c, u32 n) {
 
 
 u32 AT_VP_GetVptrLocal(BufCursor* c) {
-    PktBuf* e;
+    PktBlk* e;
     u32 h;
     s16 idx;
+    u32 p;
 
     switch (c->mKind) {
     case 4:
@@ -206,8 +221,11 @@ u32 AT_VP_GetVptrLocal(BufCursor* c) {
         if (gPktTable.mCount < idx) {
             return 0;
         }
-        e = (PktBuf*)(gPktTable.mBufs + idx * 0x3C);
-        return e->mSegs[(s16)(u8)(h >> 16)].mOffset + (u16)h + e->mBase;
+        e = (PktBlk*)gPktTable.mBufs;
+        e += idx;
+        p = e->mBase;
+        p += e->mSlot[(s16)(u8)(h >> 16)].mOff + (u16)h;
+        return p;
     case 3:
         return c->mAddr;
     default:
@@ -238,8 +256,10 @@ void AT_VP_SetVptrLocal(BufCursor* c, u32 addr) {
 
 
 #define PKT_RESOLVE(h, out)                                                 \
-    e = (PktBuf*)(gPktTable.mBufs + idx * 0x3C);                            \
-    out = e->mSegs[(s16)(u8)((h) >> 16)].mOffset + (u16)(h) + e->mBase
+    e = (PktBlk*)gPktTable.mBufs;                                           \
+    e += idx;                                                               \
+    out = e->mBase;                                                         \
+    out += e->mSlot[(s16)(u8)((h) >> 16)].mOff + (u16)(h)
 
 
 void AT_VP_Vmemcpy(dst, src, n)
@@ -247,10 +267,10 @@ BufCursor* dst;
 BufCursor* src;
 u32 n;
 {
-    PktBuf* e;
     u32 h;
     u32 a;
     s16 idx;
+    PktBlk* e;
 
     switch (src->mKind) {
     case 4:

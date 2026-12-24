@@ -653,7 +653,7 @@ config.libs += [
             Object(NonMatching, "avetcp/ppp_task.c"),
             Object(NonMatching, "avetcp/ppp_tcp.c"),
             Object(NonMatching, "avetcp/ppp.c"),
-            Object(NonMatching, "avetcp/vptr.c"),
+            Object(Matching, "avetcp/vptr.c"),
             Object(Matching, "avetcp/arp.c"),
             Object(Matching, "avetcp/dix.c"),
             Object(NonMatching, "avetcp/dix_2.c"),
