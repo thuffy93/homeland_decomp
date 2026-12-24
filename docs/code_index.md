@@ -703,7 +703,7 @@ main.dol's game code: the engine the RELs run on.
 | `CellArray.cpp` | 157 | CellArray, a fixed pool of equal-sized cells with one "used" byte per cell. |
 | `ChargeSheet.cpp` | 216 | ChargeSheet, the base of the text sheets: splitting a message into lines of up to 50 bytes (keeping Shift-JIS characters whole) and appending them to the ring of... |
 | `DiscLoad.cpp` | 118 | DiscLoad (the class name from its RTTI), one queued file read of the disc system (disc_system.cpp), allocated from its own pool. |
-| `Font.cpp` | 800 | Font.cpp, text drawn with the boot ROM's Shift-JIS font (after the demo library's DEMOPuts: LoadSheet and DrawFontChar are near-copies). |
+| `Font.cpp` | 803 | Font.cpp, text drawn with the boot ROM's Shift-JIS font (after the demo library's DEMOPuts: LoadSheet and DrawFontChar are near-copies). |
 | `Frame.cpp` | 301 | Frame, the base of the UI windows (its set-up, destructor, heap and placement), and the window drawing helpers: text in a window, the window background (nine pieces... |
 | `FrameAttachmentCaption.cpp` | 13 | FrameAttachmentCaption, a text frame that shows while the menu it is attached to is active. |
 | `FrameManager.cpp` | 216 | FrameManager (the name its cell pool is given), the heap the frames are allocated from (TCellArray<Frame>, named by its RTTI) and the list of live frames, which it... |
@@ -832,7 +832,7 @@ main.dol's game code: the engine the RELs run on.
 | `comp_decompress.cpp` | 126 | decompression of "COMP" files (an LZSS variant with an 8 KiB window; see tools/comp.py). |
 | `disc_system.cpp` | 556 | the disc system. Reads are queued as DiscLoad requests in a ring of 255 (sQueue) and run one after another from the DVD callback; the files are numbered: below 0x3C0F... |
 | `disc_system_data.inc` | 212 | Texture data must be 32-byte aligned for GX and DMA. |
-| `draw_2d.cpp` | 616 | 2D drawing on the GX FIFO. Sets up an orthographic screen projection (origin at the screen's centre, looked at from z = -100 with y down), switches between the vertex... |
+| `draw_2d.cpp` | 617 | 2D drawing on the GX FIFO. Sets up an orthographic screen projection (origin at the screen's centre, looked at from z = -100 with y down), switches between the vertex... |
 | `dvd.cpp` | 59 | thin wrappers over the SDK's DVD library (reads go at priority 2). |
 | `fades.cpp` | 436 | full-screen overlays (fades). Four layers, each drawn in one of three passes (its group), show a plain color, a fade to or from black or white, a fade between two... |
 | `heaps.cpp` | 309 | the game heaps. Six OS heaps carved from the arena (5 shares heap 4's handle; its blocks are tracked and capped at 3 MiB), operator new/delete, and placement allocation. |
@@ -879,7 +879,7 @@ main.dol's game code: the engine the RELs run on.
 | `unk_80024EB4.cpp` | 5 | only the per-TU header statics remain (any code was dead-stripped at link), so the unit is just its __sinit. |
 | `unk_80028354.cpp` | 14 | Seven empty functions, presumably hooks whose bodies were compiled out of the release build. |
 | `unk_80032B5C.cpp` | 2 | only the per-TU header statics remain (any code was dead-stripped at link), so the unit is just its __sinit. |
-| `unk_80036870.cpp` | 2307 | m2c draft (build/scratch/tfhconv.py) The renderer: modules, instances, animation groups, node queues, lights, fog and the screen fade. |
+| `unk_80036870.cpp` | 2309 | m2c draft (build/scratch/tfhconv.py) The renderer: modules, instances, animation groups, node queues, lights, fog and the screen fade. |
 | `vec2.cpp` | 146 | 2D vector helpers (Vec2 on the ground plane): distance, facing angle, moving along an angle, normalizing, segment intersection and point-to-segment distance. |
 | `vec_helpers.cpp` | 67 | small vector helpers on the ground plane (x, z) and in 3D. |
 | `video.cpp` | 186 | video setup and the double-buffered frame swap: the render mode, GX FIFO and two external frame buffers, and the pre-retrace callback that shows a finished frame... |
@@ -1193,7 +1193,7 @@ The HVQM4 movie player (start.rel).
 
 | File | Lines | What it is |
 |---|---|---|
-| `HVQM4Adp8x.c` | 176 |  |
+| `HVQM4Adp8x.c` | 174 |  |
 | `HVQM4Adpcm.c` | 379 |  |
 | `HVQM4Alloc.c` | 28 |  |
 | `HVQM4Bufa.c` | 132 |  |
@@ -1201,5 +1201,5 @@ The HVQM4 movie player (start.rel).
 | `HVQM4DecSnd.c` | 127 |  |
 | `HVQM4Pcm16.c` | 35 |  |
 | `HVQM4PlayerEx.c` | 914 |  |
-| `hvqm4dec.c` | 2417 |  |
+| `hvqm4dec.c` | 2433 |  |
 | `seqfile.c` | 330 |  |
