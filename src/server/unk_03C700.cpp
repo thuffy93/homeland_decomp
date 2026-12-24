@@ -1,4 +1,4 @@
-// NONMATCHING: GameLeaverWaitGone 95%, fn_4_3C92C 92% (scheduling of the loop set-up).
+// NONMATCHING: fn_4_3C92C (scheduling of the loop set-up).
 // The server game mode's leave-and-save machine (SModeGame::mClock): it
 // collects the account players who may leave, waits until they are gone,
 // lets the god system finish its save, then reports their accounts to the
@@ -59,6 +59,17 @@ struct AccountIds {
     /* 0x4 */ int mItems[0x23];
 };
 
+// A walk over the list.
+struct AccountIdIter {
+    AccountIdIter(AccountIds* ids) : mIds(ids), mIndex(0) {}
+    bool IsValid() { return mIndex < mIds->mCount; }
+    int Get() { return mIds->Get(mIndex); }
+    void Next() { mIndex++; }
+
+    AccountIds* mIds;
+    int mIndex;
+};
+
 struct GameLeaver {
     /* 0x0 */ int mState;
     /* 0x4 */ AccountIds mIds;
@@ -107,9 +118,8 @@ void GameLeaverSendOff(GameLeaver* l) {
 
 // Waits until they are all gone, then for the god system.
 void GameLeaverWaitGone(GameLeaver* l) {
-    AccountIds* ids = &l->mIds;
-    for (int i = 0; i < ids->mCount; i++) {
-        if (fn_4_1485C(ids->Get(i))) {
+    for (AccountIdIter it(&l->mIds); it.IsValid(); it.Next()) {
+        if (fn_4_1485C(it.Get())) {
             return;
         }
     }

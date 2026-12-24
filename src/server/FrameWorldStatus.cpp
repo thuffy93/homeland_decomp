@@ -1,11 +1,6 @@
 // The hosted world's status window (server; RTTI "FrameWorldStatus"): its
 // name, the play time, the players, the password and the guidance count.
 // Placeholder names.
-// NONMATCHING: Draw (96%): the sprintf arguments are set up in another
-// order: the original moves each PlayTime result to r4 before the % 60 and
-// builds the format address in r0. Batch 60 tried seconds/minutes as locals
-// in every order, `%=` in place, both calls inside the sprintf (96.0, seconds
-// then gets r29 as in the original), a Mod60 inline, a fmt local, autowrap.
 #include "types.h"
 #include "game/main/Frame.h"
 
@@ -24,10 +19,11 @@ struct WorldRecord {
     /* 0x02 */ char password[0x11];
 };
 
+// The game's play time (main play_time.cpp; seconds and minutes are 64-bit).
 struct PlayTime {
     int GetHours();
-    int GetMinutes();
-    int GetSeconds();
+    s64 GetMinutes();
+    s64 GetSeconds();
 };
 extern PlayTime lbl_4_bss_2F20; // the play time
 
@@ -79,14 +75,17 @@ void FrameWorldStatus::Draw() {
     if (hours > 99) {
         hours = 99;
     }
-    int seconds = time->GetSeconds() % 60;
-    sprintf(buf, sTimeFormat, hours, time->GetMinutes() % 60, seconds);
+    sprintf(buf, sTimeFormat, hours, (int)time->GetMinutes() % 60, (int)time->GetSeconds() % 60);
     DrawText(0x8C, 0x1F, buf, lbl_804D5C8C, 0x14);
-    int max = fn_4_145F4();
-    sprintf(buf, "%2d/%2d", fn_4_14688(), max);
+    sprintf(buf, "%2d/%2d", fn_4_14688(), fn_4_145F4());
     DrawText(0x8C, 0x36, buf, lbl_804D5C8C, 0x14);
     WorldRecord* world = &lbl_8017C690;
-    const char* password = (s8)world->password[0] ? world->password : sNone;
+    const char* password;
+    if ((s8)world->password[0]) {
+        password = world->password;
+    } else {
+        password = sNone;
+    }
     DrawText(0x8C, 0x4D, password, lbl_804D5C8C, 0x14);
     sprintf(buf, "%d", lbl_804D6DB8);
     DrawText(0x8C, 0x64, buf, lbl_804D5C8C, 0x14);

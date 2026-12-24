@@ -14,16 +14,13 @@
 // without more evidence; locals, operand orders and a powf inline change
 // nothing. ShowChase builds its MenuPoint after operator new, as RelMenu.h's
 // MenuPoint(u16, u16) constructor would; Menu.h's aggregate can't (a static
-// inline maker: +0.2 only). CastHeal: the original compares (s16)GetMaxHp()
-// with an lha'd hp kept in p's register; s16/int hp locals score a little
-// lower than the u16 one. OnChase (99.46%): only c and s swap registers
+// inline maker: +0.2 only). OnChase (99.46%): only c and s swap registers
 // (declaration orders, sys/h, named id or position refs tried); an inline
 // ScreenPos(s16, s16) constructor would give the same order as its x, y locals.
 // Round 14 (2026-12-21): CanTarget/CanCast load gActingList's address into
 // r3 where the original uses r4 (the pre-RA scheduler puts our lis before
 // the parameter copy); sys pointer/reference locals, declaration orders,
-// tricks.py and rsearch change nothing. CastHeal: inline hp accessors and
-// SameHp(int, int)/(SCreature*, s16) shapes all score lower. CastLightning:
+// tricks.py and rsearch change nothing. CastLightning:
 // declaring effect/amount/kind at first use scores lower; declorder and
 // rsearch find nothing. ShowChase: naming Get()'s result before the cast
 // puts c's copy after the virtual-call load as in the original; the
@@ -835,7 +832,7 @@ static inline int AliveId(SCreature* c) {
 }
 
 // Healing the picked creature.
-static inline bool SameHp(s16 a, s16 b) { return a == b; }
+static inline bool SameHp(const s16& a, const s16& b) { return a == b; }
 int CastHeal() {
     SCreature* c = gActingList.CurrentPicked();
     if (c == 0 || c->mZone == 0) {
@@ -847,7 +844,7 @@ int CastHeal() {
     if ((c->mType & 0x40) || (c->mType & 0x100) || (c->mType & 0x80)) {
         return 2;
     }
-    u16 hp = c->mHp;
+    int hp = c->mHp;
     if (SameHp(c->Base()->GetMaxHp(), hp) && !c->Base()->IsUndead()) {
         return 0xF;
     }

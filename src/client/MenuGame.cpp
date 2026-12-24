@@ -1,7 +1,6 @@
 // The game menu (client): a ring of the config menu, the message log and
 // going home (or retreating), which asks first and saves when it can.
 // Also emits MenuRing's inline destructor. Placeholder names.
-// NONMATCHING: draft.
 #include "types.h"
 #include "game/common.h"
 #include "game/main/Frame.h"
@@ -153,8 +152,8 @@ extern "C" MenuGame* fn_3_69F90() {
         sLayout.mItems[2] = &sReturnHome;
         sLayout.mItems[6] = &sLog;
     }
-    CCreature* p = gLocalPlayer;
     sLayout.mItems[0] = &sConfig;
+    CCreature* p = gLocalPlayer;
     sReturnHome.mRetreat = 0;
     sMenu = new MenuGame(Point(0x140, 0xF0), p, StackOf(p), &sLayout, 6, 1, Point(0, 0), sNone);
     return sMenu;
