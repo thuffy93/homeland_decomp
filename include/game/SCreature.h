@@ -634,7 +634,7 @@ struct SCreatureList {
 #endif
     SCreatureList() {}
     SCreatureList(int count) { mCount = count; } // (an empty list returned in place)
-    SCreature* operator[](int i) {
+    SCreature*& operator[](int i) {
         if (i >= mCount) {
             HANG();
         }

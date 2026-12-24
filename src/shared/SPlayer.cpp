@@ -12,9 +12,9 @@
 // and the index is re-read for At's check while the count is kept, as in the
 // original. With an int member the two were merged, which the
 // opt_propagation/optimization_level pragmas used here before imitated.
-// Open: FaceTarget (97.7) is exact when SCreatureList::operator[] (SCreature.h)
-// returns a reference and ListIter's operator* still returns by value; CanEscape
-// then stays exact too (it drops only if operator* returns a reference). V90 (server
+// SCreatureList::operator[] returns a reference and ListIter's operator* a value:
+// FaceTarget and CanEscape are both exact only that way.
+// Open: V90 (server
 // 99.97): id and team swap registers in the 0x1F4 message; passing
 // p->mTeam4C with no local makes server exact and alone 99.98 (the team in r25, not
 // r22), and dropping, reordering or retyping SendPlayer's locals or the 0x1FD sender's
