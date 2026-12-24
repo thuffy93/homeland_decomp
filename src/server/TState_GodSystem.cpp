@@ -5,9 +5,11 @@
 // (saved with the world), and the calls it forwards to the current screen
 // and to the detail screen's creatures. TState<GodSystem>'s base virtuals
 // are here. Names are placeholders.
-// NONMATCHING: the static initializer (99.8%). The handler's implicit destructor (96%) has one null check
-// fewer than the original's (whose gActingList may be a class holding a
-// GodStateHandler as its first member).
+// NONMATCHING: the handler's implicit destructor (96%) has one null check fewer
+// than the original's. It is exact when gActingList is a class GodSystem whose
+// first member is the GodStateHandler (tested in a scratch copy): that is what
+// the (GodSystem*)&gActingList casts stand for. It needs the type changed in
+// GodState.h and at every use.
 #include "types.h"
 #include "game/common.h"
 #include "game/GodState.h"

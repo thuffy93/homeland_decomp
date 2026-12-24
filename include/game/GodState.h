@@ -31,7 +31,8 @@ class GodSystem; // the owner type of the screens (the handler passes itself)
 class GodStateHandler : public TStateHandler<GodSystem, 200> {
 public:
     GodStateHandler() {
-        for (int i = 9; i >= 0; i--) {
+        int i = 10;
+        while (i-- > 0) {
             mGodFlags[i] = 0;
         }
         mOptions = 0;

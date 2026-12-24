@@ -3,8 +3,11 @@
 // name, area, players, time, band and lock, with the cursor row outlined
 // and its comment below. A locked world asks for its password.
 // GetStatus: 1 chosen, 2 back. Placeholder names.
-// NONMATCHING: DrawWorld (98%) differs only in register choice; the rest
-// matches.
+// NONMATCHING: DrawWorld: the instructions are the original's; only registers
+// differ (the cursor, y and the row's address at the start, and which of two
+// saved registers holds each of the text and icon offsets). Tried in 150
+// combinations: orders and types of x, y, w and state, the row through inlines,
+// a list or array pointer, inlines for the cursor test, named offsets.
 #include "types.h"
 #include "game/ModeState.h"
 #include "game/main/Menu.h"
@@ -377,6 +380,10 @@ extern "C" void fn_3_5F810() {
     sCurrent->mState = 4;
 }
 
+static inline u32 Rgba(u8 r, u8 g, u8 b, u8 a) {
+    return (r << 24) | (g << 16) | (b << 8) | a;
+}
+
 static void DrawWorld(MenuSwitch* menu, void* user, int index, const MenuPoint& pos) {
     CModeStateSelectWorld* state = (CModeStateSelectWorld*)user;
     WorldListItem* w = &sList.mWorlds[index];
@@ -390,7 +397,7 @@ static void DrawWorld(MenuSwitch* menu, void* user, int index, const MenuPoint& 
         SetScreenProjection();
         Setup2DColoredNoDepth();
         GXBegin(0xB0, 0, 13);
-        u32 color = ((0xFF - t * 8) << 24) | ((u8)(0x80 - t * 4) << 16) | ((u8)(0x20 - t * 2) << 8) | 0xFF;
+        u32 color = Rgba(0xFF - t * 8, 0x80 - t * 4, 0x20 - t * 2, 0xFF);
         for (int i = 0; i < 13; i++) {
             GXPosition2s16(x + sOutline[i][0], y + sOutline[i][1]);
             GXColor1u32(color);
@@ -398,9 +405,8 @@ static void DrawWorld(MenuSwitch* menu, void* user, int index, const MenuPoint& 
         state->mComment->SetWrappedText(w->mComment, 0x33);
     }
     menu->BeginText();
-    int top = y - 10;
-    PrintfFontText(x + 10, top, 0, w->mName);
-    PrintfFontText(x + 0x8C, top, 0, fn_3_847AC(w->mWorld));
+    PrintfFontText(x + 10, y - 10, 0, w->mName);
+    PrintfFontText(x + 0x8C, y - 10, 0, fn_3_847AC(w->mWorld));
     int bottom = y + 0xE;
     PrintfFontText(x + 0x28, bottom, 0, lbl_3_rodata_26EE4, w->mPlayers, w->mMax);
     int time = w->mTime;
@@ -411,7 +417,8 @@ static void DrawWorld(MenuSwitch* menu, void* user, int index, const MenuPoint& 
     }
     PrintfFontText(x + 0x118, bottom, 0, lbl_3_rodata_26EE8, w->m98);
     static int sOffset = -0x18;
-    menu->mFrame->DrawIcon((u8*)BandTableOfMax(sList.mMaxBand, w->mBand), x + 0x1DA, y + 4, x + 0x1FA, y + 0x24, 0);
+    u8* band = (u8*)BandTableOfMax(sList.mMaxBand, w->mBand);
+    menu->mFrame->DrawIcon(band, x + 0x1DA, y + 4, x + 0x1FA, y + 0x24, 0);
     menu->mFrame->DrawIcon(!w->mPassword[0] ? lbl_800F4B38 : lbl_800F4B28, x + 0x1FA, y - 0xC, x + 0x222, y + 0x24, 0);
     if (w->m9C) {
         menu->mFrame->DrawIcon(lbl_800F4B88, x + 0x222, y + 0xC, x + 0x23A, y + 0x24, 0);
