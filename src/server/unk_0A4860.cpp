@@ -3,17 +3,11 @@
 // a team badge, and a glow while picked), the cursor, the acting list and
 // the screen effects (unk_0A6020) drawn over it, and the textures it loads.
 // Names other than the fn_ ones called by address are placeholders.
-// NONMATCHING: GodDrawMarker (99.7%): the original's frame is 0x10 smaller:
-// it reuses the first u32->float temp for color.r's fctiwz (ours takes a new
-// slot), puts the digits below the three GXColor argument copies, and holds
-// the exp result in f0 and 198.0f in f1. Tried: t inlined into both exp
-// calls, `198.0f < x`, if/else and a named result for color.r, the digits
-// declared at the top or at each declaration, the digit loop as a static
-// inline, an early return for level 0. GodDrawCreature (99.8%): `top` and
-// `x0` swap registers (the original sign-extends y before h). Tried every
-// order of the four quad locals, bottom as y - h + 0x10, a named w / 2, s16
-// or int locals, int x/y, the size/texture assignment orders; only
-// `top = y; top -= h;` scores higher (99.84), not taken.
+// NONMATCHING: GodDrawMarker: only the registers of DrawLevel's loop (n, i, the
+// table and 2 - n) differ. expf as an inline gives the original's exp code and the
+// digits in an inline their place in the frame; the loop written in place has the
+// right registers but the digits too high. Tried: declaration orders, x's forms,
+// parameter orders and types.
 #include "types.h"
 #include "game/common.h"
 
@@ -271,6 +265,27 @@ void fn_4_A49F0(void) {
     DrawGodPoints();
 }
 
+// MSL's expf (an inline over exp).
+static inline f32 expf(f32 x) {
+    return (f32)exp(x);
+}
+
+// A marker's level, in digits.
+static inline void DrawLevel(const ScreenPos* pos, u32 level) {
+    s8 digits[4];
+    int n = DecimalDigits(level, digits);
+    SetScreenProjection();
+    Setup2DTexturedTinted();
+    GXSetTevOp(0, 3);
+    fn_8002F9C4(n, 3);
+    for (int i = 0; i < n; i++) {
+        int off = (2 - n + i) * 12 - 14 - (level < 10 ? 6 : 0);
+        int x = pos->x + off;
+        EmitTexQuadS16(&lbl_800F4848[digits[i]], x, pos->y - 12, x + 15, pos->y + 8, 0);
+    }
+    EndPrims2D();
+}
+
 // A marker (kind 0: big, 1: small, else medium): fading by its level when
 // fade, glowing when picked, with the level's digits.
 void GodDrawMarker(int kind, ScreenPos* pos, u32 level, u8 picked, u8 fade) {
@@ -280,15 +295,15 @@ void GodDrawMarker(int kind, ScreenPos* pos, u32 level, u8 picked, u8 fade) {
     GXColor color = {0x00, 0x00, 0x20, 0xFF};
     if (fade) {
         f32 t = (f32)level / 3.3f;
-        color.r = (f32)exp(t) > 198.0f ? 198.0f : 32.0f + (f32)exp(t);
-        f32 e = (f32)exp(0.1f * (f32)level);
+        color.r = expf(t) > 198.0f ? 198.0f : 32.0f + expf(t);
+        f32 e = expf(0.1f * (f32)level);
         color.g = 230.0f - 6.0f * e;
     } else {
         color.b = 0xA0;
         color.g = 0xA0;
         color.r = 0xA0;
     }
-    int w, h, h2;
+    int h, w, h2;
     TexRect icon, glow, back;
     switch (kind) {
     case 0:
@@ -341,18 +356,7 @@ void GodDrawMarker(int kind, ScreenPos* pos, u32 level, u8 picked, u8 fade) {
     EmitTexQuadS16(&icon, pos->x - w, pos->y - h, pos->x + w, pos->y + h, 900);
     EndPrims2D();
     if (level != 0) {
-        s8 digits[4];
-        int n = DecimalDigits(level, digits);
-        SetScreenProjection();
-        Setup2DTexturedTinted();
-        GXSetTevOp(0, 3);
-        fn_8002F9C4(n, 3);
-        for (int i = 0; i < n; i++) {
-            int off = (2 - n + i) * 12 - 14 - (level < 10 ? 6 : 0);
-            int x = pos->x + off;
-            EmitTexQuadS16(&lbl_800F4848[digits[i]], x, pos->y - 12, x + 15, pos->y + 8, 0);
-        }
-        EndPrims2D();
+        DrawLevel(pos, level);
     }
 }
 
@@ -427,10 +431,12 @@ void GodDrawCreature(SCreature* c, ScreenPos* at) {
     GXSetTevOp(0, 0);
     BindTexture2DPalette(tex, frame);
     GXBegin(0x80, 0, 4);
-    int x0 = x - w / 2;
-    int top = y - h;
+    int top, x1, x0;
+    top = y;
+    x0 = x - w / 2;
+    top -= h;
     int bottom = top + 0x10;
-    int x1 = x + w / 2;
+    x1 = x + w / 2;
     EmitTexQuadS16(&lbl_800F4508, x0, dy + bottom, x1, y + 0x10 + dy, 900);
     EndPrims2D();
     TexRect badge;
