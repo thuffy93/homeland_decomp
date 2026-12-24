@@ -3,8 +3,7 @@
  * thread and its message handlers, the checksum, the timer tasks, then the
  * TCP connection machinery: input (AT_TCP_Recv), output and
  * retransmission (AT_TCP_Rawsend), the connection table and the per-call
- * entry points.
- * NONMATCHING: m2c draft, partly cleaned up. */
+ * entry points. */
 #include "avetcp/avetcp.h"
 
 /* This file is still largely m2c output: fields are reached by offset. */
@@ -485,17 +484,27 @@ typedef struct TcbTimedTab {
     TcbTimed mEnts[32];
 } TcbTimedTab;
 
-s16 AT_TCP_GetStatus(s16 arg0) {
-    s16 var_r0;
+/* 0 if socket n is in use, -4 if it isn't or n is out of range. */
+static inline s16 TcpCheck(s16 n) {
+    s16 r;
+    Tcb *t;
 
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(&AT_TcpParam, s16 *, 4))) {
-        var_r0 = -4;
-    } else if (gTcbTable[arg0].mUsed != 1) {
-        var_r0 = -4;
+    if (n < 0 || n >= AT_TcpParam.mCount) {
+        r = -4;
     } else {
-        var_r0 = 0;
+        t = gTcbTable;
+        t += n;
+        if (t->mUsed != 1) {
+            r = -4;
+        } else {
+            r = 0;
+        }
     }
-    if (var_r0 < 0) {
+    return r;
+}
+
+s16 AT_TCP_GetStatus(s16 arg0) {
+    if (TcpCheck(arg0) < 0) {
         return -4;
     }
     return gTcbTable[arg0].mState;
@@ -586,19 +595,12 @@ s32 AT_TCP_Read(s16 s, s32 buf, s32 len, s32 cb) {
 /* Queues the buffer list on socket s and sends what the window allows.
  * With push set, the push point moves to the end of the data. Refused
  * (-4) before the connection is up and after we have closed (flag 8).
- * cb is not used here (api_2.c keeps it). */
+ * cb is kept with the list and called once it has been sent. */
 s16 AT_TCP_Write(s16 s, u8 *list, s32 cb, u8 push) {
     s16 r;
     Tcb *t;
 
-    if ((s < 0) || (s >= (s16) FIELD(&AT_TcpParam, s16 *, 4))) {
-        r = -4;
-    } else if (gTcbTable[s].mUsed != 1) {
-        r = -4;
-    } else {
-        r = 0;
-    }
-    if (r < 0) {
+    if (TcpCheck(s) < 0) {
         return -4;
     }
     t = gTcbTable;
@@ -612,7 +614,7 @@ s16 AT_TCP_Write(s16 s, u8 *list, s32 cb, u8 push) {
     if (t->mState > 5 && (t->unk8[2] & 8)) {
         return -4;
     }
-    AT_TCP_PutSendWindow(list, (u8 *)t);
+    AT_TCP_PutSendWindow(list, (u8 *)t, cb);
     if (push != 0) {
         FIELD(t, s32 *, 0x210) = FIELD(t, s32 *, 0x20C) + FIELD(list, s32 *, 8);
     }
@@ -626,17 +628,9 @@ s16 AT_TCP_Write(s16 s, u8 *list, s32 cb, u8 push) {
 /* Sets socket option opt of socket s from *val. -4: no such socket,
  * -2: unknown option or value out of range. */
 s32 AT_TCP_SetOpt(s16 s, s16 opt, u32 *val) {
-    s16 r;
     Tcb *t;
 
-    if ((s < 0) || (s >= (s16) FIELD(&AT_TcpParam, s16 *, 4))) {
-        r = -4;
-    } else if (gTcbTable[s].mUsed != 1) {
-        r = -4;
-    } else {
-        r = 0;
-    }
-    if (r < 0) {
+    if (TcpCheck(s) < 0) {
         return -4;
     }
     t = gTcbTable;
@@ -718,17 +712,9 @@ s32 AT_TCP_SetOpt(s16 s, s16 opt, u32 *val) {
 
 /* Reads socket option opt of socket s into *val (see AT_TCP_SetOpt). */
 s32 AT_TCP_GetOpt(s16 s, s16 opt, s32 *val) {
-    s16 r;
     Tcb *t;
 
-    if ((s < 0) || (s >= (s16) FIELD(&AT_TcpParam, s16 *, 4))) {
-        r = -4;
-    } else if (gTcbTable[s].mUsed != 1) {
-        r = -4;
-    } else {
-        r = 0;
-    }
-    if (r < 0) {
+    if (TcpCheck(s) < 0) {
         return -4;
     }
     t = gTcbTable;
@@ -794,82 +780,54 @@ s32 AT_TCP_GetOpt(s16 s, s16 opt, s32 *val) {
 
 
 
-s32 AT_TCP_Stat(s16 arg0, s16 *arg1, s16 *arg2, s32 *arg3, s32 *arg4) {
-    s16 var_r0;
-    u8 *temp_r29;
+s32 AT_TCP_Stat(s16 s, s16 *state, s16 *backlog, s32 *space, s32 *cc) {
+    Tcb *t;
 
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(&AT_TcpParam, s16 *, 4))) {
-        var_r0 = -4;
-    } else if (gTcbTable[arg0].mUsed != 1) {
-        var_r0 = -4;
-    } else {
-        var_r0 = 0;
-    }
-    if (var_r0 < 0) {
+    if (TcpCheck(s) < 0) {
         return -4;
     }
-    temp_r29 = ((u8*)&gTcbTable[arg0]);
-    if (arg1 != NULL) {
-        *arg1 = FIELD(temp_r29, s16 *, 6);
+    t = gTcbTable;
+    t += s;
+    if (state != NULL) {
+        *state = t->mState;
     }
-    if (arg2 != NULL) {
-        if ((s16) FIELD(temp_r29, s16 *, 6) == 1) {
-            *arg2 = FIELD(temp_r29, s16 *, 0x2C6);
+    if (backlog != NULL) {
+        if (t->mState == 1) {
+            *backlog = FIELD(t, s16 *, 0x2C6);
         } else {
-            *arg2 = 0;
+            *backlog = 0;
         }
     }
-    if (arg3 != NULL) {
-        *arg3 = AT_TCP_SendWindowSpace(temp_r29);
+    if (space != NULL) {
+        *space = AT_TCP_SendWindowSpace((u8 *)t);
     }
-    if (arg4 != NULL) {
-        *arg4 = AT_TCP_RecvWindowCc(temp_r29);
+    if (cc != NULL) {
+        *cc = AT_TCP_RecvWindowCc((u8 *)t);
     }
     return 0;
 }
 
 
+s32 AT_TCP_ApiGetaddr(s16 s, s32 local, s32 remote, u16 *lport, u16 *rport) {
+    Tcb *t;
 
-s32 AT_TCP_ApiGetaddr(s16 arg0, s32 arg1, s32 arg2, u16 *arg3, u16 *arg4) {
-    s16 var_r0;
-    u8 *temp_r31;
-
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(&AT_TcpParam, s16 *, 4))) {
-        var_r0 = -4;
-    } else if (gTcbTable[arg0].mUsed != 1) {
-        var_r0 = -4;
-    } else {
-        var_r0 = 0;
-    }
-    if (var_r0 < 0) {
+    if (TcpCheck(s) < 0) {
         return -4;
     }
-    {
-        Tcb *t_ = gTcbTable;
-        t_ += arg0;
-        temp_r31 = (u8 *)t_;
-    }
-    AT_memcpy(arg1, temp_r31 + 0x290, 0x14);
-    AT_memcpy(arg2, temp_r31 + 0x27C, 0x14);
-    *arg3 = FIELD(temp_r31, u16 *, 0x268);
-    *arg4 = FIELD(temp_r31, u16 *, 0x26A);
+    t = gTcbTable;
+    t += s;
+    AT_memcpy(local, (u8 *)t + 0x290, 0x14);
+    AT_memcpy(remote, (u8 *)t + 0x27C, 0x14);
+    *lport = t->mLocalPort;
+    *rport = t->mRemotePort;
     return 0;
 }
-
 
 
 s32 AT_TCP_Delete(s16 arg0) {
-    s16 var_r0;
     u8 *temp_r3;
 
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(&AT_TcpParam, s16 *, 4))) {
-        var_r0 = -4;
-    } else if (gTcbTable[arg0].mUsed != 1) {
-        var_r0 = -4;
-    } else {
-        var_r0 = 0;
-    }
-    if (var_r0 < 0) {
+    if (TcpCheck(arg0) < 0) {
         return -4;
     }
     temp_r3 = ((u8*)&gTcbTable[arg0]);
@@ -925,17 +883,9 @@ s16 AT_TCP_CloseSub(s16 arg0) {
 
 
 s16 AT_TCP_Close(s16 arg0) {
-    s16 var_r0;
     u8 *temp_r4;
 
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(&AT_TcpParam, s16 *, 4))) {
-        var_r0 = -4;
-    } else if (gTcbTable[arg0].mUsed != 1) {
-        var_r0 = -4;
-    } else {
-        var_r0 = 0;
-    }
-    if (var_r0 < 0) {
+    if (TcpCheck(arg0) < 0) {
         return -4;
     }
     temp_r4 = ((u8*)&gTcbTable[arg0]);
@@ -961,17 +911,9 @@ void AT_TCP_SetTcpOpt(s16 arg0, u8 *arg1, u8 *arg2) {
 
 
 s32 AT_TCP_Listen(s16 arg0, u8 *arg1, s16 arg2, s16 arg3) {
-    s16 var_r0;
     u8 *temp_r29;
 
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(&AT_TcpParam, s16 *, 4))) {
-        var_r0 = -4;
-    } else if (gTcbTable[arg0].mUsed != 1) {
-        var_r0 = -4;
-    } else {
-        var_r0 = 0;
-    }
-    if (var_r0 < 0) {
+    if (TcpCheck(arg0) < 0) {
         return -4;
     }
     {
@@ -1002,14 +944,7 @@ s16 AT_TCP_Connect(s16 s, u8 *addr, s16 port) {
     s16 r;
     Tcb *t;
 
-    if ((s < 0) || (s >= (s16) FIELD(&AT_TcpParam, s16 *, 4))) {
-        r = -4;
-    } else if (gTcbTable[s].mUsed != 1) {
-        r = -4;
-    } else {
-        r = 0;
-    }
-    if (r < 0) {
+    if (TcpCheck(s) < 0) {
         return -4;
     }
     t = gTcbTable;
@@ -1050,44 +985,39 @@ s16 AT_TCP_Connect(s16 s, u8 *addr, s16 port) {
 }
 
 
+/* Takes one off the backlog count of listening socket n (none if below 0). */
+static inline void TcpBacklogDec(TcpState *st, s16 n) {
+    Tcb *l;
 
-s32 AT_TCP_AcceptNow(s16 arg0) {
-    s16 temp_r4;
-    u8 *temp_r4_2;
-    u8 *temp_r5;
-
-    TcpState *st = &AT_TcpParam;
-    temp_r5 = ((u8*)&st->mTable[arg0]);
-    temp_r4 = FIELD(temp_r5, s16 *, 8);
-    if (temp_r4 >= 0) {
-        temp_r4_2 = ((u8*)&st->mTable[temp_r4]);
-        if ((u16) FIELD(temp_r4_2, u16 *, 4) == 1) {
-            FIELD(temp_r4_2, s16 *, 0x2C6) -= 1;
+    if (n >= 0) {
+        l = st->mTable;
+        l += n;
+        if (l->mUsed == 1) {
+            FIELD(l, s16 *, 0x2C6) -= 1;
         }
     }
-    FIELD(temp_r5, s16 *, 8) = -1;
-    return 0;
 }
 
+/* Socket s has been accepted: it no longer belongs to its listener. */
+s32 AT_TCP_AcceptNow(s16 s) {
+    TcpState *st = &AT_TcpParam;
+    Tcb *t;
 
+    t = &st->mTable[s];
+    TcpBacklogDec(st, FIELD(t, s16 *, 8));
+    FIELD(t, s16 *, 8) = -1;
+    return 0;
+}
 
 /* Accepts on listening socket s (state 1). If a connection that came in
  * on s is waiting, it is reported to the callback now; otherwise the
  * callback (and its argument) are kept for when one arrives. */
 s32 AT_TCP_Accept(s16 s, s32 func, s32 arg) {
-    s16 r;
     Tcb *t;
     s16 i;
     Tcb *c;
 
-    if ((s < 0) || (s >= (s16) FIELD(&AT_TcpParam, s16 *, 4))) {
-        r = -4;
-    } else if (gTcbTable[s].mUsed != 1) {
-        r = -4;
-    } else {
-        r = 0;
-    }
-    if (r < 0) {
+    if (TcpCheck(s) < 0) {
         return -4;
     }
     t = gTcbTable;
@@ -1115,19 +1045,11 @@ s32 AT_TCP_Accept(s16 s, s32 func, s32 arg) {
  * unless that socket is in state 10 with flag 0x80, which is deleted.
  * -4: no such socket, -6: addr is not ours. */
 s32 AT_TCP_Bind(s16 s, u8 *addr, u16 port) {
-    s16 r;
     s16 i;
     Tcb *t;
     Tcb *o;
 
-    if ((s < 0) || (s >= (s16) FIELD(&AT_TcpParam, s16 *, 4))) {
-        r = -4;
-    } else if (gTcbTable[s].mUsed != 1) {
-        r = -4;
-    } else {
-        r = 0;
-    }
-    if (r < 0) {
+    if (TcpCheck(s) < 0) {
         return -4;
     }
     t = gTcbTable;
