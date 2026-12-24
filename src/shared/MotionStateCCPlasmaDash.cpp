@@ -2,11 +2,6 @@
 // accelerating over the first 80% of the way and easing out, stretched
 // along its direction and hidden mid-dash; the camera is dragged along
 // for the local player.
-// NONMATCHING: Update (99.8%): focus.y (the ground plus 2.5) and focus.z swap f4
-// and f5 while the camera is moved. No change or worse: focus.y through a named
-// local, += or an inline; the sum with the offset written by hand, as its own
-// local or in either order; operator+ and - with a named result or by-value
-// parameters; rsearch.py (2500 tries).
 #include "game/StateCC.h"
 #include "game/StateCCP.h"
 #include "game/Camera.h"
@@ -139,7 +134,8 @@ void MotionStateCCPlasmaDash::Update(CCreature* owner) {
             focus = to;
         }
         focus.y = 2.5f + GroundAt(focus, camera->mFollow.mFollowPos.y);
-        MoveView(&camera->mFollow.mCur, focus);
+        Vec3 target = focus;
+        MoveView(&camera->mFollow.mCur, target);
     }
     if (0.0f == t || 1.0f == t) {
         owner->mModel->SetVisible(1);
