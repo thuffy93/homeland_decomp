@@ -1120,13 +1120,13 @@ The AVE-TCP network stack in main.dol (C). See docs/avetcp.md.
 | File | Lines | What it is |
 |---|---|---|
 | `api.c` | 303 |  |
-| `api_2.c` | 1248 |  |
+| `api_2.c` | 1256 |  |
 | `arp.c` | 1175 |  |
 | `at_cfg.c` | 478 |  |
 | `at_debug.c` | 159 | AVE-TCP: at_debug (m2c draft; see docs/avetcp.md). |
-| `at_rtos.c` | 726 |  |
+| `at_rtos.c` | 661 |  |
 | `at_stdlib.c` | 279 |  |
-| `buffer.c` | 323 |  |
+| `buffer.c` | 283 |  |
 | `dhcp.c` | 1209 |  |
 | `dix.c` | 286 | AVE-TCP: dix (m2c draft; see docs/avetcp.md). |
 | `dix_2.c` | 802 |  |
@@ -1140,7 +1140,7 @@ The AVE-TCP network stack in main.dol (C). See docs/avetcp.md.
 | `ip4route.c` | 797 |  |
 | `ip6.c` | 886 |  |
 | `ip6route.c` | 2484 |  |
-| `mempool.c` | 696 |  |
+| `mempool.c` | 677 | AVE-TCP: mempool (see docs/avetcp.md). |
 | `ndp.c` | 1956 |  |
 | `ppp.c` | 741 |  |
 | `ppp_api.c` | 128 |  |
@@ -1175,8 +1175,8 @@ The AVE-TCP network stack in main.dol (C). See docs/avetcp.md.
 | `pppoe.c` | 732 |  |
 | `pppoe_2.c` | 345 |  |
 | `reasm.c` | 738 |  |
-| `sum.c` | 300 |  |
-| `task.c` | 561 |  |
+| `sum.c` | 317 |  |
+| `task.c` | 559 |  |
 | `tcp.c` | 1121 |  |
 | `tcprecv.c` | 1141 |  |
 | `tcpsack.c` | 776 |  |
