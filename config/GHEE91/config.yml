@@ -68,6 +68,9 @@ modules:
   hash: 8e169672fb16cc44a208f8b6cfda5cf4bad977ff
   symbols: config/GHEE91/start/symbols.txt
   splits: config/GHEE91/start/splits.txt
+  # unk_006200.cpp: a text table that nothing references.
+  force_active:
+  - lbl_1_rodata_3D38
   links: []
 - object: files/alone.rel
   hash: f1515edd344f14d37d23e8dfbce4cd447db22de2
