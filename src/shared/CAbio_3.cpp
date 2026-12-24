@@ -3,7 +3,6 @@
 // this file). Placeholder names.
 // Alone builds it as alone/CAbio_2 (src/alone/CAbio_2.cpp), without most of
 // the CCreature virtuals.
-// NONMATCHING (client only): Creature::GetName (87.6%).
 #ifdef MODULE_ALONE
 #include "alone/CAbio_3.h"
 #endif
@@ -326,7 +325,7 @@ void CCreature::VC4(int which, u16 id) {
 }
 
 #ifndef MODULE_ALONE // these are in another unit in alone
-static inline const char* const& CitizenName(int kind) {
+static inline const char* CitizenName(int kind) {
     if (kind == 0) {
         while (true) {
         }

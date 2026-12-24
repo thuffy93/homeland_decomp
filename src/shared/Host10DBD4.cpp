@@ -9,7 +9,6 @@
 // ObjectRange for it, the team test or the near test in an inline, the loop in one
 // (which loses the hoisted 50.0f), a named team + 2, continue, two returns. mvit/homeland
 // gets it exact with p wrapped in a one-member struct; not used, there is no reason for one.
-// The server's EventAverageLevel (98%): register order.
 #include "types.h"
 #include "game/common.h"
 #include "game/Angle.h"
@@ -316,6 +315,7 @@ int EventAverageLevel(ZoneEvent* ev) {
         }
         sum = (f32)sum + (f32)gMonsterStats[kind - 0x27].mLevel;
     }
-    return sum / ev->mEntryCount;
+    sum /= ev->mEntryCount;
+    return sum;
 }
 #endif

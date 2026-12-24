@@ -2,8 +2,7 @@
 // and the table of all the script builtins (ScriptBuiltinTable.inc). In the
 // target's order. The callees are reached through game/ScriptBuiltinCallees.h by
 // their alone address. Function names are placeholders (their alone address).
-// NONMATCHING (server only): Zone134A24 and Zone134B34 put the object ID in
-// r29 instead of reusing the lookup's r30.
+// NONMATCHING (server only): .bss and .rodata; every function is exact.
 #include "types.h"
 #include "game/MaxPlayers.h"
 #define SBD_DECLARE
@@ -1153,11 +1152,16 @@ void Zone134A00(int a, int b, f32 x, f32 y) {
     Zone134B34(a, b, 0, x, y);
 }
 
+// An object starts with its ID.
+static inline u16 ObjectId(const u16* obj) {
+    return *obj;
+}
+
 void Zone134A24(int p0, int p1, int p2, f32 time, f32 f) {
     int self = SBC_11AA58();
     const u16* obj = (const u16*)SBC_11EA74(p1);
     SBC_A341C(self);
-    u16 id = *obj;
+    u16 id = ObjectId(obj);
     if ((u8)SBC_A35EC(0x2AD)) {
         SEND_U32(FRAMES(time));
         SEND_F32(f);
@@ -1172,7 +1176,7 @@ void Zone134B34(int p0, int p1, int p2, f32 time, f32 f) {
     int self = SBC_11AA58();
     const u16* obj = (const u16*)SBC_11EA74(p1);
     SBC_A341C(self);
-    u16 id = *obj;
+    u16 id = ObjectId(obj);
     if ((u8)SBC_A35EC(0x2AE)) {
         SEND_U32(FRAMES(time));
         SEND_F32(f);

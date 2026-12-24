@@ -5,8 +5,7 @@
 // (saved with the world), and the calls it forwards to the current screen
 // and to the detail screen's creatures. TState<GodSystem>'s base virtuals
 // are here. Names are placeholders.
-// NONMATCHING: TickShutdown/StartShutdown/StartRestart (86-91%): register
-// allocation. The handler's implicit destructor (96%) has one null check
+// NONMATCHING: the static initializer (99.8%). The handler's implicit destructor (96%) has one null check
 // fewer than the original's (whose gActingList may be a class holding a
 // GodStateHandler as its first member).
 #include "types.h"
@@ -94,7 +93,8 @@ extern CellArray sZones;
 
 void fn_4_956A4(GodStateHandler* h) {
     gActingList.m1BC = MenuStackForPlayer(0);
-    for (int i = 9; i >= 0; i--) {
+    int i = 10;
+    while (i-- > 0) {
         h->mGodFlags[i] = 0;
     }
     h->mOptions = 0;

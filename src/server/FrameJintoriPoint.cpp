@@ -1,10 +1,5 @@
 // The territory game's score window (server; RTTI "FrameJintoriPoint"): the
 // five teams' points, each with its team badge. Placeholder names.
-// NONMATCHING: Draw (99.3%): `mY + 8 + y` stops the y + 8 reuse and the
-// for-init counters fix most registers; the y counters still get r24/r22
-// where the original has r29 in both loops (one y shared by both loops,
-// declared up front in any order, scores 98.6-98.9; autowrap --pairs found
-// nothing).
 #include "types.h"
 #include "game/main/Frame.h"
 
@@ -46,16 +41,16 @@ void FrameJintoriPoint::Draw() {
     mRight = mX + 0x78;
     mBottom = mY + 0x92;
     BeginDraw();
-    for (int team = 0, y = 0; team < 5; team++, y += 0x1A) {
+    for (int team = 0; team < 5; team++) {
         s8 points = TeamCall1175A0(team);
-        DrawText(0x48, y + 8, lbl_4_rodata_263AC, lbl_804D5C8C, 0x14);
-        DrawFullWidthNumber(mX + 0x48, mY + 8 + y, points);
+        DrawText(0x48, team * 0x1A + 8, lbl_4_rodata_263AC, lbl_804D5C8C, 0x14);
+        DrawFullWidthNumber(mX + 0x48, mY + 8 + team * 0x1A, points);
     }
     TexRect badges[5] = {lbl_800F4738, lbl_800F4768, lbl_800F4758, lbl_800F4748, lbl_800F4728};
     Setup2DTexturedTinted();
     fn_8002FAA4(5, 3, sBadgeColor);
-    for (int i = 0, y2 = 0; i < 5; i++, y2 += 0x1A) {
-        EmitTexQuadS16(&badges[i], mX + 8, mY + y2 + 8, mX + 0x20, mY + y2 + 0x20, 0);
+    for (int i = 0; i < 5; i++) {
+        EmitTexQuadS16(&badges[i], mX + 8, mY + 8 + i * 0x1A, mX + 0x20, mY + 0x20 + i * 0x1A, 0);
     }
     EndPrims2D();
 }
