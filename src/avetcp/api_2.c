@@ -364,10 +364,11 @@ s16 AT_API_UdpRecv(IoList* list, AveAddr* from, AveAddr* to, u16 port, RecvCallb
 /* Asks the callback for a buffer (query 0), copies the data in and hands
  * it over (query 1). */
 void AT_API_rcv_call(RecvCallback cb, RecvInfo* info, IoList* list) {
-    IoVec* v;
     s16 len;
+    s16 i;
     BufCursor c;
     s16 n;
+    u32 addr;
 
     len = info->mLen;
     if (cb(0, info) != 0) {
@@ -380,14 +381,15 @@ void AT_API_rcv_call(RecvCallback cb, RecvInfo* info, IoList* list) {
     if (len == 0 || info->m4 == 0) {
         return;
     }
-    AT_VP_SetVptrExternal(&c, info->m4);
-    for (v = &list->mVecs[0]; len > 0; v++) {
-        if (len > v[1].mLen) {
-            n = v[1].mLen;
+    addr = info->m4;
+    AT_VP_SetVptrExternal(&c, addr);
+    for (i = 1; len > 0; i++) {
+        if (len > list->mVecs[i].mLen) {
+            n = list->mVecs[i].mLen;
         } else {
             n = len;
         }
-        AT_VP_Vmemcpy(&c, &v[1].mCur, n);
+        AT_VP_Vmemcpy(&c, &list->mVecs[i].mCur, n);
         AT_VP_IncVptr(&c, n);
         len -= n;
     }
@@ -395,12 +397,12 @@ void AT_API_rcv_call(RecvCallback cb, RecvInfo* info, IoList* list) {
 }
 
 
-s32 AT_TCP_Cancel(s32 n, s32 a);
-s16 AT_TCP_CheckHandle(s32 n);
+s16 AT_TCP_Cancel(s16 n, u16 a);
+s16 AT_TCP_CheckHandle(s16 n);
 
 
-s32 tcp_cancel(s32 h, s32 a) {
-    s32 r;
+s16 tcp_cancel(s16 h, u16 a) {
+    s16 r;
 
     if (h & 0xC00) {
         return -4;
@@ -436,11 +438,11 @@ s32 AT_API_SendfNotify(s16 n, TcbCallback cb, s16 result, s32* arg) {
 }
 
 
-s16 AT_TCP_GetStatus(s32 n);
-s16 AT_TCP_Read(s32 n, BufCursor* c, s16 len, u32 cb);
+s16 AT_TCP_GetStatus(s16 n);
+s16 AT_TCP_Read(s16 n, BufCursor* c, s16 len, u32 cb);
 
 
-s16 tcp_receive(s32 h, u32 cb, s32 len, s32 buf) {
+s16 tcp_receive(s16 h, u32 cb, s32 len, s32 buf) {
     BufCursor c;
     s16 r;
     Tcb* t;
@@ -459,7 +461,7 @@ s16 tcp_receive(s32 h, u32 cb, s32 len, s32 buf) {
         return -9;
     }
     t = gTcbTable;
-    t += (s16)h;
+    t += h;
     if (t->mRecvWait.mFlags & 3) {
         UNLOCK();
         return -9;
@@ -517,7 +519,9 @@ s32 AT_API_RecvNotify(s16 n, TcbDone cb, s16 result) {
     t += n;
 
     if (cb != 0 && !(t->mRecvWait.mFlags & 8)) {
-        ((void (*)(s16, s32))cb)(result, n);
+        int h = n;
+
+        ((void (*)(s16, s32))cb)(result, h);
         t->mRecvWait.mResult = result;
         t->mRecvWait.mFlags &= ~1;
         t->mRecvWait.mFlags |= 4;
@@ -538,15 +542,14 @@ s32 AT_API_RecvNotify(s16 n, TcbDone cb, s16 result) {
 }
 
 
-s16 AT_TCP_Write(s32 n, IoList* list, u32 cb, s32 a);
+s16 AT_TCP_Write(s16 n, IoList* list, u32 cb, s32 a);
 
 
-s16 tcp_send(s32 h, u32 cb, s8 count, UserPiece* pieces) {
+s16 tcp_send(s16 h, u32 cb, s8 count, UserPiece* pieces) {
     s16 r;
     Tcb* t;
     IoList* list;
-    UserPiece* p;
-    s16 i;
+    u16 i;
     s16 j;
 
     if (count > 3) {
@@ -567,7 +570,7 @@ s16 tcp_send(s32 h, u32 cb, s8 count, UserPiece* pieces) {
         return -9;
     }
     t = gTcbTable;
-    t += (s16)h;
+    t += h;
     if ((t->mSendWait.mFlags & 3) || t->mCloseWait.mCount != 0) {
         UNLOCK();
         return -9;
@@ -578,19 +581,17 @@ s16 tcp_send(s32 h, u32 cb, s8 count, UserPiece* pieces) {
         return -0x101;
     }
     i = count;
-    list->mCount = (u16)i;
+    list->mCount = i;
     list->unk8 = 0;
-    p = pieces + (u16)i;
-    for (j = 0; (u16)i != 0; j++) {
-        p--;
+    for (j = 0; i != 0; j++) {
         i--;
-        if (p->mLen < 0) {
+        if (pieces[i].mLen < 0) {
             AT_VP_FreeBuffs(list);
             UNLOCK();
             return -2;
         }
-        AT_VP_SetVptrExternal(&list->mVecs[j].mCur, p->mAddr);
-        list->mVecs[j].mLen = p->mLen;
+        AT_VP_SetVptrExternal(&list->mVecs[j].mCur, pieces[i].mAddr);
+        list->mVecs[j].mLen = pieces[i].mLen;
         list->unk8 += list->mVecs[j].mLen;
     }
     if (list->unk8 == 0) {
@@ -648,7 +649,9 @@ s32 AT_API_SendNotify(s16 n, TcbDone cb, s16 result) {
 
     t += n;
     if (cb != 0 && !(t->mSendWait.mFlags & 8)) {
-        ((void (*)(s16, s32))cb)(result, n);
+        int h = n;
+
+        ((void (*)(s16, s32))cb)(result, h);
         t->mSendWait.mResult = result;
         t->mSendWait.mFlags &= ~1;
         t->mSendWait.mFlags |= 4;
@@ -669,11 +672,11 @@ s32 AT_API_SendNotify(s16 n, TcbDone cb, s16 result) {
 }
 
 
-s32 AT_TCP_SetOpt(s32 n, s32 a, u32 b);
+s16 AT_TCP_SetOpt(s16 n, s16 opt, void* val);
 
 
-s32 tcp_set_opt(s32 h, s32 a, u32 b) {
-    s32 r;
+s16 tcp_set_opt(s16 h, s16 a, void* b) {
+    s16 r;
 
     if (h & 0xC00) {
         return -2;
@@ -689,11 +692,11 @@ s32 tcp_set_opt(s32 h, s32 a, u32 b) {
 }
 
 
-s32 AT_TCP_GetOpt(s32 n, s32 a, u32 b);
+s16 AT_TCP_GetOpt(s16 n, s16 opt, void* val);
 
 
-s32 tcp_get_opt(s32 h, s32 a, u32 b) {
-    s32 r;
+s16 tcp_get_opt(s16 h, s16 a, void* b) {
+    s16 r;
 
     if (h & 0xC00) {
         return -2;
@@ -709,11 +712,11 @@ s32 tcp_get_opt(s32 h, s32 a, u32 b) {
 }
 
 
-s32 AT_TCP_Stat(s32 n, s32 a, s32 b, s32 c, s32 d);
+s16 AT_TCP_Stat(s16 n, s16* a, s16* b, s32* c, s32* d);
 
 
-s32 tcp_stat(s32 h, s32 a, s32 b, s32 c, s32 d) {
-    s32 r;
+s16 tcp_stat(s16 h, s16* a, s16* b, s32* c, s32* d) {
+    s16 r;
 
     if (h & 0xC00) {
         return -4;
@@ -730,11 +733,11 @@ s32 tcp_stat(s32 h, s32 a, s32 b, s32 c, s32 d) {
 }
 
 
-s32 AT_TCP_ApiGetaddr(s32 n, s32 a, s32 b, s32 c, s32 d);
+s16 AT_TCP_ApiGetaddr(s16 n, AveAddr* a, AveAddr* b, u16* c, u16* d);
 
 
-s32 tcp_get_addr(s32 h, s32 a, s32 b, s32 c, s32 d) {
-    s32 r;
+s16 tcp_get_addr(s16 h, AveAddr* a, u16* b, AveAddr* c, u16* d) {
+    s16 r;
 
     if (h & 0xC00) {
         return -4;
@@ -751,54 +754,53 @@ s32 tcp_get_addr(s32 h, s32 a, s32 b, s32 c, s32 d) {
 }
 
 
-s32 AT_TCP_Delete(s32 n);
+s16 AT_TCP_Delete(s16 n);
 
 
-s32 tcp_delete(s32 h) {
-    s32 r;
-    s32 n;
+s16 tcp_delete(s16 h) {
+    s16 r;
 
     if (h & 0xC00) {
         return -4;
     }
-    n = h & ~0xC00;
+    h &= ~0xC00;
     LOCK();
-    r = AT_TCP_Delete(n);
+    r = AT_TCP_Delete(h);
     UNLOCK();
     return r;
 }
 
 
-s16 AT_TCP_Close(s32 n);
+s16 AT_TCP_Close(s16 n);
 
 
-s16 tcp_close(s32 h) {
+s16 tcp_close(s16 h) {
     s16 r;
     Tcb* t;
-    s32 n;
     s16 state;
 
     if (h & 0xC00) {
         return -4;
     }
-    n = h & ~0xC00;
+    h &= ~0xC00;
     LOCK();
-    if (AT_TCP_CheckHandle(n) < 0) {
+    if (AT_TCP_CheckHandle(h) < 0) {
         UNLOCK();
         return -4;
     }
-    if (AT_TCP_GetStatus(n) == -1) {
+    if (AT_TCP_GetStatus(h) == -1) {
         UNLOCK();
         return -9;
     }
-    t = TCB((s16)n);
+    t = gTcbTable;
+    t += h;
     if ((t->mRecvWait.mFlags & 3) || (t->mSendWait.mFlags & 3) || (t->mAcceptWait.mFlags & 3) ||
         t->mCloseWait.mCount != 0) {
         UNLOCK();
         return -9;
     }
-    state = AT_TCP_GetStatus(n);
-    r = AT_TCP_Close(n);
+    state = AT_TCP_GetStatus(h);
+    r = AT_TCP_Close(h);
     if (r == 0) {
         r = state;
     }
@@ -808,10 +810,10 @@ s16 tcp_close(s32 h) {
 
 
 void AT_TCP_AcceptNow(s16 n);
-s16 AT_TCP_Accept(s32 n, u32 cb, s32 a);
+s16 AT_TCP_Accept(s16 n, u32 cb, s32 a);
 
 
-s16 tcp_accept(s32 h, u32 cb, s32 a) {
+s16 tcp_accept(s16 h, u32 cb, s32 a) {
     s16 r;
     Tcb* t;
 
@@ -829,7 +831,7 @@ s16 tcp_accept(s32 h, u32 cb, s32 a) {
         return -9;
     }
     t = gTcbTable;
-    t += (s16)h;
+    t += h;
     if (t->mAcceptWait.mFlags & 3) {
         UNLOCK();
         return -9;
@@ -883,21 +885,23 @@ s16 tcp_accept(s32 h, u32 cb, s32 a) {
 
 
 
-s32 AT_API_AcceptNotify(s16 n, TcbCallback cb, s16 result, s32 a, s32 unused, s32 b) {
+s32 AT_API_AcceptNotify(s16 n, TcbCallback cb, s16 result, u8* addr, u16 lport, u16 fport) {
     Tcb* t = gTcbTable;
-    s32 m = n;
-    s32 r;
 
-    t += m;
-
+    t += n;
     if (cb != 0 && !(t->mAcceptWait.mFlags & 8)) {
+        int h = n;
+        s16 r;
+
         if (result >= 0) {
-            r = result;
+            s32 conn = result;
+
+            r = conn;
             AT_TCP_AcceptNow(result);
         } else {
             r = result;
         }
-        cb(r, m, a, b);
+        ((void (*)(s16, s32, u8*, u16))cb)(r, h, addr, fport);
         t->m2C8 = 0;
     } else {
         t->mAcceptWait.mResult = result;
@@ -922,15 +926,15 @@ typedef struct TcpTimeouts {
     u32 mAccept;
 } TcpTimeouts;
 
-void AT_TCP_SetTcpOpt(s32 n, void* opts, void* timeouts);
-s32 AT_TCP_Listen(s32 n, AveAddr* addr, s32 a, s32 b);
+void AT_TCP_SetTcpOpt(s16 n, void* opts, void* timeouts);
+s16 AT_TCP_Listen(s16 n, AveAddr* addr, s16 a, s16 b);
 
 
-s32 tcp_listen(s32 h, AveAddr* addr, s32 a, s32 b, TcpOpts* opts, TcpTimeouts* timeouts) {
-    TcpOpts noOpts;
+s16 tcp_listen(s16 h, AveAddr* addr, s16 a, s16 b, TcpOpts* opts, TcpTimeouts* timeouts) {
     AveAddr none;
+    TcpOpts noOpts;
     TcpTimeouts noTimeouts;
-    s32 r;
+    s16 r;
 
     if (h & 0xC00) {
         return -4;
@@ -964,12 +968,12 @@ s32 tcp_listen(s32 h, AveAddr* addr, s32 a, s32 b, TcpOpts* opts, TcpTimeouts* t
 }
 
 
-s32 AT_TCP_Connect(s32 n, AveAddr* addr, s32 a);
+s16 AT_TCP_Connect(s16 n, AveAddr* addr, s16 a);
 
 
-s32 tcp_connect(s32 h, AveAddr* addr, s32 a, AveAddr* opts) {
+s16 tcp_connect(s16 h, AveAddr* addr, s16 a, AveAddr* opts) {
     u32 none[4]; /* all zero: a family word, then 12 bytes */
-    s32 r;
+    s16 r;
     void* o;
     void* tm;
 
@@ -1021,12 +1025,12 @@ s32 tcp_connect(s32 h, AveAddr* addr, s32 a, AveAddr* opts) {
 }
 
 
-s32 AT_TCP_Bind(s32 n, AveAddr* addr, s32 a);
+s16 AT_TCP_Bind(s16 n, AveAddr* addr, u16 a);
 
 
-s32 tcp_bind(s32 h, AveAddr* addr, s32 a) {
+s16 tcp_bind(s16 h, AveAddr* addr, u16 a) {
     AveAddr none;
-    s32 r;
+    s16 r;
 
     if (h & 0xC00) {
         return -4;
@@ -1051,11 +1055,11 @@ s32 tcp_bind(s32 h, AveAddr* addr, s32 a) {
 }
 
 
-s32 AT_TCP_Socket(void);
+s16 AT_TCP_Socket(void);
 
 
-s32 tcp_create(void) {
-    s32 r;
+s16 tcp_create(void) {
+    s16 r;
 
     LOCK();
     r = AT_TCP_Socket();
@@ -1064,13 +1068,13 @@ s32 tcp_create(void) {
 }
 
 
-typedef void (*SockEvent)(s32 h, s16 event);
+typedef void (*SockEvent)(s16 h, s16 event);
 
 
 /* A socket event: hands it to the callback with the handle's kind; a TCP
  * connection being reset (4, 10, 11) first fails its waiting send and
  * receive with -5. */
-void AT_API_ASRCall(s32 n, SockEvent cb, s16 kind, s16 event) {
+void AT_API_ASRCall(s16 n, SockEvent cb, s16 kind, s16 event) {
     Tcb* t;
 
     switch (kind) {

@@ -1,5 +1,4 @@
-/* AVE-TCP: mempool (m2c draft; see docs/avetcp.md).
- * NONMATCHING: m2c draft. */
+/* AVE-TCP: mempool (see docs/avetcp.md). */
 #include "avetcp/avetcp.h"
 #include "ip6route.h"
 
@@ -524,7 +523,7 @@ typedef struct PktSlot {
     u16 mLen;
 } PktSlot;
 typedef struct PktBlk {
-    u8 unk0[4];
+    u32 mAddr;      /* 0x00: its bytes in the pool */
     s32 mFree;      /* 0x04 */
     s32 mFreeBytes; /* 0x08 */
     PktSlot mSlot[8]; /* 0x0C */
@@ -543,43 +542,27 @@ s32 AT_MP_Term(void) {
 
 
 s32 AT_MP_Init(void) {
-    s32 unused0; /* frame filler */
-    u8* b;
     u32 addr;
     s16 i;
+    s16 k;
+    PktBlk* b;
 
     AT_MP_Assign(&gPktTable);
     addr = gPktTable.mPool;
-    b = gPktTable.mBufs;
-    for (i = 0; i < gPktTable.mCount; i++, b += 0x3C) {
-        FIELD(b, u32 *, 0) = addr;
-        FIELD(b, s32 *, 4) = 8;
-        addr += (u16) gPktTable.mBufSize;
-        FIELD(b, s32 *, 8) = gPktTable.mBufSize;
-        FIELD(b, s16 *, 0xC) = -1;
-        FIELD(b, s16 *, 0xE) = 0;
-        FIELD(b, u16 *, 0x10) = gPktTable.mBufSize;
-        FIELD(b, s16 *, 0x12) = 0;
-        FIELD(b, u16 *, 0x14) = gPktTable.mBufSize;
-        FIELD(b, s16 *, 0x16) = 0;
-        FIELD(b, s16 *, 0x18) = 0;
-        FIELD(b, u16 *, 0x1A) = gPktTable.mBufSize;
-        FIELD(b, s16 *, 0x1C) = 0;
-        FIELD(b, s16 *, 0x1E) = 0;
-        FIELD(b, u16 *, 0x20) = gPktTable.mBufSize;
-        FIELD(b, s16 *, 0x22) = 0;
-        FIELD(b, s16 *, 0x24) = 0;
-        FIELD(b, u16 *, 0x26) = gPktTable.mBufSize;
-        FIELD(b, s16 *, 0x28) = 0;
-        FIELD(b, s16 *, 0x2A) = 0;
-        FIELD(b, u16 *, 0x2C) = gPktTable.mBufSize;
-        FIELD(b, s16 *, 0x2E) = 0;
-        FIELD(b, s16 *, 0x30) = 0;
-        FIELD(b, u16 *, 0x32) = gPktTable.mBufSize;
-        FIELD(b, s16 *, 0x34) = 0;
-        FIELD(b, s16 *, 0x36) = 0;
-        FIELD(b, u16 *, 0x38) = gPktTable.mBufSize;
-        FIELD(b, s16 *, 0x3A) = 0;
+    b = (PktBlk*)gPktTable.mBufs;
+    for (i = 0; i < gPktTable.mCount; i++, b++) {
+        b->mAddr = addr;
+        addr += gPktTable.mBufSize & 0xFFFF;
+        b->mFree = 8;
+        b->mFreeBytes = gPktTable.mBufSize;
+        b->mSlot[0].mState = -1;
+        b->mSlot[0].mOff = 0;
+        b->mSlot[0].mLen = gPktTable.mBufSize;
+        for (k = 1; k < 8; k++) {
+            b->mSlot[k].mState = 0;
+            b->mSlot[k].mOff = gPktTable.mBufSize;
+            b->mSlot[k].mLen = 0;
+        }
     }
     return 0;
 }
@@ -587,24 +570,21 @@ s32 AT_MP_Init(void) {
 
 
 /* Frees the packet piece ref names (or the AT_Malloc block, kind 4) and
- * merges the free slots around it.
- * NONMATCHING (92%): the original reaches the first slot by lhau (a pointer
- * to its state, as a local, gives the same code as this) and walks two slot
- * pointers down the loop; pointer locals scored 90, an s16 j lower. */
+ * merges the free slots around it. */
 s32 AT_MP_Free(u8 *ref) {
     PktRef *r = (PktRef *)ref;
-    PktBlk *b;
     s16 bi;
     s16 k;
     s16 i;
-    u8 j;
+    PktBlk *b;
+    s16 j;
 
     if (r->mKind == 4) {
         AT_Free(r->mId);
         return 0;
     }
     bi = r->mId >> 24;
-    k = (u8)(r->mId >> 16);
+    k = (r->mId >> 16) & 0xFF;
     if (bi < 0 || k < 0) {
         return -1;
     }
@@ -614,7 +594,8 @@ s32 AT_MP_Free(u8 *ref) {
     if (k > 8) {
         return -1;
     }
-    b = (PktBlk *)gPktTable.mBufs + bi;
+    b = (PktBlk *)gPktTable.mBufs;
+    b += bi;
     if (b->mSlot[k].mState == -1) {
         return -1;
     }
@@ -626,7 +607,8 @@ s32 AT_MP_Free(u8 *ref) {
     } else {
         j = k + 1;
     }
-    for (i = j - 1; i >= 0; j--, i--) {
+    i = j - 1;
+    while (i >= 0 && b->mSlot[i].mState <= 0) {
         if (b->mSlot[i].mState == 0) {
             b->mSlot[i].mState = -1;
             b->mSlot[j].mState = 0;
@@ -642,6 +624,8 @@ s32 AT_MP_Free(u8 *ref) {
         } else {
             break;
         }
+        j--;
+        i--;
     }
     return 0;
 }

@@ -1,8 +1,10 @@
-/* AVE-TCP: at_rtos (m2c draft; see docs/avetcp.md).
- * NONMATCHING: m2c draft. */
+/* AVE-TCP: at_rtos (see docs/avetcp.md). Three pools: sleeping threads'
+ * alarms, semaphores and mailboxes. They keep their real types and are named
+ * directly: MWCC reaches all of them from the .bss start (AlarmInfo) in a
+ * function that names them three times or more, and by their own
+ * address otherwise. */
 #include "avetcp/avetcp.h"
 #include "at_debug.h"
-#include "at_rtos.h"
 
 /* still largely m2c output: fields are reached by offset */
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
@@ -99,9 +101,41 @@ void ipv6cp_closing(void);
 void ipv6cp_stopping(s32 arg0);
 void ipv6cp_reset(u8 *arg0);
 
-extern u8 MboxInfo[0x750]; /* defined at the end: MWCC addresses file-defined .bss above a function from the section base */
-u8 SemInfo[0x100];
-extern u8 AlarmInfo[0xc00]; /* defined at the end (see MboxInfo) */
+/* A sleeping thread's slot (0x30 bytes): its alarm, the thread, in use. */
+typedef struct SleepSlot {
+    u8 mAlarm[0x28];   /* an OSAlarm */
+    s32 mThread;       /* 0x28 */
+    s32 mUsed;         /* 0x2C */
+} SleepSlot;
+
+/* The stack's tasks, semaphores and mailboxes are slots in tables: each
+ * has an in-use word and an id, which is the address of the OS object
+ * right after it (an OSThread, OSMutex or OSMessageQueue). */
+typedef struct AveSem {
+    /* 0x0 */ s32 mUsed;
+    /* 0x4 */ s32 mId;
+    /* 0x8 */ u8 mSem[0x18];
+} AveSem;
+
+/* A message (0x18 bytes) and a mailbox (0x3A8): its in-use word, its id,
+ * an OSMessageQueue, 32 message slots and the queue's 32 pointers. */
+typedef struct AveMsg {
+    /* 0x0 */ s32 mUsed;
+    /* 0x4 */ u8 mData[0x14];
+} AveMsg;
+
+typedef struct AveMbox {
+    /* 0x000 */ s32 mUsed;
+    /* 0x004 */ u32 mId;
+    /* 0x008 */ u8 mQueue[0x20];
+    /* 0x028 */ AveMsg mSlots[32];
+    /* 0x328 */ void *mMsgs[32];
+} AveMbox;
+
+SleepSlot AlarmInfo[64];
+AveSem SemInfo[8];
+AveMbox MboxInfo[2];
+
 /* AT_SetRtosBuff's configuration (at_cfg.c's AveConfig). */
 typedef struct RtosCfg {
     /* 0x00 */ s16 m0;       /* an extra task if set */
@@ -255,26 +289,18 @@ s32 AT_Malloc(s32 arg0) {
 }
 
 
-typedef struct SleepSlot {
-    u8 mAlarm[0x28];   /* an OSAlarm */
-    s32 mThread;       /* 0x28 */
-    s32 mUsed;         /* 0x2C */
-} SleepSlot;
-
 
 /* Shut down: wake every sleeping thread, then close the pools. */
 s32 AT_TerminateRTOS(void) {
-    SleepSlot *slot;
     s32 i;
     s32 level;
 
     level = OSDisableInterrupts();
-    slot = (SleepSlot *)AlarmInfo;
-    for (i = 0; i < 0x40; i++, slot++) {
-        if (slot->mUsed != 0) {
-            OSCancelAlarm(slot);
-            if (OSIsThreadTerminated(slot->mThread) == 0) {
-                OSResumeThread(slot->mThread);
+    for (i = 0; i < 64; i++) {
+        if (AlarmInfo[i].mUsed != 0) {
+            OSCancelAlarm(AlarmInfo[i].mAlarm);
+            if (OSIsThreadTerminated(AlarmInfo[i].mThread) == 0) {
+                OSResumeThread(AlarmInfo[i].mThread);
             }
         }
     }
@@ -286,84 +312,8 @@ s32 AT_TerminateRTOS(void) {
 }
 
 
-/* The stack's tasks, semaphores and mailboxes are slots in tables: each
- * has an in-use word and an id, which is the address of the OS object
- * right after it (an OSThread, OSSemaphore or OSMessageQueue). */
-
-typedef struct AveSem {
-    /* 0x0 */ u32 mUsed;
-    /* 0x4 */ void *mId;
-    /* 0x8 */ u8 mSem[0x18];
-} AveSem;
-
-
-/* A message (0x18 bytes) and a mailbox (0x3A8): its in-use word, its id,
- * an OSMessageQueue, 32 message slots and the queue's 32 pointers. */
-typedef struct AveMsg {
-    /* 0x0 */ s32 mUsed;
-    /* 0x4 */ u8 mData[0x14];
-} AveMsg;
-
-typedef struct AveMbox {
-    /* 0x000 */ s32 mUsed;
-    /* 0x004 */ u32 mId;
-    /* 0x008 */ u8 mQueue[0x20];
-    /* 0x028 */ AveMsg mSlots[32];
-    /* 0x328 */ void *mMsgs[32];
-} AveMbox;
-#define gMbox ((AveMbox *)MboxInfo)
-
-/* The slot of mailbox id (2: none). */
-static inline s32 MboxFind(AveMbox *b, u32 id) {
-    s32 n = 0;
-
-    if (id != b[0].mId) {
-        n = 1;
-        if (id != b[1].mId) {
-            n = 2;
-        }
-    }
-    return n;
-}
-
-/* The first free mailbox (2: none). */
-static inline s32 MboxFindFree(AveMbox *b) {
-    s32 n;
-
-    for (n = 0; n < 2; n++, b++) {
-        if (b->mUsed == 0) {
-            break;
-        }
-    }
-    return n;
-}
-
-/* An alarm (AlarmInfo holds 64). */
-typedef struct AveAlarm {
-    /* 0x00 */ u8 unk0[0x2C];
-    /* 0x2C */ u32 m2C;
-} AveAlarm;
-
-/* AlarmInfo, SemInfo and MboxInfo lie in a row, and some functions reach
- * all three from AlarmInfo's address, as the original does. */
-typedef struct AveRtosBss {
-    /* 0x000 */ AveAlarm mAlarms[64];
-    /* 0xC00 */ AveSem mSems[8];
-    /* 0xD00 */ AveMbox mMboxes[2];
-} AveRtosBss;
-#define gRtos ((AveRtosBss *)AlarmInfo)
-
-/* NONMATCHING (90%): the original keeps the 0 it stores in r30 (saving
- * r30/r31 in a 40-byte frame); the stores and loops are otherwise the same.
- * The original also takes AlarmInfo's address once at entry (r7) and reaches
- * the semaphores and mailboxes from it (0xC04(r7), 0xD08(r7)): the pools were
- * defined above this function. Tried 2026-12-21 (ptry): AlarmInfo and MboxInfo
- * defined here gives 94.5 but AT_DeleteMessageBox 100 -> 89 and
- * AT_ReceiveMessage 92 -> 87 (they name MboxInfo directly); AlarmInfo alone
- * here, with or without gRtos-> for all three loops, 90.0-90.7; int, u32,
- * s16 or u16 counters no better (the alarm loop keeps a zero-trip guard). */
 s32 AT_InitializeRTOS(void) {
-    s32 i;
+    int i;
 
     if (TaskInfo == 0 || Hbuf == 0) {
         return -1;
@@ -373,15 +323,15 @@ s32 AT_InitializeRTOS(void) {
         TaskInfo[i].mId = (s32)TaskInfo[i].mThread;
     }
     for (i = 0; i < 64; i++) {
-        ((AveAlarm *)AlarmInfo)[i].m2C = 0;
+        AlarmInfo[i].mUsed = 0;
     }
     for (i = 0; i < 8; i++) {
-        ((AveSem *)SemInfo)[i].mUsed = 0;
-        ((AveSem *)SemInfo)[i].mId = ((AveSem *)SemInfo)[i].mSem;
+        SemInfo[i].mUsed = 0;
+        SemInfo[i].mId = (s32)SemInfo[i].mSem;
     }
     for (i = 0; i < 2; i++) {
-        ((AveMbox *)MboxInfo)[i].mUsed = 0;
-        ((AveMbox *)MboxInfo)[i].mId = (u32)((AveMbox *)MboxInfo)[i].mQueue;
+        MboxInfo[i].mUsed = 0;
+        MboxInfo[i].mId = (u32)MboxInfo[i].mQueue;
     }
     for (i = 0; i < HbufNum; i++) {
         *(u32 *)(Hbuf + i * 0xC) = 0;
@@ -421,13 +371,18 @@ void AT_GetCounter(u8 *arg0) {
 
 
 void AT_ReceiveMessage(u32 id, void *buf, u32 len) {
+    s32 unused0; /* sizes the original frame */
     void *m;
     AveMsg *msg;
     s32 n;
 
-    n = MboxFind(gMbox, id);
+    for (n = 0; n < 2; n++) {
+        if (id == MboxInfo[n].mId) {
+            break;
+        }
+    }
     if (n < 2) {
-        OSReceiveMessage(gMbox[n].mQueue, &m, 1);
+        OSReceiveMessage(MboxInfo[n].mQueue, &m, 1);
         msg = m;
         AT_memcpy(buf, msg->mData, len);
         msg->mUsed = 0;
@@ -437,26 +392,24 @@ void AT_ReceiveMessage(u32 id, void *buf, u32 len) {
 
 
 void AT_SendMessage(u32 id, void *data, u32 len) {
-    AveRtosBss *p = gRtos;
-    AveMbox *b;
-    AveMsg *msg;
     s32 n;
     s32 i;
 
-    n = MboxFind(p->mMboxes, id);
+    for (n = 0; n < 2; n++) {
+        if (id == MboxInfo[n].mId) {
+            break;
+        }
+    }
     if (n < 2) {
-        b = &p->mMboxes[n];
         for (i = 0; i < 32; i++) {
-            if (b->mSlots[i].mUsed == 0) {
+            if (MboxInfo[n].mSlots[i].mUsed == 0) {
                 break;
             }
         }
         if (i < 32) {
-            msg = b->mSlots;
-            msg += i;
-            p->mMboxes[n].mSlots[i].mUsed = 1;
-            AT_memcpy(msg->mData, data, len);
-            OSSendMessage(b->mQueue, msg, 0);
+            MboxInfo[n].mSlots[i].mUsed = 1;
+            AT_memcpy(MboxInfo[n].mSlots[i].mData, data, len);
+            OSSendMessage(MboxInfo[n].mQueue, &MboxInfo[n].mSlots[i], 0);
         }
     }
 }
@@ -466,33 +419,33 @@ void AT_SendMessage(u32 id, void *data, u32 len) {
 void AT_DeleteMessageBox(u32 id) {
     s32 n;
 
-    n = MboxFind(gMbox, id);
+    for (n = 0; n < 2; n++) {
+        if (id == MboxInfo[n].mId) {
+            break;
+        }
+    }
     if (n < 2) {
-        gMbox[n].mUsed = 0;
+        MboxInfo[n].mUsed = 0;
     }
 }
 
 
 
-
-/* Opens a free message box, giving its id; -1 when both are in use.
- * NONMATCHING (92%): the original builds the queue arguments from
- * p + n * 0x3A8 and only then derives b from it. Writing the arguments as
- * p->mMboxes[n].x with b assigned before or after the call drops b (stwx)
- * and adds a stack slot. */
+/* Opens a free message box, giving its id; -1 when both are in use. */
 s32 AT_CreateMessageBox(s32 *id) {
-    AveRtosBss *p = gRtos;
-    AveMbox *b;
     s32 n;
 
-    n = MboxFindFree(p->mMboxes);
+    for (n = 0; n < 2; n++) {
+        if (MboxInfo[n].mUsed == 0) {
+            break;
+        }
+    }
     if (n >= 2) {
         return -1;
     }
-    b = &p->mMboxes[n];
-    OSInitMessageQueue(b->mQueue, b->mMsgs, 0x20);
-    b->mUsed = 1;
-    *id = p->mMboxes[n].mId;
+    OSInitMessageQueue(MboxInfo[n].mQueue, MboxInfo[n].mMsgs, 0x20);
+    MboxInfo[n].mUsed = 1;
+    *id = MboxInfo[n].mId;
     return 0;
 }
 
@@ -511,53 +464,35 @@ void AT_WaitSemaphore(void) {
 
 
 void AT_DeleteSemaphore(u32 arg0) {
-    u8 *p;
     s32 i;
 
-    p = SemInfo;
-    for (i = 0; i < 8; i++, p += 0x20) {
-        if (arg0 == *(u32 *) (p + 4)) {
+    for (i = 0; i < 8; i++) {
+        if (arg0 == (u32)SemInfo[i].mId) {
             break;
         }
     }
     if (i < 8) {
-        *(s32 *) (SemInfo + (i << 5)) = 0;
+        SemInfo[i].mUsed = 0;
     }
 }
 
 
-/* A stack lock (0x20 bytes, over the pool queues at 0xC00). */
-typedef struct AveLock {
-    /* 0x00 */ s32 mUsed;
-    /* 0x04 */ s32 mId;
-    /* 0x08 */ u8 mMutex[0x18];  /* an OSMutex */
-} AveLock;
-
-typedef struct AveLocks {
-    /* 0x000 */ u8 unk0[0xC00];
-    /* 0xC00 */ AveLock mLocks[8];
-} AveLocks;
-
 
 /* Make a lock; its id goes to *id. */
 s32 AT_CreateSemaphore(s32 *id) {
-    AveLocks *g = (AveLocks *)AlarmInfo;
-    AveLock *locks = g->mLocks;
-    AveLock *l;
     s32 i;
 
     for (i = 0; i < 8; i++) {
-        if (locks[i].mUsed == 0) {
+        if (SemInfo[i].mUsed == 0) {
             break;
         }
     }
     if (i >= 8) {
         return -1;
     }
-    l = &g->mLocks[i];
-    OSInitMutex(l->mMutex);
-    l->mUsed = 1;
-    *id = g->mLocks[i].mId;
+    OSInitMutex(SemInfo[i].mSem);
+    SemInfo[i].mUsed = 1;
+    *id = SemInfo[i].mId;
     return 0;
 }
 
@@ -569,17 +504,17 @@ void AT_GetTaskId(u8 *arg0) {
 
 
 
-/* A sleeping thread's slot (0x30 bytes): its alarm, the thread, in use. */
 /* Sleeps the calling thread for ms milliseconds, on an OS alarm. */
 void AT_WaitTaskWithMiliSec(s32 ms) {
     SleepSlot *slot;
     s32 level;
     s32 i;
+    s64 ticks;
 
     level = OSDisableInterrupts();
     for (i = 0; i < 0x40; i++) {
-        if (((SleepSlot *)AlarmInfo)[i].mUsed == 0) {
-            slot = &((SleepSlot *)AlarmInfo)[i];
+        if (AlarmInfo[i].mUsed == 0) {
+            slot = &AlarmInfo[i];
             break;
         }
     }
@@ -590,7 +525,8 @@ void AT_WaitTaskWithMiliSec(s32 ms) {
     slot->mUsed = 1;
     slot->mThread = OSGetCurrentThread();
     OSCreateAlarm(slot->mAlarm);
-    OSSetAlarm(slot->mAlarm, ms * (*(u32 *)0x800000F8 / 4 / 1000), alarmHandler);
+    ticks = ms * (*(u32 *)0x800000F8 / 4 / 1000);
+    OSSetAlarm(slot->mAlarm, ticks, alarmHandler);
     OSSuspendThread(slot->mThread);
     OSRestoreInterrupts(level);
 }
@@ -722,5 +658,4 @@ s32 entryPoint(void) {
     return 0;
 }
 
-u8 MboxInfo[0x750];
-u8 AlarmInfo[0xc00];
+

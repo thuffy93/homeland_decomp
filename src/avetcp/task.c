@@ -3,10 +3,8 @@
  * thread and its message handlers, the checksum, the timer tasks, then the
  * TCP connection machinery: input (AT_TCP_Recv), output and
  * retransmission (AT_TCP_Rawsend), the connection table and the per-call
- * entry points.
- * NONMATCHING: m2c draft, partly cleaned up. */
+ * entry points. */
 #include "avetcp/avetcp.h"
-#include "task.h"
 
 /* This file is still largely m2c output: fields are reached by offset. */
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
@@ -155,8 +153,9 @@ typedef struct IpMsgSlot {
 
 /* The stack's globals (AT_TaskParam, 0x108 bytes): its lock, the IP input
    mailbox, the two thread handles, the timer tick, the message handlers and
-   the timers. The original takes member addresses (&AVT.mbox), which MWCC
-   keeps in registers as base + offset. */
+   the timers. task.h declares it as an array of pointers for the files that
+   only take the lock. The original takes member addresses (&AVT.mbox), which
+   MWCC keeps in registers as base + offset. */
 typedef struct AvtGlobals {
     /* 0x00 */ s32 lock;
     /* 0x04 */ s32 mbox;
@@ -166,7 +165,7 @@ typedef struct AvtGlobals {
     /* 0x14 */ IpMsgSlot slots[3];
     /* 0x2C */ NetTimer timers[11];
 } AvtGlobals;
-#define AVT (*(AvtGlobals *)AT_TaskParam)
+#define AVT AT_TaskParam
 
 s32 AT_TASK_Start(void);
 void AT_TASK_ApplYieldExecution(void);
@@ -261,7 +260,7 @@ typedef struct ErrSend {
     /* 0x2C */ u8 *mPkt;
 } ErrSend;
 
-void* AT_TaskParam[0x42];
+AvtGlobals AT_TaskParam;
 
 /* Takes a free datagram entry (cleared), or NULL. */
 static inline ReasmEntry *ReasmAlloc(ReasmState *st) {
@@ -286,29 +285,29 @@ static inline ReasmEntry *ReasmAlloc(ReasmState *st) {
 }
 
 void AT_TASK_Term(void) {
-    AT_memset(AT_TaskParam, 0, 0x108);
+    AT_memset(&AVT, 0, 0x108);
     AT_TerminateRTOS();
 }
 
 
 
 void AT_TASK_Init(void) {
-    AT_memset(AT_TaskParam, 0, 0x108);
-    FIELD(AT_TaskParam, s32 *, 0x10) = 0x14;
+    AT_memset(&AVT, 0, 0x108);
+    AVT.tick = 0x14;
     AT_InitializeRTOS();
 }
 
 
 
 s32 AT_TASK_Stop(void) {
-    AT_WaitSemaphore(FIELD(AT_TaskParam, s32 *, 0));
-    AT_TerminateTask(FIELD(AT_TaskParam, s32 *, 0xC));
-    AT_TerminateTask(FIELD(AT_TaskParam, s32 *, 8));
-    AT_DeleteTask(FIELD(AT_TaskParam, s32 *, 0xC));
-    AT_DeleteTask(FIELD(AT_TaskParam, s32 *, 8));
-    AT_DeleteMessageBox(FIELD(AT_TaskParam, s32 *, 4));
-    AT_SignalSemaphore(FIELD(AT_TaskParam, s32 *, 0));
-    AT_DeleteSemaphore(FIELD(AT_TaskParam, s32 *, 0));
+    AT_WaitSemaphore(AVT.lock);
+    AT_TerminateTask(AVT.taskC);
+    AT_TerminateTask(AVT.task8);
+    AT_DeleteTask(AVT.taskC);
+    AT_DeleteTask(AVT.task8);
+    AT_DeleteMessageBox(AVT.mbox);
+    AT_SignalSemaphore(AVT.lock);
+    AT_DeleteSemaphore(AVT.lock);
     return 0;
 }
 
@@ -341,7 +340,7 @@ s32 AT_TASK_Start(void) {
 
 
 void AT_TASK_ApplYieldExecution(void) {
-    u8 *p = (u8 *)AT_TaskParam;
+    u8 *p = (u8 *)&AVT;
     u32 self;
 
     AT_GetTaskId(&self);
@@ -400,14 +399,14 @@ void AT_TcpIntervalTimerTaskFunc(void) {
 
 
 s32 AT_TASK_ResetTimer(void (*fn)()) {
-    u8 *base = (u8 *)AT_TaskParam;
+    u8 *base = (u8 *)&AVT;
     u8 *p;
     s16 i;
 
     if (fn == 0) {
         return -0x100;
     }
-    p = (u8 *)AT_TaskParam;
+    p = (u8 *)&AVT;
     for (i = 0; i < 0xB; i++) {
         if (*(s16 *)(p + 0x2C) != 0 && *(void (**)())(p + 0x3C) == fn) {
             u8 *e = base + i * 0x14;
@@ -427,7 +426,6 @@ s32 AT_TASK_ResetTimer(void (*fn)()) {
 
 
 s32 AT_TASK_SetTimer(s32 arg0, s16 arg1, void (*arg2)()) {
-    AvtGlobals *g = &AVT;
     s16 slot;
     s32 now;
     s16 i;
@@ -436,13 +434,13 @@ s32 AT_TASK_SetTimer(s32 arg0, s16 arg1, void (*arg2)()) {
     if (arg2 == 0) {
         return -0x100;
     }
-    if (arg0 < g->tick) {
-        arg0 = g->tick;
+    if (arg0 < AVT.tick) {
+        arg0 = AVT.tick;
     }
     slot = -1;
     for (i = 0; i < 11; i++) {
-        if (g->timers[i].mUsed != 0) {
-            if (g->timers[i].mFunc == arg2) {
+        if (AVT.timers[i].mUsed != 0) {
+            if (AVT.timers[i].mFunc == arg2) {
                 return -0x100;
             }
         } else if (slot < 0) {
@@ -454,19 +452,19 @@ s32 AT_TASK_SetTimer(s32 arg0, s16 arg1, void (*arg2)()) {
     }
     AT_GetCurrentMiliSec(&now);
     when = now + arg0;
-    if (arg0 > g->tick) {
+    if (arg0 > AVT.tick) {
         for (i = 0; i < 11; i++) {
-            if (g->timers[i].mUsed != 0 && g->timers[i].mNext == when && g->timers[i].mPeriod > g->tick) {
-                when += g->tick;
+            if (AVT.timers[i].mUsed != 0 && AVT.timers[i].mNext == when && AVT.timers[i].mPeriod > AVT.tick) {
+                when += AVT.tick;
             }
         }
     }
-    g->timers[slot].mPeriod = arg0;
-    g->timers[slot].mLast = now;
-    g->timers[slot].mNext = when;
-    g->timers[slot].mUnlock = arg1;
-    g->timers[slot].mFunc = arg2;
-    g->timers[slot].mUsed = 1;
+    AVT.timers[slot].mPeriod = arg0;
+    AVT.timers[slot].mLast = now;
+    AVT.timers[slot].mNext = when;
+    AVT.timers[slot].mUnlock = arg1;
+    AVT.timers[slot].mFunc = arg2;
+    AVT.timers[slot].mUsed = 1;
     return 0;
 }
 
@@ -481,7 +479,7 @@ void AT_TASK_SendMessage(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
     m.mType = arg4;
     m.m6 = arg1;
     m.m8 = arg0;
-    AT_SendMessage(FIELD(AT_TaskParam, s32 *, 4), &m, 0xC);
+    AT_SendMessage(AVT.mbox, &m, 0xC);
 }
 
 
@@ -511,7 +509,7 @@ void AT_TcpReceivePacketTaskFunc(void) {
 
 
 s32 AT_TASK_ResetReceiver(u16 port) {
-    u8 *base = (u8 *)AT_TaskParam;
+    u8 *base = (u8 *)&AVT;
     u8 *p = base;
     s16 i;
 
@@ -531,7 +529,7 @@ s32 AT_TASK_ResetReceiver(u16 port) {
 
 
 s32 AT_TASK_SetReceiver(u16 port, u32 val) {
-    u8 *base = (u8 *)AT_TaskParam;
+    u8 *base = (u8 *)&AVT;
     u8 *p;
     s16 i;
     s16 found;
@@ -539,7 +537,7 @@ s32 AT_TASK_SetReceiver(u16 port, u32 val) {
     if (val == 0U) {
         return -0x100;
     }
-    p = (u8 *)AT_TaskParam;
+    p = (u8 *)&AVT;
     found = -1;
     for (i = 0; i < 3; p += 8, i++) {
         if (*(s16 *)(p + 0x14) != 0) {

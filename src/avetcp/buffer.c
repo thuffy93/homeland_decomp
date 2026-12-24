@@ -107,39 +107,7 @@ u8* AT_SetGCBufferBuff(PoolConfig* cfg, u32 base, u32 end) {
 }
 
 
-/* The list macros on a free-list base held in a local. */
-#define FL_REMOVE(fl, b, list)                    \
-    {                                             \
-        s32 li = (list);                          \
-        if ((b)->mPrev) {                         \
-            (b)->mPrev->mNext = (b)->mNext;       \
-        } else {                                  \
-            (fl)[li].mHead = (b)->mNext;          \
-        }                                         \
-        if ((b)->mNext) {                         \
-            (b)->mNext->mPrev = (b)->mPrev;       \
-        } else {                                  \
-            (fl)[li].mTail = (b)->mPrev;          \
-        }                                         \
-    }
-
-#define FL_APPEND(fl, b, list)                    \
-    {                                             \
-        s32 li = (list);                          \
-        (b)->mNext = 0;                           \
-        if ((fl)[li].mTail) {                     \
-            (fl)[li].mTail->mNext = (b);          \
-            (b)->mPrev = (fl)[li].mTail;          \
-        } else {                                  \
-            (fl)[li].mHead = (b);                 \
-            (b)->mPrev = 0;                       \
-        }                                         \
-        (fl)[li].mTail = (b);                     \
-    }
-
-
 void AT_GC_FreeBuffer(void* data) {
-    FreeList* fl = sFree;
     int level = OSDisableInterrupts();
     Block* b = (Block*)((u8*)data - 0x20);
     Block* buddy;
@@ -147,7 +115,7 @@ void AT_GC_FreeBuffer(void* data) {
 
     for (;;) {
         if (b->mLevel == 5) {
-            FL_APPEND(fl, b, b->mLevel);
+            LIST_APPEND(b, b->mLevel);
             b->mUsed = 0;
             b->mSize = 0;
             OSRestoreInterrupts(level);
@@ -158,7 +126,7 @@ void AT_GC_FreeBuffer(void* data) {
             if (buddy->mUsed != 0 || buddy->mLevel != b->mLevel - 1) {
                 break;
             }
-            FL_REMOVE(fl, buddy, buddy->mLevel);
+            LIST_REMOVE(buddy, buddy->mLevel);
             buddy->mUsed = 1;
             b->mLevel++;
             b->mSplits--;
@@ -167,14 +135,14 @@ void AT_GC_FreeBuffer(void* data) {
             if (buddy->mUsed != 0 || buddy->mLevel != b->mLevel + 1) {
                 break;
             }
-            FL_REMOVE(fl, buddy, buddy->mLevel);
+            LIST_REMOVE(buddy, buddy->mLevel);
             buddy->mUsed = 1;
             b = buddy;
             b->mLevel++;
             b->mSplits--;
         }
     }
-    FL_APPEND(fl, b, b->mLevel);
+    LIST_APPEND(b, b->mLevel);
     b->mUsed = 0;
     b->mSize = 0;
     OSRestoreInterrupts(level);
@@ -184,7 +152,6 @@ void AT_GC_FreeBuffer(void* data) {
 
 void* AT_GC_AllocBuffer(u32 size) {
     Block* left;
-    FreeList* fl = sFree;
     s32 i;
     Block* right;
     s32 l;
@@ -202,12 +169,12 @@ void* AT_GC_AllocBuffer(u32 size) {
         }
     }
     l = i;
-    if (fl[l].mHead) {
-        found = fl[l].mHead;
+    if (sFree[l].mHead) {
+        found = sFree[l].mHead;
     } else {
         for (i = l + 1; i < 6; i++) {
-            if (fl[i].mHead) {
-                b = fl[i].mHead;
+            if (sFree[i].mHead) {
+                b = sFree[i].mHead;
                 break;
             }
         }
@@ -238,7 +205,7 @@ void* AT_GC_AllocBuffer(u32 size) {
         }
     }
     if (found) {
-        FL_REMOVE(fl, found, found->mLevel);
+        LIST_REMOVE(found, found->mLevel);
         found->mUsed = 1;
         found->mSize = size;
         OSRestoreInterrupts(level);
@@ -263,29 +230,23 @@ void AT_GC_BufferTerm(void) {
 
 s32 AT_GC_BufferInit(void) {
     u32 i;
-    u32 off;
     Block* b;
-    FreeList* list = sFree;
     u32 step;
-    u32 bytes;
 
     if (PacketBuffer == 0 || BlockNum == 0) {
         return -1;
     }
     for (i = 0; i < 6; i++) {
-        list[i].mHead = 0;
-        list[i].mTail = 0;
+        sFree[i].mHead = 0;
+        sFree[i].mTail = 0;
     }
-    off = 0;
     step = sBlockUnits[5];
-    bytes = step << 5;
     for (i = 0; i < BlockNum; i += step) {
-        b = (Block*)(PacketBuffer + off);
+        b = (Block*)(PacketBuffer + (i << 5));
         b->mLevel = 5;
         b->mSplits = 0;
         b->mData = PacketBuffer + ((i + 1) << 5);
-        FL_APPEND(list, b, b->mLevel);
-        off += bytes;
+        LIST_APPEND(b, b->mLevel);
         b->mUsed = 0;
         b->mSize = 0;
     }
@@ -295,8 +256,7 @@ s32 AT_GC_BufferInit(void) {
 
 
 void div_buffer(Block* b, Block** left, Block** right) {
-    FreeList* fl = sFree;
-    s32 l = b->mLevel;
+    int l = b->mLevel;
     Block* r;
 
     if (l < 2) {
@@ -304,11 +264,11 @@ void div_buffer(Block* b, Block** left, Block** right) {
         *right = 0;
         return;
     }
-    FL_REMOVE(fl, b, l);
+    LIST_REMOVE(b, l);
     b->mUsed = 1;
     b->mLevel = l - 1;
     b->mSplits++;
-    FL_APPEND(fl, b, b->mLevel);
+    LIST_APPEND(b, b->mLevel);
     b->mUsed = 0;
     b->mSize = 0;
     *left = b;
@@ -316,7 +276,7 @@ void div_buffer(Block* b, Block** left, Block** right) {
     r->mData = (u8*)r + 0x20;
     r->mLevel = l - 2;
     r->mSplits = 0;
-    FL_APPEND(fl, r, r->mLevel);
+    LIST_APPEND(r, r->mLevel);
     r->mUsed = 0;
     r->mSize = 0;
     *right = r;

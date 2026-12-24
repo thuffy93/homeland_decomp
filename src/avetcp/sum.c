@@ -3,8 +3,7 @@
  * thread and its message handlers, the checksum, the timer tasks, then the
  * TCP connection machinery: input (AT_TCP_Recv), output and
  * retransmission (AT_TCP_Rawsend), the connection table and the per-call
- * entry points.
- * NONMATCHING: m2c draft, partly cleaned up. */
+ * entry points. */
 #include "avetcp/avetcp.h"
 
 /* This file is still largely m2c output: fields are reached by offset. */
@@ -248,8 +247,8 @@ s16 n;
         u8 c[2];
         u16 s;
     } u;
-    u32 odd;
     u32 sum;
+    u32 odd;
 
     if (n <= 0) {
         return 0;
@@ -275,14 +274,28 @@ s16 n;
         n--;
         while (n > 8) {
             n -= 8;
-            sum += w[1] + w[2] + w[3] + w[4] + w[5] + w[6] + w[7] + w[8];
+            sum += w[4];
+            sum += w[1];
+            sum += w[2];
+            sum += w[3];
+            sum += w[8];
+            sum += w[5];
+            sum += w[6];
+            sum += w[7];
             w += 8;
         }
         w++;
     }
     while (n >= 8) {
         n -= 8;
-        sum += w[0] + w[1] + w[2] + w[3] + w[4] + w[5] + w[6] + w[7];
+        sum += w[0];
+        sum += w[1];
+        sum += w[2];
+        sum += w[3];
+        sum += w[4];
+        sum += w[5];
+        sum += w[6];
+        sum += w[7];
         w += 8;
     }
     while (n > 0) {
@@ -290,9 +303,13 @@ s16 n;
         n--;
     }
     if (odd) {
+        u32 top;
+
         u.c[0] = *(u8*)w;
         sum += u.s;
-        sum = (sum << 8) | (sum >> 24);
+        top = sum >> 24;
+        sum <<= 8;
+        sum |= top;
     }
     sum = (sum >> 16) + (sum & 0xFFFF);
     sum += sum >> 16;
