@@ -6,16 +6,6 @@
 // - up to four models attached for motions, and one held model;
 // - a 60-frame flash between two model variants.
 // Names are placeholders.
-// NONMATCHING (alone and client): 27/28 functions match. Close:
-// - UpdateTrail 97.9% (register choice: root r29 not r25, vertices r19 not
-//   r26, after/after2 r27/r26 not r30/r31; the tip/base subtractions are
-//   scheduled x,y,z where the original interleaves tip.x, base.x, ...).
-//   Writing the clamps inline in the k loop (no before/after locals) and the
-//   vertex index inline raised it from 97.6. All 720 orders of the six
-//   subtractions tried (none better); grouping by component gives the
-//   original order but reverses tip's FP registers. Aggregate initialisers,
-//   clamps hoisted out of the k loop or done in place, min/max inline
-//   helpers, an int k, a TrailGeometry local for the vertices: no better.
 #include "game/CCreature.h"
 #include "game/main/CellArray.h"
 #include "game/main/TFHFCurve.h"
@@ -484,6 +474,24 @@ struct TrailGeometry {
     AppearanceCPlayer::TrailPoint* mVertices;
 };
 
+static inline AppearanceCPlayer::TrailPoint* TrailVertices(TFHModelSubstance* model) {
+    return ((TrailGeometry*)model->GetNode(1))->mVertices;
+}
+
+// A joint matrix's position.
+static inline void MtxPosition(AppearanceCPlayer::TrailPoint* out, const Mtx m) {
+    out->x = m[0][3];
+    out->y = m[1][3];
+    out->z = m[2][3];
+}
+
+static inline AppearanceCPlayer::TrailPoint& operator-=(AppearanceCPlayer::TrailPoint& a, const TFHVec3& b) {
+    a.x -= b.x;
+    a.y -= b.y;
+    a.z -= b.z;
+    return a;
+}
+
 void AppearanceCPlayer::UpdateTrail() {
     TFHModelSubstance* weapon = mSlotModels[0];
     if (!mEffect || !weapon || !Root(weapon)->mVisible) {
@@ -500,12 +508,10 @@ void AppearanceCPlayer::UpdateTrail() {
     SubstanceNodeWorldMatrix(weapon, 1, baseMtx);
     TrailPoint tip;
     TrailPoint base;
-    tip.z = tipMtx[2][3] - root->mPos.z;
-    tip.y = tipMtx[1][3] - root->mPos.y;
-    tip.x = tipMtx[0][3] - root->mPos.x;
-    base.x = baseMtx[0][3] - root->mPos.x;
-    base.y = baseMtx[1][3] - root->mPos.y;
-    base.z = baseMtx[2][3] - root->mPos.z;
+    MtxPosition(&tip, tipMtx);
+    MtxPosition(&base, baseMtx);
+    tip -= root->mPos;
+    base -= root->mPos;
     if (mTrailReset) {
         mTrailReset = 0;
         for (int i = 0; i < 8; i++) {
@@ -520,13 +526,14 @@ void AppearanceCPlayer::UpdateTrail() {
         mTrailTip[0] = tip;
         mTrailBase[0] = base;
     }
-    TrailPoint* vertices = ((TrailGeometry*)mEffect->GetNode(1))->mVertices;
+    TrailPoint* vertices = TrailVertices(mEffect);
     for (u32 seg = 0; seg < 8; seg++) {
+        int i = seg;
         f32 t = 0.0f;
         for (u32 k = 0; k < 4; k++) {
-            int prev = (int)seg - 1 > 0 ? (int)seg - 1 : 0;
-            int next = (int)seg + 1 >= 8 ? 8 : (int)seg + 1;
-            int next2 = (int)seg + 2 >= 8 ? 8 : (int)seg + 2;
+            int prev = i - 1 > 0 ? i - 1 : 0;
+            int next = i + 1 >= 8 ? 8 : i + 1;
+            int next2 = i + 2 >= 8 ? 8 : i + 2;
             fn_800091C0(&mTrailTip[prev], &mTrailTip[seg], &mTrailTip[next], &mTrailTip[next2],
                         &vertices[(k + seg * 4) * 2], t);
             fn_800091C0(&mTrailBase[prev], &mTrailBase[seg], &mTrailBase[next], &mTrailBase[next2],
@@ -536,10 +543,7 @@ void AppearanceCPlayer::UpdateTrail() {
     }
     TrailGeometry* geometry = (TrailGeometry*)mEffect->GetNode(1);
     DCStoreRangeNoSync(geometry->mVertices, geometry->mDef->mVertexCount * 0xC);
-    TFHSubstNodeTransform* effect = Root(mEffect);
-    effect->mPos.x = root->mPos.x;
-    effect->mPos.y = root->mPos.y;
-    effect->mPos.z = root->mPos.z;
+    Root(mEffect)->mPos = root->mPos;
     Root(mEffect)->mVisible = 1;
 }
 

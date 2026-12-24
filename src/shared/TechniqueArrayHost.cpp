@@ -259,7 +259,7 @@ int TechniquesLearnedBetween(u8* out, int kind, u8 from, u8 to) {
 #endif
 
 // The number of techniques in a saved list.
-int SavedTechniqueCount(const u8* ids) {
+int TechniqueArray::CountIds(const u8* ids) {
     int n = 0;
     for (int i = 0; i < 0x2E; i++) {
         if (!ids[i]) {

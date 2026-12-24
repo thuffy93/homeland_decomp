@@ -1,15 +1,6 @@
 // The "search treasure" feat (alone and client): marks every target with a
 // pointer effect and a sound, then on the message frame says how many
 // treasures were found (or that there are none, or that it can't search).
-// NONMATCHING: Enter (98.6%): register allocation (the original gives the static
-// spec's address r31, then i r30, owner r29, this r28 and the offset r27; ours
-// gives i, owner, this and the offset r31-r28 and the address r27). It needs two
-// more temporaries in the loop. The only exact form found is steering, not
-// source: FindCreature called through "static inline CCreature* const
-// TargetOf(const u16 id)" (both consts are needed; a plain wrapper gives 98.35).
-// No change or worse: the spec through a pointer or reference, GetId(), an inline
-// that finds and checks the target, creates the mark, plays the sound, sets the
-// start or returns the count, named id/effect/count, const locals, i at the top.
 #include "game/StateCC.h"
 #include "game/Effect.h"
 
@@ -38,6 +29,13 @@ MotionStateCCFeatSearchTreasure::MotionStateCCFeatSearchTreasure(int technique, 
     mSearched = 0;
 }
 
+static inline CCreature* TargetOf(const ActionTarget& t) {
+    return FindCreature(t.mId);
+}
+static inline int KindOf(const ActionTarget& t) {
+    return t.mKind;
+}
+
 void MotionStateCCFeatSearchTreasure::Enter(CCreature* owner) {
     Prepare(owner);
     sMarkSpec.mStart = mPlayer.GetFrame();
@@ -45,11 +43,11 @@ void MotionStateCCFeatSearchTreasure::Enter(CCreature* owner) {
         return;
     }
     for (u32 i = 0; i < mTargets.mCount; i++) {
-        CCreature* target = FindCreature(mTargets[i].mId);
+        CCreature* target = TargetOf(mTargets[i]);
         if (!target) {
             HANG();
         }
-        if (mTargets[i].mKind != 0) {
+        if (KindOf(mTargets[i]) != 0) {
             HANG();
         }
         EffectPtr<EffectCCrDirForCr> mark;

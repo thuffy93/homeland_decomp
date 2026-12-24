@@ -1,13 +1,5 @@
 // MotionStateCCTechnique: base of the technique motions (feats, spells,
 // ...) (alone and client).
-// NONMATCHING: Prepare (98.8%).
-// - Prepare: the original keeps the technique class in a
-// small object (TechniqueKind, as in unk_055370) on the stack and reloads it for
-// the 0x40 test. Ours stores one copy more, IsMagicKind's by-value parameter; by
-// reference or as an int the table is no longer addressed from its flags (addi 4 +
-// lhzx) and it scores lower. Not it: the bound check in the constructor, CanHit
-// taking an int or the object by value, bool results, the tests as members of
-// TechniqueKind, opt_common_subs off (as the constructor has).
 #ifdef MODULE_ALONE
 #include "alone/Item.h"
 #endif
@@ -22,7 +14,7 @@ static inline int TechniqueClassIndex(int id) {
 }
 
 extern "C" int fn_3_1608(int technique); // Item.cpp: the item that teaches a technique
-u8 SameSide(CCreature* a, CCreature* b);  // Creature_2.cpp (placeholder)
+u8 SameSide(const CCreature* a, const CCreature* b);  // Creature_2.cpp (placeholder)
 
 static const ActionParam sTechniqueParam = {6, 0};
 
@@ -34,30 +26,25 @@ static inline u8 InRange(int v, int lo, int hi) {
     return r;
 }
 
-// A technique's class number. Placeholder names; the original has such an
-// object (Prepare keeps the number on the stack; unk_055370 has it too).
-struct TechniqueKind {
-    TechniqueKind(int id) : mId(id) {}
-    u16 Flags() const { return gTechniqueClass[mId].mFlags; }
-
-    int mId;
-};
-
-static inline u8 IsMagicKind(TechniqueKind kind) {
-    u32 f = kind.Flags();
-    u8 r = 0;
-    if ((f & 0x3000) == 0x1000 && (f & 3) == 1) {
-        r = 1;
-    }
-    return r;
-}
-
-static inline u8 CanHit(const TechniqueKind& kind) {
-    if (kind.mId >= 0x1F) {
+// A technique's class number, checked; CanHit keeps it on the stack by reference.
+static inline int CheckedClass(int id) {
+    int cls = TechniqueClassIndex(id);
+    if (cls >= 0x1F) {
         HANG();
     }
+    return cls;
+}
+
+static inline u8 CanHit(int id) {
+    const int& cls = CheckedClass(id);
+    u8 magic;
     u8 r = 1;
-    if (!IsMagicKind(kind) && !(kind.Flags() & 0x40)) {
+    magic = 0;
+    u16 f = gTechniqueClass[cls].mFlags;
+    if ((u32)(f & 0x3000) == 0x1000 && (u32)(f & 3) == 1) {
+        magic = 1;
+    }
+    if (!magic && !(gTechniqueClass[cls].mFlags & 0x40)) {
         r = 0;
     }
     return r;
@@ -510,7 +497,7 @@ void MotionStateCCTechnique::Prepare(CCreature* owner) {
         return;
     }
     u8 hit = 0;
-    if (CanHit(TechniqueClassIndex(mTechnique)) && mTargets.mCount > 0) {
+    if (CanHit(mTechnique) && mTargets.mCount > 0) {
         CCreature* target = FindCreature(mTargets[0].mId);
         if (SameSide(owner, target)) {
             hit = 1;

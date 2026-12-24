@@ -2,21 +2,6 @@
 // that turns to the selection (stick directions pick the item that way),
 // fading in and out, with the selection's help in a box. Placeholder
 // names.
-// NONMATCHING: Init (69%).
-// - Init: the original loads layout's three fields with no ordering against
-//   the stores to this (lwz 4 before stw 0x44, lwz 8 before stw 0x48), keeps
-//   this in r29 and layout in r28, and reads b's two halves after mState=1
-//   and after mTimer=0. Member copies, a SpiralLayout member assigned whole,
-//   a by-value or by-reference inline setter and a SpiralLayout local all
-//   keep the loads serialised (or add dead stack stores); scalar locals read
-//   after mUser = user fix the saved registers (73-81%) only with an odd
-//   statement order, so not kept. Also no help (2026-12-20): memcpy of the
-//   12 bytes as MenuFrameRing does (stays a call), a 12-byte word-array
-//   block copy (pairs the loads, this moves to r28), the Slot() inline for
-//   mAngle, and a random statement-order search with the scalar locals
-//   (best 78%, all with scrambled orders). The register swap (dbgvar.py):
-//   layout (30 neighbours) is coloured right after b and a, ahead of this;
-//   with the scalar locals it is coloured after this (71.7%).
 #include "game/RelMenu.h"
 #include "game/main/Pad.h"
 #include "game/common.h"
@@ -99,7 +84,7 @@ struct SpiralLayout {
 
 class MenuFrameSpiral : public MenuFrame {
 public:
-    void Init(const void* center, void* user, void* layout, Menu* menu, int a, int b);
+    void Init(const void* center, void* user, const SpiralLayout* layout, Menu* menu, int a, const s16* help);
     virtual ~MenuFrameSpiral() {}
     virtual void Draw();
     virtual int Input(PlayerPad* pad);
@@ -132,24 +117,23 @@ static inline u32 Slot(int k) {
     return (12 - (k & 7)) & 7;
 }
 
-void MenuFrameSpiral::Init(const void* center, void* user, void* layout, Menu* menu, int a, int b) {
+// (the layout and the help position are pointers to const: the original reads them
+// ahead of the stores to this)
+void MenuFrameSpiral::Init(const void* center, void* user, const SpiralLayout* layout, Menu* menu, int a, const s16* help) {
     MenuFrame::Init(*(const MenuPoint*)center, MenuPoint(0, 0), menu, 0, 0x19);
-    const SpiralLayout* l = (const SpiralLayout*)layout;
     mPadMode = 1;
     mUser = user;
-    mCount = l->mCount;
-    mItems = l->mItems;
-    mOnCancel = l->mOnCancel;
-    s16 hx = ((const s16*)b)[0];
-    s16 hy = ((const s16*)b)[1];
+    mCount = layout->mCount;
+    mItems = layout->mItems;
+    mOnCancel = layout->mOnCancel;
     mState = 1;
     mTimer = 0;
     mSel = a;
     mAngle = 0.7853982f * (u32)((12 - (mSel & 7)) & 7);
     mDir = -1;
     mPos = (u32)mSel;
-    mHelpX = hx;
-    mHelpY = hy;
+    mHelpX = help[0];
+    mHelpY = help[1];
     for (int i = 0; i < 8; i++) {
         mInState[i] = 0;
         mOutState[i] = 0;
@@ -512,7 +496,8 @@ static inline f32 MaxOf(f32 a, f32 b) {
     return a > b ? a : b;
 }
 
-extern "C" void fn_3_7A18(MenuFrameSpiral* f, u32 i) {
+extern "C" { // (a block: a one-line extern "C" definition comes out of order)
+void fn_3_7A18(MenuFrameSpiral* f, u32 i) {
     static SpiralRect sPlateL(0xB0, 0x90, 0xC0, 0xB8);
     static SpiralRect sPlateM(0xC0, 0x90, 0xC8, 0xB8);
     static SpiralRect sPlateR(0xC8, 0x90, 0xD8, 0xB8);
@@ -669,6 +654,7 @@ extern "C" void fn_3_7A18(MenuFrameSpiral* f, u32 i) {
     GXSetChanMatColor(4, *(Color*)&text);
     f32 w = TextPixelWidth(label);
     PrintfFontText((int)(x - 0.5f * w), (int)(y - 0.5f * (s16)font), 0, label);
+}
 }
 
 SpiralColor MenuItemSpiral::GetColor(void* user) {

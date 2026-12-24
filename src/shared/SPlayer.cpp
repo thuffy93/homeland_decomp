@@ -3064,7 +3064,7 @@ void SPlayer::SendJumpPoints(s8 a) {
 extern "C" {
 void fn_8001878C(mpsStream* s, void* out, u32 size); // reads bytes (main.dol)
 void fn_800187B8(mpsStream* s, void* out, u32 size);
-int SavedTechniqueCount(const u8* ids);              // the number of techniques in a saved list
+int CountIds__14TechniqueArrayFPCUc(const u8* ids);              // the number of techniques in a saved list
 void SaveTechniqueList(void* list, u8* out);       // saves a technique list
 void fn_2_BDB0(void* slots, mpsStream* s);  // saves the equipment slots
 void DeleteUsedSpecialItems(SBag* bag);                // (SBackpack.cpp)
@@ -3094,7 +3094,7 @@ void SPlayer::V174(mpsStream* s) {
     s->ReadU8(&m160);
     u8 techniques[0x2E];
     fn_800187B8(s, techniques, 0x2E);
-    Add__14TechniqueArrayFiPCUc(m490, SavedTechniqueCount(techniques), techniques);
+    Add__14TechniqueArrayFiPCUc(m490, CountIds__14TechniqueArrayFPCUc(techniques), techniques);
     ForgetTechniques9DToAF(m490);
     s->ReadU32(&mResistFlags);
     u8 look4[4];

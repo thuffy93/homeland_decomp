@@ -1,17 +1,14 @@
 // The player controlled from this console (client): input, menus, action
 // states and techniques. Placeholder names.
-// NONMATCHING: all functions written except an unreferenced empty one at
-// 0x1EFD8; .text 94%. The weak TState<CControllablePlayer> Update, Enter
-// and Exit copies would need inline bodies in TState.h.
+// NONMATCHING: every function is exact, but the unit doesn't link (2026-12-23): the
+// inline functions come out in another order (~ActionStateCCPHandler and its base,
+// Vec2(), CPlayer's VC0 and V104, PsOn_0261 and 0262), 16 bytes short.
 // Open misses (2026-12-23):
 // - The constructor's 8th parameter reads as s16 in the original (lha from
 //   the stack slot's low half; this in r31): declaring it s16 matches the
 //   prologue, but the symbol name says int (header + symbols.txt change).
 // - SetStats: a and b look like u8 parameters (passed on unmasked, masked for
 //   the compare); that is a change to the virtual in CCreature.h.
-// - CanReach (99.69): the second CanBind copy's results get their registers
-//   in another order (SPlayer.cpp's BindOnMeet has the same miss). Nesting
-//   depth, declaration order, bool/u8 and const parameters tried.
 #ifdef MODULE_ALONE
 #ifdef MODULE_ALONE
 #define lbl_3_data_5090 gProvideExpAmount // link-all: the alone name (tools/linkall/map_nowhere.py)
@@ -52,6 +49,7 @@ CCreature* fn_3_22EC0(const CCreature* creature, int a); // the creature holding
 extern const char* const lbl_3_rodata_26B08;
 }
 f32 GetDirAngle(s8 dir);
+void PlaySituationTune();
 f32 ReachDistance(CCreature* a, CCreature* b);
 f32 CreatureDistance(CCreature* a, CCreature* b);
 u8 CanControlCamera(CCreature* creature);
@@ -59,7 +57,6 @@ bool BindsMonster(const CPlayer* player, const CMonster* monster);
 bool PreBindsMonster(const CPlayer* player, const CMonster* monster);
 extern "C" {
 u8 OnSameTeam(CCreature* creature, CCreature* other); // (placeholder)
-void PlaySituationTune();
 void fn_3_182DC(CameraFollow* follow, f32 distance); // (placeholder)
 extern int __float_max[];
 }
@@ -185,6 +182,7 @@ public:
     virtual void Enter(CControllablePlayer* owner);
     virtual void Exit(CControllablePlayer* owner);
     virtual int GetId();
+    void SetDestinations(const struct WindDestinations* dests);
 
     /* 0x4 */ s16 mChoice;
     /* 0x6 */ u8 mDests;
@@ -306,10 +304,7 @@ public:
 };
 class StateCCPMenuJintoriStatus : public ActionStateCCP {
 public:
-    void OpenWindow(CControllablePlayer* owner, int count, const u8* pairs);
-};
-struct StateCCPWindMigrationApi {
-    void SetDestinations(const WindDestinations* dests);
+    void OpenWindow(CControllablePlayer* owner, int count, int pairs);
 };
 extern const char* const gMsgNoWindDestination;
 extern "C" {
@@ -855,42 +850,39 @@ static inline u8 IsDead(CCreature* c) {
 static inline u8 IsAlive(CCreature* c) {
     return !IsDead(c);
 }
-static inline u8 CanActNow(CCreature* c) {
-    u8 can = 0;
-    if (!((Condition*)c->V4C())->IsActionBlocked() && IsAlive(c)) {
-        can = 1;
-    }
-    return can;
-}
-static inline u8 CanActFree(CCreature* c) {
-    u8 free = 0;
-    if (CanActNow(c) && !c->CanGuard()) {
-        free = 1;
-    }
-    return free;
-}
 static inline u8 IsLinked(CCreature* c) {
     return c->V74() || c->V78();
 }
-static inline u8 CanActAlone(CCreature* c) {
-    u8 alone = 0;
-    if (CanActFree(c) && !IsLinked(c)) {
-        alone = 1;
+// The flags are declared innermost first and cleared outermost first
+// (their order decides the registers).
+static inline bool CanBind(CCreature* c) {
+    bool can;
+    bool free;
+    bool loose;
+    bool big;
+    big = false;
+    loose = false;
+    free = false;
+    can = false;
+    if (!((Condition*)(c->V4C()))->IsActionBlocked() && IsAlive(c)) {
+        can = true;
     }
-    return alone;
-}
-static inline u8 CanBind(CCreature* c) {
-    u8 can = 0;
-    if (CanActAlone(c)) {
-        u8 statue = 0;
+    if (can && !c->CanGuard()) {
+        free = true;
+    }
+    if (free && !IsLinked(c)) {
+        loose = true;
+    }
+    if (loose) {
+        bool giant = false;
         if (c->unk2 == 0x10E || c->unk2 == 0x10F) {
-            statue = 1;
+            giant = true;
         }
-        if (!statue) {
-            can = 1;
+        if (!giant) {
+            big = true;
         }
     }
-    return can;
+    return big;
 }
 
 // Whether a monster is close enough to bind.
@@ -1974,7 +1966,7 @@ extern "C" void PsOn_0262(CControllablePlayer* player, const u8* msg) {
     } else {
         ActionStateCCP* state = (ActionStateCCP*)player->mStates.Get();
         if (state->GetId() == 6) {
-            ((StateCCPWindMigrationApi*)player->mStates.Get())->SetDestinations((const WindDestinations*)(msg + 3));
+            ((StateCCPWindMigration*)player->mStates.Get())->SetDestinations((const WindDestinations*)(msg + 3));
         }
     }
 }
@@ -1992,7 +1984,7 @@ extern "C" void PsOn_0263(CControllablePlayer* player, const u8* msg) {
     }
     ActionStateCCP* state = (ActionStateCCP*)player->mStates.Get();
     if (state->GetId() == 14) {
-        ((StateCCPMenuJintoriStatus*)player->mStates.Get())->OpenWindow(player, (s8)msg[2], pairs[0]);
+        ((StateCCPMenuJintoriStatus*)player->mStates.Get())->OpenWindow(player, (s8)msg[2], (int)pairs[0]);
     }
 }
 
