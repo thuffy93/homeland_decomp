@@ -1,8 +1,6 @@
 // main.dol 0x800317CC-0x800321D4: the message log: up to 15 lines of text on
 // screen that fade in one after another (or type out a character at a time)
 // and fade out together. Names are guesses.
-// NONMATCHING: AddMessageLogText, UpdateMessageLog and DrawMessageLog differ in register
-// allocation only (and one reload of lbl_804D7DB0 in UpdateMessageLog).
 #include "game/main/Frame.h"
 
 extern "C" {
@@ -58,8 +56,8 @@ static inline bool IsLeadByte(u32 c) {
 
 // Sets the 2D text size (Font.cpp's state).
 static inline void SetTextSize(s16 size) {
-    lbl_804D7CE6 = 2;
     lbl_804D7CDC = size << 4;
+    lbl_804D7CE6 = 2;
 }
 
 extern "C" void InitMessageLog() {
@@ -96,46 +94,52 @@ extern "C" void ResetMessageLog() {
     lbl_804D7DB2 = lbl_804D7DA6;
 }
 
+// Copies one line's worth of text from pos into the ring; returns the
+// characters used. An inline because the original's register order shows its
+// locals were declared after the caller's.
+static inline int AddLine(const char* text, int pos) {
+    int n;
+    const char* src = text + pos;
+    char* dst = lbl_8046066C[lbl_804D7D9C];
+    n = (u16)strlen(src);
+    if (n <= 58) {
+        strcpy(dst, src);
+    } else {
+        bool lead = false;
+        for (n = 0; n < 58; n++, dst++) {
+            *dst = *src++;
+            if (!lead) {
+                if ((u8)*dst >= 0x80) {
+                    lead = true;
+                    if (n >= 57) {
+                        break;
+                    }
+                }
+            } else {
+                lead = false;
+            }
+        }
+        *dst = 0;
+    }
+    lbl_804D7D9C = (lbl_804D7D9C + 1) % 15;
+    return n;
+}
+
 // Adds text, wrapped into lines.
 extern "C" void AddMessageLogText(const char* text) {
     int len;
     int pos;
-    char* dst;
-    const char* src;
-    int n;
     len = strlen(text);
     if (len >= 0x366) {
         while (true) {
         }
     }
-    for (pos = 0; pos < len; pos += n) {
-        src = text + pos;
-        dst = lbl_8046066C[lbl_804D7D9C];
-        n = (u16)strlen(src);
-        if (n <= 58) {
-            strcpy(dst, src);
-        } else {
-            bool lead = false;
-            for (n = 0; n < 58; n++, dst++) {
-                *dst = *src++;
-                if (!lead) {
-                    if ((u8)*dst >= 0x80) {
-                        lead = true;
-                        if (n >= 57) {
-                            break;
-                        }
-                    }
-                } else {
-                    lead = false;
-                }
-            }
-            *dst = 0;
-        }
-        lbl_804D7D9C = (lbl_804D7D9C + 1) % 15;
+    for (pos = 0; pos < len;) {
+        pos += AddLine(text, pos);
     }
-    lbl_804D7D95 = 0;
     lbl_804D7DB2 = lbl_804D7DA6;
     lbl_804D7DAE = lbl_804D7DA6 ? 0 : 0xFF;
+    lbl_804D7D95 = 0;
 }
 
 // Advances the fades.
@@ -174,8 +178,11 @@ extern "C" void UpdateMessageLog() {
                 char* text = lbl_8046066C[line];
                 if (text[0]) {
                     if (n == lbl_804D7D98) {
-                        bool wide = IsLeadByte((u8)text[lbl_804D7DB0]);
-                        lbl_804D7DB0 = wide ? (u16)(lbl_804D7DB0 + 2) : (u16)(lbl_804D7DB0 + 1);
+                        if (IsLeadByte((u8)text[lbl_804D7DB0])) {
+                            lbl_804D7DB0 += 2;
+                        } else {
+                            lbl_804D7DB0 += 1;
+                        }
                         if (lbl_804D7DB0 >= strlen(text)) {
                             lbl_804D7D98++;
                             lbl_804D7DB0 = 0;
@@ -205,8 +212,7 @@ extern "C" void UpdateMessageLog() {
 }
 
 extern "C" void DrawMessageLog() {
-    s16 y;
-    s16 x;
+    LogPos pos;
     char* text;
     int count;
     int n;
@@ -224,13 +230,15 @@ extern "C" void DrawMessageLog() {
     GXSetTevColorIn(0, 15, 8, 10, 15);
     GXSetTevColorOp(0, 0, 0, 0, 1, 0);
     GXSetBlendMode(1, 4, 5, 0);
-    x = lbl_804D7DA0.x;
-    y = lbl_804D7DA0.y;
+    // Member by member: copying the struct makes MWCC emit this function after
+    // SetMessageLogLayout.
+    pos.x = lbl_804D7DA0.x;
+    pos.y = lbl_804D7DA0.y;
     if (lbl_804D7D89) {
         if (lbl_804D7D8C > 0) {
-            y = (480 - lbl_804D7D8C * lbl_804D7DAC - (lbl_804D7D8C - 1) * lbl_804D7D90) / 2;
+            pos.y = (480 - lbl_804D7D8C * lbl_804D7DAC - (lbl_804D7D8C - 1) * lbl_804D7D90) / 2;
         } else {
-            y = (480 - count * lbl_804D7DAC - (count - 1) * lbl_804D7D90) / 2;
+            pos.y = (480 - count * lbl_804D7DAC - (count - 1) * lbl_804D7D90) / 2;
         }
     }
     line = lbl_804D7D9C;
@@ -241,7 +249,7 @@ extern "C" void DrawMessageLog() {
             if (lbl_804D7D88) {
                 int w = TextPixelWidth(text);
                 if (w < 640) {
-                    x = (640 - w) / 2;
+                    pos.x = (640 - w) / 2;
                 }
             }
             char buf[59];
@@ -287,14 +295,14 @@ extern "C" void DrawMessageLog() {
                     strcpy(buf, text);
                 }
             }
-            int w = PutFontText(x, y, 0, buf);
+            int w = PutFontText(pos.x, pos.y, 0, buf);
             if (lead[0]) {
                 lbl_804D7DA8.a = lbl_804D7DAE;
                 GXSetChanMatColor(4, lbl_804D7DA8);
-                PutFontText(x + w, y, 0, lead);
+                PutFontText(pos.x + w, pos.y, 0, lead);
             }
             n++;
-            y = y + lbl_804D7D90 + lbl_804D7DAC;
+            pos.y = pos.y + lbl_804D7D90 + lbl_804D7DAC;
         }
         line = (line + 1) % 15;
     }

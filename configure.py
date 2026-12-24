@@ -1169,7 +1169,7 @@ config.libs += [
             Object(Matching, "game/textures_2d.cpp"),
             Object(NonMatching, "game/draw_2d.cpp"),
             Object(Matching, "game/fades.cpp"),
-            Object(NonMatching, "game/message_log.cpp"),
+            Object(Matching, "game/message_log.cpp"),
             Object(Matching, "game/model_group.cpp"),
             Object(Matching, "game/TFHBase.cpp"),
             Object(Matching, "game/unk_80032B5C.cpp"),

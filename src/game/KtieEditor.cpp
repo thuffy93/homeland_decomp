@@ -11,13 +11,11 @@
 // cast u8 array coloured the pad address's two registers the other way round.
 // The 0xFD/0xFE checks stay two compares only through a bool-returning
 // IsLeadByte (as in Font.cpp); an if that sets a u8 flag merges them into a
-// range. fn_8001C8E0 (99.7%) only colours strlen / 2 + 2 the other way round
-// (r3 for the count, r0 for lbl_804D764C; the original has them reversed).
+// range.
 // fn_800201F8 returns int (the final return c zero-extends, the table's char
 // only sign-extends). Loops that step a coordinate by 0x18 are written with
 // i * 0x18: MWCC makes the induction variable itself (a hand-written dy/dx
-// colours differently). Left: fn_8001E178 swaps i and c (r5/r7): declaration
-// orders, a bool helper and wider types for c didn't fix it. fn_8001E218
+// colours differently). Left: fn_8001E218
 // (99.7%) swaps len and wlen - 1 (r29/r20); without its opt_common_subs
 // pragma or with plain i/j loops it is much worse. DrawKtieColumnChars
 // (99.6%) swaps the second loop's i and x2 (r27/r29): separate counters and
@@ -960,9 +958,14 @@ void fn_8001C840(u8* text) {
 static inline bool IsLeadByte(u16 c) {
     return (c >= 0x81 && c <= 0x9F) || (c >= 0xE0 && c <= 0xEF) || c == 0xFD || c == 0xFE || c >= 0x100;
 }
+// Whether a word of n characters, its marker and its terminator don't fit in
+// what is left of the word buffer. An inline because the original computes n
+// before it loads the position, as for an argument.
+static inline bool WordDoesNotFit(u32 n) {
+    return lbl_804D764C + n + 2 >= 0x2710;
+}
 void fn_8001C8E0(u16* s) {
-    u32 n = strlen((u8*)s) / 2 + 2;
-    if (n + lbl_804D764C >= 0x2710) {
+    if (WordDoesNotFit(strlen((u8*)s) / 2)) {
         lbl_804D764C = 0;
     }
     u16* p = &lbl_80304D50[lbl_804D764C];
@@ -1585,11 +1588,10 @@ u16* fn_8001E178(void* ctx) {
     if (lbl_804D7636 == 0) {
         return 0;
     }
-    u8 any = 0;
     int i = lbl_804D7636;
+    u8 any = 0;
     for (int k = 0; k < 5; k++) {
-        i--;
-        u16 c = lbl_80304B4C[i];
+        u16 c = lbl_80304B4C[--i];
         if (IsSentenceEnd(c)) {
             if (!any) {
                 return 0;
