@@ -8,11 +8,7 @@
 // (the server's CameraFollow copies its tweens as sub-structs, Camera.h has
 // them flat); register allocation elsewhere; .data: this unit also emits
 // TState<GodSystem>'s weak RTTI and vtable.
-// Leads (2026-12-20): CastRevive keeps 16988.0f in f31 across the pow call
-// and pools it first (16988, 49, 2.3, 12); an `f32 k = 16988.0f` local under
-// `#pragma opt_propagation off` gives 95.5% (k *= pow, 95.6%), not kept
-// without more evidence; locals, operand orders and a powf inline change
-// nothing. ShowChase builds its MenuPoint after operator new, as RelMenu.h's
+// Leads (2026-12-20): ShowChase builds its MenuPoint after operator new, as RelMenu.h's
 // MenuPoint(u16, u16) constructor would; Menu.h's aggregate can't (a static
 // inline maker: +0.2 only). OnChase (99.46%): only c and s swap registers
 // (declaration orders, sys/h, named id or position refs tried); an inline
@@ -25,10 +21,8 @@
 // rsearch find nothing. ShowChase: naming Get()'s result before the cast
 // puts c's copy after the virtual-call load as in the original; the
 // original passes the raw (unextended) n to MenuGodTechChase where we reuse
-// the extsh'd copy (an s16 count parameter changes nothing). CastRevive:
-// an inline Curve(range, t, lo), a split `f + 12.0f`, a static const
-// 16988.0f (folded back into the pool) don't keep 16988 in f31; a double
-// 2.3 / double multiply scores higher (93.5) but changes the math and pool.
+// the extsh'd copy (an s16 count parameter changes nothing). Accessors
+// for mPoints and helpers for ShowChase's sort, swap and send are no better either.
 #include "types.h"
 #define HOSTRODATA_TABLE_ONLY
 static const u32 sRodataMask[2] = {0xEBEBEBE6, 0x10101010};
@@ -935,7 +929,9 @@ int CastRevive() {
         return 2;
     }
     int level = c->unk14;
-    s16 cost = 16988.0f * (f32)pow((f32)(level - 1) / 49.0f, 2.3f) + 12.0f;
+    f32 price = 16988.0f;
+    price *= (f32)pow((f32)(level - 1) / 49.0f, 2.3f);
+    s16 cost = price + 12.0f;
     if (gActingList.mPoints < cost) {
         return 0xE;
     }
