@@ -5,24 +5,11 @@
  * receive FIFO is read with 0x28000000 | (n << 8), the transmit FIFO written
  * with 0x68000000 (data) or 0x63000000 (AT commands), and responses come
  * through 0x23000000. AVE-TCP calls them by address (src/avetcp/ppp_sci.c).
- * NONMATCHING: exiinthandler (registers: the case 30 loop swaps n and
- * &Line.count, r28/r29) and MDMInit (frame 0x110, the original's 0x120: every
- * slot sits 16 bytes higher, so the original has 16 more bytes below its last
- * inlined WriteReg; unused locals in MDMInit's own scope land above the
- * inlines and don't reproduce it; neither do GetID's/Reset's `ret`).
- * The slots below the inlined blocks hold what the inliner propagates away:
- * an inline's return temporary (4 bytes) and constant parameters. Tried for
- * MDMInit: atcommand + WaitResult as an inline returning the result (8 bytes
- * a call, 40 for all five), an IsPulseFix(country) inline (nothing), GetID
- * wrapped in a Probe() inline and a WriteReg16 for the 0x10/0x0E pairs (both
- * move the nested inlines' blocks to the bottom: wrong layout).
- * exiinthandler: reusing n for `left` (99.87) and declaration orders don't
- * fix the swap.
  * With this compiler a local the optimizer drops (an unused or dead-assigned
  * one such as ReadReg/WriteReg's `ret`) still takes a stack slot, and so did
- * Min4's parameter while Min4 was a `?:`; the if/return form matches
- * recvsub2 and sendsub3. Batch 59 tried all 24 orders/forms of ReadReg's and
- * WriteReg's locals: the current one scores best overall. */
+ * Min's parameters while Min was a `?:`; the if/return form matches recvsub2
+ * and sendsub3. MDMInit's own unused locals land above the inlines' slots, an
+ * inline's return value and parameters below them. */
 #include <string.h>
 
 #include <dolphin/exi.h>
@@ -135,11 +122,11 @@ static inline void WriteReg(u8 reg, u8 val) {
     EXIDeselect(0);
 }
 
-static inline s32 Min4(s32 x) {
-    if (x < 4) {
-        return x;
+static inline s32 Min(s32 a, s32 b) {
+    if (a < b) {
+        return a;
     }
-    return 4;
+    return b;
 }
 
 static void unlockcallback(s32 chan, OSContext* context) {
@@ -200,7 +187,7 @@ static void recvsub1(s32 len) {
     EXISync(0);
     i = 0;
     while (Recv.headLen > 0) {
-        n = Min4(Recv.headLen);
+        n = Min(Recv.headLen, 4);
         EXIImm(0, Recv.head + i, n, EXI_READ, NULL);
         EXISync(0);
         i += 4;
@@ -220,7 +207,7 @@ static void recvsub2(s32 chan, OSContext* context) {
 
     i = 0;
     while (Recv.tailLen > 0) {
-        n = Min4(Recv.tailLen);
+        n = Min(Recv.tailLen, 4);
         EXIImm(0, Recv.tail + i, n, EXI_READ, NULL);
         EXISync(0);
         i += 4;
@@ -306,7 +293,7 @@ static void exiinthandler(s32 chan, OSContext* context) {
             EXIImm(0, &cmd, sizeof(cmd), EXI_WRITE, NULL);
             EXISync(0);
             while (Line.count > 0) {
-                n = Min4(Line.count);
+                n = Min(Line.count, 4);
                 EXIImm(0, Line.buf + Line.len, n, EXI_READ, NULL);
                 EXISync(0);
                 Line.count -= n;
@@ -491,6 +478,16 @@ static inline void Reset(void) {
     EXIDeselect(0);
 }
 
+/* Sends a command and returns its result. MDMInit's frame shows this inline:
+ * each call whose result is kept leaves two slots (its return value and its
+ * argument) below the last inlined WriteReg, and the original has four there.
+ * Which two results were kept is a guess. MDMATCommand makes the two calls
+ * itself. */
+static inline s32 Command(const char* s) {
+    atcommand(s);
+    return WaitResult();
+}
+
 s32 MDMInit(const char* country) {
     static BOOL initialized;
     static BOOL first = TRUE;
@@ -543,16 +540,11 @@ s32 MDMInit(const char* country) {
     strcpy(buf, "AT+GCI=");
     strcat(buf, country);
     strcat(buf, "\r");
-    atcommand(buf);
-    result = WaitResult();
-    atcommand("ATZ\r");
-    result = WaitResult();
-    atcommand("ATE0\r");
-    result = WaitResult();
-    atcommand("ATW1\\V0\r");
-    result = WaitResult();
-    atcommand("ATS95=44\r");
-    result = WaitResult();
+    result = Command(buf);
+    result = Command("ATZ\r");
+    Command("ATE0\r");
+    Command("ATW1\\V0\r");
+    Command("ATS95=44\r");
     WriteReg(0x01, Regs.imr);
     EXISetExiCallback(2, exiinthandler);
     EXIUnlock(0);
@@ -801,7 +793,7 @@ static void sendsub3(s32 chan, OSContext* context) {
 
     i = 0;
     while (Send.headLen > 0) {
-        n = Min4(Send.headLen);
+        n = Min(Send.headLen, 4);
         EXIImm(0, Send.head + i, n, EXI_WRITE, NULL);
         EXISync(0);
         i += 4;
@@ -814,7 +806,7 @@ static void sendsub3(s32 chan, OSContext* context) {
     }
     i = 0;
     while (Send.tailLen > 0) {
-        n = Min4(Send.tailLen);
+        n = Min(Send.tailLen, 4);
         EXIImm(0, Send.tail + i, n, EXI_WRITE, NULL);
         EXISync(0);
         i += 4;

@@ -97,31 +97,21 @@ static inline u32 Sum(const u8* buf) {
     return sum;
 }
 
-/* dst[Orders[k][i]] = src[i] */
-static inline void Scatter(u8* dst, const u8* src, int k) {
-    int i;
-    const u8* order = Orders[k];
-
-    for (i = 0; i < 0x100; i++) {
-        dst[*order++] = src[i];
-    }
-}
-
-/* Back to the stored order. */
-static inline void Unscatter(u8* dst, const u8* src, const u8* order) {
-    int i;
-
-    for (i = 0; i < 0x100; i++) {
-        dst[*order++] = *src++;
-    }
-}
-
 void NETCFGDecode(u8* buf) {
     u8 tmp[0x100];
-    u8 unused[8]; /* the original frame has 8 more bytes below tmp */
+    int i;
+    u32 sum;
 
-    Scatter(tmp, buf, Sum(buf) & 3);
-    Unscatter(buf, tmp, Orders[0]);
+    sum = Sum(buf);
+    for (i = 0; i < 0x100; i++) {
+        int n = Orders[sum & 3][i];
+        tmp[n] = buf[i];
+    }
+    /* back to the stored order */
+    for (i = 0; i < 0x100; i++) {
+        int n = Orders[0][i];
+        buf[n] = tmp[i];
+    }
 }
 
 BOOL NETCFGCheckData(const void* data, u32 length, const u8* digest) {
