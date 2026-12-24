@@ -1,11 +1,6 @@
 // The high jump kick (alone and client): the creature leaps up (a height
 // table), homes in on the target's joint until the hit frame, then flies
 // in an arc to the landing point the host chose (the move target).
-// NONMATCHING: every function is exact, but Enter only with a bare "mTargets[0];"
-// (the original checks the bounds three times before the first target's mStay
-// is read) and opt_propagation off. No natural form found for either: a named
-// first target, kind, move or stay value, or an inline taking the target or the
-// array (98.0 at best); without the pragma 97.1.
 #include "game/StateCC.h"
 #include "game/Camera.h"
 
@@ -69,10 +64,10 @@ public:
     /* 0x40A */ s16 mHitAt;
 };
 
-#pragma push
-#pragma opt_propagation off
 void MotionStateCCFeatHighJumpKick::Enter(CCreature* owner) {
-    mTargets[0];
+    if (mTargets.mCount <= 0) {
+        HANG();
+    }
     if (mTargets[0].mKind != 0x2C) {
         HANG();
     }
@@ -80,8 +75,7 @@ void MotionStateCCFeatHighJumpKick::Enter(CCreature* owner) {
         if (mTargets.mCount != 2) {
             HANG();
         }
-        u16 id = mTargets[1].mId;
-        CCreature* target = FindCreature(id);
+        CCreature* target = FindCreature(mTargets[1].GetId());
         s16 frame = GetHitFrame(owner, target);
         mTargets[1].Apply(owner, frame, &mParam);
         mPhase = 0;
@@ -103,7 +97,6 @@ void MotionStateCCFeatHighJumpKick::Enter(CCreature* owner) {
         mPhase = 3;
     }
 }
-#pragma pop
 
 void MotionStateCCFeatHighJumpKick::Update(CCreature* owner) {
     switch (mPhase) {
