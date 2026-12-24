@@ -35,7 +35,16 @@ static inline u32 max_size() { return (u32)-2; }
 // they land between sError and the RTTI, and only inside a class template
 // member, instantiated at the end of the TU, do they follow the vtable (checked
 // with a test TU). So mtString was probably basic_string<char>; .data scores
-// worse with the temporaries alone, so the statics stay.)
+// worse with the temporaries alone, so the statics stay.
+// Tested 2026-12-24 on copies: with mtString as a class template instantiated
+// implicitly, every function stays exact in both modules and .data comes out in
+// the original's order. The seven functions then come out in the original's order
+// (replace, assign, erase, ~, ctor, init, resize) only if the class declares
+// them as ctor, ~, erase, assign, replace, init, resize, erase's body goes
+// through some inline, and a function of this file calls erase directly. None
+// here does, so the original probably had one the linker dropped (as it drops Seek
+// and mtReadData from the client). Not a file of its own: mtString's strings
+// start at a .rodata address that is not a multiple of 8, as no file's do.)
 #pragma explicit_zero_data on
 static char sEos0 = 0;
 static char sEos1 = 0;
