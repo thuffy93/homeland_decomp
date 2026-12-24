@@ -13,8 +13,6 @@
 
 #ifdef MODULE_SERVER
 #define TechniquesLearnedBetween TechniquesBetweenLevels // stripped by the server link
-#define fn_2_22A54 fn_4_E77C4
-#define fn_2_22ACC fn_4_E783C
 #define lbl_2_rodata_A3E4 lbl_4_rodata_A04C
 #endif
 
@@ -30,9 +28,6 @@ struct LearnedTechnique {
 extern "C" const LearnedTechnique* const lbl_2_rodata_A3E4[0x26];
 
 extern "C" {
-u8 fn_2_22A54(TechniqueArray* a, u8 id);
-u8 fn_2_22ACC(TechniqueArray* a, u8 id);
-void NotifyTechniquesChanged(TechniqueArray* a);
 
 // Brings the list up to the owner's kind and level: learns the techniques
 // of the levels reached and forgets the others, telling the clients of
@@ -50,7 +45,7 @@ u8 SyncTechniquesToLevel(TechniqueArray* a, SPlayer* owner, u8 send) {
     u8 changed = 0;
     for (; e->mId; e++) {
         if (e->mLevel <= level) {
-            if (fn_2_22A54(a, e->mId)) {
+            if (a->AddOne(e->mId)) {
                 changed = 1;
                 if (send) {
                     owner->mZone->Touch();
@@ -74,7 +69,7 @@ u8 SyncTechniquesToLevel(TechniqueArray* a, SPlayer* owner, u8 send) {
                 }
             }
         } else if (e->mLevel > level) {
-            if (fn_2_22ACC(a, e->mId)) {
+            if (a->RemoveOne(e->mId)) {
                 changed = 1;
                 if (send) {
                     owner->mZone->Touch();
@@ -100,17 +95,17 @@ u8 SyncTechniquesToLevel(TechniqueArray* a, SPlayer* owner, u8 send) {
         }
     }
     if (changed) {
-        NotifyTechniquesChanged(a);
+        a->Notify();
     }
     return changed;
 }
 
 // Adds count techniques; whether all were new.
-bool AddTechniques(TechniqueArray* a, int count, const u8* ids) {
+bool TechniqueArray::Add(int count, const u8* ids) {
     int changed = 0;
     int failed = 0;
     for (u32 i = 0; i < (u32)count; i++) {
-        u8 ok = fn_2_22A54(a, ids[i]);
+        u8 ok = AddOne(ids[i]);
         if (ok) {
             changed++;
         }
@@ -119,7 +114,7 @@ bool AddTechniques(TechniqueArray* a, int count, const u8* ids) {
         }
     }
     if (changed > 0) {
-        NotifyTechniquesChanged(a);
+        Notify();
     }
     return failed == 0;
 }
@@ -128,7 +123,7 @@ bool AddTechniques(TechniqueArray* a, int count, const u8* ids) {
 bool AddTechniquesAndSend(TechniqueArray* a, SPlayer* owner, int count, const u8* ids, int flag) {
     u16 player;
     bool ok;
-    ok = AddTechniques(a, count, ids);
+    ok = a->Add(count, ids);
     owner->mZone->Touch();
     player = owner->Base()->mId;
     if (BeginHostMsg(0x205)) {
@@ -143,11 +138,11 @@ bool AddTechniquesAndSend(TechniqueArray* a, SPlayer* owner, int count, const u8
 }
 
 // Removes count techniques; whether all were there.
-bool RemoveTechniques(TechniqueArray* a, int count, const u8* ids) {
+bool TechniqueArray::Remove(int count, const u8* ids) {
     int changed = 0;
     int failed = 0;
     for (u32 i = 0; i < (u32)count; i++) {
-        u8 ok = fn_2_22ACC(a, ids[i]);
+        u8 ok = RemoveOne(ids[i]);
         if (ok) {
             changed++;
         }
@@ -156,7 +151,7 @@ bool RemoveTechniques(TechniqueArray* a, int count, const u8* ids) {
         }
     }
     if (changed > 0) {
-        NotifyTechniquesChanged(a);
+        Notify();
     }
     return failed == 0;
 }
@@ -165,7 +160,7 @@ bool RemoveTechniques(TechniqueArray* a, int count, const u8* ids) {
 bool RemoveTechniquesAndSend(TechniqueArray* a, SPlayer* owner, int count, const u8* ids) {
     u16 player;
     bool ok;
-    ok = RemoveTechniques(a, count, ids);
+    ok = a->Remove(count, ids);
     HostSendEscaped(owner);
     player = owner->Base()->mId;
     if (BeginHostMsg(0x205)) {
@@ -208,7 +203,7 @@ void ForgetTechniques9DToAF(TechniqueArray* a) {
     for (int i = 0; i < 0x13; i++) {
         ids[i] = 0x9D + i;
     }
-    RemoveTechniques(a, 0x13, ids);
+    a->Remove(0x13, ids);
 }
 
 // Copies the list to out (0x2E bytes, zero-filled); returns the count.
@@ -285,40 +280,36 @@ void TechniqueArray::Sort() {
 }
 #endif
 
-extern "C" {
-
-u8 fn_2_22A54(TechniqueArray* a, u8 id) {
-    int count = a->mCount;
+u8 TechniqueArray::AddOne(u8 id) {
+    int count = mCount;
     u8 added;
-    if (a->IndexOf(id) >= 0) {
+    if (IndexOf(id) >= 0) {
         added = 0;
     } else if (count < 0x2E) {
         added = 1;
-        a->mIds[a->mCount++] = id;
+        mIds[mCount++] = id;
     } else {
         added = 0;
     }
     return added;
 }
 
-u8 fn_2_22ACC(TechniqueArray* a, u8 id) {
+u8 TechniqueArray::RemoveOne(u8 id) {
     int i;
-    int count = a->mCount;
+    int count = mCount;
     for (i = 0; i < count; i++) {
-        if (id == a->mIds[i]) {
+        if (id == mIds[i]) {
             break;
         }
     }
     if (i < count) {
-        a->mCount--;
-        for (; i < a->mCount; i++) {
-            a->mIds[i] = a->mIds[i + 1];
+        mCount--;
+        for (; i < mCount; i++) {
+            mIds[i] = mIds[i + 1];
         }
         return 1;
     }
     return 0;
-}
-
 }
 
 void TechniqueArray::AddObserver(TechniqueArrayObserver* observer) {
@@ -345,8 +336,8 @@ void TechniqueArray::RemoveObserver(TechniqueArrayObserver* observer) {
     mObserver = 0;
 }
 
-extern "C" void NotifyTechniquesChanged(TechniqueArray* a) {
-    if (a->mObserver) {
-        a->mObserver->OnChanged(a);
+void TechniqueArray::Notify() {
+    if (mObserver) {
+        mObserver->OnChanged(this);
     }
 }

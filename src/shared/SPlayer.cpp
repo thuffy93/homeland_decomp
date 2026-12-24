@@ -132,7 +132,7 @@ void fn_8001B72C(char* dst, const char* src, int size); // a bounded copy (main.
 void qsort(void* base, u32 count, u32 size, int (*cmp)(const void*, const void*));
 int fn_2_C9CD0(SPlayer* p);                 // its slot in the zone (placeholder)
 void ForgetTechniques9DToAF(void* list);                // clears a technique list
-void AddTechniques(void* list, int n, const u8* ids); // sets it
+void Add__14TechniqueArrayFiPCUc(void* list, int n, const u8* ids); // sets it
 Vec3* Vec2ToXZ(Vec3* out, const Vec2* pos);
 int fn_2_476BC(int id); // the equipment stats (CMyPlayer_2.cpp)
 int fn_2_47714(int id);
@@ -147,7 +147,7 @@ void fn_2_B98EC(SPlayer* p);
 void StopFollowingLeader(SPlayer* p);
 void StopSecondRingFollowers(SPlayer* p);
 }
-void HostBD28(void* p, u16 a);
+extern "C" void SetChecked__12FlagAndValueFUs(void* p, u16 value);
 u8 WorldQuery1();
 u8 WorldQuery2();
 SItem* PlayerEquipped(SAccountPlayer* player, int slot);
@@ -335,7 +335,7 @@ SPlayer::SPlayer(int type, int a, const char* name) : SCreature(type, a) {
     mTurnFlag = 0;
     mTroubled = 0;
     m48D = 0;
-    HostBD28(m5B4, 0);
+    SetChecked__12FlagAndValueFUs(m5B4, 0);
 }
 
 SPlayer::~SPlayer() {
@@ -613,16 +613,7 @@ struct GrantedTechnique {
     int mSlot; // 0x9D-0xAF
     int mTechnique;
 };
-static GrantedTechnique sGranted[32][2] = {
-    {{0, 0}, {0, 0}},       {{157, 12}, {0, 0}},    {{158, 43}, {159, 49}}, {{160, 52}, {0, 0}},
-    {{161, 6}, {162, 11}},  {{163, 18}, {0, 0}},    {{164, 27}, {0, 0}},    {{0, 0}, {0, 0}},
-    {{165, 65}, {166, 67}}, {{167, 38}, {0, 0}},    {{168, 25}, {169, 26}}, {{170, 42}, {0, 0}},
-    {{0, 0}, {0, 0}},       {{0, 0}, {0, 0}},       {{0, 0}, {0, 0}},       {{0, 0}, {0, 0}},
-    {{175, 41}, {162, 11}}, {{175, 41}, {162, 11}}, {{170, 42}, {0, 0}},    {{168, 25}, {169, 26}},
-    {{0, 0}, {0, 0}},       {{0, 0}, {0, 0}},       {{165, 65}, {166, 67}}, {{171, 27}, {0, 0}},
-    {{173, 30}, {0, 0}},    {{172, 27}, {0, 0}},    {{0, 0}, {0, 0}},       {{0, 0}, {0, 0}},
-    {{160, 52}, {0, 0}},    {{0, 0}, {0, 0}},       {{0, 0}, {0, 0}},       {{0, 0}, {0, 0}},
-};
+extern GrantedTechnique gGrantedTechniques[32][2]; // (its own unit, GrantedTechniques.inc)
 
 static inline int FindTechnique(const u8* list, u8 id) {
     int n = *(int*)(list + 0x30);
@@ -701,7 +692,7 @@ void TellPlayer(SCreature* c, int cause) {
     for (m = c->GetLinked(1); m; m = m->GetLinked(1)) {
         if (!m->mActive49 && (m->mType & 0x10)) {
             for (int j = 0; j < 2; j++) {
-                GrantedTechnique* g = &sGranted[m->unk2 - 1][j];
+                GrantedTechnique* g = &gGrantedTechniques[m->unk2 - 1][j];
                 int slot = g->mSlot;
                 if (slot) {
                     int tech = g->mTechnique;
@@ -729,7 +720,7 @@ void TellPlayer(SCreature* c, int cause) {
         if (p) {
             ForgetTechniques9DToAF(p->m490);
             if (c == p) {
-                AddTechniques(p->m490, n, ids);
+                Add__14TechniqueArrayFiPCUc(p->m490, n, ids);
             }
             u32 flags = all;
             if (m == c) {
@@ -3103,7 +3094,7 @@ void SPlayer::V174(mpsStream* s) {
     s->ReadU8(&m160);
     u8 techniques[0x2E];
     fn_800187B8(s, techniques, 0x2E);
-    AddTechniques(m490, SavedTechniqueCount(techniques), techniques);
+    Add__14TechniqueArrayFiPCUc(m490, SavedTechniqueCount(techniques), techniques);
     ForgetTechniques9DToAF(m490);
     s->ReadU32(&mResistFlags);
     u8 look4[4];

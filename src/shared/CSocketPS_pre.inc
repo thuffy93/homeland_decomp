@@ -22,6 +22,8 @@ struct ModeHeader {
     int mId;
 };
 
+class CCreature;
+CCreature* FindCreature(u16 id); // game object by network ID
 extern "C" {
 extern const int lbl_804D9658;   // socket error code
 extern const int lbl_804D9574;   // keepalive interval, s
@@ -37,7 +39,6 @@ extern ModeHeader* gCurrentMode;
 s64 OSGetTime();
 int DiscReadElapsedTime();
 int MemoryCardOpSeconds();
-void* PS_FIND_OBJECT(u16 id);        // game object by network ID
 int PS_GET_NET_STATE(CSocket* socket);
 void fn_8000C7D8(void* window, const u8* text, int len, int);
 void fn_8000C728(void* window, const char* text, int);

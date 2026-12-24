@@ -4,15 +4,6 @@
 // zones (each move is a SZoneCollectInfo: the players' ids, the target
 // zone and position). Callees without stable names go through
 // game/ScriptBuiltinCallees.h. Names are placeholders.
-// Every function is exact, but three sit in another order than the original's (ListNodeEnter,
-// RunListNow, CommitMove), so the unit is not linked yet. Alone's .data counts the weak
-// PlayerNetIDArray vtable copy as extra (the linker kept SNetStartupTask's).
-// The move creators (exact): SZoneCollectInfo's constructor takes the serial
-// (a const reference) and the Angle ahead of x and y, x and y come through
-// by-value getters, and the target is a u16.
-// Tried without gain (2026-12-23): ListNodeEnter
-// with its message in an inline (values, a const creature or view: 95%), its
-// locals in any order, and const or getter forms of the creature and zone.
 // MoveMaps, MovePlayers and MoveAll pass the zone a player is leaving to
 // FlagZone, as the original does. An earlier draft passed 0, which scored
 // higher for MoveMaps at the time but left those zones'
@@ -346,8 +337,6 @@ typedef SZonePassengerGroupArray ListPool;
 typedef SZonePassengerArray NodePool;
 
 // A zone move: the players to move (ids), the target zone and position.
-// The ids are a plain base; the vtables (of ZoneMoveBase and of
-// SZoneCollectInfo) are in other units.
 template <class T, int N>
 struct TUniqueSet {
     TUniqueSet() { mCount = 0; }
@@ -385,7 +374,11 @@ struct TUniqueSet {
 };
 class PlayerNetIDArray : public TUniqueSet<unsigned short, PLAYER_MAX> {
 public:
-    virtual ~PlayerNetIDArray() = 0;
+    virtual SCreature* Find(u16 id) = 0;
+};
+class SPlayerNetIDArray : public PlayerNetIDArray { // (SPlayerNetIDArray.cpp)
+public:
+    virtual SCreature* Find(u16 id);
 };
 
 // A position's parts by value.
@@ -402,13 +395,12 @@ struct Angle {
     f32 mValue;
 };
 
-class SZoneCollectInfo : public PlayerNetIDArray {
+class SZoneCollectInfo {
 public:
     static void* operator new(unsigned long size) { return GameCallA((void*)size); }
-    // The serial and the angle are built before the other arguments, the
-    // angle through a stack temp and its copy.
+    // (y before x: the original loads x first, and arguments are evaluated last to first)
     SZoneCollectInfo(int map, int a, u8 busy, int b, u16 target, int kind, u16 g, f32 f48,
-                     const s16& serial, Angle angle, f32 x, f32 y) {
+                     f32 y, f32 x, Angle angle, s16 serial) {
         mMap = map;
         m30 = a;
         mBusy = busy;
@@ -422,8 +414,8 @@ public:
         mAngle = angle.mValue;
         m58 = serial;
     }
-    virtual ~SZoneCollectInfo();
 
+    SPlayerNetIDArray mPlayers;
     int mMap;
     int m30;
     u8 mBusy;
@@ -681,7 +673,7 @@ int ZoneOf(SCreature* c) {
     for (CollectIter it = sMoves.mList.Begin(0); it.mNode != 0; ++it) {
         SZoneCollectInfo* move = *it;
         const u16& id = *(u16*)c;
-        if (move->IndexOf(id) >= 0) {
+        if (move->mPlayers.IndexOf(id) >= 0) {
             map = move->mMap;
         }
     }
@@ -733,16 +725,16 @@ void MoveZone(int map, int a, int b, int kind) {
         }
         SZoneCollectInfo* move =
             new SZoneCollectInfo(map, a, 0, b, zone->Update1017BC(), kind, g, 0.0f,
-                                 NextSerial(), GetDirAngle(0), XOf(VEC2_ZERO),
-                                 YOf(VEC2_ZERO));
+                                 YOf(VEC2_ZERO), XOf(VEC2_ZERO),
+                                 GetDirAngle(0), NextSerial());
         CellIter it = CellIter(gNetObjects, 0, PLAYER_MAX);
         for (; it.mIndex < it.mEnd; it.Next()) {
             SCreature* o = (SCreature*)it.Get();
             if ((TypeOf(o) != 0x8014 || *(u32*)((u8*)o + 0x500) != 0) && map == ZoneOf(o)) {
-                move->Add(IdOf(o));
+                move->mPlayers.Add(IdOf(o));
             }
         }
-        if (move->mCount > 0) {
+        if (move->mPlayers.mCount > 0) {
             SBC_10A154(move);
         } else {
             GameCallB(move);
@@ -780,34 +772,34 @@ void MoveMaps(MapSet* maps, int map, int a, int b, u8 here, u16 g, const char* c
             }
         }
         SZoneCollectInfo* move = new SZoneCollectInfo(map, a, 0, b, target, 2, g, 0.5f,
-                                                      NextSerial(), GetDirAngle(0), XOf(VEC2_ZERO),
-                                                      YOf(VEC2_ZERO));
+                                                      YOf(VEC2_ZERO), XOf(VEC2_ZERO),
+                                 GetDirAngle(0), NextSerial());
         CellIter it = CellIter(gNetObjects, 0, PLAYER_MAX);
         for (; it.mIndex < it.mEnd; it.Next()) {
             SCreature* o = (SCreature*)it.Get();
             int in = ZoneOf(o);
             if (maps->IndexOf(in) >= 0) {
-                move->Add(IdOf(o));
+                move->mPlayers.Add(IdOf(o));
             } else if (move->mTarget != 0xFFFF && in == map) {
-                move->Add(IdOf(o));
+                move->mPlayers.Add(IdOf(o));
             }
         }
         if (cue != 0) {
-            for (int j = 0; j < move->mCount; j++) {
-                if (j < 0 || j >= move->mCount) {
+            for (int j = 0; j < move->mPlayers.mCount; j++) {
+                if (j < 0 || j >= move->mPlayers.mCount) {
                     HANG();
                 }
-                SCreature* o = WorldKeyB(fn_8001983C(gNetObjects, move->mIds[j]));
+                SCreature* o = WorldKeyB(fn_8001983C(gNetObjects, move->mPlayers.mIds[j]));
                 u8* zone2 = *(u8**)((u8*)o + 0x110);
                 if (zone2 == 0 || map != *(int*)(zone2 + ZONE_MAP)) {
                     SBC_A0888(o, cue, 0, 0);
                 }
-                if (j >= move->mCount) {
+                if (j >= move->mPlayers.mCount) {
                     HANG();
                 }
             }
         }
-        if (move->mCount > 0) {
+        if (move->mPlayers.mCount > 0) {
             SBC_10A154(move);
         } else {
             GameCallB(move);
@@ -848,15 +840,15 @@ void MovePlayers(SCreature** players, int map, int a, int b, u8 here, u16 g) {
             target = zone->Update1017BC();
         }
         SZoneCollectInfo* move = new SZoneCollectInfo(map, a, 0, b, target, 2, g, 0.5f,
-                                                      NextSerial(), GetDirAngle(0), XOf(VEC2_ZERO),
-                                                      YOf(VEC2_ZERO));
+                                                      YOf(VEC2_ZERO), XOf(VEC2_ZERO),
+                                 GetDirAngle(0), NextSerial());
         for (PlayerSlotIter it(players); it.More(); it.Next()) {
             SCreature* c = *it.mCur;
             SZone* from = *(SZone**)((u8*)c + 0x110); // the zone it is leaving
             if (from != 0) {
                 SBC_10A474(from);
             }
-            move->Add(IdOf(c));
+            move->mPlayers.Add(IdOf(c));
         }
         CellIter it = CellIter(gNetObjects, 0, PLAYER_MAX);
         for (; it.mIndex < it.mEnd; it.Next()) {
@@ -864,11 +856,11 @@ void MovePlayers(SCreature** players, int map, int a, int b, u8 here, u16 g) {
             if (move->mTarget != 0xFFFF) {
                 int in = ZoneOf(o);
                 if (in == map) {
-                    move->Add(IdOf(o));
+                    move->mPlayers.Add(IdOf(o));
                 }
             }
         }
-        if (move->mCount > 0) {
+        if (move->mPlayers.mCount > 0) {
             SBC_10A154(move);
         } else {
             GameCallB(move);
@@ -893,14 +885,14 @@ void MoveAll(int map, int a, int b, u16 g) {
         SBC_10A474(z.Get());
     }
     SZoneCollectInfo* move = new SZoneCollectInfo(map, a, 1, b, target, 2, g, 0.5f,
-                                                  NextSerial(), GetDirAngle(0), XOf(VEC2_ZERO),
-                                                  YOf(VEC2_ZERO));
+                                                  YOf(VEC2_ZERO), XOf(VEC2_ZERO),
+                                 GetDirAngle(0), NextSerial());
     CellIter it = CellIter(gNetObjects, 0, PLAYER_MAX);
     for (; it.mIndex < it.mEnd; it.Next()) {
         SCreature* o = (SCreature*)it.Get();
-        move->Add(IdOf(o));
+        move->mPlayers.Add(IdOf(o));
     }
-    if (move->mCount > 0) {
+    if (move->mPlayers.mCount > 0) {
         SBC_10A154(move);
     } else {
         GameCallB(move);
@@ -1032,30 +1024,6 @@ void UpdateMoves() {
     }
 }
 
-s16 NextSerial() {
-    if (++sSerial == -1) {
-        sSerial = 0;
-    }
-    return sSerial;
-}
-
-// Marks a zone as touched by a move (and stops its script unless it is
-// the running one).
-void FlagZone(SZone* zone) {
-    if (zone != 0) {
-#ifdef MODULE_SERVER
-        const int clock = 0x40; // the server's zone fields sit 0x40 later
-#else
-        const int clock = 0;
-#endif
-        void* script = *(void**)((u8*)zone + 0x4EC + clock);
-        if (script != 0 && gScriptManager != script) {
-            Host106D88((u8*)zone + 0x4E0 + clock);
-        }
-        zone->SetFlag538();
-    }
-}
-
 static inline bool IsLoaded(SZone* zone) {
     int state = *(int*)((u8*)zone + ZONE_LOAD);
     return state >= 2 && state <= 3;
@@ -1079,8 +1047,8 @@ void CommitMove(SZoneCollectInfo* move) {
             for (; ci.mCur < ci.mEnd; ci.Next()) {
                 SCreature* c = *ci.mCur;
                 u16 id = IdOf(c);
-                if (move->IndexOf(id) >= 0) {
-                    move->Remove(id);
+                if (move->mPlayers.IndexOf(id) >= 0) {
+                    move->mPlayers.Remove(id);
                     switch (move->m40) {
                     case 1:
                         AddToListAt(c, &move->mX, &move->mAngle);
@@ -1114,8 +1082,32 @@ void CommitMove(SZoneCollectInfo* move) {
         }
     }
     SBC_20EC0(move);
-    if (move->mCount == 0) {
+    if (move->mPlayers.mCount == 0) {
         GameCallB(move);
+    }
+}
+
+s16 NextSerial() {
+    if (++sSerial == -1) {
+        sSerial = 0;
+    }
+    return sSerial;
+}
+
+// Marks a zone as touched by a move (and stops its script unless it is
+// the running one).
+void FlagZone(SZone* zone) {
+    if (zone != 0) {
+#ifdef MODULE_SERVER
+        const int clock = 0x40; // the server's zone fields sit 0x40 later
+#else
+        const int clock = 0;
+#endif
+        void* script = *(void**)((u8*)zone + 0x4EC + clock);
+        if (script != 0 && gScriptManager != script) {
+            Host106D88((u8*)zone + 0x4E0 + clock);
+        }
+        zone->SetFlag538();
     }
 }
 
@@ -1391,7 +1383,7 @@ struct GodEvent98 {
     int mState;
     int mMap;
 };
-extern "C" GodEvent98* fn_4_98BF4(void* list, int kind);
+extern "C" GodEvent98* Find__15GodStateHandlerFi(void* list, int kind);
 extern u8 gActingList[];
 #endif
 
@@ -1404,7 +1396,7 @@ void ListState8(List10C* list) {
 #ifdef MODULE_SERVER
     u8* zone = (u8*)list->UseB();
     if (gWorldId != -1 && *(int*)(zone + ZONE_MAP) == 0x104) {
-        GodEvent98* event = fn_4_98BF4(gActingList, 3);
+        GodEvent98* event = Find__15GodStateHandlerFi(gActingList, 3);
         if (event == 0 || event->mMap != 0x104 || event->mState != 2) {
             return;
         }
@@ -1422,36 +1414,6 @@ struct ObjView {
     u8 unk30[0x20];
     AngleW mAngle;
 };
-
-// Sends a node's object to its place in the list's zone (0x203 with its
-// position and angle).
-void ListNodeEnter(List10C* list, ListNode10C* node) {
-    SCreature* c = node->mObject;
-    u16 id;
-    SZone* zone = (SZone*)list->UseB();
-    SBC_10B214(node);
-    SBC_10315C(zone, c, &((ObjView*)c)->mPos);
-    node->mFlags |= 4;
-    WorldObject* objects[PLAYER_MAX];
-    int count;
-    ListObjects(list, objects);
-    HostAddressPlayers((SPlayer**)objects, list->mCount);
-    f32 x = *(f32*)((u8*)c + 0x28);
-    f32 y = *(f32*)((u8*)c + 0x2C);
-    id = IdOf(c);
-    AngleW angle = ((ObjView*)c)->mAngle;
-    if (BeginHostMsg(0x203)) {
-        HostWriteU16(id);
-        HostWriteFloat(x);
-        HostWriteFloat(y);
-        HostWriteFloat(angle.mValue);
-        EndHostMsg();
-    }
-    CollectPlayers(list, zone, objects, &count);
-    HostAddressPlayers((SPlayer**)objects, count);
-    c->V90(0);
-}
-
 
 // State 9: the list is done: the zone is unlocked, everyone is told
 // (0x2C9, 0x2CE, 0x2CA), the zone's script hears onEnterPlayers (from the
@@ -1487,6 +1449,35 @@ void ListState9(List10C* list) {
         EndHostMsg();
     }
     delete list;
+}
+
+// Sends a node's object to its place in the list's zone (0x203 with its
+// position and angle).
+void ListNodeEnter(List10C* list, ListNode10C* node) {
+    SCreature* c = node->mObject;
+    u16 id;
+    SZone* zone = (SZone*)list->UseB();
+    SBC_10B214(node);
+    SBC_10315C(zone, c, &((ObjView*)c)->mPos);
+    node->mFlags |= 4;
+    WorldObject* objects[PLAYER_MAX];
+    int count;
+    ListObjects(list, objects);
+    HostAddressPlayers((SPlayer**)objects, list->mCount);
+    f32 x = *(f32*)((u8*)c + 0x28);
+    f32 y = *(f32*)((u8*)c + 0x2C);
+    id = IdOf(c);
+    AngleW angle = ((ObjView*)c)->mAngle;
+    if (BeginHostMsg(0x203)) {
+        HostWriteU16(id);
+        HostWriteFloat(x);
+        HostWriteFloat(y);
+        HostWriteFloat(angle.mValue);
+        EndHostMsg();
+    }
+    CollectPlayers(list, zone, objects, &count);
+    HostAddressPlayers((SPlayer**)objects, count);
+    c->V90(0);
 }
 
 // Creature fields used by the placement (positions, angle, size, flags).
@@ -1634,6 +1625,38 @@ extern s8 gZonesActive;
 
 SCreature* WorldAccountPlayer(void* c);
 
+// Places a companion beside its owner (one of three slots around it).
+void PlaceBeside(ListNode10C* node, ListNode10C* lead, SZone* zone) {
+    SCreature* c = node->mObject;
+    SCreature* leader = lead->mObject;
+    void* owner = *(void**)((u8*)c + 0x500);
+    if (owner == 0) {
+        HANG();
+    }
+    int slot = SBC_B99C0(owner, c);
+    if (slot == -1) {
+        HANG();
+    }
+    slot %= 3;
+    static f32 sSlots[3] = {0.0f, 2.0f * -DIR_ANGLE_STEP, 2.0f * DIR_ANGLE_STEP};
+    Vec2 pos;
+    pos.x = C_X(leader);
+    pos.y = C_Y(leader);
+    f32 side = NormalizeAngle(sSlots[slot]);
+    f32 back = NormalizeAngle(3.1415927f + C_ANGLE(leader));
+    f32 angle = NormalizeAngle(back + side);
+    StepAlongAnglePtr(&pos, &angle, 2.0f);
+    if (!zone->IsFreeSpot(&pos, 0, C_SIZE(c))) {
+        pos.x = C_X(leader);
+        pos.y = C_Y(leader);
+    }
+    C_X(c) = pos.x;
+    C_Y(c) = pos.y;
+    if (!C_KEEPS_ANGLE(c)) {
+        C_ANGLE(c) = C_ANGLE(leader);
+    }
+}
+
 // Runs a kind-4 list at once for its one node: the object leaves its old
 // zone and enters the new one, with every message sent right away.
 void RunListNow(List10C* list, ListNode10C* node) {
@@ -1670,38 +1693,6 @@ void RunListNow(List10C* list, ListNode10C* node) {
     c->ListDone();
 }
 
-// Places a companion beside its owner (one of three slots around it).
-void PlaceBeside(ListNode10C* node, ListNode10C* lead, SZone* zone) {
-    SCreature* c = node->mObject;
-    SCreature* leader = lead->mObject;
-    void* owner = *(void**)((u8*)c + 0x500);
-    if (owner == 0) {
-        HANG();
-    }
-    int slot = SBC_B99C0(owner, c);
-    if (slot == -1) {
-        HANG();
-    }
-    slot %= 3;
-    static f32 sSlots[3] = {0.0f, 2.0f * -DIR_ANGLE_STEP, 2.0f * DIR_ANGLE_STEP};
-    Vec2 pos;
-    pos.x = C_X(leader);
-    pos.y = C_Y(leader);
-    f32 side = NormalizeAngle(sSlots[slot]);
-    f32 back = NormalizeAngle(3.1415927f + C_ANGLE(leader));
-    f32 angle = NormalizeAngle(back + side);
-    StepAlongAnglePtr(&pos, &angle, 2.0f);
-    if (!zone->IsFreeSpot(&pos, 0, C_SIZE(c))) {
-        pos.x = C_X(leader);
-        pos.y = C_Y(leader);
-    }
-    C_X(c) = pos.x;
-    C_Y(c) = pos.y;
-    if (!C_KEEPS_ANGLE(c)) {
-        C_ANGLE(c) = C_ANGLE(leader);
-    }
-}
-
 // Holds the list's map for a player list in an active zone (not for
 // kinds 1 and 5).
 void HoldListMap(List10C* list) {
@@ -1715,8 +1706,8 @@ void HoldListMap(List10C* list) {
 }
 
 #ifndef MODULE_SERVER
-struct NetIter {
-    NetIter(void* array, int start, int count, int kind);
+struct PoolIter {
+    PoolIter(void* array, int start, int count, int kind);
     void Next();
     void* Get() { return mArray->mCells + mIndex * mArray->mCellSize; }
 
@@ -1730,7 +1721,7 @@ SCreature* FirstAccountPlayer();
 
 // Whether every player is in a loaded zone (alone only).
 int PlayersSettled() {
-    NetIter it = NetIter(gNetObjects, 0, PLAYER_MAX, 0x8011);
+    PoolIter it = PoolIter(gNetObjects, 0, PLAYER_MAX, 0x8011);
     for (; it.mIndex < it.mEnd; it.Next()) {
         SCreature* c = (SCreature*)it.Get();
         ListNode10C* node = (ListNode10C*)sNodePool.Find(c);

@@ -1,9 +1,8 @@
 // alone.rel's copy of CSocketPS (local play; the host is in the same
 // process). Same tables and dispatch as client/CSocketPS.cpp; its own
 // message structs, so the 368 readers are generated separately
-// (tools/gen_ps_readers.py --alone). NONMATCHING: PsOn_0171 as in client.
+// (tools/gen_ps_readers.py --alone).
 // alone.rel helpers used by the shared code
-#define PS_FIND_OBJECT fn_2_44538
 #define PS_GET_NET_STATE SocketStatus
 #define PS_ON_MODE11 GameModeOnSaveSettings
 #define PS_SYSTEM_TEXTS gPsSystemTexts

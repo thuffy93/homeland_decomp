@@ -3,7 +3,5 @@
 #define fn_3_55370 fn_2_70660
 #define fn_3_568D0 fn_2_71BB8
 #define fn_3_575A0 fn_2_72888
-#define lbl_3_data_11968 lbl_2_data_17F10
-#define lbl_3_data_1196C lbl_2_data_17F14
 #define TechniqueFilterKind__Fi TechniqueFilterKind__Fi // (by hand: not paired by the generator)
 #define lbl_3_rodata_367D4 lbl_2_rodata_4A13C // (by hand: the float text colour, unk_08A318)

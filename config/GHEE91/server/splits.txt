@@ -498,13 +498,14 @@ server/SPlayer_2.cpp:
 	.text       start:0x00023A1C end:0x0002F50C
 	.ctors      start:0x00000128 end:0x0000012C
 	.rodata     start:0x0001A8E0 end:0x0001B1B0
-	.data       start:0x00005C20 end:0x00006130
+	.data       start:0x00005C20 end:0x00005F30
 	.bss        start:0x0004F858 end:0x0004F8B0
 
 server/unk_02F50C.cpp:
 	.text       start:0x0002F50C end:0x0002F5F0
 	.ctors      start:0x0000012C end:0x00000130
 	.rodata     start:0x0001B1B0 end:0x0001B1B8
+	.data       start:0x00005F30 end:0x00006130
 	.bss        start:0x0004F8B0 end:0x0004F908
 
 server/SPlayerNetIDArray.cpp:

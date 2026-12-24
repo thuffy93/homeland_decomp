@@ -2,8 +2,6 @@
 // going home (or retreating), saving and saving before quitting. Saving
 // asks first, and is refused while a fellow is in danger or a creature is
 // near. Placeholder names. (The client's is src/client/MenuGame.cpp.)
-// NONMATCHING: every function is exact, but it does not link yet: our IsSafeToSave is
-// emitted after fn_2_81100, though it comes before CanSaveHere here and in the original.
 #include "types.h"
 #include "game/common.h"
 #include "game/main/Frame.h"
@@ -334,8 +332,9 @@ void MenuGame::Update() {
     Menu::Update();
 }
 
+extern "C" {
 // Whether saving is safe: no fellow in danger, no creature near.
-extern "C" u8 IsSafeToSave(u8 report) {
+u8 IsSafeToSave(u8 report) {
     u8 ok = 1;
     const char* why = 0;
     SCreature* me = FirstAccountPlayer();
@@ -362,7 +361,7 @@ extern "C" u8 IsSafeToSave(u8 report) {
 }
 
 // Whether saving is allowed here.
-extern "C" u8 CanSaveHere(CControllablePlayer* p) {
+u8 CanSaveHere(CControllablePlayer* p) {
     if (p && ((u8*)ToMyPlayer(p))[0x5A] == 4) {
         return 0;
     }
@@ -372,7 +371,7 @@ extern "C" u8 CanSaveHere(CControllablePlayer* p) {
     return 1;
 }
 
-extern "C" int fn_2_80D98(void* user, int choice, MenuRingYesNo* menu) {
+int fn_2_80D98(void* user, int choice, MenuRingYesNo* menu) {
     switch (choice) {
     case 1:
         fn_2_80DF8(sMenu, fn_2_80E38);
@@ -383,7 +382,7 @@ extern "C" int fn_2_80D98(void* user, int choice, MenuRingYesNo* menu) {
     return 1;
 }
 
-extern "C" void fn_2_80DF8(Menu* menu, void (*done)(int result)) {
+void fn_2_80DF8(Menu* menu, void (*done)(int result)) {
     if (lbl_804D6D48 == 11) {
         fn_80006350(done);
     } else {
@@ -391,11 +390,11 @@ extern "C" void fn_2_80DF8(Menu* menu, void (*done)(int result)) {
     }
 }
 
-extern "C" void fn_2_80E38(int result) {
+void fn_2_80E38(int result) {
     sMenu->Close();
 }
 
-extern "C" int fn_2_80E64(void* user, int choice, MenuRingYesNo* menu) {
+int fn_2_80E64(void* user, int choice, MenuRingYesNo* menu) {
     switch (choice) {
     case 1:
         if (SaveOk(1)) {
@@ -411,18 +410,18 @@ extern "C" int fn_2_80E64(void* user, int choice, MenuRingYesNo* menu) {
     return 1;
 }
 
-extern "C" void fn_2_80F24(int result) {
+void fn_2_80F24(int result) {
     AskQuitGame(sMenu);
 }
 
 // Asks whether to quit.
-extern "C" void AskQuitGame(Menu* menu) {
+void AskQuitGame(Menu* menu) {
     const char* text = SaveOk(0) ? lbl_804D96D4 : lbl_804D96D8;
     MenuRingYesNo* m = new MenuRingYesNo(Point(0x140, 0xF0), 0, MenuStackOf(menu), fn_2_81024, 1, 0, Point(0, 0), text);
     PlaceRingCaption(m->mFrame);
 }
 
-extern "C" int fn_2_81024(void* user, int choice, MenuRingYesNo* menu) {
+int fn_2_81024(void* user, int choice, MenuRingYesNo* menu) {
     switch (choice) {
     case 1:
         sQuit = 1;
@@ -435,7 +434,7 @@ extern "C" int fn_2_81024(void* user, int choice, MenuRingYesNo* menu) {
     return 1;
 }
 
-extern "C" int fn_2_81080(void* user, int choice, MenuRingYesNo* menu) {
+int fn_2_81080(void* user, int choice, MenuRingYesNo* menu) {
     switch (choice) {
     case 1:
         fn_2_810D8(sMenu);
@@ -446,15 +445,16 @@ extern "C" int fn_2_81080(void* user, int choice, MenuRingYesNo* menu) {
     return 1;
 }
 
-extern "C" void fn_2_810D8(Menu* menu) {
+void fn_2_810D8(Menu* menu) {
     StartSave(fn_2_81100);
 }
 
-extern "C" void fn_2_81100(int result) {
+void fn_2_81100(int result) {
     if (!result) {
         sQuit = 1;
         CurrentGameMode();
         GameModeQuit();
     }
     sMenu->Close();
+}
 }

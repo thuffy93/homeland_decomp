@@ -1,7 +1,5 @@
 // A player (client): the common base of the local and remote players, with
 // the creatures binding it. Placeholder names.
-// The client's copy is Matching. Alone's is exact too, but can't be linked yet: there the technique
-// list's functions are named AddTechniques, RemoveTechniques and so on, not as TechniqueArray's.
 // RemovePreBinder/RemoveNearBinder take a const BindIter& (their callers
 // pass the iterator itself, no copy); EndPreBind/EndBind get the player
 // as an unused binder argument (like StartBind; r4 at both calls).

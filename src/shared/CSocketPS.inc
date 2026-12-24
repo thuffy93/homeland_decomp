@@ -126,7 +126,7 @@ void CSocketPS::CallHandler(u16 id, PsMessageEntry* entry, PsReader* kind, int l
     if (id >= 0x16B && id <= 0x17B) {
         target = this;
     } else if (id >= 0x187 && id <= 0x278) {
-        void* obj = PS_FIND_OBJECT(*(u16*)msg);
+        void* obj = FindCreature(*(u16*)msg);
         if (obj) {
             target = obj;
         } else {

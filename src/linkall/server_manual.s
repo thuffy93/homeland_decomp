@@ -66,13 +66,3 @@
 	b .
 .endfn PlayerC9CAC__Fv
 
-# Where the source's SZoneCollectInfo stores its own vtable, the original
-# stores SPlayerNetIDArray's: a copy of that one under the source's name.
-.data
-.balign 4
-.obj __vt__16SZoneCollectInfo, global
-	.4byte lbl_4_data_61A8
-	.4byte 0x00000000
-	.4byte Find__17SPlayerNetIDArrayFUs
-	.4byte 0x00000000
-.endobj __vt__16SZoneCollectInfo

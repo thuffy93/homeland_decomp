@@ -2,8 +2,6 @@
 // allows, aimed with the stick or stepped through, marked with spinning
 // models round the player. The state is a block of the player's data.
 // Placeholder names.
-// NONMATCHING: every function is exact, but the modules' SHA-1 fails with it linked
-// (tried 2026-12-23; .data scores 78%, not looked into).
 // - The flags are read through TechniqueKind, a small object made from the class number
 //   at each test: the original's (gTechniqueClass + 4) + idx*8 (addi 4 + lhzx) comes from
 //   two such objects holding the same number. One object, or helpers taking an int, fold
@@ -407,10 +405,11 @@ extern "C" int UpdateTechniqueTargeting(TechniqueTargeting* t, PlayerPad* pad) {
 extern "C" {
 f32 PSVECMag(const Vec3* v);
 u8 HiddenFromLocal(CCreature* c); // hidden from the local player (CCreature.cpp)
-extern f32 lbl_3_data_11968; // the aim's easing threshold
-extern f32 lbl_3_data_1196C; // the cursor's easing threshold
 }
 extern "C" f32 Direction__5AngleCFRC5Angle(const Angle* a, const Angle* b);
+
+extern f32 gAimEasing;
+extern f32 gCursorEasing;
 
 static inline f32 WrapRad(f32 a) {
     while (a < 0.0f) {
@@ -612,7 +611,7 @@ extern "C" void MarkTechniqueTargets(TechniqueTargeting* t, TargetList* list, u8
         NodeVec cur = Root(t->mAimModel)->mPos;
         switch (mode) {
         case 1:
-            if (!ease || NodeDistance(cur, pos) < lbl_3_data_1196C) {
+            if (!ease || NodeDistance(cur, pos) < gCursorEasing) {
                 cur = *(NodeVec*)&pos;
             } else {
                 cur.x += 0.5f * (pos.x - cur.x);
@@ -624,14 +623,14 @@ extern "C" void MarkTechniqueTargets(TechniqueTargeting* t, TargetList* list, u8
             break;
         case 2: {
             f32 d;
-            if (ease && (d = AngleDistance(t->mCurAim, aim)) > lbl_3_data_11968) {
+            if (ease && (d = AngleDistance(t->mCurAim, aim)) > gAimEasing) {
                 t->mCurAim += 0.5f * d * Direction__5AngleCFRC5Angle(&t->mCurAim, &aim);
             } else {
                 t->mCurAim.value = aim.value;
             }
             double gap = __fabs(dist - t->mCurDist);
             f32 off = gap;
-            if (ease && off > lbl_3_data_1196C) {
+            if (ease && off > gCursorEasing) {
                 t->mCurDist = 0.5f * (dist + t->mCurDist);
                 cur.y = 0.5f * (height + cur.y);
             } else {
@@ -746,6 +745,9 @@ extern "C" Color TargetingMarkerColor(TechniqueTargeting* t) {
     extern Color fn_80007F40(const ColorKey* keys, f32 time);
     return fn_80007F40(keys, t->mBlink);
 }
+
+f32 gAimEasing = 0.034906585f; // the aim eases when further off than this (2 degrees)
+f32 gCursorEasing = 0.2f;      // the same for the cursor
 
 extern "C" {
 s8 fn_80022728(s8 x, s8 y); // the stick's direction, 0-7 (-1: none) (main.dol)

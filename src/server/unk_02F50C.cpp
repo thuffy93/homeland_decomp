@@ -1,5 +1,3 @@
-// A server unit with only the common header's statics (its other code was
-// inlined or dropped). Initializer-only: the REL link drops it when built
-// from source, so it stays NonMatching.
-#include "types.h"
-#include "game/common.h"
+// The granted techniques' table (shared/GrantedTechniques.inc). The compiler names its
+// outputs after the source file, so each module's unit needs its own.
+#include "shared/GrantedTechniques.inc"

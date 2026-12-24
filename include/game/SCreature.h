@@ -1720,7 +1720,7 @@ public:
     /* 0x5AD */ s8 m5AD;
     /* 0x5AE */ s16 mTroubleTime;
     /* 0x5B0 */ SCreature* mTroubled; // the follower last told of trouble
-    /* 0x5B4 */ u8 m5B4[4]; // (HostBD28; returned by a virtual; placeholder)
+    /* 0x5B4 */ u8 m5B4[4]; // (FlagAndValue; returned by a virtual; placeholder)
 };
 
 // A fellow (SFellow.cpp; alone only; type 0x8014): an NPC who travels

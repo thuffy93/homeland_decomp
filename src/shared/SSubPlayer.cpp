@@ -22,13 +22,13 @@
 
 #ifdef MODULE_SERVER
 #define Player490Init SyncTechniquesToLevel
-#define Player490SetA RemoveTechniques
-#define Player490SetB AddTechniques
+#define Player490SetA Remove__14TechniqueArrayFiPCUc
+#define Player490SetB Add__14TechniqueArrayFiPCUc
 #define Player490Save SaveTechniqueList
 #else
 #define Player490Init SyncTechniquesToLevel
-#define Player490SetA RemoveTechniques
-#define Player490SetB AddTechniques
+#define Player490SetA Remove__14TechniqueArrayFiPCUc
+#define Player490SetB Add__14TechniqueArrayFiPCUc
 #define Player490Save SaveTechniqueList
 #endif
 

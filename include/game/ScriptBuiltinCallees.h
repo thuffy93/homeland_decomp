@@ -3356,9 +3356,9 @@ extern int __vt__16PlayerNetIDArray;
 int SaveTechniqueList(void*, void*);
 #define SBC_22884 SaveTechniqueList
 #ifdef SBD_DECLARE
-extern int __vt__16SZoneCollectInfo;
+extern int __vt__17SPlayerNetIDArray;
 #endif
-#define SBD_232A8 __vt__16SZoneCollectInfo
+#define SBD_232A8 __vt__17SPlayerNetIDArray
 #ifdef SBD_DECLARE
 extern int lbl_2_data_2B938;
 #endif

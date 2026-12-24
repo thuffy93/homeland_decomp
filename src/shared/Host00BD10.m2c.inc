@@ -15,16 +15,25 @@
 #define NULL 0
 #endif
 
+// A flag byte and a 0-100 value (as in the client's unk_00C2A0).
+struct FlagAndValue {
+    void SetChecked(u16 value);
+    void Set(u16 value);
+
+    /* 0x0 */ s8 mFlag;
+    /* 0x2 */ u16 mValue;
+};
+
 u8 HostBD10(u8* arg0) {
     return (u8) ((s8) *arg0 != 0);
 }
 
-void HostBD28(void* arg0, u16 arg1) {
-    if (arg1 > 0x64U) {
-loop_1:
-        goto loop_1;
+void FlagAndValue::SetChecked(u16 value) {
+    if (value > 100) {
+        while (true) {
+        }
     }
-    M2C_FIELD(arg0, u16*, 2) = arg1;
+    mValue = value;
 }
 
 u16 HostBD40(void* arg0) {
@@ -36,8 +45,8 @@ void HostBD48(int arg0, u16 arg1) {
 }
 
 #ifndef MODULE_SERVER
-extern "C" void fn_2_BD78(void* arg0, u16 arg1) {
-    M2C_FIELD(arg0, u16*, 2) = arg1;
+void FlagAndValue::Set(u16 value) {
+    mValue = value;
 }
 #endif
 

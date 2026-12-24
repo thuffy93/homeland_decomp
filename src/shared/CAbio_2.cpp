@@ -1,8 +1,6 @@
 // Applying an action's targets on the client (alone and client; the
 // splitter's unit name): each kind of target has a handler, run when the
 // host's action reaches the frame. Placeholder names.
-// NONMATCHING: all 57 functions written; the data and the constants (placeholders,
-// defined elsewhere for now) are not laid out.
 // Alone builds it as alone/CAbio (src/alone/CAbio.cpp includes this file):
 // the same 57 functions after one host one, PhenomenonResult::Write.
 #ifdef MODULE_ALONE
@@ -29,6 +27,14 @@ static const ConditionKind sConditionKinds[6] = {
     {0x20, 0xE, 0xCA}, {0x1D, 0xF, 0xC7}, {0x21, 0xF, 0xC8},
 };
 
+// Each kind's data size.
+static u8 sDataSizes[0x40] = {
+    0x01, 0x01, 0x10, 0x10, 0x10, 0x10, 0x10, 0x01, 0x08, 0x08, 0x0C, 0x0A, 0x0C, 0x0C, 0x04, 0x02,
+    0x08, 0x04, 0x08, 0x0C, 0x14, 0x08, 0x04, 0x08, 0x0C, 0x01, 0x01, 0x02, 0x02, 0x02, 0x06, 0x02,
+    0x02, 0x02, 0x06, 0x01, 0x03, 0x02, 0x02, 0x14, 0x14, 0x10, 0x10, 0x10, 0x10, 0x0C, 0x02, 0x02,
+    0x06, 0x05, 0x02, 0x01, 0x10, 0x01, 0x0C, 0x04, 0x14, 0x02, 0x01, 0x01, 0x0C, 0x0C, 0x01, 0x08,
+};
+
 #ifdef MODULE_ALONE
 // What a phenomenon reports (Phenomenon.h; declared here to keep the host's
 // headers out of this file). Alone only: the host writes it into its reply.
@@ -40,7 +46,6 @@ struct PhenomenonResult {
     /* 0x8 */ u8 mData[0x14];
     void Write(MsgWriter* writer);
 };
-extern u8 lbl_2_data_8EC8[]; // each result type's data size (placeholder)
 
 void PhenomenonResult::Write(MsgWriter* writer) {
     u8* start = writer->mCur;
@@ -48,7 +53,7 @@ void PhenomenonResult::Write(MsgWriter* writer) {
     ((mpsStream*)writer)->WriteS16(mCreatureId);
     ((mpsStream*)writer)->WriteU8(mFlags);
     ((mpsStream*)writer)->WriteU8(mDamageResult);
-    ((mpsStream*)writer)->WriteData(mData, lbl_2_data_8EC8[mType]);
+    ((mpsStream*)writer)->WriteData(mData, sDataSizes[mType]);
     if ((u32)(writer->mCur - start) > 0x19) {
         while (true) {
         }
@@ -110,13 +115,6 @@ extern const char* const gMsgBoomerangMissed;
 extern const int lbl_3_rodata_268DC; // (placeholder)
 void PlaySoundAt(int sound, const Vec3& pos, int volume, int a);
 
-// Each kind's data size.
-static u8 sDataSizes[0x40] = {
-    0x01, 0x01, 0x10, 0x10, 0x10, 0x10, 0x10, 0x01, 0x08, 0x08, 0x0C, 0x0A, 0x0C, 0x0C, 0x04, 0x02,
-    0x08, 0x04, 0x08, 0x0C, 0x14, 0x08, 0x04, 0x08, 0x0C, 0x01, 0x01, 0x02, 0x02, 0x02, 0x06, 0x02,
-    0x02, 0x02, 0x06, 0x01, 0x03, 0x02, 0x02, 0x14, 0x14, 0x10, 0x10, 0x10, 0x10, 0x0C, 0x02, 0x02,
-    0x06, 0x05, 0x02, 0x01, 0x10, 0x01, 0x0C, 0x04, 0x14, 0x02, 0x01, 0x01, 0x0C, 0x0C, 0x01, 0x08,
-};
 
 void ActionTarget::Read(mpsStream* stream) {
     u8 kind;
@@ -312,6 +310,13 @@ void ActionTarget::Apply(CCreature* actor, s16 frame, const ActionParam* param) 
         break;
     case 0x3f:
         ApplyKind3F(this, actor, frame, param);
+        break;
+    case 0x0: // (nothing to apply)
+    case 0x2b:
+    case 0x2f:
+    case 0x35:
+    case 0x39:
+    case 0x3b:
         break;
     default: {
         char text[0x100];

@@ -3,7 +3,6 @@
 // route nodes' flags, and the nearest creature in the way of a point.
 // Placeholder names. The alone and server units also hold the
 // host's FindSpotNear and the places' names.
-// Every function is exact; the client's unit isn't linked yet: its .bss is 0x28 bytes short.
 #include "types.h"
 #ifdef MODULE_SERVER
 #include "server/unk_00BBC0.h"
@@ -479,8 +478,10 @@ extern "C" const char* sPlaceNames[0x148] = {
     "かり",
     "かり",
 };
-static char sPlaceName[0x2C];
+#endif
+static char sPlaceName[0x2C]; // PlaceName's (the client's copy has it too, without the function)
 
+#if defined(MODULE_ALONE) || defined(MODULE_SERVER)
 // The name of a place (-1: none).
 extern "C" const char* PlaceName(int id) {
     sPlaceName[0] = 0;
