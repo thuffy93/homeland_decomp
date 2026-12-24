@@ -835,7 +835,7 @@ ethif, ip4route, ndp, ppp and ppp_slhc_2 are Matching. The rule behind most of i
 - **Separate objects are not one struct.** ethif's queues, their message arrays and the interface are
   eight statics; `static` objects are laid out in declaration order, globals in order of use.
 - **An object defined in the file next door** that only matches when defined here means the two files
-  are one (dix.c and dix_2.c, now merged; ppp_api.c and ppp_api_2.c).
+  are one (dix.c and dix_2.c, ppp_api.c and ppp_api_2.c; both are merged now).
 - **`bne; b` over a block where ours gives `beq`** can be an inline with one return at its end whose
   result nobody uses: the arm that only sets the result is left empty (AT_NDP_NeighAdd).
 - **A minimum as one conditional expression** and an `s32` length parameter: AT_PPP_DlRecv.
