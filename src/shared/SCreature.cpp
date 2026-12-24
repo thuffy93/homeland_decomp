@@ -1395,6 +1395,9 @@ static inline void SendRank(u16 id, s8 rank, s16 hp, s16 power, s8 cause) {
 // (99.0%, registers only) but alone then lacks its copy (95.9%). mvit/homeland
 // matches alone with `first = (0, ResolveFirst(this))`, which is only a trick.
 // Dropping the `first` local helps server (98.1%) and hurts alone (96.3%).
+// Round 26, no gain in either module: iterators holding the first and current creature,
+// the count kept as an s8 or an int, `old` as an s8, the rank through an inline, a
+// const `first`, CountActiveChain called on `first`.
 void SCreature::SpreadRank(int cause) {
     SCreature* first = ResolveFirst(this);
     int last = CountActiveChain() - 1;

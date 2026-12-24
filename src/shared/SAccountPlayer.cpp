@@ -11,7 +11,9 @@
 //   server 99.38; it came from an identity-wrapper search, so it is not used.
 //   mvit/homeland matches alone with a comma, mine = (0, lookup), which is
 //   only a trick. Declaration order, a typed declaration of fn_8001983C and an
-//   int myKind do not help.
+//   int myKind do not help. Round 26, no gain: getters for the message's fields or
+//   mine's id, || guards, one check for a full bag, theirs without its local. myKind
+//   declared where it is set gives server 99.66 but alone 98.89.
 // - VAC: the original stores *reason before it tests the state (ours after
 //   the compare). A zero shared through a local (SSubPlayer's VAC), const
 //   getters and the optimizer pragmas do not help.

@@ -12,11 +12,13 @@
 // and the index is re-read for At's check while the count is kept, as in the
 // original. With an int member the two were merged, which the
 // opt_propagation/optimization_level pragmas used here before imitated.
-// Open: FaceTarget (97.7) is exact when SCreatureList::operator[] and
-// ListIter's operator* return a reference, but CanEscape then only stays exact
-// with its element read through an identity wrapper, so that is not used. V90 (server
+// Open: FaceTarget (97.7) is exact when SCreatureList::operator[] (SCreature.h)
+// returns a reference and ListIter's operator* still returns by value; CanEscape
+// then stays exact too (it drops only if operator* returns a reference). V90 (server
 // 99.97): id and team swap registers in the 0x1F4 message; passing
-// p->mTeam4C with no local makes server exact and alone 99.98.
+// p->mTeam4C with no local makes server exact and alone 99.98 (the team in r25, not
+// r22), and dropping, reordering or retyping SendPlayer's locals or the 0x1FD sender's
+// arguments does not move it.
 // To link (alone): .rodata has 90, 255 and 50 around the 36 after the last
 // functions' 14 and before the 15 (0x53D8C) that ours lacks (a stripped
 // function's); the vtables and type info come NearerSortObj's group first,
