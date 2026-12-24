@@ -2,6 +2,9 @@
 // (static), the input of text a reel at a time, its drawing, and the
 // quick-chat words. See include/game/main/KtieEditor.h. The editor object
 // lives in a 4-byte static slot (operator new). Placeholder names.
+// NONMATCHING: every function and byte matches. The unit can be flipped once
+// splits.txt starts its .rodata at 0x800E2888: the bit table before that belongs
+// to another unit (the code's .rodata base is lbl_800E2888).
 // MWCC merges a chain like
 // c == 0x8149 || c == 0x8148 into a range check when c is a u16 read
 // straight from memory; the original doesn't: its checks take a u32 and are
@@ -236,203 +239,11 @@ extern KColorWord lbl_804D7664;
 extern s16 lbl_804D7CDC;
 extern s16 lbl_804D7CE6;
 extern s32 lbl_804DA768;
-extern s32 lbl_800F7688;
-extern s32 gap_07_800F7691_data;
-extern s32 lbl_800F7694;
-extern s32 lbl_800F76A0;
-extern s32 gap_07_800F76AD_data;
-extern s32 lbl_800F76B0;
-extern s32 gap_07_800F76BB_data;
-extern s32 lbl_800F76BC;
-extern s32 gap_07_800F76C7_data;
-extern s32 lbl_800F76C8;
-extern s32 gap_07_800F76D4_data;
-extern s32 lbl_800F76DC;
-extern s32 lbl_800F76EC;
-extern s32 lbl_800F76F8;
-extern s32 lbl_800F7704;
-extern s32 gap_07_800F770F_data;
-extern s32 lbl_800F7714;
-extern s32 lbl_800F7720;
-extern s32 lbl_800F772C;
-extern s32 lbl_800F773C;
-extern s32 lbl_800F7748;
-extern s32 lbl_800F7758;
-extern s32 lbl_800F7768;
-extern s32 lbl_800F7774;
-extern s32 lbl_800F7780;
-extern s32 lbl_800F778C;
-extern s32 lbl_800F7798;
-extern s32 lbl_800F77A4;
-extern s32 lbl_800F77B4;
-extern s32 lbl_800F77C0;
-extern s32 lbl_800F77CC;
-extern s32 lbl_800F77D8;
-extern s32 lbl_800F77E4;
-extern s32 lbl_800F77F0;
-extern s32 lbl_800F77FC;
-extern s32 lbl_800F780C;
-extern s32 lbl_800F7818;
-extern s32 lbl_800F7828;
-extern s32 lbl_800F7834;
-extern s32 lbl_800F7840;
-extern s32 lbl_800F7850;
-extern s32 lbl_800F785C;
-extern s32 lbl_800F7868;
-extern s32 lbl_800F7874;
-extern s32 gap_07_800F787B_data;
-extern s32 lbl_800F7880;
-extern s32 lbl_800F788C;
-extern s32 gap_07_800F7892_data;
-extern s32 lbl_800F7898;
-extern s32 lbl_800F78A4;
-extern s32 lbl_800F78B4;
-extern s32 lbl_800F78C0;
-extern s32 lbl_800F78CC;
-extern s32 lbl_800F78D8;
-extern s32 lbl_800F78E4;
-extern s32 lbl_800F78F0;
-extern s32 lbl_800F7900;
-extern s32 lbl_800F7910;
-extern s32 lbl_800F791C;
-extern s32 lbl_800F7928;
-extern s32 lbl_800F7934;
-extern s32 lbl_800F7940;
-extern s32 lbl_800F794C;
-extern s32 lbl_800F7958;
-extern s32 lbl_800F7964;
-extern s32 lbl_800F7974;
-extern s32 lbl_800F7980;
-extern s32 lbl_800F798C;
-extern s32 lbl_800F7998;
-extern s32 lbl_800F79A4;
-extern s32 lbl_800F79B0;
-extern s32 lbl_800F79BC;
-extern s32 lbl_800F79C8;
-extern s32 lbl_800F79D4;
-extern s32 lbl_800F79E0;
-extern s32 lbl_800F79F0;
-extern s32 lbl_800F79FC;
-extern s32 lbl_800F7A08;
-extern s32 lbl_800F7A14;
-extern s32 lbl_800F7A24;
-extern s32 lbl_800F7A30;
-extern s32 lbl_800F7A3C;
-extern s32 lbl_800F7A48;
-extern s32 lbl_800F7A54;
-extern s32 lbl_800F7A60;
-extern s32 lbl_800F7A6C;
-extern s32 lbl_800F7A78;
-extern s32 lbl_800F7A84;
-extern s32 lbl_800F7A90;
-extern s32 lbl_800F7A9C;
-extern s32 lbl_800F7AA8;
-extern s32 lbl_800F7AB4;
-extern s32 lbl_800F7AC0;
-extern s32 lbl_800F7AD0;
-extern s32 lbl_800F7ADC;
-extern s32 lbl_800F7AEC;
-extern s32 lbl_800F7AF8;
-extern s32 lbl_800F7B04;
-extern s32 lbl_800F7B10;
-extern s32 lbl_800F7B1C;
-extern s32 lbl_800F7B28;
-extern s32 lbl_800F7B34;
-extern s32 lbl_800F7B44;
-extern s32 gap_07_800F7B4A_data;
-extern s32 lbl_800F7B50;
-extern s32 lbl_800F7B5C;
-extern s32 lbl_800F7B68;
-extern s32 lbl_800F7B78;
-extern s32 lbl_800F7B84;
-extern s32 lbl_800F7B90;
-extern s32 lbl_800F7B9C;
-extern s32 lbl_800F7BA8;
-extern s32 lbl_800F7BB4;
-extern s32 lbl_800F7BC0;
-extern s32 lbl_800F7BD4;
-extern s32 lbl_800F7BE0;
-extern s32 lbl_800F7BEC;
-extern s32 lbl_800F7BF8;
-extern s32 lbl_800F7C04;
-extern s32 lbl_800F7C10;
-extern s32 lbl_800F7C20;
-extern s32 gap_07_800F7C28_data;
-extern s32 lbl_800F7C2C;
-extern s32 lbl_800F7C3C;
-extern s32 lbl_800F7C48;
-extern s32 lbl_800F7C60;
-extern s32 lbl_800F7C6C;
-extern s32 lbl_800F7C78;
-extern s32 lbl_800F7C84;
-extern s32 lbl_800F7C90;
-extern s32 lbl_800F7C9C;
-extern s32 lbl_800F7CAC;
-extern s32 lbl_800F7CBC;
-extern s32 lbl_800F7CC8;
-extern s32 lbl_800F7CD4;
-extern s32 lbl_800F7CE4;
-extern s32 lbl_800F7CF0;
-extern s32 lbl_800F7D04;
-extern s32 lbl_800F7D10;
-extern s32 lbl_800F7D1C;
-extern s32 lbl_800F7D28;
-extern s32 lbl_800F7D34;
-extern s32 lbl_800F7D40;
-extern s32 lbl_800F7D4C;
-extern s32 lbl_800F7D58;
-extern s32 lbl_800F7D64;
-extern s32 lbl_800F7D70;
-extern s32 lbl_800F7D7C;
-extern s32 lbl_800F7D8C;
-extern u16* lbl_800F7D98[0xAF];
-extern u16 lbl_800F8054[0x158];
-extern s16 lbl_800F8310[6];
-extern s32 lbl_800F831C;
-extern s32 gap_07_800F8327_data;
 extern KVt __vt__10KtieEditor;
 extern s32 lbl_80304B40;
 extern u16 lbl_80304D50[0x2710];
 extern u16 lbl_80309B70[300];
 extern u8 lbl_80309DC8[0x208];
-extern s32 lbl_804D5788;
-extern s32 lbl_804D5790;
-extern s32 lbl_804D5798;
-extern s32 gap_09_804D579B_sdata;
-extern s32 lbl_804D57A0;
-extern s32 lbl_804D57A8;
-extern s32 gap_09_804D57AE_sdata;
-extern s32 lbl_804D57B0;
-extern s32 lbl_804D57B8;
-extern s32 lbl_804D57C0;
-extern s32 lbl_804D57C8;
-extern s32 lbl_804D57D0;
-extern s32 lbl_804D57D8;
-extern s32 lbl_804D57E0;
-extern s32 gap_09_804D57E6_sdata;
-extern s32 lbl_804D57E8;
-extern s32 lbl_804D57F0;
-extern s32 lbl_804D57F8;
-extern s32 lbl_804D5800;
-extern s32 lbl_804D5808;
-extern s32 lbl_804D5810;
-extern s32 lbl_804D5818;
-extern s32 lbl_804D5820;
-extern s32 lbl_804D5828;
-extern s32 lbl_804D5830;
-extern s32 lbl_804D5838;
-extern s32 lbl_804D5840;
-extern s32 lbl_804D5848;
-extern s32 lbl_804D5850;
-extern s32 lbl_804D5858;
-extern s32 lbl_804D5860;
-extern s32 lbl_804D5868;
-extern s32 lbl_804D5870;
-extern s32 lbl_804D5878;
-extern s32 lbl_804D5880;
-extern s32 lbl_804D5888;
-extern s32 lbl_804D5890;
-extern s32 lbl_804D5898;
 extern s32 lbl_804D58A0;
 extern s16 lbl_804D58A8;
 extern s16 lbl_804D58AA;
@@ -444,22 +255,12 @@ extern s8 lbl_804D58B2;
 extern s8 lbl_804D58B3;
 extern u8 lbl_804D58B4[8];
 extern s32 lbl_804D58BC;
-extern s32 lbl_800E2808;
-extern KHira lbl_800E2888;
 struct KUV {
     f32 u, v;
 };
 struct KUVTable {
     KUV e[4];
 };
-extern const KUVTable lbl_800E2898; // the mode panel's texture origins
-extern const KTexRect lbl_800E28D8;
-extern const KTexRect lbl_800E2948;
-extern s32 lbl_800E2958;
-extern u16 *lbl_804D9458;
-extern u8 lbl_804D945C;
-extern u8 lbl_804D945D;
-extern s32 lbl_804D94A0;
 struct KGXColor {
     u8 r, g, b, a;
 };
@@ -474,6 +275,77 @@ u32 strlen(u8 *);
 
 
 
+// The words the text prediction starts out with. The US version's are longer
+// than their text (they replaced Japanese ones).
+const char* lbl_800F7D98[0xAF] = {
+    "Give up?", "あげて", "あげよう", "Is it right?", "あはは", "Thank you.", "No\0\0",
+    "All right.", "Is it okay?\0\0\0\0\0", "いきかえらせて", "いきたい", "いきてる",
+    "Revive me!\0\0", "いきます", "いこう", "いってくる", "いませんか？", "うってくる", "うんがわるい", "Money",
+    "おつかれさまで", "おなじく", "おねがい", "おもいます", "おもしろい", "おわった", "おわりました", "かいふく", "かいもの",
+    "かしこさ", "かせいだ", "かせぐ", "かってくる", "かなしばり", "かみさまパウ", "かみわざ", "がほしいです", "がんばって",
+    "がんばれ～", "きめましょう", "ください", "くちふうじ", "けいけんち", "Attack\0\0", "ここで", "こっちには",
+    "こもの", "Hello\0\0\0", "こんらん", "ごめんなさい", "さいかい", "さいだん", "さげて", "さんせい", "しにそう",
+    "しました", "しゅうりょう", "しんだ", "じっとしてて", "じゅもん", "じゅんばん", "じょうたい", "じょうほう", "すいません",
+    "すばやさ", "すばらしい", "せかい", "せきあけます", "せんとう", "Equip", "そっちは", "たいじょう", "たおします",
+    "たからばこ", "たすけて～", "たすけます", "たりない", "だれか", "だれも", "ちから", "ちゅうだん", "ちょっとだけ",
+    "ってなに？", "つきました", "てきます", "てつなぎちょう", "てぶれ", "てました", "できる？", "でした", "でしょう",
+    "ですか？", "ではでは", "とうめい", "どうする？", "どこいく？", "どこでも", "どこに", "どんそく", "なげます", "なぜ？",
+    "なにが？", "なにを？", "にゅうじょう", "はなれて", "はやくはやく", "はんしゃ", "はんたい", "ばいかけや", "ばっちり",
+    "ひだりうえ", "ひだりした", "ひどい", "トイレ", "びっくりした", "Block\0\0\0", "ましょう", "ませんか？",
+    "またこんどね", "まちがえた", "まってます", "まもの", "みぎうえ", "みぎした", "みんな", "むずかしい", "もういちど",
+    "もうだいじょうぶ", "もうどく", "もってない", "もってます", "もどる", "やったー", "やばいかも", "やめてください",
+    "Respawn\0", "やりますか？", "ゆっくり", "よろしくおねがいします", "らくしょう", "りょうかい", "History",
+    "わーい", "りません", "りました", "わかり", "わすれてた", "アクセサリー", "アプリカント", "イベント", "イルミナ", "ウル",
+    "エルドローラ", "オーケー", "カネル", "キロ", "クエスターパーク", "クリアー", "クローツ", "トビット", "ナイス",
+    "バイバイ", "バッヂ", "バルク", "パーク", "パウぎれ", "パルマーラ", "ペンダント", "マスコット", "かみさまパウ",
+    "モンスター", "ラッキー", "レベルアップ", "ワッチ", "ワハハハハ",
+};
+// Each kana key's characters in turn: 0xFFFF, then the cycle.
+u16 lbl_800F8054[0x158] = {
+    0xFFFF, 0x82A0, 0x829F, 0x82A0, 0xFFFF, 0x82A2, 0x82A1, 0x82A2, 0xFFFF, 0x82A4, 0x82A3, 0x82A4,
+    0xFFFF, 0x82A6, 0x82A5, 0x82A6, 0xFFFF, 0x82A8, 0x82A7, 0x82A8, 0xFFFF, 0x82A9, 0x82AA, 0x82A9,
+    0xFFFF, 0x82AB, 0x82AC, 0x82AB, 0xFFFF, 0x82AD, 0x82AE, 0x82AD, 0xFFFF, 0x82AF, 0x82B0, 0x82AF,
+    0xFFFF, 0x82B1, 0x82B2, 0x82B1, 0xFFFF, 0x82B3, 0x82B4, 0x82B3, 0xFFFF, 0x82B5, 0x82B6, 0x82B5,
+    0xFFFF, 0x82B7, 0x82B8, 0x82B7, 0xFFFF, 0x82B9, 0x82BA, 0x82B9, 0xFFFF, 0x82BB, 0x82BC, 0x82BB,
+    0xFFFF, 0x82BD, 0x82BE, 0x82BD, 0xFFFF, 0x82BF, 0x82C0, 0x82BF, 0xFFFF, 0x82C2, 0x82C3, 0x82C1,
+    0x82C2, 0xFFFF, 0x82C4, 0x82C5, 0x82C4, 0xFFFF, 0x82C6, 0x82C7, 0x82C6, 0xFFFF, 0x82CD, 0x82CE,
+    0x82CF, 0x82CD, 0xFFFF, 0x82D0, 0x82D1, 0x82D2, 0x82D0, 0xFFFF, 0x82D3, 0x82D4, 0x82D5, 0x82D3,
+    0xFFFF, 0x82D6, 0x82D7, 0x82D8, 0x82D6, 0xFFFF, 0x82D9, 0x82DA, 0x82DB, 0x82D9, 0xFFFF, 0x82E2,
+    0x82E1, 0x82E2, 0xFFFF, 0x82E4, 0x82E3, 0x82E4, 0xFFFF, 0x82E6, 0x82E5, 0x82E6, 0xFFFF, 0x8341,
+    0x8340, 0x8341, 0xFFFF, 0x8343, 0x8342, 0x8343, 0xFFFF, 0x8345, 0x8394, 0x8344, 0x8345, 0xFFFF,
+    0x8347, 0x8346, 0x8347, 0xFFFF, 0x8349, 0x8348, 0x8349, 0xFFFF, 0x834A, 0x834B, 0x834A, 0xFFFF,
+    0x834C, 0x834D, 0x834C, 0xFFFF, 0x834E, 0x834F, 0x834E, 0xFFFF, 0x8350, 0x8351, 0x8350, 0xFFFF,
+    0x8352, 0x8353, 0x8352, 0xFFFF, 0x8354, 0x8355, 0x8354, 0xFFFF, 0x8356, 0x8357, 0x8356, 0xFFFF,
+    0x8358, 0x8359, 0x8358, 0xFFFF, 0x835A, 0x835B, 0x835A, 0xFFFF, 0x835C, 0x835D, 0x835C, 0xFFFF,
+    0x835E, 0x835F, 0x835E, 0xFFFF, 0x8360, 0x8361, 0x8360, 0xFFFF, 0x8363, 0x8364, 0x8362, 0x8363,
+    0xFFFF, 0x8365, 0x8366, 0x8365, 0xFFFF, 0x8367, 0x8368, 0x8367, 0xFFFF, 0x836E, 0x836F, 0x8370,
+    0x836E, 0xFFFF, 0x8371, 0x8372, 0x8373, 0x8371, 0xFFFF, 0x8374, 0x8375, 0x8376, 0x8374, 0xFFFF,
+    0x8377, 0x8378, 0x8379, 0x8377, 0xFFFF, 0x837A, 0x837B, 0x837C, 0x837A, 0xFFFF, 0x8384, 0x8383,
+    0x8384, 0xFFFF, 0x8386, 0x8385, 0x8386, 0xFFFF, 0x8388, 0x8387, 0x8388, 0xFFFF, 0x8260, 0x8281,
+    0x8260, 0xFFFF, 0x8261, 0x8282, 0x8261, 0xFFFF, 0x8262, 0x8283, 0x8262, 0xFFFF, 0x8263, 0x8284,
+    0x8263, 0xFFFF, 0x8264, 0x8285, 0x8264, 0xFFFF, 0x8265, 0x8286, 0x8265, 0xFFFF, 0x8266, 0x8287,
+    0x8266, 0xFFFF, 0x8267, 0x8288, 0x8267, 0xFFFF, 0x8268, 0x8289, 0x8268, 0xFFFF, 0x8269, 0x828A,
+    0x8269, 0xFFFF, 0x826A, 0x828B, 0x826A, 0xFFFF, 0x826B, 0x828C, 0x826B, 0xFFFF, 0x826C, 0x828D,
+    0x826C, 0xFFFF, 0x826D, 0x828E, 0x826D, 0xFFFF, 0x826E, 0x828F, 0x826E, 0xFFFF, 0x826F, 0x8290,
+    0x826F, 0xFFFF, 0x8270, 0x8291, 0x8270, 0xFFFF, 0x8271, 0x8292, 0x8271, 0xFFFF, 0x8272, 0x8293,
+    0x8272, 0xFFFF, 0x8273, 0x8294, 0x8273, 0xFFFF, 0x8274, 0x8295, 0x8274, 0xFFFF, 0x8275, 0x8296,
+    0x8275, 0xFFFF, 0x8276, 0x8297, 0x8276, 0xFFFF, 0x8277, 0x8298, 0x8277, 0xFFFF, 0x8278, 0x8299,
+    0x8278, 0xFFFF, 0x8279, 0x829A, 0x8279, 0x8140, 0x0000, 0x0000
+};
+extern u16* const lbl_804D9458 = lbl_800F8054;
+// The key the cursor starts on.
+extern const s8 lbl_804D945C = 2;
+extern const s8 lbl_804D945D = 1;
+// Takes references: the original loads the two constants instead of folding them.
+static inline void SetCursor(const s8& col, const s8& row) {
+    gKtieCol = col;
+    gKtieRow = row;
+}
+}
+int gKtieModeConfig[3] = {-1, -1, -1};
+extern "C" {
+// The scores by number of characters matched.
+s16 lbl_800F8310[6] = {0, 1, 5, 15, 45, 100};
 }
 
 #define sStorage lbl_804D7610
@@ -1023,7 +895,7 @@ void AddKtieCharScore(u16 c, u16 n) {
 }
 void fn_8001CAD8(void) {
     for (int i = 0; i < 0xAF; i++) {
-        fn_8001C8E0(lbl_800F7D98[i]);
+        fn_8001C8E0((u16*)lbl_800F7D98[i]);
     }
 }
 // Whether a screen layer type is in 4..5 (and so on: each level adds one
@@ -1148,8 +1020,7 @@ void fn_8001CCF4(void* ctx) {
                 if (lbl_804D7636 < lbl_804D7630) {
                     if (lbl_804D7661 == 0) {
                         fn_8001DB24(ctx, lbl_804D7650[gKtieRow], 1);
-                        gKtieCol = lbl_804D945C;
-                        gKtieRow = lbl_804D945D;
+                        SetCursor(lbl_804D945C, lbl_804D945D);
                         fn_8001FF90(ctx);
                     } else {
                         fn_8001DB24(ctx, lbl_804D7650[gKtieRow], 1);
@@ -1387,8 +1258,7 @@ void fn_8001D998(void* ctx) {
         fn_8001DBC8(ctx, (u8*)ed->GetString(gKtieCol, gKtieRow, lbl_804D7634), 1);
     }
     fn_8001E628(ctx);
-    gKtieCol = lbl_804D945C;
-    gKtieRow = lbl_804D945D;
+    SetCursor(lbl_804D945C, lbl_804D945D);
     fn_8001FF90(ctx);
 }
 const char* KtieEditor::GetString(s8 col, s8 row, s8 index) {
@@ -1491,8 +1361,7 @@ void fn_8001DD4C(void* ctx) {
 void fn_8001DE04(void* ctx) {
     if (gKtieCol == 4) {
         if (lbl_804D7660 == 0) {
-            gKtieCol = lbl_804D945C;
-            gKtieRow = lbl_804D945D;
+            SetCursor(lbl_804D945C, lbl_804D945D);
             fn_8001FF90(ctx);
         } else {
             gKtieRow = 0;
@@ -1827,7 +1696,7 @@ void DrawKtieFrame(void* ctx) {
     Setup2DTexturedTinted();
     fn_8002FBA4(4, sTextColor);
     BeginQuads2D(2);
-    KTexRect uv = *(const KTexRect*)&lbl_800E2888;
+    KTexRect uv = {0.0f, 0.0f, 0.46875f, 0.25f};
     EmitTexQuadS16(&uv, lbl_804D58A8, lbl_804D58AA, lbl_804D58A8 + 0x78, lbl_804D58AA + 0x40, 0);
     uv.u0 = 0.46875f;
     uv.u1 = 0.9375f;
@@ -1839,7 +1708,7 @@ void DrawKtieFrame(void* ctx) {
 // Draws the mode panel: its face for the current layout, the lower right
 // part, and the marks of the two configured modes.
 void fn_8001EB9C(void* ctx) {
-    KUVTable t = lbl_800E2898;
+    KUVTable t = {{{0.0f, 0.25f}, {0.375f, 0.25f}, {0.0f, 0.625f}, {0.375f, 0.625f}}}; // the texture origins
     KTexRect face;
     KTexRect lower;
     f32* tv; // the table's v column: the original keeps &t.e[0].v in r31
@@ -1957,7 +1826,7 @@ void DrawKtieReelCells(void* ctx) {
     int n = fn_8001E634((KtieEditor*)ctx);
     Setup2DTexturedTinted();
     fn_8002FBA4(4, sTextColor);
-    KTexRect uv = lbl_800E28D8;
+    KTexRect uv = {0.875f, 0.25f, 1.0f, 0.375f};
     s16 x;
     s16 y;
     fn_8001FC88(ctx, &x, &y);
@@ -1991,12 +1860,11 @@ void DrawKtieReelCells(void* ctx) {
 // Draws the word list's rows: each a left cap, a middle stretched to the
 // reel width and a right cap (the first row highlighted), then the words.
 void DrawKtieWordRows(void* ctx) {
-    const KTexRect* rects = (const KTexRect*)((u8*)&lbl_800E2888 + 0x60);
     int n = fn_8001E634((KtieEditor*)ctx);
     int width = FullWidthCharsWidth(((KtieEditor*)ctx)->GetReelWidth());
-    KTexRect left = rects[0];
-    KTexRect mid = rects[1];
-    KTexRect right = rects[2];
+    KTexRect left = {0.875f, 0.25f, 0.93359375f, 0.375f};
+    KTexRect mid = {0.93359375f, 0.25f, 0.94140625f, 0.375f};
+    KTexRect right = {0.94140625f, 0.25f, 1.0f, 0.375f};
     Setup2DTexturedTinted();
     fn_8002FBA4(4, sTextColor);
     BeginQuads2D(n * 3);
@@ -2018,10 +1886,9 @@ void DrawKtieWordRows(void* ctx) {
 }
 // Draws the frame over the selected word (left cap, middle, right cap).
 void DrawKtieWordCursor(void* ctx) {
-    const KTexRect* rects = (const KTexRect*)((u8*)&lbl_800E2888 + 0x90);
-    KTexRect left = rects[0];
-    KTexRect mid = rects[1];
-    KTexRect right = rects[2];
+    KTexRect left = {0.75f, 0.8125f, 0.80859375f, 0.9375f};
+    KTexRect mid = {0.80859375f, 0.8125f, 0.81640625f, 0.9375f};
+    KTexRect right = {0.81640625f, 0.8125f, 0.875f, 0.9375f};
     int width = FullWidthCharsWidth(((KtieEditor*)ctx)->GetReelWidth());
     s16 x;
     s16 y;
@@ -2050,7 +1917,7 @@ void DrawKtieColumnBacks(void* ctx) {
     }
     int i = 0;
     int k = 0;
-    KTexRect uv = lbl_800E2948;
+    KTexRect uv = {0.75f, 0.53125f, 0.90625f, 0.6875f};
     do {
         if (lbl_804D7658[k] == 0) {
             break;
@@ -2338,15 +2205,15 @@ int fn_800201F8(u16 c) {
 void fn_800202E0(void) {
     fn_80029D18(0x12);
 }
-KColorWord lbl_804D7664 = Color(0xFF, 0xC3, 0xAF, 0xFF);
 }
 
-// ---- The unit's data (defined here so the full-source build links: see
-// docs/full_source_build.md). Types follow the declarations above; initial
-// values are the original's. The matching build still uses the asm's data.
+// ---- The rest of the unit's data; the names are placeholders.
 extern "C" {
 // .sdata
 s32 lbl_804D58A0 = -1;
+}
+int gKtieDefaultMode = 1;
+extern "C" {
 s16 lbl_804D58A8 = 0x44;
 s16 lbl_804D58AA = 0xA4;
 s16 lbl_804D58AC = 0x44;
@@ -2362,8 +2229,18 @@ KHira* lbl_804D7614;
 s32 (*lbl_804D7618)(u16*);
 s32 (*lbl_804D761C)(s32);
 int lbl_804D7620;
+}
+int gKtieKana;
+extern "C" {
 s32 lbl_804D7628;
+}
+s8 gKtieOptions[4];
+extern "C" {
 s16 lbl_804D7630;
+}
+s8 gKtieCol;
+s8 gKtieRow;
+extern "C" {
 s8 lbl_804D7634;
 s8 lbl_804D7635;
 s16 lbl_804D7636;
@@ -2383,48 +2260,10 @@ u16 lbl_804D7650[4];
 u16 lbl_804D7658[4];
 s8 lbl_804D7660;
 s8 lbl_804D7661;
+KColorWord lbl_804D7664 = Color(0xFF, 0xC3, 0xAF, 0xFF);
 // .bss
 u16 lbl_80304B4C[0x102];
 u16 lbl_80304D50[0x2710];
 u16 lbl_80309B70[300];
-// .data: the kana table lbl_804D9458 points at
-u16 lbl_800F8054[0x158] = {
-    0xFFFF, 0x82A0, 0x829F, 0x82A0, 0xFFFF, 0x82A2, 0x82A1, 0x82A2, 0xFFFF, 0x82A4, 0x82A3, 0x82A4,
-    0xFFFF, 0x82A6, 0x82A5, 0x82A6, 0xFFFF, 0x82A8, 0x82A7, 0x82A8, 0xFFFF, 0x82A9, 0x82AA, 0x82A9,
-    0xFFFF, 0x82AB, 0x82AC, 0x82AB, 0xFFFF, 0x82AD, 0x82AE, 0x82AD, 0xFFFF, 0x82AF, 0x82B0, 0x82AF,
-    0xFFFF, 0x82B1, 0x82B2, 0x82B1, 0xFFFF, 0x82B3, 0x82B4, 0x82B3, 0xFFFF, 0x82B5, 0x82B6, 0x82B5,
-    0xFFFF, 0x82B7, 0x82B8, 0x82B7, 0xFFFF, 0x82B9, 0x82BA, 0x82B9, 0xFFFF, 0x82BB, 0x82BC, 0x82BB,
-    0xFFFF, 0x82BD, 0x82BE, 0x82BD, 0xFFFF, 0x82BF, 0x82C0, 0x82BF, 0xFFFF, 0x82C2, 0x82C3, 0x82C1,
-    0x82C2, 0xFFFF, 0x82C4, 0x82C5, 0x82C4, 0xFFFF, 0x82C6, 0x82C7, 0x82C6, 0xFFFF, 0x82CD, 0x82CE,
-    0x82CF, 0x82CD, 0xFFFF, 0x82D0, 0x82D1, 0x82D2, 0x82D0, 0xFFFF, 0x82D3, 0x82D4, 0x82D5, 0x82D3,
-    0xFFFF, 0x82D6, 0x82D7, 0x82D8, 0x82D6, 0xFFFF, 0x82D9, 0x82DA, 0x82DB, 0x82D9, 0xFFFF, 0x82E2,
-    0x82E1, 0x82E2, 0xFFFF, 0x82E4, 0x82E3, 0x82E4, 0xFFFF, 0x82E6, 0x82E5, 0x82E6, 0xFFFF, 0x8341,
-    0x8340, 0x8341, 0xFFFF, 0x8343, 0x8342, 0x8343, 0xFFFF, 0x8345, 0x8394, 0x8344, 0x8345, 0xFFFF,
-    0x8347, 0x8346, 0x8347, 0xFFFF, 0x8349, 0x8348, 0x8349, 0xFFFF, 0x834A, 0x834B, 0x834A, 0xFFFF,
-    0x834C, 0x834D, 0x834C, 0xFFFF, 0x834E, 0x834F, 0x834E, 0xFFFF, 0x8350, 0x8351, 0x8350, 0xFFFF,
-    0x8352, 0x8353, 0x8352, 0xFFFF, 0x8354, 0x8355, 0x8354, 0xFFFF, 0x8356, 0x8357, 0x8356, 0xFFFF,
-    0x8358, 0x8359, 0x8358, 0xFFFF, 0x835A, 0x835B, 0x835A, 0xFFFF, 0x835C, 0x835D, 0x835C, 0xFFFF,
-    0x835E, 0x835F, 0x835E, 0xFFFF, 0x8360, 0x8361, 0x8360, 0xFFFF, 0x8363, 0x8364, 0x8362, 0x8363,
-    0xFFFF, 0x8365, 0x8366, 0x8365, 0xFFFF, 0x8367, 0x8368, 0x8367, 0xFFFF, 0x836E, 0x836F, 0x8370,
-    0x836E, 0xFFFF, 0x8371, 0x8372, 0x8373, 0x8371, 0xFFFF, 0x8374, 0x8375, 0x8376, 0x8374, 0xFFFF,
-    0x8377, 0x8378, 0x8379, 0x8377, 0xFFFF, 0x837A, 0x837B, 0x837C, 0x837A, 0xFFFF, 0x8384, 0x8383,
-    0x8384, 0xFFFF, 0x8386, 0x8385, 0x8386, 0xFFFF, 0x8388, 0x8387, 0x8388, 0xFFFF, 0x8260, 0x8281,
-    0x8260, 0xFFFF, 0x8261, 0x8282, 0x8261, 0xFFFF, 0x8262, 0x8283, 0x8262, 0xFFFF, 0x8263, 0x8284,
-    0x8263, 0xFFFF, 0x8264, 0x8285, 0x8264, 0xFFFF, 0x8265, 0x8286, 0x8265, 0xFFFF, 0x8266, 0x8287,
-    0x8266, 0xFFFF, 0x8267, 0x8288, 0x8267, 0xFFFF, 0x8268, 0x8289, 0x8268, 0xFFFF, 0x8269, 0x828A,
-    0x8269, 0xFFFF, 0x826A, 0x828B, 0x826A, 0xFFFF, 0x826B, 0x828C, 0x826B, 0xFFFF, 0x826C, 0x828D,
-    0x826C, 0xFFFF, 0x826D, 0x828E, 0x826D, 0xFFFF, 0x826E, 0x828F, 0x826E, 0xFFFF, 0x826F, 0x8290,
-    0x826F, 0xFFFF, 0x8270, 0x8291, 0x8270, 0xFFFF, 0x8271, 0x8292, 0x8271, 0xFFFF, 0x8272, 0x8293,
-    0x8272, 0xFFFF, 0x8273, 0x8294, 0x8273, 0xFFFF, 0x8274, 0x8295, 0x8274, 0xFFFF, 0x8275, 0x8296,
-    0x8275, 0xFFFF, 0x8276, 0x8297, 0x8276, 0xFFFF, 0x8277, 0x8298, 0x8277, 0xFFFF, 0x8278, 0x8299,
-    0x8278, 0xFFFF, 0x8279, 0x829A, 0x8279, 0x8140, 0x0000, 0x0000
-};
-// (.sdata2 in the original)
-u16* lbl_804D9458 = lbl_800F8054;
+u8 lbl_80309DC8[0x208];
 }
-// The editor's globals (KtieEditor.h)
-s8 gKtieCol;
-s8 gKtieRow;
-int gKtieKana;
-s8 gKtieOptions[4];
-int gKtieModeConfig[3] = {-1, -1, -1};
