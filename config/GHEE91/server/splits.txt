@@ -3051,10 +3051,27 @@ server/mpsPlayerServerSystem.cpp:
 	.data       start:0x00019A78 end:0x00019C38
 	.bss        start:0x000BD788 end:0x000BD7F8
 
-server/mpsPlayerServerSystem_2.cpp:
-	.text       start:0x000EAB98 end:0x000ED758
-	.rodata     start:0x0003CF10 end:0x0003CF48
-	.data       start:0x00019C38 end:0x00019DA8
+server/mpsPSClients.cpp:
+	.text       start:0x000EAB98 end:0x000EB390
+	.data       start:0x00019C38 end:0x00019C68
+
+server/mpsPSLink.cpp:
+	.text       start:0x000EB390 end:0x000EBF78
+	.rodata     start:0x0003CF10 end:0x0003CF18
+	.data       start:0x00019C68 end:0x00019C80
+
+server/mpsPSClientStates.cpp:
+	.text       start:0x000EBF78 end:0x000ECD4C
+	.data       start:0x00019C80 end:0x00019CF0
+
+server/mpsPSLinkStates.cpp:
+	.text       start:0x000ECD4C end:0x000ED624
+	.data       start:0x00019CF0 end:0x00019D50
+
+server/mpsGameMessage.cpp:
+	.text       start:0x000ED624 end:0x000ED758
+	.rodata     start:0x0003CF18 end:0x0003CF48
+	.data       start:0x00019D50 end:0x00019DA8
 
 server/mpsGameObject.cpp:
 	.text       start:0x000ED758 end:0x000ED7D8

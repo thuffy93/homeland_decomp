@@ -532,8 +532,8 @@ public:
     void NetStop();
     void NetStop2();
     int NetPoll();
-    int NetStart(const mpsNetStartParams* p);
-    int NetStartBlocking(const mpsNetStartParams* p);
+    int NetStart(mpsNetStartParams* p);
+    int NetStartBlocking(mpsNetStartParams* p);
     void StateClientRun(u16 id);
     void StateClientPlain(u16 id);
     void StateClientEcho(u16 id);

@@ -155,8 +155,8 @@ void NetStop__21mpsPlayerServerSystemFv(mpsPlayerServerSystem* sys);
 int NetStop2__21mpsPlayerServerSystemFv(mpsPlayerServerSystem* sys);
 int NetPoll__21mpsPlayerServerSystemFv(mpsPlayerServerSystem* sys);
 int IsLinkUp__21mpsPlayerServerSystemFv(mpsPlayerServerSystem* sys);
-int NetStart__21mpsPlayerServerSystemFPC17mpsNetStartParams(mpsPlayerServerSystem* sys, const NetConfig* p);
-int NetStartBlocking__21mpsPlayerServerSystemFPC17mpsNetStartParams(mpsPlayerServerSystem* sys, const NetConfig* p);
+int NetStart__21mpsPlayerServerSystemFP17mpsNetStartParams(mpsPlayerServerSystem* sys, const NetConfig* p);
+int NetStartBlocking__21mpsPlayerServerSystemFP17mpsNetStartParams(mpsPlayerServerSystem* sys, const NetConfig* p);
 u8 Listen__21mpsPlayerServerSystemFUsUcUc(mpsPlayerServerSystem* sys, u16 port, u8 a, u8 b);
 
 // The link-up helper (NetLinkTask; by address name).
@@ -389,11 +389,11 @@ static void OnLinkDone(void* ctx, bool ok) {
 }
 
 int SNetStartupTask::Unk08() {
-    return NetStart__21mpsPlayerServerSystemFPC17mpsNetStartParams(gClientsActive, &sNetConfig);
+    return NetStart__21mpsPlayerServerSystemFP17mpsNetStartParams(gClientsActive, &sNetConfig);
 }
 
 void SNetStartupTask::Unk0C() {
-    NetStartBlocking__21mpsPlayerServerSystemFPC17mpsNetStartParams(gClientsActive, &sNetConfig);
+    NetStartBlocking__21mpsPlayerServerSystemFP17mpsNetStartParams(gClientsActive, &sNetConfig);
 }
 
 void SNetStartupTask::Unk10() {

@@ -5,7 +5,7 @@
 
 // A network message: a byte buffer with a read/write cursor. Values are stored
 // in native (big-endian) order. In client it is implemented in
-// mpsClientCipherManager.cpp; in alone the same calls forward to main.dol's
+// NetMessage.cpp; in alone the same calls forward to main.dol's
 // mpsStream on local loopback queues (unk_01A960.cpp). Placeholder name.
 class NetMessage {
 public:

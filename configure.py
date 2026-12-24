@@ -264,8 +264,8 @@ _game_overrides = {
 _cflags_game_nopch = [_game_overrides.get(flag, flag) for flag in cflags_base]
 _cflags_game_nopch.append("-i src")  # for shared module sources (src/shared/*.inc)
 _cflags_rel_nopch = [*_cflags_game_nopch, "-sdata 0", "-sdata2 0"]
-# The network library (mps*/mt*): no game prefix, optimized for speed, and
-# an older compiler (GC/1.3 alone matches its scheduling).
+# The network library (mps*/mt*): no game prefix, optimized for speed.
+# (GC/1.3 is only left on files that match under GC/1.3.2 as well.)
 NETLIB_MW_VERSION = "GC/1.3"
 cflags_netlib = [*[x for x in _cflags_rel_nopch if x != "-O4,s"], "-O4,p", "-use_lmw_stmw on"]
 # The library's own TUs (the old mtStreamOutputBuffer unit) also defer inlining:
@@ -2323,7 +2323,11 @@ config.libs += [
             Object(Matching, "client/unk_09D98C.cpp"),
             Object(Matching, "client/unk_09E530.cpp"),
             Object(Matching, "client/unk_09ECDC.cpp", source="shared/unk_09ECDC.cpp"),
-            Object(NonMatching, "client/mpsClientCipherManager.cpp", cflags=[*cflags_netlib, "-DMODULE_CLIENT"], mw_version=NETLIB_MW_VERSION),
+            Object(NonMatching, "client/NetMessage.cpp", cflags=[*cflags_netlib_deferred, "-DMODULE_CLIENT"], mw_version=NETLIB_TU_MW_VERSION),
+            Object(NonMatching, "client/mpsSession.cpp", cflags=[*cflags_netlib_deferred, "-DMODULE_CLIENT"], mw_version=NETLIB_TU_MW_VERSION),
+            Object(NonMatching, "client/mpsClientCipherManager.cpp", cflags=[*cflags_netlib_deferred, "-DMODULE_CLIENT"], mw_version=NETLIB_TU_MW_VERSION),
+            Object(Matching, "client/mpsPingListener.cpp", cflags=[*cflags_netlib_deferred, "-DMODULE_CLIENT"], mw_version=NETLIB_TU_MW_VERSION),
+            Object(Matching, "client/mpsHeap.cpp", cflags=[*cflags_netlib_deferred, "-DMODULE_CLIENT"], mw_version=NETLIB_TU_MW_VERSION),
             Object(Matching, "client/mtDynamicMemoryManager.cpp", source="shared/mtDynamicMemoryManager.cpp", cflags=[*cflags_netlib_deferred, "-DMODULE_CLIENT"], mw_version=NETLIB_TU_MW_VERSION),
             Object(Matching, "client/mtStaticMemoryManager.cpp", source="shared/mtStaticMemoryManager.cpp", cflags=[*cflags_netlib_deferred, "-DMODULE_CLIENT"], mw_version=NETLIB_TU_MW_VERSION),
             Object(NonMatching, "client/mtStreamInputBuffer.cpp", source="shared/mtStreamInputBuffer.cpp", cflags=[*cflags_netlib_deferred, "-DMODULE_CLIENT"], mw_version=NETLIB_TU_MW_VERSION),
@@ -2796,7 +2800,11 @@ config.libs += [
             Object(Matching, "server/unk_0E7110.cpp"),
             Object(NonMatching, "server/MenuGodTechChaseStrategy.cpp", source="shared/MenuGodTechChaseStrategy.cpp"),
             Object(NonMatching, "server/mpsPlayerServerSystem.cpp", cflags=[*cflags_netlib, "-DMODULE_SERVER"], mw_version=NETLIB_TU_MW_VERSION),
-            Object(NonMatching, "server/mpsPlayerServerSystem_2.cpp", cflags=[*cflags_netlib, "-DMODULE_SERVER"], mw_version=NETLIB_MW_VERSION),
+            Object(NonMatching, "server/mpsPSClients.cpp", cflags=[*cflags_netlib_deferred, "-DMODULE_SERVER"], mw_version=NETLIB_TU_MW_VERSION),
+            Object(Matching, "server/mpsPSLink.cpp", cflags=[*cflags_netlib_deferred, "-DMODULE_SERVER"], mw_version=NETLIB_TU_MW_VERSION),
+            Object(NonMatching, "server/mpsPSClientStates.cpp", cflags=[*cflags_netlib_deferred, "-DMODULE_SERVER"], mw_version=NETLIB_TU_MW_VERSION),
+            Object(Matching, "server/mpsPSLinkStates.cpp", cflags=[*cflags_netlib_deferred, "-DMODULE_SERVER"], mw_version=NETLIB_TU_MW_VERSION),
+            Object(Matching, "server/mpsGameMessage.cpp", cflags=[*cflags_netlib_deferred, "-DMODULE_SERVER"], mw_version=NETLIB_TU_MW_VERSION),
             Object(Matching, "server/mpsGameObject.cpp", cflags=[*cflags_netlib, "-DMODULE_SERVER"], mw_version=NETLIB_MW_VERSION),
             Object(Matching, "server/mpsPSCipherManager.cpp", cflags=[*cflags_netlib, "-DMODULE_SERVER"], mw_version="GC/1.3.2"),
             Object(Matching, "server/mtDynamicMemoryManager.cpp", source="shared/mtDynamicMemoryManager.cpp", cflags=[*cflags_netlib_deferred, "-DMODULE_SERVER"], mw_version=NETLIB_TU_MW_VERSION),

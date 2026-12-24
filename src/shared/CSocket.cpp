@@ -80,7 +80,7 @@ void MpsUpdateSession(u32 s);
 void MpsDisconnectSession(u32 s);
 void MpsCloseSession(u32 s);
 u8 MpsAuthenticateSession(u32 s);
-u8 fn_3_9F780(u32 s); // sends the cipher's Hello (mpsClientCipherManager.cpp)
+u8 fn_3_9F780(u32 s); // sends the cipher's Hello (mpsSession.cpp)
 }
 #define MPS_OPEN(cfg) MpsOpenSession(&lbl_3_bss_57F40[cfg], &lbl_3_bss_57F58[cfg])
 #define MPS_CONNECT MpsConnectSession

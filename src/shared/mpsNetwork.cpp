@@ -90,7 +90,7 @@ int DHCP_hostname(u32 name);
 int DHCP_request_nb(int, int, u32 lease, int, u32* address, u32* netmask, u32* broadcast, int retries);
 }
 
-// The library's network settings (mpsClientCipherManager.cpp's
+// The library's network settings (mpsSession.cpp's
 // MpsNetSettings).
 struct mpsNetSettings {
     /* 0x00 */ int mMode;
@@ -130,7 +130,6 @@ struct mpsNetDefaults {
     /* 0x1C */ u16 mTable2Size;
 };
 
-
 // The library's state: separate statics (functions that use several are
 // addressed from the .bss base).
 static mpsNetDefaults sDefaults; // 0x000
@@ -162,7 +161,6 @@ static void** sTable2Contexts; // 0x0E4
 static OSMutex sTable2Mutex; // 0x0E8
 static s64 sDeadline; // 0x100   (static addressing: link-up deadline)
 static int sStatus; // 0x108
-
 
 // (The defaults are a struct: functions that read them take its address.)
 static inline mpsNetDefaults* Defaults() {

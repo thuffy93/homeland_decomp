@@ -39,7 +39,7 @@ public:
     /* 0x04 */ u8 m4;
 };
 
-// The library heap (client mpsClientCipherManager.cpp; the server's unit
+// The library heap (client mpsHeap.cpp; the server's unit
 // before this one).
 #ifdef MODULE_SERVER
 #define mtHeapFree fn_4_EE1BC
@@ -376,6 +376,7 @@ struct mpsTraffic {
 //      (constants in definition order: Idle, Idle, Run);
 //  MPSCOMM_STATES_DECL_ONLY: declarations only (no constants; the TU must
 //      not call them).
+//  MPSCOMM_STOP_DECL_ONLY: Stop() declared only, Send() in class (just Run).
 #define MPSCOMM_STOP_BODY \
     mStatus = 0; \
     mState = &mpsCommunicationModule::Idle; \
@@ -392,7 +393,7 @@ struct mpsTraffic {
     } \
     return 0;
 
-// A TCP session (client mpsClientCipherManager.cpp keeps the table of them).
+// A TCP session (client mpsSession.cpp keeps the table of them).
 class mpsCommunicationModule : public mtObject_static {
 public:
     typedef void (mpsCommunicationModule::*State)();
@@ -427,7 +428,7 @@ public:
         return msg;
     }
     void Release() { mIn.Release(); }
-#if !defined(MPSCOMM_STATES_OUT_OF_CLASS) && !defined(MPSCOMM_STATES_DECL_ONLY)
+#if !defined(MPSCOMM_STATES_OUT_OF_CLASS) && !defined(MPSCOMM_STATES_DECL_ONLY) && !defined(MPSCOMM_STOP_DECL_ONLY)
     void Stop() {
         MPSCOMM_STOP_BODY
     }

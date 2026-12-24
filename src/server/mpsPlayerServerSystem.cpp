@@ -17,11 +17,10 @@
 // session and zero-extended id in each other's registers (99.7%).
 // Built with GC/1.3.2 (2026-12-20): fn_4_E9654 keeps the original's copy of
 // &gServerConfig (addi r30,r31,0) that every later non-zero-offset field access goes
-// through, which GC/1.3 never does (mpsClientCipherManager.cpp's fn_3_A0030 note);
+// through, which GC/1.3 never does;
 // every other function here scores the same under either. Under 1.3.2 the parameter
 // must not be const: with a const pointer it hoists all the copy's loads above its
-// stores. mpsPlayerServerSystem_2 stays on GC/1.3: its NetStart/NetStartBlocking fall
-// to 41/49% under 1.3.2 (their settings loads get hoisted the same way).
+// stores.
 #include "types.h"
 #define MPSCOMM_STATES_OUT_OF_CLASS
 #include "game/mpsServerSystem.h"
