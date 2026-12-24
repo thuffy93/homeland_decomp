@@ -2,7 +2,6 @@
 // and the table of all the script builtins (ScriptBuiltinTable.inc). In the
 // target's order. The callees are reached through game/ScriptBuiltinCallees.h by
 // their alone address. Function names are placeholders (their alone address).
-// NONMATCHING (server only): .bss and .rodata; every function is exact.
 #include "types.h"
 #include "game/MaxPlayers.h"
 #define SBD_DECLARE
