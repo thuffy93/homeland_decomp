@@ -36,7 +36,7 @@ struct ColorKey {
 
 extern "C" {
 void fn_80007D08(LerpColor* out, LerpColor a, LerpColor b, f32 t);
-void fn_80007F40(LerpColor* out, const ColorKey* keys, f32 t);
+void fn_80007F40(LerpColor* out, f32 t, const ColorKey* keys);
 f32 fn_800080C4(const ColorKey* keys);
 }
 
@@ -73,7 +73,7 @@ extern "C" void fn_80007D08(LerpColor* out, LerpColor a, LerpColor b, f32 t) {
 }
 
 // The colour at t (0 to 1) along keys.
-extern "C" void fn_80007F40(LerpColor* out, const ColorKey* keys, f32 t) {
+extern "C" void fn_80007F40(LerpColor* out, f32 t, const ColorKey* keys) {
     if (!(keys[0].t >= 0.0f)) {
         while (true) {
         }

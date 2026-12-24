@@ -2,15 +2,10 @@
 // delay that grows with its index; with no target the bolt lands in front
 // of the caster. The effect's size depends on the technique. Strike also
 // plays a remote caster's lightning on one target (called from CCreature).
-// NONMATCHING: Enter (99.8%): one extsh. PlaySoundAt (unk_08381C.cpp) really takes
-// (int, const Vec3&, u8 volume, s16 delay), like the main.dol function it calls: with that
-// declared Enter is exact. It needs the other files' declarations changed with it, and
-// unk_05A9F0.cpp's MotionDef pointers and table without const (which keeps
-// MotionEffectSound exact).
 #include "game/StateCC.h"
 #include "game/Effect.h"
 
-void PlaySoundAt(int sound, const Vec3& pos, int volume, int delay); // placeholder name
+void PlaySoundAt(int sound, const Vec3& pos, u8 volume, s16 delay); // placeholder name
 extern "C" void Vec2ToXZ(Vec3* out, const Vec2* v); // (x, 0, y) (main.dol)
 extern "C" f32 CreatureGroundYKeepCells(CCreature* c); // CCreature.cpp
 

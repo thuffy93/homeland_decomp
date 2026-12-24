@@ -5,7 +5,7 @@
 #include "game/StateCCP.h"
 
 extern "C" double sin(double);
-void PlaySoundAt(int sound, const Vec3& pos, int volume, int delay); // placeholder name
+void PlaySoundAt(int sound, const Vec3& pos, u8 volume, s16 delay); // placeholder name
 extern "C" const char* const gMsgRevertDisguise;                     // placeholder name
 
 // Unreferenced in this unit; kept as in the original.

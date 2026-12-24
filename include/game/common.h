@@ -16,6 +16,7 @@ struct Vec2 {
     f32 x, y;
     Vec2() {}
     Vec2(f32 x, f32 y) : x(x), y(y) {}
+    Vec2(const Vec2& o) : x(o.x), y(o.y) {}
 };
 
 struct Vec3 {

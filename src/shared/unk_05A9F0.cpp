@@ -13,11 +13,11 @@
 extern "C" {
 void* memcpy(void* dst, const void* src, u32 n);
 f32 fn_800080C4(const void* keys);                        // a colour fade's start (main.dol)
-void fn_80007F40(Color* out, const void* keys, f32 t);    // the colour along it
-extern const MotionDef lbl_3_rodata_27790[];              // gMotionDefs
+void fn_80007F40(Color* out, f32 t, const void* keys);    // the colour along it
+extern MotionDef lbl_3_rodata_27790[];              // gMotionDefs
 }
 void CreatureEffect(CCreature* c, int anim, u8 priority, int mode, bool hold, int arg, int speed);
-void PlaySoundAt(int sound, const Vec3& pos, int volume, int delay);
+void PlaySoundAt(int sound, const Vec3& pos, u8 volume, s16 delay);
 
 // A motion's definitions: the first and how many (one per creature kind).
 struct MotionDefRange {
@@ -29,7 +29,7 @@ extern "C" const MotionDefRange lbl_3_rodata_27090[];
 void MotionEffectStart(int motion, CCreature* creature);
 void MotionEffectSound(int motion, CCreature* creature);
 
-extern "C" const MotionDef* fn_3_5A9F0(int index) {
+extern "C" MotionDef* fn_3_5A9F0(int index) {
     if (index >= 0x1B0) {
         while (true) {
         }
@@ -130,7 +130,7 @@ void MotionEffectStart(int motion, CCreature* creature) {
 }
 
 void MotionEffectSound(int motion, CCreature* creature) {
-    const MotionDef* def = fn_3_5A9F0(MotionDefForKind(motion, KindOf(creature)));
+    MotionDef* def = fn_3_5A9F0(MotionDefForKind(motion, KindOf(creature)));
     for (u32 i = 0; i < 2; i++) {
         if (def->mSounds[i].mId != -1) {
             PlaySoundAt(def->mSounds[i].mId, creature->GetPosition(), def->mSounds[i].mVolume, def->mSounds[i].mDelay);
@@ -150,7 +150,7 @@ u8 MotionPlayer::IsDone() {
     if (fn_800080C4(Def()->mColorKeys) >= 0.0f) {
         Color color;
         Appearance* model = mCreature->mModel;
-        fn_80007F40(&color, Def()->mColorKeys, mCurFrame);
+        fn_80007F40(&color, mCurFrame, Def()->mColorKeys);
         model->SetColor(Def()->mColorSlot, &color);
     }
     mCurFrame++;

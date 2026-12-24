@@ -742,8 +742,8 @@ extern "C" Color TargetingMarkerColor(TechniqueTargeting* t) {
     static ColorKey sOther[4] = {
         {0.0f, COLOR_WHITE}, {30.0f, {0x40, 0xFF, 0xFF, 0xFF}}, {60.0f, COLOR_WHITE}, {-1.0f, COLOR_WHITE}};
     const ColorKey* keys = t->mActor->mType == 0x4011 ? sMine : sOther;
-    extern Color fn_80007F40(const ColorKey* keys, f32 time);
-    return fn_80007F40(keys, t->mBlink);
+    extern Color fn_80007F40(f32 time, const ColorKey* keys);
+    return fn_80007F40(t->mBlink, keys);
 }
 
 f32 gAimEasing = 0.034906585f; // the aim eases when further off than this (2 degrees)

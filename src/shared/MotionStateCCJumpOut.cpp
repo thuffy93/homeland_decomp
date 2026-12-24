@@ -1,11 +1,6 @@
 // A creature jumps out to a point (alone and client): spinning, it moves
 // from one point to another, growing from half size and falling, over a
 // number of frames.
-// NONMATCHING: the constructor (91%): the original takes the points by value, so it
-// loads them again for the steps after the member copies. By value the constructor is
-// exact, and so are its callers (CCreature.cpp, passing mPos itself) once Vec2
-// (common.h) has a copy constructor that copies x and y; without one they copy the
-// points with lwz/stw. That header change moves no other function.
 #include "game/StateCC.h"
 #include "game/StateCCP.h"
 
@@ -17,7 +12,7 @@ static const u32 sJumpOutUnk[6] = {0xEBEBEBE6, 0x10101010, 0, 0, 6, 0};
 
 class MotionStateCCJumpOut : public MotionStateCCreature {
 public:
-    MotionStateCCJumpOut(const Vec2& from, const Vec2& to);
+    MotionStateCCJumpOut(Vec2 from, Vec2 to);
     virtual void Update(CCreature* owner);
     virtual void Enter(CCreature* owner);
     virtual void Exit(CCreature* owner);
@@ -32,7 +27,7 @@ public:
     /* 0x20 */ s16 mFrames;
 };
 
-MotionStateCCJumpOut::MotionStateCCJumpOut(const Vec2& from, const Vec2& to) {
+MotionStateCCJumpOut::MotionStateCCJumpOut(Vec2 from, Vec2 to) {
     int frames = DropFrames(9);
     mFrom = from;
     mTo = to;

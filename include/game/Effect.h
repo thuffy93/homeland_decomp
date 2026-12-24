@@ -233,7 +233,7 @@ public:
 
 class EffectCCrFieldReflectSingle : public EffectCCr {
 public:
-    EffectCCrFieldReflectSingle(CCreature* owner, CCreature* source, int kind, int delay);
+    EffectCCrFieldReflectSingle(CCreature* owner, CCreature* source, int kind, s16 delay);
     virtual ~EffectCCrFieldReflectSingle();
     virtual u8 IsDone();
 

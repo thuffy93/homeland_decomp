@@ -3,7 +3,7 @@
 // CCreature::PlayAttackSound and its weapon sound tables.
 #include "game/StateCC.h"
 
-void PlaySoundAt(int sound, const Vec3& pos, int volume, int delay); // placeholder name
+void PlaySoundAt(int sound, const Vec3& pos, u8 volume, s16 delay); // placeholder name
 
 static const ActionParam sAttackParam = {0, 0};
 

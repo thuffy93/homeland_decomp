@@ -1325,7 +1325,7 @@ MOTION_CLASS(MotionStateCCWarpIn, 0x14, ())
 MOTION_CLASS(MotionStateCCCycloneIn, 0x14, ())
 MOTION_CLASS(MotionStateCCHoleIn, 0x14, ())
 MOTION_CLASS(MotionStateCCGetoutedIn, 0xC, (int motion))
-MOTION_CLASS(MotionStateCCJumpOut, 0x24, (const Vec2& from, const Vec2& to))
+MOTION_CLASS(MotionStateCCJumpOut, 0x24, (Vec2 from, Vec2 to))
 MOTION_CLASS(MotionStateCCDroped, 0xC, ())
 MOTION_CLASS(MotionStateCCGolemAceOut, 0x28, (const Vec2& from, const Vec2& to, s16 frames))
 MOTION_CLASS(MotionStateCCUseToolBoomerang, 0x3FC, (int item, const ActionTargetList* targets))
@@ -1356,7 +1356,7 @@ extern "C" void ArriveByEntrance(CCreature* c, int kind) {
         c->ChangeMotion(new (c) MotionStateCCGetoutedIn(5));
         break;
     case 9:
-        c->ChangeMotion(new (c) MotionStateCCJumpOut(Vec2(c->mPos), Vec2(c->mPos)));
+        c->ChangeMotion(new (c) MotionStateCCJumpOut(c->mPos, c->mPos));
         break;
     case 0xA:
         c->ChangeMotion(new (c) MotionStateCCDroped);
@@ -1367,7 +1367,7 @@ extern "C" void ArriveByEntrance(CCreature* c, int kind) {
     case 0xC: {
         CCreature* me = gLocalPlayer;
         if (me) {
-            c->ChangeMotion(new (c) MotionStateCCJumpOut(Vec2(me->mPos), Vec2(c->mPos)));
+            c->ChangeMotion(new (c) MotionStateCCJumpOut(me->mPos, c->mPos));
         }
         break;
     }
@@ -3373,7 +3373,7 @@ extern "C" void PsOn_01B9(CCreature* c, const u8* msg) {
     target.Apply(c, *(const s16*)(msg + 2) + 0xF, &sReflectParam);
 }
 
-void PlaySoundAt(int sound, const Vec3& pos, int volume, int delay);
+void PlaySoundAt(int sound, const Vec3& pos, u8 volume, s16 delay);
 
 // A shield blocks the attack.
 extern "C" void PsOn_01BA(CCreature* c, const u8* msg) {
@@ -4017,7 +4017,7 @@ extern "C" void PsOn_01EE(CCreature* c) {
 
 // Jumps out where it stands (never a monster).
 extern "C" void PsOn_01EF(CCreature* c) {
-    c->ChangeMotion(new (c) MotionStateCCJumpOut(Vec2(c->mPos), Vec2(c->mPos)));
+    c->ChangeMotion(new (c) MotionStateCCJumpOut(c->mPos, c->mPos));
     if (c->mType & 0x20) {
         while (true) {
         }

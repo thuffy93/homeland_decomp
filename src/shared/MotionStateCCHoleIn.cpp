@@ -3,7 +3,7 @@
 #include "game/StateCC.h"
 #include "game/Effect.h"
 
-void PlaySoundAt(int sound, const Vec3& pos, int volume, int delay); // placeholder name
+void PlaySoundAt(int sound, const Vec3& pos, u8 volume, s16 delay); // placeholder name
 
 static const EffectSpec sHoleSpec = {0x2274, 0, 0, 1.0f, 0, 1, 0, 0, 0, 0};
 

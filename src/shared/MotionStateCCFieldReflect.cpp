@@ -6,7 +6,7 @@
 #include "game/Effect.h"
 #include "game/main/CellArray.h"
 
-void PlaySoundAt(int sound, const Vec3& pos, int volume, int delay); // placeholder name
+void PlaySoundAt(int sound, const Vec3& pos, u8 volume, s16 delay); // placeholder name
 extern "C" CCreature* fn_8001983C(void* objects, u16 id);            // object by ID (main.dol)
 extern "C" void* PlacementAlloc(u32 size, void* buffer, u32 bufferSize); // placement allocation (main.dol)
 extern CellArray gObjectTable;
@@ -38,7 +38,7 @@ public:
     static int Delay(CCreature* owner, CCreature* target);
     static s16 HitFrame(CCreature* target, CCreature* caster, u32 technique);
     static int ReflectFrame(s16 hit);
-    static void Reflect(CCreature* owner, u16 source, int kind, int delay);
+    static void Reflect(CCreature* owner, u16 source, int kind, s16 delay);
 
     /* 0x04 */ int mKind;
     /* 0x08 */ int mTechnique;
@@ -193,7 +193,7 @@ int MotionStateCCFieldReflect::ReflectFrame(s16 hit) {
     return frame & ~(frame >> 31); // max(frame, 0)
 }
 
-void MotionStateCCFieldReflect::Reflect(CCreature* owner, u16 source, int kind, int delay) {
+void MotionStateCCFieldReflect::Reflect(CCreature* owner, u16 source, int kind, s16 delay) {
     switch (kind) {
     case 0x13:
     case 0x14: {

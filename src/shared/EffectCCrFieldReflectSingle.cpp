@@ -8,7 +8,7 @@ extern "C" void ModelGroupSetRot(void* model, const EffectScale* rotation); // s
 static EffectSpec sSpec = {0x661, 0, 0, 1.0f, 3, 0, 1, 0, 1, 1};
 
 EffectCCrFieldReflectSingle::EffectCCrFieldReflectSingle(CCreature* owner, CCreature* source, int kind,
-                                                         int delay) {
+                                                         s16 delay) {
     if (!owner) {
         HANG();
     }

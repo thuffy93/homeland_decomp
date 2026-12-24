@@ -25,7 +25,7 @@ const char* fn_80028E1C(int id); // the tune's name
 void fn_800295C0(u8 on);
 u8 IsDiscDriveError();                             // the game is paused
 void fn_80029A78(int id, u8 volume, u8 pan, int delay, int fade, u8 force); // plays a sound
-void fn_8002A3F8(int id, const Vec3& pos, int volume, int delay, int a);
+void fn_8002A3F8(int id, const Vec3& pos, u8 volume, s16 delay, u8 a);
 void fn_80029D50(int id);
 void fn_80029DE0();
 void fn_8002A0E8(int id, int volume);
@@ -421,7 +421,7 @@ extern "C" void fn_3_84218(int id, u8 volume, u8 pan, u8 fade, s16 delay, u8 for
     fn_80029A78(id, volume, pan, delay, fade, force);
 }
 
-void PlaySoundAt(int sound, const Vec3& pos, int volume, int delay) {
+void PlaySoundAt(int sound, const Vec3& pos, u8 volume, s16 delay) {
     fn_8002A3F8(sound, pos, volume, delay, 1);
 }
 
@@ -433,7 +433,7 @@ extern "C" void fn_3_84288() {
     fn_80029A78(0x13, sSoundVolume, 0x40, 0, 0, 0);
 }
 
-extern "C" void fn_3_842C8(const Vec3& pos, int a) {
+extern "C" void fn_3_842C8(const Vec3& pos, u8 a) {
     fn_8002A3F8(0x13, pos, sSoundVolume, 0, a);
 }
 

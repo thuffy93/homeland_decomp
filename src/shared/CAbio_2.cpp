@@ -113,7 +113,7 @@ void ApplyKind3F(ActionTarget* t, CCreature* actor, s16 frame, const ActionParam
 }
 extern const char* const gMsgBoomerangMissed;
 extern const int lbl_3_rodata_268DC; // (placeholder)
-void PlaySoundAt(int sound, const Vec3& pos, int volume, int a);
+void PlaySoundAt(int sound, const Vec3& pos, u8 volume, s16 a);
 
 
 void ActionTarget::Read(mpsStream* stream) {

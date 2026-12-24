@@ -6,7 +6,7 @@
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" void FormatFullWidthNumber(int n, char* out); // formats a count
-void PlaySoundAt(int sound, const Vec3& pos, int volume, int delay); // placeholder name
+void PlaySoundAt(int sound, const Vec3& pos, u8 volume, s16 delay); // placeholder name
 extern "C" const char* const gMsgTreasureFound; // placeholder names
 extern "C" const char* const gMsgTreasureNone;
 extern "C" const char* const gMsgTreasureCant;
