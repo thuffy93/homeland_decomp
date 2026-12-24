@@ -3,14 +3,6 @@
 // triangle (two clones) or a square around a point ahead, then everyone
 // reappears there facing the target. The images are main.dol models in
 // file-static heap blocks.
-// NONMATCHING: Spin (98%): the original loads 1.732 before the radius (the
-// copy taken with propagation off keeps the multiply at run time), and the
-// angle adds come out with their operands swapped. Tint (88%): the original loads
-// the white once and spills it to one stack temporary while filling the key table;
-// ours spills it for each ToKey. ToKey on the first key only, with the other two read
-// directly, gives the one spill (93.8), but nothing explains the mix. Then only the
-// call is left: the key table's lis comes before the tick's conversion (f32, int and
-// s16 locals or inlines for the tick, a pointer to the keys and a wrapper: no change).
 #include "game/StateCC.h"
 #include "game/Camera.h"
 
@@ -22,7 +14,7 @@ struct Model* CreateModuleInstance(int id, void* block, u32 size, int a); // loa
 void AddToDrawList(struct Model* model);                         // (main.dol)
 void DestroyInstance(struct Model* model);                         // destroy a model (main.dol)
 void fn_8003A888(struct Model* model, int a);                  // (main.dol)
-void TintSubstanceMaterials(struct Model* model, const struct Rgba* color);     // tint (main.dol)
+void TintSubstanceMaterials(struct Model* model, const Color* color);     // tint (main.dol)
 void fn_80031090(int layer, const Color* color, int frames);   // screen tint (main.dol)
 void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance);   // move along an angle
 void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
@@ -52,26 +44,14 @@ struct Model {
     ModelInstance* Instance() { return mInstance ? *mInstance : 0; }
 };
 
-// A colour handled as one word (main.dol's colour type; Color is the
-// byte-aligned game type). Placeholder.
-struct Rgba {
-    Rgba() {}
-    Rgba(u32 v) : value(v) {}
-    u32 value;
-};
-struct KeyRgba {
-    u32 value;
-};
+// A colour key (as in unk_055370.cpp).
 struct ColorKey {
     f32 t; // -1: end
-    KeyRgba color;
+    ColorBytes color;
 };
-static inline KeyRgba ToKey(const Color& c) {
-    KeyRgba k;
-    k.value = *(const u32*)&c;
-    return k;
-}
-extern "C" Rgba fn_80007F40(const ColorKey* keys, f32 t); // colour along keys (main.dol)
+// The colour along the keys (main.dol). The time comes first: Tint loads its arguments
+// in that order (a float and a pointer take the same registers either way).
+extern "C" Color fn_80007F40(f32 t, const ColorKey* keys);
 
 static const u32 sUnk[6] = {0, 0, 6, 0, 0xEBEBEBE6, 0x10101010};
 static const f32 kRadius = 15.0f; // distance of the image ring
@@ -94,7 +74,7 @@ public:
     virtual void Exit(CCreature* owner);
     virtual int GetId();
     void CreateModels(CCreature* owner);
-    Rgba Tint();
+    Color Tint();
     void Spin(const Vec2& center);
     void HideModels();
 
@@ -235,7 +215,7 @@ void MotionStateCCSpellDoppelganger::Exit(CCreature* owner) {
 void MotionStateCCSpellDoppelganger::CreateModels(CCreature* owner) {
     sSpin = 0.0f;
     sTick = 0;
-    Rgba tint = Tint();
+    Color tint = Tint();
     for (u32 i = 0; i < 40; i++) {
         Model* model = CreateModuleInstance(0x69C, sBlocks[i], 0x400, 4);
         if (!model) {
@@ -255,20 +235,20 @@ void MotionStateCCSpellDoppelganger::CreateModels(CCreature* owner) {
     sMainModel->Instance()->mShown = 0;
 }
 
-Rgba MotionStateCCSpellDoppelganger::Tint() {
+Color MotionStateCCSpellDoppelganger::Tint() {
     static ColorKey sKeys[] = {
-        {0.0f, ToKey(COLOR_WHITE)},
-        {30.0f, {0xFF40FFFF}},
-        {60.0f, ToKey(COLOR_WHITE)},
-        {-1.0f, ToKey(COLOR_WHITE)},
+        {0.0f, COLOR_WHITE},
+        {30.0f, {0xFF, 0x40, 0xFF, 0xFF}},
+        {60.0f, COLOR_WHITE},
+        {-1.0f, COLOR_WHITE},
     };
-    return fn_80007F40(sKeys, sTick);
+    return fn_80007F40(sTick, sKeys);
 }
 
 void MotionStateCCSpellDoppelganger::Spin(const Vec2& center) {
     f32 facing = sFacing;
     HideModels();
-    Rgba tint = Tint();
+    Color tint = Tint();
     f32 R = kRadius;
     double triangle = 1.732 * R;
     double square = 1.4142 * R;
