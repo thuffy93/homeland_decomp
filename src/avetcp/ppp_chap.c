@@ -1,10 +1,9 @@
-/* AVE-TCP: ppp (m2c draft; see docs/avetcp.md).
- * NONMATCHING: m2c draft. */
+/* AVE-TCP: ppp_chap, CHAP with MD5 (RFC 1994; see docs/avetcp.md). */
 #include "avetcp/avetcp.h"
 #include "ppp_api.h"
 #include "ppp_task.h"
 
-/* still largely m2c output: fields are reached by offset */
+/* some fields are still reached by offset */
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 

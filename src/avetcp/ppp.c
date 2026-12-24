@@ -1,5 +1,5 @@
-/* AVE-TCP: ppp (m2c draft; see docs/avetcp.md).
- * NONMATCHING: m2c draft. */
+/* AVE-TCP: ppp, the PPP frame layer: receiving, protocol dispatch and
+ * sending (see docs/avetcp.md). */
 #include "avetcp/avetcp.h"
 #include "ppp_api.h"
 #include "ppp_crc.h"
@@ -7,7 +7,7 @@
 #include "ppp_mbuf.h"
 #include "ppp_task.h"
 
-/* still largely m2c output: fields are reached by offset */
+/* some fields are still reached by offset */
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
@@ -41,12 +41,12 @@ s32 PP_fsm_send();
 s32 PP_ipcp_init();
 s32 PP_lcp_init();
 s32 lcp_opening();
-u8 ** PP_pushdown();
-s16 PP_pullup();
+PppRxFrame *PP_pushdown(PppRxFrame *bp, s16 len);
+s16 PP_pullup(PppRxFrame **bpp, u8 *buf, u16 len);
 s32 PP_trim_mbuf();
 s32 PP_len_p();
-s32 PP_get16();
-s32 PP_put16();
+s32 PP_get16(u8 *p);
+u8 *PP_put16(u8 *p, u16 v);
 s32 PP_pap_init();
 s32 PP_pap_proc();
 s16 PP_slhc_remember();
@@ -77,11 +77,9 @@ static u16 calc_fcs_166;
  * bytes (0x7E flags, 0x7D escapes, CRC-16 FCS) from the serial port.
  * Returns 1 when it has passed a frame up. */
 s32 AT_PPP_Recv(void) {
-    u8 *rx = recvBuf;
     u16 n;
     PppRxPool *pool;
     u16 proto;
-    u8 *d;
     u8 c;
     u32 m;
     u16 *lp;
@@ -104,10 +102,9 @@ s32 AT_PPP_Recv(void) {
                 break;
             }
             AT_GetCurrentMiliSec(&ppp_interval_time);
-            d = ((PppRxFrame *)head_bp)->mData;
-            proto = d[0];
+            proto = ((PppRxFrame *)head_bp)->mData[0];
             if (!(proto & 1)) {
-                proto = proto << 8 | d[1];
+                proto = proto << 8 | ((PppRxFrame *)head_bp)->mData[1];
             }
             AT_PPP_Proc((PppRxFrame *)head_bp);
         } while (proto == 0x21 || proto == 0x2D || proto == 0x2F);
@@ -117,20 +114,20 @@ s32 AT_PPP_Recv(void) {
         return 0;
     }
     if (recvRp == NULL) {
-        recvRp = rx;
+        recvRp = recvBuf;
         head_bp = NULL;
         calc_fcs_166 = 0xFFFF;
         mode_165 = 0;
-        recvWp = rx;
+        recvWp = recvBuf;
     }
     pool = (PppRxPool *)AT_PppMbufParam;
     for (;;) {
         if (recvRp == recvWp) {
-            if (PP_ComRead(0x200, rx, &n) != 0 || n < 1) {
+            if (PP_ComRead(0x200, recvBuf, &n) != 0 || n < 1) {
                 break;
             }
-            recvRp = rx;
-            recvWp = rx + n;
+            recvRp = recvBuf;
+            recvWp = recvBuf + n;
         }
         c = *recvRp++;
         if (c == 0x7E) {
@@ -216,66 +213,73 @@ typedef struct PppStr {
 
 /* Strips a 16-bit field off the front of the frame. */
 static inline s32 PppPull16(PppRxFrame **bpp) {
+    s32 v;
+
     if (PP_pullup(bpp, PP_tpp_buf, 2) != 2) {
         return -1;
     }
-    return PP_get16(PP_tpp_buf);
+    v = PP_get16(PP_tpp_buf);
+    return v;
 }
 
-static inline s16 PppPullChar(PppRxFrame **bpp) {
-    return PP_pullup(bpp, &PP_tpp_c, 1) != 1 ? -1 : PP_tpp_c;
-}
+/* The next byte of a frame, or -1 (as LCP_GET8 in ppp_lcp_2.c). */
+#define PPP_GET8(bpp) (PP_pullup((bpp), &PP_tpp_c, 1) != 1 ? -1 : (s16)PP_tpp_c)
 
+/* The same, straight from the first mbuf when it has more. */
 #define PPP_PULLCHAR(bpp)                                                    \
     ((bpp) != NULL && *(bpp) != NULL && (*(bpp))->mLen > 1                   \
          ? ((*(bpp))->mLen--, *(*(bpp))->mData++)                            \
-         : PppPullChar(bpp))
+         : PPP_GET8(bpp))
 
-/* Puts the address, control and protocol fields in front of the frame. */
-static inline PppRxFrame *PppPutHdr(PppRxFrame *bp, u16 proto) {
+/* The header of a PPP frame, in host order (names are descriptive). */
+typedef struct PppHdr {
+    u8 mAddr;
+    u8 mCtl;
+    u16 mProto;
+} PppHdr;
+
+/* Puts the header in front of the frame. */
+static inline PppRxFrame *PppPutHdr(PppHdr *h, PppRxFrame *bp) {
     u8 *cp;
 
-    bp = (PppRxFrame *)PP_pushdown(bp, 4);
+    bp = PP_pushdown(bp, 4);
     cp = bp->mData;
-    *cp++ = 0xFF;
-    *cp++ = 3;
-    PP_put16(cp, proto);
+    *cp++ = h->mAddr;
+    *cp++ = h->mCtl;
+    PP_put16(cp, h->mProto);
     return bp;
 }
 
-/* An unknown protocol: send it back in an LCP Protocol-Reject. */
-static inline void PppProtoReject(PppStr *ppp, PppRxFrame *bp, u16 proto) {
-    PppRxFrame *rbp;
+/* Reads a received frame's protocol, past the address and control bytes if
+ * they are there (never over PPPoE); an odd first byte is all of it. */
+static inline u16 PppGetProto(PppRxFrame **bpp) {
+    u16 proto;
 
-    ppp->mUnknown++;
-    if ((rbp = PppPutHdr(bp, proto)) == NULL) {
-        ppp->mNoMem++;
-        return;
+    if (PPP_pppoeFlag == 0 && (*bpp)->mData[0] == 0xFF && (*bpp)->mData[1] == 3) {
+        PppPull16(bpp);
     }
-    PppPull16(&rbp);
-    PP_fsm_send(ppp->mLcp, 8, 0, rbp);
+    proto = PPP_PULLCHAR(bpp);
+    if (!(proto & 1)) {
+        proto = (proto << 8) | PPP_PULLCHAR(bpp);
+    }
+    return proto;
 }
 
-/* NONMATCHING (98.7%): the original's frame is 16 bytes bigger, it switches
- * on a copy of proto, its PULLCHAR result gets an extsh, and both
- * Protocol-Reject paths share one stack slot for the reply (sharing a local
- * through the helper changes nothing). */
+/* Hands a received frame to its protocol: IP goes up, the control protocols
+ * to their state machines, and the rest back in an LCP Protocol-Reject. */
 void AT_PPP_Proc(PppRxFrame *bp) {
     PppStr *ppp;
-    u16 proto;
+    PppHdr h;
+    PppRxFrame *rbp;
 
     if (bp == NULL) {
         return;
     }
     ppp = PPP;
-    if (PPP_pppoeFlag == 0 && bp->mData[0] == 0xFF && bp->mData[1] == 3) {
-        PppPull16(&bp);
-    }
-    proto = PPP_PULLCHAR(&bp);
-    if (!(proto & 1)) {
-        proto = (proto << 8) | PPP_PULLCHAR(&bp);
-    }
-    switch (proto) {
+    h.mProto = PppGetProto(&bp);
+    h.mAddr = 0xFF;
+    h.mCtl = 3;
+    switch (h.mProto) {
     case 0x21:
         if (ppp->mIpcp[0] != 5) {
             ppp->mDiscarded++;
@@ -360,14 +364,28 @@ void AT_PPP_Proc(PppRxFrame *bp) {
             break;
         }
         if (PPP_iptype != 6 && PPP_iptype != 0) {
-            PppProtoReject(ppp, bp, proto);
+            ppp->mUnknown++;
+            rbp = PppPutHdr(&h, bp);
+            if (rbp == NULL) {
+                ppp->mNoMem++;
+                break;
+            }
+            PppPull16(&rbp);
+            PP_fsm_send(ppp->mLcp, 8, 0, rbp);
             break;
         }
         ppp->mIpv6cpIn++;
         PP_fsm_proc(ppp->mIpv6cp, bp);
         break;
     default:
-        PppProtoReject(ppp, bp, proto);
+        ppp->mUnknown++;
+        rbp = PppPutHdr(&h, bp);
+        if (rbp == NULL) {
+            ppp->mNoMem++;
+            break;
+        }
+        PppPull16(&rbp);
+        PP_fsm_send(ppp->mLcp, 8, 0, rbp);
         break;
     }
 }
@@ -394,7 +412,14 @@ typedef struct PppRxSide {
 
 
 /* Passes a received frame up to the protocol bound for it: copies it
- * into a free receive buffer (cut to the buffer's size). */
+ * into a free receive buffer (cut to the buffer's size).
+ * NONMATCHING: only the clamp's registers differ. The original sign-extends
+ * len into r0, does the else arm as mr r0,r3 and then mr r29,r0; ours writes
+ * r29 in each arm. Tried without success: ternaries and min inlines with
+ * every mix of s16, u16, s32 and u32, a named s16 or s32 length, clamping
+ * len itself, and the inline doing the copy. An s32 n with an s32 length for
+ * dl_receiver leaves one difference, addi for extsh on AT_memcpy's size;
+ * casting that to s16 moves the registers of the whole function. */
 s32 AT_PPP_DlRecv(u8 *data, u16 len, s16 proto) {
     u8 *buf;
     s16 i;
@@ -415,8 +440,8 @@ s32 AT_PPP_DlRecv(u8 *data, u16 len, s16 proto) {
     }
     busy = PPP_RX.mBusy;
     buf = PPP_RX.mBufs;
-    step = PPP_RX.mBufSize;
     size = &PPP_RX.mBufSize;
+    step = PPP_RX.mBufSize;
     for (i = 0; i < PPP_RX.mBufCount; buf += step, i++, busy++) {
         if (*busy == 0) {
             *busy = 1;
@@ -435,23 +460,31 @@ s32 AT_PPP_DlRecv(u8 *data, u16 len, s16 proto) {
 
 
 
+/* The line is up: starts LCP. */
+static inline void PppUp(void) {
+    PppStr *ppp = PPP;
+
+    if (ppp->mPhase == 0) {
+        ppp->mPhase = 1;
+    }
+    PP_fsm_start(ppp->mLcp);
+}
+
+/* Clears the link state and sets up the control protocols. */
 s32 pp_init(void) {
-    u8 *g = PP_ppp_str;
-    u8 *p = PP_ppp_str;
-    s32 unused[2];
+    PppStr *ppp;
+    s32 unused0; /* sizes the original frame */
 
     recvRp = 0;
-    AT_memset(p, 0, 0x144);
-    p[0] = 0;
-    PP_lcp_init(g);
-    PP_pap_init(g);
-    PP_chap_init(g);
-    PP_ipcp_init(g);
-    PP_ipv6cp_init(g);
-    if (p[0] == 0) {
-        p[0] = 1;
-    }
-    PP_fsm_start(p + 4);
+    ppp = PPP;
+    AT_memset(PPP, 0, 0x144);
+    PPP->mPhase = 0;
+    PP_lcp_init(ppp);
+    PP_pap_init(ppp);
+    PP_chap_init(ppp);
+    PP_ipcp_init(ppp);
+    PP_ipv6cp_init(ppp);
+    PppUp();
     return 0;
 }
 
@@ -481,11 +514,16 @@ s32 ppp_iostatus(s16 ev) {
 
 /* Sends bp with the PPP header for proto, if the link is up. */
 static inline s16 PppSendProto(PppRxFrame *bp, u16 proto) {
+    PppHdr h;
+
     if (PPP->mPhase == 0) {
         PPP->mOutErr++;
         return -1;
     }
-    bp = PppPutHdr(bp, proto);
+    h.mAddr = 0xFF;
+    h.mCtl = 3;
+    h.mProto = proto;
+    bp = PppPutHdr(&h, bp);
     if (bp == NULL) {
         PPP->mOutNoMem++;
         return -1;
@@ -494,12 +532,14 @@ static inline s16 PppSendProto(PppRxFrame *bp, u16 proto) {
 }
 
 /* Sends the datagram bp of ethernet type type (0x800 IPv4, 0x86DD IPv6)
- * over PPP, VJ-compressing TCP/IP when IPCP agreed to it.
- * NONMATCHING (92%): the original's frame is 0x20 bytes bigger (bp sits
- * at 0x40, not 8) and PP_ppp_str and the proto get other registers.
- * Moving the IPv4 part into an inline taking bp by value scored 90. */
+ * over PPP, VJ-compressing TCP/IP when IPCP agreed to it. The second IPv6
+ * test is never true: type is sign-extended there and 0x86DD is not. */
 s16 ppp_send(PppRxFrame *bp, s16 type) {
     u16 proto = 0x21;
+    PppRxFrame *m = bp;
+    PppIpcpPdv *pdv;
+    PppStr *ppp;
+    s32 unused0[2]; /* sizes the original frame */
 
     if (type == (s16)0x86DD) {
         if (PPP->mIpv6cp[0] != 5) {
@@ -508,16 +548,18 @@ s16 ppp_send(PppRxFrame *bp, s16 type) {
         }
         return PppSendProto(bp, 0x57);
     }
-    if (PPP->mIpcp[0] != 5) {
-        PPP->mOutErr++;
+    ppp = PPP;
+    if (ppp->mIpcp[0] != 5) {
+        ppp->mOutErr++;
         return -1;
     }
-    if (type == (s16)0x86DD) {
+    if (type == 0x86DD) {
         return PppSendProto(bp, 0x57);
     }
+    pdv = ppp->mIpcpPdv;
     if (ppp_open_mode & 2) {
-        if (PPP->mIpcpPdv->mFlags & 4) {
-            switch (PP_slhc_compress(PPP->mIpcpPdv->mSlhc, &bp, PPP->mIpcpPdv->mSlot)) {
+        if (pdv->mFlags & 4) {
+            switch (PP_slhc_compress(pdv->mSlhc, &m, pdv->mSlot)) {
             case 0x40:
                 proto = 0x21;
                 break;
@@ -528,12 +570,12 @@ s16 ppp_send(PppRxFrame *bp, s16 type) {
                 proto = 0x2F;
                 break;
             default:
-                PPP->mOutErr++;
+                ppp->mOutErr++;
                 return -1;
             }
         }
-    } else if (PPP->mIpcpPdv->mFlags74 & 4) {
-        switch (PP_slhc_compress(PPP->mIpcpPdv->mSlhc, &bp, PPP->mIpcpPdv->mSlot)) {
+    } else if (pdv->mFlags74 & 4) {
+        switch (PP_slhc_compress(pdv->mSlhc, &m, pdv->mSlot)) {
         case 0x40:
             proto = 0x21;
             break;
@@ -544,54 +586,35 @@ s16 ppp_send(PppRxFrame *bp, s16 type) {
             proto = 0x2F;
             break;
         default:
-            PPP->mOutErr++;
+            ppp->mOutErr++;
             return -1;
         }
     }
-    return PppSendProto(bp, proto);
+    return PppSendProto(m, proto);
 }
 
 
 
-/* Sends bp with the PPP header for proto. iface and dest are unused.
- * NONMATCHING (90%): the frame is 8 bytes smaller. proto is copied at
- * entry and zero-extended for PP_put16, where the original copies it after
- * the phase check with no clrlwi. An s32 parameter (prototyped or K&R)
- * scores lower, and so does writing out PppPutHdr by hand. */
+/* Sends bp with the PPP header for proto. iface and dest are unused. */
 s16 ppp_output(s32 iface, s32 dest, u16 proto, PppRxFrame *bp) {
+    PppHdr h;
+    PppRxFrame *out;
+
     if (PPP->mPhase == 0) {
         PPP->mOutErr++;
         return -1;
     }
-    bp = PppPutHdr(bp, proto);
-    if (bp == NULL) {
+    h.mAddr = 0xFF;
+    h.mCtl = 3;
+    h.mProto = proto;
+    out = PppPutHdr(&h, bp);
+    if (out == NULL) {
         PPP->mOutNoMem++;
         return -1;
     }
-    return ppp_raw(bp);
+    return ppp_raw(out);
 }
 
-
-/* The next byte of a frame chain, or -1 at its end. */
-static inline s16 PppNextByte(PppRxFrame **pf) {
-    s32 more = 0;
-    s32 ok = 0;
-
-    if (pf != NULL && *pf != NULL) {
-        ok = 1;
-    }
-    if (ok && (*pf)->mLen > 1) {
-        more = 1;
-    }
-    if (more) {
-        (*pf)->mLen--;
-        return *(*pf)->mData++;
-    }
-    if (PP_pullup(pf, &PP_tpp_c, 1) != 1) {
-        return -1;
-    }
-    return PP_tpp_c;
-}
 
 /* Puts byte b at p, escaped if the async map (or HDLC) asks for it. */
 #define PPP_PUT(p, b, accm)                                                \
@@ -604,27 +627,48 @@ static inline s16 PppNextByte(PppRxFrame **pf) {
     }
 
 
+/* Whether the frame keeps a field: LCP's always do, the others unless the
+ * peer agreed to its compression. */
+static inline s32 PppKeeps(u8 *lcp, s32 isLcp, s32 bit) {
+    s32 keep = 1;
+
+    if (!isLcp && (FIELD(lcp, s16 *, 0x50) & bit)) {
+        keep = 0;
+    }
+    return keep;
+}
+
+/* Whether the frame keeps both bytes of its protocol. */
+static inline s32 PppKeepsProto(u8 *lcp, s32 isLcp, u16 proto) {
+    s32 full = 1;
+
+    if (!PppKeeps(lcp, isLcp, 0x80) && proto < 0xFF) {
+        full = 0;
+    }
+    return full;
+}
+
+
 /* Sends a PPP frame: over PPPoE as it is, else HDLC-framed (with the
  * negotiated address/control and protocol field compression, the async
  * control character map and the FCS) to the serial port. */
 s16 ppp_raw(PppRxFrame *frame) {
-    u8 a0;
+    PppRxFrame *out;
     u8 *cfg;
     u8 a1;
+    u8 a0;
     u8 *lcp;
     u16 fcs;
     s32 accm;
-    s32 hdr;
     u32 proto;
-    s32 pfc;
     s32 isLcp;
     s32 full;
     s32 acfc;
     s32 n;
     u8 *d;
     PppRxPool *pool;
-    PppRxFrame *out;
     u8 *p;
+    s32 hdr;
     s32 c;
 
     fcs = 0xFFFF;
@@ -645,25 +689,14 @@ s16 ppp_raw(PppRxFrame *frame) {
     if ((u16)proto != 0xC021 && (FIELD(lcp, s16 *, 0x50) & 4)) {
         accm = FIELD(lcp, s32 *, 0x54);
     }
-    full = 1;
-    pfc = 1;
-    if (!isLcp && (FIELD(lcp, s16 *, 0x50) & 0x80)) {
-        pfc = 0;
-    }
-    if (!pfc && (u16)proto < 0xFF) {
-        full = 0;
-    }
+    full = PppKeepsProto(lcp, isLcp, proto);
     if (!full) {
         hdr = 3;
     }
-    if ((s16)PPP_pppoeFlag != 0) {
+    if (PPP_pppoeFlag != 0) {
         acfc = 0;
     } else {
-        n = 1;
-        if (!isLcp && (FIELD(lcp, s16 *, 0x50) & 0x100)) {
-            n = 0;
-        }
-        acfc = n;
+        acfc = PppKeeps(lcp, isLcp, 0x100);
     }
     if (!acfc) {
         hdr -= 2;
@@ -673,14 +706,13 @@ s16 ppp_raw(PppRxFrame *frame) {
     frame->mData += n;
     d = frame->mData;
     if (acfc) {
-        d[0] = a0;
-        d[1] = a1;
-        d += 2;
+        *d++ = a0;
+        *d++ = a1;
     }
     if (full) {
         *d++ = (u16)proto >> 8;
     }
-    *d = proto;
+    *d++ = proto;
     pool = (PppRxPool *)AT_PppMbufParam;
     out = pool->mTx;
     out->mData = (u8 *)out + ((pool->mHdrSize + 3) & ~3);
@@ -691,17 +723,15 @@ s16 ppp_raw(PppRxFrame *frame) {
     } else {
         *p++ = 0x7E;
         FIELD(cfg, s32 *, 0x114) += 1;
-        while ((c = PppNextByte(&frame)) != -1) {
+        while ((c = PPP_PULLCHAR(&frame)) != -1) {
             fcs = (fcs >> 8) ^ PP_fcstab[(fcs ^ c) & 0xFF];
             PPP_PUT(p, c, accm)
         }
         fcs ^= 0xFFFF;
-        c = fcs & 0xFF;
-        PPP_PUT(p, c, accm)
-        c = fcs >> 8;
-        PPP_PUT(p, c, accm)
-        *p = 0x7E;
-        out->mLen = p + 1 - out->mData;
+        PPP_PUT(p, fcs & 0xFF, accm)
+        PPP_PUT(p, fcs >> 8, accm)
+        *p++ = 0x7E;
+        out->mLen = p - out->mData;
     }
     if ((s16)PPP_ConnectionStatus == 7 || (s16)PPP_ConnectionStatus == 0) {
         return 0;
