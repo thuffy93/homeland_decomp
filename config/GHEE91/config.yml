@@ -91,6 +91,12 @@ modules:
   symbols: config/GHEE91/client/symbols.txt
   splits: config/GHEE91/client/splits.txt
   ldscript_template: config/GHEE91/client/ldscript.lcf
+  # mpsPing.cpp functions that nothing references (the linker would strip them,
+  # and mpsMessage::WriteTo, which only mpsSendMessage calls).
+  force_active:
+  - Poll__14mpsPingManagerFv
+  - Reset__14mpsPingManagerFv
+  - mpsSendMessage__FP13mpsSessionRefP10mpsMessage
   links: []
   # Loops that branch back to their own function entry; the original
   # linker resolved these in place, so suppress the generated REL14 relocs.

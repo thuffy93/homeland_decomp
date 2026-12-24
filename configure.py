@@ -2339,7 +2339,7 @@ config.libs += [
             Object(Matching, "client/mpsReceiveBuffer.cpp", source="shared/mpsReceiveBuffer.cpp", cflags=[*cflags_netlib_deferred, "-DMODULE_CLIENT"], mw_version=NETLIB_TU_MW_VERSION),
             Object(Matching, "client/mpsSendBuffer.cpp", source="shared/mpsSendBuffer.cpp", cflags=[*cflags_netlib_deferred, "-DMODULE_CLIENT"], mw_version=NETLIB_TU_MW_VERSION),
             Object(NonMatching, "client/mpsNetwork.cpp", source="shared/mpsNetwork.cpp", cflags=[*cflags_netlib_deferred, "-DMODULE_CLIENT"], mw_version=NETLIB_TU_MW_VERSION),
-            Object(NonMatching, "client/mpsPing.cpp", source="shared/mpsPing.cpp", cflags=[*cflags_netlib_deferred, "-DMODULE_CLIENT"], mw_version=NETLIB_TU_MW_VERSION),
+            Object(Matching, "client/mpsPing.cpp", source="shared/mpsPing.cpp", cflags=[*cflags_netlib_deferred, "-DMODULE_CLIENT"], mw_version=NETLIB_TU_MW_VERSION),
         ],
     ),
     Rel(
