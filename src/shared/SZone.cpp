@@ -6,6 +6,8 @@
 // the test, body `li r3,0; b end`) with no found flag or Next call left.
 // Batch 59 tried: `return 0` in a for/while body (becomes an if), the flag as
 // int/u8/s32 or a count, a goto, the loop in an inline returning bool.
+// Exact with a test the compiler folds late: `found = true; if (found) return 0;`
+// in the loop. Not kept: always true, and what the original tested is unknown.
 #include "game/SCreature.h"
 #include "game/main/CellArray.h"
 #include "game/StateS.h"

@@ -8,16 +8,15 @@
 // (the server's CameraFollow copies its tweens as sub-structs, Camera.h has
 // them flat); register allocation elsewhere; .data: this unit also emits
 // TState<GodSystem>'s weak RTTI and vtable.
-// Leads (2026-12-20): ShowChase builds its MenuPoint after operator new, as RelMenu.h's
-// MenuPoint(u16, u16) constructor would; Menu.h's aggregate can't (a static
-// inline maker: +0.2 only). 
-// Round 14 (2026-12-21): CastLightning:
-// declaring effect/amount/kind at first use scores lower; declorder and
-// rsearch find nothing. ShowChase: naming Get()'s result before the cast
-// puts c's copy after the virtual-call load as in the original; the
-// original passes the raw (unextended) n to MenuGodTechChase where we reuse
-// the extsh'd copy (an s16 count parameter changes nothing). Accessors
-// for mPoints and helpers for ShowChase's sort, swap and send are no better either.
+// Leads: ShowChase is exact once MenuGodTechChase's constructor (and its strategy's)
+// takes an s16 count: the original passes the raw n. 99.41 without. The bounds check
+// must be an unsigned constant (sizeof), not a cast of n: the cast numbers the
+// extended n before the sort's entry pointer.
+// CastLightning (99.59): only saved registers differ. effect has 28 register
+// neighbours where the original's needs 29. Tried: declaration orders at the top and
+// at first use, types and const of effect/amount/kind/k, the kinds table as a class,
+// getters for its fields and the kind, helpers for the amount, the power, the
+// result, the receive, the send and the effect.
 #include "types.h"
 #define HOSTRODATA_TABLE_ONLY
 static const u32 sRodataMask[2] = {0xEBEBEBE6, 0x10101010};
@@ -1020,18 +1019,32 @@ int OnChase(void* user, MenuGodTechChase* menu);
 static const u8 sChaseBonded[1] = {1};
 static const u8 sChaseUndead[1] = {2};
 
+// Menu.h's MenuPoint is an aggregate; the point is built after operator new.
+struct ScreenPoint : public MenuPoint {
+    ScreenPoint(u16 ax, u16 ay) { x = ax; y = ay; }
+};
+// The message with the players, up to the receiver.
+static inline mpsStream* BeginChase(SPlayer* to) {
+    HostSendEscaped(to);
+    mpsStream* s = (mpsStream*)gSManualMsgSender.Begin(0x23E);
+    s->WriteS16(((SCreature*)to)->mId);
+    return s;
+}
 // The players to chase, by name: a menu, or sent to a player.
 void ShowChase(u8 send, SPlayer* to) {
     ChaseEntry entries[0x23];
+    int flags;
+    SCreature* c;
+    ChaseEntry* e;
     PoolIter it = PoolIter(gNetObjects, 0, 0x23, 0x8011);
     s16 n = 0;
     for (; it.mIndex < it.mEnd; it.Next()) {
         void* o = it.Get();
-        SCreature* c = (SCreature*)o;
+        c = (SCreature*)o;
         const char* name = c->GetName();
-        ChaseEntry* e = &entries[n];
+        e = &entries[n];
         strcpy(e->mName, name);
-        int flags = 0;
+        flags = 0;
         e->mId = c->mId;
         if (c->V150()) {
             flags = sChaseBonded[0];
@@ -1043,7 +1056,7 @@ void ShowChase(u8 send, SPlayer* to) {
         n++;
         e->mKind = *(s8*)((u8*)c + 0x4C);
     }
-    if ((u32)n > 0x23) {
+    if (n > sizeof(entries) / sizeof(entries[0])) {
         HANG();
     }
     if (n == 0) {
@@ -1061,14 +1074,9 @@ void ShowChase(u8 send, SPlayer* to) {
         }
     }
     if (send == 0) {
-        MenuPoint at;
-        at.x = 0x50;
-        at.y = 0x50;
-        new MenuGodTechChase(at, 0, (MenuStack*)gActingList.mHandler.m1BC, entries, n, OnChase);
+        new MenuGodTechChase(ScreenPoint(0x50, 0x50), 0, (MenuStack*)gActingList.mHandler.m1BC, entries, n, OnChase);
     } else {
-        HostSendEscaped(to);
-        mpsStream* s = (mpsStream*)gSManualMsgSender.Begin(0x23E);
-        s->WriteS16(((SCreature*)to)->mId);
+        mpsStream* s = BeginChase(to);
         s->WriteS16(n);
         for (int i = 0; i < n; i++) {
             s->WriteS16(entries[i].mId);

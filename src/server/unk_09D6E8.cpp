@@ -1,8 +1,11 @@
 // The god's points meter (server): the points as digits on a label and a
 // bar whose length grows with their square root, drawn with a shadow.
 // Names are placeholders.
-// NONMATCHING: DrawGodPoints (96%): register allocation (the original keeps
-// the section base in r26).
+// NONMATCHING: DrawGodPoints (98.16): the first (shadow) digits loop: the original
+// adds the digit's offset to x (offset first) and forms x + 0x11 before x + 2. Tried:
+// the expression orders, x/x+2/x+0x11 and the y's as int/s16/const locals, the
+// digit's rect as a pointer, the quad in an inline. An `x + 0x11` const s16 local
+// gives the loop but moves the saved registers of the whole function.
 #include "types.h"
 static const u32 sRodataMask[2] = {0xEBEBEBE6, 0x10101010};
 #include "game/common.h"

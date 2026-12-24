@@ -9,7 +9,8 @@
 // the volatile registers. Tried for this/sound: declaration orders, sc/v
 // declared or set earlier, and inlines for the ID, the pick, the flag tests, the
 // zone check, the target, the centering and the sound, alone and in 185
-// combinations.
+// combinations. Both need about five more long-lived neighbours to be colored
+// first; one inline for the whole body or the whole case is not inlined.
 #include "types.h"
 #include "game/common.h"
 #include "game/GodState.h"

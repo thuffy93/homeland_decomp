@@ -7,7 +7,8 @@
 // table and 2 - n) differ. expf as an inline gives the original's exp code and the
 // digits in an inline their place in the frame; the loop written in place has the
 // right registers but the digits too high. Tried: declaration orders, x's forms,
-// parameter orders and types.
+// parameter orders and types; 2 - n in its own local declared last (99.82: i and
+// 2 - n right, n and the table still swapped); the loop in a second inline.
 #include "types.h"
 #include "game/common.h"
 
