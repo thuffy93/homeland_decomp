@@ -1124,7 +1124,7 @@ The AVE-TCP network stack in main.dol (C). See docs/avetcp.md.
 | `arp.c` | 1175 |  |
 | `at_cfg.c` | 478 |  |
 | `at_debug.c` | 159 | AVE-TCP: at_debug (m2c draft; see docs/avetcp.md). |
-| `at_rtos.c` | 661 |  |
+| `at_rtos.c` | 660 |  |
 | `at_stdlib.c` | 279 |  |
 | `buffer.c` | 283 |  |
 | `dhcp.c` | 1209 |  |
