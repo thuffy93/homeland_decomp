@@ -2777,7 +2777,7 @@ config.libs += [
             Object(Matching, "server/AmeWord.cpp"),
             Object(Matching, "server/unk_0DE9F0.cpp"),
             Object(Matching, "server/unk_0DECB8.cpp"),
-            Object(NonMatching, "server/unk_0DF17C.cpp"),
+            Object(Matching, "server/unk_0DF17C.cpp"),
             Object(Matching, "server/unk_0DFBB8.cpp"),
             Object(Matching, "server/unk_0E0210.cpp"),
             Object(Matching, "server/unk_0E0210_worlds.cpp", cflags=[*_cflags_rel_nopch, "-DMODULE_SERVER"]),  # data only, no prefix statics

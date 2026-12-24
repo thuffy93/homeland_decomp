@@ -4,8 +4,6 @@
 // its fellows), opens the zone, places the party there and waits until
 // everyone has arrived. Callees without stable names go through
 // game/ScriptBuiltinCallees.h. Names are placeholders.
-// Every function is exact in both modules. The server's unit doesn't link yet:
-// its OpenSaveZone comes after PlaceParty there, not before PlacePartyIfLoaded.
 #include "types.h"
 #include "game/common.h"
 #include "game/ScriptBuiltinCallees.h"
@@ -190,26 +188,16 @@ void LoadDone(int err, mpsStream* s) {
     sState = 0;
 }
 
+#ifndef MODULE_SERVER
 void OpenSaveZone() {
-#ifdef MODULE_SERVER
-    SaveEntry* e;
-    for (int i = 0; i < sCount; i++) {
-        e = &sEntries[i];
-        SBC_108A9C(0, e->mKind, 5, 0);
-        f32 angle = GetDirAngle(0);
-        SBC_109084(e->mCreature, &e->mPos, &angle);
-        SBC_108C1C();
-    }
-    sState = 3;
-#else
     SZone* zone = (SZone*)SBC_1018F8(0x12B);
     if (zone == 0) {
         HANG();
     }
     zone->Load();
     sState = 2;
-#endif
 }
+#endif
 
 void PlacePartyIfLoaded() {
     if (SBC_10749C()) {
@@ -267,6 +255,23 @@ void PlaceParty() {
     SBC_108C1C();
     sState = 3;
 }
+
+#ifdef MODULE_SERVER
+// The server opens no zone here: this places each loaded player at its own spot and
+// waits, as PlaceParty does for a party. It shares nothing with alone's OpenSaveZone
+// but the placeholder name, and comes after PlaceParty in the original.
+void OpenSaveZone() {
+    SaveEntry* e;
+    for (int i = 0; i < sCount; i++) {
+        e = &sEntries[i];
+        SBC_108A9C(0, e->mKind, 5, 0);
+        f32 angle = GetDirAngle(0);
+        SBC_109084(e->mCreature, &e->mPos, &angle);
+        SBC_108C1C();
+    }
+    sState = 3;
+}
+#endif
 
 void WaitArrival() {
     for (int i = 0; i < sCount; i++) {
