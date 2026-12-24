@@ -326,9 +326,6 @@ typedef struct Nd6Prefix {
     s16 mLen;
 } Nd6Prefix;
 
-#pragma explicit_zero_data on
-__declspec(section ".data") static s32 sIp6Pad = 0; /* the zero word between two jump tables in the original .data */
-#pragma explicit_zero_data off
 
 /* a 0x16-byte entry of the table at AT_Ip6RouteParam + 0x24 */
 typedef struct AgeEntry {

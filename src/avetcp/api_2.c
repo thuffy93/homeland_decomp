@@ -18,6 +18,10 @@ void AT_VP_FreeBuffs(IoList* list);
 int OSDisableInterrupts(void);
 int OSRestoreInterrupts(int level);
 
+/* The game never calls ip4_chksum, ip4_send, ip4_open or tcp_get_opt; the
+ * original links them all the same, and our linker strips them without this. */
+#pragma force_active on
+
 #define LOCK() AT_WaitSemaphore(AT_TaskParam[0])
 #define UNLOCK() AT_SignalSemaphore(AT_TaskParam[0])
 #define TCB(n) (&gTcbTable[n])
