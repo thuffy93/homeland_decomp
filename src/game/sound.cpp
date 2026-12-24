@@ -4,13 +4,6 @@
 // named in sBgmNames, each with its own volume) and 64 sound effect slots
 // (delayed starts, fades). An alarm runs the fades every 50 ms. Everything is
 // called by address (the RELs too), so the address names are kept.
-// NONMATCHING: fn_80028AA8 (99.8%): with state/c/i declared up front only
-// &sGroups's register differs (the original takes r28, ours reuses the
-// statics base r29); the 24 declaration orders, a named sGroups pointer
-// (top or late), and for/do-while/!= forms of the pop loop don't change it.
-// fn_80029A78 (99.65%): `exact` and s->mDelay swap r12/r31; s32/u8/int
-// exact, in-place `d +=`, d up front and autowrap --pairs didn't help, and a
-// 15-minute permuter run (harness exact) found nothing.
 
 extern "C" {
 void* memcpy(void* dst, const void* src, unsigned long n);
@@ -491,20 +484,15 @@ extern "C" void fn_80028AA8() {
     if (lbl_804D7B68) {
         OSCancelAlarm(&sAlarm);
         fn_80029764();
-        int* state;
-        BgmChannel* c;
-        int i;
-        for (i = 0; i < 2; i++) {
-            c = &sChannels[i];
-            state = &c->mBgm.mState;
-            while (*state != 0) {
+        for (int i = 0; i < 2; i++) {
+            while (sChannels[i].mBgm.mState != 0) {
                 if (IsDiscDriveError()) {
                     break;
                 }
                 OSYieldThread();
             }
-            fn_8002A9C8(&c->mBgm);
-            c->mId = 0xFF;
+            fn_8002A9C8(&sChannels[i].mBgm);
+            sChannels[i].mId = 0xFF;
         }
         fn_8002C020();
         while (sGroups.mCount > 0) {
@@ -899,7 +887,7 @@ extern "C" void fn_80029A04(int fade) {
 }
 
 extern "C" SoundSlot* fn_80029A78(int sound, u8 volume, u8 pan, int delay, int fade, s8 force) {
-    bool exact = sound == 19;
+    bool exact = sound == 19 ? true : false;
     SoundSlot* free = 0;
     for (int i = 0; i < 64; i++) {
         SoundSlot* s = &sSlots[i];

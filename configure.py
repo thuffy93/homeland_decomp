@@ -1157,7 +1157,7 @@ config.libs += [
             Object(Matching, "game/MemoryCardStateNetConfigLoad.cpp"),
             Object(Matching, "game/unk_80028354.cpp"),
             Object(Matching, "game/play_time.cpp"),
-            Object(NonMatching, "game/sound.cpp"),
+            Object(Matching, "game/sound.cpp"),
             Object(Matching, "game/sound_3d.cpp"),
             Object(Matching, "game/bgm_track.cpp"),
             Object(Matching, "game/bgm_player.cpp"),
