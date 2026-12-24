@@ -21,7 +21,7 @@ nothing is, so on its own it still builds the matching files.)
 
 ## Status (2026-12-03)
 
-**2026-12-23:** a fresh worktree at b37eade3 links all five files, in 2 regen passes. check.py: 0 referenced traps, 0 overruns, 0 misaligned, 24 duplicated objects. Not booted.
+**2026-12-23:** a fresh worktree at 23c4cd05 links all five files, in 2 regen passes. check.py: 0 referenced traps, 0 overruns, 0 misaligned, 6 duplicated objects (24 at b37eade3 earlier that day), all of them AliveStateSCreature's type data in alone. Not booted.
 
 **2026-12-20:** a fresh worktree at 6e016e3f (after PR #2 moved ETH, MDM and NETCFG under `dolphin/` and renamed the HVQM4 files) still links all five files, in 2 regen passes; check.py: 0 referenced traps, 0 overruns. With the English text transplanted (every string placed, same reference counts as below) it boots in Dolphin into the attract demo.
 
