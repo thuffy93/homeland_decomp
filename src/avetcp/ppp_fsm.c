@@ -4,7 +4,10 @@
  * and the buffer share r30, and the pushed-down buffer goes through r26
  * into r30. Parameter orders and types of the two inlines, the length
  * worked out in the call, a separate pointer for the pushed-down buffer,
- * and macros in place of the inlines all give the same or lower scores. */
+ * and macros in place of the inlines all give the same or lower scores.
+ * Filling a PppHdr for PppPutHdr (as PP_fsm_proc does) gives the
+ * original's frame size and leaves 8 instructions around the length, which
+ * then no longer shares r30 with the buffer. */
 #include "avetcp/avetcp.h"
 #include "ppp_api.h"
 #include "ppp_fsm.h"

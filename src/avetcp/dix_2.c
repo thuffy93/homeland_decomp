@@ -1,5 +1,7 @@
 /* AVE-TCP: dix (m2c draft; see docs/avetcp.md).
- * NONMATCHING: AT_DIX_Term and AT_DIX_Open. */
+ * NONMATCHING: AT_DIX_Term and AT_DIX_Open. Both are exact when this file and
+ * dix.c are one, with AT_DixParam defined above its users as a real struct:
+ * the split between them is artificial. */
 #include "avetcp/avetcp.h"
 #include "dix.h"
 

@@ -825,6 +825,22 @@ say what was tried. What worked:
   whole functions.
 - **Separate `sum += w[k];` statements** keep the original load order; one expression is reordered.
 
+### Pass 27: state objects typed and defined in the file
+
+ethif, ip4route, ndp, ppp and ppp_slhc_2 are Matching. The rule behind most of it:
+
+- **Define the file's state object above its users, with its real struct type.** MWCC forms the
+  address differently for `Obj.member`, for `st->member` with `st = &Obj`, and for a `u8[]` or
+  an extern; a stray `addi r0,r3,0; mr r30,r0` or an address formed too late is the sign.
+- **Separate objects are not one struct.** ethif's queues, their message arrays and the interface are
+  eight statics; `static` objects are laid out in declaration order, globals in order of use.
+- **An object defined in the file next door** that only matches when defined here means the two files
+  are one (dix.c and dix_2.c, ppp_api.c and ppp_api_2.c).
+- **`bne; b` over a block where ours gives `beq`** can be an inline with one return at its end whose
+  result nobody uses: the arm that only sets the result is left empty (AT_NDP_NeighAdd).
+- **A minimum as one conditional expression** and an `s32` length parameter: AT_PPP_DlRecv.
+- **Constants added in separate steps** (`+ 0x14 + 0x14`) change the operand order of the rest.
+
 ### PPP (same pass)
 
 - **One `.bss` base across a file boundary means an artificial split.** `pppoe_2.c` was part of

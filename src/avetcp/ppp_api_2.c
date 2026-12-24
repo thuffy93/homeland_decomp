@@ -1,5 +1,7 @@
 /* AVE-TCP: starting, stopping and the status of PPP (see docs/avetcp.md).
- * NONMATCHING: AT_PPP_Stat and ppp_open_sub (noted there). */
+ * NONMATCHING: AT_PPP_Stat and ppp_open_sub (noted there). The split from
+ * ppp_api.c is artificial: with that file merged in and pppcb and PP_ppp_str
+ * defined as real structs above their users, ppp_open_sub is exact. */
 #include "avetcp/avetcp.h"
 #include "ppp_api.h"
 #include "ppp_dial.h"
@@ -585,9 +587,9 @@ static inline void PppReport(PppCb *cfg) {
  * NONMATCHING (99.7%): the first lines. The original puts pppcb's address
  * straight in r31, between loading the 2 and the 0 for the two flags; here
  * it's formed in r3 and copied. Tried: every order of the three statements,
- * cfg set at its declaration, pppcb as a struct or used directly. Defining
- * pppcb in this file (as if it were one with ppp_api.c) changes nothing
- * here, and breaks AT_PPP_Stat, which loads PP_ppp_str's own address. */
+ * cfg set at its declaration, pppcb as a struct or used directly. It is
+ * exact with pppcb and PP_ppp_str both defined in this file as structs
+ * (see the top); AT_PPP_Stat then needs PP_ppp_str's address in a local. */
 s32 ppp_open_sub(void) {
     struct {
         s32 m00;

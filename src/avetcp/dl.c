@@ -52,7 +52,10 @@ void dl_receiver(void* pkt, s16 len, s16 n, s16 h, u16 type) {
  * total and returns that (mr r4,r0; mr r3,r4); here it goes to r3 with an
  * extsh. The inline's early return with an s32 result is what gives the
  * original's beq; b. Tried: ternaries and if/else in the callers, s16, s32
- * and u16 results, parameters and totals, assigning to total or to n. */
+ * and u16 results, parameters and totals, assigning to total or to n.
+ * An s16 inline taking an s32 n gives all of getrevbufflen plus one extra
+ * extsh of n. `if (total == stored) { total = stored; }` in the caller gives
+ * the right registers, but bne in place of beq; b. */
 static inline s32 PktTotal(u8* list, s16 n) {
     if (n != (s16)*(s32*)(list + 8)) {
         return n;

@@ -601,7 +601,10 @@ typedef struct SendRec {
  * pointer; `j = k - first, m = j - 1` gives that shape but costs registers
  * here), stores mVecs[1].mLen without extending it first, and sets k = 1 after
  * the memcpy (here 1 is shared with mCount). k, seg and the loop index
- * then get other registers; declaration orders and shared locals searched. */
+ * then get other registers; declaration orders and shared locals searched.
+ * With two indices in the shift loop (`for (j = m = k - first, m--; j > 0;
+ * j--, m--)`) 8 instructions differ apart from register numbers; k++ for
+ * k = 1 and other types for k and room change nothing. */
 s32 AT_TCP_GetSendWindow(u32 off, u32 len, IoList* out, Tcb* t) {
     SendRec rec;
     BufCursor c30;
