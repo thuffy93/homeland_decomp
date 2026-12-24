@@ -4,7 +4,7 @@
 // later, after VEC2_ZERO's address. Tried without effect (2026-12-23): the
 // colour as a u32, a Color, a GXColor, an array, a struct member or through an
 // inline, the copy moved around the other constants, a literal initializer,
-// and every optimizer pragma.
+// and every optimizer pragma. With GC/2.0 to 2.7 it still differs.
 #include "game/main/Menu.h"
 
 extern "C" {

@@ -10,7 +10,8 @@
 // li. Batch 60 tried k = 0, k = index = 0, k = row, k as int/u16/s8, index
 // as int, other declaration orders, and autowrap --pairs; an iterator struct
 // and a chained assignment do no better. AddLine: return forms, inlines and
-// optimizer pragmas leave the epilogue as it is.
+// optimizer pragmas leave the epilogue as it is, as do const locals;
+// line references score 92%. With GC/2.0 to 2.7 both functions still differ.
 #include "game/main/Frame.h"
 #include "game/main/Pad.h"
 #include "game/main/Sheet.h"
