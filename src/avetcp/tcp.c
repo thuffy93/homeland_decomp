@@ -4,7 +4,7 @@
  * TCP connection machinery: input (AT_TCP_Recv), output and
  * retransmission (AT_TCP_Rawsend), the connection table and the per-call
  * entry points.
- * NONMATCHING: m2c draft, partly cleaned up. */
+ */
 #include "avetcp/avetcp.h"
 
 /* This file is still largely m2c output: fields are reached by offset. */
@@ -292,7 +292,7 @@ s32 AT_TCP_Init(void) {
     s16 i;
     Tcb *t;
 
-    AT_TCP_Assign((u8 *)st);
+    AT_TCP_Assign(&AT_TcpParam);
     for (i = 0, t = st->mTable; i < st->mCount; i++, t++) {
         FIELD(t, s16 *, 8) = -1;
         t->mUsed = 0;
@@ -457,6 +457,7 @@ void AT_TCP_Timer(void) {
  * 0 retransmit, 1 persist, 2 keep-alive, 3 2MSL. */
 s32 AT_TCP_TimerExpire(u8 *tcb, s16 k) {
     Tcb *t = (Tcb *)tcb;
+    s32 rexmt;
     s32 win;
     s32 tmo;
 
@@ -475,7 +476,9 @@ s32 AT_TCP_TimerExpire(u8 *tcb, s16 k) {
             AT_TCP_Drop(tcb, 4);
             break;
         }
-        TCPT_RANGESET(t->mRxtCur, ((t->mSrtt >> 3) + t->mRttVar) * TCP_BACKOFF[t->mRxtShift], 2, 128);
+        rexmt = (t->mSrtt >> 3) + t->mRttVar;
+        rexmt *= TCP_BACKOFF[t->mRxtShift];
+        TCPT_RANGESET(t->mRxtCur, rexmt, 2, 128);
         t->mTimers[0] = t->mRxtCur;
         if (t->mRxtShift > 3) {
             t->mRttVar += t->mSrtt >> 3;
@@ -615,7 +618,7 @@ typedef struct TcpGlob {
  * pieces, and advances the send sequence; again while more is due. */
 s16 AT_TCP_Rawsend(u8 *arg0) {
     TcpCb *t = (TcpCb *)arg0;
-    s32 pad[5];
+    s32 unused0[3]; /* sizes the original frame */
     s32 sp24;
     s32 sp20;
     u16 sp1C;
@@ -639,11 +642,11 @@ s16 AT_TCP_Rawsend(u8 *arg0) {
     s32 w;
     u8 *optp;
     u16 optlen;
+    IoList *io;
     u16 lenpos;
     u16 n;
     u8 sacklen;
     u16 hlen;
-    IoList *io;
     u32 start;
     s16 err;
 
@@ -784,12 +787,7 @@ again:
     }
     if ((u32)AT_TCP_SendWindowCc((u8 *)t) != 0 && t->mRexmtTimer == 0 && t->mPersistTimer == 0) {
         t->mRxtShift = 0;
-        t->mPersistTimer = (((t->mSrtt >> 2) + t->mRttVar) >> 1) * g->mBackoff[t->mRxtShift];
-        if (t->mPersistTimer < 10) {
-            t->mPersistTimer = 10;
-        } else if (t->mPersistTimer > 120) {
-            t->mPersistTimer = 120;
-        }
+        TCPT_RANGESET(t->mPersistTimer, (((t->mSrtt >> 2) + t->mRttVar) >> 1) * TCP_BACKOFF[t->mRxtShift], 10, 120);
         if (t->mRxtShift < 12) {
             t->mRxtShift++;
         }
@@ -835,8 +833,9 @@ send:
             sp18 = t->mSack[n].mStart;
             sp14 = t->mSack[n].mEnd;
             AT_memcpy(optp + optlen, &sp18, 4);
-            AT_memcpy(optp + (u16)(optlen + 4), &sp14, 4);
-            optlen += 8;
+            optlen += 4;
+            AT_memcpy(optp + optlen, &sp14, 4);
+            optlen += 4;
             sacklen += 8;
             n++;
         }

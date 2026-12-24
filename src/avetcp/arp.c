@@ -1,5 +1,5 @@
-/* AVE-TCP: arp (m2c draft; see docs/avetcp.md).
- * NONMATCHING: m2c draft. */
+/* AVE-TCP: arp: the ARP cache and sockets, ARP input and output, and the
+ * link-up probe. */
 #include "avetcp/avetcp.h"
 #include "arp.h"
 
@@ -18,7 +18,7 @@ s32 AT_memset();
 s32 AT_VP_SetVptrLocal();
 s32 AT_VP_FreeBuffs();
 void * AT_VP_AllocBuffs();
-s16 AT_DL_RawSend();
+s16 AT_DL_RawSend(s16 ifn, s16 h, s32 broadcast, u8 *to, void *list);
 s16 AT_DL_Get_MacAddress(s16 a, s16 b, u8 *c);
 s16 AT_DL_Get_MacAddressLen(s16 a, s16 b);
 s32 AT_DL_Close(s16 n, s16 a); /* dl.c takes an s32 handle; the original arp passes h unextended */
@@ -47,7 +47,7 @@ s16 AT_ARP_Open();
 void AT_ARP_PutPending(struct ArpCache *c, IoList *pkt);
 s32 AT_ARP_FreeCtrl(s16 arg0);
 u8 *AT_ARP_FindCtrlFromIfnIPOnly(u8 *arg0, s16 arg1);
-u8 *AT_ARP_SetInfo(s32 arg0, s32 arg1, u8 arg2, u32 arg3, u8 arg4, u32 arg5, s16 arg6);
+u8 *AT_ARP_SetInfo(s16 arg0, s16 arg1, u8 arg2, u32 arg3, u8 arg4, u32 arg5, s16 arg6);
 u8 *AT_ARP_FindMinTtlEntry(s16 arg0);
 u8 *AT_ARP_FindFreeEntry(void);
 void dix_term(void);
@@ -107,6 +107,19 @@ u8 *AT_ARP_AllocPkt(ArpParts *pk, ArpEnt *e);
 s16 AT_ARP_IsNeedReply(ArpEnt *e, ArpParts *in, u8 *hw);
 
 
+/* Locates the fields of the ARP packet p for socket e. */
+static inline void ArpSetParts(ArpParts *pk, u8 *p, ArpEnt *e) {
+    pk->mHdr = p;
+    p += 8;
+    pk->mSha = p;
+    p += e->mHwLen;
+    pk->mSpa = p;
+    p += e->mPLen;
+    pk->mTha = p;
+    p += e->mHwLen;
+    pk->mTpa = p;
+}
+
 /* A packet held while its destination resolves (0x10 bytes, in the table
  * at AT_ArpParam + 0x1C). */
 typedef struct ArpHold {
@@ -147,7 +160,7 @@ typedef struct {
 
 static inline ArpEnt *ArpCacheIf(ArpCacheGlob *g, s16 n) {
     s16 ok;
-    ArpEnt *tab = g->mTable;
+    ArpEnt *tab = ((ArpCacheGlob *)AT_ArpParam)->mTable;
 
     if (n >= 0 && n < g->mCount) {
         ok = 1;
@@ -165,7 +178,7 @@ static inline ArpEnt *ArpCacheIf(ArpCacheGlob *g, s16 n) {
 static inline void ArpClose(ArpCacheGlob *g, s16 n) {
     s16 ok;
     ArpEnt *e;
-    ArpEnt *tab = g->mTable;
+    ArpEnt *tab = ((ArpCacheGlob *)AT_ArpParam)->mTable;
 
     if (n >= 0 && n < g->mCount) {
         ok = 1;
@@ -210,17 +223,52 @@ s32 AT_ARP_ProbeCancel(s16 ifn) {
 }
 
 
+/* Releases a packet that AT_ARP_AllocPkt built. */
+static inline void ArpFreePkt(void *pkt) {
+    IoList *l = pkt;
+
+    if (l != NULL) {
+        AT_VP_FreeBuffs(l);
+    }
+}
+
+/* Fills in a gratuitous request for socket ctrl's own address. */
+static inline void ArpPutSelf(ArpParts *pk, void *ctrl) {
+    ArpEnt *e = ctrl;
+
+    *(s16 *)(pk->mHdr + 6) = 1;
+    AT_memcpy(pk->mSpa, e->mProto, e->mPLen);
+    AT_memcpy(pk->mTpa, e->mProto, e->mPLen);
+    AT_memcpy(pk->mSha, e->mHw, e->mHwLen);
+}
+
+/* Announces our address on interface ifn (gratuitous ARP). */
+static inline void ArpAnnounce(s16 ifn) {
+    u8 *b;
+    ArpEnt *e;
+    s16 id;
+    ArpParts pk;
+
+    e = (ArpEnt *)AT_ARP_FindCtrlFromIfnIPOnly((u8 *)&id, ifn);
+    if (id != 0xFFFF && e != NULL) {
+        b = AT_ARP_AllocPkt(&pk, e);
+        if (b != NULL) {
+            ArpPutSelf(&pk, e);
+            AT_DL_RawSend(e->mIf, e->mH, 1, NULL, b);
+            ArpFreePkt(b);
+        }
+    }
+}
+
 /* Polled every 200 ms while bringing the link up: waits for the Ethernet
  * link, opens the ARP socket and announces our address (gratuitous ARP),
  * then waits for the answer; reports to ArpProbeNotify. */
 void AT_ARP_ProbeTimer(void) {
     ArpCacheGlob *g = (ArpCacheGlob *)AT_ArpParam;
-    ArpParts pk;
     u8 zero[6];
-    s16 id;
+    s32 unused0; /* sizes the original frame */
     s16 n;
     ArpEnt *e;
-    u8 *b;
 
     switch ((s16)ArpProbePhase) {
     case 0:
@@ -247,20 +295,7 @@ void AT_ARP_ProbeTimer(void) {
             arp_entry_294 = AT_ARP_SetInfo(ArpProbeIfn, ((ArpEnt *)arp_ctrl_293)->m4, ((ArpEnt *)arp_ctrl_293)->mPLen, (u32)ArpProbeAddress,
                                        ((ArpEnt *)arp_ctrl_293)->mHwLen, (u32)zero, 1);
             FIELD(arp_entry_294, s32 *, 8) = 0;
-            e = (ArpEnt *)AT_ARP_FindCtrlFromIfnIPOnly((u8 *)&id, ArpProbeIfn);
-            if (id != 0xFFFF && e != NULL) {
-                b = AT_ARP_AllocPkt(&pk, e);
-                if (b != NULL) {
-                    *(s16 *)(pk.mHdr + 6) = 1;
-                    AT_memcpy(pk.mSpa, e->mProto, e->mPLen);
-                    AT_memcpy(pk.mTpa, e->mProto, e->mPLen);
-                    AT_memcpy(pk.mSha, e->mHw, e->mHwLen);
-                    AT_DL_RawSend(e->mIf, e->mH, 1, NULL, b);
-                    if (b != NULL) {
-                        AT_VP_FreeBuffs(b);
-                    }
-                }
-            }
+            ArpAnnounce(ArpProbeIfn);
             FIELD(arp_entry_294, s16 *, 2) = g->mTimeoutB;
             timeout_295 = ArpProbeTimeout;
             ArpProbePhase = 2;
@@ -443,12 +478,14 @@ s32 AT_ARP_Init(void) {
 static inline ArpEnt *ArpFind(ArpGlob *g, s16 ifn, s16 h) {
     ArpEnt *e;
     s16 i;
+    s16 n;
 
     if (ifn < 0) {
         return NULL;
     }
     e = g->mTable;
-    for (i = 0; i < g->mCount; i++, e++) {
+    n = g->mCount;
+    for (i = 0; i < n; i++, e++) {
         if (e->mUsed == 1 && e->mIf == ifn && e->mH == h) {
             return e;
         }
@@ -483,15 +520,15 @@ static inline ArpAddr *ArpFindAddr(ArpGlob *g, u8 len, u8 *addr) {
 
 /* ARP input: a packet on interface ifn for entry h. */
 s32 AT_ARP_Recv(pkt, len, ifn, h)
-    u8 *pkt;
+    void *pkt;
     s16 len;
     s16 ifn;
     s16 h;
 {
     ArpGlob *g;
+    u8 *p;
     ArpEnt *e;
     u8 *q;
-    u8 *p;
     ArpParts in;
     u8 hw[8];
     ArpParts out;
@@ -507,21 +544,15 @@ s32 AT_ARP_Recv(pkt, len, ifn, h)
     if (e == NULL) {
         return -1;
     }
-    if (ArpCheck(pkt, e) < 0) {
+    p = (u8 *)pkt;
+    if (ArpCheck(p, e) < 0) {
         return -1;
     }
-    in.mHdr = pkt;
-    p = pkt + 8;
-    in.mSha = p;
-    p += e->mHwLen;
-    in.mSpa = p;
-    p += e->mPLen;
-    in.mTha = p;
-    in.mTpa = p + e->mHwLen;
+    ArpSetParts(&in, p, e);
     if (ArpFindAddr(g, e->mPLen, in.mSpa) != NULL) {
         AT_ARP_SetInfo(e->mIf, e->m4, e->mPLen, (u32)in.mSpa, e->mHwLen, (u32)in.mSha, 2);
     }
-    if (*(u16 *)(pkt + 6) == 1 && AT_ARP_IsNeedReply(e, &in, hw) > 0) {
+    if (*(u16 *)(p + 6) == 1 && AT_ARP_IsNeedReply(e, &in, hw) > 0) {
         q = AT_ARP_AllocPkt(&out, e);
         if (q != NULL) {
             *(u16 *)(out.mHdr + 6) = 2;
@@ -935,7 +966,9 @@ u8 *AT_ARP_AllocPkt(ArpParts *pk, ArpEnt *e) {
     u8 *p;
     s16 len;
 
-    len = e->mHwLen * 2 + 8 + e->mPLen * 2;
+    len = 8;
+    len += e->mHwLen * 2;
+    len += e->mPLen * 2;
     if ((u32)len > 0x1C) {
         return NULL;
     }
@@ -950,14 +983,7 @@ u8 *AT_ARP_AllocPkt(ArpParts *pk, ArpEnt *e) {
     p = ((ArpCacheGlob *)AT_ArpParam)->mPktBuf;
     AT_memset(p, 0, len);
     AT_memcpy(p, &e->mA, 6);
-    pk->mHdr = p;
-    p += 8;
-    pk->mSha = p;
-    p += e->mHwLen;
-    pk->mSpa = p;
-    p += e->mPLen;
-    pk->mTha = p;
-    pk->mTpa = p + e->mHwLen;
+    ArpSetParts(pk, p, e);
     return (u8 *)l;
 }
 
@@ -1045,10 +1071,11 @@ u8 *AT_ARP_FindCtrlFromIfnIPOnly(u8 *arg0, s16 id) {
  * that was resolving sends its held packet. Otherwise a free entry is
  * taken, or the oldest dynamic one (state 4 first) is reused; without hw
  * only a lookup is done. */
-u8 *AT_ARP_SetInfo(s32 ifn, s32 h, u8 plen, u32 proto, u8 hwlen, u32 hw, s16 state) {
+u8 *AT_ARP_SetInfo(s16 ifn, s16 h, u8 plen, u32 proto, u8 hwlen, u32 hw, s16 state) {
     ArpCacheGlob *g = (ArpCacheGlob *)AT_ArpParam;
     ArpCache *c;
     IoList *l;
+    s32 unused0; /* sizes the original frame */
 
     c = ArpCacheFind(g, plen, (u8 *)proto);
     if (c != NULL) {
