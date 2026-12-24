@@ -6,7 +6,40 @@
  * address); the link state is polled by a 100 ms timer task. Then the PPPoE
  * discovery stage: PADI/PADO/PADR/PADS/PADT and their tags. */
 #include "avetcp/avetcp.h"
-#include "ethif.h"
+
+typedef struct {
+    u8 unk0[0x20];
+} OSMessageQueue;
+
+/* A frame's descriptor (from the frame buffer pool). */
+typedef struct EtherDesc {
+    /* 0x00 */ u8 unk0[4];
+    /* 0x04 */ s32 mLen;
+    /* 0x08 */ u8 unk8[0x18 - 0x8];
+    /* 0x18 */ u8* mFrame;
+} EtherDesc;
+
+/* A joined multicast address (8 bytes). */
+typedef struct EtherMulti {
+    /* 0x0 */ s16 mRefs;
+    /* 0x2 */ u8 mAddr[6];
+} EtherMulti;
+
+/* A registered protocol (4 bytes): its kind (1 IP, 2 PPPoE discovery) and
+ * ethertype. */
+typedef struct EtherProto {
+    /* 0x0 */ u16 mKind;
+    /* 0x2 */ u16 mType;
+} EtherProto;
+
+/* The interface (0x56 bytes). */
+typedef struct EtherIf {
+    /* 0x00 */ u8 mMac[6];
+    /* 0x06 */ EtherMulti mMulti[6];
+    /* 0x36 */ s16 mProtoCount;
+    /* 0x38 */ EtherProto mProtos[5];
+    /* 0x4C */ u16 mTypes[5]; /* given to ETHSetProtoType */
+} EtherIf;
 
 void OSInitMessageQueue(OSMessageQueue* mq, void* msgArray, s32 msgCount);
 int OSSendMessage(OSMessageQueue* mq, void* msg, s32 flags);
@@ -20,9 +53,6 @@ void ETHGetMACAddr(u8* mac);
 void ETHAddMulticastAddress(u8* mac);
 s32 ETHInit(s32 mode);
 void ETHSetMACAddr(u8* macaddr);
-
-#define gEthQ gSendQueue
-#define gEth Dcb
 
 s32 AT_memcmp(const void* a, const void* b, u32 size); /* compares bytes */
 void AT_memset(void* dst, s32 c, u32 size);           /* fills bytes */
@@ -48,7 +78,17 @@ void set_proto_type(EtherIf* e);
 s32 eth_receiver0(u16 type, s32 len);
 void eth_receiver1(u8* frame, s32 len);
 
-u8 dpbuf[0x800];
+/* The send queue, the PPPoE discovery receive queue, the send-done queue and
+ * their message arrays, then the interface. MWCC addresses these from the
+ * section's start in functions that name several of them. */
+static OSMessageQueue gSendQueue;
+static void* gSendMessageArray[0x800];
+static OSMessageQueue gPppoeRecvQueue;
+static void* gPppoeMessageArray[0x800];
+static OSMessageQueue gEthSendQueue;
+static void* gEthSendMessageArray[0xA];
+static EtherIf Dcb;
+static u8 dpbuf[0x800];
 static s32 gModuleInitFlag; /* started */
 static s32 gDixInitFlag; /* opened as an interface */
 static s32 gPppoeInitFlag; /* opened for PPPoE */
@@ -117,7 +157,7 @@ void ether_send_thread(void) {
     s32 len;
 
     while (1) {
-        OSReceiveMessage(&gEthQ.mSendQ, &d, 1);
+        OSReceiveMessage(&gSendQueue, &d, 1);
         len = d->mLen;
         frame = d->mFrame;
         if (len > 0) {
@@ -145,7 +185,7 @@ void ether_send_callback(u8 status) {
         AT_DixReceive(0, 1, (len) - 4, frame);                            \
         break;                                                          \
     case 2:                                                             \
-        enq_packet(&q->mRecvQ, frame, (len) - 4, 1);                   \
+        enq_packet(&gPppoeRecvQueue, frame, (len) - 4, 1);                   \
         break;                                                          \
     }
 #define ETH_DROP(kind, frame)                                           \
@@ -165,7 +205,6 @@ void check_dix_header(EtherIf* e, u8* frame, s32 len) {
     s32 i;
     s32 j;
     EtherMulti* m;
-    EtherQueues* q;
     u16 kind;
     u16* type;
     u8* src;
@@ -173,7 +212,6 @@ void check_dix_header(EtherIf* e, u8* frame, s32 len) {
     p = e->mProtos;
     type = (u16*)(frame + 0xC);
     kind = 0;
-    q = &gEthQ;
     src = frame + 6;
     for (i = 0; i < 5; i++, p++) {
         if (p->mKind != 0 && p->mType == *type) {
@@ -278,7 +316,7 @@ void module_terminate(EtherIf* e) {
     AT_TASK_ResetTimer(getLinkStatus);
     ETHSetRecvCallback(0, 0);
     for (;;) {
-        if (OSReceiveMessage(&gEthQ.mSendQ, &d, 0) == 0) {
+        if (OSReceiveMessage(&gSendQueue, &d, 0) == 0) {
             break;
         }
         AT_GC_FreeBuffer(d->mFrame);
@@ -293,16 +331,8 @@ void module_terminate(EtherIf* e) {
 
 
 /* Starts: the adapter, its MAC and multicast addresses, the queues, the
- * send thread and the link poll.
- * NONMATCHING (98.4%): q's address goes through a scratch register
- * (addi r4,r4,0; addi r31,r4,0) where the original builds it in r31.
- * Tried: every mix of q and gEthQ in the six arguments, all declaration
- * orders, q assigned later, the queue setup, adapter start and multicast
- * loop as inlines, optimizer pragmas. With the adapter start as an inline
- * and &gEthQ.mSendQ as the first argument the prologue is right, but then
- * that argument reloads the address instead of copying r31. */
+ * send thread and the link poll. */
 s16 module_initialize(EtherIf* e) {
-    EtherQueues* q = &gEthQ;
     s16 result;
     EtherMulti* m;
     s32 i;
@@ -336,9 +366,9 @@ s16 module_initialize(EtherIf* e) {
     if (AT_GC_BufferInit() < 0) {
         return -1;
     }
-    OSInitMessageQueue(&q->mSendQ, q->mSendMsgs, 0x800);
-    OSInitMessageQueue(&q->mRecvQ, q->mRecvMsgs, 0x800);
-    OSInitMessageQueue(&q->mDoneQ, q->mDoneMsgs, 0xA);
+    OSInitMessageQueue(&gSendQueue, gSendMessageArray, 0x800);
+    OSInitMessageQueue(&gPppoeRecvQueue, gPppoeMessageArray, 0x800);
+    OSInitMessageQueue(&gEthSendQueue, gEthSendMessageArray, 0xA);
     if (AT_CreateTask(ether_send_thread, &gSendThreadId) < 0) {
         return -1;
     }
@@ -375,7 +405,7 @@ s32 pppoendi_ethSend(void* data, int len) {
     d = AT_GC_SeekBufstr(frame);
     if (d != 0) {
         d->mLen = n;
-        OSSendMessage(&gEthQ.mSendQ, d, 0);
+        OSSendMessage(&gSendQueue, d, 0);
     }
     return 0;
 }
@@ -405,16 +435,14 @@ u16 pppoendi_getPacket(u8** frame, s16* len) {
 /* Closes PPPoE: unregisters its two ethertypes and drops the queued
  * discovery frames. */
 s32 pppoendi_dispEthernet(void) {
-    EtherQueues* q;
     EtherIf* e;
     EtherProto* p;
     s32 i;
     EtherDesc* d;
     s32 unused; /* the original's frame has a slot below d */
 
-    q = &gEthQ;
-    p = q->mEth.mProtos;
-    e = &q->mEth;
+    p = Dcb.mProtos;
+    e = &Dcb;
     for (i = 5; i != 0; i--, p++) {
         if (p->mKind != 0 && p->mType == 0x8864) {
             p->mKind = 0;
@@ -433,7 +461,7 @@ s32 pppoendi_dispEthernet(void) {
         }
     }
     for (;;) {
-        if (OSReceiveMessage(&q->mRecvQ, &d, 0) == 0) {
+        if (OSReceiveMessage(&gPppoeRecvQueue, &d, 0) == 0) {
             break;
         }
         AT_GC_FreeBuffer(d->mFrame);
@@ -452,7 +480,7 @@ s32 pppoendi_dispEthernet(void) {
 s32 pppoendi_initEthernet(u8* out) {
     EtherIf* e;
 
-    e = &gEth;
+    e = &Dcb;
     if (module_initialize(e) < 0) {
         return -1;
     }
@@ -487,7 +515,7 @@ s32 dixif_send(s16 unit, u8* frame, s16 len) {
     d = AT_GC_SeekBufstr(frame);
     if (d != 0) {
         d->mLen = n;
-        OSSendMessage(&gEthQ.mSendQ, d, 0);
+        OSSendMessage(&gSendQueue, d, 0);
     }
     return 0;
 }
@@ -500,7 +528,7 @@ s32 dixif_get_macaddress(s16 unit, u8* out) {
     if (unit != 0) {
         return -0x113;
     }
-    mac = gEth.mMac;
+    mac = Dcb.mMac;
     if (gModuleInitFlag == 0) {
         return -0x113;
     }
@@ -519,7 +547,7 @@ s32 dixif_rm_multicast(s16 unit, u8* addr) {
     if (unit != 0) {
         return -0x113;
     }
-    m = gEth.mMulti;
+    m = Dcb.mMulti;
     i = 0;
     for (; i < 6; i++, m++) {
         if (m->mRefs > 0 && AT_memcmp(m->mAddr, addr, 6) == 0) {
@@ -542,7 +570,7 @@ s32 dixif_set_multicast(s16 unit, u8* addr) {
     if (unit != 0) {
         return -0x113;
     }
-    m = gEth.mMulti;
+    m = Dcb.mMulti;
     i = 0;
     free = 0;
     for (; i < 6; i++, m++) {
@@ -581,7 +609,7 @@ s32 dixif_close_type(s16 unit, u16 type) {
     if (unit != 0) {
         return -0x113;
     }
-    e = &gEth;
+    e = &Dcb;
     p = e->mProtos;
     for (i = 5; i != 0; i--, p++) {
         if (p->mKind != 0 && p->mType == type) {
@@ -610,7 +638,7 @@ s32 dixif_receive_type(s16 unit, u16 type) {
     if (unit != 0) {
         return -0x113;
     }
-    e = &gEth;
+    e = &Dcb;
     if (receive_packet(e, 1, type) < 0) {
         return -0x113;
     }
@@ -624,7 +652,7 @@ void eth_receiver1(u8* frame, s32 len) {
     EtherIf *e;
 
     if (frame != 0) {
-        e = &gEth;
+        e = &Dcb;
         check_dix_header(e, frame, len);
     }
 }
@@ -645,7 +673,7 @@ s32 eth_receiver0(u16 type, s32 len) {
     s32 buf;
     s32 unused; /* the original left one: it sizes the frame */
 
-    e = &gEth;
+    e = &Dcb;
     buf = 0;
     if (len <= 0 || len > 0x5EE) {
         return 0;
@@ -673,7 +701,7 @@ s32 eth_receiver0(u16 type, s32 len) {
 void dixif_term(void) {
     EtherIf* e;
 
-    e = &gEth;
+    e = &Dcb;
     if (gPppoeInitFlag == 0) {
         module_terminate(e);
     }
@@ -689,7 +717,7 @@ s32 dixif_init(s16 unit) {
     if (unit != 0) {
         return -0x113;
     }
-    e = &gEth;
+    e = &Dcb;
     if (module_initialize(e) < 0) {
         return -0x113;
     }
@@ -714,7 +742,3 @@ s16 AT_LinkUpStatus(void) {
     }
     return -1;
 }
-
-#ifdef LINK_ALL
-EtherQueues gSendQueue; /* see ethif.h */
-#endif
