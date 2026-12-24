@@ -668,7 +668,7 @@ config.libs += [
             Object(Matching, "avetcp/ip6route.c"),
             Object(NonMatching, "avetcp/mempool.c"),
             Object(NonMatching, "avetcp/ndp.c"),
-            Object(NonMatching, "avetcp/reasm.c"),
+            Object(Matching, "avetcp/reasm.c"),
             Object(NonMatching, "avetcp/sum.c"),
             Object(NonMatching, "avetcp/task.c"),
             Object(NonMatching, "avetcp/tcp.c"),
