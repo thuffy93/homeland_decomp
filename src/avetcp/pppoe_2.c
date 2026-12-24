@@ -1,13 +1,18 @@
 /* AVE-TCP: PPPoE sessions (one, 0xE18 bytes). Finding a session by a
  * discovery tag or a session ID, the session header for outgoing PPP
- * frames (ethertype 0x8864), closing, and the module start/stop. */
+ * frames (ethertype 0x8864), closing, and the module start/stop.
+ * NONMATCHING: pppoe_proc and pppoe_open, only because this is the second
+ * half of pppoe.c: the original addresses PoeSession and PoeNiInfo (the
+ * adapter's MAC, &sessions[PPPOE_MAX] here) from the file's one .bss base,
+ * which needs both defined in this file. Merged with pppoe.c, every
+ * function is exact. */
 #include "avetcp/avetcp.h"
 #include "pppoe.h"
 
 #define PPPOE_MAX 1
 
 s32 AT_memcmp(const void* a, const void* b, u32 size); /* compares bytes */
-s32 pppoendi_ethSend(void* frame, u16 len);                   /* sends a frame */
+s16 pppoendi_ethSend(void* frame, u16 len);                   /* sends a frame */
 void pppoendi_dispEthernet(int a);
 s16 createPacket(PppoeSession* s);
 void AT_PPP_DIAL_UnAssign(void* task);
@@ -66,7 +71,6 @@ out:
 /* The session with the PPPoE header's session ID. */
 PppoeSession* searchSessionBySessionId(u8* frame, u16 len) {
     u16 id;
-    PppoeSession* s;
     PppoeSession* found;
     s16 i;
 
@@ -77,11 +81,10 @@ PppoeSession* searchSessionBySessionId(u8* frame, u16 len) {
     if (id == 0) {
         return 0;
     }
-    s = sSessions;
     i = 0;
     found = 0;
-    for (; i < PPPOE_MAX; s++, i++) {
-        found = s;
+    for (; i < PPPOE_MAX; i++) {
+        found = &sSessions[i];
         if (id == found->mId) {
             break;
         }
@@ -129,13 +132,14 @@ s16 pppoe_proc(u8* buf, u16 size, u16* outLen) {
     u16 type;
     u8* frame;
     u16 len;
-    s32 sfill1;
+    s32 unused0; /* sizes the original frame */
     u16 plen;
     AveTime now;
     s16 i;
     PppoeSession* s;
     s16 result;
     u8* payload;
+    s16 n;
 
     AT_GetCurrentMiliSec(&now);
     for (s = sessions, i = 0; i < PPPOE_MAX; s++, i++) {
@@ -165,13 +169,13 @@ s16 pppoe_proc(u8* buf, u16 size, u16* outLen) {
         if (buf != 0 && plen <= size) {
             s = searchSessionBySessionId(frame, len);
             if (s != 0 && s->mState == 4) {
-                result = s - sessions;
+                n = s - sessions;
                 AT_memcpy(buf, payload, plen);
                 if (outLen != 0) {
                     *outLen = plen;
                 }
                 pppoendi_relPacket(frame);
-                return result;
+                return n;
             }
         }
     }
@@ -184,11 +188,19 @@ s16 pppoe_proc(u8* buf, u16 size, u16* outLen) {
 
 
 
+/* Sends a frame of the session's (its length is in the session). */
+static inline s16 PppoeSendFrame(PppoeSession* s, u8* frame) {
+    u16 n = s->mFrameLen;
+    return pppoendi_ethSend(frame, n);
+}
+
 /* Puts the Ethernet and PPPoE session headers in front of a PPP frame of
  * len bytes and sends it. */
-s32 pppoe_send(s16 n, u8* frame, s16 len) {
+s16 pppoe_send(s16 n, u8* frame, s16 len) {
     PppoeSession* s;
     u8* hdr;
+    u8* mac;
+    u8* peer;
     u16 type;
     u8 verType;
     u8 code;
@@ -211,16 +223,17 @@ s32 pppoe_send(s16 n, u8* frame, s16 len) {
     AT_memcpy(hdr + 2, &id, 2);
     size = len;
     AT_memcpy(hdr + 4, &size, 2);
+    peer = s->mPeerMac;
     type = 0x8864;
-    hdr = s->mMac;
-    AT_memcpy(frame, s->mPeerMac, 6);
-    AT_memcpy(frame + 6, hdr, 6);
+    mac = s->mMac;
+    AT_memcpy(frame, peer, 6);
+    AT_memcpy(frame + 6, mac, 6);
     AT_memcpy(frame + 0xC, &type, 2);
     s->mFrameLen = len + 0x14;
     if (s->mFrameLen < 0x3C) {
         s->mFrameLen = 0x3C;
     }
-    return pppoendi_ethSend(frame, s->mFrameLen);
+    return PppoeSendFrame(s, frame);
 }
 
 
@@ -256,7 +269,7 @@ s32 pppoe_close(s16 n) {
     case 4:
         s->mState = 5;
         if (createPacket(s) >= 0) {
-            pppoendi_ethSend(s->mFrame, s->mFrameLen);
+            PppoeSendFrame(s, s->mFrame);
         }
         break;
     case 5:
