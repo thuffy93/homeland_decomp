@@ -1,4 +1,4 @@
-// 26 of 28 functions match (including the compiler-generated destructors of
+// 27 of 28 functions match (including the compiler-generated destructors of
 // the three global objects); see the NONMATCHING notes below.
 //
 // Client network root: owns the sockets and the startup task, configures the
@@ -43,37 +43,25 @@ struct NetConfig {
     /* 0x40 */ int unk40;
 };
 
+// A session's buffer sizes (two sessions: the game socket's and the master server's).
 struct MpsBufferConfig {
-    /* 0x00 */ int unk0;
-    /* 0x04 */ int unk4;
-    /* 0x08 */ u16 unk8;
-    /* 0x0C */ int unkC;
-    /* 0x10 */ int unk10;
-    /* 0x14 */ u16 unk14;
+    /* 0x0 */ int mSendSize;
+    /* 0x4 */ int mReceiveSize;
+    /* 0x8 */ u16 mMaxMessage;
 };
 
-// Cipher setup (see docs/NETWORK.md): handshake key, key and buffer sizes, and
-// the table of registered message IDs.
+// A session's cipher setup (see docs/NETWORK.md): handshake key, key and buffer sizes,
+// and the table of message IDs sent unencrypted (mpsClientCipherManager.h has the same).
 struct MpsCipherConfig {
-    /* 0x00 */ u8 unk0;
-    /* 0x04 */ const char* key;
-    /* 0x08 */ u16 keyLength;
-    /* 0x0A */ u16 clientKeyLength;
-    /* 0x0C */ u16 sessionKeyLength;
-    /* 0x0E */ u16 unkE;
-    /* 0x10 */ u16 unk10;
-    /* 0x14 */ const u16* msgIds;
-    /* 0x18 */ u16 msgIdCount;
-    /* 0x1A */ u8 pad1A[2];
-    /* 0x1C */ u8 unk1C;
-    /* 0x20 */ const char* key2;
-    /* 0x24 */ u16 key2Length;
-    /* 0x26 */ u16 unk26;
-    /* 0x28 */ u16 unk28;
-    /* 0x2A */ u16 unk2A;
-    /* 0x2C */ u16 unk2C;
-    /* 0x30 */ int unk30;
-    /* 0x34 */ u16 unk34;
+    /* 0x00 */ u8 mOn;
+    /* 0x04 */ const char* mKey;
+    /* 0x08 */ u16 mKeyLength;
+    /* 0x0A */ u16 mClientKeyLength;
+    /* 0x0C */ u16 mSessionKeyLength;
+    /* 0x0E */ u16 mBlockLength;
+    /* 0x10 */ u16 mHeaderLength;
+    /* 0x14 */ const u16* mPlainIds;
+    /* 0x18 */ u16 mPlainIdCount;
 };
 
 struct MpsConfig {
@@ -189,8 +177,8 @@ static NetLinkTask sNetLinkTask;
 static NetCallback sCallback;
 CSocketMS lbl_3_bss_55E28; // the master-server socket
 static MpsConfig sMpsConfig;
-MpsBufferConfig lbl_3_bss_57F40; // buffer sizes
-MpsCipherConfig lbl_3_bss_57F58; // cipher setup
+MpsBufferConfig lbl_3_bss_57F40[2]; // buffer sizes
+MpsCipherConfig lbl_3_bss_57F58[2]; // cipher setup
 static void* sHeap;
 
 static u8 NetSetup();
@@ -213,10 +201,6 @@ void NetTerm() {
     NetShutdown();
 }
 
-// NONMATCHING: same instructions, but the static-block base lands in r31
-// instead of r30 (register allocation), and some stores are ordered differently.
-// The order of the settings matters: unk1C before unkC is closest. const settings,
-// pointers to the structs and inlines change nothing.
 static u8 NetSetup() {
     sCallback.ctx = NULL;
     sCallback.fn = NULL;
@@ -225,36 +209,40 @@ static u8 NetSetup() {
     MpsGetConfig(&sMpsConfig);
     sMpsConfig.mode = fn_80021388(&lbl_8017C848);
     sMpsConfig.unk4 = lbl_804D9558;
-    sMpsConfig.buffers = &lbl_3_bss_57F40;
-    sMpsConfig.cipher = &lbl_3_bss_57F58;
+    sMpsConfig.buffers = lbl_3_bss_57F40;
+    sMpsConfig.cipher = lbl_3_bss_57F58;
     sMpsConfig.unk14 = 2;
     sMpsConfig.unk8 = lbl_804D9586;
-    memset(&lbl_3_bss_57F40, 0, sizeof(lbl_3_bss_57F40));
-    memset(&lbl_3_bss_57F58, 0, sizeof(lbl_3_bss_57F58));
-    lbl_3_bss_57F40.unk0 = lbl_804D9550;
-    lbl_3_bss_57F40.unk4 = lbl_804D9554;
-    lbl_3_bss_57F40.unk8 = 0x200;
-    lbl_3_bss_57F58.unk0 = lbl_804D9564;
-    lbl_3_bss_57F58.key = lbl_800E2E10;
-    lbl_3_bss_57F58.keyLength = strlen(lbl_800E2E10);
-    lbl_3_bss_57F58.clientKeyLength = 0x10;
-    lbl_3_bss_57F58.sessionKeyLength = 0x10;
-    lbl_3_bss_57F58.unkE = 0x200;
-    lbl_3_bss_57F58.unk10 = 2;
-    lbl_3_bss_57F58.msgIds = lbl_3_rodata_4A7A0;
-    lbl_3_bss_57F58.msgIdCount = 0x1E6;
-    lbl_3_bss_57F58.unk1C = lbl_804D956C;
-    lbl_3_bss_57F40.unkC = lbl_804D955C;
-    lbl_3_bss_57F40.unk10 = lbl_804D9560;
-    lbl_3_bss_57F40.unk14 = 0x400;
-    lbl_3_bss_57F58.key2 = lbl_800E2E1C;
-    lbl_3_bss_57F58.key2Length = strlen(lbl_800E2E1C);
-    lbl_3_bss_57F58.unk26 = 0x10;
-    lbl_3_bss_57F58.unk28 = 0x10;
-    lbl_3_bss_57F58.unk2A = 0x400;
-    lbl_3_bss_57F58.unk2C = 0;
-    lbl_3_bss_57F58.unk30 = 0;
-    lbl_3_bss_57F58.unk34 = 0;
+    memset(lbl_3_bss_57F40, 0, sizeof(lbl_3_bss_57F40));
+    memset(lbl_3_bss_57F58, 0, sizeof(lbl_3_bss_57F58));
+    MpsBufferConfig* buffer = &lbl_3_bss_57F40[0];
+    MpsCipherConfig* cipher = &lbl_3_bss_57F58[0];
+    buffer->mSendSize = lbl_804D9550;
+    buffer->mReceiveSize = lbl_804D9554;
+    buffer->mMaxMessage = 0x200;
+    cipher->mOn = lbl_804D9564;
+    cipher->mKey = lbl_800E2E10;
+    cipher->mKeyLength = strlen(cipher->mKey);
+    cipher->mClientKeyLength = 0x10;
+    cipher->mSessionKeyLength = 0x10;
+    cipher->mBlockLength = 0x200;
+    cipher->mHeaderLength = 2;
+    cipher->mPlainIds = lbl_3_rodata_4A7A0;
+    cipher->mPlainIdCount = 0x1E6;
+    buffer = &lbl_3_bss_57F40[1];
+    cipher = &lbl_3_bss_57F58[1];
+    buffer->mSendSize = lbl_804D955C;
+    buffer->mReceiveSize = lbl_804D9560;
+    buffer->mMaxMessage = 0x400;
+    cipher->mOn = lbl_804D956C;
+    cipher->mKey = lbl_800E2E1C;
+    cipher->mKeyLength = strlen(cipher->mKey);
+    cipher->mClientKeyLength = 0x10;
+    cipher->mSessionKeyLength = 0x10;
+    cipher->mBlockLength = 0x400;
+    cipher->mHeaderLength = 0;
+    cipher->mPlainIds = 0;
+    cipher->mPlainIdCount = 0;
     if (!MpsSetupLibrary(&sMpsConfig)) {
         return 0;
     }
@@ -387,7 +375,9 @@ void NetUpdate() {
 }
 
 // NONMATCHING: one load (lbl_3_bss_54BE0.mState) is scheduled before the color copy
-// in ours, after its first byte in the original.
+// in ours, after its first byte in the original. No effect (2026-12-24): the state or
+// the whole test in an inline, a socket pointer or reference, the color built by
+// initialiser, copy function, bytes, ?: or if/else, non-const color externs.
 void NetDrawStatus() {
     Color color;
     color = lbl_804D994C;
