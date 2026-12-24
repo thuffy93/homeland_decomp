@@ -21,7 +21,9 @@ nothing is, so on its own it still builds the matching files.)
 
 ## Status (2026-12-03)
 
-**2026-12-24 (boot):** the full-source build of 662fe576 boots in Dolphin: opening movie, character creation and the intro story's quiz, with no crash in the first few minutes.
+**2026-12-24 (later):** a fresh worktree at 2f881850 (after the dix.c and ppp_api.c merges) links all five files in 2 regen passes, with the same check.py counts. Not booted.
+
+**2026-12-24 (boot):** the full-source build of 662fe576 boots in Dolphin: opening movie, character creation and the intro story's quiz, with no crash in about 15 minutes of play, and it wrote a save.
 
 **2026-12-24:** a fresh worktree at 3de52a8a, with a duplicate definition of `lbl_800E2808` removed from `main_extra.c`, links all five files in 2 regen passes; check.py gives the same counts as below. Not booted. (If main.elf fails to link, gen_missing.py takes every main.dol symbol for missing and writes a broken `main_auto.s`: look for the first linker error, not the assembler's.)
 

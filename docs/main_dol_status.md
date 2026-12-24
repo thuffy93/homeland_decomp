@@ -12,7 +12,7 @@ This page covers main.dol's game code (0x800056A0–0x8004B0CC): which units don
 
 ### Being polished
 - `unk_80036870`: the 14 KB TFH renderer, 51/59. Its globals (gTFHCamera, gTFHViewMtx, gTFHMaterial and others) and its helper signatures are known. The furthest off are fn_80038F68 (91.4%), fn_800390B0 and fn_8003870C (both about 97%).
-- `MenuFrameRing.cpp` (MenuFrameRing): 13/15. Input (98.5%) uses one more saved register (the ItemShown inline's `shown` locals don't share a register with a later call result as in the original); DrawRingItem is at 99.4%. A `Menu.h` lead, not gated: testing IsEnabled's result as a byte and giving PrintfFontText `int` coordinates brings Input to 98.7% and DrawRingItem to 99.8%.
+- `MenuFrameRing.cpp` (MenuFrameRing): 14/15. DrawRingItem (99.9%): the inner rectangle's offset and width swap f1 and f3.
 
 ### Near-misses
 These differ only in register allocation or scheduling unless noted.
@@ -40,6 +40,12 @@ Found with `tools/mwcc_debug.sh`:
 - **CSE'd values:** a swap involving a CSE'd value needs a source change that stops the CSE. Reordering declarations won't fix it.
 - **Leaf functions:** the first-declared local gets the lowest volatile register.
 - **Declaration-order search (2026-11-27):** `tools/codegen/declfit.py <unit> <symbol> [--perm N] [--dry]` reorders a function's leading plain declarations (swap hill-climb, or every order of the last N) and keeps the best odiff score. It works for any module's unit and follows wrappers and `source=` to the shared file; it skips declarations whose initializer calls a function. Run on 163 near-misses (90–99.99%) in main.dol, the server god units and the shared SerLoader/FieldDiscLoader/Host115628 sources: only 21 had two or more reorderable declarations. TFH renderer `LoadMaskSpecularLights` (98.75 -> 100%) and `SortByLayer` (98.33 -> 100%) became exact; KtieEditor `fn_8001D22C` and `fn_8001E3A0` rose slightly. The other 17 (FrameSystemMessage::Draw, CreateSaveFile, fn_80029A78, GodAreaTile::Draw, CastSummon/CastBox, OnHeader, ...) are not declaration-order misses.
+
+### Lessons from round 26 (2026-12-24)
+- **All exact but not Matching:** compare the REL's relocation tables as well as its sections. CControllablePlayer passed 0 where the original passes a cancel handler; every score was 100 and only the relocations showed it.
+- **Emission order:** an `extern "C"` on each definition also delays the weak inline functions those definitions use. One shared block fixes the order.
+- **A repeated bounds check** can be a separate count check (`if (mCount <= 0) HANG();`) before the first element is read.
+- **`IsEnabled` on ring items** returns `int` but its result is tested as a byte: write `(u8)` at the call.
 
 ### Codegen patterns from round 25 (2026-12-23)
 - `bool b = x == k ? true : false;` can colour differently from `bool b = x == k;` (sound.cpp's fn_80029A78, 99.65 -> 100%).
