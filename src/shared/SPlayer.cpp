@@ -19,6 +19,11 @@
 // TechniqueArray::Add unsigned and HostWriteData's size an int. V90 (server
 // 99.97): id and team swap registers in the 0x1F4 message; passing
 // p->mTeam4C with no local makes server exact and alone 99.98.
+// To link (alone): .rodata has 90, 255 and 50 around the 36 after the last
+// functions' 14 and before the 15 (0x53D8C) that ours lacks (a stripped
+// function's); the vtables and type info come NearerSortObj's group first,
+// ours last; the survivor lbl_2_data_22FD8 is TPtrArray<SCreature, 48>::
+// SortObj's vtable.
 // Header leads (CCreature.h, SCreature.h): IsTurnWaitDone
 // and NoFollowerTurn const with a const SCreatureRing4::At give the
 // original's early load (the drops this used to cause came from the int
@@ -86,7 +91,6 @@ static const u32 sZoneSizes[8] = {0x6000, 0x6000, 0xC000, 0x4000, 0x10000, 0x400
 
 // The server's names for the alone address names used here.
 #ifdef MODULE_SERVER
-#define fn_2_A01CC fn_4_13234
 #define fn_2_B5118 fn_4_26404
 #define fn_2_B53A8 fn_4_26694
 #define fn_2_B5D0C fn_4_27040
@@ -235,8 +239,9 @@ struct ListIter {
 };
 
 // A walk over both follower rings (8 slots).
+struct Ring4; // (SCreatureRing4 in RingPairIter0BDFB8.cpp)
 struct RingPairIter {
-    RingPairIter(SCreatureRing4* a, SCreatureRing4* b);
+    RingPairIter(Ring4* a, Ring4* b);
     SCreature* Get();
     void Next();
     u8 m0;
@@ -884,7 +889,7 @@ static inline bool CanWalkAfter(SCreature* c) {
 // The followers that can walk after it, nearest first (m534).
 int SPlayer::CollectFollowers() {
     int i;
-    RingPairIter it = RingPairIter(&mFollowers, &mFollowers2);
+    RingPairIter it = RingPairIter((Ring4*)&mFollowers, (Ring4*)&mFollowers2);
     int n = 0;
     SCreature* found[8];
     while (it.mIndex < 8) {
@@ -1181,9 +1186,9 @@ extern "C" bool fn_2_B5118(const SCreature* player, const SCreature* monster) {
     return FindBinder(p->mBinders, key) >= 0;
 }
 
-u8 SameSide(CCreature* a, CCreature* b);
+u8 SameSide(const CCreature* a, const CCreature* b);
+void HostA01CC(u8 flag);
 extern "C" {
-void fn_2_A01CC(int a);
 u8 fn_2_B53A8(SPlayer* p, SMonster* monster, int cause, u8 notify);
 }
 void GiftPrepare(SCreature* owner);
@@ -1282,7 +1287,7 @@ void SPlayer::OnBound(SCreature* monster) {
             EndActing(true);
         }
         if (!lbl_804D6DA4 && mType == 0x8011 && KindOf(monster) == 0x68) {
-            fn_2_A01CC(0);
+            HostA01CC(0);
         }
         PlayerStop(this, 0);
         if (ActionId(this) == 3) {
@@ -1446,7 +1451,7 @@ struct TPtrArray {
 };
 
 // The creatures nearer to the owner first.
-struct NearerSortObj : public TPtrArray<SCreature, 65>::SortObj {
+struct NearerSortObj : public TPtrArray<SCreature, CAMERA_SLOTS>::SortObj {
     NearerSortObj(SCreature* owner) : mOwner(owner) {}
     virtual int Compare(SCreature* a, SCreature* b) const;
     SCreature* mOwner;
@@ -4231,7 +4236,8 @@ struct CreatureIter {
 };
 
 // The debug: everyone with full power uses technique 200 (players) or 8.
-extern "C" void Recv157(SPlayer* p, const PsCheat* msg) {
+extern "C" { // (a block, or it is emitted after WorldKeyB)
+void Recv157(SPlayer* p, const PsCheat* msg) {
     int kind = msg->mKind;
     switch (kind) {
     case 0:
@@ -4259,6 +4265,7 @@ extern "C" void Recv157(SPlayer* p, const PsCheat* msg) {
     default:
         HANG(); // (only kinds 0 and 1)
     }
+}
 }
 
 SPlayer* WorldKeyB(void* creature) {

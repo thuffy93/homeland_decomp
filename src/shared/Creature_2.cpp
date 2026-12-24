@@ -5,26 +5,19 @@
 // Placeholder names. The server builds the host's parts (CREATURE_HOST)
 // without the small virtuals its copy lacks (include/server/Creature_2.h
 // maps the client names, generated through the alone ones).
-// NONMATCHING: draft. Notes from the 2026-12-16 pass:
-// - The stat getters, HurtLevel, IsFoeNear and WalkTo are exact (2026-12-22):
-//   the original's first load sits above the prologue stores because the
-//   method or the pointer parameter is const.
-// - Client text and .rodata order: ours emits GroundType__FP9CCreature, IsStepFreeOfCreatures and
-//   IsBlockedAt__FP9CCreaturePC4Vec2 late (after the next functions, last first), which puts 0.1f
-//   after FindFreeStepAngles's constants and shifts FindFreeStepAngles's pool offsets by 4.
-//   They are extern "C" here; with C++ linkage (as alone's names
-//   GroundType__FP9CCreature and IsBlockedAt__FP9SCreatureP4Vec2 show) the
-//   order and the pool match. Needs the client symbols renamed.
-// - 2026-12-23: loads the original hoists out of a loop come from a const
-//   pointer parameter whose fields are read in place, with no caching locals
+// - The stat getters, HurtLevel, IsFoeNear and WalkTo: the original's first
+//   load sits above the prologue stores because the method or the pointer
+//   parameter is const.
+// - Open: GetMaxPower and alone's ~Creature. Both need CCreature.h: see
+//   GetMaxPower's note; the destructor is defined below the class, inline
+//   (out of line here in alone), with optimization_level 0 and scheduling off.
+// - Loads the original hoists out of a loop come from a const pointer
+//   parameter whose fields are read in place, with no caching locals
 //   (fn_2_1F9DC, FindSpot, FindFreePos). A const local copy of a non-const
 //   parameter does not do it.
-// - GetMaxPower: no single pragma, local
-//   or operand order moves the int-to-float constant's load. AddPower:
-//   (s16)GetMaxPower() in the assignment adds a copy (96.4).
-//   GetMaxPower returning s16 (2026-12-20) makes AddPower and CSubPlayer's
-//   constructor exact but drops ~15 exact callers (SetPower, OnRevive,
-//   TickPower, the HealPow phenomena...) and breaks alone/server.rel: int stays.
+// - Each C function has its own extern "C" block: with extern "C" on the
+//   definition itself MWCC emits some of them late, which also reorders the
+//   constants.
 #include "game/CCreature.h"
 #include "game/StateCC.h"
 #include "game/Camera.h"
@@ -81,7 +74,8 @@ Creature::Creature(int type, int kind) {
 #endif
 
 // A creature's setup: its kind, place and facing, and its kind's stats.
-extern "C" void SetupCreatureKind(CCreature* c, int type, int kind, const Vec2* pos, const f32* facing) {
+extern "C" {
+void SetupCreatureKind(CCreature* c, int type, int kind, const Vec2* pos, const f32* facing) {
     c->mType = type;
     c->unk2 = kind;
     c->mPos = *pos;
@@ -120,9 +114,11 @@ extern "C" void SetupCreatureKind(CCreature* c, int type, int kind, const Vec2* 
     c->m3EU = 0xFFFF;
     c->m4C = -1;
 }
+}
 
 // The class of a creature kind.
-extern "C" int CreatureKindClass(int kind) {
+extern "C" {
+int CreatureKindClass(int kind) {
     if (kind >= 1 && kind <= 0x20) {
         return 0x10;
     }
@@ -144,6 +140,7 @@ extern "C" int CreatureKindClass(int kind) {
     while (true) {
     }
 }
+}
 
 
 // Whether two creatures are on opposite sides (players and monsters).
@@ -159,12 +156,14 @@ u8 SameSide(const CCreature* a, const CCreature* b) {
 }
 
 // Whether two creatures are on the same team.
-extern "C" u8 OnSameTeam(CCreature* a, CCreature* b) {
+extern "C" {
+u8 OnSameTeam(CCreature* a, CCreature* b) {
     int team = a->m4C;
     if (team != -1 && team != -2 && team == b->m4C) {
         return 1;
     }
     return 0;
+}
 }
 
 // The maximum HP (monsters get more with their level).
@@ -186,7 +185,8 @@ void Creature::SetHp(s16 hp) {
 }
 
 // How hurt the creature is: 0 fine, 1 hurt, 2 badly.
-extern "C" int HurtLevel__FP9CCreature(const CCreature* c) {
+extern "C" {
+int HurtLevel__FP9CCreature(const CCreature* c) {
     s16 hp = c->mHp;
     if (hp > 0.5f * (s16)c->GetMaxHp()) {
         return 0;
@@ -195,6 +195,7 @@ extern "C" int HurtLevel__FP9CCreature(const CCreature* c) {
         return 1;
     }
     return 2;
+}
 }
 
 #ifdef CREATURE_HOST
@@ -341,12 +342,6 @@ static inline int ChargeCost(int skill, u8 level) {
     return cost < 1 ? 1 : cost;
 }
 
-#ifdef CREATURE_HOST
-extern "C" bool fn_2_207E0(CCreature* c) {
-    return c->V74();
-}
-#endif
-
 // The level read as an int (the original narrows it back to a u8).
 static inline int LevelOf(CCreature* c) {
     return c->mLevel;
@@ -395,7 +390,7 @@ static inline f32 RoundF(f32 x) {
 }
 
 int CCreature::GetDefense() {
-    s16 defense = RoundF(((u8)GetAgility() + (u8)GetForce()) / 4.0f);
+    s16 defense = RoundF(((u8)GetForce() + (u8)GetAgility()) / 4.0f);
     AddClamp0To999(&defense, V34());
     return defense;
 }
@@ -443,7 +438,8 @@ static inline u32 LevelExp(int kind, u8 level) {
 }
 
 // The level a player reaches with an experience change.
-extern "C" u8 LevelForExpChange(CCreature* c, u8 level, int from, int to) {
+extern "C" {
+u8 LevelForExpChange(CCreature* c, u8 level, int from, int to) {
     if (!(c->mType & 0x10)) {
         while (true) {
         }
@@ -462,6 +458,7 @@ extern "C" u8 LevelForExpChange(CCreature* c, u8 level, int from, int to) {
         }
     }
     return level;
+}
 }
 
 struct LevelStats {
@@ -487,17 +484,18 @@ void CCreature::ApplyStats() {
     }
 }
 
-extern "C" void SetPower__9CCreatureFs(CCreature* c, s16 power) {
+extern "C" {
+void SetPower__9CCreatureFs(CCreature* c, s16 power) {
     c->mPower = power;
     c->mPower = c->mPower > 0 ? c->mPower : 0;
     s16 max = c->GetMaxPower();
     c->mPower = c->mPower < max ? c->mPower : max;
 }
+}
 
-// NONMATCHING (77%): the original converts m20 first and keeps the int-to-
-// float constant's address in r7, base in r8 and its xoris in r6. Tried
-// base * (m20 / 12.0f) as one expression, a float local for the ratio, the
-// operands swapped, int/s16 locals, power read straight from m18.
+// NONMATCHING (77%): exact once GetMaxPower is const (a header change and its
+// symbols' names): s16 power = m18; AddClamp0To999(&power,
+// (int)(power * (m20 / 12.0f))); return power;
 s16 CCreature::GetMaxPower() {
     s16 base = m18;
     int v = base * (m20 / 12.0f);
@@ -552,28 +550,36 @@ void AngleBetween(f32* angle, CCreature* from, CCreature* to) {
 }
 
 // The field cells the creature stands in.
-extern "C" void GroundType__FP9CCreature(CCreature* c) {
+extern "C" {
+void GroundType__FP9CCreature(CCreature* c) {
     Vec2 pos = c->mPos;
     fn_3_13FC4(c->GetCamera()->GetField(), &pos, c->mCells);
 }
+}
 
-extern "C" f32 CreatureBaseSpeed(CCreature* c) {
+extern "C" {
+f32 CreatureBaseSpeed(CCreature* c) {
     return c->m30;
+}
 }
 
 // The speed, halved by a condition.
-extern "C" f32 CreatureMoveSpeed(CCreature* c) {
+extern "C" {
+f32 CreatureMoveSpeed(CCreature* c) {
     f32 speed = CreatureBaseSpeed(c);
     if (((u8*)c->V4C())[2] == 2) {
         speed *= 0.5f;
     }
     return speed;
 }
+}
 
 #ifdef CREATURE_HOST
 // The kind's speed.
-extern "C" void ResetKindSpeed(CCreature* c) {
+extern "C" {
+void ResetKindSpeed(CCreature* c) {
     c->m30 = gModelInfo[c->unk2].mSpeed;
+}
 }
 #endif
 
@@ -608,7 +614,8 @@ static inline f32 DotOf(const Vec2& a, const Vec2& b) {
 
 // The nearest creature in the way of a step along an angle: whether none
 // is (mode 1 skips players, 2 takes only creatures with flag 2, 3 none).
-extern "C" u8 IsStepFreeOfCreatures(CCreature* self, Camera* area, const Vec2* from, const f32* angle, f32* outDist,
+extern "C" {
+u8 IsStepFreeOfCreatures(CCreature* self, Camera* area, const Vec2* from, const f32* angle, f32* outDist,
                          CCreature** outHit, int mode, u8 skipAllies, f32 range) {
     *outDist = range;
     if (mode == 3) {
@@ -682,6 +689,7 @@ extern "C" u8 IsStepFreeOfCreatures(CCreature* self, Camera* area, const Vec2* f
     }
     return clear;
 }
+}
 
 #ifdef CREATURE_HOST
 #include "shared/CreatureFlags.inc"
@@ -699,14 +707,17 @@ bool Creature::V60() {
 #pragma pop
 #endif
 
-extern "C" u8 IsCreatureWayBlocked(CCreature* c, const Vec2* to) {
+extern "C" {
+u8 IsCreatureWayBlocked(CCreature* c, const Vec2* to) {
     return c->GetCamera()->GetField()->IsBlocked(&c->mPos, to);
+}
 }
 #endif
 
 // Whether the way to a point is blocked and the creature can't stand
 // at either end.
-extern "C" bool IsBlockedAt__FP9CCreaturePC4Vec2(CCreature* c, const Vec2* to) {
+extern "C" {
+bool IsBlockedAt__FP9CCreaturePC4Vec2(CCreature* c, const Vec2* to) {
     CameraField* field = c->GetCamera()->GetField();
     if (!field->IsBlocked(&c->mPos, to)) {
         return 0;
@@ -721,12 +732,14 @@ extern "C" bool IsBlockedAt__FP9CCreaturePC4Vec2(CCreature* c, const Vec2* to) {
     at = end;
     return !fn_3_139D4(field, 0.0f, &at, c->mCells, 1);
 }
+}
 
 // The free angles around a step along an angle: whether nothing is in the
 // way; else the angle range to avoid and the distance to the creature.
 #pragma push
 #pragma opt_dead_assignments off
-extern "C" u8 FindFreeStepAngles(CCreature* c, Camera* area, const f32* angle, int mode, u8 skipAllies, f32* outDist,
+extern "C" {
+u8 FindFreeStepAngles(CCreature* c, Camera* area, const f32* angle, int mode, u8 skipAllies, f32* outDist,
                          f32* outMin, f32* outMax, f32 range) {
     Vec2 to = c->mPos;
     StepAlongAnglePtr(&to, angle, range);
@@ -779,6 +792,7 @@ extern "C" u8 FindFreeStepAngles(CCreature* c, Camera* area, const f32* angle, i
         *outMax = 0.08726647f;
     }
     return 0;
+}
 }
 #pragma pop
 
@@ -908,66 +922,11 @@ u8 Creature::V54(void* area_, f32 range, const f32* facing, f32* turn, f32* dist
     return V58(area_, &to) != 0;
 }
 
-#ifdef CREATURE_HOST
-// (FieldBlocked is declared in alone/Creature_2.h.)
-extern "C" u8 IsCreatureNearPoint(Camera* area, const Vec2* at, f32 size);
-
-// Whether a spot of a size is free: open ground and (unless any will do)
-// no creature there.
-bool SZone::IsFreeSpot(Vec2* pos, int any, f32 size) {
-    if (((Camera*)this)->GetField()) {
-        Vec3 at;
-        Vec2ToXZ(&at, pos);
-        s16 cells[4];
-        for (int i = 0; i < 4; i++) {
-            cells[i] = -1;
-        }
-        if (!FieldBlocked(((Camera*)this)->GetField(), &at, cells, 4, size)) {
-            return 0;
-        }
-    }
-    if ((u8)any) {
-        return 1;
-    }
-    return !IsCreatureNearPoint((Camera*)this, pos, size);
-}
-
-extern "C" u8 IsCreatureNearPoint(Camera* area, const Vec2* at, f32 size) {
-    for (CreatureIter it = AreaCreatures(area); it.mCur < it.mEnd; it.Next()) {
-        CCreature* c = *it.mCur;
-        if (c->V60()) {
-            f32 reach = size + c->mRadius;
-            if (Vec2Distance(&c->mPos, at) < reach) {
-                return 1;
-            }
-        }
-    }
-    return 0;
-}
-#endif
-
-#ifdef CREATURE_HOST
-// Whether a creature of the other side is within a distance of a point.
-extern "C" u8 IsFoeNear(const CCreature* c, const Vec2* at, f32 distance) {
-    CreatureIter it = AreaCreatures(c->GetCamera());
-    f32 radius = c->mRadius;
-    for (; it.mCur < it.mEnd; it.Next()) {
-        CCreature* other = *it.mCur;
-        if (SameSide(c, other)) {
-            f32 r = other->mRadius;
-            if (Vec2Distance(at, &other->mPos) - radius - r <= distance) {
-                return 1;
-            }
-        }
-    }
-    return 0;
-}
-#endif
-
 // Free spots at a distance around a direction, trying angles either side:
 // how many it found (up to want), or -1 if none and some were outside the
 // cell.
-extern "C" int FindFreePos__FP9CCreatureP4Vec2iiP4Vec2PfiiffUs(CCreature* c, Vec2* out, int want, Camera* area, const Vec2* from, const f32* angle,
+extern "C" {
+int FindFreePos__FP9CCreatureP4Vec2iiP4Vec2PfiiffUs(CCreature* c, Vec2* out, int want, Camera* area, const Vec2* from, const f32* angle,
                           u32 count, int mode, f32 range, f32 step, u16 cell) {
     int found = 0;
     bool outside = 0;
@@ -1002,6 +961,13 @@ extern "C" int FindFreePos__FP9CCreatureP4Vec2iiP4Vec2PfiiffUs(CCreature* c, Vec
     }
     return found;
 }
+}
+
+// The mark FindSpot leaves on a searched cell. A real .rodata object: the
+// original loads it (lwz) through FindSpot's constant-pool base, from the
+// word after the int-to-float double (alone .rodata 0x31B20). The
+// client has the word too (CellSearchedUnused).
+static const u32 sCellSearched = 0x10;
 
 #ifdef CREATURE_HOST
 // Where a spot search stands (kept by the caller between frames).
@@ -1013,11 +979,6 @@ struct SpotState {
     /* 0x14 */ s8 mRestart;
     /* 0x15 */ s8 mOtherSide;
 };
-
-// The mark FindSpot leaves on a searched cell. A real .rodata object: the
-// original loads it (lwz) through FindSpot's constant-pool base, from the
-// word after the int-to-float double (alone .rodata 0x31B20).
-static const u32 sCellSearched = 0x10;
 
 // The zone's map cell (checked).
 #ifdef MODULE_SERVER
@@ -1139,7 +1100,8 @@ u8 FindSpot(SCreature* creature, const SpotSearch* search, Vec2* out) {
 }
 
 // The same search for a free spot of a size in the zone.
-extern "C" u8 fn_2_1F9DC(const SpotSearch* search, SpotState* st, f32 size) {
+extern "C" {
+u8 fn_2_1F9DC(const SpotSearch* search, SpotState* st, f32 size) {
     if (st->mRestart) {
         st->mRestart = 0;
         st->mRing = 0;
@@ -1185,6 +1147,7 @@ extern "C" u8 fn_2_1F9DC(const SpotSearch* search, SpotState* st, f32 size) {
     }
     return found != 0;
 }
+}
 
 // Whether the creature can walk straight from one point to another,
 // checking along the way.
@@ -1207,6 +1170,15 @@ u8 WalkTo(SCreature* creature, int area, const Vec2* from, const Vec2* to, int m
     }
     return 1;
 }
+#else
+// Stripped by the linker in the client; only the constants FindSpot and
+// WalkTo have here (the mark, then 1.5) are left, between FindFreeStepAngles's
+// double and WalkSpeed's 0.05. The name and body are placeholders
+// (as CitizenUnused).
+f32 CellSearchedUnused(u32* flags, f32 x) {
+    *flags |= sCellSearched;
+    return 1.5f * x;
+}
 #endif
 
 extern "C" {
@@ -1215,13 +1187,14 @@ bool fn_3_87148(CCreature* c, Camera* area, const Vec2* to, int mode);
 u8 IsCreatureInWayAt(CCreature* c, Camera* area, const Vec2* to, int mode);
 u8 IsCreatureBlockingAt(CCreature* self, const Vec2* to, CCreature* other, int mode);
 CCreature* ResolveRoot__FP9CCreature(CCreature* c);
-u8 fn_3_1644(u16 item);
-extern u16 lbl_3_data_1B298;
+u8 ItemQueryA__Fi(u16 item);
+u16 lbl_3_data_1B298 = 0xFFFF; // the creature in focus (0xFFFF: none)
 }
 
 // Whether the creature can step to a point: 0 yes, 1 the way is taken,
 // 2 the point is outside the cell.
-extern "C" int CheckStepTarget(CCreature* c, Camera* area, const Vec2* to, int mode, u16 cell) {
+extern "C" {
+int CheckStepTarget(CCreature* c, Camera* area, const Vec2* to, int mode, u16 cell) {
     if (!fn_3_87148(c, area, to, mode)) {
         return 1;
     }
@@ -1230,6 +1203,27 @@ extern "C" int CheckStepTarget(CCreature* c, Camera* area, const Vec2* to, int m
     }
     return 0;
 }
+}
+
+#ifdef CREATURE_HOST
+// Whether a creature of the other side is within a distance of a point.
+extern "C" {
+u8 IsFoeNear(const CCreature* c, const Vec2* at, f32 distance) {
+    CreatureIter it = AreaCreatures(c->GetCamera());
+    f32 radius = c->mRadius;
+    for (; it.mCur < it.mEnd; it.Next()) {
+        CCreature* other = *it.mCur;
+        if (SameSide(c, other)) {
+            f32 r = other->mRadius;
+            if (Vec2Distance(at, &other->mPos) - radius - r <= distance) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+}
+#endif
 
 u8 Creature::V58(void* area_, const Vec2* to) {
     f32 radius = mRadius;
@@ -1254,7 +1248,8 @@ bool Creature::V5C() {
 #endif
 #endif
 
-extern "C" bool fn_3_87148(CCreature* c, Camera* area, const Vec2* to, int mode) {
+extern "C" {
+bool fn_3_87148(CCreature* c, Camera* area, const Vec2* to, int mode) {
     if (!c->V58(area, to)) {
         return 0;
     }
@@ -1263,9 +1258,51 @@ extern "C" bool fn_3_87148(CCreature* c, Camera* area, const Vec2* to, int mode)
     }
     return 1;
 }
+}
+
+#ifdef CREATURE_HOST
+// (FieldBlocked is declared in alone/Creature_2.h.)
+extern "C" u8 IsCreatureNearPoint(Camera* area, const Vec2* at, f32 size);
+
+// Whether a spot of a size is free: open ground and (unless any will do)
+// no creature there.
+bool SZone::IsFreeSpot(Vec2* pos, int any, f32 size) {
+    if (((Camera*)this)->GetField()) {
+        Vec3 at;
+        Vec2ToXZ(&at, pos);
+        s16 cells[4];
+        for (int i = 0; i < 4; i++) {
+            cells[i] = -1;
+        }
+        if (!FieldBlocked(((Camera*)this)->GetField(), &at, cells, 4, size)) {
+            return 0;
+        }
+    }
+    if ((u8)any) {
+        return 1;
+    }
+    return !IsCreatureNearPoint((Camera*)this, pos, size);
+}
+
+extern "C" {
+u8 IsCreatureNearPoint(Camera* area, const Vec2* at, f32 size) {
+    for (CreatureIter it = AreaCreatures(area); it.mCur < it.mEnd; it.Next()) {
+        CCreature* c = *it.mCur;
+        if (c->V60()) {
+            f32 reach = size + c->mRadius;
+            if (Vec2Distance(&c->mPos, at) < reach) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+}
+#endif
 
 // Whether another creature stands in the way at a point.
-extern "C" u8 IsCreatureInWayAt(CCreature* c, Camera* area, const Vec2* to, int mode) {
+extern "C" {
+u8 IsCreatureInWayAt(CCreature* c, Camera* area, const Vec2* to, int mode) {
     if (mode == 3) {
         return 0;
     }
@@ -1276,8 +1313,10 @@ extern "C" u8 IsCreatureInWayAt(CCreature* c, Camera* area, const Vec2* to, int 
     }
     return 0;
 }
+}
 
-extern "C" u8 IsCreatureBlockingAt(CCreature* self, const Vec2* to, CCreature* other, int mode) {
+extern "C" {
+u8 IsCreatureBlockingAt(CCreature* self, const Vec2* to, CCreature* other, int mode) {
     if (mode == 3) {
         while (true) {
         }
@@ -1307,6 +1346,7 @@ extern "C" u8 IsCreatureBlockingAt(CCreature* self, const Vec2* to, CCreature* o
         }
     }
     return 0;
+}
 }
 
 static inline bool IsKind5Or16(u16 item) {
@@ -1348,20 +1388,24 @@ f32 CCreature::WalkSpeed(int mode) {
 }
 
 // The creature at the root of what it is part of.
-extern "C" CCreature* ResolveRoot__FP9CCreature(CCreature* c) {
+extern "C" {
+CCreature* ResolveRoot__FP9CCreature(CCreature* c) {
     CCreature* next;
     while ((next = c->V7C(0)) != 0) {
         c = next;
     }
     return c;
 }
+}
 
-extern "C" CCreature* fn_3_875A0(CCreature* c) {
+extern "C" {
+CCreature* fn_3_875A0(CCreature* c) {
     CCreature* next;
     while ((next = c->V7C(0)) != 0) {
         c = next;
     }
     return c;
+}
 }
 
 struct CreatureRef2 {
@@ -1370,7 +1414,8 @@ struct CreatureRef2 {
 };
 
 // Whether b is a's root or one of its parts.
-extern "C" u8 IsInChainOf__FP9CCreatureP9CCreature(CCreature* a, CCreature* b) {
+extern "C" {
+u8 IsInChainOf__FP9CCreatureP9CCreature(CCreature* a, CCreature* b) {
     CreatureRef2 ref;
     ref.mCreature = ResolveRoot__FP9CCreature(a);
     for (; ref.mCreature; ref.Refresh()) {
@@ -1380,35 +1425,57 @@ extern "C" u8 IsInChainOf__FP9CCreatureP9CCreature(CCreature* a, CCreature* b) {
     }
     return 0;
 }
+}
 
-extern "C" u8 fn_3_87650(CCreature* c) {
+extern "C" {
+u8 fn_3_87650(CCreature* c) {
     u8 result = 0;
     if (!c->V74() && c->V78()) {
         result = 1;
     }
     return result;
 }
+}
 
-extern "C" u8 fn_3_876C0(CCreature* c) {
+#ifdef CREATURE_HOST
+extern "C" {
+bool fn_2_207E0(CCreature* c) {
+    return c->V74();
+}
+}
+#endif
+
+extern "C" {
+u8 fn_3_876C0(CCreature* c) {
     if (!c->V48()) {
         return 0;
     }
     int item = *c->V48();
-    if (item == 0 || !fn_3_1644(item)) {
+    if (item == 0 || !ItemQueryA__Fi(item)) {
         return 0;
     }
     return 1;
+}
 }
 
 struct FlagAndValue {
     u8 IsSet();
 };
+#ifdef CREATURE_HOST
+// (FlagAndValue::IsSet's name in alone and the server)
+extern "C" u8 HostBD10__FPUc(FlagAndValue* v);
+#define FlagIsSet(v) HostBD10__FPUc(v)
+#else
+#define FlagIsSet(v) (v)->IsSet()
+#endif
 
-extern "C" u8 fn_3_87740(const CCreature* c) {
+extern "C" {
+u8 fn_3_87740(const CCreature* c) {
     if (c->V88()) {
-        return c->V88()->IsSet();
+        return FlagIsSet(c->V88());
     }
     return 0;
+}
 }
 
 #ifdef CREATURE_HOST
@@ -1419,14 +1486,14 @@ FlagAndValue* Creature::V88() const {
 #endif
 #endif
 
-extern "C" void fn_3_877A0(const u16* item, u8 use) {
+extern "C" {
+void fn_3_877A0(const u16* item, u8 use) {
     lbl_3_data_1B298 = use ? *item : 0xFFFF;
+}
 }
 
 #ifdef CREATURE_HOST
 // The base's deleting destructor.
-#ifndef MODULE_SERVER // (not in the server's copy)
-#endif
 #endif
 
 #ifndef MODULE_SERVER // (not in the server's copy)
@@ -1498,7 +1565,8 @@ u8 Creature::V70() const {
 }
 #endif
 
-extern "C" u8 AddClampPercent(u8* value, int delta) {
+extern "C" {
+u8 AddClampPercent(u8* value, int delta) {
     int v = *value + delta;
     if (delta < 0) {
         if (v < 0) {
@@ -1510,9 +1578,11 @@ extern "C" u8 AddClampPercent(u8* value, int delta) {
     *value = v;
     return *value;
 }
+}
 #endif
 
-extern "C" s16 AddClamp0To999(s16* value, int delta) {
+extern "C" {
+s16 AddClamp0To999(s16* value, int delta) {
     int v = *value + delta;
     if (delta < 0) {
         if (v < 0) {
@@ -1524,8 +1594,10 @@ extern "C" s16 AddClamp0To999(s16* value, int delta) {
     *value = v;
     return *value;
 }
+}
 
-extern "C" u8 AddClamp1To255(u8* value, int delta) {
+extern "C" {
+u8 AddClamp1To255(u8* value, int delta) {
     int v = *value + delta;
     if (delta < 0) {
         if (v < 1) {
@@ -1537,8 +1609,10 @@ extern "C" u8 AddClamp1To255(u8* value, int delta) {
     *value = v;
     return *value;
 }
+}
 
-extern "C" s16 AddClamp1To999(s16* value, int delta) {
+extern "C" {
+s16 AddClamp1To999(s16* value, int delta) {
     int v = *value + delta;
     if (delta < 0) {
         if (v < 1) {
@@ -1549,4 +1623,5 @@ extern "C" s16 AddClamp1To999(s16* value, int delta) {
     }
     *value = v;
     return *value;
+}
 }
