@@ -51,11 +51,20 @@ int CountNonPlayers();
 #include "game/ObjArray.h" // the object table (CMyPlayer.cpp defines it)
 extern ObjArray gObjectTable;
 
-// The camera's creature slots (gCamera; main.dol).
+// The camera's creature slots (gCamera; main.dol). Client still has the
+// function under a placeholder name.
+#ifdef MODULE_ALONE
+class Zone;
+class SCreature;
+int TakeZoneSlot(Zone* zone, SCreature* c, int from, int to); // ZoneSlots.cpp
+#define TakeCameraSlot(c, from, to) TakeZoneSlot((Zone*)&gCamera, (SCreature*)(c), from, to)
+#else
 class SlotTable65 {
 public:
     void Add(void* item, int lo, int hi);
 };
+#define TakeCameraSlot(c, from, to) ((SlotTable65*)&gCamera)->Add(c, from, to)
+#endif
 
 inline void CreatureInit(Creature* cr, int type, int a, int b, const f32* facing) {
     for (int i = 3; i-- > 0;) {
@@ -106,9 +115,9 @@ CCreature::CCreature(u16 id, int type, int a, int b, int c, int d, s16 e, s16 f)
     mFacingHi = 31.415928f;
     mFacingLo = 31.415928f;
     if (mType & 0x10) {
-        ((SlotTable65*)&gCamera)->Add(this, 0, CAMERA_PLAYER_SLOTS);
+        TakeCameraSlot(this, 0, CAMERA_PLAYER_SLOTS);
     } else {
-        ((SlotTable65*)&gCamera)->Add(this, CAMERA_PLAYER_SLOTS, CAMERA_SLOTS);
+        TakeCameraSlot(this, CAMERA_PLAYER_SLOTS, CAMERA_SLOTS);
     }
     mHeight = 0.0f;
     ResetSentControl(this);
@@ -3261,7 +3270,8 @@ static inline void TurnToPoint(CCreature* c, const Vec2* to) {
 }
 
 // Looked at (by msg+2); a message names the looker.
-extern "C" void PsOn_01C5(CCreature* c, const u8* msg) {
+extern "C" { // (one block, or 01B4 is emitted after the inlines it uses)
+void PsOn_01C5(CCreature* c, const u8* msg) {
     CCreature* other = FindCreature(*(const u16*)(msg + 2));
     if (other) {
         const Vec2* to = &other->mPos;
@@ -3296,7 +3306,7 @@ public:
 };
 
 // Attacks the one target in the message.
-extern "C" void PsOn_01B4(CCreature* c, const u8* msg) {
+void PsOn_01B4(CCreature* c, const u8* msg) {
     SetPower__9CCreatureFs(c, *(const s16*)(msg + 4));
     if (!FindCreature(*(const u16*)(msg + 2))) {
         while (true) {
@@ -3308,6 +3318,7 @@ extern "C" void PsOn_01B4(CCreature* c, const u8* msg) {
     reader.Next(&target);
     targets.Add(target);
     c->ChangeMotion(new (c) MotionStateCCAttack(&targets, 1, 0));
+}
 }
 
 #ifndef MODULE_ALONE // in unk_087CEC.cpp in alone
@@ -3381,7 +3392,8 @@ extern "C" void PsOn_01BA(CCreature* c, const u8* msg) {
 // effect, then the target's damage when it lands. Kinds 3 and 4 get no
 // flying effect: the original's switch handles 2, 5 and 6 only.
 // (Until 2026-12-16 3 and 4 shared case 6, which ran the gas effect for them.)
-extern "C" void PsOn_01BB(CCreature* c, const u8* msg) {
+extern "C" { // (one block, or 01BC is emitted first)
+void PsOn_01BB(CCreature* c, const u8* msg) {
     EffectParam param;
     int kind = msg[2];
     param.unk4 = *(const s16*)(msg + 4);
@@ -3437,7 +3449,7 @@ extern "C" void PsOn_01BB(CCreature* c, const u8* msg) {
 }
 
 // A guard broken by the host.
-extern "C" void PsOn_01BC(CCreature* c, const u8* msg) {
+void PsOn_01BC(CCreature* c, const u8* msg) {
     c->mBlockLevel = 0;
     c->mModel->ClearFlag69();
     if (msg[2]) {
@@ -3448,6 +3460,7 @@ extern "C" void PsOn_01BC(CCreature* c, const u8* msg) {
     if (state && state->GetId() == 0x31) {
         c->ChangeMotion(0);
     }
+}
 }
 
 class MotionStateCCFieldReflect {

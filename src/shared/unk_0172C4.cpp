@@ -345,7 +345,9 @@ static inline f32 Radians(f32 degrees) {
 
 // Looks at a point: the eye from the distance, the pitch and the roll.
 #ifndef MODULE_SERVER
-extern "C" void fn_3_17B30(CameraFollow* f, const Vec3* at) {
+// (a block, or it is emitted after Hold)
+extern "C" {
+void fn_3_17B30(CameraFollow* f, const Vec3* at) {
     f->mCur.mTarget = *at;
     if (!(f->mCur.mDistance > 0.0f)) {
         while (true) {
@@ -360,6 +362,7 @@ extern "C" void fn_3_17B30(CameraFollow* f, const Vec3* at) {
     f->mCur.mFocus.x = f->mCur.mTarget.x + x;
     f->mCur.mFocus.y = f->mCur.mTarget.y + up;
     f->mCur.mFocus.z = f->mCur.mTarget.z + flat;
+}
 }
 #endif
 
