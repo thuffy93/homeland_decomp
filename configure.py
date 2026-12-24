@@ -1408,7 +1408,7 @@ config.libs += [
             Object(Matching, "alone/unk_033C8C.cpp"),
             Object(Matching, "alone/unk_034830.cpp"),
             Object(Matching, "alone/unk_034FDC.cpp"),
-            Object(NonMatching, "alone/CAbio_2.cpp"),
+            Object(Matching, "alone/CAbio_2.cpp"),
             Object(Matching, "alone/CCitizen.cpp", source="shared/CCitizen.cpp"),
             Object(NonMatching, "alone/CControllablePlayer.cpp", source="shared/CControllablePlayer.cpp"),
             Object(NonMatching, "alone/CCreature.cpp", source="shared/CCreature.cpp"),

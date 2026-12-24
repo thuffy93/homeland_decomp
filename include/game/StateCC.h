@@ -110,10 +110,37 @@ struct ActionTargetData {
     ActionTargetData& operator=(const ActionTargetData&) { return *this; }
 };
 
+// The same with an empty copy constructor too, for the members the implicit
+// ActionTarget copy constructor copies field by field after the union's
+// 0x14-byte block (alone CAbio_2.cpp's copy): the header fields and the union
+// members from unkM on. The members before it are only part of the block.
+struct ActionTargetDataC {
+    ActionTargetDataC() {}
+    ActionTargetDataC(const ActionTargetDataC&) {}
+    ActionTargetDataC& operator=(const ActionTargetDataC&) { return *this; }
+};
+
+// A float the copy constructor copies as a float and the assignment as a
+// word: a class with a copy constructor of its own and no assignment
+// (presumably an angle class; placeholder name).
+struct ActionTargetFloat {
+    f32 v;
+    ActionTargetFloat() {}
+    ActionTargetFloat(const ActionTargetFloat& o) { v = o.v; }
+};
+
+// The header fields, copied one by one too.
+struct ActionTargetHead : ActionTargetDataC {
+    /* 0x00 */ int mKind;
+    /* 0x04 */ u16 mId;
+    /* 0x06 */ u8 mFlags;
+    /* 0x07 */ u8 unk7;
+};
+
 // One target of an action (0x1C bytes); its object ID is at +4. The union's
 // member order and field types come from the server's copy; most members
 // are unidentified (placeholder names).
-class ActionTarget {
+class ActionTarget : public ActionTargetHead {
 public:
     ActionTarget() { mFlags = 0; unk7 = 0; } // copy in CAbio_3.cpp
     void Apply(CCreature* actor, s16 frame, const ActionParam* param); // CAbio_2.cpp
@@ -122,10 +149,6 @@ public:
     u16 GetId() const { return mId; }
     void Read(class mpsStream* stream); // fn_3_D48C (CAbio_2.cpp)
 
-    /* 0x00 */ int mKind;
-    /* 0x04 */ u16 mId;
-    /* 0x06 */ u8 mFlags;
-    /* 0x07 */ u8 unk7;
     /* 0x08 */ union {
         ActionMove mMove; // kind 0x2B
         struct : ActionTargetData {
@@ -147,7 +170,7 @@ public:
             u8 unk0;
             u8 unk1;
         } unkG, unkH, unkI, unkJ, unkK, unkL;
-        struct : ActionTargetData {
+        struct : ActionTargetDataC {
             f32 unk0;
             f32 unk4;
             s16 unk8;
@@ -159,7 +182,7 @@ public:
             u8 unk11;
             u8 unk12;
         } unkM;
-        struct : ActionTargetData {
+        struct : ActionTargetDataC {
             f32 unk0;
             f32 unk4;
             s16 unk8;
@@ -170,42 +193,42 @@ public:
             u8 unk10;
             u8 unk11;
         } unkN;
-        struct : ActionTargetData {
+        struct : ActionTargetDataC {
             f32 unk0;
             f32 unk4;
-            int unk8;
+            ActionTargetFloat unk8;
             u8 unkC;
             u8 unkD;
         } unkO;
-        struct : ActionTargetData {
+        struct : ActionTargetDataC {
             f32 unk0;
             f32 unk4;
-            int unk8;
+            ActionTargetFloat unk8;
             u8 unkC;
         } unkP, unkQ, unkR;
-        struct : ActionTargetData {
+        struct : ActionTargetDataC {
             f32 unk0;
             f32 unk4;
             u8 unk8;
         } unkS;
-        struct : ActionTargetData {
+        struct : ActionTargetDataC {
             u8 unk0;
-            int unk4;
+            ActionTargetFloat unk4;
             f32 unk8;
             f32 unkC;
         } unkT;
-        struct : ActionTargetData {
+        struct : ActionTargetDataC {
             s8 mHasFacing;
             f32 mFacing;
             f32 unk8;
         } mFace;
-        struct : ActionTargetData {
+        struct : ActionTargetDataC {
             f32 unk0;
             f32 unk4;
-            int unk8;
+            ActionTargetFloat unk8;
             u16 mIds[3]; // 0xFFFF: none
         } mClones; // doppelganger
-        struct : ActionTargetData {
+        struct : ActionTargetDataC {
             f32 unk0;
             f32 unk4;
             u8 unk8;

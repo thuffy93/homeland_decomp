@@ -1342,14 +1342,6 @@ extern "C" void ArriveByEntrance(CCreature* c, int kind) {
     }
 }
 
-extern "C" void CopyActionTarget(ActionTarget* dst, const ActionTarget* src); // ActionTarget's copy
-
-// Room for an ActionTarget that its copy (CopyActionTarget) fills in: the
-// original builds the copy without running the default constructor first.
-struct ActionTargetRaw {
-    u32 w[7];
-};
-
 // Using an item: its motion by item.
 extern "C" void StartItemMotion(CCreature* c, int item, const ActionTargetList* targets) {
     switch (item) {
@@ -1384,9 +1376,8 @@ extern "C" void StartItemMotion(CCreature* c, int item, const ActionTargetList* 
             ActionParam param;
             param.a = 2;
             param.b = 0x79;
-            ActionTargetRaw t;
-            CopyActionTarget((ActionTarget*)&t, &(*targets)[0]);
-            ((ActionTarget*)&t)->Apply(c, 0, &param);
+            ActionTarget t((*targets)[0]);
+            t.Apply(c, 0, &param);
         } else {
             c->ChangeMotion(new (c) MotionStateCCUseItem(item, targets));
         }

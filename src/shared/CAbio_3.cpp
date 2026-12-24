@@ -1,8 +1,9 @@
 // An abio (a non-player creature that isn't a monster; the splitter's unit
 // name), its host messages, and CCreature's default virtuals (they live in
 // this file). Placeholder names.
-// NONMATCHING: draft. Alone builds it as alone/CAbio_2 (src/alone/CAbio_2.cpp),
-// without most of the CCreature virtuals.
+// Alone builds it as alone/CAbio_2 (src/alone/CAbio_2.cpp), without most of
+// the CCreature virtuals.
+// NONMATCHING (client only): Creature::GetName (87.6%).
 #ifdef MODULE_ALONE
 #include "alone/CAbio_3.h"
 #endif
@@ -172,14 +173,10 @@ extern "C" void PsOn_0274(CAbio* c, const u8* msg) {
     AbioOnHit(c);
 }
 
-extern "C" void CopyActionTarget(ActionTarget* dst, const ActionTarget* src);
-// Room for an ActionTarget that its copy fills in (as in CCreature.cpp).
-struct ActionTargetRaw {
-    u32 w[7];
-};
-
+// (One block: declared one by one, the compiler emits PsOn_0275 last.)
+extern "C" {
 // A technique done on it: a word by kind, then (with one target) its effect.
-extern "C" void PsOn_0275(CAbio* c, mpsStream* s) {
+void PsOn_0275(CAbio* c, mpsStream* s) {
     u16 id;
     s->ReadU16(&id);
     ActionTargetList targets;
@@ -218,87 +215,18 @@ extern "C" void PsOn_0275(CAbio* c, mpsStream* s) {
         ActionParam param;
         param.a = 6;
         param.b = 0;
-        ActionTargetRaw target; // built by the copy alone (no default constructor)
-        CopyActionTarget((ActionTarget*)&target, &targets[0]);
-        ((ActionTarget*)&target)->Apply(c, 0, &param);
+        ActionTarget target(targets[0]);
+        target.Apply(c, 0, &param);
         AbioOnHit(c);
     } else {
         { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26C24); }
     }
 }
 
-// ActionTarget's copy (each union member in turn).
-struct ActionTargetBlock {
-    u32 w[5];
-};
-
-// The original assigns every variant of the kind data's union in turn.
-#define COPY(T, off) (*(T*)((u8*)dst + (off)) = *(const T*)((const u8*)src + (off)))
-extern "C" void CopyActionTarget(ActionTarget* dst, const ActionTarget* src) {
-    COPY(u32, 0x0);
-    COPY(u16, 0x4);
-    COPY(u8, 0x6);
-    COPY(u8, 0x7);
-    *(ActionTargetBlock*)((u8*)dst + 0x8) = *(const ActionTargetBlock*)((const u8*)src + 0x8);
-    COPY(f32, 0x8);
-    COPY(f32, 0xc);
-    COPY(s16, 0x10);
-    COPY(s16, 0x12);
-    COPY(s16, 0x14);
-    COPY(u8, 0x16);
-    COPY(u8, 0x17);
-    COPY(u8, 0x18);
-    COPY(u8, 0x19);
-    COPY(u8, 0x1a);
-    COPY(f32, 0x8);
-    COPY(f32, 0xc);
-    COPY(s16, 0x10);
-    COPY(s16, 0x12);
-    COPY(s16, 0x14);
-    COPY(u8, 0x16);
-    COPY(u8, 0x17);
-    COPY(u8, 0x18);
-    COPY(u8, 0x19);
-    COPY(f32, 0x8);
-    COPY(f32, 0xc);
-    COPY(f32, 0x10);
-    COPY(u8, 0x14);
-    COPY(u8, 0x15);
-    COPY(f32, 0x8);
-    COPY(f32, 0xc);
-    COPY(f32, 0x10);
-    COPY(u8, 0x14);
-    COPY(f32, 0x8);
-    COPY(f32, 0xc);
-    COPY(f32, 0x10);
-    COPY(u8, 0x14);
-    COPY(f32, 0x8);
-    COPY(f32, 0xc);
-    COPY(f32, 0x10);
-    COPY(u8, 0x14);
-    COPY(f32, 0x8);
-    COPY(f32, 0xc);
-    COPY(u8, 0x10);
-    COPY(u8, 0x8);
-    COPY(f32, 0xc);
-    COPY(f32, 0x10);
-    COPY(f32, 0x14);
-    COPY(u8, 0x8);
-    COPY(f32, 0xc);
-    COPY(f32, 0x10);
-    COPY(f32, 0x8);
-    COPY(f32, 0xc);
-    COPY(f32, 0x10);
-    COPY(u32, 0x14);
-    COPY(u16, 0x18);
-    COPY(f32, 0x8);
-    COPY(f32, 0xc);
-    COPY(u8, 0x10);
-}
 #undef COPY
 
 // Talked to: a balloon or a word.
-extern "C" void PsOn_0276(CAbio* c, const u8* msg) {
+void PsOn_0276(CAbio* c, const u8* msg) {
     char text[0x40];
     const char* words = text;
     CCreature* other = FindCreature(*(const u16*)(msg + 2));
@@ -336,11 +264,12 @@ extern "C" void PsOn_0276(CAbio* c, const u8* msg) {
 }
 
 // Put at a point, facing a way, and held there.
-extern "C" void PsOn_0277(CAbio* c, const u8* msg) {
+void PsOn_0277(CAbio* c, const u8* msg) {
     c->mPos = *(const Vec2*)(msg + 4);
     FaceAndLock(c, (const f32*)(msg + 0xC));
     c->mFlags23 |= 8;
     c->mFlags22 |= 4;
+}
 }
 
 CAbio::~CAbio() {
