@@ -23,8 +23,6 @@ void ETHAddMulticastAddress(u8* mac);
 s32 ETHInit(s32 mode);
 void ETHSetMACAddr(u8* macaddr);
 
-#define gEthQ gSendQueue
-#define gEth Dcb
 
 s32 AT_memcmp(const void* a, const void* b, u32 size); /* compares bytes */
 void AT_memset(void* dst, s32 c, u32 size);           /* fills bytes */

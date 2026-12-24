@@ -37,32 +37,6 @@ typedef struct EtherIf {
     /* 0x4C */ u16 mTypes[5]; /* given to ETHSetProtoType */
 } EtherIf;
 
-/* The send, receive and send-done queues, and the interface. */
-typedef struct EtherQueues {
-    /* 0x0000 */ OSMessageQueue mSendQ;
-    /* 0x0020 */ void* mSendMsgs[0x800];
-    /* 0x2020 */ OSMessageQueue mRecvQ;
-    /* 0x2040 */ void* mRecvMsgs[0x800];
-    /* 0x4040 */ OSMessageQueue mDoneQ;
-    /* 0x4060 */ void* mDoneMsgs[0xA];
-    /* 0x4088 */ EtherIf mEth; /* the interface (Dcb) */
-} EtherQueues;
-
-extern EtherQueues gSendQueue;
 extern const u8 broadcast[6];
-
-/* The original addresses these three directly in some functions and through
-   gSendQueue in others, so they are declared on their own as well. The
-   full-source build defines one EtherQueues (end of ethif.c) and reaches
-   them as its members, so both views share the same memory. */
-#ifdef LINK_ALL
-#define gPppoeRecvQueue gSendQueue.mRecvQ
-#define gEthSendQueue gSendQueue.mDoneQ
-#define Dcb gSendQueue.mEth
-#else
-extern OSMessageQueue gPppoeRecvQueue; /* gSendQueue.mRecvQ */
-extern OSMessageQueue gEthSendQueue;   /* gSendQueue.mDoneQ */
-extern EtherIf Dcb;                    /* gSendQueue.mEth */
-#endif
 
 #endif

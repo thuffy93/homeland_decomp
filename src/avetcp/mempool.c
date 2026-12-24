@@ -513,18 +513,6 @@ static inline s16 Ip6IsLinkLocal(u8 *a) {
     return r;
 }
 
-/* A packet buffer (0x3C bytes) of gPktTable: its free counts and 8 slots. */
-typedef struct PktSlot {
-    s16 mState; /* 0: unused, -1: free */
-    u16 mOff;
-    u16 mLen;
-} PktSlot;
-typedef struct PktBlk {
-    u32 mAddr;      /* 0x00: its bytes in the pool */
-    s32 mFree;      /* 0x04 */
-    s32 mFreeBytes; /* 0x08 */
-    PktSlot mSlot[8]; /* 0x0C */
-} PktBlk;
 typedef struct PktRef {
     u32 mId;  /* 0x0 */
     u8 mKind; /* 0x4: 2 a pool piece, 4 an AT_Malloc block */
@@ -542,13 +530,13 @@ s32 AT_MP_Init(void) {
     u32 addr;
     s16 i;
     s16 k;
-    PktBlk* b;
+    PktBuf* b;
 
     AT_MP_Assign(&gPktTable);
     addr = gPktTable.mPool;
-    b = (PktBlk*)gPktTable.mBufs;
+    b = gPktTable.mBufs;
     for (i = 0; i < gPktTable.mCount; i++, b++) {
-        b->mAddr = addr;
+        b->mBase = addr;
         addr += gPktTable.mBufSize & 0xFFFF;
         b->mFree = 8;
         b->mFreeBytes = gPktTable.mBufSize;
@@ -573,7 +561,7 @@ s32 AT_MP_Free(u8 *ref) {
     s16 bi;
     s16 k;
     s16 i;
-    PktBlk *b;
+    PktBuf *b;
     s16 j;
 
     if (r->mKind == 4) {
@@ -591,7 +579,7 @@ s32 AT_MP_Free(u8 *ref) {
     if (k > 8) {
         return -1;
     }
-    b = (PktBlk *)gPktTable.mBufs;
+    b = gPktTable.mBufs;
     b += bi;
     if (b->mSlot[k].mState == -1) {
         return -1;
@@ -633,7 +621,7 @@ s32 AT_MP_Free(u8 *ref) {
 s32 AT_MP_Alloc(u8 *arg0, s32 arg1, s16 arg2) {
     PktRef *out = (PktRef *)arg0;
     PktTable *t;
-    PktBlk *b;
+    PktBuf *b;
     u32 h;
     s16 i;
     s16 k;
@@ -651,7 +639,7 @@ s32 AT_MP_Alloc(u8 *arg0, s32 arg1, s16 arg2) {
         arg1 = 0x400;
     }
     t = &gPktTable;
-    b = (PktBlk *)t->mBufs;
+    b = (PktBuf *)t->mBufs;
     for (i = 0; i < t->mCount; i++, b++) {
         if (b->mFree == 0 || arg1 > b->mFreeBytes) {
             continue;

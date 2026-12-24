@@ -5,6 +5,9 @@
 
 typedef s32 (*IfOp)();
 
+/* Gives a received packet back to the driver. */
+typedef s32 (*IfFreeOp)(s16 h, void* pkt);
+
 /* A driver's operations (0x2C bytes, copied in when an interface is added). */
 typedef struct IfOps {
     /* 0x00 */ IfOp mOp8;
@@ -15,7 +18,7 @@ typedef struct IfOps {
     /* 0x14 */ IfOp mOp1C;
     /* 0x18 */ IfOp mOp20;
     /* 0x1C */ IfOp mOp24;
-    /* 0x20 */ IfOp mOutput;
+    /* 0x20 */ IfFreeOp mOutput;
     /* 0x24 */ IfOp mOp2C;
     /* 0x28 */ IfOp mOp30;
 } IfOps;

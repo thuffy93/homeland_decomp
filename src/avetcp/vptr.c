@@ -7,19 +7,6 @@ void AT_VP_Unassign(SlotTable* t);
 void AT_VP_Assign(SlotTable* t);
 s16 AT_MP_Free(BufCursor* c);
 
-/* A packet buffer (0x3C bytes) of gPktTable, as in mempool.c. */
-typedef struct PktSlot {
-    s16 mState;
-    u16 mOff;
-    u16 mLen;
-} PktSlot;
-typedef struct PktBlk {
-    u32 mBase;                /* 0x00: the buffer's data */
-    s32 mFree;                /* 0x04 */
-    s32 mFreeBytes;           /* 0x08 */
-    PktSlot mSlot[8];         /* 0x0C */
-} PktBlk;
-
 static SlotTable AT_BuffsParam;
 
 s32 AT_VP_Term(void) {
@@ -83,7 +70,7 @@ u16 AT_VP_ChksumBuffs(IoList* list, s16 reverse) {
         u16 w;
         u8 b[2];
     } pair;
-    PktBlk* e;
+    PktBuf* e;
     u32 p;
 
     sum = 0;
@@ -105,7 +92,7 @@ u16 AT_VP_ChksumBuffs(IoList* list, s16 reverse) {
                 if (gPktTable.mCount < (s16)(c->mAddr >> 24)) {
                     return 0;
                 }
-                e = (PktBlk*)gPktTable.mBufs;
+                e = gPktTable.mBufs;
                 e += (s16)(c->mAddr >> 24);
                 p = e->mBase;
                 p += e->mSlot[(s16)(u8)(c->mAddr >> 16)].mOff + (u16)c->mAddr;
@@ -147,7 +134,7 @@ u16 AT_VP_ChksumBuffs(IoList* list, s16 reverse) {
                 if (gPktTable.mCount < (s16)(c->mAddr >> 24)) {
                     return 0;
                 }
-                e = (PktBlk*)gPktTable.mBufs;
+                e = gPktTable.mBufs;
                 e += (s16)(c->mAddr >> 24);
                 p = e->mBase;
                 p += e->mSlot[(s16)(u8)(c->mAddr >> 16)].mOff + (u16)c->mAddr;
@@ -206,7 +193,7 @@ void AT_VP_IncVptr(BufCursor* c, u32 n) {
 
 
 u32 AT_VP_GetVptrLocal(BufCursor* c) {
-    PktBlk* e;
+    PktBuf* e;
     u32 h;
     s16 idx;
     u32 p;
@@ -221,7 +208,7 @@ u32 AT_VP_GetVptrLocal(BufCursor* c) {
         if (gPktTable.mCount < idx) {
             return 0;
         }
-        e = (PktBlk*)gPktTable.mBufs;
+        e = gPktTable.mBufs;
         e += idx;
         p = e->mBase;
         p += e->mSlot[(s16)(u8)(h >> 16)].mOff + (u16)h;
@@ -256,7 +243,7 @@ void AT_VP_SetVptrLocal(BufCursor* c, u32 addr) {
 
 
 #define PKT_RESOLVE(h, out)                                                 \
-    e = (PktBlk*)gPktTable.mBufs;                                           \
+    e = gPktTable.mBufs;                                           \
     e += idx;                                                               \
     out = e->mBase;                                                         \
     out += e->mSlot[(s16)(u8)((h) >> 16)].mOff + (u16)(h)
@@ -270,7 +257,7 @@ u32 n;
     u32 h;
     u32 a;
     s16 idx;
-    PktBlk* e;
+    PktBuf* e;
 
     switch (src->mKind) {
     case 4:

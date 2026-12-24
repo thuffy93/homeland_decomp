@@ -4,10 +4,10 @@
 #include "task.h"
 #include "udp.h"
 
-void AT_WaitSemaphore(void* lock);
-void AT_SignalSemaphore(void* lock);
-#define LOCK() AT_WaitSemaphore(AT_TaskParam[0])
-#define UNLOCK() AT_SignalSemaphore(AT_TaskParam[0])
+void AT_WaitSemaphore(s32 id);
+void AT_SignalSemaphore(s32 id);
+#define LOCK() AT_WaitSemaphore(AT_TaskParam.lock)
+#define UNLOCK() AT_SignalSemaphore(AT_TaskParam.lock)
 
 void AT_memset(void* dst, s32 c, u32 size); /* fills bytes */
 void AT_GetCounter(s32* r);                     /* a random number */

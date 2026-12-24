@@ -13,20 +13,25 @@ typedef struct BufCursor {
     /* 0x5 */ u8 unk5[3];
 } BufCursor;
 
-/* A packet buffer (0x3C bytes): its data and its segments' offsets. */
+/* A piece of a packet buffer: where it is and its length. */
+typedef struct PktSlot {
+    /* 0x0 */ s16 mState; /* 0: unused, -1: free */
+    /* 0x2 */ u16 mOff;
+    /* 0x4 */ u16 mLen;
+} PktSlot;
+
+/* A packet buffer (0x3C bytes): its data, its free counts and its pieces. */
 typedef struct PktBuf {
-    /* 0x00 */ u32 mBase;
-    /* 0x04 */ u8 unk4[0xE - 0x4];
-    /* 0x0E */ struct {
-        u16 mOffset;
-        u8 unk2[4];
-    } mSegs[1];
+    /* 0x00 */ u32 mBase;      /* its bytes in the pool */
+    /* 0x04 */ s32 mFree;
+    /* 0x08 */ s32 mFreeBytes;
+    /* 0x0C */ PktSlot mSlot[8];
 } PktBuf;
 
 typedef struct PktTable {
     /* 0x0 */ s16 mCount;
     /* 0x2 */ s16 mBufSize; /* each buffer's bytes */
-    /* 0x4 */ u8* mBufs;    /* PktBuf[mCount + 1], 0x3C bytes each */
+    /* 0x4 */ PktBuf* mBufs; /* mCount + 1 of them */
     /* 0x8 */ u32 mPool;    /* the buffers' memory */
 } PktTable;
 

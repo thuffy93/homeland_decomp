@@ -5,8 +5,8 @@
 #include "dl.h"
 #include "task.h"
 
-void AT_WaitSemaphore(void* lock);
-void AT_SignalSemaphore(void* lock);
+void AT_WaitSemaphore(s32 id);
+void AT_SignalSemaphore(s32 id);
 void AT_memset(void* dst, s32 c, u32 size); /* fills bytes */
 void AT_TASK_SendMessage(void* pkt, s16 len, s16 ifn, s16 h, s16 type);
 void AT_DL_Unassign(IfTable* t);
@@ -35,7 +35,7 @@ void dl_receiver(void* pkt, s16 len, s16 n, s16 h, u16 type) {
     }
     switch (type) {
     default:
-        ((s32 (*)(s16, void*))AT_DlParam.mEntries[n].mOps.mOutput)(h, pkt);
+        AT_DlParam.mEntries[n].mOps.mOutput(h, pkt);
         break;
     case 0x800:
     case 0x806:
@@ -118,14 +118,14 @@ s16 copyrevbufftoflat(u32 dst, u8* list) {
 s32 dl_del(s16 n) {
     s32 result;
 
-    AT_WaitSemaphore(AT_TaskParam[0]);
+    AT_WaitSemaphore(AT_TaskParam.lock);
     if (n < 0 || n > AT_DlParam.mCount) {
         result = -0x10F;
     } else {
         AT_memset(&AT_DlParam.mEntries[n], 0, sizeof(IfEntry));
         result = 0;
     }
-    AT_SignalSemaphore(AT_TaskParam[0]);
+    AT_SignalSemaphore(AT_TaskParam.lock);
     return result;
 }
 
@@ -135,9 +135,9 @@ s32 dl_del(s16 n) {
 s16 dl_add(IfOps* ops, s16 flags) {
     s16 result;
 
-    AT_WaitSemaphore(AT_TaskParam[0]);
+    AT_WaitSemaphore(AT_TaskParam.lock);
     result = AT_DL_Add(ops, flags);
-    AT_SignalSemaphore(AT_TaskParam[0]);
+    AT_SignalSemaphore(AT_TaskParam.lock);
     return result;
 }
 
@@ -189,8 +189,8 @@ s32 AT_DL_Send(s16 n, s32 a, s32 b, s32 c) {
 
 
 
-s32 AT_DL_FreeBuff(s16 n, s32 a, s32 b) {
-    IF_CALL(n, mOutput, (a, b));
+s32 AT_DL_FreeBuff(s16 n, s16 h, void* pkt) {
+    IF_CALL(n, mOutput, (h, pkt));
 }
 
 

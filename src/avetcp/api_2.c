@@ -6,8 +6,8 @@
 #include "avetcp/avetcp.h"
 #include "task.h"
 
-void AT_WaitSemaphore(void* lock);
-void AT_SignalSemaphore(void* lock);
+void AT_WaitSemaphore(s32 id);
+void AT_SignalSemaphore(s32 id);
 void AT_GetTaskId(s32* queue);  /* prepares a thread queue */
 void AT_SleepTask(void);        /* sleeps */
 void AT_WakeUpTask(s32 queue);   /* wakes a queue */
@@ -22,8 +22,8 @@ int OSRestoreInterrupts(int level);
  * original links them all the same, and our linker strips them without this. */
 #pragma force_active on
 
-#define LOCK() AT_WaitSemaphore(AT_TaskParam[0])
-#define UNLOCK() AT_SignalSemaphore(AT_TaskParam[0])
+#define LOCK() AT_WaitSemaphore(AT_TaskParam.lock)
+#define UNLOCK() AT_SignalSemaphore(AT_TaskParam.lock)
 #define TCB(n) (&gTcbTable[n])
 
 s32 AT_IP4_RouteAdd(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
