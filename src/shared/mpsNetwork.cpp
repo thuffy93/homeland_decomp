@@ -336,7 +336,8 @@ static int PollPpp();
 // NONMATCHING (StartPpp, 98.97%): the original loads 0 twice at the end, once
 // for sStatus and once for the result; ours shares one register. Tried
 // without effect: a u8 or s16 result (worse), sStatus = 0 before the memset
-// (worse), the clear in its own inline, a result variable, typed zeros.
+// (worse), the clear in its own inline, a result variable, typed zeros, a
+// status variable, the settings through a local pointer (worse).
 static inline int StartPppWith(mpsNetSettings* settings) {
     s16 handle = ppp_init();
     if (handle < 0) {

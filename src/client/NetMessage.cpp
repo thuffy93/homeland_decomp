@@ -1,6 +1,4 @@
 // The client's messages: a read/write cursor over a buffer (NetMessage.h).
-// NONMATCHING: WriteString (str's copy is in r7 in the original, r5 here; helpers,
-// other loops and rereading the room change nothing).
 #include "types.h"
 #include "game/NetMessage.h"
 
@@ -107,8 +105,9 @@ u8 NetMessage::ReadData(void* out, u16 size) {
 u8 NetMessage::WriteString(const char* str) {
     u32 len = 0;
     u32 room = mSize - (mCur - mBegin);
-    for (u32 i = 0; i < room; i++) {
-        if (str[i] == 0) {
+    const char* s = str;
+    for (u32 i = 0; i < room; i++, s++) {
+        if (*s == 0) {
             break;
         }
         len++;

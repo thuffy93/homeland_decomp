@@ -1,9 +1,6 @@
 // mpsPlayerServerSystem (server.rel, the network library): sending to the players,
 // the announcements they owe an answer to, and closing their connections.
 // Functions are in the reverse of their address order (-inline deferred). Placeholder names.
-// NONMATCHING: Broadcast and Announce (register choice), Ack (the original zeroes
-// p[id] and i with two separate li; a for-loop with its own i, an index instead of
-// p, and a local count don't give that).
 #include "types.h"
 #define MPSCOMM_STOP_DECL_ONLY
 #include "game/mpsServerSystem.h"
@@ -19,6 +16,10 @@ static inline u32 ReceiveRoom(mpsReceiveBuffer* in) {
 
 static inline void RunModule(mpsCommunicationModule* m) {
     (m->*m->mState)();
+}
+
+static inline mpsGameMessage* CreateGameMessage(mpsMessageFactory* factory) {
+    return (mpsGameMessage*)factory->Create(0);
 }
 
 extern "C" void fn_4_EB34C(mpsPlayerServerSystem* sys, u16 id) {
@@ -49,7 +50,7 @@ extern "C" u8 fn_4_EB29C(mpsPlayerServerSystem* sys, u16 id, u32* address, u16* 
 }
 
 void mpsPlayerServerSystem::Announce(u16 id) {
-    mpsGameMessage* msg = (mpsGameMessage*)mMessages->Create(0);
+    mpsGameMessage* msg = CreateGameMessage(mMessages);
     if (!msg) {
         mFree.Push(id);
         return;
@@ -76,7 +77,14 @@ void mpsPlayerServerSystem::Announce(u16 id) {
 }
 
 void mpsPlayerServerSystem::Ack(u16 id, u16 from) {
-    Release(id, from);
+    u8* p = mPending[id];
+    p[from] = 0;
+    for (u16 i = 0; i < mMaxClients; i++, p++) {
+        if (*p) {
+            return;
+        }
+    }
+    mFree.Push(id);
 }
 
 void mpsPlayerServerSystem::Acked(u16 id) {
@@ -97,7 +105,7 @@ void mpsPlayerServerSystem::Broadcast(u16* ids, u16 count, mpsMessage* msg) {
         *(u16*)buf = ((mpsGameMessage*)msg)->mFrom;
         *(u16*)(buf + 2) = 0x30;
         u32 len = mCipherBufferSize - 4;
-        if (!mCiphers->Encrypt(0, mBuffer, mWriter.mPos, buf + 4, &len)) {
+        if (!mCiphers->Encrypt(0, mBuffer, mWriter.Size(), buf + 4, &len)) {
             return;
         }
         data = mCipherBuffer;

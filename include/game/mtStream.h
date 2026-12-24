@@ -190,6 +190,8 @@ public:
     u32 Seek(int offset, int whence);
     u8* Detach();
     void Attach(u8* buffer, u32 size);
+    // The bytes written. (Inferred from the server's Broadcast.)
+    u32 Size() const { return mPos; }
 
     static int sError;
 

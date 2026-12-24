@@ -1,6 +1,6 @@
 // The network library's input stream (reads from a buffer) and the
 // out-of-line mtString (old MSL basic_string<char>) members.
-// NONMATCHING: resize, .data.
+// NONMATCHING: .data (every function is exact).
 #define MPSCOMM_STATES_DECL_ONLY
 #include "types.h"
 #include "game/mtStream.h"
@@ -128,12 +128,6 @@ static inline mtString::Rep* Unshare(mtString::Rep* r, const u32& n, bool keep) 
     return copy;
 }
 
-// NONMATCHING: the original reloads mCapacity before comparing newCap with it.
-// Tried without effect: mCapacity read through an inline at each of its three
-// reads (on r or mRep), the reallocation as a Reserve(r, want) inline (want
-// by value or reference), a for or do-while doubling loop, cap <<= 1,
-// a Max inline for want, a Reserve method on Rep. The Data() accessor fixed the
-// other registers.
 void mtString::resize(u32 n, bool keep) {
     if (n > max_size()) {
         fprintf(stderr, "basic_string::length error.  Resizing out of range\n");
@@ -143,9 +137,9 @@ void mtString::resize(u32 n, bool keep) {
         u32 size = n;
         mRep = Unshare(mRep, size, keep);
     }
-    Rep* r = mRep;
-    if (n > r->mCapacity) {
-        u32 cap = r->mCapacity;
+    if (n > mRep->mCapacity) {
+        u32 cap = mRep->mCapacity;
+        Rep* r = mRep;
         while (cap < n) {
             cap *= 2;
         }
