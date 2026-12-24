@@ -1,5 +1,5 @@
 /* AVE-TCP: ndp (m2c draft; see docs/avetcp.md).
- * NONMATCHING: only AT_NDP_NeighAdd is left. The callees need their real prototypes, and the
+ * The callees need their real prototypes, and the
  * interface numbers are s16 all the way down: an unprototyped call or an s32
  * parameter adds sign extensions and changes the registers. */
 #include "avetcp/avetcp.h"
@@ -1606,31 +1606,27 @@ typedef struct Nd6Queue {
 } Nd6Queue;
 
 /* Sends the packet held for neighbour e now that its address is known. */
-static inline s16 Nd6FlushQueued(u8 *e) {
+static inline int Nd6FlushQueued(u8 *e) {
     Nd6Queue *q;
-    s16 ret;
+    s32 ret;
 
     if ((q = AT_VP_AllocBuffs()) == NULL) {
-        return -0x10E;
+        ret = -0x10E;
+    } else {
+        q->mCount = 0;
+        q->mLen = *(s16 *)(*(u8 **)(e + 0x10) + 0x30);
+        q->mEnt[q->mCount].mLen = *(s16 *)(*(u8 **)(e + 0x10) + 0x30);
+        AT_VP_SetVptrLocal(q->mEnt[q->mCount].mData, *(s32 *)(*(u8 **)(e + 0x10) + 0x34));
+        q->mCount += 1;
+        ret = AT_IP6_RawSend(q, *(u8 **)(e + 0x10) + 8, *(s16 *)(e + 8), e + 0x28);
+        AT_VP_FreeBuffs(q);
     }
-    q->mCount = 0;
-    q->mLen = *(s16 *)(*(u8 **)(e + 0x10) + 0x30);
-    q->mEnt[q->mCount].mLen = *(s16 *)(*(u8 **)(e + 0x10) + 0x30);
-    AT_VP_SetVptrLocal(q->mEnt[q->mCount].mData, *(s32 *)(*(u8 **)(e + 0x10) + 0x34));
-    q->mCount += 1;
-    ret = AT_IP6_RawSend(q, *(u8 **)(e + 0x10) + 8, *(s16 *)(e + 8), e + 0x28);
-    AT_VP_FreeBuffs(q);
     return ret;
 }
 
 
-/* NONMATCHING (99.1%): one branch. After AT_VP_AllocBuffs in the inlined
- * Nd6FlushQueued the original has `bne` over a `b` to the end; we get one
- * `beq`. It matches when the inline returns s16 and the call is written
- * `(void)Nd6FlushQueued(e);`, but that cast has no other evidence, so it isn't
- * kept. No effect: a void inline, if/else, goto, do/while, for, switch and
- * nested forms, the body written in place, a typed Nce version. Storing the
- * result in a local makes the frame 8 bytes too big. */
+/* Adds or updates the neighbour arg0 with link address arg1 (arg2 bytes) on
+ * interface arg3, and sends the packet that waited for it. */
 u8 *AT_NDP_NeighAdd(u8 *arg0, u8 *arg1, s16 arg2, s16 arg3) {
     u8 *e;
     s32 len;
