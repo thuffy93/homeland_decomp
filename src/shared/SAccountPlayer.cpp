@@ -6,22 +6,15 @@
 // - Recv10F: only the copy of mine's lookup result differs (the original
 //   moves r3 straight to its register, ours goes through r0), and the
 //   server swaps msg's and myKind's registers. A lookup that is only a typed
-//   wrapper (SItem* IdItem(u16 id)) at mine gives alone 99.81, server 99.75;
-//   it came from an identity-wrapper search, so it is not used. Declaration
-//   order, a typed declaration of fn_8001983C and an int myKind do not help.
-// - CollectParty, PartyReady: the follower ring and its count swap r4 and r5
-//   in the loop test. Getters for the index, the count and the ring (int,
-//   s32, u32, by value or const reference, const or not), other iterator
-//   shapes and the optimizer pragmas: no better. Without the u32 read of the
-//   index 97.37; with a const count getter instead 99.02.
-// - Recv11B: the party pointer and the iterator's cursor swap r28 and r29.
-//   The loops in inlines, or on &party directly: 98.71.
+//   wrapper (SItem* FindSItem(u16 id)) at all four lookups gives alone 99.81,
+//   server 99.75, and with myKind read through a u16 getter alone 100 but
+//   server 99.38; it came from an identity-wrapper search, so it is not used.
+//   mvit/homeland matches alone with a comma, mine = (0, lookup), which is
+//   only a trick. Declaration order, a typed declaration of fn_8001983C and an
+//   int myKind do not help.
 // - VAC: the original stores *reason before it tests the state (ours after
 //   the compare). A zero shared through a local (SSubPlayer's VAC), const
 //   getters and the optimizer pragmas do not help.
-// - SetHandsLeader: the original sign-extends the team byte (lbz, extsb,
-//   stb). peephole off keeps the extsb but costs the rest (86.25); getters
-//   and setters of every integer type change nothing.
 #include "game/StateS.h"
 #include "game/HostMsg.h"
 #include "game/Angle.h"
@@ -206,8 +199,20 @@ struct FollowerIter {
         }
     }
     // (read as a u32, as STechniqueSpellPlasmaDash.cpp's PartyIter: the original
-    // reloads the index here but reuses the count the loop condition loaded)
-    SCreature* Get() { return mQueue->At(*(u32*)&mIndex); }
+    // reloads the index here but reuses the count the loop condition loaded. The
+    // lookup is written out, not mQueue->At(i), so that the count is numbered
+    // before the ring.)
+    SCreature* Get() {
+        int i = *(u32*)&mIndex;
+        if (i >= mQueue->mCount) {
+            HANG();
+        }
+        u32 k = mQueue->mHead + i;
+        if (k >= 4) {
+            k -= 4;
+        }
+        return mQueue->mItems[k];
+    }
     SCreatureRing4* mQueue;
     int mIndex;
 };
@@ -1691,15 +1696,19 @@ SCreature* SAccountPlayer::Partner() {
     return c;
 }
 
+#pragma push
+#pragma opt_propagation off
 void SAccountPlayer::SetHandsLeader(SCreature* leader) {
     if (m62C) {
         HANG();
     }
     m62C = leader;
     if (WorldQuery1()) {
-        leader->mTeam4C = (s8)(int)mTeam4C;
+        int team = mTeam4C;
+        leader->mTeam4C = team;
     }
 }
+#pragma pop
 
 void SAccountPlayer::ClearPartner(SCreature* leader) {
     if (!m62C) {
@@ -2277,6 +2286,17 @@ void SAccountPlayer::Recv115(const MsgEquip* msg) {
 }
 
 // Message 0x11C: a tele-transport to another player.
+// The party's IDs, then its names.
+static inline void WriteParty(mpsStream* s, PlayerParty& party) {
+    PlayerParty* pp = &party;
+    for (PartyIter i(pp); i.Valid(); i.Next()) {
+        s->WriteS16((*i.mCur)->mId);
+    }
+    for (PartyIter i(pp); i.Valid(); i.Next()) {
+        s->WriteData((void*)(*i.mCur)->GetName(), 0xD);
+    }
+}
+
 // Message 0x11B: lists the other players in the world.
 void SAccountPlayer::Recv11B(const void* msg) {
     HostSendEscaped(this);
@@ -2293,13 +2313,7 @@ void SAccountPlayer::Recv11B(const void* msg) {
             }
         }
         s->WriteU32(party.Count());
-        PlayerParty* pp = &party;
-        for (PartyIter i(pp); i.Valid(); i.Next()) {
-            s->WriteS16((*i.mCur)->mId);
-        }
-        for (PartyIter i(pp); i.Valid(); i.Next()) {
-            s->WriteData((void*)(*i.mCur)->GetName(), 0xD);
-        }
+        WriteParty(s, party);
     }
     gSManualMsgSender.Send();
 }

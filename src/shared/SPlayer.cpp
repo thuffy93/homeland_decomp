@@ -12,30 +12,18 @@
 // and the index is re-read for At's check while the count is kept, as in the
 // original. With an int member the two were merged, which the
 // opt_propagation/optimization_level pragmas used here before imitated.
-// WarnLowHp (99.6): only r8 and r9 (the memo list and the slot index in
-// FindMemoSlot) are swapped. The memo's time is an int up to FrameTimer::Start,
-// and the list's address is computed a second time because AddMemo takes the
-// creature. With the address taken inside FindMemoSlot (index declared first)
-// r8/r9 match but this and time swap r30/r31 (99.5).
-// GatherAllies (99.5): exact when CanEncounter is a plain one-line call of the
-// predicate chain (the creature's temporary is then made before the chain's
-// results) and IsAlive holds IsDead's test in a local, so that the chain stays
-// within the 8 inline levels. Left out: an identity wrapper. BindOnMeet,
-// Approach and MeetBoth need all of the first CanEncounter copy's results
-// numbered before the second's; MWCC expands both copies level by level, so
-// they alternate. All stmt/return-expression mixes of the chain (512), member
-// functions, inline_bottom_up and inline_depth do not change that.
-// SortByKind (99.6): only the two loaded creatures' registers are swapped;
-// locals, getters and comparison inlines do not change it.
-// TellPlayer (server 99.6): n and m swap registers; n as a u32 raises server
-// to 99.8 but lowers alone from 99.98 to 99.8.
+// Open: FaceTarget (97.7) is exact when SCreatureList::operator[] and
+// ListIter's operator* return a reference to the element (a header change;
+// CanEscape then needs its element read by value). TellPlayer (alone 99.98,
+// server 99.6) is exact with n as a u32, the count parameter of
+// TechniqueArray::Add unsigned and HostWriteData's size an int. V90 (server
+// 99.97): id and team swap registers in the 0x1F4 message; passing
+// p->mTeam4C with no local makes server exact and alone 99.98.
 // Header leads (CCreature.h, SCreature.h): IsTurnWaitDone
 // and NoFollowerTurn const with a const SCreatureRing4::At give the
 // original's early load (the drops this used to cause came from the int
 // index). GetAgility returning u8 lowers CanEscape.
-// Also tried: FaceTarget's second read of the monster reuses the first load
-// (a named local lowers it; operator->, an operator* that returns a
-// reference, and single optimizer pragmas do not help); V11C as a BindIter
+// Also tried: V11C as a BindIter
 // walk (the original does not strength-reduce i*8), opt pragmas lower it; BindEntry::operator== by value lowers fn_2_B53A8.
 // Senders: every message whose field order differed by module goes through an
 // inline fed by by-value getters (PosOf and the rest, below); the handlers'
@@ -440,7 +428,7 @@ void SPlayer::V90(int noWarp) {
     flags.Push(p->mActive49);
 #ifdef MODULE_SERVER
     SendPlayer(p->Base()->GetId(), PosOf(p), FacingOf(p), KindOf(p), look, p->m44, p->m161, p->m162, p->m58, p->m5C, noWarp,
-               HpOf(p), PowerOf(p), LevelOf(p), p->mExp, p->GetName(), items, *p->GetCharge(), look4,
+               HpOf(p), PowerOf(p), LevelOf(p), ExpOf(p), p->GetName(), items, *p->GetCharge(), look4,
                p->mParams.GetMask(), p->mState40, p->m24, p->m160, p->mSkill20, p->mFlags48, flags.Bits());
 #else
     u16 id = p->Base()->GetId();
@@ -1471,77 +1459,66 @@ struct EnemyBindableInPreBindDistanceFilterObj : public SZone::FilterObj {
     SCreature* mOwner;
 };
 
-// The steps of whether a creature can take part in an encounter. Open: in the
-// second creature's copy (BindOnMeet, Approach, MeetBoth) and in GatherAllies'
-// loop the results get their registers in the opposite order; bool or u8
-// results, one flat function and returning the expressions do not change that.
-static inline u8 IsDead(SCreature* c) {
+// The steps of whether a creature can take part in an encounter.
+static inline bool IsDead(SCreature* c) {
     return c->mHp <= 0;
 }
-static inline u8 IsAlive(SCreature* c) {
+static inline bool IsAlive(SCreature* c) {
     return !IsDead(c);
 }
-static inline u8 CanAct(SCreature* c) {
-    u8 ok = 0;
-    if (!c->V4C()->IsActionBlocked() && IsAlive(c)) {
-        ok = 1;
-    }
-    return ok;
-}
-static inline u8 CanActFree(SCreature* c) {
-    u8 ok = 0;
-    if (CanAct(c) && !c->CanGuard()) {
-        ok = 1;
-    }
-    return ok;
-}
-static inline u8 IsLinked(SCreature* c) {
+static inline bool IsLinked(SCreature* c) {
     return c->V74() || c->V78();
 }
-static inline u8 CanActAlone(SCreature* c) {
-    u8 ok = 0;
-    if (CanActFree(c) && !IsLinked(c)) {
-        ok = 1;
-    }
-    return ok;
-}
-static inline u8 IsWarpBlocked(SCreature* c) {
+static inline bool IsWarpBlocked(SCreature* c) {
     return c->mNoWarp > 0;
 }
-static inline u8 IsWarpFree(SCreature* c) {
+static inline bool IsWarpFree(SCreature* c) {
     return !IsWarpBlocked(c);
 }
-static inline u8 CanWarp(SCreature* c) {
-    u8 ok = 0;
-    if (CanActAlone(c) && IsWarpFree(c)) {
-        ok = 1;
-    }
-    return ok;
+static inline bool IsBusy(SCreature* c) {
+    return c->mActionStates.Cur() && c->mActionStates.Cur()->V18();
 }
-static inline u8 IsBusy(SCreature* c) {
-    ActionStateSCreature* state = c->mActionStates.Cur();
-    return state && state->V18();
-}
-static inline u8 CanMove(SCreature* c) {
-    u8 ok = 0;
-    if (CanWarp(c) && !IsBusy(c)) {
-        ok = 1;
-    }
-    return ok;
-}
-static inline u8 IsStatue(SCreature* c) {
-    u8 statue = 0;
+static inline bool IsStatue(SCreature* c) {
+    bool statue = false;
     if (c->unk2 == 0x10E || c->unk2 == 0x10F) {
-        statue = 1;
+        statue = true;
     }
     return statue;
 }
+// The flags are declared innermost first and cleared outermost first (their
+// order decides the registers), as in CControllablePlayer.cpp's CanBind.
 static inline u8 CanEncounter(SCreature* c) {
-    u8 ok = 0;
-    if (CanMove(c) && !IsStatue(c)) {
-        ok = 1;
+    u8 act;
+    u8 free;
+    u8 alone;
+    u8 warp;
+    u8 move;
+    u8 encounter;
+    encounter = false;
+    move = false;
+    warp = false;
+    alone = false;
+    free = false;
+    act = false;
+    if (!c->V4C()->IsActionBlocked() && IsAlive(c)) {
+        act = true;
     }
-    return ok;
+    if (act && !c->CanGuard()) {
+        free = true;
+    }
+    if (free && !IsLinked(c)) {
+        alone = true;
+    }
+    if (alone && IsWarpFree(c)) {
+        warp = true;
+    }
+    if (warp && !IsBusy(c)) {
+        move = true;
+    }
+    if (move && !IsStatue(c)) {
+        encounter = true;
+    }
+    return encounter;
 }
 
 static int Approach(SCreature* a, SCreature* b);
@@ -1725,6 +1702,7 @@ struct TableSlotIter {
             Next();
         }
     }
+    SCreature* operator*() { return *mCur; }
     bool More() { return mCur < (SCreature**)&mTable->mSlots[ZONE_SLOTS]; }
     void Next() {
         while (!*++mCur && More()) {
@@ -1739,13 +1717,14 @@ static u8 GatherAllies(SCreature* c, SCreatureList* list, u8 free, u8 first) {
     ZoneTable table = c->mZone->Collect((CreaturePredicate*)&EnemyBindableInPreBindDistanceFilterObj(c), (CreatureOrder*)&NearerSortObj(c));
     u8 found = 0;
     for (TableSlotIter it(&table); it.More(); it.Next()) {
-        if (!CanEncounter(*it.mCur)) {
-            if (MeetAlly(c, *it.mCur, free) == 1) {
-                AddTo(list, *it.mCur);
+        u8 able = CanEncounter(*it);
+        if (!able) {
+            if (MeetAlly(c, *it, free) == 1) {
+                AddTo(list, *it);
                 found |= 1;
             }
-        } else if (first && MeetBeside(*it.mCur, c) == 1) {
-            AddTo(list, *it.mCur);
+        } else if (first && MeetBeside(*it, c) == 1) {
+            AddTo(list, *it);
             found |= 1;
         }
     }
@@ -3199,11 +3178,15 @@ void SPlayer::SortByDistance(int n, NearEntry* e) {
     }
 }
 
+#pragma push
+#pragma opt_propagation off
 void SPlayer::SortByKind(int n, NearEntry* e) {
+    SCreature* c; // e[j]'s creature
     for (int i = 0; i < n - 1; i++) {
         int min = i;
         for (int j = i + 1; j < n; j++) {
-            if ((int)e[min].mCreature->unk2 > (int)e[j].mCreature->unk2) {
+            c = e[j].mCreature;
+            if ((int)e[min].mCreature->unk2 > (int)c->unk2) {
                 min = j;
             }
         }
@@ -3214,6 +3197,7 @@ void SPlayer::SortByKind(int n, NearEntry* e) {
         }
     }
 }
+#pragma pop
 
 // The hand-holding group (and its partner) with their distances.
 int SPlayer::CollectChain(u8 withSelf, int max, NearEntry* out, f32 range) {
@@ -3479,6 +3463,12 @@ static inline bool FindMemoSlot(SCreatureMemos* memos, void** buf, u32* size) {
     return false;
 }
 
+// A free slot of the creature's memo pool.
+static inline bool FindMemoSlotOf(SPlayer* c, void** buf, u32* size) {
+    SCreatureMemos* memos = &c->mMemos;
+    return FindMemoSlot(memos, buf, size);
+}
+
 // Marks the pool slot an object was made in as used.
 static inline void MarkMemoSlot(SCreatureMemos* memos, void* p) {
     u8* obj = (u8*)p;
@@ -3505,10 +3495,9 @@ static inline void AddMemo(SCreature* c, EventSCreature* e, int time) {
 // Warns once that Luki is about to transform (a memo that fires after time).
 void SPlayer::WarnLowHp(s16 time) {
     if (!gLukiWarned) {
-        SCreatureMemos* memos = &mMemos;
         void* buf;
         u32 size;
-        if (FindMemoSlot(memos, &buf, &size)) {
+        if (FindMemoSlotOf(this, &buf, &size)) {
             EventSCreature* e = new (buf, size) EventSPlayerLukiTransform;
             AddMemo(this, e, time);
             gLukiWarned = 1;

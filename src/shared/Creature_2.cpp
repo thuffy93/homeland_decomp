@@ -722,14 +722,10 @@ extern "C" bool IsBlockedAt__FP9CCreaturePC4Vec2(CCreature* c, const Vec2* to) {
     return !fn_3_139D4(field, 0.0f, &at, c->mCells, 1);
 }
 
-// NONMATCHING (98.5%): the original tests NormalizeAngle's result for > pi
-// in f1 before moving it into rel's register. Copying the result into a
-// second local first gives 99.9 (not kept: a redundant copy); hit then still
-// loads into r4, not r5. A helper returning the signed angle, a ternary, an
-// Angle local, reusing a, an inline for the ratio, const pointers and 11
-// optimizer pragmas did not help.
 // The free angles around a step along an angle: whether nothing is in the
 // way; else the angle range to avoid and the distance to the creature.
+#pragma push
+#pragma opt_dead_assignments off
 extern "C" u8 FindFreeStepAngles(CCreature* c, Camera* area, const f32* angle, int mode, u8 skipAllies, f32* outDist,
                          f32* outMin, f32* outMax, f32 range) {
     Vec2 to = c->mPos;
@@ -759,12 +755,14 @@ extern "C" u8 FindFreeStepAngles(CCreature* c, Camera* area, const f32* angle, i
     f32 a;
     fn_800087E0(&a, &c->mPos, &hit->mPos);
     f32 hr;
-    f32 rel = NormalizeAngle(a - *angle);
-    if (rel > 3.1415927f) {
+    f32 turn = NormalizeAngle(a - *angle);
+    f32 rel = turn; // the same, signed
+    if (turn > 3.1415927f) {
         rel -= 6.2831855f;
     }
+    const Vec2* hitPos = &hit->mPos;
     hr = hit->mRadius;
-    f32 ratio = (c->mRadius + hr) / Vec2Distance(&c->mPos, &hit->mPos);
+    f32 ratio = (c->mRadius + hr) / Vec2Distance(&c->mPos, hitPos);
     if (ratio > 1.0f || dist < 0.0f) {
         *outDist = 0.0f;
         *outMin = rel - 1.5725416f;
@@ -782,6 +780,7 @@ extern "C" u8 FindFreeStepAngles(CCreature* c, Camera* area, const f32* angle, i
     }
     return 0;
 }
+#pragma pop
 
 #include "game/Angle.h"
 

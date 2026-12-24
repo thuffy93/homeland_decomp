@@ -1,14 +1,10 @@
 // The camera that follows the local player (client and alone): its model,
 // the eye from the target, distance, pitch and roll, tweens of each, a
 // shake, following a creature and scripted views. Placeholder names.
-// NONMATCHING: two functions.
-// - fn_3_17478 (99.2): the scripted camera's distance is subtracted and stored in the
-//   order y, x, z but loaded y, z, x. All six statement orders, a pointer to the
-//   vector, a constructor and inlines for the difference are no better.
-// - fn_3_18478 (99.9): two position temporaries swap stack slots and y's sum its
-//   operands. mvit/homeland gets 100% with an inline for the comparison and
-//   mHeight read through a one-line accessor used only there. Without the accessor the
-//   inline scores 98.7; it is not used, for lack of other evidence.
+// NONMATCHING (server only): SetScriptedView (99.9) reads the unit's constants
+// at other offsets. The original's .rodata has 0, 0.125, 2.5, 100 and a zeroed
+// vector (LoadModel's and Apply's constants) and none of the sRodata words
+// below, so the server also compiled the functions left out here.
 #include "game/CCreature.h"
 #include "game/Camera.h"
 #include "game/main/TFHSubstNode.h"
@@ -74,6 +70,9 @@ static inline void* RootOf(ModelSkeleton* m) {
 
 #define NODE(p, T, off) (*(T*)((u8*)(p) + (off)))
 
+// The height above the followed creature.
+static inline f32 HeightOf(const CameraFollow* f) { return f->mHeight; }
+
 CameraFollow::CameraFollow() {
     mModel = 0;
     mOverride = 0;
@@ -131,24 +130,28 @@ extern "C" void fn_3_17424(CameraFollow* f) {
 
 // A frame: the tweens, then the eye from a model's camera or our own.
 #ifndef MODULE_SERVER
+#pragma push
+#pragma opt_dead_assignments off
 extern "C" void fn_3_17478(CameraFollow* f) {
     fn_3_1758C(f);
     if (f->mOverride) {
         ModelSkeleton* m = f->mOverride;
-        TFHSubstNodeTransform* target = (TFHSubstNodeTransform*)Bone(m, 2);
+        void* target = Bone(m, 2);
         TFHSubstNodeTransform* eye = (TFHSubstNodeTransform*)Bone(m, 1);
-        void* const camera = Bone(m, 3);
+        void* camera = Bone(m, 3);
         f32 b[3][4];
         f32 a[3][4];
         eye->CalcWorldMatrix(a);
         f32 x = a[0][3];
         f32 y = a[1][3];
         f32 z = a[2][3];
-        target->CalcWorldMatrix(b);
+        ((TFHSubstNodeTransform*)target)->CalcWorldMatrix(b);
+        f32 by = b[1][3];
+        f32 bz = b[2][3];
         Vec3 d;
-        d.y = y - b[1][3];
-        d.z = z - b[2][3];
         d.x = x - b[0][3];
+        d.y = y - by;
+        d.z = z - bz;
         f32 length = PSVECMag((const Vec*)&d);
         lbl_801703DC.x = x;
         lbl_801703DC.y = y;
@@ -158,6 +161,7 @@ extern "C" void fn_3_17478(CameraFollow* f) {
         fn_3_176C0(f);
     }
 }
+#pragma pop
 #endif
 
 #ifndef MODULE_SERVER
@@ -200,7 +204,7 @@ extern "C" void fn_3_17664(CameraFollow* f, ModelSkeleton* model) {
 #ifndef MODULE_SERVER
 // Aims at the followed point, raised by the height.
 static inline void FollowAim(CameraFollow* f) {
-    Vec3 at(f->mFollowPos.x, f->mFollowPos.y + f->mHeight, f->mFollowPos.z);
+    Vec3 at(f->mFollowPos.x, f->mFollowPos.y + HeightOf(f), f->mFollowPos.z);
     fn_3_17B30(f, &at);
 }
 
@@ -429,7 +433,7 @@ void CameraFollow::Follow(CCreature* creature, const Vec3* focus, int frames, in
     if (frames == 0) {
         mCur.mTarget = *focus;
         mFollowPos = *focus;
-        mFollowPos.y -= mHeight;
+        mFollowPos.y -= HeightOf(this);
         mCur.mHeld = 0;
     } else {
         StartMove(this, focus, frames, ease);
@@ -440,10 +444,7 @@ void CameraFollow::Follow(CCreature* creature, const Vec3* focus, int frames, in
 
 #ifndef MODULE_SERVER
 void CameraFollow::Track(CCreature* creature, int frames, int ease) {
-    f32 z = creature->mPos.y;
-    f32 h = mHeight;
-    const Vec3& pos = creature->mModel->Position();
-    Vec3 at(creature->mPos.x, pos.y + h, z);
+    Vec3 at(creature->mPos.x, creature->mModel->Position().y + HeightOf(this), creature->mPos.y);
     Follow(creature, &at, frames, ease);
 }
 #endif
@@ -610,22 +611,22 @@ static inline f32 Ease(const CameraTween& t) {
 
 // The target's tween (dropped when the followed creature moves away).
 #ifndef MODULE_SERVER
+static inline bool MovedFrom(const Vec3& to, f32 x, f32 y, f32 z) {
+    bool away = 0;
+    if (x != to.x || y != to.y || z != to.z) {
+        away = 1;
+    }
+    return away;
+}
+
 extern "C" u8 fn_3_18478(CameraFollow* f) {
     u8 moved = 0;
     if (f->mMoveFrames > 0) {
         CCreature* c = f->mFollowed;
         moved = 1;
         if (c) {
-            f32 x, y, z;
-            z = c->mModel->Position().z;
-            f32 h = f->mHeight;
-            y = c->mModel->Position().y + h;
-            x = c->mModel->Position().x;
-            bool away = 0;
-            if (x != f->mMoveTo.x || y != f->mMoveTo.y || z != f->mMoveTo.z) {
-                away = 1;
-            }
-            if (away) {
+            if (MovedFrom(f->mMoveTo, c->mModel->Position().x, c->mModel->Position().y + HeightOf(f),
+                          c->mModel->Position().z)) {
                 f->mMoveFrames = 0;
                 f->mCur.mHeld = 0;
                 if (c == gLocalPlayer && GetInputMode__19CControllablePlayerCFv(gLocalPlayer) != 7) {

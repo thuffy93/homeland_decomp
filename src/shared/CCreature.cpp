@@ -2,7 +2,7 @@
 // shown, model, motions, effects, conditions and the host's messages about
 // it. Placeholder names throughout: the plain ones (HurtLook, StartGuard,
 // ...) describe what the function does and are not original.
-// NONMATCHING: draft, in progress.
+// NONMATCHING: only the client's weak ~Creature (see CCreature.h).
 #ifdef MODULE_ALONE
 #include "alone/CCreature.h"
 #endif
@@ -64,9 +64,6 @@ inline void CreatureInit(Creature* cr, int type, int a, int b, const f32* facing
     SetupCreatureKind((CCreature*)cr, type, a, b, facing);
 }
 
-// NONMATCHING (99.2%): the original copies mCondition through its address in a
-// saved register. Copying from a const CCondition* or a getter's result gives
-// that instruction for instruction, but scheduled differently (97.8%).
 CCreature::CCreature(u16 id, int type, int a, int b, int c, int d, s16 e, s16 f)
     : Creature(type, a, b, (const f32*)c), mCondition(this), mShownCondition(this), mBinds(0), mFlags36D(0), m3B4(0) {
     if (!((mFlags23 >> 4) & 1)) {
@@ -85,7 +82,8 @@ CCreature::CCreature(u16 id, int type, int a, int b, int c, int d, s16 e, s16 f)
     mDelayedPower = mPower;
     mDelayedMaxHp = GetMaxHp();
     mDelayedMaxPower = GetMaxPower();
-    mShownCondition = mCondition;
+    CCondition* now = &mCondition; // (the original keeps its address in a register)
+    mShownCondition = *now;
     mDelayedExp = mExp;
     mExpDelay = 0;
     mDelayedLevel = mLevel;
@@ -575,43 +573,69 @@ static inline CameraField* ZoneField() {
 }
 extern "C" u8 fn_3_206D8(CCreature* c, const Vec2* pos, int a);
 
+// The camera with its zone map as a member; the map's objects are the areas a
+// creature may be blocked by.
+struct CameraAreas {
+    // One area (checked).
+    FieldObject& At(u16 i) {
+        if (!mField.mObjects) {
+            HANG_CF();
+        }
+        if (i >= mField.mHead.mObjectCount) {
+            HANG_CF();
+        }
+        return mField.mObjects[i];
+    }
+
+    /* 0x000 */ u8 unk0[CAM_OFS(0x108)];
+    /* 0x108 */ CameraField mField;
+};
+static inline void CheckAreasLoaded() {
+    if (!ZoneField()->mObjects) {
+        HANG_CF();
+    }
+}
+static inline void FlagAllAreas(const u32& flag) {
+    CameraAreas* cam = (CameraAreas*)&gCamera;
+    CheckAreasLoaded();
+    for (u16 i = 0; i < cam->mField.mHead.mObjectCount; i++) {
+        cam->At(i).mFlags |= flag;
+    }
+}
+static inline void OpenArea(u16 area) {
+    CameraAreas* cam = (CameraAreas*)&gCamera;
+    CheckAreasLoaded();
+    if (area >= cam->mField.mHead.mObjectCount) {
+        HANG_CF();
+    }
+    cam->mField.mObjects[area].mFlags &= ~0x10;
+}
+static inline void BlockFlaggedAreas(const u32& blocked) {
+    CameraAreas* cam = (CameraAreas*)&gCamera;
+    CheckAreasLoaded();
+    for (u16 i = 0; i < cam->mField.mHead.mObjectCount; i++) {
+        if (cam->At(i).mFlags & 4) {
+            cam->mField.mObjects[i].mFlags |= blocked;
+        } else {
+            cam->mField.mObjects[i].mFlags &= ~0x10;
+        }
+    }
+}
+
 // Whether the creature can stand with every area but one blocked; if
-// not, the host is told (SCreature::TurnToRegion on the host).
-// NONMATCHING (93%): the original takes gCamera's address again for the one
-// area and for the last loop (only the null checks before them use the first
-// copy), and gives the loop index a lower register than the objects pointer.
-// Tried without gain: ZoneField() at each use, three locals or one reassigned,
-// the loops as inlines, and the optimizer pragmas and levels on each.
-#pragma push
-#pragma optimization_level 3
+// not, the host is told (SCreature::TurnToRegion on the host). Each step takes
+// its own handle on the camera.
 extern "C" void fn_3_203F0(CCreature* c, u16 area) {
     static const u32 kBlocked = 0x10;
     Vec2 pos = c->mPos;
     if (c->mMover.mActive) {
         pos = *(Vec2*)&c->mMover;
     }
-    CameraField* field = ZoneField();
-    if (!field->mObjects) {
-        HANG_CF();
-    }
-    for (u16 i = 0; i < field->mHead.mObjectCount; i++) {
-        field->GetObject(i)->mFlags |= kBlocked;
-    }
+    FlagAllAreas(kBlocked);
     fn_3_206D8(c, &pos, 3);
-    FieldObject* one = field->GetObject(area);
-    one->mFlags &= ~0x10;
+    OpenArea(area);
     bool blocked = !fn_3_206D8(c, &pos, 3);
-    if (!field->mObjects) {
-        HANG_CF();
-    }
-    for (u16 i = 0; i < field->mHead.mObjectCount; i++) {
-        u32& f = field->GetObject(i)->mFlags;
-        if (f & 4) {
-            f |= kBlocked;
-        } else {
-            f &= ~0x10;
-        }
-    }
+    BlockFlaggedAreas(kBlocked);
     if (blocked) {
         u16 id = c->mId;
         if (NetMsgBegin(0x15A)) {
@@ -621,7 +645,6 @@ extern "C" void fn_3_203F0(CCreature* c, u16 area) {
         }
     }
 }
-#pragma pop
 
 extern const char* const lbl_3_rodata_26B14; // (placeholders)
 extern const char* const lbl_3_rodata_26B18;
