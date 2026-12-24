@@ -414,7 +414,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `SCondition.cpp` | 476 | alone/SCondition, server/SCondition | A host creature's conditions (SCreature+0x16C): Condition plus the frames each slot's condition still lasts, and the messages that show them. |
 | `SCreature.cpp` | 4547 | alone/SCreature, server/SCreature | A creature on the host (alone and server). |
 | `SEquipment.cpp` | 73 | alone/SEquipment, server/SEquipment | Equipment: items worn in one of the owner's equipment slots (weapon, shield, necklace; the slot is the item's subtype). |
-| `SEventLink.cpp` | 248 | alone/unk_0CA990, server/unk_03BC38 | as u8 instead of s8, the ids read with Base()->GetId(), the senders' parameters in the order id, len, text, player, b, c, and (s8)m7D for the acting list. |
+| `SEventLink.cpp` | 245 | alone/unk_0CA990, server/unk_03BC38 | A creature's event link (alone unk_0CA990, server unk_03BC38): a script event's text, sent to the clients a page at a time (message 0x1A9 to the player it talks to... |
 | `SItem.cpp` | 229 | alone/SItem, server/SItem | SItem: the base of the items held by host creatures. |
 | `SItemManager.cpp` | 272 | alone/SItemManager, server/SItemManager | The host's item manager (alone unk_10F9B0, server unk_073B64): the pool of items (gIdObjects), item creation by ID, and the per-item flags of the unique items (IDs... |
 | `SModeStateInit.cpp` | 114 | alone/SModeStateInit, server/SModeStateInit | The host game mode's first state (server and alone; RTTI "SModeStateInit"): brings the network layer up, then loads the script image (two players: 0x39A2, one:... |
@@ -425,7 +425,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `SPlayer.cpp` | 4326 | alone/SPlayer, server/SPlayer_2 | SPlayer (alone SPlayer, server SPlayer_2): the host side of a player creature. |
 | `SPlayerNetIDArray.cpp` | 33 | alone/SPlayerNetIDArray, server/SPlayerNetIDArray | The host's player network ID array (server and alone): looks a player up by network ID among the network objects (the client's is CPlayerNetIDArray). |
 | `SShield.cpp` | 127 | alone/SShield, server/SShield | Shields: their effects when the owner guards, and their uses. |
-| `SSubPlayer.cpp` | 279 | alone/SSubPlayer, server/SSubPlayer | SSubPlayer (server and alone; type 0x8012): an NPC companion named from gCitizenNames who joins hands with its partner player. |
+| `SSubPlayer.cpp` | 268 | alone/SSubPlayer, server/SSubPlayer | SSubPlayer (server and alone; type 0x8012): an NPC companion named from gCitizenNames who joins hands with its partner player. |
 | `STechnique.cpp` | 263 | alone/STechnique, server/STechnique | The host techniques' base (STechnique) and the factory that builds a technique by ID in a caller's buffer. |
 | `STechniqueChangeCondition.cpp` | 186 | alone/STechniqueChangeCondition, server/STechniqueChangeCondition | A technique (feat or spell) on the host. Placeholder names. |
 | `STechniqueDirectAttack.inc` | 84 | alone/STechniqueFeatBlowAway, alone/STechniqueFeatDirectAttack, alone/STechniqueFeatDirectAttackNTimes, alone/STechniqueFeatRemoteAttack, alone/STechniqueFeatSlashAround, alone/StateSCreatureAttack, server/STechniqueFeatBlowAway, server/STechniqueFeatDirectAttack, server/STechniqueFeatDirectAttackNTimes, server/STechniqueFeatRemoteAttack, server/STechniqueFeatSlashAround, server/StateSCreatureAttack | Shared by the direct attack units (STechniqueFeatDirectAttack.cpp, STechniqueFeatDirectAttackNTimes.cpp). |
@@ -659,7 +659,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `unk_018F54.cpp` | 182 | alone/unk_01A480, client/unk_018F54 | The HUD marker (client unk_018F54, alone unk_01A480): a model and its animation shown over the creature or place the HUD points at. |
 | `unk_020E34.cpp` | 56 | alone/unk_020E34, server/unk_0E6DEC | The players' network ID set (alone: up to 18 IDs, server: 36; CZone.cpp's PlayerNetIDArray): rebuilt from a list without duplicates, and pruned of the IDs whose... |
 | `unk_037E70.cpp` | 212 | alone/unk_0531C0, client/unk_037E70 | CreatureMover (client and alone): walks a creature to a point a step a frame, facing the way it goes (or backwards, or a creature it watches), and gives up when it... |
-| `unk_039810.cpp` | 299 | alone/unk_054B00, client/unk_039810 | The local player's HUD tracker (client and alone): each frame it picks the creature or place in front of the player (the nearest within a cone, keeping the current... |
+| `unk_039810.cpp` | 296 | alone/unk_054B00, client/unk_039810 | The local player's HUD tracker (client and alone): each frame it picks the creature or place in front of the player (the nearest within a cone, keeping the current... |
 | `unk_03D50C.cpp` | 183 | alone/unk_0587FC, client/unk_03D50C | A creature's delayed motion effects (client and alone; creature+0x3AC): up to 8 queued motion states, each started when its delay runs out (one queued while full... |
 | `unk_055370.cpp` | 966 | alone/unk_070660, client/unk_055370 | Picking a technique's targets (client and alone): the targets its filter allows, aimed with the stick or stepped through, marked with spinning models round the player. |
 | `unk_057F10.cpp` | 869 | client/unk_057F10 | A data-table unit (client): generated by data2c from the original's .rodata/.data, plus the common header's statics. |
@@ -762,11 +762,11 @@ main.dol's game code: the engine the RELs run on.
 | `TFHFCurveMaterialColorR.cpp` | 5 |  |
 | `TFHFCurveMaterialTexture.cpp` | 11 |  |
 | `TFHFCurveMaterialTextureIndex.cpp` | 6 |  |
-| `TFHFCurveMaterialTextureOffsetU.cpp` | 12 | the vtable in the original. Batch 60 tried (const u32)mIndex (the cast that closed BlendWeight), autowrap --pairs, and a 15-minute permuter run on an exact harness... |
-| `TFHFCurveMaterialTextureOffsetV.cpp` | 12 | the vtable in the original. Batch 60 tried (const u32)mIndex (the cast that closed BlendWeight), autowrap --pairs, and a 15-minute permuter run on an exact harness... |
+| `TFHFCurveMaterialTextureOffsetU.cpp` | 8 |  |
+| `TFHFCurveMaterialTextureOffsetV.cpp` | 8 |  |
 | `TFHFCurveMaterialTextureRotation.cpp` | 5 |  |
-| `TFHFCurveMaterialTextureTilingU.cpp` | 10 | Apply, and Evaluate). |
-| `TFHFCurveMaterialTextureTilingV.cpp` | 12 | the vtable in the original. Batch 60 tried (const u32)mIndex (the cast that closed BlendWeight), autowrap --pairs, and a 15-minute permuter run on an exact harness... |
+| `TFHFCurveMaterialTextureTilingU.cpp` | 8 |  |
+| `TFHFCurveMaterialTextureTilingV.cpp` | 8 |  |
 | `TFHFCurveObjectLightColA.cpp` | 5 |  |
 | `TFHFCurveObjectLightColB.cpp` | 5 |  |
 | `TFHFCurveObjectLightColG.cpp` | 5 |  |
@@ -832,7 +832,7 @@ main.dol's game code: the engine the RELs run on.
 | `catmull_rom.cpp` | 44 | a point on a Catmull-Rom spline through four control points. |
 | `cell_array_iterator.cpp` | 38 | CellArray::Iterator. Names are guesses. |
 | `color.cpp` | 124 | Color's constructor and colour interpolation: between two colours, and along a list of keyed colours (ending with a negative key). |
-| `comp_decompress.cpp` | 129 | decompression of "COMP" files (an LZSS variant with an 8 KiB window; see tools/comp.py). |
+| `comp_decompress.cpp` | 126 | decompression of "COMP" files (an LZSS variant with an 8 KiB window; see tools/comp.py). |
 | `disc_system.cpp` | 556 | the disc system. Reads are queued as DiscLoad requests in a ring of 255 (sQueue) and run one after another from the DVD callback; the files are numbered: below 0x3C0F... |
 | `disc_system_data.inc` | 212 | Texture data must be 32-byte aligned for GX and DMA. |
 | `draw_2d.cpp` | 612 | 2D drawing on the GX FIFO. Sets up an orthographic screen projection (origin at the screen's centre, looked at from z = -100 with y down), switches between the vertex... |
@@ -845,7 +845,7 @@ main.dol's game code: the engine the RELs run on.
 | `main.cpp` | 18 | the program entry. Sets up the heap (heaps.cpp) and the system (system_init.cpp), initializes the game (mode_loop.cpp) and runs frames until the frame function... |
 | `memory_card.cpp` | 194 | the memory card front end. Each request constructs its MemoryCardState in the one state buffer and records which operation is running (lbl_804D7984);... |
 | `memory_card_driver.cpp` | 685 | the memory card driver. One operation at a time (mount, create, write, read, format, error report) runs as a state machine in lbl_804D79BC; each step function runs it... |
-| `menu_stack.cpp` | 216 | the players' menu stacks (MenuStack, a MenuList of the open menus, bottom first): the top menu has the focus. |
+| `menu_stack.cpp` | 215 | the players' menu stacks (MenuStack, a MenuList of the open menus, bottom first): the top menu has the focus. |
 | `menu_switch.cpp` | 107 | MenuSwitch, a menu of items that switch between values with left/right. |
 | `message_log.cpp` | 308 | the message log: up to 15 lines of text on screen that fade in one after another (or type out a character at a time) and fade out together. |
 | `mode_loop.cpp` | 223 | game initialization and the mode loop. Each mode is a REL module (0x3C0F + n) loaded from disc, linked, run through its prolog and epilog, and unlinked; fn_8000586C... |
@@ -1017,14 +1017,14 @@ server.rel only (the built-in host and the god view).
 | `MIRingGameComment.cpp` | 276 | The god's game settings (server): a switch menu of the host options (subtitles, background music, the volume and a fourth flag), opened by MenuGodGame.cpp's settings... |
 | `MenuGodGame.cpp` | 419 | The god's game menu (server): a ring of the game items (the settings, the world comment, the log, and starting, ending or saving the game by the mode), the items... |
 | `MenuGodTargetSelectStrategy.cpp` | 100 | Picking a miracle's target on the god's detail screen (server): an empty menu over the screen, which keeps scrolling; confirm casts the miracle and cancel gives it up... |
-| `MenuRing.cpp` | 514 | The god screens' base (server GodState): the name frame of the picked thing, the message and hint frames and the points panel, the fade, the cursor moved with the... |
+| `MenuRing.cpp` | 510 | The god screens' base (server GodState): the name frame of the picked thing, the message and hint frames and the points panel, the fade, the cursor moved with the... |
 | `MenuScroll.cpp` | 126 | The god's kick menu (server MenuScroll unit; RTTI "MenuGodKick"): lists the connected players and calls back with the one chosen; with nobody connected it only logs a... |
 | `MenuWorldCreateStrategy.cpp` | 411 | The world creation menu (server; RTTI "MenuWorldCreate" with its "MenuWorldCreateStrategy"): the new world's location, password, comment (two lines), start delay and... |
 | `SManualMsgRecver.cpp` | 41 | server: fields are read from the incoming server stream through its interface. |
 | `SManualMsgSender.cpp` | 56 | server: ManualMsgSender writing into the server stream object owned by unk_06CE00.cpp. |
-| `SModeGame.cpp` | 266 | The host's game mode (server; RTTI "SModeGame", mode 0x11; see game/SModeGame.h): starts the god system's world view and the network, reports the world to the master... |
+| `SModeGame.cpp` | 263 | The host's game mode (server; RTTI "SModeGame", mode 0x11; see game/SModeGame.h): starts the god system's world view and the network, reports the world to the master... |
 | `SModeGameInit.cpp` | 247 | The host's game start mode (server; RTTI "SModeGameInit", mode 0x10): sets up the game tasks and the network, then runs the start flow of the boot mode: a new world... |
-| `SModeStateConnectTest.cpp` | 225 | The host game mode's connection test (server; RTTI "SModeStateConnectTest"): connects to the network, gets the local address, logs on to the master server and asks it... |
+| `SModeStateConnectTest.cpp` | 216 | The host game mode's connection test (server; RTTI "SModeStateConnectTest"): connects to the network, gets the local address, logs on to the master server and asks it... |
 | `SModeStateServerWorldCreate.cpp` | 188 | The host game mode's world-creation state (server; RTTI "SModeStateServerWorldCreate"): offline, sets the world up locally and saves it; otherwise shows the... |
 | `SModeStateWorldClear.cpp` | 380 | The host game mode's world-clear state (server; RTTI "SModeStateWorldClear"): when a world is cleared, logs each player's score and tells the clients (0x178), waits... |
 | `SModeStateWorldDestroy.cpp` | 101 | The host game mode's world-destroy state (server; RTTI "SModeStateWorldDestroy"): withdraws the world from the master server (unless offline), then deletes the saved... |
