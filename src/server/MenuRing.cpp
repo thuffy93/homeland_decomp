@@ -4,12 +4,9 @@
 // menus: the command ring (the ring items of GodCmiRingChase.cpp), their
 // button shortcuts, the start countdown menu and the game menu. Names are
 // placeholders.
-// NONMATCHING: register and branch-layout details (Exit 82%: the original
-// addresses the two frame-flag bytes separately); .data: our MenuRing and
-// GodCommandMenu vtables come out in the other order. OpenCommandMenu
-// (96.7%): the MenuRing constructor's arguments are scheduled differently
-// (the original materialises sEmpty first and &center last). Batch 60 tried
-// the center by value (49%), a (const char*) cast on sEmpty, and autowrap.
+// NONMATCHING: every function and .data match, but Cancel comes before
+// ~GodCommandMenu. It belongs inline in GodState.h (`virtual void Cancel() {}`),
+// which puts its weak copy last, as in the original; the unit then links.
 #include "types.h"
 static const u32 sRodataMask[2] = {0xEBEBEBE6, 0x10101010};
 static const u32 sGodUnk[8] = {0x6000, 0x6000, 0xC000, 0x4000, 0x10000, 0x4000, 0x14000, 0xC000};
@@ -31,7 +28,6 @@ void fn_80021EEC(int a, const PlayerPad* pad);
 void StartSpecialFade(int frames);      // starts a fade
 void fn_80031268(void);
 void fn_80030E50(int a, int b, int c);
-void* fn_4_A1718(void* mem, s16 x, s16 y, const char* text); // the points panel (a FrameText)
 GodZone* fn_4_57FA4(int zone);
 int fn_4_145F4(void);
 void fn_4_64E48(int a);
@@ -44,6 +40,12 @@ extern int lbl_804D7984;
 extern s8 sCooldown;                          // unk_09E528
 extern const char* const lbl_4_rodata_262E8[]; // the countdown's title
 u8 WorldQuery1();
+// The points panel (FrameJintoriPoint.cpp).
+class FrameJintoriPoint : public FrameText {
+public:
+    FrameJintoriPoint(s16 x, s16 y, const char* text);
+    virtual void Draw();
+};
 // A menu point built in place.
 struct Pt : public MenuPoint {
     Pt(u16 px, u16 py) {
@@ -77,11 +79,7 @@ int lbl_4_bss_5A158; // the dungeon map shown
 void GodState::Enter(GodSystem* owner) {
     mFrame = new FrameGodNameText(0x1E, 0x12C, sEmpty);
     mFrame->mFlags |= sFrameHide[0];
-    void* mem = Frame::operator new(0x120);
-    if (mem != 0) {
-        mem = fn_4_A1718(mem, 0x14, 0x88, sEmpty);
-    }
-    mPanel = (Frame*)mem;
+    mPanel = new FrameJintoriPoint(0x14, 0x88, sEmpty);
     mPanel->mFlags |= sFrameHide[0];
     mMessage = 0;
     m14 = 0;
@@ -431,9 +429,13 @@ static CountdownDesc sCountdownDesc = {
 // The god's command ring.
 class GodCommandMenu : public MenuRing {
 public:
-    GodCommandMenu(const MenuPoint& center, void* user, MenuStack* stack)
+    GodCommandMenu(const Pt& center, void* user, MenuStack* stack)
         : MenuRing(center, user, stack, &sCommandLayout, 4, 1, Pt(0, 0), sEmpty) {}
-    virtual ~GodCommandMenu();
+    virtual ~GodCommandMenu() {
+        if (gActingList.mState != 0) {
+            ((GodState*)gActingList.mState)->OnCommandMenuClosed();
+        }
+    }
 };
 
 
@@ -507,12 +509,6 @@ int OnCountdownChosen(void* user, MenuFix* menu, int sel) {
 int OnCountdownCancel(void* user, MenuFix* menu) {
     ((GodState*)user)->CloseMenus();
     return 1;
-}
-
-GodCommandMenu::~GodCommandMenu() {
-    if (gActingList.mState != 0) {
-        ((GodState*)gActingList.mState)->OnCommandMenuClosed();
-    }
 }
 
 void GodState::Cancel() {}

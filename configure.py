@@ -2203,7 +2203,7 @@ config.libs += [
             Object(NonMatching, "client/CModeGame.cpp", source="shared/CModeGame.cpp"),
             Object(Matching, "client/CModeStateInit.cpp"),
             Object(NonMatching, "client/CModeStateSelectWorld.cpp"),
-            Object(NonMatching, "client/CModeStateWorldIn.cpp"),
+            Object(Matching, "client/CModeStateWorldIn.cpp"),
             Object(Matching, "client/CModeStateLoginServer.cpp", source="shared/CModeStateLoginServer.cpp"),
             Object(NonMatching, "client/CModeStateInputServerIP.cpp"),
             Object(Matching, "client/CStaticDiscLoader.cpp", source="shared/CStaticDiscLoader.cpp"),

@@ -5,7 +5,6 @@
 // (then whether to use it, or whether to give up). Coming back from a
 // zone (no world given) connects straight away.
 // GetStatus: 1 in, 2 failed. Placeholder names.
-// NONMATCHING: draft.
 #include "types.h"
 #include "game/ModeState.h"
 #include "game/CSocket.h"
@@ -88,6 +87,16 @@ public:
         m24 = 0;
         m2C = 0;
         m2E = 0xFF;
+        m2F = 0;
+    }
+    void Set(const char* name, u32 a, const char* owner, u32 server, u32 altServer, u16 token, u8 kind) {
+        strcpy(mName, name);
+        m10 = a;
+        strcpy(mOwner, owner);
+        m24 = server;
+        m28 = altServer;
+        m2C = token;
+        m2E = kind;
         m2F = 0;
     }
 
@@ -185,7 +194,7 @@ static inline void CloseFrame(FrameText* t) {
 
 extern "C" {
 void fn_3_6009C(void* ctx, int error);
-void fn_3_6024C(void* ctx, void* reply);
+void fn_3_6024C(void* ctx, const void* reply);
 void fn_3_603AC(void* ctx, int code, u8 lost);
 void fn_3_60408(int result);
 void fn_3_605E4(int result);
@@ -348,36 +357,20 @@ void CModeStateWorldIn::EnterWorld() {
         }
     }
     int code = kind == 0xE ? 0x1F3 : kind + 1;
-    Socket()->EnterWorld(this, fn_3_6024C, fn_80005F9C(), mName, code, mWorld, mPassword);
+    Socket()->EnterWorld(this, (MsReplyCallback)fn_3_6024C, fn_80005F9C(), mName, code, mWorld, mPassword);
     fn_8002D210(2);
     mState = 5;
 }
 
-extern "C" void fn_3_6024C(void* ctx, void* reply) {
+extern "C" void fn_3_6024C(void* ctx, const void* reply) {
     Socket()->CloseWaitFrame();
-    EnterReply* r = (EnterReply*)reply;
+    const EnterReply* r = (const EnterReply*)reply;
     switch (r->mError) {
     case 0: {
         int kind = WorldKind();
         WorldEntry* e = &lbl_8017C660;
         CModeStateWorldIn* st = sCurrent;
-        u16 token = st->mToken;
-        u32 alt;
-        if (st->mTryAlt >= 0) {
-            alt = e->m28;
-        } else {
-            alt = st->mServer;
-        }
-        u32 server = st->mServer;
-        u32 m4 = r->m4;
-        strcpy(e->mName, st->mName);
-        e->m10 = m4;
-        strcpy(e->mOwner, r->mOwner);
-        e->m24 = server;
-        e->m28 = alt;
-        e->m2C = token;
-        e->m2E = kind;
-        e->m2F = 0;
+        e->Set(st->mName, r->m4, r->mOwner, st->mServer, st->mTryAlt >= 0 ? e->m28 : st->mServer, st->mToken, kind);
         if (r->mKnown) {
             e->m2F = 1;
             sCurrent->mState = 0xB;
