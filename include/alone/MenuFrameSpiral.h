@@ -7,9 +7,3 @@
 #define fn_3_8520 fn_2_779C
 #define fn_3_8570 fn_2_77EC
 #define fn_3_85D0 fn_2_784C
-#define lbl_3_bss_1F68 lbl_2_bss_1830
-#define lbl_3_bss_1F90 lbl_2_bss_1858
-#define lbl_3_rodata_9390 lbl_2_rodata_9960
-#define lbl_3_rodata_9398 lbl_2_rodata_9968
-#define lbl_3_rodata_93A0 lbl_2_rodata_9970
-#define lbl_3_rodata_93B0 lbl_2_rodata_9980

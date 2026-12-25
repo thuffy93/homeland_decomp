@@ -7,9 +7,3 @@
 // unmapped: fn_3_8520 (alone fn_2_779C)
 // unmapped: fn_3_8570 (alone fn_2_77EC)
 // unmapped: fn_3_85D0 (alone fn_2_784C)
-#define lbl_3_bss_1F68 lbl_4_bss_1FD8
-#define lbl_3_bss_1F90 lbl_4_bss_2000
-#define lbl_3_rodata_9390 lbl_4_rodata_9950
-#define lbl_3_rodata_9398 lbl_4_rodata_9958
-#define lbl_3_rodata_93A0 lbl_4_rodata_9960
-#define lbl_3_rodata_93B0 lbl_4_rodata_9970

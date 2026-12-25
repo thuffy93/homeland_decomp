@@ -2,5 +2,4 @@
 // client address names the shared source uses. Include under MODULE_ALONE.
 #define fn_3_27A50 fn_2_43248
 #define IsInChainOf__FP9CCreatureP9CCreature IsInChainOf__FP9SCreatureP9SCreature
-#define lbl_3_data_8F20 lbl_2_data_F3C8
 #define IsFieldSpotFree FieldSpotFree__FP11CameraFieldP4Vec3Psif // (by hand: not paired by the generator)

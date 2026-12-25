@@ -7,7 +7,6 @@
 #ifdef MODULE_ALONE
 // Alone's copy defines the citizens' names first (the client's has them
 // in a unit of their own, CitizenNames).
-#include "alone/CitizenNames.h"
 #include "shared/CitizenNames.inc"
 #endif
 

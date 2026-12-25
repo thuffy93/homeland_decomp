@@ -13,17 +13,7 @@
 // UpdateBalloonTalkInput: not in the server
 // unmapped: IsBalloonCharAudible (alone IsBalloonCharAudible)
 // unmapped: fn_3_BADC (alone fn_2_ADB0)
-#define lbl_3_bss_20A0 lbl_4_bss_2110
 // unmapped: gEventSceneOn (alone gEventSceneOn)
 // unmapped: gFocusedCreatureId (alone gFocusedCreatureId)
 // unmapped: gBalloonDistanceScaling (alone gBalloonDistanceScaling)
-#define lbl_3_data_5004 lbl_4_data_1938
-#define lbl_3_rodata_9488 lbl_4_rodata_9A48
 // unmapped: lbl_3_rodata_9670 (alone lbl_2_rodata_9C40)
-#define lbl_3_rodata_9694 lbl_4_rodata_9A5E
-#define lbl_3_rodata_9696 lbl_4_rodata_9A60
-#define lbl_3_rodata_9698 lbl_4_rodata_9A5C
-#define lbl_3_rodata_96A8 lbl_4_rodata_9A7C
-#define lbl_3_rodata_9734 lbl_4_rodata_9A56
-#define lbl_3_rodata_9736 lbl_4_rodata_9A58
-#define lbl_3_rodata_9738 lbl_4_rodata_9A5A

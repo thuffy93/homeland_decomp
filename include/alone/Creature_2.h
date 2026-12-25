@@ -16,18 +16,5 @@ unsigned char FieldSpotFree(CameraField* field, Vec3* at, short* cells, int flag
 #define SetFocusedCreature SetFocus__FP9SCreatureUc
 #define fn_3_877C4 fn_2_2096C
 #define fn_3_877CC fn_2_209E0
-#define lbl_3_bss_5BF20 lbl_2_bss_6D00
-#define lbl_3_rodata_4A508 lbl_2_rodata_31A48
-#define lbl_3_rodata_4A50C lbl_2_rodata_31A4C
-#define lbl_3_rodata_4A510 lbl_2_rodata_31A50
-#define lbl_3_rodata_4A518 lbl_2_rodata_31A58
-#define lbl_3_rodata_4A520 lbl_2_rodata_31A60
-#define lbl_3_rodata_4A528 lbl_2_rodata_31A68
-#define lbl_3_rodata_4A52C lbl_2_rodata_31A6C
-#define lbl_3_rodata_4A558 lbl_2_rodata_31A98
-#define lbl_3_rodata_4A584 lbl_2_rodata_31AC4
-#define lbl_3_rodata_4A5D8 lbl_2_rodata_31B18
-#define lbl_3_rodata_4A5E4 lbl_2_rodata_31B24
-#define lbl_3_rodata_4A5E8 lbl_2_rodata_31B28
 #define fn_3_1644 ItemQueryA__Fi // (by hand: not paired by the generator)
 #define IsPointInRouteNode FieldMark__FP11CameraFieldUsP4Vec2 // (by hand: not paired by the generator)

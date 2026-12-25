@@ -6,7 +6,6 @@
 // The server's copy defines the citizens' names first (the client's has
 // them in a unit of their own, CitizenNames).
 #include "types.h"
-#include "server/CitizenNames.h"
 #include "shared/CitizenNames.inc"
 #endif
 #include "game/RelMenu.h"

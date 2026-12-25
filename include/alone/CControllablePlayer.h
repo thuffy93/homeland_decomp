@@ -5,8 +5,4 @@
 #define fn_3_6B458 fn_2_82718
 #define FirstInHandChain ResolveFirst__FP9SCreature
 #define IsInChainOf__FP9CCreatureP9CCreature IsInChainOf__FP9SCreatureP9SCreature
-#define lbl_3_data_7938 lbl_2_data_DF88
-#define lbl_3_data_7B54 lbl_2_data_E1A4
-#define lbl_3_data_7B60 lbl_2_data_E1B0
-#define lbl_3_data_8F20 lbl_2_data_F3C8
 #define GroundType__FP9CCreature GroundType__FP9CCreature // (by hand: not paired by the generator)
