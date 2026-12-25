@@ -193,11 +193,11 @@ Master-server reply layouts the stub relies on:
 
 | ID | Reply fields (client handler) |
 |---|---|
-| 0x2000 | s8 result, s32, data[16], u8, s8 status, s32 len + string, s32 len + string (`7EF4C`; host `fn_4_6F588`). The u8 is stored at `SSocketMS`+0x144 and used x30 (`fn_4_700E0`). Status: in the host's world-creation login (`unk_0E1864` `fn_4_E2D90`) result 0 with status 1 fails with internal error 1049; otherwise (result 0 or 23, i.e. 0x17: "account information OK" in HomeLandServer's codes) the host moves to waiting for 0x2010. In the other login path (`fn_4_E2044` -> `fn_4_E2670`) a non-zero status shows the strings as an announcement. Send 0. |
+| 0x2000 | s8 result, s32, data[16], u8, s8 status, s32 len + string, s32 len + string (`7EF4C`; host `fn_4_6F588`). The u8 is stored at `SSocketMS`+0x144 and used x30 (`fn_4_700E0`). Status: in the host's world-creation login (`MsConnect` `fn_4_E2D90`) result 0 with status 1 fails with internal error 1049; otherwise (result 0 or 23, i.e. 0x17: "account information OK" in HomeLandServer's codes) the host moves to waiting for 0x2010. In the other login path (`fn_4_E2044` -> `fn_4_E2670`) a non-zero status shows the strings as an announcement. Send 0. |
 | 0x2002 | s8 result, s8 world count (stored at +0x19C; 0 completes at once), u32 (`7F288`); then one 0x2003 per world, at most about 50 |
 | 0x2006 | s8 result, u32 host IPv4, u32 (`7F568`) |
-| 0x2009 | s8 result, u32 IPv4, u16 port (`7F058`): the **matching server** to use. The connect sequence (`unk_089E14` `fn_3_8A36C` -> `fn_3_8A474`) stores them, drops the connection and calls `SocketBase::ConnectTo(ip, port)`. So port 12417 is a directory server that redirects. |
-| 0x2010 | master -> host, unprompted: s8, s32, u16. After a host logs in, its connect sequence (`unk_0E1864` `fn_4_E2E34`) waits up to 10 s (main.dol `0x804D9580`) for this, polling `ISocketMS` slot 0x24 (`fn_4_700F0`, "0x2010 received"); without it the host fails with internal error 1050 and world creation returns to the room. The host echoes the s32 and u16 back as 0x2010. |
+| 0x2009 | s8 result, u32 IPv4, u16 port (`7F058`): the **matching server** to use. The connect sequence (`MsConnect` `fn_3_8A36C` -> `fn_3_8A474`) stores them, drops the connection and calls `SocketBase::ConnectTo(ip, port)`. So port 12417 is a directory server that redirects. |
+| 0x2010 | master -> host, unprompted: s8, s32, u16. After a host logs in, its connect sequence (`MsConnect` `fn_4_E2E34`) waits up to 10 s (main.dol `0x804D9580`) for this, polling `ISocketMS` slot 0x24 (`fn_4_700F0`, "0x2010 received"); without it the host fails with internal error 1050 and world creation returns to the room. The host echoes the s32 and u16 back as 0x2010. |
 | 0x7000 | (client -> server, library-level, `fn_3_AC234`) u16 len + data, twice; sent before some requests (4 zero bytes each on first contact). The client ignores 0x7001 and 0x701D, and no reply is needed. |
 
 ### Library-level messages
@@ -226,7 +226,7 @@ slot 0x2C) are NUL-terminated with no length.
 
 | What | Address | Used by |
 |---|---|---|
-| Master server (Chunsoft lobby) | `njzbnpup.chunsoft.co.jp`, port **12417** (main.dol 0x800E2D10 / 0x804D9530) | client `unk_089E14.cpp`; server `SModeStateConnectTest.cpp`, `unk_0E1864.cpp` |
+| Master server (Chunsoft lobby) | `njzbnpup.chunsoft.co.jp`, port **12417** (main.dol 0x800E2D10 / 0x804D9530) | client `MsConnect.cpp`; server `SModeStateConnectTest.cpp`, `MsConnect.cpp` |
 | World host (a player's GameCube running `server.rel`) | its IP address, port **9003** (main.dol 0x804D9532) | client `CModeStateLoginServer`, `CModeStateWorldIn`; server `SNetStartupTask` |
 
 The socket class names fit this: `CSocketMS`/`SSocketMS` (Master Server)
@@ -478,7 +478,7 @@ Other facts from it:
 `CModeGameInit` takes the selected entry (`GetSelectedWorld`) into
 `CModeStateWorldIn`, which copies the entry's ID (+0x00), address (+0x04),
 token (+0x16) and password (+0x20). It then starts the master-server
-sequence (`fn_3_7FB4C` -> `fn_3_89FD8`, client `unk_089E14.cpp`). After
+sequence (`fn_3_7FB4C` -> `fn_3_89FD8`, client `MsConnect.cpp`). After
 logging in, that sequence calls `ISocketMS` slot 0x10 with the world ID and
 token, which is message **0x2006** (`fn_3_7EA90`: s32, u16). The reply
 (`7F568`: s8 result, u32, u32, formatted as an IPv4 address) gives the

@@ -36,7 +36,7 @@ void OpenKtieEditor(int kind, int port, void (*onChange)(), void (*onDone)(int r
 void CloseKtieEditorForPort(int port); // end text entry
 const char* GetKtieText();  // the text entered so far
 void ClientNetUpdate();
-const char* FormatWorldFullName(int world); // the world's area name (unk_084644.cpp)
+const char* FormatWorldFullName(int world); // the world's area name (WorldGroups.cpp)
 extern s16 lbl_804D58A8;    // text entry window position
 extern s16 lbl_804D58AA;
 extern u8 lbl_804D7639;

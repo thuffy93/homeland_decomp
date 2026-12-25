@@ -48,7 +48,7 @@
 	b .
 .endfn V94__9SCreatureFv
 
-# The script's alone-only speaker lookups (alone FirstAccountPlayer, fn_2_C9CAC):
+# The script's alone-only speaker lookups (alone FirstAccountPlayer, GetLocalFellow):
 # the server compiles that branch out (ScriptThread11A5D0.cpp). Unreachable here.
 # link-all expected-ref PlayerC9C70__Fv: only when lbl_804D6DA4 == 0 (offline), never on the server
 # link-all expected-ref PlayerC9CAC__Fv: same guard (OpAppendPlayerName hangs first when online)

@@ -1,5 +1,5 @@
-// The host's text messages to the clients (alone unk_0A07F0, server
-// unk_013804): a line of text (message 0x171) to everyone, one player or a
+// The host's text messages to the clients (alone HostSay, server
+// HostSay): a line of text (message 0x171) to everyone, one player or a
 // zone, a clear (0x173) and a number (0x174). The server also shows each
 // line in its own message log and, if asked, in the god's charge sheet; the
 // alone host can hand a line to the player's message window and start a

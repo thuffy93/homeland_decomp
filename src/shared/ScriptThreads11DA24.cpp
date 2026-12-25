@@ -1,5 +1,5 @@
-// The script thread pool, "AmeThreadArray" (alone unk_11DA24, server
-// unk_0B1BA4): a CellArray of 42 threads of 0x378 bytes. Starting a method
+// The script thread pool, "AmeThreadArray" (alone ScriptThreads11DA24, server
+// ScriptThreads11DA24): a CellArray of 42 threads of 0x378 bytes. Starting a method
 // or a member of a script object creates a thread, and the pool runs all
 // threads until none is pending. The thread class itself is in another
 // unit; names are placeholders.

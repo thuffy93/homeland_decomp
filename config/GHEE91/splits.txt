@@ -87,7 +87,7 @@ game/color.cpp:
 	.sbss       start:0x804D6EA8 end:0x804D6EC8
 	.sdata2     start:0x804D9068 end:0x804D9080
 
-game/unk_800081BC.cpp:
+game/WorldRecordHelpers.cpp:
 	.text       start:0x800081BC end:0x800082B4
 	.ctors      start:0x800E248C end:0x800E2490
 	.bss        start:0x8017CD50 end:0x8017CD60
@@ -600,7 +600,7 @@ game/text_entry_window.cpp:
 	.sbss       start:0x804D7708 end:0x804D7740
 	.sdata2     start:0x804D9528 end:0x804D9530
 
-game/unk_800210A4.cpp:
+game/NetSettingsConstants.cpp:
 	.text       start:0x800210A4 end:0x80021170
 	.ctors      start:0x800E2578 end:0x800E257C
 	.bss        start:0x8030A030 end:0x8030A040
@@ -622,7 +622,7 @@ game/net_constants.cpp:
 	.sbss       start:0x804D7780 end:0x804D77A0
 	.sdata2     start:0x804D95B0 end:0x804D95B8
 
-game/unk_800215D0.cpp:
+game/NoticeTexts.cpp:
 	.text       start:0x800215D0 end:0x8002169C
 	.ctors      start:0x800E2584 end:0x800E2588
 	.bss        start:0x8030A060 end:0x8030A070
@@ -1214,7 +1214,7 @@ game/TFHFCurveTransformVisibility.cpp:
 	.sbss       start:0x804D81B8 end:0x804D81D8
 	.sdata2     start:0x804D9B58 end:0x804D9B68
 
-game/unk_80036870.cpp:
+game/Renderer.cpp:
 	.text       start:0x80036870 end:0x8003A200
 	.ctors      start:0x800E269C end:0x800E26A0
 	.rodata     start:0x800F4DE0 end:0x800F4E50

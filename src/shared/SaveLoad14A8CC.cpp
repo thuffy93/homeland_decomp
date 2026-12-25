@@ -1,4 +1,4 @@
-// Loading a saved game (alone unk_14A8CC, server unk_0DF17C): reads the
+// Loading a saved game (alone SaveLoad14A8CC, server SaveLoad14A8CC): reads the
 // save's sections (SSystem, SZoneManager, Item, AmeGlobal, BoxStable,
 // Jailbreak, Devil, Podium, SSound) and the players (the account player and
 // its fellows), opens the zone, places the party there and waits until

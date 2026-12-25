@@ -1,4 +1,4 @@
-// SZoneCollectInfoArray (alone unk_10CF60, server unk_064034): a CellArray
+// SZoneCollectInfoArray (alone ZoneCollect10CF60, server ZoneCollect10CF60): a CellArray
 // of eight zone collect infos (0x5C bytes each, in this unit's .bss) whose
 // cells are also kept in an intrusive list (a pool of eight nodes). Adding
 // allocates a cell and appends it; removing unlinks it and frees the cell.

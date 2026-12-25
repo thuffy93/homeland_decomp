@@ -1,5 +1,5 @@
-// A monster's 2-bit mark per player (SMonster+0x480; alone unk_0CA778,
-// server unk_03BA20). Placeholder names.
+// A monster's 2-bit mark per player (SMonster+0x480; alone MonsterList480,
+// server MonsterList480). Placeholder names.
 #include "types.h"
 #include "game/common.h"
 

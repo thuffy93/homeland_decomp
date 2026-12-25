@@ -34,7 +34,7 @@ extern int lbl_4_bss_53FB4;
 extern int gWorldId;
 extern int lbl_804D7984;
 }
-extern s8 sCooldown;                          // unk_09E528
+extern s8 sCooldown;                          // GodMiracles
 extern const char* const lbl_4_rodata_262E8[]; // the countdown's title
 u8 WorldQuery1();
 // The points panel (FrameJintoriPoint.cpp).

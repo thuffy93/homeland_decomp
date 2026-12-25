@@ -1,10 +1,10 @@
 // The effect base (client and alone): an effect is one of the game's pooled
-// objects (unk_093C34.cpp), deleted when its Update reports it done. It
+// objects (TaskObjectList.cpp), deleted when its Update reports it done. It
 // shows either a single model or an animated model group; EffectModelRef
 // walks the models.
 #include "types.h"
 #ifdef MODULE_ALONE
-#include "alone/unk_093C34.h"
+#include "alone/TaskObjectList.h"
 #endif
 #include "game/Effect.h"
 

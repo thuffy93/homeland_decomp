@@ -55,7 +55,7 @@ s16 STechniqueFeatAttackTwice::Motion(SCreature* owner, int hit) {
     }
 }
 
-// The AI's rating of this technique (unk_145B70.cpp; placeholder).
+// The AI's rating of this technique (TechniqueRates145B70.cpp; placeholder).
 int RateAttackTwice(SCreature* owner, SCreature* target, bool flag) {
     if (!target) {
         HANG();

@@ -1,5 +1,5 @@
-// Two one-pointer holders with out-of-line accessors (alone unk_0CB23C,
-// server unk_03C5FC). Names are placeholders.
+// Two one-pointer holders with out-of-line accessors (alone SlotPairs,
+// server SlotPairs). Names are placeholders.
 #include "types.h"
 
 struct SlotA {

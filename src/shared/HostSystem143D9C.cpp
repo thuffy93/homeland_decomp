@@ -1,4 +1,4 @@
-// System script helpers of the host (alone unk_143D9C, server unk_0D94A4):
+// System script helpers of the host (alone HostSystem143D9C, server HostSystem143D9C):
 // the account players as a script array, the mode slot and its menus, the
 // memory card slots, option flags, the reboot, player lookup and three
 // name tables. The server keeps the alone-only ones as stubs. Callees

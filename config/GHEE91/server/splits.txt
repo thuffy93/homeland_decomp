@@ -6,13 +6,13 @@ Sections:
 	.data       type:data align:8
 	.bss        type:bss align:32
 
-server/unk_000000.cpp:
+server/RelMain.cpp:
 	.text       start:0x00000000 end:0x00000184
 	.ctors      start:0x00000000 end:0x00000004
 	.rodata     start:0x00000000 end:0x00000008
 	.bss        start:0x00000000 end:0x00000058
 
-server/unk_000184.cpp:
+server/RelDestructorChain.cpp:
 	.text       start:0x00000184 end:0x000002DC
 	.ctors      start:0x00000004 end:0x00000008
 	.dtors      start:0x00000000 end:0x00000004
@@ -60,51 +60,51 @@ server/Item.cpp:
 	.data       start:0x00000108 end:0x00000288
 	.bss        start:0x00000BF0 end:0x00000C48
 
-server/unk_001920.cpp:
+server/ItemNameTable.cpp:
 	.text       start:0x00001920 end:0x00001A04
 	.ctors      start:0x00000020 end:0x00000024
 	.rodata     start:0x00000068 end:0x00001830
 	.data       start:0x00000288 end:0x00000850
 	.bss        start:0x00000C48 end:0x00000CA0
 
-server/unk_001A04.cpp:
+server/ItemList.cpp:
 	.text       start:0x00001A04 end:0x00001F78
 	.ctors      start:0x00000024 end:0x00000028
 	.rodata     start:0x00001830 end:0x00001838
 	.bss        start:0x00000CA0 end:0x00000CF8
 
-server/unk_001F78.cpp:
+server/ItemKindTable.cpp:
 	.text       start:0x00001F78 end:0x0000205C
 	.ctors      start:0x00000028 end:0x0000002C
 	.rodata     start:0x00001838 end:0x000020E8
 	.bss        start:0x00000CF8 end:0x00000D50
 
-server/unk_00205C.cpp:
+server/ItemBonusTable.cpp:
 	.text       start:0x0000205C end:0x00002140
 	.ctors      start:0x0000002C end:0x00000030
 	.rodata     start:0x000020E8 end:0x000026D0
 	.bss        start:0x00000D50 end:0x00000DA8
 
-server/unk_002140.cpp:
+server/ItemStats.cpp:
 	.text       start:0x00002140 end:0x000023CC
 	.ctors      start:0x00000030 end:0x00000034
 	.rodata     start:0x000026D0 end:0x00002C50
 	.data       start:0x00000850 end:0x00001348
 	.bss        start:0x00000DA8 end:0x00000E00
 
-server/unk_0023CC.cpp:
+server/AccessoryNameTable.cpp:
 	.text       start:0x000023CC end:0x000024B0
 	.ctors      start:0x00000034 end:0x00000038
 	.rodata     start:0x00002C50 end:0x00003EA8
 	.bss        start:0x00000E00 end:0x00000E58
 
-server/unk_0024B0.cpp:
+server/CreatureClassNameTable.cpp:
 	.text       start:0x000024B0 end:0x00002594
 	.ctors      start:0x00000038 end:0x0000003C
 	.rodata     start:0x00003EA8 end:0x000042C0
 	.bss        start:0x00000E58 end:0x00000EB0
 
-server/unk_002594.cpp:
+server/Geometry002CAC.cpp:
 	.text       start:0x00002594 end:0x00002E20
 	.ctors      start:0x0000003C end:0x00000040
 	.rodata     start:0x000042C0 end:0x000042E0
@@ -117,21 +117,21 @@ server/SocketBase.cpp:
 	.data       start:0x00001348 end:0x00001398
 	.bss        start:0x00000F08 end:0x00000F60
 
-server/unk_003250.cpp:
+server/ErrorTexts.cpp:
 	.text       start:0x00003250 end:0x00003558
 	.ctors      start:0x00000044 end:0x00000048
 	.rodata     start:0x000042E8 end:0x000098D0
 	.data       start:0x00001398 end:0x000013E8
 	.bss        start:0x00000F60 end:0x000011B8
 
-server/unk_003558.cpp:
+server/LargeMsgSender.cpp:
 	.text       start:0x00003558 end:0x000038B4
 	.ctors      start:0x00000048 end:0x0000004C
 	.rodata     start:0x000098D0 end:0x000098D8
 	.data       start:0x000013E8 end:0x00001420
 	.bss        start:0x000011B8 end:0x00001210
 
-server/unk_0038B4.cpp:
+server/ManualMsgRecver.cpp:
 	.text       start:0x000038B4 end:0x00003B08
 	.ctors      start:0x0000004C end:0x00000050
 	.rodata     start:0x000098D8 end:0x000098E0
@@ -173,7 +173,7 @@ server/MenuText_Strategy.cpp:
 	.data       start:0x000015F0 end:0x00001688
 	.bss        start:0x000015D0 end:0x00001628
 
-server/unk_005570.cpp:
+server/MenuWorldPicker.cpp:
 	.text       start:0x00005570 end:0x00005910
 	.ctors      start:0x00000064 end:0x00000068
 	.rodata     start:0x00009918 end:0x00009920
@@ -221,38 +221,38 @@ server/Balloon.cpp:
 	.data       start:0x00001938 end:0x00001978
 	.bss        start:0x00002110 end:0x000021C0
 
-server/unk_009B48.cpp:
+server/FrameTimer00AE94.cpp:
 	.text       start:0x00009B48 end:0x00009CF8
 	.ctors      start:0x00000080 end:0x00000084
 	.rodata     start:0x00009A90 end:0x00009A98
 	.bss        start:0x000021C0 end:0x00002218
 
-server/unk_009CF8.cpp:
+server/Grid00B044.cpp:
 	.text       start:0x00009CF8 end:0x00009E60
 	.ctors      start:0x00000084 end:0x00000088
 	.rodata     start:0x00009A98 end:0x00009AA0
 	.bss        start:0x00002218 end:0x00002270
 
-server/unk_009E60.cpp:
+server/ZoneCameraHelpers.cpp:
 	.text       start:0x00009E60 end:0x0000A2E4
 	.ctors      start:0x00000088 end:0x0000008C
 	.rodata     start:0x00009AA0 end:0x00009AA8
 	.data       start:0x00001978 end:0x00002958
 	.bss        start:0x00002270 end:0x000022F0
 
-server/unk_00A2E4.cpp:
+server/ObjectIters00B71C.cpp:
 	.text       start:0x0000A2E4 end:0x0000A8D8
 	.ctors      start:0x0000008C end:0x00000090
 	.rodata     start:0x00009AA8 end:0x00009AB0
 	.bss        start:0x000022F0 end:0x00002348
 
-server/unk_00A8D8.cpp:
+server/Host00BD10.cpp:
 	.text       start:0x0000A8D8 end:0x0000AB6C
 	.ctors      start:0x00000090 end:0x00000094
 	.rodata     start:0x00009AB0 end:0x00009AB8
 	.bss        start:0x00002348 end:0x000023A0
 
-server/unk_00AB6C.cpp:
+server/TeamNames.cpp:
 	.text       start:0x0000AB6C end:0x0000AC80
 	.ctors      start:0x00000094 end:0x00000098
 	.rodata     start:0x00009AB8 end:0x00009BC8
@@ -265,80 +265,80 @@ server/SAbio.cpp:
 	.rodata     start:0x00009BC8 end:0x00009D28
 	.bss        start:0x000023F8 end:0x000024D0
 
-server/unk_00B028.cpp:
+server/TechniqueLearnTable.cpp:
 	.text       start:0x0000B028 end:0x0000B10C
 	.ctors      start:0x0000009C end:0x000000A0
 	.rodata     start:0x00009D28 end:0x0000A0E8
 	.bss        start:0x000024D0 end:0x00002528
 
-server/unk_00B10C.cpp:
+server/TechniqueNameTable.cpp:
 	.text       start:0x0000B10C end:0x0000B1F0
 	.ctors      start:0x000000A0 end:0x000000A4
 	.rodata     start:0x0000A0E8 end:0x0000A8C8
 	.bss        start:0x00002528 end:0x00002580
 
-server/unk_00B1F0.cpp:
+server/TechniqueInfoTable.cpp:
 	.text       start:0x0000B1F0 end:0x0000B2D4
 	.ctors      start:0x000000A4 end:0x000000A8
 	.rodata     start:0x0000A8C8 end:0x0000BC68
 	.bss        start:0x00002580 end:0x000025D8
 
-server/unk_00B2D4.cpp:
+server/CellIters00C77C.cpp:
 	.text       start:0x0000B2D4 end:0x0000B590
 	.ctors      start:0x000000A8 end:0x000000AC
 	.rodata     start:0x0000BC68 end:0x0000BC70
 	.bss        start:0x000025D8 end:0x00002630
 
-server/unk_00B590.cpp:
+server/CreatureRef.cpp:
 	.text       start:0x0000B590 end:0x0000B70C
 	.ctors      start:0x000000AC end:0x000000B0
 	.rodata     start:0x0000BC70 end:0x0000BC78
 	.bss        start:0x00002630 end:0x00002688
 
-server/unk_00B70C.cpp:
+server/CreatureModelInfoTable.cpp:
 	.text       start:0x0000B70C end:0x0000B7F0
 	.ctors      start:0x000000B0 end:0x000000B4
 	.rodata     start:0x0000BC78 end:0x0000F6A0
 	.bss        start:0x00002688 end:0x000026E0
 
-server/unk_00B7F0.cpp:
+server/LevelStatTable.cpp:
 	.text       start:0x0000B7F0 end:0x0000B948
 	.ctors      start:0x000000B4 end:0x000000B8
 	.rodata     start:0x0000F6A0 end:0x00014368
 	.bss        start:0x000026E0 end:0x00002738
 
-server/unk_00B948.cpp:
+server/NpcBaseStatTable.cpp:
 	.text       start:0x0000B948 end:0x0000BA2C
 	.ctors      start:0x000000B8 end:0x000000BC
 	.rodata     start:0x00014368 end:0x00014418
 	.bss        start:0x00002738 end:0x00002790
 
-server/unk_00BA2C.cpp:
+server/MonsterStats.cpp:
 	.text       start:0x0000BA2C end:0x0000BBB8
 	.ctors      start:0x000000BC end:0x000000C0
 	.rodata     start:0x00014418 end:0x000175C8
 	.bss        start:0x00002790 end:0x000027E8
 
-server/unk_00BBB8.cpp:
+server/CreatureBaseStats.cpp:
 	.text       start:0x0000BBB8 end:0x0000C07C
 	.ctors      start:0x000000C0 end:0x000000C4
 	.rodata     start:0x000175C8 end:0x000175D0
 	.bss        start:0x000027E8 end:0x00002840
 
-server/unk_00C07C.cpp:
+server/CreatureKindTable.cpp:
 	.text       start:0x0000C07C end:0x0000C160
 	.ctors      start:0x000000C4 end:0x000000C8
 	.rodata     start:0x000175D0 end:0x00017840
 	.bss        start:0x00002840 end:0x00002898
 
-server/unk_00C160.cpp:
+server/PhenomenonResultTables.cpp:
 	.text       start:0x0000C160 end:0x0000C2E4
 	.ctors      start:0x000000C8 end:0x000000CC
 	.rodata     start:0x00017840 end:0x00017848
 	.data       start:0x000029A0 end:0x00004A60
 	.bss        start:0x00002898 end:0x000028F0
 
-server/unk_00C2E4.cpp:
+server/Condition.cpp:
 	.text       start:0x0000C2E4 end:0x0000CA2C
 	.ctors      start:0x000000CC end:0x000000D0
 	.rodata     start:0x00017848 end:0x00017850
@@ -415,7 +415,7 @@ server/TargetFilterGarlic.cpp:
 	.data       start:0x00004DB0 end:0x00004E00
 	.bss        start:0x00002D60 end:0x00002DB8
 
-server/unk_00EC54.cpp:
+server/DropFrames.cpp:
 	.text       start:0x0000EC54 end:0x0000EDF0
 	.ctors      start:0x000000F8 end:0x000000FC
 	.rodata     start:0x000178A8 end:0x00017928
@@ -428,19 +428,19 @@ server/SerLoader.cpp:
 	.data       start:0x00004E00 end:0x00004E30
 	.bss        start:0x00002E10 end:0x00002E68
 
-server/unk_012C94.cpp:
+server/CameraFollow.cpp:
 	.text       start:0x00012C94 end:0x00013160
 	.ctors      start:0x00000100 end:0x00000104
 	.rodata     start:0x000179D8 end:0x00017A38
 	.bss        start:0x00002E68 end:0x00002EC0
 
-server/unk_013160.cpp:
+server/Host0A00F8.cpp:
 	.text       start:0x00013160 end:0x00013804
 	.ctors      start:0x00000104 end:0x00000108
 	.rodata     start:0x00017A38 end:0x00017A40
 	.bss        start:0x00002EC0 end:0x000030A8
 
-server/unk_013804.cpp:
+server/HostSay.cpp:
 	.text       start:0x00013804 end:0x00013F3C
 	.ctors      start:0x00000108 end:0x0000010C
 	.rodata     start:0x00017A40 end:0x00017A48
@@ -453,7 +453,7 @@ server/SPlayer.cpp:
 	.data       start:0x00004E30 end:0x00004ED0
 	.bss        start:0x00003108 end:0x0004F510
 
-server/unk_015020.cpp:
+server/MonsterDropTable.cpp:
 	.text       start:0x000150B8 end:0x0001519C
 	.ctors      start:0x00000110 end:0x00000114
 	.rodata     start:0x00017A58 end:0x000199E0
@@ -501,7 +501,7 @@ server/SPlayer_2.cpp:
 	.data       start:0x00005C20 end:0x00005F30
 	.bss        start:0x0004F858 end:0x0004F8B0
 
-server/unk_02F50C.cpp:
+server/GrantedTechniques.cpp:
 	.text       start:0x0002F50C end:0x0002F5F0
 	.ctors      start:0x0000012C end:0x00000130
 	.rodata     start:0x0001B1B0 end:0x0001B1B8
@@ -515,13 +515,13 @@ server/SPlayerNetIDArray.cpp:
 	.data       start:0x00006130 end:0x000061C0
 	.bss        start:0x0004F908 end:0x0004F960
 
-server/unk_02F6FC.cpp:
+server/ChainGather0BDD60.cpp:
 	.text       start:0x0002F6FC end:0x0002F954
 	.ctors      start:0x00000134 end:0x00000138
 	.rodata     start:0x0001B1C0 end:0x0001B1C8
 	.bss        start:0x0004F960 end:0x0004F9B8
 
-server/unk_02F954.cpp:
+server/RingPairIter0BDFB8.cpp:
 	.text       start:0x0002F954 end:0x0002FB64
 	.ctors      start:0x00000138 end:0x0000013C
 	.rodata     start:0x0001B1C8 end:0x0001B1D0
@@ -541,7 +541,7 @@ server/SSubPlayer.cpp:
 	.data       start:0x000065D8 end:0x000067E8
 	.bss        start:0x0004FC68 end:0x0004FCC0
 
-server/unk_0369DC.cpp:
+server/SFellow.cpp:
 	.text       start:0x000369DC end:0x00036CB0
 	.ctors      start:0x00000144 end:0x00000148
 	.rodata     start:0x0001B208 end:0x0001B210
@@ -568,31 +568,31 @@ server/SThoughtBeing.cpp:
 	.data       start:0x00006BD8 end:0x00006D98
 	.bss        start:0x0004FDC8 end:0x0004FE20
 
-server/unk_03B364.cpp:
+server/SActionQueue.cpp:
 	.text       start:0x0003B364 end:0x0003BA20
 	.ctors      start:0x00000154 end:0x00000158
 	.rodata     start:0x0001BF08 end:0x0001BF10
 	.bss        start:0x0004FE20 end:0x0004FE78
 
-server/unk_03BA20.cpp:
+server/MonsterList480.cpp:
 	.text       start:0x0003BA20 end:0x0003BC38
 	.ctors      start:0x00000158 end:0x0000015C
 	.rodata     start:0x0001BF10 end:0x0001BF18
 	.bss        start:0x0004FE78 end:0x0004FED0
 
-server/unk_03BC38.cpp:
+server/SEventLink.cpp:
 	.text       start:0x0003BC38 end:0x0003C5FC
 	.ctors      start:0x0000015C end:0x00000160
 	.rodata     start:0x0001BF18 end:0x0001BF20
 	.bss        start:0x0004FED0 end:0x0004FFC0
 
-server/unk_03C5FC.cpp:
+server/SlotPairs.cpp:
 	.text       start:0x0003C5FC end:0x0003C700
 	.ctors      start:0x00000160 end:0x00000164
 	.rodata     start:0x0001BF20 end:0x0001BF28
 	.bss        start:0x0004FFC0 end:0x00050018
 
-server/unk_03C700.cpp:
+server/GameSaveClock.cpp:
 	.text       start:0x0003C700 end:0x0003CAB8
 	.ctors      start:0x00000164 end:0x00000168
 	.rodata     start:0x0001BF28 end:0x0001BF30
@@ -1032,13 +1032,13 @@ server/PhenomenonWarp.cpp:
 	.data       start:0x00008A50 end:0x00008AB0
 	.bss        start:0x00052550 end:0x000525A8
 
-server/unk_04B818.cpp:
+server/ActionStateSCreature.cpp:
 	.text       start:0x0004B818 end:0x0004B998
 	.ctors      start:0x00000260 end:0x00000264
 	.rodata     start:0x0001DDE8 end:0x0001DDF0
 	.bss        start:0x000525A8 end:0x00052600
 
-server/unk_04B998.cpp:
+server/AliveStateSCreature.cpp:
 	.text       start:0x0004B998 end:0x0004BB18
 	.ctors      start:0x00000264 end:0x00000268
 	.rodata     start:0x0001DDF0 end:0x0001DDF8
@@ -1289,13 +1289,13 @@ server/SZone.cpp:
 	.data       start:0x0000A2C0 end:0x0000A4F8
 	.bss        start:0x000534C0 end:0x00053518
 
-server/unk_05D7D4.cpp:
+server/Host106A78.cpp:
 	.text       start:0x0005D7D4 end:0x0005DEA0
 	.ctors      start:0x000002F4 end:0x000002F8
 	.rodata     start:0x0001FF08 end:0x0001FF10
 	.bss        start:0x00053518 end:0x00053570
 
-server/unk_05DEA0.cpp:
+server/ZoneSortOrder.cpp:
 	.text       start:0x0005DEA0 end:0x0005DF84
 	.ctors      start:0x000002F8 end:0x000002FC
 	.rodata     start:0x0001FF10 end:0x0001FF18
@@ -1308,7 +1308,7 @@ server/SerLoaderLinear.cpp:
 	.data       start:0x0000A4F8 end:0x0000A618
 	.bss        start:0x000535C8 end:0x00053658
 
-server/unk_05E8AC.cpp:
+server/ZoneJoinSync.cpp:
 	.text       start:0x0005E8AC end:0x0005F898
 	.ctors      start:0x00000300 end:0x00000304
 	.rodata     start:0x0001FF20 end:0x0001FF28
@@ -1329,45 +1329,45 @@ server/CellArray.cpp:
 	.data       start:0x0000A7B0 end:0x0000A7C8
 	.bss        start:0x000537E0 end:0x00053838
 
-server/unk_0631A8.cpp:
+server/Pool10C0D4.cpp:
 	.text       start:0x000631A8 end:0x00063350
 	.ctors      start:0x0000030C end:0x00000310
 	.rodata     start:0x00020788 end:0x00020790
 	.bss        start:0x00053838 end:0x00053890
 
-server/unk_063350.cpp:
+server/Host10C27C.cpp:
 	.text       start:0x00063350 end:0x000635F4
 	.ctors      start:0x00000310 end:0x00000314
 	.rodata     start:0x00020790 end:0x00020798
 	.data       start:0x0000A7C8 end:0x0000A7E8
 	.bss        start:0x00053890 end:0x000538E8
 
-server/unk_0635F4.cpp:
+server/List10C520.cpp:
 	.text       start:0x000635F4 end:0x00063CD4
 	.ctors      start:0x00000314 end:0x00000318
 	.rodata     start:0x00020798 end:0x000207A0
 	.bss        start:0x000538E8 end:0x00053940
 
-server/unk_063CD4.cpp:
+server/ListIter10CC00.cpp:
 	.text       start:0x00063CD4 end:0x00063E24
 	.ctors      start:0x00000318 end:0x0000031C
 	.rodata     start:0x000207A0 end:0x000207A8
 	.bss        start:0x00053940 end:0x00053998
 
-server/unk_063E24.cpp:
+server/FilteredRange10CD50.cpp:
 	.text       start:0x00063E24 end:0x00064034
 	.ctors      start:0x0000031C end:0x00000320
 	.rodata     start:0x000207A8 end:0x000207B0
 	.bss        start:0x00053998 end:0x000539F0
 
-server/unk_064034.cpp:
+server/ZoneCollect10CF60.cpp:
 	.text       start:0x00064034 end:0x00064414
 	.ctors      start:0x00000320 end:0x00000324
 	.rodata     start:0x000207B0 end:0x000207B8
 	.data       start:0x0000A7E8 end:0x0000A800
 	.bss        start:0x000539F0 end:0x00053E50
 
-server/unk_064414.cpp:
+server/HostCall10D340.cpp:
 	.text       start:0x00064414 end:0x00064560
 	.ctors      start:0x00000324 end:0x00000328
 	.rodata     start:0x000207B8 end:0x000207C0
@@ -1380,7 +1380,7 @@ server/SZonePointLoc.cpp:
 	.data       start:0x0000A800 end:0x0000A828
 	.bss        start:0x00053EA8 end:0x00053F00
 
-server/unk_0647C8.cpp:
+server/FindPlace10D6F4.cpp:
 	.text       start:0x000647C8 end:0x00064CA8
 	.ctors      start:0x0000032C end:0x00000330
 	.rodata     start:0x000207C8 end:0x00020830
@@ -1393,14 +1393,14 @@ server/SSocketMS.cpp:
 	.data       start:0x0000A828 end:0x0000A888
 	.bss        start:0x00053F58 end:0x00053FE0
 
-server/unk_065B88.cpp:
+server/Host10DBD4.cpp:
 	.text       start:0x00065B88 end:0x00066240
 	.ctors      start:0x00000334 end:0x00000338
 	.rodata     start:0x00020838 end:0x00020868
 	.data       start:0x0000A888 end:0x0000A898
 	.bss        start:0x00053FE0 end:0x00054038
 
-server/unk_066240.cpp:
+server/GameInit10E210.cpp:
 	.text       start:0x00066240 end:0x0006654C
 	.ctors      start:0x00000338 end:0x0000033C
 	.rodata     start:0x00020868 end:0x00020870
@@ -1490,7 +1490,7 @@ server/GameObject.cpp:
 	.data       start:0x0000AEC8 end:0x0000B468
 	.bss        start:0x00054720 end:0x000557B0
 
-server/unk_06CE00.cpp:
+server/HostMsg0A3084.cpp:
 	.text       start:0x0006CE74 end:0x0006D5D0
 	.ctors      start:0x0000036C end:0x00000370
 	.rodata     start:0x000208D0 end:0x000208D8
@@ -1523,7 +1523,7 @@ server/SSocketMS_3.cpp:
 	.rodata     start:0x000208F0 end:0x000208F8
 	.bss        start:0x00056988 end:0x000569E0
 
-server/unk_0706EC.cpp:
+server/WorldWithdrawer.cpp:
 	.text       start:0x000706EC end:0x00070A78
 	.ctors      start:0x00000380 end:0x00000384
 	.rodata     start:0x000208F8 end:0x00020900
@@ -1536,14 +1536,14 @@ server/StateClientNone.cpp:
 	.data       start:0x0000B618 end:0x0000B758
 	.bss        start:0x00056A38 end:0x00056A90
 
-server/unk_071734.cpp:
+server/ClientManager.cpp:
 	.text       start:0x00071734 end:0x00071A74
 	.ctors      start:0x00000388 end:0x0000038C
 	.rodata     start:0x00020928 end:0x00020930
 	.data       start:0x0000B758 end:0x0000B768
 	.bss        start:0x00056A90 end:0x00056B10
 
-server/unk_071A74.cpp:
+server/DoubleBuffer.cpp:
 	.text       start:0x00071A74 end:0x00071B7C
 	.ctors      start:0x0000038C end:0x00000390
 	.rodata     start:0x00020930 end:0x00020938
@@ -1563,7 +1563,7 @@ server/StateClientLogin.cpp:
 	.data       start:0x0000B7F8 end:0x0000B898
 	.bss        start:0x00056BC0 end:0x00056C18
 
-server/unk_072EC8.cpp:
+server/ClientDelayLogs.cpp:
 	.text       start:0x00072EC8 end:0x00073150
 	.ctors      start:0x00000398 end:0x0000039C
 	.rodata     start:0x00020948 end:0x00020950
@@ -1647,7 +1647,7 @@ server/SToolBoomerang.cpp:
 	.data       start:0x0000C030 end:0x0000C0F0
 	.bss        start:0x00057628 end:0x00057680
 
-server/unk_077764.cpp:
+server/Triple113.cpp:
 	.text       start:0x00077764 end:0x0007788C
 	.ctors      start:0x000003C8 end:0x000003CC
 	.rodata     start:0x00020FE0 end:0x00020FE8
@@ -2304,51 +2304,51 @@ server/STechniqueSpellDoppelganger.cpp:
 	.data       start:0x000100B0 end:0x00010140
 	.bss        start:0x00059738 end:0x00059790
 
-server/unk_0949E4.cpp:
+server/Variants114DA4.cpp:
 	.text       start:0x000949E4 end:0x00094BFC
 	.ctors      start:0x00000540 end:0x00000544
 	.rodata     start:0x00025048 end:0x00025050
 	.bss        start:0x00059790 end:0x000597E8
 
-server/unk_094BFC.cpp:
+server/VariantTables.cpp:
 	.text       start:0x00094BFC end:0x00094CE0
 	.ctors      start:0x00000544 end:0x00000548
 	.rodata     start:0x00025050 end:0x00026178
 	.bss        start:0x000597E8 end:0x00059840
 
-server/unk_094CE0.cpp:
+server/ZoneJumpKinds.cpp:
 	.text       start:0x00094CE0 end:0x00094DC4
 	.ctors      start:0x00000548 end:0x0000054C
 	.rodata     start:0x00026178 end:0x000262C8
 	.bss        start:0x00059840 end:0x00059898
 
-server/unk_094DC4.cpp:
+server/GodTexts.cpp:
 	.text       start:0x00094DC4 end:0x00094EA8
 	.ctors      start:0x0000054C end:0x00000550
 	.rodata     start:0x000262C8 end:0x000263E0
 	.data       start:0x00010140 end:0x000109A8
 	.bss        start:0x00059898 end:0x000598F0
 
-server/unk_094EA8.cpp:
+server/GiftTexts.cpp:
 	.text       start:0x00094EA8 end:0x00094F8C
 	.ctors      start:0x00000550 end:0x00000554
 	.rodata     start:0x000263E0 end:0x00026420
 	.data       start:0x000109A8 end:0x00010B58
 	.bss        start:0x000598F0 end:0x00059948
 
-server/unk_094F8C.cpp:
+server/WorldStartEntries.cpp:
 	.text       start:0x00094F8C end:0x00095070
 	.ctors      start:0x00000554 end:0x00000558
 	.rodata     start:0x00026420 end:0x00026500
 	.bss        start:0x00059948 end:0x000599A0
 
-server/unk_095070.cpp:
+server/ZoneJumpPoints.cpp:
 	.text       start:0x00095070 end:0x00095154
 	.ctors      start:0x00000558 end:0x0000055C
 	.rodata     start:0x00026500 end:0x00026520
 	.bss        start:0x000599A0 end:0x000599F8
 
-server/unk_095154.cpp:
+server/Host115628.cpp:
 	.text       start:0x00095154 end:0x000956A4
 	.ctors      start:0x0000055C end:0x00000560
 	.rodata     start:0x00026520 end:0x00026698
@@ -2368,7 +2368,7 @@ server/GodStateHandler.cpp:
 	.rodata     start:0x000266A0 end:0x00029D98
 	.bss        start:0x00059C70 end:0x00059CC8
 
-server/unk_096D84.cpp:
+server/GodMapRecords.cpp:
 	.text       start:0x00096D84 end:0x00096F48
 	.ctors      start:0x00000568 end:0x0000056C
 	.rodata     start:0x00029D98 end:0x00029DA0
@@ -2395,14 +2395,14 @@ server/GodAreaTile.cpp:
 	.data       start:0x00010DC0 end:0x00010E18
 	.bss        start:0x00059DD0 end:0x00059E28
 
-server/unk_097D98.cpp:
+server/GodPanelManager.cpp:
 	.text       start:0x00097D98 end:0x00098680
 	.ctors      start:0x00000578 end:0x0000057C
 	.rodata     start:0x00029E18 end:0x00029E20
 	.data       start:0x00010E18 end:0x00010E80
 	.bss        start:0x00059E28 end:0x00059FD8
 
-server/unk_09863C.cpp:
+server/GodLine.cpp:
 	.text       start:0x00098680 end:0x000988C8
 	.ctors      start:0x0000057C end:0x00000580
 	.rodata     start:0x00029E20 end:0x00029E28
@@ -2415,7 +2415,7 @@ server/CellArray_2.cpp:
 	.data       start:0x00010E80 end:0x00010EE8
 	.bss        start:0x0005A030 end:0x0005A0A8
 
-server/unk_098BB0.cpp:
+server/GodScreenLookup.cpp:
 	.text       start:0x00098BF4 end:0x00098D44
 	.ctors      start:0x00000584 end:0x00000588
 	.rodata     start:0x00029E30 end:0x00029E38
@@ -2463,33 +2463,33 @@ server/GodCmiRingChase.cpp:
 	.data       start:0x00011398 end:0x00011678
 	.bss        start:0x00061658 end:0x00061830
 
-server/unk_09D27C.cpp:
+server/GodLogSender.cpp:
 	.text       start:0x0009D27C end:0x0009D6E8
 	.ctors      start:0x000005A0 end:0x000005A4
 	.rodata     start:0x00029F20 end:0x00029F28
 	.bss        start:0x00061830 end:0x00068BC8
 
-server/unk_09D6E8.cpp:
+server/GodPointsMeter.cpp:
 	.text       start:0x0009D6E8 end:0x0009DB68
 	.ctors      start:0x000005A4 end:0x000005A8
 	.rodata     start:0x00029F28 end:0x00029F80
 	.data       start:0x00011678 end:0x00011680
 	.bss        start:0x00068BC8 end:0x00068C20
 
-server/unk_09DB68.cpp:
+server/GodBalloon.cpp:
 	.text       start:0x0009DB68 end:0x0009E444
 	.ctors      start:0x000005A8 end:0x000005AC
 	.rodata     start:0x00029F80 end:0x00029FE8
 	.bss        start:0x00068C20 end:0x00068C78
 
-server/unk_09E444.cpp:
+server/GodMiracleTable.cpp:
 	.text       start:0x0009E444 end:0x0009E528
 	.ctors      start:0x000005AC end:0x000005B0
 	.rodata     start:0x00029FE8 end:0x0002A140
 	.data       start:0x00011680 end:0x00011A80
 	.bss        start:0x00068C78 end:0x00068CD0
 
-server/unk_09E528.cpp:
+server/GodMiracles.cpp:
 	.text       start:0x0009E528 end:0x000A0FB8
 	.ctors      start:0x000005B0 end:0x000005B4
 	.rodata     start:0x0002A140 end:0x0002A800
@@ -2552,34 +2552,34 @@ server/MenuScroll.cpp:
 	.data       start:0x00012470 end:0x00012530
 	.bss        start:0x000693B8 end:0x00069528
 
-server/unk_0A4860.cpp:
+server/GodMapScreen.cpp:
 	.text       start:0x000A4860 end:0x000A6020
 	.ctors      start:0x000005D4 end:0x000005D8
 	.rodata     start:0x0002A950 end:0x0002BE50
 	.data       start:0x00012530 end:0x00012550
 	.bss        start:0x00069528 end:0x000695A8
 
-server/unk_0A6020.cpp:
+server/GodScreenEffects.cpp:
 	.text       start:0x000A6020 end:0x000A9C5C
 	.ctors      start:0x000005D8 end:0x000005DC
 	.rodata     start:0x0002BE50 end:0x0002BE60
 	.data       start:0x00012550 end:0x00014300
 	.bss        start:0x000695A8 end:0x00069720
 
-server/unk_0A9C5C.cpp:
+server/ZoneSound115D38.cpp:
 	.text       start:0x000A9C5C end:0x000AADA8
 	.ctors      start:0x000005DC end:0x000005E0
 	.rodata     start:0x0002BE60 end:0x0002BE68
 	.bss        start:0x00069720 end:0x00069788
 
-server/unk_0AADA8.cpp:
+server/Host116BA8.cpp:
 	.text       start:0x000AADA8 end:0x000ACABC
 	.ctors      start:0x000005E0 end:0x000005E4
 	.rodata     start:0x0002BE68 end:0x0002C540
 	.data       start:0x00014300 end:0x00014348
 	.bss        start:0x00069788 end:0x00069900
 
-server/unk_0ACABC.cpp:
+server/Host118864.cpp:
 	.text       start:0x000ACABC end:0x000AD988
 	.ctors      start:0x000005E4 end:0x000005E8
 	.rodata     start:0x0002C540 end:0x0002DB98
@@ -2592,45 +2592,45 @@ server/unk_0AD988.cpp:
 	.rodata     start:0x0002DB98 end:0x0002DBA0
 	.bss        start:0x000699A0 end:0x000699F8
 
-server/unk_0ADA6C.cpp:
+server/RandomNames119814.cpp:
 	.text       start:0x000ADA6C end:0x000ADC48
 	.ctors      start:0x000005EC end:0x000005F0
 	.rodata     start:0x0002DBA0 end:0x0002DBF0
 	.bss        start:0x000699F8 end:0x00069A60
 
-server/unk_0ADC48.cpp:
+server/Host1199F0.cpp:
 	.text       start:0x000ADC48 end:0x000ADE74
 	.ctors      start:0x000005F0 end:0x000005F4
 	.rodata     start:0x0002DBF0 end:0x0002DBF8
 	.bss        start:0x00069A60 end:0x00069AD0
 
-server/unk_0ADE74.cpp:
+server/ScriptImage119C1C.cpp:
 	.text       start:0x000ADE74 end:0x000AE644
 	.ctors      start:0x000005F4 end:0x000005F8
 	.rodata     start:0x0002DBF8 end:0x0002DC00
 	.bss        start:0x00069AD0 end:0x000B9450
 
-server/unk_0AE644.cpp:
+server/CurrentGrid11A3EC.cpp:
 	.text       start:0x000AE644 end:0x000AE828
 	.ctors      start:0x000005F8 end:0x000005FC
 	.rodata     start:0x0002DC00 end:0x0002DC08
 	.bss        start:0x000B9450 end:0x000B94A8
 
-server/unk_0AE828.cpp:
+server/ScriptThread11A5D0.cpp:
 	.text       start:0x000AE828 end:0x000B1BA4
 	.ctors      start:0x000005FC end:0x00000600
 	.rodata     start:0x0002DC08 end:0x0002DC10
 	.data       start:0x00014378 end:0x00014B00
 	.bss        start:0x000B94A8 end:0x000B9698
 
-server/unk_0B1BA4.cpp:
+server/ScriptThreads11DA24.cpp:
 	.text       start:0x000B1BA4 end:0x000B229C
 	.ctors      start:0x00000600 end:0x00000604
 	.rodata     start:0x0002DC10 end:0x0002DC18
 	.data       start:0x00014B00 end:0x00014B10
 	.bss        start:0x000B9698 end:0x000B96F0
 
-server/unk_0B229C.cpp:
+server/ScriptClass11E11C.cpp:
 	.text       start:0x000B229C end:0x000B2868
 	.ctors      start:0x00000604 end:0x00000608
 	.rodata     start:0x0002DC18 end:0x0002DC20
@@ -2664,228 +2664,228 @@ server/AmeInstance_3.cpp:
 	.data       start:0x00014BB0 end:0x00014C38
 	.bss        start:0x000B9850 end:0x000B98A8
 
-server/unk_0B32EC.cpp:
+server/ScriptStack11F16C.cpp:
 	.text       start:0x000B32EC end:0x000B4628
 	.ctors      start:0x00000618 end:0x0000061C
 	.rodata     start:0x0002DC40 end:0x0002DC48
 	.data       start:0x00014C38 end:0x00014EE0
 	.bss        start:0x000B98A8 end:0x000B9900
 
-server/unk_0B4628.cpp:
+server/ScriptValue1204A8.cpp:
 	.text       start:0x000B4628 end:0x000B4B10
 	.ctors      start:0x0000061C end:0x00000620
 	.rodata     start:0x0002DC48 end:0x0002DC60
 	.data       start:0x00014EE0 end:0x00014EE8
 	.bss        start:0x000B9900 end:0x000B9970
 
-server/unk_0B4B10.cpp:
+server/ScriptBuiltins120990.cpp:
 	.text       start:0x000B4B10 end:0x000C5CEC
 	.ctors      start:0x00000620 end:0x00000624
 	.rodata     start:0x0002DC60 end:0x0002DC68
 	.bss        start:0x000B9970 end:0x000B99C8
 
-server/unk_0C5CEC.cpp:
+server/GodScript131B6C.cpp:
 	.text       start:0x000C5CEC end:0x000C608C
 	.ctors      start:0x00000624 end:0x00000628
 	.rodata     start:0x0002DC68 end:0x0002DC70
 	.bss        start:0x000B99C8 end:0x000B9A20
 
-server/unk_0C608C.cpp:
+server/Host131C88.cpp:
 	.text       start:0x000C608C end:0x000C6204
 	.ctors      start:0x00000628 end:0x0000062C
 	.rodata     start:0x0002DC70 end:0x0002DC78
 	.bss        start:0x000B9A20 end:0x000B9A78
 
-server/unk_0C6204.cpp:
+server/ScriptApi131E50.cpp:
 	.text       start:0x000C6204 end:0x000C6868
 	.ctors      start:0x0000062C end:0x00000630
 	.rodata     start:0x0002DC78 end:0x0002DC80
 	.bss        start:0x000B9A78 end:0x000B9B10
 
-server/unk_0C6868.cpp:
+server/ZoneApi132450.cpp:
 	.text       start:0x000C6868 end:0x000CAEA0
 	.ctors      start:0x00000630 end:0x00000634
 	.rodata     start:0x0002DC80 end:0x0002E2E0
 	.data       start:0x00014EE8 end:0x00016A68
 	.bss        start:0x000B9B10 end:0x000B9BE8
 
-server/unk_0CAEA0.cpp:
+server/WorldApi13689C.cpp:
 	.text       start:0x000CAEA0 end:0x000D0AB8
 	.ctors      start:0x00000634 end:0x00000638
 	.rodata     start:0x0002E2E0 end:0x0002E938
 	.data       start:0x00016A68 end:0x00016A80
 	.bss        start:0x000B9BE8 end:0x000B9C60
 
-server/unk_0D0AB8.cpp:
+server/HostCall13C158.cpp:
 	.text       start:0x000D0AB8 end:0x000D0BE0
 	.ctors      start:0x00000638 end:0x0000063C
 	.rodata     start:0x0002E938 end:0x0002E940
 	.bss        start:0x000B9C60 end:0x000B9CB8
 
-server/unk_0D0BE0.cpp:
+server/HostQuery13C280.cpp:
 	.text       start:0x000D0BE0 end:0x000D0D2C
 	.ctors      start:0x0000063C end:0x00000640
 	.rodata     start:0x0002E940 end:0x0002E948
 	.bss        start:0x000B9CB8 end:0x000B9D10
 
-server/unk_0D0D2C.cpp:
+server/Host13C3CC.cpp:
 	.text       start:0x000D0D2C end:0x000D1578
 	.ctors      start:0x00000640 end:0x00000644
 	.rodata     start:0x0002E948 end:0x0002E958
 	.bss        start:0x000B9D10 end:0x000B9D68
 
-server/unk_0D1578.cpp:
+server/HostApi13CB64.cpp:
 	.text       start:0x000D1578 end:0x000D4808
 	.ctors      start:0x00000644 end:0x00000648
 	.rodata     start:0x0002E958 end:0x0002E960
 	.bss        start:0x000B9D68 end:0x000B9DF0
 
-server/unk_0D4808.cpp:
+server/WorldName13FAD8.cpp:
 	.text       start:0x000D4808 end:0x000D49D4
 	.ctors      start:0x00000648 end:0x0000064C
 	.rodata     start:0x0002E960 end:0x0002E968
 	.bss        start:0x000B9DF0 end:0x000B9E48
 
-server/unk_0D49D4.cpp:
+server/PlayerItems13FCA4.cpp:
 	.text       start:0x000D49D4 end:0x000D4FD8
 	.ctors      start:0x0000064C end:0x00000650
 	.rodata     start:0x0002E968 end:0x0002E970
 	.bss        start:0x000B9E48 end:0x000B9EA0
 
-server/unk_0D4FD8.cpp:
+server/BrainScript1402A8.cpp:
 	.text       start:0x000D4FD8 end:0x000D55D8
 	.ctors      start:0x00000650 end:0x00000654
 	.rodata     start:0x0002E970 end:0x0002E978
 	.bss        start:0x000B9EA0 end:0x000B9EF8
 
-server/unk_0D55D8.cpp:
+server/ScriptObjects1408A8.cpp:
 	.text       start:0x000D55D8 end:0x000D589C
 	.ctors      start:0x00000654 end:0x00000658
 	.rodata     start:0x0002E978 end:0x0002E980
 	.bss        start:0x000B9EF8 end:0x000B9F50
 
-server/unk_0D589C.cpp:
+server/ItemQueries140B6C.cpp:
 	.text       start:0x000D589C end:0x000D5AC8
 	.ctors      start:0x00000658 end:0x0000065C
 	.rodata     start:0x0002E980 end:0x0002E988
 	.bss        start:0x000B9F50 end:0x000B9FA8
 
-server/unk_0D5AC8.cpp:
+server/HostForwarders140D98.cpp:
 	.text       start:0x000D5AC8 end:0x000D5C54
 	.ctors      start:0x0000065C end:0x00000660
 	.rodata     start:0x0002E988 end:0x0002E990
 	.bss        start:0x000B9FA8 end:0x000BA000
 
-server/unk_0D5C54.cpp:
+server/ScriptArrays140F24.cpp:
 	.text       start:0x000D5C54 end:0x000D6390
 	.ctors      start:0x00000660 end:0x00000664
 	.rodata     start:0x0002E990 end:0x0002E998
 	.bss        start:0x000BA000 end:0x000BA058
 
-server/unk_0D6390.cpp:
+server/ScriptCreatures141660.cpp:
 	.text       start:0x000D6390 end:0x000D73FC
 	.ctors      start:0x00000664 end:0x00000668
 	.rodata     start:0x0002E998 end:0x0002E9B0
 	.bss        start:0x000BA058 end:0x000BA0B0
 
-server/unk_0D73FC.cpp:
+server/HostQuery1426CC.cpp:
 	.text       start:0x000D73FC end:0x000D753C
 	.ctors      start:0x00000668 end:0x0000066C
 	.rodata     start:0x0002E9B0 end:0x0002E9B8
 	.bss        start:0x000BA0B0 end:0x000BA108
 
-server/unk_0D753C.cpp:
+server/UiScript14280C.cpp:
 	.text       start:0x000D753C end:0x000D7DF4
 	.ctors      start:0x0000066C end:0x00000670
 	.rodata     start:0x0002E9B8 end:0x0002E9C0
 	.bss        start:0x000BA108 end:0x000BA160
 
-server/unk_0D7DF4.cpp:
+server/CurrentGridCell.cpp:
 	.text       start:0x000D7DF4 end:0x000D7EF8
 	.ctors      start:0x00000670 end:0x00000674
 	.rodata     start:0x0002E9C0 end:0x0002E9C8
 	.bss        start:0x000BA160 end:0x000BA1B8
 
-server/unk_0D7EF8.cpp:
+server/HostWorldState1431C8.cpp:
 	.text       start:0x000D7EF8 end:0x000D84F8
 	.ctors      start:0x00000674 end:0x00000678
 	.rodata     start:0x0002E9C8 end:0x0002E9D0
 	.bss        start:0x000BA1B8 end:0x000BA230
 
-server/unk_0D84F8.cpp:
+server/HostWrappers1447D4.cpp:
 	.text       start:0x000D84F8 end:0x000D87F4
 	.ctors      start:0x00000678 end:0x0000067C
 	.rodata     start:0x0002E9D0 end:0x0002E9D8
 	.bss        start:0x000BA230 end:0x000BA288
 
-server/unk_0D87F4.cpp:
+server/TeamScript144AD0.cpp:
 	.text       start:0x000D87F4 end:0x000D8D20
 	.ctors      start:0x0000067C end:0x00000680
 	.rodata     start:0x0002E9D8 end:0x0002E9E0
 	.bss        start:0x000BA288 end:0x000BA2E0
 
-server/unk_0D8D20.cpp:
+server/PackedPos144FFC.cpp:
 	.text       start:0x000D8D20 end:0x000D92B0
 	.ctors      start:0x00000680 end:0x00000684
 	.rodata     start:0x0002E9E0 end:0x0002EA00
 	.bss        start:0x000BA2E0 end:0x000BA338
 
-server/unk_0D92B0.cpp:
+server/HostGame1437C8.cpp:
 	.text       start:0x000D92B0 end:0x000D94A4
 	.ctors      start:0x00000684 end:0x00000688
 	.rodata     start:0x0002EA00 end:0x0002EA08
 	.bss        start:0x000BA338 end:0x000BA390
 
-server/unk_0D94A4.cpp:
+server/HostSystem143D9C.cpp:
 	.text       start:0x000D94A4 end:0x000D9ADC
 	.ctors      start:0x00000688 end:0x0000068C
 	.rodata     start:0x0002EA08 end:0x0002EA10
 	.bss        start:0x000BA390 end:0x000BA428
 
-server/unk_0D9ADC.cpp:
+server/RandomScript145948.cpp:
 	.text       start:0x000D9ADC end:0x000D9D04
 	.ctors      start:0x0000068C end:0x00000690
 	.rodata     start:0x0002EA10 end:0x0002EA18
 	.bss        start:0x000BA428 end:0x000BA480
 
-server/unk_0D9D04.cpp:
+server/TechniqueQueries14558C.cpp:
 	.text       start:0x000D9D04 end:0x000DA0C0
 	.ctors      start:0x00000690 end:0x00000694
 	.rodata     start:0x0002EA18 end:0x0002EA20
 	.bss        start:0x000BA480 end:0x000BB0D8
 
-server/unk_0DA0C0.cpp:
+server/TechniqueRates145B70.cpp:
 	.text       start:0x000DA0C0 end:0x000DB1CC
 	.ctors      start:0x00000694 end:0x00000698
 	.rodata     start:0x0002EA20 end:0x0002EA28
 	.data       start:0x00016A80 end:0x00016AA8
 	.bss        start:0x000BB0D8 end:0x000BB130
 
-server/unk_0DB1CC.cpp:
+server/Host146C7C.cpp:
 	.text       start:0x000DB1CC end:0x000DB568
 	.ctors      start:0x00000698 end:0x0000069C
 	.rodata     start:0x0002EA28 end:0x0002EA30
 	.bss        start:0x000BB130 end:0x000BB188
 
-server/unk_0DB568.cpp:
+server/FixedAnswers.cpp:
 	.text       start:0x000DB568 end:0x000DB65C
 	.ctors      start:0x0000069C end:0x000006A0
 	.rodata     start:0x0002EA30 end:0x0002EA38
 	.bss        start:0x000BB188 end:0x000BB1E0
 
-server/unk_0DB65C.cpp:
+server/FloatMath1470F0.cpp:
 	.text       start:0x000DB65C end:0x000DB7BC
 	.ctors      start:0x000006A0 end:0x000006A4
 	.rodata     start:0x0002EA38 end:0x0002EA50
 	.bss        start:0x000BB1E0 end:0x000BB238
 
-server/unk_0DB7BC.cpp:
+server/Host147250.cpp:
 	.text       start:0x000DB7BC end:0x000DBC38
 	.ctors      start:0x000006A4 end:0x000006A8
 	.rodata     start:0x0002EA50 end:0x0002EA58
 	.bss        start:0x000BB238 end:0x000BB4B0
 
-server/unk_0DBC38.cpp:
+server/Req147768.cpp:
 	.text       start:0x000DBC38 end:0x000DE164
 	.ctors      start:0x000006A8 end:0x000006AC
 	.rodata     start:0x0002EA58 end:0x0002EA60
@@ -2906,40 +2906,40 @@ server/AmeWord.cpp:
 	.data       start:0x00016AF8 end:0x00016B40
 	.bss        start:0x000BC500 end:0x000BC558
 
-server/unk_0DE9F0.cpp:
+server/CreatureArray14A140.cpp:
 	.text       start:0x000DE9F0 end:0x000DECB8
 	.ctors      start:0x000006B4 end:0x000006B8
 	.rodata     start:0x0002EA70 end:0x0002EA78
 	.data       start:0x00016B40 end:0x00016B50
 	.bss        start:0x000BC558 end:0x000BC5B0
 
-server/unk_0DECB8.cpp:
+server/TechniqueChoice14A408.cpp:
 	.text       start:0x000DECB8 end:0x000DF17C
 	.ctors      start:0x000006B8 end:0x000006BC
 	.rodata     start:0x0002EA78 end:0x0002EA80
 	.bss        start:0x000BC5B0 end:0x000BC680
 
-server/unk_0DF17C.cpp:
+server/SaveLoad14A8CC.cpp:
 	.text       start:0x000DF17C end:0x000DFBB8
 	.ctors      start:0x000006BC end:0x000006C0
 	.rodata     start:0x0002EA80 end:0x0002EA88
 	.data       start:0x00016B50 end:0x00016C28
 	.bss        start:0x000BC680 end:0x000BC9E8
 
-server/unk_0DFBB8.cpp:
+server/SaveWrite14B41C.cpp:
 	.text       start:0x000DFBB8 end:0x000E0210
 	.ctors      start:0x000006C0 end:0x000006C4
 	.rodata     start:0x0002EA88 end:0x0002EA90
 	.data       start:0x00016C28 end:0x00016D08
 	.bss        start:0x000BC9E8 end:0x000BCA48
 
-server/unk_0E0210.cpp:
+server/WorldGroups.cpp:
 	.text       start:0x000E0210 end:0x000E045C
 	.ctors      start:0x000006C4 end:0x000006C8
 	.rodata     start:0x0002EA90 end:0x0002EAA0
 	.bss        start:0x000BCA48 end:0x000BCAF0
 
-server/unk_0E0210_worlds.cpp:
+server/WorldNameTable.cpp:
 	.rodata     start:0x0002EAA0 end:0x0003C780
 
 server/unk_0E045C.cpp:
@@ -2948,7 +2948,7 @@ server/unk_0E045C.cpp:
 	.rodata     start:0x0003C780 end:0x0003C788
 	.bss        start:0x000BCAF0 end:0x000BCB48
 
-server/unk_0E0540.cpp:
+server/ServerMainLoop.cpp:
 	.text       start:0x000E0540 end:0x000E07EC
 	.ctors      start:0x000006CC end:0x000006D0
 	.rodata     start:0x0003C788 end:0x0003C790
@@ -2961,40 +2961,40 @@ server/NetStartupTask.cpp:
 	.data       start:0x00016D08 end:0x00016D48
 	.bss        start:0x000BCBA0 end:0x000BCBF8
 
-server/unk_0E0F4C.cpp:
+server/NetErrorWatch.cpp:
 	.text       start:0x000E0F4C end:0x000E12A8
 	.ctors      start:0x000006D4 end:0x000006D8
 	.rodata     start:0x0003C798 end:0x0003C7A0
 	.bss        start:0x000BCBF8 end:0x000BCC50
 
-server/unk_0E12A8.cpp:
+server/PasswordEntry.cpp:
 	.text       start:0x000E12A8 end:0x000E1864
 	.ctors      start:0x000006D8 end:0x000006DC
 	.rodata     start:0x0003C7A0 end:0x0003C8A8
 	.data       start:0x00016D48 end:0x00016D50
 	.bss        start:0x000BCC50 end:0x000BCCA8
 
-server/unk_0E1864.cpp:
+server/MsConnect.cpp:
 	.text       start:0x000E1864 end:0x000E3084
 	.ctors      start:0x000006DC end:0x000006E0
 	.rodata     start:0x0003C8A8 end:0x0003C8B0
 	.data       start:0x00016D50 end:0x00016EF8
 	.bss        start:0x000BCCA8 end:0x000BD218
 
-server/unk_0E3084.cpp:
+server/PlainMessageIds.cpp:
 	.text       start:0x000E3084 end:0x000E3168
 	.ctors      start:0x000006E0 end:0x000006E4
 	.rodata     start:0x0003C8B0 end:0x0003CC80
 	.bss        start:0x000BD218 end:0x000BD270
 
-server/unk_0E3168.cpp:
+server/TechniqueClass.cpp:
 	.text       start:0x000E3168 end:0x000E36F4
 	.ctors      start:0x000006E4 end:0x000006E8
 	.rodata     start:0x0003CC80 end:0x0003CC88
 	.data       start:0x00016EF8 end:0x00016FF0
 	.bss        start:0x000BD270 end:0x000BD2C8
 
-server/unk_0E36F4.cpp:
+server/TechniqueClassNames.cpp:
 	.text       start:0x000E36F4 end:0x000E37D8
 	.ctors      start:0x000006E8 end:0x000006EC
 	.rodata     start:0x0003CC88 end:0x0003CCE8
@@ -3014,25 +3014,25 @@ server/unk_0E6B44.cpp:
 	.rodata     start:0x0003CDD0 end:0x0003CDD8
 	.bss        start:0x000BD378 end:0x000BD3D0
 
-server/unk_0E6C28.cpp:
+server/ZoneSlots.cpp:
 	.text       start:0x000E6C28 end:0x000E6DEC
 	.ctors      start:0x000006F4 end:0x000006F8
 	.rodata     start:0x0003CDD8 end:0x0003CDE0
 	.bss        start:0x000BD3D0 end:0x000BD428
 
-server/unk_0E6DEC.cpp:
+server/PlayerNetIDSet.cpp:
 	.text       start:0x000E6DEC end:0x000E6F7C
 	.ctors      start:0x000006F8 end:0x000006FC
 	.rodata     start:0x0003CDE0 end:0x0003CDE8
 	.bss        start:0x000BD428 end:0x000BD480
 
-server/unk_0E6F7C.cpp:
+server/FormatFrameTime.cpp:
 	.text       start:0x000E6F7C end:0x000E7110
 	.ctors      start:0x000006FC end:0x00000700
 	.rodata     start:0x0003CDE8 end:0x0003CDF0
 	.bss        start:0x000BD480 end:0x000BD6D8
 
-server/unk_0E7110.cpp:
+server/TechniqueArrayHost.cpp:
 	.text       start:0x000E7110 end:0x000E79D4
 	.ctors      start:0x00000700 end:0x00000704
 	.rodata     start:0x0003CDF0 end:0x0003CDF8

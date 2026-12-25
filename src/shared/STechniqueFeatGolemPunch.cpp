@@ -52,7 +52,7 @@ PhenomenonDamage* STechniqueFeatGolemPunch::MakeAttack(SCreature* owner, s16* mo
     return phenomenon;
 }
 
-// The AI's rating of this technique (unk_145B70.cpp; placeholder).
+// The AI's rating of this technique (TechniqueRates145B70.cpp; placeholder).
 int RateGolemPunch(SCreature* owner, int id, SCreature* target, bool flag) {
     if (!target) {
         HANG();

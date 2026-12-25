@@ -1,5 +1,5 @@
-// Iterators over a cell pool's used cells (alone unk_00C77C, server
-// unk_00B2D4): one over an index range, one that also matches each cell's
+// Iterators over a cell pool's used cells (alone CellIters00C77C, server
+// CellIters00C77C): one over an index range, one that also matches each cell's
 // kind (the u16 at +4). Names are placeholders.
 #include "types.h"
 

@@ -117,7 +117,7 @@ struct NetSettings {
 };
 extern NetSettings lbl_804D6DD0;
 
-// Joining a world through the master server (unk_07FB04.cpp).
+// Joining a world through the master server (WorldJoin.cpp).
 class WorldJoin : public MsConnect {
 public:
     WorldJoin(SocketBase* socket, ISocketMS* ms);

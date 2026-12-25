@@ -1,4 +1,4 @@
-// MsConnect, shared by client/unk_089E14.cpp and server/unk_0E1864.cpp
+// MsConnect, shared by client/MsConnect.cpp and server/MsConnect.cpp
 // (server: no join path; StartNoAnnounce instead of StartJoin).
 #include "types.h"
 #include "game/MsConnect.h"

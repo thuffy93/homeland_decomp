@@ -7,7 +7,7 @@
 // Placeholder names.
 #include "types.h"
 #ifdef MODULE_SERVER
-#include "server/unk_0369DC.h"
+#include "server/SFellow.h"
 #endif
 #include "game/SCreature.h"
 #include "game/StateS.h"

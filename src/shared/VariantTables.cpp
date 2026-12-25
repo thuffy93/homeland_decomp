@@ -1,4 +1,4 @@
-// The creature variants (alone unk_114FBC, server unk_094BFC), which
+// The creature variants (alone VariantTables, server VariantTables), which
 // Variants114DA4.cpp picks from. Names are placeholders.
 #include "types.h"
 #include "game/common.h"

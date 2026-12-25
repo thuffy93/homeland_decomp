@@ -1,6 +1,6 @@
 // The movie mode (start.rel, mode 8): plays one of the HVQM4 movies (the
 // opening, title, staff roll, ending or top) through the movie player
-// (unk_0062EC.cpp), then waits for the disc to be ready and starts the next
+// (MoviePlayer.cpp), then waits for the disc to be ready and starts the next
 // movie or the play-data select mode. Names are placeholders.
 #include "types.h"
 #include "game/ModeStartPlayData.h"
@@ -33,7 +33,7 @@ extern "C" {
 void GameHeapFree(void* p);             // frees to the game heap (main.dol)
 extern int lbl_804D6D48;               // how the game was booted (main.dol)
 extern u8 lbl_804D78C5;
-// The movie player (unk_0062EC.cpp).
+// The movie player (MoviePlayer.cpp).
 s8 OpenMovie(const char* path, u8 loop); // opens and starts a movie
 void FadeMovieSound(int frames);                // fades the sound out
 void StopMovie();                          // stops the sound

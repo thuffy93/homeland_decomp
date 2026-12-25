@@ -1,5 +1,5 @@
-// A walk along a linked list (next pointer at +0x24) (alone unk_10CC00,
-// server unk_063CD4). Names are placeholders.
+// A walk along a linked list (next pointer at +0x24) (alone ListIter10CC00,
+// server ListIter10CC00). Names are placeholders.
 #include "types.h"
 
 struct ListNode10C {

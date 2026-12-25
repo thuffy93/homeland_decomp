@@ -3,7 +3,7 @@
 
 #include "types.h"
 
-// A creature's status conditions (unk_010BF8.cpp; RTTI "Condition"): one
+// A creature's status conditions (Condition.cpp; RTTI "Condition"): one
 // slot per kind of condition, each holding the condition in it (0x21:
 // none), the letters a seal blocks, and the STR/AGI/INT changes. The
 // client's CCondition and the host's SCondition derive from it. Placeholder

@@ -30,7 +30,7 @@ struct ItemArrayIter {
 extern "C" SItem* ObjArrayFindById(void* objects, u16 id); // object by ID (main.dol)
 extern u8 gIdObjects[];                              // the item pool (SItemManager.cpp)
 extern s8 gItemNotice;                               // SItemManager.cpp
-void HostSendEscaped(SPlayer* player);               // unk_0A3084.cpp
+void HostSendEscaped(SPlayer* player);               // HostMsg0A3084.cpp
 SItem* MakeItem(int id);                             // SItemManager.cpp
 SItem* PlayerEquipped(SAccountPlayer* player, int slot);
 

@@ -1,5 +1,5 @@
-// Two queries on the host's world object (alone unk_1426CC, server
-// unk_0D73FC). Names are placeholders.
+// Two queries on the host's world object (alone HostQuery1426CC, server
+// HostQuery1426CC). Names are placeholders.
 #include "types.h"
 
 struct HostWorld1426 {

@@ -13,10 +13,10 @@ extern "C" {
 int ItemFormat(char* buf, int size, const char* fmt, ...);
 void CreatureWarpConditionOn(CCreature* c, int id); // a condition started (CCreature.cpp)
 void CreatureWarpConditionOff(CCreature* c, int id); // a condition ended (CCreature.cpp)
-extern const u32 lbl_3_rodata_367C8; // green (unk_073700.cpp)
-extern const u32 lbl_3_rodata_367CC; // magenta (unk_073700.cpp)
+extern const u32 lbl_3_rodata_367C8; // green (FloatText.cpp)
+extern const u32 lbl_3_rodata_367CC; // magenta (FloatText.cpp)
 
-// The messages (unk_057F10.cpp).
+// The messages (ClientTexts.cpp).
 extern const char* const lbl_3_rodata_26CCC;
 extern const char* const lbl_3_rodata_26CD0;
 extern const char* const lbl_3_rodata_26CD4;

@@ -1,5 +1,5 @@
-// Script builtins on the current script array (alone unk_140F24, server
-// unk_0D5C54): count, append, filter through a script predicate, drop
+// Script builtins on the current script array (alone ScriptArrays140F24, server
+// ScriptArrays140F24): count, append, filter through a script predicate, drop
 // nils and remove values. Names are placeholders.
 #include "types.h"
 

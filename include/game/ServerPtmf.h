@@ -6,7 +6,7 @@
 // The three unreferenced member-function-pointer constants ({this delta 0,
 // vtable index -1 = not virtual, function} = {Idle, Idle, Run}) that the
 // server's SZone, SAccountPlayer, mpsGameObject, GodCmiRingChase and
-// unk_0AE828 define right after the common statics (.data +0x20). MWCC emits
+// ScriptThread11A5D0 define right after the common statics (.data +0x20). MWCC emits
 // a local 12-byte .data constant (@1, @2, ...) for every member-pointer
 // expression in an inline function body of a header, even an inline that is
 // never called, in reverse order of appearance, with no __sinit and no

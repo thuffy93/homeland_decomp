@@ -213,7 +213,7 @@ struct GodAreaInfo {
     /* 0x12 */ char mName[0x1E];
 };
 
-// The god view's map records (unk_096D84; placeholder names).
+// The god view's map records (GodMapRecords; placeholder names).
 void GodMapBounds(int map, ScreenPos* min, ScreenPos* max, ScreenPos* size);
 u32 GodMapValue(int map);            // 0xFFFFFFFF for no map
 s16 GodMapKind(int map);             // its area tile's marker kind (4: none)
@@ -258,7 +258,7 @@ void AddLine(GodAreaTile* from, GodAreaTile* to);
 void DrawLines();
 GodLine* FindLine(GodAreaTile* a, GodAreaTile* b);
 
-// The panels (unk_097D98, "GodPanelManager"): their cells and the draw
+// The panels (GodPanelManager, "GodPanelManager"): their cells and the draw
 // list, front first.
 extern TCellArray<GodPanel> gGodPanels;
 extern GodPanel* gGodDrawList[0x4C];

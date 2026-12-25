@@ -1916,12 +1916,12 @@ int SAccountPlayer::FreeAllSlots() {
 
 #ifdef MODULE_SERVER
 extern "C" {
-void fn_4_13540(int account);                  // (unk_013160.cpp; placeholder)
+void fn_4_13540(int account);                  // (Host0A00F8.cpp; placeholder)
 void MpsDisconnectClient(void* net, u16 id);            // drops a connection (StateClientNone.cpp's NetDisconnect)
 void FormatFullWidthLetters(char** out, long value);      // formats a number (main.dol)
 }
 extern void* gClientsActive;                   // the network connection set
-extern const char* const lbl_4_rodata_263B8[]; // "%s (%s) was kicked" (unk_094DC4.cpp)
+extern const char* const lbl_4_rodata_263B8[]; // "%s (%s) was kicked" (GodTexts.cpp)
 
 static inline u16 ClientId(const SPlayer* c) { return *(const u16*)c->m4EC; }
 // Kicks off the server (MenuGodGame; placeholder name).
@@ -2038,7 +2038,7 @@ struct MsgGift {
     /* 0x8 */ u16 mTo; // 0xFFFF: nobody
 };
 int CreatureEventId(SCreature* creature); // SCreature.cpp
-extern s8* const gTextAskBusy;  // alone 0x5EE08 (unk_115184.cpp; placeholder)
+extern s8* const gTextAskBusy;  // alone 0x5EE08 (GiftTexts.cpp; placeholder)
 extern s8* const gTextAskBusy2; // alone 0x5EE0C (placeholder)
 
 void SAccountPlayer::Recv10E(const MsgGift* msg) {
@@ -2094,7 +2094,7 @@ void SAccountPlayer::Recv10E(const MsgGift* msg) {
 
 u8 ListHas(void* list, void* p);      // alone 0x20C0 (placeholder)
 void BagTake(SBag* bag, SItem* item); // alone 0x110894 (placeholder)
-extern s8* const gTextGiftTimeout;    // (unk_115184.cpp; placeholder)
+extern s8* const gTextGiftTimeout;    // (GiftTexts.cpp; placeholder)
 extern s8* const gTextGiftRefused;
 extern s8* const gTextGiftBagFull;
 

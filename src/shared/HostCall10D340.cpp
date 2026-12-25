@@ -1,5 +1,5 @@
-// Two forwarders to the host's game manager (alone unk_10D340, server
-// unk_064414). Names are placeholders.
+// Two forwarders to the host's game manager (alone HostCall10D340, server
+// HostCall10D340). Names are placeholders.
 #include "types.h"
 
 void* GameManager10D();

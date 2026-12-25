@@ -28,11 +28,11 @@ void EndSpecialFade();
 void ClientNetLinkStart(void* ctx, void (*onError)(void* ctx, u8 ok)); // the network watch (CNetStartupTask.cpp)
 void ClientNetLinkStop();
 void ClientNetUpdate();
-void ClearPlayZone(int mode);   // clears the zone (unk_05CA5C.cpp)
-void StopLobbyTimer();           // stops the lobby timer (unk_083008.cpp)
+void ClearPlayZone(int mode);   // clears the zone (GameModeSystems.cpp)
+void StopLobbyTimer();           // stops the lobby timer (LobbyTimer.cpp)
 void RecheckParticleMesh(const char* name); // recomputes the mesh's checksum
 extern u8 lbl_3_bss_54BE0[]; // the socket, a CSocket (NetMsg.cpp)
-extern int lbl_3_bss_5BC14;     // the lobby timer's state (unk_083008.cpp)
+extern int lbl_3_bss_5BC14;     // the lobby timer's state (LobbyTimer.cpp)
 extern u8 lbl_3_bss_497F4;      // the field is loaded
 extern int lbl_804605AC;        // the system state (main.dol)
 extern void* lbl_804D6FB8;      // the message log

@@ -10,7 +10,7 @@ void PSMTXMultVecSR(const Mtx m, const Vec* src, Vec* dst);
 void GXInitLightColor(GXLightObj* obj, TFHColor color);
 }
 
-// The renderer's light list and view matrix (unk_80036870).
+// The renderer's light list and view matrix (Renderer).
 extern "C" int SubmitLight(TFHSubstNodeTransform* transform, TFHSubstNodeObjectLight* light);
 extern Mtx gTFHViewMtx;
 

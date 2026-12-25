@@ -19,7 +19,7 @@ void GXLoadPosMtxIndx(u16 index, u32 id);
 void GXLoadNrmMtxImm(const Mtx m, u32 id);
 }
 
-// The renderer's draw list (unk_80036870).
+// The renderer's draw list (Renderer).
 extern "C" int SubmitPolygon(TFHSubstNodeTransform* transform, TFHSubstNodeObjectPolygon* mesh);
 extern "C" void QueueNodeUpdate(TFHSubstNode* node, int arg);
 

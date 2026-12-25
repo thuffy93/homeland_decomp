@@ -79,14 +79,14 @@ their bindings, and `dord.sh` prints the .data order.
   (`fn_4_A0FB8`, `fn_4_A4438`) that broke `dtk rel make`.
 - **Client symbols.txt:** `lbl_3_data_1F774` is now `__vt__15mtObject_static` (in
   mpsClientCipherManager), and `lbl_3_data_4A08` is now `__vt__15ManualMsgRecver` (in
-  ManualMsgSender). That made client mtCipherModule and client unk_00396C Matching.
+  ManualMsgSender). That made client mtCipherModule and client ManualMsgRecver Matching.
 - **Server mtCipherModule:** it already linked byte-identical.
 - **Server mpsMultiCipherManager:** `-inline deferred` emits a TU's functions in
   reverse, so `mpsServer2.inc` is now written in reverse.
 - **EventSCreature (SCreature.h):** it uses the h3 shape. SCreature's object no longer
   has the vtable or the weak dtor, and SPlayer_2 emits the vtable weak, where the
   original has it. `V0C` stays out of line in SCreature.cpp.
-- **Alone unk_10711C and server unk_05DEA0:** these "initializer-only" units define a
+- **Alone ZoneSortOrder and server ZoneSortOrder:** these "initializer-only" units define a
   referenced global (SZone's qsort order) after the common statics. Once that global
   is defined, the object is no longer dead-stripped.
 
@@ -131,7 +131,7 @@ These units have every function at 100% but are still NonMatching, for other rea
 - **Initializer-only units** (only `__sinit` and the common statics; their .bss is
   0x58): the REL link strips them. They can't be Matching unless they own a
   referenced global.
-- **CellArray, ManualMsgSender, SNetStartupTask, unk_09EEF8 and the
+- **CellArray, ManualMsgSender, SNetStartupTask, PlayerMotionTable and the
   other table units, FramePlayDataInfo_2:** the .data or .rodata content or order
   differs (`build/scratch/secdiff.py <mod/Unit>` shows the first difference).
 - **Client ManualMsgSender:** the original holds the weak `__vt__15ManualMsgRecver`

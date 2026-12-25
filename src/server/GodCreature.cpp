@@ -24,8 +24,8 @@ void FinishBalloonTyping(Balloon* b);
 void StartBalloonMessage(Balloon* b, s16 a, const void* msg, int c, int d, u8 e);
 void ClearBalloonMessage(Balloon* b);
 }
-void GodDrawCreature(SCreature* c, ScreenPos* at); // unk_0A4860
-void DrawMapBalloon(Balloon* b, const Vec2* pos, SCreature* owner); // unk_09DB68
+void GodDrawCreature(SCreature* c, ScreenPos* at); // GodMapScreen
+void DrawMapBalloon(Balloon* b, const Vec2* pos, SCreature* owner); // GodBalloon
 
 // Hidden on the map (the flags at +0x21).
 #define IS_HIDDEN(f) ((((f) >> 4) & 1) || ((f) & 0x20) || ((f) & 0x40))

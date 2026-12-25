@@ -1,4 +1,4 @@
-// The zone disc loader (alone unk_107200; server SerLoaderLinear.cpp, the
+// The zone disc loader (alone SerLoaderLinear; server SerLoaderLinear.cpp, the
 // original file name). Zones to load wait in a queue of three; the first
 // one's files are read from the disc one by one (the header, the first
 // file, and then each further file through a table of loader methods of

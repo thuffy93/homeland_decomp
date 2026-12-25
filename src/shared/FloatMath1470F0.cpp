@@ -1,4 +1,4 @@
-// Small float helpers (alone unk_1470F0, server unk_0DB65C). Names are
+// Small float helpers (alone FloatMath1470F0, server FloatMath1470F0). Names are
 // placeholders.
 #include "types.h"
 

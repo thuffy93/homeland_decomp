@@ -21,7 +21,7 @@ struct RenderMode {
 };
 extern "C" RenderMode lbl_801ACACC;
 
-// The renderer's camera state (unk_80036870).
+// The renderer's camera state (Renderer).
 extern TFHSubstNodeObjectCamera* gTFHCamera;
 extern int gTFHProjection;
 extern Mtx44 gTFHProjMtx;

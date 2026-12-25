@@ -1,5 +1,5 @@
-// The large-message sender (alone ManualMsgSender.cpp; client unk_003610,
-// server unk_003558).
+// The large-message sender (alone ManualMsgSender.cpp; client LargeMsgSender,
+// server LargeMsgSender).
 #include "game/ManualMsgSender.h"
 
 #define MAX_MSG_SIZE 0x1EC

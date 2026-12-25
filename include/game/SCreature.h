@@ -88,7 +88,7 @@ SCREATURE_STATE_HANDLER(AliveStateSCreatureHandler, AliveStateSCreature);
 // Placeholder names.
 class AliveStateSCreature : public TState<SCreature> {
 public:
-    // Built in the owner's free life-state buffer (unk_0DA074.cpp).
+    // Built in the owner's free life-state buffer (AliveStateSCreature.cpp).
     static void* operator new(u32 size, SCreature* owner);
     // The current state, which must have the given ID.
     static AliveStateSCreature* Expect(AliveStateSCreatureHandler* machine, int id);
@@ -230,7 +230,7 @@ struct ZoneJump {
 
 #include "game/Zone.h"
 
-// The zone's timer of its script values (unk_106A78.cpp; SZone+0x4E0,
+// The zone's timer of its script values (Host106A78.cpp; SZone+0x4E0,
 // placeholder).
 struct ZoneTask {
     ZoneTask(SZone* zone); // fn_2_106A78
@@ -289,7 +289,7 @@ public:
     void* FindObject(u16 id);              // fn_2_103FA8 (placeholder)
     SCreature* FindCreature(u16 id);       // fn_2_103F58 (placeholder)
     void RemoveCreature(SCreature* c);    // fn_2_10324C: when it is destroyed (placeholder)
-    void Touch();                          // fn_2_A341C (unk_0A3084.cpp; placeholder)
+    void Touch();                          // fn_2_A341C (HostMsg0A3084.cpp; placeholder)
     u32 PlayerAverage();                   // fn_2_105758: the players' average of ClientSendRoom (placeholder)
     // Where a jump out of the zone leads (the zone script's answer).
     void GetJumpOutPoint(struct ZonePoint* out); // fn_2_105938 (placeholder)
@@ -466,7 +466,7 @@ public:
     /* 0x4DC / 0x51C */ u32 mFrameStart; // GetModeFrameCount at ResetFrames
     /* 0x4E0 / 0x520 */ ZoneTask mTask;
     /* 0x50C / 0x54C */ u16 m50C;
-    /* 0x50E / 0x54E */ ZoneColor mColor0; // unk_107200.cpp sets 4-7
+    /* 0x50E / 0x54E */ ZoneColor mColor0; // SerLoaderLinear.cpp sets 4-7
     /* 0x512 / 0x552 */ ZoneColor mColor1;
     /* 0x516 / 0x556 */ ZoneColor mColor2;
     /* 0x51A / 0x55A */ ZoneColor mColor3;
@@ -902,7 +902,7 @@ public:
     void OnCalledForEnemy(SCreature* other);  // fn_2_B1510: onCalledForEnemy
     void OnHearHandbell(SCreature* other);    // fn_2_B15C8: onHearHandbell
     SCreature(int type, int a);               // alone fn_2_A7E10
-    // unk_0C8F48.cpp: the state handlers' buffers (placeholders).
+    // CreatureFactory.cpp: the state handlers' buffers (placeholders).
     void InitActionStates();                  // fn_2_C9CFC
     void InitAliveStates();                   // fn_2_C9DAC
     void FreeActionStates();                  // fn_2_C9D5C
@@ -1979,7 +1979,7 @@ inline SAccountPlayer* AsAccountPlayer(SCreature* c) {
     return c->mType == 0x8011 ? (SAccountPlayer*)c : 0;
 }
 
-// The account player with a network ID, or 0 (alone unk_0C8F48.cpp, server
+// The account player with a network ID, or 0 (alone CreatureFactory.cpp, server
 // SPlayer.cpp; placeholder).
 SAccountPlayer* FindPlayer(u16 id); // fn_2_C99E8
 
@@ -2005,7 +2005,7 @@ u8 FindSpot(SCreature* creature, const SpotSearch* search, Vec2* out); // alone 
 
 // Checks that a creature is an account player (type 0x8011; SAccountPlayer.cpp).
 SAccountPlayer* ToAccountPlayer(SCreature* creature); // fn_2_C388C
-// Summons a sub-player for an account player (unk_0C8F48.cpp). Placeholder.
+// Summons a sub-player for an account player (CreatureFactory.cpp). Placeholder.
 void* SummonSubPlayer(int kind, SAccountPlayer* owner); // fn_2_C9728
 
 // A timed event of a creature (its memo pool; RTTI "EventSCreature"). Its

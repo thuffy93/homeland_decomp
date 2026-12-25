@@ -73,7 +73,7 @@ s16 STechniqueFeatCombo::Motion(SCreature* owner, int hit) {
     }
 }
 
-// The AI's rating of this technique (unk_145B70.cpp; placeholder).
+// The AI's rating of this technique (TechniqueRates145B70.cpp; placeholder).
 int RateCombo(SCreature* owner, int id, SCreature* target, bool flag) {
     if (!target) {
         HANG();

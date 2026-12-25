@@ -1,5 +1,5 @@
-// Script builtins on the current account player (alone unk_13FCA4, server
-// unk_0D49D4): naming, equipping and unequipping items, and the bag. The
+// Script builtins on the current account player (alone PlayerItems13FCA4, server
+// PlayerItems13FCA4): naming, equipping and unequipping items, and the bag. The
 // callees are not decompiled yet; names are placeholders.
 #include "types.h"
 #include "game/SCreature.h"

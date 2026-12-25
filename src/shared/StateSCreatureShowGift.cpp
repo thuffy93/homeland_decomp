@@ -24,7 +24,7 @@ void HostAddressParty(SCreature* creature);    // alone 0xA3510 (placeholder)
 void GiftPrepare(SCreature* owner);            // alone 0xF526C (placeholder)
 void GiftStop(SCreature* owner);               // alone 0xAACCC (placeholder)
 
-// Host notices (the table in alone unk_115184; placeholder names).
+// Host notices (the table in alone GiftTexts; placeholder names).
 extern const char* const gTextGiftTimeout;
 extern const char* const gTextGiftRefused;
 extern const char* const gTextGiftBagFull;

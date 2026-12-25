@@ -1,5 +1,5 @@
 // alone: server-side ManualMsgSender writing straight into the main.dol
-// stream object owned by unk_0A3084.cpp.
+// stream object owned by HostMsg0A3084.cpp.
 #include "game/ManualMsgSender.h"
 
 class mpsStream { // main.dol
@@ -10,8 +10,8 @@ public:
 };
 
 extern "C" {
-extern mpsStream* lbl_2_bss_4ACB8; // unk_0A3084.cpp
-u8 BeginHostMessage(u16 id);             // unk_0A3084.cpp
+extern mpsStream* lbl_2_bss_4ACB8; // HostMsg0A3084.cpp
+u8 BeginHostMessage(u16 id);             // HostMsg0A3084.cpp
 void EndHostMessage(void);
 }
 

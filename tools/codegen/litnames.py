@@ -1,7 +1,7 @@
 # litnames.py <unit>...: after inline_strings.py, rename the units' symbols.txt string entries
 # to the compiler's @N literal names, so objdiff pairs them again (it pairs data by name; the
 # bytes already match). Only unreferenced lbl_ entries at the address of one of our @N symbols
-# are renamed. Units are objdiff names (alone/alone/unk_00C5B4). Build first; rebuild after.
+# are renamed. Units are objdiff names (alone/alone/TechniqueNameTable). Build first; rebuild after.
 import json, re, subprocess, glob, sys
 units = sys.argv[1:]
 od = json.load(open('objdiff.json'))

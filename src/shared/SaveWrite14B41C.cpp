@@ -1,4 +1,4 @@
-// Writing a saved game (alone unk_14B41C, server unk_0DFBB8), the
+// Writing a saved game (alone SaveWrite14B41C, server SaveWrite14B41C), the
 // counterpart of SaveLoad14A8CC.cpp: the same sections, then the players
 // (alone: the account player and its fellows and the party; with two
 // players or on the server, every account player, padded with a dummy to

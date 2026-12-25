@@ -1,6 +1,6 @@
 
-// A player's technique list on the host (alone unk_0223B8, server
-// unk_0E7110; SPlayer+0x490): client unk_08BDC4's TechniqueArray with the
+// A player's technique list on the host (alone TechniqueArrayHost, server
+// TechniqueArrayHost; SPlayer+0x490): client TechniqueArray's TechniqueArray with the
 // host's additions, which tell the clients what was learnt or forgotten
 // (message 0x204 per technique, 0x205 per batch). The functions keep their
 // address names, as the host sources call them. Placeholder names.

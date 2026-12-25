@@ -1,4 +1,4 @@
-// One of three fields by index, or 0 (alone unk_1134CC, server unk_077764).
+// One of three fields by index, or 0 (alone Triple113, server Triple113).
 // Names are placeholders.
 #include "types.h"
 

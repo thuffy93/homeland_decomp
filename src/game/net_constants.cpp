@@ -42,7 +42,7 @@ static const CodeMap sCodeMap[19] = {
 };
 
 // Maps a master-server result code to its network error (0x41E if it is not
-// in the table). Callers: client unk_089E14, server unk_0706EC, MsConnect.
+// in the table). Callers: client MsConnect, server WorldWithdrawer, MsConnect.
 int MasterResultToNetError(int code) {
     for (int i = 0; i < 19; i++) {
         if (sCodeMap[i].code == code) {

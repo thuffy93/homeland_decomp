@@ -12,7 +12,7 @@
 extern s8 sMarked[]; // the god flag bits (SZoneManager)
 extern CellArray sZones;     // TState_GodSystem
 extern "C" GodZone* GetCellArrayEntry(CellArray* cells, int index); // CellArray::Get
-void GodHide();              // unk_0A4860
+void GodHide();              // GodMapScreen
 
 static inline bool IsGodFlag(int id) {
     s16 i = id;

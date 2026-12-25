@@ -47,14 +47,14 @@ void ZoneLoad(SZone* zone);            // alone 0x10722C (placeholder)
 void ZoneUpdate1017BC(SZone* zone);    // alone 0x1017BC (placeholder)
 void ScriptRelease(void* self);        // alone 0x11E870 (placeholder)
 void FindPlace(Vec2* out, struct Camera* area, const Vec2* pos, struct PlaceObject* obj, u8 strict);
-void Host106B04(ZoneTask* task, int mode, u8* script); // unk_106A78.cpp (placeholder)
+void Host106B04(ZoneTask* task, int mode, u8* script); // Host106A78.cpp (placeholder)
 extern s8 gZonesActive;                // alone .bss 0x49A3A (placeholder)
 
 extern CellArray sZones; // the zones (TObjArray<SZone>)
 extern CellArray gNetObjects; // the net objects (creatures and items)
 extern ScriptImage gScriptClasses;
 ScriptClass* FindScriptClass(void* table, const char* name);
-void Host106AE8(void* task); // unk_106A78.cpp (placeholder)
+void Host106AE8(void* task); // Host106A78.cpp (placeholder)
 struct ScriptObject;
 void ScriptCall11E770(ScriptObject* obj);
 
@@ -105,14 +105,14 @@ struct CreatureOrder {
 #ifdef MODULE_SERVER
 #define lbl_2_bss_57D74 lbl_4_bss_535C4
 #endif
-extern CreatureOrder* lbl_2_bss_57D74; // the order qsort uses (unk_10711C.cpp)
+extern CreatureOrder* lbl_2_bss_57D74; // the order qsort uses (ZoneSortOrder.cpp)
 extern "C" void qsort(void* base, u32 count, u32 size, int (*compare)(const void*, const void*));
 static int CompareCreatures(const void* a, const void* b);
 
 
 
 int UnkModeFrameFunc(int start);
-void Host106F04(ZoneTask* task); // unk_106A78.cpp (placeholder)
+void Host106F04(ZoneTask* task); // Host106A78.cpp (placeholder)
 void EventTick(ZoneEvent* ev);               // Host10DBD4.cpp
 
 
@@ -168,12 +168,12 @@ f32 GetDirAngle(s8 dir);
 
 #ifdef MODULE_SERVER
 #endif
-extern "C" SCreature* CreateUnstableBox(int kind, int arg);           // unk_0C8F48.cpp (placeholder)
-extern "C" SCreature* CreateStableBox(int id, int a, int b, int c); // unk_0C8F48.cpp (placeholder)
+extern "C" SCreature* CreateUnstableBox(int kind, int arg);           // CreatureFactory.cpp (placeholder)
+extern "C" SCreature* CreateStableBox(int id, int a, int b, int c); // CreatureFactory.cpp (placeholder)
 
 
 
-// The creature tables a zone creates from (unk_0C8F48.cpp; placeholders).
+// The creature tables a zone creates from (CreatureFactory.cpp; placeholders).
 SCreature* MakeCreature0(int id);
 SCreature* MakeCreature1(int id);
 SCreature* MakeCreature2(int id);
@@ -304,7 +304,7 @@ extern CellArray gNetObjects; // the net objects (creatures and items)
 #else
 #define ZONE_OBJ_4E0 0x4E0
 #endif
-void Host106C88(ZoneTask* task, int unused, int result); // unk_106A78.cpp (placeholder)
+void Host106C88(ZoneTask* task, int unused, int result); // Host106A78.cpp (placeholder)
 
 
 
@@ -1735,8 +1735,8 @@ ZoneEntry SZone::GetEnding() {
 }
 
 #ifndef MODULE_SERVER
-extern "C" SCreature* CreateNamedPlayer(int kind, int a);                  // unk_0C8F48.cpp (placeholder)
-extern "C" int PlaceName(int map);                                   // unk_00BBC0.cpp: the place name
+extern "C" SCreature* CreateNamedPlayer(int kind, int a);                  // CreatureFactory.cpp (placeholder)
+extern "C" int PlaceName(int map);                                   // ZoneCameraHelpers.cpp: the place name
 extern "C" void SetHome__14SAccountPlayerFiUsPCcUc(SCreature* c, int map, int a, int b, int d); // (placeholder)
 void StartList4(SZone* zone, int obj, int kind, int d); // ZoneManager1088DC.cpp
 void AddToListAt(SCreature* c, const f32* pos, const f32* dir);

@@ -1,6 +1,6 @@
 // Picks a creature's variant of an entry by its class: each entry lists its
 // variants; one tagged with the class wins, else one tagged 0xFF, else the
-// first (alone unk_114DA4, server unk_0949E4). Names are placeholders.
+// first (alone Variants114DA4, server Variants114DA4). Names are placeholders.
 #include "types.h"
 #include "game/VariantTables.h"
 

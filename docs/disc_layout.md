@@ -101,7 +101,7 @@ The 654 CNDY entries are compiled event scripts, and **their string tables hold 
 
 All of this was established from the alone code and checked against all 654 files:
 
-- the loader `fn_2_119C28` (`unk_119C1C`);
+- the loader `fn_2_119C28` (`ScriptImage119C1C`);
 - the chunk parser `fn_2_11E11C`;
 - the interpreter dispatch `fn_2_11AD5C`, whose operand formats are in `.rodata` 0x2CF04;
 - value decoding `fn_2_1206C4` → `fn_2_11A280`.

@@ -25,7 +25,7 @@ public:
     int EventAverage();
 };
 
-// The god's announcer (lbl_4_bss_55854; see unk_09E528.cpp).
+// The god's announcer (lbl_4_bss_55854; see GodMiracles.cpp).
 class GodAnnouncer {
 public:
     virtual void V08();
@@ -96,7 +96,7 @@ class MenuStack;
 int StartMiracle(u32 i, MenuStack* stack);
 int HostSay(const char* text, bool a, int b);
 void HostAddressAll();
-extern int sMiracle; // unk_09E528's
+extern int sMiracle; // GodMiracles's
 
 // A charge sheet (main.dol; placeholder).
 struct ChargeSheet {
@@ -427,7 +427,7 @@ static void OnTalkDone(int result) {
     CloseKtieEditorForPort(Port());
 }
 
-// "<host>: <text>" (unk_09E528 uses it too).
+// "<host>: <text>" (GodMiracles uses it too).
 extern "C" void FormatHostSpeech(const char* text, char* out) {
     char line[0x80];
     strcpy(line, lbl_8017CCD0);
@@ -437,7 +437,7 @@ extern "C" void FormatHostSpeech(const char* text, char* out) {
 }
 
 class SPlayer;
-void ShowChase(u8 send, SPlayer* to); // unk_09E528
+void ShowChase(u8 send, SPlayer* to); // GodMiracles
 
 GodCmiRingChase::GodCmiRingChase() : MenuItemRing(0x20) {
 }

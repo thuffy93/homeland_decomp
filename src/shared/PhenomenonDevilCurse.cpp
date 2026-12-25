@@ -12,7 +12,7 @@ extern "C" double pow(double x, double y);
 extern "C" double floor(double x);
 extern "C" double ceil(double x);
 
-// The charge a creature's V88 returns (unk_00BD10.cpp; placeholders).
+// The charge a creature's V88 returns (Host00BD10.cpp; placeholders).
 u8 HostBD10(u8* charge);              // set
 u16 HostBD40(void* charge);           // the value
 void HostBD48(int charge, u16 value); // adds, up to 100

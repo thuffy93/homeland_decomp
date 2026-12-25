@@ -1,5 +1,5 @@
 // Makes a list of distinct random names, each four hiragana (alone
-// unk_119814, server unk_0ADA6C). Names are placeholders.
+// RandomNames119814, server RandomNames119814). Names are placeholders.
 #include "types.h"
 
 extern "C" int strcmp(const char* a, const char* b);

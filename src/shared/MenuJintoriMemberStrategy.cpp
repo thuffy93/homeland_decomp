@@ -26,7 +26,7 @@ extern TextColor lbl_804D5400;      // mark colour, focused
 extern const char* lbl_804D9700;    // "no members" (main.dol), placeholder
 }
 extern CCreature* gLocalPlayer;
-const char* TeamName(int team); // unk_00C3C4.cpp (placeholder)
+const char* TeamName(int team); // TeamNames.cpp (placeholder)
 
 // A texture to draw (main.dol). Placeholder.
 struct TexDesc {

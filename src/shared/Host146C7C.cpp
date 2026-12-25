@@ -1,4 +1,4 @@
-// alone unk_146C7C, server unk_0DB1CC: functions drafted with m2c (see
+// alone Host146C7C, server Host146C7C: functions drafted with m2c (see
 // tools/codegen/README.md); the callees are reached through
 // game/ScriptBuiltinCallees.h by their alone address. Function names
 // are placeholders (their alone address).

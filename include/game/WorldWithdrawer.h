@@ -4,7 +4,7 @@
 #include "types.h"
 #include "game/SSocketMS.h"
 
-// Withdraws the host's world from the master server (server unk_0706EC;
+// Withdraws the host's world from the master server (server WorldWithdrawer;
 // placeholder name), as WorldPublisher publishes it: opens a session
 // without announcing, sends 0x2005 and reports to the callback (0 done,
 // 1 failed).

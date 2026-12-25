@@ -8,13 +8,13 @@
 
 #define HANG() while (true) {}
 
-// The client end of the local link (unk_01A960.cpp).
+// The client end of the local link (LocalLinkClient.cpp).
 struct LocalClient {
     u8 m0[0x44];
 };
 
 extern "C" {
-void OpenLocalLink(); // opens the local link (unk_01B72C.cpp)
+void OpenLocalLink(); // opens the local link (LocalLinkState.cpp)
 void CloseLocalLink(); // closes it
 int StartLocalLink(LocalClient* c);
 int StartLocalLinkBlocking(LocalClient* c);

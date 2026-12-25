@@ -1,5 +1,5 @@
 // main.dol 0x80007520-0x8000770C: the 0x80-byte settings block of
-// unk_800081BC with two more bytes, and its serialization. Names are
+// WorldRecordHelpers with two more bytes, and its serialization. Names are
 // guesses.
 #include "game/main/mpsStream.h"
 

@@ -43,7 +43,7 @@ Later the same day, a fresh worktree at ae9fb8e8 also linked all five files. che
 
 - **main.dol:**
   - KtieEditor defines all its own data. The bit table before it (`lbl_800E2808`), which SAccountPlayer reads, is no source's yet, so its split object links from the original.
-  - The TFH renderer defines all its objects at the end of `src/game/unk_80036870.cpp` (the unit is Matching since 2026-12-25); `src/linkall/unk_80036870_data.c` is gone.
+  - The TFH renderer defines all its objects at the end of `src/game/Renderer.cpp` (the unit is Matching since 2026-12-25); `src/linkall/unk_80036870_data.c` is gone.
 - **RELs:** linked with generated and hand-written link-all files (below).
 - **Linker warnings:** "FORCEACTIVE symbol … is not a global symbol" for static functions and static initializers are harmless.
 
@@ -84,7 +84,7 @@ The generated files shrink as units get their data defined in source. Delete the
 ### Source fixes made for the REL link (normal build unchanged)
 
 - **Data placeholders renamed per module:** a `#define` under `MODULE_<M>` to the name the original uses.
-  - In CZone, unk_059058, AppearanceCCreature, unk_018E70, MenuTechnique_Strategy, CModeGameMoveZone, CModeStateLoginServer, unk_05A508, unk_07FD90, CControllablePlayer, CSubPlayer, unk_055370, SAbioBox, SAbioBoxUnstable, FrameDialog, SSocketMS_2 and ScriptThread11A5D0 (`gScriptBuiltins`).
+  - In CZone, PlayerGauges, AppearanceCCreature, CreatureKindInfoTable, MenuTechnique_Strategy, CModeGameMoveZone, CModeStateLoginServer, ZoneBanner, EventCommands, CControllablePlayer, CSubPlayer, TechniqueTargeting, SAbioBox, SAbioBoxUnstable, FrameDialog, SSocketMS_2 and ScriptThread11A5D0 (`gScriptBuiltins`).
   - Server `lbl_4_data_1901C` is now `gCitizenNames` in symbols.txt and ScriptBuiltinCallees.h.
 - **Global in the original, `static` in the source:** `ApplyTransform` (MotionStateCCFeatTransform), `CanFollowAlone`/`CanFollowCheck` (SPlayer).
 - **Alone names for client address names:**
@@ -100,7 +100,7 @@ The link-all build fails when code reaches a large object through small-data (sd
 
 ## Fixed along the way
 
-- **server unk_0A4860:** its `.bss` split now covers `lbl_4_bss_69588` and
+- **server GodMapScreen:** its `.bss` split now covers `lbl_4_bss_69588` and
   `lbl_4_bss_695A4`, which its source defines. They had been in an auto block,
   so the link-all build defined them twice.
 - **Static functions:** `OnWaitClosed__FPv`, `OnErrorClosed__FPv` (client,

@@ -93,9 +93,9 @@ struct FigureKindInfo {
 };
 extern "C" const FigureKindInfo* CreatureKindInfoOf(int model);
 
-// The figure names, comments and prices (main.dol strings, unk_002BC8.cpp).
+// The figure names, comments and prices (main.dol strings, CreatureClassNameTable.cpp).
 extern const char* const lbl_2_rodata_420C[];
-// Comment texts (unk_0748D0.cpp).
+// Comment texts (ClientTexts.cpp).
 extern const char* const lbl_2_rodata_3AA28[1];
 extern const char* const lbl_2_rodata_3AA2C[1];
 extern const char* const lbl_2_rodata_3AA30[1];

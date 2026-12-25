@@ -44,7 +44,7 @@ struct Model {
     ModelInstance* Instance() { return mInstance ? *mInstance : 0; }
 };
 
-// A colour key (as in unk_055370.cpp).
+// A colour key (as in TechniqueTargeting.cpp).
 struct ColorKey {
     f32 t; // -1: end
     ColorBytes color;

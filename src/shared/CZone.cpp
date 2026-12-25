@@ -43,7 +43,7 @@ struct SystemMode {
 };
 extern SystemMode lbl_804605AC;
 
-// The reason the wind items can't be used here, or 0 (set by message 0x279, unk_07FD90.cpp; read by
+// The reason the wind items can't be used here, or 0 (set by message 0x279, EventCommands.cpp; read by
 // the item menu, CMyPlayer_2.cpp).
 extern "C" u8 lbl_3_data_1B0F0 = 3;
 
@@ -63,7 +63,7 @@ CZone::~CZone() {}
 
 ZoneCell::ZoneCell() {}
 
-// Player IDs without repeats (unk_087B7C.cpp): at most 35 online and 18
+// Player IDs without repeats (IdSet35.cpp): at most 35 online and 18
 // offline. Its Assign is called by its symbol.
 #ifdef MODULE_ALONE
 #define PLAYER_ID_MAX 18

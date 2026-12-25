@@ -1,4 +1,4 @@
-// Teams (alone unk_116BA8, server unk_0AADA8): up to 13 teams in a pool
+// Teams (alone Host116BA8, server Host116BA8): up to 13 teams in a pool
 // with an intrusive list, the team members (player ids) in one list, and
 // the five-team assignment of the players. Callees without stable names go
 // through game/ScriptBuiltinCallees.h. Names are placeholders.

@@ -1,5 +1,5 @@
-// Finding a free spot near a point in an area (alone unk_10D6F4, server
-// unk_0647C8): try small offsets (19 alone, 44 server; first also
+// Finding a free spot near a point in an area (alone FindPlace10D6F4, server
+// FindPlace10D6F4): try small offsets (19 alone, 44 server; first also
 // rejecting spots another object stands on), then the point itself, then the area's own placement.
 // Names are placeholders.
 #include "types.h"

@@ -1,5 +1,5 @@
-// Script builtins on arrays of world objects (alone unk_141660, server
-// unk_0D6390): new/copy/contains, calling or filtering by a script member,
+// Script builtins on arrays of world objects (alone ScriptCreatures141660, server
+// ScriptCreatures141660): new/copy/contains, calling or filtering by a script member,
 // and filters on creatures (HP percentage, level, status bytes, undead,
 // distance). Names are placeholders.
 #include "types.h"

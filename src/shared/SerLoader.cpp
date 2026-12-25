@@ -40,7 +40,7 @@ void FreeTexture2D(int texture);
 void Vec2ToXZ(Vec3* out, const Vec2* in); // (x, 0, y) from a Vec2
 }
 
-// The following camera's model release (unk_0172C4.cpp).
+// The following camera's model release (CameraFollow.cpp).
 #if defined(MODULE_ALONE)
 extern "C" void FreeFollowCamera(CameraFollow* f);
 #define FollowFree FreeFollowCamera
@@ -1004,7 +1004,7 @@ void CameraField::LoadObjects(SerLoader* loader, int heap) {
     }
 }
 
-// The following camera's model list (unk_0172C4.cpp).
+// The following camera's model list (CameraFollow.cpp).
 #if defined(MODULE_ALONE)
 #define FollowAdd UseModelCamera
 #define FollowRemove StopModelCamera

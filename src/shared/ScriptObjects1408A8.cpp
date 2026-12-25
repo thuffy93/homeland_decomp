@@ -1,5 +1,5 @@
-// Script builtins on the script manager's objects (alone unk_1408A8,
-// server unk_0D55D8). Names are placeholders.
+// Script builtins on the script manager's objects (alone ScriptObjects1408A8,
+// server ScriptObjects1408A8). Names are placeholders.
 #include "types.h"
 
 struct ScriptValue {

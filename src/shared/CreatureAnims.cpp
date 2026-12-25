@@ -1,5 +1,5 @@
-// The standard animations of each creature kind (alone unk_02809C, client
-// unk_091DAC), which AppearanceCCreature reads. Names are placeholders.
+// The standard animations of each creature kind (alone CreatureAnims, client
+// CreatureAnims), which AppearanceCCreature reads. Names are placeholders.
 #include "types.h"
 #include "game/common.h"
 #include "game/CreatureAnims.h"

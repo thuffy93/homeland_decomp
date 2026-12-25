@@ -66,7 +66,7 @@ extern const char* const lbl_3_rodata_26BA4;
 extern const char* const lbl_3_rodata_26BA8;
 extern const char* const lbl_3_rodata_26BAC;
 }
-// A flag and a value (unk_00C2A0.cpp).
+// A flag and a value (FlagAndValue.cpp).
 struct FlagAndValue {
     u8 IsSet();
     void SetChecked(u16 value);
@@ -133,7 +133,7 @@ extern void* lbl_804D6FB8;                            // the message log
 u8 IsCreatureInWayAt(CCreature* creature, Camera* camera, const Vec2* pos, int level);
 void ClearCreatureMotionQueue(void* motion);    // (placeholder)
 void ResetSentControl(CCreature* creature); // (CCreature.cpp)
-void ApplyFollowCamera(CameraFollow* f); // the camera takes up its followed point (unk_0172C4.cpp)
+void ApplyFollowCamera(CameraFollow* f); // the camera takes up its followed point (CameraFollow.cpp)
 int sprintf(char* buf, const char* format, ...);
 extern const char* const lbl_3_rodata_26C90; // "learned %s" (placeholder)
 extern const char* const lbl_3_rodata_2697C;
@@ -153,7 +153,7 @@ extern const char* const lbl_3_rodata_269B0;
 extern const char* const lbl_3_rodata_269B4;
 }
 
-// One-pointer holders (unk_0385AC.cpp, unk_00CB2C.cpp).
+// One-pointer holders (PointerSlot.cpp, CreatureRef.cpp).
 struct PointerSlot {
     void Set(void* p);
     void* Get();

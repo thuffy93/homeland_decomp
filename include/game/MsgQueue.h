@@ -5,8 +5,8 @@
 #include "game/ManualMsgSender.h"
 #include "game/ManualMsgRecver.h"
 
-// A queue of local messages in one buffer (alone; unk_01B8AC.cpp, its
-// destructor in unk_01BD74.cpp): each message is written with a length
+// A queue of local messages in one buffer (alone; MsgQueue.cpp, its
+// destructor in MsgQueueDestructor.cpp): each message is written with a length
 // word in front and a zero word after (the end); reading takes them in
 // order and an empty one resets the buffer. Placeholder names.
 class MsgQueue {

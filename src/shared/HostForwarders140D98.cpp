@@ -1,5 +1,5 @@
-// Five forwarders into the host's object code (alone unk_140D98, server
-// unk_0D5AC8). The callees' real names and signatures are not known yet;
+// Five forwarders into the host's object code (alone HostForwarders140D98, server
+// HostForwarders140D98). The callees' real names and signatures are not known yet;
 // these are placeholders.
 #include "types.h"
 

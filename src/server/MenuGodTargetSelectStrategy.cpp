@@ -32,7 +32,7 @@ public:
 
 #define HANG() while (true) {}
 
-extern s8 sShowBalloons; // unk_097D98
+extern s8 sShowBalloons; // GodPanelManager
 extern "C" {
 void HideStackMenus(MenuStack* stack);
 void ShowStackMenus(MenuStack* stack);
@@ -45,7 +45,7 @@ public:
     void SetCenter(const MenuPoint& center);
 };
 MenuPoint RingCenter(GodState* s); // MenuRing.cpp
-void CancelMiracle(Menu* menu);  // unk_09E528
+void CancelMiracle(Menu* menu);  // GodMiracles
 int ConfirmMiracle(Menu* menu);
 
 MenuGodTargetSelect::MenuGodTargetSelect(MenuStack* stack, const char* text) : Menu(stack), mStrategy(this) {

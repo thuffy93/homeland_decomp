@@ -1,15 +1,15 @@
-// The technique classes (client Creature.cpp, alone unk_01CDAC, server
-// unk_0E3168): their table and what a class targets. The unit's Creature
+// The technique classes (client Creature.cpp, alone TechniqueClass, server
+// TechniqueClass): their table and what a class targets. The unit's Creature
 // vtable and RTTI are not written yet (they wait for the shared Creature
 // base). Placeholder names.
-// The class names and their strings are shared/unk_08BB6C.cpp in all three
-// modules (alone unk_01CCC8, linked just before this unit; server unk_0E36F4,
+// The class names and their strings are shared/TechniqueClassNames.cpp in all three
+// modules (alone TechniqueClassNames, linked just before this unit; server TechniqueClassNames,
 // just after), so the __sinit loads each name by its own symbol.
 #ifdef MODULE_ALONE
 #include "alone/Creature.h"
 #endif
 #ifdef MODULE_SERVER
-#include "server/unk_0E3168.h"
+#include "server/TechniqueClass.h"
 #endif
 #include "types.h"
 #include "game/StateCC.h"
@@ -18,7 +18,7 @@
 class CCreature;
 
 extern "C" {
-// The class names (shared/unk_08BB6C.cpp).
+// The class names (shared/TechniqueClassNames.cpp).
 extern const char* const lbl_3_rodata_4AB78;
 extern const char* const lbl_3_rodata_4AB7C;
 extern const char* const lbl_3_rodata_4AB80;

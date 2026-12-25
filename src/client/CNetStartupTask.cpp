@@ -140,7 +140,7 @@ void MpsAbortLink(void);
 int MpsPollLinkStart(void);
 int MpsIsLinkUp(void);
 
-// The link-up helper (NetLinkTask, unk_088DC8.cpp; by address name).
+// The link-up helper (NetLinkTask, NetErrorWatch.cpp; by address name).
 void NetErrorWatchStart(NetLinkTask* task, void* ctx, void (*callback)(void* ctx, bool ok));
 void NetErrorWatchStop(NetLinkTask* task);
 void NetErrorWatchUpdate(NetLinkTask* task);

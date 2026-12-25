@@ -4,7 +4,7 @@
 #include "game/main/Menu.h"
 
 extern "C" {
-// unk_800215D0: the notice texts.
+// NoticeTexts: the notice texts.
 extern const char* const lbl_804D9600; // format the card?
 extern const char* const lbl_804D9608; // really format it?
 extern const char* const lbl_804D960C; // formatting failed

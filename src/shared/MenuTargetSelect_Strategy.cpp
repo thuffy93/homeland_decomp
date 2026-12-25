@@ -1,5 +1,5 @@
 // The target picker menu (client and alone): runs the technique targeting
-// (unk_055370.cpp) in the player's data and calls back with the creature
+// (TechniqueTargeting.cpp) in the player's data and calls back with the creature
 // chosen. Placeholder names.
 #include "types.h"
 #ifdef MODULE_ALONE
@@ -11,7 +11,7 @@
 #include "game/main/Pad.h"
 #include "game/common.h"
 
-// The technique targeting at PlayerData+0x820 (unk_055370.cpp).
+// The technique targeting at PlayerData+0x820 (TechniqueTargeting.cpp).
 struct TechniqueTargeting {
     /* 0x0000 */ u8 unk0[0xA800];
     /* 0xA800 */ CCreature* mTarget;

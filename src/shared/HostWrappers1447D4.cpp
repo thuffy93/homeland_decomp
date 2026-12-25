@@ -1,5 +1,5 @@
-// Small wrappers around the host's world code (alone unk_1447D4, server
-// unk_0D84F8): forwarders, a 4-flag test and field reads. The callees are
+// Small wrappers around the host's world code (alone HostWrappers1447D4, server
+// HostWrappers1447D4): forwarders, a 4-flag test and field reads. The callees are
 // not decompiled yet; all names are placeholders.
 #include "types.h"
 

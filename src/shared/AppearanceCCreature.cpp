@@ -144,7 +144,7 @@ int AddToDrawList(class TFHModelSubstance* model);
 void DestroyInstance(class TFHModelSubstance* model); // frees a model
 }
 
-// A value with a set flag (unk_00C2A0.cpp).
+// A value with a set flag (FlagAndValue.cpp).
 struct FlagAndValue {
     u8 IsSet();
     u16 Get();
@@ -310,7 +310,7 @@ struct PoseOffset {
 
 extern "C" {
 void DestroyAnimGroup(void* anim);  // frees an animation (main.dol)
-void StopSpot(void* object); // (unk_09ECDC)
+void StopSpot(void* object); // (Spot)
 void* memcpy(void* dst, const void* src, unsigned long n);
 u32 DiscFileSizeAligned(int a, int b); // reads a file (main.dol)
 }
@@ -362,7 +362,7 @@ CCreature* GetLinkedCreature(CCreature* creature, int a); // the creature holdin
 void QueueSound(int sound, u8 volume, u8 pan, int delay, int fade, s8 force); // plays a sound (main.dol)
 }
 
-// One-pointer holders (unk_0385AC.cpp, unk_00CB2C.cpp).
+// One-pointer holders (PointerSlot.cpp, CreatureRef.cpp).
 struct PointerSlot {
     void Set(void* p);
     void* Get();
@@ -458,7 +458,7 @@ static inline f32 WrapAngle(f32 a) {
     return a;
 }
 
-// A marker placed at a joint (unk_09ECDC). Placeholder names.
+// A marker placed at a joint (Spot). Placeholder names.
 struct JointMarker {
     static void* operator new(unsigned long size);
     JointMarker();

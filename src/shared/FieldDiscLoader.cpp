@@ -1,4 +1,4 @@
-// The field loader (client SerLoaderLinear.cpp, alone unk_074118; the original's
+// The field loader (client SerLoaderLinear.cpp, alone FieldDiscLoader; the original's
 // debug string calls it CZoneDiscLoader): the current field's files are
 // read from the disc in seven steps (each step's files are read through
 // main.dol's table of seven file ranges per map), and when the last is in

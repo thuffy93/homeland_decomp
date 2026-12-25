@@ -1,4 +1,4 @@
-// The script VM's thread (alone unk_11A5D0, server unk_0AE828): a bytecode
+// The script VM's thread (alone ScriptThread11A5D0, server ScriptThread11A5D0): a bytecode
 // interpreter. A thread has a value stack, a frame, a program counter and
 // a run state; Step decodes one opcode's arguments by its type string and
 // calls its handler through a member-function table. gScriptManager is the

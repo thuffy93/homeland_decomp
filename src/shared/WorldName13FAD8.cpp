@@ -1,5 +1,5 @@
-// Calls on the current world's name holder (alone unk_13FAD8, server
-// unk_0D4808). Names are placeholders.
+// Calls on the current world's name holder (alone WorldName13FAD8, server
+// WorldName13FAD8). Names are placeholders.
 #include "types.h"
 
 extern "C" unsigned long strlen(const char* s);

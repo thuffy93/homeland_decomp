@@ -37,7 +37,7 @@ struct CameraRollTween {
 };
 
 // The part of the camera that follows the local player (gCamera+0x110 in
-// client, +0xCC in alone; unk_0172C4.cpp). Placeholder names.
+// client, +0xCC in alone; CameraFollow.cpp). Placeholder names.
 struct CameraFollow {
     void Hold();    // fn_3_17C70: stop following
     void Release(); // fn_3_17A30: follow again

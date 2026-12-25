@@ -42,7 +42,7 @@ struct MotionDef {
     /* 0x58 */ u8 mColorKeys[0x28]; // a colour fade (SampleColorKeys)
 };
 
-// Plays a motion (animation sequence) on a creature (unk_05A9F0.cpp).
+// Plays a motion (animation sequence) on a creature (MotionPlayer.cpp).
 // Placeholder names.
 class MotionPlayer {
 public:

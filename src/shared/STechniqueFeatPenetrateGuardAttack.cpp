@@ -24,7 +24,7 @@ PhenomenonDamage* STechniqueFeatPenetrateGuardAttack::MakeAttack(SCreature* owne
     return phenomenon;
 }
 
-// The AI's rating of this technique (unk_145B70.cpp; placeholder).
+// The AI's rating of this technique (TechniqueRates145B70.cpp; placeholder).
 int RatePenetrateGuardAttack(SCreature* owner, SCreature* target, bool flag) {
     if (!target) {
         HANG();

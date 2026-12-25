@@ -1,6 +1,6 @@
 // Gathers a creature's group into a 5-slot ring: the creature itself, or
-// its leader, then the members linked to that one (alone unk_0BDD60, server
-// unk_02F6FC). Probably the hand-holding chain. Names are placeholders.
+// its leader, then the members linked to that one (alone ChainGather0BDD60, server
+// ChainGather0BDD60). Probably the hand-holding chain. Names are placeholders.
 
 #include "types.h"
 

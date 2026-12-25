@@ -2,9 +2,9 @@
 #define GAME_LOCALLINK_H
 
 // The local link (alone): the client and the host exchange LocalMessages
-// through two MsgQueues instead of a socket (unk_01A960.cpp is the client
-// end, unk_01B2A4.cpp the host end, mtNetStreamInputBuffer.cpp the
-// message, unk_01B72C.cpp the shared state). Placeholder names.
+// through two MsgQueues instead of a socket (LocalLinkClient.cpp is the client
+// end, LocalLink.cpp the host end, mtNetStreamInputBuffer.cpp the
+// message, LocalLinkState.cpp the shared state). Placeholder names.
 #include "types.h"
 #include "game/MsgQueue.h"
 
@@ -41,7 +41,7 @@ public:
     /* 0x31C */ mtNetStreamInputBuffer mIn;
 };
 
-// Two countdowns, each with its start value (unk_01BD74.cpp).
+// Two countdowns, each with its start value (MsgQueueDestructor.cpp).
 struct Countdowns {
     Countdowns() {
         Clear();
@@ -57,9 +57,9 @@ struct Countdowns {
 };
 
 extern "C" {
-extern MsgQueue lbl_2_bss_69B0; // to the host (unk_01BC4C.cpp)
+extern MsgQueue lbl_2_bss_69B0; // to the host (LocalLinkQueues.cpp)
 extern MsgQueue lbl_2_bss_69F4; // to the client
-extern int lbl_2_bss_2CE4;      // the client is connected (unk_01B72C.cpp)
+extern int lbl_2_bss_2CE4;      // the client is connected (LocalLinkState.cpp)
 extern int lbl_2_bss_2CE8;      // the link state: 1 opening, 2 open
 extern int lbl_2_bss_2CEC;
 extern Countdowns lbl_2_bss_2CF0; // the host's receive interval

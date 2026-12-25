@@ -169,7 +169,7 @@ public:
     virtual void CalcRotation(MtxPtr out) const;
     static void CalcSize(u32* size, TFHNodeTransform* node);
 
-    // The view, inverse view and normal matrices from mMtx (unk_80036870).
+    // The view, inverse view and normal matrices from mMtx (Renderer).
     MtxPtr CalcViewMatrices();
     // mMtx with the parents' world matrices applied.
     void CalcWorldMatrix(MtxPtr out) const;

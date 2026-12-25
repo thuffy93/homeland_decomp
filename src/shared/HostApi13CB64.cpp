@@ -1,4 +1,4 @@
-// Host-side script API on the current account player (alone unk_13CB64, server unk_0D1578).
+// Host-side script API on the current account player (alone HostApi13CB64, server HostApi13CB64).
 // Generated from the assembly: simple call chains only; the callees are
 // reached through game/ScriptBuiltinCallees.h by their alone address.
 // Function names are placeholders (their alone address).

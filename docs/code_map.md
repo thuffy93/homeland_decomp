@@ -23,7 +23,7 @@ Homeland is one engine (`main.dol`) that loads one game module at a time:
 
 The game is written as a **host** that runs the world and a **client** that shows it and reads
 the pad. They talk in messages, even offline: `alone.rel` connects the two halves through a
-local link (`src/alone/unk_01A960.cpp`, `unk_01B2A4.cpp`) instead of the network.
+local link (`src/alone/LocalLinkClient.cpp`, `LocalLink.cpp`) instead of the network.
 
 That split runs through the class names:
 
@@ -52,11 +52,11 @@ its unit; the server's copy sits at another address, which the header comment gi
    run, and unloaded. The scene number picks the next one.
 3. Inside a REL, `ModeManager.inc` (shared) owns the current `Mode` and its states, such as
    `CModeGame...` in alone and client or `SModeGame...` in the server. Each REL's main loop is
-   a small file: `client/unk_0849E8.cpp`, `alone/unk_01CA10.cpp`, `server/unk_0E0540.cpp`,
-   `start/unk_0017C8.cpp`.
+   a small file: `client/ClientMainLoop.cpp`, `alone/AloneMainLoop.cpp`, `server/ServerMainLoop.cpp`,
+   `start/StartMainLoop.cpp`.
 4. Every frame runs two task lists: update (`TaskProcessManager.inc`) and draw
    (`TaskDrawManager.inc`). Short-lived objects such as effects live in the task object list
-   (`shared/unk_093C34.cpp`).
+   (`shared/TaskObjectList.cpp`).
 
 ## Systems
 
@@ -87,7 +87,7 @@ its unit; the server's copy sits at another address, which the header comment gi
 | Creature list | `ZoneManager1088DC.cpp`, `CreatureFactory.inc` | `CMyPlayer.cpp` (in spite of its name, this is the client's creature manager) |
 | Monsters and others | `SMonster.cpp`, `SAbio*.cpp` (boxes, objects), `SCitizen.cpp` (townspeople) | `CMonster.cpp`, `CAbio_3.cpp`, `CCitizen.cpp`, `AppearanceCNpc.cpp` |
 | Behaviour | `StateSCreature*.cpp`, `StateSPlayer*.cpp` (what a creature is doing), `MoveAlgorithm*.cpp` (how it moves: wander, follow) | `StateCCP*.cpp` (the local player's states), `StateCMonster*.cpp` |
-| Animation | | `MotionStateCC*.cpp` (about 100 motions: one per feat, spell or action), `shared/unk_0835A0.cpp` (the player motion table) |
+| Animation | | `MotionStateCC*.cpp` (about 100 motions: one per feat, spell or action), `shared/PlayerMotionTable.cpp` (the player motion table) |
 | Looks | | `Appearance*.cpp` (models, equipment models, tint), `Balloon.cpp` (the name and speech balloon) |
 | Conditions | `SCondition.cpp` | `CCondition.cpp` |
 | Binding (monsters holding players) | `TargetFilterBind.cpp`, `STechniqueFeatUnbindize.cpp` | `BindCCrIteratorPl.cpp`, `StateCMonsterBind*.cpp`, `StateCCPBind*.cpp` |
@@ -96,7 +96,7 @@ its unit; the server's copy sits at another address, which the header comment gi
 
 - **Techniques:** a technique is a feat or a spell. `STechnique.cpp` is the base and
   `STechniqueFactory.inc` builds one by ID. There are about 90 `STechnique*.cpp` subclasses.
-  `TargetFilter*.cpp` decides who a technique can target, and `shared/unk_055370.cpp` picks the
+  `TargetFilter*.cpp` decides who a technique can target, and `shared/TechniqueTargeting.cpp` picks the
   targets on the client.
 - **Phenomena:** a phenomenon is what a hit does: damage, healing, a condition, a push.
   `Phenomenon.cpp` is the base, with about 60 `Phenomenon*.cpp` subclasses.
@@ -109,8 +109,8 @@ its unit; the server's copy sits at another address, which the header comment gi
   sort order.
 - **Items:** `SItemManager.cpp`, `SItem*`, `SEquipment.cpp`, `SWeapon.cpp`, `STool*.cpp` on the
   host. `CItem.cpp`, `CEquipment.cpp`, `CBackpack.cpp` and `ItemList.cpp` on the client.
-- **Tables:** the item table is `client/unk_002484.cpp` and the level tables are
-  `client/unk_00CD8C.cpp`. The technique names are `server/unk_00B10C.cpp`, and the item names
+- **Tables:** the item table is `client/ItemStats.cpp` and the level tables are
+  `client/LevelStatTable.cpp`. The technique names are `server/TechniqueNameTable.cpp`, and the item names
   are `ItemData_*.inc`.
 
 ### Zones and worlds
@@ -144,10 +144,10 @@ Zones and events run scripts compiled to bytecode: the CNDY event scripts in `al
 - `Menu*.cpp` and `MenuFrame*.cpp` in `src/shared/` are the game's own menus: status, items,
   techniques, shop, money and the spiral menu. They build on the engine's menu classes.
 - `AmiRingSingleCS.cpp` is the command ring. `alone/MenuGame.cpp` is the offline game menu.
-- `unk_0172C4.cpp` is the camera that follows the player, and `unk_07FD90.cpp` holds the event
+- `CameraFollow.cpp` is the camera that follows the player, and `EventCommands.cpp` holds the event
   camera and commands.
 - The god view (server only) is in `server/God*.cpp`, `GodState*.cpp` and
-  `TState_GodSystem.cpp`. It covers the world map, zone details, miracles (`unk_09E528.cpp`)
+  `TState_GodSystem.cpp`. It covers the world map, zone details, miracles (`GodMiracles.cpp`)
   and the god's message log.
 
 ### Network
@@ -176,7 +176,7 @@ The layers, from the bottom up. [NETWORK.md](NETWORK.md) describes them, and
     `main.dol`.
   - `FindZoneOfMap` and `lbl_2_bss_57B20` are in a REL. The number after `fn_` or `lbl_` is the
     module: 1 is start, 2 is alone, 3 is client and 4 is server.
-  - `unk_0C8F48.cpp` is a unit at that offset in its module, with no better name yet.
+  - `CreatureFactory.cpp` is a unit at that offset in its module, with no better name yet.
   - `unk1C` is a struct field at offset 0x1C.
 - **File names in `src/game/`:** a file named after a class (`MenuRing.cpp`, `TFHNode...`) holds
   that class, and the class name is in the original binary as an RTTI or pool-name string. The

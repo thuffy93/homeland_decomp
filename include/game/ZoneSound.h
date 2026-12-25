@@ -1,7 +1,7 @@
 #ifndef GAME_ZONESOUND_H
 #define GAME_ZONESOUND_H
 // A zone's sound state on the host (0x40 bytes; src/shared/ZoneSound115D38.cpp,
-// alone unk_115D38 / server unk_0A9C5C). Each setter sends a message to
+// alone ZoneSound115D38 / server ZoneSound115D38). Each setter sends a message to
 // the zone's players. Names are placeholders.
 #include "types.h"
 

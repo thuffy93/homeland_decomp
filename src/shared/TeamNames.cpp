@@ -1,5 +1,5 @@
 // Team names (Jintori teams: crab, tiger, frog, bear, rabbit) and area
-// names, by index (alone unk_00BFAC, server unk_00AB6C). The strings are
+// names, by index (alone TeamNames, server TeamNames). The strings are
 // Shift-JIS. Names are placeholders.
 #include "types.h"
 

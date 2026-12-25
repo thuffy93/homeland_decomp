@@ -18,7 +18,7 @@
 
 extern "C" {
 void ClientNetUpdate();
-void ClearPlayZone(int mode);  // clears the zone (unk_05CA5C.cpp)
+void ClearPlayZone(int mode);  // clears the zone (GameModeSystems.cpp)
 void SetLoadingScreenStyle(int a);
 void AddLoadingProgress(int n);    // the progress (main.dol)
 void SetLayerBlack(int a);
@@ -38,7 +38,7 @@ void SetFieldLoaded();
 void StartFieldLoad(int map);
 void UpdateFieldLoad();
 
-// A link's state (main.dol; as in unk_05CA5C.cpp).
+// A link's state (main.dol; as in GameModeSystems.cpp).
 struct LinkState {
     /* 0x00 */ s8 mActive;
     /* 0x01 */ u8 unk1[0xF];

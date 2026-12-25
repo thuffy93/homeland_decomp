@@ -32,7 +32,7 @@ CCreature* FindCreature(u16 id);
 CControllablePlayer* ControllerOf(CCreature* creature);
 f32 CreatureDistance(CCreature* a, CCreature* b);
 
-// A walk over a range of the object table (unk_00BF88).
+// A walk over a range of the object table (ObjectIters00B71C).
 struct ObjectRange {
     ObjectRange(void* table, int from, int count);
     void Next();
@@ -42,7 +42,7 @@ struct ObjectRange {
     /* 0x8 */ CCreature** mCur;
 };
 
-// The action targets in a buffer of a given size (unk_087CEC.cpp).
+// The action targets in a buffer of a given size (ActionTargetReader.cpp).
 class ActionTargetReader {
 public:
     ActionTargetReader(void* buf, u32 size);

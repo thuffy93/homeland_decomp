@@ -16,7 +16,7 @@ FORCEACTIVE
 // is referenced, so the original build must have forced these in.
 FORCEFILES
 {
-    unk_02F50C.o
+    GrantedTechniques.o
     unk_0AD988.o
     unk_0E045C.o
     unk_0E6B44.o

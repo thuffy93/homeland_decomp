@@ -1,4 +1,4 @@
-// The host's client manager (alone unk_0A4454, server unk_071734): the pool
+// The host's client manager (alone ClientManager, server ClientManager): the pool
 // of client records (18 in alone, 35 in server), creating and freeing
 // records by network ID, updating them all, and forwarding to the record of
 // the client whose message is being handled (gCurClient, server

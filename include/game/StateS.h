@@ -18,7 +18,7 @@ inline SPlayer* ToPlayer(SCreature* creature) {
 // TState<SCreature> virtuals are empty. Placeholder names.
 class ActionStateSCreature : public TState<SCreature> {
 public:
-    // Built in the owner's free action-state buffer (unk_0D9EF4.cpp).
+    // Built in the owner's free action-state buffer (ActionStateSCreature.cpp).
     static void* operator new(u32 size, SCreature* owner);
     // The current state, which must have the given ID.
     static ActionStateSCreature* Expect(ActionStateSCreatureHandler* machine, int id);
@@ -133,7 +133,7 @@ public:
     /* 0x4 */ s16 mTimer;
 };
 
-// Tells the clients that a player left (unk_0A3084.cpp). Placeholder.
+// Tells the clients that a player left (HostMsg0A3084.cpp). Placeholder.
 void HostSendEscaped(SPlayer* player); // fn_2_A31D0
 
 // A player that escaped, removed after a delay. Placeholder names.

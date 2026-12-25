@@ -106,7 +106,7 @@ void UnpackTexPaletteOnce(void* pal);
 // Whether a file is one of ours (REL-side helper in main.dol).
 int NETCFGIsConfigFile(u8 attr, CARDStat* stat);
 
-// The error messages (unk_800215D0's .sdata2).
+// The error messages (NoticeTexts's .sdata2).
 extern const char* const lbl_804D95F0;
 extern const char* const lbl_804D9604;
 extern const char* const lbl_804D9614;

@@ -21,7 +21,7 @@ struct GodDungeonRange {
 };
 extern const GodDungeonRange lbl_4_rodata_279F8[];
 extern int lbl_4_bss_5A158; // the dungeon map shown
-void GodShowCursor();       // unk_0A4860
+void GodShowCursor();       // GodMapScreen
 
 // A screen position set up at startup.
 struct InitScreenPos : public ScreenPos {

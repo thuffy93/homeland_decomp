@@ -1,4 +1,4 @@
-// The jailbreak-capture mode's state (alone unk_118864, server unk_0ACABC):
+// The jailbreak-capture mode's state (alone Host118864, server Host118864):
 // which switch points are taken, the doors they open, the prisoners'
 // random names, and the onJailbreakCapture* script calls. The tables are
 // this unit's .rodata (referenced by their labels for now). Callees without

@@ -38,7 +38,7 @@ int STechniqueFeatSentinelBeam::Rate(SCreature* owner, bool flag) {
     return RateImpl(owner, flag);
 }
 
-// The AI's rating of this technique (unk_145B70.cpp; placeholder).
+// The AI's rating of this technique (TechniqueRates145B70.cpp; placeholder).
 int RateSentinelBeam(SCreature* owner, SCreature* target, bool flag) {
     if (!target) {
         HANG();

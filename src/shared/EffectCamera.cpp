@@ -4,7 +4,7 @@
 // animation ends; deleting it gives the camera back.
 #include "types.h"
 #ifdef MODULE_ALONE
-#include "alone/unk_0172C4.h"
+#include "alone/CameraFollow.h"
 #endif
 #include "game/Effect.h"
 #include "game/Camera.h"

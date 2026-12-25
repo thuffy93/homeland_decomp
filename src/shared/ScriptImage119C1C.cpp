@@ -1,4 +1,4 @@
-// The compiled script image, "CNDY" (alone unk_119C1C, server unk_0ADE74):
+// The compiled script image, "CNDY" (alone ScriptImage119C1C, server ScriptImage119C1C):
 // a name table (sorted by a one-byte hash), a string table and up to 192
 // script classes, loaded into a static buffer. IDs of 1000000 and up refer
 // to a second image. Names are placeholders.

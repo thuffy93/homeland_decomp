@@ -1,4 +1,4 @@
-// The zone's script task (alone unk_106A78, server unk_05D7D4): SZone+0x4E0
+// The zone's script task (alone Host106A78, server Host106A78): SZone+0x4E0
 // (alone) / +0x520 (server). A creature or event script runs a method on
 // the zone's script object while the players' creatures are frozen; the
 // task starts once every player in the zone is ready and ends with a

@@ -24,7 +24,7 @@ static u8 sUnkC = 1;
 static f64 sUnk10 = 3.0;
 static f64 sUnk18 = 0.5;
 
-// The god view's map (unk_0A4860).
+// The god view's map (GodMapScreen).
 struct GodView {
     f32 mScaleX;
     f32 mScaleY;

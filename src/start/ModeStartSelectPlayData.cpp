@@ -48,7 +48,7 @@ extern const char* lbl_804D9614;
 extern const char* lbl_804D9618;
 extern const char* lbl_804D9638;     // "the save data is damaged"
 extern const char* lbl_804D963C;     // "the save data is from another game"
-// The title menu's texts (unk_006200.cpp).
+// The title menu's texts (TitleMenuTexts.cpp).
 extern const char* const lbl_1_rodata_3D48[1]; // "New Game"
 extern const char* const lbl_1_rodata_3D4C[1];
 extern const char* const lbl_1_rodata_3D50[1];

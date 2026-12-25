@@ -6,7 +6,7 @@
 
 class SSocketMS;
 
-extern "C" void GameLeaverReset(void* p); // the clock's constructor (unk_03C700; placeholder)
+extern "C" void GameLeaverReset(void* p); // the clock's constructor (GameSaveClock; placeholder)
 
 // The host's game mode (server; RTTI "SModeGame", mode 0x11): runs the
 // hosted world, reports it to the master server and clears it when the
@@ -37,7 +37,7 @@ public:
     /* 0x418 */ s8 mReporting;     // reports the world to the master server
     /* 0x41A */ s16 mReportTimer;  // seconds until the next report
     /* 0x41C */ s8 mPlayersAsked;  // (mode 0x12) the master server was asked for the players
-    /* 0x420 */ u32 mClock[0x94 / 4]; // (unk_03C700; placeholder)
+    /* 0x420 */ u32 mClock[0x94 / 4]; // (GameSaveClock; placeholder)
 };
 
 #endif

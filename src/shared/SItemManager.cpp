@@ -23,7 +23,7 @@ extern "C" void StreamReadU8s(mpsStream* stream, u8* out, u32 count); // bytes (
 
 // The items: game/SItem.h.
 
-// Host notices (a table of format strings, alone unk_115184).
+// Host notices (a table of format strings, alone GiftTexts).
 extern const char* const gHostText9;
 extern const char* const gHostText10;
 extern const char* const gHostText11;

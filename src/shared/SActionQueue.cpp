@@ -1,5 +1,5 @@
-// The zone's turn queue of actions (SZone::mActions; alone unk_0CA068,
-// server unk_03B364): a pool list (game/main/PoolList.inc) of who acts on
+// The zone's turn queue of actions (SZone::mActions; alone SActionQueue,
+// server SActionQueue): a pool list (game/main/PoolList.inc) of who acts on
 // whom, and the queries the action states make of it. Placeholder names.
 #include "types.h"
 #include "game/common.h"

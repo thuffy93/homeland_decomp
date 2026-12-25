@@ -1,4 +1,4 @@
-// Player requests from scripts (alone unk_147768, server unk_0DBC38): message
+// Player requests from scripts (alone Req147768, server Req147768): message
 // boxes, choices and notices sent to a player's client, with the calling
 // script thread waiting for the reply (resumed by RequestDone). Callees
 // without stable names go through game/ScriptBuiltinCallees.h. Names are
@@ -180,8 +180,8 @@ static char sItemTexts[0x7D4];
 // Server-only requests (the account-player API calls them).
 class SCreature;
 void* ToAccountPlayer(SCreature* c);
-void ShowChase(u8 send, SPlayer* to); // unk_09E528
-// Sends the god's log to a player (unk_09D27C).
+void ShowChase(u8 send, SPlayer* to); // GodMiracles
+// Sends the god's log to a player (GodLogSender).
 class SAccountPlayer;
 struct GodLogSender {
     void Start(SAccountPlayer* player);

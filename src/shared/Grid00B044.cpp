@@ -1,4 +1,4 @@
-// A 2D grid of 8- or 16-bit cells (alone unk_00B044, server unk_009CF8).
+// A 2D grid of 8- or 16-bit cells (alone Grid00B044, server Grid00B044).
 // Names are placeholders.
 #include "types.h"
 

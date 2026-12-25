@@ -49,7 +49,7 @@ public:
     virtual void Unk24() = 0; // a poll failed
 };
 
-// The network error watch the startup sequence keeps (unk_088DC8.cpp, which
+// The network error watch the startup sequence keeps (NetErrorWatch.cpp, which
 // defines it in full; placeholder name).
 class NetLinkTask {
 public:

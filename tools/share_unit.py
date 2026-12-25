@@ -18,7 +18,7 @@
 #
 # usage: tools/share_unit.py StateCCPEscaped [--modules alone client]
 #                            [--status Matching|NonMatching] [--no-rename]
-#        tools/share_unit.py unk_0130C4 --local [--modules client]
+#        tools/share_unit.py DropFrames --local [--modules client]
 #   (--local: a one-module unit whose source is src/<module>/<unit>.cpp)
 import argparse, json, re, subprocess, sys
 from pathlib import Path

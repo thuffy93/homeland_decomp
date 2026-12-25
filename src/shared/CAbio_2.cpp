@@ -1391,7 +1391,7 @@ extern const int lbl_3_rodata_26CB8;
 extern const char* const lbl_3_rodata_26BBC;
 extern const char* const lbl_3_rodata_26BC0;
 
-// A flag and a value (unk_00C2A0).
+// A flag and a value (FlagAndValue).
 struct FlagAndValue {
     u8 IsSet();
     void SetChecked(u16 value);

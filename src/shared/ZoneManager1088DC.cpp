@@ -1,4 +1,4 @@
-// The zone manager (alone unk_1088DC, server PlayerNetIDArray.cpp): the
+// The zone manager (alone ZoneManager1088DC, server PlayerNetIDArray.cpp): the
 // pools of object lists and their nodes, the object list being built (an
 // event: a set of objects that act together), and moving players between
 // zones (each move is a SZoneCollectInfo: the players' ids, the target

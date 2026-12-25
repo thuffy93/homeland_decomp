@@ -6,7 +6,7 @@
 void* operator new(u32 size, int heap);
 struct Camera;
 
-// Walks the creatures in an area (unk_00BF88.cpp). Placeholder names.
+// Walks the creatures in an area (ObjectIters00B71C.cpp). Placeholder names.
 struct CreatureIter {
     CreatureIter(Camera* area); // fn_3_BF88
     void Next();                // fn_3_BFC8: skips empty and inactive slots

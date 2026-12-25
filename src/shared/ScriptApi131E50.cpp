@@ -1,4 +1,4 @@
-// Host-side script helpers (alone unk_131E50, server unk_0C6204).
+// Host-side script helpers (alone ScriptApi131E50, server ScriptApi131E50).
 // Generated from the assembly: simple call chains only; the callees are
 // reached through game/ScriptBuiltinCallees.h by their alone address.
 // Function names are placeholders (their alone address).

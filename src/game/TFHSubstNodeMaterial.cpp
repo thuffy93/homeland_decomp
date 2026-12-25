@@ -28,7 +28,7 @@ void GXSetNumTexGens(u8 n);
 void GXSetNumTevStages(u8 n);
 }
 
-// The renderer's state (unk_80036870).
+// The renderer's state (Renderer).
 struct TFHDrawEntry {
     /* 0x0 */ void* m0;
     /* 0x4 */ TFHSubstNodeTransform* mTransform;

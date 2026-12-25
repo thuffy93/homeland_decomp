@@ -1,8 +1,8 @@
-// The host game's start and end (alone unk_10E210, server unk_066240):
+// The host game's start and end (alone GameInit10E210, server GameInit10E210):
 // resets and sets up every host subsystem when a game starts (the save
 // state, clients, items, zones, phenomena, teams, sounds; the server also
 // its task managers and god system), and shuts them down again. The main
-// loops (unk_01CA10.cpp, unk_0E0540.cpp) call these by their address names,
+// loops (AloneMainLoop.cpp, ServerMainLoop.cpp) call these by their address names,
 // which they keep. Names are placeholders.
 #include "types.h"
 #include "game/common.h"

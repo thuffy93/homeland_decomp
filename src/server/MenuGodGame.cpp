@@ -60,7 +60,7 @@ public:
 };
 extern SSocketMS lbl_4_bss_54548;
 extern const PlayerPad lbl_4_rodata_29E70; // the god's pad (MenuRing.cpp)
-extern const char* const lbl_4_rodata_26314[]; // labels and questions (unk_094DC4)
+extern const char* const lbl_4_rodata_26314[]; // labels and questions (GodTexts)
 extern const char* const lbl_4_rodata_262FC[];
 extern const char* const lbl_4_rodata_262F8[];
 extern const char* const lbl_4_rodata_262F0[];

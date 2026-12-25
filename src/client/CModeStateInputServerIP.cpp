@@ -1,5 +1,5 @@
 // CModeStateInputServerIP (client): the server's IP address typed in
-// (unk_0896BC.cpp's entry); a changed address is stored (and in the link
+// (IpAddressEntry.cpp's entry); a changed address is stored (and in the link
 // settings), the game ID regenerated and saved. Cancelling asks whether
 // to go back. GetStatus: 1 done, 2 back. Placeholder names.
 #include "types.h"
@@ -15,7 +15,7 @@ extern const char* lbl_804D9670; // the title
 extern const char* lbl_804D9674; // the question
 }
 
-// The IP entry (unk_0896BC.cpp).
+// The IP entry (IpAddressEntry.cpp).
 struct IpInput {
     u8 unk0[0x20];
 };
@@ -36,7 +36,7 @@ public:
 };
 extern GameId lbl_804D6DD0;
 
-// A link's state (main.dol; as in unk_05CA5C.cpp).
+// A link's state (main.dol; as in GameModeSystems.cpp).
 struct LinkState {
     /* 0x00 */ s8 mActive;
     /* 0x01 */ u8 unk1[0x23];

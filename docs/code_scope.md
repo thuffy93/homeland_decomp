@@ -15,10 +15,10 @@ The units below contain patched strings. Their code can match, but their data se
 | Module | Units (writes) |
 |---|---|
 | main | `game/memory_card_driver.cpp` (19), `game/KtieEditor.cpp` (14), `game/disc_system.cpp` (5), `game/unk_80016D5C` (3), `game/MenuYesNo.cpp` (2), `game/ktie_editor_digits.cpp` (2), `game/memory_card.cpp` (1) |
-| start | `unk_0062EC` (6), `unk_006200` (5), `ModeStartSelectPlayData` (5), `ModeStartCreatePlayData` (5), `ModeStartLoadPlayData` (3), `FramePlayDataInfo_2` (2) |
-| alone | `SerLoader_2` (56), `MenuStrategyStatusMy` (15), `unk_001F0C` (12), `CAbio` (7), `MenuStatusSub_Strategy` (5), `Item` (3), `MenuLevelUp_Strategy` (3), `TakeBackBalloon` (3), `unk_002BC8` (3), `FrameEquipStatChange` (2), `FrameMenuShopMoney` (2), `CMoneyItem`, `CMyPlayer_2`, `unk_115430`, `CModeGameFigure` (1 each) |
-| client | `FrameEquipStatChange` (28), `unk_001C90` (12), `MenuStrategyStatusMy` (7), `MenuStatusSub_Strategy` (5), `CAbio_2` (4), `Creature` (3), `MenuLevelUp_Strategy` (3), `FrameMenuShopMoney` (2), `Item` (2), `CMoneyItem` (1) |
-| server | `unk_001920` (12), `MenuGodTechChaseStrategy` (4), `unk_00C160` (2), `TState_GodSystem` (1) |
+| start | `MoviePlayer` (6), `TitleMenuTexts` (5), `ModeStartSelectPlayData` (5), `ModeStartCreatePlayData` (5), `ModeStartLoadPlayData` (3), `FramePlayDataInfo_2` (2) |
+| alone | `SerLoader_2` (56), `MenuStrategyStatusMy` (15), `ItemNameTable` (12), `CAbio` (7), `MenuStatusSub_Strategy` (5), `Item` (3), `MenuLevelUp_Strategy` (3), `TakeBackBalloon` (3), `CreatureClassNameTable` (3), `FrameEquipStatChange` (2), `FrameMenuShopMoney` (2), `CMoneyItem`, `CMyPlayer_2`, `MapTexts`, `CModeGameFigure` (1 each) |
+| client | `FrameEquipStatChange` (28), `ItemNameTable` (12), `MenuStrategyStatusMy` (7), `MenuStatusSub_Strategy` (5), `CAbio_2` (4), `Creature` (3), `MenuLevelUp_Strategy` (3), `FrameMenuShopMoney` (2), `Item` (2), `CMoneyItem` (1) |
+| server | `ItemNameTable` (12), `MenuGodTechChaseStrategy` (4), `PhenomenonResultTables` (2), `TState_GodSystem` (1) |
 
 **Retargeting to retail is feasible.** You need GHEJ91 **Rev 1**: [Redump 40960](http://redump.org/disc/40960/), SHA-1 `5e74644701364263bdd016d2d54d25dee1436345`. Rev 0 ([Redump 2285](http://redump.org/disc/2285/)) may differ. Every byte outside the patched ranges is already retail, so the splits and symbols should carry over unchanged. Nobody publishes per-file hashes for the DOL or RELs.
 
@@ -103,7 +103,7 @@ These counts are as of 2026-11-16.
 | `Phenomenon*` | 58 KB / 62 units | Easy |
 | mtStream / NetStream | 48 KB / 2 units | Probably easy, but large |
 | `State*`, `mps*`, `Effect*`, Ser loaders | 31–43 KB each | |
-| `unk_120990` (alone) / `unk_0B4B10` (server) | 70 KB | Probably hard |
+| `ScriptBuiltins120990` (alone) / `ScriptBuiltins120990` (server) | 70 KB | Probably hard |
 
 ## Suggested order
 

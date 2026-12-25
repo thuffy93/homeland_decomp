@@ -1,5 +1,5 @@
-// A script class loaded from the compiled script image (alone unk_11E11C,
-// server unk_0B229C): its name, parent class and tables of fields, methods
+// A script class loaded from the compiled script image (alone ScriptClass11E11C,
+// server ScriptClass11E11C): its name, parent class and tables of fields, methods
 // and member variables, and lookups that fall back to the parent class.
 // Names are placeholders.
 #include "types.h"

@@ -1,4 +1,4 @@
-// A message double buffer helper (alone unk_0A4794, server unk_071A74):
+// A message double buffer helper (alone DoubleBuffer, server DoubleBuffer):
 // two 0x44-byte buffers, and a pointer to the one in use; returns the
 // other one.
 // Names are placeholders.

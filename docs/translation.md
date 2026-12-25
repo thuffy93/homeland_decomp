@@ -22,7 +22,7 @@ The full per-string listing came from a survey run with these columns: module, a
 
 | Category | Strings | KB | Storage |
 |---|---|---|---|
-| Real-world city list for picking a world's location (`unk_01C748` / `unk_084644` / `unk_0E0210`, identical in the 3 RELs) | 2,845 | 36.7 | `char*` table |
+| Real-world city list for picking a world's location (`WorldGroups` / `WorldGroups` / `WorldGroups`, identical in the 3 RELs) | 2,845 | 36.7 | `char*` table |
 | Creature/NPC names | 534 | 7.8 | struct pointer field |
 | Battle/action messages | 416 | 11.0 | `char*` table |
 | Technique names + descriptions | 412 | 7.4 | struct pointer |
@@ -39,7 +39,7 @@ The full per-string listing came from a survey run with these columns: module, a
 
 ### Damage left by r3
 
-r3 overwrote strings in place. About 14 of its English strings ran past their slot and clobbered the start of the next string, so the following string now displays as garbage. One example is client `0x11AFA` `"　Ｄａｍａｇｅ"` running into 「たしかな てごたえ！」. Others are in `SerLoader_2` and `unk_001F0C`. The Japanese originals of r3's ~255 strings are gone from this disc. Recovering them needs retail GHEJ91 Rev 1, see [code_scope.md](code_scope.md).
+r3 overwrote strings in place. About 14 of its English strings ran past their slot and clobbered the start of the next string, so the following string now displays as garbage. One example is client `0x11AFA` `"　Ｄａｍａｇｅ"` running into 「たしかな てごたえ！」. Others are in `SerLoader_2` and `ItemNameTable`. The Japanese originals of r3's ~255 strings are gone from this disc. Recovering them needs retail GHEJ91 Rev 1, see [code_scope.md](code_scope.md).
 
 ### Text input
 

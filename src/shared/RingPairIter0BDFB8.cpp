@@ -1,5 +1,5 @@
 // Walks the items of two 4-slot ring buffers, the first then the second
-// (alone unk_0BDFB8, server unk_02F954). Names are placeholders.
+// (alone RingPairIter0BDFB8, server RingPairIter0BDFB8). Names are placeholders.
 #include "types.h"
 
 struct Ring4 {

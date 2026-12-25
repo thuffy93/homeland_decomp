@@ -305,10 +305,10 @@ its direct callees), the quickest hint of what a message does.
 | 0x016e | 0 | (none) | `PsOn_016E__FP9CSocketPSPUc (CSocketPS.cpp)` | StateClientNone |  |
 | 0x016f | 0 | s32, s32@0x4, u8[13]@0x8, s8@0x15 | `PsOn_016F__FP9CSocketPSPUc (CSocketPS.cpp)` | StateClientCreateAccount |  |
 | 0x0170 | 0 | u16, s32@0x4, u16@0x8, s32@0xc | `PsOn_0170__FP9CSocketPSPUc (CSocketPS.cpp)` | StateClientLogin |  |
-| 0x0171 | 0 | s32, u8@0x4, u16@0x196 | `PsOn_0171__FP9CSocketPSPCUc (CSocketPS.cpp)` | PhenomenonTeleTransport, unk_013804, unk_09E528 |  |
-| 0x0172 | 0 | s32 | `PsOn_0172__FP9CSocketPSPUc (CSocketPS.cpp)` | SAccountPlayer, SPlayer, StateSCreatureEvent, unk_0D1578 | はなしかけられなかった。 |
-| 0x0173 | 0 | (none) | `PsOn_0173__FP9CSocketPSPUc (CSocketPS.cpp)` | unk_013804 |  |
-| 0x0174 | 0 | s32 | `PsOn_0174__FP9CSocketPSPUc (CSocketPS.cpp)` | unk_013804 |  |
+| 0x0171 | 0 | s32, u8@0x4, u16@0x196 | `PsOn_0171__FP9CSocketPSPCUc (CSocketPS.cpp)` | PhenomenonTeleTransport, HostSay, GodMiracles |  |
+| 0x0172 | 0 | s32 | `PsOn_0172__FP9CSocketPSPUc (CSocketPS.cpp)` | SAccountPlayer, SPlayer, StateSCreatureEvent, HostApi13CB64 | はなしかけられなかった。 |
+| 0x0173 | 0 | (none) | `PsOn_0173__FP9CSocketPSPUc (CSocketPS.cpp)` | HostSay |  |
+| 0x0174 | 0 | s32 | `PsOn_0174__FP9CSocketPSPUc (CSocketPS.cpp)` | HostSay |  |
 | 0x0175 | 0 | (none) | `PsOn_0175__FP9CSocketPSPUc (CSocketPS.cpp)` | StateClientLogin | げんざい イベントがおこなわれていて ログインできません。 おわるまで しばらく おまちください。 |
 | 0x0176 | 0 | s32 | `PsOn_0176__FP9CSocketPSPUc (CSocketPS.cpp)` | GodState, TState_GodSystem | あと %sびょうで ちゅうだんします。 |
 | 0x0177 | 0 | (none) | `PsOn_0177__FP9CSocketPSPUc (CSocketPS.cpp)` | GodState, TState_GodSystem |  |
@@ -322,9 +322,9 @@ its direct callees), the quickest hint of what a message does.
 | 0x0180 | 1 | u16, f32@0x4, f32@0x8, angle@0xc, f32@0x10, u16@0x14, u32@0x18, u8@0x1c, s8@0x1d, s8@0x1e, f32@0x20, f32@0x24, u8@0x28, s16@0x2a, u16@0x2c, u32@0x30, u16@0x34, u8@0x36, s8@0x37, s8@0x38 | `PsOn_0180 (CMyPlayer.cpp)` | SCitizen |  |
 | 0x0181 | 1 | u16, f32@0x4, f32@0x8, angle@0xc, u16@0x10, u32@0x14, u8@0x18, s8@0x19, s8@0x1a, f32@0x1c, f32@0x20, u8@0x24 | `PsOn_0181 (CMyPlayer.cpp)` | SThoughtBeing |  |
 | 0x0182 | 1 | u16, f32@0x4, f32@0x8, angle@0xc, u16@0x10, u32@0x14, u8@0x18, s8@0x19, s8@0x1a, f32@0x1c, f32@0x20, u8@0x24, u16@0x26, u16@0x28 | `PsOn_0182 (CMyPlayer.cpp)` | SAbioBox, SAbio_2 |  |
-| 0x0183 | 1 | (none) | `PsOn_0183 (CMyPlayer.cpp)` | unk_05E8AC? |  |
-| 0x0184 | 1 | (none) | `PsOn_0184 (CMyPlayer.cpp)` | unk_05E8AC? |  |
-| 0x0185 | 1 | (none) | `PsOn_0185 (CMyPlayer.cpp)` | unk_05E8AC? |  |
+| 0x0183 | 1 | (none) | `PsOn_0183 (CMyPlayer.cpp)` | ZoneJoinSync? |  |
+| 0x0184 | 1 | (none) | `PsOn_0184 (CMyPlayer.cpp)` | ZoneJoinSync? |  |
+| 0x0185 | 1 | (none) | `PsOn_0185 (CMyPlayer.cpp)` | ZoneJoinSync? |  |
 | 0x0186 | 1 | (none) | `PsOn_0186 (CMyPlayer.cpp)` | GodCmiRingChase?, STechniqueFeatBlock? |  |
 | 0x0187 | 2 | (none) | `PsOn_0187 (CCreature.cpp)` | SZone |  |
 | 0x0188 | 2 | u8@0x2, f32@0x4, f32@0x8, angle@0xc | `PsOn_0188 (CCreature.cpp)` | MoveAlgorithm, MoveAlgorithmAttention, SAbioBox, SCreature, SPlayer_2, StateSPlayerRequestConnectHands_2 |  |
@@ -339,14 +339,14 @@ its direct callees), the quickest hint of what a message does.
 | 0x0191 | 2 | f32@0x4, f32@0x8, angle@0xc | `PsOn_0191 (CCreature.cpp)` | - |  |
 | 0x0192 | 2 | (none) | `PsOn_0192 (CCreature.cpp)` | - |  |
 | 0x0193 | 2 | s8@0x2 | `-` | - |  |
-| 0x0194 | 2 | s8@0x2 | `PsOn_0194 (CCreature.cpp)` | SCreature, unk_0CAEA0 |  |
-| 0x0195 | 2 | s8@0x2 | `PsOn_0195 (CCreature.cpp)` | unk_0CAEA0 |  |
+| 0x0194 | 2 | s8@0x2 | `PsOn_0194 (CCreature.cpp)` | SCreature, WorldApi13689C |  |
+| 0x0195 | 2 | s8@0x2 | `PsOn_0195 (CCreature.cpp)` | WorldApi13689C |  |
 | 0x0196 | 2 | s8@0x2 | `PsOn_0196 (CCreature.cpp)` | SCreature | てつなぎのろいにかかった / てつなぎのろいがとけた |
 | 0x0197 | 2 | s8@0x2 | `PsOn_0197 (CCreature.cpp)` | SCreature |  |
 | 0x0198 | 2 | s8@0x2 | `PsOn_0198 (CCreature.cpp)` | MoveAlgorithmBackTo |  |
 | 0x0199 | 2 | f32@0x4 | `PsOn_0199 (CCreature.cpp)` | SCreature |  |
-| 0x019a | 2 | s16@0x2 | `PsOn_019A (CCreature.cpp)` | unk_0CAEA0 |  |
-| 0x019b | 2 | s16@0x2 | `PsOn_019B (CCreature.cpp)` | unk_0CAEA0 |  |
+| 0x019a | 2 | s16@0x2 | `PsOn_019A (CCreature.cpp)` | WorldApi13689C |  |
+| 0x019b | 2 | s16@0x2 | `PsOn_019B (CCreature.cpp)` | WorldApi13689C |  |
 | 0x019c | 2 | s32@0x4, s16@0x8, s16@0xa | `PsOn_019C (CCreature.cpp)` | SCreature |  |
 | 0x019d | 2 | angle@0x4 | `PsOn_019D (CCreature.cpp)` | SCreature |  |
 | 0x019e | 2 | angle@0x4 | `PsOn_019E (CCreature.cpp)` | SCreature |  |
@@ -359,13 +359,13 @@ its direct callees), the quickest hint of what a message does.
 | 0x01a5 | 2 | u16@0x2 | `PsOn_01A5 (CCreature.cpp)` | MoveAlgorithmAttention |  |
 | 0x01a6 | 2 | s32@0x4, u8@0x8 | `-` | - |  |
 | 0x01a7 | 2 | s32@0x4, u8@0x8 | `PsOn_01A7 (CCreature.cpp)` | SCreature |  |
-| 0x01a8 | 2 | s32@0x4, u8@0x8, s8@0x9e | `PsOn_01A8 (CCreature.cpp)` | unk_03BC38 |  |
-| 0x01a9 | 2 | s32@0x4, u8@0x8, u16@0x9e, s8@0xa0, s8@0xa1 | `PsOn_01A9 (CCreature.cpp)` | unk_03BC38 |  |
+| 0x01a8 | 2 | s32@0x4, u8@0x8, s8@0x9e | `PsOn_01A8 (CCreature.cpp)` | SEventLink |  |
+| 0x01a9 | 2 | s32@0x4, u8@0x8, u16@0x9e, s8@0xa0, s8@0xa1 | `PsOn_01A9 (CCreature.cpp)` | SEventLink |  |
 | 0x01aa | 2 | s32@0x4, u8@0x8 | `PsOn_01AA (CCreature.cpp)` | SCreature |  |
-| 0x01ab | 2 | (none) | `PsOn_01AB (CCreature.cpp)` | unk_03BC38 |  |
-| 0x01ac | 2 | (none) | `PsOn_01AC (CCreature.cpp)` | unk_03BC38 |  |
-| 0x01ad | 2 | (none) | `PsOn_01AD (CCreature.cpp)` | unk_0CAEA0 |  |
-| 0x01ae | 2 | (none) | `PsOn_01AE (CCreature.cpp)` | SPlayer_2, StateSCreatureDoAction, unk_0CAEA0 |  |
+| 0x01ab | 2 | (none) | `PsOn_01AB (CCreature.cpp)` | SEventLink |  |
+| 0x01ac | 2 | (none) | `PsOn_01AC (CCreature.cpp)` | SEventLink |  |
+| 0x01ad | 2 | (none) | `PsOn_01AD (CCreature.cpp)` | WorldApi13689C |  |
+| 0x01ae | 2 | (none) | `PsOn_01AE (CCreature.cpp)` | SPlayer_2, StateSCreatureDoAction, WorldApi13689C |  |
 | 0x01af | 2 | s8@0x2, s8@0x3 | `PsOn_01AF (CCreature.cpp)` | SCreature |  |
 | 0x01b0 | 2 | s32@0x4, u8@0x8 | `PsOn_01B0 (CCreature.cpp)` | SAccountPlayer, SCreature, StateSCreatureShowGift |  |
 | 0x01b1 | 2 | (none) | `PsOn_01B1 (CCreature.cpp)` | StateSCreatureEvent | じゅんばんまち… |
@@ -412,36 +412,36 @@ its direct callees), the quickest hint of what a message does.
 | 0x01da | 2 | u32@0x4, u16@0x8 | `PsOn_01DA (CCreature.cpp)` | SPlayer_2 | ﾌ@ ﾌ / はんてんできない |
 | 0x01db | 2 | u16@0x2, s8@0x4 | `PsOn_01DB (CCreature.cpp)` | SCreature |  |
 | 0x01dc | 2 | s8@0x2, s16@0x4, s16@0x6, s8@0x8 | `PsOn_01DC (CCreature.cpp)` | PhenomenonDoppelganger, SCreature | てつなぎで パワーアップ！ |
-| 0x01dd | 2 | s8@0x2 | `PsOn_01DD (CCreature.cpp)` | SCreature, StateSCreatureShowGift, unk_0CAEA0 |  |
-| 0x01de | 2 | s8@0x2 | `PsOn_01DE (CCreature.cpp)` | SCreature, StateSCreatureEvent, StateSCreatureShowGift, unk_0CAEA0 |  |
+| 0x01dd | 2 | s8@0x2 | `PsOn_01DD (CCreature.cpp)` | SCreature, StateSCreatureShowGift, WorldApi13689C |  |
+| 0x01de | 2 | s8@0x2 | `PsOn_01DE (CCreature.cpp)` | SCreature, StateSCreatureEvent, StateSCreatureShowGift, WorldApi13689C |  |
 | 0x01df | 2 | u16@0x2 | `PsOn_01DF (CCreature.cpp)` | SAccountPlayer, StateSCreatureShowGift | 正体不明 / %sをうけとった |
-| 0x01e0 | 2 | s8@0x2, s16@0x4 | `PsOn_01E0 (CCreature.cpp)` | SCreature, unk_0CAEA0 |  |
-| 0x01e1 | 2 | (none) | `PsOn_01E1 (CCreature.cpp)` | unk_0CAEA0 |  |
-| 0x01e2 | 2 | u8@0x2, s16@0x4, s16@0x6 | `PsOn_01E2 (CCreature.cpp)` | unk_0CAEA0 |  |
-| 0x01e3 | 2 | u8@0x2 | `PsOn_01E3 (CCreature.cpp)` | SCitizen, unk_0CAEA0 |  |
+| 0x01e0 | 2 | s8@0x2, s16@0x4 | `PsOn_01E0 (CCreature.cpp)` | SCreature, WorldApi13689C |  |
+| 0x01e1 | 2 | (none) | `PsOn_01E1 (CCreature.cpp)` | WorldApi13689C |  |
+| 0x01e2 | 2 | u8@0x2, s16@0x4, s16@0x6 | `PsOn_01E2 (CCreature.cpp)` | WorldApi13689C |  |
+| 0x01e3 | 2 | u8@0x2 | `PsOn_01E3 (CCreature.cpp)` | SCitizen, WorldApi13689C |  |
 | 0x01e4 | 2 | (none) | `PsOn_01E4 (CCreature.cpp)` | StateSCreatureEvent |  |
 | 0x01e5 | 2 | s8@0x2 | `PsOn_01E5 (CCreature.cpp)` | SCreature |  |
-| 0x01e6 | 2 | (none) | `PsOn_01E6 (CCreature.cpp)` | unk_0CAEA0 |  |
-| 0x01e7 | 2 | u32@0x4, s16@0x8, s16@0xa, f32@0xc, u8@0x10, u8@0x11, u8@0x12, u8@0x13, s8@0x14, s8@0x15 | `PsOn_01E7 (CCreature.cpp)` | SCitizen, unk_0CAEA0 |  |
+| 0x01e6 | 2 | (none) | `PsOn_01E6 (CCreature.cpp)` | WorldApi13689C |  |
+| 0x01e7 | 2 | u32@0x4, s16@0x8, s16@0xa, f32@0xc, u8@0x10, u8@0x11, u8@0x12, u8@0x13, s8@0x14, s8@0x15 | `PsOn_01E7 (CCreature.cpp)` | SCitizen, WorldApi13689C |  |
 | 0x01e8 | 2 | f32@0x4, f32@0x8, f32@0xc, s16@0x10, s8@0x12 | `PsOn_01E8 (CCreature.cpp)` | SCreature |  |
 | 0x01e9 | 2 | f32@0x4, s16@0x8, f32@0xc, f32@0x10, s8@0x14, u8@0x15 | `PsOn_01E9 (CCreature.cpp)` | SCreature |  |
-| 0x01ea | 2 | f32@0x4 | `PsOn_01EA (CCreature.cpp)` | unk_0CAEA0 |  |
-| 0x01eb | 2 | s32@0x4, f32@0x8, f32@0xc | `PsOn_01EB (CCreature.cpp)` | unk_0CAEA0 |  |
-| 0x01ec | 2 | f32@0x4, f32@0x8, s16@0xc | `PsOn_01EC (CCreature.cpp)` | unk_0CAEA0 |  |
-| 0x01ed | 2 | f32@0x4, f32@0x8, s16@0xc | `PsOn_01ED (CCreature.cpp)` | unk_0CAEA0 |  |
-| 0x01ee | 2 | (none) | `PsOn_01EE (CCreature.cpp)` | unk_0CAEA0 |  |
-| 0x01ef | 2 | (none) | `PsOn_01EF (CCreature.cpp)` | unk_0CAEA0 |  |
-| 0x01f0 | 2 | u32@0x4, f32@0x8, f32@0xc, f32@0x10 | `PsOn_01F0 (CCreature.cpp)` | unk_0CAEA0 |  |
+| 0x01ea | 2 | f32@0x4 | `PsOn_01EA (CCreature.cpp)` | WorldApi13689C |  |
+| 0x01eb | 2 | s32@0x4, f32@0x8, f32@0xc | `PsOn_01EB (CCreature.cpp)` | WorldApi13689C |  |
+| 0x01ec | 2 | f32@0x4, f32@0x8, s16@0xc | `PsOn_01EC (CCreature.cpp)` | WorldApi13689C |  |
+| 0x01ed | 2 | f32@0x4, f32@0x8, s16@0xc | `PsOn_01ED (CCreature.cpp)` | WorldApi13689C |  |
+| 0x01ee | 2 | (none) | `PsOn_01EE (CCreature.cpp)` | WorldApi13689C |  |
+| 0x01ef | 2 | (none) | `PsOn_01EF (CCreature.cpp)` | WorldApi13689C |  |
+| 0x01f0 | 2 | u32@0x4, f32@0x8, f32@0xc, f32@0x10 | `PsOn_01F0 (CCreature.cpp)` | WorldApi13689C |  |
 | 0x01f1 | 2 | u8@0x2 | `PsOn_01F1 (CCreature.cpp)` | SCreature |  |
 | 0x01f2 | 2 | u8@0x2 | `PsOn_01F2 (CCreature.cpp)` | SCreature |  |
-| 0x01f3 | 2 | s32@0x4, u8@0x8, s16@0xa | `PsOn_01F3 (CCreature.cpp)` | SAccountPlayer, SCitizen, SToolItem, unk_0CAEA0 |  |
-| 0x01f4 | 2 | s8@0x2 | `PsOn_01F4 (CCreature.cpp)` | SAccountPlayer, SMonster, SPlayer_2, SSubPlayer, unk_0AADA8 |  |
+| 0x01f3 | 2 | s32@0x4, u8@0x8, s16@0xa | `PsOn_01F3 (CCreature.cpp)` | SAccountPlayer, SCitizen, SToolItem, WorldApi13689C |  |
+| 0x01f4 | 2 | s8@0x2 | `PsOn_01F4 (CCreature.cpp)` | SAccountPlayer, SMonster, SPlayer_2, SSubPlayer, Host116BA8 |  |
 | 0x01f5 | 2 | u8@0x2, u32@0x4, s32@0x8, u8@0xc | `PsOn_01F5 (CCreature.cpp)` | SAccountPlayer, SCreature | executeが対応しないPhenomenonです。_type:%d |
 | 0x01f6 | 2 | (none) | `PsOn_01F6 (CCreature.cpp)` | STechniqueFeatSubPlayerReturn |  |
 | 0x01f7 | 2 | (none) | `PsOn_01F7 (CCreature.cpp)` | STechniqueFeatSubPlayerReturn |  |
 | 0x01f8 | 2 | f32@0x4 | `PsOn_01F8 (CCreature.cpp)` | SPlayer_2 |  |
 | 0x01f9 | 2 | s16@0x2 | `PsOn_01F9 (CCreature.cpp)` | PhenomenonDivide, SCreature, SPlayer_2 |  |
-| 0x01fa | 3 | u8[13]@0x2 | `PsOn_01FA (CNetPlayer.cpp)` | unk_0369DC |  |
+| 0x01fa | 3 | u8[13]@0x2 | `PsOn_01FA (CNetPlayer.cpp)` | SFellow |  |
 | 0x01fb | 3 | s8@0x2 | `PsOn_01FB (CNetPlayer.cpp)` | StateClientLogin |  |
 | 0x01fc | 3 | s8@0x2 | `PsOn_01FC (CNetPlayer.cpp)` | SAccountPlayer, StateClientLogin |  |
 | 0x01fd | 3 | s8@0x2 | `PsOn_01FD (CNetPlayer.cpp)` | SPlayer_2 |  |
@@ -451,16 +451,16 @@ its direct callees), the quickest hint of what a message does.
 | 0x0201 | 3 | s16@0x2, u16@0x4 | `PsOn_0201 (CNetPlayer.cpp)` | SPlayer_2 |  |
 | 0x0202 | 3 | (none) | `PsOn_0202 (CNetPlayer.cpp)` | SPlayer_2 |  |
 | 0x0203 | 4 | f32@0x4, f32@0x8, angle@0xc | `PsOn_0203 (CPlayer.cpp)` | PlayerNetIDArray |  |
-| 0x0204 | 4 | s8@0x2, u8@0x3 | `PsOn_0204 (CPlayer.cpp)` | unk_0E7110 | %sを おぼえた！ / バグ技 |
-| 0x0205 | 4 | s8@0x2, s8@0x3, u8@0x4, s8@0x32 | `PsOn_0205 (CPlayer.cpp)` | unk_0E7110 | %sを おぼえた！ / バグ技 |
+| 0x0204 | 4 | s8@0x2, u8@0x3 | `PsOn_0204 (CPlayer.cpp)` | TechniqueArrayHost | %sを おぼえた！ / バグ技 |
+| 0x0205 | 4 | s8@0x2, s8@0x3, u8@0x4, s8@0x32 | `PsOn_0205 (CPlayer.cpp)` | TechniqueArrayHost | %sを おぼえた！ / バグ技 |
 | 0x0206 | 4 | f32@0x4, f32@0x8, angle@0xc, u16@0x10, f32@0x14, f32@0x18, angle@0x1c, u8@0x20 | `PsOn_0206 (CPlayer.cpp)` | SPlayer_2 |  |
 | 0x0207 | 4 | (none) | `PsOn_0207 (CPlayer.cpp)` | SPlayer_2? |  |
 | 0x0208 | 4 | u16@0x2 | `PsOn_0208 (CPlayer.cpp)` | SPlayer_2 |  |
 | 0x0209 | 4 | (none) | `PsOn_0209 (CPlayer.cpp)` | SPlayer_2 |  |
 | 0x020a | 4 | u16@0x2 | `PsOn_020A (CPlayer.cpp)` | SPlayer_2 | Ｃａｎ’ｔ　Ｇｏ |
 | 0x020b | 4 | u16@0x2, u16@0x4, s8@0x6, s8@0x7 | `PsOn_020B (CPlayer.cpp)` | SPlayer_2 | 正体不明 / Ｅｑｕｉｐ / %sをつけた / Ｕｎｅｑｕｉｐ |
-| 0x020c | 4 | u8@0x2 | `PsOn_020C (CPlayer.cpp)` | unk_0D0D2C |  |
-| 0x020d | 4 | u32@0x4, s16@0x8, s16@0xa, f32@0xc, u8@0x10, u8@0x11, u8@0x12, u8@0x13, s8@0x14, s8@0x15 | `PsOn_020D (CPlayer.cpp)` | unk_0D0D2C |  |
+| 0x020c | 4 | u8@0x2 | `PsOn_020C (CPlayer.cpp)` | Host13C3CC |  |
+| 0x020d | 4 | u32@0x4, s16@0x8, s16@0xa, f32@0xc, u8@0x10, u8@0x11, u8@0x12, u8@0x13, s8@0x14, s8@0x15 | `PsOn_020D (CPlayer.cpp)` | Host13C3CC |  |
 | 0x020e | 4 | (none) | `PsOn_020E (CPlayer.cpp)` | SPlayer_2 | かんがえちゅう… |
 | 0x020f | 4 | angle@0x4 | `PsOn_020F (CPlayer.cpp)` | StateSPlayerWaitConnectHands |  |
 | 0x0210 | 4 | u8@0x2 | `PsOn_0210 (CPlayer.cpp)` | SPlayer_2, StateSPlayerRequestConnectHands, StateSPlayerWaitConnectHands |  |
@@ -476,26 +476,26 @@ its direct callees), the quickest hint of what a message does.
 | 0x021a | 4 | s8@0x2, s8@0x3 | `PsOn_021A (CPlayer.cpp)` | SAccountPlayer |  |
 | 0x021b | 4 | u16@0x2 | `PsOn_021B (CPlayer.cpp)` | PhenomenonDevilCurse |  |
 | 0x021c | 5 | s8@0x2 | `PsOn_021C (CMyPlayer_2.cpp)` | SAccountPlayer |  |
-| 0x021d | 5 | (none) | `PsOn_021D (CMyPlayer_2.cpp)` | SAccountPlayer, unk_0D1578 |  |
+| 0x021d | 5 | (none) | `PsOn_021D (CMyPlayer_2.cpp)` | SAccountPlayer, HostApi13CB64 |  |
 | 0x021e | 5 | u8 | `PsOn_021E (CMyPlayer_2.cpp)` | SAccountPlayer |  |
 | 0x021f | 5 | u16@0x2, s32@0x4, u8@0x8, u16@0xa, u16@0x26, u8@0x42 | `PsOn_021F (CMyPlayer_2.cpp)` | SAccountPlayer |  |
 | 0x0220 | 5 | (none) | `PsOn_0220 (CMyPlayer_2.cpp)` | SAccountPlayer |  |
 | 0x0221 | 5 | u16@0x2 | `PsOn_0221 (CMyPlayer_2.cpp)` | - |  |
-| 0x0222 | 5 | (none) | `PsOn_0222 (CMyPlayer_2.cpp)` | unk_0DBC38? |  |
-| 0x0223 | 5 | (none) | `PsOn_0223 (CMyPlayer_2.cpp)` | unk_0DBC38? |  |
+| 0x0222 | 5 | (none) | `PsOn_0222 (CMyPlayer_2.cpp)` | Req147768? |  |
+| 0x0223 | 5 | (none) | `PsOn_0223 (CMyPlayer_2.cpp)` | Req147768? |  |
 | 0x0224 | 5 | (none) | `PsOn_0224 (CMyPlayer_2.cpp)` | - |  |
-| 0x0225 | 5 | s16@0x2, s16@0x4, s32@0x8, u8@0xc | `PsOn_0225 (CMyPlayer_2.cpp)` | unk_0DBC38 |  |
-| 0x0226 | 5 | s16@0x2, s16@0x4 | `PsOn_0226 (CMyPlayer_2.cpp)` | unk_0DBC38 |  |
-| 0x0227 | 5 | (none) | `PsOn_0227 (CMyPlayer_2.cpp)` | unk_0DBC38 |  |
-| 0x0228 | 5 | s8@0x2, u16@0x4, s32@0x24 | `PsOn_0228 (CMyPlayer_2.cpp)` | unk_0DBC38 |  |
-| 0x0229 | 5 | (none) | `PsOn_0229 (CMyPlayer_2.cpp)` | unk_0DBC38 |  |
-| 0x022a | 5 | s32@0x4, u8@0x8 | `PsOn_022A (CMyPlayer_2.cpp)` | unk_0DBC38 |  |
-| 0x022b | 5 | f32@0x4, s16@0x8, s16@0xa, s32@0xc, s32@0x10, u8@0x14, s32@0x90, u8@0x94, u8@0xd1 | `PsOn_022B (CMyPlayer_2.cpp)` | unk_0DBC38 |  |
-| 0x022c | 5 | s16@0x2, s16@0x4, s32@0x8, s32@0xc, s32@0x10 | `PsOn_022C (CMyPlayer_2.cpp)` | unk_0DBC38 |  |
-| 0x022d | 5 | s16@0x2, s16@0x4, s32@0x8, u8@0xc | `PsOn_022D (CMyPlayer_2.cpp)` | unk_0DBC38 |  |
-| 0x022e | 5 | (none) | `PsOn_022E (CMyPlayer_2.cpp)` | unk_0DBC38 |  |
-| 0x022f | 5 | s16@0x2, s16@0x4, s32@0x8, u8@0xc | `PsOn_022F (CMyPlayer_2.cpp)` | unk_0DBC38 |  |
-| 0x0230 | 5 | s16@0x2, s16@0x4 | `PsOn_0230 (CMyPlayer_2.cpp)` | unk_0DBC38 |  |
+| 0x0225 | 5 | s16@0x2, s16@0x4, s32@0x8, u8@0xc | `PsOn_0225 (CMyPlayer_2.cpp)` | Req147768 |  |
+| 0x0226 | 5 | s16@0x2, s16@0x4 | `PsOn_0226 (CMyPlayer_2.cpp)` | Req147768 |  |
+| 0x0227 | 5 | (none) | `PsOn_0227 (CMyPlayer_2.cpp)` | Req147768 |  |
+| 0x0228 | 5 | s8@0x2, u16@0x4, s32@0x24 | `PsOn_0228 (CMyPlayer_2.cpp)` | Req147768 |  |
+| 0x0229 | 5 | (none) | `PsOn_0229 (CMyPlayer_2.cpp)` | Req147768 |  |
+| 0x022a | 5 | s32@0x4, u8@0x8 | `PsOn_022A (CMyPlayer_2.cpp)` | Req147768 |  |
+| 0x022b | 5 | f32@0x4, s16@0x8, s16@0xa, s32@0xc, s32@0x10, u8@0x14, s32@0x90, u8@0x94, u8@0xd1 | `PsOn_022B (CMyPlayer_2.cpp)` | Req147768 |  |
+| 0x022c | 5 | s16@0x2, s16@0x4, s32@0x8, s32@0xc, s32@0x10 | `PsOn_022C (CMyPlayer_2.cpp)` | Req147768 |  |
+| 0x022d | 5 | s16@0x2, s16@0x4, s32@0x8, u8@0xc | `PsOn_022D (CMyPlayer_2.cpp)` | Req147768 |  |
+| 0x022e | 5 | (none) | `PsOn_022E (CMyPlayer_2.cpp)` | Req147768 |  |
+| 0x022f | 5 | s16@0x2, s16@0x4, s32@0x8, u8@0xc | `PsOn_022F (CMyPlayer_2.cpp)` | Req147768 |  |
+| 0x0230 | 5 | s16@0x2, s16@0x4 | `PsOn_0230 (CMyPlayer_2.cpp)` | Req147768 |  |
 | 0x0231 | 5 | u8@0x2 | `PsOn_0231 (CMyPlayer_2.cpp)` | - |  |
 | 0x0232 | 5 | u8@0x2 | `PsOn_0232 (CMyPlayer_2.cpp)` | - |  |
 | 0x0236 | 5 | s8@0x2 | `PsOn_0236 (CMyPlayer_2.cpp)` | SAccountPlayer |  |
@@ -506,48 +506,48 @@ its direct callees), the quickest hint of what a message does.
 | 0x023b | 5 | s32@0x4, s16@0x8 | `PsOn_023B (CMyPlayer_2.cpp)` | SAccountPlayer |  |
 | 0x023c | 5 | u8@0x2 | `PsOn_023C (CMyPlayer_2.cpp)` | SAccountPlayer |  |
 | 0x023d | 5 | (none) | `PsOn_023D (CMyPlayer_2.cpp)` | SAccountPlayer? |  |
-| 0x023e | 5 | (none) | `PsOn_023E (CMyPlayer_2.cpp)` | unk_09E528? |  |
-| 0x023f | 5 | (none) | `PsOn_023F (CMyPlayer_2.cpp)` | unk_0DBC38? |  |
+| 0x023e | 5 | (none) | `PsOn_023E (CMyPlayer_2.cpp)` | GodMiracles? |  |
+| 0x023f | 5 | (none) | `PsOn_023F (CMyPlayer_2.cpp)` | Req147768? |  |
 | 0x0240 | 5 | u16@0x2, s8@0x4 | `PsOn_0240 (CMyPlayer_2.cpp)` | SCreature |  |
 | 0x0241 | 5 | (none) | `PsOn_0241 (CMyPlayer_2.cpp)` | - |  |
 | 0x0242 | 5 | s8@0x2 | `PsOn_0242 (CMyPlayer_2.cpp)` | StateSCreatureEvent |  |
 | 0x0243 | 5 | s8@0x2 | `PsOn_0243 (CMyPlayer_2.cpp)` | StateSCreatureEvent |  |
 | 0x0244 | 5 | (none) | `PsOn_0244 (CMyPlayer_2.cpp)` | SAccountPlayer? |  |
-| 0x0245 | 5 | (none) | `PsOn_0245 (CMyPlayer_2.cpp)` | unk_0DBC38 |  |
-| 0x0246 | 5 | u8[251]@0x2 | `PsOn_0246 (CMyPlayer_2.cpp)` | unk_0DBC38 |  |
-| 0x0247 | 5 | s8@0x2 | `PsOn_0247 (CMyPlayer_2.cpp)` | unk_0DBC38 |  |
+| 0x0245 | 5 | (none) | `PsOn_0245 (CMyPlayer_2.cpp)` | Req147768 |  |
+| 0x0246 | 5 | u8[251]@0x2 | `PsOn_0246 (CMyPlayer_2.cpp)` | Req147768 |  |
+| 0x0247 | 5 | s8@0x2 | `PsOn_0247 (CMyPlayer_2.cpp)` | Req147768 |  |
 | 0x0248 | 5 | u16@0x2, s8@0x4 | `PsOn_0248 (CMyPlayer_2.cpp)` | StateSCreatureShowGift |  |
 | 0x0249 | 5 | (none) | `PsOn_0249 (CMyPlayer_2.cpp)` | SAccountPlayer, StateSCreatureShowGift |  |
 | 0x024a | 5 | (none) | `PsOn_024A (CMyPlayer_2.cpp)` | STechniqueFeatLeaveWorld |  |
-| 0x024b | 5 | (none) | `PsOn_024B (CMyPlayer_2.cpp)` | unk_0D1578 |  |
-| 0x024c | 5 | f32@0x4, f32@0x8, f32@0xc, s32@0x10, s32@0x14 | `PsOn_024C (CMyPlayer_2.cpp)` | unk_0D1578 |  |
-| 0x024d | 5 | f32@0x4, f32@0x8, f32@0xc, s32@0x10, s32@0x14 | `PsOn_024D (CMyPlayer_2.cpp)` | unk_0D1578 |  |
-| 0x024e | 5 | u16@0x2, s32@0x4, s32@0x8 | `PsOn_024E (CMyPlayer_2.cpp)` | unk_0D1578 |  |
-| 0x024f | 5 | f32@0x4, s32@0x8, s32@0xc | `PsOn_024F (CMyPlayer_2.cpp)` | unk_0D1578 |  |
-| 0x0250 | 5 | s32@0x4, s32@0x8 | `PsOn_0250 (CMyPlayer_2.cpp)` | unk_0D1578 |  |
-| 0x0251 | 5 | f32@0x4, s32@0x8, s32@0xc | `PsOn_0251 (CMyPlayer_2.cpp)` | unk_0D1578 |  |
-| 0x0252 | 5 | s32@0x4, s32@0x8 | `PsOn_0252 (CMyPlayer_2.cpp)` | unk_0D1578 |  |
-| 0x0253 | 5 | f32@0x4, s32@0x8, s32@0xc | `PsOn_0253 (CMyPlayer_2.cpp)` | unk_0D1578 |  |
-| 0x0254 | 5 | s32@0x4, s32@0x8 | `PsOn_0254 (CMyPlayer_2.cpp)` | unk_0D1578 |  |
-| 0x0255 | 5 | f32@0x4 | `PsOn_0255 (CMyPlayer_2.cpp)` | unk_0D1578 |  |
-| 0x0256 | 5 | s16@0x2 | `PsOn_0256 (CMyPlayer_2.cpp)` | unk_09D27C |  |
-| 0x0257 | 5 | s16@0x2, u8@0x4 | `PsOn_0257 (CMyPlayer_2.cpp)` | unk_09D27C |  |
-| 0x0258 | 5 | s8@0x2, s16@0x4 | `PsOn_0258 (CMyPlayer_2.cpp)` | unk_09D27C | じけんぼが うまくみられませんでした。 / もういちど しらべてみてください。 |
+| 0x024b | 5 | (none) | `PsOn_024B (CMyPlayer_2.cpp)` | HostApi13CB64 |  |
+| 0x024c | 5 | f32@0x4, f32@0x8, f32@0xc, s32@0x10, s32@0x14 | `PsOn_024C (CMyPlayer_2.cpp)` | HostApi13CB64 |  |
+| 0x024d | 5 | f32@0x4, f32@0x8, f32@0xc, s32@0x10, s32@0x14 | `PsOn_024D (CMyPlayer_2.cpp)` | HostApi13CB64 |  |
+| 0x024e | 5 | u16@0x2, s32@0x4, s32@0x8 | `PsOn_024E (CMyPlayer_2.cpp)` | HostApi13CB64 |  |
+| 0x024f | 5 | f32@0x4, s32@0x8, s32@0xc | `PsOn_024F (CMyPlayer_2.cpp)` | HostApi13CB64 |  |
+| 0x0250 | 5 | s32@0x4, s32@0x8 | `PsOn_0250 (CMyPlayer_2.cpp)` | HostApi13CB64 |  |
+| 0x0251 | 5 | f32@0x4, s32@0x8, s32@0xc | `PsOn_0251 (CMyPlayer_2.cpp)` | HostApi13CB64 |  |
+| 0x0252 | 5 | s32@0x4, s32@0x8 | `PsOn_0252 (CMyPlayer_2.cpp)` | HostApi13CB64 |  |
+| 0x0253 | 5 | f32@0x4, s32@0x8, s32@0xc | `PsOn_0253 (CMyPlayer_2.cpp)` | HostApi13CB64 |  |
+| 0x0254 | 5 | s32@0x4, s32@0x8 | `PsOn_0254 (CMyPlayer_2.cpp)` | HostApi13CB64 |  |
+| 0x0255 | 5 | f32@0x4 | `PsOn_0255 (CMyPlayer_2.cpp)` | HostApi13CB64 |  |
+| 0x0256 | 5 | s16@0x2 | `PsOn_0256 (CMyPlayer_2.cpp)` | GodLogSender |  |
+| 0x0257 | 5 | s16@0x2, u8@0x4 | `PsOn_0257 (CMyPlayer_2.cpp)` | GodLogSender |  |
+| 0x0258 | 5 | s8@0x2, s16@0x4 | `PsOn_0258 (CMyPlayer_2.cpp)` | GodLogSender | じけんぼが うまくみられませんでした。 / もういちど しらべてみてください。 |
 | 0x0259 | 5 | (none) | `PsOn_0259 (CMyPlayer_2.cpp)` | - | おいだされました。 |
-| 0x025a | 5 | u16@0x2 | `-` | unk_0D1578 |  |
-| 0x025b | 5 | u16@0x2 | `-` | unk_0D1578 |  |
-| 0x025c | 5 | u16@0x2 | `-` | unk_0D1578 |  |
-| 0x025d | 5 | s16@0x2 | `PsOn_025D (CMyPlayer_2.cpp)` | unk_0D1578 |  |
+| 0x025a | 5 | u16@0x2 | `-` | HostApi13CB64 |  |
+| 0x025b | 5 | u16@0x2 | `-` | HostApi13CB64 |  |
+| 0x025c | 5 | u16@0x2 | `-` | HostApi13CB64 |  |
+| 0x025d | 5 | s16@0x2 | `PsOn_025D (CMyPlayer_2.cpp)` | HostApi13CB64 |  |
 | 0x025e | 6 | s16@0x2 | `PsOn_025E (CControllablePlayer.cpp)` | SPlayer_2 |  |
 | 0x025f | 6 | (none) | `PsOn_025F (CControllablePlayer.cpp)` | SPlayer_2 |  |
 | 0x0260 | 6 | s8@0x2 | `PsOn_0260 (CControllablePlayer.cpp)` | SPlayer_2 |  |
 | 0x0261 | 6 | (none) | `PsOn_0261 (CControllablePlayer.cpp)` | StateSPlayerEscaped |  |
 | 0x0262 | 6 | s8@0x2, u8@0x3 | `PsOn_0262 (CControllablePlayer.cpp)` | SPlayer_2 | とびさきが みつからなかった。 / クローツむら |
-| 0x0263 | 6 | s8@0x2, s8@0x3, s8@0x10 | `PsOn_0263 (CControllablePlayer.cpp)` | unk_0AADA8 |  |
+| 0x0263 | 6 | s8@0x2, s8@0x3, s8@0x10 | `PsOn_0263 (CControllablePlayer.cpp)` | Host116BA8 |  |
 | 0x0264 | 6 | u8@0x2 | `PsOn_0264 (CControllablePlayer.cpp)` | STechnique | けんを そうびしていません / ひんしでないと つかえない / このばしょではうまくつかえない |
 | 0x0265 | 6 | s32@0x4 | `PsOn_0265 (CControllablePlayer.cpp)` | SAccountPlayer, StateSCreatureEvent |  |
 | 0x0266 | 6 | s8@0x2 | `PsOn_0266 (CControllablePlayer.cpp)` | StateSCreatureEvent |  |
-| 0x0267 | 6 | s8@0x2 | `PsOn_0267 (CControllablePlayer.cpp)` | unk_0D0D2C |  |
+| 0x0267 | 6 | s8@0x2 | `PsOn_0267 (CControllablePlayer.cpp)` | Host13C3CC |  |
 | 0x0268 | 6 | (none) | `PsOn_0268 (CControllablePlayer.cpp)` | SAccountPlayer, SPlayer_2 |  |
 | 0x0269 | 7 | (none) | `PsOn_0269 (CSubPlayer.cpp)` | AliveStateSCreatureHPZero |  |
 | 0x026a | 8 | u16@0x2 | `fn_3_2B674 (CMonster.cpp)` | StateSMonsterMissSwing |  |
@@ -565,79 +565,79 @@ its direct callees), the quickest hint of what a message does.
 | 0x0276 | 9 | u16@0x2, u8@0x4, u8@0x5 | `PsOn_0276 (CAbio_3.cpp)` | SAbioBox | まだ あきません。 あと ひとり！ / まだ あきません。 あと ふたり。 / まだ あきません。 あと %dにん。 / ちからがたりなくて あかない / ほかのだれかがあけています |
 | 0x0277 | 9 | f32@0x4, f32@0x8, angle@0xc | `PsOn_0277 (CAbio_3.cpp)` | SAbio_2 |  |
 | 0x0278 | 10 | u8[21]@0x2 | `fn_3_1A6DC (CCitizen.cpp)` | SCitizen |  |
-| 0x0279 | 11 | s8 | `PsOn_0279 (unk_07FD90.cpp)` | unk_05E8AC |  |
-| 0x027a | 11 | u16, s8@0x2, s8@0x3, s32@0x4 | `PsOn_027A (unk_07FD90.cpp)` | SZone |  |
-| 0x027b | 11 | u16, u16@0x2, u16@0x4, u16@0x6, u16@0x8 | `PsOn_027B (unk_07FD90.cpp)` | SZone |  |
-| 0x027c | 11 | u16 | `PsOn_027C (unk_07FD90.cpp)` | SZone |  |
-| 0x027d | 11 | u16, u16@0x2 | `PsOn_027D (unk_07FD90.cpp)` | SZone |  |
-| 0x027e | 11 | u16, f32@0x4 | `PsOn_027E (unk_07FD90.cpp)` | SZone |  |
-| 0x027f | 11 | f32 | `PsOn_027F (unk_07FD90.cpp)` | - |  |
-| 0x0280 | 11 | u16, f32@0x4, f32@0x8 | `PsOn_0280 (unk_07FD90.cpp)` | unk_05E8AC, unk_0C6868 |  |
-| 0x0281 | 11 | u16 | `PsOn_0281 (unk_07FD90.cpp)` | unk_0C6868 |  |
-| 0x0282 | 11 | u16, u8@0x2, u8@0x3 | `PsOn_0282 (unk_07FD90.cpp)` | SZone, unk_05E8AC |  |
-| 0x0283 | 11 | (none) | `PsOn_0283 (unk_07FD90.cpp)` | SZone |  |
-| 0x0284 | 11 | (none) | `PsOn_0284 (unk_07FD90.cpp)` | unk_05D7D4 |  |
-| 0x0285 | 11 | s8, s8@0x1 | `PsOn_0285 (unk_07FD90.cpp)` | unk_05D7D4 |  |
-| 0x0286 | 11 | u8 | `PsOn_0286 (unk_07FD90.cpp)` | SZone |  |
-| 0x0287 | 11 | u8, u16@0x2 | `PsOn_0287 (unk_07FD90.cpp)` | SZone |  |
-| 0x0288 | 11 | f32, f32@0x4, f32@0x8, f32@0xc, f32@0x10, f32@0x14, f32@0x18 | `PsOn_0288 (unk_07FD90.cpp)` | SZone, unk_05E8AC |  |
-| 0x0289 | 11 | f32, f32@0x4, f32@0x8, s32@0xc, s32@0x10 | `PsOn_0289 (unk_07FD90.cpp)` | SZone |  |
-| 0x028a | 11 | f32, f32@0x4, f32@0x8, s32@0xc, s32@0x10 | `PsOn_028A (unk_07FD90.cpp)` | SZone |  |
-| 0x028b | 11 | u16, s32@0x4, s32@0x8 | `PsOn_028B (unk_07FD90.cpp)` | SZone |  |
-| 0x028c | 11 | s32, s32@0x4 | `PsOn_028C (unk_07FD90.cpp)` | SZone |  |
-| 0x028d | 11 | f32, s32@0x4, s32@0x8 | `PsOn_028D (unk_07FD90.cpp)` | SZone |  |
-| 0x028e | 11 | s32, s32@0x4 | `PsOn_028E (unk_07FD90.cpp)` | SZone |  |
-| 0x028f | 11 | f32, s32@0x4, s32@0x8 | `PsOn_028F (unk_07FD90.cpp)` | SZone |  |
-| 0x0290 | 11 | s32, s32@0x4 | `PsOn_0290 (unk_07FD90.cpp)` | SZone |  |
-| 0x0291 | 11 | f32, s32@0x4, s32@0x8 | `PsOn_0291 (unk_07FD90.cpp)` | SZone |  |
-| 0x0292 | 11 | f32 | `PsOn_0292 (unk_07FD90.cpp)` | SZone |  |
-| 0x0293 | 11 | f32, f32@0x4, f32@0x8, f32@0xc, f32@0x10, f32@0x14, s32@0x18, s32@0x1c | `PsOn_0293 (unk_07FD90.cpp)` | SZone |  |
-| 0x0294 | 11 | s32, s32@0x4 | `PsOn_0294 (unk_07FD90.cpp)` | SZone |  |
-| 0x0295 | 11 | f32, f32@0x4, f32@0x8 | `PsOn_0295 (unk_07FD90.cpp)` | SZone |  |
-| 0x0296 | 11 | f32 | `PsOn_0296 (unk_07FD90.cpp)` | SZone |  |
-| 0x0297 | 11 | s32, s32@0x4 | `PsOn_0297 (unk_07FD90.cpp)` | SZone |  |
-| 0x0298 | 11 | f32 | `PsOn_0298 (unk_07FD90.cpp)` | SZone |  |
-| 0x0299 | 11 | s8 | `PsOn_0299 (unk_07FD90.cpp)` | SZone |  |
-| 0x029a | 11 | s8 | `PsOn_029A (unk_07FD90.cpp)` | - |  |
-| 0x029b | 11 | (none) | `PsOn_029B (unk_07FD90.cpp)` | unk_0C6868 |  |
-| 0x029c | 11 | s32, s32@0x4 | `PsOn_029C (unk_07FD90.cpp)` | unk_0C6868 |  |
-| 0x029d | 11 | s32 | `PsOn_029D (unk_07FD90.cpp)` | unk_0C6868 |  |
-| 0x029e | 11 | s32, s32@0x4, s32@0x8, s32@0xc | `PsOn_029E (unk_07FD90.cpp)` | unk_0C6868 |  |
-| 0x029f | 11 | u16 | `PsOn_029F (unk_07FD90.cpp)` | unk_0C6868 |  |
-| 0x02a0 | 11 | s32 | `PsOn_02A0 (unk_07FD90.cpp)` | unk_0C6868 |  |
-| 0x02a1 | 11 | s32, s32@0x4 | `PsOn_02A1 (unk_07FD90.cpp)` | unk_0C6868 |  |
-| 0x02a2 | 11 | s32 | `PsOn_02A2 (unk_07FD90.cpp)` | unk_0C6868 |  |
-| 0x02a3 | 11 | (none) | `PsOn_02A3 (unk_07FD90.cpp)` | unk_0C6868? |  |
-| 0x02a4 | 11 | s32 | `PsOn_02A4 (unk_07FD90.cpp)` | unk_0C6868 |  |
-| 0x02a5 | 11 | s32 | `PsOn_02A5 (unk_07FD90.cpp)` | unk_0C6868 |  |
-| 0x02a6 | 11 | s32 | `PsOn_02A6 (unk_07FD90.cpp)` | unk_0C6868 |  |
-| 0x02a7 | 11 | s32 | `PsOn_02A7 (unk_07FD90.cpp)` | unk_0C6868 |  |
-| 0x02a8 | 11 | s32 | `PsOn_02A8 (unk_07FD90.cpp)` | unk_0C6868 |  |
-| 0x02a9 | 11 | s32 | `PsOn_02A9 (unk_07FD90.cpp)` | unk_0C6868 |  |
-| 0x02aa | 11 | s16, u8@0x2, u8@0x3, u8@0x4, u8@0x5, u8@0x6 | `PsOn_02AA (unk_07FD90.cpp)` | SZone, unk_05E8AC |  |
-| 0x02ab | 11 | s32, f32@0x4, u8@0x8, u16@0xa, u16@0xc | `PsOn_02AB (unk_07FD90.cpp)` | unk_0C6868 |  |
-| 0x02ac | 11 | s32, f32@0x4, u8@0x8, u16@0xa, u16@0xc | `PsOn_02AC (unk_07FD90.cpp)` | unk_0C6868 |  |
-| 0x02ad | 11 | s32, f32@0x4, u8@0x8, u16@0xa, u8@0xc | `PsOn_02AD (unk_07FD90.cpp)` | unk_0C6868 |  |
-| 0x02ae | 11 | s32, f32@0x4, u8@0x8, u16@0xa, u8@0xc | `PsOn_02AE (unk_07FD90.cpp)` | unk_0C6868 |  |
-| 0x02af | 11 | s32, f32@0x4, u8@0x8, u16@0xa | `PsOn_02AF (unk_07FD90.cpp)` | unk_0C6868 |  |
-| 0x02b0 | 11 | s32, f32@0x4, u8@0x8, u16@0xa | `PsOn_02B0 (unk_07FD90.cpp)` | unk_0C6868 |  |
-| 0x02b1 | 11 | s8 | `PsOn_02B1 (unk_07FD90.cpp)` | unk_05E8AC |  |
-| 0x02b2 | 11 | s8 | `PsOn_02B2 (unk_07FD90.cpp)` | unk_05E8AC |  |
-| 0x02b3 | 11 | (none) | `PsOn_02B3 (unk_07FD90.cpp)` | unk_0C6868 |  |
-| 0x02b4 | 11 | (none) | `PsOn_02B4 (unk_07FD90.cpp)` | unk_0C6868 |  |
-| 0x02b5 | 11 | (none) | `PsOn_02B5 (unk_07FD90.cpp)` | unk_0C6868 |  |
-| 0x02b6 | 11 | s8 | `PsOn_02B6 (unk_07FD90.cpp)` | SZone, unk_05E8AC |  |
-| 0x02b7 | 11 | s8 | `PsOn_02B7 (unk_07FD90.cpp)` | SZone, unk_05E8AC |  |
-| 0x02b8 | 11 | u8, u8@0x1, u8@0x2, u8@0x3, u8@0x4, u8@0x5, s16@0x6 | `PsOn_02B8 (unk_07FD90.cpp)` | SZone, unk_05E8AC |  |
-| 0x02b9 | 11 | u8, u8@0x1, u8@0x2, u8@0x3, u8@0x4, u8@0x5, s16@0x6 | `PsOn_02B9 (unk_07FD90.cpp)` | SZone, unk_05E8AC |  |
-| 0x02ba | 11 | u32, s16@0x4, s16@0x6, f32@0x8, f32@0xc, f32@0x10, f32@0x14, u8@0x18, s8@0x19 | `PsOn_02BA (unk_07FD90.cpp)` | unk_0C6868 |  |
-| 0x02bb | 11 | u32, s16@0x4, s16@0x6, u16@0x8, f32@0xc, f32@0x10, u8@0x14, s8@0x15 | `PsOn_02BB (unk_07FD90.cpp)` | unk_0C6868 |  |
-| 0x02bc | 11 | u32, s16@0x4, s16@0x6, u8@0x8 | `PsOn_02BC (unk_07FD90.cpp)` | unk_0C6868 |  |
-| 0x02bd | 11 | u32, s16@0x4 | `PsOn_02BD (unk_07FD90.cpp)` | unk_0C6868, unk_0D1578 |  |
-| 0x02be | 11 | (none) | `PsOn_02BE (unk_07FD90.cpp)` | unk_0C6868 |  |
-| 0x02bf | 11 | (none) | `PsOn_02BF (unk_07FD90.cpp)` | unk_0C6868 |  |
-| 0x02c0 | 11 | s8 | `PsOn_02C0 (unk_07FD90.cpp)` | SZoneManager |  |
-| 0x02c1 | 11 | s8 | `PsOn_02C1 (unk_07FD90.cpp)` | SZoneManager |  |
+| 0x0279 | 11 | s8 | `PsOn_0279 (EventCommands.cpp)` | ZoneJoinSync |  |
+| 0x027a | 11 | u16, s8@0x2, s8@0x3, s32@0x4 | `PsOn_027A (EventCommands.cpp)` | SZone |  |
+| 0x027b | 11 | u16, u16@0x2, u16@0x4, u16@0x6, u16@0x8 | `PsOn_027B (EventCommands.cpp)` | SZone |  |
+| 0x027c | 11 | u16 | `PsOn_027C (EventCommands.cpp)` | SZone |  |
+| 0x027d | 11 | u16, u16@0x2 | `PsOn_027D (EventCommands.cpp)` | SZone |  |
+| 0x027e | 11 | u16, f32@0x4 | `PsOn_027E (EventCommands.cpp)` | SZone |  |
+| 0x027f | 11 | f32 | `PsOn_027F (EventCommands.cpp)` | - |  |
+| 0x0280 | 11 | u16, f32@0x4, f32@0x8 | `PsOn_0280 (EventCommands.cpp)` | ZoneJoinSync, ZoneApi132450 |  |
+| 0x0281 | 11 | u16 | `PsOn_0281 (EventCommands.cpp)` | ZoneApi132450 |  |
+| 0x0282 | 11 | u16, u8@0x2, u8@0x3 | `PsOn_0282 (EventCommands.cpp)` | SZone, ZoneJoinSync |  |
+| 0x0283 | 11 | (none) | `PsOn_0283 (EventCommands.cpp)` | SZone |  |
+| 0x0284 | 11 | (none) | `PsOn_0284 (EventCommands.cpp)` | Host106A78 |  |
+| 0x0285 | 11 | s8, s8@0x1 | `PsOn_0285 (EventCommands.cpp)` | Host106A78 |  |
+| 0x0286 | 11 | u8 | `PsOn_0286 (EventCommands.cpp)` | SZone |  |
+| 0x0287 | 11 | u8, u16@0x2 | `PsOn_0287 (EventCommands.cpp)` | SZone |  |
+| 0x0288 | 11 | f32, f32@0x4, f32@0x8, f32@0xc, f32@0x10, f32@0x14, f32@0x18 | `PsOn_0288 (EventCommands.cpp)` | SZone, ZoneJoinSync |  |
+| 0x0289 | 11 | f32, f32@0x4, f32@0x8, s32@0xc, s32@0x10 | `PsOn_0289 (EventCommands.cpp)` | SZone |  |
+| 0x028a | 11 | f32, f32@0x4, f32@0x8, s32@0xc, s32@0x10 | `PsOn_028A (EventCommands.cpp)` | SZone |  |
+| 0x028b | 11 | u16, s32@0x4, s32@0x8 | `PsOn_028B (EventCommands.cpp)` | SZone |  |
+| 0x028c | 11 | s32, s32@0x4 | `PsOn_028C (EventCommands.cpp)` | SZone |  |
+| 0x028d | 11 | f32, s32@0x4, s32@0x8 | `PsOn_028D (EventCommands.cpp)` | SZone |  |
+| 0x028e | 11 | s32, s32@0x4 | `PsOn_028E (EventCommands.cpp)` | SZone |  |
+| 0x028f | 11 | f32, s32@0x4, s32@0x8 | `PsOn_028F (EventCommands.cpp)` | SZone |  |
+| 0x0290 | 11 | s32, s32@0x4 | `PsOn_0290 (EventCommands.cpp)` | SZone |  |
+| 0x0291 | 11 | f32, s32@0x4, s32@0x8 | `PsOn_0291 (EventCommands.cpp)` | SZone |  |
+| 0x0292 | 11 | f32 | `PsOn_0292 (EventCommands.cpp)` | SZone |  |
+| 0x0293 | 11 | f32, f32@0x4, f32@0x8, f32@0xc, f32@0x10, f32@0x14, s32@0x18, s32@0x1c | `PsOn_0293 (EventCommands.cpp)` | SZone |  |
+| 0x0294 | 11 | s32, s32@0x4 | `PsOn_0294 (EventCommands.cpp)` | SZone |  |
+| 0x0295 | 11 | f32, f32@0x4, f32@0x8 | `PsOn_0295 (EventCommands.cpp)` | SZone |  |
+| 0x0296 | 11 | f32 | `PsOn_0296 (EventCommands.cpp)` | SZone |  |
+| 0x0297 | 11 | s32, s32@0x4 | `PsOn_0297 (EventCommands.cpp)` | SZone |  |
+| 0x0298 | 11 | f32 | `PsOn_0298 (EventCommands.cpp)` | SZone |  |
+| 0x0299 | 11 | s8 | `PsOn_0299 (EventCommands.cpp)` | SZone |  |
+| 0x029a | 11 | s8 | `PsOn_029A (EventCommands.cpp)` | - |  |
+| 0x029b | 11 | (none) | `PsOn_029B (EventCommands.cpp)` | ZoneApi132450 |  |
+| 0x029c | 11 | s32, s32@0x4 | `PsOn_029C (EventCommands.cpp)` | ZoneApi132450 |  |
+| 0x029d | 11 | s32 | `PsOn_029D (EventCommands.cpp)` | ZoneApi132450 |  |
+| 0x029e | 11 | s32, s32@0x4, s32@0x8, s32@0xc | `PsOn_029E (EventCommands.cpp)` | ZoneApi132450 |  |
+| 0x029f | 11 | u16 | `PsOn_029F (EventCommands.cpp)` | ZoneApi132450 |  |
+| 0x02a0 | 11 | s32 | `PsOn_02A0 (EventCommands.cpp)` | ZoneApi132450 |  |
+| 0x02a1 | 11 | s32, s32@0x4 | `PsOn_02A1 (EventCommands.cpp)` | ZoneApi132450 |  |
+| 0x02a2 | 11 | s32 | `PsOn_02A2 (EventCommands.cpp)` | ZoneApi132450 |  |
+| 0x02a3 | 11 | (none) | `PsOn_02A3 (EventCommands.cpp)` | ZoneApi132450? |  |
+| 0x02a4 | 11 | s32 | `PsOn_02A4 (EventCommands.cpp)` | ZoneApi132450 |  |
+| 0x02a5 | 11 | s32 | `PsOn_02A5 (EventCommands.cpp)` | ZoneApi132450 |  |
+| 0x02a6 | 11 | s32 | `PsOn_02A6 (EventCommands.cpp)` | ZoneApi132450 |  |
+| 0x02a7 | 11 | s32 | `PsOn_02A7 (EventCommands.cpp)` | ZoneApi132450 |  |
+| 0x02a8 | 11 | s32 | `PsOn_02A8 (EventCommands.cpp)` | ZoneApi132450 |  |
+| 0x02a9 | 11 | s32 | `PsOn_02A9 (EventCommands.cpp)` | ZoneApi132450 |  |
+| 0x02aa | 11 | s16, u8@0x2, u8@0x3, u8@0x4, u8@0x5, u8@0x6 | `PsOn_02AA (EventCommands.cpp)` | SZone, ZoneJoinSync |  |
+| 0x02ab | 11 | s32, f32@0x4, u8@0x8, u16@0xa, u16@0xc | `PsOn_02AB (EventCommands.cpp)` | ZoneApi132450 |  |
+| 0x02ac | 11 | s32, f32@0x4, u8@0x8, u16@0xa, u16@0xc | `PsOn_02AC (EventCommands.cpp)` | ZoneApi132450 |  |
+| 0x02ad | 11 | s32, f32@0x4, u8@0x8, u16@0xa, u8@0xc | `PsOn_02AD (EventCommands.cpp)` | ZoneApi132450 |  |
+| 0x02ae | 11 | s32, f32@0x4, u8@0x8, u16@0xa, u8@0xc | `PsOn_02AE (EventCommands.cpp)` | ZoneApi132450 |  |
+| 0x02af | 11 | s32, f32@0x4, u8@0x8, u16@0xa | `PsOn_02AF (EventCommands.cpp)` | ZoneApi132450 |  |
+| 0x02b0 | 11 | s32, f32@0x4, u8@0x8, u16@0xa | `PsOn_02B0 (EventCommands.cpp)` | ZoneApi132450 |  |
+| 0x02b1 | 11 | s8 | `PsOn_02B1 (EventCommands.cpp)` | ZoneJoinSync |  |
+| 0x02b2 | 11 | s8 | `PsOn_02B2 (EventCommands.cpp)` | ZoneJoinSync |  |
+| 0x02b3 | 11 | (none) | `PsOn_02B3 (EventCommands.cpp)` | ZoneApi132450 |  |
+| 0x02b4 | 11 | (none) | `PsOn_02B4 (EventCommands.cpp)` | ZoneApi132450 |  |
+| 0x02b5 | 11 | (none) | `PsOn_02B5 (EventCommands.cpp)` | ZoneApi132450 |  |
+| 0x02b6 | 11 | s8 | `PsOn_02B6 (EventCommands.cpp)` | SZone, ZoneJoinSync |  |
+| 0x02b7 | 11 | s8 | `PsOn_02B7 (EventCommands.cpp)` | SZone, ZoneJoinSync |  |
+| 0x02b8 | 11 | u8, u8@0x1, u8@0x2, u8@0x3, u8@0x4, u8@0x5, s16@0x6 | `PsOn_02B8 (EventCommands.cpp)` | SZone, ZoneJoinSync |  |
+| 0x02b9 | 11 | u8, u8@0x1, u8@0x2, u8@0x3, u8@0x4, u8@0x5, s16@0x6 | `PsOn_02B9 (EventCommands.cpp)` | SZone, ZoneJoinSync |  |
+| 0x02ba | 11 | u32, s16@0x4, s16@0x6, f32@0x8, f32@0xc, f32@0x10, f32@0x14, u8@0x18, s8@0x19 | `PsOn_02BA (EventCommands.cpp)` | ZoneApi132450 |  |
+| 0x02bb | 11 | u32, s16@0x4, s16@0x6, u16@0x8, f32@0xc, f32@0x10, u8@0x14, s8@0x15 | `PsOn_02BB (EventCommands.cpp)` | ZoneApi132450 |  |
+| 0x02bc | 11 | u32, s16@0x4, s16@0x6, u8@0x8 | `PsOn_02BC (EventCommands.cpp)` | ZoneApi132450 |  |
+| 0x02bd | 11 | u32, s16@0x4 | `PsOn_02BD (EventCommands.cpp)` | ZoneApi132450, HostApi13CB64 |  |
+| 0x02be | 11 | (none) | `PsOn_02BE (EventCommands.cpp)` | ZoneApi132450 |  |
+| 0x02bf | 11 | (none) | `PsOn_02BF (EventCommands.cpp)` | ZoneApi132450 |  |
+| 0x02c0 | 11 | s8 | `PsOn_02C0 (EventCommands.cpp)` | SZoneManager |  |
+| 0x02c1 | 11 | s8 | `PsOn_02C1 (EventCommands.cpp)` | SZoneManager |  |
 | 0x02c2 | 12 | (none) | `PsOn_02C2 (CZone.cpp)` | StateClientLogin |  |
 | 0x02c3 | 12 | u8 | `PsOn_02C3 (CZone.cpp)` | StateClientLogin |  |
 | 0x02c4 | 12 | (none) | `PsOn_02C4 (CZone.cpp)` | StateClientLogin |  |
@@ -651,33 +651,33 @@ its direct callees), the quickest hint of what a message does.
 | 0x02cc | 12 | s32, u16@0x4 | `PsOn_02CC (CZone.cpp)` | PlayerNetIDArray |  |
 | 0x02cd | 12 | u8, s32@0x4, u16@0x8 | `PsOn_02CD (CZone.cpp)` | PlayerNetIDArray |  |
 | 0x02ce | 12 | s32, u16@0x4 | `PsOn_02CE (CZone.cpp)` | PlayerNetIDArray |  |
-| 0x02cf | 13 | u8, u8@0x1, s32@0x4, u8@0x8, u8@0x9, s32@0xc, u8@0x10, u8@0x11, s32@0x14, u8@0x18, u8@0x19, u8@0x1a, s32@0x1c, u8@0x20, s8@0x21, s8@0x22, s8@0x23 | `PsOn_02CF (unk_08381C.cpp)` | unk_0A9C5C? |  |
-| 0x02d0 | 13 | u8, u8@0x1, s32@0x4 | `PsOn_02D0 (unk_08381C.cpp)` | unk_0A9C5C |  |
-| 0x02d1 | 13 | u8, u8@0x1, s32@0x4 | `PsOn_02D1 (unk_08381C.cpp)` | unk_0A9C5C |  |
-| 0x02d2 | 13 | u8, u8@0x1, s32@0x4 | `PsOn_02D2 (unk_08381C.cpp)` | unk_0A9C5C |  |
-| 0x02d3 | 13 | u8 | `PsOn_02D3 (unk_08381C.cpp)` | unk_0A9C5C |  |
-| 0x02d4 | 13 | u8, u8@0x1, s32@0x4 | `PsOn_02D4 (unk_08381C.cpp)` | unk_0A9C5C |  |
-| 0x02d5 | 13 | u8, s32@0x4 | `PsOn_02D5 (unk_08381C.cpp)` | unk_0A9C5C |  |
-| 0x02d6 | 13 | s32 | `PsOn_02D6 (unk_08381C.cpp)` | unk_0A9C5C |  |
-| 0x02d7 | 13 | s8 | `PsOn_02D7 (unk_08381C.cpp)` | unk_0A9C5C |  |
-| 0x02d8 | 13 | s32 | `PsOn_02D8 (unk_08381C.cpp)` | unk_0A9C5C |  |
-| 0x02d9 | 13 | (none) | `PsOn_02D9 (unk_08381C.cpp)` | unk_0A9C5C |  |
-| 0x02da | 13 | s8 | `PsOn_02DA (unk_08381C.cpp)` | unk_0A9C5C |  |
-| 0x02db | 13 | u8, s32@0x4 | `PsOn_02DB (unk_08381C.cpp)` | unk_0A9C5C |  |
-| 0x02dc | 13 | s32 | `PsOn_02DC (unk_08381C.cpp)` | unk_0A9C5C |  |
-| 0x02dd | 13 | u16, u8@0x2, u8@0x3, s16@0x4, s8@0x6 | `PsOn_02DD (unk_08381C.cpp)` | GodCmiRingChase, unk_09E528, unk_0A9C5C |  |
-| 0x02de | 13 | u16 | `PsOn_02DE (unk_08381C.cpp)` | unk_0A9C5C |  |
-| 0x02df | 13 | (none) | `PsOn_02DF (unk_08381C.cpp)` | unk_0A9C5C |  |
-| 0x02e0 | 13 | u16, u8@0x2, u8@0x3, u8@0x4, s16@0x6 | `PsOn_02E0 (unk_08381C.cpp)` | unk_0A9C5C |  |
-| 0x02e1 | 13 | u16, u8@0x2 | `PsOn_02E1 (unk_08381C.cpp)` | unk_0A9C5C |  |
-| 0x02e2 | 13 | u16, u8@0x2, u8@0x3 | `PsOn_02E2 (unk_08381C.cpp)` | unk_0A9C5C |  |
-| 0x02e3 | 13 | u8 | `PsOn_02E3 (unk_08381C.cpp)` | unk_0A9C5C |  |
-| 0x02e4 | 13 | s32, u16@0x4 | `PsOn_02E4 (unk_08381C.cpp)` | unk_0A9C5C |  |
-| 0x02e5 | 13 | (none) | `PsOn_02E5 (unk_08381C.cpp)` | - |  |
-| 0x02e6 | 14 | s32 | `PsOn_02E6 (unk_083008.cpp)` | SSocketMS |  |
-| 0x02e7 | 14 | (none) | `PsOn_02E7 (unk_083008.cpp)` | SSocketMS |  |
-| 0x02e8 | 14 | s8, s32@0x4 | `PsOn_02E8 (unk_083008.cpp)` | SSocketMS |  |
-| 0x02e9 | 14 | (none) | `PsOn_02E9 (unk_083008.cpp)` | SSocketMS |  |
+| 0x02cf | 13 | u8, u8@0x1, s32@0x4, u8@0x8, u8@0x9, s32@0xc, u8@0x10, u8@0x11, s32@0x14, u8@0x18, u8@0x19, u8@0x1a, s32@0x1c, u8@0x20, s8@0x21, s8@0x22, s8@0x23 | `PsOn_02CF (MusicManager.cpp)` | ZoneSound115D38? |  |
+| 0x02d0 | 13 | u8, u8@0x1, s32@0x4 | `PsOn_02D0 (MusicManager.cpp)` | ZoneSound115D38 |  |
+| 0x02d1 | 13 | u8, u8@0x1, s32@0x4 | `PsOn_02D1 (MusicManager.cpp)` | ZoneSound115D38 |  |
+| 0x02d2 | 13 | u8, u8@0x1, s32@0x4 | `PsOn_02D2 (MusicManager.cpp)` | ZoneSound115D38 |  |
+| 0x02d3 | 13 | u8 | `PsOn_02D3 (MusicManager.cpp)` | ZoneSound115D38 |  |
+| 0x02d4 | 13 | u8, u8@0x1, s32@0x4 | `PsOn_02D4 (MusicManager.cpp)` | ZoneSound115D38 |  |
+| 0x02d5 | 13 | u8, s32@0x4 | `PsOn_02D5 (MusicManager.cpp)` | ZoneSound115D38 |  |
+| 0x02d6 | 13 | s32 | `PsOn_02D6 (MusicManager.cpp)` | ZoneSound115D38 |  |
+| 0x02d7 | 13 | s8 | `PsOn_02D7 (MusicManager.cpp)` | ZoneSound115D38 |  |
+| 0x02d8 | 13 | s32 | `PsOn_02D8 (MusicManager.cpp)` | ZoneSound115D38 |  |
+| 0x02d9 | 13 | (none) | `PsOn_02D9 (MusicManager.cpp)` | ZoneSound115D38 |  |
+| 0x02da | 13 | s8 | `PsOn_02DA (MusicManager.cpp)` | ZoneSound115D38 |  |
+| 0x02db | 13 | u8, s32@0x4 | `PsOn_02DB (MusicManager.cpp)` | ZoneSound115D38 |  |
+| 0x02dc | 13 | s32 | `PsOn_02DC (MusicManager.cpp)` | ZoneSound115D38 |  |
+| 0x02dd | 13 | u16, u8@0x2, u8@0x3, s16@0x4, s8@0x6 | `PsOn_02DD (MusicManager.cpp)` | GodCmiRingChase, GodMiracles, ZoneSound115D38 |  |
+| 0x02de | 13 | u16 | `PsOn_02DE (MusicManager.cpp)` | ZoneSound115D38 |  |
+| 0x02df | 13 | (none) | `PsOn_02DF (MusicManager.cpp)` | ZoneSound115D38 |  |
+| 0x02e0 | 13 | u16, u8@0x2, u8@0x3, u8@0x4, s16@0x6 | `PsOn_02E0 (MusicManager.cpp)` | ZoneSound115D38 |  |
+| 0x02e1 | 13 | u16, u8@0x2 | `PsOn_02E1 (MusicManager.cpp)` | ZoneSound115D38 |  |
+| 0x02e2 | 13 | u16, u8@0x2, u8@0x3 | `PsOn_02E2 (MusicManager.cpp)` | ZoneSound115D38 |  |
+| 0x02e3 | 13 | u8 | `PsOn_02E3 (MusicManager.cpp)` | ZoneSound115D38 |  |
+| 0x02e4 | 13 | s32, u16@0x4 | `PsOn_02E4 (MusicManager.cpp)` | ZoneSound115D38 |  |
+| 0x02e5 | 13 | (none) | `PsOn_02E5 (MusicManager.cpp)` | - |  |
+| 0x02e6 | 14 | s32 | `PsOn_02E6 (LobbyTimer.cpp)` | SSocketMS |  |
+| 0x02e7 | 14 | (none) | `PsOn_02E7 (LobbyTimer.cpp)` | SSocketMS |  |
+| 0x02e8 | 14 | s8, s32@0x4 | `PsOn_02E8 (LobbyTimer.cpp)` | SSocketMS |  |
+| 0x02e9 | 14 | (none) | `PsOn_02E9 (LobbyTimer.cpp)` | SSocketMS |  |
 
 ## Client -> host
 
@@ -693,10 +693,10 @@ direct calls (virtual calls not followed; "-" may just mean that).
 
 | ID | kind | fields | host handler | sent from (callers) | waits | host sends |
 |---|---|---|---|---|---|---|
-| 0x0103 | 0 | u8@0x0, s32@0x4, u8[0xd]@0x8, u16@0x16, u8[0x4]@0x18, s32@0x1c, u8[0x11]@0x20 | `fn_4_718BC` (unk_071734.cpp) | CSocketPS (from CModeStateWorldIn) |  | - |
-| 0x0104 | 0 | (none) | `fn_4_718EC` (unk_071734.cpp) | CModeStateWorldIn |  | - |
-| 0x0105 | 0 | u8@0x0, s32@0x4, u8[0xd]@0x8, s32@0x18, u8@0x1c | `fn_4_7191C` (unk_071734.cpp) | CSocketPS (from CModeStateLoginServer) |  | - |
-| 0x0106 | 0 | (none) | `fn_4_7194C` (unk_071734.cpp) | - |  | 0x0171, 0x01fc |
+| 0x0103 | 0 | u8@0x0, s32@0x4, u8[0xd]@0x8, u16@0x16, u8[0x4]@0x18, s32@0x1c, u8[0x11]@0x20 | `fn_4_718BC` (ClientManager.cpp) | CSocketPS (from CModeStateWorldIn) |  | - |
+| 0x0104 | 0 | (none) | `fn_4_718EC` (ClientManager.cpp) | CModeStateWorldIn |  | - |
+| 0x0105 | 0 | u8@0x0, s32@0x4, u8[0xd]@0x8, s32@0x18, u8@0x1c | `fn_4_7191C` (ClientManager.cpp) | CSocketPS (from CModeStateLoginServer) |  | - |
+| 0x0106 | 0 | (none) | `fn_4_7194C` (ClientManager.cpp) | - |  | 0x0171, 0x01fc |
 | 0x0107 | 0 | u8[0x1ec]@0x0 | - | - |  | - |
 | 0x0108 | 1 | (none) | `fn_4_714B8` (StateClientNone.cpp) | CSocketPS |  | 0x016e |
 | 0x0109 | 1 | (none) | `fn_4_71508` (StateClientNone.cpp) | CModeGameMoveZone, CModeStateLoginServer |  | 0x01fc, 0x02c2, 0x02c3 |
@@ -721,7 +721,7 @@ direct calls (virtual calls not followed; "-" may just mean that).
 | 0x011c | 2 | u16@0x2, s32@0x4, u16@0x8 | `Recv11C__14SAccountPlayerFPC7MsgTele` (SAccountPlayer.cpp) | StateCCPWaitTeleTransport (from MenuTeletalkStrategy) | yes | - |
 | 0x011d | 2 | (none) | `Recv11D__14SAccountPlayerFPCv` (SAccountPlayer.cpp) | - |  | - |
 | 0x011e | 2 | u16@0x2 | `Recv11E__14SAccountPlayerFPCv` (SAccountPlayer.cpp) | - |  | - |
-| 0x011f | 2 | s32@0x4 | `Recv11F__14SAccountPlayerFPC6MsgInt` (SAccountPlayer.cpp) | CMyPlayer_2, StateCCPWindMigration, unk_06F2E8, unk_06F7C0, unk_0704BC (from MenuShopStrategy) |  | - |
+| 0x011f | 2 | s32@0x4 | `Recv11F__14SAccountPlayerFPC6MsgInt` (SAccountPlayer.cpp) | CMyPlayer_2, StateCCPWindMigration, TalkWindow, MenuDebugZoneWarp, MenuWindDestination (from MenuShopStrategy) |  | - |
 | 0x0120 | 2 | s32@0x4, u8[*(s32*)(p + 0x4)]@0x8 | `Recv120__14SAccountPlayerFPC7MsgText` (SAccountPlayer.cpp) | CMyPlayer_2 |  | - |
 | 0x0121 | 2 | u16@0x2 | `Recv121__14SAccountPlayerFPCv` (SAccountPlayer.cpp) | MenuBondItem_Strategy (from CMyPlayer_2, TmiSpiral) |  | - |
 | 0x0122 | 2 | u16@0x2, u16@0x4 | `Recv122__14SAccountPlayerFPC8MsgInt16` (SAccountPlayer.cpp) | MenuBondItem_Strategy |  | 0x0171 |
@@ -773,7 +773,7 @@ direct calls (virtual calls not followed; "-" may just mean that).
 | 0x0150 | 3 | (none) | `fn_4_2EF34` (SPlayer_2.cpp) | CNetPlayer, StateCCPBindMenu | yes | 0x01d7, 0x01dc, 0x0211 |
 | 0x0151 | 3 | (none) | `fn_4_2EF5C` (SPlayer_2.cpp) | CNetPlayer |  | 0x01d6, 0x01d7, 0x01da, 0x01dc, 0x0210, 0x0211, 0x0268 |
 | 0x0152 | 3 | (none) | `fn_4_2EF7C` (SPlayer_2.cpp) | StateCCPWaitConnectHands |  | 0x0210, 0x0268 |
-| 0x0153 | 3 | u8@0x2 | `fn_4_2EFA0` (SPlayer_2.cpp) | unk_0730C4 (from Menu_3, unk_072470, unk_072D60) |  | - |
+| 0x0153 | 3 | u8@0x2 | `fn_4_2EFA0` (SPlayer_2.cpp) | BindPermissionSwitch (from Menu_3, MenuConfig, MenuOnlineConfig) |  | - |
 | 0x0154 | 3 | s32@0x4 | `fn_4_2EFAC` (SPlayer_2.cpp) | - |  | 0x01f9 |
 | 0x0155 | 3 | s32@0x4 | `fn_4_2F108` (SPlayer_2.cpp) | - |  | - |
 | 0x0156 | 3 | u8@0x2, u8@0x3 | - | - |  | - |
@@ -792,5 +792,5 @@ direct calls (virtual calls not followed; "-" may just mean that).
 | 0x0164 | 6 | u16@0x0, u16@0x2 | - | - |  | - |
 | 0x0166 | 7 | u16@0x2, s16@0x4 | `SZone::PsDebugScript` (SZone.cpp): runs debugScript<n> | - |  | - |
 | 0x0167 | 7 | u16@0x2 | `SZone::PsOpenDebugMenu` (SZone.cpp): onOpenDebugMenu | - |  | - |
-| 0x0168 | 8 | (none) | `fn_4_6546C` (SSocketMS.cpp) | unk_083008 (from CModeGame) |  | 0x02e6 |
-| 0x0169 | 8 | (none) | `fn_4_65428` (SSocketMS.cpp) | unk_083008 |  | - |
+| 0x0168 | 8 | (none) | `fn_4_6546C` (SSocketMS.cpp) | LobbyTimer (from CModeGame) |  | 0x02e6 |
+| 0x0169 | 8 | (none) | `fn_4_65428` (SSocketMS.cpp) | LobbyTimer |  | - |

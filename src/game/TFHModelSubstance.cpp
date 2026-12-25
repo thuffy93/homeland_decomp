@@ -1,13 +1,13 @@
 // main.dol 0x8003A200-0x8003AC5C: TFHModelSubstance, the instance of a
 // model: one TFHSubstNode per node of its module, plus helpers that apply a
 // setting to all of its material substances (type 5). The live instances
-// are kept in the renderer's list (unk_80036870), whose pool-list code is
+// are kept in the renderer's list (Renderer), whose pool-list code is
 // inlined here (see MenuList.h). The functions the RELs call keep their
 // fn_ names; other names are guesses. The weak TFHSubstNode vtable and
 // inline virtuals kept in main.dol are this TU's copies.
 #include "game/main/TFHSubstNode.h"
 
-// The renderer's list of live model instances (unk_80036870's .bss).
+// The renderer's list of live model instances (Renderer's .bss).
 class TFHModelList {
 public:
     typedef TFHModelSubstance* T;
@@ -83,7 +83,7 @@ public:
 
 extern TFHModelList lbl_80461DEC;
 
-// A three-word argument block for CallQueuedNodes (unk_80036870).
+// A three-word argument block for CallQueuedNodes (Renderer).
 struct TFHRenderArgs {
     u32 m0;
     u32 m4;

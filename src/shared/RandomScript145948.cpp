@@ -1,4 +1,4 @@
-// Random-number builtins (alone unk_145948, server unk_0D9ADC): a range, a
+// Random-number builtins (alone RandomScript145948, server RandomScript145948): a range, a
 // percent chance and a weighted pick over script integers. Names are
 // placeholders.
 

@@ -136,7 +136,7 @@ def main():
         print(f'{mod}: {len(missing)} unresolved, {len(take)} copied, {len(nowhere)} defined nowhere')
         # main.dol data the module names but main.elf no longer defines (a main
         # unit now built from source holds it under a compiler-made name, as
-        # unk_800210A4's .sdata2 constants): copied into src/linkall/main_auto.s
+        # NetSettingsConstants's .sdata2 constants): copied into src/linkall/main_auto.s
         if main_blocks is None:
             main_blocks = parse_asm('')
         main_out = ROOT / 'src/linkall/main_auto.s'

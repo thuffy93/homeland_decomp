@@ -1,5 +1,5 @@
-// ManualMsgRecver (client unk_00396C, alone unk_003EF4, server
-// unk_0038B4): reassembles a large message (see ManualMsgSender) in its
+// ManualMsgRecver (client ManualMsgRecver, alone ManualMsgRecver, server
+// ManualMsgRecver): reassembles a large message (see ManualMsgSender) in its
 // buffer, reading through the transport's virtuals.
 #include "types.h"
 #include "game/ManualMsgRecver.h"

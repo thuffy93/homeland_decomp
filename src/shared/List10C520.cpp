@@ -1,5 +1,5 @@
 // A pooled linked list of object references with some event data (alone
-// unk_10C520, server unk_0635F4): allocated from a cell pool, nodes from a
+// List10C520, server List10C520): allocated from a cell pool, nodes from a
 // node pool (ListIter10CC00.cpp walks them). Also collects players from a
 // filtered object range. Unnamed callees go through
 // game/ScriptBuiltinCallees.h. Names are placeholders.

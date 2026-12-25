@@ -20,7 +20,7 @@ void SetScreenProjection();
 void BeginTexQuadsPremultiplied(int a, int texture);
 void EmitTexQuadS16(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z);
 void EndPrims2D();
-void FadeMusicVolume(int volume, int fade); // the music volume (unk_08381C.cpp)
+void FadeMusicVolume(int volume, int fade); // the music volume (MusicManager.cpp)
 void RestoreMusicVolume(int fade);             // and back
 extern const TexRect lbl_800F4508;     // the map's parts (main.dol)
 extern const TexRect lbl_800F4518;

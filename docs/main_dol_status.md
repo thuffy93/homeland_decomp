@@ -8,7 +8,7 @@ This page covers main.dol's game code (0x800056A0–0x8004B0CC): which units don
 - `MenuRingYesNo.cpp` (MenuRingYesNo) and `ktie_editor_digits.cpp`: the r3 translation patch overwrote bytes inside their compiler-generated RTTI. MenuRingYesNo is already 100% in code and data. Both would match against a retail GHEJ91 disc.
 
 ### Data only
-- `unk_800210A4`: it holds only orphan `.sdata2` constants.
+- `NetSettingsConstants`: it holds only orphan `.sdata2` constants.
 
 ### Near-misses
 None: since 2026-12-25 every game-code function in main.dol is exact. The last two were PrepareFrameDraw and FrameSystemMessage::AddLine, both ported from mvit/homeland (CC0). What is still open in main.dol is in AVE-TCP (PP_fsm_send and AT_IP6_Recv, see [avetcp.md](avetcp.md)).
@@ -31,7 +31,7 @@ Found with `tools/mwcc_debug.sh`:
 - **`IsEnabled` on ring items** returns `int` but its result is tested as a byte: write `(u8)` at the call.
 
 ### Lessons from round 27 (2026-12-24)
-- **Test every optimizer pragma again after a structural fix.** Four in unk_80036870 were hiding wrong source: once the source was right, the functions were exact without them.
+- **Test every optimizer pragma again after a structural fix.** Four in Renderer were hiding wrong source: once the source was right, the functions were exact without them.
 - **A `const` pointer** (parameter or local) lets field loads move ahead of other code, into the prologue.
 - **Parameters in r30/r31 in the original but in low saved registers here** mean the original keeps more values in locals and passes them to calls. Look for those before trying declaration orders.
 

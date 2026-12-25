@@ -322,7 +322,7 @@ def handle(lobby, conn, payload):
         conn.role = 'host' if role else 'client'
         log(f'login role={conn.role} acct={acct} data={blob.hex()} ver={ver}')
         # The s8 after the u8 is a status byte. In the host's world-creation
-        # sequence (unk_0E1864 fn_4_E2D90) result 0 with status 1 is an error
+        # sequence (MsConnect fn_4_E2D90) result 0 with status 1 is an error
         # (internal 1049); anything else moves on to wait for 0x2010. In the
         # host's other login path (fn_4_E2044 -> fn_4_E2670) a non-zero status
         # shows the two strings as an announcement. So send 0.
@@ -330,7 +330,7 @@ def handle(lobby, conn, payload):
         out.append(Writer(0x2000).s8(0).s32(acct).data(blob).u8(0).s8(status).string('').string('').b)
         if role:
             # After login the host waits up to 10 s (main.dol 0x804D9580) for
-            # the master server to send 0x2010 (unk_0E1864 fn_4_E2E34 polls
+            # the master server to send 0x2010 (MsConnect fn_4_E2E34 polls
             # ISocketMS slot 0x24 = "0x2010 received"); otherwise error 1050.
             # It echoes the s32 and u16 back.
             conn.ping_token = random.randint(1, 0x7FFFFFFF)
@@ -352,7 +352,7 @@ def handle(lobby, conn, payload):
         out += [lobby.entry(w) for w in ws]
     elif mid == 0x2009:
         # "which matching server?": the client stores the u32/u16 and calls
-        # SocketBase::ConnectTo(ip, port) with them (unk_089E14 fn_3_8A36C ->
+        # SocketBase::ConnectTo(ip, port) with them (MsConnect fn_3_8A36C ->
         # fn_3_8A474), then drops this connection. Point it back at ourselves.
         log(f'matching-server request -> {ip_str(conn.local_ip)}:{conn.local_port}')
         out.append(Writer(0x2009).s8(0).u32(conn.local_ip).u16(conn.local_port).b)

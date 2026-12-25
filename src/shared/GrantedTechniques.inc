@@ -1,5 +1,5 @@
 // The techniques each kind of ally lends the players linked with it, by kind (SPlayer.cpp
-// reads them). A unit of its own: alone unk_0BDC7C, server unk_02F50C. Placeholder names.
+// reads them). A unit of its own: alone GrantedTechniques, server GrantedTechniques. Placeholder names.
 #include "types.h"
 #include "game/common.h"
 

@@ -208,7 +208,7 @@ static u8 sUnkC = 1;
 static f64 sUnk10 = 3.0;
 static f64 sUnk18 = 0.5;
 
-// Three item slots (unk_05C09C).
+// Three item slots (SlotArray3).
 struct SlotArray3 {
     void Clear();
     void Set(int i, void* p);
@@ -498,7 +498,7 @@ extern "C" void UpdateLevelUpWindow(CMyPlayer* p) {
     }
 }
 
-// A flag and a value (unk_00C2A0).
+// A flag and a value (FlagAndValue).
 struct FlagAndValue {
     u8 IsSet();
     void SetChecked(u16 value);
@@ -3753,7 +3753,7 @@ extern "C" void CloseHostWindows(CMyPlayer* p) {
     TextEntryClose();
 }
 
-void OpenZoneMenu(int zone, const MenuPoint& pos, void* user, MenuStack* stack); // (unk_06F7C0.cpp)
+void OpenZoneMenu(int zone, const MenuPoint& pos, void* user, MenuStack* stack); // (MenuDebugZoneWarp.cpp)
 
 extern "C" void PsOn_0224(CMyPlayer* p) {
     OpenZoneMenu((int)p->m78C, MenuPoint(100, 100), p, (MenuStack*)p->mMenu);

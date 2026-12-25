@@ -1,5 +1,5 @@
 // Allocation and lookup of a host creature's action states (alone
-// unk_0D9EF4, server unk_04B818). Placeholder names.
+// ActionStateSCreature, server ActionStateSCreature). Placeholder names.
 #include "game/StateS.h"
 
 void* ActionStateSCreature::operator new(u32 size, SCreature* owner) {

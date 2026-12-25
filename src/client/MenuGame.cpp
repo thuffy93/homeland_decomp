@@ -14,7 +14,7 @@ extern "C" {
 void* CurrentGameMode();               // the play mode (placeholder)
 void GameModeQuit(void* mode);      // leaves it
 void OpenOnlineConfigMenu(MenuStack* stack, void* user, int (*done)(int result)); // saves
-void OpenConfigMenu(MenuStack* stack); // the config menu (unk_072470.cpp)
+void OpenConfigMenu(MenuStack* stack); // the config menu (MenuConfig.cpp)
 bool CanGoHome();                   // whether the player may go home (AmiRingSingleCS.cpp)
 int AskGoHome(void* player, Menu* menu, u8 retreat); // goes home (AmiRingSingleCS.cpp)
 void ShowSystemMessage(void* log, const char* text, int a); // adds a line to the message log (main.dol)

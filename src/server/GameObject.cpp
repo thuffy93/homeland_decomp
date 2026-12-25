@@ -100,7 +100,7 @@ ClientRecord* GetCellArrayEntry(void* records, u16 id);
 NetObject* ObjArrayFindById(void* objects, u16 id);
 u8 IsClientMessageAllowed(ClientRecord* client, int id);   // may this client send id now?
 void* FindZoneOfMap(s16 id);
-void HostA01E8__Fv(); // alone unk_0A00F8 (src/shared/Host0A00F8.m2c.inc)
+void HostA01E8__Fv(); // alone Host0A00F8 (src/shared/Host0A00F8.m2c.inc)
 void NewClientOrHang(void* a);
 int CloseClient(void* a);
 void Recv163();

@@ -2,7 +2,7 @@
 // the model packs, maps and textures every field shares, read once. The
 // two-player files are skipped in one player's game and the reverse; when
 // all are in, main.dol's three built-in resource blocks are registered.
-// Release (unk_05CA5C, leaving the game) frees them for the next load.
+// Release (GameModeSystems, leaving the game) frees them for the next load.
 // Matching in alone and client.
 #include "types.h"
 #ifdef MODULE_ALONE

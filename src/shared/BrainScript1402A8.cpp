@@ -1,5 +1,5 @@
-// Script builtins on the current creature's AI state (alone unk_1402A8,
-// server unk_0D4FD8): its home point, relations to other creatures, flags
+// Script builtins on the current creature's AI state (alone BrainScript1402A8,
+// server BrainScript1402A8): its home point, relations to other creatures, flags
 // and timers. Unnamed callees are reached by address through
 // game/ScriptBuiltinCallees.h. Names are placeholders.
 #include "types.h"

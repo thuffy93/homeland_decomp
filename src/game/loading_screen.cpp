@@ -57,7 +57,7 @@ void SetLoadingText(const char* text);
 
 int GetModeIndex();
 
-extern const char* const lbl_804D95EC; // unk_800215D0
+extern const char* const lbl_804D95EC; // NoticeTexts
 
 // Icon texture coordinates (Font.cpp's .rodata).
 extern const TexRect lbl_800F4B98;

@@ -69,7 +69,7 @@ struct ModelGroup {
     /* 0x61 */ u8 m61;
 };
 
-// The live models (unk_80036870).
+// The live models (Renderer).
 struct ModelEntry {
     /* 0x0 */ ModelEntry* mNext;
     /* 0x4 */ u8 mUsed;

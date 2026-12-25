@@ -18,7 +18,7 @@ struct FieldInfo {
 };
 const FieldInfo* GetFieldInfo(int technique);
 
-// Field messages (unk_057F10.cpp). Placeholder names.
+// Field messages (ClientTexts.cpp). Placeholder names.
 extern const char* const gMsgField2B_1;
 extern const char* const gMsgField2B_2;
 extern const char* const gMsgField2B;

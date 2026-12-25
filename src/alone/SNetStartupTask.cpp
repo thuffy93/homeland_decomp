@@ -1,12 +1,12 @@
 // The offline host's network root (alone; RTTI "SNetStartupTask"): the
-// local link's host end (unk_01B2A4.cpp) stands in for the player server
+// local link's host end (LocalLink.cpp) stands in for the player server
 // system, so starting the "network" only opens the link; the alone
 // counterpart of server SNetStartupTask.cpp. Other units call these by
 // their address names. Placeholder names.
 #include "types.h"
 #include "game/NetStartupTask.h"
 
-class LocalLink; // unk_01B2A4.cpp
+class LocalLink; // LocalLink.cpp
 
 // The link's start parameters (unused by the local link).
 struct NetConfig {
@@ -28,8 +28,8 @@ public:
 
 extern "C" {
 void OSYieldThread(void);
-extern LocalLink lbl_2_bss_2934; // the link (unk_01B2A4.cpp)
-extern int lbl_2_bss_2C88;       // the host is connected (unk_01B72C.cpp)
+extern LocalLink lbl_2_bss_2934; // the link (LocalLink.cpp)
+extern int lbl_2_bss_2C88;       // the host is connected (LocalLinkState.cpp)
 int LocalLinkHostStart(LocalLink* link, const NetConfig* config);  // opens it
 int LocalLinkHostStartBlocking(LocalLink* link, const NetConfig* config);  // (blocking)
 void LocalLinkHostStop(LocalLink* link);                          // closes it

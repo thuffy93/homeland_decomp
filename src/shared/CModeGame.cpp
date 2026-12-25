@@ -41,16 +41,16 @@ void HideZoneBanner();
 void ClientNetLinkStart(void* ctx, void (*onError)(void* ctx, u8 lost)); // the network watch
 void ClientNetLinkStop();
 void ClientNetUpdate();
-void ClearPlayZone(int mode);   // clears the zone (unk_05CA5C.cpp)
+void ClearPlayZone(int mode);   // clears the zone (GameModeSystems.cpp)
 void UpdateZoneScene();
 void UpdateLobbyTimer();
 void StartLobbyTimer();
-void StopLobbyTimer();           // stops the lobby timer (unk_083008.cpp)
+void StopLobbyTimer();           // stops the lobby timer (LobbyTimer.cpp)
 void WaitForHostCountdown();
 void FadeOutMusic(int time);
 void CloseHostWindows(CCreature* player);
 extern u8 lbl_3_bss_54BE0[]; // the socket, a CSocketPS (NetMsg.cpp)
-extern int lbl_3_bss_5BC14;  // the lobby timer's state (unk_083008.cpp)
+extern int lbl_3_bss_5BC14;  // the lobby timer's state (LobbyTimer.cpp)
 extern int lbl_804605AC;     // the system state (main.dol)
 extern int lbl_804D6D48;     // the previous mode
 extern u8 lbl_804D79DD;      // in the game

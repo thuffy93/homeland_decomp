@@ -1,5 +1,5 @@
-// The poses of the 60 player motions (client unk_083738, alone unk_09F090),
-// which unk_0835A0.cpp reads. Names are placeholders.
+// The poses of the 60 player motions (client PlayerMotionPoses, alone PlayerMotionPoses),
+// which PlayerMotionTable.cpp reads. Names are placeholders.
 #include "types.h"
 #include "game/common.h"
 #include "game/PlayerMotionPose.h"

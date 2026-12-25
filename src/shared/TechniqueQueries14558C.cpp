@@ -1,5 +1,5 @@
-// Technique and abio queries for scripts (alone unk_14558C, server
-// unk_0D9D04): fields of gTechniqueInfo, names copied into static buffers,
+// Technique and abio queries for scripts (alone TechniqueQueries14558C, server
+// TechniqueQueries14558C): fields of gTechniqueInfo, names copied into static buffers,
 // and a script array of abio IDs turned into one of names. Names are
 // placeholders.
 #include "types.h"

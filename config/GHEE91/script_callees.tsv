@@ -1,5 +1,5 @@
-# Callees of script units (the builtin table, alone unk_120990, and the
-# technique dispatch, alone unk_145B70, and other script-side units), by address. tools/gen_script_callees.py turns this into
+# Callees of script units (the builtin table, alone ScriptBuiltins120990, and the
+# technique dispatch, alone TechniqueRates145B70, and other script-side units), by address. tools/gen_script_callees.py turns this into
 # include/game/ScriptBuiltinCallees.h under the names symbols.txt currently has.
 # alone	server	return	params
 00000184	00000184	int	void*,int*,void*

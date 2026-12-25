@@ -1,5 +1,5 @@
-// A weighted pick among up to 10 candidate techniques (alone unk_14A408,
-// server unk_0DECB8). Candidates are kept sorted by weight, heaviest
+// A weighted pick among up to 10 candidate techniques (alone TechniqueChoice14A408,
+// server TechniqueChoice14A408). Candidates are kept sorted by weight, heaviest
 // first. Adding one drops weaker candidates of the same group and key, and
 // ties land at a random place among equals. Choose then picks one at random
 // in proportion to its weight. Names are placeholders.

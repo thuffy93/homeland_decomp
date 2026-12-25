@@ -3,8 +3,8 @@
 
 #include "types.h"
 
-// The host's outgoing message stream (alone unk_0A3084.cpp: main.dol's
-// mpsStream; server unk_06CE00.cpp: a stream object with virtual writers).
+// The host's outgoing message stream (alone HostMsg0A3084.cpp: main.dol's
+// mpsStream; server HostMsg0A3084.cpp: a stream object with virtual writers).
 // src/alone and src/server SManualMsgSender.cpp declare these by their
 // address names, so the shared sources map to those names here.
 #ifdef MODULE_SERVER

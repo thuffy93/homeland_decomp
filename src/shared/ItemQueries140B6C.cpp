@@ -1,4 +1,4 @@
-// Item queries for scripts (alone unk_140B6C, server unk_0D589C). Names
+// Item queries for scripts (alone ItemQueries140B6C, server ItemQueries140B6C). Names
 // are placeholders.
 #include "types.h"
 #include "game/Item.h"

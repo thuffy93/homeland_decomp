@@ -23,7 +23,7 @@ public:
     /* 0x08 */ Callback mCallback;
     /* 0x0C */ int mC;
     /* 0x10 */ u8 m10; // look up only (no log-on)
-    /* 0x14 */ u32 mPassword[6]; // the password entry (client unk_089100)
+    /* 0x14 */ u32 mPassword[6]; // the password entry (client PasswordEntry)
     /* 0x2C */ s8 mRetry;          // the password was entered: retry it on error 15
     /* 0x30 */ MsConnect mConnect;
 #else

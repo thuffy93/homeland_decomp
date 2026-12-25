@@ -119,7 +119,7 @@ struct SceneModelGroup {
     /* 0x4 */ SceneAnim* mAnim;
 };
 
-// A creature kind's info (unk_0015B8.cpp).
+// A creature kind's info (PlayDataKindInfo.cpp).
 struct KindInfo {
     /* 0x00 */ u8 unk0[0xC];
     /* 0x0C */ f32 mScale;

@@ -1,4 +1,4 @@
-// The script VM's value type (alone unk_1204A8, server unk_0B4628). A value
+// The script VM's value type (alone ScriptValue1204A8, server ScriptValue1204A8). A value
 // is one word whose low two bits tag it:
 //   1: an integer, (n << 2) | 1
 //   2: a float, its bits with the low two cleared

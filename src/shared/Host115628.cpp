@@ -1,4 +1,4 @@
-// The host's music choice (alone unk_115628, server unk_095154): a variant
+// The host's music choice (alone Host115628, server Host115628): a variant
 // drawn once (and saved), each zone kind's track (from small tables by the
 // variant), the field music (by the day and the play time, at most three
 // different tracks a day), and, alone, starting the zone's music and

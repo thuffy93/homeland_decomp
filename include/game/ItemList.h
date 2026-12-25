@@ -1,8 +1,8 @@
 #ifndef GAME_ITEMLIST_H
 #define GAME_ITEMLIST_H
 
-// A list of items over a slot block (client unk_001D74, alone unk_001FF0,
-// server unk_001A04; src/shared/ItemList.cpp). Placeholder names; the
+// A list of items over a slot block (client ItemList, alone ItemList,
+// server ItemList; src/shared/ItemList.cpp). Placeholder names; the
 // void* ones are the host lane's.
 
 #include "types.h"

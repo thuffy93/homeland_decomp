@@ -1,4 +1,4 @@
-// A zone's spawn event (alone unk_10DBD4, server unk_065B88; SZone holds
+// A zone's spawn event (alone Host10DBD4, server Host10DBD4; SZone holds
 // sixteen, SCreature.h's ZoneEvent): up to five weighted entries (a script
 // class and a kind), a timer, and the number spawned so far. Each period
 // it asks the zone script ("checkSpawn"), picks an entry by weight, finds

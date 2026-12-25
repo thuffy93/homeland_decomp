@@ -15,7 +15,7 @@
 #define NULL 0
 #endif
 
-// A flag byte and a 0-100 value (as in the client's unk_00C2A0).
+// A flag byte and a 0-100 value (as in the client's FlagAndValue).
 struct FlagAndValue {
     void SetChecked(u16 value);
     void Set(u16 value);

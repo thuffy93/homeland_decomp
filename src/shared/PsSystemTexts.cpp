@@ -1,4 +1,4 @@
-// The connection's system messages (client unk_057FFC, alone unk_0749BC),
+// The connection's system messages (client PsSystemTexts, alone PsSystemTexts),
 // which CSocketPS shows. Names are placeholders.
 #include "types.h"
 #include "game/common.h"

@@ -1,4 +1,4 @@
-// Script-side technique rating (alone unk_145B70, server unk_0DA0C0): the
+// Script-side technique rating (alone TechniqueRates145B70, server TechniqueRates145B70): the
 // host's AI asks how good a technique would be against a target. Each
 // entry looks up the creatures by ID and calls the technique's Rate
 // routine (homeland-decomp-39's STechnique code). The callees are reached

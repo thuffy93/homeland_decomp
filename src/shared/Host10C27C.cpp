@@ -1,4 +1,4 @@
-// The object-list pool's members (alone unk_10C27C, server unk_063350):
+// The object-list pool's members (alone Host10C27C, server Host10C27C):
 // its walk, setup ("SZonePassengerGroupArray", 18 cells of 0x34; the
 // server's 35), release, the list holding an object and whether a list
 // with a value exists. Names are placeholders.

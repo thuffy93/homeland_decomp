@@ -3010,7 +3010,7 @@ u8 SPlayer::TellTrouble() {
     return 0;
 }
 
-// The monsters near it that are wandering walk toward it (unk_09E528). Only the server
+// The monsters near it that are wandering walk toward it (GodMiracles). Only the server
 // calls it; in alone it is dropped at link and leaves its 50.0f in .rodata.
 extern "C" void AttractWanderingMonsters(SPlayer* p) {
     KindIter it = KindIter(p->mZone, MONSTER_FROM, MONSTER_COUNT, 0x8020);

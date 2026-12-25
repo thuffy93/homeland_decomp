@@ -24,7 +24,7 @@ extern u8 lbl_804D7639;
 extern TextColor lbl_804D919C; // item colour
 extern TextColor lbl_804D91A0; // greyed-out item colour
 int FindWorldGroup(int world);         // the world's group (placeholder)
-unsigned long WorldGroupWorldCount(int group); // the worlds in a group (unk_084644.cpp)
+unsigned long WorldGroupWorldCount(int group); // the worlds in a group (WorldGroups.cpp)
 const char* GetWorldName(int world); // the world's name (placeholder)
 const char* GetWorldGroupName(int group); // the group's name (placeholder)
 void OpenWorldPicker(const MenuPoint& pos, void* user, MenuStack* stack, void (*onPick)(void* user, int world),

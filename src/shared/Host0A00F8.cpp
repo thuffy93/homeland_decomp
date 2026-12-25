@@ -1,4 +1,4 @@
-// The host's game state (alone unk_0A00F8, server unk_013160): the game
+// The host's game state (alone Host0A00F8, server Host0A00F8): the game
 // clock, the play time (total and per world slot), the host flags, the
 // zones' activity and the save checks. Callees without a shared name are
 // reached through game/ScriptBuiltinCallees.h by their alone address.

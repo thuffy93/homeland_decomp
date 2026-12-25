@@ -1,5 +1,5 @@
 // The host's creature pool and factory (server SPlayer.cpp, alone
-// unk_0C8F48.cpp): gNetObjects (a TObjArray<SCreature>), the per-creature
+// CreatureFactory.cpp): gNetObjects (a TObjArray<SCreature>), the per-creature
 // state buffers, the creature constructors by kind, sub-player summoning and
 // the player searches (by ID, name and account). Names are placeholders;
 // functions other units call keep their address names (C linkage).

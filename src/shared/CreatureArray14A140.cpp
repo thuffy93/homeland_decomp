@@ -1,5 +1,5 @@
-// Script arrays of creatures (class "CreatureArray") (alone unk_14A140,
-// server unk_0DE9F0). Names are placeholders.
+// Script arrays of creatures (class "CreatureArray") (alone CreatureArray14A140,
+// server CreatureArray14A140). Names are placeholders.
 #include "types.h"
 
 struct ScriptValue {

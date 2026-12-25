@@ -1,5 +1,5 @@
 // Allocation from the host's object pool, and an entry setup (alone
-// unk_10C0D4, server unk_0631A8). Names are placeholders.
+// Pool10C0D4, server Pool10C0D4). Names are placeholders.
 #include "game/main/CellArray.h"
 
 struct Vec2;

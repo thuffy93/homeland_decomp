@@ -1,4 +1,4 @@
-// Host-side script API on creatures and the world (alone unk_13689C, server unk_0CAEA0).
+// Host-side script API on creatures and the world (alone WorldApi13689C, server WorldApi13689C).
 // The functions are in address order. The simple call chains were generated from the assembly
 // (tools/codegen/README.md), some of the rest by m2c, and the others written by hand. The callees
 // are reached through game/ScriptBuiltinCallees.h by their alone address. Function names are

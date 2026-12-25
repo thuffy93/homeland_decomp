@@ -1,4 +1,4 @@
-// The current cell grid (alone unk_11A3EC, server unk_0AE644). Names are
+// The current cell grid (alone CurrentGrid11A3EC, server CurrentGrid11A3EC). Names are
 // placeholders.
 #include "types.h"
 

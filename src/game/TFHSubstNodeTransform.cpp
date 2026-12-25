@@ -16,7 +16,7 @@ double cos(double x);
 double atan2(double y, double x);
 }
 
-// The renderer (unk_80036870).
+// The renderer (Renderer).
 extern "C" {
 void QueueVisibleNodeUpdate(TFHSubstNode* node, int arg); // updates node
 bool QueueNodeResubmit(TFHSubstNode* node);          // queues node again

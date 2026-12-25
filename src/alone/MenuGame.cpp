@@ -17,7 +17,7 @@ struct Camera;
 
 u8 HostA0280(); // saving is possible (Host0A00F8.cpp)
 extern "C" {
-void OpenConfigMenu(MenuStack* stack);                   // the config menu (unk_072470's alone copy)
+void OpenConfigMenu(MenuStack* stack);                   // the config menu (MenuConfig's alone copy)
 bool CanGoHome();                                     // whether the player may go home (AmiRingSingleCS.cpp)
 int AskGoHome(void* player, Menu* menu, u8 retreat); // goes home (AmiRingSingleCS.cpp)
 u8 IsNoSaveArea(int map);                              // the map forbids saving

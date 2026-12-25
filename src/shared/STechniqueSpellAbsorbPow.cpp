@@ -59,7 +59,7 @@ int STechniqueSpellAbsorbPow::V20(SCreature* owner, SCreature* target, bool flag
     return result;
 }
 
-// The AI's rating of this technique (unk_145B70.cpp; placeholder).
+// The AI's rating of this technique (TechniqueRates145B70.cpp; placeholder).
 int RateSpellAbsorbPow(SCreature* owner, int id, SCreature* target, bool flag) {
     TechniqueParam param;
     param.mId = id;

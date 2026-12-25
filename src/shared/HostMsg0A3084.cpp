@@ -1,4 +1,4 @@
-// The host's message routing (alone unk_0A3084, server unk_06CE00): the
+// The host's message routing (alone HostMsg0A3084, server HostMsg0A3084): the
 // outgoing message, its recipients (player account ids), the begin/end pair
 // and the global SManualMsgSender. BeginHostMsg, EndHostMsg and gHostStream
 // keep their address names (game/HostMsg.h maps them per module). Names are

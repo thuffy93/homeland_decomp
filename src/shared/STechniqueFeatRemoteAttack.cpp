@@ -63,7 +63,7 @@ int STechniqueFeatRemoteAttack::Rate(SCreature* owner, bool flag) {
     return WouldReceiveOnce(target, owner, mId, phenomenon, flag);
 }
 
-// The AI's rating of this technique (unk_145B70.cpp; placeholder).
+// The AI's rating of this technique (TechniqueRates145B70.cpp; placeholder).
 int RateRemoteAttack(SCreature* owner, SCreature* target, bool flag) {
     if (!CanStrikeFar(owner)) {
         return 0;

@@ -4,7 +4,7 @@
 // report to the caller's handler.
 #ifdef MODULE_SERVER
 // The server's copy defines the citizens' names first (the client's has
-// them in a unit of their own, unk_087960).
+// them in a unit of their own, CitizenNames).
 #include "types.h"
 #include "server/CitizenNames.h"
 #include "shared/CitizenNames.inc"

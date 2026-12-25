@@ -1,5 +1,5 @@
-// Single-player script helpers of the host (alone unk_1437C8; server
-// unk_0D92B0 has the same functions as stubs): the account player's and
+// Single-player script helpers of the host (alone HostGame1437C8; server
+// HostGame1437C8 has the same functions as stubs): the account player's and
 // its companions' script instances, calling a method on every creature in
 // a script array, the menu/save hooks, whether the player may save here,
 // and two flags. Callees without stable names keep their address names.

@@ -2935,7 +2935,7 @@ struct ZoneRegions {
 };
 
 // A free spot near pos, searched in rings of step up to radius
-// (unk_00B1AC.cpp; placeholder).
+// (ZoneCameraHelpers.cpp; placeholder).
 u8 FindSpotNear(SZone* zone, Vec2* out, SCreature* c, const Vec2* pos, f32* facing, f32 radius, f32 step);
 
 static inline void AddOffset(Vec2* dst, const Vec2* src, f32 dx, f32 dy) {
@@ -3986,7 +3986,7 @@ void SCreature::Run2(s8* p) {
     SendRun2(Base()->GetId(), strlen((const char*)p) + 1, p);
 }
 
-extern s8* const gTextAskBusy;  // alone 0x5EE08 (unk_115184.cpp; placeholder)
+extern s8* const gTextAskBusy;  // alone 0x5EE08 (GiftTexts.cpp; placeholder)
 extern s8* const gTextAskBusy2; // alone 0x5EE0C (placeholder)
 
 // Another creature talks to this one: runs the script's onAsk (or

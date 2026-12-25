@@ -1,4 +1,4 @@
-// The monster kinds' base stats (client unk_00CFC8, alone unk_00CED4):
+// The monster kinds' base stats (client MonsterStats, alone MonsterStats):
 // kinds 0x27-0x147. Alone also looks up two bytes of a kind's entry, by
 // which of two modes main.dol is in. Placeholder names.
 #include "game/CCreature.h"

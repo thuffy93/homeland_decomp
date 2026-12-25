@@ -1,5 +1,5 @@
-// The script VM's value stack and its operators (alone unk_11F16C, server
-// unk_0B32EC). Binary operators pop two values and leave the result in
+// The script VM's value stack and its operators (alone ScriptStack11F16C, server
+// ScriptStack11F16C). Binary operators pop two values and leave the result in
 // the lower slot; on a type mismatch they report an error (the report is
 // empty in this build). Names are placeholders.
 #include "types.h"

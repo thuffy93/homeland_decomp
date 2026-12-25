@@ -1,4 +1,4 @@
-// The script builtin table (alone unk_120990, server unk_0B4B10): 876
+// The script builtin table (alone ScriptBuiltins120990, server ScriptBuiltins120990): 876
 // builtins of the form ScriptValue F(int argc, ScriptValue* argv). Each
 // converts its arguments, calls one game function and wraps the result.
 // Generated from the assembly; the callees are reached through

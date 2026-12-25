@@ -61,8 +61,8 @@ void SaveGodSystem(GodStateHandler* h, mpsStream* s);
 void LoadGodSystem(GodStateHandler* h, mpsStream* s);
 }
 void HostAddressAll();
-void CloseWhisper(); // unk_09E528
-// Sends the god's log to a player (unk_09D27C).
+void CloseWhisper(); // GodMiracles
+// Sends the god's log to a player (GodLogSender).
 class SAccountPlayer;
 struct GodLogSender {
     void Start(SAccountPlayer* player);
@@ -85,7 +85,7 @@ extern const char* lbl_804D96A8;
 extern u8 gNetObjects[];
 extern const int lbl_4_rodata_266A0[]; // each map's world (0x4D: none)
 extern const char* const lbl_4_rodata_2632C[];
-extern const char* const lbl_4_rodata_2636C; // (unk_094DC4's texts)
+extern const char* const lbl_4_rodata_2636C; // (GodTexts's texts)
 extern const char* const lbl_4_rodata_26370;
 extern CellArray sZones;
 

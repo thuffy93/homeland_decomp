@@ -1,5 +1,5 @@
 // Walks an object table, stopping at objects a filter accepts (alone
-// unk_10CD50, server unk_063E24). Names are placeholders.
+// FilteredRange10CD50, server FilteredRange10CD50). Names are placeholders.
 #include "types.h"
 
 struct Camera;

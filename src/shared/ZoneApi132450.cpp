@@ -1,4 +1,4 @@
-// Host-side script API on the current zone (alone unk_132450, server unk_0C6868),
+// Host-side script API on the current zone (alone ZoneApi132450, server ZoneApi132450),
 // and the table of all the script builtins (ScriptBuiltinTable.inc). In the
 // target's order. The callees are reached through game/ScriptBuiltinCallees.h by
 // their alone address. Function names are placeholders (their alone address).

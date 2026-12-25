@@ -84,7 +84,7 @@ int OSGetResetButtonState(void);
 #if defined(MODULE_ALONE)
 void UpdateLevelUpLog(void);
 void FadeOutMusic(int);
-void PlaySituationTune__Fv(void); // unk_08381C.cpp
+void PlaySituationTune__Fv(void); // MusicManager.cpp
 void UpdateMusicPause(void);
 void UpdateZoneLoader__Fv(void); // SerLoaderLinear.cpp
 void UpdateSaveWrite__Fv(void); // SaveWrite14B41C.cpp
@@ -94,7 +94,7 @@ void UpdateSaveWrite__Fv(void); // SaveWrite14B41C.cpp
 #endif
 }
 #if defined(MODULE_ALONE) || defined(MODULE_SERVER)
-int FramesSince(int from, int to); // the main loop (alone unk_01CA10, server unk_0E0540)
+int FramesSince(int from, int to); // the main loop (alone AloneMainLoop, server ServerMainLoop)
 #endif
 
 #define HANG() while (true) {}

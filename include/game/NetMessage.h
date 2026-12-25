@@ -6,7 +6,7 @@
 // A network message: a byte buffer with a read/write cursor. Values are stored
 // in native (big-endian) order. In client it is implemented in
 // NetMessage.cpp; in alone the same calls forward to main.dol's
-// mpsStream on local loopback queues (unk_01A960.cpp). Placeholder name.
+// mpsStream on local loopback queues (LocalLinkClient.cpp). Placeholder name.
 class NetMessage {
 public:
     u8 WriteS8(s8 value);

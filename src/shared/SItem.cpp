@@ -11,7 +11,7 @@ extern "C" u16 ObjArrayIdOf(CellArray* pool, void* p); // the cell's ID (main.do
 
 extern CellArray gIdObjects;              // the item pool (SItemManager.cpp)
 // The host's chunked sender (SManualMsgSender.cpp; the object is in
-// unk_0A3084.cpp).
+// HostMsg0A3084.cpp).
 class SManualMsgSender : public ManualMsgSender {
 public:
     virtual u8 BeginMsg(u16 id);

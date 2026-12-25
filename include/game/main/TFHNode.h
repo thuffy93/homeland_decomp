@@ -102,7 +102,7 @@ public:
 
     static void CalcSize(u32* size, DataStream* stream);
 
-    /* 0x0C */ int mBlendMode; // see SetRenderBlendMode (unk_80036870)
+    /* 0x0C */ int mBlendMode; // see SetRenderBlendMode (Renderer)
     /* 0x10 */ Color mColor;
 };
 
@@ -137,7 +137,7 @@ struct TFHTexLayer {
 // One texture slot of a standard material.
 struct TFHTexSlot {
     /* 0x00 */ TFHTexRef mTex;
-    /* 0x08 */ u32 mBlend; // TEV mode, via gTFHBlendModes (unk_80036870)
+    /* 0x08 */ u32 mBlend; // TEV mode, via gTFHBlendModes (Renderer)
     /* 0x0C */ TFHTexXform mXform;
 };
 
@@ -429,7 +429,7 @@ public:
     /* 0x4 */ u32 mId;
     /* 0x8 */ u32 mCount;
     /* 0xC */ TFHNode** mNodes;
-    /* 0x10 */ u32 mSize; // the bytes loaded (set by the loader, unk_80036870)
+    /* 0x10 */ u32 mSize; // the bytes loaded (set by the loader, Renderer)
 };
 
 #endif

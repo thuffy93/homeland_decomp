@@ -263,7 +263,7 @@ public:
     /* 0x14 */ s8 mIndex;
 };
 #ifdef MODULE_ALONE
-// Alone has two name tables; the messages use the second, the shown names (unk_00C5B4.cpp).
+// Alone has two name tables; the messages use the second, the shown names (TechniqueNameTable.cpp).
 #define TECHNIQUE_SHOWN_NAMES gTechniqueMasks
 #else
 #define TECHNIQUE_SHOWN_NAMES gTechniqueNames

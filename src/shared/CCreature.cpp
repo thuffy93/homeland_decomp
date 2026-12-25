@@ -708,7 +708,7 @@ extern "C" void ResetSentControl(CCreature* c) {
     c->mSentFacing = c->mFacing;
 }
 
-// One-pointer holders (unk_0385AC.cpp, unk_00CB2C.cpp).
+// One-pointer holders (PointerSlot.cpp, CreatureRef.cpp).
 struct PointerSlot {
     void Set(void* p);
     void* Get();
@@ -2226,7 +2226,7 @@ int MotionParam10(int motion, int kind);
 extern "C" {
 void MovePointAlongAngle(Vec3* pos, const f32* angle, f32 distance); // move along an angle
 void StartBindView(void* view, CCreature* c, const Vec3* eye, const Vec3* at, s16 frames, s16 length, u32 a, u32 b,
-                f32 yaw, u32 d); // starts an attack camera (placeholder; types as unk_09D98C.cpp defines it)
+                f32 yaw, u32 d); // starts an attack camera (placeholder; types as BindView.cpp defines it)
 }
 s16 MotionLength(int motion, int kind);
 
@@ -3321,7 +3321,7 @@ void PsOn_01B4(CCreature* c, const u8* msg) {
 }
 }
 
-#ifndef MODULE_ALONE // in unk_087CEC.cpp in alone
+#ifndef MODULE_ALONE // in ActionTargetReader.cpp in alone
 #include "shared/ActionTargetCopy.inc"
 #endif
 

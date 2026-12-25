@@ -1,4 +1,4 @@
-// God-system script helpers (server unk_0C5CEC; alone unk_131B6C keeps
+// God-system script helpers (server GodScript131B6C; alone GodScript131B6C keeps
 // the same functions as empty stubs): acting flags in the acting list,
 // 0x146 god flag bits (set/cleared through the acting list's transport,
 // which starts or stops the god's event), and two option bits. Callees

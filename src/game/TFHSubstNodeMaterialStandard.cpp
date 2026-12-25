@@ -18,7 +18,7 @@ void GXSetTevColorIn(u32 stage, u32 a, u32 b, u32 c, u32 d);
 void GXSetTevAlphaIn(u32 stage, u32 a, u32 b, u32 c, u32 d);
 }
 
-// The renderer (unk_80036870).
+// The renderer (Renderer).
 struct TFHDrawMtx {
     /* 0x00 */ Mtx mModel;
     /* 0x30 */ Mtx m30;

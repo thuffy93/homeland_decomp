@@ -1,5 +1,5 @@
-// Script builtins over teams and areas (alone unk_144AD0, server
-// unk_0D87F4): one-line forwarders to the team code (alone 0x116EE4 on),
+// Script builtins over teams and areas (alone TeamScript144AD0, server
+// TeamScript144AD0): one-line forwarders to the team code (alone 0x116EE4 on),
 // two walks of the member list, and a team list copied into a script array.
 // The callees are not decompiled yet; names are placeholders.
 #include "types.h"

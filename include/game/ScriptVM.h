@@ -2,9 +2,9 @@
 #define GAME_SCRIPTVM_H
 // The script engine's class, image and thread-pool types, for code that
 // embeds them (SZone's script image and thread array). The definitions are
-// in src/shared/ScriptClass11E11C.cpp (alone unk_11E11C),
-// ScriptImage119C1C.cpp (alone unk_119C1C) and ScriptThreads11DA24.cpp
-// (alone unk_11DA24); those sources still carry their own copies of these
+// in src/shared/ScriptClass11E11C.cpp (alone ScriptClass11E11C),
+// ScriptImage119C1C.cpp (alone ScriptImage119C1C) and ScriptThreads11DA24.cpp
+// (alone ScriptThreads11DA24); those sources still carry their own copies of these
 // declarations. ScriptValue, ScriptObj and ScriptInstance are only declared
 // here. Names are placeholders.
 #include "types.h"

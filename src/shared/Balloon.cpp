@@ -25,7 +25,7 @@ static u8 sUnk2C[0x25];
 static u8 sUnk51;
 #else
 extern "C" {
-u8 lbl_3_bss_20F1; // set by unk_07FD90.cpp (PsOn_029A); not read here
+u8 lbl_3_bss_20F1; // set by EventCommands.cpp (PsOn_029A); not read here
 }
 #endif
 static f32 sProjection[7];
@@ -100,7 +100,7 @@ void PlayBalloonTextSound();
 void PlayBalloonTextSoundAt(const Vec3* pos, u8 a);
 extern u16 lbl_3_data_1B298; // the creature in focus (Creature_2.cpp)
 #ifndef MODULE_SERVER // (not in the server's copy)
-u8 lbl_3_data_5000 = 1; // set by a server message too (PsOn_0299, unk_07FD90.cpp)
+u8 lbl_3_data_5000 = 1; // set by a server message too (PsOn_0299, EventCommands.cpp)
 #endif
 }
 
@@ -617,7 +617,7 @@ static inline f32 SqrtF(f32 x) {
     return y;
 }
 
-// (as server unk_09DB68.cpp has them)
+// (as server GodBalloon.cpp has them)
 static inline f32 Min(f32 limit, f32 v) {
     return v < limit ? v : limit;
 }

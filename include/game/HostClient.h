@@ -20,7 +20,7 @@ class SAccountPlayer;
 struct DoubleBuffer;
 
 // The state buffer the client's current state is not using
-// (DoubleBuffer.cpp: alone unk_0A4794, server unk_071A74).
+// (DoubleBuffer.cpp: alone DoubleBuffer, server DoubleBuffer).
 u8* OtherBuffer(u32 size, DoubleBuffer* db);
 
 // One step of a client's login.

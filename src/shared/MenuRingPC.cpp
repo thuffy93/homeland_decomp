@@ -16,7 +16,7 @@ extern "C" {
 CItem* PickedItem(const CMyPlayer* p);                                  // the picked item
 u8 CanUseItemNow(CMyPlayer* p, const ItemUse* use, CItem* item);           // whether it can be done
 int OnItemMenuChoice(CMyPlayer* p, Menu* menu, CItem* item, const int* use);  // does it
-extern const char* lbl_3_data_14804[]; // the command labels (unk_05C670.cpp)
+extern const char* lbl_3_data_14804[]; // the command labels (MenuRingPCLabels.cpp)
 }
 
 // The kinds a peculiar item may be used as, in order of preference.

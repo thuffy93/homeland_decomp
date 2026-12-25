@@ -1,5 +1,5 @@
-// Asks the current world about an object (alone unk_13C280, server
-// unk_0D0BE0). Names are placeholders.
+// Asks the current world about an object (alone HostQuery13C280, server
+// HostQuery13C280). Names are placeholders.
 #include "types.h"
 
 void* WorldLookup(void* a);   // see HostWrappers1447D4.cpp

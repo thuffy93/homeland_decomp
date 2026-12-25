@@ -3,7 +3,7 @@
 
 #include "types.h"
 
-// A timer in mode frames (alone unk_00AE94, server unk_009B48). Names are
+// A timer in mode frames (alone FrameTimer00AE94, server FrameTimer00AE94). Names are
 // placeholders.
 struct FrameTimer {
     FrameTimer() { mStart = 0xFFFFFFFF; } // not started

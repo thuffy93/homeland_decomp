@@ -1,4 +1,4 @@
-// A creature's event link (alone unk_0CA990, server unk_03BC38): a script
+// A creature's event link (alone SEventLink, server SEventLink): a script
 // event's text, sent to the clients a page at a time (message 0x1A9 to the
 // player it talks to and 0x1A8 to the others; 0x1AB closes it, 0x1AC
 // resets it). Without a player, each page stays up for a time worked out

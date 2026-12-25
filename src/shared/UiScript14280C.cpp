@@ -1,6 +1,6 @@
 // Script builtins forwarding to the current thread's UI subsystem (alone
-// unk_14280C, server unk_0D753C): the object at +0x2D194 (server +0x2D1D4) in the thread
-// array's owner. The callees (alone unk_115628) are reached through
+// UiScript14280C, server UiScript14280C): the object at +0x2D194 (server +0x2D1D4) in the thread
+// array's owner. The callees (alone Host115628) are reached through
 // game/ScriptBuiltinCallees.h. Names are placeholders.
 #include "types.h"
 #include "game/ScriptBuiltinCallees.h"

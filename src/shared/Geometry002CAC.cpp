@@ -1,5 +1,5 @@
-// Ground-plane geometry helpers (alone unk_002CAC, server unk_002594,
-// client unk_002808): circle intersection, a random point in a triangle,
+// Ground-plane geometry helpers (alone Geometry002CAC, server Geometry002CAC,
+// client Geometry002CAC): circle intersection, a random point in a triangle,
 // the plane through three points and the height on it, and a
 // point-in-triangle test on the x/z plane. Names are placeholders.
 #include "types.h"

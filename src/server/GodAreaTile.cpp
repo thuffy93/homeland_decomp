@@ -33,7 +33,7 @@ static inline f32 SqrtF(f32 x) {
     return x;
 }
 
-void GodDrawMarker(int kind, ScreenPos* at, u32 count, u8 blink, u8 occupied); // unk_0A4860
+void GodDrawMarker(int kind, ScreenPos* at, u32 count, u8 blink, u8 occupied); // GodMapScreen
 
 void GodAreaTile::GetPos(ScreenPos* out) {
     if (mInfo == 0) {

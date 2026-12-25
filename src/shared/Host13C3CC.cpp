@@ -1,5 +1,5 @@
-// Script builtins on the current account player (alone unk_13C3CC, server
-// unk_0D0D2C): its partner, binders, escapes, techniques and messages to
+// Script builtins on the current account player (alone Host13C3CC, server
+// Host13C3CC): its partner, binders, escapes, techniques and messages to
 // the client. Callees without a shared name are reached through
 // game/ScriptBuiltinCallees.h by their alone address. Function names are
 // placeholders (their alone address).

@@ -1,4 +1,4 @@
-// A zone's sound state on the host (alone unk_115D38, server unk_0A9C5C):
+// A zone's sound state on the host (alone ZoneSound115D38, server ZoneSound115D38):
 // the three music slots, the ambience, the jingle and the flags, each set
 // with a message to everyone in the zone (ids 0x2CF-0x2E3), plus one-shot
 // sounds and the saved sound list (SSound in the save, sent as 0x2E4).
@@ -17,7 +17,7 @@ extern "C" void StreamReadU8s(void* s, void* dst, int n); // reads n bytes
 void HostAddressAll();
 
 #ifdef MODULE_SERVER
-// The constructor of a 0x1C-byte element (server unk_0A6020 builds an
+// The constructor of a 0x1C-byte element (server GodScreenEffects builds an
 // array of them); it is placed first in this unit. Placeholder.
 struct ServerCell1C {
     ServerCell1C();

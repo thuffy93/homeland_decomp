@@ -1,5 +1,5 @@
 // server: ManualMsgSender writing into the server stream object owned by
-// unk_06CE00.cpp.
+// HostMsg0A3084.cpp.
 #include "game/ManualMsgSender.h"
 
 class ServerStream {
@@ -11,8 +11,8 @@ public:
 };
 
 extern "C" {
-extern ServerStream* lbl_4_bss_55854; // unk_06CE00.cpp
-u8 BeginHostMessage(u16 id);                // unk_06CE00.cpp
+extern ServerStream* lbl_4_bss_55854; // HostMsg0A3084.cpp
+u8 BeginHostMessage(u16 id);                // HostMsg0A3084.cpp
 void EndHostMessage(void);
 #ifndef fn_4_EFD3C
 #define fn_4_EFD3C Write__20mtStreamOutputBufferFPCviii // mtStreamOutputBuffer::Write(data, size, offset, whence), by its symbol name

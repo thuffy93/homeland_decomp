@@ -1,5 +1,5 @@
-// Iterators over the world's object table (alone unk_00B71C, server
-// unk_00A2E4, client unk_00BF88): 48 slots of object pointers (65 in the server
+// Iterators over the world's object table (alone ObjectIters00B71C, server
+// ObjectIters00B71C, client ObjectIters00B71C): 48 slots of object pointers (65 in the server
 // and client; the client has only some of the iterators). Each iterator keeps
 // [begin - 1, end) and a cursor; First moves to the first slot that passes
 // its filter, Next to the following one. Filters: present and active

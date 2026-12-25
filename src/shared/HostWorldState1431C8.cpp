@@ -1,5 +1,5 @@
 // World-state accessors and two script builtins of the host (alone
-// unk_1431C8, server unk_0D7EF8). The callees are not decompiled yet; all
+// HostWorldState1431C8, server HostWorldState1431C8). The callees are not decompiled yet; all
 // names are placeholders.
 #include "types.h"
 
@@ -10,7 +10,7 @@ void CopyStringBounded(char* dst, const char* src, int size); // bounded copy (m
 void qsort(void* base, unsigned long count, unsigned long size, int (*compare)(const void*, const void*));
 }
 
-// A cell pool walk (alone unk_00C880).
+// A cell pool walk (alone TechniqueLearnTable).
 struct CellArrayView {
     u8 unk0[4];
     u8* mCells;

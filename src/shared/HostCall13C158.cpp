@@ -1,5 +1,5 @@
 // Looks up an object of the current world and hands it a value; the lookup
-// must succeed (alone unk_13C158, server unk_0D0AB8). Names are placeholders.
+// must succeed (alone HostCall13C158, server HostCall13C158). Names are placeholders.
 #include "types.h"
 
 void* CurrentWorld13C();

@@ -1,4 +1,4 @@
-// A zone's object-table slots (alone unk_020CA0, server unk_0E6C28): the
+// A zone's object-table slots (alone ZoneSlots, server ZoneSlots): the
 // free-slot search SZone::AddCreature uses, the player and monster counts
 // and SZone::IsFull. The player count is stripped from alone's link.
 // Placeholder names.

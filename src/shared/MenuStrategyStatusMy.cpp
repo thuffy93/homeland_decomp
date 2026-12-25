@@ -57,7 +57,7 @@ static f64 sUnk18 = 0.5;
 #define CAM(T, off) (*(T*)((u8*)&gCamera + CAM_OFS(off)))
 extern u8 gCamera[];
 
-// The party walk (unk_00BF88).
+// The party walk (ObjectIters00B71C).
 class PartyList {
 public:
     PartyList();

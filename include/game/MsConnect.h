@@ -5,8 +5,8 @@
 #include "game/SocketBase.h"
 #include "game/SocketMS.h"
 
-// The master-server session sequence (client unk_089E14.cpp; the server's
-// twin is unk_0E1864.cpp). Placeholder name. It connects to the master
+// The master-server session sequence (client MsConnect.cpp; the server's
+// twin is MsConnect.cpp). Placeholder name. It connects to the master
 // server, follows the 0x2009 redirect to the matching server, logs in, and
 // then runs the requests queued by the game (join, list upkeep, ...).
 // Callers drive it with Update() every frame; it reports through the

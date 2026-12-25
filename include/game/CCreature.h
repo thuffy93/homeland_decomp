@@ -469,7 +469,7 @@ public:
 };
 typedef TStateHandlerExtBuf<CCreature> CreatureMotionMachine;
 
-// Moves a creature to a point (creature+0x88, unk_037E70.cpp); the 0x188
+// Moves a creature to a point (creature+0x88, CreatureMover.cpp); the 0x188
 // move message drives it too. Placeholder names.
 class CreatureMover {
 public:
@@ -510,8 +510,8 @@ inline bool operator!=(const Vec2& a, const Vec2& b) {
 // objects. Only the fields used so far. Data is declared before the
 // virtuals so the vtable pointer lands at +0x54; virtual names are
 // placeholders (slot = vtable offset).
-// Base stats of the NPC and monster kinds (unk_00CEE4, unk_00CFC8 /
-// alone unk_00CED4). Placeholder names.
+// Base stats of the NPC and monster kinds (NpcBaseStatTable, MonsterStats /
+// alone MonsterStats). Placeholder names.
 struct NpcStats {
     /* 0x00 */ s16 mHp;
     /* 0x02 */ s16 mMp;
@@ -522,7 +522,7 @@ struct NpcStats {
     /* 0x0E */ u8 mBase;
     /* 0x0F */ u8 mRates[13];
 };
-extern const NpcStats gNpcStats[6]; // kinds 0x21-0x26 (client unk_00CEE4)
+extern const NpcStats gNpcStats[6]; // kinds 0x21-0x26 (client NpcBaseStatTable)
 
 struct MonsterStats {
     // 0x00: its brain kind (BrainKind); 0x04: the exp it gives (int).

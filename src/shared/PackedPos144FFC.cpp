@@ -1,4 +1,4 @@
-// Packed ground positions (alone unk_144FFC, server unk_0D8D20). A position
+// Packed ground positions (alone PackedPos144FFC, server PackedPos144FFC). A position
 // is one word: x in bits 15-29 and z in bits 0-14, each a signed 15-bit
 // count of 1/8 units. Also moving, facing, distance and blending between
 // packed positions, and angle snapping. Names are placeholders.

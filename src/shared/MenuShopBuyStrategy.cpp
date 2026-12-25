@@ -31,7 +31,7 @@ extern TextColor lbl_804D5CAC; // "end" colour with a basket
 int ItemSubtype(int item);                                  // fn_3_15B8
 #ifdef MODULE_ALONE
 #endif
-extern "C" CItem* MakeItemForId(u16 netId, int id);             // creates an item (unk_05B558.cpp)
+extern "C" CItem* MakeItemForId(u16 netId, int id);             // creates an item (CItemManager.cpp)
 extern "C" CItem* ToggleEquip(BackpackOwner* owner, CItem* item); // equips it (CMyPlayer_2.cpp)
 void BuyItems(BackpackOwner* owner, u8 count, u16* ids, int total); // CMyPlayer (placeholder)
 

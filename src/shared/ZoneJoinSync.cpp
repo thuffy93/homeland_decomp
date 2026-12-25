@@ -1,5 +1,5 @@
 // A zone's state for a player who joins it (alone SerLoader_3, server
-// unk_05E8AC; no RTTI, placeholder names): the camera (0x288), the cells
+// ZoneJoinSync; no RTTI, placeholder names): the camera (0x288), the cells
 // (0x280), the field's switches (0x282), the colours (0x2B8, 0x2B9), the
 // fog (0x2AA), the map's jump kind (0x279), the zone flags (0x2B6, 0x2B7,
 // 0x2B1, 0x2B2) and the slots, then each creature's state and links

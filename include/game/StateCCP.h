@@ -29,7 +29,7 @@ struct HudTarget {
     };
 };
 
-// The marker over what the HUD points at (unk_018F54.cpp): a model and its
+// The marker over what the HUD points at (HudMarker.cpp): a model and its
 // animation, put over a creature's head or a place. Placeholder names.
 struct HudMarker {
     /* 0x0 */ struct ModelSkeleton* mModel;
@@ -44,7 +44,7 @@ void ShowHudMarkerAt(HudMarker* m, const struct Vec3* pos); // over a point
 void HideHudMarker(HudMarker* m);                         // hidden
 }
 
-// The local player's HUD tracker (unk_039810.cpp): picks the creature or
+// The local player's HUD tracker (HudTracker.cpp): picks the creature or
 // place in front of the player. Placeholder names.
 class PlayerHud {
 public:
@@ -66,7 +66,7 @@ public:
 // two of them: the player and the sub player). Placeholder names. The
 // targeting is 0x20 smaller in the alone module (18 marks, not 35).
 struct TechniqueTargeting;
-extern "C" void InitTechniqueTargeting(TechniqueTargeting* t); // its setup (unk_055370.cpp)
+extern "C" void InitTechniqueTargeting(TechniqueTargeting* t); // its setup (TechniqueTargeting.cpp)
 struct PlayerDataTargeting {
     PlayerDataTargeting() { InitTechniqueTargeting((TechniqueTargeting*)this); }
 #ifdef MODULE_ALONE
@@ -84,7 +84,7 @@ struct PlayerData {
     /* 0x0800 */ struct ModelSkeleton* mAimModel; // the HUD's aim model
     /* 0x0804 */ void* mAimAnim;
     /* 0x0808 */ u8 unk808[0x18];
-    /* 0x0820 */ PlayerDataTargeting mTargeting; // a TechniqueTargeting (unk_055370.cpp)
+    /* 0x0820 */ PlayerDataTargeting mTargeting; // a TechniqueTargeting (TechniqueTargeting.cpp)
     /* 0xB160 */ PlayerHud mHud; // alone: 0xB140
 };
 
@@ -174,7 +174,7 @@ public:
 inline TechniqueArrayObserver::~TechniqueArrayObserver() {}
 
 // The player's techniques (CControllablePlayer+0x448, and a copy for the
-// menus at +0x480; unk_08BDC4.cpp). Names are placeholders.
+// menus at +0x480; TechniqueArray.cpp). Names are placeholders.
 struct TechniqueArray {
     TechniqueArray() {
         mCount = 0;
