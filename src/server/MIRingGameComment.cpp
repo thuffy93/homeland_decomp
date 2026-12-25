@@ -17,9 +17,9 @@ extern "C" {
 char* strcpy(char* dst, const char* src);
 char* strcat(char* dst, const char* src);
 void PlaceRingCaption(void* frame);
-void fn_80028DB4(int volume);               // sets the music volume
-void fn_80029D50(int sound);                // stops a sound
-void fn_80029A78(int sound, int volume, int pan, int a, int b, int c);
+void SetSoundEffectsVolume(int volume);               // sets the music volume
+void StopSound(int sound);                // stops a sound
+void QueueSound(int sound, int volume, int pan, int a, int b, int c);
 void FormatFullWidthNumber(int value, char* out);     // a number's text
 extern s32 lbl_804D7B70; // the music volume (0..127)
 extern s8 lbl_804D6DFB;  // the host options
@@ -162,14 +162,14 @@ void SwitchSetting(MenuSwitch* menu, void* user, int sel, u32 dir) {
         case 2:
             if (!sSubtitles) {
                 sSubtitles = 1;
-                fn_80029D18(4);
+                PlaySystemSound(4);
             }
             break;
         case 3:
         case 4:
             if (sSubtitles) {
                 sSubtitles = 0;
-                fn_80029D18(4);
+                PlaySystemSound(4);
             }
             break;
         }
@@ -180,15 +180,15 @@ void SwitchSetting(MenuSwitch* menu, void* user, int sel, u32 dir) {
         case 2:
             if (!sMusic) {
                 sMusic = 1;
-                fn_80029D50(0x21C);
-                fn_80029A78(0x21C, 100, 0x40, 0, 0, 0);
+                StopSound(0x21C);
+                QueueSound(0x21C, 100, 0x40, 0, 0, 0);
             }
             break;
         case 3:
         case 4:
             if ((int)(u8)sMusic == 1) {
                 sMusic = 0;
-                fn_80029D50(0x21C);
+                StopSound(0x21C);
             }
             break;
         }
@@ -199,16 +199,16 @@ void SwitchSetting(MenuSwitch* menu, void* user, int sel, u32 dir) {
         case 2:
             if (sVolume <= 0x5F) {
                 sVolume += 5;
-                fn_80028DB4(sVolume);
-                fn_80029D18(4);
+                SetSoundEffectsVolume(sVolume);
+                PlaySystemSound(4);
             }
             break;
         case 3:
         case 4:
             if (sVolume >= 5) {
                 sVolume -= 5;
-                fn_80028DB4(sVolume);
-                fn_80029D18(4);
+                SetSoundEffectsVolume(sVolume);
+                PlaySystemSound(4);
             }
             break;
         }
@@ -219,14 +219,14 @@ void SwitchSetting(MenuSwitch* menu, void* user, int sel, u32 dir) {
         case 2:
             if (!sFlag3) {
                 sFlag3 = 1;
-                fn_80029D18(4);
+                PlaySystemSound(4);
             }
             break;
         case 3:
         case 4:
             if ((int)(u8)sFlag3 == 1) {
                 sFlag3 = 0;
-                fn_80029D18(4);
+                PlaySystemSound(4);
             }
             break;
         }
@@ -251,13 +251,13 @@ int ConfirmSettings(MenuSwitch* menu, void* user, int sel) {
 
 int CancelSettings(MenuSwitch* menu, void* user) {
     sAccount->mFlags |= sFrameHidden[0];
-    fn_80028DB4(sOldVolume);
+    SetSoundEffectsVolume(sOldVolume);
     if (sOldMusic != sMusic) {
         if (sOldMusic) {
-            fn_80029D50(0x21C);
-            fn_80029A78(0x21C, 100, 0x40, 0, 0, 0);
+            StopSound(0x21C);
+            QueueSound(0x21C, 100, 0x40, 0, 0, 0);
         } else {
-            fn_80029D50(0x21C);
+            StopSound(0x21C);
         }
     }
     return 1;

@@ -16,8 +16,8 @@ char* strcpy(char* dst, const char* src);
 int strcmp(const char* a, const char* b);
 unsigned long strlen(const char* s);
 
-void* fn_800182A8(int heap, u32 size); // heap alloc
-void fn_80018378(void* p);             // heap free
+void* GameHeapAlloc(int heap, u32 size); // heap alloc
+void GameHeapFree(void* p);             // heap free
 
 void OSYieldThread(void);
 int DVDCancelAsync(DVDFileInfo* block, void* callback);
@@ -60,19 +60,19 @@ struct StreamReader {
 
 extern "C" {
 void StreamCacheClear(StreamCache* c);
-u32 fn_8002C06C(StreamCache* c);
+u32 StreamCacheAramAddr(StreamCache* c);
 void StreamCacheLoadDone(StreamCache* c);
 StreamCache* FindStreamCache(const char* name);
-void fn_8002C264(StreamCache* c);
-void fn_8002C304();
-void fn_8002C368(s32 result, DVDFileInfo* info);
-void fn_8002C47C(u32 aramAddr);
+void StreamCacheStartLoad(StreamCache* c);
+void StreamCacheReadBlock();
+void OnStreamCacheBlockRead(s32 result, DVDFileInfo* info);
+void OnStreamCacheBlockStored(u32 aramAddr);
 void StreamCacheStartNext();
 void StreamCacheRelease(StreamCache* c);
 void StreamCacheDetachReaders(StreamCache* c);
-void fn_8002C5EC(StreamReader* r);
-void fn_8002C824(u32 aramAddr);
-void fn_8002C8FC(s32 result, DVDFileInfo* info);
+void StreamReaderClearCallbacks(StreamReader* r);
+void OnStreamReaderAramRead(u32 aramAddr);
+void OnStreamReaderDiscRead(s32 result, DVDFileInfo* info);
 }
 
 static StreamReader* sReaders[4];
@@ -84,9 +84,9 @@ static int sLoadBuffer;
 static int sLoadOffset;
 static u8 sLoadReady;
 
-extern "C" void fn_8002BF6C() {
-    sLoadBuffers[0] = fn_800182A8(1, 0x8000);
-    sLoadBuffers[1] = fn_800182A8(1, 0x8000);
+extern "C" void InitStreamCaches() {
+    sLoadBuffers[0] = GameHeapAlloc(1, 0x8000);
+    sLoadBuffers[1] = GameHeapAlloc(1, 0x8000);
     for (int i = 0; i < 4; i++) {
         sReaders[i] = 0;
     }
@@ -97,9 +97,9 @@ extern "C" void fn_8002BF6C() {
     sLoading = 0;
 }
 
-extern "C" void fn_8002C020() {
-    fn_80018378(sLoadBuffers[1]);
-    fn_80018378(sLoadBuffers[0]);
+extern "C" void FreeStreamCacheBuffers() {
+    GameHeapFree(sLoadBuffers[1]);
+    GameHeapFree(sLoadBuffers[0]);
 }
 
 extern "C" void StreamCacheClear(StreamCache* c) {
@@ -110,7 +110,7 @@ extern "C" void StreamCacheClear(StreamCache* c) {
     c->mSize = 0;
 }
 
-extern "C" u32 fn_8002C06C(StreamCache* c) {
+extern "C" u32 StreamCacheAramAddr(StreamCache* c) {
     return c->mIndex * 0x20000 + 0x904000;
 }
 
@@ -161,11 +161,11 @@ extern "C" void CacheStreamFile(const char* name, int index) {
     c->mState = 1;
     c->mIndex = index;
     if (!sLoading) {
-        fn_8002C264(c);
+        StreamCacheStartLoad(c);
     }
 }
 
-extern "C" void fn_8002C264(StreamCache* c) {
+extern "C" void StreamCacheStartLoad(StreamCache* c) {
     if (!c) {
         while (true) {}
     }
@@ -184,18 +184,18 @@ extern "C" void fn_8002C264(StreamCache* c) {
     } else {
         c->mSize = 0x20000;
     }
-    fn_8002C304();
+    StreamCacheReadBlock();
 }
 
-extern "C" void fn_8002C304() {
+extern "C" void StreamCacheReadBlock() {
     s32 size = sLoading->mSize - sLoadOffset;
     if (size > 0x8000) {
         size = 0x8000;
     }
-    DiscReadAsync(&sLoadFile, sLoadBuffers[sLoadBuffer], size, sLoadOffset, fn_8002C368);
+    DiscReadAsync(&sLoadFile, sLoadBuffers[sLoadBuffer], size, sLoadOffset, OnStreamCacheBlockRead);
 }
 
-extern "C" void fn_8002C368(s32 result, DVDFileInfo* info) {
+extern "C" void OnStreamCacheBlockRead(s32 result, DVDFileInfo* info) {
     if (result < 0) {
         sLoading->mName[0] = 0;
         StreamCacheLoadDone(sLoading);
@@ -213,17 +213,17 @@ extern "C" void fn_8002C368(s32 result, DVDFileInfo* info) {
     if (size > 0x8000) {
         size = 0x8000;
     }
-    AMemManager::StoreAsync(sLoadBuffers[sLoadBuffer], sLoadOffset + fn_8002C06C(sLoading), size, fn_8002C47C);
+    AMemManager::StoreAsync(sLoadBuffers[sLoadBuffer], sLoadOffset + StreamCacheAramAddr(sLoading), size, OnStreamCacheBlockStored);
     sLoadBuffer ^= 1;
     sLoadOffset += 0x8000;
     if (left <= 0x8000) {
         DiscClose(info);
     } else {
-        fn_8002C304();
+        StreamCacheReadBlock();
     }
 }
 
-extern "C" void fn_8002C47C(u32 aramAddr) {
+extern "C" void OnStreamCacheBlockStored(u32 aramAddr) {
     sLoadReady = 1;
     if (sLoadOffset >= sLoading->mSize) {
         StreamCacheLoadDone(sLoading);
@@ -244,7 +244,7 @@ extern "C" void StreamCacheStartNext() {
         }
     }
     if (i < 8) {
-        fn_8002C264(&sCaches[i]);
+        StreamCacheStartLoad(&sCaches[i]);
     }
 }
 
@@ -274,12 +274,12 @@ extern "C" void StreamCacheDetachReaders(StreamCache* c) {
     }
 }
 
-extern "C" void fn_8002C5EC(StreamReader* r) {
+extern "C" void StreamReaderClearCallbacks(StreamReader* r) {
     r->mDiscCallback = 0;
     r->mAramCallback = 0;
 }
 
-extern "C" u8 fn_8002C5FC(StreamReader* r, const char* path) {
+extern "C" u8 StreamReaderOpen(StreamReader* r, const char* path) {
     // The test is doubled in the original (two ble to one target).
     if (r->mState > 0 && r->mState > 0) {
         while (true) {}
@@ -310,11 +310,11 @@ extern "C" u8 fn_8002C5FC(StreamReader* r, const char* path) {
     return 1;
 }
 
-extern "C" void fn_8002C6F8(StreamReader* r) {
+extern "C" void StreamReaderClose(StreamReader* r) {
     DiscClose(&r->mFile);
     for (int i = 0; i < 4; i++) {
         if (sReaders[i] == r) {
-            fn_8002C5EC(r);
+            StreamReaderClearCallbacks(r);
             sReaders[i] = 0;
             r->mState = 0;
             return;
@@ -323,23 +323,23 @@ extern "C" void fn_8002C6F8(StreamReader* r) {
     while (true) {}
 }
 
-extern "C" void fn_8002C770(StreamReader* r, void* dst, s32 size, s32 offset, StreamCallback cb) {
+extern "C" void StreamReaderReadAsync(StreamReader* r, void* dst, s32 size, s32 offset, StreamCallback cb) {
     StreamCache* c = r->mCache;
     if (c && c->mSize >= offset + size && c->mState == 0) {
         r->mAramCallback = cb;
         r->mCache->mState = 3;
-        AMemManager::LoadAsync(dst, offset + fn_8002C06C(r->mCache), size, fn_8002C824);
+        AMemManager::LoadAsync(dst, offset + StreamCacheAramAddr(r->mCache), size, OnStreamReaderAramRead);
     } else {
         r->mDiscCallback = cb;
-        DiscReadAsync(&r->mFile, dst, size, offset, fn_8002C8FC);
+        DiscReadAsync(&r->mFile, dst, size, offset, OnStreamReaderDiscRead);
     }
 }
 
-extern "C" void fn_8002C824(u32 aramAddr) {
+extern "C" void OnStreamReaderAramRead(u32 aramAddr) {
     for (int i = 0; i < 4; i++) {
         StreamReader* r = sReaders[i];
         if (r && r->mAramCallback && r->mCache) {
-            u32 base = fn_8002C06C(r->mCache);
+            u32 base = StreamCacheAramAddr(r->mCache);
             if (aramAddr >= base && aramAddr < base + r->mCache->mSize) {
                 r->mCache->mState = 0;
                 r->mAramCallback(0, r);
@@ -354,7 +354,7 @@ extern "C" void fn_8002C824(u32 aramAddr) {
     while (true) {}
 }
 
-extern "C" void fn_8002C8FC(s32 result, DVDFileInfo* info) {
+extern "C" void OnStreamReaderDiscRead(s32 result, DVDFileInfo* info) {
     for (int i = 0; i < 4; i++) {
         StreamReader* r = sReaders[i];
         if (r && &r->mFile == info && r->mDiscCallback) {
@@ -364,6 +364,6 @@ extern "C" void fn_8002C8FC(s32 result, DVDFileInfo* info) {
     }
 }
 
-extern "C" u8 fn_8002C964(StreamReader* r) {
+extern "C" u8 StreamReaderCancel(StreamReader* r) {
     return DVDCancelAsync(&r->mFile, 0) != 0;
 }

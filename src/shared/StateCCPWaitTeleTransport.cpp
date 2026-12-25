@@ -9,9 +9,9 @@
 
 extern "C" {
 void CloseAllMenus(void* menu);                            // close the open menus (main.dol)
-void fn_8000C728(void* window, const char* text, int a); // show a message (main.dol)
+void ShowSystemMessage(void* window, const char* text, int a); // show a message (main.dol)
 extern void* lbl_804D6FB8;                               // the message window (main.dol)
-void fn_8001878C(mpsStream* stream, char* out, u32 size); // read a fixed-size string (main.dol)
+void StreamReadRaw(mpsStream* stream, char* out, u32 size); // read a fixed-size string (main.dol)
 void* __nw__4MenuFUl(u32 size);                             // menu object allocator (main.dol)
 }
 extern const char* const gMsgNoTeleTarget; // placeholder name
@@ -152,7 +152,7 @@ void StateCCPWaitTeleTransport::Update(CControllablePlayer* owner) {
     }
     case 5:
         if (sCount == 0) {
-            fn_8000C728(lbl_804D6FB8, gMsgNoTeleTarget, 1);
+            ShowSystemMessage(lbl_804D6FB8, gMsgNoTeleTarget, 1);
             sOwner->ReturnToNormal();
         } else {
             new MenuTeletalk(sOwner->mMenu, sOwner, sCount, sNames);
@@ -175,7 +175,7 @@ void StateCCPWaitTeleTransport::Receive(void* unused, mpsStream* stream) {
         stream->ReadU16(&sIds[i]);
     }
     for (i = 0; i < sCount; i++) {
-        fn_8001878C(stream, sNames[i], 13);
+        StreamReadRaw(stream, sNames[i], 13);
     }
     sPhase = 5;
 }

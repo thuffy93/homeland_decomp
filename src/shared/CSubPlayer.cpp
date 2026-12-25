@@ -5,12 +5,9 @@
 #endif
 #ifdef MODULE_ALONE
 #define ShortcutMenuCancel ShortcutMenuCancel // link-all: the alone names (as include/alone/CControllablePlayer.h)
-#define fn_3_1CEDC fn_2_389E4
 #endif
 #ifdef MODULE_ALONE
 #define TechniqueMenuChose TechniqueMenuChose // link-all: the alone names
-#define fn_3_37C1C fn_2_52F6C
-#define fn_3_37C44 fn_2_52F94
 #endif
 #include "game/StateCCP.h"
 #include "game/StateCC.h"
@@ -22,12 +19,12 @@
 struct LocalPlayers;
 extern "C" {
 LocalPlayers* PlayerDataOf(int a);                          // the local player list
-void fn_3_37C1C(LocalPlayers* list, CControllablePlayer* player); // adds a player
-void fn_3_37C44(LocalPlayers* list, CControllablePlayer* player); // removes a player
+void PlayerDataInit(LocalPlayers* list, CControllablePlayer* player); // adds a player
+void PlayerDataTerm(LocalPlayers* list, CControllablePlayer* player); // removes a player
 MenuStack* MenuStackForPlayer(int player);                       // a player's menu stack (main.dol)
 int TechniqueMenuChose(CControllablePlayer* player, MenuTechnique* menu, u8 id); // CControllablePlayer.cpp
 int ShortcutMenuCancel(void* user);                               // CControllablePlayer.cpp
-int fn_3_1CEDC(void* user);                               // CControllablePlayer.cpp
+int BindMenuCancel(void* user);                               // CControllablePlayer.cpp
 }
 extern const char* const lbl_3_rodata_26B0C; // the balloon of an idle player (placeholder)
 
@@ -117,7 +114,7 @@ static s8 sMainUsable[4] = {1, 1, 0, 0};
 static MenuShortcutDesc sMainDesc = {2, 0x14, 0x74, 0x3E, 2, 1, sMainUsable, sMainItems, ShortcutMenuCancel};
 static MenuItemShortcut* sBindItems[5] = {&sItemAttack, &sItemDefense, &sItemEscape, &sItemTechnique, &sItemStatus};
 static s8 sBindUsable[8] = {1, 1, 1, 1, 1, 0, 0, 0};
-static MenuShortcutDesc sBindDesc = {5, 0x14, 0x74, 0x83, 5, 1, sBindUsable, sBindItems, fn_3_1CEDC};
+static MenuShortcutDesc sBindDesc = {5, 0x14, 0x74, 0x83, 5, 1, sBindUsable, sBindItems, BindMenuCancel};
 
 static inline MenuStack* MenuOf(CControllablePlayer* p) { return (MenuStack*)p->mMenu; }
 
@@ -129,13 +126,13 @@ CSubPlayer::CSubPlayer(u16 id, int a, int b, int c, int d, s16 e, s16 f, u8 type
     mDelayedMaxHp = GetMaxHp();
     mDelayedMaxPower = GetMaxPower();
     SetInputMode(sInputMode[0]);
-    fn_3_37C1C(PlayerDataOf(1), this);
+    PlayerDataInit(PlayerDataOf(1), this);
     mMenu = MenuStackForPlayer(1);
 }
 
 void CSubPlayer::V90() {
     gSubPlayer = 0;
-    fn_3_37C44(PlayerDataOf(1), this);
+    PlayerDataTerm(PlayerDataOf(1), this);
     CControllablePlayer::V90();
 }
 
@@ -189,7 +186,7 @@ u8 CSubPlayer::IsActing() {
 
 // Vanishes (a packet handler; CSocketPS.cpp calls it by address).
 #ifdef MODULE_ALONE
-#define SubPlayerVanish fn_2_527A8
+#define SubPlayerVanish PsOn_0269
 #else
 #define SubPlayerVanish PsOn_0269
 #endif

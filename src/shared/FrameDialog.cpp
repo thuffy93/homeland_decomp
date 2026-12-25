@@ -25,10 +25,10 @@ u32 strlen(const char* s);
 int TextWindowHeight(const char* text, int size); // a text's height (main.dol)
 int TextWindowWidth(const char* text);           // its width
 void InitFrameCentered(Frame* frame, int a, u16 width, u16 height);
-void fn_80021EEC(int a, PlayerPad* pad);
+void SetPadMode(int a, PlayerPad* pad);
 void SetScreenProjection();
 void Setup2DTexturedTinted();
-void fn_8002FAA4(int count, int a, TextColor color);
+void BeginTexQuadsColored(int count, int a, TextColor color);
 void EmitTexQuadS16(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z);
 void EndPrims2D();
 extern TextColor lbl_804D5C8C;
@@ -105,7 +105,7 @@ FrameDialog::~FrameDialog() {
     sOpen = 0;
 }
 
-extern "C" FrameDialog* fn_3_42EC(const char* text, int a, int delay, void* ctx, DialogCallback callback) {
+extern "C" FrameDialog* OpenMessageDialog(const char* text, int a, int delay, void* ctx, DialogCallback callback) {
     FrameDialog* d = new FrameDialog();
     d->SetText(text, a);
     d->mDelay = delay;
@@ -163,7 +163,7 @@ extern "C" void ShowErrorGuidance(int unused, int code, int kind, int place, voi
         const char* s = lbl_3_rodata_34F0[place * 4];
         sprintf(sText + strlen(sText), lbl_804D96A0, s);
     }
-    fn_3_42EC(sText, 0, sDelay[0], ctx, callback);
+    OpenMessageDialog(sText, 0, sDelay[0], ctx, callback);
 }
 
 void FrameDialog::SetText(const char* text, int a) {
@@ -178,7 +178,7 @@ void FrameDialog::Update() {
             mDelay--;
         } else if (PadButtonsHeld(&sPad, 0xFFFFFFFF)) {
             Close();
-            fn_80021EEC(1, &sPad);
+            SetPadMode(1, &sPad);
         }
         break;
     case 1:
@@ -212,7 +212,7 @@ void FrameDialog::DrawMark() {
         SetScreenProjection();
         Setup2DTexturedTinted();
         TextColor color = sMarkColor;
-        fn_8002FAA4(1, 3, color);
+        BeginTexQuadsColored(1, 3, color);
         int at = y + mTimer / 6;
         EmitTexQuadS16(&lbl_800F47C8, x - 0xC, at - 0xC, x + 0xC, at + 0xC, 0);
         EndPrims2D();

@@ -71,12 +71,12 @@ MenuMasterTechListStrategy::~MenuMasterTechListStrategy() {}
 
 int MenuMasterTechListStrategy::Input(int sel, PlayerPad* pad) {
     if (PadConfirmHeld(pad)) {
-        fn_80029D18(0x10);
+        PlaySystemSound(0x10);
         mMenu->mOnConfirm(mMenu->mUser);
         return 1;
     }
     if (PadCancelHeld(pad)) {
-        fn_80029D18(3);
+        PlaySystemSound(3);
         mMenu->mOnCancel(mMenu->mUser);
         return 1;
     }

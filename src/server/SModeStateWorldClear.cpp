@@ -27,8 +27,8 @@ public:
     virtual void WriteSize(u32 value); // slot 0x28
 };
 #define gHostStream lbl_4_bss_55854
-#define BeginHostMsg fn_4_6D3A8
-#define EndHostMsg fn_4_6D424
+#define BeginHostMsg BeginHostMessage
+#define EndHostMsg EndHostMessage
 extern "C" {
 extern HostStream* gHostStream;
 u8 BeginHostMsg(u16 id); // nonzero when the message can be written
@@ -36,12 +36,12 @@ void EndHostMsg(void);
 }
 
 extern "C" {
-void* fn_4_1485C(int account);            // the player with an account id (placeholder)
-void fn_8000777C(void* log);              // clears a stat log
-void fn_4_145F4();
-void fn_80006AC8();
-void fn_80006350(void (*done)(int result)); // deletes the saved world (placeholder)
-void fn_4_654F8();
+void* FindPlayerByAccountId(int account);            // the player with an account id (placeholder)
+void ClearStatLog(void* log);              // clears a stat log
+void CountAccountPlayers();
+void AddGuidanceCount();
+void StoreSystemSave(void (*done)(int result)); // deletes the saved world (placeholder)
+void StartWorldClearEnd();
 extern MsWorldRecord lbl_8017C690; // the world's record
 }
 void PlayFieldMusicIn(int kind);
@@ -291,7 +291,7 @@ void SModeStateWorldClear::LogScores() {
 // Waits until the logged players have left.
 void SModeStateWorldClear::WaitLeft() {
     for (StatRingIter it(&gStatLog.mRing); it.IsValid(); it.Next()) {
-        u8* p = (u8*)fn_4_1485C(it.Get().mAccount);
+        u8* p = (u8*)FindPlayerByAccountId(it.Get().mAccount);
         if (p && *(u32*)(p + 0x4EC)) {
             return;
         }
@@ -310,7 +310,7 @@ void SModeStateWorldClear::Report() {
     if (Session(mSocket)->IsConnected()) {
         for (StatRingIter it(&gStatLog.mRing); it.IsValid(); it.Next()) {
             StatRing::Entry& e = it.Get();
-            if (fn_4_1485C(e.mAccount)) {
+            if (FindPlayerByAccountId(e.mAccount)) {
                 Session(mSocket)->AddResult(e.mAccount, gStatLog.mKind, e.mValue, gStatLog.mA, gStatLog.mB);
             }
         }
@@ -328,16 +328,16 @@ void SModeStateWorldClear::WaitReported() {
 }
 
 void SModeStateWorldClear::OnReported(void* ctx, int result) {
-    fn_8000777C(&gStatLog);
+    ClearStatLog(&gStatLog);
     Session(sInstance->mSocket)->Close(0);
     sInstance->mStep = 4;
 }
 
 void SModeStateWorldClear::DeleteWorld() {
     ((u8*)&lbl_8017C690)[0x81] = 0; // (past MsWorldRecord's known fields)
-    fn_4_145F4();
-    fn_80006AC8();
-    fn_80006350(OnDeleted);
+    CountAccountPlayers();
+    AddGuidanceCount();
+    StoreSystemSave(OnDeleted);
     mStep = 5;
 }
 
@@ -363,7 +363,7 @@ void SModeStateWorldClear::WaitClients() {
             }
         }
     }
-    fn_4_654F8();
+    StartWorldClearEnd();
     mStep = 7;
 }
 #pragma pop

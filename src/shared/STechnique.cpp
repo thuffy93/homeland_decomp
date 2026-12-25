@@ -39,9 +39,9 @@ int TechniqueCost(CCreature* creature, int technique); // (CAbio.cpp; s16 there)
 #endif
 void SendTechniqueAs(SCreature* owner, int id, TechniqueMsg* msg);
 #ifdef MODULE_SERVER
-#define CanStrikeFarAt fn_4_E6874
+#define CanStrikeFarAt HasSlashFeatWeapon
 #else
-#define CanStrikeFarAt fn_2_2080C
+#define CanStrikeFarAt HasSlashFeatWeapon
 #endif
 extern "C" u8 CanStrikeFarAt(CCreature* c); // Creature_2.cpp (placeholder)
 

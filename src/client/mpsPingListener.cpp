@@ -9,14 +9,14 @@ static u8 sPortSet;
 static u16 sPortValue;
 static MpsListener* sListener;
 
-extern "C" void fn_3_A1B8C(int port) {
+extern "C" void SetPingListenerPort(int port) {
     MpsHeapReserve(0x30);
     mpsPingManager::Reserve(port);
     sPortValue = port;
     sPortSet = 1;
 }
 
-extern "C" u8 fn_3_A1B04() {
+extern "C" u8 OpenPingListener() {
     if (!sPortSet) {
         return 0;
     }
@@ -28,7 +28,7 @@ extern "C" u8 fn_3_A1B04() {
     return l->Create(sPortValue) != 0;
 }
 
-extern "C" void fn_3_A1AA0() {
+extern "C" void ClosePingListener() {
     if (sListener) {
         delete sListener;
         sListener = 0;

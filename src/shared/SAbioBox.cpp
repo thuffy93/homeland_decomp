@@ -19,14 +19,13 @@
 #include "game/main/mpsStream.h"
 
 #ifdef MODULE_ALONE
-#define fn_4_118C fn_2_173C
 #endif
 
 extern "C" {
 void* memcpy(void* dst, const void* src, u32 n);
 void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance); // moves a point along an angle
 void ResetBoxStates();        // clears the stable boxes' opened table (SAbioBoxStable.cpp)
-u8 fn_4_118C(int item);   // the item can drop (Item.cpp, placeholder)
+u8 CanItemDrop(int item);   // the item can drop (Item.cpp, placeholder)
 }
 f32 NormalizeAngle(f32 angle);
 void AngleBetween(f32* angle, CCreature* from, CCreature* to);
@@ -515,7 +514,7 @@ u16 MonsterItem(int monster) {
             break;
         }
         int item = m->mDrops[i].mItem;
-        if (fn_4_118C(item)) {
+        if (CanItemDrop(item)) {
             DropChoice c = {0};
             c.mItem = item;
             c.mUpTo = total + m->mDrops[i].mWeight - prev;

@@ -22,21 +22,21 @@ extern SSocketMS lbl_4_bss_54548; // the master-server socket
 #define NET_SOCKET lbl_4_bss_54548
 #define TASK_DRAW_STATE 5
 #define TASK_PROCESS_STATE 6
-#define PasswordInit fn_4_E12A8
-#define PasswordUpdate fn_4_E12F8
-#define PasswordAsk fn_4_E1350
-#define PasswordRetry fn_4_E13B4
-#define FindConnection fn_4_69F60
+#define PasswordInit ConstructPasswordInput
+#define PasswordUpdate UpdatePasswordInput
+#define PasswordAsk StartPasswordInput
+#define PasswordRetry RetryPasswordInput
+#define FindConnection ServerNetStart
 #else
 extern CSocketMS lbl_3_bss_55E28; // the master-server socket
 #define NET_SOCKET lbl_3_bss_55E28
 #define TASK_DRAW_STATE 0x11
 #define TASK_PROCESS_STATE 0x10
-#define PasswordInit fn_3_89100
-#define PasswordUpdate fn_3_89150
-#define PasswordAsk fn_3_891A8
-#define PasswordRetry fn_3_8920C
-#define FindConnection fn_3_74644
+#define PasswordInit ConstructPasswordInput
+#define PasswordUpdate UpdatePasswordInput
+#define PasswordAsk StartPasswordInput
+#define PasswordRetry RetryPasswordInput
+#define FindConnection ClientNetStart
 #endif
 
 // (RelMenu.h's Frame clashes with the socket headers' one.)
@@ -74,9 +74,9 @@ void PasswordRetry(void* in, void* user, PasswordCallback callback);
 void FindConnection(NetConnectTask* task, FindCallback callback, int arg);
 void* __nw__4MenuFUl(u32 size);
 MenuStack* MenuStackForPlayer(int player);
-void fn_80029A78(int sound, int volume, int pan, int a, int b, int c);
+void QueueSound(int sound, int volume, int pan, int a, int b, int c);
 void AddLoadingProgress(int n);
-void fn_800309F4(int i);
+void ClearScreenLayer(int i);
 extern NetSettings lbl_8017C848;
 extern s8 lbl_804D6D58;   // already connected
 extern u8 lbl_804D6DCC;
@@ -116,7 +116,7 @@ void NetConnectTask::Start(void* ctx, Callback callback, int a, int b) {
     mCallback = callback;
     mC = a;
     m10 = b;
-    fn_800309F4(0);
+    ClearScreenLayer(0);
     mState = 0;
     mRetry = 0;
     if (lbl_804D6D58) {
@@ -136,7 +136,7 @@ void NetConnectTask::Update() {
         break;
     case 3:
         SetTaskStates(2);
-        fn_800309F4(0);
+        ClearScreenLayer(0);
         if (sTask->mRetry) {
             PasswordRetry(mPassword, this, OnPassword);
         } else {
@@ -171,7 +171,7 @@ int OnAnswer(void* user, int answer);
 
 void Ask(NetConnectTask* task) {
     MenuStack* stack = MenuStackForPlayer(0);
-    fn_80029A78(0x14, 100, 0x40, 0, 0, 0);
+    QueueSound(0x14, 100, 0x40, 0, 0, 0);
     new ConnectQuestion(sQuestionPos, task, stack, OnAnswer, 1, sQuestion, 1, 0);
     task->mState = 1;
 }

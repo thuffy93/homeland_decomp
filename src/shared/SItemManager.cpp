@@ -14,10 +14,10 @@
 extern "C" {
 int sprintf(char* buf, const char* format, ...);
 unsigned long strlen(const char* s);
-void* fn_80019178(void* array, int index); // CellArray::Get (main.dol)
+void* GetCellArrayEntry(void* array, int index); // CellArray::Get (main.dol)
 }
 
-extern "C" void fn_800187B8(mpsStream* stream, u8* out, u32 count); // bytes (main.dol)
+extern "C" void StreamReadU8s(mpsStream* stream, u8* out, u32 count); // bytes (main.dol)
 
 
 
@@ -129,7 +129,7 @@ void DeleteItems() {
     int i = gIdObjects.mCount;
     while (i-- != 0) {
         if (gIdObjects.mUsed[i]) {
-            delete (SItem*)fn_80019178(&gIdObjects, i);
+            delete (SItem*)GetCellArrayEntry(&gIdObjects, i);
         }
     }
 }
@@ -268,5 +268,5 @@ void SaveItemFlags(mpsStream* stream) {
 }
 
 void LoadItemFlags(mpsStream* stream) {
-    fn_800187B8(stream, gItemFlags, ITEM_COUNT);
+    StreamReadU8s(stream, gItemFlags, ITEM_COUNT);
 }

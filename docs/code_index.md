@@ -750,7 +750,7 @@ main.dol's game code: the engine the RELs run on.
 | `SerLoaderMem.cpp` | 72 | SerLoaderMem, a loader over a list of memory blocks read as one stream. |
 | `SerLoaderPackTfhFile.cpp` | 52 | SerLoaderPackTfhFile, a buffered loader over one entry of a TFH pack file: the file is read whole, and the entry is looked up by id in its table of big-endian offsets. |
 | `SysMsgSheet.cpp` | 33 | SysMsgSheet, the log of system messages: a hundred lines read back from the newest. |
-| `TFHBase.cpp` | 11 | TFHBase::operator delete, a one-line wrapper around the game's heap free (fn_80018378). |
+| `TFHBase.cpp` | 11 | TFHBase::operator delete, a one-line wrapper around the game's heap free (GameHeapFree). |
 | `TFHFCurve.cpp` | 206 | TFHFCurve, the base of the TFH animation curves: key loading and evaluation (step, linear or Hermite spline per key), plus the TFHFCurveState playback cache and the... |
 | `TFHFCurveMaterialColor.cpp` | 11 |  |
 | `TFHFCurveMaterialColorA.cpp` | 5 |  |
@@ -845,7 +845,7 @@ main.dol's game code: the engine the RELs run on.
 | `menu_stack.cpp` | 215 | the players' menu stacks (MenuStack, a MenuList of the open menus, bottom first): the top menu has the focus. |
 | `menu_switch.cpp` | 107 | MenuSwitch, a menu of items that switch between values with left/right. |
 | `message_log.cpp` | 316 | the message log: up to 15 lines of text on screen that fade in one after another (or type out a character at a time) and fade out together. |
-| `mode_loop.cpp` | 223 | game initialization and the mode loop. Each mode is a REL module (0x3C0F + n) loaded from disc, linked, run through its prolog and epilog, and unlinked; fn_8000586C... |
+| `mode_loop.cpp` | 223 | game initialization and the mode loop. Each mode is a REL module (0x3C0F + n) loaded from disc, linked, run through its prolog and epilog, and unlinked; SetNextScene... |
 | `model_group.cpp` | 326 | an animated model group: one TFH animation (the TFHNodeAnimation of its data) and the models it animates, loaded from the ids the animation leaves unbound. |
 | `ms_pending_request.cpp` | 40 | a pending master-server request (id plus a 16-bit value; src/shared/MsConnect.inc calls it Pending2007), with set, clear, write and read. |
 | `msg_writer.cpp` | 74 | MsgWriter, a write cursor over a caller-supplied buffer, and mpsStream's big-endian writers. |
@@ -862,7 +862,7 @@ main.dol's game code: the engine the RELs run on.
 | `sound_3d.cpp` | 73 | playing a sound effect at a position in the world, quieter with distance from the camera's target and panned by its horizontal offset. |
 | `stat_log.cpp` | 173 | StatLog (the REL's MsConnect name), a saved record of three bytes and a list of up to 35 (id, value) entries kept in a ring buffer; Write pads the list with empty... |
 | `stream_cache.cpp` | 369 | streamed file reads with an ARAM cache. Up to eight files (the first 128 KB of each) can be preloaded into ARAM slots, one at a time, through two 32 KB staging... |
-| `system_init.cpp` | 32 | early system setup. Resets the interrupt lock depth (interrupt_lock.cpp), initializes the memory card library, calls fn_8001AEA8(2) and sets up the paired-single... |
+| `system_init.cpp` | 32 | early system setup. Resets the interrupt lock depth (interrupt_lock.cpp), initializes the memory card library, calls InitVideo(2) and sets up the paired-single... |
 | `system_message_box.cpp` | 193 | the system message box, a window with a text that closes on a button press (type 0, with a blinking arrow), after a timeout (type 1) or when its owner closes it (type 2). |
 | `system_save.cpp` | 749 | the system save data: the player's name, options, money, the current world, the game and server settings, the stat log, the network settings, play time and the flag... |
 | `text_entry_window.cpp` | 92 | a text entry window: an optional caption, a frame echoing the text, and the software keyboard (KtieEditor.cpp) below it. |

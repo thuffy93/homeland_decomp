@@ -22,15 +22,15 @@ void DestroyArenaHeap(int a, int b);
 void CreateArenaHeap(int a, int b);
 void AddLoadingProgress(int n);        // the progress (main.dol)
 void SetClearColor(const Color* color); // fades to a colour
-void fn_8000C980(void* log);
-void fn_8000586C(int mode, int a); // the next mode (main.dol)
-void fn_80031268();
-void fn_3_74820(void* ctx, void (*onError)(void* ctx, u8 ok)); // the network watch (CNetStartupTask.cpp)
-void fn_3_74868();
-void fn_3_74918();
-void fn_3_5CC1C(int mode);   // clears the zone (unk_05CA5C.cpp)
-void fn_3_83068();           // stops the lobby timer (unk_083008.cpp)
-void fn_3_9CF10(const char* name); // marks a profile point
+void ClearSystemMessages(void* log);
+void SetNextScene(int mode, int a); // the next mode (main.dol)
+void EndSpecialFade();
+void ClientNetLinkStart(void* ctx, void (*onError)(void* ctx, u8 ok)); // the network watch (CNetStartupTask.cpp)
+void ClientNetLinkStop();
+void ClientNetUpdate();
+void ClearPlayZone(int mode);   // clears the zone (unk_05CA5C.cpp)
+void StopLobbyTimer();           // stops the lobby timer (unk_083008.cpp)
+void RecheckParticleMesh(const char* name); // marks a profile point
 extern u8 lbl_3_bss_54BE0[]; // the socket, a CSocket (NetMsg.cpp)
 extern int lbl_3_bss_5BC14;     // the lobby timer's state (unk_083008.cpp)
 extern u8 lbl_3_bss_497F4;      // the field is loaded
@@ -39,7 +39,7 @@ extern void* lbl_804D6FB8;      // the message log
 }
 #ifdef MODULE_ALONE
 extern "C" {
-void fn_2_A0ED4();
+void HostNetUpdate();
 }
 u8 PlayersSettled();
 #endif
@@ -94,7 +94,7 @@ void CModeGameMoveZone::Enter() {
     if (s->IsConnected()) {
         s->SetDisconnectCallback(this, (void*)OnDisconnect);
     }
-    fn_3_74820(this, OnNetError);
+    ClientNetLinkStart(this, OnNetError);
     mState = 1;
 #endif
     gTaskProcessManager.MarkAllEntries();
@@ -122,14 +122,14 @@ bool CSocket::IsConnected() {
 
 void CModeGameMoveZone::Exit() {
 #ifndef MODULE_ALONE
-    fn_3_74868();
+    ClientNetLinkStop();
     ((CSocket*)lbl_3_bss_54BE0)->ClearDisconnectCallback();
 #endif
     NetMsgClearFlag();
 }
 
 void CModeGameMoveZone::Update() {
-    fn_3_74918();
+    ClientNetUpdate();
     switch (mState) {
 #ifdef MODULE_ALONE
     case 0:
@@ -155,14 +155,14 @@ void CModeGameMoveZone::Update() {
         Color black;
         *(u32*)&black = *(const u32*)&COLOR_BLACK;
         SetClearColor(&black);
-        fn_8000C980(lbl_804D6FB8);
-        fn_3_5CC1C(1);
-        fn_8000586C(11, 0);
+        ClearSystemMessages(lbl_804D6FB8);
+        ClearPlayZone(1);
+        SetNextScene(11, 0);
     }
 #endif
     ((TaskManager*)&gTaskProcessManager)->Execute();
 #ifdef MODULE_ALONE
-    fn_2_A0ED4();
+    HostNetUpdate();
 #endif
 }
 
@@ -191,7 +191,7 @@ void CModeGameMoveZone::Notify() {
 
 void CModeGameMoveZone::OnZoneDataEnd() {
     AddLoadingProgress(1);
-    fn_3_9CF10("CModeGameMoveZone::recvZoneDataEnd");
+    RecheckParticleMesh("CModeGameMoveZone::recvZoneDataEnd");
     *(int*)(lbl_3_bss_54BE0 + 0x128) = 2;
     if (NetMsgBegin(0x10A)) {
         NetMsgEnd();
@@ -205,10 +205,10 @@ static void OnDisconnect(void* ctx, int a, u8 lost) {
     if (lost) {
         sCurrent->mState = 6;
         if (lbl_3_bss_5BC14) {
-            fn_3_83068();
+            StopLobbyTimer();
         }
         if (lbl_804605AC == 8) {
-            fn_80031268();
+            EndSpecialFade();
         }
     } else {
         sCurrent->mState = 7;

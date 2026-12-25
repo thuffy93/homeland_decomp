@@ -60,10 +60,10 @@ extern int gTechniqueInfo;
 #define SBD_B048 gTechniqueInfo
 int GetField__6CameraFv(int);
 #define SBC_B1AC GetField__6CameraFv
-void fn_4_9E7C(int, f32*, u16, f32);
-#define SBC_B1C8 fn_4_9E7C
-void fn_4_9EE8(int, u16);
-#define SBC_B234 fn_4_9EE8
+void AddZoneTargetPoint(int, f32*, u16, f32);
+#define SBC_B1C8 AddZoneTargetPoint
+void RemoveZoneTargetPoint(int, u16);
+#define SBC_B234 RemoveZoneTargetPoint
 int PlaceName(int);
 #define SBC_B5C4 PlaceName
 #ifdef SBD_DECLARE
@@ -162,18 +162,18 @@ int GroundType__FP9CCreature(int);
 #define SBC_1E4B0 GroundType__FP9CCreature
 int IsCreatureWayBlocked(int, int);
 #define SBC_1EB00 IsCreatureWayBlocked
-u8 fn_4_E5B24(void**, f32*, int, int, int, int, int, f32, f32, f32, f32);
-#define SBC_1F9DC fn_4_E5B24
+u8 FindFreeSpotInZone(void**, f32*, int, int, int, int, int, f32, f32, f32, f32);
+#define SBC_1F9DC FindFreeSpotInZone
 u8 IsFreeSpot__5SZoneFP4Vec2if(int, f32*, u8, f32);
 #define SBC_2015C IsFreeSpot__5SZoneFP4Vec2if
 int ResolveFirst__FP9SCreature(int);
 #define SBC_206C0 ResolveFirst__FP9SCreature
 int IsInChainOf__FP9SCreatureP9SCreature(int, int);
 #define SBC_20714 IsInChainOf__FP9SCreatureP9SCreature
-u8 fn_4_E67D8(void*);
-#define SBC_20770 fn_4_E67D8
-bool fn_4_E6848(void*);
-#define SBC_207E0 fn_4_E6848
+u8 IsHandChainLeader(void*);
+#define SBC_20770 IsHandChainLeader
+bool IsHandChainFollower(void*);
+#define SBC_207E0 IsHandChainFollower
 int IsUndead__9CCreatureFv(int);
 #define SBC_2088C IsUndead__9CCreatureFv
 int ZoneMonsterCount__FP4Zone(int);
@@ -352,18 +352,18 @@ int HostSendNumberToZone(int, int);
 #define SBC_A0C2C HostSendNumberToZone
 int HostSendNumberToAll(int);
 #define SBC_A0C80 HostSendNumberToAll
-void fn_4_69C9C(void);
-#define SBC_A0E10 fn_4_69C9C
+void ServerNetSetup(void);
+#define SBC_A0E10 ServerNetSetup
 int HostSendEscaped__FP7SPlayer(int);
 #define SBC_A31D0 HostSendEscaped__FP7SPlayer
 int HostAddressPlayers__FPP7SPlayeri(void**, int);
 #define SBC_A320C HostAddressPlayers__FPP7SPlayeri
 int Touch__5SZoneFv(int);
 #define SBC_A341C Touch__5SZoneFv
-u8 fn_4_6D3A8(u16);
-#define SBC_A35EC fn_4_6D3A8
-void fn_4_6D424(void);
-#define SBC_A3668 fn_4_6D424
+u8 BeginHostMessage(u16);
+#define SBC_A35EC BeginHostMessage
+void EndHostMessage(void);
+#define SBC_A3668 EndHostMessage
 u8 Room__6ClientFv(void*);
 #define SBC_A3EA0 Room__6ClientFv
 int UpdateClients__Fv(void);
@@ -376,8 +376,8 @@ void AbioBoxNewGame(void);
 #define SBC_A6254 AbioBoxNewGame
 void SerializeBoxStates(void*);
 #define SBC_A76B4 SerializeBoxStates
-void fn_4_17CC8(void*);
-#define SBC_A76E0 fn_4_17CC8
+void WriteBoxStates(void*);
+#define SBC_A76E0 WriteBoxStates
 void* GetLinked__9SCreatureCFi(void*, int);
 #define SBC_A8BB4 GetLinked__9SCreatureCFi
 void* LinkRoot__9SCreatureFv(void*);
@@ -538,16 +538,16 @@ int Unequip__14SAccountPlayerFP5SItemi(void*, void*, int);
 #define SBC_B4A0C Unequip__14SAccountPlayerFP5SItemi
 int GetLookKind__7SPlayerFv(int);
 #define SBC_B5D04 GetLookKind__7SPlayerFv
-int fn_4_27040(int, int);
-#define SBC_B5D0C fn_4_27040
+int SetPlayerBindPermission(int, int);
+#define SBC_B5D0C SetPlayerBindPermission
 int AddFollower__7SPlayerFP9SCreature(int, int);
 #define SBC_B96B0 AddFollower__7SPlayerFP9SCreature
 int FollowersFull__7SPlayerFv(int);
 #define SBC_B97A4 FollowersFull__7SPlayerFv
 int RemoveFollower__7SPlayerFP9SCreature(int, int);
 #define SBC_B97BC RemoveFollower__7SPlayerFP9SCreature
-int fn_4_2ACD8(int);
-#define SBC_B98EC fn_4_2ACD8
+int DropPlayerFollowers(int);
+#define SBC_B98EC DropPlayerFollowers
 int FindFollower__7SPlayerFP9SCreature(void*, void*);
 #define SBC_B99C0 FindFollower__7SPlayerFP9SCreature
 int CanFollowAlone__FP7SPlayerP9SCreature(int, int);
@@ -618,30 +618,30 @@ int PlaceFellowInZone(s8*, void*, f32*, f32*);
 #define SBC_C4A0C PlaceFellowInZone
 void* WorldAccountPlayer__FPv(void*);
 #define SBC_C4B74 WorldAccountPlayer__FPv
-int fn_4_39DD4(void*, int, int);
-#define SBC_C6D84 fn_4_39DD4
-int fn_4_3A074(void*, int, int);
-#define SBC_C6FF4 fn_4_3A074
+int MonsterPreBindPlayer(void*, int, int);
+#define SBC_C6D84 MonsterPreBindPlayer
+int MonsterUnprebindPlayer(void*, int, int);
+#define SBC_C6FF4 MonsterUnprebindPlayer
 int MonsterStop__FP8SMonsteri(void*, int);
 #define SBC_C705C MonsterStop__FP8SMonsteri
-int fn_4_3A654(void*, int);
-#define SBC_C75D4 fn_4_3A654
-int fn_4_3AB9C(void*);
-#define SBC_C7B00 fn_4_3AB9C
+int MonsterMissSwing(void*, int);
+#define SBC_C75D4 MonsterMissSwing
+int MonsterCopyClass(void*);
+#define SBC_C7B00 MonsterCopyClass
 int BrainKind__FPv(void*);
 #define SBC_C7B7C BrainKind__FPv
 int FreeCitizen(void*);
 #define SBC_C8428 FreeCitizen
-void* fn_4_13F3C(void);
-#define SBC_C8F48 fn_4_13F3C
-void fn_4_13F78(void);
-#define SBC_C8F84 fn_4_13F78
-void* fn_4_14024(int, int, int, const char*);
-#define SBC_C9030 fn_4_14024
-void* fn_4_140B4(u16, u16, void*);
-#define SBC_C9138 fn_4_140B4
-int fn_4_145F4(void);
-#define SBC_C9954 fn_4_145F4
+void* CreateCreaturePool(void);
+#define SBC_C8F48 CreateCreaturePool
+void ShutdownCreaturePool(void);
+#define SBC_C8F84 ShutdownCreaturePool
+void* CreateAccountPlayer(int, int, int, const char*);
+#define SBC_C9030 CreateAccountPlayer
+void* CreateAccountPlayerWithId(u16, u16, void*);
+#define SBC_C9138 CreateAccountPlayerWithId
+int CountAccountPlayers(void);
+#define SBC_C9954 CountAccountPlayers
 s8* PlayerFlagsC9BB4__Fv(void);
 #define SBC_C9BB4 PlayerFlagsC9BB4__Fv
 int Set__5SlotAFPv(void*, void*);
@@ -732,26 +732,26 @@ int RateSpellTemporaryParam__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
 #define SBC_FF2D4 RateSpellTemporaryParam__FP9SCreatureiP9SCreatureb
 int RateChangeCondition__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
 #define SBC_100130 RateChangeCondition__FP9SCreatureiP9SCreatureb
-void fn_4_57D80(void);
-#define SBC_1015C0 fn_4_57D80
-void fn_4_57E84(void);
-#define SBC_1016C4 fn_4_57E84
-int fn_4_57EB0(void);
-#define SBC_1016F0 fn_4_57EB0
-int fn_4_57FA4(void*);
-#define SBC_1017EC fn_4_57FA4
-void* fn_4_580B0(int);
-#define SBC_1018F8 fn_4_580B0
-int fn_4_58370(int, int);
-#define SBC_101B6C fn_4_58370
-u8 fn_4_583EC(int);
-#define SBC_101BE8 fn_4_583EC
-void fn_4_58460(void*);
-#define SBC_101C5C fn_4_58460
-void fn_4_5852C(void*);
-#define SBC_101D28 fn_4_5852C
-int fn_4_58600(void);
-#define SBC_101DFC fn_4_58600
+void InitZoneManager(void);
+#define SBC_1015C0 InitZoneManager
+void ShutdownZoneManager(void);
+#define SBC_1016C4 ShutdownZoneManager
+int UpdateZoneManager(void);
+#define SBC_1016F0 UpdateZoneManager
+int FindZoneOfMap(void*);
+#define SBC_1017EC FindZoneOfMap
+void* RequestZoneOfMap(int);
+#define SBC_1018F8 RequestZoneOfMap
+int SetZoneVisited(int, int);
+#define SBC_101B6C SetZoneVisited
+u8 IsZoneVisited(int);
+#define SBC_101BE8 IsZoneVisited
+void WriteZoneManagerState(void*);
+#define SBC_101C5C WriteZoneManagerState
+void ReadZoneManagerState(void*);
+#define SBC_101D28 ReadZoneManagerState
+int StartAllZones(void);
+#define SBC_101DFC StartAllZones
 u8 WorldQuery2__Fv(void);
 #define SBC_10225C WorldQuery2__Fv
 s16 Update1017BC__5SZoneFv(void*);
@@ -904,10 +904,10 @@ u8 ZoneLoaderIdle__Fv(void);
 #define SBC_10749C ZoneLoaderIdle__Fv
 void fn_4_5E8AC(void);
 #define SBC_107AB4 fn_4_5E8AC
-void fn_4_5E8D4(void*, void*);
-#define SBC_107ADC fn_4_5E8D4
-void fn_4_5E91C(void*, void*);
-#define SBC_107B24 fn_4_5E91C
+void SendZoneOnJoinEvent(void*, void*);
+#define SBC_107ADC SendZoneOnJoinEvent
+void SendCreatureHolders(void*, void*);
+#define SBC_107B24 SendCreatureHolders
 void ZoneManagerSetup__Fv(void);
 #define SBC_1088DC ZoneManagerSetup__Fv
 void ZoneManagerRelease__Fv(void);
@@ -1140,8 +1140,8 @@ void GodScreenWith__Fii(int, int);
 #define SBC_131B9C GodScreenWith__Fii
 void SetGodOption__FUci(int, int);
 #define SBC_131BA0 SetGodOption__FUci
-void fn_4_C608C(void);
-#define SBC_131CAC fn_4_C608C
+void SaveCardFromScript(void);
+#define SBC_131CAC SaveCardFromScript
 void Host131CDC__Fi(int);
 #define SBC_131CDC Host131CDC__Fi
 int fn_4_C60C8(void);
@@ -2840,26 +2840,26 @@ int DamageLightning__FPviiPvi(void*, int, int, void*, int);
 #define SBC_146AF8 DamageLightning__FPviiPvi
 void Host146C7C__Fi(int);
 #define SBC_146C7C Host146C7C__Fi
-void fn_4_DB1F4(void*, int);
-#define SBC_146CA4 fn_4_DB1F4
-void fn_4_DB240(int);
-#define SBC_146CF0 fn_4_DB240
+void ScriptSendNumberToPlayer(void*, int);
+#define SBC_146CA4 ScriptSendNumberToPlayer
+void ScriptSendNumberToZone(int);
+#define SBC_146CF0 ScriptSendNumberToZone
 void Host146D3C__Fi(int);
 #define SBC_146D3C Host146D3C__Fi
 void Host146D5C__Fv(void);
 #define SBC_146D5C Host146D5C__Fv
 void Host146D7C__FPv(void*);
 #define SBC_146D7C Host146D7C__FPv
-void fn_4_DB308(void);
-#define SBC_146DB8 fn_4_DB308
+void ScriptClearZoneText(void);
+#define SBC_146DB8 ScriptClearZoneText
 void Host146DE4__FUsPSci(int, const char*, int);
 #define SBC_146DE4 Host146DE4__FUsPSci
-void fn_4_DB384(int, void*, const char*);
-#define SBC_146E18 fn_4_DB384
-void fn_4_DB3DC(int, const char*, int, int);
-#define SBC_146E70 fn_4_DB3DC
-void fn_4_DB418(int, const char*);
-#define SBC_146EAC fn_4_DB418
+void ScriptSayToPlayer(int, void*, const char*);
+#define SBC_146E18 ScriptSayToPlayer
+void ScriptLogLine(int, const char*, int, int);
+#define SBC_146E70 ScriptLogLine
+void ScriptSayToZone(int, const char*);
+#define SBC_146EAC ScriptSayToZone
 void Host146EF8__Fv(int);
 #define SBC_146EF8 Host146EF8__Fv
 int fn_4_DB468(void);
@@ -2876,12 +2876,12 @@ f32 AddOneAndAHalf__Fi(int);
 #define SBC_1470F4 AddOneAndAHalf__Fi
 int ScaleInt__Fif(int, f32);
 #define SBC_147130 ScaleInt__Fif
-void fn_4_DB7DC(void);
-#define SBC_147270 fn_4_DB7DC
-void fn_4_DBA70(void*);
-#define SBC_1475A0 fn_4_DBA70
-void fn_4_DBAD4(void*);
-#define SBC_147604 fn_4_DBAD4
+void ClearScriptVars(void);
+#define SBC_147270 ClearScriptVars
+void ReadScriptVars(void*);
+#define SBC_1475A0 ReadScriptVars
+void WriteScriptVars(void*);
+#define SBC_147604 WriteScriptVars
 int MessageBox1477A8__FP7RequestiP11ScriptValue(int, int, int);
 #define SBC_1477A8 MessageBox1477A8__FP7RequestiP11ScriptValue
 int MessageBox147840__FP7RequestiP11ScriptValue(int, int, int);
@@ -2955,33 +2955,33 @@ int Key__15TechniqueChoiceFi(void*, int);
 int TechniqueChoiceNop__Fv(void*, int);
 #define SBC_14A7E4 TechniqueChoiceNop__Fv
 #ifdef SBD_DECLARE
-int fn_80006A3C(int);
+int SetClearPoints(int);
 #endif
-#define SBC_80006A3C fn_80006A3C
+#define SBC_80006A3C SetClearPoints
 #ifdef SBD_DECLARE
-int fn_80006BD0(void);
+int GetLocalFellowId(void);
 #endif
-#define SBC_80006BD0 fn_80006BD0
+#define SBC_80006BD0 GetLocalFellowId
 #ifdef SBD_DECLARE
-u8 fn_80006C40(int);
+u8 IsAccessoryOwned(int);
 #endif
-#define SBC_80006C40 fn_80006C40
+#define SBC_80006C40 IsAccessoryOwned
 #ifdef SBD_DECLARE
-u8 fn_80006CA8(int);
+u8 IsAccessoryUnlocked(int);
 #endif
-#define SBC_80006CA8 fn_80006CA8
+#define SBC_80006CA8 IsAccessoryUnlocked
 #ifdef SBD_DECLARE
-u8 fn_80006D30(int);
+u8 IsFigureOwned(int);
 #endif
-#define SBC_80006D30 fn_80006D30
+#define SBC_80006D30 IsFigureOwned
 #ifdef SBD_DECLARE
-u8 fn_80006D98(int);
+u8 IsFigureUnlocked(int);
 #endif
-#define SBC_80006D98 fn_80006D98
+#define SBC_80006D98 IsFigureUnlocked
 #ifdef SBD_DECLARE
-u8 fn_80006E08(u32);
+u8 IsGodTechniqueLearned(u32);
 #endif
-#define SBC_80006E08 fn_80006E08
+#define SBC_80006E08 IsGodTechniqueLearned
 #ifdef SBD_DECLARE
 void* __ct__5ColorFUcUcUcUc(void*, u8, u8, u8, u8);
 #endif
@@ -3007,13 +3007,13 @@ int fn_800087E0(f32*, int, int*);
 #endif
 #define SBC_800087E0 fn_800087E0
 #ifdef SBD_DECLARE
-int fn_8000C728(int, int, int);
+int ShowSystemMessage(int, int, int);
 #endif
-#define SBC_8000C728 fn_8000C728
+#define SBC_8000C728 ShowSystemMessage
 #ifdef SBD_DECLARE
-int fn_8000C980(int);
+int ClearSystemMessages(int);
 #endif
-#define SBC_8000C980 fn_8000C980
+#define SBC_8000C980 ClearSystemMessages
 #ifdef SBD_DECLARE
 int __dl__FPv(void*);
 #endif
@@ -3035,13 +3035,13 @@ int ReadU32__9mpsStreamFPUl(void*, u32*);
 #endif
 #define SBC_80018738 ReadU32__9mpsStreamFPUl
 #ifdef SBD_DECLARE
-int fn_8001878C(void*, void*, int);
+int StreamReadRaw(void*, void*, int);
 #endif
-#define SBC_8001878C fn_8001878C
+#define SBC_8001878C StreamReadRaw
 #ifdef SBD_DECLARE
-int fn_800187B8(void*, void*, u32);
+int StreamReadU8s(void*, void*, u32);
 #endif
-#define SBC_800187B8 fn_800187B8
+#define SBC_800187B8 StreamReadU8s
 #ifdef SBD_DECLARE
 void* __ct__9MsgWriterFPvUl(void*, void*, u32);
 #endif
@@ -3079,9 +3079,9 @@ void* __ct__9CellArrayFv(void*);
 #endif
 #define SBC_80018CF0 __ct__9CellArrayFv
 #ifdef SBD_DECLARE
-void* fn_80019178(int*, u32);
+void* GetCellArrayEntry(int*, u32);
 #endif
-#define SBC_80019178 fn_80019178
+#define SBC_80019178 GetCellArrayEntry
 #ifdef SBD_DECLARE
 int Clear__9CellArrayFv(void*);
 #endif
@@ -3107,9 +3107,9 @@ int Next__Q29CellArray8IteratorFv(void*);
 #endif
 #define SBC_800193E0 Next__Q29CellArray8IteratorFv
 #ifdef SBD_DECLARE
-int fn_8001983C(void*, int);
+int ObjArrayFindById(void*, int);
 #endif
-#define SBC_8001983C fn_8001983C
+#define SBC_8001983C ObjArrayFindById
 #ifdef SBD_DECLARE
 int fn_8001A938(int*, int, int);
 #endif
@@ -3119,9 +3119,9 @@ int RandomTimeSeed(int*);
 #endif
 #define SBC_8001AC88 RandomTimeSeed
 #ifdef SBD_DECLARE
-int fn_8001B72C(void*, const void*, int);
+int CopyStringBounded(void*, const void*, int);
 #endif
-#define SBC_8001B72C fn_8001B72C
+#define SBC_8001B72C CopyStringBounded
 #ifdef SBD_DECLARE
 int KatakanaToHiragana(int);
 #endif
@@ -3213,10 +3213,10 @@ extern int gTechniqueInfo;
 #define SBD_B048 gTechniqueInfo
 int GetField__6CameraFv(int);
 #define SBC_B1AC GetField__6CameraFv
-void fn_2_B1C8(int, f32*, u16, f32);
-#define SBC_B1C8 fn_2_B1C8
-void fn_2_B234(int, u16);
-#define SBC_B234 fn_2_B234
+void AddZoneTargetPoint(int, f32*, u16, f32);
+#define SBC_B1C8 AddZoneTargetPoint
+void RemoveZoneTargetPoint(int, u16);
+#define SBC_B234 RemoveZoneTargetPoint
 int PlaceName(int);
 #define SBC_B5C4 PlaceName
 #ifdef SBD_DECLARE
@@ -3315,18 +3315,18 @@ int GroundType__FP9CCreature(int);
 #define SBC_1E4B0 GroundType__FP9CCreature
 int IsCreatureWayBlocked(int, int);
 #define SBC_1EB00 IsCreatureWayBlocked
-u8 fn_2_1F9DC(void**, f32*, int, int, int, int, int, f32, f32, f32, f32);
-#define SBC_1F9DC fn_2_1F9DC
+u8 FindFreeSpotInZone(void**, f32*, int, int, int, int, int, f32, f32, f32, f32);
+#define SBC_1F9DC FindFreeSpotInZone
 u8 IsFreeSpot__5SZoneFP4Vec2if(int, f32*, u8, f32);
 #define SBC_2015C IsFreeSpot__5SZoneFP4Vec2if
 int ResolveFirst__FP9SCreature(int);
 #define SBC_206C0 ResolveFirst__FP9SCreature
 int IsInChainOf__FP9SCreatureP9SCreature(int, int);
 #define SBC_20714 IsInChainOf__FP9SCreatureP9SCreature
-u8 fn_2_20770(void*);
-#define SBC_20770 fn_2_20770
-bool fn_2_207E0(void*);
-#define SBC_207E0 fn_2_207E0
+u8 IsHandChainLeader(void*);
+#define SBC_20770 IsHandChainLeader
+bool IsHandChainFollower(void*);
+#define SBC_207E0 IsHandChainFollower
 int IsUndead__9CCreatureFv(int);
 #define SBC_2088C IsUndead__9CCreatureFv
 int ZoneMonsterCount__FP4Zone(int);
@@ -3505,18 +3505,18 @@ int HostSendNumberToZone(int, int);
 #define SBC_A0C2C HostSendNumberToZone
 int HostSendNumberToAll(int);
 #define SBC_A0C80 HostSendNumberToAll
-void fn_2_A0E10(void);
-#define SBC_A0E10 fn_2_A0E10
+void AloneHostNetSetup(void);
+#define SBC_A0E10 AloneHostNetSetup
 int HostSendEscaped__FP7SPlayer(int);
 #define SBC_A31D0 HostSendEscaped__FP7SPlayer
 int HostAddressPlayers__FPP7SPlayeri(void**, int);
 #define SBC_A320C HostAddressPlayers__FPP7SPlayeri
 int Touch__5SZoneFv(int);
 #define SBC_A341C Touch__5SZoneFv
-u8 fn_2_A35EC(u16);
-#define SBC_A35EC fn_2_A35EC
-void fn_2_A3668(void);
-#define SBC_A3668 fn_2_A3668
+u8 BeginHostMessage(u16);
+#define SBC_A35EC BeginHostMessage
+void EndHostMessage(void);
+#define SBC_A3668 EndHostMessage
 u8 Room__6ClientFv(void*);
 #define SBC_A3EA0 Room__6ClientFv
 int UpdateClients__Fv(void);
@@ -3529,8 +3529,8 @@ void AbioBoxNewGame(void);
 #define SBC_A6254 AbioBoxNewGame
 void SerializeBoxStates(void*);
 #define SBC_A76B4 SerializeBoxStates
-void fn_2_A76E0(void*);
-#define SBC_A76E0 fn_2_A76E0
+void WriteBoxStates(void*);
+#define SBC_A76E0 WriteBoxStates
 void* GetLinked__9SCreatureCFi(void*, int);
 #define SBC_A8BB4 GetLinked__9SCreatureCFi
 void* LinkRoot__9SCreatureFv(void*);
@@ -3691,16 +3691,16 @@ int Unequip__14SAccountPlayerFP5SItemi(void*, void*, int);
 #define SBC_B4A0C Unequip__14SAccountPlayerFP5SItemi
 int GetLookKind__7SPlayerFv(int);
 #define SBC_B5D04 GetLookKind__7SPlayerFv
-int fn_2_B5D0C(int, int);
-#define SBC_B5D0C fn_2_B5D0C
+int SetPlayerBindPermission(int, int);
+#define SBC_B5D0C SetPlayerBindPermission
 int AddFollower__7SPlayerFP9SCreature(int, int);
 #define SBC_B96B0 AddFollower__7SPlayerFP9SCreature
 int FollowersFull__7SPlayerFv(int);
 #define SBC_B97A4 FollowersFull__7SPlayerFv
 int RemoveFollower__7SPlayerFP9SCreature(int, int);
 #define SBC_B97BC RemoveFollower__7SPlayerFP9SCreature
-int fn_2_B98EC(int);
-#define SBC_B98EC fn_2_B98EC
+int DropPlayerFollowers(int);
+#define SBC_B98EC DropPlayerFollowers
 int FindFollower__7SPlayerFP9SCreature(void*, void*);
 #define SBC_B99C0 FindFollower__7SPlayerFP9SCreature
 int CanFollowAlone__FP7SPlayerP9SCreature(int, int);
@@ -3771,30 +3771,30 @@ int PlaceFellowInZone(s8*, void*, f32*, f32*);
 #define SBC_C4A0C PlaceFellowInZone
 void* WorldAccountPlayer__FPv(void*);
 #define SBC_C4B74 WorldAccountPlayer__FPv
-int fn_2_C6D84(void*, int, int);
-#define SBC_C6D84 fn_2_C6D84
-int fn_2_C6FF4(void*, int, int);
-#define SBC_C6FF4 fn_2_C6FF4
+int MonsterPreBindPlayer(void*, int, int);
+#define SBC_C6D84 MonsterPreBindPlayer
+int MonsterUnprebindPlayer(void*, int, int);
+#define SBC_C6FF4 MonsterUnprebindPlayer
 int MonsterStop__FP8SMonsteri(void*, int);
 #define SBC_C705C MonsterStop__FP8SMonsteri
-int fn_2_C75D4(void*, int);
-#define SBC_C75D4 fn_2_C75D4
-int fn_2_C7B00(void*);
-#define SBC_C7B00 fn_2_C7B00
+int MonsterMissSwing(void*, int);
+#define SBC_C75D4 MonsterMissSwing
+int MonsterCopyClass(void*);
+#define SBC_C7B00 MonsterCopyClass
 int BrainKind__FPv(void*);
 #define SBC_C7B7C BrainKind__FPv
 int FreeCitizen(void*);
 #define SBC_C8428 FreeCitizen
-void* fn_2_C8F48(void);
-#define SBC_C8F48 fn_2_C8F48
-void fn_2_C8F84(void);
-#define SBC_C8F84 fn_2_C8F84
-void* fn_2_C9030(int, int, int, const char*);
-#define SBC_C9030 fn_2_C9030
-void* fn_2_C9138(u16, u16, void*);
-#define SBC_C9138 fn_2_C9138
-int fn_2_C9954(void);
-#define SBC_C9954 fn_2_C9954
+void* CreateCreaturePool(void);
+#define SBC_C8F48 CreateCreaturePool
+void ShutdownCreaturePool(void);
+#define SBC_C8F84 ShutdownCreaturePool
+void* CreateAccountPlayer(int, int, int, const char*);
+#define SBC_C9030 CreateAccountPlayer
+void* CreateAccountPlayerWithId(u16, u16, void*);
+#define SBC_C9138 CreateAccountPlayerWithId
+int CountAccountPlayers(void);
+#define SBC_C9954 CountAccountPlayers
 s8* PlayerFlagsC9BB4__Fv(void);
 #define SBC_C9BB4 PlayerFlagsC9BB4__Fv
 int Set__5SlotAFPv(void*, void*);
@@ -3885,26 +3885,26 @@ int RateSpellTemporaryParam__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
 #define SBC_FF2D4 RateSpellTemporaryParam__FP9SCreatureiP9SCreatureb
 int RateChangeCondition__FP9SCreatureiP9SCreatureb(void*, int, void*, bool);
 #define SBC_100130 RateChangeCondition__FP9SCreatureiP9SCreatureb
-void fn_2_1015C0(void);
-#define SBC_1015C0 fn_2_1015C0
-void fn_2_1016C4(void);
-#define SBC_1016C4 fn_2_1016C4
-int fn_2_1016F0(void);
-#define SBC_1016F0 fn_2_1016F0
-int fn_2_1017EC(void*);
-#define SBC_1017EC fn_2_1017EC
-void* fn_2_1018F8(int);
-#define SBC_1018F8 fn_2_1018F8
-int fn_2_101B6C(int, int);
-#define SBC_101B6C fn_2_101B6C
-u8 fn_2_101BE8(int);
-#define SBC_101BE8 fn_2_101BE8
-void fn_2_101C5C(void*);
-#define SBC_101C5C fn_2_101C5C
-void fn_2_101D28(void*);
-#define SBC_101D28 fn_2_101D28
-int fn_2_101DFC(void);
-#define SBC_101DFC fn_2_101DFC
+void InitZoneManager(void);
+#define SBC_1015C0 InitZoneManager
+void ShutdownZoneManager(void);
+#define SBC_1016C4 ShutdownZoneManager
+int UpdateZoneManager(void);
+#define SBC_1016F0 UpdateZoneManager
+int FindZoneOfMap(void*);
+#define SBC_1017EC FindZoneOfMap
+void* RequestZoneOfMap(int);
+#define SBC_1018F8 RequestZoneOfMap
+int SetZoneVisited(int, int);
+#define SBC_101B6C SetZoneVisited
+u8 IsZoneVisited(int);
+#define SBC_101BE8 IsZoneVisited
+void WriteZoneManagerState(void*);
+#define SBC_101C5C WriteZoneManagerState
+void ReadZoneManagerState(void*);
+#define SBC_101D28 ReadZoneManagerState
+int StartAllZones(void);
+#define SBC_101DFC StartAllZones
 u8 WorldQuery2__Fv(void);
 #define SBC_10225C WorldQuery2__Fv
 s16 Update1017BC__5SZoneFv(void*);
@@ -4057,10 +4057,10 @@ u8 ZoneLoaderIdle__Fv(void);
 #define SBC_10749C ZoneLoaderIdle__Fv
 void fn_2_107AB4(void);
 #define SBC_107AB4 fn_2_107AB4
-void fn_2_107ADC(void*, void*);
-#define SBC_107ADC fn_2_107ADC
-void fn_2_107B24(void*, void*);
-#define SBC_107B24 fn_2_107B24
+void SendZoneOnJoinEvent(void*, void*);
+#define SBC_107ADC SendZoneOnJoinEvent
+void SendCreatureHolders(void*, void*);
+#define SBC_107B24 SendCreatureHolders
 void ZoneManagerSetup__Fv(void);
 #define SBC_1088DC ZoneManagerSetup__Fv
 void ZoneManagerRelease__Fv(void);
@@ -4293,8 +4293,8 @@ void GodScreenWith__Fii(int, int);
 #define SBC_131B9C GodScreenWith__Fii
 void SetGodOption__FUci(int, int);
 #define SBC_131BA0 SetGodOption__FUci
-void fn_2_131CAC(void);
-#define SBC_131CAC fn_2_131CAC
+void SaveCardFromScript(void);
+#define SBC_131CAC SaveCardFromScript
 void Host131CDC__Fi(int);
 #define SBC_131CDC Host131CDC__Fi
 int fn_2_131D14(void);
@@ -5993,26 +5993,26 @@ int DamageLightning__FPviiPvi(void*, int, int, void*, int);
 #define SBC_146AF8 DamageLightning__FPviiPvi
 void Host146C7C__Fi(int);
 #define SBC_146C7C Host146C7C__Fi
-void fn_2_146CA4(void*, int);
-#define SBC_146CA4 fn_2_146CA4
-void fn_2_146CF0(int);
-#define SBC_146CF0 fn_2_146CF0
+void ScriptSendNumberToPlayer(void*, int);
+#define SBC_146CA4 ScriptSendNumberToPlayer
+void ScriptSendNumberToZone(int);
+#define SBC_146CF0 ScriptSendNumberToZone
 void Host146D3C__Fi(int);
 #define SBC_146D3C Host146D3C__Fi
 void Host146D5C__Fv(void);
 #define SBC_146D5C Host146D5C__Fv
 void Host146D7C__FPv(void*);
 #define SBC_146D7C Host146D7C__FPv
-void fn_2_146DB8(void);
-#define SBC_146DB8 fn_2_146DB8
+void ScriptClearZoneText(void);
+#define SBC_146DB8 ScriptClearZoneText
 void Host146DE4__FUsPSci(int, const char*, int);
 #define SBC_146DE4 Host146DE4__FUsPSci
-void fn_2_146E18(int, void*, const char*);
-#define SBC_146E18 fn_2_146E18
-void fn_2_146E70(int, const char*, int, int);
-#define SBC_146E70 fn_2_146E70
-void fn_2_146EAC(int, const char*);
-#define SBC_146EAC fn_2_146EAC
+void ScriptSayToPlayer(int, void*, const char*);
+#define SBC_146E18 ScriptSayToPlayer
+void ScriptLogLine(int, const char*, int, int);
+#define SBC_146E70 ScriptLogLine
+void ScriptSayToZone(int, const char*);
+#define SBC_146EAC ScriptSayToZone
 void Host146EF8__Fv(int);
 #define SBC_146EF8 Host146EF8__Fv
 int fn_2_146EFC(void);
@@ -6029,12 +6029,12 @@ f32 AddOneAndAHalf__Fi(int);
 #define SBC_1470F4 AddOneAndAHalf__Fi
 int ScaleInt__Fif(int, f32);
 #define SBC_147130 ScaleInt__Fif
-void fn_2_147270(void);
-#define SBC_147270 fn_2_147270
-void fn_2_1475A0(void*);
-#define SBC_1475A0 fn_2_1475A0
-void fn_2_147604(void*);
-#define SBC_147604 fn_2_147604
+void ClearScriptVars(void);
+#define SBC_147270 ClearScriptVars
+void ReadScriptVars(void*);
+#define SBC_1475A0 ReadScriptVars
+void WriteScriptVars(void*);
+#define SBC_147604 WriteScriptVars
 int MessageBox1477A8__FP7RequestiP11ScriptValue(int, int, int);
 #define SBC_1477A8 MessageBox1477A8__FP7RequestiP11ScriptValue
 int MessageBox147840__FP7RequestiP11ScriptValue(int, int, int);
@@ -6108,33 +6108,33 @@ int Key__15TechniqueChoiceFi(void*, int);
 int TechniqueChoiceNop__Fv(void*, int);
 #define SBC_14A7E4 TechniqueChoiceNop__Fv
 #ifdef SBD_DECLARE
-int fn_80006A3C(int);
+int SetClearPoints(int);
 #endif
-#define SBC_80006A3C fn_80006A3C
+#define SBC_80006A3C SetClearPoints
 #ifdef SBD_DECLARE
-int fn_80006BD0(void);
+int GetLocalFellowId(void);
 #endif
-#define SBC_80006BD0 fn_80006BD0
+#define SBC_80006BD0 GetLocalFellowId
 #ifdef SBD_DECLARE
-u8 fn_80006C40(int);
+u8 IsAccessoryOwned(int);
 #endif
-#define SBC_80006C40 fn_80006C40
+#define SBC_80006C40 IsAccessoryOwned
 #ifdef SBD_DECLARE
-u8 fn_80006CA8(int);
+u8 IsAccessoryUnlocked(int);
 #endif
-#define SBC_80006CA8 fn_80006CA8
+#define SBC_80006CA8 IsAccessoryUnlocked
 #ifdef SBD_DECLARE
-u8 fn_80006D30(int);
+u8 IsFigureOwned(int);
 #endif
-#define SBC_80006D30 fn_80006D30
+#define SBC_80006D30 IsFigureOwned
 #ifdef SBD_DECLARE
-u8 fn_80006D98(int);
+u8 IsFigureUnlocked(int);
 #endif
-#define SBC_80006D98 fn_80006D98
+#define SBC_80006D98 IsFigureUnlocked
 #ifdef SBD_DECLARE
-u8 fn_80006E08(u32);
+u8 IsGodTechniqueLearned(u32);
 #endif
-#define SBC_80006E08 fn_80006E08
+#define SBC_80006E08 IsGodTechniqueLearned
 #ifdef SBD_DECLARE
 void* __ct__5ColorFUcUcUcUc(void*, u8, u8, u8, u8);
 #endif
@@ -6160,13 +6160,13 @@ int fn_800087E0(f32*, int, int*);
 #endif
 #define SBC_800087E0 fn_800087E0
 #ifdef SBD_DECLARE
-int fn_8000C728(int, int, int);
+int ShowSystemMessage(int, int, int);
 #endif
-#define SBC_8000C728 fn_8000C728
+#define SBC_8000C728 ShowSystemMessage
 #ifdef SBD_DECLARE
-int fn_8000C980(int);
+int ClearSystemMessages(int);
 #endif
-#define SBC_8000C980 fn_8000C980
+#define SBC_8000C980 ClearSystemMessages
 #ifdef SBD_DECLARE
 int __dl__FPv(void*);
 #endif
@@ -6188,13 +6188,13 @@ int ReadU32__9mpsStreamFPUl(void*, u32*);
 #endif
 #define SBC_80018738 ReadU32__9mpsStreamFPUl
 #ifdef SBD_DECLARE
-int fn_8001878C(void*, void*, int);
+int StreamReadRaw(void*, void*, int);
 #endif
-#define SBC_8001878C fn_8001878C
+#define SBC_8001878C StreamReadRaw
 #ifdef SBD_DECLARE
-int fn_800187B8(void*, void*, u32);
+int StreamReadU8s(void*, void*, u32);
 #endif
-#define SBC_800187B8 fn_800187B8
+#define SBC_800187B8 StreamReadU8s
 #ifdef SBD_DECLARE
 void* __ct__9MsgWriterFPvUl(void*, void*, u32);
 #endif
@@ -6232,9 +6232,9 @@ void* __ct__9CellArrayFv(void*);
 #endif
 #define SBC_80018CF0 __ct__9CellArrayFv
 #ifdef SBD_DECLARE
-void* fn_80019178(int*, u32);
+void* GetCellArrayEntry(int*, u32);
 #endif
-#define SBC_80019178 fn_80019178
+#define SBC_80019178 GetCellArrayEntry
 #ifdef SBD_DECLARE
 int Clear__9CellArrayFv(void*);
 #endif
@@ -6260,9 +6260,9 @@ int Next__Q29CellArray8IteratorFv(void*);
 #endif
 #define SBC_800193E0 Next__Q29CellArray8IteratorFv
 #ifdef SBD_DECLARE
-int fn_8001983C(void*, int);
+int ObjArrayFindById(void*, int);
 #endif
-#define SBC_8001983C fn_8001983C
+#define SBC_8001983C ObjArrayFindById
 #ifdef SBD_DECLARE
 int fn_8001A938(int*, int, int);
 #endif
@@ -6272,9 +6272,9 @@ int RandomTimeSeed(int*);
 #endif
 #define SBC_8001AC88 RandomTimeSeed
 #ifdef SBD_DECLARE
-int fn_8001B72C(void*, const void*, int);
+int CopyStringBounded(void*, const void*, int);
 #endif
-#define SBC_8001B72C fn_8001B72C
+#define SBC_8001B72C CopyStringBounded
 #ifdef SBD_DECLARE
 int KatakanaToHiragana(int);
 #endif

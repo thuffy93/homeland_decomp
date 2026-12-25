@@ -14,8 +14,8 @@ extern "C" {
 char* strcpy(char* dst, const char* src);
 char* strcat(char* dst, const char* src);
 void FormatFullWidthNumber(int value, char* out); // formats a number (main.dol)
-void fn_80028CE0(int volume);           // the music volume
-void fn_80028DB4(int volume);           // the sound volume
+void SetMusicVolume(int volume);           // the music volume
+void SetSoundEffectsVolume(int volume);           // the sound volume
 extern s8 lbl_804D6DFE;                 // the settings (main.dol)
 extern s8 lbl_804D6DFF;
 extern u8 lbl_804D6E00;
@@ -72,16 +72,16 @@ public:
 
 extern "C" {
 #ifndef MODULE_ALONE
-void fn_3_730C4(void* user);                                                    // the bind switch
-void fn_3_730E4(MenuSwitch* menu, void* user, int index, const MenuPoint& pos);
-void fn_3_731F4(MenuSwitch* menu, void* user, int sel, u32 dir);
-void fn_3_73290();
+void InitBindSwitch(void* user);                                                    // the bind switch
+void DrawBindSwitch(MenuSwitch* menu, void* user, int index, const MenuPoint& pos);
+void MoveBindSwitch(MenuSwitch* menu, void* user, int sel, u32 dir);
+void ApplyBindSwitch();
 #endif
-void fn_3_728C0(MenuSwitch* menu, void* user, int sel, u32 dir);
-void fn_3_72560(MenuSwitch* menu, void* user, int index, const MenuPoint& pos);
-int fn_3_72A94(MenuSwitch* menu, void* user, int sel);
-int fn_3_72BC8(MenuSwitch* menu, void* user);
-void fn_3_72C20(MenuSwitch* menu);
+void ChangeConfigMenuItem(MenuSwitch* menu, void* user, int sel, u32 dir);
+void DrawConfigMenuItem(MenuSwitch* menu, void* user, int index, const MenuPoint& pos);
+int AcceptConfigMenu(MenuSwitch* menu, void* user, int sel);
+int CancelConfigMenu(MenuSwitch* menu, void* user);
+void OnConfigMenuClosed(MenuSwitch* menu);
 }
 
 // The frames' closed flag.
@@ -104,24 +104,24 @@ static u8 sOption0;
 static u8 sOption1;
 
 #ifdef MODULE_ALONE
-static const MenuSwitch::Desc sDesc = {{4, 0x14, 0x13C, 0x6C, 4, 1}, fn_3_728C0, fn_3_72560, fn_3_72A94, fn_3_72BC8};
+static const MenuSwitch::Desc sDesc = {{4, 0x14, 0x13C, 0x6C, 4, 1}, ChangeConfigMenuItem, DrawConfigMenuItem, AcceptConfigMenu, CancelConfigMenu};
 
-extern "C" void fn_3_72470(MenuStack* stack) {
+extern "C" void OpenConfigMenu(MenuStack* stack) {
 #else
 static u8 sEnabled[8] = {1, 1, 1, 1, 0};
-static const MenuSwitch::Desc sDesc = {{5, 0x14, 0x164, 0x83, 5, 1}, fn_3_728C0, fn_3_72560, fn_3_72A94, fn_3_72BC8};
+static const MenuSwitch::Desc sDesc = {{5, 0x14, 0x164, 0x83, 5, 1}, ChangeConfigMenuItem, DrawConfigMenuItem, AcceptConfigMenu, CancelConfigMenu};
 
-extern "C" void fn_3_72470(MenuStack* stack, void* user) {
+extern "C" void OpenConfigMenu(MenuStack* stack, void* user) {
 #endif
     sMusic = sOldMusic = lbl_804D6E00;
     sSound = sOldSound = lbl_804D6E01;
     sOption0 = lbl_804D6DFE != 0;
     sOption1 = lbl_804D6DFF != 0;
 #ifdef MODULE_ALONE
-    new MenuSwitch(sPos, 0, stack, &sDesc, fn_3_72C20, 0);
+    new MenuSwitch(sPos, 0, stack, &sDesc, OnConfigMenuClosed, 0);
 #else
-    fn_3_730C4(user);
-    new MenuSwitch(sPos, 0, stack, &sDesc, fn_3_72C20, sEnabled);
+    InitBindSwitch(user);
+    new MenuSwitch(sPos, 0, stack, &sDesc, OnConfigMenuClosed, sEnabled);
     sAccount = new FrameAccountID();
 #endif
 }
@@ -139,7 +139,7 @@ static inline void VolumeText(char* text, const int& volume) {
     strcat(text, volume <= 0x5F ? lbl_804D95C0 : lbl_804D95B8);
 }
 
-extern "C" void fn_3_72560(MenuSwitch* menu, void* user, int index, const MenuPoint& pos) {
+extern "C" void DrawConfigMenuItem(MenuSwitch* menu, void* user, int index, const MenuPoint& pos) {
     menu->BeginText();
     char text[0x80];
     switch (index) {
@@ -163,13 +163,13 @@ extern "C" void fn_3_72560(MenuSwitch* menu, void* user, int index, const MenuPo
         break;
 #ifndef MODULE_ALONE
     case 4:
-        fn_3_730E4(menu, user, index, pos);
+        DrawBindSwitch(menu, user, index, pos);
         break;
 #endif
     }
 }
 
-extern "C" void fn_3_728C0(MenuSwitch* menu, void* user, int sel, u32 dir) {
+extern "C" void ChangeConfigMenuItem(MenuSwitch* menu, void* user, int sel, u32 dir) {
     switch (sel) {
     case 0:
         switch (dir) {
@@ -177,14 +177,14 @@ extern "C" void fn_3_728C0(MenuSwitch* menu, void* user, int sel, u32 dir) {
         case 2:
             if (!sOption0) {
                 sOption0 = 1;
-                fn_80029D18(4);
+                PlaySystemSound(4);
             }
             break;
         case 3:
         case 4:
             if (sOption0) {
                 sOption0 = 0;
-                fn_80029D18(4);
+                PlaySystemSound(4);
             }
             break;
         }
@@ -195,14 +195,14 @@ extern "C" void fn_3_728C0(MenuSwitch* menu, void* user, int sel, u32 dir) {
         case 2:
             if (!sOption1) {
                 sOption1 = 1;
-                fn_80029D18(4);
+                PlaySystemSound(4);
             }
             break;
         case 3:
         case 4:
             if (sOption1) {
                 sOption1 = 0;
-                fn_80029D18(4);
+                PlaySystemSound(4);
             }
             break;
         }
@@ -213,14 +213,14 @@ extern "C" void fn_3_728C0(MenuSwitch* menu, void* user, int sel, u32 dir) {
         case 2:
             if (sMusic <= 0x5F) {
                 sMusic += 5;
-                fn_80028CE0(sMusic);
+                SetMusicVolume(sMusic);
             }
             break;
         case 3:
         case 4:
             if (sMusic >= 5) {
                 sMusic -= 5;
-                fn_80028CE0(sMusic);
+                SetMusicVolume(sMusic);
             }
             break;
         }
@@ -231,29 +231,29 @@ extern "C" void fn_3_728C0(MenuSwitch* menu, void* user, int sel, u32 dir) {
         case 2:
             if (sSound <= 0x5F) {
                 sSound += 5;
-                fn_80028DB4(sSound);
-                fn_80029D18(4);
+                SetSoundEffectsVolume(sSound);
+                PlaySystemSound(4);
             }
             break;
         case 3:
         case 4:
             if (sSound >= 5) {
                 sSound -= 5;
-                fn_80028DB4(sSound);
-                fn_80029D18(4);
+                SetSoundEffectsVolume(sSound);
+                PlaySystemSound(4);
             }
             break;
         }
         break;
 #ifndef MODULE_ALONE
     case 4:
-        fn_3_731F4(menu, user, sel, dir);
+        MoveBindSwitch(menu, user, sel, dir);
         break;
 #endif
     }
 }
 
-extern "C" int fn_3_72A94(MenuSwitch* menu, void* user, int sel) {
+extern "C" int AcceptConfigMenu(MenuSwitch* menu, void* user, int sel) {
 #ifndef MODULE_ALONE
     ((u8*)sAccount)[2] |= sClosed;
 #endif
@@ -262,7 +262,7 @@ extern "C" int fn_3_72A94(MenuSwitch* menu, void* user, int sel) {
     lbl_804D6E00 = sMusic;
     lbl_804D6E01 = sSound;
 #ifndef MODULE_ALONE
-    fn_3_73290();
+    ApplyBindSwitch();
 #endif
     Point pos = Place__8MenuTextF9MenuPointPCci(sSavedPos, lbl_804D95CC, 0x14);
     MenuText* text = new MenuText(pos, 0, menu->mStack, 0, 0);
@@ -273,12 +273,12 @@ extern "C" int fn_3_72A94(MenuSwitch* menu, void* user, int sel) {
     return 1;
 }
 
-extern "C" int fn_3_72BC8(MenuSwitch* menu, void* user) {
+extern "C" int CancelConfigMenu(MenuSwitch* menu, void* user) {
 #ifndef MODULE_ALONE
     ((u8*)sAccount)[2] |= sClosed;
 #endif
-    fn_80028CE0(sOldMusic);
-    fn_80028DB4(sOldSound);
+    SetMusicVolume(sOldMusic);
+    SetSoundEffectsVolume(sOldSound);
     return 1;
 }
 
@@ -287,7 +287,7 @@ static inline u8 IsClosed(const void* f) {
     return (((const u8*)f)[2] >> 6) & 1;
 }
 
-extern "C" void fn_3_72C20(MenuSwitch* menu) {
+extern "C" void OnConfigMenuClosed(MenuSwitch* menu) {
 #ifndef MODULE_ALONE
     if (!IsClosed(sAccount)) {
         ((u8*)sAccount)[2] |= sClosed;

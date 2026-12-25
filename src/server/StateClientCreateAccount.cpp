@@ -34,7 +34,7 @@ extern ModeHeader* gCurrentMode;
 #define AccountInUse Host13508
 #define gDirectIp lbl_804D6DCC
 #define ClientMode Get__9SModeGameFv
-#define ZoneById fn_4_57FA4
+#define ZoneById FindZoneOfMap
 
 extern "C" {
 extern s8 gHostReady;
@@ -44,10 +44,10 @@ extern char lbl_8017CCD0[];       // the host player's name
 extern u8 lbl_4_bss_3029;
 extern int lbl_4_bss_53FAC;       // the game's phase
 extern int gWorldId;
-s32 fn_80005F9C(void);
-int fn_4_14910(u32 account, ClientName* name);
-SAccountPlayer* fn_4_14024(u16 a, int* b, u32 account, ClientName* name);
-void fn_4_5866C(ZoneEntry* exit);
+s32 GetOwnAccountId(void);
+int CheckAccountCanJoin(u32 account, ClientName* name);
+SAccountPlayer* CreateAccountPlayer(u16 a, int* b, u32 account, ClientName* name);
+void GetWorldStartEntry(ZoneEntry* exit);
 u8* ClientMode(void);
 SZone* ZoneById(int map);
 }
@@ -58,7 +58,7 @@ static inline bool InMode(ModeHeader* mode, int id) {
 
 static inline void SendResult(int code, s8 god) {
     char* host = lbl_8017CCD0;
-    s32 check = fn_80005F9C();
+    s32 check = GetOwnAccountId();
     if (BeginHostMsg(0x16F)) {
         HostWriteSize(code);
         HostWriteSize(check);
@@ -104,7 +104,7 @@ void StateClientCreateAccount::Start() {
         Fail(0x3FE);
         return;
     }
-    if ((int)gDirectIp == 0 && m2C != fn_80005F9C()) {
+    if ((int)gDirectIp == 0 && m2C != GetOwnAccountId()) {
         Fail(0x3F3);
         return;
     }
@@ -121,7 +121,7 @@ void StateClientCreateAccount::Start() {
         Fail(0x3FF);
         return;
     }
-    int error = fn_4_14910(mAccount, &mName);
+    int error = CheckAccountCanJoin(mAccount, &mName);
     if (error) {
         Fail(error);
         return;
@@ -129,7 +129,7 @@ void StateClientCreateAccount::Start() {
     int map;
     if (lbl_4_bss_53FAC == 0) {
         ZoneEntry exit;
-        fn_4_5866C(&exit);
+        GetWorldStartEntry(&exit);
         map = exit.mMap;
     } else {
         map = 0x102;
@@ -137,10 +137,10 @@ void StateClientCreateAccount::Start() {
     if (IsBusy(map)) {
         return;
     }
-    mPlayer = fn_4_14024(m26, &m28, mAccount, &mName);
+    mPlayer = CreateAccountPlayer(m26, &m28, mAccount, &mName);
     if (lbl_4_bss_53FAC == 0) {
         ZoneEntry exit;
-        fn_4_5866C(&exit);
+        GetWorldStartEntry(&exit);
         StartList4(0, map, 1, 0);
         AddToListHere(mPlayer, PassConst(exit.mPoint), 0.5f);
         CommitList();

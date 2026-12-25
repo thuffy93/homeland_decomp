@@ -44,13 +44,6 @@ struct MonsterList480 {
 #ifdef MODULE_SERVER
 #define SameTeam OnSameTeam
 #define CreatureSpeed CreatureBaseSpeed
-#define fn_2_B5118 fn_4_26404
-#define fn_2_B53A8 fn_4_26694
-#define fn_2_B7EDC fn_4_29230
-#define fn_2_C6D84 fn_4_39DD4
-#define fn_2_C6FF4 fn_4_3A074
-#define fn_2_C75D4 fn_4_3A654
-#define fn_2_C7B00 fn_4_3AB9C
 #else
 #define SameTeam OnSameTeam
 #define CreatureSpeed CreatureBaseSpeed
@@ -75,18 +68,18 @@ void SMonsterLeft(SMonster* m, SCreature* player, int cause);
 extern "C" {
 void* memcpy(void* dst, const void* src, u32 n);
 void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
-CCreature* fn_8001983C(void* objects, u16 id);
+CCreature* ObjArrayFindById(void* objects, u16 id);
 u8 SameTeam(SCreature* a, SCreature* b);
 f32 CreatureSpeed(SCreature* c);
 IdPair* QueuedPairFor(SActionQueue* queue, u16 id); // the pair queued for a creature
-bool fn_2_B5118(const SCreature* player, const SCreature* monster);  // the player fights it (SPlayer.cpp)
-void fn_2_B53A8(SCreature* player, SCreature* monster, int cause, int b); // the player stops fighting it
+bool IsPlayerBoundBy(const SCreature* player, const SCreature* monster);  // the player fights it (SPlayer.cpp)
+void UnbindPlayerFrom(SCreature* player, SCreature* monster, int cause, int b); // the player stops fighting it
 u8 AddPlayerPreBinder(SCreature* player, SCreature* monster);  // the player may fight it
-void fn_2_B7EDC(SCreature* player, SCreature* monster, int cause); // the player leaves it
-u8 fn_2_C6D84(SMonster* m, SCreature* player, u8 force);
-void fn_2_C6FF4(SMonster* m, SCreature* player, int cause);
-void fn_2_C75D4(SMonster* m, SCreature* target);
-s16 fn_2_C7B00(SMonster* m);
+void UnprebindPlayerFrom(SCreature* player, SCreature* monster, int cause); // the player leaves it
+u8 MonsterPreBindPlayer(SMonster* m, SCreature* player, u8 force);
+void MonsterUnprebindPlayer(SMonster* m, SCreature* player, int cause);
+void MonsterMissSwing(SMonster* m, SCreature* target);
+s16 MonsterCopyClass(SMonster* m);
 }
 extern u8 gNetObjects[];
 extern "C" double floor(double x);
@@ -572,7 +565,7 @@ u8 SMonster::V114() const {
     u8 count = 0;
     ObjectRange range = ObjectRange(mZone, 0, MARK_PLAYERS);
     while (range.mCur < range.mEnd) {
-        if (fn_2_B5118(*range.mCur, this)) {
+        if (IsPlayerBoundBy(*range.mCur, this)) {
             count++;
         }
         range.Next();
@@ -583,7 +576,7 @@ u8 SMonster::V114() const {
 u8 SMonster::CanGuard() const {
     ObjectRange range = ObjectRange(mZone, 0, MARK_PLAYERS);
     while (range.mCur < range.mEnd) {
-        if (fn_2_B5118(*range.mCur, this)) {
+        if (IsPlayerBoundBy(*range.mCur, this)) {
             return 1;
         }
         range.Next();
@@ -593,7 +586,7 @@ u8 SMonster::CanGuard() const {
 
 bool SMonster::Fights(const SCreature* player) const {
     if (player->mType & 0x10) {
-        return fn_2_B5118(player, this);
+        return IsPlayerBoundBy(player, this);
     }
     return 0;
 }
@@ -677,8 +670,8 @@ void SMonster::V11C(int cause) {
     ObjectRange range = ObjectRange(mZone, 0, MARK_PLAYERS);
     while (range.mCur < range.mEnd) {
         SCreature* player = *range.mCur;
-        if (fn_2_B5118(player, this)) {
-            fn_2_B53A8(player, this, cause, 0);
+        if (IsPlayerBoundBy(player, this)) {
+            UnbindPlayerFrom(player, this, cause, 0);
         }
         range.Next();
     }
@@ -773,7 +766,7 @@ SCreatureList SMonster::GetWatchers(int flags) const {
     int fighting = flags & 1;
     int near = flags & 2;
     while (range.mCur < range.mEnd) {
-        if (fighting && fn_2_B5118(*range.mCur, this)) {
+        if (fighting && IsPlayerBoundBy(*range.mCur, this)) {
             list.mItems[list.mCount++] = *range.mCur;
             if (list.mCount > SCreatureList::MAX) {
                 HANG();
@@ -824,7 +817,7 @@ bool SMonster::V130(const SCreature* other) const {
 
 // A player challenges it (0x26C): they fight from now on.
 static inline SPlayer* FirstPlayer(SCreature* c) { return WorldKeyB(ResolveFirst(c)); }
-extern "C" u8 fn_2_C6D84(SMonster* m, SCreature* player, u8 force) {
+extern "C" u8 MonsterPreBindPlayer(SMonster* m, SCreature* player, u8 force) {
     if (m->HasQueuedAction()) {
         return 0;
     }
@@ -863,12 +856,12 @@ void SMonsterLeft(SMonster* m, SCreature* player, int cause) {
     }
 }
 
-extern "C" void fn_2_C6FF4(SMonster* m, SCreature* player, int cause) {
+extern "C" void MonsterUnprebindPlayer(SMonster* m, SCreature* player, int cause) {
     if (!player) {
         HANG();
     }
     if (m->V130(player)) {
-        fn_2_B7EDC(player, m, cause);
+        UnprebindPlayerFrom(player, m, cause);
     }
 }
 
@@ -879,7 +872,7 @@ void MonsterStop(SMonster* m, int cause) {
         SCreature* player = *range.mCur;
         range.Next();
         if (player->V130(m)) {
-            fn_2_C6FF4(m, player, cause);
+            MonsterUnprebindPlayer(m, player, cause);
         }
     }
 }
@@ -895,11 +888,11 @@ void SMonster::SwitchTarget(SCreature* from, SCreature* to) {
     if (mTarget == from->mId) {
         was = 1;
     }
-    fn_2_C6FF4(this, from, 1);
+    MonsterUnprebindPlayer(this, from, 1);
     if (was) {
-        fn_2_C6D84(this, to, 1);
+        MonsterPreBindPlayer(this, to, 1);
     } else {
-        fn_2_C6D84(this, to, 0);
+        MonsterPreBindPlayer(this, to, 0);
     }
     if (!HasQueuedAction() && !CanGuard() && !V70()) {
         Behave();
@@ -986,12 +979,12 @@ void SMonster::OnDamaged(SCreature* by, s16 amount, s16 power, u8* result, u8 sh
     }
 }
 
-extern "C" void fn_2_C75D4(SMonster* m, SCreature* target) {
+extern "C" void MonsterMissSwing(SMonster* m, SCreature* target) {
     m->SetAction(new (m) StateSMonsterMissSwing(m, target->mId));
 }
 
 SPlayer* SMonster::LastAttacker() {
-    CCreature* c = fn_8001983C(gNetObjects, mLastAttacker);
+    CCreature* c = ObjArrayFindById(gNetObjects, mLastAttacker);
     if (c) {
         return WorldKeyB(c);
     }
@@ -1062,7 +1055,7 @@ void MonsterUnveil(SMonster* m, s16 n) {
     m->mCopyClass = (n - 1) * 3 + 1;
 }
 
-extern "C" s16 fn_2_C7B00(SMonster* m) {
+extern "C" s16 MonsterCopyClass(SMonster* m) {
     if (BrainKind(m) != 6) {
         return 0;
     }

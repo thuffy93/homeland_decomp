@@ -8,7 +8,7 @@
 
 extern "C" {
 void BeginLines2D(int n);  // begins n lines (main.dol)
-void fn_80030030(s16 x0, s16 y0, s16 z0, s16 x1, s16 y1, s16 z1, u32 color);
+void EmitLine2DPacked(s16 x0, s16 y0, s16 z0, s16 x1, s16 y1, s16 z1, u32 color);
 void EndPrims2D(void);   // ends them
 }
 
@@ -27,7 +27,7 @@ void GodLine::Draw() {
     mFrom->GetPos(&from);
     mTo->GetPos(&to);
     BeginLines2D(1);
-    fn_80030030(from.x, from.y, 900, to.x, to.y, 900, 0xFF);
+    EmitLine2DPacked(from.x, from.y, 900, to.x, to.y, 900, 0xFF);
     EndPrims2D();
 }
 

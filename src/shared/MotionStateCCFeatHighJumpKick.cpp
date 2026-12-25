@@ -8,7 +8,7 @@ void CreatureEffect(CCreature* c, int anim, u8 priority, int mode, bool hold, in
 extern "C" {
 double __frsqrte(double);
 double ceil(double);
-void fn_8002A3F8(int id, const Vec3& pos, int a, int b, int c); // play a positioned effect
+void PlaySoundAtPosition(int id, const Vec3& pos, int a, int b, int c); // play a positioned effect
 void Vec2ToXZ(Vec3* out, const Vec2* in);                  // (x, 0, y) from a Vec2
 Vec2* Vec3ToVec2XZ(Vec2* out, const Vec3* in);                 // (x, z) of a Vec3
 f32 FacingAngleTo(const Vec3* from, const Vec3* to);            // angle from one point to another
@@ -89,7 +89,7 @@ void MotionStateCCFeatHighJumpKick::Enter(CCreature* owner) {
             owner->mFacing = a;
         }
         CreatureEffect(owner, 0x85, 2, 1, 0, 0, 1);
-        fn_8002A3F8(0x20A, owner->GetPosition(), 100, 0, 1);
+        PlaySoundAtPosition(0x20A, owner->GetPosition(), 100, 0, 1);
     } else {
         if (mTargets.mCount != 1) {
             HANG();

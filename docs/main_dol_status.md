@@ -22,7 +22,7 @@ Found with `tools/mwcc_debug.sh`:
 - **Coloring order:** named variables first, then temporaries from the highest virtual register down. Values the front end's CSE reused are colored last.
 - **CSE'd values:** a swap involving a CSE'd value needs a source change that stops the CSE. Reordering declarations won't fix it.
 - **Leaf functions:** the first-declared local gets the lowest volatile register.
-- **Declaration-order search (2026-11-27):** `tools/codegen/declfit.py <unit> <symbol> [--perm N] [--dry]` reorders a function's leading plain declarations (swap hill-climb, or every order of the last N) and keeps the best odiff score. It works for any module's unit and follows wrappers and `source=` to the shared file; it skips declarations whose initializer calls a function. Run on 163 near-misses (90–99.99%) in main.dol, the server god units and the shared SerLoader/FieldDiscLoader/Host115628 sources: only 21 had two or more reorderable declarations. TFH renderer `LoadMaskSpecularLights` (98.75 -> 100%) and `SortByLayer` (98.33 -> 100%) became exact; KtieEditor `fn_8001D22C` and `fn_8001E3A0` rose slightly. The other 17 (FrameSystemMessage::Draw, CreateSaveFile, fn_80029A78, GodAreaTile::Draw, CastSummon/CastBox, OnHeader, ...) are not declaration-order misses.
+- **Declaration-order search (2026-11-27):** `tools/codegen/declfit.py <unit> <symbol> [--perm N] [--dry]` reorders a function's leading plain declarations (swap hill-climb, or every order of the last N) and keeps the best odiff score. It works for any module's unit and follows wrappers and `source=` to the shared file; it skips declarations whose initializer calls a function. Run on 163 near-misses (90–99.99%) in main.dol, the server god units and the shared SerLoader/FieldDiscLoader/Host115628 sources: only 21 had two or more reorderable declarations. TFH renderer `LoadMaskSpecularLights` (98.75 -> 100%) and `SortByLayer` (98.33 -> 100%) became exact; KtieEditor `MoveKtieGridCursor` and `PickTopKtieChars` rose slightly. The other 17 (FrameSystemMessage::Draw, CreateSaveFile, QueueSound, GodAreaTile::Draw, CastSummon/CastBox, OnHeader, ...) are not declaration-order misses.
 
 ### Lessons from round 26 (2026-12-24)
 - **All exact but not Matching:** compare the REL's relocation tables as well as its sections. CControllablePlayer passed 0 where the original passes a cancel handler; every score was 100 and only the relocations showed it.
@@ -36,7 +36,7 @@ Found with `tools/mwcc_debug.sh`:
 - **Parameters in r30/r31 in the original but in low saved registers here** mean the original keeps more values in locals and passes them to calls. Look for those before trying declaration orders.
 
 ### Codegen patterns from round 25 (2026-12-23)
-- `bool b = x == k ? true : false;` can colour differently from `bool b = x == k;` (sound.cpp's fn_80029A78, 99.65 -> 100%).
+- `bool b = x == k ? true : false;` can colour differently from `bool b = x == k;` (sound.cpp's QueueSound, 99.65 -> 100%).
 - Write `y - 12 + mFrame` and `y + 12 + mFrame` in the call instead of naming `y + mFrame` first (both DrawWindows).
 - Two `s16` results that travel together are a small struct local, not two locals (loading_screen's `IconSize`, message_log's `LogPos`). Set its members one by one: copying the struct moves the function to the end of the unit.
 - Index the array each time (`sChannels[i].mId`) instead of keeping an element pointer when the original has one induction variable too few.

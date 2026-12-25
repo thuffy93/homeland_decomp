@@ -290,7 +290,7 @@ public:
     SCreature* FindCreature(u16 id);       // fn_2_103F58 (placeholder)
     void RemoveCreature(SCreature* c);    // fn_2_10324C: when it is destroyed (placeholder)
     void Touch();                          // fn_2_A341C (unk_0A3084.cpp; placeholder)
-    u32 PlayerAverage();                   // fn_2_105758: the players' average of fn_2_A3E6C (placeholder)
+    u32 PlayerAverage();                   // fn_2_105758: the players' average of ClientSendRoom (placeholder)
     // Where a jump out of the zone leads (the zone script's answer).
     void GetJumpOutPoint(struct ZonePoint* out); // fn_2_105938 (placeholder)
     u8 CanJumpOut();                              // fn_2_105998 (placeholder)

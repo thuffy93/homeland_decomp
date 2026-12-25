@@ -21,7 +21,7 @@ struct Particle; // unk_09D08C
 extern "C" {
 f32 RandomRangeF32(void* rng, f32 min, f32 max); // a random value
 extern u8 lbl_801ACAA4[];                     // the random generator
-void fn_80018378(void* p);                    // frees a block
+void GameHeapFree(void* p);                    // frees a block
 Vec2* Vec3ToVec2XZ(Vec2* out, const Vec3* in); // (x, z) of a Vec3
 Vec3* Vec2ToXZ(Vec3* out, const Vec2* in); // a Vec3 from (x, z)
 // The camera (its target at +0x134/+0x13C).
@@ -66,7 +66,7 @@ struct FieldVert {
     f32 x, y, z;
 };
 
-// The field mesh (offsets fixed up to pointers by fn_3_9CAC4).
+// The field mesh (offsets fixed up to pointers by SetParticleMesh).
 struct FieldMesh {
     /* 0x0 */ u8 unk0[2];
     /* 0x2 */ u16 mTriCount;
@@ -114,11 +114,11 @@ Particle* InitParticle(Particle* p, const f32* pos, const ParticleSettings* sett
 Particle* DestroyParticle(Particle* p, s16 del);                         // its destructor
 void UpdateParticle(Particle* p);                                       // a frame
 void SetParticleShown(Particle* p, u8 on);                                // shown
-void fn_3_9CB84(TriList* list, const FieldMesh* mesh, const f32* min, const f32* max);
-void fn_3_9CCC0(f32* pos, const FieldMesh* mesh, const TriList* list);
-u8 fn_3_9CF40();
+void FindMeshTrianglesInBox(TriList* list, const FieldMesh* mesh, const f32* min, const f32* max);
+void PickRandomMeshPoint(f32* pos, const FieldMesh* mesh, const TriList* list);
+u8 ParticleMeshChecksum();
 
-void fn_3_9C720() {
+void InitParticleSystem() {
     sParticles.Create(5, 0x1C, 0x3E8, (int)"ParticleSystem");
     sSettings.mRate = 0.0f;
     sMesh = 0;
@@ -126,7 +126,7 @@ void fn_3_9C720() {
     sShown = 1;
 }
 
-void fn_3_9C794() {
+void ReleaseParticleSystem() {
     sSpawning = 0;
     if (sParticles.mFlags & CellArray::FLAG_INIT) {
         CellArrayIterator3 it(&sParticles);
@@ -137,13 +137,13 @@ void fn_3_9C794() {
         sParticles.Release();
     }
     if (sMesh) {
-        fn_80018378(sMesh);
+        GameHeapFree(sMesh);
         sMesh = 0;
     }
 }
 
 // A frame: spawns the particles due around the camera, then updates them.
-void fn_3_9C834() {
+void UpdateParticleSystem() {
     if ((sParticles.mFlags & CellArray::FLAG_INIT) && sSettings.mRate != 0.0f && sMesh && sShown) {
         if (sSpawning) {
             const Vec3* cam = (const Vec3*)(gCamera + CAM_OFS(0x134));
@@ -154,7 +154,7 @@ void fn_3_9C834() {
             max[0] = cam->x + 60.0f;
             max[2] = cam->z + 60.0f;
             TriList list;
-            fn_3_9CB84(&list, sMesh, min, max);
+            FindMeshTrianglesInBox(&list, sMesh, min, max);
             if (!sDueSet) {
                 sDue = 0.0f;
                 sDueSet = 1;
@@ -166,7 +166,7 @@ void fn_3_9C834() {
                     continue;
                 }
                 f32 pos[3];
-                fn_3_9CCC0(pos, sMesh, &list);
+                PickRandomMeshPoint(pos, sMesh, &list);
                 Particle* p = (Particle*)ParticleAlloc(0x1C);
                 if (p) {
                     p = InitParticle(p, pos, &sSettings);
@@ -190,7 +190,7 @@ void fn_3_9C834() {
     }
 }
 
-void fn_3_9CA70(const ParticleSettings* settings) {
+void SetParticleSettings(const ParticleSettings* settings) {
     sSettings.mRate = settings->mRate;
     sSettings.m4 = settings->m4;
     sSettings.m8 = settings->m8;
@@ -202,13 +202,13 @@ void fn_3_9CA70(const ParticleSettings* settings) {
     sSettings.m20 = settings->m20;
 }
 
-void fn_3_9CAC4(FieldMesh* mesh) {
+void SetParticleMesh(FieldMesh* mesh) {
     sMesh = mesh;
     mesh->mVerts = (FieldVert*)((u8*)mesh + (u32)mesh->mVerts);
     sMesh->mTris = (FieldTri*)((u8*)sMesh + (u32)sMesh->mTris);
 }
 
-void fn_3_9CAEC(u8 on) {
+void SetParticlesShown(u8 on) {
     if (sShown != on) {
         sShown = on;
         CellArray::Iterator it(&sParticles);
@@ -222,7 +222,7 @@ void fn_3_9CAEC(u8 on) {
 // The triangles whose x/z bounds overlap the box. Both bounds start as the
 // first corner (lo = hi = ...): the original keeps hi on the stack, its
 // address taken by the assignment's result, and lo in registers.
-void fn_3_9CB84(TriList* list, const FieldMesh* mesh, const f32* min, const f32* max) {
+void FindMeshTrianglesInBox(TriList* list, const FieldMesh* mesh, const f32* min, const f32* max) {
     u32 i;
     const FieldTri* tri;
     list->mCount = 0;
@@ -275,7 +275,7 @@ static inline f32 HeightIn(const Vec3* pos, FieldVert a, FieldVert b, FieldVert 
 }
 
 // A random point on the listed triangles, weighted by their area.
-void fn_3_9CCC0(f32* pos, const FieldMesh* mesh, const TriList* list) {
+void PickRandomMeshPoint(f32* pos, const FieldMesh* mesh, const TriList* list) {
     f32 r = RandomRangeF32(lbl_801ACAA4, 0.0f, list->mArea);
     const FieldTri* tri;
     u32 i;
@@ -301,19 +301,19 @@ void fn_3_9CCC0(f32* pos, const FieldMesh* mesh, const TriList* list) {
                       mesh->mVerts[tri->mVerts[2]]);
 }
 
-void fn_3_9CEE0(u32 size) {
+void SetParticleMeshSize(u32 size) {
     sMeshSize = size;
-    sMeshSum = fn_3_9CF40();
+    sMeshSum = ParticleMeshChecksum();
 }
 
-void fn_3_9CF10() {
+void RecheckParticleMesh() {
     if (sMesh) {
-        fn_3_9CF40();
+        ParticleMeshChecksum();
     }
 }
 
 // A checksum of the mesh's bytes.
-u8 fn_3_9CF40() {
+u8 ParticleMeshChecksum() {
     u8 sum = 0;
     const u8* p = (const u8*)sMesh;
     for (u32 i = 0; i < sMeshSize; i++) {

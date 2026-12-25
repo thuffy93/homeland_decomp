@@ -5,7 +5,7 @@
 #include "game/StateCC.h"
 #include "game/main/TFHSubstNode.h"
 
-extern "C" CCreature* fn_8001983C(void* objects, u16 id); // object by ID (main.dol)
+extern "C" CCreature* ObjArrayFindById(void* objects, u16 id); // object by ID (main.dol)
 extern u8 gObjectTable[];
 extern "C" void Vec3ToVec2XZ(Vec2* out, const EffectScale* v);      // (x, z) of a point (main.dol)
 extern "C" f32 Vec2Distance(const Vec2* from, const Vec2* to);      // distance (main.dol)
@@ -37,7 +37,7 @@ u8 EffectCCrShotThrow::IsDone() {
     if (!owner) {
         return 1;
     }
-    CCreature* target = fn_8001983C(gObjectTable, mTarget);
+    CCreature* target = ObjArrayFindById(gObjectTable, mTarget);
     if (!target) {
         return 1;
     }

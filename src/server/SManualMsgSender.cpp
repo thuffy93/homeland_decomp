@@ -12,8 +12,8 @@ public:
 
 extern "C" {
 extern ServerStream* lbl_4_bss_55854; // unk_06CE00.cpp
-u8 fn_4_6D3A8(u16 id);                // unk_06CE00.cpp
-void fn_4_6D424(void);
+u8 BeginHostMessage(u16 id);                // unk_06CE00.cpp
+void EndHostMessage(void);
 #ifndef fn_4_EFD3C
 #define fn_4_EFD3C Write__20mtStreamOutputBufferFPCviii // mtStreamOutputBuffer::Write(data, size, offset, whence), by its symbol name
 #endif
@@ -36,11 +36,11 @@ SManualMsgSender::~SManualMsgSender() {}
 SManualMsgSender::SManualMsgSender() : ManualMsgSender(0x16B, 0x16C, 0x16D) {}
 
 u8 SManualMsgSender::BeginMsg(u16 id) {
-    return fn_4_6D3A8(id);
+    return BeginHostMessage(id);
 }
 
 void SManualMsgSender::EndMsg() {
-    fn_4_6D424();
+    EndHostMessage();
 }
 
 void SManualMsgSender::WriteU16(u16 value) {

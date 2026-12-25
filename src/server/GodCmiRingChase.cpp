@@ -50,20 +50,20 @@ struct GodPick {
 };
 
 extern "C" {
-void fn_80029A78(int sound, u8 volume, u8 pan, int delay, int fade, s8 force); // plays a sound (main.dol)
+void QueueSound(int sound, u8 volume, u8 pan, int delay, int fade, s8 force); // plays a sound (main.dol)
 void StartSpecialFade(int a);
-void fn_80031268(void);
-void fn_80030E50(int a, int b, int c);
+void EndSpecialFade(void);
+void StartLayerFadeBlack(int a, int b, int c);
 void GodShowMessage(TState<GodSystem>* state, const char* text); // a message on the screen (placeholder)
-GodZone* fn_4_57FA4(int zone);
+GodZone* FindZoneOfMap(int zone);
 #define fn_4_E6C7C ZonePlayerCount__FP4Zone
 int fn_4_E6C7C(GodZone* zone);
-int fn_8001BCF4(int a, int port, void (*change)(void), void (*done)(int result), int b, int c, int d, int e);
-const char* fn_8001C28C(void);
-void fn_8001BF98(int port);
-void fn_8001B72C(char* dst, const char* src, int size);
-u8 fn_4_6D3A8(int a);
-void fn_4_6D424(void);
+int OpenKtieEditor(int a, int port, void (*change)(void), void (*done)(int result), int b, int c, int d, int e);
+const char* GetKtieText(void);
+void CloseKtieEditorForPort(int port);
+void CopyStringBounded(char* dst, const char* src, int size);
+u8 BeginHostMessage(int a);
+void EndHostMessage(void);
 void FormatHostSpeech(const char* text, char* out);
 char* strcpy(char* dst, const char* src);
 char* strcat(char* dst, const char* src);
@@ -236,16 +236,16 @@ int GodCmiRingDown::Run(void* user, Menu* menu) const {
     }
     if (pick->mKind->mKind == 2 && screen->GetId() == 1) {
         screen->FadeOut(OnDownFaded);
-        fn_80029A78(0x218, 100, 0x40, 0, 0, 0);
+        QueueSound(0x218, 100, 0x40, 0, 0, 0);
         return 1;
     }
     int index = ((GodAreaTile*)pick)->GetZone();
-    GodZone* zone = fn_4_57FA4(index);
+    GodZone* zone = FindZoneOfMap(index);
     bool other = false;
     int world = lbl_4_rodata_266A0[index];
     for (int i = 0; i < 0x146; i++) {
         if (world == lbl_4_rodata_266A0[i]) {
-            GodZone* z = fn_4_57FA4(i);
+            GodZone* z = FindZoneOfMap(i);
             if (z != 0 && zone != z && fn_4_E6C7C(z) != 0) {
                 other = true;
                 break;
@@ -282,7 +282,7 @@ int GodCmiRingDown::Run(void* user, Menu* menu) const {
     s->SetCursor(&cursor);
     GodStateHandler* h = &gActingList.mHandler;
     h->Change(s);
-    fn_80029A78(0x218, 100, 0x40, 0, 0, 0);
+    QueueSound(0x218, 100, 0x40, 0, 0, 0);
     return 3;
 }
 
@@ -290,8 +290,8 @@ static void OnDownFaded(int a, int b, void* data) {
     GodStateHandler* sys = &gActingList.mHandler;
     GodPick* pick = *(GodPick**)((u8*)sys->mState + 0x18);
     if (pick == 0) {
-        fn_80031268();
-        fn_80030E50(0, 1, 5);
+        EndSpecialFade();
+        StartLayerFadeBlack(0, 1, 5);
         return;
     }
     GodStateDungeonView* s = new (sys) GodStateDungeonView;
@@ -309,7 +309,7 @@ bool GodCmiRingUp::IsEnabled(void* user) {
 
 int GodCmiRingUp::Run(void* user, Menu* menu) const {
     Screen(user)->Cancel();
-    fn_80029A78(0x217, 100, 0x40, 0, 0, 0);
+    QueueSound(0x217, 100, 0x40, 0, 0, 0);
     return 1;
 }
 
@@ -392,7 +392,7 @@ static inline u8 Port() { return lbl_4_rodata_29E70[0]; }
 static void OnTalkDone(int result);
 
 int GodCmiRingTalk::Run(void* user, Menu* menu) const {
-    fn_8001BCF4(0x2A, Port(), OnTalkChange, OnTalkDone, 0, 0, -1, 3);
+    OpenKtieEditor(0x2A, Port(), OnTalkChange, OnTalkDone, 0, 0, -1, 3);
     sTalkText = new FrameText(0x44, 0x64, 0x15, 2);
     return 1;
 }
@@ -401,7 +401,7 @@ static inline FrameText* TalkText() { return sTalkText; }
 
 static void OnTalkChange() {
     FrameText** t = &sTalkText;
-    (*t)->SetWrappedText(fn_8001C28C(), 0x2B);
+    (*t)->SetWrappedText(GetKtieText(), 0x2B);
 }
 
 static const u8 sFrameHidden[1] = {0x40};
@@ -409,22 +409,22 @@ static const u8 sFrameHidden[1] = {0x40};
 static void OnTalkDone(int result) {
     if (result == 2) {
         char text[0x74];
-        FormatHostSpeech(fn_8001C28C(), text);
+        FormatHostSpeech(GetKtieText(), text);
         HostSay(text, 0, 0);
         HostAddressAll();
-        if (fn_4_6D3A8(0x2DD)) {
+        if (BeginHostMessage(0x2DD)) {
             Announcer()->Begin(0x13);
             Announcer()->Byte(0x64);
             Announcer()->Byte(0);
             Announcer()->Flag24(0);
             Announcer()->Flag20(0);
-            fn_4_6D424();
+            EndHostMessage();
         }
     }
     if (sTalkText != 0) {
         sTalkText->mFlags |= sFrameHidden[0];
     }
-    fn_8001BF98(Port());
+    CloseKtieEditorForPort(Port());
 }
 
 // "<host>: <text>" (unk_09E528 uses it too).
@@ -433,7 +433,7 @@ extern "C" void FormatHostSpeech(const char* text, char* out) {
     strcpy(line, lbl_8017CCD0);
     strcat(line, "\x81\x46\x81\x75");
     strcat(line, text);
-    fn_8001B72C(out, line, 0x73);
+    CopyStringBounded(out, line, 0x73);
 }
 
 class SPlayer;

@@ -36,7 +36,7 @@ struct TFHDrawEntry {
     /* 0xC */ u32 mC;
 };
 extern "C" {
-void fn_800389A0(int mode, int arg, u8 force); // sets the blend mode
+void SetRenderBlendMode(int mode, int arg, u8 force); // sets the blend mode
 extern const f32 lbl_800F4DE0[3][4];           // identity
 extern TFHDrawEntry lbl_8046AAC0[];            // the draw list
 extern u32 lbl_804D81FC;                       // its length
@@ -67,9 +67,9 @@ void TFHSubstNodeMaterial::Apply() {
     if (IsDrawable()) {
         gTFHMaterial = this;
         if (mColorMode == 0 && mColor.a != 0xFF && (mNode->mBlendMode == 0 || mNode->mBlendMode == 4)) {
-            fn_800389A0(1, 1, 0);
+            SetRenderBlendMode(1, 1, 0);
         } else {
-            fn_800389A0(mNode->mBlendMode, 1, 0);
+            SetRenderBlendMode(mNode->mBlendMode, 1, 0);
         }
         TFHTevState state;
         SetupTev(&state);

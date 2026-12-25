@@ -2,7 +2,7 @@
 // game init (mode_loop.cpp), which stores the first result in .sbss. Their
 // meaning is unknown, so they keep their address names.
 
-extern "C" int fn_80005C5C() {
+extern "C" int GetFirstModeFile() {
     return 0x3C0F;
 }
 

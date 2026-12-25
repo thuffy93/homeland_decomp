@@ -36,10 +36,10 @@ class UnkD6FB8;
 extern "C" {
 extern int lbl_804D6D48; // boot mode
 extern UnkD6FB8* lbl_804D6FB8;
-void fn_8000586C(int, int);
-void fn_8000C980(UnkD6FB8*);
+void SetNextScene(int, int);
+void ClearSystemMessages(UnkD6FB8*);
 void StartLoadingScreen(int);
-void fn_8002D19C(void);
+void EndLoadingScreen(void);
 }
 
 #define HANG() while (true) {}
@@ -56,7 +56,7 @@ void CModeGameInit::Enter() {
     gTaskProcessManager.SetupGameTasks();
     gTaskDrawManager.MarkAllEntries();
     gTaskDrawManager.SetupGameTasks();
-    fn_8000C980(lbl_804D6FB8);
+    ClearSystemMessages(lbl_804D6FB8);
     if (mResume == 0) {
         int n;
         switch (lbl_804D6D48) {
@@ -87,7 +87,7 @@ void CModeGameInit::Enter() {
 }
 
 void CModeGameInit::Exit() {
-    fn_8002D19C();
+    EndLoadingScreen();
 }
 
 void CModeGameInit::Update() {
@@ -110,16 +110,16 @@ void CModeGameInit::Update() {
         if (mState != NULL && mState->GetStatus() == 2) {
             switch (lbl_804D6D48) {
             case 11:
-                fn_8000586C(2, 0);
+                SetNextScene(2, 0);
                 break;
             default:
-                fn_8000586C(11, 0);
+                SetNextScene(11, 0);
                 break;
             }
         }
         break;
     case 2:
-        fn_8000586C(11, 0);
+        SetNextScene(11, 0);
         break;
     }
     TaskManager* process = &gTaskProcessManager;

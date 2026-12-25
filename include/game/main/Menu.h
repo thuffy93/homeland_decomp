@@ -203,9 +203,9 @@ public:
 // The REL code calls these by their address names.
 extern "C" {
 // Moves mScrollY back to 0 by mScrollStep.
-void fn_8000F920(MenuFrameScroll* frame);
+void UpdateMenuScroll(MenuFrameScroll* frame);
 // Whether a scrolling frame has rows out of view.
-bool fn_8000FA7C(MenuFrameScroll* frame);
+bool MenuNeedsScrollBar(MenuFrameScroll* frame);
 }
 
 // The items of a shortcut menu: a grid plus its entries.
@@ -426,7 +426,7 @@ template <class T, class M>
 int TMenuStrategyFix<T, M>::Input(int sel, PlayerPad* pad) {
     if (PadConfirmHeld(pad)) {
         mResult = sel;
-        fn_80029D18(0x10);
+        PlaySystemSound(0x10);
         if (mItems[sel].mHandler) {
             return mItems[sel].mHandler(mUser, mMenu, sel);
         }
@@ -435,7 +435,7 @@ int TMenuStrategyFix<T, M>::Input(int sel, PlayerPad* pad) {
     if (PadCancelHeld(pad)) {
         int result = mCancel ? mCancel(mUser, mMenu) : 1;
         if (result) {
-            fn_80029D18(3);
+            PlaySystemSound(3);
         }
         mResult = -1;
         return result;
@@ -510,7 +510,7 @@ public:
 template <class T, class M>
 int TMenuStrategyGray<T, M>::Input(int sel, PlayerPad* pad) {
     if (PadConfirmHeld(pad) && !mEnabled[sel]) {
-        fn_80029D18(0x12);
+        PlaySystemSound(0x12);
         return 0;
     }
     return TMenuStrategyFix<T, M>::Input(sel, pad);

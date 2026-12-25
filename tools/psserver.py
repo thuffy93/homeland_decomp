@@ -197,8 +197,8 @@ class Conn:
                      f'name={name.split(b"\0")[0].decode("shift_jis", "replace")!r} '
                      f'a={a} {extra.hex()} b={b} password={password.split(b"\0")[0]!r}')
             # 0x16F: s32 result 0, s32 host account, host name[13], s8 flag.
-            # Client (CModeStateWorldIn fn_3_6024C): flag 0 -> save the game to
-            # the memory card, then send 0x104 (fn_3_60408) and go on (state
+            # Client (CModeStateWorldIn OnWorldEnterReply): flag 0 -> save the game to
+            # the memory card, then send 0x104 (OnWorldEntrySaved) and go on (state
             # 0xB); flag != 0 -> no save, no 0x104, straight to state 0xB.
             self.send_msg(Out(0x16F).s32(0).s32(self.host.account)
                            .data(fixed(self.host.name, 13)).s8(self.host.flag).b)
@@ -223,7 +223,7 @@ class Conn:
             if not getattr(self, 'entered', False):
                 self.entered = True
                 # the local player object first: without it the game mode
-                # reads a null player (crash at 0x414, fn_3_706FC)
+                # reads a null player (crash at 0x414, OnWindDestinationCancel)
                 self.send_msg(own_player(self.host.player_id, getattr(self, 'name', 'player')))
                 self.send_msg(Out(0x2C2).b)
                 self.send_msg(Out(0x2C3).u8(0).b)

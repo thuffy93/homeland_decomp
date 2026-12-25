@@ -150,7 +150,7 @@ public:
     /* 0x10 */ u8 mVersion;
     /* 0x14 */ u32 mAccount;
     /* 0x18 */ ClientName mName;
-    /* 0x28 */ int m28; // must match the host's (fn_80005F9C)
+    /* 0x28 */ int m28; // must match the host's (GetOwnAccountId)
     /* 0x2C */ u8 m2C;  // the player's look
     /* 0x2D */ u8 unk2D[3];
     /* 0x30 */ s16 mTimer;
@@ -172,7 +172,7 @@ struct CreateAccountInfo {
     /* 0x08 */ ClientName mName;
     /* 0x16 */ u16 m16;
     /* 0x18 */ int m18;
-    /* 0x1C */ int m1C; // must match the host's (fn_80005F9C)
+    /* 0x1C */ int m1C; // must match the host's (GetOwnAccountId)
     /* 0x20 */ ClientPassword mPassword;
 };
 
@@ -208,11 +208,11 @@ public:
 // The client message handlers (GameObject.cpp's table calls the message
 // handlers Recv<id>).
 #ifdef MODULE_SERVER
-#define ClientQueued fn_4_70CF0
-#define ClientMayReceive fn_4_70FDC
+#define ClientQueued ClientSendRoom
+#define ClientMayReceive IsClientMessageAllowed
 #else
-#define ClientQueued fn_2_A3E6C
-#define ClientMayReceive fn_2_A3FE8
+#define ClientQueued ClientSendRoom
+#define ClientMayReceive IsClientMessageAllowed
 #endif
 #define ClientOnMsg108 Recv108
 #define ClientOnMsg109 Recv109

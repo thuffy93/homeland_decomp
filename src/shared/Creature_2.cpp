@@ -10,7 +10,7 @@
 //   parameter is const.
 // - Loads the original hoists out of a loop come from a const pointer
 //   parameter whose fields are read in place, with no caching locals
-//   (fn_2_1F9DC, FindSpot, FindFreePos). A const local copy of a non-const
+//   (FindFreeSpotInZone, FindSpot, FindFreePos). A const local copy of a non-const
 //   parameter does not do it.
 // - Each C function has its own extern "C" block: with extern "C" on the
 //   definition itself MWCC emits some of them late, which also reorders the
@@ -55,7 +55,7 @@ double ceil(double x);
 s16 AddClamp0To999(s16* value, int delta); // within 0..999
 u8 AddClamp1To255(u8* value, int delta);   // within 1..255
 s16 AddClamp1To999(s16* value, int delta); // within 1..999
-u8 fn_3_87740(const CCreature* c);
+u8 IsCreatureUndead(const CCreature* c);
 }
 
 #ifdef CREATURE_HOST
@@ -217,7 +217,7 @@ int AddHp(SCreature* creature, s16 amount) {
 // The force: base, a skill, a buff, equipment and a condition.
 int CCreature::GetForce() {
     u8 force = GetBaseForce();
-    if (fn_3_87740(this)) {
+    if (IsCreatureUndead(this)) {
         AddClamp1To255(&force, 50);
     }
     if (mBuffs & 0x2000) {
@@ -318,7 +318,7 @@ u8 CCreature::GetBaseMind() const {
     return mBaseParams[2];
 }
 
-extern "C" u8 fn_3_87650(CCreature* c);
+extern "C" u8 IsHandChainLeader(CCreature* c);
 
 // The power a charged attack takes at a charge level (the shape of
 // STechniqueDirectAttack.inc's AttackCost).
@@ -350,7 +350,7 @@ static inline int LevelOf(CCreature* c) {
 // The attack: the force, raised by a charge the creature has the power for.
 s16 CCreature::GetAttack(int hand) {
     s16 attack = (u8)GetForce();
-    if (hand == 0 && fn_3_87650(this) && m20 > 0) {
+    if (hand == 0 && IsHandChainLeader(this) && m20 > 0) {
         int skill = m20;
         u8 level = LevelOf(this);
         s16 cost = ChargeCost(skill, level);
@@ -517,7 +517,7 @@ s16 CCreature::AddPower(int amount) {
 extern "C" f32 Vec2Distance(const Vec2* a, const Vec2* b); // the distance (main.dol)
 f32 NormalizeAngle(f32 angle);
 struct CameraField;
-extern "C" void fn_3_13FC4(CameraField* field, const Vec2* pos, s16* cells);
+extern "C" void FieldGroundAttr(CameraField* field, const Vec2* pos, s16* cells);
 
 f32 CreatureDistance(CCreature* a, CCreature* b) {
     if (!b) {
@@ -548,7 +548,7 @@ void AngleBetween(f32* angle, CCreature* from, CCreature* to) {
 extern "C" {
 void GroundType__FP9CCreature(CCreature* c) {
     Vec2 pos = c->mPos;
-    fn_3_13FC4(c->GetCamera()->GetField(), &pos, c->mCells);
+    FieldGroundAttr(c->GetCamera()->GetField(), &pos, c->mCells);
 }
 }
 
@@ -588,7 +588,7 @@ f32 Vec2Length(const Vec2* v);                              // the length (main.
 Vec3* Vec2ToXZ(Vec3* out, const Vec2* pos);               // (x, 0, y) (main.dol)
 Vec2* Vec3ToVec2XZ(Vec2* out, const Vec3* in);                // (x, z) (main.dol)
 #ifndef CREATURE_HOST
-u8 fn_3_139D4(CameraField* field, f32 radius, const Vec3* to, void* at, int flags);
+u8 IsFieldSpotFree(CameraField* field, f32 radius, const Vec3* to, void* at, int flags);
 #endif
 u8 IsInChainOf__FP9CCreatureP9CCreature(CCreature* a, CCreature* b);
 }
@@ -719,13 +719,13 @@ bool IsBlockedAt__FP9CCreaturePC4Vec2(CCreature* c, const Vec2* to) {
     }
     Vec3 at;
     Vec2ToXZ(&at, &c->mPos);
-    if (fn_3_139D4(field, 0.0f, &at, c->mCells, 1)) {
+    if (IsFieldSpotFree(field, 0.0f, &at, c->mCells, 1)) {
         return 1;
     }
     Vec3 end;
     Vec2ToXZ(&end, to);
     at = end;
-    return !fn_3_139D4(field, 0.0f, &at, c->mCells, 1);
+    return !IsFieldSpotFree(field, 0.0f, &at, c->mCells, 1);
 }
 }
 
@@ -793,7 +793,7 @@ u8 FindFreeStepAngles(CCreature* c, Camera* area, const f32* angle, int mode, u8
 
 #include "game/Angle.h"
 
-extern "C" bool fn_3_87148(CCreature* c, Camera* area, const Vec2* to, int mode);
+extern "C" bool CanCreatureStandAt(CCreature* c, Camera* area, const Vec2* to, int mode);
 extern "C" int CheckStepTarget(CCreature* c, Camera* area, const Vec2* to, int mode, u16 cell);
 
 // A free way to step along: sweeps the facing either side (how far and in
@@ -849,7 +849,7 @@ u8 Creature::V54(void* area_, f32 range, const f32* facing, f32* turn, f32* dist
             StepAlongAnglePtr(&ahead, facing, range);
             *turn = *facing;
             *distance = range;
-            if (!fn_3_87148((CCreature*)this, (Camera*)area_, &mPos, 3) || ((CCreature*)this)->GetCamera()->GetField()->IsBlocked(&mPos, &back)) {
+            if (!CanCreatureStandAt((CCreature*)this, (Camera*)area_, &mPos, 3) || ((CCreature*)this)->GetCamera()->GetField()->IsBlocked(&mPos, &back)) {
                 if (!IsBlockedAt__FP9CCreaturePC4Vec2((CCreature*)this, &ahead)) {
                     return 1;
                 }
@@ -1096,7 +1096,7 @@ u8 FindSpot(SCreature* creature, const SpotSearch* search, Vec2* out) {
 
 // The same search for a free spot of a size in the zone.
 extern "C" {
-u8 fn_2_1F9DC(const SpotSearch* search, SpotState* st, f32 size) {
+u8 FindFreeSpotInZone(const SpotSearch* search, SpotState* st, f32 size) {
     if (st->mRestart) {
         st->mRestart = 0;
         st->mRing = 0;
@@ -1153,13 +1153,13 @@ u8 WalkTo(SCreature* creature, int area, const Vec2* from, const Vec2* to, int m
     fn_800087E0(&angle, from, to);
     facing = angle;
     f32 length = Vec2Distance(from, to);
-    if (!fn_3_87148(creature->Base(), (Camera*)area, from, mode) || !fn_3_87148(creature->Base(), (Camera*)area, to, mode)) {
+    if (!CanCreatureStandAt(creature->Base(), (Camera*)area, from, mode) || !CanCreatureStandAt(creature->Base(), (Camera*)area, to, mode)) {
         return 0;
     }
     Vec2 p = *from;
     for (f32 d = 0.0f; d < length; d += step) {
         StepAlongAnglePtr(&p, &facing, step);
-        if (!fn_3_87148(creature->Base(), (Camera*)area, &p, mode)) {
+        if (!CanCreatureStandAt(creature->Base(), (Camera*)area, &p, mode)) {
             return 0;
         }
     }
@@ -1177,8 +1177,8 @@ f32 CellSearchedUnused(u32* flags, f32 x) {
 #endif
 
 extern "C" {
-u8 fn_3_16A18(CameraField* field, u16 cell, const Vec2* to); // (placeholder)
-bool fn_3_87148(CCreature* c, Camera* area, const Vec2* to, int mode);
+u8 IsPointInRouteNode(CameraField* field, u16 cell, const Vec2* to); // (placeholder)
+bool CanCreatureStandAt(CCreature* c, Camera* area, const Vec2* to, int mode);
 u8 IsCreatureInWayAt(CCreature* c, Camera* area, const Vec2* to, int mode);
 u8 IsCreatureBlockingAt(CCreature* self, const Vec2* to, CCreature* other, int mode);
 CCreature* ResolveRoot__FP9CCreature(CCreature* c);
@@ -1190,10 +1190,10 @@ u16 lbl_3_data_1B298 = 0xFFFF; // the creature in focus (0xFFFF: none)
 // 2 the point is outside the cell.
 extern "C" {
 int CheckStepTarget(CCreature* c, Camera* area, const Vec2* to, int mode, u16 cell) {
-    if (!fn_3_87148(c, area, to, mode)) {
+    if (!CanCreatureStandAt(c, area, to, mode)) {
         return 1;
     }
-    if (cell != 0xFFFF && !fn_3_16A18(area->GetField(), cell, to)) {
+    if (cell != 0xFFFF && !IsPointInRouteNode(area->GetField(), cell, to)) {
         return 2;
     }
     return 0;
@@ -1225,7 +1225,7 @@ u8 Creature::V58(void* area_, const Vec2* to) {
     if (((Camera*)area_)->GetField() && V5C()) {
         Vec3 at;
         Vec2ToXZ(&at, to);
-        if (!fn_3_139D4(((Camera*)area_)->GetField(), radius, &at, mCells, 4)) {
+        if (!IsFieldSpotFree(((Camera*)area_)->GetField(), radius, &at, mCells, 4)) {
             return 0;
         }
     }
@@ -1244,7 +1244,7 @@ bool Creature::V5C() {
 #endif
 
 extern "C" {
-bool fn_3_87148(CCreature* c, Camera* area, const Vec2* to, int mode) {
+bool CanCreatureStandAt(CCreature* c, Camera* area, const Vec2* to, int mode) {
     if (!c->V58(area, to)) {
         return 0;
     }
@@ -1394,7 +1394,7 @@ CCreature* ResolveRoot__FP9CCreature(CCreature* c) {
 }
 
 extern "C" {
-CCreature* fn_3_875A0(CCreature* c) {
+CCreature* FirstInHandChain(CCreature* c) {
     CCreature* next;
     while ((next = c->V7C(0)) != 0) {
         c = next;
@@ -1423,7 +1423,7 @@ u8 IsInChainOf__FP9CCreatureP9CCreature(CCreature* a, CCreature* b) {
 }
 
 extern "C" {
-u8 fn_3_87650(CCreature* c) {
+u8 IsHandChainLeader(CCreature* c) {
     u8 result = 0;
     if (!c->V74() && c->V78()) {
         result = 1;
@@ -1434,14 +1434,14 @@ u8 fn_3_87650(CCreature* c) {
 
 #ifdef CREATURE_HOST
 extern "C" {
-bool fn_2_207E0(CCreature* c) {
+bool IsHandChainFollower(CCreature* c) {
     return c->V74();
 }
 }
 #endif
 
 extern "C" {
-u8 fn_3_876C0(CCreature* c) {
+u8 HasSlashFeatWeapon(CCreature* c) {
     if (!c->V48()) {
         return 0;
     }
@@ -1465,7 +1465,7 @@ extern "C" u8 HostBD10__FPUc(FlagAndValue* v);
 #endif
 
 extern "C" {
-u8 fn_3_87740(const CCreature* c) {
+u8 IsCreatureUndead(const CCreature* c) {
     if (c->V88()) {
         return FlagIsSet(c->V88());
     }
@@ -1482,7 +1482,7 @@ FlagAndValue* Creature::V88() const {
 #endif
 
 extern "C" {
-void fn_3_877A0(const u16* item, u8 use) {
+void SetFocusedCreature(const u16* item, u8 use) {
     lbl_3_data_1B298 = use ? *item : 0xFFFF;
 }
 }

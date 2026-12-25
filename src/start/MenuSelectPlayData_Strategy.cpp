@@ -62,7 +62,7 @@ template <class T, class M>
 int TMenuStrategyFix<T, M>::Input(int sel, PlayerPad* pad) {
     if (PadConfirmHeld(pad)) {
         mResult = sel;
-        fn_80029D18(0x10);
+        PlaySystemSound(0x10);
         if (mItems[sel].mHandler) {
             return mItems[sel].mHandler(mUser, mMenu, sel);
         }
@@ -71,7 +71,7 @@ int TMenuStrategyFix<T, M>::Input(int sel, PlayerPad* pad) {
     if (PadCancelHeld(pad)) {
         int result = mCancel ? mCancel(mUser, mMenu) : 1;
         if (result) {
-            fn_80029D18(3);
+            PlaySystemSound(3);
         }
         mResult = -1;
         return result;

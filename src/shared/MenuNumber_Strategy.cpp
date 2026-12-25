@@ -16,7 +16,7 @@ static const u32 sRodataMask[2] = {0xEBEBEBE6, 0x10101010};
 extern "C" {
 int sprintf(char* s, const char* format, ...);
 void Setup2DColoredDepth();
-void fn_8002FFD4();
+void SetupScreenFont();
 void DrawFilledRect(s16 x, s16 y, int z, u16 w, u16 h, const TextColor* color);
 int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 void GXSetChanMatColor(int chan, TextColor color);
@@ -28,10 +28,10 @@ extern TextColor lbl_804D5C8C;
 
 // Whether the button (bit) auto-repeats this frame.
 static inline u8 PadRepeat(PlayerPad* pad, int bit) {
-    return fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mRepeat >> bit) & 1 : 0;
+    return IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mRepeat >> bit) & 1 : 0;
 }
 
-extern "C" void fn_3_5530(NumberInput* in, int min, int max, int value, int count) {
+extern "C" void InitNumberInput(NumberInput* in, int min, int max, int value, int count) {
     in->mMin = min;
     in->mMax = max;
     in->mValue = value;
@@ -39,16 +39,16 @@ extern "C" void fn_3_5530(NumberInput* in, int min, int max, int value, int coun
     in->mCursor = 0;
 }
 
-extern "C" void fn_3_554C(NumberInput* in, PlayerPad* pad) {
+extern "C" void UpdateNumberInput(NumberInput* in, PlayerPad* pad) {
     int old = in->mValue;
     if (PadRepeat(pad, 24)) {
         if (in->mCursor < (int)in->mCount - 1) {
-            fn_80029D18(4);
+            PlaySystemSound(4);
             in->mCursor++;
         }
     } else if (PadRepeat(pad, 25)) {
         if (in->mCursor > 0) {
-            fn_80029D18(4);
+            PlaySystemSound(4);
             in->mCursor--;
         }
     } else if (PadRepeat(pad, 27)) {
@@ -63,12 +63,12 @@ extern "C" void fn_3_554C(NumberInput* in, PlayerPad* pad) {
         }
     }
     if (in->mValue != old) {
-        fn_80029D18(4);
+        PlaySystemSound(4);
     }
 }
 
 MenuNumber::Strategy::Strategy(void* user, const NumberSpec* spec, MenuNumber* menu) {
-    fn_3_5530(&mInput, spec->mMin, spec->mMax, spec->mValue, spec->mDigits);
+    InitNumberInput(&mInput, spec->mMin, spec->mMax, spec->mValue, spec->mDigits);
     mUser = user;
     mMenu = menu;
     mFontSize = spec->mFontSize;
@@ -79,20 +79,20 @@ MenuNumber::Strategy::Strategy(void* user, const NumberSpec* spec, MenuNumber* m
 
 int MenuNumber::Strategy::Input(int sel, PlayerPad* pad) {
     if (PadConfirmHeld(pad)) {
-        fn_80029D18(0x10);
+        PlaySystemSound(0x10);
         if (mOnOk) {
             return mOnOk(mMenu, (CMyPlayer*)mUser);
         }
         return 1;
     }
     if (PadCancelHeld(pad)) {
-        fn_80029D18(3);
+        PlaySystemSound(3);
         if (mOnCancel) {
             return mOnCancel(mMenu, (CMyPlayer*)mUser);
         }
         return 1;
     }
-    fn_3_554C(&mInput, pad);
+    UpdateNumberInput(&mInput, pad);
     return 0;
 }
 
@@ -102,7 +102,7 @@ void MenuNumber::Strategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* 
     Setup2DColoredDepth();
     DrawFilledRect(pos.x + 0.45f * (f32)(int)(mFontSize * (mInput.mCount - mInput.mCursor)), pos.y, 0,
                 0.5f * mFontSize, mFontSize, &cursor);
-    fn_8002FFD4();
+    SetupScreenFont();
     lbl_804D7CDC = (s16)mFontSize << 4;
     lbl_804D7CE6 = 2;
     GXSetChanMatColor(4, lbl_804D5C8C);

@@ -386,12 +386,12 @@ extern "C" int MpsStartLinkBlocking(NetConfig* config) {
     return 0;
 }
 
-extern "C" void fn_3_9FD34() {
+extern "C" void MpsAbortLink() {
     mpsNetStop();
     sStarted = 0;
 }
 
-extern "C" int fn_3_9FD14() {
+extern "C" int MpsIsLinkUp() {
     return mpsIsLinkUp();
 }
 
@@ -524,7 +524,7 @@ extern "C" int MpsSessionError(u32 session) {
     return sSessions[i]->mError;
 }
 
-extern "C" u8 fn_3_9F780(u32 session) {
+extern "C" u8 MpsStartKeyExchange(u32 session) {
     int i = session - 1;
     if (BAD(i)) {
         return 0;
@@ -615,7 +615,7 @@ extern "C" void MpsSetSessionCallback(u32 session, void* cb, void* ctx, int kind
 }
 
 // Sets the session's key.
-extern "C" void fn_3_9F378(u32 session, int key) {
+extern "C" void MpsSetSessionKeepAlive(u32 session, int key) {
     int i = session - 1;
     if (BAD(i)) {
         return;

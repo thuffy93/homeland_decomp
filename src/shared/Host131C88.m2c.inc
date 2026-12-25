@@ -16,23 +16,23 @@
 
 void SetModeUpdateType(u8 type);
 extern "C" {
-void fn_80006350(void (*done)());
+void StoreSystemSave(void (*done)());
 extern u8 lbl_804D6D59;
 }
 
 #ifdef MODULE_SERVER
-extern "C" void fn_4_C608C() {
+extern "C" void SaveCardFromScript() {
 }
 #define fn_2_131D14 fn_4_C60C8
 #define fn_2_131D28 fn_4_C60DC
 #else
-extern "C" void fn_2_131C88() {
+extern "C" void OnModeSaveDone() {
     SetModeUpdateType(0);
 }
 
-extern "C" void fn_2_131CAC() {
+extern "C" void SaveCardFromScript() {
     SetModeUpdateType(1);
-    fn_80006350(fn_2_131C88);
+    StoreSystemSave(OnModeSaveDone);
 }
 #endif
 

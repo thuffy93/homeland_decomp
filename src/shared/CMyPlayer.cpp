@@ -178,7 +178,7 @@ TObjArray<CCreature> gObjectTable;
 CCreature* gLocalPlayer;
 CCreature* gSubPlayer;
 extern "C" {
-CCreature* fn_80019178(ObjArray* table, int index); // the object in a cell (main.dol)
+CCreature* GetCellArrayEntry(ObjArray* table, int index); // the object in a cell (main.dol)
 void DeleteCreature(CCreature* creature);              // deletes a creature (CCreature.cpp)
 void OSYieldThread();
 }
@@ -186,7 +186,7 @@ void OSYieldThread();
 void DeleteCreatures();
 void StopMotion(CPlayer* player); // (CPlayer.cpp)
 extern "C" {
-void fn_8001BFB8();                                         // (main.dol)
+void CloseKtieEditor();                                         // (main.dol)
 void* PlacementAlloc(unsigned long size, void* buf, unsigned long cap); // placement new with a check (main.dol)
 void* memset(void* dst, int c, unsigned long n);
 }
@@ -240,11 +240,11 @@ struct ReflectSet {
 // One extern "C" block: on each definition it would delay their weak inlines.
 extern "C" {
 void AttachMotionBuffers(CCreature* c);
-void fn_3_290B8(CCreature* c);
+void ExitCreatureMotion(CCreature* c);
 void CreateReflectSet(CCreature* c);
 void DestroyReflectSlots(CCreature* c);
 void AttachStateBuffers(CControllablePlayer* p);
-void fn_3_292A8(CControllablePlayer* p);
+void ExitPlayerActionState(CControllablePlayer* p);
 void PsOn_017C(const u8* msg);
 void PsOn_017D(const u8* msg);
 void PsOn_017E(const u8* msg);
@@ -275,7 +275,7 @@ void DeleteCreatures() {
     ObjArray* table = &gObjectTable;
     for (int i = table->mCount; i--;) {
         if (table->mUsed[i]) {
-            DeleteCreature(fn_80019178(table, i));
+            DeleteCreature(GetCellArrayEntry(table, i));
         }
     }
 }
@@ -379,7 +379,7 @@ void ResetPlayerView() {
         c->mFloatText.Clear();
         range.Next();
     }
-    fn_8001BFB8();
+    CloseKtieEditor();
 }
 
 // Clears the creatures for a zone change: all of them (modes 1 and 3), or
@@ -432,7 +432,7 @@ void AttachMotionBuffers(CCreature* c) {
     *(u8**)&c->mMotions.unk8[4] = buf + 0x488;
 }
 
-void fn_3_290B8(CCreature* c) {
+void ExitCreatureMotion(CCreature* c) {
     if (c->mMotions.mCurrent) {
         c->mMotions.mCurrent->Exit(c->mMotions.mOwner);
     }
@@ -463,7 +463,7 @@ void AttachStateBuffers(CControllablePlayer* p) {
     *(u8**)p->mStates.mBufB0 = buf + 0x10;
 }
 
-void fn_3_292A8(CControllablePlayer* p) {
+void ExitPlayerActionState(CControllablePlayer* p) {
     if (p->mStates.mState) {
         p->mStates.mState->Exit(p->mStates.mOwner);
     }
@@ -472,7 +472,7 @@ void fn_3_292A8(CControllablePlayer* p) {
 
 extern "C" {
 void SetScreenProjection();                     // begins text drawing (main.dol)
-void fn_8002FFD4();                     // (main.dol)
+void SetupScreenFont();                     // (main.dol)
 void Setup2DColoredDepth();                     // begins box drawing (main.dol)
 void DrawFilledRectFadeBorder(int x, int y, int a, u16 w, int h, int r, const TextColor* color); // a box (main.dol)
 int TextPixelWidth(const char* text);      // a text's width (main.dol)
@@ -561,7 +561,7 @@ void DrawNames() {
                 Setup2DColoredDepth();
                 halfWidth = width / 2;
                 DrawFilledRectFadeBorder(pos.x - halfWidth, pos.y - 10.0f, 0, width, 20, 8, &sNameBack);
-                fn_8002FFD4();
+                SetupScreenFont();
                 TextColor color = lbl_804D5C88;
                 CCreature* remote = c->mType == 0x4013 ? c : 0;
                 if (remote && !((s8*)remote)[0x411] && ((s8*)remote)[0x412]) {
@@ -594,7 +594,7 @@ void DrawNames() {
 extern "C" {
 void ApplyNewCreatureHostState(CCreature* c, int a, int b, int c2, f32 d, f32 e, int f); // the status (CCreature.cpp)
 void GuardNow(CCreature* c);           // (CCreature.cpp)
-void fn_3_24880(CCreature* c);           // (CCreature.cpp)
+void StartCreatureMeditating(CCreature* c);           // (CCreature.cpp)
 void SetShaking(CCreature* c, u8 a);     // (CCreature.cpp)
 void UpdateShownConditions(CCreature* c, int a);    // (CCreature.cpp)
 void SetDisguise(CCreature* c, int a);    // (CCreature.cpp)
@@ -775,7 +775,7 @@ void PsOn_017E(const u8* msg) {
         GuardNow(p);
     }
     if (f4) {
-        fn_3_24880(p);
+        StartCreatureMeditating(p);
     }
     p->SetRank(msg[0x55]);
     SetShaking(p, msg[0x50]);
@@ -815,7 +815,7 @@ void PsOn_017F(const u8* msg) {
         GuardNow(m);
     }
     if (((const s8*)msg)[0x31]) {
-        fn_3_24880(m);
+        StartCreatureMeditating(m);
     }
     SetShaking(m, msg[0x32]);
     m->mCondition.SetMask(*(const int*)(msg + 0x2C));

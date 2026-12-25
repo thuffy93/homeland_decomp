@@ -1,7 +1,7 @@
 // The camera that follows the local player (client and alone): its model,
 // the eye from the target, distance, pitch and roll, tweens of each, a
 // shake, following a creature and scripted views. Placeholder names.
-// The server compiles fn_3_17340 and fn_3_176C0 too: its linker drops them, but
+// The server compiles LoadFollowCamera and ApplyFollowCamera too: its linker drops them, but
 // their constants (0.125, 2.5, 100 and the zeroed point) are in its .rodata.
 #include "game/CCreature.h"
 #include "game/Camera.h"
@@ -37,16 +37,16 @@ extern Vec3 lbl_801703DC; // the eye (main.dol)
 extern u8 lbl_801ACAA4[]; // the random state (main.dol)
 extern s8 lbl_804D6DFE;   // zooming allowed (placeholder)
 
-void fn_3_17424(CameraFollow* f);
-void fn_3_1758C(CameraFollow* f);
-void fn_3_17664(CameraFollow* f, ModelSkeleton* model);
-void fn_3_176C0(CameraFollow* f);
-void fn_3_178B4(CameraFollow* f, f32 fov);
-void fn_3_17B30(CameraFollow* f, const Vec3* at);
-u8 fn_3_18478(CameraFollow* f);
-u8 fn_3_186E4(CameraFollow* f);
-u8 fn_3_187EC(CameraFollow* f);
-u8 fn_3_188F4(CameraFollow* f);
+void FreeFollowCamera(CameraFollow* f);
+void TweenFollowCamera(CameraFollow* f);
+void StopModelCamera(CameraFollow* f, ModelSkeleton* model);
+void ApplyFollowCamera(CameraFollow* f);
+void SetFollowCameraFov(CameraFollow* f, f32 fov);
+void AimFollowCamera(CameraFollow* f, const Vec3* at);
+u8 StepCameraMoveTween(CameraFollow* f);
+u8 StepCameraPitchTween(CameraFollow* f);
+u8 StepCameraDistanceTween(CameraFollow* f);
+u8 StepCameraRollTween(CameraFollow* f);
 }
 extern CCreature* gLocalPlayer;
 
@@ -86,11 +86,11 @@ CameraFollow::CameraFollow() {
 }
 
 CameraFollow::~CameraFollow() {
-    fn_3_17424(this);
+    FreeFollowCamera(this);
 }
 
 // Loads the camera model and resets the view.
-extern "C" void fn_3_17340(CameraFollow* f) {
+extern "C" void LoadFollowCamera(CameraFollow* f) {
     if (!f->mModel) {
         f->mModel = CreateModuleInstance(0x70000007, 0, 0, 4);
         if (!f->mModel) {
@@ -119,9 +119,9 @@ extern "C" void fn_3_17340(CameraFollow* f) {
     f->mZoomDistance = 100.0f;
 }
 
-extern "C" void fn_3_17424(CameraFollow* f) {
+extern "C" void FreeFollowCamera(CameraFollow* f) {
     if (f->mModel) {
-        fn_3_17664(f, 0);
+        StopModelCamera(f, 0);
         DestroyInstance(f->mModel);
         f->mModel = 0;
     }
@@ -132,8 +132,8 @@ extern "C" void fn_3_17424(CameraFollow* f) {
 #ifndef MODULE_SERVER
 #pragma push
 #pragma opt_dead_assignments off
-extern "C" void fn_3_17478(CameraFollow* f) {
-    fn_3_1758C(f);
+extern "C" void UpdateFollowCamera(CameraFollow* f) {
+    TweenFollowCamera(f);
     if (f->mOverride) {
         ModelSkeleton* m = f->mOverride;
         void* target = Bone(m, 2);
@@ -158,20 +158,20 @@ extern "C" void fn_3_17478(CameraFollow* f) {
         lbl_801703DC.z = z;
         NODE(camera, f32, 0x18) = length;
     } else {
-        fn_3_176C0(f);
+        ApplyFollowCamera(f);
     }
 }
 #pragma pop
 #endif
 
 #ifndef MODULE_SERVER
-extern "C" void fn_3_1758C(CameraFollow* f) {
-    u8 moved = fn_3_18478(f);
-    u8 pitched = fn_3_186E4(f);
-    u8 distanced = fn_3_187EC(f);
-    u8 rolled = fn_3_188F4(f);
+extern "C" void TweenFollowCamera(CameraFollow* f) {
+    u8 moved = StepCameraMoveTween(f);
+    u8 pitched = StepCameraPitchTween(f);
+    u8 distanced = StepCameraDistanceTween(f);
+    u8 rolled = StepCameraRollTween(f);
     if (moved || (f->mCur.mHeld && (distanced || rolled || pitched))) {
-        fn_3_17B30(f, &f->mCur.mTarget);
+        AimFollowCamera(f, &f->mCur.mTarget);
     }
 }
 #endif
@@ -189,7 +189,7 @@ extern "C" void UseModelCamera(CameraFollow* f, ModelSkeleton* model) {
     gTFHCamera = camera;
 }
 
-extern "C" void fn_3_17664(CameraFollow* f, ModelSkeleton* model) {
+extern "C" void StopModelCamera(CameraFollow* f, ModelSkeleton* model) {
     if (!f->mOverride || !f->mModel) {
         return;
     }
@@ -204,10 +204,10 @@ extern "C" void fn_3_17664(CameraFollow* f, ModelSkeleton* model) {
 // Aims at the followed point, raised by the height.
 static inline void FollowAim(CameraFollow* f) {
     Vec3 at(f->mFollowPos.x, f->mFollowPos.y + HeightOf(f), f->mFollowPos.z);
-    fn_3_17B30(f, &at);
+    AimFollowCamera(f, &at);
 }
 
-extern "C" void fn_3_176C0(CameraFollow* f) {
+extern "C" void ApplyFollowCamera(CameraFollow* f) {
     if (!f->mModel) {
         return;
     }
@@ -248,7 +248,7 @@ extern "C" void fn_3_176C0(CameraFollow* f) {
     lbl_801703DC.z = target.z;
 }
 
-extern "C" void fn_3_178B4(CameraFollow* f, f32 fov) {
+extern "C" void SetFollowCameraFov(CameraFollow* f, f32 fov) {
     f->mCur.mFov = fov;
     if (!f->mModel) {
         return;
@@ -299,7 +299,7 @@ extern "C" void SetScriptedView(CameraFollow* f, u8 mode, const Vec3* view) {
     }
     f->mCur.mMode = 1;
     f->mCur.mHeld = 0;
-    fn_3_178B4(f, fov);
+    SetFollowCameraFov(f, fov);
     f->mCur.mDistance = distance;
     if (90.0f != (f32)__fabs(pitch)) {
         f->mCur.mPitch = pitch;
@@ -323,7 +323,7 @@ void CameraFollow::Release() {
     mCur.mTarget.y = mSaved.mTarget.y;
     mCur.mTarget.z = mSaved.mTarget.z;
     mCur.mHeld = mSaved.mHeld;
-    fn_3_178B4(this, mCur.mFov);
+    SetFollowCameraFov(this, mCur.mFov);
     SetSafePitch(mCur.mPitch, mCur.mPitch);
     mShaking = 0;
     mRoll = 0.0f;
@@ -345,7 +345,7 @@ static inline f32 Radians(f32 degrees) {
 #ifndef MODULE_SERVER
 // (a block, or it is emitted after Hold)
 extern "C" {
-void fn_3_17B30(CameraFollow* f, const Vec3* at) {
+void AimFollowCamera(CameraFollow* f, const Vec3* at) {
     f->mCur.mTarget = *at;
     if (!(f->mCur.mDistance > 0.0f)) {
         while (true) {
@@ -372,7 +372,7 @@ void CameraFollow::Hold() {
 // A fixed view: the eye and the target.
 extern "C" void SetFixedView(CameraFollow* f, f32 fov, const Vec3* eye, const Vec3* target) {
     f->Hold();
-    fn_3_178B4(f, fov);
+    SetFollowCameraFov(f, fov);
     f->mCur.mFocus = *eye;
     f->mCur.mTarget = *target;
     Save(f);
@@ -413,7 +413,7 @@ void CameraFollow::MoveTo(const Vec3* pos, int frames, int ease) {
     mMoveTotal = frames;
     if (frames == 0) {
         mCur.mTarget = *pos;
-        fn_3_17B30(this, &mCur.mTarget);
+        AimFollowCamera(this, &mCur.mTarget);
     } else {
         StartMove(this, pos, frames, ease);
     }
@@ -535,7 +535,7 @@ void CameraFollow::SetRoll(f32 roll, int frames, int ease) {
 
 // Keeps rolling at a speed.
 #ifndef MODULE_SERVER
-extern "C" void fn_3_182C0(CameraFollow* f, f32 speed) {
+extern "C" void SpinFollowCamera(CameraFollow* f, f32 speed) {
     f->mRollTween.mSpinning = 1;
     f->mRollTween.mTween.mFrames = 0;
     f->mRollTween.mTween.mTotal = 0;
@@ -549,7 +549,7 @@ extern "C" void fn_3_182C0(CameraFollow* f, f32 speed) {
 #define MAX(a, b) ((a) < (b) ? (b) : (a))
 #endif
 
-extern "C" void fn_3_182DC(CameraFollow* f, f32 size) {
+extern "C" void ZoomFollowCameraForSize(CameraFollow* f, f32 size) {
     if (lbl_804D6DFE) {
         f->mZoomed = 1;
         f->mZoomDistance = MAX(20.0f * (size - 0.5f), 100.0f);
@@ -570,7 +570,7 @@ void CameraFollow::ResetDistance() {
 #endif
 
 #ifndef MODULE_SERVER
-extern "C" void fn_3_183B0(CameraFollow* f) {
+extern "C" void RestoreFollowCameraZoom(CameraFollow* f) {
     if (lbl_804D6DFE) {
         f->mZoomed = 1;
         f->SetDistance(f->mZoomDistance, 0, 0);
@@ -620,7 +620,7 @@ static inline bool MovedFrom(const Vec3& to, f32 x, f32 y, f32 z) {
     return away;
 }
 
-extern "C" u8 fn_3_18478(CameraFollow* f) {
+extern "C" u8 StepCameraMoveTween(CameraFollow* f) {
     u8 moved = 0;
     if (f->mMoveFrames > 0) {
         CCreature* c = f->mFollowed;
@@ -661,7 +661,7 @@ extern "C" u8 fn_3_18478(CameraFollow* f) {
 #endif
 
 #ifndef MODULE_SERVER
-extern "C" u8 fn_3_186E4(CameraFollow* f) {
+extern "C" u8 StepCameraPitchTween(CameraFollow* f) {
     u8 changed = 0;
     if (f->mPitchTween.mFrames > 0) {
         changed = 1;
@@ -676,7 +676,7 @@ extern "C" u8 fn_3_186E4(CameraFollow* f) {
 #endif
 
 #ifndef MODULE_SERVER
-extern "C" u8 fn_3_187EC(CameraFollow* f) {
+extern "C" u8 StepCameraDistanceTween(CameraFollow* f) {
     u8 changed = 0;
     if (f->mDistTween.mFrames > 0) {
         changed = 1;
@@ -691,7 +691,7 @@ extern "C" u8 fn_3_187EC(CameraFollow* f) {
 #endif
 
 #ifndef MODULE_SERVER
-extern "C" u8 fn_3_188F4(CameraFollow* f) {
+extern "C" u8 StepCameraRollTween(CameraFollow* f) {
     u8 changed = 0;
     if (f->mRollTween.mSpinning) {
         changed = 1;

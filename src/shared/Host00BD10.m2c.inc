@@ -62,9 +62,8 @@ void HostBD88(void* arg0, u16 arg1) {
 
 // Saves the slot pair (SPlayer's equipment slots).
 #ifdef MODULE_SERVER
-#define fn_2_BDB0 fn_4_A970
 #endif
-extern "C" void fn_2_BDB0(s8* arg0, mpsStream* s) {
+extern "C" void WriteFlagAndValue(s8* arg0, mpsStream* s) {
     s->WriteS8(*arg0);
     if (*arg0) {
         s->WriteS16(M2C_FIELD(arg0, u16*, 2));

@@ -38,7 +38,7 @@ u8 mpsSendAuth(MpsAuth* auth) {
     u8 ok = WriteAuth(msg->Writer(), auth);
     msg->Finish();
     if (ok) {
-        ok = fn_4_EB40C(server, msg);
+        ok = SendLinkMessage(server, msg);
     }
     FreeLinkMessage(server, msg);
     return ok;

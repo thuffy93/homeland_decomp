@@ -18,7 +18,7 @@ static const u32 sRodataHead6[2] = {6, 0};
 #include "game/common.h"
 
 extern "C" {
-void* fn_8001983C(void* table, u16 id); // the object with an ID (main.dol)
+void* ObjArrayFindById(void* table, u16 id); // the object with an ID (main.dol)
 Vec2* Vec3ToVec2XZ(Vec2* out, const void* in);           // (x, z) of a Vec3
 f32 Vec2Distance(const Vec2* a, const Vec2* b);          // the distance between two points
 void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance); // move along an angle
@@ -27,7 +27,7 @@ f32 ReachDistance__FP9CCreatureP9CCreature(CCreature* a, CCreature* b);
 f32 NormalizeAngle__Ff(f32 angle);
 u8 IsLineClearGround(const Vec2* from, const f32* angle, f32 length, s16 cell); // clear ground ahead
 void HudScanFrontCreatures(PlayerHud* hud, struct HudCandidate* best);
-void fn_3_39D74(PlayerHud* hud, struct HudCandidate* best);
+void HudFindPlaces(PlayerHud* hud, struct HudCandidate* best);
 void HudKeepBetterTarget(PlayerHud* hud, const HudTarget* target, struct HudCandidate* best, f32 distance, f32 angle);
 void HudClearNamedCreature(PlayerHud* hud);
 u8 HudCreatureShowsName(PlayerHud* hud, CCreature* c);
@@ -75,7 +75,7 @@ struct HudCandidate {
 };
 
 static inline CCreature* GetObject(u16 id) {
-    return (CCreature*)fn_8001983C(gObjectTable, id);
+    return (CCreature*)ObjArrayFindById(gObjectTable, id);
 }
 
 // Whether the player is on its way out (asked to leave, four frames on).
@@ -88,11 +88,11 @@ static inline CMyPlayer* AsMyPlayer(CCreature* c) {
 }
 
 PlayerHud::PlayerHud() {
-    fn_3_18F54(&mMarker);
+    ConstructHudMarker(&mMarker);
 }
 
 PlayerHud::~PlayerHud() {
-    fn_3_19100(&mMarker, -1);
+    DestroyHudMarker(&mMarker, -1);
 }
 
 void PlayerHud::Init(CControllablePlayer* owner) {
@@ -120,11 +120,11 @@ void PlayerHud::Update() {
     HudCandidate best;
     best.mTarget.mMode = 0;
     HudScanFrontCreatures(this, &best);
-    fn_3_39D74(this, &best);
+    HudFindPlaces(this, &best);
     switch (best.mTarget.mMode) {
     case 1: {
         CCreature* c = GetObject(best.mTarget.mId);
-        fn_3_19160(&mMarker, c);
+        ShowHudMarkerAtCreature(&mMarker, c);
         if (mTarget.mMode != 1 || mTarget.mId != c->mBeamNode) {
             HudClearNamedCreature(this);
             if (HudCreatureShowsName(this, c)) {
@@ -140,7 +140,7 @@ void PlayerHud::Update() {
     case 2:
         HudClearNamedCreature(this);
         mTarget = best.mTarget;
-        fn_3_191C8(&mMarker, &GetPlace(mTarget.p.mIndex)->mPos);
+        ShowHudMarkerAt(&mMarker, &GetPlace(mTarget.p.mIndex)->mPos);
         break;
     default:
         Close();
@@ -211,7 +211,7 @@ void HudScanFrontCreatures(PlayerHud* hud, HudCandidate* best) {
 // The zone's places in front of the player.
 #pragma push
 #pragma opt_loop_invariants off
-void fn_3_39D74(PlayerHud* hud, HudCandidate* best) {
+void HudFindPlaces(PlayerHud* hud, HudCandidate* best) {
     u32 count = CAM(u32, 0x510);
     Vec2 pos = hud->mOwner->mPos;
     for (u32 i = 0; i < count; i++) {

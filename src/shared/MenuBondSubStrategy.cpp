@@ -109,14 +109,14 @@ int MenuBondSubStrategy::Input(int sel, PlayerPad* pad) {
     if (PadConfirmHeld(pad)) {
         mResult = sel;
         if (IsEnabled(sel)) {
-            fn_80029D18(0x10);
+            PlaySystemSound(0x10);
             return OnBondSubChoice(mBond, mResult);
         }
-        fn_80029D18(0x12);
+        PlaySystemSound(0x12);
         return 0;
     }
     if (PadCancelHeld(pad)) {
-        fn_80029D18(3);
+        PlaySystemSound(3);
         mResult = -1;
         return 1;
     }

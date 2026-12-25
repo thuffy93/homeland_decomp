@@ -4,7 +4,7 @@
 #include "game/StateCCP.h"
 
 int DropFrames(int n); // fn_3_130C4 (placeholder)
-extern "C" void fn_8002A3F8(int id, const Vec3& pos, int a, int b, int c); // play a positioned effect
+extern "C" void PlaySoundAtPosition(int id, const Vec3& pos, int a, int b, int c); // play a positioned effect
 
 class MotionStateCCDroped : public MotionStateCCreature {
 public:
@@ -43,7 +43,7 @@ void MotionStateCCDroped::Enter(CCreature* owner) {
     owner->mHeight = 0.0f;
     mFrames = DropFrames(10);
     mSpeed = 0.25f * (mFrames / 2);
-    fn_8002A3F8(0xFD, owner->GetPosition(), 100, 0, 1);
+    PlaySoundAtPosition(0xFD, owner->GetPosition(), 100, 0, 1);
     owner->mWarpCount++;
     bool player = owner->mType == 0x4011 || owner->mType == 0x4012;
     if (player) {

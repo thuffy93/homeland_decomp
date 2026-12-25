@@ -18,27 +18,27 @@ static NetMessage sMessage;
 static mpsStream* sOut;
 static mpsStream* sIn;
 
-extern "C" int fn_2_1A960(LocalClient* c) {
+extern "C" int StartLocalLink(LocalClient* c) {
     lbl_2_bss_2CE4 = 1;
     return 0;
 }
 
-extern "C" int fn_2_1A978(LocalClient* c) {
+extern "C" int StartLocalLinkBlocking(LocalClient* c) {
     lbl_2_bss_2CE4 = 1;
     return 0;
 }
 
-extern "C" void fn_2_1A990(LocalClient* c) {}
+extern "C" void CancelLocalLinkStart(LocalClient* c) {}
 
-extern "C" void fn_2_1A994(LocalClient* c) {
+extern "C" void StopLocalLink(LocalClient* c) {
     lbl_2_bss_2CE4 = 0;
 }
 
-extern "C" int fn_2_1A9A4(LocalClient* c) {
+extern "C" int PollLocalLinkStart(LocalClient* c) {
     return 0;
 }
 
-extern "C" int fn_2_1A9AC(LocalClient* c) {
+extern "C" int IsLocalLinkUp(LocalClient* c) {
     return lbl_2_bss_2CE4;
 }
 
@@ -53,30 +53,30 @@ extern "C" void RunLocalHostFrame(LocalClient* c) {
     }
 }
 
-extern "C" void fn_2_1A9F4(LocalClient* c) {
+extern "C" void UpdateLocalSession(LocalClient* c) {
     RunLocalHostFrame(c);
 }
 
-extern "C" int fn_2_1AA14(LocalClient* c) {
+extern "C" int OpenLocalSession(LocalClient* c) {
     return 1;
 }
 
-extern "C" void fn_2_1AA1C(LocalClient* c) {}
+extern "C" void CloseLocalSession(LocalClient* c) {}
 
-extern "C" int fn_2_1AA20(LocalClient* c) {
+extern "C" int ConnectLocalSession(LocalClient* c) {
     lbl_2_bss_2CE8 = 1;
     return 1;
 }
 
-extern "C" void fn_2_1AA38(LocalClient* c) {
+extern "C" void DisconnectLocalSession(LocalClient* c) {
     lbl_2_bss_2CE8 = 0;
 }
 
-extern "C" int fn_2_1AA48(LocalClient* c) {
+extern "C" int LocalSessionStatus(LocalClient* c) {
     return lbl_2_bss_2CE8;
 }
 
-extern "C" int fn_2_1AA58(LocalClient* c) {
+extern "C" int LocalSessionError(LocalClient* c) {
     return 0;
 }
 
@@ -101,14 +101,14 @@ extern "C" NetMessage* NextLocalHostMessage(LocalClient* c) {
     return 0;
 }
 
-extern "C" void fn_2_1AB24(LocalClient* c) {
+extern "C" void ReleaseLocalSessionMessage(LocalClient* c) {
     lbl_2_bss_69F4.EndRead();
     sIn = 0;
 }
 
-extern "C" void fn_2_1AB58(LocalClient* c) {}
+extern "C" void SetLocalSessionCallback(LocalClient* c) {}
 
-extern "C" void fn_2_1AB5C(LocalClient* c, int a) {
+extern "C" void SetLocalSessionKeepAlive(LocalClient* c, int a) {
     lbl_2_bss_2CEC = a;
 }
 

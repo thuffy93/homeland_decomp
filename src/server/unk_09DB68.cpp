@@ -6,7 +6,7 @@
 // placeholders.
 // Shapes the original's code shows: lineH, line and logCount are declared
 // first (their save registers follow that order); the size is the client's
-// near/far lerp (Balloon.cpp fn_3_9EA0) with the heights as locals, which
+// near/far lerp (Balloon.cpp DrawBalloonsAround) with the heights as locals, which
 // keeps the -128 load after the clamp; the kind is compared signed (cmpwi on
 // the halfword), as elsewhere in the project.
 #include "types.h"
@@ -28,7 +28,7 @@ int TextPixelWidth(const char* text);                // a text's width
 void SetScreenProjection(void);
 void Setup2DColoredDepth(void);
 void Setup2DTexturedTinted(void);
-void fn_8002FFD4(void);
+void SetupScreenFont(void);
 void GXSetTevOp(int stage, int mode);
 void GXSetAlphaCompare(int comp0, u8 ref0, int op, int comp1, u8 ref1);
 void GXSetChanMatColor(int chan, TextColor color);
@@ -191,7 +191,7 @@ void DrawMapBalloon(Balloon* b, const Vec2* pos, SCreature* owner) {
         u32 boxWW = boxWidth;
         DrawBalloonFrame((int)(left - 8.0f), (int)(top - 8.0f), boxWW, boxH, 0, &color, 0, 0, tailX);
     }
-    fn_8002FFD4();
+    SetupScreenFont();
     GXSetChanMatColor(4, lbl_804D5C8C);
     lbl_804D7CDC = h - 32;
     for (int i = 0; i < line; i++) {

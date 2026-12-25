@@ -10,9 +10,8 @@
 #endif
 
 #ifdef MODULE_SERVER
-#define fn_2_C9954 fn_4_145F4
 #endif
-extern "C" int fn_2_C9954(void); // the number of players (placeholder)
+extern "C" int CountAccountPlayers(void); // the number of players (placeholder)
 extern "C" s16 RandomRangeS16(Random* r, s16 lo, s16 hi); // lo..hi
 
 // The net objects, a kind at a time (CellIters00C77C.cpp).
@@ -109,7 +108,7 @@ void PhenomenonTransform::Apply(PhenomenonResult* out) {
             }
             break;
         case 0x3C: {
-            int count = fn_2_C9954();
+            int count = CountAccountPlayers();
             if (count) {
                 int pick = RandomRangeS16(&lbl_801ACAA4, 0, count - 1);
                 PoolIter it = PoolIter(&gNetObjects, 0, TRANSFORM_PLAYERS, 0x8011);

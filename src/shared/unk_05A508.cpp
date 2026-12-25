@@ -35,13 +35,13 @@ static int sState; // 0 off, 1 fading in, 2 shown, 3 fading out
 static f32 sAlpha;
 static s16 sTimer;
 
-extern "C" void fn_3_5A508() {
+extern "C" void InitZoneBanner() {
     sState = 0;
     sTimer = 0;
     sAlpha = 0.0f;
 }
 
-extern "C" void fn_3_5A52C() {
+extern "C" void UpdateZoneBanner() {
     switch (sState) {
     case 0:
         break;
@@ -75,7 +75,7 @@ extern "C" void fn_3_5A52C() {
     sAlpha = a;
 }
 
-extern "C" void fn_3_5A678() {
+extern "C" void DrawZoneBanner() {
     if (IsTexture2DLoaded(15) && sState) {
         void* tex = Texture2DObj(15);
         f32 w = GXGetTexObjWidth(tex);
@@ -95,7 +95,7 @@ extern "C" void fn_3_5A678() {
     }
 }
 
-extern "C" void fn_3_5A7D4() {
+extern "C" void StartZoneBannerIfNewMap() {
     Zone* zone = (Zone*)&gCamera;
     if (zone->mMap != lbl_3_bss_5B790) {
         sState = 1;
@@ -104,6 +104,6 @@ extern "C" void fn_3_5A7D4() {
     }
 }
 
-extern "C" void fn_3_5A818() {
+extern "C" void HideZoneBanner() {
     sState = 0;
 }

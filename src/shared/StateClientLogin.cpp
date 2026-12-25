@@ -30,18 +30,18 @@ extern GameClock gGameClock;
 
 #ifdef MODULE_SERVER
 bool Host13508(int account); // (Host0A00F8.cpp)
-#define PlayerSetLook fn_4_27040
-#define ZoneSendJoin fn_4_5E8B0
+#define PlayerSetLook SetPlayerBindPermission
+#define ZoneSendJoin SendZoneToPlayer
 #define gHostReady lbl_4_bss_54520
-#define LoadAccount fn_4_14A7C
+#define LoadAccount FindReturningAccountPlayer
 #define AccountInUse Host13508
-#define WorldOpen fn_4_14688
+#define WorldOpen CountConnectedPlayers
 #define gDirectIp lbl_804D6DCC
 #define gAutoSave lbl_804D6DFD
-#define SaveWorld fn_80021BFC
+#define SaveWorld StartPadRumble
 #else
-#define PlayerSetLook fn_2_B5D0C
-#define ZoneSendJoin fn_2_107AB8
+#define PlayerSetLook SetPlayerBindPermission
+#define ZoneSendJoin SendZoneToPlayer
 #define gHostReady lbl_2_bss_49BA0
 #endif
 
@@ -58,7 +58,7 @@ int WorldOpen(void);
 extern u8 gDirectIp;
 extern s8 gAutoSave;
 void SaveWorld(int a);
-s32 fn_80005F9C(void);
+s32 GetOwnAccountId(void);
 extern int gWorldId;
 #endif
 }
@@ -153,7 +153,7 @@ void StateClientLogin::Start() {
         Fail(0x3F1);
         return;
     }
-    if (m28 != fn_80005F9C()) {
+    if (m28 != GetOwnAccountId()) {
         Fail(0x3F3);
         return;
     }

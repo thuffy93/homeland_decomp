@@ -39,8 +39,8 @@ public:
 extern u8 gNetObjects[];
 extern "C" {
 void* __nw__4MenuFUl(u32 size); // allocates
-void* fn_8001983C(void* array, u16 id); // ObjArray: the object with an ID
-void fn_8000C728(void* log, const char* text, int a); // adds a line to the message log
+void* ObjArrayFindById(void* array, u16 id); // ObjArray: the object with an ID
+void ShowSystemMessage(void* log, const char* text, int a); // adds a line to the message log
 extern void* lbl_804D6FB8; // the message log
 }
 void* WorldKeyB(void* creature);
@@ -93,7 +93,7 @@ MenuGodKick* MenuGodKick::Open(s16 x, s16 y, void* ctx, KickCallback cb) {
         }
     }
     if (count == 0) {
-        fn_8000C728(lbl_804D6FB8, "\x82\xBD\x82\xA2\x82\xB5\x82\xE5\x82\xA4\x82\xC6\x82\xC8\x82\xE9 "
+        ShowSystemMessage(lbl_804D6FB8, "\x82\xBD\x82\xA2\x82\xB5\x82\xE5\x82\xA4\x82\xC6\x82\xC8\x82\xE9 "
                                   "\x83\x76\x83\x8C\x83\x43\x83\x84\x81\x5B\x82\xAA\x82\xA2\x82\xDC\x82\xB9\x82\xF1",
                     1);
         return NULL;
@@ -114,7 +114,7 @@ MenuGodKick::MenuGodKick(const MenuPoint& pos, void* user, MenuStack* stack, con
 
 int MenuGodKick::OnChosen(void* user, MenuScroll* menu, int sel) {
     MenuGodKick* m = (MenuGodKick*)menu;
-    void* p = fn_8001983C(gNetObjects, m->mIds[sel]);
+    void* p = ObjArrayFindById(gNetObjects, m->mIds[sel]);
     if (p) {
         m->mCb(m->mCtx, WorldKeyB(p));
     }

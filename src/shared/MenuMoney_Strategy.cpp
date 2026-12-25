@@ -11,7 +11,7 @@
 extern "C" {
 void FormatFullWidthNumber(int value, char* out);                           // formats a number (main.dol)
 void Setup2DColoredDepth();
-void fn_8002FFD4();
+void SetupScreenFont();
 void DrawFilledRect(s16 x, s16 y, int z, u16 w, u16 h, const TextColor* color);
 int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 void GXSetChanMatColor(int chan, TextColor color);
@@ -25,7 +25,7 @@ extern TextColor lbl_804D5C8C;
 static char sCurrency[] = "\x83\x7B\x83\x8B";
 
 MenuMoney::Strategy::Strategy(void* user, const MoneySpec* spec, MenuMoney* menu, int a, int money) {
-    fn_3_5530(&mInput, 0, money, a, 6);
+    InitNumberInput(&mInput, 0, money, a, 6);
     mUser = user;
     mMenu = menu;
     mDigitSize = spec->mDigitSize;
@@ -36,7 +36,7 @@ MenuMoney::Strategy::Strategy(void* user, const MoneySpec* spec, MenuMoney* menu
 
 int MenuMoney::Strategy::Input(int sel, PlayerPad* pad) {
     if (PadConfirmHeld(pad)) {
-        fn_80029D18(0x10);
+        PlaySystemSound(0x10);
         if (mOnOk) {
             return mOnOk(mMenu, (CMyPlayer*)mUser);
         }
@@ -44,13 +44,13 @@ int MenuMoney::Strategy::Input(int sel, PlayerPad* pad) {
     }
     if (PadCancelHeld(pad)) {
         mResult = -1;
-        fn_80029D18(3);
+        PlaySystemSound(3);
         if (mOnCancel) {
             return mOnCancel(mMenu, mUser);
         }
         return 1;
     }
-    fn_3_554C(&mInput, pad);
+    UpdateNumberInput(&mInput, pad);
     return 0;
 }
 
@@ -62,7 +62,7 @@ void MenuMoney::Strategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* f
     Setup2DColoredDepth();
     DrawFilledRect(pos.x + mDigitSize * (mInput.mCount - 1 - mInput.mCursor), pos.y + (mDigitSize >> 1), 0,
                 mDigitSize, mDigitSize >> 1, &cursor);
-    fn_8002FFD4();
+    SetupScreenFont();
     lbl_804D7CDC = (s16)mDigitSize << 4;
     lbl_804D7CE6 = 2;
     GXSetChanMatColor(4, lbl_804D5C8C);

@@ -42,14 +42,14 @@ public:
 static s8 sLoaded;
 
 extern "C" {
-void fn_3_61748(int file, int b, void* data);
-void fn_3_61770(int file, int b, void* data);
-void fn_3_617A0(int file, int b, void* data);
+void LoadStaticModelPack(int file, int b, void* data);
+void LoadStaticModule(int file, int b, void* data);
+void LoadStaticModuleOrDrop(int file, int b, void* data);
 }
 
 static PackInfo::Param sParams[8] = {
-    {(u32)fn_3_61748, 4}, {(u32)fn_3_61748, 4}, {(u32)fn_3_61748, 4}, {(u32)LoadRequiredModuleFile, 4},
-    {(u32)LoadRequiredModuleFile, 4}, {(u32)fn_3_61770, 4}, {(u32)fn_3_617A0, 4}, {(u32)LoadRequiredModuleFile, 4},
+    {(u32)LoadStaticModelPack, 4}, {(u32)LoadStaticModelPack, 4}, {(u32)LoadStaticModelPack, 4}, {(u32)LoadRequiredModuleFile, 4},
+    {(u32)LoadRequiredModuleFile, 4}, {(u32)LoadStaticModule, 4}, {(u32)LoadStaticModuleOrDrop, 4}, {(u32)LoadRequiredModuleFile, 4},
 };
 static PackInfo sPack = {0x8EF, 8, sParams};
 
@@ -103,19 +103,19 @@ bool CStaticDiscLoader::ShouldLoad(int group, int index) {
     return 1;
 }
 
-extern "C" void fn_3_61748(int file, int b, void* data) {
+extern "C" void LoadStaticModelPack(int file, int b, void* data) {
     LoadModelPackFile(file, b, data);
     AddLoadingProgress(0xF);
 }
 
-extern "C" void fn_3_61770(int file, int b, void* data) {
+extern "C" void LoadStaticModule(int file, int b, void* data) {
     LoadModuleFile(file, b, data, 2, 1);
     AddLoadingProgress(5);
 }
 
-extern "C" void fn_3_617A0(int file, int b, void* data) {
+extern "C" void LoadStaticModuleOrDrop(int file, int b, void* data) {
     if (!lbl_804D6DA4) {
-        fn_80018378(data);
+        GameHeapFree(data);
     } else {
         LoadModuleFile(file, b, data, 2, 1);
     }

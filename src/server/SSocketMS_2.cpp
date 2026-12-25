@@ -34,13 +34,13 @@ extern s16 gSocketRetryWait;
 s64 OSGetTime();
 int LoginVersionByte();               // version/region byte
 u8 AreDiscReadsDone();
-void fn_8002D210(int);
-void fn_8000D6F4(const char* text, int buttons, void* ctx, void (*cb)(SSocketMS*));
-void fn_8000C728(void* frame, const char* text, int a);
+void SetLoadingScreenStyle(int);
+void ShowConfirmMessageBox(const char* text, int buttons, void* ctx, void (*cb)(SSocketMS*));
+void ShowSystemMessage(void* frame, const char* text, int a);
 char* strcpy(char* dst, const char* src); // strcpy
 void OSYieldThread();
 const char* ErrorCodeMessage(int code);
-int fn_4_145F4();                 // registered player count
+int CountAccountPlayers();                 // registered player count
 void* memset(void* p, int c, u32 n);
 int sprintf(char* buf, const char* fmt, ...);
 }
@@ -253,14 +253,14 @@ void SSocketMS::ShowFailure() {
     }
     mState = 7;
     if (mUnk148 == 0) {
-        fn_8000D6F4(ErrorCodeMessage(mError), 3, this, OnFailureClosed);
+        ShowConfirmMessageBox(ErrorCodeMessage(mError), 3, this, OnFailureClosed);
     } else {
         if (mError == 0x41C) {
             const char* text = ErrorCodeMessage(mError);
-            fn_8000C728(lbl_804D6FB8, text, 1);
+            ShowSystemMessage(lbl_804D6FB8, text, 1);
         } else {
             const char* text = ErrorCodeMessage(0x41B);
-            fn_8000C728(lbl_804D6FB8, text, 1);
+            ShowSystemMessage(lbl_804D6FB8, text, 1);
         }
         FinishFailure();
     }
@@ -401,7 +401,7 @@ void SSocketMS::Connect(int ctx, int cb, const char* host, int port) {
     mPort = port;
     mConnectCb.ctx = (void*)ctx;
     mConnectCb.fn = (SocketResultCallback)cb;
-    fn_8002D210(2);
+    SetLoadingScreenStyle(2);
 }
 
 void SSocketMS::OnError(int code) {
@@ -601,7 +601,7 @@ void SSocketMS::RegisterWorld(void* ctx, MsResultCallback cb, MsWorldRecord* wor
         w->WriteS8(world->startDelay);
         w->WriteString(world->password);
         w->WriteString(world->comment);
-        w->WriteS8(fn_4_145F4());
+        w->WriteS8(CountAccountPlayers());
         w->WriteS32(lbl_804D6DB8);
         w->WriteS8(world->repeat != 0);
         w->WriteU8(LoginVersionByte());

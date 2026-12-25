@@ -10,7 +10,7 @@ int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 int TextPixelWidth(const char* text); // text width (main.dol)
 void GXSetChanMatColor(int chan, TextColor color);
 void Setup2DColoredDepth();
-void fn_8002FFD4();
+void SetupScreenFont();
 void DrawFilledRectFadeBorder(s16 x, s16 y, int z, u16 w, int h, int r, const Color* color); // a filled box (main.dol)
 void DrawFilledRect(s16 x, s16 y, int z, u16 w, int h, const Color* color);        // a line (main.dol)
 extern s16 lbl_804D7CDC; // text layout (main.dol), placeholder
@@ -61,7 +61,7 @@ void MenuStrategyStatus::DrawLabel(const char* text, const MenuPoint& pos) {
     int width = TextPixelWidth(text);
     Setup2DColoredDepth();
     DrawFilledRectFadeBorder(pos.x, pos.y, 0, width, 0x14, 8, &sBox);
-    fn_8002FFD4();
+    SetupScreenFont();
     GXSetChanMatColor(4, lbl_804D5C88);
     PrintfFontText(pos.x, pos.y, 0, text);
 }

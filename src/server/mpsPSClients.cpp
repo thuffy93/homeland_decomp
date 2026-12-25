@@ -22,7 +22,7 @@ static inline mpsGameMessage* CreateGameMessage(mpsMessageFactory* factory) {
     return (mpsGameMessage*)factory->Create(0);
 }
 
-extern "C" void fn_4_EB34C(mpsPlayerServerSystem* sys, u16 id) {
+extern "C" void MpsDisconnectClient(mpsPlayerServerSystem* sys, u16 id) {
     if (id < sys->mMaxClients) {
         mpsCommunicationModule* c = sys->mClients[id];
         if (c) {
@@ -31,7 +31,7 @@ extern "C" void fn_4_EB34C(mpsPlayerServerSystem* sys, u16 id) {
     }
 }
 
-extern "C" void fn_4_EB2E8(mpsPlayerServerSystem* sys) {
+extern "C" void MpsDisconnectAllClients(mpsPlayerServerSystem* sys) {
     for (u16 i = 0; i < sys->mMaxClients; i++) {
         mpsCommunicationModule* c = sys->mClients[i];
         if (c) {
@@ -40,7 +40,7 @@ extern "C" void fn_4_EB2E8(mpsPlayerServerSystem* sys) {
     }
 }
 
-extern "C" u8 fn_4_EB29C(mpsPlayerServerSystem* sys, u16 id, u32* address, u16* port) {
+extern "C" u8 MpsGetClientAddress(mpsPlayerServerSystem* sys, u16 id, u32* address, u16* port) {
     if (id < sys->mMaxClients && sys->mClients[id]) {
         *address = sys->mClients[id]->mRemoteAddress;
         *port = sys->mClients[id]->mRemotePort;
@@ -164,7 +164,7 @@ void mpsPlayerServerSystem::UpdateRekey() {
     }
 }
 
-extern "C" u32 fn_4_EAC2C(mpsPlayerServerSystem* sys, u16 id, int which) {
+extern "C" u32 MpsClientBufferSize(mpsPlayerServerSystem* sys, u16 id, int which) {
     if (id < sys->mMaxClients) {
         mpsCommunicationModule* c = sys->mClients[id];
         if (c) {
@@ -177,7 +177,7 @@ extern "C" u32 fn_4_EAC2C(mpsPlayerServerSystem* sys, u16 id, int which) {
     return 0;
 }
 
-extern "C" u32 fn_4_EAB98(mpsPlayerServerSystem* sys, u16 id, int which) {
+extern "C" u32 MpsClientBufferRoom(mpsPlayerServerSystem* sys, u16 id, int which) {
     if (id < sys->mMaxClients) {
         if (sys->mClients[id]) {
             mpsCommunicationModule* c = sys->mClients[id];

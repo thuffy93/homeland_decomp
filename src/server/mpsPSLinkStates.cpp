@@ -121,7 +121,7 @@ void mpsPlayerServerSystem::StateLinkPlain() {
     if (mKeepAlive && mTimer.Expired(mKeepAliveTimer)) {
         mpsMessage* msg = NewLinkMessage(mLinkMessages);
         msg->mId = 2;
-        fn_4_EB40C(this, msg);
+        SendLinkMessage(this, msg);
         mLinkMessages.Release(msg);
     }
 }
@@ -184,7 +184,7 @@ void mpsPlayerServerSystem::StateLinkRun() {
     if (mKeepAlive && mTimer.Expired(mKeepAliveTimer)) {
         mpsMessage* msg = mLinkMessages.Create(0);
         msg->mId = 2;
-        fn_4_EB40C(this, msg);
+        SendLinkMessage(this, msg);
         mLinkMessages.Release(msg);
     }
 }

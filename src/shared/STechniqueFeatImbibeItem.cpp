@@ -4,9 +4,9 @@
 
 // An item's healing amount (Item.cpp; placeholder name).
 #ifdef MODULE_SERVER
-#define ItemHealAmount fn_4_136C
+#define ItemHealAmount GetItemHealAmount
 #else
-#define ItemHealAmount fn_2_1958
+#define ItemHealAmount GetItemHealAmount
 #endif
 extern "C" int ItemHealAmount(int item);
 

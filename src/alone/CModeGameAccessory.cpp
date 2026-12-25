@@ -35,13 +35,13 @@ static const u32 sWindowStyle[2] = {0xEBEBEBE6, 0x10101010};
 
 extern "C" {
 double __frsqrte(double);
-void fn_80030E50(int a, int b, int c); // start a fade
-void fn_80031268(void);
-void fn_80030964(int a);
+void StartLayerFadeBlack(int a, int b, int c); // start a fade
+void EndSpecialFade(void);
+void SetLayerBlack(int a);
 void SetScreenProjection();
 void Setup2DColoredDepth();
 void Setup2DTexturedWhite();
-void fn_8002FFD4();
+void SetupScreenFont();
 void DrawWindowBackScaled(int a, const void* style, int b, const void* rect, f32 t); // a window
 int TextPixelWidth(const char* text); // text width
 void DrawFilledRect(s16 x, s16 y, s16 z, u16 width, u16 height, const void* color); // a filled box
@@ -55,8 +55,8 @@ void PSMTXRotRad(f32 m[3][4], char axis, f32 rad);
 void PSMTXConcat(const f32 a[3][4], const f32 b[3][4], f32 ab[3][4]);
 void PSMTXTrans(f32 m[3][4], f32 x, f32 y, f32 z);
 void PSMTXMultVec(const f32 m[3][4], const Vec3* src, Vec3* dst);
-u8 fn_80006C40(int accessory); // the accessory is owned
-void fn_80021EEC(int a, PlayerPad* pad);
+u8 IsAccessoryOwned(int accessory); // the accessory is owned
+void SetPadMode(int a, PlayerPad* pad);
 EffectModel* CreateModuleInstance(u32 id, int a, int b, int heap); // create a model
 void AddToDrawList(EffectModel* model);
 void DestroyInstance(EffectModel* model); // free a model
@@ -64,9 +64,9 @@ EffectModelGroup* CreateAnimGroup(u32 id, int a, int b, int heap); // create a m
 void StartAnimGroup(EffectModelGroup* group);
 void DestroyAnimGroup(EffectModelGroup* group); // free a model group
 void ModelGroupBind(EffectModelGroup* group, EffectModel* model); // animate the model
-void fn_80036EAC(int heap);
+void UnloadModulesInHeap(int heap);
 void ResolveSubstanceRefs(EffectModel* model, EffectModel* parent, u32 flags); // attach to a skeleton
-void fn_8003A934(EffectModel* model, int anim);
+void SetSubstanceLayerImage(EffectModel* model, int anim);
 void* OpenMenuCount(MenuStack* menus); // the menu open on top, if any
 MenuStack* MenuStackForPlayer(int player);
 void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
@@ -392,8 +392,8 @@ void CModeGameAccessory::Enter() {
 }
 
 void CModeGameAccessory::Exit() {
-    fn_80031268();
-    fn_80030964(0);
+    EndSpecialFade();
+    SetLayerBlack(0);
 }
 
 void CModeGameAccessory::Update() {
@@ -512,7 +512,7 @@ void CModeGameAccessory::DrawScreen() {
     }
     for (u32 i = 0; i < 15; i++) {
         u32 item = i + mPage * 15;
-        if (fn_80006C40(item)) {
+        if (IsAccessoryOwned(item)) {
             f32 s = mSlotScale[i];
             f32 off = 24.0f * (1.0f - s);
             uv.u0 = (item % 10) * 48;
@@ -544,7 +544,7 @@ void CModeGameAccessory::DrawScreen() {
         Rect box(p.x - 0.5f * w, p.y - 18.0f, w, 36.0f);
         DrawWindowBackScaled(0, sWindowStyle, 0, &box, mLabelFade);
         if (1.0f == mLabelFade) {
-            fn_8002FFD4();
+            SetupScreenFont();
             GXSetChanMatColor(4, lbl_804D5C8C);
             lbl_804D7CDC = 320;
             lbl_804D7CE6 = 2;
@@ -569,7 +569,7 @@ void CModeGameAccessory::Step() {
         } else if (!Fading()) {
             Setup();
             mState = 1;
-            fn_80030E50(0, 1, 30);
+            StartLayerFadeBlack(0, 1, 30);
         }
         break;
     case 1:
@@ -712,7 +712,7 @@ void CModeGameAccessory::Teardown() {
         DestroyAnimGroup(mFigureAnim);
         mFigureAnim = NULL;
     }
-    fn_80036EAC(5);
+    UnloadModulesInHeap(5);
     for (u32 i = 0; i < 3; i++) {
         FreeTexture2D(sTextures[i]);
     }
@@ -740,42 +740,42 @@ static inline f32 DirDistance(int dir, const Vec2* from, const Vec2* to) {
 }
 
 static inline u8 PadHeld(PlayerPad* pad, int bit) {
-    return fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mButtons >> bit) & 1 : 0;
+    return IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mButtons >> bit) & 1 : 0;
 }
 
 static inline u8 PadRepeat(PlayerPad* pad, int bit) {
-    return fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mRepeat >> bit) & 1 : 0;
+    return IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mRepeat >> bit) & 1 : 0;
 }
 
 static inline u8 PadPressed(PlayerPad* pad, int bit) {
-    return fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mPressed >> bit) & 1 : 0;
+    return IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mPressed >> bit) & 1 : 0;
 }
 
 void CModeGameAccessory::Input() {
     if (OpenMenuCount(mMenus)) {
         return;
     }
-    fn_80021EEC(0, &mPad);
+    SetPadMode(0, &mPad);
     if (PadConfirmHeld(&mPad)) {
         int cursor = mCursor;
         if (cursor >= 4 && cursor <= 18) {
             int item = cursor - 4 + mPage * 15;
-            if (fn_80006C40(item)) {
+            if (IsAccessoryOwned(item)) {
                 if (mWorn[mPage] != item) {
-                    fn_80029D18(0x10);
+                    PlaySystemSound(0x10);
                     mWorn[mPage] = item;
                 }
             } else if (mWorn[mPage] != 0xFF) {
-                fn_80029D18(3);
+                PlaySystemSound(3);
                 mWorn[mPage] = 0xFF;
             }
         } else if (cursor == 19) {
             if (mWorn[mPage] != 0xFF) {
-                fn_80029D18(3);
+                PlaySystemSound(3);
                 mWorn[mPage] = 0xFF;
             }
         } else if (cursor == 20) {
-            fn_80029D18(0x10);
+            PlaySystemSound(0x10);
             new MenuYesNo(AtPoint(200, 100), this, mMenus, OnClear, 1, sClearQuestion, 1, 0);
         } else if (cursor == 21) {
             Leave();
@@ -815,7 +815,7 @@ void CModeGameAccessory::Input() {
             }
         }
         if (mCursor != best) {
-            fn_80029D18(4);
+            PlaySystemSound(4);
             mBlink = 1.0f;
             mLabelDelay = 15;
             if (best >= 0 && best <= 3) {
@@ -838,9 +838,9 @@ void CModeGameAccessory::Input() {
 }
 
 void CModeGameAccessory::Leave() {
-    fn_80029D18(0x10);
+    PlaySystemSound(0x10);
     mState = 3;
-    fn_80030E50(0, 0, 30);
+    StartLayerFadeBlack(0, 0, 30);
     for (int i = 0; i < 4; i++) {
         SetWornPart(i, mWorn[i]);
     }
@@ -892,7 +892,7 @@ void CModeGameAccessory::UpdateView(u8 a) {
                 mLabelItem = 0xFF;
             }
         }
-    } else if (mLabelDelay == 0 && item != 0xFF && fn_80006C40(item)) {
+    } else if (mLabelDelay == 0 && item != 0xFF && IsAccessoryOwned(item)) {
         mLabelFade = 0.0f;
         mLabelItem = item;
         mLabelSlot = slot;
@@ -938,7 +938,7 @@ void CModeGameAccessory::UpdateView(u8 a) {
                     const PlayerMotionPose* pose = GetPlayerMotionPose(mShown[i], FigureKind(lbl_804D6DD8));
                     EffectModel* model = mParts[i];
                     EffectModelInstance* node = model->Instance()->Child(0);
-                    fn_8003A934(model, info->mAnim);
+                    SetSubstanceLayerImage(model, info->mAnim);
                     node->mPos.x = pose->mValues[0];
                     node->mPos.y = pose->mValues[1];
                     node->mPos.z = pose->mValues[2];

@@ -9,13 +9,13 @@
 #include "game/ScriptBuiltinCallees.h"
 
 #ifdef MODULE_SERVER
-#define GameStart fn_4_66240
-#define GameEnd fn_4_66314
-#define GameSuspend fn_4_663D8
+#define GameStart StartHostGame
+#define GameEnd EndHostGame
+#define GameSuspend SuspendHostGame
 #else
-#define GameStart fn_2_10E210
-#define GameEnd fn_2_10E2A0
-#define GameSuspend fn_2_10E2E8
+#define GameStart StartHostGame
+#define GameEnd EndHostGame
+#define GameSuspend SuspendHostGame
 #endif
 
 class Phenomenon {
@@ -40,25 +40,25 @@ void HostA0188();
 
 extern "C" {
 void InitDraw2D(void);
-void fn_8000C980(void* p);
-void fn_80029764(void);
+void ClearSystemMessages(void* p);
+void StopAllTunes(void);
 #ifdef MODULE_SERVER
-void fn_80029510(void);
-void fn_80028DB4(u8 a);
-void fn_80029400(void);
-void fn_8002953C(void);
-int fn_80021388(struct NetSettings* settings); // the connection type (1: PPP)
-void fn_8000ADF0(void* a, void* b, int size);
-void fn_4_72EC8(void);
-void fn_4_72F24(void);
-void fn_4_64CA8(void);
-void fn_4_956A4(void* list);
+void LoadServerSoundGroups(void);
+void SetSoundEffectsVolume(u8 a);
+void PopListedSoundGroups(void);
+void UnloadServerSoundGroups(void);
+int NetSettingsMpsMode(struct NetSettings* settings); // the connection type (1: PPP)
+void DrawTextWindowCentered(void* a, void* b, int size);
+void InitClientDelayLogs(void);
+void ShutdownClientDelayLogs(void);
+void ResetWorldEnd(void);
+void InitGodSystem(void* list);
 void LoadGodMapTextures(void);
 void FreeGodMapTextures(void);
-u8 fn_4_69FD0(void);    // whether the network is busy (SNetStartupTask.cpp)
-void fn_4_69EDC(void);  // shuts the network down
+u8 ServerNetIsBusy(void);    // whether the network is busy (SNetStartupTask.cpp)
+void ServerNetShutdown(void);  // shuts the network down
 #else
-void fn_2_A0E40(void);
+void AloneHostNetShutdown(void);
 #endif
 }
 
@@ -93,18 +93,18 @@ extern u8 lbl_2_bss_49BA0;
 
 extern "C" void GameStart(void) {
 #ifdef MODULE_SERVER
-    fn_80029510();
-    fn_80028DB4(lbl_804D6DFC);
+    LoadServerSoundGroups();
+    SetSoundEffectsVolume(lbl_804D6DFC);
 #endif
     InitDraw2D();
     SBC_A00F8();
     ResetSave();
     ResetSaveWrite();
-    fn_8000C980(lbl_804D6FB8);
+    ClearSystemMessages(lbl_804D6FB8);
     SBC_A0E10();
     InitClients();
 #ifdef MODULE_SERVER
-    fn_4_72EC8();
+    InitClientDelayLogs();
 #else
     lbl_2_bss_49BA0 = 1;
 #endif
@@ -116,7 +116,7 @@ extern "C" void GameStart(void) {
     SBC_107200();
     SBC_107AB4();
 #ifdef MODULE_SERVER
-    fn_4_64CA8();
+    ResetWorldEnd();
 #endif
     ((Phenomenon*)SBC_C8F48())->InitPool();
     SBC_A6254();
@@ -125,7 +125,7 @@ extern "C" void GameStart(void) {
 #ifdef MODULE_SERVER
     MusicInit();
     SOUND_COUNT = 0;
-    fn_4_956A4(gActingList);
+    InitGodSystem(gActingList);
     LoadGodMapTextures();
     gTaskProcessManager.Setup();
     gTaskDrawManager.Setup();
@@ -139,18 +139,18 @@ extern "C" void GameStart(void) {
 #ifdef MODULE_SERVER
 // Shuts the network down; over PPP a last frame is drawn first.
 static inline void CloseNetwork(NetSettings* settings) {
-    if (fn_4_69FD0() && fn_80021388(settings) == 1) {
+    if (ServerNetIsBusy() && NetSettingsMpsMode(settings) == 1) {
         InvalidateCaches();
         u32 word = lbl_804D5C8C;
-        fn_8000ADF0(lbl_804D9664, &word, 0x14);
+        DrawTextWindowCentered(lbl_804D9664, &word, 0x14);
         EndFrame();
     }
-    fn_4_69EDC();
+    ServerNetShutdown();
 }
 #endif
 
 extern "C" void GameEnd(void) {
-    fn_80029764();
+    StopAllTunes();
     Host116C18()->ReleasePool();
 #ifdef MODULE_SERVER
     FreeGodMapTextures();
@@ -161,9 +161,9 @@ extern "C" void GameEnd(void) {
     ShutdownItems();
     ShutdownClients();
 #ifdef MODULE_SERVER
-    fn_4_72F24();
-    fn_80029400();
-    fn_8002953C();
+    ShutdownClientDelayLogs();
+    PopListedSoundGroups();
+    UnloadServerSoundGroups();
 #endif
     FreeCurrentGrid();
 #ifdef MODULE_SERVER
@@ -172,16 +172,16 @@ extern "C" void GameEnd(void) {
     HostA0188();
     lbl_804D78C2 = 1;
 #else
-    fn_2_A0E40();
+    AloneHostNetShutdown();
     HostA0188();
 #endif
 }
 
 extern "C" void GameSuspend(void) {
 #ifdef MODULE_SERVER
-    fn_80029764();
-    fn_80029400();
-    fn_8002953C();
+    StopAllTunes();
+    PopListedSoundGroups();
+    UnloadServerSoundGroups();
     FreeGodMapTextures();
     NetSettings* settings = &lbl_8017C848;
     CloseNetwork(settings);

@@ -70,10 +70,10 @@ void* memcpy(void* dst, const void* src, unsigned long n);
 int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 void GXSetChanMatColor(int chan, TextColor color);
 void Setup2DTexturedTinted();
-void fn_8002FAA4(int a, int b, TextColor color);
+void BeginTexQuadsColored(int a, int b, TextColor color);
 void EmitTexQuadS16(u8* texture, s16 x0, s16 y0, s16 x1, s16 y1, int flags); // a textured box (main.dol)
 void EndPrims2D();
-void fn_8001878C(mpsStream* stream, char* out, int size); // reads a string (main.dol)
+void StreamReadRaw(mpsStream* stream, char* out, int size); // reads a string (main.dol)
 void PlaceRingCaption(MenuFrame* frame); // (main.dol)
 extern TextColor lbl_804D919C;      // item colour
 extern TextColor lbl_804D91A0;      // greyed-out item colour
@@ -195,14 +195,14 @@ int MenuBondItem::Strategy::Input(int sel, PlayerPad* pad) {
     if (PadConfirmHeld(pad)) {
         if (mCount != 0) {
             mResult = sel - 1;
-            fn_80029D18(0x10);
+            PlaySystemSound(0x10);
             if (mOnConfirm) {
                 return mOnConfirm(mPlayer, mMenu);
             }
             return 1;
         }
     } else if (PadCancelHeld(pad)) {
-        fn_80029D18(3);
+        PlaySystemSound(3);
         mResult = -1;
         return 1;
     }
@@ -230,7 +230,7 @@ void MenuBondItem::Strategy::DrawItem(int index, const MenuPoint& pos, MenuFrame
     int i = index - 1;
     PrintfFontText(pos.x, pos.y, 0, mEntries[i].mName);
     Setup2DTexturedTinted();
-    fn_8002FAA4(1, 3, (frame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4);
+    BeginTexQuadsColored(1, 3, (frame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4);
     int right = frame->mRight;
     EmitTexQuadS16(mEntries[i].mBonded ? lbl_800F47E8 : lbl_800F47F8, right - 0x38, pos.y - 2, right - 0x20, pos.y + 0x16, 0);
     EndPrims2D();
@@ -247,7 +247,7 @@ void MenuBondItem::Strategy::Receive(mpsStream* stream) {
         }
         BondEntry* entry = &mEntries[mCount];
         entry->mId = id;
-        fn_8001878C(stream, entry->mName, 0xD);
+        StreamReadRaw(stream, entry->mName, 0xD);
         stream->ReadS8(&entry->mBonded);
         mCount++;
         if ((u32)mCount > kMaxBondEntries) {

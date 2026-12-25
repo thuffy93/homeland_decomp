@@ -14,8 +14,8 @@ void* memcpy(void* dst, const void* src, unsigned long n);
 void* memset(void* dst, int c, unsigned long n);
 char* strncpy(char* dst, const char* src, unsigned long n);
 
-void* fn_800182A8(int heap, u32 size); // heap alloc
-void fn_80018378(void* p);             // heap free
+void* GameHeapAlloc(int heap, u32 size); // heap alloc
+void GameHeapFree(void* p);             // heap free
 
 void DCStoreRange(void* addr, u32 nBytes);
 }
@@ -59,11 +59,11 @@ struct StreamReader {
 };
 
 extern "C" {
-void fn_8002C5EC(StreamReader* r);
-u8 fn_8002C5FC(StreamReader* r, const char* path);
-void fn_8002C6F8(StreamReader* r);
-void fn_8002C770(StreamReader* r, void* dst, s32 size, s32 offset, StreamCallback cb);
-u8 fn_8002C964(StreamReader* r);
+void StreamReaderClearCallbacks(StreamReader* r);
+u8 StreamReaderOpen(StreamReader* r, const char* path);
+void StreamReaderClose(StreamReader* r);
+void StreamReaderReadAsync(StreamReader* r, void* dst, s32 size, s32 offset, StreamCallback cb);
+u8 StreamReaderCancel(StreamReader* r);
 }
 
 // A DSP ADPCM file header.
@@ -112,28 +112,28 @@ struct BgmStream {
 extern "C" {
 u8 OnBgmStreamState(Bgm* bgm, BgmStream* stream, int state);
 
-u8 fn_8002B2D0(BgmStream* s, int state);
-void fn_8002B59C(BgmStream* s);
+u8 BgmStreamSetState(BgmStream* s, int state);
+void BgmStreamDeactivate(BgmStream* s);
 u8 BgmStreamOpen(BgmStream* s);
 void BgmStreamOnHeader(BgmStream* s, s32 result);
-void fn_8002B7F4(BgmStream* s);
+void BgmStreamCancelOpen(BgmStream* s);
 void BgmStreamRefill(BgmStream* s);
 void BgmStreamRefillLooping(BgmStream* s);
-void fn_8002BAAC(BgmStream* s, s32 result);
+void BgmStreamOnDataRead(BgmStream* s, s32 result);
 void BgmStreamOnLoopEndRead(BgmStream* s, s32 result);
 void* BgmStreamHalfBuffer(BgmStream* s, u32 offset);
 u32 BgmStreamUpdateCallback(void* buffer1, u32 len1, void* buffer2, u32 len2, u32 user);
-u32 fn_8002BC9C(BgmStream* s, u32 len);
-void fn_8002BD74(s32 result, StreamReader* r);
-void fn_8002BDD8(s32 result, StreamReader* r);
-void fn_8002BE3C(s32 result, StreamReader* r);
+u32 BgmStreamUpdate(BgmStream* s, u32 len);
+void OnBgmHeaderRead(s32 result, StreamReader* r);
+void OnBgmDataRead(s32 result, StreamReader* r);
+void OnBgmLoopEndRead(s32 result, StreamReader* r);
 }
 
 static BgmStream* sStreams[4];
 
-extern "C" void fn_8002B1C8(BgmStream* s) {
+extern "C" void BgmStreamInit(BgmStream* s) {
     s->mState = 0;
-    s->mBuffer = fn_800182A8(1, 0xD680);
+    s->mBuffer = GameHeapAlloc(1, 0xD680);
     if (!s->mBuffer) {
         while (true) {}
     }
@@ -144,23 +144,23 @@ extern "C" void fn_8002B1C8(BgmStream* s) {
     }
 }
 
-extern "C" void fn_8002B284(BgmStream* s) {
+extern "C" void BgmStreamFree(BgmStream* s) {
     if (s->mBuffer) {
         sndStreamFree(s->mStream);
-        fn_80018378(s->mBuffer);
+        GameHeapFree(s->mBuffer);
         s->mBuffer = 0;
     }
 }
 
-extern "C" u8 fn_8002B2D0(BgmStream* s, int state) {
+extern "C" u8 BgmStreamSetState(BgmStream* s, int state) {
     s->mState = state;
     if (state == 0 && s->mReader.mState == 1) {
-        fn_8002C6F8(&s->mReader);
+        StreamReaderClose(&s->mReader);
     }
     return OnBgmStreamState(s->mOwner, s, state);
 }
 
-extern "C" u8 fn_8002B330(BgmStream* s, Bgm* owner, const char* path, u8 volume, int pan) {
+extern "C" u8 BgmStreamStart(BgmStream* s, Bgm* owner, const char* path, u8 volume, int pan) {
     if (s->State() != 0) {
         while (true) {}
     }
@@ -173,10 +173,10 @@ extern "C" u8 fn_8002B330(BgmStream* s, Bgm* owner, const char* path, u8 volume,
     return BgmStreamOpen(s);
 }
 
-extern "C" void fn_8002B3AC(BgmStream* s) {
+extern "C" void BgmStreamStop(BgmStream* s) {
     switch (s->State()) {
     case 1:
-        fn_8002B7F4(s);
+        BgmStreamCancelOpen(s);
         break;
     case 2:
     case 4:
@@ -185,7 +185,7 @@ extern "C" void fn_8002B3AC(BgmStream* s) {
         }
         break;
     case 3:
-        fn_8002B2D0(s, 0);
+        BgmStreamSetState(s, 0);
         break;
     }
 }
@@ -206,12 +206,12 @@ extern "C" u8 BgmStreamSameFormat(BgmStream* s, BgmStream* other) {
     return same;
 }
 
-extern "C" u8 fn_8002B4C8(BgmStream* s) {
+extern "C" u8 BgmStreamPlay(BgmStream* s) {
     sndStreamMixParameterEx(s->mStream, s->mVolume, s->mPan, 0, 0, 0);
     sndStreamFrq(s->mStream, s->mHeader.mRate);
     sndStreamADPCMParameter(s->mStream, &s->mHeader.mCoefs);
     sndStreamARAMUpdate(s->mStream, 0, s->mSamples / 2, 0, 0);
-    if (fn_8002B2D0(s, 4)) {
+    if (BgmStreamSetState(s, 4)) {
         if (sndStreamActivate(s->mStream)) {
             if (s->mHeader.mLoop) {
                 BgmStreamRefillLooping(s);
@@ -220,32 +220,32 @@ extern "C" u8 fn_8002B4C8(BgmStream* s) {
             }
             return 1;
         }
-        fn_8002B2D0(s, 0);
+        BgmStreamSetState(s, 0);
     }
     return 0;
 }
 
-extern "C" void fn_8002B59C(BgmStream* s) {
+extern "C" void BgmStreamDeactivate(BgmStream* s) {
     s->mStop = 0;
     sndStreamDeactivate(s->mStream);
     if (s->mBusy) {
-        fn_8002B2D0(s, 5);
+        BgmStreamSetState(s, 5);
     } else {
-        fn_8002B2D0(s, 0);
+        BgmStreamSetState(s, 0);
     }
 }
 
 // Opens the file and reads its header.
 extern "C" u8 BgmStreamOpen(BgmStream* s) {
-    if (fn_8002C5FC(&s->mReader, s->mPath)) {
-        if (!fn_8002B2D0(s, 1)) {
+    if (StreamReaderOpen(&s->mReader, s->mPath)) {
+        if (!BgmStreamSetState(s, 1)) {
             return 0;
         }
         s->mBusy = 1;
-        fn_8002C770(&s->mReader, s, 0x60, 0, fn_8002BD74);
+        StreamReaderReadAsync(&s->mReader, s, 0x60, 0, OnBgmHeaderRead);
         return 1;
     }
-    fn_8002B2D0(s, 0);
+    BgmStreamSetState(s, 0);
     return 0;
 }
 
@@ -256,7 +256,7 @@ extern "C" void BgmStreamOnHeader(BgmStream* s, s32 result) {
     }
     s->mBusy = 0;
     if (s->State() == 5 || result < 0) {
-        fn_8002B2D0(s, 0);
+        BgmStreamSetState(s, 0);
         return;
     }
     memcpy(&s->mCoefs, &s->mHeader.mCoefs, sizeof(SND_ADPCMSTREAM_INFO));
@@ -273,7 +273,7 @@ extern "C" void BgmStreamOnHeader(BgmStream* s, s32 result) {
     }
     s->mSamples = 0x17760;
     s->mHalfBytes = 0x6B40;
-    if (fn_8002B2D0(s, 2)) {
+    if (BgmStreamSetState(s, 2)) {
         u32 size;
         if (s->mDataEnd < s->mHalfBytes) {
             size = s->mDataEnd;
@@ -284,19 +284,19 @@ extern "C" void BgmStreamOnHeader(BgmStream* s, s32 result) {
         s->mHalf = 1;
         s->mReadPos = s->mHalfBytes + 0x60;
         s->mBusy = 1;
-        fn_8002C770(&s->mReader, s->mBuffer, size, 0x60, fn_8002BDD8);
+        StreamReaderReadAsync(&s->mReader, s->mBuffer, size, 0x60, OnBgmDataRead);
     }
 }
 
-extern "C" void fn_8002B7F4(BgmStream* s) {
+extern "C" void BgmStreamCancelOpen(BgmStream* s) {
     if (s->State() != 1) {
         while (true) {}
     }
-    fn_8002C964(&s->mReader);
+    StreamReaderCancel(&s->mReader);
     if (s->mBusy) {
-        fn_8002B2D0(s, 5);
+        BgmStreamSetState(s, 5);
     } else {
-        fn_8002B2D0(s, 0);
+        BgmStreamSetState(s, 0);
     }
 }
 
@@ -328,11 +328,11 @@ extern "C" void BgmStreamRefill(BgmStream* s) {
         s->mBusy = 1;
         u32 pos = s->mReadPos;
         s->mReadPos = pos + size;
-        fn_8002C770(&s->mReader, dst, size, pos, fn_8002BDD8);
+        StreamReaderReadAsync(&s->mReader, dst, size, pos, OnBgmDataRead);
     } else if (!s->mEnded) {
         s->mEnded = 1;
     } else {
-        fn_8002B59C(s);
+        BgmStreamDeactivate(s);
     }
 }
 
@@ -358,18 +358,18 @@ extern "C" void BgmStreamRefillLooping(BgmStream* s) {
     u32 pos = s->mReadPos;
     s->mReadPos = pos + size;
     if (s->mLoopRest > 0) {
-        fn_8002C770(&s->mReader, dst, size, pos, fn_8002BE3C);
+        StreamReaderReadAsync(&s->mReader, dst, size, pos, OnBgmLoopEndRead);
     } else {
         s->mHalf ^= 1;
-        fn_8002C770(&s->mReader, dst, size, pos, fn_8002BDD8);
+        StreamReaderReadAsync(&s->mReader, dst, size, pos, OnBgmDataRead);
     }
 }
 
-extern "C" void fn_8002BAAC(BgmStream* s, s32 result) {
+extern "C" void BgmStreamOnDataRead(BgmStream* s, s32 result) {
     s->mBusy = 0;
-    fn_8002C5EC(&s->mReader);
+    StreamReaderClearCallbacks(&s->mReader);
     if (s->State() == 5 || result < 0) {
-        fn_8002B2D0(s, 0);
+        BgmStreamSetState(s, 0);
         return;
     }
     if (DiscGetStatus((DVDCommandBlock*)&s->mReader.mFile) == 1) {
@@ -377,7 +377,7 @@ extern "C" void fn_8002BAAC(BgmStream* s, s32 result) {
     }
     switch (s->State()) {
     case 2:
-        fn_8002B2D0(s, 3);
+        BgmStreamSetState(s, 3);
         break;
     case 3:
         break;
@@ -391,7 +391,7 @@ extern "C" void fn_8002BAAC(BgmStream* s, s32 result) {
 extern "C" void BgmStreamOnLoopEndRead(BgmStream* s, s32 result) {
     if (s->State() == 5 || result < 0) {
         s->mBusy = 0;
-        fn_8002B2D0(s, 0);
+        BgmStreamSetState(s, 0);
         return;
     }
     void* dst = BgmStreamHalfBuffer(s, s->mHalfBytes - s->mLoopRest);
@@ -400,7 +400,7 @@ extern "C" void BgmStreamOnLoopEndRead(BgmStream* s, s32 result) {
     s->mLoopRest = 0;
     s->mHalf ^= 1;
     s->mBusy = 1;
-    fn_8002C770(&s->mReader, dst, size, s->mLoopStart, fn_8002BDD8);
+    StreamReaderReadAsync(&s->mReader, dst, size, s->mLoopStart, OnBgmDataRead);
 }
 
 extern "C" void* BgmStreamHalfBuffer(BgmStream* s, u32 offset) {
@@ -414,12 +414,12 @@ extern "C" u32 BgmStreamUpdateCallback(void* buffer1, u32 len1, void* buffer2, u
     if (len1 + len2 > s->mSamples) {
         while (true) {}
     }
-    return fn_8002BC9C(s, len1 + len2);
+    return BgmStreamUpdate(s, len1 + len2);
 }
 
-extern "C" u32 fn_8002BC9C(BgmStream* s, u32 len) {
+extern "C" u32 BgmStreamUpdate(BgmStream* s, u32 len) {
     if (s->mStop) {
-        fn_8002B59C(s);
+        BgmStreamDeactivate(s);
         return 0;
     }
     if (len < s->mSamples / 2) {
@@ -433,13 +433,13 @@ extern "C" u32 fn_8002BC9C(BgmStream* s, u32 len) {
     return s->mSamples / 2;
 }
 
-extern "C" void fn_8002BD14() {
+extern "C" void ClearBgmStreams() {
     for (int i = 0; i < 4; i++) {
         sStreams[i] = 0;
     }
 }
 
-extern "C" void fn_8002BD3C(BgmStream* s) {
+extern "C" void RegisterBgmStream(BgmStream* s) {
     for (int i = 0; i < 4; i++) {
         if (!sStreams[i]) {
             sStreams[i] = s;
@@ -449,7 +449,7 @@ extern "C" void fn_8002BD3C(BgmStream* s) {
     while (true) {}
 }
 
-extern "C" void fn_8002BD74(s32 result, StreamReader* r) {
+extern "C" void OnBgmHeaderRead(s32 result, StreamReader* r) {
     for (int i = 0; i < 4; i++) {
         BgmStream* s = sStreams[i];
         if (s && &s->mReader == r) {
@@ -460,18 +460,18 @@ extern "C" void fn_8002BD74(s32 result, StreamReader* r) {
     while (true) {}
 }
 
-extern "C" void fn_8002BDD8(s32 result, StreamReader* r) {
+extern "C" void OnBgmDataRead(s32 result, StreamReader* r) {
     for (int i = 0; i < 4; i++) {
         BgmStream* s = sStreams[i];
         if (s && &s->mReader == r) {
-            fn_8002BAAC(s, result);
+            BgmStreamOnDataRead(s, result);
             return;
         }
     }
     while (true) {}
 }
 
-extern "C" void fn_8002BE3C(s32 result, StreamReader* r) {
+extern "C" void OnBgmLoopEndRead(s32 result, StreamReader* r) {
     for (int i = 0; i < 4; i++) {
         BgmStream* s = sStreams[i];
         if (s && &s->mReader == r) {

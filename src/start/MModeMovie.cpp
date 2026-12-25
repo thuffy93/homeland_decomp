@@ -22,15 +22,15 @@ void SetRetraceSwap();
 void SetNextMode(Mode* mode);
 
 extern "C" {
-void fn_80030964(int a);
-void fn_80030E50(int a, int b, int frames); // starts a fade (main.dol)
-void fn_8000586C(int a, int b);
+void SetLayerBlack(int a);
+void StartLayerFadeBlack(int a, int b, int frames); // starts a fade (main.dol)
+void SetNextScene(int a, int b);
 void ShowDiscDriveError(s32 status); // reports the drive status (main.dol)
-void* fn_800182A8(int heap, u32 size); // allocates from a heap (main.dol)
+void* GameHeapAlloc(int heap, u32 size); // allocates from a heap (main.dol)
 }
-static inline void* HeapAlloc(int heap, u32 size) { return fn_800182A8(heap, size); }
+static inline void* HeapAlloc(int heap, u32 size) { return GameHeapAlloc(heap, size); }
 extern "C" {
-void fn_80018378(void* p);             // frees to the game heap (main.dol)
+void GameHeapFree(void* p);             // frees to the game heap (main.dol)
 extern int lbl_804D6D48;               // how the game was booted (main.dol)
 extern u8 lbl_804D78C5;
 // The movie player (unk_0062EC.cpp).
@@ -82,7 +82,7 @@ MModeMovie::MModeMovie(int movie) : Mode(8) {
 }
 
 void MModeMovie::Enter() {
-    fn_80030964(0);
+    SetLayerBlack(0);
     OpenMovie(sPaths[mMovie], (bool)sLoop[mMovie]);
     SetManualSwap();
     mStep = 0;
@@ -136,7 +136,7 @@ void MModeMovie::UpdatePlay() {
     }
     if (mSkip || IsMovieDone()) {
         if (!sEnding) {
-            fn_80030E50(0, 0, 30);
+            StartLayerFadeBlack(0, 0, 30);
             sEnding = 1;
             mFade = 30;
             FadeMovieSound(30);
@@ -170,7 +170,7 @@ void MModeMovie::UpdatePlay() {
         }
         switch (lbl_804D6D48) {
         case 5:
-            fn_8000586C(11, 1);
+            SetNextScene(11, 1);
             break;
         default:
             SetNextMode(new ModeStartSelectPlayData());
@@ -185,7 +185,7 @@ void MModeMovie::UpdateLoad() {
     if (mWait < 10) {
         return;
     }
-    fn_80030964(0);
+    SetLayerBlack(0);
     if (!DiscOpen(sPaths[mMovie], &info)) {
         return;
     }
@@ -194,13 +194,13 @@ void MModeMovie::UpdateLoad() {
     s32 status;
     do {
         if (OSGetResetButtonState()) {
-            fn_80018378(buf);
+            GameHeapFree(buf);
             DiscClose(&info);
             return;
         }
         status = DiscGetDriveStatus();
     } while (status == 1);
-    fn_80018378(buf);
+    GameHeapFree(buf);
     DiscClose(&info);
     ShowDiscDriveError(status);
     switch (status) {

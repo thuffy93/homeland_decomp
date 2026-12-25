@@ -59,15 +59,15 @@ void BeginDiscReads(void);
 void QueueDiscReadHeap3(int file, void (*done)(int a, int b, void* data));
 void SetTexture2DPalette(int slot, void* data);
 void FreeTexture2D(int slot);
-void fn_80031268(void);
+void EndSpecialFade(void);
 void StartSpecialFade(int a);
-void fn_80030E50(int a, int b, int c);
+void StartLayerFadeBlack(int a, int b, int c);
 u32 OpenMenuCount(int a);
-void fn_80021EEC(int a, PlayerPad* pad);
+void SetPadMode(int a, PlayerPad* pad);
 
-void fn_80029A78(int screen, int a, int b, int c, int d, int e);
+void QueueSound(int screen, int a, int b, int c, int d, int e);
 void FormatFullWidthNumber(int value, char* out);
-GodZone* fn_4_57FA4(int zone);
+GodZone* FindZoneOfMap(int zone);
 #define fn_4_E6C7C ZonePlayerCount__FP4Zone
 int fn_4_E6C7C(GodZone* zone); // its player count
 }
@@ -143,8 +143,8 @@ void GodStateDetailView::Start() {
     GodPanelsInit();
     GodState::Enter(&gActingList);
     GodShowMap(mZone);
-    fn_80031268();
-    fn_80030E50(0, 1, 5);
+    EndSpecialFade();
+    StartLayerFadeBlack(0, 1, 5);
     for (int i = 0; i < 0x41; i++) {
         mMarks[i] = 0xFFFF;
     }
@@ -172,7 +172,7 @@ void GodStateDetailView::Frame1(GodSystem* owner) {
     if (TickFade()) {
         return;
     }
-    GodZone* zone = fn_4_57FA4(mZone);
+    GodZone* zone = FindZoneOfMap(mZone);
     if (zone == 0 || zone->mState != 3) {
         Cancel();
         return;
@@ -184,7 +184,7 @@ void GodStateDetailView::Frame1(GodSystem* owner) {
         }
     } else {
         u8 b;
-        if (fn_80022DE0(&lbl_4_rodata_29E70)) {
+        if (IsPadUsable(&lbl_4_rodata_29E70)) {
             b = (lbl_8030A138[lbl_4_rodata_29E70.mPort].mButtons >> 10) & 1;
         } else {
             b = 0;
@@ -213,15 +213,15 @@ void GodStateDetailView::Frame1(GodSystem* owner) {
 }
 
 static inline s8 PadX(PlayerPad* pad) {
-    return fn_80022DE0(pad) ? (u8)lbl_8030A138[pad->mPort].mStickX : 0;
+    return IsPadUsable(pad) ? (u8)lbl_8030A138[pad->mPort].mStickX : 0;
 }
 
 static inline s8 PadY(PlayerPad* pad) {
-    return fn_80022DE0(pad) ? (u8)lbl_8030A138[pad->mPort].mStickY : 0;
+    return IsPadUsable(pad) ? (u8)lbl_8030A138[pad->mPort].mStickY : 0;
 }
 
 static inline u8 PadButton(PlayerPad* pad, int bit) {
-    return fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mButtons >> bit) & 1 : 0;
+    return IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mButtons >> bit) & 1 : 0;
 }
 
 // A creature's position and last step, by value (the original reads each
@@ -245,9 +245,9 @@ u8 GodStateDetailView::Scroll(GodSystem* owner, PlayerPad* pad) {
         ox = sCursor.x;
         oy = sCursor.y;
         if (OpenMenuCount(*(int*)((u8*)owner + 0x1BC)) == 0) {
-            fn_80021EEC(1, pad);
+            SetPadMode(1, pad);
         }
-        fn_80022DE0(pad);
+        IsPadUsable(pad);
         f32 dx = 0.05f * (f32)PadX(pad);
         f32 dy = 0.05f * (f32)PadY(pad);
         if (0.0f == dx && 0.0f == dy) {
@@ -306,7 +306,7 @@ u8 GodStateDetailView::Scroll(GodSystem* owner, PlayerPad* pad) {
         }
     }
     if (OpenMenuCount(*(int*)((u8*)owner + 0x1BC)) == 0) {
-        fn_80021EEC(1, pad);
+        SetPadMode(1, pad);
         if (PadButton(pad, 8)) {
             if (Zone()->mMap != 0x104) {
                 OpenCommandMenu();
@@ -349,7 +349,7 @@ void GodStateDetailView::Cancel() {
 void OnCancelDone(int a, int b, void* data) {
     GodStateHandler* sys = &gActingList.mHandler;
     GodStateDetailView* self = (GodStateDetailView*)sys->mState;
-    GodZone* zone = fn_4_57FA4(self->mZone);
+    GodZone* zone = FindZoneOfMap(self->mZone);
     if (zone != 0 && GodMapKind(self->mZone) == 2) {
         GodStateDungeonView* s = new (sys) GodStateDungeonView;
         lbl_4_bss_5A158 = lbl_4_rodata_266A0[zone->mMap];
@@ -383,7 +383,7 @@ void GodStateDetailView::Exit(GodSystem* owner) {
 
 // The count of the players in the zone's world, and a warning.
 void GodStateDetailView::UpdateTexts() {
-    GodZone* zone = fn_4_57FA4(mZone);
+    GodZone* zone = FindZoneOfMap(mZone);
     if (zone == 0) {
         return;
     }
@@ -394,7 +394,7 @@ void GodStateDetailView::UpdateTexts() {
     if (GodMapKind(map) != 2) {
         for (int i = 0; i < 0x146; i++) {
             if (world == lbl_4_rodata_266A0[i]) {
-                GodZone* z = fn_4_57FA4(i);
+                GodZone* z = FindZoneOfMap(i);
                 if (z != 0) {
                     if (z == zone) {
                         fn_4_E6C7C(z);
@@ -472,7 +472,7 @@ void GodStateDetailView::UpdateMarks(u16* marks) {
         now[i] = 0xFFFF;
     }
     int n = 0;
-    GodZone* zone = fn_4_57FA4(mZone);
+    GodZone* zone = FindZoneOfMap(mZone);
     if (zone != 0) {
         ZoneTable t = ((SZone*)zone)->Collect(0, 0);
         for (SlotIter it(&t); it.More(); it.Next()) {
@@ -516,7 +516,7 @@ void GodStateDetailView::UpdateMarks(u16* marks) {
 }
 
 GodZone* GodStateDetailView::Zone() {
-    return fn_4_57FA4(mZone);
+    return FindZoneOfMap(mZone);
 }
 
 int GodStateDetailView::PickedValue() {
@@ -551,7 +551,7 @@ void GodStateDetailView::SetTarget(ScreenPos* pos, int value) {
 // Picks the next marked creature after the picked one and centers on it.
 void GodStateDetailView::PickNext(u8 sound) {
     GodCreature* old = mPicked;
-    GodZone* zone = fn_4_57FA4(mZone);
+    GodZone* zone = FindZoneOfMap(mZone);
     if (zone == 0) {
         return;
     }
@@ -610,7 +610,7 @@ void GodStateDetailView::PickNext(u8 sound) {
         }
         ScrollToCursor(v, sc);
         if (sound && old != mPicked) {
-            fn_80029A78(0x21A, 0x64, 0x40, 0, 0, 0);
+            QueueSound(0x21A, 0x64, 0x40, 0, 0, 0);
         }
     }
         break;

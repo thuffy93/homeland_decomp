@@ -48,12 +48,12 @@ public:
 extern "C" {
 extern int lbl_804D6D48; // boot mode
 extern u8 lbl_804D6DCC;  // direct-IP mode (no master server)
-void fn_8000586C(int, int);
+void SetNextScene(int, int);
 void StartLoadingScreen(int);
-void fn_8002D19C(void);
-void fn_4_6A12C(); // the network layer's frame (SNetStartupTask.cpp)
-void fn_4_6A220(void* ctx, void (*callback)(void* ctx, bool ok)); // starts it
-void fn_4_6A268(); // stops it
+void EndLoadingScreen(void);
+void HostNetUpdate(); // the network layer's frame (SNetStartupTask.cpp)
+void ServerNetLinkStart(void* ctx, void (*callback)(void* ctx, bool ok)); // starts it
+void ServerNetLinkStop(); // stops it
 }
 
 class SModeGameInit : public Mode {
@@ -90,7 +90,7 @@ void SModeGameInit::Enter() {
     gTaskProcessManager.SetupGameTasks();
     gTaskDrawManager.MarkAllEntries();
     gTaskDrawManager.SetupGameTasks();
-    fn_4_6A220(this, OnNetStartup);
+    ServerNetLinkStart(this, OnNetStartup);
     switch (lbl_804D6D48) {
     case 17:
         if (!IsOffline()) {
@@ -125,8 +125,8 @@ void SModeGameInit::Enter() {
 }
 
 void SModeGameInit::Exit() {
-    fn_8002D19C();
-    fn_4_6A268();
+    EndLoadingScreen();
+    ServerNetLinkStop();
 }
 
 void SModeGameInit::Update() {
@@ -155,19 +155,19 @@ void SModeGameInit::Update() {
             }
         }
         if (mState->GetStatus() == 2) {
-            fn_8000586C(0xB, 0);
+            SetNextScene(0xB, 0);
         }
         break;
     case 1:
-        fn_4_6A12C();
+        HostNetUpdate();
         break;
     case 2:
         switch (mState->mId) {
         case 0xB:
-            fn_8000586C(2, 0);
+            SetNextScene(2, 0);
             break;
         default:
-            fn_8000586C(0xB, 0);
+            SetNextScene(0xB, 0);
             break;
         }
         break;
@@ -187,7 +187,7 @@ void SModeGameInit::UpdateNewWorld() {
     if (state->GetStatus() == 1) {
         switch (state->mId) {
         case 5:
-            fn_8002D19C();
+            EndLoadingScreen();
             ChangeState(new (this) SModeStateServerWorldCreate(this));
             break;
         case 6:
@@ -221,7 +221,7 @@ void SModeGameInit::UpdateDestroy() {
             ChangeState(new (this) SModeStateWorldDestroy(this));
             break;
         case 9:
-            fn_8000586C(0xB, 0);
+            SetNextScene(0xB, 0);
             break;
         }
     }
@@ -232,7 +232,7 @@ void SModeGameInit::UpdateConnectTest() {
     if (state->GetStatus() == 1) {
         switch (state->mId) {
         case 0xB:
-            fn_8000586C(2, 0);
+            SetNextScene(2, 0);
             break;
         }
     }

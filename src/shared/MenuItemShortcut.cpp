@@ -37,13 +37,13 @@ static inline void Unused() {}
 
 PlayerData::~PlayerData() {}
 
-extern "C" void fn_3_37C1C(PlayerData* data, CControllablePlayer* player) {
+extern "C" void PlayerDataInit(PlayerData* data, CControllablePlayer* player) {
     data->mHud.Init(player);
 }
 
 extern "C" void PlayerDataHideAimModel(PlayerData* data);
 
-extern "C" void fn_3_37C44(PlayerData* data, CControllablePlayer* player) {
+extern "C" void PlayerDataTerm(PlayerData* data, CControllablePlayer* player) {
     PlayerDataHideAimModel(data);
 }
 

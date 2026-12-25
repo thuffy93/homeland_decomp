@@ -8,8 +8,8 @@
 
 extern "C" {
 // sound.cpp: plays a sound.
-void fn_80029A78(int sound, u8 volume, int pan, int a, int b, int c);
-void fn_8002A3F8(int sound, const Vec3& pos, u8 volume, s16 a, u8 attenuate);
+void QueueSound(int sound, u8 volume, int pan, int a, int b, int c);
+void PlaySoundAtPosition(int sound, const Vec3& pos, u8 volume, s16 a, u8 attenuate);
 }
 
 extern TFHSubstNodeObjectCamera* gTFHCamera;
@@ -34,7 +34,7 @@ static inline void Sub(Vec* out, const Vec& a, const Vec& b) {
     out->z = a.z - b.z;
 }
 
-extern "C" void fn_8002A3F8(int sound, const Vec3& pos, u8 volume, s16 a, u8 attenuate) {
+extern "C" void PlaySoundAtPosition(int sound, const Vec3& pos, u8 volume, s16 a, u8 attenuate) {
     TFHSubstNodeObjectCamera* camera = gTFHCamera;
     if (camera == 0) {
         return;
@@ -69,5 +69,5 @@ extern "C" void fn_8002A3F8(int sound, const Vec3& pos, u8 volume, s16 a, u8 att
     } else {
         pan = 0x7F;
     }
-    fn_80029A78(sound, volume, pan, a, 0, 0);
+    QueueSound(sound, volume, pan, a, 0, 0);
 }

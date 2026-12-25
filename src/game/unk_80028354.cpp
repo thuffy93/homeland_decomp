@@ -5,10 +5,10 @@
 
 extern "C" {
 void fn_80028354() {}
-void fn_80028358() {}
-void fn_8002835C() {}
-void fn_80028360() {}
-void fn_80028364() {}
+void SaveSectionBeginHook() {}
+void SaveSectionEndHook() {}
+void LoadSectionBeginHook() {}
+void LoadSectionEndHook() {}
 void fn_80028368() {}
 void fn_8002836C() {}
 }

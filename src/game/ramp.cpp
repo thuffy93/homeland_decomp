@@ -9,7 +9,7 @@ struct IntTween {
     /* 0x10 */ u32 mLeft;
 };
 
-extern "C" void fn_8002CA60(IntTween* t, s32 target, u32 steps) {
+extern "C" void IntTweenStart(IntTween* t, s32 target, u32 steps) {
     if (steps < 1) {
         steps = 1;
     }
@@ -19,7 +19,7 @@ extern "C" void fn_8002CA60(IntTween* t, s32 target, u32 steps) {
     t->mSteps = steps;
 }
 
-extern "C" s32 fn_8002CA8C(IntTween* t) {
+extern "C" s32 IntTweenStep(IntTween* t) {
     if (t->mLeft != 0) {
         t->mLeft--;
         t->mValue = t->mTarget - t->mDelta * (s32)t->mLeft / t->mSteps;

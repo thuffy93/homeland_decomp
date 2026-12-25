@@ -9,7 +9,7 @@
 #include "game/ObjArray.h"
 #include "game/common.h"
 
-extern "C" void* fn_80019178(CellArray* array, int index); // the cell's object (main.dol)
+extern "C" void* GetCellArrayEntry(CellArray* array, int index); // the cell's object (main.dol)
 
 class CEquipment : public CItem {
 public:
@@ -41,7 +41,7 @@ extern "C" void DeleteAllItems() {
     int i = gItemPool.mCount;
     while (i-- != 0) {
         if (gItemPool.mUsed[i]) {
-            CItem* item = (CItem*)fn_80019178(&gItemPool, i);
+            CItem* item = (CItem*)GetCellArrayEntry(&gItemPool, i);
             delete item;
         }
     }

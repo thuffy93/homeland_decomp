@@ -7,12 +7,12 @@
 #include "game/main/Menu.h"
 
 extern "C" {
-void fn_3_730C4(void* user);                                               // the bind switch: set up
-void fn_3_730E4(MenuSwitch* menu, void* user, int index, const MenuPoint& pos); // drawn
-void fn_3_731F4(MenuSwitch* menu, void* user, int sel, u32 dir);            // moved
-void fn_3_73290();                                                         // applied
+void InitBindSwitch(void* user);                                               // the bind switch: set up
+void DrawBindSwitch(MenuSwitch* menu, void* user, int index, const MenuPoint& pos); // drawn
+void MoveBindSwitch(MenuSwitch* menu, void* user, int sel, u32 dir);            // moved
+void ApplyBindSwitch();                                                         // applied
 void CenterFrameX(void* frame); // brings a frame to the front (main.dol)
-int fn_8000AE98(int lines, int size); // a text's height
+int TextWindowHeightForLines(int lines, int size); // a text's height
 extern const char* const lbl_3_rodata_26F1C; // the title
 }
 
@@ -34,37 +34,37 @@ static void (*sCallback)(int result);
 static u8 sEnabled[8] = {0};
 
 extern "C" {
-void fn_3_72E90(MenuSwitch* menu, void* user, int sel, u32 dir);
-void fn_3_72E30(MenuSwitch* menu, void* user, int index, const MenuPoint& pos);
-int fn_3_72EBC(MenuSwitch* menu, void* user, int sel);
-int fn_3_72F28(MenuSwitch* menu, void* user);
-void fn_3_72F90(MenuSwitch* menu);
+void MoveOnlineConfigRow(MenuSwitch* menu, void* user, int sel, u32 dir);
+void DrawOnlineConfigRow(MenuSwitch* menu, void* user, int index, const MenuPoint& pos);
+int ConfirmOnlineConfig(MenuSwitch* menu, void* user, int sel);
+int CancelOnlineConfig(MenuSwitch* menu, void* user);
+void CloseOnlineConfigTitle(MenuSwitch* menu);
 }
 
-static const MenuSwitch::Desc sDesc = {{1, 0x14, 0x178, 0x27, 1, 1}, fn_3_72E90, fn_3_72E30, fn_3_72EBC, fn_3_72F28};
+static const MenuSwitch::Desc sDesc = {{1, 0x14, 0x178, 0x27, 1, 1}, MoveOnlineConfigRow, DrawOnlineConfigRow, ConfirmOnlineConfig, CancelOnlineConfig};
 
-extern "C" void fn_3_72D60(MenuStack* stack, void* user, void (*callback)(int result)) {
+extern "C" void OpenOnlineConfigMenu(MenuStack* stack, void* user, void (*callback)(int result)) {
     sCallback = callback;
-    fn_3_730C4(user);
-    MenuSwitch* m = new MenuSwitch(sPos, 0, stack, &sDesc, fn_3_72F90, sEnabled);
+    InitBindSwitch(user);
+    MenuSwitch* m = new MenuSwitch(sPos, 0, stack, &sDesc, CloseOnlineConfigTitle, sEnabled);
     CenterFrameX(m->mFrame);
-    sTitle = new FrameText(0, 0xD2 - fn_8000AE98(3, 0x14), lbl_3_rodata_26F1C);
+    sTitle = new FrameText(0, 0xD2 - TextWindowHeightForLines(3, 0x14), lbl_3_rodata_26F1C);
     CenterFrameX(sTitle);
 }
 
-extern "C" void fn_3_72E30(MenuSwitch* menu, void* user, int index, const MenuPoint& pos) {
+extern "C" void DrawOnlineConfigRow(MenuSwitch* menu, void* user, int index, const MenuPoint& pos) {
     menu->BeginText();
     switch (index) {
     case 0:
-        fn_3_730E4(menu, user, index, pos);
+        DrawBindSwitch(menu, user, index, pos);
         break;
     }
 }
 
-extern "C" void fn_3_72E90(MenuSwitch* menu, void* user, int sel, u32 dir) {
+extern "C" void MoveOnlineConfigRow(MenuSwitch* menu, void* user, int sel, u32 dir) {
     switch (sel) {
     case 0:
-        fn_3_731F4(menu, user, sel, dir);
+        MoveBindSwitch(menu, user, sel, dir);
         break;
     }
 }
@@ -76,19 +76,19 @@ static inline void CloseTitle() {
     }
 }
 
-extern "C" int fn_3_72EBC(MenuSwitch* menu, void* user, int sel) {
+extern "C" int ConfirmOnlineConfig(MenuSwitch* menu, void* user, int sel) {
     CloseTitle();
-    fn_3_73290();
+    ApplyBindSwitch();
     sCallback(0);
     return 1;
 }
 
-extern "C" int fn_3_72F28(MenuSwitch* menu, void* user) {
+extern "C" int CancelOnlineConfig(MenuSwitch* menu, void* user) {
     CloseTitle();
     sCallback(-1);
     return 1;
 }
 
-extern "C" void fn_3_72F90(MenuSwitch* menu) {
+extern "C" void CloseOnlineConfigTitle(MenuSwitch* menu) {
     CloseTitle();
 }

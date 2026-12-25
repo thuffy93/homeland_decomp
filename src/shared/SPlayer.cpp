@@ -25,7 +25,7 @@
 // original's early load (the drops this used to cause came from the int
 // index). GetAgility returning u8 lowers CanEscape.
 // Also tried: V11C as a BindIter
-// walk (the original does not strength-reduce i*8), opt pragmas lower it; BindEntry::operator== by value lowers fn_2_B53A8.
+// walk (the original does not strength-reduce i*8), opt pragmas lower it; BindEntry::operator== by value lowers UnbindPlayerFrom.
 // Senders: every message whose field order differed by module goes through an
 // inline fed by by-value getters (PosOf and the rest, below); the handlers'
 // message structs are const, which Recv13C, Recv13F and Recv141 needed to be
@@ -98,22 +98,6 @@ public:
 
 // The server's names for the alone address names used here.
 #ifdef MODULE_SERVER
-#define fn_2_B5118 fn_4_26404
-#define fn_2_B53A8 fn_4_26694
-#define fn_2_B5D0C fn_4_27040
-#define fn_2_B7EDC fn_4_29230
-#define fn_2_B98EC fn_4_2ACD8
-#define fn_2_BDB0 fn_4_A970
-#define fn_2_C9CD0 fn_4_14C78
-#define fn_2_102250 fn_4_58AC8
-#define fn_2_476BC fn_4_25CB0
-#define fn_2_47714 fn_4_25D08
-#define fn_2_4776C fn_4_25D60
-#define fn_2_477C4 fn_4_25DB8
-#define fn_2_4781C fn_4_25E10
-#define fn_2_47874 fn_4_25E68
-#define fn_2_478C8 fn_4_25EBC
-#define fn_2_4791C fn_4_25F10
 #endif
 
 #ifdef MODULE_SERVER
@@ -127,22 +111,22 @@ void* PlacementAlloc(u32 size, void* buf, u32 cap); // placement allocation with
 u8 SameTeam(const SCreature* a, const SCreature* b);
 void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
 void* memcpy(void* dst, const void* src, u32 n);
-void fn_8001B72C(char* dst, const char* src, int size); // a bounded copy (main.dol)
+void CopyStringBounded(char* dst, const char* src, int size); // a bounded copy (main.dol)
 void qsort(void* base, u32 count, u32 size, int (*cmp)(const void*, const void*));
-int fn_2_C9CD0(SPlayer* p);                 // its slot in the zone (placeholder)
+int NetObjectIndexOf(SPlayer* p);                 // its slot in the zone (placeholder)
 void ForgetTechniques9DToAF(void* list);                // clears a technique list
 void Add__14TechniqueArrayFUlPCUc(void* list, u32 n, const u8* ids); // sets it
 Vec3* Vec2ToXZ(Vec3* out, const Vec2* pos);
-int fn_2_476BC(int id); // the equipment stats (CMyPlayer_2.cpp)
-int fn_2_47714(int id);
-int fn_2_4776C(int id);
-int fn_2_477C4(int id);
-int fn_2_4781C(int id);
-int fn_2_47874(int id);
-int fn_2_478C8(int id);
-int fn_2_4791C(int id);
+int ItemHitBonus(int id); // the equipment stats (CMyPlayer_2.cpp)
+int ItemEvadeBonus(int id);
+int ItemForceBonus(int id);
+int ItemAgilityBonus(int id);
+int ItemMindBonus(int id);
+int ItemAttackBonus(int id);
+int ItemDefenseBonus(int id);
+int ItemCriticalBonus(int id);
 void SendEquipCharge(SPlayer* p);
-void fn_2_B98EC(SPlayer* p);
+void DropPlayerFollowers(SPlayer* p);
 void StopFollowingLeader(SPlayer* p);
 void StopSecondRingFollowers(SPlayer* p);
 }
@@ -311,8 +295,8 @@ SPlayer::SPlayer(int type, int a, const char* name) : SCreature(type, a) {
     if (!m4C8) {
         HANG();
     }
-    mPlayerIndex = fn_2_C9CD0(this);
-    fn_8001B72C(mName, name, 0xD);
+    mPlayerIndex = NetObjectIndexOf(this);
+    CopyStringBounded(mName, name, 0xD);
     m4EC = 0;
     mLeader = 0;
     SetAction(0);
@@ -343,7 +327,7 @@ SPlayer::~SPlayer() {
         OnEscaped();
     }
     if (mFollowers.mCount > 0) {
-        fn_2_B98EC(this);
+        DropPlayerFollowers(this);
     } else if (mLeader) {
         StopFollowingLeader(this);
     }
@@ -1031,73 +1015,73 @@ static inline void CheckItem(int id) {
 #endif
 
 int SPlayer::GetHitBonus() {
-    return SumEquipped(fn_2_476BC);
+    return SumEquipped(ItemHitBonus);
 }
 #ifdef MODULE_SERVER
-extern "C" int fn_2_476BC(int id) {
+extern "C" int ItemHitBonus(int id) {
     return STAT(id, mHit);
 }
 #endif
 
 int SPlayer::GetEvadeBonus() {
-    return SumEquipped(fn_2_47714);
+    return SumEquipped(ItemEvadeBonus);
 }
 #ifdef MODULE_SERVER
-extern "C" int fn_2_47714(int id) {
+extern "C" int ItemEvadeBonus(int id) {
     return STAT(id, mEvade);
 }
 #endif
 
 int SPlayer::V24() {
-    return SumEquipped(fn_2_4776C);
+    return SumEquipped(ItemForceBonus);
 }
 #ifdef MODULE_SERVER
-extern "C" int fn_2_4776C(int id) {
+extern "C" int ItemForceBonus(int id) {
     return STAT(id, mForce);
 }
 #endif
 
 int SPlayer::V28() const {
-    return SumEquipped(fn_2_477C4);
+    return SumEquipped(ItemAgilityBonus);
 }
 #ifdef MODULE_SERVER
-extern "C" int fn_2_477C4(int id) {
+extern "C" int ItemAgilityBonus(int id) {
     return STAT(id, mAgility);
 }
 #endif
 
 int SPlayer::V2C() const {
-    return SumEquipped(fn_2_4781C);
+    return SumEquipped(ItemMindBonus);
 }
 #ifdef MODULE_SERVER
-extern "C" int fn_2_4781C(int id) {
+extern "C" int ItemMindBonus(int id) {
     return STAT(id, mMind);
 }
 #endif
 
 int SPlayer::V30() {
-    return SumEquipped(fn_2_47874);
+    return SumEquipped(ItemAttackBonus);
 }
 #ifdef MODULE_SERVER
-extern "C" int fn_2_47874(int id) {
+extern "C" int ItemAttackBonus(int id) {
     return STAT(id, mAttack);
 }
 #endif
 
 int SPlayer::V34() {
-    return SumEquipped(fn_2_478C8);
+    return SumEquipped(ItemDefenseBonus);
 }
 #ifdef MODULE_SERVER
-extern "C" int fn_2_478C8(int id) {
+extern "C" int ItemDefenseBonus(int id) {
     return STAT(id, mDefense);
 }
 #endif
 
 int SPlayer::V38() {
-    return SumEquipped(fn_2_4791C);
+    return SumEquipped(ItemCriticalBonus);
 }
 #ifdef MODULE_SERVER
-extern "C" int fn_2_4791C(int id) {
+extern "C" int ItemCriticalBonus(int id) {
     return STAT(id, mCritical);
 }
 #endif
@@ -1129,7 +1113,7 @@ bool SPlayer::V10C() const {
     return V114() != 8;
 }
 
-extern "C" bool fn_2_B5118(const SCreature* player, const SCreature* monster);
+extern "C" bool IsPlayerBoundBy(const SCreature* player, const SCreature* monster);
 
 // Whether it can bind the monster.
 bool SPlayer::V110(const SCreature* other) const {
@@ -1140,7 +1124,7 @@ bool SPlayer::V110(const SCreature* other) const {
     if (!V10C() || !monster->V10C()) {
         return 0;
     }
-    if (fn_2_B5118(this, monster)) {
+    if (IsPlayerBoundBy(this, monster)) {
         return 0;
     }
     return !SameTeam(this, monster);
@@ -1190,7 +1174,7 @@ SCreatureList SPlayer::GetWatchers(int flags) const {
     return list;
 }
 
-extern "C" bool fn_2_B5118(const SCreature* player, const SCreature* monster) {
+extern "C" bool IsPlayerBoundBy(const SCreature* player, const SCreature* monster) {
     const SPlayer* p = (const SPlayer*)player;
     BindEntry key = {0, 1};
     key.mId = monster->mId;
@@ -1200,7 +1184,7 @@ extern "C" bool fn_2_B5118(const SCreature* player, const SCreature* monster) {
 u8 SameSide(const CCreature* a, const CCreature* b);
 void HostA01CC(u8 flag);
 extern "C" {
-u8 fn_2_B53A8(SPlayer* p, SMonster* monster, int cause, u8 notify);
+u8 UnbindPlayerFrom(SPlayer* p, SMonster* monster, int cause, u8 notify);
 }
 void GiftPrepare(SCreature* owner);
 
@@ -1214,7 +1198,7 @@ int SPlayer::Bind(SCreature* monster) {
     if (!V110(monster)) {
         return 0;
     }
-    if (!fn_2_B5118(this, monster)) {
+    if (!IsPlayerBoundBy(this, monster)) {
         if (V130(monster)) {
             Unprebind(monster, 4);
         }
@@ -1244,7 +1228,7 @@ static inline void SendUnbound(u16 id, u16 monster) {
 }
 
 // A monster stops binding it (0x208).
-extern "C" u8 fn_2_B53A8(SPlayer* p, SMonster* monster, int cause, u8 notify) {
+extern "C" u8 UnbindPlayerFrom(SPlayer* p, SMonster* monster, int cause, u8 notify) {
     if (!monster) {
         HANG();
     }
@@ -1423,7 +1407,7 @@ void SPlayer::EndBattle(int cause) {
 
 SCreature* SPlayer::V120() const {
     SCreature* c = mZone->Find(m59E);
-    if (c && c->mHp > 0 && fn_2_B5118(this, c)) {
+    if (c && c->mHp > 0 && IsPlayerBoundBy(this, c)) {
         return c;
     }
     return 0;
@@ -1433,7 +1417,7 @@ u8 SPlayer::GetLookKind() {
     return m48D;
 }
 
-extern "C" void fn_2_B5D0C(SPlayer* p, u8 kind) {
+extern "C" void SetPlayerBindPermission(SPlayer* p, u8 kind) {
     if (kind <= 2) {
         p->m48D = kind;
     }
@@ -1828,7 +1812,7 @@ bool SPlayer::V12C(const SCreature* other) const {
     if (!V128() || !monster->V128()) {
         return 0;
     }
-    if (fn_2_B5118(this, monster) || V130(monster)) {
+    if (IsPlayerBoundBy(this, monster) || V130(monster)) {
         return 0;
     }
     return !SameTeam(this, monster);
@@ -1843,7 +1827,7 @@ void SPlayer::SetTarget(u16 id) {
         SZone* zone = mZone;
         if (zone) {
             SCreature* c = zone->Find(id);
-            if (c && (c->mType & 0x20) && c->mHp > 0 && fn_2_B5118(this, c)) {
+            if (c && (c->mType & 0x20) && c->mHp > 0 && IsPlayerBoundBy(this, c)) {
                 m59E = id;
             }
         }
@@ -1854,7 +1838,7 @@ void SPlayer::SetTarget(u16 id) {
 void SPlayer::FaceTarget() {
     if (CanGuard() && !V4C()->IsActionBlocked()) {
         SCreature* c = mZone->Find(m59E);
-        if (!c || c->mHp <= 0 || !fn_2_B5118(this, c)) {
+        if (!c || c->mHp <= 0 || !IsPlayerBoundBy(this, c)) {
             m59E = 0xFFFF;
             SCreatureList list(0);
             list = GetWatchers(1);
@@ -1988,7 +1972,7 @@ extern "C" u8 AddPlayerPreBinder(SPlayer* p, SCreature* monster) {
     return AddBinder(p->mBinders, key);
 }
 
-extern "C" void fn_2_B7EDC(SPlayer* p, SCreature* monster, int cause) {
+extern "C" void UnprebindPlayerFrom(SPlayer* p, SCreature* monster, int cause) {
     if (!monster) {
         HANG();
     }
@@ -2623,7 +2607,7 @@ void SPlayer::RemoveFollower(SCreature* c) {
     SendFollowing(c->Base()->GetId(), 0);
 }
 
-extern "C" void fn_2_B98EC(SPlayer* p) {
+extern "C" void DropPlayerFollowers(SPlayer* p) {
     while (p->mFollowers.mCount > 0) {
         p->RemoveFollower(p->mFollowers.mItems[p->mFollowers.mHead]);
     }
@@ -3079,11 +3063,11 @@ void SPlayer::SendJumpPoints(s8 a) {
 // ---- The saved state, and the frame.
 
 extern "C" {
-void fn_8001878C(mpsStream* s, void* out, u32 size); // reads bytes (main.dol)
-void fn_800187B8(mpsStream* s, void* out, u32 size);
+void StreamReadRaw(mpsStream* s, void* out, u32 size); // reads bytes (main.dol)
+void StreamReadU8s(mpsStream* s, void* out, u32 size);
 int CountIds__14TechniqueArrayFPCUc(const u8* ids);              // the number of techniques in a saved list
 void SaveTechniqueList(void* list, u8* out);       // saves a technique list
-void fn_2_BDB0(void* slots, mpsStream* s);  // saves the equipment slots
+void WriteFlagAndValue(void* slots, mpsStream* s);  // saves the equipment slots
 void DeleteUsedSpecialItems(SBag* bag);                // (SBackpack.cpp)
 void WriteBagItems(SBag* bag, mpsStream* out);
 void ReadBagItems(SBag* bag, mpsStream* in);
@@ -3092,7 +3076,7 @@ void HostBE20(s8* slots, void* s);
 void RescaleStats(s16* hp, s16* power, SCreature* c, s8 from, s8 to);
 
 void SPlayer::V174(mpsStream* s) {
-    fn_8001878C(s, mName, 0xD);
+    StreamReadRaw(s, mName, 0xD);
     s->ReadU16((u16*)&unk6[6]);
     s->ReadU16((u16*)&mHp);
     s->ReadU32((u32*)&mExp);
@@ -3110,12 +3094,12 @@ void SPlayer::V174(mpsStream* s) {
     s->ReadU16((u16*)&m24);
     s->ReadU8(&m160);
     u8 techniques[0x2E];
-    fn_800187B8(s, techniques, 0x2E);
+    StreamReadU8s(s, techniques, 0x2E);
     Add__14TechniqueArrayFUlPCUc(m490, CountIds__14TechniqueArrayFPCUc(techniques), techniques);
     ForgetTechniques9DToAF(m490);
     s->ReadU32(&mResistFlags);
     u8 look4[4];
-    fn_800187B8(s, look4, 4);
+    StreamReadU8s(s, look4, 4);
     V158(look4);
     s->ReadS8(&mTeam4C);
     if (V88()) {
@@ -3161,7 +3145,7 @@ void SPlayer::V178(mpsStream* s) {
     s->WriteData(look4, 4);
     s->WriteS8(mTeam4C);
     if (V88()) {
-        fn_2_BDB0(V88(), s);
+        WriteFlagAndValue(V88(), s);
     }
     WriteBagItems(GetBag(), s);
 }
@@ -3562,7 +3546,7 @@ u8 SPlayer::IsLukiKind() {
 
 // Luki transforms (0x218) while main.dol is in its first mode; the
 // highest cause is remembered.
-extern "C" void fn_2_102250(int on); // sets the world mode (placeholder)
+extern "C" void SetLukiActive(int on); // sets the world mode (placeholder)
 #define gLukiCause s1CC // (SZoneManager.cpp, saved with the zones)
 extern u8 gLukiCause;
 
@@ -3585,7 +3569,7 @@ void PlayerCallBBE94(SAccountPlayer* player, u8 cause) {
         }
     } else {
         gLukiCause = cause;
-        fn_2_102250(1);
+        SetLukiActive(1);
         player->unk2 = 0x12;
         player->Base()->ApplyStats();
         player->SetHp(player->Base()->GetMaxHp());
@@ -3604,7 +3588,7 @@ void PlayerCallBBFA0(SAccountPlayer* player, u8 cause) {
         HANG();
     }
     if (WorldQuery2() && cause >= gLukiCause) {
-        fn_2_102250(0);
+        SetLukiActive(0);
         player->unk2 = 0x11;
         player->Base()->ApplyStats();
         player->SetHp(Min16(player->mHp, player->Base()->GetMaxHp()));
@@ -4327,7 +4311,7 @@ inline CreatureWeapon* SPlayer::GetWeapon() {
 
 inline bool SPlayer::V64(Creature* target_) {
     SCreature* target = (SCreature*)target_;
-    return fn_2_B5118(this, target);
+    return IsPlayerBoundBy(this, target);
 }
 
 inline u8 SPlayer::V80() {

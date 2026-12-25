@@ -21,13 +21,13 @@ struct WaitTalkSave {
 };
 
 extern "C" {
-void fn_8001BCF4(int kind, int port, void (*onChange)(), void (*onDone)(int result), int a, int b,
+void OpenKtieEditor(int kind, int port, void (*onChange)(), void (*onDone)(int result), int a, int b,
                  int c, int d); // start text entry (main.dol)
-void fn_8001BFB8();             // end text entry (main.dol)
-const char* fn_8001C28C();      // the text entered so far (main.dol)
-void fn_8001BFF0(TalkMessage* msg);
-void fn_8001C018(TalkMessage* msg);
-void fn_8001BF20(TalkMessage* msg);
+void CloseKtieEditor();             // end text entry (main.dol)
+const char* GetKtieText();      // the text entered so far (main.dol)
+void ClearSuspendedKtieEntry(TalkMessage* msg);
+void SuspendKtieEditor(TalkMessage* msg);
+void ResumeKtieEditor(TalkMessage* msg);
 char* strcpy(char* dst, const char* src);
 char* strcat(char* dst, const char* src);
 unsigned long strlen(const char* s);
@@ -55,7 +55,7 @@ void StateCCPWaitTalk::Enter(CControllablePlayer* owner) {
     sOwner = owner;
     sFrame = new FrameText(0x44, 0x64, 0x15, 2);
     if (!mNoEntry) {
-        fn_8001BCF4(0x2A, PortOf(owner->mPad.mPort), OnChange, OnDone, 0, 0, -1, 3);
+        OpenKtieEditor(0x2A, PortOf(owner->mPad.mPort), OnChange, OnDone, 0, 0, -1, 3);
     }
     sTimer = 0;
 }
@@ -73,14 +73,14 @@ void StateCCPWaitTalk::Update(CControllablePlayer* owner) {
 }
 
 void StateCCPWaitTalk::Exit(CControllablePlayer* owner) {
-    fn_8001BFB8();
+    CloseKtieEditor();
     if (sFrame) {
         sFrame->mFlags |= kFrameClose;
     }
 }
 
 static void OnChange() {
-    StateCCPWaitTalk::sFrame->SetWrappedText(fn_8001C28C(), 0x2B);
+    StateCCPWaitTalk::sFrame->SetWrappedText(GetKtieText(), 0x2B);
 }
 
 static void OnDone(int result) {
@@ -88,7 +88,7 @@ static void OnDone(int result) {
         char line[128];
         strcpy(line, sOwner->GetName());
         strcat(line, "\x81\x46\x81\x75");
-        strcat(line, fn_8001C28C());
+        strcat(line, GetKtieText());
         if (strlen(line) >= 0x73) {
             while (true) {
             }
@@ -120,8 +120,8 @@ void StateCCPWaitTalk::Save(WaitTalkSave* out) {
     out->mA = sA;
     out->mC = sC;
     out->mB = sB;
-    fn_8001BFF0(&out->mMessage);
-    fn_8001C018(&out->mMessage);
+    ClearSuspendedKtieEntry(&out->mMessage);
+    SuspendKtieEditor(&out->mMessage);
 }
 
 void StateCCPWaitTalk::Load(WaitTalkSave* in) {
@@ -129,7 +129,7 @@ void StateCCPWaitTalk::Load(WaitTalkSave* in) {
     sC = in->mC;
     sB = in->mB;
     if (in->mMessage.mId != -1) {
-        fn_8001BF20(&in->mMessage);
+        ResumeKtieEditor(&in->mMessage);
     }
 }
 

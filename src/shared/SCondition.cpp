@@ -11,7 +11,7 @@ extern "C" double ceil(double);
 SCreature* ResolveFirst(SCreature* c); // alone 0x206C0 (Creature_2.cpp; placeholder)
 void GiftPrepare(SCreature* owner);    // alone 0xF526C (placeholder)
 s16 VariantB(int id, int kind);        // Variants114DA4.cpp
-extern "C" void fn_8001878C(mpsStream* s, void* out, u32 size); // reads bytes
+extern "C" void StreamReadRaw(mpsStream* s, void* out, u32 size); // reads bytes
 
 static inline f32 FloorF(f32 x) {
     return floor(x);
@@ -441,7 +441,7 @@ void SCondition::Save(mpsStream* stream) {
 void SCondition::Load(mpsStream* stream) {
     stream->ReadU16s((u16*)mTimes, 0x11);
     stream->ReadU16s(mLetters, 8);
-    fn_8001878C(stream, mParams, 3);
+    StreamReadRaw(stream, mParams, 3);
     stream->ReadS8(&mField);
     u32 mask;
     stream->ReadU32(&mask);

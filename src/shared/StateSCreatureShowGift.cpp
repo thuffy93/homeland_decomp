@@ -12,7 +12,7 @@ unsigned long strlen(const char* s);
 
 // The item pool (SItemManager.cpp) and its lookup by ID (main.dol).
 extern u8 gIdObjects[];
-extern "C" SItem* fn_8001983C(void* objects, u16 id);
+extern "C" SItem* ObjArrayFindById(void* objects, u16 id);
 
 SItem* MakeItem(int id);                       // SItemManager.cpp
 u8 ListHas(void* list, void* p);               // alone 0x20C0 (placeholder)
@@ -66,7 +66,7 @@ StateSCreatureShowGift::StateSCreatureShowGift(u16 obj, int amount, u16 target, 
     if (obj == 0xFFFF) {
         HANG();
     }
-    SItem* item = fn_8001983C(gIdObjects, obj);
+    SItem* item = ObjArrayFindById(gIdObjects, obj);
     if (!item) {
         HANG();
     }
@@ -238,7 +238,7 @@ u8 StateSCreatureShowGift::Give(SCreature* giver, SCreature* receiver) {
         return 0;
     }
     if (mObj != 0xFFFF) {
-        SItem* found = fn_8001983C(gIdObjects, mObj);
+        SItem* found = ObjArrayFindById(gIdObjects, mObj);
         item = found;
         if (!found) {
             return 0;

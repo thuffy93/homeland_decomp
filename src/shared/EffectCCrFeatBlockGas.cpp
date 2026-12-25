@@ -4,7 +4,7 @@
 #include "game/Effect.h"
 #include "game/StateCC.h"
 
-extern "C" CCreature* fn_8001983C(void* objects, u16 id); // object by ID (main.dol)
+extern "C" CCreature* ObjArrayFindById(void* objects, u16 id); // object by ID (main.dol)
 extern u8 gObjectTable[];
 extern "C" double ceil(double x);
 extern "C" Vec3* Vec2ToXZ(Vec3* out, const Vec2* pos); // a field point (main.dol)
@@ -39,7 +39,7 @@ u8 EffectCCrFeatBlockGas::IsDone() {
     if (!from) {
         return 1;
     }
-    CCreature* target = fn_8001983C(gObjectTable, mTarget);
+    CCreature* target = ObjArrayFindById(gObjectTable, mTarget);
     if (!target) {
         return 1;
     }

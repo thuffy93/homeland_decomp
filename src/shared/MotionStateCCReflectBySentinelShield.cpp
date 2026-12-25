@@ -5,8 +5,8 @@
 #include "game/Effect.h"
 
 void CreatureEffect(CCreature* c, int anim, u8 priority, int mode, bool hold, int arg, int speed); // CCreature.cpp
-extern "C" void fn_8002A3F8(int id, const Vec3& pos, int a, int b, int c); // play a positioned effect
-extern "C" CCreature* fn_8001983C(void* objects, u16 id);                  // object by ID (main.dol)
+extern "C" void PlaySoundAtPosition(int id, const Vec3& pos, int a, int b, int c); // play a positioned effect
+extern "C" CCreature* ObjArrayFindById(void* objects, u16 id);                  // object by ID (main.dol)
 extern "C" double fmod(double x, double y);
 extern u8 gObjectTable[];                         // placeholder name
 extern const char* const gMsgShieldReflect;       // placeholder name
@@ -64,7 +64,7 @@ void MotionStateCCReflectBySentinelShield::Update(CCreature* owner) {
     // keeps in place of the original's.
     EffectPtr<EffectCCr> effect;
     AppearanceCCreature* model = owner->mModel;
-    CCreature* attacker = fn_8001983C(gObjectTable, mAttacker);
+    CCreature* attacker = ObjArrayFindById(gObjectTable, mAttacker);
     f32 angle = 0.0f;
     if (attacker) {
         f32 a;
@@ -92,7 +92,7 @@ void MotionStateCCReflectBySentinelShield::Update(CCreature* owner) {
             FloatText* text = &owner->mFloatText;
             text->ShowParamColored(gMsgShieldReflect, gFloatTextColor);
             CreatureEffect(owner, 4, 2, 0, 1, 0, 1);
-            fn_8002A3F8(0x1E6, attacker->GetPosition(), 100, 0, 1);
+            PlaySoundAtPosition(0x1E6, attacker->GetPosition(), 100, 0, 1);
             effect.Set(new (4) EffectCCrSentinelCounter(owner, angle));
             if (effect.mEffect) {
                 ((EffectCCrSentinelCounter*)effect.mEffect)->mFollow = 1;

@@ -8,13 +8,13 @@ extern "C" int OSRestoreInterrupts(int level);
 static bool sInterruptsWereEnabled;
 u32 gInterruptLockDepth; // also reset by system_init.cpp
 
-extern "C" void fn_8001B364() {
+extern "C" void LockInterrupts() {
     if (gInterruptLockDepth++ == 0) {
         sInterruptsWereEnabled = OSDisableInterrupts();
     }
 }
 
-extern "C" void fn_8001B3A4() {
+extern "C" void UnlockInterrupts() {
     if (gInterruptLockDepth != 0) {
         if (--gInterruptLockDepth == 0) {
             OSRestoreInterrupts(sInterruptsWereEnabled);

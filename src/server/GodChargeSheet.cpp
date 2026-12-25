@@ -10,7 +10,7 @@ struct PlayTime;
 extern PlayTime lbl_4_bss_2F20; // the play time
 extern "C" {
 void AppendChargeText(ChargeSheet* sheet, u16 len, const char* text, PlayTime* time);
-void fn_80029A78(int screen, int a, int b, int c, int d, int e);
+void QueueSound(int screen, int a, int b, int c, int d, int e);
 }
 
 class GodChargeSheet : public ChargeSheet {
@@ -26,7 +26,7 @@ public:
 
 void AddSheetLine(ChargeSheet* sheet, u16 len, const char* text) {
     AppendChargeText(sheet, len, text, &lbl_4_bss_2F20);
-    fn_80029A78(13, 100, 0x40, 0, 0, 0);
+    QueueSound(13, 100, 0x40, 0, 0, 0);
 }
 
 const char* GodChargeSheet::GetLine(int i) {

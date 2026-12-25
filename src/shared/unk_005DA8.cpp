@@ -10,10 +10,10 @@
 #include "game/common.h"
 
 extern "C" {
-s16 fn_3_84644(s16 group);             // the group's first world (unk_084644.cpp)
-u32 fn_3_8469C(s16 group);             // its world count
-const char* fn_3_8473C(int world);     // a world's name
-const char* fn_3_84774(int group);     // a group's name
+s16 WorldGroupFirstWorld(s16 group);             // the group's first world (unk_084644.cpp)
+u32 WorldGroupWorldCount(s16 group);             // its world count
+const char* GetWorldName(int world);     // a world's name
+const char* GetWorldGroupName(int group);     // a group's name
 Menu* MenuAtOffset(MenuStack* stack, Menu* menu, int offset); // a menu beside it on the stack (main.dol)
 }
 
@@ -44,9 +44,9 @@ public:
 typedef void (*WorldCallback)(void* user, s16 world);
 
 extern "C" {
-int fn_3_5E64(void* user, MenuScroll* menu, int sel);
-int fn_3_5F80(void* user, MenuScroll* menu);
-int fn_3_5F98(void* user, MenuScroll* menu, int sel);
+int OnWorldGroupPicked(void* user, MenuScroll* menu, int sel);
+int OnWorldGroupCancel(void* user, MenuScroll* menu);
+int OnWorldPicked(void* user, MenuScroll* menu, int sel);
 s16 SelectedWorld(MenuScroll* menu);
 }
 
@@ -54,30 +54,30 @@ static MenuScroll::Item sGroups[0x31];
 static MenuScroll::Item sWorlds[0xD9];
 static WorldCallback sCallback;
 
-static MenuScroll::Desc sGroupDesc = {{0x31, 0x14, 0x114, 0xF6, 10, 1}, sGroups, fn_3_5F80};
+static MenuScroll::Desc sGroupDesc = {{0x31, 0x14, 0x114, 0xF6, 10, 1}, sGroups, OnWorldGroupCancel};
 static MenuScroll::Desc sWorldDesc = {{1, 0x14, 0x178, 0xF6, 10, 1}, sWorlds, 0};
 static u8 sCancellable[8] = {1};
 
-extern "C" MenuScroll* fn_3_5DA8(const MenuPoint& pos, void* user, MenuStack* stack, WorldCallback callback,
+extern "C" MenuScroll* OpenWorldPicker(const MenuPoint& pos, void* user, MenuStack* stack, WorldCallback callback,
                                  u8 cancellable) {
     sCallback = callback;
     sCancellable[0] = cancellable;
     for (u32 i = 0; i < 0x31; i++) {
-        sGroups[i].mLabel = fn_3_84774((s16)i);
-        sGroups[i].mHandler = fn_3_5E64;
+        sGroups[i].mLabel = GetWorldGroupName((s16)i);
+        sGroups[i].mHandler = OnWorldGroupPicked;
     }
     return new MenuScroll(pos, user, stack, (const TMenuFixDesc<void, MenuScroll>*)&sGroupDesc);
 }
 
-extern "C" int fn_3_5E64(void* user, MenuScroll* menu, int sel) {
+extern "C" int OnWorldGroupPicked(void* user, MenuScroll* menu, int sel) {
     s16 group = sel;
-    s16 first = fn_3_84644(group);
-    u32 n = fn_3_8469C(group);
+    s16 first = WorldGroupFirstWorld(group);
+    u32 n = WorldGroupWorldCount(group);
     if (n > 1) {
         sWorldDesc.mGrid.mCount = n;
         for (u32 i = 0; i < n; i++) {
-            sWorlds[i].mLabel = fn_3_8473C((s16)(first + i));
-            sWorlds[i].mHandler = fn_3_5F98;
+            sWorlds[i].mLabel = GetWorldName((s16)(first + i));
+            sWorlds[i].mHandler = OnWorldPicked;
         }
         MenuPoint pos(menu->mFrame->mX + 0x14, menu->mFrame->mY + 0x14);
         new MenuScroll(pos, user, menu->mStack, (const TMenuFixDesc<void, MenuScroll>*)&sWorldDesc);
@@ -87,11 +87,11 @@ extern "C" int fn_3_5E64(void* user, MenuScroll* menu, int sel) {
     return 1;
 }
 
-extern "C" int fn_3_5F80(void* user, MenuScroll* menu) {
+extern "C" int OnWorldGroupCancel(void* user, MenuScroll* menu) {
     return sCancellable[0] ? 1 : 0;
 }
 
-extern "C" int fn_3_5F98(void* user, MenuScroll* menu, int sel) {
+extern "C" int OnWorldPicked(void* user, MenuScroll* menu, int sel) {
     s16 choice = SelectedWorld(menu);
     sCallback(user, choice);
     return 2;
@@ -106,9 +106,9 @@ extern "C" s16 SelectedWorld(MenuScroll* menu) {
     }
     int group = groups->mCursor;
     u32 sel = menu->mCursor;
-    if (sel >= fn_3_8469C((s16)group)) {
+    if (sel >= WorldGroupWorldCount((s16)group)) {
         while (true) {
         }
     }
-    return fn_3_84644(group) + sel;
+    return WorldGroupFirstWorld(group) + sel;
 }

@@ -14,7 +14,7 @@
 
 extern "C" {
 CItem* PickedItem(const CMyPlayer* p);                                  // the picked item
-u8 fn_3_2C5B0(CMyPlayer* p, const ItemUse* use, CItem* item);           // whether it can be done
+u8 CanUseItemNow(CMyPlayer* p, const ItemUse* use, CItem* item);           // whether it can be done
 int OnItemMenuChoice(CMyPlayer* p, Menu* menu, CItem* item, const int* use);  // does it
 extern const char* lbl_3_data_14804[]; // the command labels (unk_05C670.cpp)
 }
@@ -62,7 +62,7 @@ public:
         CItem* item = PickedItem(p);
         RingUse use = GetUse(p);
         bool ok = 0;
-        if (fn_3_2C5B0(p, (const ItemUse*)&use, item)) {
+        if (CanUseItemNow(p, (const ItemUse*)&use, item)) {
             ok = 1;
         }
         return ok;

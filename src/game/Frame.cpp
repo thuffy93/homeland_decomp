@@ -43,15 +43,15 @@ extern u8 lbl_800F4938[];
 
 // 2D drawing (draw_2d.cpp).
 void Setup2DTexturedTinted();
-void fn_8002FAA4(int a, int b, TextColor color);
+void BeginTexQuadsColored(int a, int b, TextColor color);
 void EndPrims2D();
 void EmitTexQuadS16(u8* texture, s16 x0, s16 y0, s16 x1, s16 y1, int flags);
 void EmitScreenMappedQuad(u8* texture, s16 x0, s16 y0, s16 x1, s16 y1, int flags, f32 scale);
 void SetScreenProjection();
-void fn_8002FFD4();
+void SetupScreenFont();
 void GXSetChanMatColor(u32 chan, TextColor color);
 
-void fn_8000ABFC(int x, int y, int z, const char* text, TextColor color, int size);
+void DrawTextAtScreenPos(int x, int y, int z, const char* text, TextColor color, int size);
 int TextWindowWidth(const char* text);
 int TextWindowHeight(const char* text, int size);
 void DrawWindowBack(int a, const TextColor& color, int style, const int* rect);
@@ -113,7 +113,7 @@ extern "C" void CenterFrameX(Frame* frame) {
     frame->mRight = frame->mX + width;
 }
 
-extern "C" void fn_8000AB10(Frame* frame, u16 width, u16 height) {
+extern "C" void SetFrameSizeAroundOrigin(Frame* frame, u16 width, u16 height) {
     frame->mX = -width / 2;
     frame->mY = -height / 2;
     frame->mRight = frame->mX + width;
@@ -131,11 +131,11 @@ void Frame::BeginDraw() {
 }
 
 void Frame::DrawText(int x, int y, const char* text, TextColor color, int size) {
-    fn_8000ABFC(mX + x, mY + y, m0, text, color, size);
+    DrawTextAtScreenPos(mX + x, mY + y, m0, text, color, size);
 }
 
-extern "C" void fn_8000ABFC(int x, int y, int z, const char* text, TextColor color, int size) {
-    fn_8002FFD4();
+extern "C" void DrawTextAtScreenPos(int x, int y, int z, const char* text, TextColor color, int size) {
+    SetupScreenFont();
     GXSetChanMatColor(4, color);
     SetFontSize(size);
     PrintfFontText(x, y, z, text);
@@ -163,10 +163,10 @@ extern "C" void DrawTextWindowAt(int x, int y, const char* text, TextColor color
     SetScreenProjection();
     Setup2DTexturedTinted();
     DrawWindowBack(0, sWindowColor, 0, rect);
-    fn_8000ABFC(x + 8, y + 8, 0, text, color, size);
+    DrawTextAtScreenPos(x + 8, y + 8, 0, text, color, size);
 }
 
-extern "C" void fn_8000ADF0(const char* text, TextColor color, int size) {
+extern "C" void DrawTextWindowCentered(const char* text, TextColor color, int size) {
     DrawTextWindowAt(320, 240, text, color, size);
 }
 
@@ -176,12 +176,12 @@ extern "C" int TextWindowWidth(const char* text) {
     return TextPixelWidth(text) + 16;
 }
 
-extern "C" int fn_8000AE60(int cols, int size) {
+extern "C" int TextWindowWidthForCols(int cols, int size) {
     SetFontSize(size);
     return FullWidthCharsWidth(cols) + 16;
 }
 
-extern "C" int fn_8000AE98(int lines, int size) {
+extern "C" int TextWindowHeightForLines(int lines, int size) {
     SetFontSize(size);
     return TextLinesHeight(lines) + 16;
 }
@@ -204,10 +204,10 @@ extern "C" void DrawWindowBack(int a, const TextColor& color, int style, const i
     shade.g = color.g * k;
     shade.b = color.b * k;
     shade.a = color.a * k;
-    fn_8002FAA4(1, style, shade);
+    BeginTexQuadsColored(1, style, shade);
     EmitScreenMappedQuad(lbl_800F4508, x0 + 8, y0 + 8, x1 - 8, y1 - 8, a, 2.0f);
     EndPrims2D();
-    fn_8002FAA4(8, 2, shade);
+    BeginTexQuadsColored(8, 2, shade);
     EmitTexQuadS16(lbl_800F4528, x0, y0, x0 + 8, y0 + 8, a);
     EmitTexQuadS16(lbl_800F4538, x1 - 8, y0, x1 + 8, y0 + 16, a);
     EmitTexQuadS16(lbl_800F4558, x0, y1 - 8, x0 + 16, y1 + 8, a);
@@ -278,7 +278,7 @@ extern "C" void DrawWindowScrollBar(s16 visible, s16 total, s16 top, u8 arrows, 
         }
     }
     Setup2DTexturedTinted();
-    fn_8002FAA4(style, 3, color);
+    BeginTexQuadsColored(style, 3, color);
     EmitTexQuadS16(lbl_800F48E8, left, y0, right, y0 + 16, 0);
     EmitTexQuadS16(lbl_800F48F8, left, y0 + len - 16, right, y0 + len, 0);
     EmitTexQuadS16(lbl_800F4908, left, y0 + 16, right, rect[3] - 16, 0);

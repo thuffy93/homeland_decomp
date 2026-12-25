@@ -60,7 +60,7 @@ No TPL appears inside COMP archives, so edited textures can be stored raw at the
 
 ## Fonts
 
-- **IPL ROM font:** main `Font.cpp` (`fn_8002D31C`) loads the Shift-JIS ROM font through `OSInitFont` into a 0x120F00-byte buffer. That font includes half-width ASCII, and r3's ASCII strings display, so Latin text works here.
+- **IPL ROM font:** main `Font.cpp` (`InitRomFont`) loads the Shift-JIS ROM font through `OSInitFont` into a 0x120F00-byte buffer. That font includes half-width ASCII, and r3's ASCII strings display, so Latin text works here.
 - **Speech-balloon bitmap font:** entry 15175 image 12, IA4 512×281, made of 18×18 glyph cells on a 20 px grid, 25 per row. It has symbols, full-width digits and letters, hiragana and katakana in Shift-JIS order.
   - Its lookup, `NextGameFontGlyph`, only handled two-byte characters and drew single bytes as blanks. A patch in the new `main.dol` section maps ASCII to the full-width cells.
   - The caller (`DrawGameFontText`) advances single-byte characters by half a cell. `tools/balloonfont.py` therefore redraws the cells ASCII uses as narrow glyphs in the left half, so English is spaced correctly.

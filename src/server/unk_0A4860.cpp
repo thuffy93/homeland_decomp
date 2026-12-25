@@ -187,9 +187,9 @@ void BindTexture2DPalette(int texture, int frame);
 void Setup2DTexturedTinted(void);
 void Setup2DColoredDepth(void);
 void SetScreenProjection(void);
-void fn_8002F9C4(int n, int texture);
-void fn_8002FAA4(int n, int texture, GXColor color);
-void fn_8002FB24(int n, int texture, GXColor color);
+void BeginTexQuadsPremultiplied(int n, int texture);
+void BeginTexQuadsColored(int n, int texture, GXColor color);
+void BeginTexQuadsAlphaBlend(int n, int texture, GXColor color);
 void EndPrims2D(void);
 void EmitTexQuadS16(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z);
 int DecimalDigits(u32 value, s8* digits); // a number's digits (their count)
@@ -199,7 +199,7 @@ void fn_4_95B54(ActingList* list);                 // draws the acting list
 void fn_4_95F24(ActingList* list, ScreenPos* pos); // the cursor's map position
 void LoadGodMapTextures(void);
 void FreeGodMapTextures(void);
-void fn_4_A49F0(void);
+void DrawGodScreen(void);
 void GodMapToScreen(const Vec2* pos, ScreenPos* out);
 }
 void EffectStopAll();
@@ -252,7 +252,7 @@ void FreeGodMapTextures(void) {
     FreeTexture2D(0x12);
 }
 
-void fn_4_A49F0(void) {
+void DrawGodScreen(void) {
     switch (lbl_4_bss_6957C) {
     case 0:
         GodDrawMode0();
@@ -325,7 +325,7 @@ void GodDrawMarker(int kind, ScreenPos* pos, u32 level, u8 picked, u8 fade) {
     GXSetTevOp(0, 0);
     GXSetAlphaCompare(7, 0, 0, 7, 0);
     if (!picked) {
-        fn_8002FAA4(2, 0xF, color);
+        BeginTexQuadsColored(2, 0xF, color);
         EmitTexQuadS16(&back, pos->x - w, pos->y - h, pos->x + w, pos->y + h2, 900);
     } else {
         GXColor glows[6] = {
@@ -334,11 +334,11 @@ void GodDrawMarker(int kind, ScreenPos* pos, u32 level, u8 picked, u8 fade) {
         };
         GXSetTevOp(0, 0);
         GXSetAlphaCompare(6, 0x80, 0, 7, 0);
-        fn_8002FAA4(1, 0xF, glows[lbl_4_bss_69580]);
+        BeginTexQuadsColored(1, 0xF, glows[lbl_4_bss_69580]);
         int y = pos->y - h;
         EmitTexQuadS16(&glow, pos->x - w - 1, y - 2, pos->x + w - 1, y + h2 * 2 - 2, 900);
         EndPrims2D();
-        fn_8002FAA4(1, 0xF, color);
+        BeginTexQuadsColored(1, 0xF, color);
         lbl_4_bss_69580 = (lbl_4_bss_69580 + 1) % 6;
     }
     EmitTexQuadS16(&icon, pos->x - w, pos->y - h, pos->x + w, pos->y + h, 900);
@@ -349,7 +349,7 @@ void GodDrawMarker(int kind, ScreenPos* pos, u32 level, u8 picked, u8 fade) {
         SetScreenProjection();
         Setup2DTexturedTinted();
         GXSetTevOp(0, 3);
-        fn_8002F9C4(n, 3);
+        BeginTexQuadsPremultiplied(n, 3);
         for (int i = 0; i < n; i++) {
             int indent = level < 10 ? 6 : 0;
             int x = pos->x + ((2 - n + i) * 12 - 14 - indent);
@@ -465,12 +465,12 @@ void GodDrawCreature(SCreature* c, ScreenPos* at) {
         break;
     }
     if (shown) {
-        fn_8002F9C4(1, 3);
+        BeginTexQuadsPremultiplied(1, 3);
         EmitTexQuadS16(&badge, x0, top + 0xC, x1, top + 0x24, 900);
         EndPrims2D();
     }
     if (((CCreature*)c)->IsUndead()) {
-        fn_8002F9C4(1, 0xF);
+        BeginTexQuadsPremultiplied(1, 0xF);
         EmitTexQuadS16(&lbl_800F4DA0, x0, bottom, x1, top + 0x28, 900);
         EndPrims2D();
     }
@@ -527,9 +527,9 @@ void GodDrawMap() {
     }
     if (*((s8*)gActingList.mTransport + 0xC5)) {
         GXColor grey = {0x80, 0x80, 0x80, 0xFF};
-        fn_8002FAA4(1, 0x45, grey);
+        BeginTexQuadsColored(1, 0x45, grey);
     } else {
-        fn_8002F9C4(1, 0x45);
+        BeginTexQuadsPremultiplied(1, 0x45);
     }
     EmitTexQuadS16(&uv, 0, 0, 0x280, 0x1E0, 900);
     EndPrims2D();
@@ -564,7 +564,7 @@ void GodDrawMap() {
         GXSetTevOrder(1, 0, 0, 6);
         GXSetTevOp(0, 0);
         GXSetTevOp(1, 1);
-        fn_8002F9C4(1, tex);
+        BeginTexQuadsPremultiplied(1, tex);
         EmitTexQuadS16(&lbl_800F4508, x, y, x + w * 2, y + h * 2, 900);
         EndPrims2D();
     }
@@ -580,7 +580,7 @@ void GodDrawMap() {
     GXSetTevOrder(1, 0, 0, 6);
     GXSetTevOp(0, 0);
     GXSetTevOp(1, 1);
-    fn_8002F9C4(4, 0x11);
+    BeginTexQuadsPremultiplied(4, 0x11);
     EmitTexQuadS16(&lbl_800F4BF8, 0, 0, 0x180, 0xAB, 900);
     EmitTexQuadS16(&lbl_800F4C08, 0, 0x138, 0x180, 0x1E0, 900);
     EmitTexQuadS16(&lbl_800F4C18, 0x100, 0, 0x280, 0xA8, 900);
@@ -616,13 +616,13 @@ void GodDrawCursor(ScreenPos pos) {
     Setup2DTexturedTinted();
     GXSetTevOp(0, 0);
     GXSetAlphaCompare(7, 0x80, 0, 7, 0);
-    fn_8002F9C4(1, 0xF);
+    BeginTexQuadsPremultiplied(1, 0xF);
     EmitTexQuadS16(&uv, pos.x - 8, pos.y - 8, pos.x + 0x38, pos.y + 0x38, 900);
     EndPrims2D();
     GXColor ring = {0xFF, 0xFF, 0xFF, 0x00};
     u32 t = lbl_4_bss_69584 & 0x3F;
     ring.a = (0x40 - t) * 4;
-    fn_8002FB24(1, 0xF, ring);
+    BeginTexQuadsAlphaBlend(1, 0xF, ring);
     int r = t / 3;
     int y = pos.y - 2;
     int x = pos.x - 2;
@@ -635,7 +635,7 @@ void GodDrawFullscreen(int texture) {
     Setup2DTexturedTinted();
     GXSetTevOp(0, 3);
     GXSetZMode(0, 3, 0);
-    fn_8002F9C4(1, texture);
+    BeginTexQuadsPremultiplied(1, texture);
     EmitTexQuadS16(&lbl_800F4508, 0, 0, 0x280, 0x1E0, 900);
     EndPrims2D();
 }

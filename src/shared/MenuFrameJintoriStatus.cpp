@@ -19,8 +19,8 @@ void FormatFullWidthNumber(int value, char* out);
 void SetScreenProjection();
 void Setup2DColoredDepth();
 void Setup2DTexturedTinted();
-void fn_8002FFD4();
-void fn_8002FBA4(int a, Color color);
+void SetupScreenFont();
+void SetTexQuadColorAlphaBlend(int a, Color color);
 void BeginQuads2D(int a);
 void EmitTexQuadS16(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z);
 void EndPrims2D();
@@ -151,22 +151,22 @@ int MenuFrameJintoriStatus::Input(PlayerPad* pad) {
     UpdateJintoriStatusArrows(this);
     MenuJintoriStatus* menu = (MenuJintoriStatus*)mMenu;
     if (PadConfirmHeld(pad)) {
-        fn_80029D18(0x10);
+        PlaySystemSound(0x10);
         menu->mOnClose(menu->mUser);
         return 1;
     }
     if (PadCancelHeld(pad)) {
-        fn_80029D18(3);
+        PlaySystemSound(3);
         menu->mOnCancel(menu->mUser);
         return 1;
     }
-    if ((u8)(fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mRepeat >> 27) & 1 : 0)) {
+    if ((u8)(IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mRepeat >> 27) & 1 : 0)) {
         if (mTop > 0) {
             mTop--;
             mScrollDir = 1;
             mScroll = 0x10;
         }
-    } else if ((u8)(fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mRepeat >> 26) & 1 : 0)) {
+    } else if ((u8)(IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mRepeat >> 26) & 1 : 0)) {
         if (mTop + 7 < mCount) {
             mTop++;
             mScrollDir = -1;
@@ -214,13 +214,13 @@ void MenuFrameJintoriStatus::Draw() {
     int ax = mX + 0xAF;
     Setup2DTexturedTinted();
     if (mUpAlpha > 0) {
-        fn_8002FBA4(3, Color(0xFF, 0xFF, 0xFF, mUpAlpha));
+        SetTexQuadColorAlphaBlend(3, Color(0xFF, 0xFF, 0xFF, mUpAlpha));
         BeginQuads2D(1);
         EmitTexQuadS16(&lbl_800F4788, ax, mY + 0xA, ax + 0x18, mY + 0x22, 0);
         EndPrims2D();
     }
     if (mDownAlpha > 0) {
-        fn_8002FBA4(3, Color(0xFF, 0xFF, 0xFF, mDownAlpha));
+        SetTexQuadColorAlphaBlend(3, Color(0xFF, 0xFF, 0xFF, mDownAlpha));
         BeginQuads2D(1);
         EmitTexQuadS16(&lbl_800F4798, ax, mY + 0xCB, ax + 0x18, mY + 0xE3, 0);
         EndPrims2D();
@@ -266,7 +266,7 @@ extern "C" void DrawJintoriStatusRow(MenuFrameJintoriStatus* f, int row, const M
     Setup2DColoredDepth();
     DrawFilledRect(at->x + 0x14, at->y, 0, 0x14F, 0x18, &band);
     DrawFilledRect(at->x + 0x14, at->y + 0x17, 0, 0x14F, 1, &sColorLine);
-    fn_8002FFD4();
+    SetupScreenFont();
     lbl_804D7CDC = 0x140;
     lbl_804D7CE6 = 2;
     SetColor(lbl_804D5C8C);
@@ -283,7 +283,7 @@ extern "C" void DrawJintoriStatusRow(MenuFrameJintoriStatus* f, int row, const M
     const TexRect* icon = group != -2 ? &icons[group] : &none;
     SetScreenProjection();
     Setup2DTexturedTinted();
-    fn_8002FBA4(3, Color(0xFF, 0xFF, 0xFF, 0xFF));
+    SetTexQuadColorAlphaBlend(3, Color(0xFF, 0xFF, 0xFF, 0xFF));
     BeginQuads2D(1);
     EmitTexQuadS16(icon, at->x + 0x135, at->y + 1, at->x + 0x14D, at->y + 0x19, 0);
     EndPrims2D();
@@ -305,7 +305,7 @@ extern "C" void DrawJintoriStatusWindow(MenuFrameJintoriStatus* f, const MenuPoi
         DrawFilledRect(x + 0x14u, y + 0x14u, 0, w + 0xA, h + 0xA, &sColorRow);
     }
     Setup2DTexturedTinted();
-    fn_8002FBA4(3, Color(0xFF, 0xFF, 0xFF, 0xFF));
+    SetTexQuadColorAlphaBlend(3, Color(0xFF, 0xFF, 0xFF, 0xFF));
     Piece(&lbl_800F4688, x, y, x + 0x18, y + 0x18);
     int x1 = x + 0x18;
     int y1 = y + 0x18;

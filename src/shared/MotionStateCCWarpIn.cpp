@@ -4,7 +4,7 @@
 #include "game/StateCC.h"
 
 extern "C" double pow(double, double);
-extern "C" void fn_8002A3F8(int id, const Vec3& pos, int a, int b, int c); // play a positioned effect
+extern "C" void PlaySoundAtPosition(int id, const Vec3& pos, int a, int b, int c); // play a positioned effect
 
 // Unreferenced in this unit; kept as in the original.
 static const u32 sWarpInUnk[2] = {0xEBEBEBE6, 0x10101010};
@@ -33,7 +33,7 @@ void MotionStateCCWarpIn::Enter(CCreature* owner) {
     owner->mFlags21 &= ~0x10;
     owner->mFlags22 &= ~4;
     owner->mFlags36D |= 1;
-    fn_8002A3F8(0x127, owner->GetPosition(), 0x55, 0, 1);
+    PlaySoundAtPosition(0x127, owner->GetPosition(), 0x55, 0, 1);
 }
 
 void MotionStateCCWarpIn::Update(CCreature* owner) {

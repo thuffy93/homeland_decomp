@@ -17,12 +17,12 @@
 #include "game/common.h"
 
 extern "C" {
-void fn_3_74918();
-void fn_3_5CC1C(int mode);  // clears the zone (unk_05CA5C.cpp)
-void fn_8002D210(int a);
+void ClientNetUpdate();
+void ClearPlayZone(int mode);  // clears the zone (unk_05CA5C.cpp)
+void SetLoadingScreenStyle(int a);
 void AddLoadingProgress(int n);    // the progress (main.dol)
-void fn_80030964(int a);
-int fn_80005F9C();          // the player's name (main.dol)
+void SetLayerBlack(int a);
+int GetOwnAccountId();          // the player's name (main.dol)
 extern u8 lbl_3_bss_54BE0[]; // the socket, a CSocketPS (NetMsg.cpp)
 extern u8 lbl_3_bss_497F4;   // the field is loaded
 extern u8 lbl_804D6E02;      // who may bind (main.dol)
@@ -30,7 +30,7 @@ extern u16 lbl_804D9532;     // the server's port
 }
 #ifdef MODULE_ALONE
 extern "C" {
-void fn_2_A0ED4();
+void HostNetUpdate();
 extern u8 lbl_8017CCD0[]; // the alone login settings (main.dol)
 }
 #endif
@@ -128,12 +128,12 @@ void CModeStateLoginServer::Enter() {
 void CModeStateLoginServer::Exit() {
     Socket()->Unk38();
     if (mState == 8) {
-        fn_3_5CC1C(1);
+        ClearPlayZone(1);
     }
 }
 
 void CModeStateLoginServer::Update() {
-    fn_3_74918();
+    ClientNetUpdate();
     switch (mState) {
     case 0:
         StartLoad();
@@ -150,7 +150,7 @@ void CModeStateLoginServer::Update() {
         break;
     }
 #ifdef MODULE_ALONE
-    fn_2_A0ED4();
+    HostNetUpdate();
 #endif
 }
 
@@ -180,7 +180,7 @@ void CModeStateLoginServer::Load() {
 }
 
 void CModeStateLoginServer::Connect() {
-    fn_8002D210(2);
+    SetLoadingScreenStyle(2);
     CSocketPS* s = Socket();
     if (s->IsConnected()) {
         OnLoginConnected(this, 0);
@@ -200,9 +200,9 @@ static void OnLoginConnected(void* ctx, int error) {
         lbl_3_bss_54BE0[0] = 0;
         u8 bind = lbl_804D6E02;
 #ifdef MODULE_ALONE
-        Socket()->Send105(sCurrent, OnLoggedIn, fn_80005F9C(), lbl_8017CCD0, fn_80005F9C(), bind);
+        Socket()->Send105(sCurrent, OnLoggedIn, GetOwnAccountId(), lbl_8017CCD0, GetOwnAccountId(), bind);
 #else
-        Socket()->Send105(sCurrent, OnLoggedIn, fn_80005F9C(), &lbl_8017C660, lbl_8017C660.m10, bind);
+        Socket()->Send105(sCurrent, OnLoggedIn, GetOwnAccountId(), &lbl_8017C660, lbl_8017C660.m10, bind);
 #endif
         AddLoadingProgress(10);
         sCurrent->mState = 4;
@@ -242,7 +242,7 @@ void CModeStateLoginServer::LoadField() {
         if (NetMsgBegin(0x109)) {
             NetMsgEnd();
         }
-        fn_80030964(0);
+        SetLayerBlack(0);
         mState = 6;
     } else {
         UpdateFieldLoad();

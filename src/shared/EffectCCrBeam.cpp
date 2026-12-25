@@ -4,7 +4,7 @@
 #include "game/StateCC.h"
 extern "C" f32 PSVECMag(const Vec3* v);
 
-extern "C" CCreature* fn_8001983C(void* objects, u16 id); // object by ID (main.dol)
+extern "C" CCreature* ObjArrayFindById(void* objects, u16 id); // object by ID (main.dol)
 extern u8 gObjectTable[];
 extern "C" EffectModel* CreateModuleInstance(u32 id, int a, int b, int c); // create a model (main.dol)
 extern "C" void AddToDrawList(EffectModel* model);                  // (main.dol)
@@ -50,7 +50,7 @@ u8 EffectCCrBeam::IsDone() {
     if (EffectCCr::IsDone()) {
         return 1;
     }
-    CCreature* target = fn_8001983C(gObjectTable, mTarget);
+    CCreature* target = ObjArrayFindById(gObjectTable, mTarget);
     if (!target) {
         return 1;
     }

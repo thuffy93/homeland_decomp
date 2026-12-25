@@ -3,7 +3,7 @@
 // kind (the u16 at +4). Names are placeholders.
 #include "types.h"
 
-extern "C" void* fn_80019178(void* array, int index); // CellArray::Get (main.dol)
+extern "C" void* GetCellArrayEntry(void* array, int index); // CellArray::Get (main.dol)
 
 struct CellPoolView {
     u8 unk0[0x10];
@@ -43,7 +43,7 @@ void CellIter::Next() {
         if (mIndex >= mEnd) {
             return;
         }
-    } while (!fn_80019178(mArray, mIndex));
+    } while (!GetCellArrayEntry(mArray, mIndex));
 }
 
 void CellIter::Reset() {
@@ -83,7 +83,7 @@ void PoolIter::Next() {
         if (mIndex >= mEnd) {
             return;
         }
-        cell = (KindCell*)fn_80019178(mArray, mIndex);
+        cell = (KindCell*)GetCellArrayEntry(mArray, mIndex);
     } while (!cell || mKind != cell->mKind);
 }
 

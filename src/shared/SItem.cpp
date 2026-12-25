@@ -7,7 +7,7 @@
 #include "game/ManualMsgSender.h"
 #include "game/main/mpsStream.h"
 
-extern "C" u16 fn_800197F8(CellArray* pool, void* p); // the cell's ID (main.dol), placeholder
+extern "C" u16 ObjArrayIdOf(CellArray* pool, void* p); // the cell's ID (main.dol), placeholder
 
 extern CellArray gIdObjects;              // the item pool (SItemManager.cpp)
 // The host's chunked sender (SManualMsgSender.cpp; the object is in
@@ -63,7 +63,7 @@ static inline int StateIdOf(SCreature* c) {
 }
 
 SItem::SItem(u8 kind, int id) : Item(id) {
-    mNetId = fn_800197F8(&gIdObjects, this);
+    mNetId = ObjArrayIdOf(&gIdObjects, this);
     *(s8*)&mKind = kind;
     mState = 0;
 }

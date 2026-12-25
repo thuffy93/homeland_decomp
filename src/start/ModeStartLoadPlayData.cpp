@@ -74,7 +74,7 @@ void ModeStartLoadPlayData::Draw() {
 }
 
 void ModeStartLoadPlayData::Load() {
-    fn_800062A4(OnLoad);
+    LoadSystemSave(OnLoad);
     mStep = 1;
 }
 
@@ -85,22 +85,22 @@ void ModeStartLoadPlayData::OnLoad(int result) {
         sCurrent->mStep = 2;
         break;
     case -0x7F:
-        fn_8000D6C4(lbl_804D9638, 2, 0, 0);
+        ShowMessageBox(lbl_804D9638, 2, 0, 0);
         sCurrent->mStep = 4;
         break;
     case -0x7E:
-        fn_8000D6C4(lbl_804D963C, 2, 0, 0);
+        ShowMessageBox(lbl_804D963C, 2, 0, 0);
         sCurrent->mStep = 4;
         break;
     default:
-        fn_8000C728(lbl_804D6FB8, "Failed to load this memory card\0\0\0\0\0\0\0", 1);
+        ShowSystemMessage(lbl_804D6FB8, "Failed to load this memory card\0\0\0\0\0\0\0", 1);
         sCurrent->mStep = 9;
         break;
     }
 }
 
 void ModeStartLoadPlayData::Read() {
-    fn_80006EC4(OnRead);
+    LoadCardNetConfig(OnRead);
     mStep = 3;
 }
 
@@ -109,7 +109,7 @@ void ModeStartLoadPlayData::OnRead(int result) {
 }
 
 void ModeStartLoadPlayData::Done() {
-    fn_8000586C(11, 0);
+    SetNextScene(11, 0);
 }
 
 void ModeStartLoadPlayData::AskErase() {
@@ -132,6 +132,6 @@ void ModeStartLoadPlayData::Erase() {
 }
 
 void ModeStartLoadPlayData::OnErase(int result) {
-    fn_8000D984(2, 1);
+    CloseMessageBox(2, 1);
     SetNextMode(new ModeStartSelectPlayData());
 }

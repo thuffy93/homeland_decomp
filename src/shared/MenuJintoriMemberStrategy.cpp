@@ -17,8 +17,8 @@ void FormatFullWidthNumber(int n, char* out); // formats a number (main.dol)
 void GXSetChanMatColor(int chan, TextColor color);
 void Setup2DTexturedTinted();
 void SetScreenProjection();
-void fn_8002FAA4(int a, int b, TextColor color);
-void fn_8002FBA4(int a, TextColor color);
+void BeginTexQuadsColored(int a, int b, TextColor color);
+void SetTexQuadColorAlphaBlend(int a, TextColor color);
 void BeginQuads2D(int a);
 void EndPrims2D();
 extern TextColor lbl_804D91A4;      // mark colour, unfocused
@@ -113,11 +113,11 @@ MenuJintoriMemberStrategy::MenuJintoriMemberStrategy(MenuJintoriMember* menu, in
 int MenuJintoriMemberStrategy::Input(int sel, PlayerPad* pad) {
     if (mClosable) {
         if (PadCancelHeld(pad)) {
-            fn_80029D18(3);
+            PlaySystemSound(3);
             return SendLeave();
         }
         if (PadConfirmHeld(pad)) {
-            fn_80029D18(0x10);
+            PlaySystemSound(0x10);
             return SendLeave();
         }
     }
@@ -151,14 +151,14 @@ void MenuJintoriMemberStrategy::DrawItem(int index, const MenuPoint& pos, MenuFr
         const TexDesc* icon = &icons[mTeam];
         SetScreenProjection();
         Setup2DTexturedTinted();
-        fn_8002FBA4(3, *(const TextColor*)&Color(0xFF, 0xFF, 0xFF, 0xFF));
+        SetTexQuadColorAlphaBlend(3, *(const TextColor*)&Color(0xFF, 0xFF, 0xFF, 0xFF));
         BeginQuads2D(1);
         EmitTexQuadS16(icon, pos.x + 2, pos.y, pos.x + 0x18, pos.y + 0x18, 0);
         EndPrims2D();
     }
     if (mCount != 0 && index > 0) {
         Setup2DTexturedTinted();
-        fn_8002FAA4(1, 3, (frame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4);
+        BeginTexQuadsColored(1, 3, (frame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4);
         int right = frame->mRight;
         EmitTexQuadS16(mFlags[index - 1] ? &lbl_800F47E8 : &lbl_800F47F8, right - 0x20, pos.y - 1, right - 8,
                     pos.y + 0x17, 0);
@@ -166,7 +166,7 @@ void MenuJintoriMemberStrategy::DrawItem(int index, const MenuPoint& pos, MenuFr
     }
     SetScreenProjection();
     Setup2DTexturedTinted();
-    fn_8002FBA4(3, *(const TextColor*)&Color(0, 0, 0, 0xFF));
+    SetTexQuadColorAlphaBlend(3, *(const TextColor*)&Color(0, 0, 0, 0xFF));
 }
 
 int MenuJintoriMemberStrategy::Close() {

@@ -167,11 +167,9 @@ f32 GetDirAngle(s8 dir);
 
 
 #ifdef MODULE_SERVER
-#define fn_2_C945C fn_4_142C8
-#define fn_2_C94B4 fn_4_14320
 #endif
-extern "C" SCreature* fn_2_C945C(int kind, int arg);           // unk_0C8F48.cpp (placeholder)
-extern "C" SCreature* fn_2_C94B4(int id, int a, int b, int c); // unk_0C8F48.cpp (placeholder)
+extern "C" SCreature* CreateUnstableBox(int kind, int arg);           // unk_0C8F48.cpp (placeholder)
+extern "C" SCreature* CreateStableBox(int id, int a, int b, int c); // unk_0C8F48.cpp (placeholder)
 
 
 
@@ -252,11 +250,9 @@ void CallCaptureSub(SZone* zone);     // Host118864.cpp
 extern u8 gCaptureWaiting;            // Host118864.cpp
 extern int lbl_804D6DA4;              // online (main.dol)
 #ifdef MODULE_SERVER
-#define fn_2_101C24 fn_4_58428
-#define fn_2_B2D0 fn_4_9F84
 #endif
-extern "C" void fn_2_101C24(SZone* zone);            // SZoneManager.cpp (placeholder)
-extern "C" void fn_2_B2D0(SZone* zone, u16 a, int b, int c); // (placeholder)
+extern "C" void MarkZoneEntered(SZone* zone);            // SZoneManager.cpp (placeholder)
+extern "C" void SetZoneRouteNode(SZone* zone, u16 a, int b, int c); // (placeholder)
 extern "C" void ClearUnlinkedRouteNodes(SZone* zone);              // (placeholder)
 
 // The creature table walked by kind (ObjectIters00B71C.cpp).
@@ -276,7 +272,7 @@ inline KindRange ZonePlayers(SZone* zone) {
 }
 
 // Whether the zone may stop running: no player in it and not locked.
-extern "C" void* fn_8001983C(void* array, u16 id); // a net object by ID (main.dol)
+extern "C" void* ObjArrayFindById(void* array, u16 id); // a net object by ID (main.dol)
 extern CellArray gNetObjects; // the net objects (creatures and items)
 
 
@@ -346,9 +342,8 @@ extern "C" void SetFixedView(void* obj, Vec3* a, Vec3* b, f32 c); // (placeholde
 
 
 #ifdef MODULE_SERVER
-#define fn_2_A3E6C fn_4_70CF0
 #endif
-extern "C" u32 fn_2_A3E6C(void* account); // (placeholder)
+extern "C" u32 ClientSendRoom(void* account); // (placeholder)
 extern u32 lbl_804D9534;                  // main.dol (placeholder)
 
 
@@ -401,11 +396,9 @@ static inline void SendFog(s16 time, u8 r, u8 g, u8 b, u8 a, u8 x) {
 
 
 #ifdef MODULE_SERVER
-#define fn_2_1641C fn_4_10DD0
-#define fn_2_162B8 fn_4_10C6C
 #endif
-extern "C" void fn_2_1641C(CameraField* loader, u16 id, int a, int b); // (placeholder)
-extern "C" void fn_2_162B8(CameraField* loader, u16 id);               // (placeholder)
+extern "C" void ShowFieldObject(CameraField* loader, u16 id, int a, int b); // (placeholder)
+extern "C" void HideFieldObject(CameraField* loader, u16 id);               // (placeholder)
 
 
 
@@ -424,16 +417,14 @@ static inline void SendSlotTime(u16 id, f32 time) {
 
 
 #ifdef MODULE_SERVER
-#define fn_2_C9E5C fn_4_14E08
-#define fn_2_101B6C fn_4_58370
 #define lbl_2_rodata_5EE10 lbl_4_rodata_26400
 #endif
 extern int gWorldId;
-extern "C" u8 fn_2_C9E5C();                    // (placeholder)
+extern "C" u8 AreAllPlayersUndead();                    // (placeholder)
 extern "C" void WorldCall1__Fv(int a);         // HostWorldState1431C8.cpp
 int HostSay(const char* text, bool a, int b);  // alone 0xA07F0 (placeholder)
 extern const char* const lbl_2_rodata_5EE10;   // the ending message (placeholder)
-extern "C" void fn_2_101B6C(int map, int a);   // SZoneManager.cpp (placeholder)
+extern "C" void SetZoneVisited(int map, int a);   // SZoneManager.cpp (placeholder)
 void MoveAll(int map, int a, int b, u16 g);    // ZoneManager1088DC.cpp
 
 // (ZoneEntry, where the game's ending leads, is in game/SCreature.h.)
@@ -741,7 +732,7 @@ SCreature* SZone::CreateBox(int dir, Vec2* pos, int arg) {
         return 0;
     }
     void* cls = FindScriptClass(&gScriptClasses, "BoxUnstable");
-    SCreature* c = fn_2_C945C(0x256, arg);
+    SCreature* c = CreateUnstableBox(0x256, arg);
     if (!c) {
         HANG();
     }
@@ -749,7 +740,7 @@ SCreature* SZone::CreateBox(int dir, Vec2* pos, int arg) {
     return c;
 }
 void* SZone::CreateAtEntry(void* cls, int id, int dir, u16 entry, int a, int b, int c) {
-    SCreature* cr = fn_2_C94B4(id, a, b, c);
+    SCreature* cr = CreateStableBox(id, a, b, c);
     if (cr) {
         Vec2 pos;
         if (!fn_2_18240(&mLoader, entry, &pos)) {
@@ -938,7 +929,7 @@ u8 SZone::HasEvent() {
 }
 // A creature of this zone by net ID (not one being removed).
 SCreature* SZone::Find(u16 id) {
-    SCreature* c = (SCreature*)fn_8001983C(&gNetObjects, id);
+    SCreature* c = (SCreature*)ObjArrayFindById(&gNetObjects, id);
     if (c && c->mZone == this && !c->mFlags48) {
         return c;
     }
@@ -946,7 +937,7 @@ SCreature* SZone::Find(u16 id) {
 }
 // The same, also one being removed.
 SCreature* SZone::FindCreature(u16 id) {
-    SCreature* c = (SCreature*)fn_8001983C(&gNetObjects, id);
+    SCreature* c = (SCreature*)ObjArrayFindById(&gNetObjects, id);
     if (c && c->mZone == this) {
         return c;
     }
@@ -954,7 +945,7 @@ SCreature* SZone::FindCreature(u16 id) {
 }
 // A living creature of this zone by net ID.
 void* SZone::FindObject(u16 id) {
-    SCreature* c = (SCreature*)fn_8001983C(&gNetObjects, id);
+    SCreature* c = (SCreature*)ObjArrayFindById(&gNetObjects, id);
     if (c && c->mHp > 0 && c->mZone == this && !c->mFlags48) {
         return c;
     }
@@ -1086,7 +1077,7 @@ void SZone::PlacePlayers(SCreature** creatures, int count) {
 }
 void SZone::EnterPlayers(SCreature** creatures, int count, int arg, u8 script, const char* name) {
     if (creatures[0]->mType == 0x8011) {
-        fn_2_101C24(this);
+        MarkZoneEntered(this);
     }
     if (creatures[0]->mType == 0x8011) {
         if (script) {
@@ -1112,7 +1103,7 @@ void SZone::LeaveHero(SCreature* hero) {
     }
 }
 void SZone::Send282(u16 a, int b, int c) {
-    fn_2_B2D0(this, a, b, c);
+    SetZoneRouteNode(this, a, b, c);
     Touch();
     if (BeginHostMsg(0x282)) {
         HostWriteU16(a);
@@ -1442,7 +1433,7 @@ u32 SZone::PlayerAverage() {
     for (KindRange it = KindRange(this, 0, ZONE_PLAYER_MAX, 0x8011); it.mCur < it.mEnd; it.Next()) {
         void* account = ((SAccountPlayer*)*it.mCur)->m4EC;
         if (account) {
-            sum += fn_2_A3E6C(account);
+            sum += ClientSendRoom(account);
             n++;
         }
     }
@@ -1555,7 +1546,7 @@ void SZone::SlotOn(u16 id, int turn, int b, u32 time) {
         slot->mId = id;
         slot->mOn = 1;
         slot->mTime = FLT_MAX;
-        fn_2_1641C(&mLoader, id, 0, 0);
+        ShowFieldObject(&mLoader, id, 0, 0);
         Touch();
         if (BeginHostMsg(0x27A)) {
             HostWriteU16(id);
@@ -1588,7 +1579,7 @@ void SZone::SlotsOn(u16 a, u16 b, u16 c, u16 d, u16 e) {
             slot->mId = id;
             slot->mOn = 1;
             slot->mTime = FLT_MAX;
-            fn_2_1641C(&mLoader, id, 0, 0);
+            ShowFieldObject(&mLoader, id, 0, 0);
         }
     }
     Touch();
@@ -1626,7 +1617,7 @@ void SZone::OnTimer(u16 id) {
         slot->mId = id;
         slot->mOn = 0;
         slot->mTime = FLT_MAX;
-        fn_2_162B8(&mLoader, id);
+        HideFieldObject(&mLoader, id);
         Touch();
         if (BeginHostMsg(0x27C)) {
             HostWriteU16(id);
@@ -1651,11 +1642,11 @@ void SZone::SwapSlots(u16 on, u16 off) {
         a->mId = on;
         a->mOn = 1;
         a->mTime = FLT_MAX;
-        fn_2_1641C(&mLoader, on, 0, 0);
+        ShowFieldObject(&mLoader, on, 0, 0);
         b->mId = off;
         b->mOn = 0;
         b->mTime = FLT_MAX;
-        fn_2_162B8(&mLoader, off);
+        HideFieldObject(&mLoader, off);
         Touch();
         if (BeginHostMsg(0x27D)) {
             HostWriteU16(on);
@@ -1723,11 +1714,11 @@ u8 SZone::CheckEnding() {
     if (gWorldId != -1) {
         return 0;
     }
-    if (fn_2_C9E5C()) {
+    if (AreAllPlayersUndead()) {
         WorldCall1__Fv(2);
         HostSay(lbl_2_rodata_5EE10, 1, 0);
         ZoneEntry t = GetEnding();
-        fn_2_101B6C(t.mMap, 1);
+        SetZoneVisited(t.mMap, 1);
         MoveAll(t.mMap, 0, 0, (u16)t.mPoint);
         return 1;
     }
@@ -1744,7 +1735,7 @@ ZoneEntry SZone::GetEnding() {
 }
 
 #ifndef MODULE_SERVER
-extern "C" SCreature* fn_2_C953C(int kind, int a);                  // unk_0C8F48.cpp (placeholder)
+extern "C" SCreature* CreateNamedPlayer(int kind, int a);                  // unk_0C8F48.cpp (placeholder)
 extern "C" int PlaceName(int map);                                   // unk_00BBC0.cpp: the place name
 extern "C" void SetHome__14SAccountPlayerFiUsPCcUc(SCreature* c, int map, int a, int b, int d); // (placeholder)
 void StartList4(SZone* zone, int obj, int kind, int d); // ZoneManager1088DC.cpp
@@ -1752,7 +1743,7 @@ void AddToListAt(SCreature* c, const f32* pos, const f32* dir);
 void CommitList();
 
 SCreature* SZone::SpawnObject(void* cls, int kind, int dir, f32 x, f32 y) {
-    SCreature* c = fn_2_C953C(kind, 0);
+    SCreature* c = CreateNamedPlayer(kind, 0);
     if (!c) {
         return 0;
     }
@@ -1768,12 +1759,12 @@ SCreature* SZone::SpawnObject(void* cls, int kind, int dir, f32 x, f32 y) {
     return c;
 }
 
-extern "C" void fn_2_109F28(SAccountPlayer* player); // (placeholder)
+extern "C" void SendPlayerToLobby(SAccountPlayer* player); // (placeholder)
 
 void SZone::DropPlayer(SAccountPlayer* player) {
     if (FirstAccountPlayer() == player) {
         HANG();
     }
-    fn_2_109F28(player);
+    SendPlayerToLobby(player);
 }
 #endif

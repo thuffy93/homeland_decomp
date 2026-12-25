@@ -12,11 +12,11 @@ void* memset(void* dst, int c, unsigned long n);
 int sprintf(char* s, const char* format, ...);
 
 int DecimalDigits(u32 n, u8* digits);
-int fn_8001B514(u32 n, char* buf);
+int FormatNumber(u32 n, char* buf);
 void FormatFullWidthNumber(int n, char* out);
 void FormatFullWidthNumberRight(int n, char* buf, int size);
 void FormatNumberRight(u32 n, char* buf, int size);
-void fn_8001B72C(char* dst, const char* src, int size);
+void CopyStringBounded(char* dst, const char* src, int size);
 void SjisStrncpy(char* dst, const char* src, int size);
 int SplitTextLines(char** lines, u32 count, u32 width, const char* text);
 void FormatFullWidthLetters(char** out, long value);
@@ -53,7 +53,7 @@ extern "C" int DecimalDigits(u32 n, u8* digits) {
     return pos + 1;
 }
 
-extern "C" int fn_8001B514(u32 n, char* buf) {
+extern "C" int FormatNumber(u32 n, char* buf) {
     int len = DecimalDigits(n, (u8*)buf);
     buf[len] = 0;
     for (int i = 0; i < len; i++) {
@@ -118,7 +118,7 @@ extern "C" void FormatNumberRight(u32 n, char* buf, int size) {
     }
 }
 
-extern "C" void fn_8001B72C(char* dst, const char* src, int size) {
+extern "C" void CopyStringBounded(char* dst, const char* src, int size) {
     ASSERT(dst != 0);
     ASSERT(src != 0);
     ASSERT(size >= 1);

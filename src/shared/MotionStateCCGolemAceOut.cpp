@@ -5,7 +5,7 @@
 #include "game/StateCCP.h"
 #include "game/Effect.h"
 
-extern "C" void fn_8002A3F8(int id, const Vec3& pos, int a, int b, int c); // play a positioned effect
+extern "C" void PlaySoundAtPosition(int id, const Vec3& pos, int a, int b, int c); // play a positioned effect
 
 // main.dol's angle wrapper (game/angle.cpp).
 struct Angle {
@@ -58,7 +58,7 @@ void MotionStateCCGolemAceOut::Update(CCreature* owner) {
             owner->mFlags36D &= ~1;
             EffectSpec spec = sJumpSpec;
             DropIfDead(new (4) EffectCCr(&spec, owner));
-            fn_8002A3F8(0x9C, owner->GetPosition(), 100, 0, 1);
+            PlaySoundAtPosition(0x9C, owner->GetPosition(), 100, 0, 1);
             mPhase = 1;
             mDx = (mTo.x - mFrom.x) / 45.0f;
             mDy = (mTo.y - mFrom.y) / 45.0f;

@@ -62,21 +62,21 @@ void Reboot();
 
 extern "C" {
 char* strcpy(char* dst, const char* src);
-u8 fn_80006D30(int slot);
-void fn_80006DD0(void);
-void fn_80006D68(int a);
-int fn_80006E70(void);
-void fn_80005FE0(void);
-void fn_80006A80(void);
+u8 IsFigureOwned(int slot);
+void UnlockFigure(void);
+void SetFigureOwned(int a);
+int HasBroadbandAdapter(void);
+void SetDirectIpMode(void);
+void AddClearPoints(void);
 #ifdef MODULE_SERVER
-void fn_80006E40(int a);
-int fn_4_145F4(void);
+void LearnGodTechnique(int a);
+int CountAccountPlayers(void);
 #else
-void* fn_2_91120(void* mode); // the mode's menu
+void* ToGameMode(void* mode); // the mode's menu
 void GameModeEnd(void* menu, int id, int a);
 void GameModeOpenFigure(void* menu);
 void GameModeOpenAccessory(void* menu);
-int fn_2_C9954(void);
+int CountAccountPlayers(void);
 #endif
 }
 #ifndef MODULE_SERVER
@@ -192,7 +192,7 @@ int CardSlotUsed(int id) {
     if (id != back) {
         HANG();
     }
-    return fn_80006D30(slot) ? 1 : 0;
+    return IsFigureOwned(slot) ? 1 : 0;
 }
 
 void Stub143F7C() {
@@ -204,11 +204,11 @@ void Stub143F80() {
 }
 
 void CardSetup(int a) {
-    ALONE_ONLY(fn_80006DD0(); fn_80006D68(a);)
+    ALONE_ONLY(UnlockFigure(); SetFigureOwned(a);)
 }
 
 void CardReset() {
-    ALONE_ONLY(fn_80006DD0();)
+    ALONE_ONLY(UnlockFigure();)
 }
 
 void PlayLobbyMusic(); // Host115628.cpp (alone)
@@ -250,7 +250,7 @@ static inline void CheckRoomSlot() {
 }
 
 #ifndef MODULE_SERVER
-#define OPEN_MENU(id) GameModeEnd(fn_2_91120(gCurrentMode), id, 0)
+#define OPEN_MENU(id) GameModeEnd(ToGameMode(gCurrentMode), id, 0)
 #endif
 
 void OpenMenuC() {
@@ -311,11 +311,11 @@ void OpenMenuB() {
 }
 
 void Menu91068() {
-    ALONE_OR_HANG(GameModeOpenFigure(fn_2_91120(gCurrentMode));)
+    ALONE_OR_HANG(GameModeOpenFigure(ToGameMode(gCurrentMode));)
 }
 
 void Menu910B4() {
-    ALONE_OR_HANG(GameModeOpenAccessory(fn_2_91120(gCurrentMode));)
+    ALONE_OR_HANG(GameModeOpenAccessory(ToGameMode(gCurrentMode));)
 }
 
 u8 CanUseMenu() {
@@ -374,7 +374,7 @@ void CallA03B8(int a) {
 }
 
 u8 Query6E70() {
-    return fn_80006E70();
+    return HasBroadbandAdapter();
 }
 
 u8 ByteC848() {
@@ -394,11 +394,11 @@ u8 ByteDCC() {
 }
 
 void Call5FE0() {
-    fn_80005FE0();
+    SetDirectIpMode();
 }
 
 void Call6A80() {
-    ALONE_OR_HANG(fn_80006A80();)
+    ALONE_OR_HANG(AddClearPoints();)
 }
 
 void DoReboot() {
@@ -412,7 +412,7 @@ void CallC9954() {
 void Call6E40(int a) {
 #ifdef MODULE_SERVER
     if (a < 0x18) {
-        fn_80006E40(a);
+        LearnGodTechnique(a);
     }
 #endif
 }

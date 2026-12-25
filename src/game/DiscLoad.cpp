@@ -7,7 +7,7 @@
 extern "C" {
 // disc_system.cpp: the disc system.
 void* AllocDiscLoad(unsigned long size); // the request pool
-void fn_80023F10(void);
+void PopFinishedDiscLoad(void);
 void* PeekDiscQueue(void);
 u8 AreDiscReadsDone(void);
 void EndDiscReads(void);
@@ -17,8 +17,8 @@ int StartDiscFileRead(int file, void* buffer, void* request);
 int StartDiscPartRead(int file, void* buffer, void* request, u32 size, u32 offset);
 extern int lbl_804D78B4;
 // heaps.cpp: the game heap.
-void* fn_800182A8(int heap, u32 size);
-void fn_80018378(void* p);
+void* GameHeapAlloc(int heap, u32 size);
+void GameHeapFree(void* p);
 extern u8 lbl_804D73E1;
 // AMemManager.cpp: decompression.
 void* DecompressComp(void* data, u32 size);
@@ -39,7 +39,7 @@ void DiscLoad::operator delete(void* p) {
         while (true) {
         }
     }
-    fn_80023F10();
+    PopFinishedDiscLoad();
     if (AreDiscReadsDone()) {
         EndDiscReads();
     }
@@ -81,7 +81,7 @@ int DiscLoad::Start() {
         if (mHeap == 3) {
             lbl_804D73E1 = 1;
         }
-        mBuffer = fn_800182A8(mHeap, GetLoadSize());
+        mBuffer = GameHeapAlloc(mHeap, GetLoadSize());
         if (mHeap == 3) {
             lbl_804D73E1 = 0;
         }
@@ -99,7 +99,7 @@ int DiscLoad::Start() {
 void DiscLoad::Decompress() {
     void* data = DecompressComp(mBuffer, GetFileSize());
     if (data != mBuffer) {
-        fn_80018378(mBuffer);
+        GameHeapFree(mBuffer);
     }
     mBuffer = data;
 }

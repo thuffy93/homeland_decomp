@@ -1,14 +1,14 @@
 // main.dol 0x80019524-0x800199FC: ObjArray (the class name from its RTTI), a
 // CellArray whose cells are addressed by 16-bit IDs: the cell index shifted
 // left by two plus a 2-bit generation that changes each time the cell is
-// freed, so stale IDs stop resolving. The REL sources call fn_800197F8 (ID
-// of a cell) and fn_8001983C (cell by ID) by address. Other names are
+// freed, so stale IDs stop resolving. The REL sources call ObjArrayIdOf (ID
+// of a cell) and ObjArrayFindById (cell by ID) by address. Other names are
 // guesses.
 #include "game/main/CellArray.h"
 
 extern "C" {
 // heaps.cpp: the game heap.
-void* fn_800182A8(int heap, u32 size);
+void* GameHeapAlloc(int heap, u32 size);
 }
 
 #define CELL_ASSERT(cond) \
@@ -39,8 +39,8 @@ public:
 };
 
 extern "C" {
-u16 fn_800197F8(ObjArray* array, void* p);
-void* fn_8001983C(ObjArray* array, u16 id);
+u16 ObjArrayIdOf(ObjArray* array, void* p);
+void* ObjArrayFindById(ObjArray* array, u16 id);
 }
 
 ObjArray::ObjArray() {}
@@ -57,7 +57,7 @@ void ObjArray::Create(int heap, s32 cellSize, s32 count, int arg) {
     if (mFlags & FLAG_INIT) {
         Release();
     }
-    void* mem = fn_800182A8(heap, CalcObjSize(cellSize, count));
+    void* mem = GameHeapAlloc(heap, CalcObjSize(cellSize, count));
     CellArray::Init(mem, cellSize, count, arg);
     mFlags |= FLAG_OWNS_MEMORY;
     InitGenerations();
@@ -106,7 +106,7 @@ u16 ObjArray::IdOf(int index) {
     return (index << 2) | mGenerations[index];
 }
 
-extern "C" u16 fn_800197F8(ObjArray* array, void* p) {
+extern "C" u16 ObjArrayIdOf(ObjArray* array, void* p) {
     if (p == 0) {
         while (true) {
         }
@@ -114,7 +114,7 @@ extern "C" u16 fn_800197F8(ObjArray* array, void* p) {
     return array->IdOf(array->IndexOf(p));
 }
 
-extern "C" void* fn_8001983C(ObjArray* array, u16 id) {
+extern "C" void* ObjArrayFindById(ObjArray* array, u16 id) {
     if (id == 0xFFFF) {
         return 0;
     }

@@ -14,9 +14,9 @@ int DrawFullWidthNumber(s16 x, s16 y, int value); // draw a number (main.dol)
 void GXSetChanMatColor(int chan, TextColor color);
 void FormatFullWidthNumber(int value, char* out);         // a number's text
 void FormatFullWidthNumberRight(int value, char* out, int width);
-u8 fn_80006E08(int tech);   // the god technique is known
-void fn_80006E40(int tech); // learns the god technique
-void fn_80006A80(int amount); // adds money
+u8 IsGodTechniqueLearned(int tech);   // the god technique is known
+void LearnGodTechnique(int tech); // learns the god technique
+void AddClearPoints(int amount); // adds money
 extern int lbl_804D6DB0;      // the money
 extern s16 lbl_804D7CDC;      // text layout (main.dol), placeholder
 extern s16 lbl_804D7CE6;
@@ -27,7 +27,7 @@ extern const char* const lbl_2_rodata_3A9E8; // "buy"
 
 class BackpackOwner;
 void BackOutOfShop(BackpackOwner* owner);
-extern "C" void fn_2_4B5AC(BackpackOwner* owner, int tech); // shows the learnt technique (placeholder)
+extern "C" void SendGodTechniqueBought(BackpackOwner* owner, int tech); // shows the learnt technique (placeholder)
 
 // The god techniques' shop data (alone .rodata tables by technique).
 struct GodTechniqueCost {
@@ -82,7 +82,7 @@ MenuGodTechniqueBuy::MenuGodTechniqueBuy(MenuStack* stack, BackpackOwner* owner)
     int count;
     int i;
     for (i = 1, count = 0; i < 0x16; i++) {
-        if (!fn_80006E08(i)) {
+        if (!IsGodTechniqueLearned(i)) {
             count++;
         }
     }
@@ -107,7 +107,7 @@ MenuGodTechniqueBuyStrategy::MenuGodTechniqueBuyStrategy(Menu* menu, BackpackOwn
     int i;
     int count;
     for (i = 1, count = 0; i < 0x16; i++) {
-        if (!fn_80006E08(i)) {
+        if (!IsGodTechniqueLearned(i)) {
             mTechs[count++] = i;
         }
     }
@@ -149,7 +149,7 @@ void MenuGodTechniqueBuyStrategy::DrawItem(int index, const MenuPoint& pos, Menu
     lbl_804D7CE6 = 2;
     if (id == 0) {
         SetColor(lbl_804D91A0);
-    } else if (fn_80006E08(id)) {
+    } else if (IsGodTechniqueLearned(id)) {
         SetColor(lbl_804D91A0);
     } else if (lbl_804D6DB0 >= price && (mMenu->mFlags & 1)) {
         SetColor(lbl_804D919C);
@@ -175,17 +175,17 @@ int MenuGodTechniqueBuyStrategy::Input(int sel, PlayerPad* pad) {
     }
     if (PadConfirmHeld(pad)) {
         int price = lbl_2_rodata_5F200[id].mPrice;
-        if (id != 0 && !fn_80006E08(id) && lbl_804D6DB0 >= price) {
-            fn_80029D18(0x10);
+        if (id != 0 && !IsGodTechniqueLearned(id) && lbl_804D6DB0 >= price) {
+            PlaySystemSound(0x10);
             mResult = sel;
             Confirm();
             MoneyText(text, price);
             mMoney->SetCode((int)text);
             return 0;
         }
-        fn_80029D18(0x12);
+        PlaySystemSound(0x12);
     } else if (PadCancelHeld(pad)) {
-        fn_80029D18(3);
+        PlaySystemSound(3);
         mResult = -1;
         BackOutOfShop(mOwner);
         return 1;
@@ -200,9 +200,9 @@ static int CancelGodTechniqueBuy(void* user, MenuScrollVariable* menu);
 static int BuyGodTechnique(void* user, MenuScrollVariable* menu) {
     MenuGodTechniqueBuyStrategy* s = (MenuGodTechniqueBuyStrategy*)user;
     int id = s->mTechs[s->mResult];
-    fn_80006E40(id);
-    fn_80006A80(-lbl_2_rodata_5F200[id].mPrice);
-    fn_2_4B5AC(s->mOwner, id);
+    LearnGodTechnique(id);
+    AddClearPoints(-lbl_2_rodata_5F200[id].mPrice);
+    SendGodTechniqueBought(s->mOwner, id);
     return 3;
 }
 

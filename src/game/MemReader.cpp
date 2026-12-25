@@ -1,6 +1,6 @@
 // main.dol 0x80018648-0x800189CC: MemReader, a read cursor over a buffer, and
 // mpsStream's big-endian readers (the writers are in msg_writer.cpp). The REL
-// sources call fn_8001878C (read raw bytes) by address; other names are
+// sources call StreamReadRaw (read raw bytes) by address; other names are
 // guesses.
 #include "game/ManualMsgRecver.h"
 #include "game/main/mpsStream.h"
@@ -9,8 +9,8 @@ f32 NormalizeAngle(f32 a);
 
 extern "C" {
 void CheckMemReaderBounds(MemReader* reader);
-void fn_8001878C(mpsStream* stream, u8* out, u32 size);
-void fn_800187B8(mpsStream* stream, u8* out, u32 size);
+void StreamReadRaw(mpsStream* stream, u8* out, u32 size);
+void StreamReadU8s(mpsStream* stream, u8* out, u32 size);
 }
 
 void MemReader::Init(void* buf, int size) {
@@ -55,15 +55,15 @@ void mpsStream::ReadU32(u32* out) {
     p[3] = *mCur++;
 }
 
-extern "C" void fn_8001878C(mpsStream* stream, u8* out, u32 size) {
+extern "C" void StreamReadRaw(mpsStream* stream, u8* out, u32 size) {
     for (; size != 0; size--) {
         *out = *stream->mCur++;
         out++;
     }
 }
 
-extern "C" void fn_800187B8(mpsStream* stream, u8* out, u32 size) {
-    fn_8001878C(stream, out, size);
+extern "C" void StreamReadU8s(mpsStream* stream, u8* out, u32 size) {
+    StreamReadRaw(stream, out, size);
 }
 
 void mpsStream::ReadU16s(u16* out, u32 count) {

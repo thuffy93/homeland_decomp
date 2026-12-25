@@ -12,7 +12,7 @@ struct ColorKey {
     f32 t; // -1: end
     KeyColor color;
 };
-extern "C" void fn_80007F40(Color* out, f32 t, const ColorKey* keys); // colour along keys (main.dol)
+extern "C" void SampleColorKeys(Color* out, f32 t, const ColorKey* keys); // colour along keys (main.dol)
 
 static KeyColor sRed = {0xA4, 0x00, 0x25, 0xFF};
 static KeyColor sYellow = {0xFF, 0xD6, 0x3F, 0xFF};
@@ -48,7 +48,7 @@ void MotionStateCCPhRevealForce::ShowMessage(CCreature* owner) {
             {-1.0f, {0xFF, 0xFF, 0xFF, 0xFF}},
         };
         Color color;
-        fn_80007F40(&color, (f32)owner->mDelayedHp / (f32)owner->mDelayedMaxHp, sKeys);
+        SampleColorKeys(&color, (f32)owner->mDelayedHp / (f32)owner->mDelayedMaxHp, sKeys);
         effect.mEffect->mColor = color;
     }
     MotionEffectSound(mMotion, owner);

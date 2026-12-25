@@ -6,7 +6,7 @@
 
 class SCreature;
 
-extern "C" SCreature* fn_8001983C(void* objects, u16 id); // the object with an ID (main.dol)
+extern "C" SCreature* ObjArrayFindById(void* objects, u16 id); // the object with an ID (main.dol)
 extern u8 gNetObjects[];
 
 // A set of up to N unique values (main.dol). Placeholder.
@@ -29,5 +29,5 @@ public:
 };
 
 SCreature* SPlayerNetIDArray::Find(u16 id) {
-    return fn_8001983C(gNetObjects, id);
+    return ObjArrayFindById(gNetObjects, id);
 }

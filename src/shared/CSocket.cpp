@@ -15,9 +15,9 @@ extern "C" {
 void* memset(void* dst, int c, u32 n);
 char* strcpy(char* dst, const char* src);
 void OSYieldThread();
-void fn_8002D210(int a);
+void SetLoadingScreenStyle(int a);
 u8 AreDiscReadsDone();
-void fn_8000D6F4(const char* text, int buttons, void* ctx, void (*cb)(void*)); // a message box
+void ShowConfirmMessageBox(const char* text, int buttons, void* ctx, void (*cb)(void*)); // a message box
 #ifdef MODULE_ALONE
 #define ErrorCodeMessage ErrorCodeMessage // link-all: the alone name
 #endif
@@ -33,29 +33,29 @@ extern const u8 lbl_804D9585;
 #include "alone/CSocket.h"
 #include "game/LocalLink.h"
 extern "C" {
-u32 fn_2_1AA14(int a, int b);
-u8 fn_2_1AA20(u32 s, const char* host, u16 port, u8 a, u8 b);
-int fn_2_1AA58(u32 s);
-int fn_2_1AA48(u32 s);
-void fn_2_1AB58(u32 s, int (*cb)(void* x, CSocket* sock), CSocket* sock, int kind);
-void fn_2_1AB5C(u32 s, int key);
+u32 OpenLocalSession(int a, int b);
+u8 ConnectLocalSession(u32 s, const char* host, u16 port, u8 a, u8 b);
+int LocalSessionError(u32 s);
+int LocalSessionStatus(u32 s);
+void SetLocalSessionCallback(u32 s, int (*cb)(void* x, CSocket* sock), CSocket* sock, int kind);
+void SetLocalSessionKeepAlive(u32 s, int key);
 NetMessage* NextLocalHostMessage(u32 s);
-void fn_2_1AB24(u32 s);
-void fn_2_1A9F4(u32 s);
-void fn_2_1AA38(u32 s);
-void fn_2_1AA1C(u32 s);
+void ReleaseLocalSessionMessage(u32 s);
+void UpdateLocalSession(u32 s);
+void DisconnectLocalSession(u32 s);
+void CloseLocalSession(u32 s);
 }
-#define MPS_OPEN(cfg) fn_2_1AA14(0, 0)
-#define MPS_CONNECT fn_2_1AA20
-#define MPS_ERROR fn_2_1AA58
-#define MPS_STATUS fn_2_1AA48
-#define MPS_SETCB fn_2_1AB58
-#define MPS_SETKEY fn_2_1AB5C
+#define MPS_OPEN(cfg) OpenLocalSession(0, 0)
+#define MPS_CONNECT ConnectLocalSession
+#define MPS_ERROR LocalSessionError
+#define MPS_STATUS LocalSessionStatus
+#define MPS_SETCB SetLocalSessionCallback
+#define MPS_SETKEY SetLocalSessionKeepAlive
 #define MPS_RECV NextLocalHostMessage
-#define MPS_RELEASE fn_2_1AB24
-#define MPS_POLL fn_2_1A9F4
-#define MPS_DISCONNECT fn_2_1AA38
-#define MPS_CLOSE fn_2_1AA1C
+#define MPS_RELEASE ReleaseLocalSessionMessage
+#define MPS_POLL UpdateLocalSession
+#define MPS_DISCONNECT DisconnectLocalSession
+#define MPS_CLOSE CloseLocalSession
 #else
 // The mps buffer and cipher configurations (CNetStartupTask.cpp).
 struct MpsBuffer {
@@ -73,21 +73,21 @@ u8 MpsConnectSession(u32 s, const char* host, u16 port, u8 a, u8 b);
 int MpsSessionError(u32 s);
 int MpsSessionStatus(u32 s);
 void MpsSetSessionCallback(u32 s, int (*cb)(void* x, CSocket* sock), CSocket* sock, int kind);
-void fn_3_9F378(u32 s, int key);
+void MpsSetSessionKeepAlive(u32 s, int key);
 NetMessage* MpsReceiveSessionMessage(u32 s);
 void MpsReleaseSessionMessage(u32 s);
 void MpsUpdateSession(u32 s);
 void MpsDisconnectSession(u32 s);
 void MpsCloseSession(u32 s);
 u8 MpsAuthenticateSession(u32 s);
-u8 fn_3_9F780(u32 s); // sends the cipher's Hello (mpsSession.cpp)
+u8 MpsStartKeyExchange(u32 s); // sends the cipher's Hello (mpsSession.cpp)
 }
 #define MPS_OPEN(cfg) MpsOpenSession(&lbl_3_bss_57F40[cfg], &lbl_3_bss_57F58[cfg])
 #define MPS_CONNECT MpsConnectSession
 #define MPS_ERROR MpsSessionError
 #define MPS_STATUS MpsSessionStatus
 #define MPS_SETCB MpsSetSessionCallback
-#define MPS_SETKEY fn_3_9F378
+#define MPS_SETKEY MpsSetSessionKeepAlive
 #define MPS_RECV MpsReceiveSessionMessage
 #define MPS_RELEASE MpsReleaseSessionMessage
 #define MPS_POLL MpsUpdateSession
@@ -102,15 +102,15 @@ void SocketStateOpen(CSocket* s);
 void SocketStateWaitConnect(CSocket* s);
 void SocketStateAuth(CSocket* s);
 void SocketStateConnected(CSocket* s);
-void fn_3_75328(CSocket* s);
+void SocketStateReceive(CSocket* s);
 void SocketStateShowError(CSocket* s);
 void SocketEnterConnected(CSocket* s);
 void SocketRaiseError(CSocket* s, int code);
 void SocketReceiveMessages(CSocket* s);
 int SocketOnRemoteClose(void* x, CSocket* s);
-int fn_3_75800(void* x, CSocket* s);
+int SocketOnReceiveBufferFull(void* x, CSocket* s);
 void ShowSocketErrorDialog(CSocket* s);
-void fn_3_75908(CSocket* s);
+void OnSocketErrorDialogClosed(CSocket* s);
 }
 
 CSocket::CSocket(int configIndex, int errorCode) : SocketBase(errorCode) {
@@ -169,7 +169,7 @@ void CSocket::Update() {
             SocketStateConnected(this);
             break;
         case 5:
-            fn_3_75328(this);
+            SocketStateReceive(this);
             break;
         case 6:
             SocketStateShowError(this);
@@ -203,7 +203,7 @@ extern "C" void SocketStateOpen(CSocket* s) {
         s->ScheduleError();
 #endif
         MPS_SETCB(s->mSession, SocketOnRemoteClose, s, 0);
-        MPS_SETCB(s->mSession, fn_3_75800, s, 1);
+        MPS_SETCB(s->mSession, SocketOnReceiveBufferFull, s, 1);
         if (s->mConfigIndex == 1) {
             MPS_SETKEY(s->mSession, lbl_804D9570);
         } else {
@@ -223,7 +223,7 @@ extern "C" void SocketStateWaitConnect(CSocket* s) {
         SocketEnterConnected(s);
 #else
         if (lbl_3_bss_57F58[s->mConfigIndex].mAuth) {
-            if (fn_3_9F780(s->mSession)) {
+            if (MpsStartKeyExchange(s->mSession)) {
                 s->mState = 3;
                 return;
             }
@@ -267,7 +267,7 @@ extern "C" void SocketStateConnected(CSocket* s) {
     }
 }
 
-extern "C" void fn_3_75328(CSocket* s) {
+extern "C" void SocketStateReceive(CSocket* s) {
     if (MPS_STATUS(s->mSession) != 2) {
         s->OnError(SocketError(s, 0x3EF));
         return;
@@ -351,7 +351,7 @@ void CSocket::Connect(int ctx, int cb, const char* host, int port) {
     mPort = port;
     mConnectCtx = (void*)ctx;
     mConnectCb = (void (*)(void*, int))cb;
-    fn_8002D210(2);
+    SetLoadingScreenStyle(2);
 }
 
 void CSocket::OnError(int code) {
@@ -427,13 +427,13 @@ extern "C" int SocketOnRemoteClose(void* x, CSocket* s) {
     return 0;
 }
 
-extern "C" int fn_3_75800(void* x, CSocket* s) {
+extern "C" int SocketOnReceiveBufferFull(void* x, CSocket* s) {
     return 1;
 }
 
 extern "C" void ShowSocketErrorDialog(CSocket* s) {
     s->mState = 7;
-    fn_8000D6F4(ErrorCodeMessage(s->mLastError), 3, s, (void (*)(void*))fn_3_75908);
+    ShowConfirmMessageBox(ErrorCodeMessage(s->mLastError), 3, s, (void (*)(void*))OnSocketErrorDialogClosed);
 }
 
 // Tells the callers about the error (after it was shown).
@@ -456,7 +456,7 @@ void CSocket::Unk3C() {
     Init();
 }
 
-extern "C" void fn_3_75908(CSocket* s) {
+extern "C" void OnSocketErrorDialogClosed(CSocket* s) {
     s->Unk3C();
 }
 

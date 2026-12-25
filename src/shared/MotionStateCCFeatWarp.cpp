@@ -4,7 +4,7 @@
 #include "game/StateCC.h"
 
 extern "C" double pow(double, double);
-extern "C" void fn_8002A3F8(int id, const Vec3& pos, int a, int b, int c); // play a positioned effect
+extern "C" void PlaySoundAtPosition(int id, const Vec3& pos, int a, int b, int c); // play a positioned effect
 
 // Unreferenced in this unit; kept as in the original.
 static const u32 sFeatWarpUnk[6] = {0, 0, 6, 0, 0xEBEBEBE6, 0x10101010};
@@ -27,7 +27,7 @@ public:
 void MotionStateCCFeatWarp::Enter(CCreature* owner) {
     mFrame = 0;
     mScaleX = mScaleY = mScaleZ = 1.0f;
-    fn_8002A3F8(0x128, owner->GetPosition(), 0x54, 0, 1);
+    PlaySoundAtPosition(0x128, owner->GetPosition(), 0x54, 0, 1);
 }
 
 void MotionStateCCFeatWarp::Update(CCreature* owner) {
@@ -51,7 +51,7 @@ void MotionStateCCFeatWarp::Update(CCreature* owner) {
         f32 shrink = pow(0.7f, 10.0);
         mScaleX = mScaleZ = 1.2f * shrink;
         mScaleY = 6.0f;
-        fn_8002A3F8(0x127, owner->GetPosition(), 0x55, 0, 1);
+        PlaySoundAtPosition(0x127, owner->GetPosition(), 0x55, 0, 1);
     } else if (mFrame < 31) {
         mScaleX = mScaleZ = mScaleZ / 0.7f;
         mScaleY -= 0.5f;

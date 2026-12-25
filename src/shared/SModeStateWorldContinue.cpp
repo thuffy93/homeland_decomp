@@ -10,10 +10,9 @@
 
 #ifdef MODULE_ALONE
 #define lbl_4_bss_54520 lbl_2_bss_49BA0
-#define fn_4_6A12C fn_2_A0ED4
 #endif
 extern "C" {
-void fn_4_6A12C(); // the network layer's frame (placeholder)
+void HostNetUpdate(); // the network layer's frame (placeholder)
 }
 void StartLoad(void (*done)(int result));
 void UpdateSave();
@@ -74,7 +73,7 @@ void SModeStateWorldContinue::Exit() {
 }
 
 void SModeStateWorldContinue::Update() {
-    fn_4_6A12C();
+    HostNetUpdate();
     switch (mStep) {
     case 0:
         StartLoading();

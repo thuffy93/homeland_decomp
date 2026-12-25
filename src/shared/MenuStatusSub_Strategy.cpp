@@ -10,7 +10,7 @@ int sprintf(char* s, const char* format, ...);
 unsigned long strlen(const char* s);
 int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 void GXSetChanMatColor(int chan, TextColor color);
-void fn_8002FFD4();
+void SetupScreenFont();
 extern TextColor lbl_804D5C8C; // value colour
 extern MenuPoint lbl_804D91A8; // a window border's size (main.dol), placeholder
 }
@@ -87,7 +87,7 @@ void MenuStatusSub::Strategy::DrawItem(int index, const MenuPoint& pos, MenuFram
     MenuPoint label(pos.x + (0x8C - len * 10) / 2, pos.y - 0x1C);
     ((Strategy*)this)->DrawLabel(mCreature->GetName(), label);
     ((Strategy*)this)->DrawLine(MenuPoint(pos.x, pos.y + 0x2B), 0x8C);
-    fn_8002FFD4();
+    SetupScreenFont();
     GXSetChanMatColor(4, lbl_804D5C8C);
 
     sprintf(buf, "\x83\x89\x83\x43\x83\x74:%3d/%3d", HpOf(mCreature), (s16)mCreature->GetMaxHp());

@@ -1,7 +1,7 @@
 // main.dol 0x80007CF4-0x800081BC: Color's constructor and colour
 // interpolation: between two colours, and along a list of keyed colours
-// (ending with a negative key). The REL sources call fn_80007D08 and
-// fn_80007F40 by address. Other names are guesses.
+// (ending with a negative key). The REL sources call BlendColors and
+// SampleColorKeys by address. Other names are guesses.
 
 // The colours the interpolation works on: Color's layout, copied member by
 // member (by-value arguments, assignments), as fades.cpp's LayerColor. The
@@ -35,9 +35,9 @@ struct ColorKey {
 };
 
 extern "C" {
-void fn_80007D08(LerpColor* out, LerpColor a, LerpColor b, f32 t);
-void fn_80007F40(LerpColor* out, f32 t, const ColorKey* keys);
-f32 fn_800080C4(const ColorKey* keys);
+void BlendColors(LerpColor* out, LerpColor a, LerpColor b, f32 t);
+void SampleColorKeys(LerpColor* out, f32 t, const ColorKey* keys);
+f32 GetColorKeysEnd(const ColorKey* keys);
 }
 
 Color::Color(u8 r, u8 g, u8 b, u8 a) {
@@ -62,7 +62,7 @@ static inline u8 LerpChannel(u8 a, u8 b, f32 t) {
 }
 
 // The colour t of the way from a to b.
-extern "C" void fn_80007D08(LerpColor* out, LerpColor a, LerpColor b, f32 t) {
+extern "C" void BlendColors(LerpColor* out, LerpColor a, LerpColor b, f32 t) {
     LerpColor c;
     Clear(&c);
     c.r = LerpChannel(a.r, b.r, t);
@@ -73,7 +73,7 @@ extern "C" void fn_80007D08(LerpColor* out, LerpColor a, LerpColor b, f32 t) {
 }
 
 // The colour at t (0 to 1) along keys.
-extern "C" void fn_80007F40(LerpColor* out, f32 t, const ColorKey* keys) {
+extern "C" void SampleColorKeys(LerpColor* out, f32 t, const ColorKey* keys) {
     if (!(keys[0].t >= 0.0f)) {
         while (true) {
         }
@@ -106,14 +106,14 @@ extern "C" void fn_80007F40(LerpColor* out, f32 t, const ColorKey* keys) {
         c = keys[i].color;
     } else {
         LerpColor tmp;
-        fn_80007D08(&tmp, keys[i].color, keys[i + 1].color, f);
+        BlendColors(&tmp, keys[i].color, keys[i + 1].color, f);
         c = tmp;
     }
     *(u32*)out = *(const u32*)&c; // a word copy, as the original
 }
 
 // The key position of the end of the list (the last key's).
-extern "C" f32 fn_800080C4(const ColorKey* keys) {
+extern "C" f32 GetColorKeysEnd(const ColorKey* keys) {
     f32 t = keys[0].t;
     int i = 0;
     while (keys[i].IsValid()) {

@@ -37,8 +37,8 @@ void* memcpy(void* dst, const void* src, u32 n);
 void AttachMotionBuffers(CCreature* c); // its motion buffer (CMyPlayer.cpp)
 void CreateReflectSet(CCreature* c); // its reflect buffer (CMyPlayer.cpp)
 void DestroyReflectSlots(CCreature* c);
-void fn_3_290B8(CCreature* c);
-u16 fn_800197F8(CellArray* table, void* object); // the object's index (main.dol)
+void ExitCreatureMotion(CCreature* c);
+u16 ObjArrayIdOf(CellArray* table, void* object); // the object's index (main.dol)
 void ResetSentControl(CCreature* c);
 void ArriveByEntrance(CCreature* c, int frames);
 u8 LevelForExpChange(CCreature* c, int level, int oldExp, int exp); // the level for the experience
@@ -109,7 +109,7 @@ CCreature::CCreature(u16 id, int type, int a, int b, int c, int d, s16 e, s16 f)
     mHoldCount = 60;
     Balloon* balloon = GetBalloon();
     *(f32*)((u8*)balloon + 0x10) = -1.5f;
-    mBeamNode = fn_800197F8(&gObjectTable, this);
+    mBeamNode = ObjArrayIdOf(&gObjectTable, this);
     mTurnFrames = 0;
     mTurnSpeed = 0.0f;
     mFacingHi = 31.415928f;
@@ -168,7 +168,7 @@ extern "C" void ApplyNewCreatureHostState(CCreature* c, int anim, int expression
 void CCreature::V90() {
     EndFieldReflect();
     DestroyReflectSlots(this);
-    fn_3_290B8(this);
+    ExitCreatureMotion(this);
     int i = CAMERA_SLOTS;
     while (i-- != 0) {
         if (((CCreature**)&gCamera)[i] == this) {
@@ -356,7 +356,7 @@ static const ConditionLook sConditionLooks[11] = {
     {0xB, 0, 0x9B, {0x6AF, 0, 0, 1.0f, 5, 0, 1, 0, 0, 0}},
     {0xC, 0, 0x9B, {0x6AF, 0, 0, 1.0f, 5, 0, 1, 0, 0, 0}},
 };
-extern "C" void fn_8002A3F8(int sound, const Vec3& pos, u8 volume, s16 a, u8 attenuate);
+extern "C" void PlaySoundAtPosition(int sound, const Vec3& pos, u8 volume, s16 a, u8 attenuate);
 
 // The conditions shown catch up with the real ones: the new ones start
 // their effects and sounds, and the shown set becomes the real one.
@@ -378,7 +378,7 @@ extern "C" void UpdateShownConditions(CCreature* c, u8 effects) {
                 c->mModel->HideEffectFor(look->mModelFlag);
             }
             if (look->mSound != -1) {
-                fn_8002A3F8(look->mSound, c->GetPosition(), 100, 0, 1);
+                PlaySoundAtPosition(look->mSound, c->GetPosition(), 100, 0, 1);
             }
         }
         if (c->mShownCondition.mSlots[3] == 5 && real->mSlots[3] != 5) {
@@ -546,14 +546,14 @@ u8 CCreature::IsFriendOf(Creature* other_) {
 }
 #pragma pop
 
-extern "C" void fn_3_243FC(CCreature* c, int a, s16 frame);
+extern "C" void SetCreatureGuard(CCreature* c, int a, s16 frame);
 
 // An element taken on (shown from the frame); fire and ice stop a burning one.
 extern "C" void TakeElement(CCreature* c, int element, s16 frame) {
     c->mCondition.Add(element);
     c->mHpDelay = frame;
     if ((element == 4 || element == 3) && (s8)c->unk4A) {
-        fn_3_243FC(c, 0, frame);
+        SetCreatureGuard(c, 0, frame);
     }
 }
 
@@ -580,7 +580,7 @@ extern "C" void CreatureWarpConditionOff(CCreature* c, int condition) {
 static inline CameraField* ZoneField() {
     return (CameraField*)((u8*)&gCamera + CAM_OFS(0x108));
 }
-extern "C" u8 fn_3_206D8(CCreature* c, const Vec2* pos, int a);
+extern "C" u8 CanCreatureWalkTo(CCreature* c, const Vec2* pos, int a);
 
 // The camera with its zone map as a member; the map's objects are the areas a
 // creature may be blocked by.
@@ -634,16 +634,16 @@ static inline void BlockFlaggedAreas(const u32& blocked) {
 // Whether the creature can stand with every area but one blocked; if
 // not, the host is told (SCreature::TurnToRegion on the host). Each step takes
 // its own handle on the camera.
-extern "C" void fn_3_203F0(CCreature* c, u16 area) {
+extern "C" void ReportStuckInFieldObject(CCreature* c, u16 area) {
     static const u32 kBlocked = 0x10;
     Vec2 pos = c->mPos;
     if (c->mMover.mActive) {
         pos = *(Vec2*)&c->mMover;
     }
     FlagAllAreas(kBlocked);
-    fn_3_206D8(c, &pos, 3);
+    CanCreatureWalkTo(c, &pos, 3);
     OpenArea(area);
-    bool blocked = !fn_3_206D8(c, &pos, 3);
+    bool blocked = !CanCreatureWalkTo(c, &pos, 3);
     BlockFlaggedAreas(kBlocked);
     if (blocked) {
         u16 id = c->mId;
@@ -688,16 +688,16 @@ void CCreature::SetModelFlag(u8 value) {
     }
 }
 
-extern "C" void fn_3_206C0(CCreature* c, u8 value) {
+extern "C" void SetCreatureModelReversed(CCreature* c, u8 value) {
     if (c->mModel) {
         *((u8*)c->mModel + 0xBC6B) = value;
     }
 }
 
-extern "C" u8 fn_3_87148(CCreature* c, Camera* camera, const Vec2* pos, int a); // can stand at pos (placeholder)
+extern "C" u8 CanCreatureStandAt(CCreature* c, Camera* camera, const Vec2* pos, int a); // can stand at pos (placeholder)
 
-extern "C" u8 fn_3_206D8(CCreature* c, const Vec2* pos, int a) {
-    return fn_3_87148(c, &gCamera, pos, a);
+extern "C" u8 CanCreatureWalkTo(CCreature* c, const Vec2* pos, int a) {
+    return CanCreatureStandAt(c, &gCamera, pos, a);
 }
 
 // The control last sent: none, at the creature's place and facing.
@@ -1040,7 +1040,7 @@ extern "C" bool FacingInArc(CCreature* c) {
     return 1;
 }
 
-extern "C" f32 fn_3_14048(CameraField* field, const Vec3* pos, s16* cells, int* out); // the ground's height
+extern "C" f32 GetFieldGroundHeight(CameraField* field, const Vec3* pos, s16* cells, int* out); // the ground's height
 
 // The ground's height at the creature (its cells remembered).
 f32 CCreature::GroundY() {
@@ -1050,7 +1050,7 @@ f32 CCreature::GroundY() {
         Vec3 p;
         Vec2ToXZ(&p, &mPos);
         int out = 0;
-        y = fn_3_14048(field, &p, mCells, &out);
+        y = GetFieldGroundHeight(field, &p, mCells, &out);
         if (mCells[0] == -1) {
             y = -1.0f;
         }
@@ -1070,7 +1070,7 @@ extern "C" f32 CreatureGroundYKeepCells(CCreature* c) {
         for (int i = 0; i < 4; i++) {
             cells[i] = c->mCells[i];
         }
-        y = fn_3_14048(field, &p, cells, &out);
+        y = GetFieldGroundHeight(field, &p, cells, &out);
         if (cells[0] == -1) {
             y = -1.0f;
         }
@@ -1090,7 +1090,7 @@ f32 GroundYAt(const Vec2* pos) {
         for (int i = 0; i < 4; i++) {
             cells[i] = -1;
         }
-        y = fn_3_14048(field, &p, cells, &out);
+        y = GetFieldGroundHeight(field, &p, cells, &out);
         if (cells[0] == -1) {
             y = -1.0f;
         }
@@ -1110,7 +1110,7 @@ extern "C" void SetSunk(CCreature* c, u8 on, u8 sound) {
             ((AppearanceCPlayer*)c->mModel)->SetShieldShow(1);
         }
         if (sound) {
-            fn_8002A3F8(9, c->GetPosition(), 100, 0, 1);
+            PlaySoundAtPosition(9, c->GetPosition(), 100, 0, 1);
         }
     } else {
         c->StopMotionEffect();
@@ -1281,7 +1281,7 @@ public:
     MotionStateCCGetouted(int motion);
     u8 unk4[0x1C];
 };
-extern "C" u8 fn_3_2469C(CCreature* c);
+extern "C" u8 CanCreatureWarpOut(CCreature* c);
 
 // Leaving by a kind of exit: warp, cyclone, hole, or thrown out.
 extern "C" void LeaveByExit(CCreature* c, int kind) {
@@ -1291,7 +1291,7 @@ extern "C" void LeaveByExit(CCreature* c, int kind) {
         c->ChangeMotion(new (c) MotionStateCCWarpOut(0xFF));
         break;
     case 2:
-        if (fn_3_2469C(c)) {
+        if (CanCreatureWarpOut(c)) {
             c->ChangeMotion(new (c) MotionStateCCWarpOut(8));
         } else {
             c->ChangeMotion(new (c) MotionStateCCWarpOut(0xFF));
@@ -1878,11 +1878,11 @@ void CCreature::ToIdleMotion() {
     mMotions.Change(0);
 }
 
-extern "C" void* fn_8001983C(void* objects, u16 id); // an object by ID (main.dol)
+extern "C" void* ObjArrayFindById(void* objects, u16 id); // an object by ID (main.dol)
 
 // The creature it is held by (0) or holds (1).
-extern "C" CCreature* fn_3_22EC0(const CCreature* c, u8 which) {
-    return (CCreature*)fn_8001983C(&gObjectTable, (&c->mHeldBy)[which]);
+extern "C" CCreature* GetLinkedCreature(const CCreature* c, u8 which) {
+    return (CCreature*)ObjArrayFindById(&gObjectTable, (&c->mHeldBy)[which]);
 }
 
 // Whether the creature sees hidden things (a buff, or a sharp enough eye).
@@ -1927,9 +1927,9 @@ extern "C" void OnCreatureLetGo(CCreature* c, bool held, bool holding);
 // Lets go: of the creature holding it, and of the one it holds.
 #pragma push
 #pragma optimization_level 2
-extern "C" void fn_3_23068(CCreature* c, bool held, bool holding) {
+extern "C" void UnlinkCreature(CCreature* c, bool held, bool holding) {
     if (held) {
-        CCreature* holder = fn_3_22EC0(c, 0);
+        CCreature* holder = GetLinkedCreature(c, 0);
         if (!holder) {
             while (true) {
             }
@@ -1945,7 +1945,7 @@ extern "C" void fn_3_23068(CCreature* c, bool held, bool holding) {
         OnCreatureLetGo(holder, 0, 1);
     }
     if (holding) {
-        CCreature* other = fn_3_22EC0(c, 1);
+        CCreature* other = GetLinkedCreature(c, 1);
         if (!other) {
             while (true) {
             }
@@ -1980,7 +1980,7 @@ void CCreature::SetFlagPair(int index, int on) {
 // Whether the creature can be led (a free-standing monster; placeholder
 // name). The body is an inline: the original copies its zero and one
 // between the flag registers (li, then mr), which MWCC gives for an
-// inlined function and not for the same code written in fn_3_2324C.
+// inlined function and not for the same code written in CanCreatureBePulled.
 static inline u8 CanBeLed(CCreature* c) {
     u8 ok, notMonster, still, boss, led;
     led = 0;
@@ -2002,7 +2002,7 @@ static inline u8 CanBeLed(CCreature* c) {
     }
     if (boss) {
         u8 held = 0;
-        if (c->V78() && fn_3_22EC0(c, 1)->unk368) {
+        if (c->V78() && GetLinkedCreature(c, 1)->unk368) {
             held = 1;
         }
         if (!held) {
@@ -2012,7 +2012,7 @@ static inline u8 CanBeLed(CCreature* c) {
     return led;
 }
 
-extern "C" u8 fn_3_2324C(CCreature* c) {
+extern "C" u8 CanCreatureBePulled(CCreature* c) {
     return CanBeLed(c);
 }
 
@@ -2029,13 +2029,13 @@ static inline f32 Reach2(CCreature* c) {
     return c->mRadius + 0.1f * c->mModel->ScaledSize();
 }
 
-extern "C" int fn_3_23390(CCreature* c, CCreature* target, u8 quiet) {
+extern "C" int PullLinkedCreature(CCreature* c, CCreature* target, u8 quiet) {
     f32 mineSize = c->mModel->ScaledSize();
     f32 theirSize = target->mModel->ScaledSize();
     f32 mine = 0.1f * mineSize + c->mRadius;
     f32 range = mine + target->mRadius + 0.1f * theirSize;
     if (CreatureDistance(c, target) > range) {
-        if (!fn_3_2324C(target)) {
+        if (!CanCreatureBePulled(target)) {
             return 1;
         }
         if (target->mFlags23 & 8) {
@@ -2123,13 +2123,13 @@ extern "C" void SetHeldFacingArc(CCreature* c) {
     f32 holdHi = holdLo;
     f32 heldLo = holdLo;
     f32 heldHi = holdLo;
-    CCreature* other = fn_3_22EC0(c, 1);
+    CCreature* other = GetLinkedCreature(c, 1);
     if (other) {
         f32 a = AngleToward(c, other);
         holdLo = WrapAngle(-2.3561945f + a);
         holdHi = WrapAngle(a);
     }
-    other = fn_3_22EC0(c, 0);
+    other = GetLinkedCreature(c, 0);
     if (other) {
         f32 a = AngleToward(c, other);
         heldLo = WrapAngle(a);
@@ -2463,11 +2463,11 @@ void CCreature::VB4(const f32* facing) {
 
 // Guards (shown at once).
 extern "C" void GuardNow(CCreature* c) {
-    fn_3_243FC(c, 1, -1);
+    SetCreatureGuard(c, 1, -1);
     CreatureEffect(c, 4, 2, 1, 0, 0, 1);
 }
 
-extern "C" void fn_3_243FC(CCreature* c, int guarding, s16 frames) {
+extern "C" void SetCreatureGuard(CCreature* c, int guarding, s16 frames) {
     c->unk4A = guarding;
     c->mGuardFrames = frames;
 }
@@ -2490,7 +2490,7 @@ public:
 
 // Guards (with its motion).
 extern "C" void StartGuard(CCreature* c) {
-    fn_3_243FC(c, 1, -1);
+    SetCreatureGuard(c, 1, -1);
     c->mMotions.Change(new (c) MotionStateCCGuardStart);
 }
 
@@ -2498,13 +2498,13 @@ extern const char* const lbl_3_rodata_26A28; // (placeholder)
 
 // Stops guarding; a broken guard says so.
 extern "C" void EndGuard(CCreature* c, const u8* msg) {
-    fn_3_243FC(c, 0, -1);
+    SetCreatureGuard(c, 0, -1);
     if ((int)*((u8*)c->mModel + 0xBC48) == 4) {
         c->StopMotionEffect();
     }
     if (msg[2]) {
         { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26A28); }
-        fn_8002A3F8(0x74, c->GetPosition(), 100, 0, 1);
+        PlaySoundAtPosition(0x74, c->GetPosition(), 100, 0, 1);
     }
 }
 
@@ -2546,7 +2546,7 @@ static inline u8 CanWarpOut(CCreature* c) {
     return can;
 }
 
-extern "C" u8 fn_3_2469C(CCreature* c) {
+extern "C" u8 CanCreatureWarpOut(CCreature* c) {
     return CanWarpOut(c);
 }
 #pragma pop
@@ -2568,7 +2568,7 @@ void CCreature::VD8() {
     mMotions.Change(0);
 }
 
-extern "C" void fn_3_24880(CCreature* c) {
+extern "C" void StartCreatureMeditating(CCreature* c) {
     c->VD4();
 }
 
@@ -2576,7 +2576,7 @@ void CCreature::SetExpression(int effect, int frames) {
     mModel->SetEffect(effect, frames);
 }
 
-extern "C" void fn_3_248D0(CCreature* c) {
+extern "C" void ClearCreatureExpression(CCreature* c) {
     c->mModel->ClearEffect();
 }
 
@@ -2597,7 +2597,7 @@ void CCreature::Knockback(int kind, f32 speed, f32 size, int frames) {
     mShakePhase = 0.0f;
 }
 
-extern "C" void fn_3_2492C(CCreature* c) {
+extern "C" void StopCreatureShake(CCreature* c) {
     c->mShakeKind = 0;
 }
 
@@ -2789,17 +2789,17 @@ extern "C" void PsOn_0197(CCreature* c, const u8* msg) {
     }
 }
 
-extern "C" void fn_3_206C0(CCreature* c, u8 value);
+extern "C" void SetCreatureModelReversed(CCreature* c, u8 value);
 
 extern "C" void PsOn_0198(CCreature* c, const u8* msg) {
-    fn_3_206C0(c, ((const s8*)msg)[2] != 0);
+    SetCreatureModelReversed(c, ((const s8*)msg)[2] != 0);
 }
 
 extern "C" void PsOn_01A6(CCreature* c, const u8* msg) {
 }
 
 extern "C" {
-void fn_3_B0A0(Balloon* balloon); // clears it (placeholder)
+void ClearBalloonMessage(Balloon* balloon); // clears it (placeholder)
 void FinishBalloonTyping(Balloon* balloon);
 void StartBalloonMessage(Balloon* balloon, int kind, const void* text, int a, u8 b, u8 d); // says (placeholder)
 }
@@ -2807,7 +2807,7 @@ void StartBalloonMessage(Balloon* balloon, int kind, const void* text, int a, u8
 // The host's balloon messages.
 extern "C" void PsOn_01A7(CCreature* c, const u8* msg) {
     Balloon* balloon = c->GetBalloon();
-    fn_3_B0A0(balloon);
+    ClearBalloonMessage(balloon);
     balloon->Set(msg + 8);
 }
 
@@ -2829,7 +2829,7 @@ extern "C" void PsOn_01AA(CCreature* c, const u8* msg) {
 }
 
 extern "C" void PsOn_01AC(CCreature* c) {
-    fn_3_B0A0(c->GetBalloon());
+    ClearBalloonMessage(c->GetBalloon());
 }
 
 extern "C" void PsOn_01AD(CCreature* c) {
@@ -2846,18 +2846,18 @@ extern "C" void PsOn_01AE(CCreature* c) {
 }
 
 extern "C" {
-void fn_3_8C00(NameLabel* label);   // clears it (placeholder)
-void fn_3_877A0(CCreature* c, u8 talking);
+void ResetBalloon(NameLabel* label);   // clears it (placeholder)
+void SetFocusedCreature(CCreature* c, u8 talking);
 }
 
 // Talking: the window shows the creature's name.
 extern "C" void PsOn_01AF(CCreature* c, const u8* msg) {
-    fn_3_8C00((NameLabel*)lbl_3_bss_5C12C);
+    ResetBalloon((NameLabel*)lbl_3_bss_5C12C);
     if (((const s8*)msg)[3]) {
         ((NameLabel*)lbl_3_bss_5C12C)->SetText(c->GetName());
     }
 #ifndef MODULE_ALONE
-    fn_3_877A0(c, ((const s8*)msg)[2] != 0);
+    SetFocusedCreature(c, ((const s8*)msg)[2] != 0);
 #endif
 }
 
@@ -3024,7 +3024,7 @@ extern const char* const lbl_3_rodata_2693C; // (placeholders)
 extern const char* const lbl_3_rodata_26940;
 extern const char* const lbl_3_rodata_26944;
 extern "C" int sprintf(char* buf, const char* format, ...);
-extern "C" void fn_3_48028(MotionStateCCTechniqueOpMsg* state, const char* message); // sets its message
+extern "C" void SetTechniqueHitMessage(MotionStateCCTechniqueOpMsg* state, const char* message); // sets its message
 
 // An item used (kind 0), or failing to be (with a message).
 extern "C" void PsOn_01BE(CCreature* c, mpsStream* s) {
@@ -3060,7 +3060,7 @@ extern "C" void PsOn_01BE(CCreature* c, mpsStream* s) {
         } else if (kind == 3) {
             sprintf(text, lbl_3_rodata_26940, gItemNames[item]);
         }
-        fn_3_48028(state, text);
+        SetTechniqueHitMessage(state, text);
         c->mMotions.Change(state);
     }
 }
@@ -3282,7 +3282,7 @@ void PsOn_01C5(CCreature* c, const u8* msg) {
         MotionStateCCTechniqueOpMsg* state = new (c) MotionStateCCTechniqueOpMsg(0x80, &none);
         char text[0x80];
         sprintf(text, lbl_3_rodata_26A0C, FindCreature(*(const u16*)(msg + 2))->GetName());
-        fn_3_48028(state, text);
+        SetTechniqueHitMessage(state, text);
         c->ChangeMotion(state);
     } else {
         { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26A10); }
@@ -3345,13 +3345,13 @@ extern "C" void PsOn_01B7(CCreature* c, const u8* msg) {
     }
 }
 
-extern "C" void fn_80029A78(int sound, int volume, int pan, int a, int b, int d); // plays a sound
+extern "C" void QueueSound(int sound, int volume, int pan, int a, int b, int d); // plays a sound
 
 // Moved (with a sound) or turned by the host.
 extern "C" void PsOn_01B8(CCreature* c, const u8* msg) {
     if (((const s8*)msg)[2]) {
         c->VB0((const Vec2*)(msg + 4));
-        fn_80029A78(0x67, 100, 0x40, 0, 0, 0);
+        QueueSound(0x67, 100, 0x40, 0, 0, 0);
     } else {
         c->VB4((const f32*)(msg + 0xC));
     }
@@ -3454,7 +3454,7 @@ void PsOn_01BC(CCreature* c, const u8* msg) {
     c->mModel->ClearFlag69();
     if (msg[2]) {
         { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26A28); }
-        fn_8002A3F8(0x74, c->GetPosition(), 100, 0, 1);
+        PlaySoundAtPosition(0x74, c->GetPosition(), 100, 0, 1);
     }
     MotionStateCCreature* state = c->mMotions.Current();
     if (state && state->GetId() == 0x31) {
@@ -3524,7 +3524,7 @@ extern "C" void PsOn_01C9(CCreature* c) {
 }
 
 extern "C" void FormatFullWidthNumber(int n, char* out); // formats a count
-extern "C" void fn_3_10944(u8 effect, CCreature* c, int frame);
+extern "C" void StartReflectEffects(u8 effect, CCreature* c, int frame);
 extern const char* const lbl_3_rodata_268F0; // (placeholders)
 extern const char* const lbl_3_rodata_268F4;
 extern const char* const lbl_3_rodata_268F8;
@@ -3551,10 +3551,10 @@ extern "C" void PsOn_01CA(CCreature* c, const u8* msg) {
     ft->Show(text, &color);
     if (*(const s16*)(msg + 6) > 0) {
         Vec3 p;
-        fn_8002A3F8(0x76, *Vec2ToXZ(&p, &c->mPos), 100, 0, 1);
+        PlaySoundAtPosition(0x76, *Vec2ToXZ(&p, &c->mPos), 100, 0, 1);
         CreatureEffect(c, 5, 1, 0, 0, 0xF, 1);
     }
-    fn_3_10944(msg[8], c, 0);
+    StartReflectEffects(msg[8], c, 0);
 }
 
 // Hurt by a condition (poison 0xA, ...), with its motion.
@@ -3590,11 +3590,11 @@ extern "C" void PsOn_01CB(CCreature* c, const u8* msg) {
         c->SetHp(*(const s16*)(msg + 2));
         c->ChangeMotion(new (c) MotionStateCCMES(motion));
     }
-    fn_3_10944(msg[7], c, 0);
+    StartReflectEffects(msg[7], c, 0);
 }
 
 extern "C" void PsOn_01CC(CCreature* c, const u8* msg) {
-    fn_3_10944(msg[2], c, 0);
+    StartReflectEffects(msg[2], c, 0);
 }
 
 extern "C" void PsOn_01CD(CCreature* c, const u8* msg) {
@@ -3706,14 +3706,14 @@ extern const char* const lbl_3_rodata_269BC;
 
 // Let go (bit 0: of its holder, bit 1: of what it holds).
 extern "C" void PsOn_01D7(CCreature* c, const u8* msg) {
-    fn_3_23068(c, msg[8] & 1, (msg[8] >> 1) & 1);
+    UnlinkCreature(c, msg[8] & 1, (msg[8] >> 1) & 1);
     if (!(c->mFlags23 & 0x10)) {
         c->mFacing = *(const f32*)(msg + 4);
     }
     switch (msg[9]) {
     case 1:
         { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_269B8); }
-        fn_8002A3F8(0x69, c->GetPosition(), 100, 0, 1);
+        PlaySoundAtPosition(0x69, c->GetPosition(), 100, 0, 1);
         break;
     case 2:
         { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_269BC); }
@@ -3732,8 +3732,8 @@ struct ChainFacingMsg {
 extern "C" void PsOn_01D8(CCreature* c, const ChainFacingMsg* msg) {
     CCreature* m = c;
     for (u32 i = 0; m && i < msg->mCount; i++) {
-        CCreature* next = fn_3_22EC0(m, 1);
-        fn_3_23068(m, m->V74(), m->V78());
+        CCreature* next = GetLinkedCreature(m, 1);
+        UnlinkCreature(m, m->V74(), m->V78());
         if (!(m->mFlags23 & 0x10)) {
             m->mFacing = msg->mFacings[i];
         }
@@ -3741,7 +3741,7 @@ extern "C" void PsOn_01D8(CCreature* c, const ChainFacingMsg* msg) {
     }
     if (msg->mShow) {
         { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_269B8); }
-        fn_8002A3F8(0x69, c->GetPosition(), 100, 0, 1);
+        PlaySoundAtPosition(0x69, c->GetPosition(), 100, 0, 1);
     }
 }
 
@@ -3773,8 +3773,8 @@ extern "C" void PsOn_01D9(CCreature* c, mpsStream* s) {
         chain[n] = m;
         s->ReadVec2(&to[n].x);
         s->ReadAngle(&facing[n].value);
-        CCreature* next = fn_3_22EC0(m, 1);
-        fn_3_23068(m, m->V74(), m->V78());
+        CCreature* next = GetLinkedCreature(m, 1);
+        UnlinkCreature(m, m->V74(), m->V78());
         m = next;
     }
     for (int i = n - 1; i >= 0; i--) {
@@ -3851,7 +3851,7 @@ extern "C" void PsOn_01DF(CCreature* c, const u8* msg) {
     u16 item = *(const u16*)(msg + 2);
     sprintf(text, lbl_3_rodata_26BE8, gItemNames[item]);
     { FloatText* ft = &c->mFloatText; ft->ShowDefault(text); }
-    fn_8002A3F8(9, c->GetPosition(), 100, 0, 1);
+    PlaySoundAtPosition(9, c->GetPosition(), 100, 0, 1);
 }
 #pragma pop
 
@@ -3865,7 +3865,7 @@ extern "C" void PsOn_01E0(CCreature* c, const ExpressionMsg* msg) {
 }
 
 extern "C" void PsOn_01E1(CCreature* c) {
-    fn_3_248D0(c);
+    ClearCreatureExpression(c);
 }
 
 // An animation, or an effect while it lasts.
@@ -4012,7 +4012,7 @@ extern "C" void PsOn_01ED(CCreature* c, const u8* msg) {
 }
 
 extern "C" void PsOn_01EE(CCreature* c) {
-    fn_3_2492C(c);
+    StopCreatureShake(c);
 }
 
 // Jumps out where it stands (never a monster).
@@ -4083,7 +4083,7 @@ extern "C" void PsOn_01F8(CCreature* c, const u8* msg) {
     c->m30 = *(const f32*)(msg + 4);
     c->mAnimOverride = 0xFF;
     c->StopMotionEffect();
-    fn_3_248D0(c);
+    ClearCreatureExpression(c);
 }
 
 extern "C" void PsOn_01F9(CCreature* c, const u8* msg) {

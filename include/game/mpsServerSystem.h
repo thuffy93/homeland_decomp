@@ -22,15 +22,15 @@ void* memset(void* dst, int c, u32 n);
 s64 OSGetTime();
 int rand();
 void srand(u32 seed);
-void fn_80017E38(void* p); // operator delete (main.dol)
+void GameHeapFreeWrapper(void* p); // operator delete (main.dol)
 // The library heap (the end of this file).
-void fn_4_EE214();
-u32 fn_4_EE23C(void* mem, u32 size);
-u32 fn_4_EE270();
+void MpsServerHeapRelease();
+u32 MpsServerHeapInit(void* mem, u32 size);
+u32 MpsServerHeapSize();
 }
-#define mtHeapRelease fn_4_EE214
-#define mtHeapInit fn_4_EE23C
-#define mtHeapGetSize fn_4_EE270
+#define mtHeapRelease MpsServerHeapRelease
+#define mtHeapInit MpsServerHeapInit
+#define mtHeapGetSize MpsServerHeapSize
 
 // ---- declarations from the library's other units -----------------------------
 
@@ -329,7 +329,7 @@ void mpsUniMessageFactory<T>::Release(mpsMessage* msg) {
 // ---- the server's settings ---------------------------------------------------
 
 struct mpsServerConfig {
-    /* 0x00 */ u32 mNetMode; // 0: offline, 1: online with mLocal set, 3: online without (see fn_4_E9C6C)
+    /* 0x00 */ u32 mNetMode; // 0: offline, 1: online with mLocal set, 3: online without (see MpsServerGetConfig)
     /* 0x04 */ u32 mNet4;
     /* 0x08 */ u16 mNet8;
     /* 0x0C */ mpsGameObject* mGame;
@@ -486,7 +486,7 @@ static inline NetMessage* Recv(mpsCommunicationModule* c) {
 }
 
 class mpsPlayerServerSystem;
-extern "C" void fn_4_EB34C(mpsPlayerServerSystem* sys, u16 id);
+extern "C" void MpsDisconnectClient(mpsPlayerServerSystem* sys, u16 id);
 
 class mpsPlayerServerSystem : public mtObject_static {
 public:
@@ -518,7 +518,7 @@ public:
     void Announce(u16 id);
     u8 GetAddress(u16 id, u32* address, u16* port);
     void DisconnectAll();
-    void Disconnect(u16 id) { fn_4_EB34C(this, id); }
+    void Disconnect(u16 id) { MpsDisconnectClient(this, id); }
     void StopListening();
     void Listen(u16 port, u8 noDelay, u8 keepAlive);
     u8 Flush();
@@ -653,8 +653,8 @@ extern u8 gServerConfigured;
 extern mpsPlayerServerSystem* gServerSystem;
 
 extern "C" {
-u8 fn_4_EB40C(mpsPlayerServerSystem* sys, mpsMessage* msg);
-void fn_4_EB34C(mpsPlayerServerSystem* sys, u16 id);
+u8 SendLinkMessage(mpsPlayerServerSystem* sys, mpsMessage* msg);
+void MpsDisconnectClient(mpsPlayerServerSystem* sys, u16 id);
 }
 
 #endif

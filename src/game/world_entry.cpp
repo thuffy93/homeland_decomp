@@ -4,7 +4,7 @@
 #include "game/main/mpsStream.h"
 
 extern "C" {
-void fn_8001878C(mpsStream* stream, char* out, u32 size); // reads a fixed-size string
+void StreamReadRaw(mpsStream* stream, char* out, u32 size); // reads a fixed-size string
 char* strcpy(char* dst, const char* src);
 char* strcat(char* dst, const char* src);
 unsigned long strlen(const char* s);
@@ -38,9 +38,9 @@ void WorldEntry::Write(mpsStream* stream) {
 }
 
 void WorldEntry::Read(mpsStream* stream) {
-    fn_8001878C(stream, mName, 13);
+    StreamReadRaw(stream, mName, 13);
     stream->ReadU32(&m10);
-    fn_8001878C(stream, mOwner, 13);
+    StreamReadRaw(stream, mOwner, 13);
     stream->ReadU32(&m24);
     stream->ReadU16(&m2C);
     stream->ReadU8(&m2E);

@@ -81,21 +81,21 @@ void HostAddressPlayers(SPlayer** players, int count);
 u8 RangeFilterRejects(void* filter, void* obj);
 SPlayer* WorldKeyB(void* creature);
 extern const u32 gMapJumpKind[82];
-#define SendWorldFlags fn_4_58750 // SZoneManager.cpp
+#define SendWorldFlags SendWorldFlagPair // SZoneManager.cpp
 extern "C" void SendWorldFlags();
 // SZone's (by symbol: declared there as ReleaseScript): has the method.
 extern "C" u8 ReleaseScript__5SZoneFv(SZone* zone, const char* name);
 
 // (Other units call these by their address names.)
 #define ZoneJoinNop fn_4_5E8AC
-#define ZoneSendJoin fn_4_5E8B0
-#define ZoneSendJoinEvent fn_4_5E8D4
-#define ZoneSendHolders fn_4_5E91C
-#define ZoneSendTo fn_4_5EA34
-#define ZoneSendState fn_4_5EAC0
-#define ZoneSendCreatures fn_4_5F220
-#define ZoneSendLinks fn_4_5F33C
-#define ZoneSendSound fn_4_5F74C
+#define ZoneSendJoin SendZoneToPlayer
+#define ZoneSendJoinEvent SendZoneOnJoinEvent
+#define ZoneSendHolders SendCreatureHolders
+#define ZoneSendTo SendZoneToPlayerFiltered
+#define ZoneSendState SendZoneState
+#define ZoneSendCreatures SendZoneCreatures
+#define ZoneSendLinks SendZoneLinks
+#define ZoneSendSound SendZoneSound
 extern "C" {
 void ZoneJoinNop();
 void ZoneSendJoin(SZone* zone, SAccountPlayer* player);

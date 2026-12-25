@@ -7,7 +7,7 @@
 #include "game/Camera.h"
 #include "game/Effect.h"
 
-extern "C" void fn_80029A78(int sound, int volume, int pan, int a, int b, int c); // play a sound
+extern "C" void QueueSound(int sound, int volume, int pan, int a, int b, int c); // play a sound
 extern "C" const char* const gMsgSpotRadiation; // placeholder name
 extern CCreature* gLocalPlayer;
 
@@ -50,7 +50,7 @@ static inline void PullBackCamera() {
 
 void MotionStateCCFeatSpotRadiation::Enter(CCreature* owner) {
     Prepare(owner);
-    fn_80029A78(0x1EA, 100, 0x40, 0, 0, 0);
+    QueueSound(0x1EA, 100, 0x40, 0, 0, 0);
     EffectSpec spec = sRadiationSpec;
     spec.mStart = mPlayer.GetFrame() - 10;
     CCreature* player;

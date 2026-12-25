@@ -9,7 +9,7 @@ void* memcpy(void* dst, const void* src, unsigned long n);
 
 // Text measuring (Frame.cpp), in pixels at the given font size.
 int TextWindowWidth(const char* text);           // width of text
-int fn_8000AE60(int cols, s16 size);         // width of cols characters
+int TextWindowWidthForCols(int cols, s16 size);         // width of cols characters
 int TextWindowHeight(const char* text, s16 size); // height of text
 // Word-wraps text into at most count lines of width characters; returns the
 // line count, or a negative value when it does not fit.
@@ -27,7 +27,7 @@ FrameText::FrameText(s16 x, s16 y, u16 width, u16 height, const char* text)
 }
 
 FrameText::FrameText(s16 x, s16 y, int cols, const char* text) {
-    int width = fn_8000AE60(cols, 20);
+    int width = TextWindowWidthForCols(cols, 20);
     int height = TextWindowHeight(text, 20);
     Init(x, y, 0, width, height, 0);
     mAutoSize = false;
@@ -48,7 +48,7 @@ FrameText::FrameText(s16 x, s16 y, int cols, int lines) {
         }
     }
     buf[i] = 0;
-    int width = fn_8000AE60(cols, 20);
+    int width = TextWindowWidthForCols(cols, 20);
     int height = TextWindowHeight(buf, 20);
     Init(x, y, 0, width, height, 0);
     mAutoSize = false;

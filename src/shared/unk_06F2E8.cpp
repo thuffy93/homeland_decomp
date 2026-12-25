@@ -15,7 +15,7 @@ extern "C" {
 void* memcpy(void* dst, const void* src, u32 n);
 u32 strlen(const char* s);
 int TextWindowWidth(const char* text); // the text's width (main.dol)
-u8 fn_80009B68(Menu* menu);        // whether the menu is still open
+u8 IsMenuCell(Menu* menu);        // whether the menu is still open
 }
 
 class MenuGray;
@@ -61,12 +61,12 @@ static inline TalkWindow* WindowOf(void* player) {
 }
 
 extern "C" {
-int fn_3_6F500(void* user, MenuGray* menu, int sel);
-int fn_3_6F564(void* user, MenuGray* menu);
-void fn_3_6F6AC(TalkWindow* w);
+int OnTalkWindowChoice(void* user, MenuGray* menu, int sel);
+int OnTalkWindowCancel(void* user, MenuGray* menu);
+void HideTalkWindowText(TalkWindow* w);
 }
 
-extern "C" void fn_3_6F2E8(TalkWindow* w, const MenuPoint* pos, void* user, MenuStack* stack, int lines, int length,
+extern "C" void OpenTalkWindow(TalkWindow* w, const MenuPoint* pos, void* user, MenuStack* stack, int lines, int length,
                            const char* text, int cursor) {
     memcpy(w, text, length);
     char* p = w->mText;
@@ -98,7 +98,7 @@ extern "C" void fn_3_6F2E8(TalkWindow* w, const MenuPoint* pos, void* user, Menu
             width = textWidth;
         }
         p += strlen(p) + 1;
-        w->mItems[n].mHandler = fn_3_6F500;
+        w->mItems[n].mHandler = OnTalkWindowChoice;
         n++;
     }
     if (length != p - w->mText) {
@@ -112,19 +112,19 @@ extern "C" void fn_3_6F2E8(TalkWindow* w, const MenuPoint* pos, void* user, Menu
     w->mDesc.mGrid.Set(n, n, 1, 1, 0x14);
     w->mDesc.mGrid.mWidth = width + 0x1A;
     w->mDesc.mItems = w->mItems;
-    w->mDesc.mCancel = fn_3_6F564;
+    w->mDesc.mCancel = OnTalkWindowCancel;
     w->mMenu = new MenuGray(*pos, user, stack, (const TMenuFixDesc<void, MenuGray>*)&w->mDesc, w->mEnabled);
     w->mMenu->mFrame->SetCursor(cursor);
 }
 
-extern "C" void fn_3_6F4B8(TalkWindow* w) {
-    if (fn_80009B68(w->mMenu)) {
+extern "C" void CloseTalkWindow(TalkWindow* w) {
+    if (IsMenuCell(w->mMenu)) {
         w->mMenu->Close();
     }
     w->mMenu = 0;
 }
 
-extern "C" int fn_3_6F500(void* user, MenuGray* menu, int sel) {
+extern "C" int OnTalkWindowChoice(void* user, MenuGray* menu, int sel) {
     u8 line;
     u16 id;
     id = *(u16*)user;
@@ -137,7 +137,7 @@ extern "C" int fn_3_6F500(void* user, MenuGray* menu, int sel) {
     return 1;
 }
 
-extern "C" int fn_3_6F564(void* user, MenuGray* menu) {
+extern "C" int OnTalkWindowCancel(void* user, MenuGray* menu) {
     int result = menu->GetResult();
     u16 id = *(u16*)user;
     if (NetMsgBegin(0x11F)) {
@@ -148,7 +148,7 @@ extern "C" int fn_3_6F564(void* user, MenuGray* menu) {
     return 1;
 }
 
-extern "C" void fn_3_6F5D8(TalkWindow* w, int x, int y, const char* text) {
+extern "C" void SetTalkWindowCaption(TalkWindow* w, int x, int y, const char* text) {
     if (!w->mMenu) {
         while (true) {
         }
@@ -156,7 +156,7 @@ extern "C" void fn_3_6F5D8(TalkWindow* w, int x, int y, const char* text) {
     w->mMenu->mFrame->SetCaption(x, y, text);
 }
 
-extern "C" void fn_3_6F614(TalkWindow* w, s16 frames, s8 fixed) {
+extern "C" void SetTalkWindowTimeout(TalkWindow* w, s16 frames, s8 fixed) {
     if (!w->mMenu) {
         while (true) {
         }
@@ -164,12 +164,12 @@ extern "C" void fn_3_6F614(TalkWindow* w, s16 frames, s8 fixed) {
     w->mMenu->SetTimeout(frames, fixed);
 }
 
-extern "C" void fn_3_6F644(TalkWindow* w, s16 x, s16 y, const char* text) {
-    fn_3_6F6AC(w);
+extern "C" void ShowTalkWindowText(TalkWindow* w, s16 x, s16 y, const char* text) {
+    HideTalkWindowText(w);
     w->mFrame = new FrameText(x, y, text);
 }
 
-extern "C" void fn_3_6F6AC(TalkWindow* w) {
+extern "C" void HideTalkWindowText(TalkWindow* w) {
     if (w->mFrame) {
         ((u8*)w->mFrame)[2] |= sClosed;
         w->mFrame = 0;

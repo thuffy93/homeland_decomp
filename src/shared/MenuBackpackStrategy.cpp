@@ -1,7 +1,5 @@
 // The backpack menu and its strategy (alone and client).
 #ifdef MODULE_ALONE
-#define fn_3_2C5B0 fn_2_47C80 // link-all: the alone names
-#define fn_3_2D0CC fn_2_4879C
 #endif
 #include "game/MenuBackpack.h"
 #include "game/main/Pad.h"
@@ -9,15 +7,15 @@
 
 extern "C" {
 
-u8 fn_3_2C5B0(BackpackOwner* owner, int* slot, Item* item); // equipped in slot
-u8 fn_3_2D0CC(BackpackOwner* owner);                 // money shown separately
+u8 CanUseItemNow(BackpackOwner* owner, int* slot, Item* item); // equipped in slot
+u8 IsBackpackMoneyHidden(BackpackOwner* owner);                 // money shown separately
 int UseBackpackItem(BackpackOwner* owner, Menu* menu, Item* item);
-Item* fn_8001983C(void* objects, u16 id);            // object by ID (main.dol)
+Item* ObjArrayFindById(void* objects, u16 id);            // object by ID (main.dol)
 Menu* MenuAtOffset(MenuStack* stack, Menu* menu, int offset); // (main.dol)
 void CloseMenusFrom(MenuStack* stack, Menu* menu);              // (main.dol)
-u8 fn_8000FA7C(MenuFrame* frame);                    // (main.dol)
+u8 MenuNeedsScrollBar(MenuFrame* frame);                    // (main.dol)
 void Setup2DTexturedTinted();
-void fn_8002FAA4(int a, int b, TextColor color);
+void BeginTexQuadsColored(int a, int b, TextColor color);
 void EmitTexQuadCropped(u8* texture, s16 x, s16 y, s16 w, s16 h, s16 flags);
 void EndPrims2D();
 int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
@@ -88,7 +86,7 @@ static inline void SendSort(u16 id) {
 }
 
 static inline u8 PadButton10Held(PlayerPad* pad) {
-    return fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mButtons >> 10) & 1 : 0;
+    return IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mButtons >> 10) & 1 : 0;
 }
 
 int MenuBackpackStrategy::Input(int sel, PlayerPad* pad) {
@@ -110,17 +108,17 @@ int MenuBackpackStrategy::Input(int sel, PlayerPad* pad) {
     if (PadConfirmHeld(pad)) {
         mResult = sel;
         if (CanChoose(sel)) {
-            fn_80029D18(0x10);
+            PlaySystemSound(0x10);
             return Choose(sel);
         }
-        fn_80029D18(0x12);
+        PlaySystemSound(0x12);
         return 0;
     } else if (PadCancelHeld(pad)) {
-        fn_80029D18(3);
+        PlaySystemSound(3);
         mResult = -1;
         return Cancel();
     } else if (PadButton10Held(pad)) {
-        fn_80029D18(0x10);
+        PlaySystemSound(0x10);
         SendSort(mOwner->mId);
     }
     return 0;
@@ -174,12 +172,12 @@ void MenuBackpackStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* 
         s16 x = pos.x + width;
         s16 y = pos.y - (0x18 - fontSize) / 2;
         s16 room = frame->mRight - 8 - x;
-        if (fn_8000FA7C(frame)) {
+        if (MenuNeedsScrollBar(frame)) {
             room -= 0x10;
         }
         s16 w = MinS16(room, 0x38);
         Setup2DTexturedTinted();
-        fn_8002FAA4(1, 3, (frame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4);
+        BeginTexQuadsColored(1, 3, (frame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4);
         EmitTexQuadCropped(lbl_800F45A8, x, y, w, 0x18, 0);
         EndPrims2D();
         frame->BeginText();
@@ -194,7 +192,7 @@ bool MenuBackpackStrategy::CanChoose(int index) const {
     bool free = true;
     for (int i = 0; i < 7; i++) {
         int slot = i;
-        if (fn_3_2C5B0(mOwner, &slot, item)) {
+        if (CanUseItemNow(mOwner, &slot, item)) {
             free = false;
             break;
         }
@@ -212,7 +210,7 @@ int MenuBackpackStrategy::Choose(int index) {
 }
 
 bool MenuBackpackStrategy::Reselect(u16 index) {
-    Item* item = fn_8001983C(gItemPool, index);
+    Item* item = ObjArrayFindById(gItemPool, index);
     MenuFrame* frame = mMenu->mFrame;
     if (item) {
         frame->SetCursor(IndexOf(item));
@@ -222,7 +220,7 @@ bool MenuBackpackStrategy::Reselect(u16 index) {
 }
 
 Item* MenuBackpackStrategy::GetItem(int index) const {
-    if (fn_3_2D0CC(mOwner) && index >= MoneyIndex()) {
+    if (IsBackpackMoneyHidden(mOwner) && index >= MoneyIndex()) {
         index++;
     }
     return ItemAt(&mOwner->mBackpack->mList, index);
@@ -230,7 +228,7 @@ Item* MenuBackpackStrategy::GetItem(int index) const {
 
 int MenuBackpackStrategy::Count() {
     int count = mOwner->mBackpack->mList.mCount;
-    if (fn_3_2D0CC(mOwner) && MoneyIndex() >= 0) {
+    if (IsBackpackMoneyHidden(mOwner) && MoneyIndex() >= 0) {
         count = count > 0 ? count - 1 : 0;
     }
     return count;
@@ -244,7 +242,7 @@ static inline int ListIndexOfItem(ItemList* list, Item* item) {
 
 int MenuBackpackStrategy::IndexOf(Item* item) {
     int index = ListIndexOfItem(&mOwner->mBackpack->mList, item);
-    if (fn_3_2D0CC(mOwner)) {
+    if (IsBackpackMoneyHidden(mOwner)) {
         if (index > MoneyIndex()) {
             index--;
         } else if (index == MoneyIndex()) {

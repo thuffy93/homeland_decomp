@@ -26,14 +26,14 @@ public:
 #endif
 #define HostStreamWriteData fn_4_EFD3C
 #define gHostStream lbl_4_bss_55854
-#define BeginHostMsg fn_4_6D3A8
-#define EndHostMsg fn_4_6D424
+#define BeginHostMsg BeginHostMessage
+#define EndHostMsg EndHostMessage
 #else
 #include "game/main/mpsStream.h"
 typedef mpsStream HostStream;
 #define gHostStream lbl_2_bss_4ACB8
-#define BeginHostMsg fn_2_A35EC
-#define EndHostMsg fn_2_A3668
+#define BeginHostMsg BeginHostMessage
+#define EndHostMsg EndHostMessage
 #endif
 
 extern "C" {

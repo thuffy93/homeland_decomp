@@ -235,13 +235,13 @@ struct MapIter {
 
 extern s32 lbl_804D6DA4; // nonzero: two players
 extern int gWorldId;
-extern "C" void* fn_8001983C(void* objects, int id); // a net object by id
+extern "C" void* ObjArrayFindById(void* objects, int id); // a net object by id
 SCreature* WorldKeyB(void* p);
 class SZone;
 class CellArrayZones;
 extern CellArray sZones;
 
-extern "C" void* fn_80019178(CellArray* array, int index); // CellArray::Get
+extern "C" void* GetCellArrayEntry(CellArray* array, int index); // CellArray::Get
 void Host106D88(void* p);
 extern void* gScriptManager;
 
@@ -789,7 +789,7 @@ void MoveMaps(MapSet* maps, int map, int a, int b, u8 here, u16 g, const char* c
                 if (j < 0 || j >= move->mPlayers.mCount) {
                     HANG();
                 }
-                SCreature* o = WorldKeyB(fn_8001983C(gNetObjects, move->mPlayers.mIds[j]));
+                SCreature* o = WorldKeyB(ObjArrayFindById(gNetObjects, move->mPlayers.mIds[j]));
                 u8* zone2 = *(u8**)((u8*)o + 0x110);
                 if (zone2 == 0 || map != *(int*)(zone2 + ZONE_MAP)) {
                     SBC_A0888(o, cue, 0, 0);
@@ -910,14 +910,14 @@ struct ZoneEntry {
     u16 mPoint;
     char mName[0x41];
 };
-extern "C" void fn_4_5866C(ZoneEntry* exit);
+extern "C" void GetWorldStartEntry(ZoneEntry* exit);
 
 void LeaveGodZone() {
     SZone* zone = (SZone*)SBC_1017EC((void*)0x102);
     if (zone != 0) {
         if (SBC_C9954() > 0) {
             ZoneEntry exit;
-            fn_4_5866C(&exit);
+            GetWorldStartEntry(&exit);
             SBC_101B6C(exit.Map(), 1);
             MoveAll(exit.Map(), 0, 0, exit.Point());
         }
@@ -939,9 +939,9 @@ void PutInZone(SCreature* c, SZone* zone, const f32* pos, const f32* dir) {
 // Sends a creature to map 0x12B (the lobby). SZone.cpp calls it by its
 // address name, which it keeps.
 #ifdef MODULE_SERVER
-#define SendToLobby fn_4_60FC0
+#define SendToLobby SendPlayerToLobby
 #else
-#define SendToLobby fn_2_109F28
+#define SendToLobby SendPlayerToLobby
 #endif
 extern "C" void SendToLobby(SCreature* c) {
     StartList4(*(SZone**)((u8*)c + 0x110), 0x12B, 3, 1);
@@ -970,7 +970,7 @@ void UpdateLists() {
     UpdateMoves();
     List10C* list;
     for (int i = 0; i < sListPool.mCells.mCount; i++) {
-        list = (List10C*)fn_80019178(&sListPool.mCells, i);
+        list = (List10C*)GetCellArrayEntry(&sListPool.mCells, i);
         if (list != 0) {
             int state;
             do {
@@ -1313,11 +1313,11 @@ void ListState6(List10C* list) {}
 void UpdateListsDone() {
     List10C* list;
     for (u32 i = 0; i < PLAYER_MAX; i++) {
-        list = (List10C*)fn_80019178(&sListPool.mCells, i);
+        list = (List10C*)GetCellArrayEntry(&sListPool.mCells, i);
         if (list != 0 && list->m2E != 0 && (int)list->mNext == 6) {
             u8 all = 1;
             for (u32 j = 0; j < PLAYER_MAX; j++) {
-                List10C* other = (List10C*)fn_80019178(&sListPool.mCells, j);
+                List10C* other = (List10C*)GetCellArrayEntry(&sListPool.mCells, j);
                 if (other != 0 && other->m2E == 0 && other->m2C == list->m2C) {
                     if ((int)other->mNext == 6) {
                         list->Merge(other);

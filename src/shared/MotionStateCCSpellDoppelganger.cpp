@@ -8,14 +8,14 @@
 
 extern "C" {
 double fmod(double x, double y);
-void* fn_800182A8(int heap, u32 size);                         // heap block (main.dol)
-void fn_80018378(void* block);                                 // free a heap block (main.dol)
+void* GameHeapAlloc(int heap, u32 size);                         // heap block (main.dol)
+void GameHeapFree(void* block);                                 // free a heap block (main.dol)
 struct Model* CreateModuleInstance(int id, void* block, u32 size, int a); // load a model (main.dol)
 void AddToDrawList(struct Model* model);                         // (main.dol)
 void DestroyInstance(struct Model* model);                         // destroy a model (main.dol)
-void fn_8003A888(struct Model* model, int a);                  // (main.dol)
+void SetSubstanceColorMode(struct Model* model, int a);                  // (main.dol)
 void TintSubstanceMaterials(struct Model* model, const Color* color);     // tint (main.dol)
-void fn_80031090(int layer, const Color* color, int frames);   // screen tint (main.dol)
+void StartLayerFadeColor(int layer, const Color* color, int frames);   // screen tint (main.dol)
 void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance);   // move along an angle
 void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
 void Vec2ToXZ(Vec3* out, const Vec2* in);                   // (x, 0, y) from a Vec2
@@ -51,7 +51,7 @@ struct ColorKey {
 };
 // The colour along the keys (main.dol). The time comes first: Tint loads its arguments
 // in that order (a float and a pointer take the same registers either way).
-extern "C" Color fn_80007F40(f32 t, const ColorKey* keys);
+extern "C" Color SampleColorKeys(f32 t, const ColorKey* keys);
 
 static const u32 sUnk[6] = {0, 0, 6, 0, 0xEBEBEBE6, 0x10101010};
 static const f32 kRadius = 15.0f; // distance of the image ring
@@ -108,12 +108,12 @@ void MotionStateCCSpellDoppelganger::Enter(CCreature* owner) {
         }
     }
     for (u32 i = 0; i < 40; i++) {
-        sBlocks[i] = fn_800182A8(4, 0x400);
+        sBlocks[i] = GameHeapAlloc(4, 0x400);
         if (!sBlocks[i]) {
             HANG();
         }
     }
-    sMainBlock = fn_800182A8(4, 0x400);
+    sMainBlock = GameHeapAlloc(4, 0x400);
     if (!sMainBlock) {
         HANG();
     }
@@ -127,7 +127,7 @@ void MotionStateCCSpellDoppelganger::Update(CCreature* owner) {
     s16 frame = mPlayer.CurFrame();
     if (frame == 0) {
         Color tint(30, 15, 30, 65);
-        fn_80031090(3, &tint, 30);
+        StartLayerFadeColor(3, &tint, 30);
     }
     if (frame >= mPlayer.GetFrame()) {
         s16 t = mPlayer.CurFrame() - mPlayer.GetFrame();
@@ -147,7 +147,7 @@ void MotionStateCCSpellDoppelganger::Update(CCreature* owner) {
             int back = t - 60;
             if ((s16)back == 0) {
                 Color clear(0, 0, 0, 0);
-                fn_80031090(3, &clear, 30);
+                StartLayerFadeColor(3, &clear, 30);
                 owner->mPos.x = sOrigin.x;
                 owner->mPos.y = sOrigin.y;
                 CCreature* target = FindCreature(mTargets[0].mId);
@@ -207,9 +207,9 @@ void MotionStateCCSpellDoppelganger::Exit(CCreature* owner) {
         }
     }
     for (u32 i = 0; i < 40; i++) {
-        fn_80018378(sBlocks[i]);
+        GameHeapFree(sBlocks[i]);
     }
-    fn_80018378(sMainBlock);
+    GameHeapFree(sMainBlock);
 }
 
 void MotionStateCCSpellDoppelganger::CreateModels(CCreature* owner) {
@@ -224,7 +224,7 @@ void MotionStateCCSpellDoppelganger::CreateModels(CCreature* owner) {
         AddToDrawList(model);
         sModels[i] = model;
         model->Instance()->mShown = 0;
-        fn_8003A888(model, 1);
+        SetSubstanceColorMode(model, 1);
         TintSubstanceMaterials(model, &tint);
     }
     sMainModel = CreateModuleInstance(0x69C, sMainBlock, 0x400, 4);
@@ -242,7 +242,7 @@ Color MotionStateCCSpellDoppelganger::Tint() {
         {60.0f, COLOR_WHITE},
         {-1.0f, COLOR_WHITE},
     };
-    return fn_80007F40(sTick, sKeys);
+    return SampleColorKeys(sTick, sKeys);
 }
 
 void MotionStateCCSpellDoppelganger::Spin(const Vec2& center) {

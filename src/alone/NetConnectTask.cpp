@@ -22,9 +22,9 @@ struct MenuPoint {
 typedef void (*FindCallback)(NetConnectTask* task, int result);
 
 extern "C" {
-void fn_800309F4(int i);
+void ClearScreenLayer(int i);
 void AloneNetStart(NetConnectTask* task, FindCallback callback, int arg); // (CNetStartupTask.cpp)
-void fn_2_A0E88(NetConnectTask* task, FindCallback callback, int arg);
+void AloneHostNetStart(NetConnectTask* task, FindCallback callback, int arg);
 extern const char* lbl_804D964C; // the connect question
 }
 
@@ -45,7 +45,7 @@ void NetConnectTask::Start(void* ctx, Callback callback, int a, int b) {
     mCallback = callback;
     mC = a;
     m10 = b;
-    fn_800309F4(0);
+    ClearScreenLayer(0);
     mState = 5;
 }
 
@@ -55,7 +55,7 @@ void NetConnectTask::Update() {
         if (mC == 0) {
             AloneNetStart(this, OnFound, 0);
         } else {
-            fn_2_A0E88(this, OnFound, 0);
+            AloneHostNetStart(this, OnFound, 0);
         }
         SetTaskStates(1);
         mState = 6;

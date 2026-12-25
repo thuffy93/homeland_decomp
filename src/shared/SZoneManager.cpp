@@ -52,9 +52,9 @@ extern u8 gNetObjects[];
 
 extern "C" {
 void OSYieldThread(void);
-void* fn_80019178(CellArray* cells, int index); // ObjArray::Get
-int fn_800197F8(CellArray* cells, void* p);     // ObjArray's id of a cell
-void fn_8001878C(mpsStream* s, void* data, u32 size); // reads a block
+void* GetCellArrayEntry(CellArray* cells, int index); // ObjArray::Get
+int ObjArrayIdOf(CellArray* cells, void* p);     // ObjArray's id of a cell
+void StreamReadRaw(mpsStream* s, void* data, u32 size); // reads a block
 void TrackJailCells();
 extern s32 lbl_804D6DA4; // the number of players
 extern s32 lbl_804D6D48; // the game kind
@@ -81,24 +81,24 @@ struct MapBits : BitArray<MAP_MAX> {
 };
 
 // (Other units call these by their address names.)
-#define ZoneManagerInit fn_4_57D80
-#define ZoneManagerTerm fn_4_57E84
-#define ZoneManagerUpdate fn_4_57EB0
-#define ZoneById fn_4_57FA4
-#define DeleteZones fn_4_5802C
-#define RequestZone fn_4_580B0
-#define FreeOldestZone fn_4_58140
-#define FreeZone fn_4_58290
-#define SleepZones fn_4_582B4
-#define SetVisited fn_4_58370
-#define IsVisited fn_4_583EC
-#define MarkZone fn_4_58428
-#define WriteZones fn_4_58460
-#define ReadZones fn_4_5852C
-#define StartZones fn_4_58600
-#define GetStartEntry fn_4_5866C
-#define SendWorldFlags fn_4_58750
-#define Set534BB fn_4_58AC8
+#define ZoneManagerInit InitZoneManager
+#define ZoneManagerTerm ShutdownZoneManager
+#define ZoneManagerUpdate UpdateZoneManager
+#define ZoneById FindZoneOfMap
+#define DeleteZones DeleteAllZones
+#define RequestZone RequestZoneOfMap
+#define FreeOldestZone DeleteOldestIdleZone
+#define FreeZone MakeRoomForZone
+#define SleepZones SleepIdleZones
+#define SetVisited SetZoneVisited
+#define IsVisited IsZoneVisited
+#define MarkZone MarkZoneEntered
+#define WriteZones WriteZoneManagerState
+#define ReadZones ReadZoneManagerState
+#define StartZones StartAllZones
+#define GetStartEntry GetWorldStartEntry
+#define SendWorldFlags SendWorldFlagPair
+#define Set534BB SetLukiActive
 extern "C" {
 void ZoneManagerInit();
 void ZoneManagerTerm();
@@ -171,7 +171,7 @@ void ZoneManagerUpdate() {
     for (int n = 5; n-- != 0;) {
 #endif
         if (sCursor < ZONE_MAX) {
-            zone = (SZone*)fn_80019178(&sZones, sCursor);
+            zone = (SZone*)GetCellArrayEntry(&sZones, sCursor);
             if (zone != NULL) {
                 zone->Update();
                 if (zone->mState == SZone::kStateSleeping) {
@@ -195,7 +195,7 @@ void ZoneManagerUpdate() {
 }
 
 u16 ZoneUpdate1017BC(SZone* zone) {
-    return fn_800197F8(&sZones, zone);
+    return ObjArrayIdOf(&sZones, zone);
 }
 
 SZone* ZoneById(int map) {
@@ -211,7 +211,7 @@ SZone* ZoneById(int map) {
 void DeleteZones() {
     for (int i = sZones.mCount; i-- != 0;) {
         if (sZones.mUsed[i]) {
-            SZone* zone = (SZone*)fn_80019178(&sZones, i);
+            SZone* zone = (SZone*)GetCellArrayEntry(&sZones, i);
             delete zone;
         }
     }
@@ -281,7 +281,7 @@ u8 FreeZone() {
 void SleepZones() {
     SZone* zone;
     for (int i = 0; i < sZones.mCount; i++) {
-        zone = (SZone*)fn_80019178(&sZones, i);
+        zone = (SZone*)GetCellArrayEntry(&sZones, i);
         if (zone != NULL) {
             if (zone->mState != SZone::kStateSleeping && *(s8*)&zone->m538 && zone->CanSleep()) {
                 zone->Sleep();
@@ -328,8 +328,8 @@ void WriteZones(mpsStream* s) {
 }
 
 void ReadZones(mpsStream* s) {
-    fn_8001878C(s, &sMarked, sizeof(sMarked.mBits));
-    fn_8001878C(s, &sVisited, sizeof(sVisited.mBits));
+    StreamReadRaw(s, &sMarked, sizeof(sMarked.mBits));
+    StreamReadRaw(s, &sVisited, sizeof(sVisited.mBits));
     for (u32 i = 0; i < 0x18; i++) {
         s->ReadVec2(&sEntryPos[i].x);
     }

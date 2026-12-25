@@ -8,8 +8,8 @@
 #include "game/common.h"
 
 extern "C" {
-void fn_8002D19C();
-void fn_80006350(void (*done)(int result)); // saves (main.dol)
+void EndLoadingScreen();
+void StoreSystemSave(void (*done)(int result)); // saves (main.dol)
 MenuStack* MenuStackForPlayer(int player);
 extern const char* lbl_804D9670; // the title
 extern const char* lbl_804D9674; // the question
@@ -20,9 +20,9 @@ struct IpInput {
     u8 unk0[0x20];
 };
 extern "C" {
-IpInput* fn_3_896BC(IpInput* in);
-void fn_3_89744(IpInput* in, const char* title, u32 address, void* user, void (*callback)(void* user, int ok, u32 address));
-void fn_3_897C8(IpInput* in);
+IpInput* ConstructIpInput(IpInput* in);
+void StartIpInput(IpInput* in, const char* title, u32 address, void* user, void (*callback)(void* user, int ok, u32 address));
+void UpdateIpInput(IpInput* in);
 }
 
 // The network game ID (main.dol, random_id.cpp's class): a random ID and the
@@ -64,7 +64,7 @@ static const char* sQuestion[1] = {lbl_804D9674};
 static MenuPoint sPos(0xC8, 0xC8);
 
 CModeStateInputServerIP::CModeStateInputServerIP(Mode* owner) : ModeState(3, owner) {
-    fn_3_896BC(&mInput);
+    ConstructIpInput(&mInput);
 }
 
 void CModeStateInputServerIP::Enter() {
@@ -80,7 +80,7 @@ void CModeStateInputServerIP::Update() {
         Start();
         break;
     case 1:
-        fn_3_897C8(&mInput);
+        UpdateIpInput(&mInput);
         break;
     case 3:
         AskBack();
@@ -105,8 +105,8 @@ static void OnAddressSaved(int result);
 static int OnBack(void* user, int choice);
 
 void CModeStateInputServerIP::Start() {
-    fn_8002D19C();
-    fn_3_89744(&mInput, lbl_804D9670, lbl_804D6DD0.mServer, this, OnAddress);
+    EndLoadingScreen();
+    StartIpInput(&mInput, lbl_804D9670, lbl_804D6DD0.mServer, this, OnAddress);
     mState = 1;
 }
 
@@ -125,7 +125,7 @@ static void OnAddress(void* user, int ok, u32 address) {
         }
         if (changed) {
             id->Generate();
-            fn_80006350(OnAddressSaved);
+            StoreSystemSave(OnAddressSaved);
             sCurrent->mState = 2;
         } else {
             sCurrent->mState = 5;

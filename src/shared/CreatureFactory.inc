@@ -14,23 +14,23 @@
 #define PLAYER_MAX 0x23
 #define CREATURE_MAX 0x45B
 #define ACTION_BUF 0x78
-#define InitCreatures fn_4_13F3C
-#define ShutdownCreatures fn_4_13F78
-#define DeleteCreatures fn_4_13FA4
-#define NewAccountPlayer fn_4_14024
-#define NewAccountPlayerWithId fn_4_140B4
-#define NewSubPlayer fn_4_14130
-#define MakeBoxUnstable fn_4_142C8
-#define MakeBoxStable fn_4_14320
-#define CountCreatures fn_4_14570
-#define CountPlayers fn_4_145F4
-#define CountConnected fn_4_14688
-#define FindPlayerByName fn_4_1477C
-#define FindPlayerByAccount fn_4_1485C
-#define CheckNewAccount fn_4_14910
-#define LoadAccount fn_4_14A7C
-#define CreatureIndex fn_4_14C78
-#define AllPlayersDead fn_4_14E08
+#define InitCreatures CreateCreaturePool
+#define ShutdownCreatures ShutdownCreaturePool
+#define DeleteCreatures DeleteAllCreatures
+#define NewAccountPlayer CreateAccountPlayer
+#define NewAccountPlayerWithId CreateAccountPlayerWithId
+#define NewSubPlayer MakeSubPlayer
+#define MakeBoxUnstable CreateUnstableBox
+#define MakeBoxStable CreateStableBox
+#define CountCreatures CountUsedPlayerCells
+#define CountPlayers CountAccountPlayers
+#define CountConnected CountConnectedPlayers
+#define FindPlayerByName FindAccountPlayerByName
+#define FindPlayerByAccount FindPlayerByAccountId
+#define CheckNewAccount CheckAccountCanJoin
+#define LoadAccount FindReturningAccountPlayer
+#define CreatureIndex NetObjectIndexOf
+#define AllPlayersDead AreAllPlayersUndead
 #define Msg163 Recv163
 #define Msg164 Recv164
 #define Msg165 Recv165
@@ -40,26 +40,26 @@
 #define PLAYER_MAX 0x12
 #define CREATURE_MAX 0x6C
 #define ACTION_BUF 0x60
-#define InitCreatures fn_2_C8F48
-#define ShutdownCreatures fn_2_C8F84
-#define DeleteCreatures fn_2_C8FB0
-#define NewAccountPlayer fn_2_C9030
-#define NewAccountPlayerAt fn_2_C90B0
-#define NewAccountPlayerWithId fn_2_C9138
-#define NewSubPlayer fn_2_C91B4
-#define InitFellow fn_2_C9224
-#define NewFellowAt fn_2_C92AC
-#define NewFellowWithId fn_2_C92F0
-#define MakeBoxUnstable fn_2_C945C
-#define MakeBoxStable fn_2_C94B4
-#define NewNamedPlayer fn_2_C953C
-#define CountCreatures fn_2_C98D0
-#define CountPlayers fn_2_C9954
-#define FindPlayerByName fn_2_C9A28
-#define FindPlayerByAccount fn_2_C9B00
-#define LocalFellow fn_2_C9CAC
-#define CreatureIndex fn_2_C9CD0
-#define AllPlayersDead fn_2_C9E5C
+#define InitCreatures CreateCreaturePool
+#define ShutdownCreatures ShutdownCreaturePool
+#define DeleteCreatures DeleteAllCreatures
+#define NewAccountPlayer CreateAccountPlayer
+#define NewAccountPlayerAt CreateAccountPlayerAt
+#define NewAccountPlayerWithId CreateAccountPlayerWithId
+#define NewSubPlayer MakeSubPlayer
+#define InitFellow ConstructFellow
+#define NewFellowAt CreateFellowAt
+#define NewFellowWithId CreateFellowWithId
+#define MakeBoxUnstable CreateUnstableBox
+#define MakeBoxStable CreateStableBox
+#define NewNamedPlayer CreateNamedPlayer
+#define CountCreatures CountUsedPlayerCells
+#define CountPlayers CountAccountPlayers
+#define FindPlayerByName FindAccountPlayerByName
+#define FindPlayerByAccount FindPlayerByAccountId
+#define LocalFellow GetLocalFellow
+#define CreatureIndex NetObjectIndexOf
+#define AllPlayersDead AreAllPlayersUndead
 #define Msg163 Recv163
 #define Msg164 Recv164
 #define Msg165 Recv165
@@ -72,9 +72,9 @@
 
 extern "C" {
 int strcmp(const char* a, const char* b);
-void* fn_80019178(void* array, int index);        // CellArray::Get (main.dol)
-void* fn_8001983C(void* objects, u16 id);         // a net object by ID (main.dol)
-s32 fn_80005F9C(void);                            // the host's own account
+void* GetCellArrayEntry(void* array, int index);        // CellArray::Get (main.dol)
+void* ObjArrayFindById(void* objects, u16 id);         // a net object by ID (main.dol)
+s32 GetOwnAccountId(void);                            // the host's own account
 extern char lbl_8017CCD0[];                       // the host player's name
 extern int lbl_804D6DA4;                          // nonzero: two players
 extern u8 gBoxStates[];                           // SAbioBoxStable.cpp
@@ -91,7 +91,7 @@ struct Random;
 extern Random lbl_801ACAA4;                       // the game's random generator
 u16 RandomRangeU16(Random* r, u16 lo, u16 hi);
 void FormatFullWidthNumberRight(int n, char* buf, int size);     // a number as text
-int fn_80006BD0();                                // the local fellow's ID
+int GetLocalFellowId();                                // the local fellow's ID
 }
 extern const char* gCitizenNames[0x26C];
 extern u8 gScriptClasses[];
@@ -161,7 +161,7 @@ void DeleteCreatures() {
     int i = gNetObjects.mCount;
     while (i-- != 0) {
         if (gNetObjects.mUsed[i]) {
-            delete (SCreature*)fn_80019178(&gNetObjects, i);
+            delete (SCreature*)GetCellArrayEntry(&gNetObjects, i);
         }
     }
 }
@@ -383,7 +383,7 @@ int CountConnected() {
 }
 
 SAccountPlayer* FindPlayer(u16 id) {
-    SCreature* c = (SCreature*)fn_8001983C(&gNetObjects, id);
+    SCreature* c = (SCreature*)ObjArrayFindById(&gNetObjects, id);
     if (c) {
         return ToAccountPlayer(c);
     }
@@ -427,7 +427,7 @@ SAccountPlayer* FindPlayerByAccount(int account) {
 #ifdef MODULE_SERVER
 // Whether a new account may join: 0, or the error.
 int CheckNewAccount(int account, const char* name) {
-    if (account == fn_80005F9C()) {
+    if (account == GetOwnAccountId()) {
         return 0x3FD;
     }
     if (strcmp(name, lbl_8017CCD0) == 0) {
@@ -461,7 +461,7 @@ int CheckNewAccount(int account, const char* name) {
 
 // The saved player of an account, or 0 with the error.
 SAccountPlayer* LoadAccount(int account, const char* name, int* error) {
-    if (account == fn_80005F9C()) {
+    if (account == GetOwnAccountId()) {
         *error = 0x3FD;
         return 0;
     }
@@ -499,7 +499,7 @@ SFellow* FellowById(int id) {
 }
 
 SAccountPlayer* FirstAccountPlayer() {
-    SCreature* c = (SCreature*)fn_80019178(&gNetObjects, 0);
+    SCreature* c = (SCreature*)GetCellArrayEntry(&gNetObjects, 0);
     if (!c) {
         HANG();
     }
@@ -509,7 +509,7 @@ SAccountPlayer* FirstAccountPlayer() {
 extern "C" {
 
 SFellow* LocalFellow() {
-    return FellowById(fn_80006BD0());
+    return FellowById(GetLocalFellowId());
 }
 #endif
 

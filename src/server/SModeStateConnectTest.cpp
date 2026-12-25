@@ -9,8 +9,8 @@
 #include "game/NetConnectTask.h"
 
 extern "C" {
-void fn_4_6A12C(); // the network layer's frame (placeholder)
-void fn_8002D19C();
+void HostNetUpdate(); // the network layer's frame (placeholder)
+void EndLoadingScreen();
 int MasterResultToNetError(int result); // result code -> error code
 void* memset(void* p, int c, u32 n);
 char* strcpy(char* dst, const char* src);
@@ -84,7 +84,7 @@ void SModeStateConnectTest::Enter() {
 void SModeStateConnectTest::Exit() {}
 
 void SModeStateConnectTest::Update() {
-    fn_4_6A12C();
+    HostNetUpdate();
     switch (mStep) {
     case 0:
         mConnect.Update();
@@ -198,7 +198,7 @@ void SModeStateConnectTest::OnTested(void* ctx, int result) {
 }
 
 void SModeStateConnectTest::ShowResult() {
-    fn_8002D19C();
+    EndLoadingScreen();
     OpenFormDialog(mConnected != 0, mTested != 0, mAddr, this, OnDialogClosed);
     mStep = 0xA;
 }

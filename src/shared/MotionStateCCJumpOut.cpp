@@ -5,7 +5,7 @@
 #include "game/StateCCP.h"
 
 int DropFrames(int n); // fn_3_130C4 (placeholder)
-extern "C" void fn_8002A3F8(int id, const Vec3& pos, int a, int b, int c); // play a positioned effect
+extern "C" void PlaySoundAtPosition(int id, const Vec3& pos, int a, int b, int c); // play a positioned effect
 
 // Unreferenced in this unit; kept as in the original.
 static const u32 sJumpOutUnk[6] = {0xEBEBEBE6, 0x10101010, 0, 0, 6, 0};
@@ -70,7 +70,7 @@ void MotionStateCCJumpOut::Enter(CCreature* owner) {
     owner->mTurnFree = 0;
     mFrames = DropFrames(9);
     mSpeed = 0.05f * (mFrames / 2);
-    fn_8002A3F8(0x9C, owner->GetPosition(), 100, 0, 1);
+    PlaySoundAtPosition(0x9C, owner->GetPosition(), 100, 0, 1);
     owner->mWarpCount++;
     bool player = owner->mType == 0x4011 || owner->mType == 0x4012;
     if (player) {

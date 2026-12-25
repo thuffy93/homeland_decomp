@@ -113,14 +113,14 @@ extern const char* const lbl_804D9688;
 extern const char* const lbl_804D968C;
 extern int lbl_804D784C;
 extern const int lbl_804D9580;    // request timeout, seconds
-s32 fn_80005F9C();                // saved account ID
+s32 GetOwnAccountId();                // saved account ID
 int MasterResultToNetError(int result);      // result code -> error code
-void fn_800073A4(Pending2007* p);
-void fn_8000777C(StatLog* log);
-void fn_80006350(void (*cb)(int));
-void fn_800060D8(int index, int a, int b, int c, int d); // c, d stored as bytes
+void ClearPendingRequest(Pending2007* p);
+void ClearStatLog(StatLog* log);
+void StoreSystemSave(void (*cb)(int));
+void ApplyClearRewards(int index, int a, int b, int c, int d); // c, d stored as bytes
 MenuStack* MenuStackForPlayer(int player);
-void fn_80021BFC(int);
+void StartPadRumble(int);
 void MS_SHOW_MESSAGE(const char* text, int a, const char* title, void* ctx, void (*cb)(MsConnect*));
 void MS_SHOW_GUIDANCE(int a, s32 b, int c, int d, void* ctx, void (*cb)(MsConnect*));
 s64 OSGetTime();
@@ -194,7 +194,7 @@ void MsConnect::Reset() {
 
 void MsConnect::Start(void* ctx, void (*cb)(void*, int), const s8 login) {
     s32 account = lbl_804D6DBC;
-    s32 saved = fn_80005F9C();
+    s32 saved = GetOwnAccountId();
     if (saved != account) {
         HANG();
     }
@@ -215,7 +215,7 @@ void MsConnect::Start(void* ctx, void (*cb)(void*, int), const s8 login) {
 // As Start, without the login announcement (the host).
 void MsConnect::StartNoAnnounce(void* ctx, void (*cb)(void*, int), const s8 login) {
     s32 account = lbl_804D6DBC;
-    s32 saved = fn_80005F9C();
+    s32 saved = GetOwnAccountId();
     if (saved != account) {
         HANG();
     }
@@ -235,7 +235,7 @@ void MsConnect::StartNoAnnounce(void* ctx, void (*cb)(void*, int), const s8 logi
 #else
 void MsConnect::StartJoin(void* ctx, void (*cb)(void*, int), s32 world, u16 token) {
     s32 account = lbl_804D6DBC;
-    s32 saved = fn_80005F9C();
+    s32 saved = GetOwnAccountId();
     if (saved != account) {
         HANG();
     }
@@ -404,7 +404,7 @@ void MsConnect::OnReconnected(MsConnect* self, int result) {
 }
 
 void MsConnect::StateLogin() {
-    mMs->Login(this, (MsReplyCallback)OnLogin, fn_80005F9C(), lbl_8017CCE0, 1);
+    mMs->Login(this, (MsReplyCallback)OnLogin, GetOwnAccountId(), lbl_8017CCE0, 1);
     mState = 11;
 }
 
@@ -421,7 +421,7 @@ void MsConnect::OnLogin(MsConnect* self, const MsLoginReplyData* reply) {
     switch (reply->result) {
     case 0:
         self->mSaved = 1;
-        s32 saved = fn_80005F9C();
+        s32 saved = GetOwnAccountId();
         if (saved != reply->account) {
             lbl_804D6DBC = reply->account;
             memcpy(lbl_8017CCE0, reply->key, 0x10);
@@ -577,7 +577,7 @@ void MsConnect::On2012(MsConnect* self, const Ms2012ReplyData* reply) {
     self->m2012Reply = *reply;
     if (reply->result == 0) {
         self->mJoinResult = 1;
-        fn_800060D8(2, reply->b, reply->c, reply->d, reply->e);
+        ApplyClearRewards(2, reply->b, reply->c, reply->d, reply->e);
     }
     self->mState = 14;
 }
@@ -588,13 +588,13 @@ void MsConnect::State2007() {
     if (p->a == -1) {
         mState = 14;
     } else {
-        mMs->Request2007(this, (MsResultCallback)On2007, fn_80005F9C(), p->a, p->b);
+        mMs->Request2007(this, (MsResultCallback)On2007, GetOwnAccountId(), p->a, p->b);
         mState = 19;
     }
 }
 
 void MsConnect::On2007(MsConnect* self, int result) {
-    fn_800073A4(&lbl_804D6DC4);
+    ClearPendingRequest(&lbl_804D6DC4);
     self->mSaved = 1;
     self->mState = 14;
 }
@@ -614,7 +614,7 @@ void MsConnect::State2011() {
 }
 
 void MsConnect::On2005(MsConnect* self, int result) {
-    fn_8000777C(&lbl_8017C714);
+    ClearStatLog(&lbl_8017C714);
     self->mSaved = 1;
     self->mState = 14;
 }
@@ -624,7 +624,7 @@ void MsConnect::StateCloseWait() {
     if (!mSaved) {
         mState = 14;
     } else {
-        fn_80006350(OnSaveDone);
+        StoreSystemSave(OnSaveDone);
         mState = 23;
         sCurrent = this;
     }
@@ -816,7 +816,7 @@ void MsConnect::OnRejoin(MsConnect* self, const MsJoinReplyData* reply) {
             self->mErrorFrame = 0;
         }
         if (self->mDisconnectOnError) {
-            fn_80021BFC(0);
+            StartPadRumble(0);
         }
         lbl_804D784C = 0;
         self->mSocket->OnError(0);
@@ -832,7 +832,7 @@ void MsConnect::OnRejoin(MsConnect* self, const MsJoinReplyData* reply) {
         break;
     default:
         if (self->mDisconnectOnError) {
-            fn_80021BFC(0);
+            StartPadRumble(0);
         }
         self->mSocket->OnError(0);
         self->Reset();
@@ -866,7 +866,7 @@ void MsConnect::OnGuidanceClosed(MsConnect* self) {
 }
 
 void MsConnect::StateRelogin() {
-    mMs->Login(this, (MsReplyCallback)OnRelogin, fn_80005F9C(), lbl_8017CCE0, 1);
+    mMs->Login(this, (MsReplyCallback)OnRelogin, GetOwnAccountId(), lbl_8017CCE0, 1);
     mState = 41;
 }
 

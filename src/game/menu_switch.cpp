@@ -5,15 +5,15 @@
 extern "C" void InitFontCaption(int a, int width, int height); // Font.cpp
 
 inline u8 PadPressed(PlayerPad* pad, int bit) {
-    return fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mPressed >> bit) & 1 : 0;
+    return IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mPressed >> bit) & 1 : 0;
 }
 
 inline u8 PadRepeat(PlayerPad* pad, int bit) {
-    return fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mRepeat >> bit) & 1 : 0;
+    return IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mRepeat >> bit) & 1 : 0;
 }
 
 inline s8 PadStickX(PlayerPad* pad) {
-    return fn_80022DE0(pad) ? (u8)lbl_8030A138[pad->mPort].mStickX : 0;
+    return IsPadUsable(pad) ? (u8)lbl_8030A138[pad->mPort].mStickX : 0;
 }
 
 MenuSwitch::MenuSwitch(const MenuPoint& pos, void* user, MenuStack* stack, const Desc* desc,
@@ -40,7 +40,7 @@ MenuSwitch::~MenuSwitch() {
 
 int MenuSwitch::Strategy::Input(int sel, PlayerPad* pad) {
     if (PadConfirmHeld(pad)) {
-        fn_80029D18(0x10);
+        PlaySystemSound(0x10);
         mResult = sel;
         if (mMenu->mDesc.mConfirm) {
             return mMenu->mDesc.mConfirm(mMenu, mMenu->mUser, sel);
@@ -48,7 +48,7 @@ int MenuSwitch::Strategy::Input(int sel, PlayerPad* pad) {
         return 3;
     }
     if (PadCancelHeld(pad)) {
-        fn_80029D18(3);
+        PlaySystemSound(3);
         mResult = -1;
         if (mMenu->mDesc.mCancel) {
             return mMenu->mDesc.mCancel(mMenu, mMenu->mUser);

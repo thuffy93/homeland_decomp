@@ -30,16 +30,16 @@ extern "C" {
 SceneModel* CreateModuleInstance(u32 id, int a, int b, int heap); // creates a model
 void DestroyInstance(SceneModel* model);                      // frees a model
 void AddToDrawList(SceneModel* model);
-void fn_8003A9F4(SceneModel* model, int a);
+void SetSubstanceEnvMap(SceneModel* model, int a);
 void SetScreenProjection();
 void Setup2DColoredDepth();
 void GXSetBlendMode(int type, int src, int dst, int op);
 void GXBegin(int type, int fmt, u16 count);
-void fn_3_178B4(CameraFollow* follow, f32 fov);
-void fn_3_17074(CameraField* field, f32 height);
-void fn_3_183B0(CameraFollow* follow);
-void fn_3_82088();
-u8 fn_3_13FC4(CameraField* field, const Vec2* pos, s16* cells);
+void SetFollowCameraFov(CameraFollow* follow, f32 fov);
+void PlaceFieldSun(CameraField* field, f32 height);
+void RestoreFollowCameraZoom(CameraFollow* follow);
+void FinishSkyColorFades();
+u8 FieldGroundAttr(CameraField* field, const Vec2* pos, s16* cells);
 extern s8 lbl_3_bss_5B78C;
 extern CCreature* gLocalPlayer;
 }
@@ -160,7 +160,7 @@ void UpdateBindView(BindView* v) {
             f->mSaved.mTarget.y = f->mCur.mTarget.y;
             f->mSaved.mTarget.z = f->mCur.mTarget.z;
             SetFollowPos(f, v->mEye[0], v->mEye[1], v->mEye[2]);
-            fn_3_178B4(f, 10.0f);
+            SetFollowCameraFov(f, 10.0f);
             f->SetDistance(90.0f, 0, 0);
             f->SetPitch(-4.0f, 0, 0);
             f->mCur.mMode = 1;
@@ -172,7 +172,7 @@ void UpdateBindView(BindView* v) {
                 f->mRoll -= 360.0f;
             }
             f->mRollTween.mSpinning = 0;
-            fn_3_17074(gCamera.GetField(), 360.0f * v->mYaw / 6.2831855f);
+            PlaceFieldSun(gCamera.GetField(), 360.0f * v->mYaw / 6.2831855f);
             PlaceBindViewMarker(v);
         }
         if (v->mFrame >= 4 && v->mFrame == v->mLength - 5) {
@@ -226,7 +226,7 @@ void StartBindView(BindView* v, CCreature* source, const f32* eye, const f32* at
         }
         s16* cells = v->mSource->mCells;
         Vec2 pos = v->mSource->mPos;
-        v->mCell = fn_3_13FC4(gCamera.GetField(), &pos, cells);
+        v->mCell = FieldGroundAttr(gCamera.GetField(), &pos, cells);
         v->mBound = gLocalPlayer;
         v->mBinder = 0;
         ObjectRange range = ObjectRange(&gCamera);
@@ -253,10 +253,10 @@ void EndBindView(BindView* v, CCreature* source) {
         zoomed = f->mZoomed;
         f->Release();
         if (gLocalPlayer->VA0() && zoomed) {
-            fn_3_183B0(f);
+            RestoreFollowCameraZoom(f);
         }
-        fn_3_82088();
-        fn_3_17074(gCamera.GetField(), 0.0f);
+        FinishSkyColorFades();
+        PlaceFieldSun(gCamera.GetField(), 0.0f);
     }
 }
 
@@ -325,7 +325,7 @@ void PlaceBindViewMarker(BindView* v) {
     n->mScale[0] = 1.0f;
     n->mScale[1] = 1.0f;
     n->mScale[2] = 1.0f;
-    fn_8003A9F4((SceneModel*)v->mModel, 0);
+    SetSubstanceEnvMap((SceneModel*)v->mModel, 0);
     v->mGroup = CreateAnimGroup(ids[1], 0, 0, 4);
     StartAnimGroup(v->mGroup);
     ModelGroupBind(v->mGroup, v->mModel);
@@ -411,8 +411,8 @@ void CancelBindView(BindView* v) {
     v->mModel = 0;
     v->mGroup = 0;
     Follow()->Release();
-    fn_3_82088();
-    fn_3_17074(gCamera.GetField(), 0.0f);
+    FinishSkyColorFades();
+    PlaceFieldSun(gCamera.GetField(), 0.0f);
 }
 
 // Whether a creature shows during it (only the two in it do).

@@ -14,7 +14,7 @@ MemoryCardStateRemove::MemoryCardStateRemove(int chan, const char* fileName, Cal
         return;
     }
     mStep = 0;
-    fn_80025650(chan);
+    BeginMemoryCardMount(chan);
 }
 
 void MemoryCardStateRemove::Update() {

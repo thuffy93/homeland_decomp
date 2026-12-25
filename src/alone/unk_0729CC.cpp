@@ -8,9 +8,9 @@
 
 extern "C" {
 int ItemFormat(char* buf, int size, const char* fmt, ...); // Item.cpp
-void fn_8000C750(void* log, const char* text, int a); // adds a line
-void fn_8000C980(void* log);                          // closes the log
-void fn_8000C9AC(void* log, void (*onDone)(), int a, int b, int c); // waits for the player
+void PushSystemMessage(void* log, const char* text, int a); // adds a line
+void ClearSystemMessages(void* log);                          // closes the log
+void SetSystemMessageCallback(void* log, void (*onDone)(), int a, int b, int c); // waits for the player
 extern void* lbl_804D6FB8;   // the message log
 extern const char* const lbl_2_rodata_3A7AC; // "learnt %s"
 extern const char* const lbl_2_rodata_3A7E8; // "%s is now level %d"
@@ -112,7 +112,7 @@ static inline void SetLocked(u8 locked) {
 
 extern "C" {
 void StartLevelUpLog();
-void fn_2_72B34();
+void OnLevelUpLineDone();
 void ShowNextLevelUpLine();
 void CloseLevelUpLog();
 u8 LevelUpLineText(char* out, int index, int line);
@@ -153,13 +153,13 @@ extern "C" void StartLevelUpLog() {
     sIndex = 0;
     sLine = 0;
     LevelUpLineText(text, 0, 0);
-    fn_8000C750(lbl_804D6FB8, text, 1);
+    PushSystemMessage(lbl_804D6FB8, text, 1);
     sLine++;
-    fn_8000C9AC(lbl_804D6FB8, fn_2_72B34, 0, 2, 0);
+    SetSystemMessageCallback(lbl_804D6FB8, OnLevelUpLineDone, 0, 2, 0);
     sState = 2;
 }
 
-extern "C" void fn_2_72B34() {
+extern "C" void OnLevelUpLineDone() {
     sState = 1;
 }
 
@@ -167,13 +167,13 @@ extern "C" void fn_2_72B34() {
 extern "C" void ShowNextLevelUpLine() {
     char text[0x100];
     if (LevelUpLineText(text, sIndex, sLine)) {
-        fn_8000C750(lbl_804D6FB8, text, 1);
+        PushSystemMessage(lbl_804D6FB8, text, 1);
         sLine++;
     } else {
         sLine = 0;
         sIndex++;
         if (LevelUpLineText(text, sIndex, 0)) {
-            fn_8000C750(lbl_804D6FB8, text, 1);
+            PushSystemMessage(lbl_804D6FB8, text, 1);
             sLine++;
         } else {
             sTimer = 30;
@@ -181,7 +181,7 @@ extern "C" void ShowNextLevelUpLine() {
             return;
         }
     }
-    fn_8000C9AC(lbl_804D6FB8, fn_2_72B34, 0, 2, 0);
+    SetSystemMessageCallback(lbl_804D6FB8, OnLevelUpLineDone, 0, 2, 0);
     sState = 2;
 }
 
@@ -190,7 +190,7 @@ extern "C" void CloseLevelUpLog() {
     if (sTimer-- > 0) {
         return;
     }
-    fn_8000C980(lbl_804D6FB8);
+    ClearSystemMessages(lbl_804D6FB8);
     if (gModeUpdateType == 4) {
         SetModeUpdateType(0);
     }

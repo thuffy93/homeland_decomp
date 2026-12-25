@@ -6,7 +6,7 @@ extern "C" {
 s64 OSGetTime(void);
 int sprintf(char* buf, const char* format, ...);
 // MemReader.cpp: reads size raw bytes (the REL sources name it by address).
-void fn_8001878C(mpsStream* stream, char* out, u32 size);
+void StreamReadRaw(mpsStream* stream, char* out, u32 size);
 }
 
 class PlayTime {
@@ -36,7 +36,7 @@ void PlayTime::Reset() {
 }
 
 void PlayTime::Read(mpsStream* stream) {
-    fn_8001878C(stream, (char*)this, 8);
+    StreamReadRaw(stream, (char*)this, 8);
     mStart = OSGetTime();
 }
 

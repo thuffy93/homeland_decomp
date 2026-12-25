@@ -23,11 +23,11 @@ class CMyPlayer;
 extern "C" {
 void FadeLayerOut(int a, s16 b);
 void StartSpecialFade(int frames);
-void fn_3_5A7D4();
+void StartZoneBannerIfNewMap();
 void LoginOnZoneDataEnd(ModeState* state);
 void GameModeEnteredZone(Mode* mode);
 void GameModeMoveZone(Mode* mode);
-void fn_3_2CDD8(CMyPlayer* p);
+void MarkGatesAtMyPlayer(CMyPlayer* p);
 void LeaveByExit(CCreature* c, int kind);
 void ArriveByEntrance(CCreature* c, int kind);
 }
@@ -162,21 +162,21 @@ static inline CPlayer* ToPlayer(CCreature* c) {
 }
 
 extern "C" {
-void fn_3_82588() {
+void ResetZoneScene() {
     lbl_3_bss_5BB68.mCount = 0;
     ZoneScene<int>::sId = -1;
     gInputLocked = 0;
 }
 
-void fn_3_82900();
+void StartKeptPlayersZoneMove();
 
-void fn_3_825B0() {
+void UpdateZoneScene() {
     switch (gInputLocked) {
     case 2:
         break;
     case 4:
         if (lbl_3_bss_5BBBC != gClientFrame) {
-            fn_3_82900();
+            StartKeptPlayersZoneMove();
         }
         break;
     }
@@ -190,7 +190,7 @@ void PsOn_02C3(const u8* msg) {
     PlayMode(11);
     if ((lbl_3_bss_5BBB8 = msg[0]) == 0) {
         FadeLayerOut(0, 0x1E);
-        fn_3_5A7D4();
+        StartZoneBannerIfNewMap();
     }
     gInputLocked = 5;
 }
@@ -247,7 +247,7 @@ void PsOn_02C6() {
     }
     int mode = (&lbl_804605AC)->mMode;
     if ((u32)(mode - 1) <= 1 || mode == 8) {
-        fn_3_82900();
+        StartKeptPlayersZoneMove();
     } else {
         StartSpecialFade(0x1E);
         lbl_3_bss_5BBBC = gClientFrame;
@@ -256,7 +256,7 @@ void PsOn_02C6() {
 }
 
 // Each kept player is let go.
-void fn_3_82900() {
+void StartKeptPlayersZoneMove() {
     Mode* mode;
     if (gCurrentMode->mId == 11) {
         mode = gCurrentMode;
@@ -281,11 +281,11 @@ void fn_3_82900() {
 
 void PsOn_02C7() {
     ((CModeGameMoveZone*)PlayMode(12))->OnZoneDataEnd();
-    fn_3_2CDD8((CMyPlayer*)gLocalPlayer);
+    MarkGatesAtMyPlayer((CMyPlayer*)gLocalPlayer);
     *(bool*)&lbl_3_data_1452C = lbl_3_bss_5B78A == 0;
 }
 
-void fn_3_82B0C();
+void ArriveKeptPlayers();
 
 void PsOn_02C8(const KindMsg* msg) {
     PlayMode(11);
@@ -294,13 +294,13 @@ void PsOn_02C8(const KindMsg* msg) {
         gInputLocked = 2;
     } else {
         FadeLayerOut(0, 0x1E);
-        fn_3_5A7D4();
-        fn_3_82B0C();
+        StartZoneBannerIfNewMap();
+        ArriveKeptPlayers();
     }
 }
 
 // Each kept player arrives by the entrance of the stored kind.
-void fn_3_82B0C() {
+void ArriveKeptPlayers() {
     for (IdSet::Iter it(&lbl_3_bss_5BB68); !it.IsEnd(); ++it) {
         CCreature* c = FindCreature(*it);
         if (!c) {

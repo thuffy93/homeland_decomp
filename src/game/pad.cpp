@@ -94,32 +94,32 @@ u8 lbl_804D7849;
 volatile u16 lbl_804D784A; // frames of history filled (volatile: every read reloads)
 int lbl_804D784C; // frames without input
 
-void fn_80021900();
-void fn_80021A14();
-void fn_80021AF8();
-void fn_80021B9C();
-void fn_80021BFC(u32 chan);
-void fn_80021C50(PadState* p);
-void fn_80021EEC(int mode, PlayerPad* pad);
-void fn_80021F5C(PlayerPad* pad);
-void fn_80021FB8(PlayerPad* pad);
-void fn_8002200C(PlayerPad* pad);
-void fn_8002205C();
-void fn_80022204(PADStatus* s);
+void InitPads();
+void FetchPadStatus();
+void UpdatePads();
+void UpdatePadButtons();
+void StartPadRumble(u32 chan);
+void UpdatePadState(PadState* p);
+void SetPadMode(int mode, PlayerPad* pad);
+void ClearPadInput(PlayerPad* pad);
+void LockPadDirections(PlayerPad* pad);
+void UnlockPadDirections(PlayerPad* pad);
+void PollControllers();
+void ScalePadStatus(PADStatus* s);
 u32 ResolveOppositeDirections(u32 buttons, u32 prev);
-u32 fn_80022680(s8 x, s8 y);
-int fn_80022728(s8 x, s8 y);
-f32 fn_800227C8(s8 x, s8 y);
-f32 fn_80022840(s8 x, s8 y);
-int fn_80022944(f32* angle, PlayerPad* pad);
-s8 fn_80022A9C(s8 cur, PlayerPad* pad);
-s8 fn_80022B54(s8 cur, PlayerPad* pad);
-s8 fn_80022C0C(s8 cur, PlayerPad* pad, int dir, f32 angle);
-void fn_80022D50(PlayerPad* pad);
-void fn_80022D90(PlayerPad* pad);
-u8 fn_80022DE0(PlayerPad* pad);
-int fn_80022E50(u8 chan);
-void fn_80022E88(PadState* p);
+u32 StickToDirBits(s8 x, s8 y);
+int StickToDir16(s8 x, s8 y);
+f32 StickAngle(s8 x, s8 y);
+f32 StickMagnitude(s8 x, s8 y);
+int TrackPadStickDir16(f32* angle, PlayerPad* pad);
+s8 GetMainStickDir8(s8 cur, PlayerPad* pad);
+s8 GetSubStickDir8(s8 cur, PlayerPad* pad);
+s8 SnapStickDir8(s8 cur, PlayerPad* pad, int dir, f32 angle);
+void HoldPadFocus(PlayerPad* pad);
+void ReleasePadFocus(PlayerPad* pad);
+u8 IsPadUsable(PlayerPad* pad);
+int IsPadConnected(u8 chan);
+void ClearPadDirections(PadState* p);
 }
 
 static const u32 sDirBits[8] = {4, 6, 2, 10, 8, 9, 1, 5};
@@ -143,24 +143,24 @@ static inline PadState* StateOf(PlayerPad* pad) {
 }
 
 static inline int MainDir(PlayerPad* pad) {
-    return fn_80022DE0(pad) ? fn_80022728(StateOf(pad)->mStatus.stickX, StateOf(pad)->mStatus.stickY)
+    return IsPadUsable(pad) ? StickToDir16(StateOf(pad)->mStatus.stickX, StateOf(pad)->mStatus.stickY)
                             : -1;
 }
 
 static inline f32 MainAngle(PlayerPad* pad) {
-    return fn_80022DE0(pad) ? fn_800227C8(StateOf(pad)->mStatus.stickX, StateOf(pad)->mStatus.stickY)
+    return IsPadUsable(pad) ? StickAngle(StateOf(pad)->mStatus.stickX, StateOf(pad)->mStatus.stickY)
                             : 0.0f;
 }
 
 static inline int SubDir(PlayerPad* pad) {
-    return fn_80022DE0(pad)
-               ? fn_80022728(StateOf(pad)->mStatus.substickX, StateOf(pad)->mStatus.substickY)
+    return IsPadUsable(pad)
+               ? StickToDir16(StateOf(pad)->mStatus.substickX, StateOf(pad)->mStatus.substickY)
                : -1;
 }
 
 static inline f32 SubAngle(PlayerPad* pad) {
-    return fn_80022DE0(pad)
-               ? fn_800227C8(StateOf(pad)->mStatus.substickX, StateOf(pad)->mStatus.substickY)
+    return IsPadUsable(pad)
+               ? StickAngle(StateOf(pad)->mStatus.substickX, StateOf(pad)->mStatus.substickY)
                : 0.0f;
 }
 
@@ -179,7 +179,7 @@ static inline u8 TriggerDeadZone(u8 v) {
     return v > 180 ? 150 : (v > 30 ? v - 30 : 0);
 }
 
-extern "C" void fn_80021900() {
+extern "C" void InitPads() {
     if (!lbl_804D7840) {
         PADInit();
         lbl_804D7840 = 1;
@@ -203,11 +203,11 @@ extern "C" void fn_80021900() {
     lbl_804D784C = 0;
 }
 
-extern "C" void fn_80021A14() {
+extern "C" void FetchPadStatus() {
     if (!lbl_804D7840) {
         while (true) {}
     }
-    fn_8002205C();
+    PollControllers();
     u32 delay = lbl_804D784A;
     if (delay) {
         lbl_804D784A = delay - 1;
@@ -221,7 +221,7 @@ extern "C" void fn_80021A14() {
     lbl_804D7848 = (lbl_804D7848 + 3) % 2;
 }
 
-extern "C" void fn_80021AF8() {
+extern "C" void UpdatePads() {
     if (!lbl_804D7840) {
         while (true) {}
     }
@@ -233,18 +233,18 @@ extern "C" void fn_80021AF8() {
             }
         }
     }
-    fn_80021A14();
-    fn_80021B9C();
+    FetchPadStatus();
+    UpdatePadButtons();
 }
 
-extern "C" void fn_80021B9C() {
+extern "C" void UpdatePadButtons() {
     lbl_804D784C++;
     for (int i = 0; i < 4; i++) {
-        fn_80021C50(&lbl_8030A138[i]);
+        UpdatePadState(&lbl_8030A138[i]);
     }
 }
 
-extern "C" void fn_80021BFC(u32 chan) {
+extern "C" void StartPadRumble(u32 chan) {
     if (chan >= 4) {
         while (true) {}
     }
@@ -254,11 +254,11 @@ extern "C" void fn_80021BFC(u32 chan) {
     }
 }
 
-extern "C" void fn_80021C50(PadState* p) {
+extern "C" void UpdatePadState(PadState* p) {
     u32 prev = p->mPrev;
     p->mButtons = p->mStatus.button;
-    u32 dirL = fn_80022680(p->mStatus.stickX, p->mStatus.stickY);
-    u32 dirR = fn_80022680(p->mStatus.substickX, p->mStatus.substickY);
+    u32 dirL = StickToDirBits(p->mStatus.stickX, p->mStatus.stickY);
+    u32 dirR = StickToDirBits(p->mStatus.substickX, p->mStatus.substickY);
     if (p->mMode == 0 || p->mMode == 2) {
         p->mButtons = ResolveOppositeDirections(p->mButtons, p->mPrev);
         dirL = ResolveOppositeDirections(dirL, p->mPrev >> 16);
@@ -304,23 +304,23 @@ extern "C" void fn_80021C50(PadState* p) {
         if (cur == 0 || cur != (prev & 0x0FFF000F)) {
             p->mLocked = 0;
         } else {
-            fn_80022E88(p);
+            ClearPadDirections(p);
         }
     }
 }
 
-extern "C" void fn_80021EEC(int mode, PlayerPad* pad) {
-    if (fn_80022DE0(pad)) {
+extern "C" void SetPadMode(int mode, PlayerPad* pad) {
+    if (IsPadUsable(pad)) {
         PadState* s = StateOf(pad);
         if (s->mMode != mode) {
             s->mMode = mode;
-            fn_80021F5C(pad);
+            ClearPadInput(pad);
         }
     }
 }
 
-extern "C" void fn_80021F5C(PlayerPad* pad) {
-    if (fn_80022DE0(pad)) {
+extern "C" void ClearPadInput(PlayerPad* pad) {
+    if (IsPadUsable(pad)) {
         PadState* s = StateOf(pad);
         s->mClearPending = 1;
         s->mPressed = 0;
@@ -328,16 +328,16 @@ extern "C" void fn_80021F5C(PlayerPad* pad) {
     }
 }
 
-extern "C" void fn_80021FB8(PlayerPad* pad) {
-    if (fn_80022DE0(pad)) {
+extern "C" void LockPadDirections(PlayerPad* pad) {
+    if (IsPadUsable(pad)) {
         PadState* s = StateOf(pad);
         s->mLocked = 1;
-        fn_80022E88(s);
+        ClearPadDirections(s);
     }
 }
 
-extern "C" void fn_8002200C(PlayerPad* pad) {
-    if (fn_80022DE0(pad)) {
+extern "C" void UnlockPadDirections(PlayerPad* pad) {
+    if (IsPadUsable(pad)) {
         StateOf(pad)->mLocked = 0;
     }
 }
@@ -346,7 +346,7 @@ static inline bool IsFull(u16 n) {
     return n >= 2;
 }
 
-extern "C" void fn_8002205C() {
+extern "C" void PollControllers() {
     int i;
     PADStatus status[4];
     u32 mask = PADRead(status);
@@ -369,7 +369,7 @@ extern "C" void fn_8002205C() {
     h->mMask = mask;
     memcpy(h->mStatus, status, sizeof(status));
     for (i = 0; i < 4; i++) {
-        fn_80022204(&h->mStatus[i]);
+        ScalePadStatus(&h->mStatus[i]);
     }
     lbl_804D7849 = (lbl_804D7849 + 3) % 2;
     u32 reset = 0;
@@ -384,7 +384,7 @@ extern "C" void fn_8002205C() {
     }
 }
 
-extern "C" void fn_80022204(PADStatus* s) {
+extern "C" void ScalePadStatus(PADStatus* s) {
     f32 scale;
     f32 mag = SqrtF(s->stickX * s->stickX + s->stickY * s->stickY);
     if (mag < 15.0f) {
@@ -446,23 +446,23 @@ extern "C" u32 ResolveOppositeDirections(u32 b, u32 prev) {
     return b;
 }
 
-extern "C" u32 fn_80022680(s8 x, s8 y) {
-    if (fn_80022840(x, y) < 70.0f) {
+extern "C" u32 StickToDirBits(s8 x, s8 y) {
+    if (StickMagnitude(x, y) < 70.0f) {
         return 0;
     }
-    f32 a = WrapAngle(0.3926991f + fn_800227C8(x, y));
+    f32 a = WrapAngle(0.3926991f + StickAngle(x, y));
     return sDirBits[(u32)(a / 0.7853982f)];
 }
 
-extern "C" int fn_80022728(s8 x, s8 y) {
-    if (fn_80022840(x, y) < 70.0f) {
+extern "C" int StickToDir16(s8 x, s8 y) {
+    if (StickMagnitude(x, y) < 70.0f) {
         return -1;
     }
-    f32 a = WrapAngle(0.19634955f + fn_800227C8(x, y));
+    f32 a = WrapAngle(0.19634955f + StickAngle(x, y));
     return a / 0.3926991f;
 }
 
-extern "C" f32 fn_800227C8(s8 x, s8 y) {
+extern "C" f32 StickAngle(s8 x, s8 y) {
     f32 a = 1.5707964f + (f32)atan2(y, x);
     if (a < 0.0f) {
         a += 6.2831855f;
@@ -470,12 +470,12 @@ extern "C" f32 fn_800227C8(s8 x, s8 y) {
     return a;
 }
 
-extern "C" f32 fn_80022840(s8 x, s8 y) {
+extern "C" f32 StickMagnitude(s8 x, s8 y) {
     return SqrtF(y * y + x * x);
 }
 
-extern "C" int fn_80022944(f32* angle, PlayerPad* pad) {
-    if (!fn_80022DE0(pad)) {
+extern "C" int TrackPadStickDir16(f32* angle, PlayerPad* pad) {
+    if (!IsPadUsable(pad)) {
         return -1;
     }
     int dir = MainDir(pad);
@@ -497,17 +497,17 @@ extern "C" int fn_80022944(f32* angle, PlayerPad* pad) {
     return 16.0f * (b / 6.2831855f);
 }
 
-extern "C" s8 fn_80022A9C(s8 cur, PlayerPad* pad) {
+extern "C" s8 GetMainStickDir8(s8 cur, PlayerPad* pad) {
     int dir = MainDir(pad);
-    return fn_80022C0C(cur, pad, dir, MainAngle(pad));
+    return SnapStickDir8(cur, pad, dir, MainAngle(pad));
 }
 
-extern "C" s8 fn_80022B54(s8 cur, PlayerPad* pad) {
+extern "C" s8 GetSubStickDir8(s8 cur, PlayerPad* pad) {
     int dir = SubDir(pad);
-    return fn_80022C0C(cur, pad, dir, SubAngle(pad));
+    return SnapStickDir8(cur, pad, dir, SubAngle(pad));
 }
 
-extern "C" s8 fn_80022C0C(s8 cur, PlayerPad* pad, int dir, f32 angle) {
+extern "C" s8 SnapStickDir8(s8 cur, PlayerPad* pad, int dir, f32 angle) {
     if (cur != -1 && cur % 2 != 0) {
         while (true) {}
     }
@@ -529,7 +529,7 @@ extern "C" s8 fn_80022C0C(s8 cur, PlayerPad* pad, int dir, f32 angle) {
     return (s8)(s8)(x / 0.7853982f) * 2;
 }
 
-extern "C" void fn_80022D50(PlayerPad* pad) {
+extern "C" void HoldPadFocus(PlayerPad* pad) {
     if (pad->mPort >= 4) {
         while (true) {}
     }
@@ -538,7 +538,7 @@ extern "C" void fn_80022D50(PlayerPad* pad) {
     }
 }
 
-extern "C" void fn_80022D90(PlayerPad* pad) {
+extern "C" void ReleasePadFocus(PlayerPad* pad) {
     if (pad->mPort >= 4) {
         while (true) {}
     }
@@ -550,7 +550,7 @@ extern "C" void fn_80022D90(PlayerPad* pad) {
     }
 }
 
-extern "C" u8 fn_80022DE0(PlayerPad* pad) {
+extern "C" u8 IsPadUsable(PlayerPad* pad) {
     if (pad->mPort >= 4) {
         return 0;
     }
@@ -565,14 +565,14 @@ extern "C" u8 fn_80022DE0(PlayerPad* pad) {
     return 1;
 }
 
-extern "C" int fn_80022E50(u8 chan) {
+extern "C" int IsPadConnected(u8 chan) {
     if (chan < 4) {
         return lbl_8030A138[chan].mStatus.err == 0 ? 1 : 0;
     }
     return 0;
 }
 
-extern "C" void fn_80022E88(PadState* p) {
+extern "C" void ClearPadDirections(PadState* p) {
     p->mStatus.button &= 0xFFF0;
     p->mStatus.stickX = 0;
     p->mStatus.stickY = 0;

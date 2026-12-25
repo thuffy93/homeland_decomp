@@ -15,10 +15,10 @@ int DrawFullWidthNumber(s16 x, s16 y, int value); // draw a number (main.dol)
 void GXSetChanMatColor(int chan, TextColor color);
 void FormatFullWidthNumber(int value, char* out);         // a number's text
 void FormatFullWidthNumberRight(int value, char* out, int width);
-u8 fn_80006D98(int figure); // the figure is for sale
-u8 fn_80006D30(int figure); // the figure is owned
-void fn_80006D68(int figure); // owns the figure
-void fn_80006A80(int amount); // adds money
+u8 IsFigureUnlocked(int figure); // the figure is for sale
+u8 IsFigureOwned(int figure); // the figure is owned
+void SetFigureOwned(int figure); // owns the figure
+void AddClearPoints(int amount); // adds money
 extern int lbl_804D6DB0;      // the money
 extern s16 lbl_804D7CDC;      // text layout (main.dol), placeholder
 extern s16 lbl_804D7CE6;
@@ -29,7 +29,7 @@ extern const char* const lbl_2_rodata_3A9E8; // "buy"
 
 class BackpackOwner;
 void BackOutOfShop(BackpackOwner* owner);
-extern "C" void fn_2_4B554(BackpackOwner* owner, int figure); // shows the bought figure (placeholder)
+extern "C" void SendFigureBought(BackpackOwner* owner, int figure); // shows the bought figure (placeholder)
 
 // A figure's shop data (12 bytes).
 struct FigureInfo {
@@ -111,7 +111,7 @@ MenuFigureBuy::MenuFigureBuy(MenuStack* stack, BackpackOwner* owner) : Menu(stac
     int i;
     int count;
     for (i = 0, count = 0; i < 15; i++) {
-        if (fn_80006D98(i) && !fn_80006D30(i)) {
+        if (IsFigureUnlocked(i) && !IsFigureOwned(i)) {
             count++;
         }
     }
@@ -135,7 +135,7 @@ MenuFigureBuyStrategy::MenuFigureBuyStrategy(Menu* menu, BackpackOwner* owner) {
     int i;
     int count;
     for (i = 0, count = 0; i < 15; i++) {
-        if (fn_80006D98(i) && !fn_80006D30(i)) {
+        if (IsFigureUnlocked(i) && !IsFigureOwned(i)) {
             mFigures[count++] = i;
         }
     }
@@ -225,7 +225,7 @@ int MenuFigureBuyStrategy::Input(int sel, PlayerPad* pad) {
         if (id != 0xFF) {
             int money = lbl_804D6DB0; // read before the price's bounds check
             if (money >= Price(id)) {
-                fn_80029D18(0x10);
+                PlaySystemSound(0x10);
                 mResult = sel;
                 Confirm();
                 MoneyText(text, Price(id));
@@ -233,9 +233,9 @@ int MenuFigureBuyStrategy::Input(int sel, PlayerPad* pad) {
                 return 0;
             }
         }
-        fn_80029D18(0x12);
+        PlaySystemSound(0x12);
     } else if (PadCancelHeld(pad)) {
-        fn_80029D18(3);
+        PlaySystemSound(3);
         mResult = -1;
         BackOutOfShop(mOwner);
         return 1;
@@ -250,9 +250,9 @@ static int CancelFigureBuy(void* user, MenuScrollVariable* menu);
 static int BuyFigure(void* user, MenuScrollVariable* menu) {
     MenuFigureBuyStrategy* s = (MenuFigureBuyStrategy*)user;
     int id = s->mFigures[s->mResult];
-    fn_80006D68(id);
-    fn_80006A80(-Price(id));
-    fn_2_4B554(s->mOwner, id);
+    SetFigureOwned(id);
+    AddClearPoints(-Price(id));
+    SendFigureBought(s->mOwner, id);
     return 3;
 }
 

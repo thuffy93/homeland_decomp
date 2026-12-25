@@ -11,7 +11,7 @@ extern "C" {
 // memory_card.cpp: the card driver.
 extern s8 lbl_804D798C;  // a card is in use
 extern s32 lbl_804D79B8; // its channel
-void fn_80025650(int chan);
+void BeginMemoryCardMount(int chan);
 int MountMemoryCard(void); // -1 while busy, else the result
 int FindSaveFileNo(const char* fileName);
 // disc_system.cpp: whether a file belongs to this game.

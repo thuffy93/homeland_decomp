@@ -17,12 +17,12 @@ struct ScriptValue {
 };
 
 extern "C" {
-void fn_2_A0ED4(); // the network layer's frame (placeholder)
+void HostNetUpdate(); // the network layer's frame (placeholder)
 void AddLoadingProgress(int a);
-SZone* fn_2_1018F8(s16 map);                     // the zone of a map (placeholder)
-void fn_2_101E68(ZoneEntry* entry);              // the start zone (placeholder)
-SCreature* fn_2_C92AC(int index, int name);      // makes a creature at an object index (placeholder)
-void fn_2_C90B0(int a, int map, const u8* looks, int b, void* c); // creates the players (placeholder)
+SZone* RequestZoneOfMap(s16 map);                     // the zone of a map (placeholder)
+void GetWorldStartEntry(ZoneEntry* entry);              // the start zone (placeholder)
+SCreature* CreateFellowAt(int index, int name);      // makes a creature at an object index (placeholder)
+void CreateAccountPlayerAt(int a, int map, const u8* looks, int b, void* c); // creates the players (placeholder)
 extern s32 lbl_804D6DA4; // the number of players
 extern s32 lbl_804D6D48; // the game kind (0xC: story)
 extern s32 lbl_804D6DD8; // the story chapter
@@ -78,7 +78,7 @@ SModeStateAloneWorldCreate::SModeStateAloneWorldCreate(Mode* owner) : ModeState(
 
 void SModeStateAloneWorldCreate::Enter() {
     mZone = 0;
-    fn_2_101E68(&mEntry);
+    GetWorldStartEntry(&mEntry);
     if (lbl_804D6DA4 == 0) {
         mStep = 0;
     } else {
@@ -89,7 +89,7 @@ void SModeStateAloneWorldCreate::Enter() {
 void SModeStateAloneWorldCreate::Exit() {}
 
 void SModeStateAloneWorldCreate::Update() {
-    fn_2_A0ED4();
+    HostNetUpdate();
     switch (mStep) {
     case 0:
         LoadShared();
@@ -118,7 +118,7 @@ int SModeStateAloneWorldCreate::GetStatus() {
 }
 
 void SModeStateAloneWorldCreate::LoadShared() {
-    mZone = fn_2_1018F8(0x12B);
+    mZone = RequestZoneOfMap(0x12B);
     mZone->Load();
     mStep = 1;
 }
@@ -135,7 +135,7 @@ void SModeStateAloneWorldCreate::SetUpShared() {
         for (it = begin; !it.IsEnd(); it.Next()) {
             int name = *it.Get();
             if (name != 0x12) {
-                SCreature* c = fn_2_C92AC(index, name);
+                SCreature* c = CreateFellowAt(index, name);
                 at = FindPlace__FP4Vec2P6CameraPC4Vec2P11PlaceObjectUc((struct Camera*)mZone, &VEC2_ZERO,
                                                                        (struct PlaceObject*)c, 0);
                 mZone->AddCreature(c, &at);
@@ -186,8 +186,8 @@ void SModeStateAloneWorldCreate::CreatePlayers() {
             looks[i] = lbl_8017C838[i];
         }
     }
-    fn_2_C90B0(0, map, looks, 0, lbl_8017CCD0);
-    mZone = fn_2_1018F8(mEntry.mMap);
+    CreateAccountPlayerAt(0, map, looks, 0, lbl_8017CCD0);
+    mZone = RequestZoneOfMap(mEntry.mMap);
     mZone->Load();
     mStep = 3;
 }

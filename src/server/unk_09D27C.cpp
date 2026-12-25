@@ -11,7 +11,7 @@
 extern "C" {
 void* memcpy(void* dst, const void* src, unsigned long n);
 unsigned long strlen(const char* s);
-u32 fn_4_70CF0(void* socket); // the socket's free output room
+u32 ClientSendRoom(void* socket); // the socket's free output room
 }
 void HostSendEscaped(SPlayer* player);
 
@@ -100,7 +100,7 @@ void GodLogSender::Tick() {
         mTo = 0xFFFF;
         return;
     }
-    room = fn_4_70CF0(socket) - 0x800;
+    room = ClientSendRoom(socket) - 0x800;
     if (room < 0x3B) {
         return;
     }

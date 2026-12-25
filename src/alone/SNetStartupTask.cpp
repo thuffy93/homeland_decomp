@@ -30,10 +30,10 @@ extern "C" {
 void OSYieldThread(void);
 extern LocalLink lbl_2_bss_2934; // the link (unk_01B2A4.cpp)
 extern int lbl_2_bss_2C88;       // the host is connected (unk_01B72C.cpp)
-int fn_2_1B2A8(LocalLink* link, const NetConfig* config);  // opens it
-int fn_2_1B2C0(LocalLink* link, const NetConfig* config);  // (blocking)
-void fn_2_1B2D8(LocalLink* link);                          // closes it
-int fn_2_1B2E8(LocalLink* link);                           // polls it
+int LocalLinkHostStart(LocalLink* link, const NetConfig* config);  // opens it
+int LocalLinkHostStartBlocking(LocalLink* link, const NetConfig* config);  // (blocking)
+void LocalLinkHostStop(LocalLink* link);                          // closes it
+int LocalLinkHostPoll(LocalLink* link);                           // polls it
 void UpdateLocalLink(LocalLink* link);                          // its frame
 }
 void ResetHostMsg();
@@ -44,10 +44,10 @@ void GameObjectStart();
 void GameObjectStop();
 
 // (Other units call these by their address names.)
-#define NetSetup fn_2_A0E10
-#define NetShutdown fn_2_A0E40
-#define NetStart fn_2_A0E88
-#define NetUpdate fn_2_A0ED4
+#define NetSetup AloneHostNetSetup
+#define NetShutdown AloneHostNetShutdown
+#define NetStart AloneHostNetStart
+#define NetUpdate HostNetUpdate
 extern "C" {
 void NetSetup();
 void NetShutdown();
@@ -89,11 +89,11 @@ void NetUpdate() {
 }
 
 int SNetStartupTask::Unk08() {
-    return fn_2_1B2A8(gClientsActive, &sNetConfig);
+    return LocalLinkHostStart(gClientsActive, &sNetConfig);
 }
 
 void SNetStartupTask::Unk0C() {
-    fn_2_1B2C0(gClientsActive, &sNetConfig);
+    LocalLinkHostStartBlocking(gClientsActive, &sNetConfig);
 }
 
 void SNetStartupTask::Unk10() {}
@@ -102,14 +102,14 @@ void SNetStartupTask::Unk14() {
     LocalLink* link = gClientsActive;
     CloseHostMsg();
     GameObjectStop();
-    fn_2_1B2D8(link);
+    LocalLinkHostStop(link);
     for (int i = 0; i < 100; i++) {
         OSYieldThread();
     }
 }
 
 int SNetStartupTask::Unk18() {
-    return fn_2_1B2E8(gClientsActive);
+    return LocalLinkHostPoll(gClientsActive);
 }
 
 int SNetStartupTask::Unk1C() {

@@ -31,7 +31,7 @@ struct ScriptRef {
 
 // The item pool (SItemManager.cpp) and its lookup by ID (main.dol).
 extern u8 gIdObjects[];
-extern "C" SItem* fn_8001983C(void* objects, u16 id);
+extern "C" SItem* ObjArrayFindById(void* objects, u16 id);
 #ifndef MODULE_SERVER
 extern "C" int lbl_804D6DA4; // chat allowed (main.dol), placeholder
 #endif
@@ -612,7 +612,7 @@ int StateSCreatureEvent::GiveGift(SCreature* receiver) {
     if (mGiftObj == 0xFFFF) {
         HANG();
     }
-    SItem* item = fn_8001983C(gIdObjects, mGiftObj);
+    SItem* item = ObjArrayFindById(gIdObjects, mGiftObj);
     if (!item) {
         return 0;
     }

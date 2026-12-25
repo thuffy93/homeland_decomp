@@ -27,7 +27,7 @@ struct ItemArrayIter {
     SItem** mCur;
 };
 
-extern "C" SItem* fn_8001983C(void* objects, u16 id); // object by ID (main.dol)
+extern "C" SItem* ObjArrayFindById(void* objects, u16 id); // object by ID (main.dol)
 extern u8 gIdObjects[];                              // the item pool (SItemManager.cpp)
 extern s8 gItemNotice;                               // SItemManager.cpp
 void HostSendEscaped(SPlayer* player);               // unk_0A3084.cpp
@@ -173,7 +173,7 @@ extern "C" void DeleteUsedSpecialItems(SBag* bag) {
 }
 
 void SBag::Discard(u16 id) {
-    BagRemove(this, fn_8001983C(gIdObjects, id));
+    BagRemove(this, ObjArrayFindById(gIdObjects, id));
 }
 
 // Removes the first item of an ID.
@@ -221,7 +221,7 @@ void BagCall110B48(SBag* bag, int notify) {
 #pragma pop
 
 SItem* SBag::Find(u16 id) {
-    SItem* item = fn_8001983C(gIdObjects, id);
+    SItem* item = ObjArrayFindById(gIdObjects, id);
     if (item && ListHas(&((SBackpack*)this)->mList, item)) {
         return item;
     }

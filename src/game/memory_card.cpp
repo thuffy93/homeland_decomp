@@ -12,7 +12,7 @@ OSTime OSGetTime(void);
 void* memset(void* dst, int c, unsigned long n);
 extern u8 lbl_8031CF80[]; // the save data buffer (save_buffer.cpp)
 extern u8 lbl_804D79DC;   // memory_card_driver.cpp
-void fn_800255B4(void);
+void InitMemoryCardDriver(void);
 void FillSaveHeader(int a, int b, u8* save);
 void fn_80028368(int slot);
 }
@@ -60,15 +60,15 @@ static OSTime sStartTime;
     }
 
 extern "C" {
-void fn_80024F80(void);
+void InitMemoryCard(void);
 void* MemoryCardStateNew(void);
 void MemoryCardStateDelete(void* p);
-void fn_8002501C(void);
-MsgWriter fn_80025028(int a, int b);
-void fn_80025064(const char* name, MemoryCardStateCreate::Callback cb);
+void ClearMemoryCardOp(void);
+MsgWriter MemoryCardBeginCreate(int a, int b);
+void MemoryCardCreateSave(const char* name, MemoryCardStateCreate::Callback cb);
 void MemoryCardStartCreate(const char* name, MemoryCardStateCreate::Callback cb);
-MsgWriter fn_800250F0(int a, int b);
-MsgWriter fn_8002513C(int slot);
+MsgWriter MemoryCardBeginSave(int a, int b);
+MsgWriter MemoryCardBeginSlot(int slot);
 MsgWriter MemoryCardSlotWriter(int slot);
 void MemoryCardStartSave(const char* name, MemoryCardStateSave::Callback cb);
 void MemoryCardStartLoad(const char* name, int slot, MemoryCardStateLoad::Callback cb);
@@ -80,8 +80,8 @@ void MemoryCardStartNetConfigLoad(MemoryCardStateNetConfigLoad::Callback cb);
 u32 MemoryCardOpSeconds(void);
 }
 
-extern "C" void fn_80024F80(void) {
-    fn_800255B4();
+extern "C" void InitMemoryCard(void) {
+    InitMemoryCardDriver();
     lbl_804D7988 = 0;
     lbl_804D7984 = OP_NONE;
     lbl_804D798C = 1;
@@ -105,16 +105,16 @@ extern "C" void MemoryCardStateDelete(void* p) {
     lbl_804D79DC = 0;
 }
 
-extern "C" void fn_8002501C(void) {
+extern "C" void ClearMemoryCardOp(void) {
     lbl_804D7984 = OP_NONE;
 }
 
-extern "C" MsgWriter fn_80025028(int a, int b) {
+extern "C" MsgWriter MemoryCardBeginCreate(int a, int b) {
     REQUIRE_IDLE();
-    return fn_800250F0(a, b);
+    return MemoryCardBeginSave(a, b);
 }
 
-extern "C" void fn_80025064(const char* name, MemoryCardStateCreate::Callback cb) {
+extern "C" void MemoryCardCreateSave(const char* name, MemoryCardStateCreate::Callback cb) {
     MemoryCardStartCreate(name, cb);
 }
 
@@ -124,12 +124,12 @@ extern "C" void MemoryCardStartCreate(const char* name, MemoryCardStateCreate::C
     lbl_804D7984 = OP_CREATE;
 }
 
-extern "C" MsgWriter fn_800250F0(int a, int b) {
+extern "C" MsgWriter MemoryCardBeginSave(int a, int b) {
     FillSaveHeader(a, b, lbl_8031CF80);
-    return fn_8002513C(0);
+    return MemoryCardBeginSlot(0);
 }
 
-extern "C" MsgWriter fn_8002513C(int slot) {
+extern "C" MsgWriter MemoryCardBeginSlot(int slot) {
     REQUIRE_IDLE();
     sSlot = slot;
     return MemoryCardSlotWriter(slot);

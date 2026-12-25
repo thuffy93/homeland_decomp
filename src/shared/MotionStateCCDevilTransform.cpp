@@ -5,7 +5,7 @@
 #include "game/Camera.h"
 #include "game/Effect.h"
 
-extern "C" void fn_8002A3F8(int id, const Vec3& pos, int a, int b, int c); // play a positioned effect
+extern "C" void PlaySoundAtPosition(int id, const Vec3& pos, int a, int b, int c); // play a positioned effect
 extern "C" const char* const gMsgBecameDevil; // placeholder names
 extern "C" const char* const gMsgBecameHuman;
 extern CCreature* gLocalPlayer;
@@ -37,10 +37,10 @@ void MotionStateCCDevilTransform::Enter(CCreature* owner) {
     if (mToDevil) {
         spec.mId = 0x1679;
         mTimer = 0x90;
-        fn_8002A3F8(0x19D, owner->GetPosition(), 100, 0, 1);
+        PlaySoundAtPosition(0x19D, owner->GetPosition(), 100, 0, 1);
     } else {
         mTimer = 0x7B;
-        fn_8002A3F8(0x19C, owner->GetPosition(), 100, 0, 1);
+        PlaySoundAtPosition(0x19C, owner->GetPosition(), 100, 0, 1);
     }
     EffectCCr* effect = new (4) EffectCCr(&spec, owner);
     if (effect && !effect->mAlive) {

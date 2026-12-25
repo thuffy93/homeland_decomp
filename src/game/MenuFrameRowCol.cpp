@@ -9,7 +9,7 @@ extern "C" {
 long labs(long x);
 // 2D drawing (unk_8002EF60).
 void Setup2DTexturedTinted();
-void fn_8002FAA4(int a, int b, TextColor color);
+void BeginTexQuadsColored(int a, int b, TextColor color);
 void EndPrims2D();
 void EmitTexQuadS16(u8* texture, s16 x0, s16 y0, s16 x1, s16 y1, int flags);
 void GXSetScissor(u32 left, u32 top, u32 width, u32 height);
@@ -67,7 +67,7 @@ static inline int Max0(int v) {
 }
 
 inline u8 PadRepeat(PlayerPad* pad, int bit) {
-    return fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mRepeat >> bit) & 1 : 0;
+    return IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mRepeat >> bit) & 1 : 0;
 }
 
 // A size built in place for an argument.
@@ -156,7 +156,7 @@ void MenuFrameRowCol::DrawArrow(const MenuPoint& pos) {
     s16 x = p.x;
     s16 y = p.y;
     Setup2DTexturedTinted();
-    fn_8002FAA4(1, 3, WindowColor(this));
+    BeginTexQuadsColored(1, 3, WindowColor(this));
     EmitTexQuadS16(lbl_800F45B8, x, y, x + mFontSize, y + mFontSize, 0);
     EndPrims2D();
 }
@@ -222,7 +222,7 @@ int MenuFrameRowCol::Input(PlayerPad* pad) {
     }
     if (moved) {
         mCursor = row * mCols + col;
-        fn_80029D18(4);
+        PlaySystemSound(4);
         mMoveDY = oldRow - row;
         mMoveDX = oldCol - col;
         mMoveTimer = 2;
@@ -310,7 +310,7 @@ void MenuFrameRowCol::DrawBar(const MenuPos& pos) {
     dim.b = c.b * k;
     dim.a = c.a * k;
     Setup2DTexturedTinted();
-    fn_8002FAA4(3, 3, dim);
+    BeginTexQuadsColored(3, 3, dim);
     s16 x = p.x;
     EmitTexQuadS16(lbl_800F45C8, x, y0, x + mFontSize / 2, y0 + h, 0);
     EmitTexQuadS16(lbl_800F45E8, x + mFontSize / 2, y0, mRight - 8 - mFontSize / 2 - mBarInset, y0 + h, 0);

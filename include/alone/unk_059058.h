@@ -2,7 +2,7 @@
 // client address names the shared source uses. Include under MODULE_ALONE.
 #define lbl_3_bss_5B78D lbl_2_bss_49379
 #define lbl_3_data_1452C lbl_2_data_1B05C
-#define fn_3_87740 IsUndead__9CCreatureFv
+#define IsCreatureUndead IsUndead__9CCreatureFv
 #define HurtLevel__FP9CCreature HurtLevel__FP9SCreature
 #define gClientFrame gAloneFrame
 #define Get__12FlagAndValueFv HostBD40__FPv

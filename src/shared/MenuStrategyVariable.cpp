@@ -44,16 +44,16 @@ int MenuStrategyVariable::Input(int sel, PlayerPad* pad) {
     if (PadConfirmHeld(pad)) {
         if (IsSelectable(sel)) {
             mResult = sel;
-            fn_80029D18(0x10);
+            PlaySystemSound(0x10);
             if (mOnSelect) {
                 return mOnSelect(mUser, sel);
             }
             return 1;
         }
-        fn_80029D18(0x12);
+        PlaySystemSound(0x12);
     } else if (PadCancelHeld(pad)) {
         mResult = -1;
-        fn_80029D18(3);
+        PlaySystemSound(3);
         if (mOnCancel) {
             return mOnCancel(mUser);
         }

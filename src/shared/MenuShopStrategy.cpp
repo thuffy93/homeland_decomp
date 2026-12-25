@@ -104,10 +104,10 @@ int MenuShopStrategy::Input(int sel, PlayerPad* pad) {
                 }
             }
             if (!PickedCount()) {
-                fn_80029D18(0x12);
+                PlaySystemSound(0x12);
                 return 0;
             }
-            fn_80029D18(0x10);
+            PlaySystemSound(0x10);
             MenuYesNo* question = new MenuYesNo(MenuPoint(0xDC, 0xFA), this, StackOf(mMenu), OnYesNo, 1, 1);
             question->SetText(gMsgShopConfirm);
             if (lbl_804D6DA4) {
@@ -116,7 +116,7 @@ int MenuShopStrategy::Input(int sel, PlayerPad* pad) {
             return 0;
         }
         if (IsSpecial(sel)) {
-            fn_80029D18(0x10);
+            PlaySystemSound(0x10);
             OnSpecial(sel);
             return 0;
         }
@@ -125,22 +125,22 @@ int MenuShopStrategy::Input(int sel, PlayerPad* pad) {
             return 0;
         }
         if (CanPick(sel)) {
-            fn_80029D18(0x10);
+            PlaySystemSound(0x10);
             Pick(sel);
             if (!mConfirmed) {
                 Confirm();
             }
             return 0;
         }
-        fn_80029D18(0x12);
+        PlaySystemSound(0x12);
         return 0;
     } else if (PadCancelHeld(pad)) {
         if (PickedCount()) {
-            fn_80029D18(3);
+            PlaySystemSound(3);
             Unpick();
             return 0;
         }
-        fn_80029D18(3);
+        PlaySystemSound(3);
         BackOutOfShop(mOwner);
         return 1;
     }

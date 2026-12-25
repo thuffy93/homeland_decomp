@@ -21,14 +21,14 @@ extern "C" {
 unsigned long strlen(const char* s);
 void* OpenMenuCount(MenuStack* stack);  // a menu is open
 void CloseAllMenus(MenuStack* stack); // closes the menus
-void fn_80021EEC(int a, const PlayerPad* pad);
+void SetPadMode(int a, const PlayerPad* pad);
 void StartSpecialFade(int frames);      // starts a fade
-void fn_80031268(void);
-void fn_80030E50(int a, int b, int c);
-GodZone* fn_4_57FA4(int zone);
-int fn_4_145F4(void);
-void fn_4_64E48(int a);
-void fn_80029A78(int sound, int volume, int pan, int a, int b, int c);
+void EndSpecialFade(void);
+void StartLayerFadeBlack(int a, int b, int c);
+GodZone* FindZoneOfMap(int zone);
+int CountAccountPlayers(void);
+void StartWorldEndCountdown(int a);
+void QueueSound(int sound, int volume, int pan, int a, int b, int c);
 extern int lbl_4_bss_53FAC; // the game's phase (placeholder)
 extern int lbl_4_bss_53FB4;
 extern int gWorldId;
@@ -135,13 +135,13 @@ void GodState::Update(GodSystem* owner) {
     if (OpenMenuCount((MenuStack*)((GodStateHandler*)owner)->m1BC) != 0) {
         return;
     }
-    fn_80021EEC(1, &lbl_4_rodata_29E70);
-    fn_80022DE0((PlayerPad*)&lbl_4_rodata_29E70);
+    SetPadMode(1, &lbl_4_rodata_29E70);
+    IsPadUsable((PlayerPad*)&lbl_4_rodata_29E70);
     ScreenPos c;
     GetCursor(&c);
-    s8 sx = fn_80022DE0((PlayerPad*)&lbl_4_rodata_29E70) ? (u8)lbl_8030A138[lbl_4_rodata_29E70.mPort].mStickX : 0;
+    s8 sx = IsPadUsable((PlayerPad*)&lbl_4_rodata_29E70) ? (u8)lbl_8030A138[lbl_4_rodata_29E70.mPort].mStickX : 0;
     c.x = (f32)c.x + 0.08f * sx;
-    s8 sy = fn_80022DE0((PlayerPad*)&lbl_4_rodata_29E70) ? (u8)lbl_8030A138[lbl_4_rodata_29E70.mPort].mStickY : 0;
+    s8 sy = IsPadUsable((PlayerPad*)&lbl_4_rodata_29E70) ? (u8)lbl_8030A138[lbl_4_rodata_29E70.mPort].mStickY : 0;
     c.y = (f32)c.y - 0.08f * sy;
     if (c.x < 0) {
         c.x = 0;
@@ -194,8 +194,8 @@ u8 GodState::TickFade() {
     mNext--;
     if (!mNext) {
         ((void (*)())mFadeDone)();
-        fn_80031268();
-        fn_80030E50(0, 1, 5);
+        EndSpecialFade();
+        StartLayerFadeBlack(0, 1, 5);
     }
     return 1;
 }
@@ -222,13 +222,13 @@ void GodState::OnZoneAdded(SZone* zone) {
 void GodState::OnZoneRemoved(SZone* zone) {}
 
 void GodState::OnPlayerJoined(SCreature* player) {
-    if (lbl_4_bss_53FAC != 0 && fn_4_145F4() == 1) {
+    if (lbl_4_bss_53FAC != 0 && CountAccountPlayers() == 1) {
         CloseMenus();
     }
 }
 
 void GodState::OnPlayerLeft(SCreature* player) {
-    if (lbl_4_bss_53FAC != 0 && fn_4_145F4() == 1) {
+    if (lbl_4_bss_53FAC != 0 && CountAccountPlayers() == 1) {
         CloseMenus();
     }
 }
@@ -273,7 +273,7 @@ int GodState::GameMenuMode() {
     if (lbl_4_bss_53FB4 == 1) {
         return 2;
     }
-    GodZone* z = fn_4_57FA4(0x102);
+    GodZone* z = FindZoneOfMap(0x102);
     int n = 0;
     if (z != 0) {
         n = ((SZone*)z)->CountPlayers();
@@ -292,7 +292,7 @@ int GodState::MenuKind() {
         return 1;
     }
     if (lbl_4_bss_53FB4 == 1) {
-        int n = fn_4_145F4();
+        int n = CountAccountPlayers();
         int kind = 2;
         if (n > 0) {
             kind = 1;
@@ -437,7 +437,7 @@ public:
 
 
 void GodState::OpenCommandMenu() {
-    fn_80029A78(0x14, 0x64, 0x40, 0, 0, 0);
+    QueueSound(0x14, 0x64, 0x40, 0, 0, 0);
     new GodCommandMenu(RingCenter(this), this, (MenuStack*)gActingList.mHandler.m1BC);
 }
 
@@ -455,18 +455,18 @@ void GodState::HandleShortcuts() {
             u32 mask = item->m0;
             if (PadButtonsHeld((PlayerPad*)&lbl_4_rodata_29E70, mask) && strlen(item->GetLabel(this)) != 0 &&
                 (u8)item->IsEnabled(this)) {
-                fn_80029A78(0x14, 0x64, 0x40, 0, 0, 0);
+                QueueSound(0x14, 0x64, 0x40, 0, 0, 0);
                 item->Run(this, 0);
                 return;
             }
         }
     }
-    GodZone* z = fn_4_57FA4(0x102);
+    GodZone* z = FindZoneOfMap(0x102);
     if (z != 0) {
         ((SZone*)z)->CountPlayers();
     }
     if (GameMenuMode() != 0 &&
-        (u8)(fn_80022DE0((PlayerPad*)&lbl_4_rodata_29E70)
+        (u8)(IsPadUsable((PlayerPad*)&lbl_4_rodata_29E70)
              ? (lbl_8030A138[lbl_4_rodata_29E70.mPort].mButtons >> 12) & 1
              : 0)) {
         OpenGodGameMenu(GameMenuMode());
@@ -490,14 +490,14 @@ void GodState::OpenCountdownMenu() {
     *(u32*)&p = *(u32*)&sCountdownPos;
     p.y += 0x24;
     new MenuFix(p, this, (MenuStack*)gActingList.mHandler.m1BC, (const MenuFix::Desc*)&sCountdownDesc);
-    fn_80029A78(0x14, 0x64, 0x40, 0, 0, 0);
+    QueueSound(0x14, 0x64, 0x40, 0, 0, 0);
 }
 
 int OnCountdownChosen(void* user, MenuFix* menu, int sel) {
     if (sel != 6) {
-        fn_4_64E48((sel + 1) * 0x4650);
+        StartWorldEndCountdown((sel + 1) * 0x4650);
     } else {
-        fn_4_64E48(0);
+        StartWorldEndCountdown(0);
     }
     ((GodState*)user)->CloseMenus();
     return 3;

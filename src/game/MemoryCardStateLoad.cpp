@@ -9,12 +9,12 @@ int strcmp(const char* a, const char* b);
 // memory_card.cpp: the card driver.
 extern int lbl_804D79D8; // the last asynchronous result
 extern const char lbl_800F4340[]; // the game name in the system area
-void fn_800257D8(void);
-void fn_80025C6C(const char* fileName, int offset, u32 length, void* buffer);
+void UnmountMemoryCard(void);
+void BeginSaveFileRead(const char* fileName, int offset, u32 length, void* buffer);
 int ReadSaveFile(void);
-void fn_800260B8(int result);
+void BeginCardResultReport(int result);
 int ReportCardResult(int a);
-u8 fn_80026458(void* p, u32 size); // the checksum is good
+u8 IsSaveChecksumValid(void* p, u32 size); // the checksum is good
 // save_buffer.cpp: the save data buffer.
 extern u8 lbl_8031CF80[];
 }
@@ -34,7 +34,7 @@ MemoryCardStateLoad::MemoryCardStateLoad(int chan, const char* fileName, int slo
         return;
     }
     mStep = 0;
-    fn_80025650(chan);
+    BeginMemoryCardMount(chan);
 }
 
 void MemoryCardStateLoad::Update() {
@@ -54,7 +54,7 @@ void MemoryCardStateLoad::Update() {
             if (FindSaveFileNo(mFileName) == -1) {
                 result = -4;
             } else {
-                fn_80025C6C(mFileName, 0, 0x6000, lbl_8031CF80);
+                BeginSaveFileRead(mFileName, 0, 0x6000, lbl_8031CF80);
                 mStep = 1;
                 break;
             }
@@ -65,12 +65,12 @@ void MemoryCardStateLoad::Update() {
     case 1: {
         int result = ReadSaveFile();
         if (result == 0) {
-            if (!fn_80026458(lbl_8031CF80, 0x6000)) {
+            if (!IsSaveChecksumValid(lbl_8031CF80, 0x6000)) {
                 result = -0x7E;
             } else if (strcmp((char*)lbl_8031CF80 + 0x5840, lbl_800F4340) != 0) {
                 result = -0x7F;
             } else {
-                fn_80025C6C(mFileName, 0x6000, 0x1A000, lbl_8031CF80 + 0x6000);
+                BeginSaveFileRead(mFileName, 0x6000, 0x1A000, lbl_8031CF80 + 0x6000);
                 mStep = 2;
                 break;
             }
@@ -82,10 +82,10 @@ void MemoryCardStateLoad::Update() {
         int result = ReadSaveFile();
         if (result == 0) {
             u8* slots = lbl_8031CF80 + 0x6000;
-            if (fn_80026458(slots, 0x1A000)) {
+            if (IsSaveChecksumValid(slots, 0x1A000)) {
                 mStep = 4;
             } else {
-                fn_80025C6C(mFileName, 0x20000, 0x1A000, slots);
+                BeginSaveFileRead(mFileName, 0x20000, 0x1A000, slots);
                 mStep = 3;
             }
             break;
@@ -96,7 +96,7 @@ void MemoryCardStateLoad::Update() {
     case 3: {
         int result = ReadSaveFile();
         if (result == 0) {
-            if (!fn_80026458(lbl_8031CF80 + 0x6000, 0x1A000)) {
+            if (!IsSaveChecksumValid(lbl_8031CF80 + 0x6000, 0x1A000)) {
                 result = -0x7E;
             } else {
                 result = -0x7C;
@@ -106,7 +106,7 @@ void MemoryCardStateLoad::Update() {
         break;
     }
     case 4:
-        fn_800257D8();
+        UnmountMemoryCard();
         if (ReportCardResult(0) == -1) {
             break;
         }
@@ -132,6 +132,6 @@ void MemoryCardStateLoad::Update() {
 void MemoryCardStateLoad::Finish(int result) {
     if (result != -1) {
         mStep = 4;
-        fn_800260B8(result);
+        BeginCardResultReport(result);
     }
 }

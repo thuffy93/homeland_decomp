@@ -8,9 +8,9 @@
 #include "game/WorldWithdrawer.h"
 
 extern "C" {
-void fn_4_6A12C(); // the network layer's frame (placeholder)
+void HostNetUpdate(); // the network layer's frame (placeholder)
 void AddLoadingProgress(int a);
-void fn_80006350(void (*done)(int result), MsWorldRecord* world); // deletes a saved world (placeholder)
+void StoreSystemSave(void (*done)(int result), MsWorldRecord* world); // deletes a saved world (placeholder)
 extern u8 lbl_804D6DCC;           // direct-IP mode (no master server)
 extern MsWorldRecord lbl_8017C690; // the world's record
 }
@@ -52,7 +52,7 @@ void SModeStateWorldDestroy::Enter() {}
 void SModeStateWorldDestroy::Exit() {}
 
 void SModeStateWorldDestroy::Update() {
-    fn_4_6A12C();
+    HostNetUpdate();
     switch (mStep) {
     case 0:
         mWithdrawer.Withdraw(this, OnWithdrawn, 0);
@@ -63,7 +63,7 @@ void SModeStateWorldDestroy::Update() {
         break;
     case 2:
         ((u8*)&lbl_8017C690)[0x81] = 0; // (past MsWorldRecord's known fields)
-        fn_80006350(OnDeleted, &lbl_8017C690);
+        StoreSystemSave(OnDeleted, &lbl_8017C690);
         mStep = 3;
         break;
     case 3: // deleting (its callback finishes)

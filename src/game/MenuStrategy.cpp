@@ -4,12 +4,12 @@
 
 int MenuStrategy::Input(int sel, PlayerPad* pad) {
     if (PadConfirmHeld(pad)) {
-        fn_80029D18(0x10);
+        PlaySystemSound(0x10);
         mResult = sel;
         return true;
     }
     if (PadCancelHeld(pad)) {
-        fn_80029D18(3);
+        PlaySystemSound(3);
         mResult = -1;
         return true;
     }

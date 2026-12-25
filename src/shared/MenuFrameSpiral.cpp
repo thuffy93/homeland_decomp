@@ -18,11 +18,11 @@ static const u32 sHelpStyle[2] = {0xEBEBEBE6, 0x10101010};
 extern "C" {
 double ceil(double x);
 double floor(double x);
-s8 fn_80022B54(s8 dir);                 // the stick's direction, repeating (main.dol)
-s8 fn_80022A9C(s8 dir, PlayerPad* pad); // the d-pad's
+s8 GetSubStickDir8(s8 dir);                 // the stick's direction, repeating (main.dol)
+s8 GetMainStickDir8(s8 dir, PlayerPad* pad); // the d-pad's
 void SetScreenProjection();
 void Setup2DTexturedTinted();
-void fn_8002FFD4();
+void SetupScreenFont();
 void EndPrims2D();
 void BeginTexQuads(int a, int b);
 void PixelRectToUV(f32* uv, int a, const void* rect); // a texture rectangle's UVs
@@ -109,7 +109,7 @@ public:
 };
 
 extern "C" {
-void fn_3_7A18(MenuFrameSpiral* f, u32 i);
+void DrawSpiralItem(MenuFrameSpiral* f, u32 i);
 int SpiralSlotDelta(u32 from, u32 to);
 }
 
@@ -145,9 +145,9 @@ void MenuFrameSpiral::Init(const void* center, void* user, const SpiralLayout* l
 }
 
 int MenuFrameSpiral::Input(PlayerPad* pad) {
-    s8 dir = fn_80022B54(mDir);
+    s8 dir = GetSubStickDir8(mDir);
     if (dir == -1) {
-        dir = fn_80022A9C(mDir, pad);
+        dir = GetMainStickDir8(mDir, pad);
     }
     mDir = dir;
     switch (mState) {
@@ -164,16 +164,16 @@ int MenuFrameSpiral::Input(PlayerPad* pad) {
     case 2:
         if (PadConfirmHeld(pad)) {
             if (mItems[mSel]->IsEnabled(mUser)) {
-                fn_80029D18(0x10);
+                PlaySystemSound(0x10);
                 mChosen = mSel;
                 mState = 3;
                 lbl_3_data_4E68 = 0;
                 mTimer = 0;
             } else {
-                fn_80029D18(0x12);
+                PlaySystemSound(0x12);
             }
         } else if (PadCancelHeld(pad)) {
-            fn_80029D18(3);
+            PlaySystemSound(3);
             mChosen = -1;
             mState = 3;
             lbl_3_data_4E68 = 0;
@@ -193,7 +193,7 @@ int MenuFrameSpiral::Input(PlayerPad* pad) {
                     int c = to < last ? to : last;
                     u32 clamped = c > 0 ? c : 0;
                     if (sel != clamped) {
-                        fn_80029D18(4);
+                        PlaySystemSound(4);
                         mSel = clamped;
                     }
                 }
@@ -384,7 +384,7 @@ void MenuFrameSpiral::Draw() {
     static SpiralRect sCursorRect(0x38, 0x98, 0x60, 0xB8);
     SetScreenProjection();
     for (int i = mCount - 1; i >= 0; i--) {
-        fn_3_7A18(this, i);
+        DrawSpiralItem(this, i);
     }
     SpiralQuad corners = sCursor;
     Color color;
@@ -453,7 +453,7 @@ void MenuFrameSpiral::Draw() {
         Setup2DTexturedTinted();
         DrawWindowBackScaled(0, sHelpStyle, 0, &box, shown);
         if (1.0f == shown) {
-            fn_8002FFD4();
+            SetupScreenFont();
             GXSetChanMatColor(4, lbl_804D5C8C);
             lbl_804D7CDC = 0x140;
             lbl_804D7CE6 = 2;
@@ -497,7 +497,7 @@ static inline f32 MaxOf(f32 a, f32 b) {
 }
 
 extern "C" { // (a block: a one-line extern "C" definition comes out of order)
-void fn_3_7A18(MenuFrameSpiral* f, u32 i) {
+void DrawSpiralItem(MenuFrameSpiral* f, u32 i) {
     static SpiralRect sPlateL(0xB0, 0x90, 0xC0, 0xB8);
     static SpiralRect sPlateM(0xC0, 0x90, 0xC8, 0xB8);
     static SpiralRect sPlateR(0xC8, 0x90, 0xD8, 0xB8);
@@ -650,7 +650,7 @@ void fn_3_7A18(MenuFrameSpiral* f, u32 i) {
     DrawTexturePartInRect(box, 3, &sLightM, 900.0f);
     DrawTexturePartScaled(right, top, 900.0f, size, size, 3, &sLightR);
     const char* label = f->mItems[i]->GetLabel(f->mUser);
-    fn_8002FFD4();
+    SetupScreenFont();
     GXSetChanMatColor(4, *(Color*)&text);
     f32 w = TextPixelWidth(label);
     PrintfFontText((int)(x - 0.5f * w), (int)(y - 0.5f * (s16)font), 0, label);

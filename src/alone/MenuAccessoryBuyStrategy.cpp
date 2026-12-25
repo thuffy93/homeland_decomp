@@ -14,10 +14,10 @@ int DrawFullWidthNumber(s16 x, s16 y, int value); // draw a number (main.dol)
 void GXSetChanMatColor(int chan, TextColor color);
 void FormatFullWidthNumber(int value, char* out);         // a number's text
 void FormatFullWidthNumberRight(int value, char* out, int width);
-u8 fn_80006CA8(int accessory); // the accessory is for sale
-u8 fn_80006C40(int accessory); // the accessory is owned
-void fn_80006C78(int accessory); // owns the accessory
-void fn_80006A80(int amount); // adds money
+u8 IsAccessoryUnlocked(int accessory); // the accessory is for sale
+u8 IsAccessoryOwned(int accessory); // the accessory is owned
+void SetAccessoryOwned(int accessory); // owns the accessory
+void AddClearPoints(int amount); // adds money
 extern int lbl_804D6DB0;      // the money
 extern s16 lbl_804D7CDC;      // text layout (main.dol), placeholder
 extern s16 lbl_804D7CE6;
@@ -28,7 +28,7 @@ extern const char* const lbl_2_rodata_3A9E8; // "buy"
 
 class BackpackOwner;
 void BackOutOfShop(BackpackOwner* owner);
-extern "C" void fn_2_4B4FC(BackpackOwner* owner, int accessory); // wears the bought accessory (placeholder)
+extern "C" void SendAccessoryBought(BackpackOwner* owner, int accessory); // wears the bought accessory (placeholder)
 
 // An accessory's shop data (16 bytes).
 struct AccessoryInfo {
@@ -110,7 +110,7 @@ MenuAccessoryBuy::MenuAccessoryBuy(MenuStack* stack, BackpackOwner* owner) : Men
     int i;
     int count;
     for (i = 0, count = 0; i < 60; i++) {
-        if (fn_80006CA8(i) && !fn_80006C40(i)) {
+        if (IsAccessoryUnlocked(i) && !IsAccessoryOwned(i)) {
             count++;
         }
     }
@@ -135,7 +135,7 @@ MenuAccessoryBuyStrategy::MenuAccessoryBuyStrategy(Menu* menu, BackpackOwner* ow
     int i;
     int count;
     for (i = 0, count = 0; i < 60; i++) {
-        if (fn_80006CA8(i) && !fn_80006C40(i)) {
+        if (IsAccessoryUnlocked(i) && !IsAccessoryOwned(i)) {
             mAccessories[count++] = i;
         }
     }
@@ -206,7 +206,7 @@ int MenuAccessoryBuyStrategy::Input(int sel, PlayerPad* pad) {
         if (id != 0xFF) {
             int money = lbl_804D6DB0; // read before the price's bounds check
             if (money >= Price(id)) {
-                fn_80029D18(0x10);
+                PlaySystemSound(0x10);
                 mResult = sel;
                 Confirm();
                 MoneyText(text, Price(id));
@@ -214,9 +214,9 @@ int MenuAccessoryBuyStrategy::Input(int sel, PlayerPad* pad) {
                 return 0;
             }
         }
-        fn_80029D18(0x12);
+        PlaySystemSound(0x12);
     } else if (PadCancelHeld(pad)) {
-        fn_80029D18(3);
+        PlaySystemSound(3);
         mResult = -1;
         BackOutOfShop(mOwner);
         return 1;
@@ -231,9 +231,9 @@ static int CancelAccessoryBuy(void* user, MenuScrollVariable* menu);
 static int BuyAccessory(void* user, MenuScrollVariable* menu) {
     MenuAccessoryBuyStrategy* s = (MenuAccessoryBuyStrategy*)user;
     u32 id = s->mAccessories[s->mResult];
-    fn_80006C78(id);
-    fn_80006A80(-Price(id));
-    fn_2_4B4FC(s->mOwner, id);
+    SetAccessoryOwned(id);
+    AddClearPoints(-Price(id));
+    SendAccessoryBought(s->mOwner, id);
     return 3;
 }
 

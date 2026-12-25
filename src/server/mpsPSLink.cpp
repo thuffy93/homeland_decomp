@@ -149,7 +149,7 @@ u8 mpsPlayerServerSystem::Flush() {
     return ok;
 }
 
-extern "C" u8 fn_4_EB40C(mpsPlayerServerSystem* sys, mpsMessage* msg) {
+extern "C" u8 SendLinkMessage(mpsPlayerServerSystem* sys, mpsMessage* msg) {
     if (sys->SendNow(msg)) {
         if (sys->mLinkCipher && sys->mLinkCipher->mRekeyPending) {
             sys->Flush();

@@ -12,8 +12,8 @@
 
 extern "C" {
 void* memcpy(void* dst, const void* src, u32 n);
-f32 fn_800080C4(const void* keys);                        // a colour fade's start (main.dol)
-void fn_80007F40(Color* out, f32 t, const void* keys);    // the colour along it
+f32 GetColorKeysEnd(const void* keys);                        // a colour fade's start (main.dol)
+void SampleColorKeys(Color* out, f32 t, const void* keys);    // the colour along it
 extern MotionDef lbl_3_rodata_27790[];              // gMotionDefs
 }
 void CreatureEffect(CCreature* c, int anim, u8 priority, int mode, bool hold, int arg, int speed);
@@ -29,7 +29,7 @@ extern "C" const MotionDefRange lbl_3_rodata_27090[];
 void MotionEffectStart(int motion, CCreature* creature);
 void MotionEffectSound(int motion, CCreature* creature);
 
-extern "C" MotionDef* fn_3_5A9F0(int index) {
+extern "C" MotionDef* MotionDefAt(int index) {
     if (index >= 0x1B0) {
         while (true) {
         }
@@ -70,7 +70,7 @@ static inline int KindOf(CCreature* c) {
     return kind ? kind : c->unk2;
 }
 
-extern "C" u8 fn_3_5AAD4(MotionPlayer* p) {
+extern "C" u8 MotionAnimPriority(MotionPlayer* p) {
     if (p->mIndex >= 0x165) {
         return 1;
     }
@@ -86,7 +86,7 @@ void MotionPlayer::Start(int motion, CCreature* creature) {
     mMotion = motion;
     mIndex = MotionDefForKind(motion, KindOf(creature));
     mCurFrame = 0;
-    const MotionDef* def = fn_3_5A9F0(mIndex);
+    const MotionDef* def = MotionDefAt(mIndex);
     memcpy(Def(), def, 0x80);
     mCreature = creature;
     CCreature* c = mCreature;
@@ -117,7 +117,7 @@ void MotionPlayer::Start(int motion, CCreature* creature) {
 }
 
 void MotionEffectStart(int motion, CCreature* creature) {
-    const MotionDef* def = fn_3_5A9F0(MotionDefForKind(motion, KindOf(creature)));
+    const MotionDef* def = MotionDefAt(MotionDefForKind(motion, KindOf(creature)));
     for (u32 i = 0; i < 2; i++) {
         const EffectSpec* spec = (const EffectSpec*)def->mEffects[i];
         EffectPtr<EffectCCr> e;
@@ -130,7 +130,7 @@ void MotionEffectStart(int motion, CCreature* creature) {
 }
 
 void MotionEffectSound(int motion, CCreature* creature) {
-    MotionDef* def = fn_3_5A9F0(MotionDefForKind(motion, KindOf(creature)));
+    MotionDef* def = MotionDefAt(MotionDefForKind(motion, KindOf(creature)));
     for (u32 i = 0; i < 2; i++) {
         if (def->mSounds[i].mId != -1) {
             PlaySoundAt(def->mSounds[i].mId, creature->GetPosition(), def->mSounds[i].mVolume, def->mSounds[i].mDelay);
@@ -147,10 +147,10 @@ u8 MotionPlayer::IsDone() {
         return 0;
     }
     PlayMotionDefEffect(this, Def());
-    if (fn_800080C4(Def()->mColorKeys) >= 0.0f) {
+    if (GetColorKeysEnd(Def()->mColorKeys) >= 0.0f) {
         Color color;
         Appearance* model = mCreature->mModel;
-        fn_80007F40(&color, mCurFrame, Def()->mColorKeys);
+        SampleColorKeys(&color, mCurFrame, Def()->mColorKeys);
         model->SetColor(Def()->mColorSlot, &color);
     }
     mCurFrame++;
@@ -171,7 +171,7 @@ extern "C" void PlayMotionDefEffect(MotionPlayer* p, MotionDef* def) {
             return;
         }
         s16 a = def->m1A;
-        CreatureEffect(p->mCreature, def->mEffect, fn_3_5AAD4(p), def->m15, a == 0, a, 1);
+        CreatureEffect(p->mCreature, def->mEffect, MotionAnimPriority(p), def->m15, a == 0, a, 1);
     }
 }
 
@@ -182,7 +182,7 @@ void MotionPlayer::Stop() {
             ((AppearanceCPlayer*)c->mModel)->SetWeaponShow(0);
             ((AppearanceCPlayer*)c->mModel)->SetShieldShow(0);
         }
-        if (fn_800080C4(Def()->mColorKeys) >= 0.0f) {
+        if (GetColorKeysEnd(Def()->mColorKeys) >= 0.0f) {
             mCreature->mModel->SetColor(0, &COLOR_WHITE);
         }
         mCreature = 0;
@@ -202,21 +202,21 @@ int MotionPlayer::GetEndFrame() {
 }
 
 s16 MotionLength(int motion, int kind) {
-    return fn_3_5A9F0(MotionDefForKind(motion, kind))->mFrame;
+    return MotionDefAt(MotionDefForKind(motion, kind))->mFrame;
 }
 
 int MotionParam6(int motion, int kind) {
-    return fn_3_5A9F0(MotionDefForKind(motion, kind))->m6;
+    return MotionDefAt(MotionDefForKind(motion, kind))->m6;
 }
 
 int MotionParam8(int motion, int kind) {
-    return fn_3_5A9F0(MotionDefForKind(motion, kind))->m8;
+    return MotionDefAt(MotionDefForKind(motion, kind))->m8;
 }
 
 int MotionParamC(int motion, int kind) {
-    return fn_3_5A9F0(MotionDefForKind(motion, kind))->mC;
+    return MotionDefAt(MotionDefForKind(motion, kind))->mC;
 }
 
 int MotionParam10(int motion, int kind) {
-    return fn_3_5A9F0(MotionDefForKind(motion, kind))->m10;
+    return MotionDefAt(MotionDefForKind(motion, kind))->m10;
 }

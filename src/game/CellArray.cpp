@@ -1,12 +1,12 @@
 // main.dol 0x80018CF0-0x80019344: CellArray, a fixed pool of equal-sized
 // cells with one "used" byte per cell. The cells either live in memory the
 // caller provides (Init) or are allocated from a heap (Create). Get keeps its
-// address name (fn_80019178) because server/GameObject.cpp calls it by that.
+// address name (GetCellArrayEntry) because server/GameObject.cpp calls it by that.
 #include "game/main/CellArray.h"
 
 extern "C" {
-void* fn_800182A8(int heap, u32 size); // heap alloc
-void fn_80018378(void* p);             // heap free
+void* GameHeapAlloc(int heap, u32 size); // heap alloc
+void GameHeapFree(void* p);             // heap free
 }
 
 #define CELL_ASSERT(cond) \
@@ -51,7 +51,7 @@ void CellArray::Create(int heap, s32 cellSize, s32 count, int arg) {
     if (mFlags & FLAG_INIT) {
         Release();
     }
-    void* mem = fn_800182A8(heap, CalcSize(cellSize, count));
+    void* mem = GameHeapAlloc(heap, CalcSize(cellSize, count));
     CELL_ASSERT(mem != 0);
     Init(mem, cellSize, count, arg);
     mFlags |= FLAG_OWNS_MEMORY;
@@ -59,7 +59,7 @@ void CellArray::Create(int heap, s32 cellSize, s32 count, int arg) {
 
 void CellArray::Release() {
     if (mFlags & FLAG_OWNS_MEMORY) {
-        fn_80018378(mCells);
+        GameHeapFree(mCells);
     }
     mFlags = 0;
 }
@@ -118,7 +118,7 @@ int CellArray::IndexOf(void* p) {
     return index;
 }
 
-extern "C" void* fn_80019178(CellArray* array, int index) {
+extern "C" void* GetCellArrayEntry(CellArray* array, int index) {
     CELL_ASSERT(index >= 0 && index < array->mCount);
     if (array->mUsed[index] != 0) {
         return array->CellAt(index);

@@ -35,8 +35,8 @@ public:
     virtual void WriteSize(u32 value); // slot 0x28
 };
 #define gHostStream lbl_4_bss_55854
-#define BeginHostMsg fn_4_6D3A8
-#define EndHostMsg fn_4_6D424
+#define BeginHostMsg BeginHostMessage
+#define EndHostMsg EndHostMessage
 extern "C" {
 extern HostStream* gHostStream;
 u8 BeginHostMsg(u16 id); // nonzero when the message can be written
@@ -73,13 +73,13 @@ extern Client* gCurClient;
 extern SSocketMS lbl_4_bss_54548; // the master-server socket (SNetStartupTask.cpp)
 
 extern "C" {
-SZone* fn_4_580B0(int map);      // the zone of a map
-int fn_4_145F4();                // registered player count
-int fn_4_14688();                // the world is open
+SZone* RequestZoneOfMap(int map);      // the zone of a map
+int CountAccountPlayers();                // registered player count
+int CountConnectedPlayers();                // the world is open
 void HostLogLine(const char* text, int a, int b, int c); // a log line (placeholder)
 void ForgetTechniquesBut3And4(void* a, SAccountPlayer* player);
-void fn_80030E50(int a, int b, int frames); // starts a fade (main.dol)
-void fn_8000586C(int a, int b);
+void StartLayerFadeBlack(int a, int b, int frames); // starts a fade (main.dol)
+void SetNextScene(int a, int b);
 extern const int lbl_804D959C; // the countdown window's position (main.dol)
 extern const int lbl_804D95A0;
 extern int lbl_804605AC;       // the fade state (main.dol)
@@ -117,27 +117,27 @@ static Frame* sWaitFrame;
 s8 lbl_4_bss_53FD8; // the world end failed (SModeGame.cpp)
 static int sLeftTime;
 
-void fn_4_65A64();
-void fn_4_64D3C();
-void fn_4_64F2C();
-void fn_4_64F6C();
-void fn_4_65244();
-void fn_4_65270();
-void fn_4_652A4();
-void fn_4_652F0(int result);
-void fn_4_65344();
-void fn_4_65690();
-void fn_4_65758();
-void fn_4_65834();
-void fn_4_65870();
-void fn_4_65930();
-void fn_4_659A0();
-void fn_4_659D8();
-void fn_4_65A2C();
-void fn_4_6519C(void* ctx, int code, u8 flag);
-void fn_4_651E0(void* ctx, int result);
+void CloseWorldEndFrames();
+void FinishWorldEnd();
+void WaitWorldEndZone();
+void TickWorldEndCountdown();
+void LeaveWorldEndZone();
+void WaitWorldEndListsIdle();
+void SaveWorldAtEnd();
+void OnWorldEndSaved(int result);
+void WaitWorldEndConfirms();
+void SendWorldRepeat();
+void TickWorldRepeat();
+void FadeOutWorldEnd();
+void LeaveWorldEndAfterFade();
+void OpenWorldEndTimeFrame();
+void CloseWorldEndTimeFrame();
+void OpenWorldEndWaitFrame();
+void CloseWorldEndWaitFrame();
+void OnWorldEndDisconnect(void* ctx, int code, u8 flag);
+void OnWorldEndTimeReported(void* ctx, int result);
 
-void fn_4_64CA8() {
+void ResetWorldEnd() {
     lbl_4_bss_53FAC = 0;
     lbl_4_bss_53FB4 = 0;
     sRepeat = 0;
@@ -153,42 +153,42 @@ void fn_4_64CA8() {
     sLeftTime = 0;
 }
 
-void fn_4_64D3C() {
-    fn_4_65A64();
-    fn_4_64CA8();
+void FinishWorldEnd() {
+    CloseWorldEndFrames();
+    ResetWorldEnd();
 }
 
-void fn_4_64D60() {
+void UpdateWorldEnd() {
     switch (lbl_4_bss_53FAC) {
     case 1:
-        fn_4_64F2C();
+        WaitWorldEndZone();
         break;
     case 3:
-        fn_4_64F6C();
+        TickWorldEndCountdown();
         break;
     case 4:
-        fn_4_65244();
+        LeaveWorldEndZone();
         break;
     case 5:
-        fn_4_65270();
+        WaitWorldEndListsIdle();
         break;
     case 6:
-        fn_4_652A4();
+        SaveWorldAtEnd();
         break;
     case 8:
-        fn_4_65344();
+        WaitWorldEndConfirms();
         break;
     case 9:
-        fn_4_65690();
+        SendWorldRepeat();
         break;
     case 10:
-        fn_4_65758();
+        TickWorldRepeat();
         break;
     case 11:
-        fn_4_65834();
+        FadeOutWorldEnd();
         break;
     case 12:
-        fn_4_65870();
+        LeaveWorldEndAfterFade();
         break;
     case 0:
     case 2:
@@ -197,9 +197,9 @@ void fn_4_64D60() {
     }
 }
 
-void fn_4_64DF0() {
-    fn_4_64CA8();
-    sZone = fn_4_580B0(0x102);
+void PrepareWorldEnd() {
+    ResetWorldEnd();
+    sZone = RequestZoneOfMap(0x102);
     if (sZone == 0) {
         HANG();
     }
@@ -208,16 +208,16 @@ void fn_4_64DF0() {
     lbl_4_bss_53FAC = 1;
 }
 
-void fn_4_64E48(int time) {
+void StartWorldEndCountdown(int time) {
     if (lbl_4_bss_53FAC == 2 || lbl_4_bss_53FAC == 3) {
         if (sSocket->IsConnected()) {
             sTime = time;
             lbl_4_bss_53FAC = 3;
-            sSocket->SetDisconnectCallback(0, (void*)fn_4_6519C);
+            sSocket->SetDisconnectCallback(0, (void*)OnWorldEndDisconnect);
             gActingList.mHandler.Forward2();
-            sSocket->Request200F(0, 0, sTime, (s8)fn_4_14688(), (s8)fn_4_145F4());
+            sSocket->Request200F(0, 0, sTime, (s8)CountConnectedPlayers(), (s8)CountAccountPlayers());
         } else {
-            fn_4_64D3C();
+            FinishWorldEnd();
         }
     }
 }
@@ -233,19 +233,19 @@ static inline bool ZoneLoaded(SZone* zone) {
     return zone->mState >= 2 && zone->mState <= 3;
 }
 
-void fn_4_64F2C() {
+void WaitWorldEndZone() {
     if (ZoneLoaded(sZone)) {
         lbl_4_bss_53FAC = 2;
     }
 }
 
-void fn_4_64F6C() {
+void TickWorldEndCountdown() {
     if (--sTime > 0) {
-        fn_4_65930();
-        int code = FormatTime(sTime, fn_4_145F4());
+        OpenWorldEndTimeFrame();
+        int code = FormatTime(sTime, CountAccountPlayers());
         sTimeFrame->SetCode(code);
         if (sReportTime > 0 && --sReportTime == 0) {
-            sSocket->Request200F(0, (MsResultCallback)fn_4_651E0, sTime, (s8)fn_4_14688(), (s8)fn_4_145F4());
+            sSocket->Request200F(0, (MsResultCallback)OnWorldEndTimeReported, sTime, (s8)CountConnectedPlayers(), (s8)CountAccountPlayers());
         }
         return;
     }
@@ -270,22 +270,22 @@ void fn_4_64F6C() {
             return;
         }
     }
-    sSocket->Request200F(0, (MsResultCallback)fn_4_651E0, 0, (s8)fn_4_14688(), (s8)fn_4_145F4());
-    fn_4_659A0();
+    sSocket->Request200F(0, (MsResultCallback)OnWorldEndTimeReported, 0, (s8)CountConnectedPlayers(), (s8)CountAccountPlayers());
+    CloseWorldEndTimeFrame();
     gActingList.mHandler.Forward3();
     lbl_4_bss_53FAC = 4;
 }
 
-void fn_4_6519C(void* ctx, int code, u8 flag) {
+void OnWorldEndDisconnect(void* ctx, int code, u8 flag) {
     if (flag) {
         lbl_4_bss_53FAC = 13;
     } else {
-        fn_4_64D3C();
+        FinishWorldEnd();
         lbl_4_bss_53FD8 = 1;
     }
 }
 
-void fn_4_651E0(void* ctx, int result) {
+void OnWorldEndTimeReported(void* ctx, int result) {
     if (result == 0) {
         sReportTime = sSocket->GetUnk144Seconds();
     } else {
@@ -293,19 +293,19 @@ void fn_4_651E0(void* ctx, int result) {
     }
 }
 
-void fn_4_65244() {
+void LeaveWorldEndZone() {
     LeaveGodZone();
     lbl_4_bss_53FAC = 5;
 }
 
-void fn_4_65270() {
+void WaitWorldEndListsIdle() {
     if (ListsIdle()) {
         lbl_4_bss_53FAC = 6;
     }
 }
 
-void fn_4_652A4() {
-    StartSave(fn_4_652F0);
+void SaveWorldAtEnd() {
+    StartSave(OnWorldEndSaved);
     HostAddressAll();
     if (BeginHostMsg(0x2E7)) {
         EndHostMsg();
@@ -313,19 +313,19 @@ void fn_4_652A4() {
     lbl_4_bss_53FAC = 7;
 }
 
-void fn_4_652F0(int result) {
+void OnWorldEndSaved(int result) {
     if (lbl_4_bss_53FAC != 13) {
         if (result == 0) {
             lbl_4_bss_53FAC = 8;
-            fn_4_659D8();
+            OpenWorldEndWaitFrame();
         } else {
-            fn_4_64D3C();
+            FinishWorldEnd();
             lbl_4_bss_53FD8 = 1;
         }
     }
 }
 
-void fn_4_65344() {
+void WaitWorldEndConfirms() {
     PoolIter it = PoolIter(gNetObjects, 0, PLAYER_MAX, 0x8011);
     for (; it.mIndex < it.mEnd; it.Next()) {
         Client* a = AccountOf(it.Get());
@@ -339,7 +339,7 @@ void fn_4_65344() {
             }
         }
     }
-    fn_4_64D3C();
+    FinishWorldEnd();
 }
 
 // Message 0x169: the client has saved.
@@ -359,7 +359,7 @@ void Recv168() {
     }
 }
 
-void fn_4_654F8() {
+void StartWorldClearEnd() {
     if (lbl_4_bss_53FAC != 0) {
         HANG();
     }
@@ -377,15 +377,15 @@ void fn_4_654F8() {
     lbl_4_bss_53FAC = 9;
 }
 
-void fn_4_6564C() {
+void CancelWorldRepeat() {
     if (sRepeat) {
         sRepeat = 0;
         sTime = 0;
-        fn_4_659A0();
+        CloseWorldEndTimeFrame();
     }
 }
 
-void fn_4_65690() {
+void SendWorldRepeat() {
     if (ListsIdle()) {
         if (sRepeat) {
             sTime = 18000;
@@ -404,10 +404,10 @@ void fn_4_65690() {
     }
 }
 
-void fn_4_65758() {
+void TickWorldRepeat() {
     if (sRepeat) {
         if (--sTime > 0) {
-            fn_4_65930();
+            OpenWorldEndTimeFrame();
             int code = FormatTime2(sTime);
             sTimeFrame->SetCode(code);
         } else {
@@ -418,7 +418,7 @@ void fn_4_65758() {
             lbl_4_bss_53FAC = 11;
         }
     }
-    if (lbl_4_bss_53FAC == 10 && fn_4_14688() == 0) {
+    if (lbl_4_bss_53FAC == 10 && CountConnectedPlayers() == 0) {
         HostLogLine(lbl_4_rodata_26328, 0, 0, 1);
         lbl_4_bss_53FAC = 11;
     }
@@ -427,9 +427,9 @@ void fn_4_65758() {
     }
 }
 
-void fn_4_65834() {
-    fn_4_659A0();
-    fn_80030E50(0, 0, 5);
+void FadeOutWorldEnd() {
+    CloseWorldEndTimeFrame();
+    StartLayerFadeBlack(0, 0, 5);
     lbl_4_bss_53FAC = 12;
 }
 
@@ -462,46 +462,46 @@ static inline u8 Fading(int s) {
     return r;
 }
 
-void fn_4_65870() {
+void LeaveWorldEndAfterFade() {
     if (!Fading(lbl_804605AC)) {
         if (sRepeat) {
             SetScene17();
         } else {
-            fn_8000586C(11, 0);
+            SetNextScene(11, 0);
         }
-        fn_4_64D3C();
+        FinishWorldEnd();
     }
 }
 
-void fn_4_65930() {
+void OpenWorldEndTimeFrame() {
     if (sTimeFrame == 0) {
         sTimeFrame = new FrameText((s16)lbl_804D959C, (s16)lbl_804D95A0, "");
     }
 }
 
-void fn_4_659A0() {
+void CloseWorldEndTimeFrame() {
     if (sTimeFrame != 0) {
         sTimeFrame->mFlags |= kFrameClosed;
         sTimeFrame = 0;
     }
 }
 
-void fn_4_659D8() {
+void OpenWorldEndWaitFrame() {
     if (sWaitFrame == 0) {
         sWaitFrame = new FrameText("\x82\xB5\x82\xCE\x82\xE7\x82\xAD\x82\xA8\x91\xD2\x82\xBF\x82\xAD\x82\xBE\x82\xB3\x82\xA2");
     }
 }
 
-void fn_4_65A2C() {
+void CloseWorldEndWaitFrame() {
     if (sWaitFrame != 0) {
         sWaitFrame->mFlags |= kFrameClosed;
         sWaitFrame = 0;
     }
 }
 
-void fn_4_65A64() {
-    fn_4_659A0();
-    fn_4_65A2C();
+void CloseWorldEndFrames() {
+    CloseWorldEndTimeFrame();
+    CloseWorldEndWaitFrame();
 }
 }
 

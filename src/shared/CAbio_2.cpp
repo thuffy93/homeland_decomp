@@ -62,9 +62,9 @@ void PhenomenonResult::Write(MsgWriter* writer) {
 #endif
 
 extern "C" {
-void fn_800187B8(mpsStream* s, void* out, u32 size); // reads bytes (main.dol)
+void StreamReadU8s(mpsStream* s, void* out, u32 size); // reads bytes (main.dol)
 int sprintf(char* buf, const char* format, ...);
-void fn_3_10944(u8 effect, CCreature* target, s16 frame); // (placeholder)
+void StartReflectEffects(u8 effect, CCreature* target, s16 frame); // (placeholder)
 void ApplyKind01(ActionTarget* t, CCreature* actor, s16 frame, const ActionParam* param);
 void ApplyKind02(ActionTarget* t, CCreature* actor, s16 frame, const ActionParam* param);
 void ApplyKind05(ActionTarget* t, CCreature* actor, s16 frame, const ActionParam* param);
@@ -123,7 +123,7 @@ void ActionTarget::Read(mpsStream* stream) {
     stream->ReadU16(&mId);
     stream->ReadU8(&mFlags);
     stream->ReadU8(&unk7);
-    fn_800187B8(stream, &mMove, sDataSizes[mKind]);
+    StreamReadU8s(stream, &mMove, sDataSizes[mKind]);
 }
 
 // What EffectParam(0x63, 0x21) sets, on an existing record.
@@ -325,7 +325,7 @@ void ActionTarget::Apply(CCreature* actor, s16 frame, const ActionParam* param) 
         }
     }
     }
-    fn_3_10944(unk7, target, frame);
+    StartReflectEffects(unk7, target, frame);
 }
 
 u8 ActionTarget::IsHit() {
@@ -756,7 +756,7 @@ extern "C" void ApplyKind0C(ActionTarget* t, CCreature* actor, s16 frame, const 
 }
 
 extern "C" {
-void fn_3_2C568(CMyPlayer* p, int amount, s16 delay); // sets the money (CMyPlayer_2.cpp)
+void SetMyPlayerMoneyDelayed(CMyPlayer* p, int amount, s16 delay); // sets the money (CMyPlayer_2.cpp)
 void TakeOffItem(CMyPlayer* p, Item* item, s16 frames); // takes an item off (CMyPlayer_2.cpp)
 CNetPlayer* ToNetPlayer(CCreature* c);                  // as a remote player (CNetPlayer.cpp)
 void NetPlayerUnequip(CNetPlayer* p, int item, s16 frames);  // takes an item off (CNetPlayer.cpp)
@@ -772,7 +772,7 @@ extern "C" void ApplyKind0D(ActionTarget* t, CCreature* actor, s16 frame, const 
     e.unkC = (int)"";
     if (r.mFailed == 0) {
         if (target->mType == 0x4011) {
-            fn_3_2C568((CMyPlayer*)target, r.mTotalMoney, frame);
+            SetMyPlayerMoneyDelayed((CMyPlayer*)target, r.mTotalMoney, frame);
         }
         e.unk8 = 0xB8;
     } else {
@@ -956,7 +956,7 @@ extern "C" void ApplyKind14(ActionTarget* t, CCreature* actor, s16 frame, const 
     target->StartEffect(&e);
     SetExpShown(target, r.mTotalExp, frame);
     if (target->mType == 0x4011) {
-        fn_3_2C568((CMyPlayer*)target, r.mTotalMoney, frame);
+        SetMyPlayerMoneyDelayed((CMyPlayer*)target, r.mTotalMoney, frame);
     }
     SetHpShown(target, r.mHp, frame + 3);
     SetPowerShown(target, r.mPower, frame);
@@ -1027,7 +1027,7 @@ extern const int lbl_3_rodata_26B3C; // (placeholder)
 extern "C" {
 // The condition a kind adds, its effect, and its info (two bytes: the
 // condition's value and the effect's argument). Later in this unit.
-void fn_3_10AB8(ActionTarget* t, int kind, int* condition, int* effect, const u8** info);
+void FindAddedCondition(ActionTarget* t, int kind, int* condition, int* effect, const u8** info);
 }
 f32 NormalizeAngle(f32 angle);
 
@@ -1047,7 +1047,7 @@ extern "C" void ApplyKind1B(ActionTarget* t, CCreature* actor, s16 frame, const 
     int condition;
     int effect;
     const u8* info;
-    fn_3_10AB8(t, t->mKind, &condition, &effect, &info);
+    FindAddedCondition(t, t->mKind, &condition, &effect, &info);
     EffectParam e(0x63, 0x21);
     e.unk4 = frame;
     if (actor == target && param->a == 1 && (param->b == 0xD || param->b == 0xE || param->b == 0xF)) {
@@ -1093,7 +1093,7 @@ extern "C" void ApplyKind1E(ActionTarget* t, CCreature* actor, s16 frame, const 
         }
         int condition;
         int effect;
-        fn_3_10AB8(t, kind, &condition, &effect, 0);
+        FindAddedCondition(t, kind, &condition, &effect, 0);
         EffectParam e(0x63, 0x21);
         e.unk4 = first + i;
         e.unk8 = effect;
@@ -1541,7 +1541,7 @@ extern const int lbl_3_rodata_2695C;
 extern const char* const gMsgFieldReflectEnd;
 extern "C" {
 int ConditionName(u8 condition, const ActionParam* param);     // (placeholder)
-void fn_3_108B0(ActionTarget* t, CCreature* actor, s16 frame, int b);
+void ShowFieldReflectRaised(ActionTarget* t, CCreature* actor, s16 frame, int b);
 }
 
 // Kind 0x3F: a message over the actor (items 0xE5-0xED).
@@ -1644,7 +1644,7 @@ extern "C" void ApplyKind24(ActionTarget* t, CCreature* actor, s16 frame, const 
     if (a == 4) {
         u32 b = param->b;
         if (b == 3 && !TD(t, s8, 0xA)) {
-            fn_3_108B0(t, actor, frame, param->b);
+            ShowFieldReflectRaised(t, actor, frame, param->b);
             return;
         }
     }
@@ -1780,7 +1780,7 @@ extern "C" void ApplyKind24(ActionTarget* t, CCreature* actor, s16 frame, const 
 }
 
 // A field reflect's element raised (kind 4, technique 3).
-extern "C" void fn_3_108B0(ActionTarget* t, CCreature* actor, s16 frame, int b) {
+extern "C" void ShowFieldReflectRaised(ActionTarget* t, CCreature* actor, s16 frame, int b) {
     CCreature* target = FindCreature(t->mId);
     switch (b) {
     case 3: {
@@ -1838,7 +1838,7 @@ static inline void StartFieldReflect(CCreature* c, s16 frame, u8 flags) {
     }
 }
 
-extern "C" void fn_3_10944(u8 effect, CCreature* c, s16 frame) {
+extern "C" void StartReflectEffects(u8 effect, CCreature* c, s16 frame) {
     u8 flags = effect;
     if (flags & 1) {
         StartReflect(c, frame);
@@ -1849,7 +1849,7 @@ extern "C" void fn_3_10944(u8 effect, CCreature* c, s16 frame) {
 }
 
 
-extern "C" void fn_3_10AB8(ActionTarget* t, int kind, int* condition, int* effect, const u8** info) {
+extern "C" void FindAddedCondition(ActionTarget* t, int kind, int* condition, int* effect, const u8** info) {
     if (info) {
         *info = (const u8*)t + 8;
     }

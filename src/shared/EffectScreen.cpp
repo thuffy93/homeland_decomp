@@ -17,8 +17,8 @@ void StartAnimGroup(EffectModelGroup* group);
 void ModelGroupLoadModels(EffectModelGroup* group);
 void ModelGroupSetPos(EffectModelGroup* group, const Vec3* pos);       // place
 void ModelGroupSetRot(EffectModelGroup* group, const EffectScale* rot); // turn
-void fn_80032728(EffectModelGroup* group, u8 variant);
-void fn_8003A418(EffectModel* model, u8 variant);
+void ModelGroupSetVariant(EffectModelGroup* group, u8 variant);
+void SetSubstanceVariant(EffectModel* model, u8 variant);
 }
 extern TFHSubstNodeObjectCamera* gTFHCamera;
 
@@ -76,7 +76,7 @@ void EffectScreen::Start() {
             return;
         }
         StartAnimGroup(mModel);
-        fn_80032728(mModel, mVariant);
+        ModelGroupSetVariant(mModel, mVariant);
         for (u32 i = 0; i < mModel->mCount; i++) {
             mModel->Part(i)->mFlag15 = 1;
         }
@@ -95,7 +95,7 @@ void EffectScreen::Start() {
             return;
         }
         AddToDrawList(mPlain);
-        fn_8003A418(mPlain, mVariant);
+        SetSubstanceVariant(mPlain, mVariant);
         mPlain->mFlag15 = 1;
     }
     Place();

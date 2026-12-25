@@ -96,10 +96,10 @@ int MenuItemKeeperValuablesStrategy::Input(int sel, PlayerPad* pad) {
     ShowCaption(sel);
     if (PadConfirmHeld(pad)) {
         mResult = sel;
-        fn_80029D18(0x10);
+        PlaySystemSound(0x10);
         return Choose(sel);
     } else if (PadCancelHeld(pad)) {
-        fn_80029D18(3);
+        PlaySystemSound(3);
         mResult = -1;
         return Choose(sel);
     }

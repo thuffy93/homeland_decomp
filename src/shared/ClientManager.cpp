@@ -21,7 +21,7 @@ public:
     /* 0x18 */ u8* mGenerations;
 };
 
-extern "C" void* fn_80019178(void* records, int index); // CellArray::Get
+extern "C" void* GetCellArrayEntry(void* records, int index); // CellArray::Get
 
 // Called by name from server GameObject.cpp (as message handlers and from
 // its connect/disconnect hooks), so these have C linkage.
@@ -57,7 +57,7 @@ void ShutdownClients() {
 void UpdateClients() {
     if (gClientsActive) {
         for (int i = 0; i < gClientRecords.mCount; i++) {
-            Client* client = (Client*)fn_80019178(&gClientRecords, i);
+            Client* client = (Client*)GetCellArrayEntry(&gClientRecords, i);
             if (client) {
                 client->Update();
             }
@@ -76,7 +76,7 @@ void NewClientOrHang(u16 id) {
 }
 
 void CloseClient(u16 id) {
-    Client* client = (Client*)fn_80019178(&gClientRecords, id);
+    Client* client = (Client*)GetCellArrayEntry(&gClientRecords, id);
     if (client) {
         client->Close();
     } else {

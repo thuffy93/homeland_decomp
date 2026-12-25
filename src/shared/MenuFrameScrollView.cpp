@@ -4,7 +4,7 @@
 #include "game/RelMenu.h"
 #include "game/main/Pad.h"
 
-extern "C" void fn_8000F920(MenuFrameScroll* frame); // (main.dol)
+extern "C" void UpdateMenuScroll(MenuFrameScroll* frame); // (main.dol)
 
 class MenuFrameScrollView : public MenuFrameScroll {
 public:
@@ -16,7 +16,7 @@ public:
 };
 
 static inline u8 PadRepeat(PlayerPad* pad, int bit) {
-    return fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mRepeat >> bit) & 1 : 0;
+    return IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mRepeat >> bit) & 1 : 0;
 }
 
 void MenuFrameScrollView::Init(const MenuPoint& pos, const MenuGrid* grid, Menu* menu, MenuStrategy* strategy) {
@@ -27,7 +27,7 @@ int MenuFrameScrollView::Input(PlayerPad* pad) {
     if (mInputDelay != 0) {
         mInputDelay--;
     }
-    fn_8000F920(this);
+    UpdateMenuScroll(this);
     int row;
     int col;
     s16 old = mTop;

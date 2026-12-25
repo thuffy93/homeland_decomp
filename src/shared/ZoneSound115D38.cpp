@@ -13,7 +13,7 @@
 #define HANG() while (true) {}
 
 extern "C" void* memcpy(void* dst, const void* src, u32 n);
-extern "C" void fn_800187B8(void* s, void* dst, int n); // reads n bytes
+extern "C" void StreamReadU8s(void* s, void* dst, int n); // reads n bytes
 void HostAddressAll();
 
 #ifdef MODULE_SERVER
@@ -258,8 +258,8 @@ void ClearSoundList() {
 }
 
 void LoadSoundList(void* s) {
-    fn_800187B8(s, &sSoundCount, 4);
-    fn_800187B8(s, sSoundList, sizeof(sSoundList));
+    StreamReadU8s(s, &sSoundCount, 4);
+    StreamReadU8s(s, sSoundList, sizeof(sSoundList));
 }
 
 void SaveSoundList(mpsStream* s) {

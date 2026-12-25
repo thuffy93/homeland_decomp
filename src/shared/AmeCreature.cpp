@@ -26,7 +26,7 @@ public:
 extern u8 gNetObjects[];
 extern "C" {
 char* strcpy(char* dst, const char* src);
-NamedObject* fn_8001983C(void* array, u16 id); // ObjArray: the object with an ID
+NamedObject* ObjArrayFindById(void* array, u16 id); // ObjArray: the object with an ID
 }
 
 class AmeCreature : public AmeInstance {
@@ -53,7 +53,7 @@ void ScriptInit(void* obj, void* cls, SCreature* creature) {
 
 // The creature of a script object.
 void* WorldLookup(void* obj) {
-    NamedObject* o = fn_8001983C(gNetObjects, ((AmeCreature*)obj)->mObjectId);
+    NamedObject* o = ObjArrayFindById(gNetObjects, ((AmeCreature*)obj)->mObjectId);
     if (o == NULL) {
         HANG();
     }

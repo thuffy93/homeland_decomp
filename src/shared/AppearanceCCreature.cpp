@@ -83,8 +83,8 @@ struct AnimOverrides {
 };
 extern AnimOverrides gAnimOverrides[]; // defined at the end
 
-extern "C" void* fn_800182A8(int heap, u32 size); // allocates from a heap (main.dol)
-extern "C" void fn_80018378(void* p);             // frees from a heap (main.dol)
+extern "C" void* GameHeapAlloc(int heap, u32 size); // allocates from a heap (main.dol)
+extern "C" void GameHeapFree(void* p);             // frees from a heap (main.dol)
 
 // 80 blocks of 0x7000 bytes and which are in use.
 class BlockPool {
@@ -117,8 +117,8 @@ public:
 class ModelCache : public RefBlockPool {
 public:
     ModelCache();
-    static void* operator new(unsigned long size, int heap) { return fn_800182A8(heap, size); }
-    static void operator delete(void* p) { fn_80018378(p); }
+    static void* operator new(unsigned long size, int heap) { return GameHeapAlloc(heap, size); }
+    static void operator delete(void* p) { GameHeapFree(p); }
     void Free(void* p);
     void ReleaseIndex(u32 i);
     bool IsLocked(u32 key);
@@ -178,8 +178,8 @@ struct LoadedModel {
 extern "C" {
 void* LoadModule(u32 key, int arg, void* buffer, int size, int align, int flag); // loads into a buffer (main.dol)
 void* __nw__FUli(unsigned long size, int heap); // operator new(size, heap) (main.dol)
-void* fn_800182A8(int heap, u32 size);          // allocates from a heap (main.dol)
-void fn_80036DA8(u32 key);                      // (main.dol)
+void* GameHeapAlloc(int heap, u32 size);          // allocates from a heap (main.dol)
+void UnloadModuleById(u32 key);                      // (main.dol)
 }
 extern "C" bool FacingInArc(CCreature* creature); // (CCreature.cpp)
 
@@ -195,7 +195,7 @@ struct KeyHeap {
     static void* operator new(unsigned long size, int heap) { return __nw__FUli(size, heap); }
     void Reset() {
         for (u32 i = 0; i < mCount; i++) {
-            fn_80036DA8(mKeys[i]);
+            UnloadModuleById(mKeys[i]);
         }
         mCount = 0;
         mBase = this;
@@ -338,9 +338,9 @@ extern "C" void PSMTXMultVec(const Mtx m, const void* src, void* dst);
 extern "C" void PSMTXMultVecSR(const Mtx m, const void* src, void* dst);
 
 extern "C" {
-void* fn_8001983C(void* table, u16 id); // the object with an ID (main.dol)
+void* ObjArrayFindById(void* table, u16 id); // the object with an ID (main.dol)
 void BindSubstanceNodes(ModelSkeleton* model, u32 flags, int anim, TFHSubstNodeTransform* node);
-void fn_8003A418(ModelSkeleton* model, int variant);
+void SetSubstanceVariant(ModelSkeleton* model, int variant);
 void* CreateAnimGroup(int id, void* buffer, int size, int align); // loads an animation (main.dol)
 void StartAnimGroup(void* anim);
 void ModelGroupBind(void* anim, ModelSkeleton* model);
@@ -357,9 +357,9 @@ extern s8 gAnimLoops[16]; // whether each standard animation loops
 const AnimOverride* FindAnimOverride(int model, int anim);
 
 extern "C" {
-void* fn_3_875A0(CCreature* creature);           // the first creature of a chain (Creature_2.cpp)
-CCreature* fn_3_22EC0(CCreature* creature, int a); // the creature holding it (CCreature.cpp)
-void fn_80029A78(int sound, u8 volume, u8 pan, int delay, int fade, s8 force); // plays a sound (main.dol)
+void* FirstInHandChain(CCreature* creature);           // the first creature of a chain (Creature_2.cpp)
+CCreature* GetLinkedCreature(CCreature* creature, int a); // the creature holding it (CCreature.cpp)
+void QueueSound(int sound, u8 volume, u8 pan, int delay, int fade, s8 force); // plays a sound (main.dol)
 }
 
 // One-pointer holders (unk_0385AC.cpp, unk_00CB2C.cpp).
@@ -409,7 +409,7 @@ extern "C" {
 u8 RandomRangeU8(void* rng, u8 lo, u8 hi);   // a random number in [lo, hi] (main.dol)
 s16 RandomRangeS16(void* rng, s16 lo, s16 hi); // a random number in [lo, hi] (main.dol)
 }
-extern "C" void fn_8002A3F8(int sound, const Vec3& pos, u8 volume, s16 a, u8 attenuate); // plays a sound at a place (main.dol)
+extern "C" void PlaySoundAtPosition(int sound, const Vec3& pos, u8 volume, s16 a, u8 attenuate); // plays a sound at a place (main.dol)
 
 // An effect overlay: shown while its test holds (the first 11, cycled
 // through) or for a while once set (the rest).
@@ -471,14 +471,14 @@ extern "C" {
 Vec2* Vec3ToVec2XZ(Vec2* out, const Vec3* in);  // (x, z) (main.dol)
 f32 Vec2Distance(const Vec2* a, const Vec2* b); // the distance (main.dol)
 void SubstanceNodeWorldMatrix(ModelSkeleton* model, int index, MtxPtr out); // a node's world matrix (main.dol)
-void fn_8003A888(ModelSkeleton* model, int mode);
+void SetSubstanceColorMode(ModelSkeleton* model, int mode);
 void TintSubstanceMaterials(ModelSkeleton* model, const TFHColor& color);
 u8 fn_80005C64();
 double acos(double);
 double sin(double);
 int abs(int);
 }
-CCreature* fn_3_22EC0(CCreature* creature, int a);
+CCreature* GetLinkedCreature(CCreature* creature, int a);
 extern "C" u8 HiddenFromLocal(CCreature* creature); // hidden from the local player (CCreature.cpp, placeholder)
 u8 CanSeeHidden(CCreature* player); // (CCreature.cpp, placeholder)
 u8 IsDrawn(CCreature* creature);    // (CCreature.cpp, placeholder)
@@ -509,7 +509,7 @@ static inline void PlaceAt(TFHModelSubstance* model, const Vec3& pos) {
 // --- The model block cache. Placeholder names. ---
 
 extern "C" {
-void fn_80036DA8(u32 key);                                                          // (main.dol)
+void UnloadModuleById(u32 key);                                                          // (main.dol)
 void* LoadModule(u32 key, int arg, void* buffer, int size, int align, int flag); // loads into a block (main.dol)
 }
 
@@ -617,7 +617,7 @@ u8 AppearanceCCreature::Setup(int kind, const Vec3* pos, int mode, f32 angle) {
         }
         SetPosition(pos);
         SetAngle(angle);
-        fn_8003A418(mSkeleton, gModelVariants[mKind]);
+        SetSubstanceVariant(mSkeleton, gModelVariants[mKind]);
         mSkeleton->mShown = 1;
         mSkeleton->mLength = gModelInfo[kind].mLength;
         SetScale(1.0f);
@@ -696,7 +696,7 @@ void AppearanceCCreature::InitHeaps() {
     gModelHeapA = new (2) KeyHeap<0x1A4000, 22>;
     gModelHeapB = new (2) KeyHeap<0x13B000, 14>;
     gModelCache = new (2) ModelCache;
-    gModelScratch = fn_800182A8(2, 0x7000);
+    gModelScratch = GameHeapAlloc(2, 0x7000);
     if (!gModelScratch) {
         while (true) {
         }
@@ -1067,7 +1067,7 @@ void AppearanceCCreature::V14() {
     if (*(u8*)&mPose48 == 1) {
         if (mKind == 0x25E || mKind == 0x25F || mKind == 0x260) {
             if (--mBC5C <= 0) {
-                fn_8002A3F8(0x120, mOwner->GetPosition(), 100, 0, 1);
+                PlaySoundAtPosition(0x120, mOwner->GetPosition(), 100, 0, 1);
                 mBC5C = 40;
             }
         }
@@ -1197,7 +1197,7 @@ void AppearanceCCreature::V14() {
         return;
     }
     ((ModelSkeleton*)mEffectModel)->mShown15 = 1;
-    fn_8003A418((ModelSkeleton*)mEffectModel, effect->mVariant);
+    SetSubstanceVariant((ModelSkeleton*)mEffectModel, effect->mVariant);
     AddToDrawList(mEffectModel);
     if (effect->mAnim == 0xFFFFFFFF) {
         return;
@@ -1263,7 +1263,7 @@ void AppearanceCCreature::V18() {
 
         // the arm reaches for the creature it holds
         if (mMode != 2 && mOwner->V78()) {
-            CCreature* held = fn_3_22EC0(mOwner, 1);
+            CCreature* held = GetLinkedCreature(mOwner, 1);
             f32 reach = ScaledSize();
             f32 size = held->mModel->ScaledSize();
             ModelSkeleton* other = held->mModel->mSkeleton;
@@ -1398,7 +1398,7 @@ void AppearanceCCreature::V18() {
             if (mBC54) {
                 mBC54--;
             }
-            fn_8003A888(mSkeleton, mode);
+            SetSubstanceColorMode(mSkeleton, mode);
             TintSubstanceMaterials(mSkeleton, color);
         }
 
@@ -1473,7 +1473,7 @@ void AppearanceCCreature::Hold(u16 target, u8 effect) {
         while (true) {
         }
     }
-    CCreature* other = (CCreature*)fn_8001983C(gObjectTable, target);
+    CCreature* other = (CCreature*)ObjArrayFindById(gObjectTable, target);
     if (!other->mModel->IsCreatureKind()) {
         while (true) {
         }
@@ -1499,10 +1499,10 @@ void AppearanceCCreature::Hold(u16 target, u8 effect) {
         spec.mJoint = 4;
         spec.mStart += 30;
         PointerSlot chain;
-        for (chain.Set(fn_3_875A0(mOwner)); chain.mPtr; ((CreatureRef*)&chain)->Refresh()) {
+        for (chain.Set(FirstInHandChain(mOwner)); chain.mPtr; ((CreatureRef*)&chain)->Refresh()) {
             DropIfDead(new (4) EffectCCr(&spec, (CCreature*)chain.Get()));
         }
-        fn_80029A78(7, 100, 0x40, 0, 0, 0);
+        QueueSound(7, 100, 0x40, 0, 0, 0);
     }
 }
 
@@ -1511,7 +1511,7 @@ void AppearanceCCreature::Detach(u16 held) {
         while (true) {
         }
     }
-    CCreature* other = (CCreature*)fn_8001983C(gObjectTable, held);
+    CCreature* other = (CCreature*)ObjArrayFindById(gObjectTable, held);
     ModelSkeleton* mine = mSkeleton;
     ModelSkeleton* theirs = other->mModel->mSkeleton;
     if (mOwner->mType & 0x80) {
@@ -1546,7 +1546,7 @@ void AppearanceCCreature::UpdateBind(u8 force) {
     if (mBound) {
         TFHSubstNodeTransform* hand;
         if (mOwner->V74()) {
-            AppearanceCCreature* holder = fn_3_22EC0(mOwner, 0)->mModel;
+            AppearanceCCreature* holder = GetLinkedCreature(mOwner, 0)->mModel;
             if (!holder->mBC78) {
                 while (true) {
                 }
@@ -1642,7 +1642,7 @@ static inline u32 Align32(u32 size) {
 
 // A temporary block from the game heap.
 static inline void* TempAlloc(u32 size) {
-    return fn_800182A8(4, size);
+    return GameHeapAlloc(4, size);
 }
 
 // Copies model data to ARAM once per key.
@@ -1681,7 +1681,7 @@ inline void ArenaA::Store(u32 key, void* data, u32 size) {
     mCount++;
     mNext += aligned;
     if (copy) {
-        fn_80018378(copy);
+        GameHeapFree(copy);
     }
 }
 
@@ -1720,7 +1720,7 @@ inline void ArenaB::Store(u32 key, void* data, u32 size) {
     mCount++;
     mNext += aligned;
     if (copy) {
-        fn_80018378(copy);
+        GameHeapFree(copy);
     }
 }
 
@@ -1776,7 +1776,7 @@ const CreatureKindInfo* AppearanceCCreature::KindInfo() const {
 // Reads a model pack file into the buffer and loads it.
 void LoadModelPackFile(int a, int b, void* buffer) {
     LoadModelPack(buffer, DiscFileSizeAligned(a, b), 0);
-    fn_80018378(buffer);
+    GameHeapFree(buffer);
 }
 
 u8 AppearanceCCreature::GetJoint(Vec3* out, int joint) const {
@@ -1995,7 +1995,7 @@ void ModelCache::ReleaseIndex(u32 i) {
         }
     }
     if (RefCount(i) == 1) {
-        fn_80036DA8(mKeys[i]);
+        UnloadModuleById(mKeys[i]);
     }
     if (Release(i)) {
         mKeys[i] = 0xFFFFFFFF;

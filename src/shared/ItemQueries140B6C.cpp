@@ -18,7 +18,7 @@ struct IdObject {
     u16 m2;
 };
 extern u8 gIdObjects[];
-extern "C" IdObject* fn_8001983C(void* array, u16 id); // cell by ID (main.dol)
+extern "C" IdObject* ObjArrayFindById(void* array, u16 id); // cell by ID (main.dol)
 
 const char* ItemName(int item) {
     if (item < 0 || item >= 0x172) {
@@ -66,6 +66,6 @@ int ItemKindValue(int item) {
 }
 
 int IdObjectField(int id) {
-    IdObject* obj = fn_8001983C(gIdObjects, id);
+    IdObject* obj = ObjArrayFindById(gIdObjects, id);
     return obj ? obj->m2 : 0;
 }

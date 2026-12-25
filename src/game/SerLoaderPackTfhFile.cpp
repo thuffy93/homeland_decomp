@@ -9,13 +9,13 @@ void BeginDiscReads(void);                                     // locks the disc
 u32 DiscFileSizeAligned(int file);                                  // file size
 void QueueDiscRead(int file, void* dst, u32 offset, int arg); // reads a file
 void WaitDiscReads(void);                                     // unlocks the disc
-void* fn_800182A8(int heap, u32 size);                      // heap alloc
+void* GameHeapAlloc(int heap, u32 size);                      // heap alloc
 }
 
 SerLoaderPackTfhFile::SerLoaderPackTfhFile(int file, u32 id, u32 arg) : SerLoaderBuffered(0, arg) {
     BeginDiscReads();
     mFileSize = DiscFileSizeAligned(file);
-    mData = (u8*)fn_800182A8(4, mFileSize);
+    mData = (u8*)GameHeapAlloc(4, mFileSize);
     if (mData == 0) {
         while (true) {}
     }
@@ -39,7 +39,7 @@ SerLoaderPackTfhFile::SerLoaderPackTfhFile(int file, u32 id, u32 arg) : SerLoade
 
 SerLoaderPackTfhFile::~SerLoaderPackTfhFile() {
     if (mData != 0) {
-        fn_80018378(mData);
+        GameHeapFree(mData);
         mData = 0;
     }
 }

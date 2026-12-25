@@ -8,10 +8,9 @@
 #include "game/main/mpsStream.h"
 
 #ifdef MODULE_ALONE
-#define fn_4_17CC8 fn_2_A76E0
 #endif
 
-extern "C" void fn_800187B8(mpsStream* s, void* data, u32 size); // reads a block (main.dol)
+extern "C" void StreamReadU8s(mpsStream* s, void* data, u32 size); // reads a block (main.dol)
 
 struct ScriptValue {
     ScriptValue() {}
@@ -103,10 +102,10 @@ void SAbioBoxStable::Close() {
 
 // The table, loaded and saved with the game.
 extern "C" void SerializeBoxStates(mpsStream* s) {
-    fn_800187B8(s, gBoxStates, 250);
+    StreamReadU8s(s, gBoxStates, 250);
 }
 
-extern "C" void fn_4_17CC8(mpsStream* s) {
+extern "C" void WriteBoxStates(mpsStream* s) {
     s->WriteData(gBoxStates, 250);
 }
 

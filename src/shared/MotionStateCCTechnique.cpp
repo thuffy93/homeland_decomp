@@ -13,7 +13,7 @@ static inline int TechniqueClassIndex(int id) {
     return gTechniqueInfo[id].mClass;
 }
 
-extern "C" int fn_3_1608(int technique); // Item.cpp: the item that teaches a technique
+extern "C" int ItemTeachingTechnique(int technique); // Item.cpp: the item that teaches a technique
 u8 SameSide(const CCreature* a, const CCreature* b);  // Creature_2.cpp (placeholder)
 
 static const ActionParam sTechniqueParam = {6, 0};
@@ -508,7 +508,7 @@ void MotionStateCCTechnique::Prepare(CCreature* owner) {
     }
     FaceTarget(owner);
     if (InRange(mTechnique, 0xF1, 0xF4)) {
-        int item = fn_3_1608(mTechnique);
+        int item = ItemTeachingTechnique(mTechnique);
         CToolItem::ShowGot(item, owner, 0);
         switch (ItemSubtype(item)) {
         case 0:

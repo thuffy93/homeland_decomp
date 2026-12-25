@@ -15,14 +15,14 @@ extern "C" {
 TFHModelSubstance* CreateModuleInstance(u32 id, void* buffer, int size, int align); // loads a model (main.dol)
 void AddToDrawList(TFHModelSubstance* model);                                 // (main.dol)
 void DestroyInstance(TFHModelSubstance* model);                                 // frees a model (main.dol)
-void fn_8003A934(TFHModelSubstance* model, int anim);
+void SetSubstanceLayerImage(TFHModelSubstance* model, int anim);
 void ResolveSubstanceRefs(TFHModelSubstance* model, ModelSkeleton* parent, u32 flags);
 void BindSubstanceNodes(ModelSkeleton* model, u32 flags, int anim, TFHSubstNodeTransform* node);
 void SubstanceNodeWorldMatrix(TFHModelSubstance* model, int joint, Mtx out); // a joint's world matrix
-void fn_8003A888(TFHModelSubstance* model, int on);
+void SetSubstanceColorMode(TFHModelSubstance* model, int on);
 void TintSubstanceMaterials(TFHModelSubstance* model, const Color* color);
-void fn_8003A418(ModelSkeleton* model, u8 variant);
-void fn_800091C0(const void* p0, const void* p1, const void* p2, const void* p3, void* out,
+void SetSubstanceVariant(ModelSkeleton* model, u8 variant);
+void CatmullRomPoint(const void* p0, const void* p1, const void* p2, const void* p3, void* out,
                  f32 t); // a Catmull-Rom point (main.dol)
 void DCStoreRangeNoSync(void* start, u32 size);
 void PSMTXMultVec(const Mtx m, const void* src, void* dst);
@@ -317,7 +317,7 @@ void AppearanceCPlayer::LoadSlot(int item) {
         }
     }
     AddToDrawList(mSlotModels[slot]);
-    fn_8003A934(mSlotModels[slot], anim);
+    SetSubstanceLayerImage(mSlotModels[slot], anim);
     ResolveSubstanceRefs(mSlotModels[slot], mSkeleton, 0x80000003);
     int kind = gCreatureKindTable[mKind];
     const f32* pose;
@@ -534,9 +534,9 @@ void AppearanceCPlayer::UpdateTrail() {
             int prev = i - 1 > 0 ? i - 1 : 0;
             int next = i + 1 >= 8 ? 8 : i + 1;
             int next2 = i + 2 >= 8 ? 8 : i + 2;
-            fn_800091C0(&mTrailTip[prev], &mTrailTip[seg], &mTrailTip[next], &mTrailTip[next2],
+            CatmullRomPoint(&mTrailTip[prev], &mTrailTip[seg], &mTrailTip[next], &mTrailTip[next2],
                         &vertices[(k + seg * 4) * 2], t);
-            fn_800091C0(&mTrailBase[prev], &mTrailBase[seg], &mTrailBase[next], &mTrailBase[next2],
+            CatmullRomPoint(&mTrailBase[prev], &mTrailBase[seg], &mTrailBase[next], &mTrailBase[next2],
                         &vertices[(k + seg * 4) * 2 + 1], t);
             t += 0.25f;
         }
@@ -581,7 +581,7 @@ void AppearanceCPlayer::UpdateTint() {
         mBlink = 0;
     }
     color.a = 200.0f * glow;
-    fn_8003A888(weapon, 1);
+    SetSubstanceColorMode(weapon, 1);
     TintSubstanceMaterials(weapon, (const Color*)&color);
 }
 
@@ -604,7 +604,7 @@ void AppearanceCPlayer::SetMotionModel(int slot, int motion) {
     TFHModelSubstance* model = mMotionModels[slot];
     TFHSubstNodeTransform* root = Root(model);
     TFHSubstNodeTransform* node = Child(root, 0);
-    fn_8003A934(model, info->mAnim);
+    SetSubstanceLayerImage(model, info->mAnim);
     node->mPos.x = pose->mValues[0];
     node->mPos.y = pose->mValues[1];
     node->mPos.z = pose->mValues[2];
@@ -703,7 +703,7 @@ void AppearanceCPlayer::UpdateFlash() {
     } else if (!kFlashPattern[mFlashFrame]) {
         mKind = 0x12;
     }
-    fn_8003A418(mSkeleton, gModelVariants[mKind]);
+    SetSubstanceVariant(mSkeleton, gModelVariants[mKind]);
     mSkeleton->mLength = gModelInfo[mKind].mLength;
     mFlashFrame++;
     if (mFlashFrame >= 60) {

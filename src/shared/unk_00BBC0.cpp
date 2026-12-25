@@ -44,7 +44,7 @@ CameraField* Camera::GetField() {
 }
 
 extern "C" {
-u8 fn_3_BBDC(Camera* camera, const Vec3* pos, u16 id, f32 value) {
+u8 AddZoneTargetPoint(Camera* camera, const Vec3* pos, u16 id, f32 value) {
     Zone* zone = ZoneOf(camera);
     if (zone->m4CC < 0x20) {
         *(Vec3*)&zone->mCells[zone->m4CC].m0 = *pos;
@@ -56,7 +56,7 @@ u8 fn_3_BBDC(Camera* camera, const Vec3* pos, u16 id, f32 value) {
     return 0;
 }
 
-u8 fn_3_BC48(Camera* camera, u16 id) {
+u8 RemoveZoneTargetPoint(Camera* camera, u16 id) {
     Zone* zone = ZoneOf(camera);
     for (int i = 0; i < zone->m4CC; i++) {
         if (zone->mCells[i].mC == id) {
@@ -74,7 +74,7 @@ u8 fn_3_BC48(Camera* camera, u16 id) {
     return 0;
 }
 
-void fn_3_BCE4(Camera* camera, u16 node, u8 used, u32 kind) {
+void SetZoneRouteNode(Camera* camera, u16 node, u8 used, u32 kind) {
     CameraField* f = &ZoneOf(camera)->mLoader;
     if (node >= NodeCount(f)) {
         while (true) {
@@ -99,7 +99,7 @@ void ClearUnlinkedRouteNodes(Camera* camera) {
 
 // The nearest creature in the way of at.
 #ifndef MODULE_SERVER // (not in the server's copy)
-CCreature* fn_3_BDB8(Camera* camera, CCreature* self, const Vec2* at, int level) {
+CCreature* FindNearestBlockingCreature(Camera* camera, CCreature* self, const Vec2* at, int level) {
     CreatureIter it = CreatureIter(camera);
     CCreature* c;
     CCreature* best = 0;

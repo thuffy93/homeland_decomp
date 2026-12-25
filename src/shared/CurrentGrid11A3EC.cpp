@@ -2,7 +2,7 @@
 // placeholders.
 #include "types.h"
 
-extern "C" void fn_80018378(void* p); // frees heap memory (main.dol)
+extern "C" void GameHeapFree(void* p); // frees heap memory (main.dol)
 
 struct GridData {
     u16 mLimit; // cell values at or above this read as -1
@@ -28,7 +28,7 @@ void SetCurrentGrid(GridData* data) {
 
 void FreeCurrentGrid() {
     if (sCurrentGrid.mData) {
-        fn_80018378(sCurrentGrid.mData);
+        GameHeapFree(sCurrentGrid.mData);
     }
     sCurrentGrid.mData = 0;
 }

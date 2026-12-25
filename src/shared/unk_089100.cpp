@@ -11,13 +11,13 @@
 extern "C" {
 void* memcpy(void* dst, const void* src, u32 n);
 u32 strlen(const char* s);
-void fn_8001BCF4(int kind, int port, void (*onChange)(), void (*onDone)(int result), int a, char* text, int c,
+void OpenKtieEditor(int kind, int port, void (*onChange)(), void (*onDone)(int result), int a, char* text, int c,
                  int d);         // starts text entry (main.dol)
-void fn_8001BF98(int port);      // ends it
-void fn_8001C1EC(int a);
-const char* fn_8001C28C();       // the text entered so far
-void fn_800200D4(char* dst, int size, const char* src);
-void fn_3_42EC(int message, int a, int b, void* user, void (*onClose)()); // a message box (MS_SHOW_MESSAGE)
+void CloseKtieEditorForPort(int port);      // ends it
+void SetKtiePredictionEnabled(int a);
+const char* GetKtieText();       // the text entered so far
+void KtieTextToHalfWidth(char* dst, int size, const char* src);
+void OpenMessageDialog(int message, int a, int b, void* user, void (*onClose)()); // a message box (MS_SHOW_MESSAGE)
 extern int lbl_800E2EC0[];       // the messages, by retry (main.dol)
 extern const int lbl_804D966C;   // the retries
 extern const char* lbl_804D9668; // the prompt
@@ -41,13 +41,13 @@ struct PasswordInput {
 };
 
 extern "C" {
-void fn_3_89130(PasswordInput* in);
-void fn_3_89258(PasswordInput* in);
-void fn_3_892B4();
-void fn_3_89308(PasswordInput* in);
-void fn_3_89428(PasswordInput* in);
-void fn_3_894B4(int result);
-void fn_3_8957C(PasswordInput* in);
+void ResetPasswordInput(PasswordInput* in);
+void ShowPasswordMessage(PasswordInput* in);
+void OnPasswordMessageClosed();
+void OpenPasswordKeyboard(PasswordInput* in);
+void UpdatePasswordMask(PasswordInput* in);
+void OnPasswordKeyboardDone(int result);
+void ClosePasswordFrames(PasswordInput* in);
 }
 
 // The frames' closed flag.
@@ -58,12 +58,12 @@ static char sMask[] = "\x81\x96";
 
 static PasswordInput* sCurrent;
 
-extern "C" PasswordInput* fn_3_89100(PasswordInput* in) {
-    fn_3_89130(in);
+extern "C" PasswordInput* ConstructPasswordInput(PasswordInput* in) {
+    ResetPasswordInput(in);
     return in;
 }
 
-extern "C" void fn_3_89130(PasswordInput* in) {
+extern "C" void ResetPasswordInput(PasswordInput* in) {
     in->mState = 0;
     in->mText = 0;
     in->mPrompt = 0;
@@ -72,45 +72,45 @@ extern "C" void fn_3_89130(PasswordInput* in) {
     in->mTries = 0;
 }
 
-extern "C" void fn_3_89150(PasswordInput* in) {
+extern "C" void UpdatePasswordInput(PasswordInput* in) {
     switch (in->mState) {
     case 1:
-        fn_3_89258(in);
+        ShowPasswordMessage(in);
         break;
     case 3:
-        fn_3_89308(in);
+        OpenPasswordKeyboard(in);
         break;
     case 4:
-        fn_3_89428(in);
+        UpdatePasswordMask(in);
         break;
     }
 }
 
-extern "C" void fn_3_891A8(PasswordInput* in, void* user, PasswordCallback callback) {
+extern "C" void StartPasswordInput(PasswordInput* in, void* user, PasswordCallback callback) {
     sCurrent = in;
     if (in->mText) {
         while (true) {
         }
     }
-    fn_3_89130(in);
+    ResetPasswordInput(in);
     in->mUser = user;
     in->mCallback = callback;
     in->mState = 1;
 }
 
-extern "C" void fn_3_8920C(PasswordInput* in, void* user, PasswordCallback callback) {
-    fn_3_89130(in);
+extern "C" void RetryPasswordInput(PasswordInput* in, void* user, PasswordCallback callback) {
+    ResetPasswordInput(in);
     in->mUser = user;
     in->mCallback = callback;
     in->mState = 3;
 }
 
-extern "C" void fn_3_89258(PasswordInput* in) {
-    fn_3_42EC(lbl_800E2EC0[in->mTries], 0, 0, in, fn_3_892B4);
+extern "C" void ShowPasswordMessage(PasswordInput* in) {
+    OpenMessageDialog(lbl_800E2EC0[in->mTries], 0, 0, in, OnPasswordMessageClosed);
     in->mState = 2;
 }
 
-extern "C" void fn_3_892B4() {
+extern "C" void OnPasswordMessageClosed() {
     sCurrent->mTries++;
     if (sCurrent->mTries < lbl_804D966C) {
         sCurrent->mState = 1;
@@ -120,11 +120,11 @@ extern "C" void fn_3_892B4() {
     }
 }
 
-extern "C" void fn_3_89308(PasswordInput* in) {
-    fn_3_8957C(in);
-    fn_8001BCF4(0x100, 0, 0, fn_3_894B4, 2, 0, -1, 3);
+extern "C" void OpenPasswordKeyboard(PasswordInput* in) {
+    ClosePasswordFrames(in);
+    OpenKtieEditor(0x100, 0, 0, OnPasswordKeyboardDone, 2, 0, -1, 3);
     lbl_804D58B2 = 0;
-    fn_8001C1EC(0);
+    SetKtiePredictionEnabled(0);
     lbl_804D58A8 = 10;
     lbl_804D58AA = 0x78;
     lbl_804D7639 = 1;
@@ -134,8 +134,8 @@ extern "C" void fn_3_89308(PasswordInput* in) {
     in->mState = 4;
 }
 
-extern "C" void fn_3_89428(PasswordInput* in) {
-    u32 n = strlen(fn_8001C28C());
+extern "C" void UpdatePasswordMask(PasswordInput* in) {
+    u32 n = strlen(GetKtieText());
     if (n > 0x40) {
         n = 0x40;
     }
@@ -147,18 +147,18 @@ extern "C" void fn_3_89428(PasswordInput* in) {
     in->mText->SetCode((int)text);
 }
 
-extern "C" void fn_3_894B4(int result) {
+extern "C" void OnPasswordKeyboardDone(int result) {
     char text[0x101] = {0};
     if (result == 2) {
-        fn_800200D4(text, 0x101, fn_8001C28C());
+        KtieTextToHalfWidth(text, 0x101, GetKtieText());
     }
     sCurrent->mCallback(sCurrent->mUser, result == 2 ? 1 : 0, text);
     sCurrent->mState = 0;
-    fn_3_8957C(sCurrent);
-    fn_8001BF98(0);
+    ClosePasswordFrames(sCurrent);
+    CloseKtieEditorForPort(0);
 }
 
-extern "C" void fn_3_8957C(PasswordInput* in) {
+extern "C" void ClosePasswordFrames(PasswordInput* in) {
     if (in->mPrompt) {
         ((u8*)in->mPrompt)[2] |= sClosed;
         in->mPrompt = 0;

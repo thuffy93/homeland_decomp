@@ -42,10 +42,10 @@ public:
 // The library heap (client mpsHeap.cpp; the server's unit
 // before this one).
 #ifdef MODULE_SERVER
-#define mtHeapFree fn_4_EE1BC
-#define mtHeapAlloc fn_4_EE1E8
-#define mtHeapReserve fn_4_EE2C4
-#define mtHeapUnreserve fn_4_EE298
+#define mtHeapFree MpsServerHeapFree
+#define mtHeapAlloc MpsServerHeapAlloc
+#define mtHeapReserve MpsServerHeapReserve
+#define mtHeapUnreserve MpsServerHeapUnreserve
 #else
 #define mtHeapFree MpsHeapFree
 #define mtHeapAlloc MpsHeapAlloc

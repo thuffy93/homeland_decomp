@@ -28,11 +28,11 @@ void sndStreamDeactivate(SND_STREAMID stid);
 void sndStreamARAMUpdate(SND_STREAMID stid, u32 off1, u32 len1, u32 off2, u32 len2);
 void sndStreamMixParameterVolume(SND_STREAMID stid, u8 vol, u8 auxa, u8 auxb);
 
-void* fn_800182A8(int heap, u32 size); // allocates from a heap (main.dol)
-void fn_80018378(void* p);             // frees to the game heap
+void* GameHeapAlloc(int heap, u32 size); // allocates from a heap (main.dol)
+void GameHeapFree(void* p);             // frees to the game heap
 void ShowDiscDriveError(s32 status);          // reports the drive status
 void SetClearColor(Color color);         // sets the clear colour
-void fn_800309F4(int a);
+void ClearScreenLayer(int a);
 void SetScreenProjection();
 void EmitTexQuadS16(const u8* texture, s16 x0, s16 y0, s16 x1, s16 y1, int flags); // a screen quad
 void EndPrims2D();
@@ -82,7 +82,7 @@ void StopMovie();
 void CloseMovie();
 bool IsMovieDone();
 void ShutdownMoviePlayer();
-bool fn_1_75B4();
+bool IsMovieShutdownDone();
 }
 
 #define AUDIO_RING 0x2000
@@ -395,8 +395,8 @@ u32 MovieStreamCallbackR(void* buffer, u32 length, void* buffer2, u32 length2, u
 }
 
 void InitMovieStreams() {
-    sStreamBufL = fn_800182A8(4, 0x2800);
-    sStreamBufR = fn_800182A8(4, 0x2800);
+    sStreamBufL = GameHeapAlloc(4, 0x2800);
+    sStreamBufR = GameHeapAlloc(4, 0x2800);
     if (sStreamBufL && sStreamBufR) {
         memset(sStreamBufL, 0, 0x2800);
         memset(sStreamBufR, 0, 0x2800);
@@ -419,9 +419,9 @@ void FreeMovieStreams() {
         sndStreamFree(sStreamL);
         sndStreamFree(sStreamR);
         sStreamL = sStreamR = -1;
-        fn_80018378(sStreamBufL);
+        GameHeapFree(sStreamBufL);
         sStreamBufL = 0;
-        fn_80018378(sStreamBufR);
+        GameHeapFree(sStreamBufR);
         sStreamBufR = 0;
     }
 }
@@ -434,7 +434,7 @@ void FadeMovieSound(s16 frames) {
 
 void UpdateMovie() {
     if (UpdateMovieFrame() && !sStarted) {
-        fn_800309F4(0);
+        ClearScreenLayer(0);
         sStarted = 1;
     }
     if (sFadeFrames != 0 && sStreamR != -1 && sStreamL != -1) {
@@ -458,7 +458,7 @@ s8 OpenMovie(const char* path, int loop) {
     SetClearColor(COLOR_BLACK);
     AIInit(0);
     InitMovieStreams();
-    sTexRaw = fn_800182A8(4, 0x118000 + 0x80);
+    sTexRaw = GameHeapAlloc(4, 0x118000 + 0x80);
     sTexBuf = (u8*)(((u32)sTexRaw + 0x3F) & ~0x3F);
     memset(sTexBuf, 0, 0x118000);
     DCFlushRangeNoSync(sTexBuf, 0x118000);
@@ -468,7 +468,7 @@ s8 OpenMovie(const char* path, int loop) {
         if (error == 14) {
             return 1;
         }
-        fn_80018378(sTexRaw);
+        GameHeapFree(sTexRaw);
         sTexRaw = 0;
         return 0;
     }
@@ -493,7 +493,7 @@ void CloseMovie() {
         s32 error;
         HVQM4PlayerExClose(sPlayer, &error);
         sPlayer = 0;
-        fn_80018378(sTexRaw);
+        GameHeapFree(sTexRaw);
     }
 }
 
@@ -510,6 +510,6 @@ void ShutdownMoviePlayer() {
     HVQM4PlayerExSetShutdown();
 }
 
-bool fn_1_75B4() {
+bool IsMovieShutdownDone() {
     return HVQM4PlayerExCheckShutdown() == 0;
 }

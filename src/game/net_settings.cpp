@@ -46,7 +46,7 @@ public:
     /* 0x424 */ u8 mLoaded;
 };
 
-extern "C" int fn_80021388(NetSettings* settings);
+extern "C" int NetSettingsMpsMode(NetSettings* settings);
 
 NetSettings::NetSettings() {
     Clear();
@@ -122,7 +122,7 @@ void NetSettings::Load(int a) {
     mLoaded = 1;
 }
 
-extern "C" int fn_80021388(NetSettings* settings) {
+extern "C" int NetSettingsMpsMode(NetSettings* settings) {
     switch (settings->mType) {
     case 2:
         return 3;

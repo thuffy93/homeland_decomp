@@ -27,12 +27,12 @@ static const char* sNames[3] = {sAnyone, sBond, sNoOne};
 static int sValue;
 static void* sUser;
 
-extern "C" void fn_3_730C4(void* user) {
+extern "C" void InitBindSwitch(void* user) {
     sValue = lbl_804D6E02;
     sUser = user;
 }
 
-extern "C" void fn_3_730E4(void* menu, void* user, int index, const MenuPoint* pos) {
+extern "C" void DrawBindSwitch(void* menu, void* user, int index, const MenuPoint* pos) {
     PrintfFontText(pos->x, pos->y, 0, lbl_3_rodata_26F18);
     char text[0x80];
     strcpy(text, sValue ? lbl_804D95BC : lbl_804D95B8);
@@ -42,7 +42,7 @@ extern "C" void fn_3_730E4(void* menu, void* user, int index, const MenuPoint* p
     PrintfFontText(pos->x + 0xAA, pos->y, 0, text);
 }
 
-extern "C" void fn_3_731F4(void* menu, void* user, int index, int dir) {
+extern "C" void MoveBindSwitch(void* menu, void* user, int index, int dir) {
     switch (dir) {
     case 1:
     case 2:
@@ -52,20 +52,20 @@ extern "C" void fn_3_731F4(void* menu, void* user, int index, int dir) {
                 next = 1;
             }
             sValue = next;
-            fn_80029D18(4);
+            PlaySystemSound(4);
         }
         break;
     case 3:
     case 4:
         if (sValue > 0) {
             sValue = (sValue == 2) ? 1 : 0;
-            fn_80029D18(4);
+            PlaySystemSound(4);
         }
         break;
     }
 }
 
-extern "C" void fn_3_73290() {
+extern "C" void ApplyBindSwitch() {
     u8 value = sValue;
     lbl_804D6E02 = value;
     u16 id = *(u16*)sUser;

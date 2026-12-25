@@ -31,10 +31,10 @@ extern void* gClientsActive; // the network connection set
 // The connection set's figures for one client (alone: the local link;
 // server: the socket).
 #ifdef MODULE_SERVER
-#define NetQueued fn_4_EAB98
-#define NetCapacity fn_4_EAC2C
-#define NetDisconnect fn_4_EB34C
-#define NetAddress fn_4_EB29C
+#define NetQueued MpsClientBufferRoom
+#define NetCapacity MpsClientBufferSize
+#define NetDisconnect MpsDisconnectClient
+#define NetAddress MpsGetClientAddress
 #define ClientStatsFor ClientDelayLogFor
 #define gClientTimeout lbl_804D9578
 #define gClientLateMs lbl_804D9574
@@ -42,8 +42,8 @@ extern void* gClientsActive; // the network connection set
 #define ModeOnMsg10B OnPlayerGone__20SModeStateWorldClearFPv
 #define ModeOnMsg10C OnClientDone__20SModeStateWorldClearFPv
 #else
-#define NetQueued fn_2_1B5C0
-#define NetCapacity fn_2_1B598
+#define NetQueued LocalLinkBufferRoom
+#define NetCapacity LocalLinkBufferSize
 #endif
 
 extern "C" {

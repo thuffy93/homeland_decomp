@@ -8,20 +8,20 @@
 #include "game/common.h"
 
 extern "C" {
-void fn_8001B72C(char* dst, const char* src, int size); // a bounded copy (main.dol)
+void CopyStringBounded(char* dst, const char* src, int size); // a bounded copy (main.dol)
 int sprintf(char* buf, const char* format, ...);
 unsigned long strlen(const char* s);
 int ItemFormat(char* buf, int size, const char* fmt, ...); // Item.cpp
-void fn_3_480C8(MotionStateCCTechniqueOpMsg* state, int technique, const ActionTargetList* targets);
-void fn_3_48028(MotionStateCCTechniqueOpMsg* state, const char* message);
-void fn_3_48050(MotionStateCCTechniqueOpMsg* state, const char* message);
+void FormatTechniqueMessages(MotionStateCCTechniqueOpMsg* state, int technique, const ActionTargetList* targets);
+void SetTechniqueHitMessage(MotionStateCCTechniqueOpMsg* state, const char* message);
+void SetTechniqueOpMessage(MotionStateCCTechniqueOpMsg* state, const char* message);
 extern const u32 gFloatTextColor;
 }
 extern const char* gItemNames[];
 
 MotionStateCCTechniqueOpMsg::MotionStateCCTechniqueOpMsg(int technique, const ActionTargetList* targets)
     : MotionStateCCTechnique(technique, targets) {
-    fn_3_480C8(this, technique, targets);
+    FormatTechniqueMessages(this, technique, targets);
 }
 
 void MotionStateCCTechniqueOpMsg::Enter(CCreature* owner) {
@@ -49,12 +49,12 @@ void MotionStateCCTechniqueOpMsg::Update(CCreature* owner) {
     MotionStateCCMES::Update(owner);
 }
 
-extern "C" void fn_3_48028(MotionStateCCTechniqueOpMsg* state, const char* message) {
-    fn_8001B72C((char*)state->unk3F4, message, 0x3E);
+extern "C" void SetTechniqueHitMessage(MotionStateCCTechniqueOpMsg* state, const char* message) {
+    CopyStringBounded((char*)state->unk3F4, message, 0x3E);
 }
 
-extern "C" void fn_3_48050(MotionStateCCTechniqueOpMsg* state, const char* message) {
-    fn_8001B72C(state->mMessage, message, 0x3E);
+extern "C" void SetTechniqueOpMessage(MotionStateCCTechniqueOpMsg* state, const char* message) {
+    CopyStringBounded(state->mMessage, message, 0x3E);
 }
 
 void MotionStateCCTechniqueOpMsg::ShowOpMessage(CCreature* owner) {
@@ -126,7 +126,7 @@ extern const char* const lbl_3_rodata_26B00; // (placeholder)
 // The technique's main and operation messages, by technique.
 #pragma push
 #pragma opt_propagation off
-extern "C" void fn_3_480C8(MotionStateCCTechniqueOpMsg* state, int technique, const ActionTargetList* targets) {
+extern "C" void FormatTechniqueMessages(MotionStateCCTechniqueOpMsg* state, int technique, const ActionTargetList* targets) {
     char text[0x40];
     char opText[0x40];
     text[0] = 0;
@@ -379,8 +379,8 @@ extern "C" void fn_3_480C8(MotionStateCCTechniqueOpMsg* state, int technique, co
         op = lbl_3_rodata_26ADC;
         break;
     }
-    fn_3_48028(state, message);
-    fn_3_48050(state, op);
+    SetTechniqueHitMessage(state, message);
+    SetTechniqueOpMessage(state, op);
 }
 #pragma pop
 

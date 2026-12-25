@@ -10,13 +10,13 @@ extern const char* const lbl_804D9608; // really format it?
 extern const char* const lbl_804D960C; // formatting failed
 extern const char* const lbl_804D9610; // formatted
 // system_message_box.cpp: the notice window.
-void fn_8000D6C4(const char* text, int a, int b, int c);
-void fn_8000D6F4(const char* text, int buttons, void* ctx, void (*callback)(void*));
-void fn_8000D984(int a, int b);
+void ShowMessageBox(const char* text, int a, int b, int c);
+void ShowConfirmMessageBox(const char* text, int buttons, void* ctx, void (*callback)(void*));
+void CloseMessageBox(int a, int b);
 // menu_stack.cpp: a player's menu stack.
 MenuStack* MenuStackForPlayer(int player);
 // memory_card.cpp: the card driver.
-void fn_80025DF0(void); // starts formatting
+void BeginMemoryCardFormat(void); // starts formatting
 int FormatMemoryCard(void);  // -1 while busy, else the result
 }
 
@@ -41,14 +41,14 @@ void MemoryCardStateFormat::Update() {
     switch (mStep) {
     case 0:
         new MenuYesNo(sMenuPos, this, MenuStackForPlayer(0), OnConfirm, 0, 0);
-        fn_8000D6C4(lbl_804D9600, 2, 0, 0);
+        ShowMessageBox(lbl_804D9600, 2, 0, 0);
         mStep = 1;
         break;
     case 1:
         break;
     case 2:
         new MenuYesNo(sMenuPos, this, MenuStackForPlayer(0), OnReconfirm, 0, 0);
-        fn_8000D6C4(lbl_804D9608, 2, 0, 0);
+        ShowMessageBox(lbl_804D9608, 2, 0, 0);
         mStep = 3;
         break;
     case 3:
@@ -78,7 +78,7 @@ void MemoryCardStateFormat::Update() {
 
 int MemoryCardStateFormat::OnConfirm(void* user, int choice) {
     MemoryCardStateFormat* self = (MemoryCardStateFormat*)user;
-    fn_8000D984(2, 1);
+    CloseMessageBox(2, 1);
     if (choice == 1) {
         self->mStep = 2;
     } else {
@@ -89,10 +89,10 @@ int MemoryCardStateFormat::OnConfirm(void* user, int choice) {
 
 int MemoryCardStateFormat::OnReconfirm(void* user, int choice) {
     MemoryCardStateFormat* self = (MemoryCardStateFormat*)user;
-    fn_8000D984(2, 1);
+    CloseMessageBox(2, 1);
     if (choice == 1) {
         self->mStep = 4;
-        fn_80025DF0();
+        BeginMemoryCardFormat();
     } else {
         self->mStep = 6;
     }
@@ -106,7 +106,7 @@ void MemoryCardStateFormat::ShowResult(int result) {
     } else {
         text = lbl_804D960C;
     }
-    fn_8000D6F4(text, 2, 0, OnResultClosed);
+    ShowConfirmMessageBox(text, 2, 0, OnResultClosed);
 }
 
 void MemoryCardStateFormat::OnResultClosed(void*) {

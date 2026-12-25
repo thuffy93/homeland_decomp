@@ -5,7 +5,7 @@
 #include "game/StateCC.h"
 #include "game/StateCCP.h"
 
-extern "C" void fn_8002A3F8(int id, const Vec3& pos, int a, int b, int c); // play a positioned effect
+extern "C" void PlaySoundAtPosition(int id, const Vec3& pos, int a, int b, int c); // play a positioned effect
 
 // Unreferenced in this unit; kept as in the original.
 static const u32 sSmallJumpUnk[6] = {0xEBEBEBE6, 0x10101010, 0, 0, 6, 0};
@@ -79,7 +79,7 @@ void MotionStateCCSmallJump::Update(CCreature* owner) {
             mSpeed = 3.0f;
             mDx = (mX - owner->mPos.x) / 20.0f;
             mDy = (mY - owner->mPos.y) / 20.0f;
-            fn_8002A3F8(0x11E, owner->GetPosition(), 100, 0, 1);
+            PlaySoundAtPosition(0x11E, owner->GetPosition(), 100, 0, 1);
         }
         break;
     case 1:

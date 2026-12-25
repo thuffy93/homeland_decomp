@@ -96,10 +96,10 @@ extern SSocketMS lbl_4_bss_54548;     // the master-server socket (SNetStartupTa
 extern u8 gClientRecords[];          // client records
 extern u8 gNetObjects[];          // game objects
 extern s8 lbl_4_bss_54520;
-ClientRecord* fn_80019178(void* records, u16 id);
-NetObject* fn_8001983C(void* objects, u16 id);
-u8 fn_4_70FDC(ClientRecord* client, int id);   // may this client send id now?
-void* fn_4_57FA4(s16 id);
+ClientRecord* GetCellArrayEntry(void* records, u16 id);
+NetObject* ObjArrayFindById(void* objects, u16 id);
+u8 IsClientMessageAllowed(ClientRecord* client, int id);   // may this client send id now?
+void* FindZoneOfMap(s16 id);
 void HostA01E8__Fv(); // alone unk_0A00F8 (src/shared/Host0A00F8.m2c.inc)
 void NewClientOrHang(void* a);
 int CloseClient(void* a);
@@ -366,7 +366,7 @@ void GameObjectStop() {
 }
 
 void GameObject::OnReceive(mpsMessage* msg) {
-    gCurClient = fn_80019178(gClientRecords, *(u16*)((u8*)msg + 0x54));
+    gCurClient = GetCellArrayEntry(gClientRecords, *(u16*)((u8*)msg + 0x54));
     if (gCurClient) {
         sCurMsg = msg->Reader();
         Dispatch(msg);
@@ -379,7 +379,7 @@ void GameObject::OnReceive(mpsMessage* msg) {
 void GameObject::Dispatch(mpsMessage* msg) {
     u16 id = msg->mId;
     if (id > 0xFF) {
-        if (fn_4_70FDC(gCurClient, id)) {
+        if (IsClientMessageAllowed(gCurClient, id)) {
             u16 gid = (u16)id;
             if (gid >= 0x100 && gid <= 0x102) {
                 OnManualMessage(id, gCurClient);
@@ -430,7 +430,7 @@ void GameObject::CallHandler(u16 id, PsMessageEntry* entry, PsReader* kind, Clie
     if (id >= 0x108 && id <= 0x10C) {
         target = client;
     } else if (id >= 0x10D && id <= 0x162) {
-        NetObject* obj = fn_8001983C(gNetObjects, *(u16*)msg);
+        NetObject* obj = ObjArrayFindById(gNetObjects, *(u16*)msg);
         if (!obj) {
             return;
         }
@@ -445,7 +445,7 @@ void GameObject::CallHandler(u16 id, PsMessageEntry* entry, PsReader* kind, Clie
         }
         target = obj;
     } else if (id >= 0x166 && id <= 0x167) {
-        target = fn_4_57FA4(*(s16*)msg);
+        target = FindZoneOfMap(*(s16*)msg);
     }
     MemReader reader(msg, -1);
     void* arg;
@@ -479,7 +479,7 @@ int GameObject::Unk20(void* a) {
 }
 
 int GameObject::OnDisconnect(int id) {
-    ClientRecord* client = fn_80019178(gClientRecords, id);
+    ClientRecord* client = GetCellArrayEntry(gClientRecords, id);
     if (client == 0 || client->mClosing) {
         return 0;
     }

@@ -39,7 +39,7 @@ struct MotionDef {
     /* 0x1C */ u8 mEffects[2][0x14]; // EffectSpecs (Effect.h); mId -1: none
     /* 0x44 */ MotionSound mSounds[2];
     /* 0x54 */ int mColorSlot;
-    /* 0x58 */ u8 mColorKeys[0x28]; // a colour fade (fn_80007F40)
+    /* 0x58 */ u8 mColorKeys[0x28]; // a colour fade (SampleColorKeys)
 };
 
 // Plays a motion (animation sequence) on a creature (unk_05A9F0.cpp).

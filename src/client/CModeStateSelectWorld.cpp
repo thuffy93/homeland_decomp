@@ -26,17 +26,17 @@ char* strcpy(char* dst, const char* src);
 
 void SetScreenProjection();
 void Setup2DColoredNoDepth();
-void fn_800309F4(int a);
+void ClearScreenLayer(int a);
 MenuStack* MenuStackForPlayer(int player);
 void CloseAllMenus(MenuStack* stack); // closes the menus
-void fn_8000D6F4(const char* text, int buttons, void* ctx, void (*cb)()); // a message box
+void ShowConfirmMessageBox(const char* text, int buttons, void* ctx, void (*cb)()); // a message box
 void FormatFullWidthNumber(int value, char* out); // a number's text
-void fn_8001BCF4(int kind, int port, void (*onChange)(), void (*onDone)(int result), int a, char* text, int c,
+void OpenKtieEditor(int kind, int port, void (*onChange)(), void (*onDone)(int result), int a, char* text, int c,
                  int d);   // start text entry
-void fn_8001BF98(int port); // end text entry
-const char* fn_8001C28C();  // the text entered so far
-void fn_3_74918();
-const char* fn_3_847AC(int world); // the world's area name (unk_084644.cpp)
+void CloseKtieEditorForPort(int port); // end text entry
+const char* GetKtieText();  // the text entered so far
+void ClientNetUpdate();
+const char* FormatWorldFullName(int world); // the world's area name (unk_084644.cpp)
 extern s16 lbl_804D58A8;    // text entry window position
 extern s16 lbl_804D58AA;
 extern u8 lbl_804D7639;
@@ -191,13 +191,13 @@ extern "C" {
 void OnWorldFilterApplied(void* user, const WorldFilter* filter);
 void OnWorldFilterLeft(void* user);
 void OnWorldListArrived(void* ctx, const WorldList* list);
-void fn_3_5F388();
-void fn_3_5F3B4();
+void OnWorldCountClosed();
+void OnNoWorldsClosed();
 void OnWorldPasswordEntered(int result);
 void OnWorldChosen(CModeStateSelectWorld* state, int sel);
-void fn_3_5F57C(CModeStateSelectWorld* state);
+void ReturnToWorldFilter(CModeStateSelectWorld* state);
 void OpenWorldList(CModeStateSelectWorld* state);
-void fn_3_5F810();
+void OnWorldRefusedClosed();
 }
 
 static inline void CloseFrame(Frame* f) {
@@ -214,13 +214,13 @@ CModeStateSelectWorld::CModeStateSelectWorld(Mode* owner)
 
 void CModeStateSelectWorld::Enter() {
     mState = 0;
-    fn_800309F4(0);
+    ClearScreenLayer(0);
 }
 
 void CModeStateSelectWorld::Exit() {}
 
 void CModeStateSelectWorld::Update() {
-    fn_3_74918();
+    ClientNetUpdate();
     mQuery.Update();
     switch (mState) {
     case 0:
@@ -268,7 +268,7 @@ void OnWorldFilterLeft(void* user) {
 void OnWorldListArrived(void* ctx, const WorldList* list) {
     if (list->mResult == 0) {
         if (list->mCount <= 0) {
-            fn_8000D6F4(lbl_3_rodata_26ED4, 3, sCurrent, fn_3_5F3B4);
+            ShowConfirmMessageBox(lbl_3_rodata_26ED4, 3, sCurrent, OnNoWorldsClosed);
             sCurrent->mState = 2;
             return;
         }
@@ -281,7 +281,7 @@ void OnWorldListArrived(void* ctx, const WorldList* list) {
             FormatFullWidthNumber(list->mCount, num);
             sprintf(text, lbl_3_rodata_26ED8, num);
         }
-        fn_8000D6F4(text, 3, sCurrent, fn_3_5F388);
+        ShowConfirmMessageBox(text, 3, sCurrent, OnWorldCountClosed);
         sList = *list;
         sCurrent->mState = 4;
     } else {
@@ -289,16 +289,16 @@ void OnWorldListArrived(void* ctx, const WorldList* list) {
     }
 }
 
-void fn_3_5F388() {
+void OnWorldCountClosed() {
     OpenWorldList(sCurrent);
 }
 
-void fn_3_5F3B4() {
+void OnNoWorldsClosed() {
     sCurrent->mState = 0;
 }
 
 void CModeStateSelectWorld::UpdatePassword() {
-    const char* text = fn_8001C28C();
+    const char* text = GetKtieText();
     if (mPassword && text) {
         mPassword->SetCode((int)text);
     }
@@ -308,13 +308,13 @@ void CModeStateSelectWorld::UpdatePassword() {
 void OnWorldPasswordEntered(int result) {
     if (result == 3) {
         sCurrent->mState = 4;
-        fn_8001BF98(0);
+        CloseKtieEditorForPort(0);
     } else {
-        const char* entered = fn_8001C28C();
+        const char* entered = GetKtieText();
         strcpy(sList.mWorlds[sSelected].mPassword, entered);
         CloseAllMenus(MenuStackForPlayer(0));
         OnWorldChosen(sCurrent, sSelected);
-        fn_8001BF98(0);
+        CloseKtieEditorForPort(0);
     }
     if (sCurrent->mPassword) {
         CloseFrame(sCurrent->mPassword);
@@ -340,7 +340,7 @@ WorldListItem* CModeStateSelectWorld::GetSelectedWorld() {
     return &sList.mWorlds[sSelected];
 }
 
-void fn_3_5F57C(CModeStateSelectWorld* state) {
+void ReturnToWorldFilter(CModeStateSelectWorld* state) {
     state->mState = 0;
 }
 
@@ -355,13 +355,13 @@ void OpenWorldList(CModeStateSelectWorld* state) {
 static int ChooseWorld(MenuSwitch* menu, void* user, int sel) {
     CModeStateSelectWorld* state = (CModeStateSelectWorld*)user;
     if ((u32)sList.mWorlds[sel].mMax >= 0x23) {
-        fn_8000D6F4(lbl_3_rodata_26F4C, 3, sCurrent, fn_3_5F810);
+        ShowConfirmMessageBox(lbl_3_rodata_26F4C, 3, sCurrent, OnWorldRefusedClosed);
         state->mState = 4;
         return 0;
     }
     sSelected = sel;
     if (sList.mWorlds[sel].mPassword[0]) {
-        fn_8001BCF4(8, 0, 0, OnWorldPasswordEntered, 0, 0, -1, 3);
+        OpenKtieEditor(8, 0, 0, OnWorldPasswordEntered, 0, 0, -1, 3);
         lbl_804D58A8 = 0x108;
         lbl_804D58AA = 0xF2;
         lbl_804D7639 = 1;
@@ -379,11 +379,11 @@ static int CancelList(MenuSwitch* menu, void* user) {
     if (state->mComment) {
         CloseFrame(state->mComment);
     }
-    fn_3_5F57C(state);
+    ReturnToWorldFilter(state);
     return 1;
 }
 
-void fn_3_5F810() {
+void OnWorldRefusedClosed() {
     sCurrent->mState = 4;
 }
 
@@ -415,7 +415,7 @@ static void DrawWorld(MenuSwitch* menu, void* user, int index, const MenuPoint& 
     }
     menu->BeginText();
     PrintfFontText(x + 10, y - 10, 0, w->mName);
-    PrintfFontText(x + 0x8C, y - 10, 0, fn_3_847AC(w->mWorld));
+    PrintfFontText(x + 0x8C, y - 10, 0, FormatWorldFullName(w->mWorld));
     int bottom = y + 0xE;
     PrintfFontText(x + 0x28, bottom, 0, lbl_3_rodata_26EE4, w->mPlayers, w->mMax);
     int time = w->mTime;

@@ -6,11 +6,11 @@
 #if defined(MODULE_ALONE)
 #define StepClear IsStepFreeOfCreatures
 #define CreatureSpeed CreatureBaseSpeed
-#define RouteWalk fn_2_16ECC
+#define RouteWalk CollectRouteGates
 #else
 #define StepClear IsStepFreeOfCreatures
 #define CreatureSpeed CreatureBaseSpeed
-#define RouteWalk fn_4_11730
+#define RouteWalk CollectRouteGates
 #endif
 
 #ifdef MODULE_SERVER

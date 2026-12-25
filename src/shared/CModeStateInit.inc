@@ -9,8 +9,8 @@ extern "C" {
 void AloneNetUpdate(void); // CNetStartupTask.cpp
 #define NetStartupUpdate AloneNetUpdate
 #elif defined(MODULE_CLIENT)
-void fn_3_74918(void); // CNetStartupTask.cpp
-#define NetStartupUpdate fn_3_74918
+void ClientNetUpdate(void); // CNetStartupTask.cpp
+#define NetStartupUpdate ClientNetUpdate
 #endif
 }
 

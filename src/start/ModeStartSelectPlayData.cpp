@@ -24,15 +24,15 @@ void MemoryCardStartRemove(const char* name, CardCallback cb); // removes a save
 void MemoryCardStartFind(const char* name, MemoryCardStateFind::Callback cb); // lists the save files
 void MemoryCardStartLoad(const char* name, int slot, void (*cb)(int result, mpsStream* s)); // reads a save file
 void MemoryCardStartFormat(CardCallback cb);   // formats the card
-u8 fn_80025620(s32 chan);            // a card is in the slot
+u8 IsMemoryCardReady(s32 chan);            // a card is in the slot
 u8 HasRoomForSaveFile(s32 bytes);           // the card has room for bytes
-u8 fn_80006728(mpsStream* s);        // reads the save data's summary
-void fn_80006AFC(const char* name);  // picks the save file
-void fn_80005D5C();
-void fn_80005F60();
+u8 ReadSystemSave(mpsStream* s);        // reads the save data's summary
+void SetSaveFileName(const char* name);  // picks the save file
+void ResetSystemSave();
+void ResetSystemSaveAndKeyboard();
 void FadeLayerOut(int i, s16 duration);
 void SetTextureOverlay(int texture);
-void fn_80030E50(int a, int b, int frames); // starts a fade
+void StartLayerFadeBlack(int a, int b, int frames); // starts a fade
 extern int lbl_804605AC;             // the fade state
 extern s8 lbl_804D798C;              // a card is in use
 extern s32 lbl_804D7988;             // the card channel
@@ -178,7 +178,7 @@ void ModeStartSelectPlayData::Enter() {
     m428 = 0;
     m429 = 0;
     mCreate = 1;
-    fn_80005F60();
+    ResetSystemSaveAndKeyboard();
     Reset();
     mMenu = 0;
     lbl_804D798C = 1;
@@ -237,7 +237,7 @@ void ModeStartSelectPlayData::Update() {
     case 0:
         Reset();
         BGMPlay(13, 100, 0);
-        if (fn_80025620(lbl_804D7988)) {
+        if (IsMemoryCardReady(lbl_804D7988)) {
             MemoryCardStartFind(lbl_800F4350, ModeStartSelectPlayData::OnFind);
             mStep = 1;
         } else {
@@ -257,7 +257,7 @@ void ModeStartSelectPlayData::Update() {
         mStep = 5;
         break;
     case 6:
-        fn_80006EC4(ModeStartSelectPlayData::OnRestore);
+        LoadCardNetConfig(ModeStartSelectPlayData::OnRestore);
         mStep = 7;
         break;
     case 8: {
@@ -312,28 +312,28 @@ void ModeStartSelectPlayData::Update() {
         mPrevSel = mSel;
         break;
     case 10:
-        fn_80006AFC(sFiles[mSel].mName);
+        SetSaveFileName(sFiles[mSel].mName);
         Finish(0);
         break;
     case 11:
-        if (fn_80025620(lbl_804D7988)) {
+        if (IsMemoryCardReady(lbl_804D7988)) {
             if (HasRoomForSaveFile(0x3A000)) {
                 mCreate = 1;
                 Finish(1);
             } else {
                 char text[0xD0];
                 sprintf(text, lbl_804D95F8, 29);
-                fn_8000D6C4(text, 2, 0, 0);
+                ShowMessageBox(text, 2, 0, 0);
                 mStep = 16;
             }
         } else {
-            fn_8000D6C4(lbl_804D95F4, 2, 0, 0);
+            ShowMessageBox(lbl_804D95F4, 2, 0, 0);
             mStep = 16;
         }
         break;
     case 12:
         BGMFadeOut(30);
-        fn_8000586C(20, 0);
+        SetNextScene(20, 0);
         break;
     case 14:
         BGMFadeOut(30);
@@ -347,7 +347,7 @@ void ModeStartSelectPlayData::Update() {
         mStep = 17;
         break;
     case 17:
-        fn_80025620(lbl_804D7988);
+        IsMemoryCardReady(lbl_804D7988);
         break;
     case 18:
         MemoryCardStartFormat(ModeStartSelectPlayData::OnFormat);
@@ -393,7 +393,7 @@ void ModeStartSelectPlayData::OnFind(int result, MemoryCardFile* files, int coun
     } else if (result == -6 || result == -13) {
         self->mStep = 18;
     } else if (result == -5) {
-        fn_8000D6C4(lbl_804D9614, 2, 0, 0);
+        ShowMessageBox(lbl_804D9614, 2, 0, 0);
         self->mStep = 16;
     } else {
         self->mStep = 3;
@@ -405,17 +405,17 @@ void ModeStartSelectPlayData::OnLoad(int result, mpsStream* s) {
     if (result != 0) {
         switch (result) {
         case -0x7F:
-            fn_8000D6C4(lbl_804D9638, 2, 0, 0);
+            ShowMessageBox(lbl_804D9638, 2, 0, 0);
             self->mStep = 23;
             return;
         case -0x7E:
-            fn_8000D6C4(lbl_804D963C, 2, 0, 0);
+            ShowMessageBox(lbl_804D963C, 2, 0, 0);
             self->mStep = 23;
             return;
         }
     }
     if (s) {
-        fn_80006728(s);
+        ReadSystemSave(s);
         strcpy(sNames[self->mLoaded], SaveGetName());
         self->mSlots[self->mLoaded].mHours = lbl_8017CC70.GetHours();
         self->mSlots[self->mLoaded].mMins = lbl_8017CC70.GetMinutes() % 60;
@@ -433,7 +433,7 @@ void ModeStartSelectPlayData::OnLoad(int result, mpsStream* s) {
         if (lbl_804D6DF8 >= 100) {
             self->m429 = 1;
         }
-        fn_80005D5C();
+        ResetSystemSave();
         if (self->mLoaded < self->mCount) {
             self->mStep = 4;
         } else {
@@ -459,7 +459,7 @@ int ModeStartSelectPlayData::OnAskErase(void* user, int choice) {
     if (choice == 1) {
         self->mStep = 25;
     } else {
-        fn_8000D6C4(lbl_804D9618, 2, 0, 0);
+        ShowMessageBox(lbl_804D9618, 2, 0, 0);
         self->mStep = 16;
     }
     return 1;
@@ -486,11 +486,11 @@ int ModeStartSelectPlayData::OnCancel(void* user, MenuSelectPlayData* menu) {
 
 int ModeStartSelectPlayData::OnCardMenu(void* user, MenuFix* menu, int sel) {
     ModeStartSelectPlayData* self = (ModeStartSelectPlayData*)user;
-    fn_8000D984(2, 1);
+    CloseMessageBox(2, 1);
     switch (sel) {
     case 0:
-        if (!fn_80025620(lbl_804D7988)) {
-            fn_8000D6C4(lbl_804D95F4, 2, 0, 0);
+        if (!IsMemoryCardReady(lbl_804D7988)) {
+            ShowMessageBox(lbl_804D95F4, 2, 0, 0);
             self->mStep = 16;
         } else {
             self->mStep = 0;
@@ -508,14 +508,14 @@ int ModeStartSelectPlayData::OnCardMenu(void* user, MenuFix* menu, int sel) {
 }
 
 int ModeStartSelectPlayData::OnCardMenuCancel(void* user, MenuFix* menu) {
-    fn_8000D984(2, 1);
+    CloseMessageBox(2, 1);
     ((ModeStartSelectPlayData*)user)->mStep = 0;
     return 1;
 }
 
 void ModeStartSelectPlayData::OnErase(int result) {
     ModeStartSelectPlayData* self = CUR;
-    fn_8000D984(2, 1);
+    CloseMessageBox(2, 1);
     self->mStep = 0;
 }
 
@@ -523,7 +523,7 @@ void ModeStartSelectPlayData::OnFormat(int result) {
     ModeStartSelectPlayData* self = CUR;
     self->mStep = 0;
     if (result == -6) {
-        fn_8000D6C4(lbl_804D9618, 2, 0, 0);
+        ShowMessageBox(lbl_804D9618, 2, 0, 0);
         self->mStep = 16;
     }
 }
@@ -534,7 +534,7 @@ void ModeStartSelectPlayData::Finish(int next) {
     }
     mNext = next;
     mStep = 27;
-    fn_80030E50(0, 0, 30);
+    StartLayerFadeBlack(0, 0, 30);
     if (next != 1) {
         BGMFadeOut(30);
     }
@@ -549,7 +549,7 @@ void ModeStartSelectPlayData::Next() {
         SetNextMode(new ModeStartCreatePlayData(mCreate != 0));
         break;
     case 2:
-        fn_8000586C(6, 0);
+        SetNextScene(6, 0);
         break;
     }
 }

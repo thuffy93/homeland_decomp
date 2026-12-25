@@ -18,22 +18,22 @@ struct PendingRequestSource {
 
 extern "C" {
 
-void fn_80007390(PendingRequest* p, PendingRequestSource* src) {
+void SetPendingRequest(PendingRequest* p, PendingRequestSource* src) {
     p->mId = src->mId;
     p->mValue = src->mValue;
 }
 
-void fn_800073A4(PendingRequest* p) {
+void ClearPendingRequest(PendingRequest* p) {
     p->mId = -1;
     p->mValue = 0;
 }
 
-void fn_800073B8(PendingRequest* p, mpsStream* stream) {
+void WritePendingRequest(PendingRequest* p, mpsStream* stream) {
     stream->WriteU32(p->mId);
     stream->WriteS16(p->mValue);
 }
 
-void fn_80007408(PendingRequest* p, mpsStream* stream) {
+void ReadPendingRequest(PendingRequest* p, mpsStream* stream) {
     stream->ReadU32((u32*)&p->mId);
     stream->ReadU16(&p->mValue);
 }

@@ -25,8 +25,8 @@ struct NumberInput {
     /* 0x10 */ int mCursor; // the digit edited (0: the units)
 };
 extern "C" {
-void fn_3_5530(NumberInput* in, int min, int max, int value, int count); // sets it up
-void fn_3_554C(NumberInput* in, struct PlayerPad* pad);                  // a frame of input
+void InitNumberInput(NumberInput* in, int min, int max, int value, int count); // sets it up
+void UpdateNumberInput(NumberInput* in, struct PlayerPad* pad);                  // a frame of input
 }
 
 // A menu for typing an amount of money, a digit at a time

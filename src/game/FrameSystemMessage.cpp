@@ -22,12 +22,12 @@ void GXSetScissorBoxOffset(s32 x, s32 y);
 
 // The scroll arrows (Frame.cpp; the color is by value there).
 void DrawWindowScrollBar(s16 visible, s16 total, s16 top, u8 flag, const int* rect, const TextColor& color);
-void fn_80021F5C(PlayerPad* pad);
+void ClearPadInput(PlayerPad* pad);
 // Text (Font.cpp).
-TextColor fn_8002E7E0(u16 color);
+TextColor FontColorFromIndex(u16 color);
 // 2D drawing (draw_2d.cpp).
 void Setup2DTexturedTinted();
-void fn_8002FAA4(int a, int b, TextColor color);
+void BeginTexQuadsColored(int a, int b, TextColor color);
 void EndPrims2D();
 void EmitTexQuadS16(u8* texture, s16 x0, s16 y0, s16 x1, s16 y1, int flags);
 void SetScreenProjection();
@@ -97,11 +97,11 @@ public:
 };
 
 extern "C" {
-void fn_8000C728(FrameSystemMessage* frame, const char* text, u8 log);
-void fn_8000C750(FrameSystemMessage* frame, const char* text, u8 log);
-int fn_8000C7D8(FrameSystemMessage* frame, const char* text, u16 color, u8 log);
-void fn_8000C980(FrameSystemMessage* frame);
-void fn_8000C9AC(FrameSystemMessage* frame, MessageCallback cb, void* arg, int type, s16 timer);
+void ShowSystemMessage(FrameSystemMessage* frame, const char* text, u8 log);
+void PushSystemMessage(FrameSystemMessage* frame, const char* text, u8 log);
+int ShowSystemMessageColor(FrameSystemMessage* frame, const char* text, u16 color, u8 log);
+void ClearSystemMessages(FrameSystemMessage* frame);
+void SetSystemMessageCallback(FrameSystemMessage* frame, MessageCallback cb, void* arg, int type, s16 timer);
 }
 
 static inline int LinesHeight(int n) {
@@ -124,7 +124,7 @@ static inline bool IsFading() {
 }
 
 inline u8 PadButton11Held(PlayerPad* pad) {
-    return fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mButtons >> 11) & 1 : 0;
+    return IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mButtons >> 11) & 1 : 0;
 }
 
 FrameSystemMessage::FrameSystemMessage(s16 lines, u8 flag)
@@ -194,20 +194,20 @@ void FrameSystemMessage::Compact() {
     }
 }
 
-extern "C" void fn_8000C728(FrameSystemMessage* frame, const char* text, u8 log) {
-    fn_8000C7D8(frame, text, 0, log);
+extern "C" void ShowSystemMessage(FrameSystemMessage* frame, const char* text, u8 log) {
+    ShowSystemMessageColor(frame, text, 0, log);
 }
 
-extern "C" void fn_8000C750(FrameSystemMessage* frame, const char* text, u8 log) {
+extern "C" void PushSystemMessage(FrameSystemMessage* frame, const char* text, u8 log) {
     if (frame->CountQueued() >= 4) {
         frame->ScrollOut(&frame->mLines[0]);
         frame->mLines[0].mTimer = 0;
         frame->Compact();
     }
-    fn_8000C7D8(frame, text, 0, log);
+    ShowSystemMessageColor(frame, text, 0, log);
 }
 
-extern "C" int fn_8000C7D8(FrameSystemMessage* frame, const char* text, u16 color, u8 log) {
+extern "C" int ShowSystemMessageColor(FrameSystemMessage* frame, const char* text, u16 color, u8 log) {
     s16 i;
     u16 len = strlen(text);
     if (log) {
@@ -251,14 +251,14 @@ extern "C" int fn_8000C7D8(FrameSystemMessage* frame, const char* text, u16 colo
     return 1;
 }
 
-extern "C" void fn_8000C980(FrameSystemMessage* frame) {
+extern "C" void ClearSystemMessages(FrameSystemMessage* frame) {
     for (int i = 0; i < 100; i++) {
         frame->mLines[i].mTimer = 0;
     }
     frame->mDelay = 0;
 }
 
-extern "C" void fn_8000C9AC(FrameSystemMessage* frame, MessageCallback cb, void* arg, int type,
+extern "C" void SetSystemMessageCallback(FrameSystemMessage* frame, MessageCallback cb, void* arg, int type,
                             s16 timer) {
     if (frame->mCallback) {
         while (true) {}
@@ -315,9 +315,9 @@ void FrameSystemMessage::Update() {
             continue;
         }
         if (shown == 0 && !mAlwaysVisible && (!mCallback || mWaitType != 2)) {
-            if (fn_80022DE0(&sPad) && PadButton11Held(&sPad) && mLines[i].mDelay == 0) {
-                fn_80029D18(3);
-                fn_80021F5C(&sPad);
+            if (IsPadUsable(&sPad) && PadButton11Held(&sPad) && mLines[i].mDelay == 0) {
+                PlaySystemSound(3);
+                ClearPadInput(&sPad);
                 if (mLines[i].mTimer > 1 || mLines[i].mTimer == -1) {
                     if (mLines[i].mTimer == -1) {
                         for (int j = 0; j <= i; j++) {
@@ -367,8 +367,8 @@ void FrameSystemMessage::Update() {
     }
     if (mCallback && mWaitTimer <= 0) {
         if (PadConfirmHeld(&sPad) || (mWaitType == 1 && PadCancelHeld(&sPad))) {
-            fn_80029D18(3);
-            fn_80021F5C(&sPad);
+            PlaySystemSound(3);
+            ClearPadInput(&sPad);
             mCallback(mArg);
             mCallback = 0;
         }
@@ -415,7 +415,7 @@ void FrameSystemMessage::Draw() {
         GXSetScissor(mX, mY - 8, 500, bottom - y - 15 + (shown == mMaxLines ? 0 : mScroll));
         GXSetScissorBoxOffset(0, 0);
         if (mScroll != 0) {
-            TextColor color = fn_8002E7E0(mScrollColor);
+            TextColor color = FontColorFromIndex(mScrollColor);
             DrawText(16, mScroll - 16, mScrollText, color, 20);
         }
         // From here shown is the line's index and bottom counts the passes.
@@ -426,7 +426,7 @@ void FrameSystemMessage::Draw() {
                 shown = 4;
             }
             if (mLines[shown].mTimer != 0) {
-                TextColor color = fn_8002E7E0(mLines[shown].mColor);
+                TextColor color = FontColorFromIndex(mLines[shown].mColor);
                 DrawText(16, mScroll + 8 + row * 24, mLines[shown].mText, color, 20);
                 row++;
             }
@@ -452,7 +452,7 @@ void FrameSystemMessage::Draw() {
         }
         Setup2DTexturedTinted();
         static const TextColor arrowColor = {0x80, 0x80, 0x80, 0xB4};
-        fn_8002FAA4(1, 3, arrowColor);
+        BeginTexQuadsColored(1, 3, arrowColor);
         u16 x;
         if (mWaitType == 1) {
             x = 320;

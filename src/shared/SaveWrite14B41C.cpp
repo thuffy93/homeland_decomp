@@ -52,21 +52,21 @@ void Host119AD0(void* s);
 void Host115B1C(void* s);
 
 extern "C" {
-void fn_80026330(mpsStream* s, const char* tag); // a section starts
-void fn_80026350(mpsStream* s);                  // a section ends
+void SaveSectionBegin(mpsStream* s, const char* tag); // a section starts
+void SaveSectionEnd(mpsStream* s);                  // a section ends
 MsgWriter MemoryCardSlotWriter(int slot);                 // a writer over the slot
-void fn_80006350(void* done);                    // writes the card
+void StoreSystemSave(void* done);                    // writes the card
 #ifdef MODULE_SERVER
-void fn_80017490(void* p, mpsStream* s);
+void WriteChargeSheet(void* p, mpsStream* s);
 #else
-void fn_80006BE8(void);
+void MarkGameInProgress(void);
 #endif
 }
 extern s32 lbl_804D6DA4; // nonzero: a two-player save
 extern s32 lbl_804D6D48;
 extern u8 gNetObjects[];
 #ifdef MODULE_SERVER
-extern "C" void fn_4_96490(void* list, mpsStream* s); // GodStateHandler save (TState_GodSystem.cpp)
+extern "C" void SaveGodSystem(void* list, mpsStream* s); // GodStateHandler save (TState_GodSystem.cpp)
 extern u8 gGodChargeSheet[]; // the god charge sheet (server GodChargeSheet.cpp)
 extern u8 gActingList[];
 extern s32 lbl_4_bss_53FAC;
@@ -204,9 +204,9 @@ void WriteToCard() {
     lbl_8017C690[0x80] = 1;
     lbl_8017C690[0x81] = 1;
 #else
-    fn_80006BE8();
+    MarkGameInProgress();
 #endif
-    fn_80006350((void*)SaveWritten);
+    StoreSystemSave((void*)SaveWritten);
     sWriteState = 1;
 }
 
@@ -220,40 +220,40 @@ static inline void FinishPlayer(mpsStream* s) {
 }
 
 void WriteSave(mpsStream* s) {
-    fn_80026330(s, "SSystem");
+    SaveSectionBegin(s, "SSystem");
     SBC_A0604(s);
-    fn_80026350(s);
-    fn_80026330(s, "SZoneManager");
+    SaveSectionEnd(s);
+    SaveSectionBegin(s, "SZoneManager");
     SBC_101C5C(s);
-    fn_80026350(s);
-    fn_80026330(s, "Item");
+    SaveSectionEnd(s);
+    SaveSectionBegin(s, "Item");
     SaveItemFlags(s);
-    fn_80026350(s);
-    fn_80026330(s, "AmeGlobal");
+    SaveSectionEnd(s);
+    SaveSectionBegin(s, "AmeGlobal");
     SBC_147604(s);
-    fn_80026350(s);
-    fn_80026330(s, "BoxStable");
+    SaveSectionEnd(s);
+    SaveSectionBegin(s, "BoxStable");
     SBC_A76E0(s);
-    fn_80026350(s);
-    fn_80026330(s, "Jailbreak");
+    SaveSectionEnd(s);
+    SaveSectionBegin(s, "Jailbreak");
     WriteState(s);
-    fn_80026350(s);
-    fn_80026330(s, "Devil");
+    SaveSectionEnd(s);
+    SaveSectionBegin(s, "Devil");
     Host119AD0(s);
-    fn_80026350(s);
-    fn_80026330(s, "Podium");
+    SaveSectionEnd(s);
+    SaveSectionBegin(s, "Podium");
     Host115B1C(s);
-    fn_80026350(s);
-    fn_80026330(s, "SSound");
+    SaveSectionEnd(s);
+    SaveSectionBegin(s, "SSound");
     SBC_116830(s);
-    fn_80026350(s);
+    SaveSectionEnd(s);
 #ifdef MODULE_SERVER
-    fn_80026330(s, "GodChargeSheet");
-    fn_80017490(gGodChargeSheet, s);
-    fn_80026350(s);
-    fn_80026330(s, "GodSystem");
-    fn_4_96490(gActingList, s);
-    fn_80026350(s);
+    SaveSectionBegin(s, "GodChargeSheet");
+    WriteChargeSheet(gGodChargeSheet, s);
+    SaveSectionEnd(s);
+    SaveSectionBegin(s, "GodSystem");
+    SaveGodSystem(gActingList, s);
+    SaveSectionEnd(s);
 #endif
     SCreature* players[PLAYER_MAX];
     int n = 0;
@@ -308,7 +308,7 @@ void WriteSave(mpsStream* s) {
 
 void WriteAccountPlayer(SCreature* c, mpsStream* s) {
     u8 look[4];
-    fn_80026330(s, "SAccountPlayer-Header");
+    SaveSectionBegin(s, "SAccountPlayer-Header");
     c->GetLook(look);
     s->WriteS16(*(u16*)((u8*)c + 0));
     s->WriteS16(*(u16*)((u8*)c + 2));
@@ -317,25 +317,25 @@ void WriteAccountPlayer(SCreature* c, mpsStream* s) {
     s->WriteFloat(*(f32*)((u8*)c + 0x614));
     s->WriteFloat(*(f32*)((u8*)c + 0x618));
     s->WriteS8(*(int*)((u8*)c + 0x500) != 0);
-    fn_80026350(s);
-    fn_80026330(s, "SAccountPlayer");
+    SaveSectionEnd(s);
+    SaveSectionBegin(s, "SAccountPlayer");
     c->Save(s);
-    fn_80026350(s);
+    SaveSectionEnd(s);
 }
 
 #ifndef MODULE_SERVER
 void WriteFellow(SCreature* c, mpsStream* s) {
-    fn_80026330(s, "SFellow-Header");
+    SaveSectionBegin(s, "SFellow-Header");
     ResolveFirst(c);
     s->WriteS16(*(u16*)((u8*)c + 0));
     s->WriteS16(*(u16*)((u8*)c + 2));
     s->WriteFloat(*(f32*)((u8*)c + 0x28));
     s->WriteFloat(*(f32*)((u8*)c + 0x2C));
     s->WriteS8(*(int*)((u8*)c + 0x500) != 0);
-    fn_80026350(s);
-    fn_80026330(s, "SFellow");
+    SaveSectionEnd(s);
+    SaveSectionBegin(s, "SFellow");
     c->Save(s);
-    fn_80026350(s);
+    SaveSectionEnd(s);
 }
 
 // The party (SaveLoad14A8CC.cpp's SaveParty): ids along the hand chain.

@@ -26,7 +26,7 @@ extern "C" {
 }
 int CountPlayers();               // (CMyPlayer.cpp)
 extern "C" {
-u8 fn_3_139D4(CameraField* field, f32 radius, const Vec3* to, void* at, int flags); // whether the ground is free
+u8 IsFieldSpotFree(CameraField* field, f32 radius, const Vec3* to, void* at, int flags); // whether the ground is free
 void Vec2ToXZ(Vec3* out, const Vec2* in); // (x, 0, y) (main.dol)
 }
 extern "C" const char* const lbl_3_rodata_26978; // the warning text (placeholder)
@@ -125,15 +125,15 @@ static inline void SetMotion(CCreature* c, TState<CCreature>* state) {
 }
 const char* AbioName(int id); // a technique's name (CAbio.cpp)
 extern "C" void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
-extern "C" void fn_8002A3F8(int sound, const Vec3& pos, u8 volume, s16 a, u8 attenuate);
-extern "C" void fn_3_203F0(CCreature* creature, int a); // (CCreature.cpp)
+extern "C" void PlaySoundAtPosition(int sound, const Vec3& pos, u8 volume, s16 a, u8 attenuate);
+extern "C" void ReportStuckInFieldObject(CCreature* creature, int a); // (CCreature.cpp)
 extern "C" {
-void fn_8000C728(void* log, const char* text, int a); // adds a line to the message log (main.dol)
+void ShowSystemMessage(void* log, const char* text, int a); // adds a line to the message log (main.dol)
 extern void* lbl_804D6FB8;                            // the message log
 u8 IsCreatureInWayAt(CCreature* creature, Camera* camera, const Vec2* pos, int level);
 void ClearCreatureMotionQueue(void* motion);    // (placeholder)
 void ResetSentControl(CCreature* creature); // (CCreature.cpp)
-void fn_3_176C0(CameraFollow* f); // the camera takes up its followed point (unk_0172C4.cpp)
+void ApplyFollowCamera(CameraFollow* f); // the camera takes up its followed point (unk_0172C4.cpp)
 int sprintf(char* buf, const char* format, ...);
 extern const char* const lbl_3_rodata_26C90; // "learned %s" (placeholder)
 extern const char* const lbl_3_rodata_2697C;
@@ -193,7 +193,7 @@ public:
 };
 
 extern "C" {
-CCreature* fn_8001983C(CellArray* table, u16 id); // the object with an ID (main.dol)
+CCreature* ObjArrayFindById(CellArray* table, u16 id); // the object with an ID (main.dol)
 u8 RandomRangeU8(void* rng, u8 lo, u8 hi);          // a random number in [lo, hi] (main.dol)
 extern u8 lbl_801ACAA4[];                         // the game's random generator
 }
@@ -267,7 +267,7 @@ u8 CPlayer::V58(void* camera_, const Vec2* to) {
     if (((Camera*)camera_)->GetField() && V5C()) {
         Vec3 at;
         Vec2ToXZ(&at, to);
-        if (!fn_3_139D4(((Camera*)camera_)->GetField(), radius, &at, mCells, 0x20)) {
+        if (!IsFieldSpotFree(((Camera*)camera_)->GetField(), radius, &at, mCells, 0x20)) {
             return 0;
         }
     }
@@ -375,7 +375,7 @@ BinderList CPlayer::VA4(int flags) const {
     BinderList list;
     for (BindCursor it(&mBinders); !it.IsEnd(); ++it) {
         if (flags & (*it).mKind) {
-            list.Add(fn_8001983C(&gObjectTable, (*it).mId));
+            list.Add(ObjArrayFindById(&gObjectTable, (*it).mId));
         }
     }
     return list;
@@ -421,7 +421,7 @@ BindIter RemovePreBinder(CPlayer* player, const BindIter& it) {
         while (true) {
         }
     }
-    CCreature* c = fn_8001983C(&gObjectTable, (*it).mId);
+    CCreature* c = ObjArrayFindById(&gObjectTable, (*it).mId);
     CMonster* monster = (CMonster*)c;
     BindIter next = player->mBinders.Erase(it);
     monster->EndPreBind(player);
@@ -474,7 +474,7 @@ BindIter RemoveNearBinder(CPlayer* player, const BindIter& it) {
         while (true) {
         }
     }
-    CMonster* monster = (CMonster*)fn_8001983C(&gObjectTable, (*it).mId);
+    CMonster* monster = (CMonster*)ObjArrayFindById(&gObjectTable, (*it).mId);
     BindIter next = player->mBinders.Erase(it);
     if (!player->CanGuard()) {
         player->VF8();
@@ -516,7 +516,7 @@ extern "C" void DropIdlePreBinders(CPlayer* player) {
     }
     for (BindIter it(&player->mBinders); !it.IsEnd(); ++it) {
         if ((*it).mKind == 4) {
-            CMonster* monster = (CMonster*)fn_8001983C(&gObjectTable, (*it).mId);
+            CMonster* monster = (CMonster*)ObjArrayFindById(&gObjectTable, (*it).mId);
             if (!monster) {
                 while (true) {
                 }
@@ -537,7 +537,7 @@ void CPlayer::VA8() {
         t->unk90 = 7;
         u32 color = lbl_3_rodata_367D0;
         t->Show(lbl_3_rodata_26910, &color);
-        fn_8002A3F8(0x9D, GetPosition(), 100, 0, 1);
+        PlaySoundAtPosition(0x9D, GetPosition(), 100, 0, 1);
     }
     CCreature::VA8();
 }
@@ -581,7 +581,7 @@ void ResetControl(CPlayer* player, int a) {
         for (it.Set(player); it.mPtr; ((CreatureRef*)&it)->Refresh()) {
             CCreature* c = (CCreature*)it.Get();
             if ((c->mType & 0x10) || ((c->mType & 0x40) && (c->mFlags23 & 0x20))) {
-                fn_3_203F0(c, a);
+                ReportStuckInFieldObject(c, a);
             }
         }
     }
@@ -650,7 +650,7 @@ void CPlayer::V100(int reason) {
     case 4:
         { FloatText* ft = &player->mFloatText; ft->ShowColored(lbl_3_rodata_2697C, gFloatTextColor); }
         if (player->mType == 0x4011) {
-            fn_8000C728(lbl_804D6FB8, lbl_3_rodata_26998, 1);
+            ShowSystemMessage(lbl_804D6FB8, lbl_3_rodata_26998, 1);
         }
         break;
     case 6:
@@ -659,7 +659,7 @@ void CPlayer::V100(int reason) {
     case 7:
         { FloatText* ft = &player->mFloatText; ft->ShowColored(lbl_3_rodata_26988, gFloatTextColor); }
         if (player->mType == 0x4011) {
-            fn_8000C728(lbl_804D6FB8, lbl_3_rodata_2699C, 1);
+            ShowSystemMessage(lbl_804D6FB8, lbl_3_rodata_2699C, 1);
         }
         break;
     case 8:
@@ -668,19 +668,19 @@ void CPlayer::V100(int reason) {
     case 9:
         { FloatText* ft = &player->mFloatText; ft->ShowColored(lbl_3_rodata_26988, gFloatTextColor); }
         if (player->mType == 0x4011) {
-            fn_8000C728(lbl_804D6FB8, lbl_3_rodata_269A4, 1);
+            ShowSystemMessage(lbl_804D6FB8, lbl_3_rodata_269A4, 1);
         }
         break;
     case 10:
         { FloatText* ft = &player->mFloatText; ft->ShowColored(lbl_3_rodata_26988, gFloatTextColor); }
         if (player->mType == 0x4011) {
-            fn_8000C728(lbl_804D6FB8, lbl_3_rodata_269A8, 1);
+            ShowSystemMessage(lbl_804D6FB8, lbl_3_rodata_269A8, 1);
         }
         break;
     case 11:
         { FloatText* ft = &player->mFloatText; ft->ShowColored(lbl_3_rodata_2697C, gFloatTextColor); }
         if (player->mType == 0x4011) {
-            fn_8000C728(lbl_804D6FB8, lbl_3_rodata_269B4, 1);
+            ShowSystemMessage(lbl_804D6FB8, lbl_3_rodata_269B4, 1);
         }
         break;
     }
@@ -760,7 +760,7 @@ void PsOn_0203(CPlayer* player, const MsgPosition* msg) {
             follow->mFollowPos.y = y;
             follow->mFollowPos.z = z;
         }
-        fn_3_176C0(follow);
+        ApplyFollowCamera(follow);
     }
 }
 
@@ -859,7 +859,7 @@ void PsOn_0211(CControllablePlayer* player, const MsgBuffs* msg) {
         if ((buffs & 0x3F) && !(was & 0x3F)) {
             for (int i = 0; i < 6; i++) {
                 if (buffs & (1 << i)) {
-                    fn_8000C728(lbl_804D6FB8, sItemMsgs[i], 1);
+                    ShowSystemMessage(lbl_804D6FB8, sItemMsgs[i], 1);
                     old |= 1 << (i + 7);
                     break;
                 }
@@ -876,10 +876,10 @@ void PsOn_0211(CControllablePlayer* player, const MsgBuffs* msg) {
         if (count > 2) {
             char buf[0x80];
             sprintf(buf, lbl_3_rodata_26B64, count);
-            fn_8000C728(lbl_804D6FB8, buf, 1);
+            ShowSystemMessage(lbl_804D6FB8, buf, 1);
         } else if (count > 0) {
             for (int i = 0; i < count; i++) {
-                fn_8000C728(lbl_804D6FB8, sSkillMsgs[added[i]], 1);
+                ShowSystemMessage(lbl_804D6FB8, sSkillMsgs[added[i]], 1);
             }
         }
     }
@@ -1148,7 +1148,7 @@ void PsOn_0212(CCreature* player, const MsgThrow* msg) {
     }
     f32 angle = GetDirAngle(0);
     monster->mMover.Start(monster, &msg->mMonsterTo, &angle, 1, 0, 0, 0.5f);
-    fn_8002A3F8(0xD2, monster->GetPosition(), 100, 0, 1);
+    PlaySoundAtPosition(0xD2, monster->GetPosition(), 100, 0, 1);
     CControllablePlayer* local = IsMyPlayerType(player) ? (CControllablePlayer*)player : 0;
     if (local && local->GetInputMode() == 8) {
         local->ReturnToNormal();

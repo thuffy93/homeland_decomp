@@ -82,7 +82,7 @@ void ClockCall106E58(void* p);                               // alone 0x106E58
 // its symbol name since SZone's class isn't visible here.
 extern "C" void ReleasePlayers__5SZoneFii(ThreadClock* zone, void* thread, int how);
 // Frees a thread's script objects (AmeInstanceArray.cpp, by its address name).
-#define AmeFreeOwned fn_4_B319C
+#define AmeFreeOwned AmeDestroyOwned
 extern "C" void AmeFreeOwned(void* array, void* owner);
 
 struct WorldObjectView {
@@ -122,7 +122,7 @@ public:
 };
 #ifndef MODULE_SERVER
 NamedObject* FirstAccountPlayer();
-#define LocalFellow fn_2_C9CAC // by its address name (CreatureFactory.inc)
+#define LocalFellow GetLocalFellow // by its address name (CreatureFactory.inc)
 extern "C" NamedObject* LocalFellow();
 #endif
 // SCreature::PlayerName (the creature's name for scripts), by its symbol.

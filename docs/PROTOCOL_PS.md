@@ -35,7 +35,7 @@ the read calls; `@0x..` is the struct offset, `[n]` a fixed-count loop,
 The host side is `GameObject` (`src/server/GameObject.cpp`, matching), the
 game-message sink of the server's mps session. For each message it looks up
 the sender's client record by connection ID (`gCurClient`), ignores IDs
-<= 0xFF, and asks `fn_4_70FDC(client, id)` whether that client may send the
+<= 0xFF, and asks `IsClientMessageAllowed(client, id)` whether that client may send the
 ID in its current state (dropped otherwise). Then, like the client, it runs
 the kind and message readers of `sPsMessages` (index = id - 0x100) into a
 4 KiB buffer; 0x100-0x102 are the large-message head/chunk/tail. The
@@ -47,7 +47,7 @@ handler's target:
 | 0x10D-0x137 | the game object named by the leading `u16`, only if its type is 0x8011 (a player) |
 | 0x138-0x157 | that object, only if its type has bit 0x10 set |
 | 0x158-0x162 | that object, any type |
-| 0x166-0x167 | the object from `fn_4_57FA4(s16 id)` |
+| 0x166-0x167 | the object from `FindZoneOfMap(s16 id)` |
 | others | none (the handler gets the struct only) |
 
 Messages for an unknown object, or one of the wrong type, are dropped
@@ -82,7 +82,7 @@ presumably the failure reply.
 
 **Busy players.** While the player's flag bit (player+0x48, bit 0) is set,
 the host accepts only 0x107, 0x108, 0x109, 0x10A, 0x112, 0x12F, 0x130 and
-0x140 from that client (`fn_4_70FDC`, list at server rodata 0x20900) and drops
+0x140 from that client (`IsClientMessageAllowed`, list at server rodata 0x20900) and drops
 everything else.
 
 ## Object appearance (0x17C-0x182)
@@ -263,9 +263,9 @@ Session messages handled by the socket itself (`fn_3_7D904`-`fn_3_7DBA4`):
 | 0x16E | time/ping report: the client measures ms since its last `0x108`, counts replies slower than 2000 ms (+0x1188) and keeps the maximum (+0x1180) |
 | 0x16F | answer to `0x103` (enter world): passed to the callback |
 | 0x170 | answer to `0x105`: passed to the callback |
-| 0x171 | show a text message (s32 length, bytes, u16 at +0x196) in the message window (`fn_8000C7D8`) |
+| 0x171 | show a text message (s32 length, bytes, u16 at +0x196) in the message window (`ShowSystemMessageColor`) |
 | 0x172 | show a built-in message by index (`lbl_3_data_14118[s32]`) |
-| 0x173 | close the message window (`fn_8000C980`) |
+| 0x173 | close the message window (`ClearSystemMessages`) |
 | 0x174 | set a message-window value (s16; negative values hang) |
 | 0x175 | show the "please wait" frame |
 | 0x176 | show a formatted notice with the player name (`lbl_8017CCB0`) and keep the s32 at +0x119C (affects the 0x406 error code on disconnect) |
@@ -293,7 +293,7 @@ Session messages handled by the socket itself (`fn_3_7D904`-`fn_3_7DBA4`):
 | 14 | - |
 
 "sent by" lists the host units that send the ID (a constant passed
-to the host's message begin, `fn_4_6D3A8`). Entries marked `?` are
+to the host's message begin, `BeginHostMessage`). Entries marked `?` are
 only hints: units that load the ID as a constant somewhere (the ID is
 passed in another way there).
 

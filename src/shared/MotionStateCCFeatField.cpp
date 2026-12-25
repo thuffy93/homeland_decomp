@@ -6,7 +6,7 @@
 #include "game/Effect.h"
 
 void CreatureEffect(CCreature* c, int anim, u8 priority, int mode, bool hold, int arg, int speed); // CCreature.cpp
-extern "C" void fn_8002A3F8(int id, const Vec3& pos, int a, int b, int c); // play a positioned effect
+extern "C" void PlaySoundAtPosition(int id, const Vec3& pos, int a, int b, int c); // play a positioned effect
 
 // Per field technique: waves and motion (CAbio.cpp, fn_3_C710). Placeholder.
 struct FieldInfo {
@@ -95,7 +95,7 @@ void MotionStateCCFeatField::Update(CCreature* owner) {
         if (shake[i] == mPlayer.CurFrame() && i > 0) {
             CreatureEffect(owner, 7, 2, 0, 1, 0, 1);
             owner->mModel->Shake(10.0f);
-            fn_8002A3F8(0xCA, owner->GetPosition(), 100, 0, 1);
+            PlaySoundAtPosition(0xCA, owner->GetPosition(), 100, 0, 1);
         }
         frame = spawn[i];
         if (frame == mPlayer.mCurFrame) {

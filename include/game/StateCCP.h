@@ -9,11 +9,11 @@
 #include "game/main/Pad.h"
 
 extern "C" {
-void fn_80021EEC(int a, struct PlayerPad* pad);  // update the pad (main.dol)
+void SetPadMode(int a, struct PlayerPad* pad);  // update the pad (main.dol)
 }
 
 inline u8 PadAnyFaceHeld(PlayerPad* pad) {
-    return fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mButtons & 0xF) != 0 : 0;
+    return IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mButtons & 0xF) != 0 : 0;
 }
 
 // What the HUD points at: a creature (mode 1) or one of the zone's places
@@ -37,10 +37,10 @@ struct HudMarker {
     /* 0x8 */ u8 mShown;
 };
 extern "C" {
-HudMarker* fn_3_18F54(HudMarker* m);                   // its constructor
-HudMarker* fn_3_19100(HudMarker* m, s16 flags);        // its destructor
-void fn_3_19160(HudMarker* m, class CCreature* c);     // over a creature (0: hidden)
-void fn_3_191C8(HudMarker* m, const struct Vec3* pos); // over a point
+HudMarker* ConstructHudMarker(HudMarker* m);                   // its constructor
+HudMarker* DestroyHudMarker(HudMarker* m, s16 flags);        // its destructor
+void ShowHudMarkerAtCreature(HudMarker* m, class CCreature* c);     // over a creature (0: hidden)
+void ShowHudMarkerAt(HudMarker* m, const struct Vec3* pos); // over a point
 void HideHudMarker(HudMarker* m);                         // hidden
 }
 
@@ -66,9 +66,9 @@ public:
 // two of them: the player and the sub player). Placeholder names. The
 // targeting is 0x20 smaller in the alone module (18 marks, not 35).
 struct TechniqueTargeting;
-extern "C" void fn_3_55370(TechniqueTargeting* t); // its setup (unk_055370.cpp)
+extern "C" void InitTechniqueTargeting(TechniqueTargeting* t); // its setup (unk_055370.cpp)
 struct PlayerDataTargeting {
-    PlayerDataTargeting() { fn_3_55370((TechniqueTargeting*)this); }
+    PlayerDataTargeting() { InitTechniqueTargeting((TechniqueTargeting*)this); }
 #ifdef MODULE_ALONE
     u8 unk0[0xB140 - 0x820];
 #else

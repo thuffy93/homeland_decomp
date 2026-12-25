@@ -232,31 +232,31 @@ mpsPSCipherManager::mpsPSCipherManager() {
 static mtStaticMemoryManager sStaticHeap;
 static mtDynamicMemoryManager sDynamicHeap;
 
-extern "C" void fn_4_EE1BC(void* p) {
+extern "C" void MpsServerHeapFree(void* p) {
     sStaticHeap.Free(p);
 }
 
-extern "C" void* fn_4_EE1E8(u32 size) {
+extern "C" void* MpsServerHeapAlloc(u32 size) {
     return sStaticHeap.Alloc(size);
 }
 
-extern "C" void fn_4_EE214() {
+extern "C" void MpsServerHeapRelease() {
     sStaticHeap.Release();
 }
 
-extern "C" u32 fn_4_EE23C(void* mem, u32 size) {
+extern "C" u32 MpsServerHeapInit(void* mem, u32 size) {
     return (u32)sStaticHeap.Init(mem, size);
 }
 
-extern "C" u32 fn_4_EE270() {
+extern "C" u32 MpsServerHeapSize() {
     return sStaticHeap.GetSize();
 }
 
-extern "C" void fn_4_EE298(u32 size) {
+extern "C" void MpsServerHeapUnreserve(u32 size) {
     sStaticHeap.Unreserve(size);
 }
 
-extern "C" void fn_4_EE2C4(u32 size) {
+extern "C" void MpsServerHeapReserve(u32 size) {
     sStaticHeap.Reserve(size);
 }
 

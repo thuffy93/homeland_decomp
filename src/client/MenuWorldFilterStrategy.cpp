@@ -14,20 +14,20 @@ char* strcpy(char* dst, const char* src);
 int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 void GXSetChanMatColor(int chan, TextColor color);
 int LoginVersionByte(); // the default region (main.dol)
-void fn_8001BCF4(int kind, int port, void (*onChange)(), void (*onDone)(int result), int a, char* text, int c,
+void OpenKtieEditor(int kind, int port, void (*onChange)(), void (*onDone)(int result), int a, char* text, int c,
                  int d);       // start text entry (main.dol)
-void fn_8001BF98(int port);    // end text entry (main.dol)
-const char* fn_8001C28C();     // the text entered so far (main.dol)
+void CloseKtieEditorForPort(int port);    // end text entry (main.dol)
+const char* GetKtieText();     // the text entered so far (main.dol)
 extern s16 lbl_804D58A8;       // text entry window position (main.dol)
 extern s16 lbl_804D58AA;
 extern u8 lbl_804D7639;
 extern TextColor lbl_804D919C; // item colour
 extern TextColor lbl_804D91A0; // greyed-out item colour
-int fn_3_846D4(int world);         // the world's group (placeholder)
-unsigned long fn_3_8469C(int group); // the worlds in a group (unk_084644.cpp)
-const char* fn_3_8473C(int world); // the world's name (placeholder)
-const char* fn_3_84774(int group); // the group's name (placeholder)
-void fn_3_5DA8(const MenuPoint& pos, void* user, MenuStack* stack, void (*onPick)(void* user, int world),
+int FindWorldGroup(int world);         // the world's group (placeholder)
+unsigned long WorldGroupWorldCount(int group); // the worlds in a group (unk_084644.cpp)
+const char* GetWorldName(int world); // the world's name (placeholder)
+const char* GetWorldGroupName(int group); // the group's name (placeholder)
+void OpenWorldPicker(const MenuPoint& pos, void* user, MenuStack* stack, void (*onPick)(void* user, int world),
                int a); // opens the world list (placeholder)
 }
 
@@ -222,7 +222,7 @@ int MenuWorldFilterStrategy::Input(int sel, PlayerPad* pad) {
     ShowHelp(sel);
     if (PadConfirmHeld(pad)) {
         mResult = sel;
-        fn_80029D18(0x10);
+        PlaySystemSound(0x10);
         return Choose(sel);
     } else if (PadCancelHeld(pad)) {
     }
@@ -247,12 +247,12 @@ void MenuWorldFilterStrategy::DrawItem(int index, const MenuPoint& pos, MenuFram
     p.x += (frame->mFontSize - 2) * 6;
     switch (index) {
     case 0: {
-        int group = fn_3_846D4(mFilter.mWorld);
-        if (fn_3_8469C(group) > 1 && strlen(fn_3_8473C(mFilter.mWorld)) <= 0x18) {
-            sprintf(buf, "%s\x81@%s", fn_3_84774(group), fn_3_8473C(mFilter.mWorld));
+        int group = FindWorldGroup(mFilter.mWorld);
+        if (WorldGroupWorldCount(group) > 1 && strlen(GetWorldName(mFilter.mWorld)) <= 0x18) {
+            sprintf(buf, "%s\x81@%s", GetWorldGroupName(group), GetWorldName(mFilter.mWorld));
             text = buf;
         } else {
-            text = fn_3_8473C(mFilter.mWorld);
+            text = GetWorldName(mFilter.mWorld);
         }
         if (mFilter.mWorld == 5000) {
             color = kGreyColor;
@@ -273,7 +273,7 @@ void MenuWorldFilterStrategy::DrawItem(int index, const MenuPoint& pos, MenuFram
             PrintfFontText(q.x, q.y, 0, sContains);
         }
         if (mEditing) {
-            text = fn_8001C28C();
+            text = GetKtieText();
         } else if (strlen(mFilter.mName) != 0) {
             text = mFilter.mName;
         } else {
@@ -321,7 +321,7 @@ int MenuWorldFilterStrategy::Choose(int sel) {
     MenuPoint pos(frame->mX + (frame->mFontSize - 2) * 7 + 8, frame->mY + sel * ((u16*)frame)[0x46 / 2] + 8);
     switch (sel) {
     case 0:
-        fn_3_5DA8(pos, this, mMenu->mStack, SetWorld, 1);
+        OpenWorldPicker(pos, this, mMenu->mStack, SetWorld, 1);
         break;
     case 1:
         new MenuFix(pos, this, mMenu->mStack, FIX_DESC(kDescA));
@@ -329,7 +329,7 @@ int MenuWorldFilterStrategy::Choose(int sel) {
     case 2:
         mEditing = 1;
         sEditing = this;
-        fn_8001BCF4(6, ((u8*)mMenu->mStack)[0x7C], 0, OnNameDone, 1, mFilter.mName, -1, 3);
+        OpenKtieEditor(6, ((u8*)mMenu->mStack)[0x7C], 0, OnNameDone, 1, mFilter.mName, -1, 3);
         lbl_804D58A8 = 0x10C;
         lbl_804D58AA = 0xF0;
         lbl_804D7639 = 1;
@@ -406,8 +406,8 @@ static int SetE(void* user, MenuFix* menu, int sel) {
 }
 
 static void OnNameDone(int result) {
-    strcpy(sEditing->mFilter.mName, fn_8001C28C());
-    fn_8001BF98(((u8*)sEditing->mMenu->mStack)[0x7C]);
+    strcpy(sEditing->mFilter.mName, GetKtieText());
+    CloseKtieEditorForPort(((u8*)sEditing->mMenu->mStack)[0x7C]);
     sEditing->mEditing = 0;
 }
 

@@ -137,7 +137,7 @@ static inline bool IsLeadByte(u16 c) {
            c >= 0x100;
 }
 
-extern "C" OSFontHeader* fn_8002D31C(void) {
+extern "C" OSFontHeader* InitRomFont(void) {
     lbl_804D7CD8 = (OSFontHeader*)lbl_8033E900;
     if (!OSInitFont(lbl_804D7CD8)) {
         OSPanic("Font.cpp", 85, "ROM font is available in boot ROM ver 0.8 or later.");
@@ -537,7 +537,7 @@ extern "C" void InitFontCaption(int mode, int width, int height) {
 
 extern "C" int DrawGameFontText(s16 x, s16 y, s16 z, char* text);
 
-extern "C" int fn_8002E214(s16 x, s16 y, s16 z, const char* format, ...) {
+extern "C" int PrintfGameFontText(s16 x, s16 y, s16 z, const char* format, ...) {
     va_list args;
     char buf[256];
 
@@ -657,7 +657,7 @@ extern "C" void SetFontColor(u16 color) {
     }
 }
 
-extern "C" GXColor fn_8002E7E0(u16 color) {
+extern "C" GXColor FontColorFromIndex(u16 color) {
     if (color < 14) {
         return lbl_8016D330[color];
     }

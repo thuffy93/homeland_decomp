@@ -9,7 +9,7 @@
 // factories' destructors without holding ~mtStack back to the end of the file.
 // Update's listener test is the inline Accept: written in place it leaves the accept block's
 // session and zero-extended id in each other's registers (99.7%).
-// Built with GC/1.3.2 (2026-12-20): fn_4_E9654 keeps the original's copy of
+// Built with GC/1.3.2 (2026-12-20): MpsServerConfigure keeps the original's copy of
 // &gServerConfig (addi r30,r31,0) that every later non-zero-offset field access goes
 // through, which GC/1.3 never does;
 // every other function here scores the same under either. Under 1.3.2 the parameter
@@ -26,15 +26,15 @@ void* memset(void* dst, int c, u32 n);
 s64 OSGetTime();
 int rand();
 void srand(u32 seed);
-void fn_80017E38(void* p); // operator delete (main.dol)
+void GameHeapFreeWrapper(void* p); // operator delete (main.dol)
 // The library heap (mpsPSCipherManager.cpp).
-void fn_4_EE214();
-u32 fn_4_EE23C(void* mem, u32 size);
-u32 fn_4_EE270();
+void MpsServerHeapRelease();
+u32 MpsServerHeapInit(void* mem, u32 size);
+u32 MpsServerHeapSize();
 }
-#define mtHeapRelease fn_4_EE214
-#define mtHeapInit fn_4_EE23C
-#define mtHeapGetSize fn_4_EE270
+#define mtHeapRelease MpsServerHeapRelease
+#define mtHeapInit MpsServerHeapInit
+#define mtHeapGetSize MpsServerHeapSize
 
 mpsServerConfig gServerConfig;
 u8 gServerConfigSet;
@@ -64,7 +64,7 @@ mpsPlayerServerSystem::~mpsPlayerServerSystem() {
     Term();
 }
 
-extern "C" void fn_4_E9C6C(mpsServerConfig* out) {
+extern "C" void MpsServerGetConfig(mpsServerConfig* out) {
     if (!gServerConfigSet) {
         memset(&gServerConfig, 0, sizeof(gServerConfig));
         mpsNetDefaults net;
@@ -87,7 +87,7 @@ extern "C" void fn_4_E9C6C(mpsServerConfig* out) {
     *out = gServerConfig;
 }
 
-extern "C" u8 fn_4_E9654(mpsServerConfig* config) {
+extern "C" u8 MpsServerConfigure(mpsServerConfig* config) {
     if (gServerConfigured) {
         return 0;
     }
@@ -239,15 +239,15 @@ extern "C" u8 fn_4_E9654(mpsServerConfig* config) {
     return 1;
 }
 
-extern "C" u32 fn_4_E9634() {
+extern "C" u32 MpsServerMemorySize() {
     return mtHeapGetSize();
 }
 
-extern "C" int fn_4_E9608(void* mem, u32 size) {
+extern "C" int MpsServerSetMemory(void* mem, u32 size) {
     return mtHeapInit(mem, size) != 0;
 }
 
-extern "C" mpsPlayerServerSystem* fn_4_E9558() {
+extern "C" mpsPlayerServerSystem* MpsServerCreate() {
     if (gServerSystem) {
         return 0;
     }
@@ -262,7 +262,7 @@ extern "C" mpsPlayerServerSystem* fn_4_E9558() {
     return gServerSystem;
 }
 
-extern "C" void fn_4_E9504() {
+extern "C" void MpsServerDestroy() {
     if (gServerSystem) {
         delete gServerSystem;
         gServerSystem = 0;
@@ -569,7 +569,7 @@ void mpsPlayerServerSystem::Term() {
     }
     mLink.Close();
     if (mF8) {
-        fn_80017E38(mF8);
+        GameHeapFreeWrapper(mF8);
         mF8 = 0;
     }
     if (mHelloSizes) {

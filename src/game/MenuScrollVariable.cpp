@@ -30,19 +30,19 @@ void MenuScrollVariableStrategy::DrawItem(int index, const MenuPoint& pos, MenuF
 int MenuScrollVariableStrategy::Input(int sel, PlayerPad* pad) {
     if (PadConfirmHeld(pad)) {
         if (IsEnabled(sel)) {
-            fn_80029D18(0x10);
+            PlaySystemSound(0x10);
             if (mItems[sel].mHandler) {
                 mResult = sel;
                 return mItems[sel].mHandler(mUser, mMenu);
             }
             return 1;
         }
-        fn_80029D18(0x12);
+        PlaySystemSound(0x12);
         return 0;
     }
     if (PadCancelHeld(pad)) {
         mResult = -1;
-        fn_80029D18(3);
+        PlaySystemSound(3);
         return mCancel ? mCancel(mUser, mMenu) : 1;
     }
     return 0;

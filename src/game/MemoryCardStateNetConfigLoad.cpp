@@ -4,15 +4,15 @@
 
 extern "C" {
 // The game heap (heaps.cpp).
-void* fn_800182A8(int heap, u32 size);
-void fn_80018378(void* p);
+void* GameHeapAlloc(int heap, u32 size);
+void GameHeapFree(void* p);
 // memory_card.cpp: the card driver.
 extern int lbl_804D79D8; // the last asynchronous result
-void fn_800257D8(void);
-void fn_800257FC(int fileNo, void* stat);
-void fn_80025CC8(u16 fileNo, int offset, u32 length, void* buffer);
+void UnmountMemoryCard(void);
+void GetCardFileStatus(int fileNo, void* stat);
+void BeginCardFileReadByNo(u16 fileNo, int offset, u32 length, void* buffer);
 int ReadSaveFile(void);
-void fn_800260B8(int result);
+void BeginCardResultReport(int result);
 int ReportCardResult(int a);
 int FindNetConfigFile(void); // the settings file's number, or -1
 }
@@ -32,13 +32,13 @@ static inline int LastResult() {
 MemoryCardStateNetConfigLoad::MemoryCardStateNetConfigLoad(int chan, Callback callback) {
     mCallback = callback;
     mStep = 0;
-    fn_80025650(chan);
+    BeginMemoryCardMount(chan);
     mData = 0;
 }
 
 MemoryCardStateNetConfigLoad::~MemoryCardStateNetConfigLoad() {
     if (mData) {
-        fn_80018378(mData);
+        GameHeapFree(mData);
     }
 }
 
@@ -52,10 +52,10 @@ void MemoryCardStateNetConfigLoad::Update() {
                 mStep = 3;
             } else {
                 CardStat stat;
-                fn_800257FC(fileNo, &stat);
-                mData = fn_800182A8(4, stat.length);
+                GetCardFileStatus(fileNo, &stat);
+                mData = GameHeapAlloc(4, stat.length);
                 mSize = stat.length;
-                fn_80025CC8(fileNo, 0, stat.length, mData);
+                BeginCardFileReadByNo(fileNo, 0, stat.length, mData);
                 mStep = 1;
             }
         } else {
@@ -67,7 +67,7 @@ void MemoryCardStateNetConfigLoad::Update() {
         Finish(ReadSaveFile());
         break;
     case 2:
-        fn_800257D8();
+        UnmountMemoryCard();
         if (ReportCardResult(0) == -1) {
             break;
         }
@@ -82,7 +82,7 @@ void MemoryCardStateNetConfigLoad::Update() {
         delete this;
         break;
     case 3:
-        fn_800257D8();
+        UnmountMemoryCard();
         mCallback(-0x7D, 0, 0);
         delete this;
         break;
@@ -92,6 +92,6 @@ void MemoryCardStateNetConfigLoad::Update() {
 void MemoryCardStateNetConfigLoad::Finish(int result) {
     if (result != -1) {
         mStep = 2;
-        fn_800260B8(result);
+        BeginCardResultReport(result);
     }
 }

@@ -95,7 +95,7 @@ void MenuTeletalkStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* 
 
 int MenuTeletalkStrategy::Input(int sel, PlayerPad* pad) {
     if (PadConfirmHeld(pad)) {
-        fn_80029D18(0x10);
+        PlaySystemSound(0x10);
         mResult = sel;
         if (((CControllablePlayer*)mPlayer)->GetInputMode() == 12) {
             StateCCPWaitTeleTransport* state = StatesOf(mPlayer)->Current();
@@ -104,7 +104,7 @@ int MenuTeletalkStrategy::Input(int sel, PlayerPad* pad) {
         return 3;
     }
     if (PadCancelHeld(pad)) {
-        fn_80029D18(3);
+        PlaySystemSound(3);
         mResult = -1;
         if (((CControllablePlayer*)mPlayer)->GetInputMode() == 12) {
             return StatesOf(mPlayer)->Current()->OnPickCancel();

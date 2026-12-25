@@ -3,7 +3,7 @@
 #include "game/StateCCP.h"
 
 extern "C" {
-void* fn_8001983C(void* table, u16 id); // the object with an ID (main.dol)
+void* ObjArrayFindById(void* table, u16 id); // the object with an ID (main.dol)
 extern u8 gObjectTable[];
 }
 CCreature* ToCreature(void* obj); // checks the object is a creature (CMonster.cpp, placeholder)
@@ -60,7 +60,7 @@ void BindCCrIteratorPl::Next() {
 
 void* BindCCrIteratorPl::GetObject() const {
     BindEntry entry = mPlayer->mBinders[mIndex];
-    return fn_8001983C(gObjectTable, entry.mId);
+    return ObjArrayFindById(gObjectTable, entry.mId);
 }
 
 CCreature* BindCCrIteratorPl::Get() {

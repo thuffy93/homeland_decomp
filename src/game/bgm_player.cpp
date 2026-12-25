@@ -9,8 +9,8 @@ char* strcat(char* dst, const char* src);
 char* strncpy(char* dst, const char* src, unsigned long n);
 
 // The interrupt lock (interrupt_lock.cpp).
-void fn_8001B364();
-void fn_8001B3A4();
+void LockInterrupts();
+void UnlockInterrupts();
 }
 
 // One channel's DSP stream (bgm_stream.cpp; 0x140 bytes).
@@ -41,17 +41,17 @@ struct Bgm;
 
 extern "C" {
 // bgm_stream.cpp (the streams).
-void fn_8002B1C8(BgmStream* s);
-void fn_8002B284(BgmStream* s);
-u8 fn_8002B330(BgmStream* s, Bgm* owner, const char* path, u8 volume, int pan);
-void fn_8002B3AC(BgmStream* s);
+void BgmStreamInit(BgmStream* s);
+void BgmStreamFree(BgmStream* s);
+u8 BgmStreamStart(BgmStream* s, Bgm* owner, const char* path, u8 volume, int pan);
+void BgmStreamStop(BgmStream* s);
 void BgmStreamSetVolume(BgmStream* s, u8 volume);
 u8 BgmStreamSameFormat(BgmStream* s, BgmStream* other);
-u8 fn_8002B4C8(BgmStream* s);
-void fn_8002BD3C(BgmStream* s);
+u8 BgmStreamPlay(BgmStream* s);
+void RegisterBgmStream(BgmStream* s);
 
-void fn_8002CA60(IntTween* t, s32 target, u32 steps);
-s32 fn_8002CA8C(IntTween* t);
+void IntTweenStart(IntTween* t, s32 target, u32 steps);
+s32 IntTweenStep(IntTween* t);
 }
 
 // Music muted (set elsewhere).
@@ -74,7 +74,7 @@ struct Bgm {
 };
 
 extern "C" {
-void fn_8002ACF4(Bgm* bgm, const char* name, u8 volume, int fade);
+void StartBgm(Bgm* bgm, const char* name, u8 volume, int fade);
 void QueueBgm(Bgm* bgm, const char* name, u8 volume, int fade);
 void StopBgmStreams(Bgm* bgm);
 }
@@ -93,12 +93,12 @@ extern "C" void BuildBgmStreamPaths(const char* name, char* left, char* right) {
     strcat(right, lbl_804D5C80);
 }
 
-extern "C" void fn_8002A94C(Bgm* bgm, u32 id) {
+extern "C" void InitBgm(Bgm* bgm, u32 id) {
     bgm->mId = id;
-    fn_8002B1C8(&bgm->mLeft);
-    fn_8002B1C8(&bgm->mRight);
-    fn_8002BD3C(&bgm->mLeft);
-    fn_8002BD3C(&bgm->mRight);
+    BgmStreamInit(&bgm->mLeft);
+    BgmStreamInit(&bgm->mRight);
+    RegisterBgmStream(&bgm->mLeft);
+    RegisterBgmStream(&bgm->mRight);
     bgm->mName[0] = 0;
     bgm->mNext[0] = 0;
     bgm->mNextVolume = 0;
@@ -110,14 +110,14 @@ extern "C" void fn_8002A94C(Bgm* bgm, u32 id) {
     bgm->m344 = 0;
 }
 
-extern "C" void fn_8002A9C8(Bgm* bgm) {
-    fn_8002B284(&bgm->mLeft);
-    fn_8002B284(&bgm->mRight);
+extern "C" void FreeBgmStreams(Bgm* bgm) {
+    BgmStreamFree(&bgm->mLeft);
+    BgmStreamFree(&bgm->mRight);
 }
 
 // Plays a tune.
 extern "C" void PlayBgm(Bgm* bgm, const char* name, u8 volume) {
-    fn_8002ACF4(bgm, name, volume, 0);
+    StartBgm(bgm, name, volume, 0);
 }
 
 // Stops the music (and drops the queued tune).
@@ -132,7 +132,7 @@ extern "C" void SetBgmVolume(Bgm* bgm, u8 volume) {
         bgm->mNextVolume = volume;
         bgm->mNextFade = 0;
     } else if (bgm->mState == 5 || bgm->mState == 6) {
-        fn_8002ACF4(bgm, bgm->mName, volume, 0);
+        StartBgm(bgm, bgm->mName, volume, 0);
     } else {
         bgm->mStopAfterFade = 0;
         bgm->mVolume.Set(volume);
@@ -154,28 +154,28 @@ extern "C" void FadeBgmVolume(Bgm* bgm, u8 volume, int fade) {
         if (volume) {
             bgm->mStopAfterFade = 0;
         }
-        fn_8002CA60(&bgm->mVolume, volume, fade);
+        IntTweenStart(&bgm->mVolume, volume, fade);
     }
 }
 
 // Plays a tune, fading it in over fade frames.
 extern "C" void PlayBgmFadeIn(Bgm* bgm, const char* name, u8 volume, int fade) {
-    fn_8002ACF4(bgm, name, volume, fade);
+    StartBgm(bgm, name, volume, fade);
 }
 
 // Fades out over fade frames, then stops.
 extern "C" void FadeOutBgm(Bgm* bgm, int fade) {
     bgm->mNext[0] = 0;
     bgm->mStopAfterFade = 1;
-    fn_8002CA60(&bgm->mVolume, 0, fade);
+    IntTweenStart(&bgm->mVolume, 0, fade);
 }
 
-extern "C" void fn_8002ABD0(Bgm* bgm) {
+extern "C" void UpdateBgm(Bgm* bgm) {
     if (bgm->mState == 0) {
         return;
     }
     if (bgm->mVolume.mLeft != 0) {
-        int volume = fn_8002CA8C(&bgm->mVolume);
+        int volume = IntTweenStep(&bgm->mVolume);
         if (lbl_804D7B6A) {
             BgmStreamSetVolume(&bgm->mLeft, 0);
             BgmStreamSetVolume(&bgm->mRight, 0);
@@ -201,14 +201,14 @@ extern "C" void fn_8002ABD0(Bgm* bgm) {
     }
 }
 
-extern "C" void fn_8002ACF4(Bgm* bgm, const char* name, u8 volume, int fade) {
+extern "C" void StartBgm(Bgm* bgm, const char* name, u8 volume, int fade) {
     char right[0x40];
     char left[0x40];
     if (bgm->mState != 0) {
-        fn_8001B364();
+        LockInterrupts();
         QueueBgm(bgm, name, volume, fade);
         StopBgmStreams(bgm);
-        fn_8001B3A4();
+        UnlockInterrupts();
         return;
     }
     if (!name || !name[0]) {
@@ -217,13 +217,13 @@ extern "C" void fn_8002ACF4(Bgm* bgm, const char* name, u8 volume, int fade) {
         bgm->mState = 0;
         return;
     }
-    fn_8001B364();
+    LockInterrupts();
     strncpy(bgm->mName, name, 0x40);
     if (fade <= 0) {
         bgm->mVolume.Set(volume);
     } else {
         bgm->mVolume.Set(0);
-        fn_8002CA60(&bgm->mVolume, volume, fade);
+        IntTweenStart(&bgm->mVolume, volume, fade);
         volume = 0;
     }
     bgm->mStopAfterFade = 0;
@@ -231,14 +231,14 @@ extern "C" void fn_8002ACF4(Bgm* bgm, const char* name, u8 volume, int fade) {
     BuildBgmStreamPaths(name, left, r);
     bgm->mNext[0] = 0;
     bgm->mState = 1;
-    if (fn_8002B330(&bgm->mLeft, bgm, left, volume, 0)) {
-        if (!fn_8002B330(&bgm->mRight, bgm, r, volume, 0x7F)) {
-            fn_8002B3AC(&bgm->mLeft);
+    if (BgmStreamStart(&bgm->mLeft, bgm, left, volume, 0)) {
+        if (!BgmStreamStart(&bgm->mRight, bgm, r, volume, 0x7F)) {
+            BgmStreamStop(&bgm->mLeft);
         }
     } else {
         bgm->mState = 0;
     }
-    fn_8001B3A4();
+    UnlockInterrupts();
 }
 
 // Queues a tune.
@@ -252,14 +252,14 @@ extern "C" void QueueBgm(Bgm* bgm, const char* name, u8 volume, int fade) {
 extern "C" void StopBgmStreams(Bgm* bgm) {
     if (bgm->mState != 0 && bgm->mState != 6) {
         bgm->mState = 5;
-        fn_8001B364();
-        fn_8002B3AC(&bgm->mLeft);
-        fn_8002B3AC(&bgm->mRight);
+        LockInterrupts();
+        BgmStreamStop(&bgm->mLeft);
+        BgmStreamStop(&bgm->mRight);
         bgm->mStopAfterFade = 0;
-        fn_8001B3A4();
+        UnlockInterrupts();
         if (bgm->mState == 5 && bgm->mLeft.State() == 0 && bgm->mRight.State() == 0) {
             bgm->mState = 0;
-            fn_8002ACF4(bgm, bgm->mNext, bgm->mNextVolume, bgm->mNextFade);
+            StartBgm(bgm, bgm->mNext, bgm->mNextVolume, bgm->mNextFade);
         }
     }
 }
@@ -281,7 +281,7 @@ extern "C" u8 OnBgmStreamState(Bgm* bgm, BgmStream* stream, int state) {
                 return 1;
             }
             bgm->mState = 0;
-            fn_8002ACF4(bgm, bgm->mNext, bgm->mNextVolume, bgm->mNextFade);
+            StartBgm(bgm, bgm->mNext, bgm->mNextVolume, bgm->mNextFade);
         } else {
             bgm->mState = 6;
         }
@@ -293,7 +293,7 @@ extern "C" u8 OnBgmStreamState(Bgm* bgm, BgmStream* stream, int state) {
         case 2:
         case 3:
         case 4:
-            fn_8002B3AC(stream);
+            BgmStreamStop(stream);
             return 0;
         }
         return 1;
@@ -309,19 +309,19 @@ extern "C" u8 OnBgmStreamState(Bgm* bgm, BgmStream* stream, int state) {
         break;
     case 3:
         if (same) {
-            fn_8001B364();
-            u8 a = fn_8002B4C8(stream);
+            LockInterrupts();
+            u8 a = BgmStreamPlay(stream);
             u8 ok = 0;
-            if (fn_8002B4C8(other) && a) {
+            if (BgmStreamPlay(other) && a) {
                 ok = 1;
             }
-            fn_8001B3A4();
+            UnlockInterrupts();
             return ok;
         }
         break;
     case 0:
         if (!same) {
-            fn_8002B3AC(other);
+            BgmStreamStop(other);
         }
         break;
     }

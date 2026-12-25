@@ -11,8 +11,8 @@ public:
 
 extern "C" {
 extern mpsStream* lbl_2_bss_4ACB8; // unk_0A3084.cpp
-u8 fn_2_A35EC(u16 id);             // unk_0A3084.cpp
-void fn_2_A3668(void);
+u8 BeginHostMessage(u16 id);             // unk_0A3084.cpp
+void EndHostMessage(void);
 }
 
 class SManualMsgSender : public ManualMsgSender {
@@ -31,11 +31,11 @@ SManualMsgSender::~SManualMsgSender() {}
 SManualMsgSender::SManualMsgSender() : ManualMsgSender(0x16B, 0x16C, 0x16D) {}
 
 u8 SManualMsgSender::BeginMsg(u16 id) {
-    return fn_2_A35EC(id);
+    return BeginHostMessage(id);
 }
 
 void SManualMsgSender::EndMsg() {
-    fn_2_A3668();
+    EndHostMessage();
 }
 
 void SManualMsgSender::WriteU16(u16 value) {

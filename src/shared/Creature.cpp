@@ -80,7 +80,7 @@ static inline bool IsArea(const int* cls) {
 #pragma push
 #pragma optimization_level 1
 #pragma opt_common_subs off
-extern "C" bool fn_3_84C70(const int* cls) {
+extern "C" bool TechniqueClassNeedsTarget(const int* cls) {
     int k = *cls;
     return !(k == 2 || k == 0 || k == 3 || IsArea(cls));
 }
@@ -88,7 +88,7 @@ extern "C" bool fn_3_84C70(const int* cls) {
 
 // The target of a class that needs none picked.
 extern "C" CCreature* UnpickedClassTarget(const int* cls, CCreature* user) {
-    if (fn_3_84C70(cls)) {
+    if (TechniqueClassNeedsTarget(cls)) {
         while (true) {
         }
     }

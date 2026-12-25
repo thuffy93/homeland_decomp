@@ -20,10 +20,10 @@ static const u32 sGodUnk[8] = {0x6000, 0x6000, 0xC000, 0x4000, 0x10000, 0x4000, 
 
 extern "C" {
 u32 RandomTimeSeed(void* rng);   // a random number (main.dol)
-void fn_80006CE0(u32 track);  // plays the field music
-void fn_80006DD0(u32 track);  // plays a track
-void fn_80006D68(u32 track);
-void fn_80006E40(u32 sound);  // starts an ambience
+void GrantAccessory(u32 track);  // plays the field music
+void UnlockFigure(u32 track);  // plays a track
+void SetFigureOwned(u32 track);
+void LearnGodTechnique(u32 sound);  // starts an ambience
 extern u8 lbl_801ACAA4[];
 extern u32 lbl_804D6DC0;      // the play time (placeholder)
 extern u8 lbl_804D6D59;       // the field music is fixed (placeholder)
@@ -80,31 +80,31 @@ void PlayZoneMusic(u32 kind) {
     int track = ZoneMusic(kind);
     switch (kind) {
     case 18:
-        fn_80006DD0(4);
-        fn_80006D68(4);
+        UnlockFigure(4);
+        SetFigureOwned(4);
         break;
     case 0:
-        fn_80006DD0(0xE);
-        fn_80006DD0(8);
-        fn_80006E40(5);
-        fn_80006E40(2);
-        fn_80006E40(0xA);
-        fn_80006E40(9);
-        fn_80006E40(1);
+        UnlockFigure(0xE);
+        UnlockFigure(8);
+        LearnGodTechnique(5);
+        LearnGodTechnique(2);
+        LearnGodTechnique(0xA);
+        LearnGodTechnique(9);
+        LearnGodTechnique(1);
         break;
     case 14:
-        fn_80006DD0(0xE);
-        fn_80006D68(0xE);
-        fn_80006DD0(3);
-        fn_80006E40(5);
-        fn_80006E40(2);
-        fn_80006E40(0xA);
-        fn_80006E40(9);
-        fn_80006E40(1);
+        UnlockFigure(0xE);
+        SetFigureOwned(0xE);
+        UnlockFigure(3);
+        LearnGodTechnique(5);
+        LearnGodTechnique(2);
+        LearnGodTechnique(0xA);
+        LearnGodTechnique(9);
+        LearnGodTechnique(1);
         break;
     default:
         if (track != 0xFF) {
-            fn_80006DD0(track);
+            UnlockFigure(track);
         }
         break;
     }
@@ -174,7 +174,7 @@ u32 FieldMusic(u32 kind) {
 
 #ifdef MODULE_SERVER
 void PlayFieldMusic(u32 kind) {
-    fn_80006CE0(FieldMusic(kind));
+    GrantAccessory(FieldMusic(kind));
 }
 
 void PlayFieldMusicIn(int kind) {

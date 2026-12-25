@@ -8,7 +8,7 @@
 extern "C" {
 void* OpenMenuCount(void* menu); // the menu open on top, if any (main.dol)
 void CloseAllMenus(void* menu);  // close the open menus (main.dol)
-void fn_80029D18(int sound);   // play a system sound (main.dol)
+void PlaySystemSound(int sound);   // play a system sound (main.dol)
 void ResetMessageLog();            // (main.dol)
 }
 
@@ -60,9 +60,9 @@ void StateCCPHPZero::Update(CControllablePlayer* owner) {
     if (me->unk48 || OpenMenuCount(me->mMenu)) {
         return;
     }
-    fn_80021EEC(1, &owner->mPad);
+    SetPadMode(1, &owner->mPad);
     if (PadConfirmHeld(PadOf(me))) {
-        fn_80029D18(0x14);
+        PlaySystemSound(0x14);
         new MenuRing(Point(0x140, 0xF0), me, StackOf(me), &sHPZeroLayout, 4, 1, Point(0, 0), "");
     } else {
         me->OnHPZero();

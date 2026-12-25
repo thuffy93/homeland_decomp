@@ -7,11 +7,11 @@
 #include "game/Effect.h"
 
 extern "C" {
-void fn_80029A78(int sound, int volume, int pan, int a, int b, int c); // play a sound
-void fn_80030CE8(int layer, int on);                                 // screen fade on
-void fn_80030D6C(int layer, const Color* color);                      // screen fade colour
-void fn_800309F4(int layer);                                          // screen fade off
-Color fn_80007D08(const Color& a, const Color& b, f32 t);             // colour lerp
+void QueueSound(int sound, int volume, int pan, int a, int b, int c); // play a sound
+void SetLayerColorMode(int layer, int on);                                 // screen fade on
+void SetLayerColor(int layer, const Color* color);                      // screen fade colour
+void ClearScreenLayer(int layer);                                          // screen fade off
+Color BlendColors(const Color& a, const Color& b, f32 t);             // colour lerp
 extern const char* const gMsgSentinelFlash;                               // placeholder name
 
 // System state (main.dol). Placeholder layout.
@@ -55,15 +55,15 @@ void MotionStateCCFeatSentinelFlash::Enter(CCreature* owner) {
     }
     mTargets[last].Apply(owner, frame + 40, &mParam);
     lbl_804605AC.mFlash = 1;
-    fn_80030CE8(3, 1);
-    fn_80030D6C(3, &COLOR_BLACK);
+    SetLayerColorMode(3, 1);
+    SetLayerColor(3, &COLOR_BLACK);
     EffectSpec spec = sFlashSpec;
     EffectPtr<EffectCCr> flash;
     flash.Set(new (4) EffectCCr(&spec, owner));
     if (flash.mEffect) {
         flash.mEffect->mFollow = 1;
     }
-    fn_80029A78(0x1E9, 100, 0x40, 0, 0, 0);
+    QueueSound(0x1E9, 100, 0x40, 0, 0, 0);
     if (owner->V64(gLocalPlayer)) {
         follow = &gCamera.mFollow;
         follow->SetDistance(250.0f, 9, -1);
@@ -89,21 +89,21 @@ void MotionStateCCFeatSentinelFlash::Update(CCreature* owner) {
     if (cur <= 92) {
         color = COLOR_BLACK;
     } else if (frame < 97) {
-        color = fn_80007D08(COLOR_BLACK, COLOR_WHITE, (frame - 92.0f) / 5.0f);
+        color = BlendColors(COLOR_BLACK, COLOR_WHITE, (frame - 92.0f) / 5.0f);
     } else if (frame <= 100) {
         color = COLOR_WHITE;
     } else if (frame < 135) {
-        color = fn_80007D08(COLOR_WHITE, COLOR_BLACK, (frame - 100.0f) / 35.0f);
+        color = BlendColors(COLOR_WHITE, COLOR_BLACK, (frame - 100.0f) / 35.0f);
     } else {
         color = COLOR_BLACK;
     }
-    fn_80030CE8(3, 1);
-    fn_80030D6C(3, &color);
+    SetLayerColorMode(3, 1);
+    SetLayerColor(3, &color);
     MotionStateCCMES::Update(owner);
 }
 
 void MotionStateCCFeatSentinelFlash::Exit(CCreature* owner) {
-    fn_800309F4(3);
+    ClearScreenLayer(3);
     if (mCameraMoved) {
         gCamera.mFollow.Reset();
     }

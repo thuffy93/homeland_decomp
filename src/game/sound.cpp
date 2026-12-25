@@ -40,11 +40,11 @@ bool sndFXKeyOff(u32 vid);
 bool sndFXCtrl(u32 vid, u8 ctrl, u8 value);
 
 // The heaps (heaps.cpp).
-void* fn_800182A8(int heap, u32 size);
-void fn_80018378(void* p);
+void* GameHeapAlloc(int heap, u32 size);
+void GameHeapFree(void* p);
 // The interrupt lock (interrupt_lock.cpp).
-void fn_8001B364();
-void fn_8001B3A4();
+void LockInterrupts();
+void UnlockInterrupts();
 // The disc (unk_800231B0).
 void BeginDiscReads(); // lock
 u32 DiscFileSizeAligned(int file); // size
@@ -55,10 +55,10 @@ void WaitDiscReads(); // unlock
 void WaitDiscReadsSystemDraw();
 u8 IsDiscDriveError();
 // The streamed file cache (stream_cache.cpp) and the DSP streams (bgm_stream.cpp).
-void fn_8002BF6C();
-void fn_8002C020();
+void InitStreamCaches();
+void FreeStreamCacheBuffers();
 void CacheStreamFile(const char* name, int index);
-void fn_8002BD14();
+void ClearBgmStreams();
 }
 
 // A value moving linearly to a target (ramp.cpp).
@@ -149,72 +149,72 @@ struct SoundSlot {
 
 extern "C" {
 void BuildBgmStreamPaths(const char* name, char* left, char* right);
-void fn_8002A94C(Bgm* bgm, u32 id);
-void fn_8002A9C8(Bgm* bgm);
+void InitBgm(Bgm* bgm, u32 id);
+void FreeBgmStreams(Bgm* bgm);
 void PlayBgm(Bgm* bgm, const char* name, u8 volume);
 void StopBgm(Bgm* bgm);
 void SetBgmVolume(Bgm* bgm, u8 volume);
 void FadeBgmVolume(Bgm* bgm, u8 volume, int fade);
 void PlayBgmFadeIn(Bgm* bgm, const char* name, u8 volume, int fade);
 void FadeOutBgm(Bgm* bgm, int fade);
-void fn_8002ABD0(Bgm* bgm);
-void fn_8002CA60(IntTween* t, s32 target, u32 steps);
-s32 fn_8002CA8C(IntTween* t);
+void UpdateBgm(Bgm* bgm);
+void IntTweenStart(IntTween* t, s32 target, u32 steps);
+s32 IntTweenStep(IntTween* t);
 
 void* SoundHeapAlloc(u32 size);
 void SoundHeapFree(void* p);
-void fn_80028808();
-void fn_80028840();
-u16 fn_80028868(int group);
-u16 fn_8002888C(int sound);
-void fn_800288B4();
-void fn_80028AA8();
-void fn_80028B70(SoundSlot* s);
-void fn_80028B98();
-void fn_80028BB8(OSAlarm* alarm, void* context);
-int fn_80028CC0(int group);
-void fn_80028CE0(int volume);
-u8 fn_80028D6C(int id, int volume);
-void fn_80028DB4(int volume);
-u8 fn_80028E04(int volume);
-const char* fn_80028E1C(int id);
-void fn_80028E48(int id, int slot);
-u8 fn_80028EC4(int group);
-void fn_80028F58(int group, int mode);
-void fn_800291DC();
-void fn_80029294(int group);
-void fn_800292FC(int count, const int* groups);
-void fn_80029400();
-void fn_80029430(int count, const int* groups, int mode);
-void fn_80029490(int count, const int* groups);
-void fn_800294E4();
-void fn_80029510();
-void fn_8002953C();
-void fn_80029564();
-void fn_80029594();
-void fn_800295C0(u8 mute);
-void fn_800295EC(int id, u8 volume, u8 force);
-void fn_800296E8(int id);
-void fn_80029764();
-void fn_800297D8(int id, u8 volume, int fade);
-void fn_80029868(int id, u8 volume, int fade, u8 force);
-void fn_8002998C(int id, int fade);
-void fn_80029A04(int fade);
-SoundSlot* fn_80029A78(int sound, u8 volume, u8 pan, int delay, int fade, s8 force);
-int fn_80029B98(int sound, u8 volume, u8 pan, u8 force);
-void fn_80029C20();
-void fn_80029D18(int sound);
-void fn_80029D50(int sound);
-void fn_80029DE0();
-void fn_80029E70(u8 mute);
-int fn_80029ED0(int id);
-int fn_80029F28();
-int fn_80029F90(SoundSlot* s);
-void fn_8002A048(int sound, u8 volume, int fade);
-void fn_8002A0E8(int sound, int fade);
+void LoadSoundIdTable();
+void ParseSoundIdTable();
+u16 SoundGroupMusyxId(int group);
+u16 SoundMusyxFxId(int sound);
+void InitSoundSystem();
+void ShutdownSoundSystem();
+void ClearSoundSlot(SoundSlot* s);
+void UpdateSoundSystem();
+void SoundFadeAlarm(OSAlarm* alarm, void* context);
+int SoundGroupFirstFile(int group);
+void SetMusicVolume(int volume);
+u8 ScaleTuneVolume(int id, int volume);
+void SetSoundEffectsVolume(int volume);
+u8 ScaleSoundEffectVolume(int volume);
+const char* TuneName(int id);
+void CacheTuneFiles(int id, int slot);
+u8 IsSoundGroupLoaded(int group);
+void LoadSoundGroup(int group, int mode);
+void PopSoundGroup();
+void PopSoundGroupIfTop(int group);
+void SetListedSoundGroups(int count, const int* groups);
+void PopListedSoundGroups();
+void LoadSoundGroups(int count, const int* groups, int mode);
+void UnloadSoundGroups(int count, const int* groups);
+void LoadCommonSoundGroup();
+void LoadServerSoundGroups();
+void UnloadServerSoundGroups();
+void LoadStageSoundGroups();
+void UnloadStageSoundGroups();
+void SetGameSoundMuted(u8 mute);
+void PlayTune(int id, u8 volume, u8 force);
+void StopTune(int id);
+void StopAllTunes();
+void FadeTuneVolume(int id, u8 volume, int fade);
+void PlayTuneFadeIn(int id, u8 volume, int fade, u8 force);
+void FadeOutTune(int id, int fade);
+void FadeOutAllTunes(int fade);
+SoundSlot* QueueSound(int sound, u8 volume, u8 pan, int delay, int fade, s8 force);
+int StartSoundVoice(int sound, u8 volume, u8 pan, u8 force);
+void UpdateSoundSlots();
+void PlaySystemSound(int sound);
+void StopSound(int sound);
+void StopAllSounds();
+void SetMasterMute(u8 mute);
+int FindTuneChannel(int id);
+int FindFreeTuneChannel();
+int StartFadeInSound(SoundSlot* s);
+void FadeSoundVolume(int sound, u8 volume, int fade);
+void FadeOutSound(int sound, int fade);
 void* StreamSoundSampleWindow(u32 offset, u32 bytes);
 SoundGroup SoundGroupBelowTop(SoundGroupStack* st, int i);
-SoundGroup fn_8002A274(SoundGroupStack* st, int i);
+SoundGroup SoundGroupFromBottom(SoundGroupStack* st, int i);
 }
 
 static const int sGroupIds[29] = {
@@ -373,7 +373,7 @@ u8 lbl_804D5C58 = 1; // sound enabled
 u8 lbl_804D5C59 = 1; // system sounds enabled
 
 int lbl_804D7B60; // the last channel used
-int lbl_804D7B64; // groups pushed by fn_800292FC
+int lbl_804D7B64; // groups pushed by SetListedSoundGroups
 u8 lbl_804D7B68;  // initialized
 u8 lbl_804D7B69;  // sound effects muted
 u8 lbl_804D7B6A;  // all muted
@@ -396,21 +396,21 @@ static const int sGroup0[1] = {0};
 static const int sGroup1[2] = {0x1B, 0x1C};
 
 extern "C" void* SoundHeapAlloc(u32 size) {
-    return fn_800182A8(1, size);
+    return GameHeapAlloc(1, size);
 }
 
 extern "C" void SoundHeapFree(void* p) {
-    fn_80018378(p);
+    GameHeapFree(p);
 }
 
-extern "C" void fn_80028808() {
+extern "C" void LoadSoundIdTable() {
     BeginDiscReads();
     lbl_804D7B7C = QueueDiscReadHeap1(0x392C, 0);
     WaitDiscReads();
-    fn_80028840();
+    ParseSoundIdTable();
 }
 
-extern "C" void fn_80028840() {
+extern "C" void ParseSoundIdTable() {
     u16* p = (u16*)lbl_804D7B7C;
     if (*p++ != 29) {
         while (true) {}
@@ -419,21 +419,21 @@ extern "C" void fn_80028840() {
     lbl_804D7B84 = p + 30;
 }
 
-extern "C" u16 fn_80028868(int group) {
+extern "C" u16 SoundGroupMusyxId(int group) {
     if (group < 0 || group >= 29) {
         while (true) {}
     }
     return lbl_804D7B80[group];
 }
 
-extern "C" u16 fn_8002888C(int sound) {
+extern "C" u16 SoundMusyxFxId(int sound) {
     if (sound < 0 || sound >= 0x21D) {
         return 0;
     }
     return lbl_804D7B84[sound];
 }
 
-extern "C" void fn_800288B4() {
+extern "C" void InitSoundSystem() {
     AIInit(0);
     if (lbl_804D5C58) {
         SND_HOOKS hooks = {SoundHeapAlloc, SoundHeapFree};
@@ -454,11 +454,11 @@ extern "C" void fn_800288B4() {
         lbl_804D7B70 = 101;
         lbl_804D7B74 = 0xFF;
         lbl_804D7B78 = 100;
-        fn_8002BF6C();
-        fn_8002BD14();
+        InitStreamCaches();
+        ClearBgmStreams();
         for (int i = 0; i < 2; i++) {
             sChannels[i].mId = 0xFF;
-            fn_8002A94C(&sChannels[i].mBgm, i);
+            InitBgm(&sChannels[i].mBgm, i);
         }
         lbl_804D7B60 = 0;
         sGroups.mCount = 0;
@@ -466,24 +466,24 @@ extern "C" void fn_800288B4() {
         lbl_804D7B68 = 1;
         lbl_804D7B69 = 0;
         lbl_804D7B6A = 0;
-        fn_80028808();
-        fn_800294E4();
+        LoadSoundIdTable();
+        LoadCommonSoundGroup();
         sndMasterVolume(0x7F, 50, 1, 1);
         sndVolume(0x7F, 50, 0xFF);
         sndVolume(lbl_804D7B70, 50, 0xFE);
         lbl_804D5C59 = 1;
         for (int i = 0; i < 64; i++) {
-            fn_80028B70(&sSlots[i]);
+            ClearSoundSlot(&sSlots[i]);
         }
         OSCreateAlarm(&sAlarm);
-        OSSetPeriodicAlarm(&sAlarm, OSGetTime() + TICKS_50MS, TICKS_50MS, fn_80028BB8);
+        OSSetPeriodicAlarm(&sAlarm, OSGetTime() + TICKS_50MS, TICKS_50MS, SoundFadeAlarm);
     }
 }
 
-extern "C" void fn_80028AA8() {
+extern "C" void ShutdownSoundSystem() {
     if (lbl_804D7B68) {
         OSCancelAlarm(&sAlarm);
-        fn_80029764();
+        StopAllTunes();
         for (int i = 0; i < 2; i++) {
             while (sChannels[i].mBgm.mState != 0) {
                 if (IsDiscDriveError()) {
@@ -491,19 +491,19 @@ extern "C" void fn_80028AA8() {
                 }
                 OSYieldThread();
             }
-            fn_8002A9C8(&sChannels[i].mBgm);
+            FreeBgmStreams(&sChannels[i].mBgm);
             sChannels[i].mId = 0xFF;
         }
-        fn_8002C020();
+        FreeStreamCacheBuffers();
         while (sGroups.mCount > 0) {
-            fn_800291DC();
+            PopSoundGroup();
         }
         sndQuit();
         lbl_804D7B68 = 0;
     }
 }
 
-extern "C" void fn_80028B70(SoundSlot* s) {
+extern "C" void ClearSoundSlot(SoundSlot* s) {
     s->mSound = -1;
     s->mVoice = -1;
     s->mVolume = 0;
@@ -511,13 +511,13 @@ extern "C" void fn_80028B70(SoundSlot* s) {
     s->mTween.Set(0);
 }
 
-extern "C" void fn_80028B98() {
-    fn_80029C20();
+extern "C" void UpdateSoundSystem() {
+    UpdateSoundSlots();
 }
 
-extern "C" void fn_80028BB8(OSAlarm* alarm, void* context) {
+extern "C" void SoundFadeAlarm(OSAlarm* alarm, void* context) {
     for (int i = 0; i < 2; i++) {
-        fn_8002ABD0(&sChannels[i].mBgm);
+        UpdateBgm(&sChannels[i].mBgm);
     }
     for (int i = 0; i < 64; i++) {
         SoundSlot* s = &sSlots[i];
@@ -534,20 +534,20 @@ extern "C" void fn_80028BB8(OSAlarm* alarm, void* context) {
                 s->mVoice = -1;
             }
         } else {
-            fn_8002CA8C(&s->mTween);
+            IntTweenStep(&s->mTween);
             sndFXCtrl(s->mVoice, 7, s->mTween.mValue);
         }
     }
 }
 
-extern "C" int fn_80028CC0(int group) {
+extern "C" int SoundGroupFirstFile(int group) {
     if (group >= 29) {
         while (true) {}
     }
     return sGroupIds[group];
 }
 
-extern "C" void fn_80028CE0(int volume) {
+extern "C" void SetMusicVolume(int volume) {
     if (volume < 0 || volume > 100) {
         while (true) {}
     }
@@ -556,12 +556,12 @@ extern "C" void fn_80028CE0(int volume) {
     for (int i = 0; i < 2; i++) {
         c = &sChannels[i];
         if (c->mId != 0xFF) {
-            FadeBgmVolume(&c->mBgm, fn_80028D6C(c->mId, c->mVolume), 20);
+            FadeBgmVolume(&c->mBgm, ScaleTuneVolume(c->mId, c->mVolume), 20);
         }
     }
 }
 
-extern "C" u8 fn_80028D6C(int id, int volume) {
+extern "C" u8 ScaleTuneVolume(int id, int volume) {
     if (id >= 120) {
         return 0;
     }
@@ -573,7 +573,7 @@ extern "C" u8 fn_80028D6C(int id, int volume) {
     return v;
 }
 
-extern "C" void fn_80028DB4(int volume) {
+extern "C" void SetSoundEffectsVolume(int volume) {
     if (volume < 0 || volume > 100) {
         while (true) {}
     }
@@ -581,18 +581,18 @@ extern "C" void fn_80028DB4(int volume) {
     sndVolume(lbl_804D7B70, 20, 0xFE);
 }
 
-extern "C" u8 fn_80028E04(int volume) {
+extern "C" u8 ScaleSoundEffectVolume(int volume) {
     return volume * lbl_804D7B70 / 100;
 }
 
-extern "C" const char* fn_80028E1C(int id) {
+extern "C" const char* TuneName(int id) {
     if (id < 0 || id >= 120) {
         return 0;
     }
     return sBgmNames[id];
 }
 
-extern "C" void fn_80028E48(int id, int slot) {
+extern "C" void CacheTuneFiles(int id, int slot) {
     if (id == 0xFF) {
         return;
     }
@@ -600,15 +600,15 @@ extern "C" void fn_80028E48(int id, int slot) {
         while (true) {}
     }
     char buf[2][0x40];
-    BuildBgmStreamPaths(fn_80028E1C(id), buf[0], buf[1]);
+    BuildBgmStreamPaths(TuneName(id), buf[0], buf[1]);
     CacheStreamFile(buf[0], slot * 2);
     CacheStreamFile(buf[1], slot * 2 + 1);
 }
 
-extern "C" u8 fn_80028EC4(int group) {
+extern "C" u8 IsSoundGroupLoaded(int group) {
     int count = sGroups.mCount;
     for (int i = 0; i < count; i++) {
-        SoundGroup g = fn_8002A274(&sGroups, i);
+        SoundGroup g = SoundGroupFromBottom(&sGroups, i);
         if (g.mId == group) {
             return 1;
         }
@@ -616,20 +616,20 @@ extern "C" u8 fn_80028EC4(int group) {
     return 0;
 }
 
-extern "C" void fn_80028F58(int group, int mode) {
+extern "C" void LoadSoundGroup(int group, int mode) {
     if (!lbl_804D7B68) {
         return;
     }
-    if (fn_80028EC4(group)) {
+    if (IsSoundGroupLoaded(group)) {
         return;
     }
     switch (mode) {
     case 1:
-        lbl_804D7B9C = fn_800182A8(3, 0x40000);
+        lbl_804D7B9C = GameHeapAlloc(3, 0x40000);
         break;
     case 0:
     case 2:
-        lbl_804D7B9C = fn_800182A8(4, 0x40000);
+        lbl_804D7B9C = GameHeapAlloc(4, 0x40000);
         break;
     default:
         while (true) {}
@@ -637,8 +637,8 @@ extern "C" void fn_80028F58(int group, int mode) {
     void* pool;
     void* sdir;
     void* project;
-    int file = fn_80028CC0(group);
-    u16 gid = fn_80028868(group);
+    int file = SoundGroupFirstFile(group);
+    u16 gid = SoundGroupMusyxId(group);
     SoundGroup g;
     g.mId = group;
     BeginDiscReads();
@@ -662,15 +662,15 @@ extern "C" void fn_80028F58(int group, int mode) {
     if (!pool || !(project = g.mProject) || !(sdir = g.mSampleDir)) {
         WaitDiscReads();
         if (g.mSampleDir) {
-            fn_80018378(g.mSampleDir);
+            GameHeapFree(g.mSampleDir);
         }
         if (g.mProject) {
-            fn_80018378(g.mProject);
+            GameHeapFree(g.mProject);
         }
         if (pool) {
-            fn_80018378(pool);
+            GameHeapFree(pool);
         }
-        fn_80018378(lbl_804D7B9C);
+        GameHeapFree(lbl_804D7B9C);
         return;
     }
     WaitDiscReadsSystemDraw();
@@ -680,7 +680,7 @@ extern "C" void fn_80028F58(int group, int mode) {
     bool ok = sndPushGroup(project, gid, 0, sdir, pool);
     lbl_804D7B98 = lbl_804D7B90;
     if (lbl_804D7B9C) {
-        fn_80018378(lbl_804D7B9C);
+        GameHeapFree(lbl_804D7B9C);
         lbl_804D7B9C = 0;
     }
     sGroups.Push(g);
@@ -689,7 +689,7 @@ extern "C" void fn_80028F58(int group, int mode) {
     }
 }
 
-extern "C" void fn_800291DC() {
+extern "C" void PopSoundGroup() {
     if (!lbl_804D7B68) {
         return;
     }
@@ -698,22 +698,22 @@ extern "C" void fn_800291DC() {
     }
     SoundGroup g = sGroups.Pop();
     sndPopGroup();
-    fn_80018378(g.mSampleDir);
-    fn_80018378(g.mPool);
-    fn_80018378(g.mProject);
+    GameHeapFree(g.mSampleDir);
+    GameHeapFree(g.mPool);
+    GameHeapFree(g.mProject);
     if (lbl_804D7B64 > 0) {
         lbl_804D7B64--;
     }
 }
 
-extern "C" void fn_80029294(int group) {
+extern "C" void PopSoundGroupIfTop(int group) {
     SoundGroup g = SoundGroupBelowTop(&sGroups, 0);
     if (g.mId == group) {
-        fn_800291DC();
+        PopSoundGroup();
     }
 }
 
-extern "C" void fn_800292FC(int count, const int* groups) {
+extern "C" void SetListedSoundGroups(int count, const int* groups) {
     int depth = lbl_804D7B64;
     int i = 0;
     int k = depth - 1;
@@ -727,99 +727,99 @@ extern "C" void fn_800292FC(int count, const int* groups) {
         k--;
     }
     while (depth-- > 0) {
-        fn_800291DC();
+        PopSoundGroup();
     }
     while (count-- > 0) {
         int g = groups[i++];
         if (g < 0 || g >= 29) {
             while (true) {}
         }
-        if (!fn_80028EC4(g)) {
-            fn_80028F58(g, 2);
+        if (!IsSoundGroupLoaded(g)) {
+            LoadSoundGroup(g, 2);
             lbl_804D7B64++;
         }
     }
 }
 
-extern "C" void fn_80029400() {
+extern "C" void PopListedSoundGroups() {
     while (lbl_804D7B64 > 0) {
-        fn_800291DC();
+        PopSoundGroup();
     }
 }
 
-extern "C" void fn_80029430(int count, const int* groups, int mode) {
+extern "C" void LoadSoundGroups(int count, const int* groups, int mode) {
     for (int i = 0; i < count; i++) {
-        fn_80028F58(groups[i], mode);
+        LoadSoundGroup(groups[i], mode);
     }
 }
 
-extern "C" void fn_80029490(int count, const int* groups) {
+extern "C" void UnloadSoundGroups(int count, const int* groups) {
     for (int i = count - 1; i >= 0; i--) {
-        fn_80029294(groups[i]);
+        PopSoundGroupIfTop(groups[i]);
     }
 }
 
-extern "C" void fn_800294E4() {
-    fn_80029430(1, sGroup0, 0);
+extern "C" void LoadCommonSoundGroup() {
+    LoadSoundGroups(1, sGroup0, 0);
 }
 
-extern "C" void fn_80029510() {
-    fn_80029430(2, sGroup1, 1);
+extern "C" void LoadServerSoundGroups() {
+    LoadSoundGroups(2, sGroup1, 1);
 }
 
-extern "C" void fn_8002953C() {
-    fn_80029490(2, sGroup1);
+extern "C" void UnloadServerSoundGroups() {
+    UnloadSoundGroups(2, sGroup1);
 }
 
-extern "C" void fn_80029564() {
-    fn_80029430(6, sStageGroups, 2);
+extern "C" void LoadStageSoundGroups() {
+    LoadSoundGroups(6, sStageGroups, 2);
 }
 
-extern "C" void fn_80029594() {
-    fn_80029490(6, sStageGroups);
+extern "C" void UnloadStageSoundGroups() {
+    UnloadSoundGroups(6, sStageGroups);
 }
 
-extern "C" void fn_800295C0(u8 mute) {
+extern "C" void SetGameSoundMuted(u8 mute) {
     lbl_804D7B69 = mute;
     if (mute) {
-        fn_80029DE0();
+        StopAllSounds();
     }
 }
 
-extern "C" void fn_800295EC(int id, u8 volume, u8 force) {
+extern "C" void PlayTune(int id, u8 volume, u8 force) {
     if (!lbl_804D7B68) {
         return;
     }
     if (lbl_804D7B69 && !force) {
         return;
     }
-    int ch = fn_80029ED0(id);
+    int ch = FindTuneChannel(id);
     if (ch >= 0) {
-        SetBgmVolume(&sChannels[ch].mBgm, fn_80028D6C(id, volume));
+        SetBgmVolume(&sChannels[ch].mBgm, ScaleTuneVolume(id, volume));
         lbl_804D7B60 = ch;
         sChannels[ch].mVolume = volume;
     } else {
-        ch = fn_80029F28();
-        PlayBgm(&sChannels[ch].mBgm, fn_80028E1C(id), fn_80028D6C(id, volume));
+        ch = FindFreeTuneChannel();
+        PlayBgm(&sChannels[ch].mBgm, TuneName(id), ScaleTuneVolume(id, volume));
         sChannels[ch].mId = id;
         lbl_804D7B60 = ch;
         sChannels[ch].mVolume = volume;
     }
 }
 
-extern "C" void fn_800296E8(int id) {
+extern "C" void StopTune(int id) {
     if (!lbl_804D7B68) {
         return;
     }
     int ch;
-    while ((ch = fn_80029ED0(id)) >= 0) {
+    while ((ch = FindTuneChannel(id)) >= 0) {
         StopBgm(&sChannels[ch].mBgm);
         sChannels[ch].mVolume = 0;
         sChannels[ch].mId = 0xFF;
     }
 }
 
-extern "C" void fn_80029764() {
+extern "C" void StopAllTunes() {
     if (lbl_804D7B68) {
         for (int i = 0; i < 2; i++) {
             StopBgm(&sChannels[i].mBgm);
@@ -829,55 +829,55 @@ extern "C" void fn_80029764() {
     }
 }
 
-extern "C" void fn_800297D8(int id, u8 volume, int fade) {
+extern "C" void FadeTuneVolume(int id, u8 volume, int fade) {
     if (!lbl_804D7B68) {
         return;
     }
-    int ch = fn_80029ED0(id);
+    int ch = FindTuneChannel(id);
     if (ch >= 0) {
-        FadeBgmVolume(&sChannels[ch].mBgm, fn_80028D6C(id, volume), fade);
+        FadeBgmVolume(&sChannels[ch].mBgm, ScaleTuneVolume(id, volume), fade);
         lbl_804D7B60 = ch;
         sChannels[ch].mVolume = volume;
     }
 }
 
-extern "C" void fn_80029868(int id, u8 volume, int fade, u8 force) {
+extern "C" void PlayTuneFadeIn(int id, u8 volume, int fade, u8 force) {
     if (lbl_804D7B69 && !force) {
         return;
     }
     if (fade <= 0) {
-        fn_800295EC(id, volume, force);
+        PlayTune(id, volume, force);
         return;
     }
     if (!lbl_804D7B68) {
         return;
     }
-    int ch = fn_80029ED0(id);
+    int ch = FindTuneChannel(id);
     if (ch >= 0) {
         sChannels[ch].mVolume = volume;
-        FadeBgmVolume(&sChannels[ch].mBgm, fn_80028D6C(id, volume), fade);
+        FadeBgmVolume(&sChannels[ch].mBgm, ScaleTuneVolume(id, volume), fade);
         lbl_804D7B60 = ch;
     } else {
-        ch = fn_80029F28();
-        PlayBgmFadeIn(&sChannels[ch].mBgm, fn_80028E1C(id), fn_80028D6C(id, volume), fade);
+        ch = FindFreeTuneChannel();
+        PlayBgmFadeIn(&sChannels[ch].mBgm, TuneName(id), ScaleTuneVolume(id, volume), fade);
         sChannels[ch].mId = id;
         lbl_804D7B60 = ch;
         sChannels[ch].mVolume = volume;
     }
 }
 
-extern "C" void fn_8002998C(int id, int fade) {
+extern "C" void FadeOutTune(int id, int fade) {
     if (!lbl_804D7B68) {
         return;
     }
-    int ch = fn_80029ED0(id);
+    int ch = FindTuneChannel(id);
     if (ch >= 0) {
         FadeOutBgm(&sChannels[ch].mBgm, fade);
         sChannels[ch].mVolume = 0;
     }
 }
 
-extern "C" void fn_80029A04(int fade) {
+extern "C" void FadeOutAllTunes(int fade) {
     if (lbl_804D7B68) {
         for (int i = 0; i < 2; i++) {
             FadeOutBgm(&sChannels[i].mBgm, fade);
@@ -886,7 +886,7 @@ extern "C" void fn_80029A04(int fade) {
     }
 }
 
-extern "C" SoundSlot* fn_80029A78(int sound, u8 volume, u8 pan, int delay, int fade, s8 force) {
+extern "C" SoundSlot* QueueSound(int sound, u8 volume, u8 pan, int delay, int fade, s8 force) {
     bool exact = sound == 19 ? true : false;
     SoundSlot* free = 0;
     for (int i = 0; i < 64; i++) {
@@ -935,7 +935,7 @@ extern "C" SoundSlot* fn_80029A78(int sound, u8 volume, u8 pan, int delay, int f
     return free;
 }
 
-extern "C" int fn_80029B98(int sound, u8 volume, u8 pan, u8 force) {
+extern "C" int StartSoundVoice(int sound, u8 volume, u8 pan, u8 force) {
     if (!lbl_804D7B68) {
         return -1;
     }
@@ -945,11 +945,11 @@ extern "C" int fn_80029B98(int sound, u8 volume, u8 pan, u8 force) {
     if (!volume) {
         return -1;
     }
-    return sndFXStartEx(fn_8002888C(sound), volume, pan, 0);
+    return sndFXStartEx(SoundMusyxFxId(sound), volume, pan, 0);
 }
 
-extern "C" void fn_80029C20() {
-    fn_8001B364();
+extern "C" void UpdateSoundSlots() {
+    LockInterrupts();
     for (int i = 0; i < 64; i++) {
         SoundSlot* s = &sSlots[i];
         if (s->mSound == -1) {
@@ -958,9 +958,9 @@ extern "C" void fn_80029C20() {
         if (s->mDelay++ == 0) {
             u32 voice;
             if (s->mFade > 0) {
-                voice = fn_80029F90(s);
+                voice = StartFadeInSound(s);
             } else {
-                voice = fn_80029B98(s->mSound, s->mVolume, s->mPan, s->mForce != 0);
+                voice = StartSoundVoice(s->mSound, s->mVolume, s->mPan, s->mForce != 0);
             }
             s->mVoice = voice;
             if (voice == -1) {
@@ -968,20 +968,20 @@ extern "C" void fn_80029C20() {
             }
         } else if (s->mDelay > 2) {
             if (sndFXCheck(s->mVoice) == -1) {
-                fn_80028B70(s);
+                ClearSoundSlot(s);
             }
         }
     }
-    fn_8001B3A4();
+    UnlockInterrupts();
 }
 
-extern "C" void fn_80029D18(int sound) {
+extern "C" void PlaySystemSound(int sound) {
     if (lbl_804D5C59) {
-        fn_80029B98(sound, 100, 64, 1);
+        StartSoundVoice(sound, 100, 64, 1);
     }
 }
 
-extern "C" void fn_80029D50(int sound) {
+extern "C" void StopSound(int sound) {
     if (!lbl_804D7B68) {
         return;
     }
@@ -994,25 +994,25 @@ extern "C" void fn_80029D50(int sound) {
             if (s->mDelay > 0 && s->mVoice != -1) {
                 sndFXKeyOff(s->mVoice);
             }
-            fn_80028B70(s);
+            ClearSoundSlot(s);
             return;
         }
     }
 }
 
-extern "C" void fn_80029DE0() {
+extern "C" void StopAllSounds() {
     if (lbl_804D7B68) {
         for (int i = 0; i < 64; i++) {
             SoundSlot* s = &sSlots[i];
             if (s->mSound != -1 && s->mDelay > 0 && s->mVoice != -1) {
                 sndFXKeyOff(s->mVoice);
             }
-            fn_80028B70(s);
+            ClearSoundSlot(s);
         }
     }
 }
 
-extern "C" void fn_80029E70(u8 mute) {
+extern "C" void SetMasterMute(u8 mute) {
     if (!lbl_804D7B68) {
         return;
     }
@@ -1024,7 +1024,7 @@ extern "C" void fn_80029E70(u8 mute) {
     }
 }
 
-extern "C" int fn_80029ED0(int id) {
+extern "C" int FindTuneChannel(int id) {
     BgmChannel* c;
     for (int i = 0; i < 2; i++) {
         c = &sChannels[i];
@@ -1038,7 +1038,7 @@ extern "C" int fn_80029ED0(int id) {
     return -1;
 }
 
-extern "C" int fn_80029F28() {
+extern "C" int FindFreeTuneChannel() {
     for (int i = 0; i < 2; i++) {
         BgmChannel* c = &sChannels[i];
         if (c->mId == 0xFF) {
@@ -1052,34 +1052,34 @@ extern "C" int fn_80029F28() {
     return (lbl_804D7B60 + 1) % 2;
 }
 
-extern "C" int fn_80029F90(SoundSlot* s) {
+extern "C" int StartFadeInSound(SoundSlot* s) {
     if (s->mSound == -1) {
         return -1;
     }
-    u32 voice = fn_80029B98(s->mSound, 0x7F, s->mPan, s->mForce != 0);
+    u32 voice = StartSoundVoice(s->mSound, 0x7F, s->mPan, s->mForce != 0);
     s->mVoice = voice;
     if (voice == -1) {
         return -1;
     }
     sndFXCtrl(voice, 7, 0);
     s->mTween.Set(0);
-    fn_8002CA60(&s->mTween, fn_80028E04(s->mVolume), s->mFade);
+    IntTweenStart(&s->mTween, ScaleSoundEffectVolume(s->mVolume), s->mFade);
     return voice;
 }
 
-extern "C" void fn_8002A048(int sound, u8 volume, int fade) {
+extern "C" void FadeSoundVolume(int sound, u8 volume, int fade) {
     for (int i = 0; i < 64; i++) {
         SoundSlot* s = &sSlots[i];
         if (s->mSound == sound) {
             s->mFade = fade;
-            s->mTween.Set(fn_80028E04(s->mVolume));
-            fn_8002CA60(&s->mTween, fn_80028E04(volume), fade);
+            s->mTween.Set(ScaleSoundEffectVolume(s->mVolume));
+            IntTweenStart(&s->mTween, ScaleSoundEffectVolume(volume), fade);
         }
     }
 }
 
-extern "C" void fn_8002A0E8(int sound, int fade) {
-    fn_8002A048(sound, 0, fade);
+extern "C" void FadeOutSound(int sound, int fade) {
+    FadeSoundVolume(sound, 0, fade);
 }
 
 // Streams the sample data through the 256 KiB window as MusyX uploads it.
@@ -1125,7 +1125,7 @@ extern "C" SoundGroup SoundGroupBelowTop(SoundGroupStack* st, int i) {
     return st->mGroups[st->mCount - i - 1];
 }
 
-extern "C" SoundGroup fn_8002A274(SoundGroupStack* st, int i) {
+extern "C" SoundGroup SoundGroupFromBottom(SoundGroupStack* st, int i) {
     if (i < 0) {
         while (true) {}
     }

@@ -12,31 +12,31 @@
 
 extern "C" {
 void InitDraw2D();
-void fn_8000C980(int a);
-void fn_80029564();
-void fn_80028CE0(u8 a);
-void fn_80028DB4(u8 a);
+void ClearSystemMessages(int a);
+void LoadStageSoundGroups();
+void SetMusicVolume(u8 a);
+void SetSoundEffectsVolume(u8 a);
 void InitRenderer(u32 size, int count);
-void fn_80006C14();
-void fn_80029764();
-void fn_80029400();
-void fn_80029594();
-void fn_80036DA8(int id);
-void fn_80036ACC();
-void fn_80036EAC(int a);
+void ClearWornAccessories();
+void StopAllTunes();
+void PopListedSoundGroups();
+void UnloadStageSoundGroups();
+void UnloadModuleById(int id);
+void ShutdownRenderer();
+void UnloadModulesInHeap(int a);
 void SetScreenFade(f32 a);
-void fn_80030938();
-int fn_80021388(void* settings);
-void fn_8000ADF0(int message, TextColor* color, int size);
-void fn_3_74310(); // the network start task (CNetStartupTask.cpp)
-void fn_3_74360();
-u8 fn_3_746C8();
-void fn_3_7FD90(); // unk_07FD90.cpp
-void fn_3_80260();
-void fn_3_81FD0();
-void fn_3_82588(); // CZone.cpp
-void fn_3_83008(); // unk_083008.cpp
-void fn_3_8381C(); // unk_08381C.cpp
+void ClearLayers1And3();
+int NetSettingsMpsMode(void* settings);
+void DrawTextWindowCentered(int message, TextColor* color, int size);
+void ClientNetInit(); // the network start task (CNetStartupTask.cpp)
+void ClientNetTerm();
+u8 ClientNetIsBusy();
+void InitEventState(); // unk_07FD90.cpp
+void AbortEventAndReleaseField();
+void ReleaseField();
+void ResetZoneScene(); // CZone.cpp
+void ResetLobbyTimer(); // unk_083008.cpp
+void InitMusic(); // unk_08381C.cpp
 void fn_3_83878();
 void CreateItemPool(); // the item manager (unk_05B558.cpp)
 void DestroyItemPool();
@@ -94,32 +94,32 @@ static inline void ResetLink() {
 #ifndef MODULE_ALONE
 // Waits out a network error message before going on.
 static inline void WaitNetError(void* settings) {
-    if (fn_3_746C8() && fn_80021388(settings) == 1) {
+    if (ClientNetIsBusy() && NetSettingsMpsMode(settings) == 1) {
         InvalidateCaches();
         TextColor color = lbl_804D5C8C;
-        fn_8000ADF0(lbl_804D9664, &color, 0x14);
+        DrawTextWindowCentered(lbl_804D9664, &color, 0x14);
         EndFrame();
     }
 }
 #endif
 
-extern "C" void fn_3_5CA5C() {
+extern "C" void InitPlaySystems() {
     InitDraw2D();
-    fn_8000C980(lbl_804D6FB8);
-    fn_80029564();
-    fn_80028CE0(lbl_804D6E00);
-    fn_80028DB4(lbl_804D6E01);
+    ClearSystemMessages(lbl_804D6FB8);
+    LoadStageSoundGroups();
+    SetMusicVolume(lbl_804D6E00);
+    SetSoundEffectsVolume(lbl_804D6E01);
     InitRenderer(0xC00000, 10000);
-    fn_3_74310();
-    fn_3_7FD90();
-    fn_3_82588();
+    ClientNetInit();
+    InitEventState();
+    ResetZoneScene();
 #ifndef MODULE_ALONE
-    fn_3_83008();
+    ResetLobbyTimer();
 #endif
-    fn_3_8381C();
+    InitMusic();
     lbl_804D78C2 = 0;
     if (lbl_804D6D48 == 11) {
-        fn_80006C14();
+        ClearWornAccessories();
     }
     InitCreatures();
     CreateItemPool();
@@ -129,11 +129,11 @@ extern "C" void fn_3_5CA5C() {
     gTaskDrawManager.Setup();
 }
 
-extern "C" void fn_3_5CB18() {
+extern "C" void TermPlaySystems() {
     ResetLink();
-    fn_80029764();
-    fn_80029400();
-    fn_80029594();
+    StopAllTunes();
+    PopListedSoundGroups();
+    UnloadStageSoundGroups();
     ReleaseCreatures();
     DestroyItemPool();
     DestroySpotSystem();
@@ -142,14 +142,14 @@ extern "C" void fn_3_5CB18() {
     void* settings = lbl_8017C848;
     WaitNetError(settings);
 #endif
-    fn_3_74360();
-    fn_80036DA8(0xF7);
-    fn_80036DA8(0xF8);
-    fn_80036ACC();
+    ClientNetTerm();
+    UnloadModuleById(0xF7);
+    UnloadModuleById(0xF8);
+    ShutdownRenderer();
     lbl_804D78C2 = 1;
 }
 
-extern "C" void fn_3_5CC1C(int mode) {
+extern "C" void ClearPlayZone(int mode) {
 #ifdef MODULE_ALONE
     if (mode == 1) {
         HostA05E8();
@@ -157,27 +157,27 @@ extern "C" void fn_3_5CC1C(int mode) {
 #endif
     ClearCreatures(mode);
     AppearanceCCreature::Sync();
-    fn_3_80260();
-    fn_80036EAC(5);
+    AbortEventAndReleaseField();
+    UnloadModulesInHeap(5);
     SetScreenFade(0.0f);
     PooledObjectsOnLeave();
     FinishShrinkingSpots();
-    fn_80030938();
+    ClearLayers1And3();
     fn_3_83878();
 }
 
-extern "C" void fn_3_5CC68() {
+extern "C" void SuspendPlaySystems() {
     ResetLink();
-    fn_3_81FD0();
-    fn_80029764();
-    fn_80029400();
-    fn_80029594();
+    ReleaseField();
+    StopAllTunes();
+    PopListedSoundGroups();
+    UnloadStageSoundGroups();
 #ifndef MODULE_ALONE
     void* settings = lbl_8017C848;
     WaitNetError(settings);
 #endif
-    fn_3_74360();
-    fn_80036DA8(0xF7);
-    fn_80036DA8(0xF8);
-    fn_80036ACC();
+    ClientNetTerm();
+    UnloadModuleById(0xF7);
+    UnloadModuleById(0xF8);
+    ShutdownRenderer();
 }

@@ -93,9 +93,9 @@ struct ScriptManagerView {
 extern ScriptManager* gScriptManager;
 
 extern "C" {
-int fn_80022E50(int a);
+int IsPadConnected(int a);
 #ifndef MODULE_SERVER
-SCreature* fn_2_C9CAC(void);
+SCreature* GetLocalFellow(void);
 SCreature* Partner__14SAccountPlayerFv(SCreature* player); // the player's companion
 void CurrentGameMode(void);
 void GameModeEndToTitle(void);
@@ -130,7 +130,7 @@ void* PartnerScript() {
 #ifdef MODULE_SERVER
     return 0;
 #else
-    return ScriptOf(fn_2_C9CAC());
+    return ScriptOf(GetLocalFellow());
 #endif
 }
 
@@ -213,7 +213,7 @@ void OpenMenu0() {
 }
 
 u8 Query22E50() {
-    return fn_80022E50(1);
+    return IsPadConnected(1);
 }
 
 u8 FlagA() {

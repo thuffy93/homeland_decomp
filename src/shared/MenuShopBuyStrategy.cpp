@@ -13,7 +13,7 @@ int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 int DrawFullWidthNumber(s16 x, s16 y, int value); // draw a number (main.dol)
 void GXSetChanMatColor(int chan, TextColor color);
 void Setup2DTexturedTinted();
-void fn_8002FAA4(int a, int b, TextColor color);
+void BeginTexQuadsColored(int a, int b, TextColor color);
 void EmitTexQuadCropped(u8* texture, s16 x, s16 y, int w, int h, int flags);
 void EndPrims2D();
 extern s16 lbl_804D7CDC;       // text layout (main.dol), placeholder
@@ -168,7 +168,7 @@ void MenuShopBuyStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* f
         s16 x = pos.x + width;
         s16 y = pos.y - (0x18 - frame->mFontSize) / 2;
         Setup2DTexturedTinted();
-        fn_8002FAA4(1, 3, (frame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4);
+        BeginTexQuadsColored(1, 3, (frame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4);
         EmitTexQuadCropped(lbl_800F4DB0, x, y, 0x20, 0x18, 0);
         EndPrims2D();
         frame->BeginText();
@@ -292,7 +292,7 @@ void MenuShopBuyStrategy::OnFull() {
     if (lbl_804D6DA4) {
         text->SetTimeout(300, 0);
     }
-    fn_80029D18(0x11);
+    PlaySystemSound(0x11);
 }
 
 void MenuShopBuyStrategy::Commit() {

@@ -177,7 +177,7 @@ extern "C" void PsOn_01FE(CNetPlayer* p) {
 extern "C" {
 void ShowPlayerIcon(CCreature* player, u16 a); // (CPlayer.cpp)
 void ShowPlayerIcons(CCreature* player, const u16* text); // (CPlayer.cpp)
-void fn_3_AE54(Balloon* b); // (placeholder)
+void FinishBalloonMessage(Balloon* b); // (placeholder)
 }
 
 extern "C" void PsOn_01FF(CNetPlayer* p, const u16* msg) {
@@ -198,7 +198,7 @@ extern "C" void PsOn_0201(CNetPlayer* p, const u8* msg) {
 }
 
 extern "C" void PsOn_0202(CNetPlayer* p) {
-    fn_3_AE54(&p->mLabel);
+    FinishBalloonMessage(&p->mLabel);
 }
 
 // The creature as a remote player (hangs on any other kind).

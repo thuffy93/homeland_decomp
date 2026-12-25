@@ -91,16 +91,16 @@ s32 CARDGetResultCode(s32 chan);
 
 typedef void (*MessageCallback)(void* arg);
 // The system message box (system_message_box.cpp).
-void fn_8000D6F4(const char* text, int priority, void* arg, MessageCallback cb);
-void fn_8000D730(const char* text, int priority, s16 timer, void* arg, MessageCallback cb);
-void fn_8000D984(int priority, u8 runCallback);
+void ShowConfirmMessageBox(const char* text, int priority, void* arg, MessageCallback cb);
+void ShowTimedMessageBox(const char* text, int priority, s16 timer, void* arg, MessageCallback cb);
+void CloseMessageBox(int priority, u8 runCallback);
 // disc_system.cpp: whether a file belongs to this game.
 u8 IsGameDisc(const u8* company, const u8* gameName);
 // Save data (save_buffer.cpp, play_time.cpp).
-void fn_80028358(mpsStream* s);
-void fn_8002835C(mpsStream* s);
-void fn_80028360(mpsStream* s);
-void fn_80028364(mpsStream* s);
+void SaveSectionBeginHook(mpsStream* s);
+void SaveSectionEndHook(mpsStream* s);
+void LoadSectionBeginHook(mpsStream* s);
+void LoadSectionEndHook(mpsStream* s);
 // textures_2d.cpp.
 void UnpackTexPaletteOnce(void* pal);
 // Whether a file is one of ours (REL-side helper in main.dol).
@@ -124,9 +124,9 @@ extern const u8 lbl_800F4340[0x10];
 
 s32 FindSaveFileNo(const char* fileName);
 s32 CardStepResult(u8 async, s32 result);
-void fn_80025EA4(s32 chan, s32 result);
-void fn_80026020();
-void fn_800262A4(void* arg);
+void OnMemoryCardFormatted(s32 chan, s32 result);
+void SetSaveFileCardStat();
+void OnCardResultMessageClosed(void* arg);
 void StoreSaveChecksum(u8* data, u32 size);
 u32 SaveCrc16(const u8* data, u32 size);
 }
@@ -158,7 +158,7 @@ s32 lbl_804D79F0; // the length
 s8 lbl_804D79F4;  // the system area changed
 }
 
-extern "C" void fn_800255B4() {
+extern "C" void InitMemoryCardDriver() {
     lbl_804D79B8 = -1;
     SaveClear();
     lbl_804D79D0 = lbl_800FB500;
@@ -173,11 +173,11 @@ extern "C" void fn_800255B4() {
     lbl_804D79DD = 0;
 }
 
-extern "C" u8 fn_80025620(s32 chan) {
+extern "C" u8 IsMemoryCardReady(s32 chan) {
     return CARDProbeEx(chan, 0, 0) == 0;
 }
 
-extern "C" void fn_80025650(s32 chan) {
+extern "C" void BeginMemoryCardMount(s32 chan) {
     lbl_804D79B8 = chan;
     lbl_804D79BC = 9;
 }
@@ -236,11 +236,11 @@ extern "C" s32 MountMemoryCard() {
     return result;
 }
 
-extern "C" void fn_800257D8() {
+extern "C" void UnmountMemoryCard() {
     CARDUnmount(lbl_804D79B8);
 }
 
-extern "C" int fn_800257FC(s32 fileNo, CARDStat* stat) {
+extern "C" int GetCardFileStatus(s32 fileNo, CARDStat* stat) {
     return CARDGetStatus(lbl_804D79B8, fileNo, stat) == 0 ? 1 : 0;
 }
 
@@ -256,7 +256,7 @@ extern "C" s32 FindSaveFileNo(const char* fileName) {
     return -1;
 }
 
-extern "C" void fn_800258C8(const char* fileName, s32 offset, s32 length, u8* buffer) {
+extern "C" void BeginSaveFileCreate(const char* fileName, s32 offset, s32 length, u8* buffer) {
     lbl_804D79BC = 19;
     strcpy(sFileName, fileName);
     lbl_804D79EC = offset;
@@ -312,7 +312,7 @@ extern "C" s32 CreateSaveFile() {
             result = PollAsyncStep();
             break;
         case 26:
-            fn_80026020();
+            SetSaveFileCardStat();
             CARDSetStatusAsync(lbl_804D79B8, sFileInfo.fileNo, &sStat, 0);
             lbl_804D79BC++;
         case 27:
@@ -330,7 +330,7 @@ extern "C" s32 CreateSaveFile() {
     return result;
 }
 
-extern "C" void fn_80025B28(const char* fileName, s32 offset, s32 length, u8* buffer) {
+extern "C" void BeginSaveFileWrite(const char* fileName, s32 offset, s32 length, u8* buffer) {
     lbl_804D79BC = 30;
     strcpy(sFileName, fileName);
     lbl_804D79EC = offset;
@@ -368,7 +368,7 @@ extern "C" s32 WriteSaveFile() {
     return result;
 }
 
-extern "C" void fn_80025C6C(const char* fileName, s32 offset, s32 length, u8* buffer) {
+extern "C" void BeginSaveFileRead(const char* fileName, s32 offset, s32 length, u8* buffer) {
     lbl_804D79C0 = FindSaveFileNo(fileName);
     lbl_804D79BC = 35;
     lbl_804D79EC = offset;
@@ -377,7 +377,7 @@ extern "C" void fn_80025C6C(const char* fileName, s32 offset, s32 length, u8* bu
     lbl_804D79D8 = 0;
 }
 
-extern "C" void fn_80025CC8(u16 fileNo, s32 offset, s32 length, u8* buffer) {
+extern "C" void BeginCardFileReadByNo(u16 fileNo, s32 offset, s32 length, u8* buffer) {
     lbl_804D79C0 = fileNo;
     lbl_804D79BC = 35;
     lbl_804D79EC = offset;
@@ -418,7 +418,7 @@ extern "C" s32 ReadSaveFile() {
     return result;
 }
 
-extern "C" void fn_80025DF0() {
+extern "C" void BeginMemoryCardFormat() {
     lbl_804D79BC = 41;
 }
 
@@ -428,7 +428,7 @@ extern "C" s32 FormatMemoryCard() {
     do {
         switch (lbl_804D79BC) {
         case 41:
-            result = CARDFormatAsync(lbl_804D79B8, fn_80025EA4);
+            result = CARDFormatAsync(lbl_804D79B8, OnMemoryCardFormatted);
             lbl_804D79BC++;
             break;
         case 42:
@@ -446,7 +446,7 @@ extern "C" s32 FormatMemoryCard() {
     return result;
 }
 
-extern "C" void fn_80025EA4(s32 chan, s32 result) {
+extern "C" void OnMemoryCardFormatted(s32 chan, s32 result) {
     lbl_804D79BC = result == 0 ? 43 : 44;
 }
 
@@ -513,7 +513,7 @@ extern "C" void FillSaveHeader(const char* title, const char* comment, SaveHeade
     memcpy(data->mVersion, lbl_800F4340, 0x10);
 }
 
-extern "C" void fn_80026020() {
+extern "C" void SetSaveFileCardStat() {
     int i;
     CARDSetCommentAddress(&sStat, 0);
     CARDSetBannerFormat(&sStat, CARD_STAT_BANNER_C8);
@@ -527,7 +527,7 @@ extern "C" void fn_80026020() {
     CARDSetIconSpeed(&sStat, i, CARD_STAT_SPEED_END);
 }
 
-extern "C" void fn_800260B8(s32 result) {
+extern "C" void BeginCardResultReport(s32 result) {
     lbl_804D79D8 = result;
     lbl_804D79BC = 53;
 }
@@ -572,7 +572,7 @@ extern "C" s32 ReportCardResult(u8 saving) {
                 wait = 0;
                 break;
             }
-            fn_8000D984(2, 1);
+            CloseMessageBox(2, 1);
             lbl_804D79BC = 55;
             return 0;
         case -127:
@@ -596,9 +596,9 @@ extern "C" s32 ReportCardResult(u8 saving) {
         }
         if (text) {
             if (wait) {
-                fn_8000D6F4(text, 2, 0, fn_800262A4);
+                ShowConfirmMessageBox(text, 2, 0, OnCardResultMessageClosed);
             } else {
-                fn_8000D730(text, 2, 30, 0, fn_800262A4);
+                ShowTimedMessageBox(text, 2, 30, 0, OnCardResultMessageClosed);
             }
         }
         lbl_804D79BC = 54;
@@ -611,7 +611,7 @@ extern "C" s32 ReportCardResult(u8 saving) {
     return result;
 }
 
-extern "C" void fn_800262A4(void* arg) {
+extern "C" void OnCardResultMessageClosed(void* arg) {
     lbl_804D79BC = 55;
 }
 
@@ -631,27 +631,27 @@ extern "C" s32 FindNetConfigFile() {
     return result;
 }
 
-extern "C" void fn_80026330(mpsStream* s) {
-    fn_80028358(s);
+extern "C" void SaveSectionBegin(mpsStream* s) {
+    SaveSectionBeginHook(s);
 }
 
-extern "C" void fn_80026350(mpsStream* s) {
+extern "C" void SaveSectionEnd(mpsStream* s) {
     s->WriteU32(s->mCur - s->mBegin);
-    fn_8002835C(s);
+    SaveSectionEndHook(s);
 }
 
-extern "C" void fn_80026390(mpsStream* s) {
-    fn_80028360(s);
+extern "C" void LoadSectionBegin(mpsStream* s) {
+    LoadSectionBeginHook(s);
 }
 
-extern "C" u8 fn_800263B0(mpsStream* s) {
+extern "C" u8 LoadSectionEnd(mpsStream* s) {
     u32 size = s->mCur - s->mBegin;
     u32 stored;
     s->ReadU32(&stored);
     if (stored != size) {
         return 0;
     }
-    fn_80028364(s);
+    LoadSectionEndHook(s);
     return 1;
 }
 
@@ -665,7 +665,7 @@ extern "C" void StoreSaveChecksum(u8* data, u32 size) {
     end[-1] = sum;
 }
 
-extern "C" u8 fn_80026458(const u8* data, u32 size) {
+extern "C" u8 IsSaveChecksumValid(const u8* data, u32 size) {
     return (u16)SaveCrc16(data, size) == 0;
 }
 

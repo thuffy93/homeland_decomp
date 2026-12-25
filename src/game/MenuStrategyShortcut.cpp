@@ -5,7 +5,7 @@
 extern "C" {
 // 2D drawing of the button icons (unk_8002EF60).
 void Setup2DTexturedTinted();
-void fn_8002FAA4(int a, int b, TextColor color);
+void BeginTexQuadsColored(int a, int b, TextColor color);
 void EndPrims2D();
 }
 
@@ -26,16 +26,16 @@ MenuStrategyShortcut::MenuStrategyShortcut(int count, MenuShortcutItem** table, 
 int MenuStrategyShortcut::Choose(int sel) {
     MenuShortcutItem* item = mTable[sel];
     if (!item) {
-        fn_80029D18(0x12);
+        PlaySystemSound(0x12);
         return 0;
     }
     if (item->IsUsable(mUser)) {
         mResult = sel;
         mMenu->mFrame->SetCursor(sel);
-        fn_80029D18(0x10);
+        PlaySystemSound(0x10);
         return mTable[sel]->Run(mUser);
     }
-    fn_80029D18(0x12);
+    PlaySystemSound(0x12);
     return 0;
 }
 
@@ -44,7 +44,7 @@ int MenuStrategyShortcut::Input(int sel, PlayerPad* pad) {
         return Choose(sel);
     }
     if (PadCancelHeld(pad)) {
-        fn_80029D18(3);
+        PlaySystemSound(3);
         mResult = -1;
         return mCancel ? mCancel(mUser) : 1;
     }
@@ -66,7 +66,7 @@ void MenuStrategyShortcut::DrawItem(int index, const MenuPoint& pos, MenuFrame* 
         item->Draw(pos, frame);
         if (mShowButtons && mTable[index]->GetButton()) {
             Setup2DTexturedTinted();
-            fn_8002FAA4(1, 3, (frame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4);
+            BeginTexQuadsColored(1, 3, (frame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4);
             item->DrawButton(pos);
             EndPrims2D();
         }

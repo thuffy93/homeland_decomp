@@ -67,8 +67,8 @@ public:
 };
 
 extern "C" {
-int fn_3_705E8(CControllablePlayer* p, MenuScroll* menu, int sel);
-int fn_3_706FC(CControllablePlayer* p, MenuScroll* menu);
+int OnWindDestinationPicked(CControllablePlayer* p, MenuScroll* menu, int sel);
+int OnWindDestinationCancel(CControllablePlayer* p, MenuScroll* menu);
 }
 
 static MenuScroll::Item sItems[7];
@@ -76,7 +76,7 @@ static MenuScroll* sMenu;
 static s8 sRemote;
 static WindDestinations sDests;
 
-static MenuScroll::Desc sDesc = {{7, 0x14, 0x150, 0xC8, 8, 1}, sItems, (int (*)(void*, MenuScroll*))fn_3_706FC};
+static MenuScroll::Desc sDesc = {{7, 0x14, 0x150, 0xC8, 8, 1}, sItems, (int (*)(void*, MenuScroll*))OnWindDestinationCancel};
 
 void OpenWindMenu(const MenuSize& size, CMyPlayer* owner, void* menu, s8 remote, const WindDestinations* dests) {
     int n = 0;
@@ -84,7 +84,7 @@ void OpenWindMenu(const MenuSize& size, CMyPlayer* owner, void* menu, s8 remote,
     for (u32 i = 0; i < 7; i++) {
         if (dests->Test(i)) {
             sItems[n].mLabel = gDestinationNames[i];
-            sItems[n].mHandler = (MenuScroll::Handler)fn_3_705E8;
+            sItems[n].mHandler = (MenuScroll::Handler)OnWindDestinationPicked;
             n++;
         }
     }
@@ -96,7 +96,7 @@ void OpenWindMenu(const MenuSize& size, CMyPlayer* owner, void* menu, s8 remote,
     ((u8*)sMenu->mFrame)[0x60] = 0;
 }
 
-extern "C" int fn_3_705E8(CControllablePlayer* p, MenuScroll* menu, int sel) {
+extern "C" int OnWindDestinationPicked(CControllablePlayer* p, MenuScroll* menu, int sel) {
     u16 id;
     int k = 0;
     u32 i;
@@ -122,7 +122,7 @@ extern "C" int fn_3_705E8(CControllablePlayer* p, MenuScroll* menu, int sel) {
     return 3;
 }
 
-extern "C" int fn_3_706FC(CControllablePlayer* p, MenuScroll* menu) {
+extern "C" int OnWindDestinationCancel(CControllablePlayer* p, MenuScroll* menu) {
     if (sRemote) {
         u16 id = p->mId;
         if (NetMsgBegin(0x11F)) {

@@ -6,7 +6,7 @@
 #define HANG() while (true) {}
 
 extern "C" {
-void fn_8001B72C(char* dst, const char* src, int size); // bounded copy (main.dol)
+void CopyStringBounded(char* dst, const char* src, int size); // bounded copy (main.dol)
 void qsort(void* base, unsigned long count, unsigned long size, int (*compare)(const void*, const void*));
 }
 
@@ -153,7 +153,7 @@ const char* WorldNameChar(int i) {
     if (i >= 4) {
         HANG();
     }
-    fn_8001B72C(sNameChar, WorldNames() + i * 2, 3);
+    CopyStringBounded(sNameChar, WorldNames() + i * 2, 3);
     return sNameChar;
 }
 

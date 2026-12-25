@@ -7,7 +7,7 @@
 extern "C" void Setup2DTexturedTinted();
 
 static inline u8 PadRepeat(PlayerPad* pad, int bit) {
-    return fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mRepeat >> bit) & 1 : 0;
+    return IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mRepeat >> bit) & 1 : 0;
 }
 
 void MenuFrameChargeSheet::Init(const MenuPoint& pos, const MenuGrid* grid, Menu* menu, MenuStrategy* strategy) {
@@ -70,7 +70,7 @@ int MenuFrameChargeSheet::Input(PlayerPad* pad) {
     }
     if (moved) {
         if (old != mTop) {
-            fn_80029D18(4);
+            PlaySystemSound(4);
             mCursor = mTop;
             if (!paged) {
                 mScrollOffset = mTop - old < 0 ? -mFontSize : mFontSize;

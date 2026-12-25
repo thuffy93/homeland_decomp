@@ -23,8 +23,8 @@ struct ScriptObj;
 
 extern "C" {
 u32 strlen(const char* s);
-int fn_8000C7D8(FrameSystemMessage* frame, const char* text, int color, u8 log); // shows a line (main.dol)
-void fn_8000C9AC(FrameSystemMessage* frame, void (*onDone)(), int a, int b, int c); // waits for the player (main.dol)
+int ShowSystemMessageColor(FrameSystemMessage* frame, const char* text, int color, u8 log); // shows a line (main.dol)
+void SetSystemMessageCallback(FrameSystemMessage* frame, void (*onDone)(), int a, int b, int c); // waits for the player (main.dol)
 extern FrameSystemMessage* lbl_804D6FB8; // the message window (main.dol)
 extern int lbl_804D6DA4;                 // nonzero: two players (main.dol)
 }
@@ -93,7 +93,7 @@ void HostSay(const char* text, bool sheet, int color) {
     if (sheet) {
         AddSheetLine((ChargeSheet*)gGodChargeSheet, len, text);
     }
-    fn_8000C7D8(lbl_804D6FB8, text, color, 1);
+    ShowSystemMessageColor(lbl_804D6FB8, text, color, 1);
 #endif
 }
 
@@ -115,7 +115,7 @@ void HostLogLine(const char* text, bool sheet, int color) {
     if (sheet) {
         AddSheetLine((ChargeSheet*)gGodChargeSheet, strlen(text), text);
     }
-    fn_8000C7D8(lbl_804D6FB8, text, color, 1);
+    ShowSystemMessageColor(lbl_804D6FB8, text, color, 1);
 #endif
 }
 
@@ -165,7 +165,7 @@ void HostSayToAll(const char* text, int color) {
         EndHostMsg();
     }
 #ifdef MODULE_SERVER
-    fn_8000C7D8(lbl_804D6FB8, text, color, 1);
+    ShowSystemMessageColor(lbl_804D6FB8, text, color, 1);
 #endif
 }
 
@@ -182,7 +182,7 @@ void HostSayToPlayer2(SPlayer* player, const char* text, int color) {
 // A line for the server's log only (nothing in alone).
 void HostServerLogLine(const char* text, int color) {
 #ifdef MODULE_SERVER
-    fn_8000C7D8(lbl_804D6FB8, text, color, 1);
+    ShowSystemMessageColor(lbl_804D6FB8, text, color, 1);
 #endif
 }
 
@@ -205,7 +205,7 @@ void HostShowScriptMessage(int a, int b) {
     lbl_2_bss_49B0C = sm->mThreads;
     lbl_2_bss_49B10 = sm->mThread;
     sm->m244 = 2;
-    fn_8000C9AC(lbl_804D6FB8, HostResumeScriptAfterMessage, 0, a, b);
+    SetSystemMessageCallback(lbl_804D6FB8, HostResumeScriptAfterMessage, 0, a, b);
 #endif
 }
 

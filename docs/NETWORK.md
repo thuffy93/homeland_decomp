@@ -337,7 +337,7 @@ world-creation menu (`MenuWorldCreateStrategy`), which stores them in a
 
 | Offset | Type | Menu item | Meaning |
 |---|---|---|---|
-| +0x00 | s16 | しょざいち (location) | where the host's GameCube is: index into a 2942-entry town table (`fn_4_E0308`), which maps to one of 49 prefecture names (`fn_4_E02A0`, `fn_4_E0340`); 5000 = unset |
+| +0x00 | s16 | しょざいち (location) | where the host's GameCube is: index into a 2942-entry town table (`GetWorldName`), which maps to one of 49 prefecture names (`FindWorldGroup`, `GetWorldGroupName`); 5000 = unset |
 | +0x02 | char[0x11] | あいことば (password) | up to 8 characters; empty means none. "Only people who know this password can enter your Homeland." |
 | +0x13 | char[0x65] | コメント (comment) | up to 50 characters; "your Homeland's self-introduction" |
 | +0x78 | s32 | スタート (start) | delay before adventures can begin: 0 = right away, 1-6 = 10-60 minutes |
@@ -354,7 +354,7 @@ Message fields:
 | 5 | s8 | start delay (+0x78) |
 | 6 | string | password (+0x02), sent to the master server in clear inside the session cipher |
 | 7 | string | comment (+0x13) |
-| 8 | s8 | registered player count (`fn_4_145F4` counts every player entry; `fn_4_14688` counts only connected ones, and the status screen shows connected/registered) |
+| 8 | s8 | registered player count (`CountAccountPlayers` counts every player entry; `CountConnectedPlayers` counts only connected ones, and the status screen shows connected/registered) |
 | 9 | s32 | main.dol `0x804D6DB8`, shown as みちびきすう ("guidance count") on the world-status screen |
 | 10 | s8 | repeat flag (+0x7C != 0) |
 | 11 | u8 | `LoginVersionByte` (same byte as in login) |
@@ -378,7 +378,7 @@ length is too large), followed by NUL-terminated bytes.
 | +0x04 | u32 | host IPv4 address (formatted `%d.%d.%d.%d`) |
 | +0x08 | s32 len (max 13) + string | host player name (drawn as the row title) |
 | +0x16 | u16 | join token: not drawn, sent back with the world ID in the 0x2006 join request |
-| +0x18 | s16 | location (drawn via `fn_3_847AC`, the town-name lookup) |
+| +0x18 | s16 | location (drawn via `FormatWorldFullName`, the town-name lookup) |
 | +0x1C | s32 | minutes since the adventure started; negative = starts in that many minutes ("かいし%2d分まえ", otherwise "%2d：%2dけいか") |
 | +0x20 | s32 len (max 0x11) + string | password; "0" is stored as empty. A non-empty password shows a lock icon and makes the client ask for it (8 characters) before joining. |
 | +0x31 | s32 len (max 0x101) + string | comment (shown for the highlighted world, 0x33 bytes per line) |
@@ -508,13 +508,13 @@ block (`.bss` 0x54B80). Its `__sinit` constructs, in order:
 | +0x60 | `gSocketPS` (`CSocketPS`, 0x11B0 bytes) | `CSocket` base (vptr +0x14); a `CManualMsgRecver` base at +0x150 that embeds a 4 KiB reassembly buffer, a stream object (+0x1150) and its vptr (+0x1164) |
 | +0x1210 | network config (0x44 bytes) | copied from the saved network settings (main.dol 0x8017C848, 0x428 bytes) by `fn_3_746F8`; addressing mode 1-3 picks what is copied |
 | +0x1260 | `CNetStartupTask` (vptr +0x1C) | derives from `NetStartupTask`; its virtuals forward to the mps library with the config above |
-| +0x1280 | connect task | `fn_3_88DC8` ctor; started by `fn_3_74820(ctx, callback)` |
+| +0x1280 | connect task | `fn_3_88DC8` ctor; started by `ClientNetLinkStart(ctx, callback)` |
 | +0x12A8 | `gSocketMS` (`CSocketMS`, 0x2100 bytes) | `CSocket` base; an `ISocketMS` interface at +0x150 whose methods are the master-server requests |
 
 At startup (`fn_3_74380`) it fills the mps init config (buffer sizes from
 main.dol globals, the "abcdefgh" key, the message-ID table) and brings up
-the stack. `fn_3_74310` then initialises `gSocketPS` and `gSocketMS`, and
-each frame `fn_3_74918` updates the connect task, the startup task and both
+the stack. `ClientNetInit` then initialises `gSocketPS` and `gSocketMS`, and
+each frame `ClientNetUpdate` updates the connect task, the startup task and both
 sockets.
 
 ## Connecting
@@ -533,7 +533,7 @@ The game can run with no master server at all. `lbl_804D6DCC` (main.dol,
 server, 1 = direct IP.
 
 - It is saved with the game (`WriteU8`/`ReadU8` in the save code), and
-  changing it (`fn_80005FE0`) clears the world data (`ClearWorld`). This is
+  changing it (`SetDirectIpMode`) clears the world data (`ClearWorld`). This is
   the in-game connection switch (接続切替) that players used after the
   official service ended; the 2010 community guide warns that switching
   loses the saved world.

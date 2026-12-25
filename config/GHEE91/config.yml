@@ -16,7 +16,7 @@ ldscript_template: config/GHEE91/ldscript.lcf
 # (the linker would strip them). lbl_800FFF00 is disc_system.cpp's 0x6C520-byte
 # image block.
 force_active:
-- fn_8000AB10
+- SetFrameSizeAroundOrigin
 - DrawFrameTextCentered
 - lbl_800FFF00
 # 0x804D204F at .data 0x800F8680 is text (in game data lbl_800F8650), not a

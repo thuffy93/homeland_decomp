@@ -256,15 +256,15 @@ void PsOn_0170(CSocketPS* self, u8* msg) {
 }
 
 void PsOn_0171(CSocketPS* self, const u8* msg) {
-    fn_8000C7D8(lbl_804D6FB8, msg + 4, *(const u16*)(msg + 0x196), 1);
+    ShowSystemMessageColor(lbl_804D6FB8, msg + 4, *(const u16*)(msg + 0x196), 1);
 }
 
 void PsOn_0172(CSocketPS* self, u8* msg) {
-    fn_8000C728(lbl_804D6FB8, PS_SYSTEM_TEXTS[*(s32*)msg], 1);
+    ShowSystemMessage(lbl_804D6FB8, PS_SYSTEM_TEXTS[*(s32*)msg], 1);
 }
 
 void PsOn_0173(CSocketPS* self, u8* msg) {
-    fn_8000C980(lbl_804D6FB8);
+    ClearSystemMessages(lbl_804D6FB8);
 }
 
 void PsOn_0174(CSocketPS* self, u8* msg) {
@@ -292,7 +292,7 @@ void PsOn_0176(CSocketPS* self, u8* msg) {
     char text[0xC8];
     FormatFullWidthNumber(*(s32*)msg, seconds);
     sprintf(text, "\x82\xa0\x82\xc6 %s\x82\xd1\x82\xe5\x82\xa4\x82\xc5 \x82\xbf\x82\xe3\x82\xa4\x82\xbe\x82\xf1\x82\xb5\x82\xdc\x82\xb7\x81""B", seconds, lbl_8017CCB0);
-    fn_8000C728(lbl_804D6FB8, text, 1);
+    ShowSystemMessage(lbl_804D6FB8, text, 1);
     self->mNotice = *(s32*)msg;
 }
 

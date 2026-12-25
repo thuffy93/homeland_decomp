@@ -426,12 +426,12 @@ inline void* operator new(unsigned long, void* p) {
 }
 
 extern "C" u8 lbl_804D73E1; // allocate from the tail of the heap
-extern "C" void* fn_800182A8(int heap, u32 size);
+extern "C" void* GameHeapAlloc(int heap, u32 size);
 
 // A block from the tail of heap 4.
 static inline void* TailAlloc(u32 size) {
     lbl_804D73E1 = 1;
-    void* p = fn_800182A8(4, size);
+    void* p = GameHeapAlloc(4, size);
     lbl_804D73E1 = 0;
     return p;
 }
@@ -656,8 +656,8 @@ extern TFHNodeList lbl_8046934C;  // the nodes queued again
 
 extern "C" {
 // --- hand prototypes ---
-void fn_800390B0();
-void fn_80037E6C();
+void RenderShadowTexture();
+void DrawSubmittedPolygons();
 Vec* ProjectToScreen(Vec* p);
 struct TFHRenderMode { u32 mTvMode; u16 mFbWidth; u16 mEfbHeight; u16 mXfbHeight; u16 mViXOrigin; u16 mViYOrigin; }; // GXRenderModeObj's head
 extern TFHRenderMode lbl_801ACACC; // the render mode
@@ -683,14 +683,14 @@ int StartAnimGroup(TFHAnimGroup* g);
 int AddToDrawList(void* item);
 void UpdateAnimGroups();
 void ModelGroupUpdateAnim(TFHAnimGroup* g);
-void fn_8003A458(void* model);
-void fn_8003A4B4(void* model);
+void UpdateSubstanceNodes(void* model);
+void QueueVisibleSubstanceUpdate(void* model);
 u32 LoadMaskSpecularLights(u8 mask, const Vec* eye, f32 shininess);
 u32 LoadMaskLights(u8 mask);
 void SetMaskAmbients(const GXColor* color, u8 mask);
 GXColor* MaskAmbient(u8 mask);
 int SubmitLight(TFHSubstNodeTransform* transform, TFHSubstNodeObjectLight* light);
-int fn_8003870C(TFHSubstNodeTransform* transform, TFHSubstNodeObjectPolygon* polygon);
+int SubmitPolygon(TFHSubstNodeTransform* transform, TFHSubstNodeObjectPolygon* polygon);
 extern u32 lbl_804D821C; // how many
 extern u32 lbl_804D8218; // the GX lights it loaded
 extern u8 lbl_804D8214; // the light mask loaded
@@ -699,7 +699,7 @@ extern TFHLightEntry lbl_80486698[8]; // the lights submitted this frame
 extern u32 lbl_804D81FC; // their count
 extern TFHPolyEntry lbl_8046AAC0[7100]; // the polygons submitted this frame
 void GXLoadLightObjIndx(u32 index, u32 light);
-SerLoader* fn_80038F68(const TFHSource* src, u32 id);
+SerLoader* CreateModuleLoader(const TFHSource* src, u32 id);
 void LoadFieldModules();
 void InitRenderer();
 extern TFHSource lbl_8016D418[]; // the field modules' sources
@@ -715,21 +715,21 @@ void ModelGroupRemoveFromLive(TFHAnimGroup* g);
 u32 AnimGroupSize(TFHModule* m, u32* sizes);
 void DestroyAnimGroup(TFHAnimGroup* g);
 TFHAnimGroup* CreateAnimGroup(u32 id, void* buffer, u32 size, int heap);
-TFHAnimGroup* fn_800321D4(TFHAnimGroup* g, TFHModule* m, u32* heap);
-void fn_80032258(TFHAnimGroup* g, int flags);
+TFHAnimGroup* ModelGroupInit(TFHAnimGroup* g, TFHModule* m, u32* heap);
+void ModelGroupDestroy(TFHAnimGroup* g, int flags);
 void ModelGroupAnimHeapSize(u32* sizes, TFHModule* m);
 u32 InstanceSize(TFHModule* m, u32* sizes);
 void DestroyInstance(TFHModelSubstance* s);
 TFHModelSubstance* CreateModuleInstance(u32 id, void* buffer, u32 size, int heap);
 void UnloadNonFieldModules();
-void fn_80036EAC(int heap);
+void UnloadModulesInHeap(int heap);
 TFHModule* LoadModule(u32 id, DataStream* stream, void* buffer, u32 size, int heap, u8 must);
 extern u8 lbl_804D73E1; // allocate from the tail of the heap
-void fn_80036E58();
+void UnloadAllModules();
 void UnloadModule(TFHResEntry* e);
-void fn_80036DA8(u32 id);
+void UnloadModuleById(u32 id);
 TFHResEntry* FindModule(u32 id);
-void fn_80036ACC();
+void ShutdownRenderer();
 extern void* lbl_804D81F8;
 extern void* lbl_80486680[3]; // the three work buffers
 extern void* lbl_804D8230; // the environment texture's buffer
@@ -787,8 +787,8 @@ void PSMTXRotRad(Mtx m, char axis, f32 rad);
 void PSMTXScale(Mtx m, f32 xS, f32 yS, f32 zS);
 void PSMTXTrans(Mtx m, f32 xT, f32 yT, f32 zT);
 void PSMTXTranspose(const Mtx src, Mtx xPose);
-void fn_80018378(void* p);
-void* fn_800182A8(int heap, u32 size);
+void GameHeapFree(void* p);
+void* GameHeapAlloc(int heap, u32 size);
 void* memset(void* dst, int c, u32 n);
 void** Alloc__9CellArrayFUl(CellArray* a, u32 size);
 void** Get__Q29CellArray8IteratorCFv(CellArray::Iterator* it);
@@ -878,8 +878,8 @@ void qsort(void* base, u32 count, u32 size, int (*cmp)(const void*, const void*)
 double tan(double x);
 double fabs(double x);
 void PSMTXConcat(const Mtx a, const Mtx b, Mtx ab);
-void fn_800389A0(s32 arg0, s8 arg1, u8 arg2);
-void fn_800397FC(int arg0);
+void SetRenderBlendMode(s32 arg0, s8 arg1, u8 arg2);
+void SetRenderFogType(int arg0);
 void SetScreenFade(f32 farg0);
 // Sets the renderer up: the module table, the lists, the work buffers, the
 // view matrix, the colours and the two textures.
@@ -890,7 +890,7 @@ void InitRenderer() {
     lbl_80467BCC.Clear();
     lbl_8046934C.Clear();
     for (u32 i = 0; i < 3; i++) {
-        lbl_80486680[i] = fn_800182A8(2, lbl_801703D0[i] * 4);
+        lbl_80486680[i] = GameHeapAlloc(2, lbl_801703D0[i] * 4);
         if (lbl_80486680[i] == 0) {
             while (true) {
             }
@@ -902,7 +902,7 @@ void InitRenderer() {
     lbl_804D820C = c;
     lbl_804D8210 = c;
     lbl_804D8234 = GXGetTexBufferSize(180, 180, 1, 0, 0);
-    lbl_804D8230 = fn_800182A8(2, lbl_804D8234);
+    lbl_804D8230 = GameHeapAlloc(2, lbl_804D8234);
     if (lbl_804D8230 == 0) {
         while (true) {
         }
@@ -916,15 +916,15 @@ void InitRenderer() {
     lbl_804D822C = 0;
     LoadFieldModules();
 }
-void fn_80036ACC() {
-    fn_80036E58();
+void ShutdownRenderer() {
+    UnloadAllModules();
     if (lbl_804D8230 != 0) {
-        fn_80018378(lbl_804D8230);
+        GameHeapFree(lbl_804D8230);
         lbl_804D8230 = 0;
     }
     for (u32 i = 0; i < 3; i++) {
         if (lbl_80486680[i] != 0) {
-            fn_80018378(lbl_80486680[i]);
+            GameHeapFree(lbl_80486680[i]);
             lbl_80486680[i] = 0;
         }
     }
@@ -955,7 +955,7 @@ TFHModule* LoadModule(u32 id, DataStream* stream, void* buffer, u32 size, int he
     u8 owned;
     if (buffer == 0) {
         lbl_804D73E1 = 1;
-        u8* p = (u8*)fn_800182A8(heap, total);
+        u8* p = (u8*)GameHeapAlloc(heap, total);
         mem[0] = (u32)p;
         owned = 1;
         lbl_804D73E1 = 0;
@@ -1003,7 +1003,7 @@ TFHResEntry* FindModule(u32 id) {
     }
     return 0;
 }
-void fn_80036DA8(u32 id) {
+void UnloadModuleById(u32 id) {
     TFHResEntry* e = FindModule(id);
     if (e != 0) {
         UnloadModule(e);
@@ -1014,12 +1014,12 @@ void UnloadModule(TFHResEntry* e) {
     if (e != 0) {
         e->mModule->~TFHModule();
         if (e->mOwned) {
-            fn_80018378(e->mModule);
+            GameHeapFree(e->mModule);
         }
         ((CellArray*)&lbl_80461DC8)->Free(lbl_80461DC8.IndexOf(e));
     }
 }
-void fn_80036E58() {
+void UnloadAllModules() {
     CellArrayIterator3 it(&lbl_80461DC8);
     while (!it.IsEnd()) {
         UnloadModule((TFHResEntry*)it.Get());
@@ -1029,7 +1029,7 @@ void fn_80036E58() {
 // Unloads the modules in a heap.
 #pragma push
 #pragma opt_loop_invariants off
-void fn_80036EAC(int heap) {
+void UnloadModulesInHeap(int heap) {
     CellArray::Iterator it(&lbl_80461DC8);
     while (!it.IsEnd()) {
         TFHResEntry* e = (TFHResEntry*)it.Get();
@@ -1063,7 +1063,7 @@ TFHModelSubstance* CreateModuleInstance(u32 id, void* buffer, u32 size, int heap
     u32 total = InstanceSize(m, sizes);
     u32 mem[2];
     if (buffer == 0) {
-        mem[0] = (u32)fn_800182A8(heap, total);
+        mem[0] = (u32)GameHeapAlloc(heap, total);
     } else {
         if (total > size) {
             while (true) {
@@ -1097,7 +1097,7 @@ void DestroyInstance(TFHModelSubstance* s) {
     u8 owned = (s8)s->m14 != 0;
     s->~TFHModelSubstance();
     if (owned) {
-        fn_80018378(s);
+        GameHeapFree(s);
     }
 }
 // Adds an instance to the draw list (0, or -1 when the list is full).
@@ -1128,7 +1128,7 @@ TFHAnimGroup* CreateAnimGroup(u32 id, void* buffer, u32 size, int heap) {
     u32 total = AnimGroupSize(m, sizes);
     u32 mem[2];
     if (buffer == 0) {
-        mem[0] = (u32)fn_800182A8(heap, total);
+        mem[0] = (u32)GameHeapAlloc(heap, total);
     } else {
         if (total > size) {
             while (true) {
@@ -1142,7 +1142,7 @@ TFHAnimGroup* CreateAnimGroup(u32 id, void* buffer, u32 size, int heap) {
         g = (TFHAnimGroup*)mem[0];
         mem[0] += 0x64;
         if (g != 0) {
-            g = fn_800321D4(g, m, mem);
+            g = ModelGroupInit(g, m, mem);
         }
         if (g != 0) {
             g->mSize = total;
@@ -1164,9 +1164,9 @@ TFHAnimGroup* CreateAnimGroup(u32 id, void* buffer, u32 size, int heap) {
 // Destroys an animation group (freeing its block if it owns it).
 void DestroyAnimGroup(TFHAnimGroup* g) {
     u8 owned = g->mOwned != 0;
-    fn_80032258(g, -1);
+    ModelGroupDestroy(g, -1);
     if (owned) {
-        fn_80018378(g);
+        GameHeapFree(g);
     }
 }
 // Starts an animation group (0, or -1 when the list is full).
@@ -1234,14 +1234,14 @@ void PrepareFrameDraw() {
     lbl_804D81FC = 0;
     TFHIter<TFHModelList> it(lbl_80461DEC.mHead);
     while (!it.IsEnd()) {
-        fn_8003A458(it.Get()->mItem);
+        UpdateSubstanceNodes(it.Get()->mItem);
         it.Next();
     }
     lbl_80467BCC.Clear();
     lbl_8046934C.Clear();
     TFHIter<TFHModelList> it2(lbl_80461DEC.mHead);
     while (!it2.IsEnd()) {
-        fn_8003A4B4(it2.Get()->mItem);
+        QueueVisibleSubstanceUpdate(it2.Get()->mItem);
         UpdateQueuedNodes();
         it2.Next();
     }
@@ -1336,7 +1336,7 @@ extern "C" const Mtx lbl_800F4DE0 = {
 };
 // The test of gTFHProjection compiles to a `beq; b` pair in the original, which a
 // switch gives and an if doesn't.
-void fn_80037E6C() {
+void DrawSubmittedPolygons() {
     TFHRenderMode* rm = &lbl_801ACACC; // taken before the camera check
     if (gTFHCamera == 0) {
         return;
@@ -1457,13 +1457,13 @@ void fn_80037E6C() {
     lbl_804D8218 = 0;
     lbl_804D8248 = 0;
     GXSetFog(GX_FOG_NONE, 0.0f, 1.0f, 0.1f, 1.0f, lbl_804D8244);
-    fn_800389A0(0, 1, 1);
+    SetRenderBlendMode(0, 1, 1);
     for (pass = 0; pass < 3; pass++) {
         if (pass == 2 && lbl_8048668C[pass] != 0) {
             SetScreenProjection();
             ClearDepthToFar();
             GXSetProjection((const f32(*)[4])gTFHProjMtx, gTFHProjection);
-            fn_800389A0(0, 1, 1);
+            SetRenderBlendMode(0, 1, 1);
         }
         for (u32 i = 0; i < lbl_8048668C[pass]; i++) {
             TFHPolyEntry* p = ((TFHPolyEntry**)lbl_80486680[pass])[i];
@@ -1476,10 +1476,10 @@ void fn_80037E6C() {
     }
     SetRenderFog(0);
     DrawScreenFade();
-    fn_800389A0(1, 0, 1);
+    SetRenderBlendMode(1, 0, 1);
 }
 // Submits a polygon to draw this frame (-1 when full).
-int fn_8003870C(TFHSubstNodeTransform* transform, TFHSubstNodeObjectPolygon* polygon) {
+int SubmitPolygon(TFHSubstNodeTransform* transform, TFHSubstNodeObjectPolygon* polygon) {
     if (lbl_804D81FC >= 7100) {
         return -1;
     }
@@ -1559,7 +1559,7 @@ u32 LoadMaskSpecularLights(u8 mask, const Vec* eye, f32 shininess) {
     }
     return used;
 }
-void fn_800389A0(s32 arg0, s8 arg1, u8 arg2) {
+void SetRenderBlendMode(s32 arg0, s8 arg1, u8 arg2) {
     s8 var_r31;
 
     var_r31 = arg1;
@@ -1627,7 +1627,7 @@ void fn_800389A0(s32 arg0, s8 arg1, u8 arg2) {
 void LoadFieldModules() {
     for (u32 i = 0; i < 6; i++) {
         u32 id = 0x70000005 + i;
-        SerLoader* s = fn_80038F68(&lbl_8016D418[i], id);
+        SerLoader* s = CreateModuleLoader(&lbl_8016D418[i], id);
         LoadModule(id, (DataStream*)s, 0, 0, 2, 1);
         delete s;
     }
@@ -1640,7 +1640,7 @@ TFHModule* LoadModuleFile(int file, int b, void* data, int heap, u8 must) {
     l.Read(&id, 4);
     loader.Seek(0, 1);
     TFHModule* m = LoadModule(id, (DataStream*)&loader, 0, 0, heap, must);
-    fn_80018378(data);
+    GameHeapFree(data);
     return m;
 }
 // Loads every module of a pack read into memory (a count, then each
@@ -1654,7 +1654,7 @@ void LoadModulePack(int file, int b, u32* pack, int heap, u8 must) {
         SerLoaderLinear loader(p, offsets[i + 1] - offsets[i]);
         LoadModule(id, (DataStream*)&loader, 0, 0, heap, must);
     }
-    fn_80018378(pack);
+    GameHeapFree(pack);
 }
 // Loads a module from a file read into memory (heap 2; it must load).
 void LoadRequiredModuleFile(int file, int b, void* data) {
@@ -1665,7 +1665,7 @@ void LoadRequiredModuleFile(int file, int b, void* data) {
 }
 // A loader over a module's source: memory segments (0), a disc file (1) or
 // an entry of a TFH pack file (2). Allocated from the tail of heap 4.
-SerLoader* fn_80038F68(const TFHSource* src, u32 id) {
+SerLoader* CreateModuleLoader(const TFHSource* src, u32 id) {
     SerLoader* s;
     switch (src->mKind) {
     case 0:
@@ -1712,7 +1712,7 @@ static inline void TFHMtxScale(const Mtx m, f32& sx, f32& sy, f32& sz) {
 }
 // The model and shadow locals are declared before the light's sides (their
 // registers show the order).
-void fn_800390B0() {
+void RenderShadowTexture() {
     if (gTFHCamera == 0) {
         return;
     }
@@ -2114,7 +2114,7 @@ extern "C" u8 lbl_80170420[0x1000] __attribute__((aligned(32))) = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
-void fn_800397FC(int arg0) {
+void SetRenderFogType(int arg0) {
     if ((arg0 != GX_FOG_NONE) && ((arg0 < 2) || (arg0 > 7))) {
 loop_3:
         goto loop_3;

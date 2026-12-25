@@ -128,9 +128,9 @@ struct PoolIter {
 
 void SendTechniqueAs(SCreature* c, int id, TechniqueMsg* msg);
 extern "C" {
-u8 fn_80006E08(void);
-void fn_80029A78(int screen, int a, int b, int c, int d, int e);
-void fn_80029D18(int a);
+u8 IsGodTechniqueLearned(void);
+void QueueSound(int screen, int a, int b, int c, int d, int e);
+void PlaySystemSound(int a);
 void FormatFullWidthNumber(int value, char* out);
 int sprintf(char* out, const char* fmt, ...);
 u32 strlen(const char* s);
@@ -140,16 +140,16 @@ void* memcpy(void* dst, const void* src, u32 n);
 void GodShowMessage(GodState* s, const char* text);
 void AttractWanderingMonsters(SCreature* c);
 int RandomSpreadInt(Random* r, int range);
-int fn_8001BCF4(int a, int port, void (*change)(void), void (*done)(void), int b, int c, int d, int e);
-const char* fn_8001C28C(void);
+int OpenKtieEditor(int a, int port, void (*change)(void), void (*done)(void), int b, int c, int d, int e);
+const char* GetKtieText(void);
 void FormatHostSpeech(const char* text, char* out); // GodCmiRingChase
 void HostSayToPlayer(void* to, const char* b, int c, int d);
 void HostLogLine(const char* text, int a, int b, int c);
-u8 fn_4_6D3A8(int a);
-void fn_4_6D424(void);
-void fn_8001BF98(int port);
-void fn_8001BFB8(void);
-void* fn_8001983C(void* objects, u16 id);
+u8 BeginHostMessage(int a);
+void EndHostMessage(void);
+void CloseKtieEditorForPort(int port);
+void CloseKtieEditor(void);
+void* ObjArrayFindById(void* objects, u16 id);
 #ifndef fn_4_EFD3C
 #define fn_4_EFD3C Write__20mtStreamOutputBufferFPCviii // mtStreamOutputBuffer::Write(data, size, offset, whence), by its symbol name
 #endif
@@ -285,7 +285,7 @@ u8 CanCast(int i) {
 
 // (The miracle is passed but not used: the callers keep it in r3.)
 u8 IsGodEnabled(int i) {
-    return fn_80006E08() != 0;
+    return IsGodTechniqueLearned() != 0;
 }
 
 s16 MiracleCost(int i) {
@@ -460,7 +460,7 @@ int ConfirmMiracle(Menu* menu) {
         break;
     }
     GodShowMessage((GodState*)gActingList.mHandler.mState, text);
-    fn_80029D18(0x11);
+    PlaySystemSound(0x11);
     return 0;
 }
 
@@ -590,7 +590,7 @@ int CastBless() {
     AttractWanderingMonsters(player);
     Vec2 at = c->mPos;
     StartEffect(9, &at);
-    fn_80029A78(0x214, 0x64, 0x40, 0, 0, 0);
+    QueueSound(0x214, 0x64, 0x40, 0, 0, 0);
     return 1;
 }
 
@@ -635,7 +635,7 @@ int CastSummon(int kind) {
         if (c != 0) {
             Vec2 at = c->mPos;
             StartEffect(8, &at);
-            fn_80029A78(0x21B, 0x64, 0x40, 0, 0, 0);
+            QueueSound(0x21B, 0x64, 0x40, 0, 0, 0);
             return 1;
         }
         return 0xD;
@@ -679,7 +679,7 @@ int CastMonster() {
     if (c != 0) {
         Vec2 at = c->mPos;
         StartEffect(8, &at);
-        fn_80029A78(0x21B, 0x64, 0x40, 0, 0, 0);
+        QueueSound(0x21B, 0x64, 0x40, 0, 0, 0);
         gActingList.mHandler.AddPoints(zone->EventAverage() * -1);
         return 1;
     }
@@ -725,7 +725,7 @@ int CastBox(s16 kind) {
     if (zone->CreateBox(0, &pos, kind) != 0) {
         Vec2 at = pos;
         StartEffect(6, &at);
-        fn_80029A78(0x210, 0x64, 0x40, 0, 0, 0);
+        QueueSound(0x210, 0x64, 0x40, 0, 0, 0);
         return 1;
     }
     return 2;
@@ -805,9 +805,9 @@ int CastLightning(int i) {
     Vec2 at = c->mPos;
     StartEffect(effect, &at);
     if (i == 2) {
-        fn_80029A78(0x212, 0x64, 0x40, 0, 0, 0);
+        QueueSound(0x212, 0x64, 0x40, 0, 0, 0);
     } else {
-        fn_80029A78(0x213, 0x64, 0x40, 0, 0, 0);
+        QueueSound(0x213, 0x64, 0x40, 0, 0, 0);
     }
     sCooldown = 7;
     return 1;
@@ -853,7 +853,7 @@ int CastHeal() {
     SendTechniqueAs(c, 0x9B, &msg);
     Vec2 at = c->mPos;
     StartEffect(3, &at);
-    fn_80029A78(0x19, 0x64, 0x40, 0, 0, 0);
+    QueueSound(0x19, 0x64, 0x40, 0, 0, 0);
     delete p;
     sCooldown = 7;
     return 1;
@@ -895,7 +895,7 @@ int CastStrength() {
         SendTechniqueAs(c, 0x9A, &msg);
         Vec2 at = c->mPos;
         StartEffect(4, &at);
-        fn_80029A78(0x1A, 0x64, 0x40, 0, 0, 0);
+        QueueSound(0x1A, 0x64, 0x40, 0, 0, 0);
         delete p;
     } else {
         delete p;
@@ -937,7 +937,7 @@ int CastRevive() {
     SendTechniqueAs(c, 0x9C, &msg);
     Vec2 at = c->mPos;
     StartEffect(5, &at);
-    fn_80029A78(0x1B, 0x64, 0x40, 0, 0, 0);
+    QueueSound(0x1B, 0x64, 0x40, 0, 0, 0);
     delete p;
     gActingList.mHandler.AddPoints(-cost);
     return 1;
@@ -961,23 +961,23 @@ int CastWhisper() {
     if (c->mType != 0x8011) {
         return 2;
     }
-    fn_8001BCF4(0x2A, PadPort(&lbl_4_rodata_29E70), OnWhisperChange, OnWhisperDone, 0, 0, -1, 3);
+    OpenKtieEditor(0x2A, PadPort(&lbl_4_rodata_29E70), OnWhisperChange, OnWhisperDone, 0, 0, -1, 3);
     sWhisperFrame = new FrameText(0x44, 0x64, 0x15, 2);
     sWhisperTo = c->mId;
     return 5;
 }
 
 static void OnWhisperChange() {
-    sWhisperFrame->SetWrappedText(fn_8001C28C(), 0x2B);
+    sWhisperFrame->SetWrappedText(GetKtieText(), 0x2B);
 }
 
 static const u8 sFrameHidden = 0x40;
 
 static void OnWhisperDone() {
-    if (strlen(fn_8001C28C()) != 0) {
+    if (strlen(GetKtieText()) != 0) {
         char text[0x74];
         char line[0x74];
-        FormatHostSpeech(fn_8001C28C(), text);
+        FormatHostSpeech(GetKtieText(), text);
         if (sWhisperTo != 0xFFFF) {
             SPlayer* p = (SPlayer*)FindPlayer(sWhisperTo);
             if (p != 0) {
@@ -990,15 +990,15 @@ static void OnWhisperDone() {
                     Vec2 at = ((SCreature*)p)->mPos;
                     StartEffect(0xA, &at);
                 }
-                fn_80029A78(0x216, 0x64, 0x40, 0, 0, 0);
+                QueueSound(0x216, 0x64, 0x40, 0, 0, 0);
                 HostSendEscaped(p);
-                if (fn_4_6D3A8(0x2DD)) {
+                if (BeginHostMessage(0x2DD)) {
                     lbl_4_bss_55854->Begin(0x13);
                     lbl_4_bss_55854->Byte(0x64);
                     lbl_4_bss_55854->Byte(0);
                     lbl_4_bss_55854->Flag24(0);
                     lbl_4_bss_55854->Flag20(0);
-                    fn_4_6D424();
+                    EndHostMessage();
                 }
                 PayMiracle();
             }
@@ -1008,7 +1008,7 @@ static void OnWhisperDone() {
         sWhisperFrame->mFlags |= sFrameHidden;
     }
     sWhisperFrame = 0;
-    fn_8001BF98(lbl_4_rodata_29E70.mPort);
+    CloseKtieEditorForPort(lbl_4_rodata_29E70.mPort);
 }
 
 int OnChase(void* user, MenuGodTechChase* menu);
@@ -1087,7 +1087,7 @@ void ShowChase(u8 send, SPlayer* to) {
 }
 
 static inline SCreature* FindCreature(u16 id) {
-    return (SCreature*)fn_8001983C(gNetObjects, id);
+    return (SCreature*)ObjArrayFindById(gNetObjects, id);
 }
 
 // A player is chosen: the detail screen of its zone, centered on it.
@@ -1130,7 +1130,7 @@ int OnChase(void* user, MenuGodTechChase* menu) {
     at.x = x;
     at.y = y;
     s->SetTarget(&at, (int)c);
-    fn_80029A78(0x21A, 0x64, 0x40, 0, 0, 0);
+    QueueSound(0x21A, 0x64, 0x40, 0, 0, 0);
     return 3;
 }
 
@@ -1146,11 +1146,11 @@ int UnlockOption(int i) {
     HostLogLine(lbl_4_rodata_26374, 0, 0, 1);
     HostAddressAll();
     int size = strlen(lbl_4_rodata_26378) + 1;
-    if (fn_4_6D3A8(0x171)) {
+    if (BeginHostMessage(0x171)) {
         lbl_4_bss_55854->Size(size);
         fn_4_EFD3C(lbl_4_bss_55854, lbl_4_rodata_26378, size, 0, 2);
         lbl_4_bss_55854->Begin(0);
-        fn_4_6D424();
+        EndHostMessage();
     }
     return 0;
 }
@@ -1160,5 +1160,5 @@ void CloseWhisper() {
         sWhisperFrame->mFlags |= sFrameHidden;
     }
     sWhisperFrame = 0;
-    fn_8001BFB8();
+    CloseKtieEditor();
 }

@@ -36,7 +36,7 @@ extern s8 sShowBalloons; // unk_097D98
 extern "C" {
 void HideStackMenus(MenuStack* stack);
 void ShowStackMenus(MenuStack* stack);
-void fn_80021EEC(int a, PlayerPad* pad);
+void SetPadMode(int a, PlayerPad* pad);
 Menu* MenuAtOffset(MenuStack* stack, Menu* menu, s16 offset); // a menu below this one on the stack
 }
 // The god menu (main.dol's MenuRing; only this here).
@@ -82,7 +82,7 @@ int MenuGodTargetSelectStrategy::Input(int sel, PlayerPad* pad) {
     }
     ((GodStateDetailView*)gActingList.mHandler.mState)->Scroll(&gActingList, pad);
     if (PadCancelHeld(pad)) {
-        fn_80029D18(3);
+        PlaySystemSound(3);
         MenuRing* ring = (MenuRing*)MenuAtOffset(mMenu->mStack, mMenu, -2);
         if (ring != 0 && gActingList.mHandler.mState != 0) {
             ring->SetCenter(RingCenter((GodState*)gActingList.mHandler.mState));
@@ -93,7 +93,7 @@ int MenuGodTargetSelectStrategy::Input(int sel, PlayerPad* pad) {
     if (PadConfirmHeld(pad)) {
         return ConfirmMiracle(mMenu);
     }
-    fn_80021EEC(0, pad);
+    SetPadMode(0, pad);
     return 0;
 }
 

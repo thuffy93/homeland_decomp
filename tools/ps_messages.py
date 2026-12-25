@@ -150,7 +150,7 @@ def client_context(senders):
 
 def host_sends():
     """host -> client: `li r3, ID` then a call to the host's message begin
-    (fn_4_6D3A8). Returns {id: {unit}}."""
+    (BeginHostMessage). Returns {id: {unit}}."""
     import glob
     out = {}
     for f in glob.glob(f'{ROOT}/build/GHEE91/server/asm/server/*.s'):
@@ -164,7 +164,7 @@ def host_sends():
                 if re.match(r'\S+ r3,', x) or x.endswith(':'):
                     break
                 if x.startswith('bl '):
-                    if x == 'bl fn_4_6D3A8':
+                    if x == 'bl BeginHostMessage':
                         out.setdefault(int(m.group(1), 16), set()).add(unit)
                     break
     return out
@@ -189,7 +189,7 @@ def host_replies(handlers, depth=3):
                 if re.match(r'\S+ r3,', x) or x.endswith(':'):
                     break
                 if x.startswith('bl '):
-                    if x == 'bl fn_4_6D3A8':
+                    if x == 'bl BeginHostMessage':
                         out.add(int(m.group(1), 16))
                     break
         return out
@@ -370,7 +370,7 @@ def main():
             print(f'| {k} | {d} |')
         print()
         print('"sent by" lists the host units that send the ID (a constant passed')
-        print('to the host\'s message begin, `fn_4_6D3A8`). Entries marked `?` are')
+        print('to the host\'s message begin, `BeginHostMessage`). Entries marked `?` are')
         print('only hints: units that load the ID as a constant somewhere (the ID is')
         print('passed in another way there).')
         print()

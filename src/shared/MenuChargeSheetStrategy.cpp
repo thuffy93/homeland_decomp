@@ -72,7 +72,7 @@ MenuChargeSheetStrategy::MenuChargeSheetStrategy(Menu* menu, ChargeSheet* sheet)
 int MenuChargeSheetStrategy::Input(int sel, PlayerPad* pad) {
     ((MenuFrameRowCol*)mMenu->mFrame)->SetCount(mSheet->mHead);
     if (PadCancelHeld(pad)) {
-        fn_80029D18(3);
+        PlaySystemSound(3);
         return 1;
     }
     return 0;

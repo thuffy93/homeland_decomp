@@ -3,7 +3,7 @@
 #include "game/RelFrame.h"
 
 extern "C" {
-s32 fn_80005F9C();                         // the account ID (main.dol)
+s32 GetOwnAccountId();                         // the account ID (main.dol)
 void FormatFullWidthLetters(char** out, long value);  // formats a number (main.dol)
 extern TextColor lbl_804D5C8C;             // text colour
 }
@@ -29,7 +29,7 @@ void FrameAccountID::Update() {}
 void FrameAccountID::Draw() {
     char text[0x100];
     char* out = text;
-    FormatFullWidthLetters(&out, fn_80005F9C());
+    FormatFullWidthLetters(&out, GetOwnAccountId());
     BeginDraw();
     DrawText(8, 8, "\x82\xB1\x82\xD7\x82\xC2\x83R\x81[\x83h", lbl_804D5C8C, 0x14);
     DrawText(8, 0x1F, text, lbl_804D5C8C, 0x14);

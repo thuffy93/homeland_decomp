@@ -18,7 +18,7 @@ s16 AT_LinkUpStatus();
 }
 u8 DiscCheck();
 s32 DiscGetDriveStatus();
-extern "C" u8 fn_3_746E0(); // the network is in use (CNetStartupTask.cpp)
+extern "C" u8 IsNetworkUp(); // the network is in use (CNetStartupTask.cpp)
 
 struct ErrorText {
     int mCode;
@@ -83,14 +83,14 @@ extern "C" int CheckDiscCardCable() {
     if (CARDProbeEx(0, 0, 0) == -3) {
         return 0x402;
     }
-    if (fn_3_746E0() && AT_LinkUpStatus() != 1) {
+    if (IsNetworkUp() && AT_LinkUpStatus() != 1) {
         return 0x404;
     }
     return 0;
 }
 #endif
 
-extern "C" const char* fn_3_3480(int code) {
+extern "C" const char* GetNetStartupErrorText(int code) {
     const char* text = 0;
     for (int i = 0; i < 25; i++) {
         if (code == lbl_3_rodata_7978[i].mCode) {

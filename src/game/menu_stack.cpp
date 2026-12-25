@@ -4,8 +4,8 @@
 #include "game/main/Menu.h"
 
 extern "C" {
-void fn_80022D50(PlayerPad* pad);
-void fn_80022D90(PlayerPad* pad);
+void HoldPadFocus(PlayerPad* pad);
+void ReleasePadFocus(PlayerPad* pad);
 
 void fn_80015D28(MenuStack* stack);
 void SetStackMenusShown(MenuStack* stack, bool show);
@@ -73,7 +73,7 @@ extern "C" bool PushMenu(MenuStack* stack, Menu* menu) {
     if (top) {
         top->SetFocus(false);
     } else {
-        fn_80022D50(&stack->mPad);
+        HoldPadFocus(&stack->mPad);
     }
     menu->SetFocus(true);
     return true;
@@ -89,7 +89,7 @@ extern "C" void RemoveMenuFromStack(MenuStack* stack, Menu* menu) {
         if (below.mList && *below) {
             (*below)->SetFocus(true);
         } else {
-            fn_80022D90(&stack->mPad);
+            ReleasePadFocus(&stack->mPad);
         }
     }
     stack->Remove(menu);

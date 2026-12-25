@@ -66,8 +66,8 @@ void GXInitTexObjTlut(GXTexObj* obj, u32 tlut);
 void GXLoadTexObj(GXTexObj* obj, int id);
 void GXLoadTlut(GXTlutObj* tlut, u32 id);
 // The game heap (heaps.cpp).
-void* fn_800182A8(int heap, u32 size);
-void fn_80018378(void* p);
+void* GameHeapAlloc(int heap, u32 size);
+void GameHeapFree(void* p);
 // The disc (disc_system.cpp).
 void BeginDiscReads(void);                                     // locks the disc
 u32 DiscFileSizeAligned(int file);                                  // file size
@@ -88,7 +88,7 @@ void TexObjFromPaletteCIBlock(TEXPalette* pal, GXTexObj* to, GXTlutObj* tlo, int
 void BindTexture2D(int texture);
 void BindTexture2DPalette(int texture, int palette);
 GXTexObj* Texture2DObj(int texture);
-void fn_8002ED1C(TEXPalette** out, int file, int heap);
+void LoadPaletteFile(TEXPalette** out, int file, int heap);
 void ReadPaletteFile(TEXPalette** out, int file, int heap);
 void UnpackTexPaletteOnce(TEXPalette* pal);
 void SetTextureOverlay(int texture);
@@ -129,7 +129,7 @@ extern "C" bool IsTexture2DLoaded(int texture) {
 extern "C" void LoadTexture2D(int texture, int file, int heap) {
     TEXPalette** slot = &sLoaded[texture - FIRST_LOADED];
     if (*slot == 0) {
-        fn_8002ED1C(slot, file, heap);
+        LoadPaletteFile(slot, file, heap);
         if ((*slot)->descriptorArray->CLUTHeader == 0) {
             TEXGetGXTexObjFromPalette(*slot, &sTexObjs[texture], 0);
         } else {
@@ -148,7 +148,7 @@ extern "C" void SetTexture2DPalette(int texture, TEXPalette* pal) {
 
 extern "C" void FreeTexture2D(int texture) {
     if (sLoaded[(int)(texture - FIRST_LOADED)]) {
-        fn_80018378(sLoaded[(int)(texture - FIRST_LOADED)]);
+        GameHeapFree(sLoaded[(int)(texture - FIRST_LOADED)]);
         sLoaded[(int)(texture - FIRST_LOADED)] = 0;
     }
 }
@@ -195,14 +195,14 @@ extern "C" GXTexObj* Texture2DObj(int texture) {
     return &sTexObjs[texture];
 }
 
-extern "C" void fn_8002ED1C(TEXPalette** out, int file, int heap) {
+extern "C" void LoadPaletteFile(TEXPalette** out, int file, int heap) {
     ReadPaletteFile(out, file, heap);
 }
 
 // Reads a palette file into a new heap block and unpacks it.
 extern "C" void ReadPaletteFile(TEXPalette** out, int file, int heap) {
     BeginDiscReads();
-    *out = (TEXPalette*)fn_800182A8(heap, DiscFileSizeAligned(file));
+    *out = (TEXPalette*)GameHeapAlloc(heap, DiscFileSizeAligned(file));
     QueueDiscRead(file, *out, 0, heap);
     if (*out == 0) {
         while (true) {

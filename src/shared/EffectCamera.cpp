@@ -17,7 +17,7 @@ EffectModelGroup* CreateAnimGroup(u32 id, int a, int b, int heap); // create a m
 void StartAnimGroup(EffectModelGroup* group);
 void ModelGroupLoadModels(EffectModelGroup* group);
 void UseModelCamera(CameraFollow* f, EffectModel* model); // look through the model's camera
-void fn_3_17664(CameraFollow* f, EffectModel* model); // stop looking through it
+void StopModelCamera(CameraFollow* f, EffectModel* model); // stop looking through it
 }
 
 static inline u32 CountOf(const EffectModelGroup* group) {
@@ -39,7 +39,7 @@ EffectCamera::EffectCamera(const EffectSpec* spec) {
 EffectCamera::~EffectCamera() {
     EffectModelRef it = EffectModelRef(this);
     if (it.Get()) {
-        fn_3_17664(&gCamera.mFollow, it.Get());
+        StopModelCamera(&gCamera.mFollow, it.Get());
     }
 }
 

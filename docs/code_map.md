@@ -174,7 +174,7 @@ The layers, from the bottom up. [NETWORK.md](NETWORK.md) describes them, and
 - **Placeholder names:**
   - `fn_8001A938` and `lbl_801ACAA4` are a function and a data label at that address in
     `main.dol`.
-  - `fn_2_1017EC` and `lbl_2_bss_57B20` are in a REL. The number after `fn_` or `lbl_` is the
+  - `FindZoneOfMap` and `lbl_2_bss_57B20` are in a REL. The number after `fn_` or `lbl_` is the
     module: 1 is start, 2 is alone, 3 is client and 4 is server.
   - `unk_0C8F48.cpp` is a unit at that offset in its module, with no better name yet.
   - `unk1C` is a struct field at offset 0x1C.

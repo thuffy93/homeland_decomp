@@ -9,8 +9,8 @@
 #include "game/main/CellArray.h"
 
 extern "C" {
-void* fn_8001983C(CellArray* array, u16 id); // the cell for an ID (main.dol)
-u16 fn_800197F8(CellArray* array, void* p);  // the ID of a cell (main.dol)
+void* ObjArrayFindById(CellArray* array, u16 id); // the cell for an ID (main.dol)
+u16 ObjArrayIdOf(CellArray* array, void* p);  // the ID of a cell (main.dol)
 }
 
 struct ScriptValue {
@@ -176,11 +176,11 @@ ScriptObj* ScriptFind(void* array, int id) {
     if ((u32)id == 0xFFFF) {
         return 0;
     }
-    return (ScriptObj*)fn_8001983C((CellArray*)array, id);
+    return (ScriptObj*)ObjArrayFindById((CellArray*)array, id);
 }
 
 int AmeThreadArray::IdOf(void* p) {
-    u16 id = fn_800197F8(this, p);
+    u16 id = ObjArrayIdOf(this, p);
     if (id == 0xFFFF) {
         return 0xFFFF;
     }

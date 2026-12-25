@@ -24,8 +24,8 @@
 #endif
 
 extern "C" {
-void* fn_8001983C(void* array, u16 id);                  // a net object by ID (main.dol)
-void fn_8001B72C(s8* dst, const char* src, u32 size);    // bounded string copy (main.dol)
+void* ObjArrayFindById(void* array, u16 id);                  // a net object by ID (main.dol)
+void CopyStringBounded(s8* dst, const char* src, u32 size);    // bounded string copy (main.dol)
 }
 
 // A script value (as in RandomScript145948.cpp).
@@ -136,7 +136,7 @@ struct ScriptObject;
 
 void ScriptCall11E770(ScriptObject* obj);
 
-extern "C" u16 fn_800197F8(void* array, void* p); // the net ID of an object (main.dol)
+extern "C" u16 ObjArrayIdOf(void* array, void* p); // the net ID of an object (main.dol)
 
 // Not moving (MoveAlgorithmNull.cpp).
 class MoveAlgorithmNull : public MoveAlgorithm {
@@ -690,7 +690,7 @@ int OtherSideCb(SCreature* a, SCreature* b);
 u8 FriendCb(SCreature* a, SCreature* b);
 
 SCreature::SCreature(int type, int a) : Creature(type, a), mParams(this), mEventLink(this) {
-    mId = fn_800197F8(&gNetObjects, this);
+    mId = ObjArrayIdOf(&gNetObjects, this);
     mActionPending = 0;
     mZone = 0;
     mActing = 0;
@@ -938,7 +938,7 @@ int SCreature::GetGroup(SCreature** out) {
 }
 
 SCreature* SCreature::LinkedAt(int a) {
-    return (SCreature*)fn_8001983C(&gNetObjects, LinkId(a));
+    return (SCreature*)ObjArrayFindById(&gNetObjects, LinkId(a));
 }
 
 SCreature* SCreature::LinkRoot() {
@@ -3935,7 +3935,7 @@ void SCreature::ClearSub1C0() {
 }
 
 void SCreature::SetPending1(const char* text) {
-    fn_8001B72C(mPending1, text, 0x21);
+    CopyStringBounded(mPending1, text, 0x21);
 }
 
 s8* SCreature::Pending1() {
@@ -3947,7 +3947,7 @@ void SCreature::ClearB101C() {
 }
 
 void SCreature::SetPending2(const char* text) {
-    fn_8001B72C(mPending2, text, 0x21);
+    CopyStringBounded(mPending2, text, 0x21);
 }
 
 s8* SCreature::Pending2() {

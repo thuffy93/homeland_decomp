@@ -9,7 +9,7 @@ void DrawWindowBack(int a, TextColor color, int style, const int* rect);
 // 2D drawing (Font.cpp, unk_8002EF60).
 void InitFontCaption(int a, int width, int height);
 void Setup2DTexturedTinted();
-void fn_8002FAA4(int a, int b, TextColor color);
+void BeginTexQuadsColored(int a, int b, TextColor color);
 void EndPrims2D();
 void EmitTexQuadS16(u8* texture, s16 x0, s16 y0, s16 x1, s16 y1, int flags);
 void SetScreenProjection();
@@ -97,7 +97,7 @@ void MenuFrame::DrawWindow() {
             SetScreenProjection();
             Setup2DTexturedTinted();
             static const TextColor arrow = {0xFF, 0xFF, 0xFF, 0xC8};
-            fn_8002FAA4(1, 3, arrow);
+            BeginTexQuadsColored(1, 3, arrow);
             EmitTexQuadS16(lbl_800F47C8, x - 12, y - 12 + mArrowFrame, x + 12, y + 12 + mArrowFrame, 0);
             EndPrims2D();
         }
@@ -115,7 +115,7 @@ void MenuFrame::BeginText() const {
 
 void MenuFrame::DrawIcon(u8* texture, s16 x0, s16 y0, s16 x1, s16 y1, int flags) {
     Setup2DTexturedTinted();
-    fn_8002FAA4(1, 3, WindowColor(this));
+    BeginTexQuadsColored(1, 3, WindowColor(this));
     EmitTexQuadS16(texture, x0, y0, x1, y1, flags);
     EndPrims2D();
 }

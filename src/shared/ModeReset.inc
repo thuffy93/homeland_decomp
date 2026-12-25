@@ -6,20 +6,20 @@
 
 extern "C" {
 void OSResetSystem(int reset, u32 resetCode, int forceMenu);
-void fn_80029A04(int);
-void fn_80029DE0(void);
-void fn_80028AA8(void);
-void fn_8001B09C(void);
+void FadeOutAllTunes(int);
+void StopAllSounds(void);
+void ShutdownSoundSystem(void);
+void BlankVideo(void);
 void StartSpecialFade(int);
-void fn_80031268(void);
+void EndSpecialFade(void);
 extern int lbl_804605AC;
 #if defined(MODULE_START)
 void ShutdownMoviePlayer(void);
-u8 fn_1_75B4(void);
+u8 IsMovieShutdownDone(void);
 #elif defined(MODULE_CLIENT)
-void fn_3_74360(void); // CNetStartupTask.cpp
+void ClientNetTerm(void); // CNetStartupTask.cpp
 #elif defined(MODULE_SERVER)
-void fn_4_69EDC(void); // SNetStartupTask.cpp
+void ServerNetShutdown(void); // SNetStartupTask.cpp
 #endif
 }
 
@@ -42,18 +42,18 @@ void ModeReset::Enter() {
 #if defined(MODULE_START)
     ShutdownMoviePlayer();
 #endif
-    fn_80029A04(5);
-    fn_80029DE0();
+    FadeOutAllTunes(5);
+    StopAllSounds();
 }
 
 void ModeReset::Exit() {
 #if defined(MODULE_CLIENT)
-    fn_3_74360();
+    ClientNetTerm();
 #elif defined(MODULE_SERVER)
-    fn_4_69EDC();
+    ServerNetShutdown();
 #endif
-    fn_80028AA8();
-    fn_8001B09C();
+    ShutdownSoundSystem();
+    BlankVideo();
     if (mHotReset) {
         OSResetSystem(1, 0, 1);
     }
@@ -71,9 +71,9 @@ void ModeReset::Update() {
         if (lbl_804605AC == 8) {
             break;
         }
-        fn_80031268();
+        EndSpecialFade();
 #if defined(MODULE_START)
-        if (fn_1_75B4()) {
+        if (IsMovieShutdownDone()) {
             mStep = 3;
         }
 #else

@@ -13,7 +13,7 @@ unsigned long strlen(const char* s);
 char* strcpy(char* dst, const char* src);
 int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 void GXSetChanMatColor(int chan, TextColor color);
-void fn_8002FFD4();
+void SetupScreenFont();
 void FormatFullWidthNumber(int n, char* out); // formats a number (main.dol)
 extern TextColor lbl_804D5C8C;      // label colour
 extern TextColor lbl_804D5C98;      // gain colour
@@ -150,7 +150,7 @@ void MenuLevelUp::SetLevel(u8 level) {
 
 int MenuLevelUp::Strategy::Input(int sel, PlayerPad* pad) {
     if (PadCancelHeld(pad)) {
-        fn_80029D18(3);
+        PlaySystemSound(3);
         return 1;
     }
     if (mMenu->mTimer-- <= 0) {
@@ -177,7 +177,7 @@ void MenuLevelUp::Strategy::DrawItem(int index, const MenuPoint& pos, MenuFrame*
     ((Strategy*)this)->DrawLabel(player->GetName(), label);
     ((Strategy*)this)->DrawLine(MenuPoint(pos.x, pos.y + 0x17), 0x122);
     ((Strategy*)this)->DrawLine(MenuPoint(pos.x, pos.y + 0x49), 0x122);
-    fn_8002FFD4();
+    SetupScreenFont();
 
     GXSetChanMatColor(4, lbl_804D5C8C);
     strcpy(buf, " Level");

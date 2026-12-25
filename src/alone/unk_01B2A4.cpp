@@ -43,21 +43,21 @@ int lbl_2_bss_2C88 __attribute__((aligned(8))); // the host is connected (8-alig
 }
 
 extern "C" {
-int fn_2_1B2A8(LocalLink* link) {
+int LocalLinkHostStart(LocalLink* link) {
     lbl_2_bss_2C88 = 1;
     return 0;
 }
 
-int fn_2_1B2C0(LocalLink* link) {
+int LocalLinkHostStartBlocking(LocalLink* link) {
     lbl_2_bss_2C88 = 1;
     return 0;
 }
 
-void fn_2_1B2D8(LocalLink* link) {
+void LocalLinkHostStop(LocalLink* link) {
     lbl_2_bss_2C88 = 0;
 }
 
-int fn_2_1B2E8(LocalLink* link) {
+int LocalLinkHostPoll(LocalLink* link) {
     return 0;
 }
 
@@ -110,14 +110,14 @@ void LocalLinkQueueToClient(void* user, u16* clients, u16 count, LocalMessage* m
     }
 }
 
-u32 fn_2_1B598(void* user, int a, int toHost) {
+u32 LocalLinkBufferSize(void* user, int a, int toHost) {
     if (toHost == 0) {
         return lbl_2_bss_69F4.mSize;
     }
     return lbl_2_bss_69B0.mSize;
 }
 
-u32 fn_2_1B5C0(void* user, u16 client, int toHost) {
+u32 LocalLinkBufferRoom(void* user, u16 client, int toHost) {
     if (client != 0) {
         while (true) {
         }

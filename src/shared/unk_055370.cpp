@@ -6,18 +6,18 @@
 //   at each test: the original's (gTechniqueClass + 4) + idx*8 (addi 4 + lhzx) comes from
 //   two such objects holding the same number. One object, or helpers taking an int, fold
 //   it back to add + lhz 4. int results instead of u16 lose StartTechniqueTargeting. The
-//   same form is in Creature fn_3_84C70 and MotionStateCCTechnique::Prepare.
+//   same form is in Creature TechniqueClassNeedsTarget and MotionStateCCTechnique::Prepare.
 // - TechniquePickMode's end: "int mode = 1; if (area == 0x1000) mode = 2;" gives the
 //   original's li/bnelr/li (used); ternaries and early returns fold to a compare.
 // - TargetingMarkerColor: each table copies one white key through the stack. MWCC does
 //   that when the key colour is Color's plain base struct and the initializer names a Color.
-// - fn_3_568D0 needs opt_propagation off (opt_dead_assignments off does the
+// - UpdateTargetingRing needs opt_propagation off (opt_dead_assignments off does the
 //   same): the original loads mTechnique before the table's address; without the pragma the
 //   table comes first and the two addresses swap r4/r5 (99.90). Tried without it: the
 //   kind as a local, by value, reference or pointer, other TechniqueKind constructors.
 // - The function order (and so the float offsets) depends on what each one
 //   uses first: MWCC emits a function late when it is the first to need an
-//   implicit copy. Without AreaKind, MarkTechniqueTargets comes out after fn_3_568D0.
+//   implicit copy. Without AreaKind, MarkTechniqueTargets comes out after UpdateTargetingRing.
 #ifdef MODULE_ALONE
 #define lbl_3_rodata_26EF4 lbl_2_rodata_3AA0C // link-all: the alone name (tools/linkall/map_nowhere.py)
 #endif
@@ -56,11 +56,11 @@ void* CreateAnimGroup(int id, void* buffer, int size, int align);   // loads an 
 void StartAnimGroup(void* anim);
 void DestroyAnimGroup(void* anim);                                   // frees an animation
 void ModelGroupBind(void* anim, ModelSkeleton* model);
-void fn_8003A888(ModelSkeleton* model, int mode);
+void SetSubstanceColorMode(ModelSkeleton* model, int mode);
 void TintSubstanceMaterials(ModelSkeleton* model, const Color& color);
-void* fn_8001983C(void* table, u16 id); // the object with an ID (main.dol)
-f32 fn_800227C8(s8 x, s8 y);            // the stick's angle (main.dol)
-f32 fn_80022840(s8 x, s8 y);            // how far the stick is pushed (main.dol)
+void* ObjArrayFindById(void* table, u16 id); // the object with an ID (main.dol)
+f32 StickAngle(s8 x, s8 y);            // the stick's angle (main.dol)
+f32 StickMagnitude(s8 x, s8 y);            // how far the stick is pushed (main.dol)
 void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance);
 Vec3* Vec2ToXZ(Vec3* out, const Vec2* pos);
 int TechniqueFilterKind__Fi(int technique);                     // its target filter
@@ -188,7 +188,7 @@ struct TechniqueTargeting {
 
 extern "C" {
 void MarkTechniqueTargets(TechniqueTargeting* t, TargetList* list, u8 update);
-void fn_3_568D0(TechniqueTargeting* t);
+void UpdateTargetingRing(TechniqueTargeting* t);
 Color TargetingMarkerColor(TechniqueTargeting* t);
 void StepTechniqueTarget(TechniqueTargeting* t, TargetList* list, PlayerPad* pad);
 void PickTargetNearestAim(TechniqueTargeting* t, TargetList* list);
@@ -197,7 +197,7 @@ void AddActiveTargeting(TechniqueTargeting* t);
 void RemoveActiveTargeting(TechniqueTargeting* t);
 }
 
-extern "C" void fn_3_55370(TechniqueTargeting* t) {
+extern "C" void InitTechniqueTargeting(TechniqueTargeting* t) {
     t->mTarget = 0;
     t->mFilter = 0;
     t->mActor = 0;
@@ -213,7 +213,7 @@ extern "C" void fn_3_55370(TechniqueTargeting* t) {
 
 // A technique's class number and what its flags say. Placeholder names. That
 // the original had such an object is read off the code: Prepare in
-// MotionStateCCTechnique keeps the number on the stack, and fn_3_84C70 in
+// MotionStateCCTechnique keeps the number on the stack, and TechniqueClassNeedsTarget in
 // Creature takes it by address.
 struct TechniqueKind {
     TechniqueKind(int id) : mId(id) {}
@@ -278,7 +278,7 @@ extern "C" void StartTechniqueTargeting(TechniqueTargeting* t, CCreature* actor,
         AddToDrawList(m);
         t->mMarkers[i] = m;
         Root(m)->mVisible = 0;
-        fn_8003A888(m, 1);
+        SetSubstanceColorMode(m, 1);
         TintSubstanceMaterials(m, color);
     }
     t->mCursor = CreateModuleInstance(0x69C, t->mCursorBuffer, 0x400, 4);
@@ -328,13 +328,13 @@ extern "C" void EndTechniqueTargeting(TechniqueTargeting* t) {
             ((Appearance*)PF(*r.mCur, void*, 0x300))->SetColor(0, &COLOR_WHITE);
         }
     }
-    CCreature* focus = (CCreature*)fn_8001983C(gObjectTable, t->mFocus);
+    CCreature* focus = (CCreature*)ObjArrayFindById(gObjectTable, t->mFocus);
     if (focus && PF(focus, u8, 0x36B)) {
         PF(focus, u8, 0x36B)--;
     }
     t->mFocus = 0xFFFF;
     for (int i = 0; t->mMarked[i] != 0xFFFF; i++) {
-        CCreature* c = (CCreature*)fn_8001983C(gObjectTable, t->mMarked[i]);
+        CCreature* c = (CCreature*)ObjArrayFindById(gObjectTable, t->mMarked[i]);
         if (c && PF(c, u8, 0x36B)) {
             PF(c, u8, 0x36B)--;
         }
@@ -371,10 +371,10 @@ extern "C" int UpdateTechniqueTargeting(TechniqueTargeting* t, PlayerPad* pad) {
         StepTechniqueTarget(t, &found, pad);
         break;
     case 2: {
-        f32 angle = NormalizeAngle(fn_80022DE0(pad) ? fn_800227C8(lbl_8030A138[pad->mPort].mStickX,
+        f32 angle = NormalizeAngle(IsPadUsable(pad) ? StickAngle(lbl_8030A138[pad->mPort].mStickX,
                                                                   ((s8*)&lbl_8030A138[pad->mPort])[3])
                                                     : 0.0f);
-        f32 push = fn_80022DE0(pad) ? fn_80022840(lbl_8030A138[pad->mPort].mStickX,
+        f32 push = IsPadUsable(pad) ? StickMagnitude(lbl_8030A138[pad->mPort].mStickX,
                                                   ((s8*)&lbl_8030A138[pad->mPort])[3])
                                     : 0.0f;
         if (push >= 50.0f) {
@@ -389,7 +389,7 @@ extern "C" int UpdateTechniqueTargeting(TechniqueTargeting* t, PlayerPad* pad) {
     }
     }
     MarkTechniqueTargets(t, &found, 1);
-    fn_3_568D0(t);
+    UpdateTargetingRing(t);
     if (PadConfirmHeld(pad)) {
         if (t->mTarget || (gTechniqueClass[t->mTechnique].mFlags & 3u) != 1) {
             return 0;
@@ -522,7 +522,7 @@ extern "C" void MarkTechniqueTargets(TechniqueTargeting* t, TargetList* list, u8
                 }
             }
             if (k == n) {
-                CCreature* c = (CCreature*)fn_8001983C(gObjectTable, t->mMarked[i]);
+                CCreature* c = (CCreature*)ObjArrayFindById(gObjectTable, t->mMarked[i]);
                 if (c && PF(c, u8, 0x36B)) {
                     PF(c, u8, 0x36B)--;
                 }
@@ -536,7 +536,7 @@ extern "C" void MarkTechniqueTargets(TechniqueTargeting* t, TargetList* list, u8
                 }
             }
             if (t->mMarked[i] == 0xFFFF) {
-                CCreature* c = (CCreature*)fn_8001983C(gObjectTable, ids[k]);
+                CCreature* c = (CCreature*)ObjArrayFindById(gObjectTable, ids[k]);
                 if (c && PF(c, u8, 0x36B) < 0xFF) {
                     PF(c, u8, 0x36B)++;
                 }
@@ -549,7 +549,7 @@ extern "C" void MarkTechniqueTargets(TechniqueTargeting* t, TargetList* list, u8
         t->mMarked[k] = 0xFFFF;
     } else {
         Root(t->mAimModel)->mVisible = 1;
-        CCreature* focus = (CCreature*)fn_8001983C(gObjectTable, t->mFocus);
+        CCreature* focus = (CCreature*)ObjArrayFindById(gObjectTable, t->mFocus);
         if (focus && focus != t->mTarget) {
             if (PF(focus, u8, 0x36B)) {
                 PF(focus, u8, 0x36B)--;
@@ -672,7 +672,7 @@ static inline u16 AreaKind(const TechniqueKind& kind) {
 // The ring of markers round the player, spinning (for area techniques).
 #pragma push
 #pragma opt_propagation off
-extern "C" void fn_3_568D0(TechniqueTargeting* t) {
+extern "C" void UpdateTargetingRing(TechniqueTargeting* t) {
     f32 radius;
     f32 speed;
     u32 count;
@@ -742,15 +742,15 @@ extern "C" Color TargetingMarkerColor(TechniqueTargeting* t) {
     static ColorKey sOther[4] = {
         {0.0f, COLOR_WHITE}, {30.0f, {0x40, 0xFF, 0xFF, 0xFF}}, {60.0f, COLOR_WHITE}, {-1.0f, COLOR_WHITE}};
     const ColorKey* keys = t->mActor->mType == 0x4011 ? sMine : sOther;
-    extern Color fn_80007F40(f32 time, const ColorKey* keys);
-    return fn_80007F40(t->mBlink, keys);
+    extern Color SampleColorKeys(f32 time, const ColorKey* keys);
+    return SampleColorKeys(t->mBlink, keys);
 }
 
 f32 gAimEasing = 0.034906585f; // the aim eases when further off than this (2 degrees)
 f32 gCursorEasing = 0.2f;      // the same for the cursor
 
 extern "C" {
-s8 fn_80022728(s8 x, s8 y); // the stick's direction, 0-7 (-1: none) (main.dol)
+s8 StickToDir16(s8 x, s8 y); // the stick's direction, 0-7 (-1: none) (main.dol)
 void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
 f32 Vec2Distance(const Vec2* a, const Vec2* b);
 }
@@ -793,8 +793,8 @@ extern "C" void StepTechniqueTarget(TechniqueTargeting* t, TargetList* list, Pla
             return;
         }
         s8 dir;
-        if (fn_80022DE0(pad)) {
-            dir = fn_80022728(lbl_8030A138[pad->mPort].mStickX, ((s8*)&lbl_8030A138[pad->mPort])[3]);
+        if (IsPadUsable(pad)) {
+            dir = StickToDir16(lbl_8030A138[pad->mPort].mStickX, ((s8*)&lbl_8030A138[pad->mPort])[3]);
         } else {
             dir = -1;
         }

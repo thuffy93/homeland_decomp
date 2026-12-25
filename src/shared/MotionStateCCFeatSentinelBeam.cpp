@@ -6,7 +6,7 @@
 #include "game/Camera.h"
 #include "game/Effect.h"
 
-extern "C" void fn_80029A78(int sound, int volume, int pan, int a, int b, int c); // play a sound
+extern "C" void QueueSound(int sound, int volume, int pan, int a, int b, int c); // play a sound
 extern "C" double cos(double x);
 extern CCreature* gLocalPlayer;
 f32 GetDirAngle(s8 dir);     // game/angle.cpp
@@ -89,7 +89,7 @@ void MotionStateCCFeatSentinelBeam::Enter(CCreature* owner) {
     if (beam.mEffect) {
         beam.mEffect->mFollow = 1;
     }
-    fn_80029A78(0x1E7, 100, 0x40, 0, 0, 0);
+    QueueSound(0x1E7, 100, 0x40, 0, 0, 0);
     if (owner->V64(gLocalPlayer)) {
         CameraFollow* follow = &gCamera.mFollow;
         follow->SetDistance(250.0f, 9, -1);

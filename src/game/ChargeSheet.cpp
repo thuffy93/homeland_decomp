@@ -14,17 +14,17 @@ public:
 extern "C" {
 void* memset(void* dst, int c, unsigned long n);
 unsigned long strlen(const char* s);
-void fn_8001B72C(char* dst, const char* src, int n); // bounded copy
-void fn_8001878C(mpsStream* stream, char* out, u32 size);
+void CopyStringBounded(char* dst, const char* src, int n); // bounded copy
+void StreamReadRaw(mpsStream* stream, char* out, u32 size);
 
-void fn_80016DDC(ChargeSheet* sheet);
+void ClearChargeSheet(ChargeSheet* sheet);
 const char* ChargeSheetLine(ChargeSheet* sheet, const char* text, int line, int* len);
 void AppendChargeText(ChargeSheet* sheet, u16 len, const char* text, PlayTime* time);
-void fn_8001709C(ChargeSheet* sheet, int len, const char* line, PlayTime* time);
+void AppendTimedChargeLine(ChargeSheet* sheet, int len, const char* line, PlayTime* time);
 void AppendChargeContinuation(ChargeSheet* sheet, int len, const char* line);
-void fn_80017314(ChargeSheet* sheet, int len, const char* line, u16 tag);
-void fn_80017490(ChargeSheet* sheet, mpsStream* stream);
-void fn_8001751C(ChargeSheet* sheet, mpsStream* stream);
+void AppendTaggedChargeLine(ChargeSheet* sheet, int len, const char* line, u16 tag);
+void WriteChargeSheet(ChargeSheet* sheet, mpsStream* stream);
+void ReadChargeSheet(ChargeSheet* sheet, mpsStream* stream);
 }
 
 #define LINE_SIZE 0x3B
@@ -50,7 +50,7 @@ static inline void Advance(ChargeSheet* sheet) {
     }
 }
 
-extern "C" void fn_80016DDC(ChargeSheet* sheet) {
+extern "C" void ClearChargeSheet(ChargeSheet* sheet) {
     for (int i = 0; i < sheet->GetCapacity(); i++) {
         memset(sheet->GetEntry(i), 0, LINE_SIZE);
     }
@@ -131,20 +131,20 @@ extern "C" void AppendChargeText(ChargeSheet* sheet, u16 len, const char* text, 
             break;
         }
         if (n == 0) {
-            fn_8001709C(sheet, lineLen, line, time);
+            AppendTimedChargeLine(sheet, lineLen, line, time);
         } else {
             AppendChargeContinuation(sheet, lineLen, line);
         }
     }
 }
 
-extern "C" void fn_8001709C(ChargeSheet* sheet, int len, const char* line, PlayTime* time) {
+extern "C" void AppendTimedChargeLine(ChargeSheet* sheet, int len, const char* line, PlayTime* time) {
     char* entry = sheet->GetEntry(sheet->mCount);
     time->Format(entry);
     int n = strlen(entry);
     entry[n] = ' ';
     if (len < LINE_SIZE - (n + 1)) {
-        fn_8001B72C(&entry[n + 1], line, len + 1);
+        CopyStringBounded(&entry[n + 1], line, len + 1);
         Advance(sheet);
     }
 }
@@ -154,7 +154,7 @@ extern "C" void AppendChargeContinuation(ChargeSheet* sheet, int len, const char
     char* entry = sheet->GetEntry(sheet->mCount);
     entry[0] = ' ';
     if (len < LINE_SIZE - 1) {
-        fn_8001B72C(entry + 1, line, len + 1);
+        CopyStringBounded(entry + 1, line, len + 1);
         Advance(sheet);
     }
 }
@@ -166,15 +166,15 @@ void ChargeSheet::Load(u16 len, const char* text, u16 tag) {
         if (!line || lineLen >= 101) {
             break;
         }
-        fn_80017314(this, lineLen, line, tag);
+        AppendTaggedChargeLine(this, lineLen, line, tag);
     }
 }
 
-extern "C" void fn_80017314(ChargeSheet* sheet, int len, const char* line, u16 tag) {
+extern "C" void AppendTaggedChargeLine(ChargeSheet* sheet, int len, const char* line, u16 tag) {
     char* entry = sheet->GetEntry(sheet->mCount);
     if (len <= LINE_WIDTH) {
         sheet->SetTag(sheet->mCount, tag);
-        fn_8001B72C(entry, line, len + 1);
+        CopyStringBounded(entry, line, len + 1);
         Advance(sheet);
     }
 }
@@ -190,18 +190,18 @@ const char* ChargeSheet::GetLine(int i) {
     return GetEntry(index);
 }
 
-extern "C" void fn_80017490(ChargeSheet* sheet, mpsStream* stream) {
+extern "C" void WriteChargeSheet(ChargeSheet* sheet, mpsStream* stream) {
     stream->WriteS16(sheet->mHead);
     stream->WriteS16(sheet->mCount);
     u32 size = sheet->GetCapacity() * LINE_SIZE;
     stream->WriteData(sheet->GetEntry(0), size);
 }
 
-extern "C" void fn_8001751C(ChargeSheet* sheet, mpsStream* stream) {
+extern "C" void ReadChargeSheet(ChargeSheet* sheet, mpsStream* stream) {
     stream->ReadU16((u16*)&sheet->mHead);
     stream->ReadU16((u16*)&sheet->mCount);
     u32 size = sheet->GetCapacity() * LINE_SIZE;
-    fn_8001878C(stream, sheet->GetEntry(0), size);
+    StreamReadRaw(stream, sheet->GetEntry(0), size);
 }
 
 u16 ChargeSheet::GetLine2(int i) {

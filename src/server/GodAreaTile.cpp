@@ -14,7 +14,7 @@ extern const GodAreaInfo lbl_4_rodata_26BB8[]; // the areas
 extern const GodAreaInfo lbl_4_rodata_27A90[]; // the dungeons
 extern const int lbl_4_rodata_266A0[];         // each map's area tile
 extern "C" {
-GodZone* fn_4_57FA4(int zone);
+GodZone* FindZoneOfMap(int zone);
 #define fn_4_E6C7C ZonePlayerCount__FP4Zone
 int fn_4_E6C7C(GodZone* zone); // its player count
 }
@@ -75,16 +75,16 @@ void GodAreaTile::Draw() {
     }
     if (mInfo->mZone != -1) {
         if (!mIsArea) {
-            GodZone* zone = fn_4_57FA4(mInfo->mZone);
+            GodZone* zone = FindZoneOfMap(mInfo->mZone);
             if (zone != 0 && (count = fn_4_E6C7C(zone)) > 0) {
                 occupied = 1;
             }
         } else {
-            GodZone* mine = fn_4_57FA4(mInfo->mZone);
+            GodZone* mine = FindZoneOfMap(mInfo->mZone);
             int tile = lbl_4_rodata_266A0[mInfo->mZone];
             for (int i = 0; i < 0x146; i++) {
                 if (tile == lbl_4_rodata_266A0[i]) {
-                    GodZone* z = fn_4_57FA4(i);
+                    GodZone* z = FindZoneOfMap(i);
                     if (z != 0) {
                         count += fn_4_E6C7C(z);
                         if (mine == z && fn_4_E6C7C(z) != 0) {

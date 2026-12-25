@@ -15,9 +15,9 @@
 
 extern "C" {
 void AddLoadingProgress(int n);                // the progress (main.dol)
-int fn_80021388(void* settings);       // 1: the connection retries (main.dol)
-void fn_8000D6F4(int message, int buttons, void* arg, void (*onClose)(void*)); // a message box (main.dol)
-int fn_3_3480(int code);                // an error's message
+int NetSettingsMpsMode(void* settings);       // 1: the connection retries (main.dol)
+void ShowConfirmMessageBox(int message, int buttons, void* arg, void (*onClose)(void*)); // a message box (main.dol)
+int GetNetStartupErrorText(int code);                // an error's message
 extern u8 lbl_8017C848[];               // the network settings (main.dol)
 extern const int lbl_804D9650[1];          // the wait messages (main.dol)
 extern const int lbl_804D9654[1];
@@ -140,7 +140,7 @@ static void OnWaitClosed(void* arg) {
 }
 
 void NetStartupTask::ShowError() {
-    fn_8000D6F4(fn_3_3480(mResult), 3, this, OnErrorClosed);
+    ShowConfirmMessageBox(GetNetStartupErrorText(mResult), 3, this, OnErrorClosed);
     mState = 4;
 }
 
@@ -154,7 +154,7 @@ void NetStartupTask::Fail() {
         }
     }
     CloseWait();
-    if (fn_80021388(lbl_8017C848) == 1) {
+    if (NetSettingsMpsMode(lbl_8017C848) == 1) {
         mWaitFrame = new FrameNetWait(lbl_804D9664);
         mDelay = 2;
     } else {

@@ -4,8 +4,8 @@
 #include "game/main/Menu.h"
 
 extern "C" {
-void fn_80021EEC(int mode, PlayerPad* pad); // pad.cpp
-void fn_80021FB8(PlayerPad* pad);           // pad.cpp
+void SetPadMode(int mode, PlayerPad* pad); // pad.cpp
+void LockPadDirections(PlayerPad* pad);           // pad.cpp
 }
 
 Menu::Menu(MenuStack* stack) {
@@ -35,10 +35,10 @@ void Menu::Update() {
         return;
     }
     PlayerPad* pad = &mStack->mPad;
-    if (!(mFlags & 1) || !fn_80022DE0(pad)) {
+    if (!(mFlags & 1) || !IsPadUsable(pad)) {
         return;
     }
-    fn_80021EEC(mFrame->mPadMode, pad);
+    SetPadMode(mFrame->mPadMode, pad);
     int result = mFrame->CheckTimeout(pad);
     if (result == 0) {
         result = mFrame->Input(pad);
@@ -61,7 +61,7 @@ void Menu::SetFocus(bool focus) {
     if (focus) {
         static const u32 focused = 1;
         mFlags |= focused;
-        fn_80021FB8(&mStack->mPad);
+        LockPadDirections(&mStack->mPad);
     } else {
         mFlags &= ~1;
     }

@@ -10,7 +10,7 @@
 extern "C" {
 void* CurrentGameMode();                       // the play mode (placeholder)
 void GameModeEnd(void* mode, int id, int a); // changes mode
-void fn_80006350(void (*done)());         // waits for the network (main.dol)
+void StoreSystemSave(void (*done)());         // waits for the network (main.dol)
 extern int lbl_804D959C; // the timer's place
 extern int lbl_804D95A0;
 }
@@ -37,51 +37,51 @@ static s8 sShown;
 
 static char sNone[8] = "";
 
-extern "C" void fn_3_83484();
-extern "C" void fn_3_8310C();
-extern "C" void fn_3_83274();
-extern "C" void fn_3_833E4();
-extern "C" void fn_3_832F4();
+extern "C" void CloseLobbyTimerFrame();
+extern "C" void TickLobbyTimer();
+extern "C" void StartLobbyTimeUpExit();
+extern "C" void TickHostCountdown();
+extern "C" void ConfirmLobbyTimeUp();
 
-extern "C" void fn_3_83008() {
+extern "C" void ResetLobbyTimer() {
     lbl_3_bss_5BC14 = 0;
     sTimer = 0;
     sFrame = 0;
     sShown = 0;
 }
 
-extern "C" void fn_3_83028() {
-    fn_3_83008();
+extern "C" void StartLobbyTimer() {
+    ResetLobbyTimer();
     if (NetMsgBegin(0x168)) {
         NetMsgEnd();
     }
     lbl_3_bss_5BC14 = 1;
 }
 
-extern "C" void fn_3_83068() {
+extern "C" void StopLobbyTimer() {
     if (lbl_3_bss_5BC14 >= 4 || lbl_3_bss_5BC14 < 2) {
-        fn_3_83484();
+        CloseLobbyTimerFrame();
         lbl_3_bss_5BC14 = 0;
     }
 }
 
-extern "C" void fn_3_830AC() {
+extern "C" void UpdateLobbyTimer() {
     switch (lbl_3_bss_5BC14) {
     case 1:
-        fn_3_8310C();
+        TickLobbyTimer();
         break;
     case 2:
-        fn_3_83274();
+        StartLobbyTimeUpExit();
         break;
     case 3:
         break;
     case 5:
-        fn_3_833E4();
+        TickHostCountdown();
         break;
     }
 }
 
-extern "C" void fn_3_8310C() {
+extern "C" void TickLobbyTimer() {
     if (sFrame) {
         if (--sTimer < 0) {
             sTimer = 0;
@@ -106,30 +106,30 @@ extern "C" void PsOn_02E6(const int* msg) {
 }
 
 extern "C" void PsOn_02E7() {
-    fn_3_83484();
+    CloseLobbyTimerFrame();
     lbl_3_bss_5BC14 = 2;
 }
 
-extern "C" void fn_3_83274() {
+extern "C" void StartLobbyTimeUpExit() {
     Mode* mode = gCurrentMode;
     if ((u8)(mode ? mode->mId == 11 : false)) {
         LinkState* s = &lbl_8017C660;
         if (s->mActive) {
             s->m2F = 0;
         }
-        fn_80006350(fn_3_832F4);
+        StoreSystemSave(ConfirmLobbyTimeUp);
         lbl_3_bss_5BC14 = 3;
     }
 }
 
-extern "C" void fn_3_832F4() {
+extern "C" void ConfirmLobbyTimeUp() {
     if (NetMsgBegin(0x169)) {
         NetMsgEnd();
     }
     lbl_3_bss_5BC14 = 0;
 }
 
-extern "C" void fn_3_83330() {
+extern "C" void WaitForHostCountdown() {
     if (lbl_3_bss_5BC14 != 0) {
         while (true) {
         }
@@ -146,14 +146,14 @@ struct CountMsg {
 extern "C" void PsOn_02E8(const CountMsg* msg) {
     sShown = msg->mShow;
     sTimer = msg->mFrames;
-    fn_3_83484();
+    CloseLobbyTimerFrame();
     if (sShown) {
         sFrame = new FrameText(lbl_804D959C, lbl_804D95A0, sNone);
     }
     lbl_3_bss_5BC14 = 5;
 }
 
-extern "C" void fn_3_833E4() {
+extern "C" void TickHostCountdown() {
     if (sShown) {
         if (--sTimer < 0) {
             sTimer = 0;
@@ -168,7 +168,7 @@ extern "C" void PsOn_02E9() {
     lbl_3_bss_5BC14 = 0;
 }
 
-extern "C" void fn_3_83484() {
+extern "C" void CloseLobbyTimerFrame() {
     if (sFrame) {
         ((u8*)sFrame)[2] |= sClosed;
         sFrame = 0;

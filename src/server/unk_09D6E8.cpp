@@ -22,7 +22,7 @@ int DecimalDigits(u32 value, s8* digits); // a number's digits (their count)
 void SetScreenProjection(void);
 void Setup2DTexturedTinted(void);
 void GXSetTevOp(int stage, int mode);
-void fn_8002FAA4(int n, int texture, TextColor color);
+void BeginTexQuadsColored(int n, int texture, TextColor color);
 void EmitTexQuadS16(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, int flags);
 void EndPrims2D(void);
 double __frsqrte(double);
@@ -69,19 +69,19 @@ void DrawGodPoints() {
     TextColor white = *(const TextColor*)sWhite;
     TextColor blue = *(const TextColor*)sBlue;
     GXSetTevOp(0, 0);
-    fn_8002FAA4(n + 1, 3, shadow);
+    BeginTexQuadsColored(n + 1, 3, shadow);
     EmitTexQuadS16(&lbl_800F4958, sLabel.x + 2, sLabel.y + 2, sLabel.x + 0x61, sLabel.y + 0x19, 0);
     for (int i = 0; i < n; i++) {
         int x = (3 - n + i) * 0xE + 2 + sDigits.x;
         EmitTexQuadS16(&lbl_800F4848[digits[i]], x, sDigits.y + 2, x + 0xF, sDigits.y + 0x19, 0);
     }
     EndPrims2D();
-    fn_8002FAA4(3, 3, blue);
+    BeginTexQuadsColored(3, 3, blue);
     EmitTexQuadS16(&lbl_800F4968, sBar.x, sBar.y, sBar.x + 6, sBar.y + 0x17, 0);
     EmitTexQuadS16(&lbl_800F4988, sBar.x + 6, sBar.y, sBar.x + 6 + length, sBar.y + 0x17, 0);
     EmitTexQuadS16(&lbl_800F4978, sBar.x + length + 6, sBar.y, sBar.x + length + 0xC, sBar.y + 0x17, 0);
     EndPrims2D();
-    fn_8002FAA4(n + 2, 3, white);
+    BeginTexQuadsColored(n + 2, 3, white);
     EmitTexQuadS16(&lbl_800F4958, sLabel.x, sLabel.y, sLabel.x + 0x5F, sLabel.y + 0x17, 0);
     for (int i = 0; i < n; i++) {
         int x = sDigits.x + (3 - n + i) * 0xE;

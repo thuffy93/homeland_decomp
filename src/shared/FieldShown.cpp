@@ -13,7 +13,6 @@
 #define HANG() while (true) {}
 
 #ifdef MODULE_ALONE
-#define fn_3_9CAEC fn_2_32DEC
 #endif
 
 struct GXColor {
@@ -22,7 +21,7 @@ struct GXColor {
 
 extern "C" {
 void SetClearColor(const GXColor* color); // the background colour
-void fn_3_9CAEC(u8 on);
+void SetParticlesShown(u8 on);
 }
 extern CCreature* gLocalPlayer;
 void FieldSetVisible(CameraField* f, u8 on);
@@ -77,12 +76,12 @@ void UpdateFieldShown() {
         if (shown) {
             FieldSetVisible(gCamera.GetField(), 1);
             SetBackground(*(GXColor*)(CAMERA + CAM_OFS(0x200)));
-            fn_3_9CAEC(1);
+            SetParticlesShown(1);
         } else {
             GXColor black = {0, 0, 0, 0xFF};
             SetClearColor(&black);
             FieldSetVisible(gCamera.GetField(), 0);
-            fn_3_9CAEC(0);
+            SetParticlesShown(0);
         }
     }
     sShown = shown;

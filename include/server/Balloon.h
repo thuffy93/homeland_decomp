@@ -2,22 +2,16 @@
 // client names the shared source uses (via include/alone/Balloon.h). Include under MODULE_SERVER.
 // unmapped: HurtLook (alone HurtLook)
 // unmapped: WearsAreaCostume (alone WearsAreaCostume)
-// unmapped: fn_3_2D8F8 (alone fn_2_48FC8)
-// unmapped: fn_3_84288 (alone fn_2_9FD3C)
-// unmapped: fn_3_842C8 (alone fn_2_9FD7C)
-#define fn_3_8C00 fn_4_823C
-// unmapped: fn_3_9E24 (alone fn_2_90A0)
-// unmapped: fn_3_9EA0 (alone fn_2_911C)
-// unmapped: fn_3_A328 (alone fn_2_95A4)
-// unmapped: fn_3_A48C (alone fn_2_9708)
-#define fn_3_AC68 fn_4_903C
-#define fn_3_AE54 fn_4_923C
-// unmapped: fn_3_AEDC (alone fn_2_A1A4)
-#define fn_3_B0A0 fn_4_93F4
-// fn_3_B3A4: not in the server
-#define fn_3_B598 fn_4_963C
-#define fn_3_B5C8 fn_4_966C
-// unmapped: fn_3_B5F8 (alone fn_2_A8CC)
+// unmapped: IsEventTalkFast (alone IsEventTalkFast)
+// unmapped: PlayBalloonTextSound (alone PlayBalloonTextSound)
+// unmapped: PlayBalloonTextSoundAt (alone PlayBalloonTextSoundAt)
+// unmapped: UpdateAllBalloons (alone UpdateAllBalloons)
+// unmapped: DrawBalloonsAround (alone DrawBalloonsAround)
+// unmapped: DrawAllBalloons (alone DrawAllBalloons)
+// unmapped: CompareBalloonDistance (alone CompareBalloonDistance)
+// unmapped: JoinBalloonLines (alone JoinBalloonLines)
+// UpdateBalloonTalkInput: not in the server
+// unmapped: IsBalloonCharAudible (alone IsBalloonCharAudible)
 // unmapped: fn_3_BADC (alone fn_2_ADB0)
 #define lbl_3_bss_20A0 lbl_4_bss_2110
 // unmapped: lbl_3_bss_5B748 (alone lbl_2_bss_49334)

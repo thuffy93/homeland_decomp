@@ -58,7 +58,7 @@ u16 Get__12FlagAndValueFv(struct FlagAndValue* v); // FlagAndValue::Get
 void SetScreenProjection();
 void Setup2DColoredDepth();
 void Setup2DTexturedTinted();
-void fn_8002FAA4(int count, int a, TextColor color);
+void BeginTexQuadsColored(int count, int a, TextColor color);
 void EmitTexQuadS16(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z);
 void EndPrims2D();
 void BeginLines2D(int count);
@@ -68,7 +68,7 @@ int DecimalDigits(int value, s8* digits);                                       
 void GXSetTevOp(int stage, int mode);
 void GXSetLineWidth(u8 width, int fmt);
 int HurtLook(CCreature* c);  // its side: 0 neutral, 1 enemy, 2 other
-u8 fn_3_87740(CCreature* c);   // CCreature::IsUndead
+u8 IsCreatureUndead(CCreature* c);   // CCreature::IsUndead
 int HurtLevel__FP9CCreature(CCreature* c);  // 2: weakened (placeholder)
 void UpdateShownCharge(CCreature* p);
 void DrawPlayerGauges(CControllablePlayer* p);
@@ -138,7 +138,7 @@ extern "C" void DrawPlayerGauges(CControllablePlayer* p) {
     int powerCount = DecimalDigits(p->GetDelayedPower(), powerDigits);
     int i;
     int side = HurtLook(p);
-    u8 undead = fn_3_87740(p);
+    u8 undead = IsCreatureUndead(p);
     HurtLook(p);
     int sub = p->mType == 0x4011 ? 0 : 1;
     int hpLength = GaugeLength(p->mDelayedMaxHp);
@@ -163,22 +163,22 @@ extern "C" void DrawPlayerGauges(CControllablePlayer* p) {
     const TextColor red = {0xDD, 0x14, 0x3C, 0xFF};
     GXSetTevOp(0, 0);
     bool blink = side == 2 && (gClientFrame & 4);
-    fn_8002FAA4(1, 3, shadow);
+    BeginTexQuadsColored(1, 3, shadow);
     EmitTexQuadS16(&lbl_800F4948, sFramePos[sub].x + 2, sFramePos[sub].y + 2, sFramePos[sub].x + 0x55,
                 sFramePos[sub].y + 0x19, 0);
     EndPrims2D();
-    fn_8002FAA4(1, 3, !undead ? sHpFriend : grey);
+    BeginTexQuadsColored(1, 3, !undead ? sHpFriend : grey);
     EmitTexQuadS16(&lbl_800F4948, sFramePos[sub].x, sFramePos[sub].y, sFramePos[sub].x + 0x53, sFramePos[sub].y + 0x17, 0);
     EndPrims2D();
     if (!blink) {
-        fn_8002FAA4(hpCount, 3, shadow);
+        BeginTexQuadsColored(hpCount, 3, shadow);
         DRAW_DIGITS(hpDigits, hpCount, sHpDigitPos[sub].x, sHpDigitPos[sub].y, 2);
         EndPrims2D();
-        fn_8002FAA4(hpCount, 3, white);
+        BeginTexQuadsColored(hpCount, 3, white);
         DRAW_DIGITS(hpDigits, hpCount, sHpDigitPos[sub].x, sHpDigitPos[sub].y, 0);
         EndPrims2D();
     }
-    fn_8002FAA4(3, 3, !undead ? green : grey);
+    BeginTexQuadsColored(3, 3, !undead ? green : grey);
     EmitTexQuadS16(&lbl_800F4968, sHpBarPos[sub].x, sHpBarPos[sub].y, sHpBarPos[sub].x + 6, sHpBarPos[sub].y + 0x17, 0);
     EmitTexQuadS16(&lbl_800F4988, sHpBarPos[sub].x + 6, sHpBarPos[sub].y, hpLength + (sHpBarPos[sub].x + 6),
                 sHpBarPos[sub].y + 0x17, 0);
@@ -202,7 +202,7 @@ extern "C" void DrawPlayerGauges(CControllablePlayer* p) {
         fill.b = white.b;
         fill.a = white.a;
     }
-    fn_8002FAA4(1, 3, fill);
+    BeginTexQuadsColored(1, 3, fill);
     switch (side) {
     case 1:
         EmitTexQuadS16(&lbl_800F49C8, sHpBarPos[sub].x + 6, sHpBarPos[sub].y, sHpBarPos[sub].x + 7 + hpFill,
@@ -220,13 +220,13 @@ extern "C" void DrawPlayerGauges(CControllablePlayer* p) {
     }
     EndPrims2D();
     if (maxPower >= 1) {
-        fn_8002FAA4(powerCount + 1, 3, shadow);
+        BeginTexQuadsColored(powerCount + 1, 3, shadow);
         EmitTexQuadS16(&lbl_800F4958, sFramePos[sub].x + 2, sFramePos[sub].y + 0x1A, sFramePos[sub].x + 0x55,
                     sFramePos[sub].y + 0x31, 0);
         DRAW_DIGITS(powerDigits, powerCount, sPowerDigitPos[sub].x, sPowerDigitPos[sub].y, 2);
         EndPrims2D();
         DrawGaugeFrame(sPowerBarPos[sub].x, sPowerBarPos[sub].y, 0x17, blue, powerLength);
-        fn_8002FAA4(powerCount + 2, 3, white);
+        BeginTexQuadsColored(powerCount + 2, 3, white);
         EmitTexQuadS16(&lbl_800F4958, sFramePos[sub].x, sFramePos[sub].y + 0x18, sFramePos[sub].x + 0x53,
                     sFramePos[sub].y + 0x2F, 0);
         DRAW_DIGITS(powerDigits, powerCount, sPowerDigitPos[sub].x, sPowerDigitPos[sub].y, 0);
@@ -235,29 +235,29 @@ extern "C" void DrawPlayerGauges(CControllablePlayer* p) {
         EndPrims2D();
     }
     if (blink) {
-        fn_8002FAA4(hpCount, 3, *(const TextColor*)&COLOR_DARK_RED);
+        BeginTexQuadsColored(hpCount, 3, *(const TextColor*)&COLOR_DARK_RED);
         DRAW_DIGITS(hpDigits, hpCount, sHpDigitPos[sub].x, sHpDigitPos[sub].y, 0);
         EndPrims2D();
     }
-    if (lbl_3_bss_5B78D && !fn_3_87740(p)) {
+    if (lbl_3_bss_5B78D && !IsCreatureUndead(p)) {
         FlagAndValue* charge = p->V88();
         if (charge && Get__12FlagAndValueFv(charge)) {
             int value = ((CMyPlayer*)gLocalPlayer)->m728;
             s8 digits[4];
             int count = DecimalDigits(value, digits);
-            fn_8002FAA4(1, 3, white);
+            BeginTexQuadsColored(1, 3, white);
             EmitTexQuadS16(&lbl_800F49D8, sChargeIconPos.x, sChargeIconPos.y, sChargeIconPos.x + 0x18,
                         sChargeIconPos.y + 0x18, 0);
             EndPrims2D();
             DrawGaugeFrame(sChargeBarPos.x, sChargeBarPos.y, 0xB, purple, 0x98);
-            fn_8002FAA4(1, 3, red);
+            BeginTexQuadsColored(1, 3, red);
             EmitTexQuadS16(&lbl_800F4998, sChargeBarPos.x + 6, sChargeBarPos.y,
                         sChargeBarPos.x + 7 + (int)(152.0f * value / 100.0f), sChargeBarPos.y + 0xB, 0);
             EndPrims2D();
-            fn_8002FAA4(count, 3, shadow);
+            BeginTexQuadsColored(count, 3, shadow);
             DRAW_DIGITS(digits, count, sChargeDigitPos.x + 2, sChargeDigitPos.y, 2);
             EndPrims2D();
-            fn_8002FAA4(count, 3, white);
+            BeginTexQuadsColored(count, 3, white);
             for (i = 0; i < count; i++) {
                 int x = (3 - count + i) * 0xE + 2 + sChargeDigitPos.x;
                 EmitTexQuadS16(&lbl_800F4848[digits[i]], x, sChargeDigitPos.y, x + 0xF, sChargeDigitPos.y + 0x17, 0);
@@ -269,7 +269,7 @@ extern "C" void DrawPlayerGauges(CControllablePlayer* p) {
 
 // A bar's frame: its left end, middle (w wide) and right end.
 extern "C" void DrawGaugeFrame(s16 x, s16 y, u16 h, TextColor color, int w) {
-    fn_8002FAA4(3, 3, color);
+    BeginTexQuadsColored(3, 3, color);
     EmitTexQuadS16(&lbl_800F4968, x, y, x + 6, y + h, 0);
     EmitTexQuadS16(&lbl_800F4988, x + 6, y, x + 6 + w, y + h, 0);
     EmitTexQuadS16(&lbl_800F4978, x + 6 + w, y, x + 0xC + w, y + h, 0);

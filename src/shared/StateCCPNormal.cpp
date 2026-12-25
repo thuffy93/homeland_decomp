@@ -7,7 +7,7 @@
 extern "C" {
 void* OpenMenuCount(void* menu); // the menu open on top, if any (main.dol)
 void CloseAllMenus(void* menu);  // close the open menus (main.dol)
-void fn_80029D18(int sound);   // play a system sound (main.dol)
+void PlaySystemSound(int sound);   // play a system sound (main.dol)
 }
 extern int gInputLocked; // placeholder name
 
@@ -30,9 +30,9 @@ void StateCCPNormal::Update(CControllablePlayer* owner) {
         return;
     }
     if (!owner->IsBusy() && !OpenMenuCount(owner->mMenu)) {
-        fn_80021EEC(1, &owner->mPad);
+        SetPadMode(1, &owner->mPad);
         if (PadConfirmHeld(PadOf(owner))) {
-            fn_80029D18(0x14);
+            PlaySystemSound(0x14);
             owner->OpenMainMenu();
             owner->CancelInput();
             owner->SetControl(0, 0, 0, 0);

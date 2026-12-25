@@ -11,10 +11,10 @@
 extern "C" {
 int CheckDiscCardCable();                   // the current network error (0: none)
 int ErrorCodeMessage(int code);           // an error's message
-void fn_8001BFB8();
-void fn_8000D984(int a, int b);
+void CloseKtieEditor();
+void CloseMessageBox(int a, int b);
 u8 AreDiscReadsDone();                  // the pad is free (main.dol)
-void fn_8000D6F4(int message, int buttons, void* arg, void (*onClose)(void*)); // a message box
+void ShowConfirmMessageBox(int message, int buttons, void* arg, void (*onClose)(void*)); // a message box
 extern int lbl_804D70B4;
 extern s8 lbl_804D70B0;
 extern int lbl_804D7984;
@@ -32,40 +32,40 @@ struct NetLinkTask {
 };
 
 extern "C" {
-void fn_3_88DF8(NetLinkTask* w);
-void fn_3_88EC8(NetLinkTask* w);
-void fn_3_88F68(NetLinkTask* w);
-void fn_3_88FD0(void* arg);
+void NetErrorWatchStop(NetLinkTask* w);
+void NetErrorWatchPoll(NetLinkTask* w);
+void NetErrorWatchShow(NetLinkTask* w);
+void NetErrorWatchOnClosed(void* arg);
 }
 
 NetLinkTask::NetLinkTask() {
-    fn_3_88DF8(this);
+    NetErrorWatchStop(this);
 }
 
-extern "C" void fn_3_88DF8(NetLinkTask* w) {
+extern "C" void NetErrorWatchStop(NetLinkTask* w) {
     w->mState = 0;
     w->mContext = 0;
     w->mCallback = 0;
     w->mError = 0;
 }
 
-extern "C" void fn_3_88E10(NetLinkTask* w, void* ctx, NetErrorCallback callback) {
-    fn_3_88DF8(w);
+extern "C" void NetErrorWatchStart(NetLinkTask* w, void* ctx, NetErrorCallback callback) {
+    NetErrorWatchStop(w);
     w->mContext = ctx;
     w->mCallback = callback;
     w->mState = 1;
 }
 
-extern "C" void fn_3_88E5C(NetLinkTask* w) {
+extern "C" void NetErrorWatchUpdate(NetLinkTask* w) {
     int state;
     do {
         state = w->mState;
         switch (state) {
         case 1:
-            fn_3_88EC8(w);
+            NetErrorWatchPoll(w);
             break;
         case 2:
-            fn_3_88F68(w);
+            NetErrorWatchShow(w);
             break;
         }
     } while (w->mState != state);
@@ -83,18 +83,18 @@ extern "C" int NetLinkShowingError(NetLinkTask* w) {
 }
 #endif
 
-extern "C" void fn_3_88EC8(NetLinkTask* w) {
+extern "C" void NetErrorWatchPoll(NetLinkTask* w) {
     w->mError = CheckDiscCardCable();
     if (w->mError) {
 #ifndef MODULE_SERVER
-        fn_8001BFB8();
+        CloseKtieEditor();
 #endif
         u8 close = 0;
         if (lbl_804D70B4 == 3 && lbl_804D70B0) {
             close = 1;
         }
         if (close) {
-            fn_8000D984(3, 0);
+            CloseMessageBox(3, 0);
         }
         if (w->mCallback) {
             w->mCallback(w->mContext, 1);
@@ -103,17 +103,17 @@ extern "C" void fn_3_88EC8(NetLinkTask* w) {
     }
 }
 
-extern "C" void fn_3_88F68(NetLinkTask* w) {
+extern "C" void NetErrorWatchShow(NetLinkTask* w) {
     if (lbl_804D7984 == 0 && AreDiscReadsDone()) {
-        fn_8000D6F4(ErrorCodeMessage(w->mError), 3, w, fn_3_88FD0);
+        ShowConfirmMessageBox(ErrorCodeMessage(w->mError), 3, w, NetErrorWatchOnClosed);
         w->mState = 3;
     }
 }
 
-extern "C" void fn_3_88FD0(void* arg) {
+extern "C" void NetErrorWatchOnClosed(void* arg) {
     NetLinkTask* w = (NetLinkTask*)arg;
     if (w->mCallback) {
         w->mCallback(w->mContext, 0);
     }
-    fn_3_88DF8(w);
+    NetErrorWatchStop(w);
 }

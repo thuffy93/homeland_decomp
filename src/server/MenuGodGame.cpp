@@ -22,7 +22,7 @@ int sprintf(char* buf, const char* format, ...);
 void PlaceRingCaption(void* frame);
 void* __ct__16FrameWorldStatusFv(void* mem); // FrameWorldStatus::FrameWorldStatus(), the game menu's panel (a 0x18-byte frame)
 u8 KickAccountPlayer(SCreature* c);        // kicks a player (placeholder)
-void fn_4_64E48(int a);
+void StartWorldEndCountdown(int a);
 void GodShowMessage(GodState* s, const char* text); // shows a message (MenuRing)
 }
 extern const char* const lbl_4_rodata_263B4[]; // "Kick %s?"
@@ -30,10 +30,10 @@ extern const char* const lbl_4_rodata_263B0[]; // the kick failed
 extern int lbl_4_bss_53FAC;
 extern "C" {
 char* strcpy(char* dst, const char* src);
-int fn_8001BCF4(int a, int port, void (*change)(void), void (*done)(int result), int b, char* text, int d,
+int OpenKtieEditor(int a, int port, void (*change)(void), void (*done)(int result), int b, char* text, int d,
                 int e);                     // the software keyboard (main.dol)
-const char* fn_8001C28C(void);              // its text
-void fn_8001BF98(int port);                 // closes it
+const char* GetKtieText(void);              // its text
+void CloseKtieEditorForPort(int port);                 // closes it
 void Open__11MenuGodKickFssPvPFPvPv_v(int x, int y, void* user, void (*chosen)(void*, SCreature*)); // MenuGodKick::Open, the player list (MenuScroll.cpp)
 extern s16 lbl_804D58A8; // the keyboard's place
 extern s16 lbl_804D58AA;
@@ -115,7 +115,7 @@ public:
         gCommentRecord = lbl_8017C690;
         char* text = gCommentRecord.mComment;
         u8 port = lbl_4_rodata_29E70.mPort;
-        fn_8001BCF4(0x32, port, OnCommentChange, OnCommentDone, 0, text, -1, 3);
+        OpenKtieEditor(0x32, port, OnCommentChange, OnCommentDone, 0, text, -1, 3);
         lbl_804D58A8 = 0x44;
         lbl_804D58AA = 0xC8;
         lbl_804D7639 = 1;
@@ -131,8 +131,8 @@ public:
     virtual void Update(void* user, Menu* menu) {
         if ((u8)IsEnabled(user)) {
             PlayerPad pad = *(PlayerPad*)((u8*)gActingList.mHandler.m1BC + 0x7C);
-            if ((u8)(fn_80022DE0(&pad) ? (lbl_8030A138[pad.mPort].mButtons >> 6) & 1 : 0)) {
-                fn_80029D18(4);
+            if ((u8)(IsPadUsable(&pad) ? (lbl_8030A138[pad.mPort].mButtons >> 6) & 1 : 0)) {
+                PlaySystemSound(4);
                 mOn = !mOn;
             }
         }
@@ -269,7 +269,7 @@ MenuGodGame* OpenGodGameMenu(int mode) {
     sLayout.mItems[0] = &gGameConfig;
     sLayout.mItems[1] = &gGameComment;
     gGameConfig.mOn = 0;
-    fn_80029D18(0x14);
+    PlaySystemSound(0x14);
     MenuGodGame* m = new MenuGodGame(Pt(0x140, 0xF0), (MenuStack*)gActingList.mHandler.m1BC, &sLayout, 4, 1, Pt(0, 0), "");
     gGodGameMenu = m;
     m->mKick = 0;
@@ -342,7 +342,7 @@ int OnStart(void* user, int choice, MenuRingYesNo* menu) {
     switch (choice) {
     case 1:
         if (lbl_4_bss_53FAC == 3) {
-            fn_4_64E48(0);
+            StartWorldEndCountdown(0);
         }
         gGodGameMenu->Close();
         return 1;
@@ -397,7 +397,7 @@ static inline void OnCommentDone(int result) {
     // .bss base like the other comment globals.
     extern char gGodComment[];
     if (result == 2) {
-        strcpy(gGodComment, fn_8001C28C());
+        strcpy(gGodComment, GetKtieText());
         char* text = gCommentRecord.mComment;
         strcpy(text, gGodComment);
         lbl_8017C690 = gCommentRecord;
@@ -409,11 +409,11 @@ static inline void OnCommentDone(int result) {
     if (gCommentTitle != 0) {
         gCommentTitle->mFlags |= sFrameHidden[0];
     }
-    fn_8001BF98(lbl_4_rodata_29E70.mPort);
+    CloseKtieEditorForPort(lbl_4_rodata_29E70.mPort);
 }
 
 static inline void OnCommentChange() {
-    gCommentInput->SetWrappedText(fn_8001C28C(), 0x33);
+    gCommentInput->SetWrappedText(GetKtieText(), 0x33);
 }
 
 char gGodComment[0x104]; // the comment being typed

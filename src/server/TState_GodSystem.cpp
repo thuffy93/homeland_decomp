@@ -41,24 +41,24 @@ u8 HostA0280();
 
 extern "C" {
 int MenuStackForPlayer(int a);
-void fn_8000C980(void* a);
-u8 fn_4_6D3A8(int a);
-void fn_4_6D424(void);
+void ClearSystemMessages(void* a);
+u8 BeginHostMessage(int a);
+void EndHostMessage(void);
 void FormatFullWidthNumber(int value, char* out);
 int sprintf(char* out, const char* fmt, ...);
 void HostLogLine(const char* text, int a, int b, int c);
-void fn_4_EB2E8(void* clients);
-void fn_80029D50(int screen);
-int fn_4_14688(void);
-void fn_4_6564C(void); // SSocketMS.cpp
-void fn_8001878C(mpsStream* s, void* data, u32 size);
-void* fn_8001983C(void* objects, u16 id);
-void fn_8000586C(int a, int b);
+void MpsDisconnectAllClients(void* clients);
+void StopSound(int screen);
+int CountConnectedPlayers(void);
+void CancelWorldRepeat(void); // SSocketMS.cpp
+void StreamReadRaw(mpsStream* s, void* data, u32 size);
+void* ObjArrayFindById(void* objects, u16 id);
+void SetNextScene(int a, int b);
 void GodShowMessage(GodState* s, const char* text); // shows a message
-void fn_4_956A4(GodStateHandler* h);
+void InitGodSystem(GodStateHandler* h);
 void UpdateGodSystemTask(void);
-void fn_4_96490(GodStateHandler* h, mpsStream* s);
-void fn_4_964F0(GodStateHandler* h, mpsStream* s);
+void SaveGodSystem(GodStateHandler* h, mpsStream* s);
+void LoadGodSystem(GodStateHandler* h, mpsStream* s);
 }
 void HostAddressAll();
 void CloseWhisper(); // unk_09E528
@@ -89,7 +89,7 @@ extern const char* const lbl_4_rodata_2636C; // (unk_094DC4's texts)
 extern const char* const lbl_4_rodata_26370;
 extern CellArray sZones;
 
-void fn_4_956A4(GodStateHandler* h) {
+void InitGodSystem(GodStateHandler* h) {
     gActingList.mHandler.m1BC = MenuStackForPlayer(0);
     int i = 10;
     while (i-- > 0) {
@@ -109,7 +109,7 @@ void GodStateHandler::ToWorldView() {
     mPhase = 0;
     mSaveAtEnd = 0;
     mAutoSave = 0x4650;
-    fn_8000C980(lbl_804D6FB8);
+    ClearSystemMessages(lbl_804D6FB8);
 }
 
 void TState<GodSystem>::Enter(GodSystem* owner) {
@@ -164,9 +164,9 @@ u8 GodStateHandler::TickShutdown() {
         case 1800: {
             u32 seconds = (u32)mCountdown / 30;
             HostAddressAll();
-            if (fn_4_6D3A8(0x176)) {
+            if (BeginHostMessage(0x176)) {
                 lbl_4_bss_55854->Countdown(seconds);
-                fn_4_6D424();
+                EndHostMessage();
             }
             char num[0x64];
             char text[0xC8];
@@ -179,7 +179,7 @@ u8 GodStateHandler::TickShutdown() {
         if (mCountdown > 0) {
             mCountdown--;
             if (mCountdown == 0) {
-                fn_4_EB2E8(gClientsActive);
+                MpsDisconnectAllClients(gClientsActive);
                 if (mSaveAtEnd) {
                     mPhase = 4;
                 } else {
@@ -198,7 +198,7 @@ u8 GodStateHandler::TickShutdown() {
     case 5:
         return 1;
     case 6:
-        fn_80029D50(0x21C);
+        StopSound(0x21C);
         mPhase = 7;
         mDelay = 0x1E;
         return 1;
@@ -380,7 +380,7 @@ void GodStateHandler::StartShutdown() {
     mPhase = 1;
     mSaveAtEnd = 1;
     HostA0390(4);
-    if (fn_4_14688()) {
+    if (CountConnectedPlayers()) {
         mCountdown = 0x708;
     } else {
         mCountdown = 0x96;
@@ -397,8 +397,8 @@ void GodStateHandler::CancelShutdown() {
         mPhase = 0;
         mCountdown = 0;
         HostAddressAll();
-        if (fn_4_6D3A8(0x177)) {
-            fn_4_6D424();
+        if (BeginHostMessage(0x177)) {
+            EndHostMessage();
         }
         HostSay(lbl_804D96A8, 1, 0);
     }
@@ -425,7 +425,7 @@ void GodStateHandler::StartRestart() {
     mSaveAtEnd = 0;
     mCountdown = 0x96;
     mAutoSave = -1;
-    fn_4_6564C();
+    CancelWorldRepeat();
     if (((GodState*)gActingList.mHandler.mState)->GetId() != 1) {
         GodStateHandler* h = &gActingList.mHandler;
         h->Change(new (h) GodStateWorldView);
@@ -457,19 +457,19 @@ static void OnAutoSaved(int result) {
 }
 
 static void OnShutdownFaded(int a, int b, void* data) {
-    fn_8000586C(0xB, 0);
+    SetNextScene(0xB, 0);
 }
 
-void fn_4_96490(GodStateHandler* h, mpsStream* s) {
+void SaveGodSystem(GodStateHandler* h, mpsStream* s) {
     s->WriteData(&h->mOptions, 1);
     s->WriteU32(h->mPoints);
     s->WriteData(h->mGodFlags, 0xA);
 }
 
-void fn_4_964F0(GodStateHandler* h, mpsStream* s) {
-    fn_8001878C(s, &h->mOptions, 1);
+void LoadGodSystem(GodStateHandler* h, mpsStream* s) {
+    StreamReadRaw(s, &h->mOptions, 1);
     s->ReadU32((u32*)&h->mPoints);
-    fn_8001878C(s, h->mGodFlags, 0xA);
+    StreamReadRaw(s, h->mGodFlags, 0xA);
 }
 
 void GodStateHandler::SetFlag(s16 i) {
@@ -530,7 +530,7 @@ bool GodStateHandler::IsDetailOf(u16 id) {
     if (((GodState*)mState)->GetId() != 3) {
         return 0;
     }
-    u8* obj = (u8*)fn_8001983C(gNetObjects, id);
+    u8* obj = (u8*)ObjArrayFindById(gNetObjects, id);
     if (obj == 0) {
         return 0;
     }

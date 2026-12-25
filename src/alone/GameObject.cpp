@@ -70,11 +70,11 @@ public:
 extern "C" {
 extern u8 gClientRecords[]; // client records
 extern u8 gNetObjects[];    // game objects
-ClientRecord* fn_80019178(void* records, u16 id);
-NetObject* fn_8001983C(void* objects, u16 id);
+ClientRecord* GetCellArrayEntry(void* records, u16 id);
+NetObject* ObjArrayFindById(void* objects, u16 id);
 PsStream* LocalMessageReader(LocalMessage* msg);       // the message's stream
-u8 fn_2_A3FE8(ClientRecord* client, int id);   // may this client send id now?
-void* fn_2_1017EC(s16 id);
+u8 IsClientMessageAllowed(ClientRecord* client, int id);   // may this client send id now?
+void* FindZoneOfMap(s16 id);
 void HostA01E8__Fv();
 void NewClientOrHang(void* a);
 int CloseClient(void* a);
@@ -351,7 +351,7 @@ void GameObjectStop() {
 }
 
 void GameObject::OnReceive(LocalMessage* msg) {
-    gCurClient = fn_80019178(gClientRecords, msg->mClient);
+    gCurClient = GetCellArrayEntry(gClientRecords, msg->mClient);
     if (gCurClient) {
         sCurMsg = LocalMessageReader(msg);
         Dispatch(msg);
@@ -363,7 +363,7 @@ void GameObject::OnReceive(LocalMessage* msg) {
 void GameObject::Dispatch(LocalMessage* msg) {
     u16 id = msg->mId;
     if (id > 0xFF) {
-        if (fn_2_A3FE8(gCurClient, id)) {
+        if (IsClientMessageAllowed(gCurClient, id)) {
             u16 gid = (u16)id;
             if (gid >= 0x100 && gid <= 0x102) {
                 OnManualMessage(id, gCurClient);
@@ -414,7 +414,7 @@ void GameObject::CallHandler(u16 id, PsMessageEntry* entry, PsReader* kind, Clie
     if (id >= 0x108 && id <= 0x10C) {
         target = client;
     } else if (id >= 0x10D && id <= 0x162) {
-        NetObject* obj = fn_8001983C(gNetObjects, *(u16*)msg);
+        NetObject* obj = ObjArrayFindById(gNetObjects, *(u16*)msg);
         if (!obj) {
             return;
         }
@@ -429,7 +429,7 @@ void GameObject::CallHandler(u16 id, PsMessageEntry* entry, PsReader* kind, Clie
         }
         target = obj;
     } else if (id >= 0x166 && id <= 0x167) {
-        target = fn_2_1017EC(*(s16*)msg);
+        target = FindZoneOfMap(*(s16*)msg);
     }
     MemReader reader(msg, -1);
     void* arg;

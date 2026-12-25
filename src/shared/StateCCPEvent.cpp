@@ -12,11 +12,11 @@ struct EventMessage {
 };
 
 extern "C" {
-void fn_8001BFF0(EventMessage* msg);
-void fn_8001C018(EventMessage* msg);
-void fn_8001BF20(EventMessage* msg);
-void fn_8001BFB8();
-const char* fn_8001C28C();
+void ClearSuspendedKtieEntry(EventMessage* msg);
+void SuspendKtieEditor(EventMessage* msg);
+void ResumeKtieEditor(EventMessage* msg);
+void CloseKtieEditor();
+const char* GetKtieText();
 void* MenuStackForPlayer(int a);
 void CloseAllMenus(void* menu);
 }
@@ -39,10 +39,10 @@ public:
 };
 
 void StateCCPEvent::Enter(CControllablePlayer* owner) {
-    fn_8001BFF0(&sMessage);
+    ClearSuspendedKtieEntry(&sMessage);
     if (owner->mType == 0x4011) {
         if (mMessage != 100000) {
-            fn_8001C018(&sMessage);
+            SuspendKtieEditor(&sMessage);
             Balloon* balloon = owner->GetBalloon();
             balloon->Set("");
             balloon->unk104 = 0;
@@ -52,7 +52,7 @@ void StateCCPEvent::Enter(CControllablePlayer* owner) {
                 NetMsgEnd();
             }
         } else {
-            fn_8001BFB8();
+            CloseKtieEditor();
         }
         CloseAllMenus(MenuStackForPlayer(3));
     }
@@ -87,9 +87,9 @@ void StateCCPEvent::Exit(CControllablePlayer* owner) {
         gCamera.mFollow.Reset();
     }
     if (sMessage.mId != -1) {
-        fn_8001BF20(&sMessage);
+        ResumeKtieEditor(&sMessage);
         Balloon* balloon = owner->GetBalloon();
-        balloon->Set(fn_8001C28C());
+        balloon->Set(GetKtieText());
         balloon->unk104 = 1;
         balloon->unk100 = 0;
     }

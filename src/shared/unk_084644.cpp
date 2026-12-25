@@ -33,7 +33,7 @@ static char sSeparator[8] = ":";
 #endif
 static char sFullName[0x54];
 
-extern "C" s16 fn_3_84644(int group) {
+extern "C" s16 WorldGroupFirstWorld(int group) {
     s16 g = group;
     if (g == 5000) {
         return 5000;
@@ -50,7 +50,7 @@ extern "C" s16 fn_3_84644(int group) {
     return first;
 }
 
-extern "C" int fn_3_8469C(int group) {
+extern "C" int WorldGroupWorldCount(int group) {
     s16 g = group;
     if (g == 5000) {
         return 1;
@@ -63,7 +63,7 @@ extern "C" int fn_3_8469C(int group) {
 }
 
 #ifndef MODULE_ALONE // (not in alone's copy)
-extern "C" int fn_3_846D4(int world) {
+extern "C" int FindWorldGroup(int world) {
     s16 w = world;
     if (w != 5000) {
         if ((u32)w >= 0xB7E) {
@@ -84,7 +84,7 @@ extern "C" int fn_3_846D4(int world) {
 }
 #endif
 
-extern "C" const char* fn_3_8473C(int world) {
+extern "C" const char* GetWorldName(int world) {
     s16 w = world;
     if (w == 5000) {
         return lbl_3_rodata_3C800;
@@ -96,7 +96,7 @@ extern "C" const char* fn_3_8473C(int world) {
     return lbl_3_rodata_47570[w];
 }
 
-extern "C" const char* fn_3_84774(int group) {
+extern "C" const char* GetWorldGroupName(int group) {
     s16 g = group;
     if (g == 5000) {
         return lbl_3_rodata_3C800;
@@ -109,10 +109,10 @@ extern "C" const char* fn_3_84774(int group) {
 }
 
 #if !defined(MODULE_SERVER) && !defined(MODULE_ALONE) // (client only)
-extern "C" const char* fn_3_847AC(int world) {
-    strcpy(sFullName, fn_3_84774(fn_3_846D4(world)));
+extern "C" const char* FormatWorldFullName(int world) {
+    strcpy(sFullName, GetWorldGroupName(FindWorldGroup(world)));
     strcat(sFullName, sSeparator);
-    strcat(sFullName, fn_3_8473C(world));
+    strcat(sFullName, GetWorldName(world));
     return sFullName;
 }
 #endif

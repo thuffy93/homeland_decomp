@@ -18,11 +18,11 @@ static inline const TextColor& WindowColor(const MenuFrame* frame) {
 }
 
 inline u8 PadHeld(PlayerPad* pad, int bit) {
-    return fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mButtons >> bit) & 1 : 0;
+    return IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mButtons >> bit) & 1 : 0;
 }
 
 inline u8 PadRepeat(PlayerPad* pad, int bit) {
-    return fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mRepeat >> bit) & 1 : 0;
+    return IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mRepeat >> bit) & 1 : 0;
 }
 
 static inline int Max0(int v) {
@@ -85,7 +85,7 @@ int MenuFrameScroll::Input(PlayerPad* pad) {
     if (mMoveTimer != 0) {
         mMoveTimer--;
     }
-    fn_8000F920(this);
+    UpdateMenuScroll(this);
     int row;
     int col;
     u8 moved = false;
@@ -166,7 +166,7 @@ int MenuFrameScroll::Input(PlayerPad* pad) {
             mTop = mCursor;
         }
         if (mCursor != old) {
-            fn_80029D18(4);
+            PlaySystemSound(4);
             if (!paged) {
                 mMoveDY = oldRow - row;
                 mMoveDX = oldCol - col;
@@ -182,7 +182,7 @@ int MenuFrameScroll::Input(PlayerPad* pad) {
     return mStrategy ? mStrategy->Input(mCursor, pad) : 0;
 }
 
-void fn_8000F920(MenuFrameScroll* frame) {
+void UpdateMenuScroll(MenuFrameScroll* frame) {
     if (!frame->m56) {
         return;
     }
@@ -215,12 +215,12 @@ void MenuFrameScroll::SetCount(int count) {
 
 void MenuFrameScroll::Draw() {
     MenuFrameRowCol::Draw();
-    if (mOpenTimer == 0 && fn_8000FA7C(this)) {
+    if (mOpenTimer == 0 && MenuNeedsScrollBar(this)) {
         DrawWindowScrollBar(mRows, mLines, mTop, 1, &mX, WindowColor(this));
     }
 }
 
-bool fn_8000FA7C(MenuFrameScroll* frame) {
+bool MenuNeedsScrollBar(MenuFrameScroll* frame) {
     if (frame->mRows >= frame->mLines && frame->mTop == 0) {
         return false;
     }

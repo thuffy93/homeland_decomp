@@ -45,7 +45,7 @@ void GXSetAlphaCompare(int comp0, u8 ref0, int op, int comp1, u8 ref1);
 void GXSetBlendMode(int type, int src, int dst, int op);
 
 // Colour interpolation (color.cpp).
-LayerColor fn_80007D08(LayerColor a, LayerColor b, f32 t);
+LayerColor BlendColors(LayerColor a, LayerColor b, f32 t);
 // 2D drawing (draw_2d.cpp).
 void Setup2DTexturedTinted();
 void Setup2DColoredDepth();
@@ -55,24 +55,24 @@ void SetScreenProjection();
 
 extern u8 lbl_804D75A0; // clear the EFB on copy (video.cpp)
 
-void fn_800309F4(int i);
-void fn_80030964(int i);
-void fn_800309AC(int i);
-void fn_80030C58(int i);
-void fn_80030CA8(int i);
-void fn_80030CE8(int i, int mode);
-void fn_80030D6C(int i, LayerColor color);
-void fn_80030E50(int i, s8 reverse, s16 duration);
-void fn_80030F70(int i, s8 reverse, s16 duration);
-void fn_80031268();
+void ClearScreenLayer(int i);
+void SetLayerBlack(int i);
+void SetLayerWhite(int i);
+void DrawScreenLayer(int i);
+void FillScreenBlack(int i);
+void SetLayerColorMode(int i, int mode);
+void SetLayerColor(int i, LayerColor color);
+void StartLayerFadeBlack(int i, s8 reverse, s16 duration);
+void StartLayerFadeWhite(int i, s8 reverse, s16 duration);
+void EndSpecialFade();
 
-void fn_80030DA0(int i);
-void fn_80030E80(int i);
-void fn_80030FA0(int i);
-void fn_800310FC(int i);
-void fn_8003129C(int i);
-void fn_80031440(int i);
-void fn_800314A8(int i);
+void DrawColorLayer(int i);
+void UpdateLayerFadeBlack(int i);
+void UpdateLayerFadeWhite(int i);
+void UpdateLayerFadeColor(int i);
+void DrawSpecialFade(int i);
+void UpdateIrisWipe(int i);
+void DrawIrisWipe(int i);
 }
 
 enum {
@@ -119,21 +119,21 @@ typedef void (*LayerFunc)(int i);
 
 static const int sIrisTextures[] = {6, 7, 8, 9};
 static LayerFunc sDrawFuncs[] = {
-    fn_80030DA0, fn_80030DA0, fn_80030DA0, fn_80030DA0, fn_80030DA0,
-    fn_80030DA0, fn_80030DA0, fn_800314A8, fn_8003129C,
+    DrawColorLayer, DrawColorLayer, DrawColorLayer, DrawColorLayer, DrawColorLayer,
+    DrawColorLayer, DrawColorLayer, DrawIrisWipe, DrawSpecialFade,
 };
 static LayerFunc sUpdateFuncs[] = {
-    0, 0, 0, 0, fn_80030E80, fn_80030FA0, fn_800310FC, fn_80031440, 0,
+    0, 0, 0, 0, UpdateLayerFadeBlack, UpdateLayerFadeWhite, UpdateLayerFadeColor, UpdateIrisWipe, 0,
 };
 
 // The REL code reads these by their addresses' names.
 ScreenLayer lbl_804605AC[4];
 s8 lbl_804D7D60; // layer 0's special fade was drawn this frame
 
-extern "C" void fn_800308CC() {
+extern "C" void InitScreenLayers() {
     for (u32 i = 0; i < 4; i++) {
         lbl_804605AC[i].mGroup = 0;
-        fn_800309F4(i);
+        ClearScreenLayer(i);
     }
     lbl_804D7D60 = 0;
 }
@@ -141,24 +141,24 @@ extern "C" void fn_800308CC() {
 extern "C" void fn_80030934() {
 }
 
-extern "C" void fn_80030938() {
-    fn_800309F4(1);
-    fn_800309F4(3);
+extern "C" void ClearLayers1And3() {
+    ClearScreenLayer(1);
+    ClearScreenLayer(3);
 }
 
-extern "C" void fn_80030964(int i) {
+extern "C" void SetLayerBlack(int i) {
     lbl_804605AC[i].mType = LAYER_BLACK;
     lbl_804605AC[i].mMode = 0;
     lbl_804605AC[i].mColor = AS_LAYER(COLOR_BLACK);
 }
 
-extern "C" void fn_800309AC(int i) {
+extern "C" void SetLayerWhite(int i) {
     lbl_804605AC[i].mType = LAYER_WHITE;
     lbl_804605AC[i].mMode = 0;
     lbl_804605AC[i].mColor = AS_LAYER(COLOR_WHITE);
 }
 
-extern "C" void fn_800309F4(int i) {
+extern "C" void ClearScreenLayer(int i) {
     lbl_804605AC[i].mType = LAYER_NONE;
     lbl_804605AC[i].mMode = 0;
     lbl_804605AC[i].mColor = AS_LAYER(COLOR_CLEAR);
@@ -168,15 +168,15 @@ extern "C" void fn_800309F4(int i) {
 extern "C" void FadeLayerOut(int i, s16 duration) {
     int type = lbl_804605AC[i].mType;
     if (type == LAYER_BLACK || type == LAYER_FADE_BLACK) {
-        fn_80030E50(i, 1, duration);
+        StartLayerFadeBlack(i, 1, duration);
     } else if (type == LAYER_WHITE || type == LAYER_FADE_WHITE) {
-        fn_80030F70(i, 1, duration);
+        StartLayerFadeWhite(i, 1, duration);
     } else {
-        fn_80030E50(i, 1, duration);
+        StartLayerFadeBlack(i, 1, duration);
     }
 }
 
-extern "C" void fn_80030AB0() {
+extern "C" void UpdateScreenLayers() {
     for (int i = 3; i >= 0; i--) {
         LayerFunc f = sUpdateFuncs[lbl_804605AC[i].mType];
         if (f) {
@@ -185,31 +185,31 @@ extern "C" void fn_80030AB0() {
     }
 }
 
-extern "C" void fn_80030B20() {
+extern "C" void DrawScreenLayersGroup1() {
     for (int i = 3; i >= 0; i--) {
         if (lbl_804605AC[i].mGroup == 1) {
-            fn_80030C58(i);
+            DrawScreenLayer(i);
         }
     }
 }
 
-extern "C" void fn_80030B80() {
+extern "C" void DrawScreenLayersGroup2() {
     for (int i = 3; i >= 0; i--) {
         if (lbl_804605AC[i].mGroup == 2) {
-            fn_80030C58(i);
+            DrawScreenLayer(i);
         }
     }
 }
 
-extern "C" void fn_80030BE0() {
+extern "C" void DrawScreenLayersGroup0() {
     for (int i = 3; i >= 0; i--) {
         if (lbl_804605AC[i].mGroup == 0 && (!lbl_804D7D60 || lbl_804605AC[i].mType == LAYER_SPECIAL)) {
-            fn_80030C58(i);
+            DrawScreenLayer(i);
         }
     }
 }
 
-extern "C" void fn_80030C58(int i) {
+extern "C" void DrawScreenLayer(int i) {
     int type = lbl_804605AC[i].mType;
     if (!(type < 9)) {
         while (true) {}
@@ -217,13 +217,13 @@ extern "C" void fn_80030C58(int i) {
     sDrawFuncs[type](i);
 }
 
-extern "C" void fn_80030CA8(int i) {
+extern "C" void FillScreenBlack(int i) {
     SetScreenProjection();
     Setup2DColoredDepth();
     DrawFilledRect(0, 0, 0, 640, 480, &AS_RGBA(COLOR_BLACK));
 }
 
-extern "C" void fn_80030CE8(int i, int mode) {
+extern "C" void SetLayerColorMode(int i, int mode) {
     lbl_804605AC[i].mType = LAYER_COLOR;
     lbl_804605AC[i].mMode = mode;
     lbl_804605AC[i].mColor = AS_LAYER(COLOR_BLACK);
@@ -235,11 +235,11 @@ extern "C" LayerColor* ScreenLayerColor(int i) {
     return &color;
 }
 
-extern "C" void fn_80030D6C(int i, LayerColor color) {
+extern "C" void SetLayerColor(int i, LayerColor color) {
     lbl_804605AC[i].mColor = color;
 }
 
-extern "C" void fn_80030DA0(int i) {
+extern "C" void DrawColorLayer(int i) {
     if (lbl_804605AC[i].mMode != 0 || lbl_804605AC[i].mColor.a != 0) {
         SetScreenProjection();
         Setup2DColoredDepth();
@@ -255,7 +255,7 @@ extern "C" void fn_80030DA0(int i) {
     }
 }
 
-extern "C" void fn_80030E50(int i, s8 reverse, s16 duration) {
+extern "C" void StartLayerFadeBlack(int i, s8 reverse, s16 duration) {
     lbl_804605AC[i].mType = LAYER_FADE_BLACK;
     lbl_804605AC[i].mReverse = reverse;
     lbl_804605AC[i].mDuration = duration;
@@ -263,13 +263,13 @@ extern "C" void fn_80030E50(int i, s8 reverse, s16 duration) {
     lbl_804605AC[i].mMode = 0;
 }
 
-extern "C" void fn_80030E80(int i) {
+extern "C" void UpdateLayerFadeBlack(int i) {
     ScreenLayer* layer = &lbl_804605AC[i];
     if (layer->mFrame >= layer->mDuration) {
         if (layer->mReverse) {
-            fn_800309F4(i);
+            ClearScreenLayer(i);
         } else {
-            fn_80030964(i);
+            SetLayerBlack(i);
         }
     } else {
         f32 t = (f32)layer->mFrame / (f32)layer->mDuration;
@@ -282,7 +282,7 @@ extern "C" void fn_80030E80(int i) {
     layer->mFrame++;
 }
 
-extern "C" void fn_80030F70(int i, s8 reverse, s16 duration) {
+extern "C" void StartLayerFadeWhite(int i, s8 reverse, s16 duration) {
     lbl_804605AC[i].mType = LAYER_FADE_WHITE;
     lbl_804605AC[i].mReverse = reverse;
     lbl_804605AC[i].mDuration = duration;
@@ -290,13 +290,13 @@ extern "C" void fn_80030F70(int i, s8 reverse, s16 duration) {
     lbl_804605AC[i].mMode = 0;
 }
 
-extern "C" void fn_80030FA0(int i) {
+extern "C" void UpdateLayerFadeWhite(int i) {
     ScreenLayer* layer = &lbl_804605AC[i];
     if (layer->mFrame >= layer->mDuration) {
         if (layer->mReverse) {
-            fn_800309F4(i);
+            ClearScreenLayer(i);
         } else {
-            fn_800309AC(i);
+            SetLayerWhite(i);
         }
     } else {
         f32 t = (f32)layer->mFrame / (f32)layer->mDuration;
@@ -309,7 +309,7 @@ extern "C" void fn_80030FA0(int i) {
     layer->mFrame++;
 }
 
-extern "C" void fn_80031090(int i, LayerColor to, s16 duration) {
+extern "C" void StartLayerFadeColor(int i, LayerColor to, s16 duration) {
     lbl_804605AC[i].mType = LAYER_FADE_COLOR;
     lbl_804605AC[i].mDuration = duration;
     lbl_804605AC[i].mFrame = 0;
@@ -318,13 +318,13 @@ extern "C" void fn_80031090(int i, LayerColor to, s16 duration) {
     lbl_804605AC[i].mMode = 0;
 }
 
-extern "C" void fn_800310FC(int i) {
+extern "C" void UpdateLayerFadeColor(int i) {
     ScreenLayer* layer = &lbl_804605AC[i];
     if (layer->mFrame >= layer->mDuration) {
-        fn_80030CE8(i, layer->mMode);
-        fn_80030D6C(i, lbl_804605AC[i].mTo);
+        SetLayerColorMode(i, layer->mMode);
+        SetLayerColor(i, lbl_804605AC[i].mTo);
     } else {
-        layer->mColor = fn_80007D08(layer->mFrom, layer->mTo, (f32)layer->mFrame / (f32)layer->mDuration);
+        layer->mColor = BlendColors(layer->mFrom, layer->mTo, (f32)layer->mFrame / (f32)layer->mDuration);
     }
     layer->mFrame++;
 }
@@ -340,13 +340,13 @@ extern "C" void StartSpecialFade(s16 duration) {
     lbl_804D75A0 = 0;
 }
 
-extern "C" void fn_80031268() {
-    fn_80030964(0);
+extern "C" void EndSpecialFade() {
+    SetLayerBlack(0);
     lbl_804D75A0 = 1;
     lbl_804D7D60 = 0;
 }
 
-extern "C" void fn_8003129C(int i) {
+extern "C" void DrawSpecialFade(int i) {
     ScreenLayer* layer = &lbl_804605AC[i];
     if (i != 0) {
         while (true) {}
@@ -357,7 +357,7 @@ extern "C" void fn_8003129C(int i) {
     RGBA color = AS_RGBA(COLOR_BLACK);
     f32 t = (f32)layer->mFrame / (f32)layer->mDuration;
     if (t >= 1.0f) {
-        fn_80030CA8(i);
+        FillScreenBlack(i);
     } else if (!(t <= 0.0f)) {
         f32 step = 1.0f / (f32)layer->mDuration;
         color.a = 255.0f * (step / ((1.0f - t) + step));
@@ -368,7 +368,7 @@ extern "C" void fn_8003129C(int i) {
     lbl_804D7D60 = 1;
     layer->mFrame++;
     if (layer->mFrame > layer->mDuration) {
-        fn_80031268();
+        EndSpecialFade();
     }
 }
 
@@ -389,26 +389,26 @@ extern "C" void StartIrisWipe(int i, s8 reverse, s16 duration, int texture, Scre
     lbl_804605AC[i].mFrame = 0;
 }
 
-extern "C" void fn_80031440(int i) {
+extern "C" void UpdateIrisWipe(int i) {
     ScreenLayer* layer = &lbl_804605AC[i];
     if (layer->mFrame >= layer->mDuration) {
         if (layer->mReverse) {
-            fn_800309F4(i);
+            ClearScreenLayer(i);
         } else {
-            fn_80030964(i);
+            SetLayerBlack(i);
         }
     }
     layer->mFrame++;
 }
 
-extern "C" void fn_800314A8(int i) {
+extern "C" void DrawIrisWipe(int i) {
     ScreenLayer* layer = &lbl_804605AC[i];
     f32 t = (f32)layer->mFrame / (f32)layer->mDuration;
     if (layer->mReverse) {
         t = 1.0f - t;
     }
     if (t >= 1.0f) {
-        fn_80030CA8(i);
+        FillScreenBlack(i);
         return;
     }
     if (t <= 0.0f) {

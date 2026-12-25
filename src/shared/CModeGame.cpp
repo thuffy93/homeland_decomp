@@ -17,36 +17,36 @@
 
 extern "C" {
 char* strcpy(char* dst, const char* src);
-void fn_3_9CF10(const char* name); // marks a profile point
+void RecheckParticleMesh(const char* name); // marks a profile point
 void SetClearColor(const Color* color); // fades to a colour
 void fn_80030934();
-void fn_80030964(int a);
-void fn_800309AC(int a);
+void SetLayerBlack(int a);
+void SetLayerWhite(int a);
 void InitMessageLog();
 void ResetMessageLog();
 void StartSpecialFade(int a);
-void fn_80031268();
-void fn_8000C980(void* log);
-void fn_8000586C(int mode, int a); // the next mode (main.dol)
-void fn_800060D8(int index, int a, int b, int c, int d); // c, d stored as bytes
-void fn_80006350(void (*cb)(int result)); // saves the settings (main.dol)
-void fn_8001BFB8();
+void EndSpecialFade();
+void ClearSystemMessages(void* log);
+void SetNextScene(int mode, int a); // the next mode (main.dol)
+void ApplyClearRewards(int index, int a, int b, int c, int d); // c, d stored as bytes
+void StoreSystemSave(void (*cb)(int result)); // saves the settings (main.dol)
+void CloseKtieEditor();
 void RandomRangeU8(void* a, int b, int c);
 u8 IsDiscDriveFatal();
 u8 IsDiscDriveError();
 void fn_3_9E5D8();
 void ClearPooledObjects();
-void fn_3_5A508();
-void fn_3_5A818();
-void fn_3_74820(void* ctx, void (*onError)(void* ctx, u8 lost)); // the network watch
-void fn_3_74868();
-void fn_3_74918();
-void fn_3_5CC1C(int mode);   // clears the zone (unk_05CA5C.cpp)
-void fn_3_825B0();
-void fn_3_830AC();
-void fn_3_83028();
-void fn_3_83068();           // stops the lobby timer (unk_083008.cpp)
-void fn_3_83330();
+void InitZoneBanner();
+void HideZoneBanner();
+void ClientNetLinkStart(void* ctx, void (*onError)(void* ctx, u8 lost)); // the network watch
+void ClientNetLinkStop();
+void ClientNetUpdate();
+void ClearPlayZone(int mode);   // clears the zone (unk_05CA5C.cpp)
+void UpdateZoneScene();
+void UpdateLobbyTimer();
+void StartLobbyTimer();
+void StopLobbyTimer();           // stops the lobby timer (unk_083008.cpp)
+void WaitForHostCountdown();
 void FadeOutMusic(int time);
 void CloseHostWindows(CCreature* player);
 extern u8 lbl_3_bss_54BE0[]; // the socket, a CSocketPS (NetMsg.cpp)
@@ -70,7 +70,7 @@ void SetModeUpdateType(u8 type);
 extern u8 gModeUpdateType;
 extern "C" {
 void UpdateLevelUpLog();
-void fn_2_A0ED4();
+void HostNetUpdate();
 extern int lbl_804D6DA4; // online
 }
 #define CAMERA_FADE 0x1BC
@@ -192,12 +192,12 @@ static inline CSocketPS* Socket() {
 extern "C" {
 void GameModeLeaveTo(CModeGame* mode, int next);
 void GameModeEnd(CModeGame* mode, int next, int a);
-void fn_3_5E6E4(CModeGame* mode);
+void GameModeEndUnlessDiscError(CModeGame* mode);
 void GameModeQuit(CModeGame* mode);
-void fn_3_5E904(int result);
-void fn_3_5EA70(int result);
-void fn_3_5EAD8(void* ctx, int a, u8 lost);
-void fn_3_5EAFC(void* ctx, u8 lost);
+void GameModeOnSettingsSaved(int result);
+void GameModeOnLinkReset(int result);
+void GameModeOnDisconnect(void* ctx, int a, u8 lost);
+void GameModeOnNetLost(void* ctx, u8 lost);
 }
 
 CModeGame::CModeGame() : Mode(0xB) {
@@ -208,12 +208,12 @@ CModeGame::CModeGame() : Mode(0xB) {
 }
 
 void CModeGame::Enter() {
-    fn_3_9CF10("CMG::enter start");
+    RecheckParticleMesh("CMG::enter start");
     lbl_804D79DD = 1;
 #ifdef MODULE_ALONE
     HostA05B0();
 #endif
-    fn_3_9CF10("CMG::enter aft SSystem::onGameEnter");
+    RecheckParticleMesh("CMG::enter aft SSystem::onGameEnter");
     mNext = 0;
     Color c;
     *(u32*)&c = *(const u32*)((u8*)&gCamera + CAMERA_FADE);
@@ -221,11 +221,11 @@ void CModeGame::Enter() {
     fn_80030934();
     fn_3_9E5D8();
     ClearPooledObjects();
-    fn_3_9CF10("CMG::enter aft EffectSystem::initialize");
+    RecheckParticleMesh("CMG::enter aft EffectSystem::initialize");
     InitMessageLog();
-    fn_3_5A508();
+    InitZoneBanner();
     lbl_3_data_1F6C9 = 1;
-    fn_3_9CF10("CMG::enter aft Banner::initialize");
+    RecheckParticleMesh("CMG::enter aft Banner::initialize");
     lbl_804D6FB8[0x1C] = 1;
     gTaskProcessManager.MarkAllEntries();
     gTaskProcessManager.SetupGameTasks();
@@ -269,32 +269,32 @@ void CModeGame::Enter() {
     gTaskDrawManager.SetState(0x10, 1);
     gTaskDrawManager.SetState(0xB, 1);
 #endif
-    fn_3_9CF10("CMG::enter aft setup task");
+    RecheckParticleMesh("CMG::enter aft setup task");
     CSocketPS* s = Socket();
     if (!s->IsConnected()) {
         while (true) {
         }
     }
 #ifndef MODULE_ALONE
-    s->SetDisconnectCallback(this, (void*)fn_3_5EAD8);
-    fn_3_74820(this, fn_3_5EAFC);
+    s->SetDisconnectCallback(this, (void*)GameModeOnDisconnect);
+    ClientNetLinkStart(this, GameModeOnNetLost);
 #endif
     *(int*)((u8*)s + 0x128) = 0;
-    fn_3_9CF10("CMG::enter aft setup network");
+    RecheckParticleMesh("CMG::enter aft setup network");
     int state = lbl_804605AC;
     if (state == 4) {
-        fn_80030964(0);
+        SetLayerBlack(0);
     } else if (state == 5) {
-        fn_800309AC(0);
+        SetLayerWhite(0);
     } else if (state == 0) {
-        fn_80030964(0);
+        SetLayerBlack(0);
     }
 #ifndef MODULE_ALONE
     if (*(int*)((u8*)&gCamera + 0x104) == 0x102) {
-        fn_3_83028();
+        StartLobbyTimer();
     }
 #endif
-    fn_3_9CF10("CMG::enter end");
+    RecheckParticleMesh("CMG::enter end");
     mLost = 0;
 }
 
@@ -312,9 +312,9 @@ void CModeGame::Exit() {
     }
     Socket()->Unk38();
 #ifndef MODULE_ALONE
-    fn_3_74868();
+    ClientNetLinkStop();
 #endif
-    fn_3_5CC1C(mLeave);
+    ClearPlayZone(mLeave);
     Color black;
     *(u32*)&black = *(const u32*)&COLOR_BLACK;
     SetClearColor(&black);
@@ -353,10 +353,10 @@ static inline bool IsStopping(int s) {
 
 #ifdef MODULE_ALONE
 void CModeGame::Update() {
-    fn_3_74918();
+    ClientNetUpdate();
     switch ((u32)mState) {
     case 0:
-        fn_3_825B0();
+        UpdateZoneScene();
         UpdateCreatures();
         if (!lbl_804D6DA4) {
             UpdateLevelUpLog();
@@ -371,12 +371,12 @@ void CModeGame::Update() {
         SetNextMode(new CModeGameAccessory);
         break;
     case 6:
-        fn_3_5E6E4(this);
+        GameModeEndUnlessDiscError(this);
         break;
     case 7: {
         int state = lbl_804605AC;
         if (!IsStopping(state)) {
-            fn_3_5A818();
+            HideZoneBanner();
             mState = 8;
         }
         break;
@@ -389,28 +389,28 @@ void CModeGame::Update() {
     }
     ((TaskManager*)&gTaskProcessManager)->Execute();
     if (gModeUpdateType != 6) {
-        fn_2_A0ED4();
+        HostNetUpdate();
     }
 }
 #else
 void CModeGame::Update() {
-    fn_3_74918();
-    fn_3_830AC();
+    ClientNetUpdate();
+    UpdateLobbyTimer();
     switch ((u32)mState) {
     case 0:
-        fn_3_825B0();
+        UpdateZoneScene();
         UpdateCreatures();
         break;
     case 3:
     case 4:
         break; // saving, saved: the callbacks move on
     case 6:
-        fn_3_5E6E4(this);
+        GameModeEndUnlessDiscError(this);
         break;
     case 7: {
         int state = lbl_804605AC;
         if (!IsStopping(state)) {
-            fn_3_5A818();
+            HideZoneBanner();
             if (!lbl_3_bss_5BC14) {
                 mState = 8;
             }
@@ -434,11 +434,11 @@ void CModeGame::Draw() {
 // Leaves to the next mode.
 extern "C" void GameModeLeaveTo(CModeGame* mode, int next) {
     mode->mLeave = 1;
-    fn_8000C980(lbl_804D6FB8);
+    ClearSystemMessages(lbl_804D6FB8);
     Color black;
     *(u32*)&black = *(const u32*)&COLOR_BLACK;
     SetClearColor(&black);
-    fn_8000586C(next, mode->mLost != 0);
+    SetNextScene(next, mode->mLost != 0);
 }
 
 // Ends the game: disconnects, waits for the host and saves.
@@ -446,11 +446,11 @@ extern "C" void GameModeEnd(CModeGame* mode, int next, int save) {
     mode->mNext = next;
     Socket()->OnError(0);
 #ifndef MODULE_ALONE
-    fn_3_83068();
+    StopLobbyTimer();
 #endif
     WaitForHost();
     CloseHostWindows(gLocalPlayer);
-    fn_8001BFB8();
+    CloseKtieEditor();
     if (save && lbl_804605AC != 1) {
         RandomRangeU8(lbl_801ACAA4, 0, 4);
         if (!IsDiscDriveError()) {
@@ -460,7 +460,7 @@ extern "C" void GameModeEnd(CModeGame* mode, int next, int save) {
     mode->mState = 7;
 }
 
-extern "C" void fn_3_5E6E4(CModeGame* mode) {
+extern "C" void GameModeEndUnlessDiscError(CModeGame* mode) {
     if (!IsDiscDriveFatal()) {
         if (lbl_804D6D48 == 0xB) {
             GameModeEnd(mode, 2, 1);
@@ -473,22 +473,22 @@ extern "C" void fn_3_5E6E4(CModeGame* mode) {
 // Leaves the game (the menu's "quit").
 extern "C" void GameModeQuit(CModeGame* mode) {
     if (lbl_804D6D48 != 0xB) {
-        fn_3_5E6E4(mode);
+        GameModeEndUnlessDiscError(mode);
     } else {
 #ifdef MODULE_ALONE
         mode->mState = 6;
         StartUnkTimer();
 #else
-        fn_3_5E6E4(mode);
+        GameModeEndUnlessDiscError(mode);
 #endif
     }
-    fn_8000C980(lbl_804D6FB8);
+    ClearSystemMessages(lbl_804D6FB8);
 }
 
 // Entered a zone (CZone.cpp).
 extern "C" void GameModeEnteredZone(CModeGame* mode) {
     mode->mState = 0;
-    fn_3_9CF10("onEnterZone");
+    RecheckParticleMesh("onEnterZone");
 }
 
 // Moves to another zone (CZone.cpp).
@@ -513,20 +513,20 @@ struct Mode11Reply {
 
 // The host's message 11 (CSocketPS.cpp): the settings to save.
 extern "C" void GameModeOnSaveSettings(CModeGame* mode, const Mode11Reply* reply) {
-    fn_80030964(0);
+    SetLayerBlack(0);
     ResetMessageLog();
 #ifndef MODULE_ALONE
     sSaved.Copy(&lbl_8017C660);
 #endif
-    fn_800060D8(GetModeIndex(), reply->a, reply->b, reply->c, reply->d);
+    ApplyClearRewards(GetModeIndex(), reply->a, reply->b, reply->c, reply->d);
     if (NetMsgBegin(0x10B)) {
         NetMsgEnd();
     }
-    fn_80006350(fn_3_5E904);
+    StoreSystemSave(GameModeOnSettingsSaved);
     mode->mState = 3;
 }
 
-extern "C" void fn_3_5E904(int result) {
+extern "C" void GameModeOnSettingsSaved(int result) {
     CModeGame* mode = sCurrent;
     if (mode->mState == 9) {
         return;
@@ -540,7 +540,7 @@ extern "C" void fn_3_5E904(int result) {
         if (NetMsgBegin(0x10C)) {
             NetMsgEnd();
         }
-        fn_3_83330();
+        WaitForHostCountdown();
         sCurrent->mState = 4;
     } else {
         GameModeLeaveTo(mode, 0xB);
@@ -565,13 +565,13 @@ extern "C" void GameModeOpenAccessory(CModeGame* mode) {
 // Resets the link settings (the player left the game for good).
 extern "C" void GameModeResetLink(CModeGame* mode) {
     ResetMessageLog();
-    fn_8001BFB8();
+    CloseKtieEditor();
     lbl_8017C660.Reset();
-    fn_80006350(fn_3_5EA70);
+    StoreSystemSave(GameModeOnLinkReset);
     mode->mState = 5;
 }
 
-extern "C" void fn_3_5EA70(int result) {
+extern "C" void GameModeOnLinkReset(int result) {
     u16 id = gLocalPlayer->mId;
     if (NetMsgBegin(0x12F)) {
         NetMsgWriteU16(id);
@@ -580,18 +580,18 @@ extern "C" void fn_3_5EA70(int result) {
     GameModeEnd(sCurrent, 0xB, 1);
 }
 
-extern "C" void fn_3_5EAD8(void* ctx, int a, u8 lost) {
-    fn_3_5EAFC(ctx, lost);
+extern "C" void GameModeOnDisconnect(void* ctx, int a, u8 lost) {
+    GameModeOnNetLost(ctx, lost);
 }
 
-extern "C" void fn_3_5EAFC(void* ctx, u8 lost) {
+extern "C" void GameModeOnNetLost(void* ctx, u8 lost) {
     sCurrent->mLost = 1;
     if (lost) {
         sCurrent->mState = 9;
         if (lbl_3_bss_5BC14) {
-            fn_3_83068();
+            StopLobbyTimer();
         }
-        fn_80031268();
+        EndSpecialFade();
         FadeOutMusic(2000);
     } else {
         GameModeQuit(sCurrent);
@@ -612,7 +612,7 @@ extern "C" CModeGame* CurrentGameMode() {
 
 
 #ifdef MODULE_ALONE
-extern "C" CModeGame* fn_2_91120(Mode* m) {
+extern "C" CModeGame* ToGameMode(Mode* m) {
     if (m->mId != 0xB) {
         while (true) {
         }

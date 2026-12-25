@@ -6,7 +6,7 @@ void* memmove(void* dst, const void* src, unsigned long n);
 int memcmp(const void* a, const void* b, unsigned long n);
 unsigned long strlen(const char* s);
 // heaps.cpp: the game heap.
-void* fn_800182A8(int heap, u32 size);
+void* GameHeapAlloc(int heap, u32 size);
 }
 
 #define WINDOW_SIZE 0x2000
@@ -111,7 +111,7 @@ extern "C" void* DecompressComp(u8* data, int size) {
     sInSize = size;
     size = *(const int*)(data + 4); // now the decompressed size
     sIn = data + 8;
-    sOut = (u8*)fn_800182A8(4, size);
+    sOut = (u8*)GameHeapAlloc(4, size);
     if (sOut == 0) {
         return 0;
     }

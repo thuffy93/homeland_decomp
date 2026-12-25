@@ -7,7 +7,7 @@
 #include "game/main/CellArray.h"
 
 void PlaySoundAt(int sound, const Vec3& pos, u8 volume, s16 delay); // placeholder name
-extern "C" CCreature* fn_8001983C(void* objects, u16 id);            // object by ID (main.dol)
+extern "C" CCreature* ObjArrayFindById(void* objects, u16 id);            // object by ID (main.dol)
 extern "C" void* PlacementAlloc(u32 size, void* buffer, u32 bufferSize); // placement allocation (main.dol)
 extern CellArray gObjectTable;
 int TotalAbsorbed(const ActionTargetList* targets); // MotionStateCCSpellAbsorb.cpp
@@ -76,7 +76,7 @@ MotionStateCCFieldReflect::MotionStateCCFieldReflect(CCreature* owner, int kind,
     case 0xCB:
     case 0xCC: {
         mAbsorbed = TotalAbsorbed(targets);
-        CCreature* caster = fn_8001983C(&gObjectTable, mCaster);
+        CCreature* caster = ObjArrayFindById(&gObjectTable, mCaster);
         EffectParam param;
         param.unk4 = mHitFrame + 0x32;
         param.mId = 0x6A;
@@ -110,7 +110,7 @@ void MotionStateCCFieldReflect::Update(CCreature* owner) {
             break;
         }
         case 0x14: {
-            CCreature* source = fn_8001983C(&gObjectTable, mSource);
+            CCreature* source = ObjArrayFindById(&gObjectTable, mSource);
             if (source && owner != source) {
                 FloatText* text = &owner->mFloatText;
                 text->ShowColored(gMsgFieldReflect14, gFloatTextColor);
@@ -197,7 +197,7 @@ void MotionStateCCFieldReflect::Reflect(CCreature* owner, u16 source, int kind, 
     switch (kind) {
     case 0x13:
     case 0x14: {
-        CCreature* from = fn_8001983C(&gObjectTable, source);
+        CCreature* from = ObjArrayFindById(&gObjectTable, source);
         if (from && owner != from) {
             DropIfDead(new (4) EffectCCrFieldReflectSingle(owner, from, kind, delay));
             PlaySoundAt(0x8E, owner->GetPosition(), 100, delay);

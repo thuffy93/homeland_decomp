@@ -4,7 +4,7 @@
 #include "game/CCreature.h"
 
 extern "C" {
-void fn_8001B72C(char* dst, const char* src, int size); // a bounded copy (main.dol)
+void CopyStringBounded(char* dst, const char* src, int size); // a bounded copy (main.dol)
 char* strcpy(char* dst, const char* src);
 }
 extern const char* gCitizenNames[0x26C];
@@ -38,7 +38,7 @@ CCitizen::CCitizen(u16 id, int name, int a, int b, int c, s16 d, f32 e) : CCreat
         while (true) {
         }
     }
-    fn_8001B72C(mName, gCitizenNames[name], 0x15);
+    CopyStringBounded(mName, gCitizenNames[name], 0x15);
     mLabel.SetText(mName);
 }
 

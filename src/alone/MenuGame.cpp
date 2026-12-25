@@ -17,16 +17,16 @@ struct Camera;
 
 u8 HostA0280(); // saving is possible (Host0A00F8.cpp)
 extern "C" {
-void fn_2_1BF14(MenuStack* stack);                   // the config menu (unk_072470's alone copy)
+void OpenConfigMenu(MenuStack* stack);                   // the config menu (unk_072470's alone copy)
 bool CanGoHome();                                     // whether the player may go home (AmiRingSingleCS.cpp)
-int fn_2_54894(void* player, Menu* menu, u8 retreat); // goes home (AmiRingSingleCS.cpp)
-u8 fn_2_74B84(int map);                              // the map forbids saving
+int AskGoHome(void* player, Menu* menu, u8 retreat); // goes home (AmiRingSingleCS.cpp)
+u8 IsNoSaveArea(int map);                              // the map forbids saving
 void GameModeQuit();
-void fn_8000C728(void* log, const char* text, int a); // adds a line to the message log (main.dol)
+void ShowSystemMessage(void* log, const char* text, int a); // adds a line to the message log (main.dol)
 void PlaceRingCaption(void* frame);
 void MoveRingCaption(void* frame, int x, int y);          // moves a frame
 void CloseAllMenus(MenuStack* stack);
-void fn_80006350(void (*done)(int result));
+void StoreSystemSave(void (*done)(int result));
 extern int lbl_804D6DA4;     // online
 extern int lbl_804D6D48;     // the mode
 extern void* lbl_804D6FB8;   // the message log
@@ -108,16 +108,16 @@ public:
 extern "C" {
 u8 IsSafeToSave(u8 report);
 bool CanSaveHere(CControllablePlayer* p);
-int fn_2_80D98(void* user, int choice, MenuRingYesNo* menu);
-void fn_2_80DF8(Menu* menu, void (*done)(int result));
-void fn_2_80E38(int result);
-int fn_2_80E64(void* user, int choice, MenuRingYesNo* menu);
-void fn_2_80F24(int result);
+int OnSaveGameAnswer(void* user, int choice, MenuRingYesNo* menu);
+void SaveFromGameMenu(Menu* menu, void (*done)(int result));
+void CloseGameMenuAfterSave(int result);
+int OnSaveBeforeQuitAnswer(void* user, int choice, MenuRingYesNo* menu);
+void AskQuitAfterSave(int result);
 void AskQuitGame(Menu* menu);
-int fn_2_81024(void* user, int choice, MenuRingYesNo* menu);
-int fn_2_81080(void* user, int choice, MenuRingYesNo* menu);
-void fn_2_810D8(Menu* menu);
-void fn_2_81100(int result);
+int OnQuitGameAnswer(void* user, int choice, MenuRingYesNo* menu);
+int OnSaveAndQuitAnswer(void* user, int choice, MenuRingYesNo* menu);
+void SaveAndQuitGame(Menu* menu);
+void QuitGameAfterSave(int result);
 }
 
 // Whether a second player is on (the asking window moves up).
@@ -142,7 +142,7 @@ class MIRingGameConfig : public MenuItemRing {
 public:
     virtual const char* GetLabel(void* user) const { return lbl_804D96C4; }
     virtual int Run(void* user, Menu* menu) const {
-        fn_2_1BF14(menu->mStack);
+        OpenConfigMenu(menu->mStack);
         return 0;
     }
 };
@@ -153,7 +153,7 @@ public:
     virtual int Run(void* user, Menu* menu) const {
         int n = gSysMsgSheet.mHead;
         if (n == 0) {
-            fn_8000C728(lbl_804D6FB8, lbl_804D96A4, 0);
+            ShowSystemMessage(lbl_804D6FB8, lbl_804D96A4, 0);
             return 3;
         }
         OpenChargeSheet(n, menu->mStack, &gSysMsgSheet);
@@ -180,9 +180,9 @@ public:
         }
         if (enabled) {
             PlayerPad pad = *(PlayerPad*)((u8*)StackOf(user) + 0x7C);
-            u8 pressed = fn_80022DE0(&pad) ? (lbl_8030A138[pad.mPort].mButtons >> 6) & 1 : 0;
+            u8 pressed = IsPadUsable(&pad) ? (lbl_8030A138[pad.mPort].mButtons >> 6) & 1 : 0;
             if (pressed) {
-                fn_80029D18(4);
+                PlaySystemSound(4);
                 mRetreat = !mRetreat;
             }
         }
@@ -202,14 +202,14 @@ public:
     }
     virtual int Run(void* user, Menu* menu) const {
         if (mRetreat) {
-            return fn_2_54894(user, menu, 0);
+            return AskGoHome(user, menu, 0);
         }
         if (!SaveOk(1)) {
-            fn_8000C728(lbl_804D6FB8, lbl_804D96DC, 0);
+            ShowSystemMessage(lbl_804D6FB8, lbl_804D96DC, 0);
             return 3;
         }
         u8 two = TwoPlayers();
-        MenuRingYesNo* m = new MenuRingYesNo(Point(0x140, 0xF0), user, MenuStackOf(menu), fn_2_81080, 1, 0, Point(0, 0),
+        MenuRingYesNo* m = new MenuRingYesNo(Point(0x140, 0xF0), user, MenuStackOf(menu), OnSaveAndQuitAnswer, 1, 0, Point(0, 0),
                                              two ? lbl_804D96E4 : lbl_804D96E0);
         PlaceRingCaption(m->mFrame);
         if (two) {
@@ -230,14 +230,14 @@ public:
     }
     virtual int Run(void* user, Menu* menu) const {
         if (mRetreat) {
-            return fn_2_54894(user, menu, 0);
+            return AskGoHome(user, menu, 0);
         }
         if (SaveOk(1)) {
             AskQuitGame(menu);
             return 0;
         }
         u8 two = TwoPlayers();
-        MenuRingYesNo* m = new MenuRingYesNo(Point(0x140, 0xF0), user, MenuStackOf(menu), fn_2_80E64, 1, 1, Point(0, 0),
+        MenuRingYesNo* m = new MenuRingYesNo(Point(0x140, 0xF0), user, MenuStackOf(menu), OnSaveBeforeQuitAnswer, 1, 1, Point(0, 0),
                                              two ? lbl_804D96D0 : lbl_804D96CC);
         PlaceRingCaption(m->mFrame);
         if (two) {
@@ -254,7 +254,7 @@ public:
     virtual int Run(void* user, Menu* menu) const {
         if (SaveOk(1)) {
             u8 two = TwoPlayers();
-            MenuRingYesNo* m = new MenuRingYesNo(Point(0x140, 0xF0), user, MenuStackOf(menu), fn_2_80D98, 1, 1, Point(0, 0),
+            MenuRingYesNo* m = new MenuRingYesNo(Point(0x140, 0xF0), user, MenuStackOf(menu), OnSaveGameAnswer, 1, 1, Point(0, 0),
                                                  two ? lbl_804D96D0 : lbl_804D96CC);
             PlaceRingCaption(m->mFrame);
             if (two) {
@@ -277,7 +277,7 @@ static u8 sQuit;
 static MenuLayout sLayout = {{0, 0, 0, 0, 0, 0, 0, 0}, 0, 136.0f};
 static char sNone[4] = "";
 
-extern "C" MenuGame* fn_2_808EC() {
+extern "C" MenuGame* OpenGameMenu() {
     if (sMenu) {
         return 0;
     }
@@ -355,7 +355,7 @@ u8 IsSafeToSave(u8 report) {
         it.Next();
     }
     if (report && why) {
-        fn_8000C728(lbl_804D6FB8, why, 0);
+        ShowSystemMessage(lbl_804D6FB8, why, 0);
     }
     return ok;
 }
@@ -365,16 +365,16 @@ bool CanSaveHere(CControllablePlayer* p) {
     if (p && ((u8*)ToMyPlayer(p))[0x5A] == 4) {
         return 0;
     }
-    if (!HostA0280() || fn_2_74B84(*(int*)((u8*)&gCamera + 0xC0))) {
+    if (!HostA0280() || IsNoSaveArea(*(int*)((u8*)&gCamera + 0xC0))) {
         return 0;
     }
     return 1;
 }
 
-int fn_2_80D98(void* user, int choice, MenuRingYesNo* menu) {
+int OnSaveGameAnswer(void* user, int choice, MenuRingYesNo* menu) {
     switch (choice) {
     case 1:
-        fn_2_80DF8(sMenu, fn_2_80E38);
+        SaveFromGameMenu(sMenu, CloseGameMenuAfterSave);
         return 1;
     case 2:
         return 1;
@@ -382,23 +382,23 @@ int fn_2_80D98(void* user, int choice, MenuRingYesNo* menu) {
     return 1;
 }
 
-void fn_2_80DF8(Menu* menu, void (*done)(int result)) {
+void SaveFromGameMenu(Menu* menu, void (*done)(int result)) {
     if (lbl_804D6D48 == 11) {
-        fn_80006350(done);
+        StoreSystemSave(done);
     } else {
         StartSave(done);
     }
 }
 
-void fn_2_80E38(int result) {
+void CloseGameMenuAfterSave(int result) {
     sMenu->Close();
 }
 
-int fn_2_80E64(void* user, int choice, MenuRingYesNo* menu) {
+int OnSaveBeforeQuitAnswer(void* user, int choice, MenuRingYesNo* menu) {
     switch (choice) {
     case 1:
         if (SaveOk(1)) {
-            fn_2_80DF8(sMenu, fn_2_80F24);
+            SaveFromGameMenu(sMenu, AskQuitAfterSave);
             return 0;
         }
         AskQuitGame(sMenu);
@@ -410,18 +410,18 @@ int fn_2_80E64(void* user, int choice, MenuRingYesNo* menu) {
     return 1;
 }
 
-void fn_2_80F24(int result) {
+void AskQuitAfterSave(int result) {
     AskQuitGame(sMenu);
 }
 
 // Asks whether to quit.
 void AskQuitGame(Menu* menu) {
     const char* text = SaveOk(0) ? lbl_804D96D4 : lbl_804D96D8;
-    MenuRingYesNo* m = new MenuRingYesNo(Point(0x140, 0xF0), 0, MenuStackOf(menu), fn_2_81024, 1, 0, Point(0, 0), text);
+    MenuRingYesNo* m = new MenuRingYesNo(Point(0x140, 0xF0), 0, MenuStackOf(menu), OnQuitGameAnswer, 1, 0, Point(0, 0), text);
     PlaceRingCaption(m->mFrame);
 }
 
-int fn_2_81024(void* user, int choice, MenuRingYesNo* menu) {
+int OnQuitGameAnswer(void* user, int choice, MenuRingYesNo* menu) {
     switch (choice) {
     case 1:
         sQuit = 1;
@@ -434,10 +434,10 @@ int fn_2_81024(void* user, int choice, MenuRingYesNo* menu) {
     return 1;
 }
 
-int fn_2_81080(void* user, int choice, MenuRingYesNo* menu) {
+int OnSaveAndQuitAnswer(void* user, int choice, MenuRingYesNo* menu) {
     switch (choice) {
     case 1:
-        fn_2_810D8(sMenu);
+        SaveAndQuitGame(sMenu);
         return 1;
     case 2:
         return 3;
@@ -445,11 +445,11 @@ int fn_2_81080(void* user, int choice, MenuRingYesNo* menu) {
     return 1;
 }
 
-void fn_2_810D8(Menu* menu) {
-    StartSave(fn_2_81100);
+void SaveAndQuitGame(Menu* menu) {
+    StartSave(QuitGameAfterSave);
 }
 
-void fn_2_81100(int result) {
+void QuitGameAfterSave(int result) {
     if (!result) {
         sQuit = 1;
         CurrentGameMode();

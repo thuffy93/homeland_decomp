@@ -56,7 +56,7 @@ void BeginDiscReads(void);
 u8 AreDiscReadsDone(void);                                         // the disc is free
 void QueueDiscRead(int file, int a, DiscCallback done, int b); // reads a file
 u32 DiscFileSizeAligned(void);                                        // the size read
-void* fn_80019178(CellArray* array, int index);               // CellArray::Get
+void* GetCellArrayEntry(CellArray* array, int index);               // CellArray::Get
 }
 extern CellArray sZones;
 extern ZoneFiles lbl_800E2EF8[];
@@ -238,7 +238,7 @@ void OnZoneFileSkipped(int a, int b, void* data);
 
 void StartZoneLoad() {
     BeginDiscReads();
-    sZone = (SZone*)fn_80019178(&sZones, (s8)sQueue.mItems[sQueue.mHead]);
+    sZone = (SZone*)GetCellArrayEntry(&sZones, (s8)sQueue.mItems[sQueue.mHead]);
     int map = *(int*)((u8*)sZone + 0xC0 + ZONE_MAP_DELTA);
     if (map == -1) {
         HANG();
@@ -318,13 +318,13 @@ void OnZoneHeader(int a, int b, void* data) {
     if (hdr->m64 != 0xFFFFFFFF) { // -1: none
         ZONE_VIEW->mFlag539 = 1;
     }
-    fn_80018378(data);
+    GameHeapFree(data);
     FileLoaded();
 }
 
 void OnZoneFile1(int a, int b, void* data) {
     ZoneReadFile1(sZone, data);
-    fn_80018378(data);
+    GameHeapFree(data);
     FileLoaded();
 }
 
@@ -332,11 +332,11 @@ void OnZoneFile(int a, int b, void* data) {
     SerLoaderLinear loader(data, DiscFileSizeAligned());
     CameraField* map = (CameraField*)((u8*)sZone + 0xC4 + ZONE_MAP_DELTA);
     (map->*sFileLoaders[sLoaded - 3])(&loader, 3);
-    fn_80018378(data);
+    GameHeapFree(data);
     FileLoaded();
 }
 
 void OnZoneFileSkipped(int a, int b, void* data) {
-    fn_80018378(data);
+    GameHeapFree(data);
     FileLoaded();
 }

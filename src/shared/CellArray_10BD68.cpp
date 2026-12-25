@@ -15,7 +15,7 @@
 #define PLAYER_MAX 0x12
 #endif
 
-extern "C" void* fn_80019178(CellArray* array, int index); // CellArray::Get
+extern "C" void* GetCellArrayEntry(CellArray* array, int index); // CellArray::Get
 
 struct CollectList {
     CollectNode* mHead;
@@ -55,7 +55,7 @@ void SZonePassengerArray::Release() {
 
 SZonePassenger* SZonePassengerArray::Find(void* object) {
     for (int i = 0; i < mCells.mCount; i++) {
-        void** cell = (void**)fn_80019178(&mCells, i);
+        void** cell = (void**)GetCellArrayEntry(&mCells, i);
         if (cell != 0 && *cell == object) {
             return (SZonePassenger*)cell;
         }

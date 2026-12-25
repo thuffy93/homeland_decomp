@@ -5,7 +5,7 @@
 #include "game/Camera.h"
 #include "game/Effect.h"
 
-extern "C" void fn_80029A78(int sound, int volume, int pan, int a, int b, int c); // play a sound
+extern "C" void QueueSound(int sound, int volume, int pan, int a, int b, int c); // play a sound
 extern CCreature* gLocalPlayer;
 
 // Unreferenced in this unit; kept as in the original.
@@ -56,8 +56,8 @@ void MotionStateCCFeatSentinelZapWidely::Enter(CCreature* owner) {
     if (zap.mEffect) {
         zap.mEffect->mFollow = 1;
     }
-    fn_80029A78(0x1EB, 100, 0x40, 0, 0, 0);
-    fn_80029A78(0x1E8, 100, 0x40, 0x72, 0, 0);
+    QueueSound(0x1EB, 100, 0x40, 0, 0, 0);
+    QueueSound(0x1E8, 100, 0x40, 0x72, 0, 0);
     if (owner->V64(gLocalPlayer)) {
         PullBackCamera();
         mCameraMoved = 1;

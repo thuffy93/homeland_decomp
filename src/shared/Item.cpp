@@ -47,7 +47,7 @@ const char* ItemDescription(int id) {
 #endif
 
 #if defined(MODULE_ALONE) || defined(MODULE_SERVER)
-extern "C" u8 fn_2_173C(int id) {
+extern "C" u8 CanItemDrop(int id) {
     return (gItemKind[id].mFlags >> 8) & 1;
 }
 #endif
@@ -98,7 +98,7 @@ int ItemTechnique(int item) {
 
 // The item that teaches a technique (0: none).
 #ifndef MODULE_SERVER // (not in the server's copy)
-extern "C" int fn_3_1608(int technique) {
+extern "C" int ItemTeachingTechnique(int technique) {
     for (int i = 0; i < 4; i++) {
         if (technique == sItemTechniques[i].mTechnique) {
             return sItemTechniques[i].mItem;
@@ -108,16 +108,16 @@ extern "C" int fn_3_1608(int technique) {
 }
 #endif
 
-extern "C" int fn_3_1698(int kind);
+extern "C" int IsBladedWeaponKind(int kind);
 
 int ItemQueryA(int item) {
     if (ItemSubtype(item) == 0) {
-        return fn_3_1698(gItemTable[item - 1].mWeaponKind);
+        return IsBladedWeaponKind(gItemTable[item - 1].mWeaponKind);
     }
     return 0;
 }
 
-extern "C" int fn_3_1698(int kind) {
+extern "C" int IsBladedWeaponKind(int kind) {
     int kinds[7] = {0xB, 8, 1, 3, 7, 9, 0x13};
     for (int i = 0; i < 7; i++) {
         if (kind == kinds[i]) {
@@ -135,7 +135,7 @@ struct ItemCost {
 };
 extern "C" const ItemCost lbl_2_rodata_20F0[];
 
-extern "C" int fn_2_1958(int item) {
+extern "C" int GetItemHealAmount(int item) {
     if (item < 0x77 || item > 0x171) {
         while (true) {
         }

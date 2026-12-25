@@ -19,7 +19,7 @@ extern s16 lbl_804D7CDC;
 extern s16 lbl_804D7CE6;
 // 2D drawing (unk_8002EF60).
 void SetScreenProjection();
-void fn_8002FFD4();
+void SetupScreenFont();
 
 void ClearMessageLogLines();
 void ResetMessageLog();
@@ -218,7 +218,7 @@ extern "C" void DrawMessageLog() {
     int n;
     int line;
     SetScreenProjection();
-    fn_8002FFD4();
+    SetupScreenFont();
     count = 0;
     for (int i = 0; i < 15; i++) {
         if (lbl_8046066C[i][0]) {

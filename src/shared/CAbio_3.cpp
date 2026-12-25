@@ -26,11 +26,11 @@ public:
 };
 
 extern "C" {
-void fn_8002A3F8(int sound, const Vec3& pos, u8 volume, s16 a, u8 attenuate);
+void PlaySoundAtPosition(int sound, const Vec3& pos, u8 volume, s16 a, u8 attenuate);
 void FormatFullWidthNumber(int n, char* out); // formats a count
 int sprintf(char* buf, const char* format, ...);
 void FaceAndLock(CCreature* c, const f32* angle);
-CCreature* fn_3_22EC0(CCreature* c, int which);
+CCreature* GetLinkedCreature(CCreature* c, int which);
 extern const u32 gFloatTextColor;
 }
 void CreatureEffect(CCreature* c, int anim, u8 priority, int mode, bool hold, int arg, int speed);
@@ -79,7 +79,7 @@ extern "C" void SetAbioHitLook(CAbio* c, int look) {
     case 3:
         c->mAnimOverride = 2;
         CreatureEffect(c, 3, 1, 0, 1, 0, 1);
-        fn_8002A3F8(2, c->GetPosition(), 0x7F, 0, 1);
+        PlaySoundAtPosition(2, c->GetPosition(), 0x7F, 0, 1);
         break;
     case 4:
         c->mAnimOverride = 0xFF;
@@ -143,7 +143,7 @@ extern "C" void PsOn_0272(CAbio* c, const u8* msg) {
     case 1:
         sprintf(text, lbl_3_rodata_26C08, gItemNames[*(const u16*)(msg + 4)]);
         { FloatText* ft = &user->mFloatText; ft->ShowColored(text, lbl_3_rodata_367D8); }
-        fn_8002A3F8(0x11, user->GetPosition(), 100, 0, 1);
+        PlaySoundAtPosition(0x11, user->GetPosition(), 100, 0, 1);
         break;
     case 2:
         { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26C30); }
@@ -317,7 +317,7 @@ bool CCreature::V78() const {
 #endif
 
 CCreature* CCreature::V7C(int which) {
-    return fn_3_22EC0(this, which);
+    return GetLinkedCreature(this, which);
 }
 
 void CCreature::VC4(int which, u16 id) {

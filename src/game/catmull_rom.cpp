@@ -21,7 +21,7 @@ struct SplineVec {
     }
 };
 
-extern "C" void fn_800091C0(const SplineVec& p0, const SplineVec& p1, const SplineVec& p2, const SplineVec& p3,
+extern "C" void CatmullRomPoint(const SplineVec& p0, const SplineVec& p1, const SplineVec& p2, const SplineVec& p3,
                             SplineVec* out, f32 t) {
     SplineVec a = p0;
     SplineVec b = p1;

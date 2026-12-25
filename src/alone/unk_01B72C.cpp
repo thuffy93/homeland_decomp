@@ -18,7 +18,7 @@ extern "C" void OpenLocalLink() {
     lbl_2_bss_2CF0.Set(0, 0);
 }
 
-extern "C" void fn_2_1B784() {
+extern "C" void CloseLocalLink() {
     lbl_2_bss_2CE4 = 0;
     lbl_2_bss_2CE8 = 0;
 }

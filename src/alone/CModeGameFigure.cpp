@@ -37,16 +37,16 @@ double __frsqrte(double);
 double sin(double);
 double cos(double);
 void LoadModuleFile(int file, int b, void* data, int heap, u8 must);
-u8 fn_80006D30(int figure); // the figure is owned
-void fn_80021EEC(int a, PlayerPad* pad);
-void fn_80029A78(int sound, int volume, int pan, int a, int b, int c);
-void fn_80030E50(int a, int b, int c); // start a fade
-void fn_80031268(void);
-void fn_80030964(int a);
+u8 IsFigureOwned(int figure); // the figure is owned
+void SetPadMode(int a, PlayerPad* pad);
+void QueueSound(int sound, int volume, int pan, int a, int b, int c);
+void StartLayerFadeBlack(int a, int b, int c); // start a fade
+void EndSpecialFade(void);
+void SetLayerBlack(int a);
 void SetScreenProjection();
 void Setup2DColoredDepth();
 void Setup2DTexturedWhite();
-void fn_8002FFD4();
+void SetupScreenFont();
 void DrawWindowBackScaled(int a, const void* style, int b, const void* rect, f32 t); // a window
 int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 int TextPixelWidth(const char* text); // text width
@@ -65,9 +65,9 @@ void StartAnimGroup(EffectModelGroup* group);
 void DestroyAnimGroup(EffectModelGroup* group); // free a model group
 void ModelGroupLoadModels(EffectModelGroup* group);
 void ModelGroupBind(EffectModelGroup* group, EffectModel* model); // animate the model
-void fn_80036EAC(int heap);
+void UnloadModulesInHeap(int heap);
 void TintSubstanceMaterials(EffectModel* model, TFHColor* color); // tint (TFHModelSubstance.cpp)
-void fn_80029D18(int sound);
+void PlaySystemSound(int sound);
 extern s16 lbl_804D7CDC;
 extern s16 lbl_804D7CE6;
 extern Color lbl_804D5C8C;
@@ -344,7 +344,7 @@ void CModeGameFigure::Enter() {
     mLabelDelay = 0;
     mOwned.Clear();
     for (u32 i = 0; i < 15; i++) {
-        mOwned.Set(i, fn_80006D30(i));
+        mOwned.Set(i, IsFigureOwned(i));
     }
     if (lbl_804D6DAC != 0xFF) {
         mOwned.Set(lbl_804D6DAC, 0);
@@ -371,8 +371,8 @@ void CModeGameFigure::Enter() {
 }
 
 void CModeGameFigure::Exit() {
-    fn_80031268();
-    fn_80030964(0);
+    EndSpecialFade();
+    SetLayerBlack(0);
 }
 
 void CModeGameFigure::Update() {
@@ -440,7 +440,7 @@ extern "C" void FigureDrawLabelsTask() {
 
 void CModeGameFigure::DrawLabels() {
     f32 shown = 0.0f;
-    if (mCursor != 0xFF && fn_80006D30(mCursor)) {
+    if (mCursor != 0xFF && IsFigureOwned(mCursor)) {
         shown = 1.0f;
     }
     if (shown > 0.0f) {
@@ -456,7 +456,7 @@ void CModeGameFigure::DrawLabels() {
         Rect box(x, y, w, 36.0f);
         DrawWindowBackScaled(0, sWindowStyle, 0, &box, shown);
         if (1.0f == shown) {
-            fn_8002FFD4();
+            SetupScreenFont();
             GXSetChanMatColor(4, lbl_804D5C8C);
             lbl_804D7CDC = 320;
             lbl_804D7CE6 = 2;
@@ -468,7 +468,7 @@ void CModeGameFigure::DrawLabels() {
     Rect box(sCommentCenter[0] - 268.0f, sCommentCenter[1] - 38.0f, 536.0f, 76.0f);
     DrawWindowBackScaled(0, sWindowStyle, 0, &box, 1.0f);
     const char* text = lbl_2_rodata_3AA64[0];
-    if (mCursor != 0xFF && fn_80006D30(mCursor)) {
+    if (mCursor != 0xFF && IsFigureOwned(mCursor)) {
         int i = mCursor;
         text = sFigures[i].mComment;
         if (i == 14) {
@@ -479,7 +479,7 @@ void CModeGameFigure::DrawLabels() {
             text = lbl_2_rodata_3AA68[0];
         }
     }
-    fn_8002FFD4();
+    SetupScreenFont();
     GXSetChanMatColor(4, lbl_804D5C8C);
     lbl_804D7CDC = 320;
     lbl_804D7CE6 = 2;
@@ -494,7 +494,7 @@ void CModeGameFigure::Step() {
         } else if (!Fading()) {
             Setup();
             mState = 1;
-            fn_80030E50(0, 1, 30);
+            StartLayerFadeBlack(0, 1, 30);
         }
         break;
     case 1:
@@ -567,7 +567,7 @@ void CModeGameFigure::Setup() {
     }
     mTaken = NULL;
     int shown = FigureOnDisplay();
-    if (shown != 0xFF && fn_80006D30(shown)) {
+    if (shown != 0xFF && IsFigureOwned(shown)) {
         mGone[0] = CreateModuleInstance(0x975, 0, 0, 5);
         if (!mGone[0]) {
             while (true) {
@@ -582,7 +582,7 @@ void CModeGameFigure::Setup() {
         mGone[0] = NULL;
     }
     int out = FigureOut();
-    if (out != 0xFF && fn_80006D30(out)) {
+    if (out != 0xFF && IsFigureOwned(out)) {
         mGone[1] = CreateModuleInstance(0x975, 0, 0, 5);
         if (!mGone[1]) {
             while (true) {
@@ -596,7 +596,7 @@ void CModeGameFigure::Setup() {
     } else {
         mGone[1] = NULL;
     }
-    if (((s8*)lbl_8017C690)[0x81] && fn_80006D30(14)) {
+    if (((s8*)lbl_8017C690)[0x81] && IsFigureOwned(14)) {
         mGone[2] = CreateModuleInstance(0x975, 0, 0, 5);
         if (!mGone[2]) {
             while (true) {
@@ -782,30 +782,30 @@ void CModeGameFigure::Teardown() {
         DestroyInstance(mLights[3]);
         mLights[3] = NULL;
     }
-    fn_80036EAC(5);
+    UnloadModulesInHeap(5);
 }
 
 static inline u8 PadRepeat(PlayerPad* pad, int bit) {
-    return fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mRepeat >> bit) & 1 : 0;
+    return IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mRepeat >> bit) & 1 : 0;
 }
 
 void CModeGameFigure::Input() {
-    fn_80021EEC(0, &mPad);
+    SetPadMode(0, &mPad);
     if (PadConfirmHeld(&mPad)) {
         if (mOwned.Get(mCursor)) {
-            fn_80029D18(0x10);
+            PlaySystemSound(0x10);
             lbl_804D6DD8 = mCursor;
             StartTake();
         } else {
-            fn_80029D18(0x12);
+            PlaySystemSound(0x12);
         }
         return;
     }
     if (PadCancelHeld(&mPad)) {
-        fn_80029D18(3);
+        PlaySystemSound(3);
         lbl_804D6DD8 = 0xFF;
         mState = 4;
-        fn_80030E50(0, 0, 30);
+        StartLayerFadeBlack(0, 0, 30);
         return;
     }
     int dir = -1;
@@ -846,7 +846,7 @@ void CModeGameFigure::Input() {
             }
         }
         if (mCursor != best) {
-            fn_80029D18(4);
+            PlaySystemSound(4);
             mCursor = best;
             mLabelDelay = 10;
         }
@@ -880,7 +880,7 @@ void CModeGameFigure::Take() {
                 inst->mScale.y = 1.0f;
                 inst->mScale.z = 1.0f;
             }
-            fn_80029A78(0xAB, 100, 64, 0, 0, 0);
+            QueueSound(0xAB, 100, 64, 0, 0, 0);
             mTaken = CreateModuleInstance(0x975, 0, 0, 5);
             if (!mTaken) {
                 while (true) {
@@ -917,7 +917,7 @@ void CModeGameFigure::Take() {
         mTakeTime++;
     } else {
         mState = 4;
-        fn_80030E50(0, 0, 30);
+        StartLayerFadeBlack(0, 0, 30);
     }
 }
 
@@ -972,7 +972,7 @@ void CModeGameFigure::UpdateMarker(u8 smooth) {
                 mLabelFigure = 0xFF;
             }
         }
-    } else if (mLabelDelay == 0 && mCursor != 0xFF && fn_80006D30(mCursor)) {
+    } else if (mLabelDelay == 0 && mCursor != 0xFF && IsFigureOwned(mCursor)) {
         mLabelFade = 0.0f;
         mLabelFigure = mCursor;
     }

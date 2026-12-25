@@ -15,13 +15,13 @@ struct LocalClient {
 
 extern "C" {
 void OpenLocalLink(); // opens the local link (unk_01B72C.cpp)
-void fn_2_1B784(); // closes it
-int fn_2_1A960(LocalClient* c);
-int fn_2_1A978(LocalClient* c);
-void fn_2_1A990(); // (these ignore the client)
-void fn_2_1A994();
-int fn_2_1A9A4();
-int fn_2_1A9AC();
+void CloseLocalLink(); // closes it
+int StartLocalLink(LocalClient* c);
+int StartLocalLinkBlocking(LocalClient* c);
+void CancelLocalLinkStart(); // (these ignore the client)
+void StopLocalLink();
+int PollLocalLinkStart();
+int IsLocalLinkUp();
 }
 
 class CNetStartupTask : public NetStartupTask {
@@ -44,12 +44,12 @@ CSocketPS lbl_2_bss_46A00; // the game socket (NetMsg.cpp's lbl_3_bss_54BE0)
 static LocalClient sClient;
 static CNetStartupTask sTask;
 
-extern "C" u8 fn_2_9255C();
-extern "C" void fn_2_92580();
+extern "C" u8 AloneNetSetup();
+extern "C" void AloneNetShutdown();
 
 // NetInit.
 extern "C" void AloneNetInit() {
-    sStarted = fn_2_9255C();
+    sStarted = AloneNetSetup();
     if (sStarted) {
         lbl_2_bss_46A00.Init();
     }
@@ -57,17 +57,17 @@ extern "C" void AloneNetInit() {
 
 // NetTerm.
 extern "C" void AloneNetTerm() {
-    fn_2_92580();
+    AloneNetShutdown();
 }
 
-extern "C" u8 fn_2_9255C() {
+extern "C" u8 AloneNetSetup() {
     OpenLocalLink();
     return 1;
 }
 
-extern "C" void fn_2_92580() {
+extern "C" void AloneNetShutdown() {
     sTask.Abort();
-    fn_2_1B784();
+    CloseLocalLink();
 }
 
 // NetStart (NetConnectTask.cpp).
@@ -81,7 +81,7 @@ extern "C" void AloneNetStart(void* ctx, void (*callback)(void* ctx, int result)
     sTask.Start(ctx, callback, arg);
 }
 
-// NetUpdate (fn_3_74918 in client).
+// NetUpdate (ClientNetUpdate in client).
 extern "C" void AloneNetUpdate() {
     sTask.Update();
     lbl_2_bss_46A00.Update();
@@ -91,27 +91,27 @@ extern "C" void AloneNetUpdate() {
 extern "C" void AloneNetDrawStatus() {}
 
 int CNetStartupTask::Unk08() {
-    return fn_2_1A960(&sClient);
+    return StartLocalLink(&sClient);
 }
 
 void CNetStartupTask::Unk0C() {
-    fn_2_1A978(&sClient);
+    StartLocalLinkBlocking(&sClient);
 }
 
 void CNetStartupTask::Unk10() {
-    fn_2_1A990();
+    CancelLocalLinkStart();
 }
 
 void CNetStartupTask::Unk14() {
-    fn_2_1A994();
+    StopLocalLink();
 }
 
 int CNetStartupTask::Unk18() {
-    return fn_2_1A9A4();
+    return PollLocalLinkStart();
 }
 
 int CNetStartupTask::Unk1C() {
-    return fn_2_1A9AC();
+    return IsLocalLinkUp();
 }
 
 int CNetStartupTask::Unk20() {

@@ -3,7 +3,7 @@
 // script classes, loaded into a static buffer. IDs of 1000000 and up refer
 // to a second image. Names are placeholders.
 // Load: the check of the classes' total size branches twice (ble; ble) from one compare in
-// the original, so the test is written twice, as in main.dol's fn_8002C5FC. The second
+// the original, so the test is written twice, as in main.dol's StreamReaderOpen. The second
 // test can't change anything; the maintainer allows it because the original has it.
 #include "types.h"
 #include "game/main/mpsStream.h"
@@ -12,8 +12,8 @@ extern "C" {
 int memcmp(const void* a, const void* b, unsigned long n);
 void* memcpy(void* dst, const void* src, unsigned long n);
 int strcmp(const char* a, const char* b);
-void fn_8001878C(mpsStream* stream, void* out, u32 size); // raw bytes (main.dol)
-void fn_800187B8(mpsStream* stream, u8* out, u32 count);  // bytes (main.dol)
+void StreamReadRaw(mpsStream* stream, void* out, u32 size); // raw bytes (main.dol)
+void StreamReadU8s(mpsStream* stream, u8* out, u32 count);  // bytes (main.dol)
 }
 
 class MemReader : public mpsStream {
@@ -87,11 +87,11 @@ void ScriptImage::Load(u8* data) {
         }
     }
     mNames = (char*)mBuffer;
-    fn_8001878C(&reader, mNames, mNameBytes);
+    StreamReadRaw(&reader, mNames, mNameBytes);
     int used = mNameBytes;
     u32 hashBytes = (mNameCount + 3) & ~3;
     mNameHashes = mBuffer + used;
-    fn_800187B8(&reader, mNameHashes, hashBytes);
+    StreamReadU8s(&reader, mNameHashes, hashBytes);
     used += hashBytes;
     mNameOffsets = (u32*)(mBuffer + used);
     reader.ReadU32s(mNameOffsets, mNameCount);
@@ -103,7 +103,7 @@ void ScriptImage::Load(u8* data) {
         }
     }
     mStrings = (char*)(mBuffer + used);
-    fn_8001878C(&reader, mStrings, mStringBytes);
+    StreamReadRaw(&reader, mStrings, mStringBytes);
     used += mStringBytes;
     u32 v;
     reader.ReadU32(&v);

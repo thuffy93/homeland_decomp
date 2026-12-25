@@ -16,18 +16,18 @@ class MenuStack;
 
 extern "C" {
 char* strcpy(char* dst, const char* src);
-void fn_3_74918();
+void ClientNetUpdate();
 void StartLoadingScreen(int a);
-void fn_8002D19C();
-void fn_8002D210(int a);
-int fn_80005F9C(); // the player's account
+void EndLoadingScreen();
+void SetLoadingScreenStyle(int a);
+int GetOwnAccountId(); // the player's account
 MenuStack* MenuStackForPlayer(int player);
-void fn_80006350(void (*cb)(int result)); // saves the settings
-void fn_8001BCF4(int kind, int port, void (*onChange)(), void (*onDone)(int result), int a, char* text, int c,
+void StoreSystemSave(void (*cb)(int result)); // saves the settings
+void OpenKtieEditor(int kind, int port, void (*onChange)(), void (*onDone)(int result), int a, char* text, int c,
                  int d);   // start text entry
-void fn_8001BF98(int port); // end text entry
-void fn_8001C1EC(int a);
-const char* fn_8001C28C();  // the text entered so far
+void CloseKtieEditorForPort(int port); // end text entry
+void SetKtiePredictionEnabled(int a);
+const char* GetKtieText();  // the text entered so far
 extern u8 lbl_3_bss_54BE0[]; // the socket, a CSocketPS (NetMsg.cpp)
 extern u8 lbl_3_bss_55E28[]; // the master-server socket, a CSocketMS
 extern int lbl_804D7CA0;
@@ -193,13 +193,13 @@ static inline void CloseFrame(FrameText* t) {
 }
 
 extern "C" {
-void fn_3_6009C(void* ctx, int error);
-void fn_3_6024C(void* ctx, const void* reply);
-void fn_3_603AC(void* ctx, int code, u8 lost);
-void fn_3_60408(int result);
-void fn_3_605E4(int result);
-int fn_3_60748(void* user, int choice);
-int fn_3_607A8(void* user, int choice);
+void OnWorldConnectResult(void* ctx, int error);
+void OnWorldEnterReply(void* ctx, const void* reply);
+void OnWorldInDisconnect(void* ctx, int code, u8 lost);
+void OnWorldEntrySaved(int result);
+void OnWorldNameTyped(int result);
+int OnUseWorldNameAnswer(void* user, int choice);
+int OnGiveUpWorldInAnswer(void* user, int choice);
 }
 
 CModeStateWorldIn::CModeStateWorldIn(Mode* owner, int world)
@@ -244,7 +244,7 @@ void CModeStateWorldIn::Exit() {
 }
 
 void CModeStateWorldIn::Update() {
-    fn_3_74918();
+    ClientNetUpdate();
     switch ((u32)mState) {
     case 0:
         StartJoin();
@@ -311,16 +311,16 @@ void CModeStateWorldIn::Connect() {
     }
     CSocketPS* s = Socket();
     if (mTryAlt > 0) {
-        s->ConnectToAlt((int)this, (int)fn_3_6009C, mServer, lbl_804D9532);
+        s->ConnectToAlt((int)this, (int)OnWorldConnectResult, mServer, lbl_804D9532);
     } else {
-        s->ConnectTo((int)this, (int)fn_3_6009C, mServer, lbl_804D9532);
+        s->ConnectTo((int)this, (int)OnWorldConnectResult, mServer, lbl_804D9532);
     }
     mState = 3;
 }
 
-extern "C" void fn_3_6009C(void* ctx, int error) {
+extern "C" void OnWorldConnectResult(void* ctx, int error) {
     if (error == 0) {
-        Socket()->SetDisconnectCallback(sCurrent, (void*)fn_3_603AC);
+        Socket()->SetDisconnectCallback(sCurrent, (void*)OnWorldInDisconnect);
         lbl_3_bss_54BE0[0] = 0;
         sCurrent->mState = 4;
     } else if (error != 0 && error >= -0x113 && error <= 0x3ED && sCurrent->mTryAlt > 0) {
@@ -357,12 +357,12 @@ void CModeStateWorldIn::EnterWorld() {
         }
     }
     int code = kind == 0xE ? 0x1F3 : kind + 1;
-    Socket()->EnterWorld(this, (MsReplyCallback)fn_3_6024C, fn_80005F9C(), mName, code, mWorld, mPassword);
-    fn_8002D210(2);
+    Socket()->EnterWorld(this, (MsReplyCallback)OnWorldEnterReply, GetOwnAccountId(), mName, code, mWorld, mPassword);
+    SetLoadingScreenStyle(2);
     mState = 5;
 }
 
-extern "C" void fn_3_6024C(void* ctx, const void* reply) {
+extern "C" void OnWorldEnterReply(void* ctx, const void* reply) {
     Socket()->CloseWaitFrame();
     const EnterReply* r = (const EnterReply*)reply;
     switch (r->mError) {
@@ -376,7 +376,7 @@ extern "C" void fn_3_6024C(void* ctx, const void* reply) {
             sCurrent->mState = 0xB;
         } else {
             e->m2F = 0;
-            fn_80006350(fn_3_60408);
+            StoreSystemSave(OnWorldEntrySaved);
             sCurrent->mState = 0xA;
         }
         break;
@@ -387,7 +387,7 @@ extern "C" void fn_3_6024C(void* ctx, const void* reply) {
     }
 }
 
-extern "C" void fn_3_603AC(void* ctx, int code, u8 lost) {
+extern "C" void OnWorldInDisconnect(void* ctx, int code, u8 lost) {
     if (lost) {
         sCurrent->mState = 0xD;
         return;
@@ -400,7 +400,7 @@ extern "C" void fn_3_603AC(void* ctx, int code, u8 lost) {
     sCurrent->mState = 0xC;
 }
 
-extern "C" void fn_3_60408(int result) {
+extern "C" void OnWorldEntrySaved(int result) {
     CModeStateWorldIn* st = sCurrent;
     if (st->mState == 0xD) {
         return;
@@ -416,11 +416,11 @@ extern "C" void fn_3_60408(int result) {
 }
 
 void CModeStateWorldIn::AskName() {
-    fn_8002D19C();
+    EndLoadingScreen();
     strcpy(mName, lbl_8017CCD0);
-    fn_8001BCF4(1, 0, 0, fn_3_605E4, 1, 0, -1, 3);
+    OpenKtieEditor(1, 0, 0, OnWorldNameTyped, 1, 0, -1, 3);
     lbl_804D58B2 = 0;
-    fn_8001C1EC(0);
+    SetKtiePredictionEnabled(0);
     lbl_804D58A8 = 0x50;
     lbl_804D58AA = 0x50;
     lbl_804D7639 = 1;
@@ -431,26 +431,26 @@ void CModeStateWorldIn::AskName() {
 }
 
 void CModeStateWorldIn::TypeName() {
-    WorldEntry::FormatName(mName, lbl_8017CCD0, fn_8001C28C());
+    WorldEntry::FormatName(mName, lbl_8017CCD0, GetKtieText());
     mNameText->SetCode((int)mName);
 }
 
-extern "C" void fn_3_605E4(int result) {
+extern "C" void OnWorldNameTyped(int result) {
     MenuStack* stack = MenuStackForPlayer(0);
     if (result == 2) {
-        WorldEntry::FormatName(sCurrent->mName, lbl_8017CCD0, fn_8001C28C());
-        new MenuYesNo(sPos, sCurrent, stack, fn_3_60748, 1, sAskUse, 1, 0);
+        WorldEntry::FormatName(sCurrent->mName, lbl_8017CCD0, GetKtieText());
+        new MenuYesNo(sPos, sCurrent, stack, OnUseWorldNameAnswer, 1, sAskUse, 1, 0);
         sCurrent->mState = 8;
     } else {
-        new MenuYesNo(sPos, sCurrent, stack, fn_3_607A8, 1, sAskQuit, 1, 0);
+        new MenuYesNo(sPos, sCurrent, stack, OnGiveUpWorldInAnswer, 1, sAskQuit, 1, 0);
         CloseFrame(sCurrent->mNameText);
         sCurrent->mState = 9;
     }
     CloseFrame(sCurrent->mCaption);
-    fn_8001BF98(0);
+    CloseKtieEditorForPort(0);
 }
 
-extern "C" int fn_3_60748(void* user, int choice) {
+extern "C" int OnUseWorldNameAnswer(void* user, int choice) {
     if (choice == 1) {
         sCurrent->mState = 2;
     } else {
@@ -460,7 +460,7 @@ extern "C" int fn_3_60748(void* user, int choice) {
     return 1;
 }
 
-extern "C" int fn_3_607A8(void* user, int choice) {
+extern "C" int OnGiveUpWorldInAnswer(void* user, int choice) {
     if (choice == 1) {
         sCurrent->mState = 0xC;
     } else {

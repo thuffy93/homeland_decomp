@@ -21,8 +21,8 @@ struct PlayerData;
 extern "C" {
 ModelSkeleton* PlayerDataShowAimModel(PlayerData* data); // the HUD's aim model, shown
 void PlayerDataHideAimModel(PlayerData* data);           // and hidden
-void fn_8002200C(PlayerPad* pad);
-s8 fn_80022728(s8 x, s8 y); // the stick's direction (-1: none)
+void UnlockPadDirections(PlayerPad* pad);
+s8 StickToDir16(s8 x, s8 y); // the stick's direction (-1: none)
 void HideStackMenus(MenuStack* stack);
 void ShowStackMenus(MenuStack* stack);
 }
@@ -112,23 +112,23 @@ MenuDirSelect::Strategy::~Strategy() {
 
 int MenuDirSelect::Strategy::Input(int sel, PlayerPad* pad) {
     int result = 0;
-    fn_8002200C(pad);
+    UnlockPadDirections(pad);
     if (PadConfirmHeld(pad)) {
         if (mOnOk && (result = mOnOk(mUser, mMenu, &mAngle))) {
-            fn_80029D18(0x10);
+            PlaySystemSound(0x10);
             return result;
         }
     } else if (PadCancelHeld(pad)) {
         result = 1;
         if (mOnCancel && (result = mOnCancel(mUser, mMenu))) {
-            fn_80029D18(3);
+            PlaySystemSound(3);
             return result;
         }
     } else {
         s8 dir;
-        if (fn_80022DE0(pad)) {
+        if (IsPadUsable(pad)) {
             PadStatus* s = &lbl_8030A138[pad->mPort];
-            dir = fn_80022728(((s8*)s)[2], ((s8*)s)[3]);
+            dir = StickToDir16(((s8*)s)[2], ((s8*)s)[3]);
         } else {
             dir = -1;
         }

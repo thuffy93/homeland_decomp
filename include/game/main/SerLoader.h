@@ -7,12 +7,12 @@
 // SerLoaderPackTfhFile in SerLoaderPackTfhFile.cpp. Class names come from their RTTI;
 // method and member names are guesses.
 
-extern "C" void fn_80018378(void* p); // frees to the game heap
+extern "C" void GameHeapFree(void* p); // frees to the game heap
 
 class SerLoader {
 public:
     static void operator delete(void* p) {
-        fn_80018378(p);
+        GameHeapFree(p);
     }
 
     SerLoader(u32 arg) : m0(arg) {}

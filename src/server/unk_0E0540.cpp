@@ -5,14 +5,14 @@
 #include "types.h"
 
 extern "C" {
-void fn_80029E70(int a); // (main.dol)
-void fn_80028B98();      // reads the pads (main.dol)
+void SetMasterMute(int a); // (main.dol)
+void UpdateSoundSystem();      // reads the pads (main.dol)
 void DeleteAllMenus();      // (main.dol)
 void DeleteUserFrames();      // (main.dol)
 void CancelDiscReads();      // (main.dol)
-void fn_4_66240();       // (server)
-void fn_4_66314();       // (server)
-void fn_4_663D8();       // (server)
+void StartHostGame();       // (server)
+void EndHostGame();       // (server)
+void SuspendHostGame();       // (server)
 void OSYieldThread();
 }
 void EndFrame();
@@ -57,14 +57,14 @@ void ServerMain() {
 
 void ServerInit() {
     gServerFrame = 0;
-    fn_80029E70(0);
-    fn_4_66240();
+    SetMasterMute(0);
+    StartHostGame();
     InitModeManager();
 }
 
 void ServerLoop() {
     do {
-        fn_80028B98();
+        UpdateSoundSystem();
         OSYieldThread();
         UpdateModeManager();
         OSYieldThread();
@@ -81,9 +81,9 @@ void ServerLoop() {
 }
 
 void ServerShutdown() {
-    fn_80029E70(1);
+    SetMasterMute(1);
     ShutdownModeManager();
-    fn_4_66314();
+    EndHostGame();
     DeleteAllMenus();
     DeleteUserFrames();
     EndFrame();
@@ -97,7 +97,7 @@ void ServerShutdown() {
 void ServerShutdownToScene() {
     CancelDiscReads();
     ShutdownModeManager();
-    fn_4_663D8();
+    SuspendHostGame();
     DeleteAllMenus();
     DeleteUserFrames();
 }

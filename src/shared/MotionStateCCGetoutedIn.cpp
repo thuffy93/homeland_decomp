@@ -4,7 +4,7 @@
 #include "game/StateCCP.h"
 
 void CreatureEffect(CCreature* c, int anim, u8 priority, int mode, bool hold, int arg, int speed); // CCreature.cpp
-extern "C" void fn_8002A3F8(int id, const Vec3& pos, int a, int b, int c); // play a positioned effect
+extern "C" void PlaySoundAtPosition(int id, const Vec3& pos, int a, int b, int c); // play a positioned effect
 
 // Unreferenced in this unit; kept as in the original.
 static const u32 sGetoutedInUnk[6] = {0xEBEBEBE6, 0x10101010, 0, 0, 6, 0};
@@ -39,7 +39,7 @@ void MotionStateCCGetoutedIn::Enter(CCreature* owner) {
     if (owner->mType == 0x4011 || owner->mType == 0x4012) {
         ((CControllablePlayer*)owner)->mWarping = 1;
     }
-    fn_8002A3F8(0x126, owner->GetPosition(), 0x55, 0, 1);
+    PlaySoundAtPosition(0x126, owner->GetPosition(), 0x55, 0, 1);
 }
 
 void MotionStateCCGetoutedIn::Update(CCreature* owner) {

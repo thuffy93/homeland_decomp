@@ -4,8 +4,8 @@
 #include "game/main/Sheet.h"
 
 extern "C" {
-void fn_80016DDC(ChargeSheet* sheet);                  // rewraps the sheet (main.dol)
-void fn_8001B72C(char* dst, const char* src, int size); // a bounded copy (main.dol)
+void ClearChargeSheet(ChargeSheet* sheet);                  // rewraps the sheet (main.dol)
+void CopyStringBounded(char* dst, const char* src, int size); // a bounded copy (main.dol)
 }
 extern const char* const gMsgWorldSheetHeader; // placeholder name
 
@@ -34,7 +34,7 @@ WorldChargeSheet gWorldChargeSheet;
 void WorldChargeSheet::AddLine(int len, const char* text) {
     char* entry = GetEntry(mCount);
     if (len < 0x3A) {
-        fn_8001B72C(entry, text, len + 1);
+        CopyStringBounded(entry, text, len + 1);
         mCount++;
         if (mCount >= GetCapacity()) {
             mCount = 0;
@@ -68,7 +68,7 @@ const char* WorldChargeSheet::GetLine(int i) {
 void WorldChargeSheet::Reset() {
     mActive = 0;
     mDone = 0;
-    fn_80016DDC(this);
+    ClearChargeSheet(this);
 }
 
 void WorldChargeSheet::SetState(s8 active, s16 count) {

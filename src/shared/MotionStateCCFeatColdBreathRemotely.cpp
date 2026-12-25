@@ -4,7 +4,7 @@
 #include "game/StateCC.h"
 #include "game/Effect.h"
 
-extern "C" void fn_80029A78(int sound, int volume, int pan, int a, int b, int c); // play a sound
+extern "C" void QueueSound(int sound, int volume, int pan, int a, int b, int c); // play a sound
 
 static const EffectScale sIceScale = {1.0f, 1.0f, 1.0f};
 static const EffectSpec sIceSpec = {0x620, 0, -1, 1.0f, 9, 1, 1, 0, 0, 1};
@@ -43,7 +43,7 @@ s16 MotionStateCCFeatColdBreathRemotely::GetHitFrame(CCreature* owner, CCreature
 void MotionStateCCFeatColdBreathRemotely::Update(CCreature* owner) {
     s16 frame = mPlayer.CurFrame();
     if (frame == mPlayer.GetFrame()) {
-        fn_80029A78(0x87, 100, 0x40, 0, 0, 0);
+        QueueSound(0x87, 100, 0x40, 0, 0, 0);
     }
     MotionStateCCMES::Update(owner);
 }

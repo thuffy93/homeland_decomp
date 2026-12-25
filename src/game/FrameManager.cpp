@@ -31,7 +31,7 @@ void Setup2DTexturedTinted();  // draw_2d.cpp
 extern int lbl_804D7D30; // draw_2d.cpp
 
 void DeleteClosedFrames();
-void fn_8000A4A0(Frame* frame);
+void DrawFrameIfVisible(Frame* frame);
 }
 
 static u8 sUnused[0x24];
@@ -59,7 +59,7 @@ extern "C" void FrameCellFree(void* p) {
     cells->Free(sFrameCells.IndexOf(p));
 }
 
-extern "C" void fn_80009E6C() {
+extern "C" void InitFrameManager() {
     if (lbl_804D6FB8) {
         while (true) {}
     }
@@ -127,7 +127,7 @@ extern "C" void DeleteUserFrames() {
     }
 }
 
-extern "C" void fn_8000A1A8() {
+extern "C" void UpdateFrames() {
     lbl_804D6FB8->Update();
     UpdateMenus();
     if (sUpdateEnabled) {
@@ -172,10 +172,10 @@ extern "C" void DrawFramesBelowMenus() {
         for (FrameList::Iterator it = FirstUserFrame(); !it.IsEnd(); ++it) {
             Frame* frame = *it;
             if (!(frame->mFlags & 1)) {
-                fn_8000A4A0(frame);
+                DrawFrameIfVisible(frame);
             }
         }
-        fn_8000A4A0(sNotice);
+        DrawFrameIfVisible(sNotice);
     }
 }
 
@@ -184,13 +184,13 @@ extern "C" void DrawFramesAboveMenus() {
     for (FrameList::Iterator it = FirstUserFrame(); !it.IsEnd(); ++it) {
         Frame* frame = *it;
         if (frame->mFlags & 1) {
-            fn_8000A4A0(frame);
+            DrawFrameIfVisible(frame);
         }
     }
-    fn_8000A4A0(lbl_804D6FB8);
+    DrawFrameIfVisible(lbl_804D6FB8);
 }
 
-extern "C" void fn_8000A4A0(Frame* frame) {
+extern "C" void DrawFrameIfVisible(Frame* frame) {
     if (frame) {
         Setup2DTexturedTinted();
         if (frame->mFlags & 0x80) {

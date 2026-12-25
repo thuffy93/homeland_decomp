@@ -13,11 +13,11 @@ class CCreature;
 extern "C" {
 void* CurrentGameMode();               // the play mode (placeholder)
 void GameModeQuit(void* mode);      // leaves it
-void fn_3_72D60(MenuStack* stack, void* user, int (*done)(int result)); // saves
-void fn_3_72470(MenuStack* stack); // the config menu (unk_072470.cpp)
+void OpenOnlineConfigMenu(MenuStack* stack, void* user, int (*done)(int result)); // saves
+void OpenConfigMenu(MenuStack* stack); // the config menu (unk_072470.cpp)
 bool CanGoHome();                   // whether the player may go home (AmiRingSingleCS.cpp)
-int fn_3_39544(void* player, Menu* menu, u8 retreat); // goes home (AmiRingSingleCS.cpp)
-void fn_8000C728(void* log, const char* text, int a); // adds a line to the message log (main.dol)
+int AskGoHome(void* player, Menu* menu, u8 retreat); // goes home (AmiRingSingleCS.cpp)
+void ShowSystemMessage(void* log, const char* text, int a); // adds a line to the message log (main.dol)
 void PlaceRingCaption(void* frame);
 extern int lbl_804D6DA4;
 extern int lbl_804D6D48;
@@ -50,7 +50,7 @@ class MIRingGameConfig : public MenuItemRing {
 public:
     virtual const char* GetLabel(void* user) const { return lbl_804D96C4; }
     virtual int Run(void* user, Menu* menu) const {
-        fn_3_72470(menu->mStack);
+        OpenConfigMenu(menu->mStack);
         return 0;
     }
 };
@@ -61,7 +61,7 @@ public:
     virtual int Run(void* user, Menu* menu) const {
         int n = gSysMsgSheet.mHead;
         if (n == 0) {
-            fn_8000C728(lbl_804D6FB8, lbl_804D96A4, 0);
+            ShowSystemMessage(lbl_804D6FB8, lbl_804D96A4, 0);
             return 3;
         }
         OpenChargeSheet(n, menu->mStack, &gSysMsgSheet);
@@ -88,9 +88,9 @@ public:
         }
         if (enabled) {
             PlayerPad pad = *(PlayerPad*)((u8*)StackOf(user) + 0x7C);
-            u8 pressed = fn_80022DE0(&pad) ? (lbl_8030A138[pad.mPort].mButtons >> 6) & 1 : 0;
+            u8 pressed = IsPadUsable(&pad) ? (lbl_8030A138[pad.mPort].mButtons >> 6) & 1 : 0;
             if (pressed) {
-                fn_80029D18(4);
+                PlaySystemSound(4);
                 mRetreat = !mRetreat;
             }
         }
@@ -116,7 +116,7 @@ public:
     }
     virtual int Run(void* user, Menu* menu) const {
         if (mRetreat) {
-            return fn_3_39544(user, menu, 0);
+            return AskGoHome(user, menu, 0);
         } else {
             MenuRingYesNo* m = new MenuRingYesNo(Point(0x140, 0xF0), user, MenuStackOf(menu), OnReturnAsked, 1, 0,
                                                  Point(0, 0), lbl_804D96E8[0]);
@@ -143,7 +143,7 @@ static u8 sClosing;
 static MenuLayout sLayout = {{0, 0, 0, 0, 0, 0, 0, 0}, 0, 136.0f};
 static char sNone[4] = "";
 
-extern "C" MenuGame* fn_3_69F90() {
+extern "C" MenuGame* OpenGameMenu() {
     if (sMenu) {
         return 0;
     }
@@ -183,7 +183,7 @@ int OnReturnAsked(void* user, int choice, MenuRingYesNo* menu) {
     switch (choice) {
     case 1:
         if (lbl_3_bss_5BC14 == 0) {
-            fn_3_72D60(menu->mStack, user, OnSaved);
+            OpenOnlineConfigMenu(menu->mStack, user, OnSaved);
         } else {
             GameModeQuit(CurrentGameMode());
         }

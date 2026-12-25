@@ -5,17 +5,17 @@
 #include "types.h"
 
 extern "C" {
-void fn_80029E70(int a); // (main.dol)
-void fn_80028B98();      // reads the pads (main.dol)
+void SetMasterMute(int a); // (main.dol)
+void UpdateSoundSystem();      // reads the pads (main.dol)
 void DeleteAllMenus();      // (main.dol)
 void DeleteUserFrames();      // (main.dol)
 void CancelDiscReads();      // (main.dol)
-void fn_2_10E210();      // (alone)
-void fn_2_8AF28();       // (alone)
-void fn_2_8AFE0();       // (alone)
-void fn_2_10E2A0();      // (alone)
-void fn_2_8B0EC();       // (alone)
-void fn_2_10E2E8();      // (alone)
+void StartHostGame();      // (alone)
+void InitPlaySystems();       // (alone)
+void TermPlaySystems();       // (alone)
+void EndHostGame();      // (alone)
+void SuspendPlaySystems();       // (alone)
+void SuspendHostGame();      // (alone)
 void OSYieldThread();
 }
 void EndFrame();
@@ -60,15 +60,15 @@ void AloneMain() {
 
 void AloneInit() {
     gAloneFrame = 0;
-    fn_80029E70(0);
-    fn_2_10E210();
-    fn_2_8AF28();
+    SetMasterMute(0);
+    StartHostGame();
+    InitPlaySystems();
     InitModeManager();
 }
 
 void AloneLoop() {
     do {
-        fn_80028B98();
+        UpdateSoundSystem();
         OSYieldThread();
         UpdateModeManager();
         OSYieldThread();
@@ -85,10 +85,10 @@ void AloneLoop() {
 }
 
 void AloneShutdown() {
-    fn_80029E70(1);
+    SetMasterMute(1);
     ShutdownModeManager();
-    fn_2_8AFE0();
-    fn_2_10E2A0();
+    TermPlaySystems();
+    EndHostGame();
     DeleteAllMenus();
     DeleteUserFrames();
     EndFrame();
@@ -102,8 +102,8 @@ void AloneShutdown() {
 void AloneShutdownToScene() {
     CancelDiscReads();
     ShutdownModeManager();
-    fn_2_8B0EC();
-    fn_2_10E2E8();
+    SuspendPlaySystems();
+    SuspendHostGame();
     DeleteAllMenus();
     DeleteUserFrames();
 }

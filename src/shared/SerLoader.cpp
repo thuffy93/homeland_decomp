@@ -30,44 +30,44 @@ bool InTriangleXZ(const Vec3* p, const Vec3* a, const Vec3* b, const Vec3* c);
 f32 PlaneHeight(const Vec3* pos, const Vec3* a, const Vec3* b, const Vec3* c);
 
 extern "C" {
-void* fn_800182A8(int heap, u32 size); // heap alloc
+void* GameHeapAlloc(int heap, u32 size); // heap alloc
 TFHModelSubstance* CreateModuleInstance(u32 id, void* block, u32 size, int a); // loads a model
 int AddToDrawList(TFHModelSubstance* model);
 void DestroyInstance(TFHModelSubstance* model); // frees a model
 void DestroyAnimGroup(void* anim);               // frees an animation
-void fn_80036DA8(u32 key);
+void UnloadModuleById(u32 key);
 void FreeTexture2D(int texture);
 void Vec2ToXZ(Vec3* out, const Vec2* in); // (x, 0, y) from a Vec2
 }
 
 // The following camera's model release (unk_0172C4.cpp).
 #if defined(MODULE_ALONE)
-extern "C" void fn_2_18950(CameraFollow* f);
-#define FollowFree fn_2_18950
+extern "C" void FreeFollowCamera(CameraFollow* f);
+#define FollowFree FreeFollowCamera
 #elif defined(MODULE_CLIENT)
-extern "C" void fn_3_17424(CameraFollow* f);
-#define FollowFree fn_3_17424
+extern "C" void FreeFollowCamera(CameraFollow* f);
+#define FollowFree FreeFollowCamera
 #else
-extern "C" void fn_4_12D10(CameraFollow* f);
-#define FollowFree fn_4_12D10
+extern "C" void FreeFollowCamera(CameraFollow* f);
+#define FollowFree FreeFollowCamera
 #endif
 
 // Names the other units call these by.
 #if defined(MODULE_ALONE)
-#define FieldCellAttr fn_2_14900
-#define FieldGround fn_2_14984
+#define FieldCellAttr FieldGroundAttr
+#define FieldGround GetFieldGroundHeight
 #elif defined(MODULE_CLIENT)
-#define FieldCellAttr fn_3_13FC4
-#define FieldGround fn_3_14048
+#define FieldCellAttr FieldGroundAttr
+#define FieldGround GetFieldGroundHeight
 #else
-#define FieldCellAttr fn_4_FA30
-#define FieldGround fn_4_FAB4
+#define FieldCellAttr FieldGroundAttr
+#define FieldGround GetFieldGroundHeight
 #endif
 
 #ifdef MODULE_CLIENT
-#define FieldMark fn_3_16A18
+#define FieldMark IsPointInRouteNode
 extern "C" u8 FieldMark(CameraField* f, u16 node, Vec2* pos);
-#define FieldBlocked fn_3_139D4
+#define FieldBlocked IsFieldSpotFree
 #else
 #define FieldBlocked FieldBlocked__FP11CameraFieldP4Vec3Psif
 #endif
@@ -87,35 +87,35 @@ void RouteAreaRandomPoint(const RouteArea* a, Vec2* out);
 }
 
 #if defined(MODULE_ALONE)
-#define FieldHideObject fn_2_162B8
-#define FieldShowObject fn_2_1641C
+#define FieldHideObject HideFieldObject
+#define FieldShowObject ShowFieldObject
 #elif defined(MODULE_CLIENT)
-#define FieldHideObject fn_3_15764
-#define FieldShowObject fn_3_158C8
+#define FieldHideObject HideFieldObject
+#define FieldShowObject ShowFieldObject
 #else
-#define FieldHideObject fn_4_10C6C
-#define FieldShowObject fn_4_10DD0
+#define FieldHideObject HideFieldObject
+#define FieldShowObject ShowFieldObject
 #endif
 
 #if defined(MODULE_ALONE)
-#define RouteNodeAt fn_2_17B68
+#define RouteNodeAt FindRouteNodeAt
 #elif defined(MODULE_CLIENT)
-#define RouteNodeAt fn_3_16AB0
+#define RouteNodeAt FindRouteNodeAt
 #endif
 extern "C" u16 RouteNodeAt(CameraField* f, const Vec2* pos);
 
 #if defined(MODULE_ALONE)
-#define RouteWalk fn_2_16ECC
-#define RouteFirstGate fn_2_16F78
-#define RouteNextGate fn_2_16FB4
+#define RouteWalk CollectRouteGates
+#define RouteFirstGate FindFirstRouteGate
+#define RouteNextGate FindNextRouteGate
 #elif defined(MODULE_CLIENT)
-#define RouteWalk fn_3_162E8
-#define RouteFirstGate fn_3_16394
-#define RouteNextGate fn_3_163D0
+#define RouteWalk CollectRouteGates
+#define RouteFirstGate FindFirstRouteGate
+#define RouteNextGate FindNextRouteGate
 #else
-#define RouteWalk fn_4_11730
-#define RouteFirstGate fn_4_117DC
-#define RouteNextGate fn_4_11818
+#define RouteWalk CollectRouteGates
+#define RouteFirstGate FindFirstRouteGate
+#define RouteNextGate FindNextRouteGate
 #endif
 struct RouteGates;
 
@@ -168,27 +168,27 @@ CameraField::~CameraField() {
 
 // Names the other units call these by.
 #if defined(MODULE_ALONE)
-#define FieldSetSkyColor0 fn_2_18410
-#define FieldSetSkyColor1 fn_2_18450
-#define FieldSetSkyColor2 fn_2_18490
-#define FieldSetSkyColor3 fn_2_184D0
-#define FieldSkyColor0 fn_2_18510
-#define FieldSkyColor1 fn_2_18534
-#define FieldSkyColor2 fn_2_18558
-#define FieldSkyColor3 fn_2_1857C
-#define FollowSetup fn_2_185A0
-#define FollowSetup2 fn_2_18658
+#define FieldSetSkyColor0 SetFieldSkyColor0
+#define FieldSetSkyColor1 SetFieldSkyColor1
+#define FieldSetSkyColor2 SetFieldSkyColor2
+#define FieldSetSkyColor3 SetFieldSkyColor3
+#define FieldSkyColor0 GetFieldSkyColor0
+#define FieldSkyColor1 GetFieldSkyColor1
+#define FieldSkyColor2 GetFieldSkyColor2
+#define FieldSkyColor3 GetFieldSkyColor3
+#define FollowSetup PlaceFieldSun
+#define FollowSetup2 PlaceFieldMoon
 #elif defined(MODULE_CLIENT)
-#define FieldSetSkyColor0 fn_3_16EE4
-#define FieldSetSkyColor1 fn_3_16F24
-#define FieldSetSkyColor2 fn_3_16F64
-#define FieldSetSkyColor3 fn_3_16FA4
-#define FieldSkyColor0 fn_3_16FE4
-#define FieldSkyColor1 fn_3_17008
-#define FieldSkyColor2 fn_3_1702C
-#define FieldSkyColor3 fn_3_17050
-#define FollowSetup fn_3_17074
-#define FollowSetup2 fn_3_1712C
+#define FieldSetSkyColor0 SetFieldSkyColor0
+#define FieldSetSkyColor1 SetFieldSkyColor1
+#define FieldSetSkyColor2 SetFieldSkyColor2
+#define FieldSetSkyColor3 SetFieldSkyColor3
+#define FieldSkyColor0 GetFieldSkyColor0
+#define FieldSkyColor1 GetFieldSkyColor1
+#define FieldSkyColor2 GetFieldSkyColor2
+#define FieldSkyColor3 GetFieldSkyColor3
+#define FollowSetup PlaceFieldSun
+#define FollowSetup2 PlaceFieldMoon
 #endif
 struct SkyColor;
 extern "C" {
@@ -252,9 +252,9 @@ void CameraField::Release() {
             if (mCells != 0) {
                 FieldCell* c = &mCells[i];
                 if (c->mTriCount != 0) {
-                    fn_80018378(c->mTris);
+                    GameHeapFree(c->mTris);
                     mCells[i].mTris = 0;
-                    fn_80018378(mCells[i].mAttrs);
+                    GameHeapFree(mCells[i].mAttrs);
                     mCells[i].mAttrs = 0;
                     mCells[i].mTriCount = 0;
                 }
@@ -262,15 +262,15 @@ void CameraField::Release() {
         }
         mCellCount = 0;
         if (mEdges != 0) {
-            fn_80018378(mEdges);
+            GameHeapFree(mEdges);
         }
         mEdges = 0;
         if (mCells != 0) {
-            fn_80018378(mCells);
+            GameHeapFree(mCells);
             mCells = 0;
         }
         if (mVerts != 0) {
-            fn_80018378(mVerts);
+            GameHeapFree(mVerts);
             mVerts = 0;
         }
     }
@@ -288,13 +288,13 @@ void CameraField::Release() {
         }
         for (u32 i = 0; i < mHead.mObjectCount; i++) {
             if (mObjects[i].mModelId != 0xFFFFFFFF) {
-                fn_80036DA8(mObjects[i].mModelId);
+                UnloadModuleById(mObjects[i].mModelId);
             }
             if (mObjects[i].mAnimId != 0xFFFFFFFF) {
-                fn_80036DA8(mObjects[i].mAnimId);
+                UnloadModuleById(mObjects[i].mAnimId);
             }
         }
-        fn_80018378(mObjects);
+        GameHeapFree(mObjects);
         mObjects = 0;
     }
     mHead.mObjectCount = 0;
@@ -321,50 +321,50 @@ void CameraField::Release() {
     FollowFree(&mHead.mFollow);
     if (mWalls != 0) {
         for (u32 i = 0; i < mWallInfo.mWallCount; i++) {
-            fn_80018378(mWalls[i].mVerts);
+            GameHeapFree(mWalls[i].mVerts);
             mWalls[i].mVerts = 0;
-            fn_80018378(mWalls[i].mTris);
+            GameHeapFree(mWalls[i].mTris);
             mWalls[i].mTris = 0;
         }
         mWallInfo.mWallCount = 0;
-        fn_80018378(mWalls);
+        GameHeapFree(mWalls);
         mWalls = 0;
     }
     if (mRoute.mPointCount != 0) {
-        fn_80018378(mRoute.mPoints);
+        GameHeapFree(mRoute.mPoints);
         mRoute.mPoints = 0;
         mRoute.mPointCount = 0;
     }
     if (mRoute.mMarkerCount != 0) {
-        fn_80018378(mRoute.mMarkers);
+        GameHeapFree(mRoute.mMarkers);
         mRoute.mMarkers = 0;
         mRoute.mMarkerCount = 0;
     }
     if (mRoute.mAreaCount != 0) {
         for (int i = 0; i < mRoute.mAreaCount; i++) {
-            fn_80018378(mRoute.mAreas[i].mVerts);
+            GameHeapFree(mRoute.mAreas[i].mVerts);
             mRoute.mAreas[i].mVerts = 0;
-            fn_80018378(mRoute.mAreas[i].mTris);
+            GameHeapFree(mRoute.mAreas[i].mTris);
             mRoute.mAreas[i].mTris = 0;
         }
-        fn_80018378(mRoute.mAreas);
+        GameHeapFree(mRoute.mAreas);
         mRoute.mAreas = 0;
         mRoute.mAreaCount = 0;
     }
     if (mRoute.mSpotCount != 0) {
-        fn_80018378(mRoute.mSpots);
+        GameHeapFree(mRoute.mSpots);
         mRoute.mSpots = 0;
         mRoute.mSpotCount = 0;
     }
     if (mRoute.mLinkCount != 0) {
-        fn_80018378(mRoute.mLinks);
-        fn_80018378(mRoute.mLinkOf);
+        GameHeapFree(mRoute.mLinks);
+        GameHeapFree(mRoute.mLinkOf);
         mRoute.mLinks = 0;
         mRoute.mLinkOf = 0;
         mRoute.mLinkCount = 0;
     }
     if (mRoute.mNodes != 0) {
-        fn_80018378(mRoute.mNodes);
+        GameHeapFree(mRoute.mNodes);
         mRoute.mNodes = 0;
     }
 }
@@ -715,7 +715,7 @@ void CameraField::LoadFile3(SerLoader* loader, int heap) {
         return;
     }
     loader->Read(&mHead.mObjectCount, 4);
-    mObjects = (FieldObject*)fn_800182A8(heap, mHead.mObjectCount * sizeof(FieldObject));
+    mObjects = (FieldObject*)GameHeapAlloc(heap, mHead.mObjectCount * sizeof(FieldObject));
     for (u32 i = 0; i < mHead.mObjectCount; i++) {
         FieldObject* o = &mObjects[i];
         o->mModel = 0;
@@ -775,7 +775,7 @@ struct FieldAnim {
 extern "C" {
 ResEntry* FindModule(u32 id);
 TFHSubstNode* FindSubstanceNode(TFHModelSubstance* m, int type);
-void fn_8003A9F4(TFHModelSubstance* m, int a);
+void SetSubstanceEnvMap(TFHModelSubstance* m, int a);
 FieldAnim* CreateAnimGroup(u32 id, void* buffer, u32 size, int align);
 void StartAnimGroup(FieldAnim* anim);
 void ModelGroupBind(FieldAnim* anim, TFHModelSubstance* model);
@@ -877,7 +877,7 @@ void CameraField::LoadObjects(SerLoader* loader, int heap) {
         return;
     }
     loader->Read(&mHead.mObjectCount, 4);
-    mObjects = (FieldObject*)fn_800182A8(heap, mHead.mObjectCount * sizeof(FieldObject));
+    mObjects = (FieldObject*)GameHeapAlloc(heap, mHead.mObjectCount * sizeof(FieldObject));
     u32 total = 0;
     CF_M10C = 0;
     for (u32 i = 0; i < mHead.mObjectCount; i++) {
@@ -942,9 +942,9 @@ void CameraField::LoadObjects(SerLoader* loader, int heap) {
         *(Vec3*)&RootOf(o->mModel)->mScale = Vec3(o->mScale.x, o->mScale.y, o->mScale.z);
         o->mModel->mLightMask = 2;
         if (flags & 2) {
-            fn_8003A9F4(o->mModel, 1);
+            SetSubstanceEnvMap(o->mModel, 1);
         } else {
-            fn_8003A9F4(o->mModel, 0);
+            SetSubstanceEnvMap(o->mModel, 0);
         }
         layer -= 1000;
         RootOf(o->mModel)->SetLayer(layer);
@@ -1007,13 +1007,13 @@ void CameraField::LoadObjects(SerLoader* loader, int heap) {
 // The following camera's model list (unk_0172C4.cpp).
 #if defined(MODULE_ALONE)
 #define FollowAdd UseModelCamera
-#define FollowRemove fn_2_18B90
+#define FollowRemove StopModelCamera
 #elif defined(MODULE_CLIENT)
 #define FollowAdd UseModelCamera
-#define FollowRemove fn_3_17664
+#define FollowRemove StopModelCamera
 #else
 #define FollowAdd UseModelCamera
-#define FollowRemove fn_4_12DAC
+#define FollowRemove StopModelCamera
 #endif
 extern "C" {
 void FollowAdd(CameraFollow* f, TFHModelSubstance* model);
@@ -1070,7 +1070,7 @@ void CameraField::LoadFile6(SerLoader* loader, int heap) {
     u16 n = RouteNodeCount(this);
     if (n != 0) {
         size = n * sizeof(RouteNode);
-        mRoute.mNodes = (RouteNode*)fn_800182A8(heap, size);
+        mRoute.mNodes = (RouteNode*)GameHeapAlloc(heap, size);
         total += size;
         for (int i = 0; i < n; i++) {
             mRoute.mNodes[i].mUsed = 0;
@@ -1079,7 +1079,7 @@ void CameraField::LoadFile6(SerLoader* loader, int heap) {
     mRoute.mPoints = 0;
     if (mRoute.mPointCount != 0) {
         u32 size = (u16)(mRoute.mPointCount * sizeof(Vec2));
-        mRoute.mPoints = (Vec2*)fn_800182A8(heap, size);
+        mRoute.mPoints = (Vec2*)GameHeapAlloc(heap, size);
         total += size;
         if (mRoute.mPoints == 0) {
             HANG();
@@ -1104,7 +1104,7 @@ void CameraField::LoadFile6(SerLoader* loader, int heap) {
     mRoute.mMarkers = 0;
     if (mRoute.mMarkerCount != 0) {
         u32 size = (u16)(mRoute.mMarkerCount * sizeof(RouteMarker));
-        mRoute.mMarkers = (RouteMarker*)fn_800182A8(heap, size);
+        mRoute.mMarkers = (RouteMarker*)GameHeapAlloc(heap, size);
         total += size;
         if (mRoute.mMarkers == 0) {
             HANG();
@@ -1135,7 +1135,7 @@ void CameraField::LoadFile6(SerLoader* loader, int heap) {
     mRoute.mAreas = 0;
     if (mRoute.mAreaCount != 0) {
         u32 size = (u16)(mRoute.mAreaCount * sizeof(RouteArea));
-        mRoute.mAreas = (RouteArea*)fn_800182A8(heap, size);
+        mRoute.mAreas = (RouteArea*)GameHeapAlloc(heap, size);
         total += size;
         if (mRoute.mAreas == 0) {
             HANG();
@@ -1150,14 +1150,14 @@ void CameraField::LoadFile6(SerLoader* loader, int heap) {
                 mRoute.mAreas[k].mVertCount = vertCount;
                 mRoute.mAreas[k].mTriCount = triCount;
                 u16 vertSize = vertCount * sizeof(Vec2);
-                mRoute.mAreas[k].mVerts = (Vec2*)fn_800182A8(heap, vertSize);
+                mRoute.mAreas[k].mVerts = (Vec2*)GameHeapAlloc(heap, vertSize);
                 total += vertSize;
                 if (mRoute.mAreas[k].mVerts == 0) {
                     HANG();
                 }
                 loader->Read(mRoute.mAreas[k].mVerts, vertSize);
                 u16 triSize = triCount * 6;
-                mRoute.mAreas[k].mTris = (u16*)fn_800182A8(heap, triSize);
+                mRoute.mAreas[k].mTris = (u16*)GameHeapAlloc(heap, triSize);
                 total += triSize;
                 if (mRoute.mAreas[k].mTris == 0) {
                     HANG();
@@ -1184,7 +1184,7 @@ void CameraField::LoadFile6(SerLoader* loader, int heap) {
     mRoute.mSpots = 0;
     if (mRoute.mSpotCount != 0) {
         u32 size = (u16)(mRoute.mSpotCount * sizeof(Vec3));
-        mRoute.mSpots = (Vec3*)fn_800182A8(heap, size);
+        mRoute.mSpots = (Vec3*)GameHeapAlloc(heap, size);
         total += size;
         if (mRoute.mSpots == 0) {
             HANG();
@@ -1213,7 +1213,7 @@ void CameraField::LoadFile6(SerLoader* loader, int heap) {
     }
     if (mRoute.mLinkCount != 0) {
         u32 size = (u16)(mRoute.mLinkCount * 6);
-        mRoute.mLinks = (u16*)fn_800182A8(heap, size);
+        mRoute.mLinks = (u16*)GameHeapAlloc(heap, size);
         total += size;
         if (mRoute.mLinks == 0) {
             HANG();
@@ -1265,7 +1265,7 @@ void CameraField::LoadFile6(SerLoader* loader, int heap) {
     }
     if (mRoute.mLinkCount != 0) {
         u32 size = (u16)(RouteNodeCount(this) * 2);
-        mRoute.mLinkOf = (u16*)fn_800182A8(heap, size);
+        mRoute.mLinkOf = (u16*)GameHeapAlloc(heap, size);
         total += size;
         if (mRoute.mLinkOf == 0) {
             HANG();
@@ -1399,19 +1399,19 @@ void CameraField::LoadFile4(SerLoader* loader, int heap) {
     loader->Read(&n, 2);
     mVertCount = n;
     size = n * sizeof(Vec3);
-    mVerts = (Vec3*)fn_800182A8(heap, size);
+    mVerts = (Vec3*)GameHeapAlloc(heap, size);
     loader->Read(mVerts, size);
     u32 total = size;
     loader->Read(&m, 2);
     mEdgeCount = m;
     size = m * 4;
-    mEdges = (u16*)fn_800182A8(heap, size);
+    mEdges = (u16*)GameHeapAlloc(heap, size);
     loader->Read(mEdges, size);
     total += size;
     loader->Read(&cells, 2);
     mCellCount = cells;
     size = mCellCount * sizeof(FieldCell);
-    mCells = (FieldCell*)fn_800182A8(heap, size);
+    mCells = (FieldCell*)GameHeapAlloc(heap, size);
     total += size;
     for (u32 i = 0; i < mCellCount; i++) {
         FieldCell* c = &mCells[i];
@@ -1423,11 +1423,11 @@ void CameraField::LoadFile4(SerLoader* loader, int heap) {
         loader->Read(&c->mMaxZ, 4);
         if (tris != 0) {
             size = tris * 6;
-            c->mTris = (u16*)fn_800182A8(heap, size);
+            c->mTris = (u16*)GameHeapAlloc(heap, size);
             loader->Read(c->mTris, size);
             total += size;
             u16 k = tris;
-            c->mAttrs = (u8*)fn_800182A8(heap, k);
+            c->mAttrs = (u8*)GameHeapAlloc(heap, k);
             loader->Read(c->mAttrs, k);
             total += k;
         }
@@ -1458,7 +1458,7 @@ void CameraField::LoadFile5(SerLoader* loader, int heap) {
     loader->Read(&mWallInfo.mWallCount, 4);
     if (mWallInfo.mWallCount != 0) {
         size = mWallInfo.mWallCount * sizeof(FieldWall);
-        mWalls = (FieldWall*)fn_800182A8(heap, size);
+        mWalls = (FieldWall*)GameHeapAlloc(heap, size);
         total = size;
     }
     for (u32 i = 0; i < mWallInfo.mWallCount; i++) {
@@ -1467,11 +1467,11 @@ void CameraField::LoadFile5(SerLoader* loader, int heap) {
         loader->Read(&w->mTriCount, 2);
         loader->Read(&w->mVertCount, 2);
         size = w->mVertCount * sizeof(Vec2);
-        w->mVerts = (Vec2*)fn_800182A8(heap, size);
+        w->mVerts = (Vec2*)GameHeapAlloc(heap, size);
         loader->Read(w->mVerts, w->mVertCount * sizeof(Vec2));
         total += size;
         size = w->mTriCount * 6;
-        w->mTris = (u16*)fn_800182A8(heap, size);
+        w->mTris = (u16*)GameHeapAlloc(heap, size);
         loader->Read(w->mTris, size);
         w->mMinZ = 99999.0f;
         total += size;

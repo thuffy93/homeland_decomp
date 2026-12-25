@@ -6,7 +6,7 @@
 // (include/server/Balloon.h maps the client names).
 // What the original's code shows, for the next edit:
 // - Register order follows the locals' declaration order: the lists that open
-//   Draw, AddIcon and fn_3_9EA0's points[] block are in the order that matches.
+//   Draw, AddIcon and DrawBalloonsAround's points[] block are in the order that matches.
 // - AddIcon and NextMessageChar re-read the character at every test, as with
 //   opt_common_subs off; the rest of the file is compiled with it on (turning
 //   it off for the whole file breaks six functions).
@@ -79,25 +79,25 @@ char* strcat(char* dst, const char* src);
 unsigned long strlen(const char* s);
 void* memcpy(void* dst, const void* src, unsigned long n);
 
-void fn_3_8C00(Balloon* b);
+void ResetBalloon(Balloon* b);
 void ClearBalloonLines(Balloon* b);
 void ClearBalloonLog(Balloon* b);
 void ShowBalloonMessageNow(Balloon* b, const char* message);
-void fn_3_AC68(Balloon* b, const char* text);
+void AddBalloonLogText(Balloon* b, const char* text);
 void DropOldestBalloonLogLine(Balloon* b);
 void FinishBalloonTyping(Balloon* b);
 void TypeBalloonMessage(Balloon* b, CCreature* owner);
-void fn_3_B3A4(Balloon* b, CCreature* owner);
-void fn_3_B598(Balloon* b, u8 on);
-void fn_3_B5C8(Balloon* b, u8 on);
-u8 fn_3_B5F8(Balloon* b, u16 c);
+void UpdateBalloonTalkInput(Balloon* b, CCreature* owner);
+void SetBalloonWaiting(Balloon* b, u8 on);
+void SetBalloonSkippable(Balloon* b, u8 on);
+u8 IsBalloonCharAudible(Balloon* b, u16 c);
 u32 BalloonLinesInUse(Balloon* b);
 int BalloonLineLength(Balloon* b, int line);
 void HideEmptyBalloon(Balloon* b);
 u16 ApplyKanaMark(u16 c, u16 mark); // a character with a voicing mark (main.dol)
-u8 fn_3_2D8F8(CCreature* player);
-void fn_3_84288();
-void fn_3_842C8(const Vec3* pos, u8 a);
+u8 IsEventTalkFast(CCreature* player);
+void PlayBalloonTextSound();
+void PlayBalloonTextSoundAt(const Vec3* pos, u8 a);
 extern u16 lbl_3_data_1B298; // the creature in focus (Creature_2.cpp)
 #ifndef MODULE_SERVER // (not in the server's copy)
 u8 lbl_3_data_5000 = 1; // set by a server message too (PsOn_0299, unk_07FD90.cpp)
@@ -117,10 +117,10 @@ static inline bool IsLead(int c) {
 }
 
 Balloon::Balloon() {
-    fn_3_8C00(this);
+    ResetBalloon(this);
 }
 
-extern "C" void fn_3_8C00(Balloon* b) {
+extern "C" void ResetBalloon(Balloon* b) {
     b->mLogPos = 0;
     b->unk104 = 0;
     b->mName[0] = 0;
@@ -175,7 +175,7 @@ void Balloon::SetLineChar(int line, int i, char c) {
 
 // Inline, as TakeBackBalloon's are: the original emits Line and LogLine after
 // the first function that uses each: Draw, or in the server's copy (which has
-// no Draw) AddIcon and fn_3_AC68.
+// no Draw) AddIcon and AddBalloonLogText.
 inline void Balloon::SetLine(int line, const char* text) {
     strcpy(mLines[line], text);
 }
@@ -214,8 +214,8 @@ extern "C" {
 void SetScreenProjection();
 void Setup2DColoredDepth();
 void Setup2DTexturedTinted();
-void fn_8002FFD4();
-void fn_8002FAA4(int count, int a, TextColor color);
+void SetupScreenFont();
+void BeginTexQuadsColored(int count, int a, TextColor color);
 void EmitTexQuadS16(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z);
 void EndPrims2D();
 int TextPixelWidth(const char* text); // its width
@@ -424,7 +424,7 @@ void Balloon::Draw(CCreature* owner, int height) {
         DrawBalloonFrame((int)(left - 8.0f), (int)(top - 8.0f), (u32)boxWidth, (u32)boxHeight,
                          visible && !offScreen && line < 3, &color, tabW, tabH, tailX);
     }
-    fn_8002FFD4();
+    SetupScreenFont();
     if ((int)owner->unk2 == 8 && WearsAreaCostume(owner)) {
         SetColor(lbl_804D5C94);
     } else {
@@ -444,7 +444,7 @@ void Balloon::Draw(CCreature* owner, int height) {
         k = (k + 1) % 3;
     }
     if (mName[0] && (unk104 || logCount + line != 0) && !mHideName && !offScreen) {
-        fn_8002FFD4();
+        SetupScreenFont();
         SetColor(lbl_804D5C98);
         lbl_804D7CDC = nameSize * 16;
         PrintfFontText(left, top - nameSize - 2.0f, 0, mName);
@@ -454,7 +454,7 @@ void Balloon::Draw(CCreature* owner, int height) {
         by = (top - 8.0f) + textH;
         SetScreenProjection();
         Setup2DTexturedTinted();
-        fn_8002FAA4(1, 3, sColorMark);
+        BeginTexQuadsColored(1, 3, sColorMark);
         EmitTexQuadS16(&lbl_800F47C8, bx - 12.0f, (by - 12.0f) + mBlinkFrame, 12.0f + bx, (12.0f + by) + mBlinkFrame, 0);
         EndPrims2D();
     }
@@ -487,7 +487,7 @@ extern "C" void DrawBalloonFrame(int x, int y, int w, int h, bool tail, const Te
     }
     SetScreenProjection();
     Setup2DTexturedTinted();
-    fn_8002FAA4(count, 3, *color);
+    BeginTexQuadsColored(count, 3, *color);
     if (tabW <= 0 || tabH <= 0) {
         EmitTexQuadS16(&lbl_800F49E8, x, y, x + 8, y + 8, 0);
     }
@@ -563,7 +563,7 @@ struct ObjectRange {
 
 // Updates every creature's balloon.
 #ifndef MODULE_SERVER // (not in the server's copy)
-extern "C" void fn_3_9E24() {
+extern "C" void UpdateAllBalloons() {
     for (ObjectRange r = ObjectRange(&gCamera); r.mCur < r.mEnd;) {
         CCreature* c = *r.mCur;
         r.Next();
@@ -581,7 +581,7 @@ void GXGetViewportv(f32* viewport);
 void qsort(void* base, unsigned long n, unsigned long size, int (*compare)(const f32*, const f32*));
 double sin(double x);
 double cos(double x);
-int fn_3_A48C(const f32* a, const f32* b); // sorts farthest first
+int CompareBalloonDistance(const f32* a, const f32* b); // sorts farthest first
 extern u8 lbl_3_bss_5B748; // the camera is free (placeholder)
 }
 struct Plane;
@@ -630,7 +630,7 @@ static inline f32 Max(f32 limit, f32 v) {
 // Draws the balloons of the creatures around a point, farthest first:
 // names only within range, balloons higher the farther they are.
 #ifndef MODULE_SERVER // (not in the server's copy)
-extern "C" void fn_3_9EA0(f32 x, f32 z, f32 range, f32 nearHeight, f32 farHeight) {
+extern "C" void DrawBalloonsAround(f32 x, f32 z, f32 range, f32 nearHeight, f32 farHeight) {
     BalloonEntry entries[kMaxBalloons];
     int count = 0;
     for (ObjectRange r = ObjectRange(&gCamera); r.mCur < r.mEnd;) {
@@ -667,7 +667,7 @@ extern "C" void fn_3_9EA0(f32 x, f32 z, f32 range, f32 nearHeight, f32 farHeight
         count++;
     }
     if (count > 1) {
-        qsort(entries, count, sizeof(BalloonEntry), fn_3_A48C);
+        qsort(entries, count, sizeof(BalloonEntry), CompareBalloonDistance);
     }
     f32 inverse[3][4];
     PSMTXInverse(gTFHViewMtx, inverse);
@@ -718,7 +718,7 @@ extern "C" void fn_3_9EA0(f32 x, f32 z, f32 range, f32 nearHeight, f32 farHeight
 
 // The draw pass: around the local player (or the free camera's target).
 #ifndef MODULE_SERVER // (not in the server's copy)
-extern "C" void fn_3_A328() {
+extern "C" void DrawAllBalloons() {
     f32 x;
     f32 z;
     f32 range;
@@ -754,13 +754,13 @@ extern "C" void fn_3_A328() {
             farHeight = 192.0f;
         }
     }
-    fn_3_9EA0(x, z, range, nearHeight, farHeight);
+    DrawBalloonsAround(x, z, range, nearHeight, farHeight);
 }
 #endif
 
 // Sorts farthest first.
 #ifndef MODULE_SERVER // (not in the server's copy)
-extern "C" int fn_3_A48C(const f32* a, const f32* b) {
+extern "C" int CompareBalloonDistance(const f32* a, const f32* b) {
     if (*a < *b) {
         return 1;
     }
@@ -917,7 +917,7 @@ void Balloon::AddIcon(u16 c) {
         }
     } else {
         if (line >= 3) {
-            fn_3_AC68(this, Line(0));
+            AddBalloonLogText(this, Line(0));
             for (int i = 1; i < 3; i++) {
                 SetLine(i - 1, Line(i));
             }
@@ -1026,7 +1026,7 @@ static inline int CopyFitting(char* dst, const char* src, int width) {
 // (Defined in a block: after a lone extern "C" definition mwcc emits the
 // inline LogLine one function later than the server's copy has it.)
 extern "C" {
-void fn_3_AC68(Balloon* b, const char* text) {
+void AddBalloonLogText(Balloon* b, const char* text) {
     int length = strlen(text);
     int pos = 0;
     while (pos < length) {
@@ -1054,7 +1054,7 @@ extern "C" void DropOldestBalloonLogLine(Balloon* b) {
     b->mLogPos = (i + 1) % 3;
 }
 
-extern "C" void fn_3_AE54(Balloon* b) {
+extern "C" void FinishBalloonMessage(Balloon* b) {
     FinishBalloonTyping(b);
     b->unk100 = 90;
 }
@@ -1065,13 +1065,13 @@ extern "C" void FinishBalloonTyping(Balloon* b) {
         ShowBalloonMessageNow(b, b->mPending);
         b->mPending = 0;
     }
-    fn_3_B598(b, 0);
+    SetBalloonWaiting(b, 0);
     b->m198 = 0;
 }
 
 // The lines joined.
 #ifndef MODULE_SERVER // (not in the server's copy)
-extern "C" void fn_3_AEDC(Balloon* b, char* out) {
+extern "C" void JoinBalloonLines(Balloon* b, char* out) {
     out[0] = 0;
     for (int i = 0; i < 3; i++) {
         if (!b->Line(i)[0]) {
@@ -1107,7 +1107,7 @@ extern "C" void StartBalloonMessage(Balloon* b, int length, const char* text, in
     strncpy(buffer, text, length);
     buffer[length] = 0;
     b->mFlags = 0;
-    fn_3_B5C8(b, flag2);
+    SetBalloonSkippable(b, flag2);
     b->mPending = buffer;
     b->mWait = 0;
     b->m198 = 0;
@@ -1119,7 +1119,7 @@ s16 Balloon::BufferSize() {
     return 0x78;
 }
 
-extern "C" void fn_3_B0A0(Balloon* b) {
+extern "C" void ClearBalloonMessage(Balloon* b) {
     b->mPending = 0;
     b->Set("");
     b->unk104 = 0;
@@ -1133,7 +1133,7 @@ extern "C" void TypeBalloonMessage(Balloon* b, CCreature* owner) {
     if (b->mFlags & 1) {
         if (b->mMode == 0) {
 #ifndef MODULE_SERVER
-            fn_3_B3A4(b, owner);
+            UpdateBalloonTalkInput(b, owner);
 #endif
             return;
         }
@@ -1177,7 +1177,7 @@ extern "C" void TypeBalloonMessage(Balloon* b, CCreature* owner) {
             return;
         }
         b->mPending = next;
-        fn_3_B598(b, 0);
+        SetBalloonWaiting(b, 0);
         b->m19A = 0;
         switch (c) {
         case 0x81A1:
@@ -1194,7 +1194,7 @@ extern "C" void TypeBalloonMessage(Balloon* b, CCreature* owner) {
             b->mRestart = 1;
         case 0x81A4:
             if (b->mMode != 2) {
-                fn_3_B598(b, 1);
+                SetBalloonWaiting(b, 1);
                 b->mBlink = 6;
                 b->mBlinkFrame = 0;
                 b->m198 = 0;
@@ -1202,7 +1202,7 @@ extern "C" void TypeBalloonMessage(Balloon* b, CCreature* owner) {
 #ifdef MODULE_SERVER
                 b->m19A = 90;
 #else
-                if (fn_3_2D8F8(me)) {
+                if (IsEventTalkFast(me)) {
                     b->m19A = 90;
                 } else {
                     b->m19A = 900;
@@ -1226,12 +1226,12 @@ extern "C" void TypeBalloonMessage(Balloon* b, CCreature* owner) {
         b->AddIcon(ch);
         b->mWait = b->mSpeed;
 #ifndef MODULE_SERVER
-        if (fn_3_B5F8(b, ch)) {
+        if (IsBalloonCharAudible(b, ch)) {
             if (lbl_3_data_1B298 == owner->mId) {
-                fn_3_84288();
+                PlayBalloonTextSound();
             } else {
                 const Vec3& pos = owner->GetPosition();
-                fn_3_842C8(&pos, lbl_3_data_5000);
+                PlayBalloonTextSoundAt(&pos, lbl_3_data_5000);
             }
         }
 #endif
@@ -1243,7 +1243,7 @@ extern "C" void TypeBalloonMessage(Balloon* b, CCreature* owner) {
 
 // Talking: waits for the player to page on (or skip) and tells the host.
 #ifndef MODULE_SERVER // (not in the server's copy)
-extern "C" void fn_3_B3A4(Balloon* b, CCreature* owner) {
+extern "C" void UpdateBalloonTalkInput(Balloon* b, CCreature* owner) {
     if (!(b->mFlags & 1) || b->mMode != 0) {
         return;
     }
@@ -1255,7 +1255,7 @@ extern "C" void fn_3_B3A4(Balloon* b, CCreature* owner) {
     }
     CCreature* me = gLocalPlayer;
     PlayerPad pad = *(PlayerPad*)((u8*)me + 0x418);
-    u8 fast = fn_3_2D8F8(me);
+    u8 fast = IsEventTalkFast(me);
     if (b->mFlags & 2) {
         if (fast || PadCancelHeld(&pad)) {
             u16 myId = me->mId;
@@ -1271,7 +1271,7 @@ extern "C" void fn_3_B3A4(Balloon* b, CCreature* owner) {
     }
     u8 timeout = 0;
 #ifdef MODULE_ALONE
-    // Offline the timeout only runs while fn_3_2D8F8 holds; online it always does.
+    // Offline the timeout only runs while IsEventTalkFast holds; online it always does.
     if (fast)
 #endif
     {
@@ -1282,7 +1282,7 @@ extern "C" void fn_3_B3A4(Balloon* b, CCreature* owner) {
             timeout = 1;
         }
     }
-    if (timeout || PadConfirmHeld(&pad) || (u8)(fn_80022DE0(&pad) ? (lbl_8030A138[pad.mPort].mPressed >> 9) & 1 : 0)) {
+    if (timeout || PadConfirmHeld(&pad) || (u8)(IsPadUsable(&pad) ? (lbl_8030A138[pad.mPort].mPressed >> 9) & 1 : 0)) {
         u16 myId = me->mId;
         u16 id = owner->mId;
         if (NetMsgBegin(0x158)) {
@@ -1305,7 +1305,7 @@ __declspec(weak) extern const u16 sEdgeTop = 1;
 __declspec(weak) extern const u16 sEdgeBottom = 2;
 #endif
 
-extern "C" void fn_3_B598(Balloon* b, u8 on) {
+extern "C" void SetBalloonWaiting(Balloon* b, u8 on) {
     if (on) {
         b->mFlags |= sTyping;
     } else {
@@ -1313,7 +1313,7 @@ extern "C" void fn_3_B598(Balloon* b, u8 on) {
     }
 }
 
-extern "C" void fn_3_B5C8(Balloon* b, u8 on) {
+extern "C" void SetBalloonSkippable(Balloon* b, u8 on) {
     if (on) {
         b->mFlags |= sFlag2;
     } else {
@@ -1324,7 +1324,7 @@ extern "C" void fn_3_B5C8(Balloon* b, u8 on) {
 
 // Whether a character makes the typing sound.
 #ifndef MODULE_SERVER // (not in the server's copy)
-extern "C" u8 fn_3_B5F8(Balloon* b, u16 c) {
+extern "C" u8 IsBalloonCharAudible(Balloon* b, u16 c) {
     for (int i = 0; i < 7; i++) {
         if (c == sSilent[i]) {
             return 0;

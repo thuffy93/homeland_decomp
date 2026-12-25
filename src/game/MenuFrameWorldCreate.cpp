@@ -21,7 +21,7 @@ extern TextColor lbl_804D5C90;
 void Setup2DTexturedTinted();
 void Setup2DColoredDepth();
 void DrawFilledRect(s16 x, s16 y, s16 z, u16 width, u16 height, const Color& color);
-void fn_8002FAA4(int a, int b, TextColor color);
+void BeginTexQuadsColored(int a, int b, TextColor color);
 void EndPrims2D();
 void EmitTexQuadS16(u8* texture, s16 x0, s16 y0, s16 x1, s16 y1, int flags);
 void SetScreenProjection();
@@ -238,7 +238,7 @@ void MenuFrameWorldCreate::DrawWindow() {
             SetScreenProjection();
             Setup2DTexturedTinted();
             static const TextColor arrow = {0xFF, 0xFF, 0xFF, 0xC8};
-            fn_8002FAA4(1, 3, arrow);
+            BeginTexQuadsColored(1, 3, arrow);
             EmitTexQuadS16(lbl_800F47C8, x - 12, y - 12 + mArrowFrame, x + 12, y + 12 + mArrowFrame, 0);
             EndPrims2D();
         }
@@ -264,7 +264,7 @@ void MenuFrameWorldCreate::DrawArrow(const MenuPoint& pos) {
     s16 x = p.x;
     s16 y = p.y;
     Setup2DTexturedTinted();
-    fn_8002FAA4(1, 3, WindowColor(this));
+    BeginTexQuadsColored(1, 3, WindowColor(this));
     if (row != 2) {
         EmitTexQuadS16(lbl_800F45B8, x, y, x + mFontSize, y + mFontSize, 0);
     } else {
@@ -299,7 +299,7 @@ void MenuFrameWorldCreate::DrawBar(const MenuPos& pos) {
     dim.a = c.a * k;
     Setup2DTexturedTinted();
     if (row == 2) {
-        fn_8002FAA4(9, 3, dim);
+        BeginTexQuadsColored(9, 3, dim);
         s16 x = p.x;
         h += mFontSize + 4;
         EmitTexQuadS16(lbl_800F4628, x, y0, x + mFontSize / 2, y0 + 11, 0);
@@ -312,7 +312,7 @@ void MenuFrameWorldCreate::DrawBar(const MenuPos& pos) {
         EmitTexQuadS16(lbl_800F4668, right, y0 + 11, right + mFontSize / 2, y0 + h - 11, 0);
         EmitTexQuadS16(lbl_800F4678, right, y0 + h - 11, right + mFontSize / 2, y0 + h, 0);
     } else {
-        fn_8002FAA4(3, 3, dim);
+        BeginTexQuadsColored(3, 3, dim);
         s16 x = p.x;
         EmitTexQuadS16(lbl_800F45C8, x, y0, x + mFontSize / 2, y0 + h, 0);
         EmitTexQuadS16(lbl_800F45E8, x + mFontSize / 2, y0, mRight - 8 - mFontSize / 2 - mBarInset,

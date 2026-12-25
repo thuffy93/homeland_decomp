@@ -11,7 +11,7 @@
 
 #define HANG() while (true) {}
 
-extern "C" void* fn_80019178(CellArray* cells, int index); // ObjArray::Get
+extern "C" void* GetCellArrayEntry(CellArray* cells, int index); // ObjArray::Get
 
 class AmeWord : public AmeInstance {
 public:
@@ -38,10 +38,10 @@ struct AmeInstanceArray {
 };
 
 // (Other units call these by their address names.)
-#define AmeAlloc fn_4_B2F98
-#define AmeFree fn_4_B2FC4
-#define AmeSetOwner fn_4_B3158
-#define AmeFreeOwned fn_4_B319C
+#define AmeAlloc AllocAmeInstance
+#define AmeFree FreeAmeInstance
+#define AmeSetOwner SetAmeInstanceOwner
+#define AmeFreeOwned AmeDestroyOwned
 extern "C" {
 void* AmeAlloc(AmeInstanceArray* array, u32 size);
 void AmeFree(AmeInstanceArray* array, AmeInstance* obj);
@@ -104,7 +104,7 @@ void AmeSetOwner(AmeInstanceArray* array, void* obj, ScriptManager* owner) {
 void AmeFreeOwned(AmeInstanceArray* array, ScriptManager* owner) {
     for (int i = 0; i < 0x20; i++) {
         if (array->mOwners[i] == owner) {
-            ScriptCall11E770((ScriptObject*)fn_80019178(&array->mArray, i));
+            ScriptCall11E770((ScriptObject*)GetCellArrayEntry(&array->mArray, i));
         }
     }
 }

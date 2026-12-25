@@ -70,15 +70,15 @@ extern u32 lbl_804D758C;
 extern s8 lbl_804D78C4;
 extern int lbl_804D7984;
 void DeleteClosedMenus(void);
-void fn_8000A1A8(void);
+void UpdateFrames(void);
 void DeleteClosedFrames(void);
-void fn_8000D768(void);
+void UpdateMessageBox(void);
 void fn_800154E4(void);
-void fn_80021AF8(void);
+void UpdatePads(void);
 u8 UpdateDiscReads(void);
 u8 IsDiscDriveFatal(void);
 void UpdateMemoryCardOp(void);
-void fn_800295EC(int, int, int);
+void PlayTune(int, int, int);
 void PrepareFrameDraw(void);
 int OSGetResetButtonState(void);
 #if defined(MODULE_ALONE)
@@ -208,7 +208,7 @@ void StartFirstMode() {
 
 void UpdateModeManager() {
     if (gCurrentMode->mId != MODE_ID_RESET) {
-        fn_80021AF8();
+        UpdatePads();
 #if defined(MODULE_ALONE)
         u8 r = UpdateDiscReads();
         if (!r && gModeUpdateType == 0) {
@@ -259,7 +259,7 @@ void UpdateModeManager() {
             UpdateLevelUpLog();
         }
         PrepareFrameDraw();
-        fn_8000D768();
+        UpdateMessageBox();
         UpdateMusicPause();
         break;
     case 1:
@@ -268,11 +268,11 @@ void UpdateModeManager() {
     case 5:
         if (lbl_804D7984 == 0) {
             fn_800154E4();
-            fn_8000A1A8();
+            UpdateFrames();
             UpdateLevelUpLog();
         }
         PrepareFrameDraw();
-        fn_8000D768();
+        UpdateMessageBox();
         UpdateMusicPause();
         break;
     default:
@@ -337,7 +337,7 @@ void UnkModeFrameFunc(int x) {
 
 void StartUnkTimer() {
     FadeOutMusic(500);
-    fn_800295EC(0x40, 100, 1);
+    PlayTune(0x40, 100, 1);
     sUnkTimer = 90;
 }
 

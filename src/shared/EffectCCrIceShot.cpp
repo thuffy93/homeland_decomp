@@ -5,7 +5,7 @@
 #include "game/StateCC.h"
 #include "game/Camera.h"
 
-extern "C" CCreature* fn_8001983C(void* objects, u16 id); // object by ID (main.dol)
+extern "C" CCreature* ObjArrayFindById(void* objects, u16 id); // object by ID (main.dol)
 extern u8 gObjectTable[];
 extern "C" {
 void PSMTXRotRad(f32 m[3][4], char axis, f32 rad);
@@ -64,7 +64,7 @@ u8 EffectCCrIceShot::IsDone() {
     if (!from) {
         return 1;
     }
-    CCreature* target = fn_8001983C(gObjectTable, mTarget);
+    CCreature* target = ObjArrayFindById(gObjectTable, mTarget);
     if (!target) {
         return 1;
     }

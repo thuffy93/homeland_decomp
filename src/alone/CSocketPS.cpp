@@ -2349,7 +2349,7 @@ void PsOn_0219();
 void PsOn_021A();
 void PsOn_021B();
 void PsOn_0217();
-void fn_2_527A8();
+void PsOn_0269();
 void PsOn_0279();
 void PsOn_027A();
 void PsOn_027B();
@@ -2735,7 +2735,7 @@ PsMessageEntry sPsMessages[384] = {
     {6, PsRead_0266, (PsHandler)PsOn_0266}, // 0x266
     {6, PsRead_0267, (PsHandler)PsOn_0267}, // 0x267
     {6, PsRead_0268, (PsHandler)PsOn_0268}, // 0x268
-    {7, PsRead_0269, (PsHandler)fn_2_527A8}, // 0x269
+    {7, PsRead_0269, (PsHandler)PsOn_0269}, // 0x269
     {8, PsRead_026A, (PsHandler)OnMonsterAttack__FP8CMonsterPC10MonsterMsg}, // 0x26a
     {8, PsRead_026B, (PsHandler)OnMonsterBinders__FP8CMonsterPC10MonsterMsg}, // 0x26b
     {8, PsRead_026C, (PsHandler)OnMonsterBindStart__FP8CMonsterPC10MonsterMsg}, // 0x26c

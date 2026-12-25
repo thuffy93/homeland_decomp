@@ -4,8 +4,8 @@
 #include "game/main/mpsStream.h"
 
 extern "C" {
-void fn_800081BC(void* settings);                         // resets the block
-void fn_800187B8(mpsStream* stream, void* data, u32 size); // reads raw data
+void ResetWorldRecord(void* settings);                         // resets the block
+void StreamReadU8s(mpsStream* stream, void* data, u32 size); // reads raw data
 }
 
 class GameSettings {
@@ -25,7 +25,7 @@ GameSettings::GameSettings() {
 }
 
 void GameSettings::Clear() {
-    fn_800081BC(mBlock);
+    ResetWorldRecord(mBlock);
     m80 = 0;
     m81 = 0;
 }
@@ -39,5 +39,5 @@ void GameSettings::Write(mpsStream* stream) {
 void GameSettings::Read(mpsStream* stream) {
     stream->ReadS8(&m80);
     stream->ReadS8(&m81);
-    fn_800187B8(stream, this, 0x80);
+    StreamReadU8s(stream, this, 0x80);
 }

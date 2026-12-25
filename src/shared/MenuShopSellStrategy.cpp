@@ -11,10 +11,10 @@ int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 int DrawFullWidthNumber(s16 x, s16 y, int value); // draw a number (main.dol)
 void GXSetChanMatColor(int chan, TextColor color);
 void Setup2DTexturedTinted();
-void fn_8002FAA4(int a, int b, TextColor color);
+void BeginTexQuadsColored(int a, int b, TextColor color);
 void EmitTexQuadCropped(u8* texture, s16 x, s16 y, int w, int h, int flags);
 void EndPrims2D();
-Item* fn_8001983C(void* objects, u16 id); // object by ID (main.dol)
+Item* ObjArrayFindById(void* objects, u16 id); // object by ID (main.dol)
 extern u8 gItemPool[];
 extern s16 lbl_804D7CDC; // text layout (main.dol), placeholder
 extern s16 lbl_804D7CE6;
@@ -59,7 +59,7 @@ static inline void SetItemColor(const MenuFrame* frame) {
 }
 
 static inline u8 PadButton10Held(PlayerPad* pad) {
-    return fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mButtons >> 10) & 1 : 0;
+    return IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mButtons >> 10) & 1 : 0;
 }
 
 class MenuShopSellStrategy : public MenuShopStrategy, public MyBackpackObserver {
@@ -148,7 +148,7 @@ int MenuShopSellStrategy::Input(int sel, PlayerPad* pad) {
         mSelected = ((CItem*)ItemAt(&mBackpack->mList, sel))->mIndex;
     }
     if (PadButton10Held(pad)) {
-        fn_80029D18(0x10);
+        PlaySystemSound(0x10);
         SortItems(&mBackpack->mList);
         Reselect(mSelected);
     }
@@ -200,7 +200,7 @@ void MenuShopSellStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* 
         s16 x = pos.x + width;
         s16 y = pos.y - (0x18 - fontSize) / 2;
         Setup2DTexturedTinted();
-        fn_8002FAA4(1, 3, (frame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4);
+        BeginTexQuadsColored(1, 3, (frame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4);
         int room = pos.x + 0xFD - priceWidth - x;
         EmitTexQuadCropped(lbl_800F45A8, x, y, (s16)(room > 0x38 ? 0x38 : room), 0x18, 0);
         EndPrims2D();
@@ -292,7 +292,7 @@ void MenuShopSellStrategy::OnSpecial(int index) {
 }
 
 void MenuShopSellStrategy::OnFull() {
-    fn_80029D18(0x11);
+    PlaySystemSound(0x11);
 }
 
 const char* MenuShopSellStrategy::PickedLine(u8 index) {
@@ -331,7 +331,7 @@ void MenuShopSellStrategy::Commit() {
 }
 
 bool MenuShopSellStrategy::Reselect(u16 index) {
-    Item* item = fn_8001983C(gItemPool, index);
+    Item* item = ObjArrayFindById(gItemPool, index);
     if (item) {
         MenuFrame* frame = mMenu->mFrame;
         frame->SetCursor(ItemListIndexOf(&mBackpack->mList, item));

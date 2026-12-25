@@ -5,7 +5,7 @@
 #include "game/StateCC.h"
 #include "game/main/TFHSubstNode.h"
 
-extern "C" CCreature* fn_8001983C(void* objects, u16 id); // object by ID (main.dol)
+extern "C" CCreature* ObjArrayFindById(void* objects, u16 id); // object by ID (main.dol)
 extern u8 gObjectTable[];
 extern "C" double pow(double, double);
 extern "C" double floor(double);
@@ -66,7 +66,7 @@ u8 EffectCCrShotBoomerang::IsDone() {
     if (!owner) {
         return 1;
     }
-    CCreature* target = fn_8001983C(gObjectTable, mTarget);
+    CCreature* target = ObjArrayFindById(gObjectTable, mTarget);
     if (!target) {
         return 1;
     }

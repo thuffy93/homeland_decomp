@@ -1,7 +1,7 @@
 // main.dol 0x8001AEA8-0x8001B364: video setup and the double-buffered frame
 // swap: the render mode, GX FIFO and two external frame buffers, and the
 // pre-retrace callback that shows a finished frame every sInterval retraces.
-// system_init.cpp calls fn_8001AEA8(2); the REL's ModeReset calls fn_8001B09C.
+// system_init.cpp calls InitVideo(2); the REL's ModeReset calls BlankVideo.
 // Names are guesses.
 
 // From dolphin/gx and dolphin/vi (the SDK headers need the SDK's libc).
@@ -64,8 +64,8 @@ void VISetBlack(int black);
 typedef void (*VIRetraceCallback)(u32 retraceCount);
 VIRetraceCallback VISetPreRetraceCallback(VIRetraceCallback callback);
 void OSYieldThread(void);
-void fn_8001AEA8(u32 interval);
-void fn_8001B09C(void);
+void InitVideo(u32 interval);
+void BlankVideo(void);
 }
 
 #define XFB_SIZE 0x8C000
@@ -87,7 +87,7 @@ static s8 sManualSwap;
 static void RetraceCallback(u32 count);
 void EndFrame();
 
-extern "C" void fn_8001AEA8(u32 interval) {
+extern "C" void InitVideo(u32 interval) {
     sSwapPending = 0;
     sInterval = interval;
     sFrame = 0;
@@ -125,7 +125,7 @@ extern "C" void fn_8001AEA8(u32 interval) {
     VISetBlack(0);
 }
 
-extern "C" void fn_8001B09C(void) {
+extern "C" void BlankVideo(void) {
     VISetBlack(1);
     GXColor clear = {0, 0, 0, 0};
     GXSetCopyClear(clear, 0xFFFFFF);

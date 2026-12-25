@@ -7,11 +7,11 @@
 extern "C" {
 char* strcpy(char* dst, const char* src);
 // KtieEditor.cpp: the software keyboard.
-void fn_8001BCF4(int maxLength, int port, void (*onChange)(), void (*onDone)(), int a, const char* text,
+void OpenKtieEditor(int maxLength, int port, void (*onChange)(), void (*onDone)(), int a, const char* text,
                  int b, int c);
-void fn_8001BF98(int port); // closes it
-void fn_8001C1C0(int a, int b, void (*onCancel)());
-const char* fn_8001C28C(void); // the text entered so far
+void CloseKtieEditorForPort(int port); // closes it
+void SetKtieIdleTimeout(int a, int b, void (*onCancel)());
+const char* GetKtieText(void); // the text entered so far
 extern u8 lbl_804D7639;
 extern u16 lbl_804D58A8;
 extern u16 lbl_804D58AA;
@@ -51,7 +51,7 @@ void TextEntryOpen(const MenuPoint* pos, const u8* port, TextEntryCallback callb
     }
     sPort = *port;
     sText = new FrameText((s16)(pos->x + 0x14), (s16)(pos->y + 0x30), maxLength, text);
-    fn_8001BCF4(maxLength, sPort, OnChange, OnDone, a, text, -1, 3);
+    OpenKtieEditor(maxLength, sPort, OnChange, OnDone, a, text, -1, 3);
     SetKeyboardPos(pos->x + 0x14, pos->y + 0x5A);
 }
 
@@ -64,21 +64,21 @@ void TextEntryClose() {
     if (sText) {
         sText->mFlags |= closed;
         sText = 0;
-        fn_8001BF98(sPort);
+        CloseKtieEditorForPort(sPort);
     }
 }
 
 void TextEntrySetCancel(int a, int b) {
-    fn_8001C1C0(a, b, OnCancel);
+    SetKtieIdleTimeout(a, b, OnCancel);
 }
 
 static void OnChange() {
-    strcpy(sBuffer, fn_8001C28C());
+    strcpy(sBuffer, GetKtieText());
     sText->SetCode((int)sBuffer);
 }
 
 static void OnDone() {
-    strcpy(sBuffer, fn_8001C28C());
+    strcpy(sBuffer, GetKtieText());
     if (sCallback) {
         sCallback(sContext);
     }

@@ -17,20 +17,20 @@ extern "C" {
 int sprintf(char* s, const char* format, ...);
 char* strcpy(char* dst, const char* src);
 MenuStack* MenuStackForPlayer(int port); // the player's menu stack (main.dol)
-void fn_8001BCF4(int kind, int port, void (*onChange)(), void (*onDone)(int result), int a, char* text, int c,
+void OpenKtieEditor(int kind, int port, void (*onChange)(), void (*onDone)(int result), int a, char* text, int c,
                  int d);       // start text entry (main.dol)
-void fn_8001BF98(int port);    // end text entry (main.dol)
-const char* fn_8001C28C();     // the text entered so far (main.dol)
+void CloseKtieEditorForPort(int port);    // end text entry (main.dol)
+const char* GetKtieText();     // the text entered so far (main.dol)
 void SplitTextLines(char** lines, int count, int width, const char* text); // splits text into lines (main.dol)
 extern s16 lbl_804D58A8;       // text entry window position (main.dol)
 extern s16 lbl_804D58AA;
 extern u8 lbl_804D7639;
 extern TextColor lbl_804D5C98; // value colour
-int fn_4_E02A0(int world);         // the world's group (placeholder)
-unsigned long fn_4_E0268();        // number of groups (placeholder)
-const char* fn_4_E0308(int world); // the world's name (placeholder)
-const char* fn_4_E0340(int group); // the group's name (placeholder)
-void fn_4_5570(const MenuPoint& pos, void* user, MenuStack* stack, void (*onPick)(void* user, int world),
+int FindWorldGroup(int world);         // the world's group (placeholder)
+unsigned long WorldGroupWorldCount();        // number of groups (placeholder)
+const char* GetWorldName(int world); // the world's name (placeholder)
+const char* GetWorldGroupName(int group); // the group's name (placeholder)
+void OpenWorldPicker(const MenuPoint& pos, void* user, MenuStack* stack, void (*onPick)(void* user, int world),
                int a); // opens the location list (placeholder)
 }
 // The delay choices' labels (another unit's rodata).
@@ -238,7 +238,7 @@ int MenuWorldCreateStrategy::Input(int sel, PlayerPad* pad) {
     ShowHelp(sel);
     if (PadConfirmHeld(pad)) {
         mResult = sel;
-        fn_80029D18(0x10);
+        PlaySystemSound(0x10);
         return Choose(sel);
     }
     PadCancelHeld(pad);
@@ -261,12 +261,12 @@ void MenuWorldCreateStrategy::DrawItem(int index, const MenuPoint& pos, MenuFram
     switch (index) {
     case 0: {
         s16 location = sWorld.location;
-        int group = fn_4_E02A0(location);
-        if (fn_4_E0268() > 1 && strlen(fn_4_E0308(location)) <= 0x18) {
-            sprintf(buf, "%s\x81@%s", fn_4_E0340(group), fn_4_E0308(location));
+        int group = FindWorldGroup(location);
+        if (WorldGroupWorldCount() > 1 && strlen(GetWorldName(location)) <= 0x18) {
+            sprintf(buf, "%s\x81@%s", GetWorldGroupName(group), GetWorldName(location));
             text = buf;
         } else {
-            text = fn_4_E0308(location);
+            text = GetWorldName(location);
         }
         break;
     }
@@ -318,17 +318,17 @@ int MenuWorldCreateStrategy::Choose(int sel) {
         MenuPoint p;
         p.x = 0x9C;
         p.y = 0x64;
-        fn_4_5570(p, this, stack, OnLocation, 1);
+        OpenWorldPicker(p, this, stack, OnLocation, 1);
         break;
     }
     case 1:
-        fn_8001BCF4(8, 0, OnPasswordChange, OnPasswordDone, 0, sWorld.password, -1, 3);
+        OpenKtieEditor(8, 0, OnPasswordChange, OnPasswordDone, 0, sWorld.password, -1, 3);
         lbl_804D58A8 = 0x9A;
         lbl_804D58AA = 0x76;
         lbl_804D7639 = 1;
         break;
     case 2:
-        fn_8001BCF4(0x32, 0, OnCommentChange, OnCommentDone, 0, sWorld.comment, -1, 3);
+        OpenKtieEditor(0x32, 0, OnCommentChange, OnCommentDone, 0, sWorld.comment, -1, 3);
         lbl_804D58A8 = 0x9A;
         lbl_804D58AA = 0xA5;
         lbl_804D7639 = 1;
@@ -356,21 +356,21 @@ void MenuWorldCreateStrategy::OnLocation(void* user, int location) {
 }
 
 void MenuWorldCreateStrategy::OnPasswordChange() {
-    strcpy(sWorld.password, fn_8001C28C());
+    strcpy(sWorld.password, GetKtieText());
 }
 
 void MenuWorldCreateStrategy::OnPasswordDone(int result) {
-    strcpy(sWorld.password, fn_8001C28C());
-    fn_8001BF98(0);
+    strcpy(sWorld.password, GetKtieText());
+    CloseKtieEditorForPort(0);
 }
 
 void MenuWorldCreateStrategy::OnCommentChange() {
-    strcpy(sWorld.comment, fn_8001C28C());
+    strcpy(sWorld.comment, GetKtieText());
 }
 
 void MenuWorldCreateStrategy::OnCommentDone(int result) {
-    strcpy(sWorld.comment, fn_8001C28C());
-    fn_8001BF98(0);
+    strcpy(sWorld.comment, GetKtieText());
+    CloseKtieEditorForPort(0);
 }
 
 int MenuWorldCreateStrategy::OnDelay(void* user, MenuFix* menu, int sel) {

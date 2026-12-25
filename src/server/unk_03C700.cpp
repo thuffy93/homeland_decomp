@@ -10,8 +10,8 @@
 #include "game/common.h"
 
 extern "C" {
-void* fn_4_1485C(int account); // the player with an account id
-void fn_4_60FC0(SAccountPlayer* player); // sends the player off
+void* FindPlayerByAccountId(int account); // the player with an account id
+void SendPlayerToLobby(SAccountPlayer* player); // sends the player off
 extern int lbl_804D7984;        // nonzero: a save is running (main.dol)
 }
 extern u8 gNetObjects[];
@@ -79,14 +79,14 @@ extern "C" {
 void GameLeaverSendOff(GameLeaver* l);
 void GameLeaverWaitGone(GameLeaver* l);
 void GameLeaverWaitSave(GameLeaver* l);
-void fn_4_3C92C(GameLeaver* l);
+void GameLeaverReportAccounts(GameLeaver* l);
 
 void GameLeaverReset(GameLeaver* l) {
     l->mIds.mCount = 0;
     l->mState = 0;
 }
 
-void fn_4_3C710(GameLeaver* l) {
+void GameLeaverUpdate(GameLeaver* l) {
     switch (l->mState) {
     case 0:
         GameLeaverSendOff(l);
@@ -98,7 +98,7 @@ void fn_4_3C710(GameLeaver* l) {
         GameLeaverWaitSave(l);
         break;
     case 3:
-        fn_4_3C92C(l);
+        GameLeaverReportAccounts(l);
         break;
     }
 }
@@ -109,7 +109,7 @@ void GameLeaverSendOff(GameLeaver* l) {
         SAccountPlayer* p = (SAccountPlayer*)it.Get();
         if (p->CanLeave()) {
             l->mIds.Push(p->m5B8);
-            fn_4_60FC0(p);
+            SendPlayerToLobby(p);
             l->mState = 1;
         }
     }
@@ -118,7 +118,7 @@ void GameLeaverSendOff(GameLeaver* l) {
 // Waits until they are all gone, then for the god system.
 void GameLeaverWaitGone(GameLeaver* l) {
     for (AccountIdIter it(&l->mIds); it.IsValid(); it.Next()) {
-        if (fn_4_1485C(it.Get())) {
+        if (FindPlayerByAccountId(it.Get())) {
             return;
         }
     }
@@ -139,7 +139,7 @@ void GameLeaverWaitSave(GameLeaver* l) {
 }
 
 // Once the save is done, reports the accounts.
-void fn_4_3C92C(GameLeaver* l) {
+void GameLeaverReportAccounts(GameLeaver* l) {
     if (lbl_804D7984 == 0) {
         SSocketMS* socket = &lbl_4_bss_54548;
         AccountIdIter it(&l->mIds);

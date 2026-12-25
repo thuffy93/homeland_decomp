@@ -75,7 +75,7 @@ void GXSetTevColor(int reg, GXColor color);
 void GXSetChanMatColor(int chan, GXColor color);
 void Setup2DTexturedTinted(void);
 void SetScreenProjection(void);
-void fn_8002F9C4(int n, int texture);
+void BeginTexQuadsPremultiplied(int n, int texture);
 void EndPrims2D(void);
 void EmitTexQuadS16(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z);
 void GodMapToScreen(const Vec2* world, ScreenPos* out); // the point on the screen
@@ -419,7 +419,7 @@ void EffectDraw(int layer) {
         color.a = invert ? 0xFF - f->alpha : f->alpha;
         GXSetTevColor(1, color);
         GXSetChanMatColor(2, color);
-        fn_8002F9C4(1, 0xF);
+        BeginTexQuadsPremultiplied(1, 0xF);
         int y = p.y + f->dy;
         int x = p.x + f->dx;
         EmitTexQuadS16(&f->sprite.rect, x, y, f->sprite.w + x, f->sprite.h + y, 900);

@@ -14,7 +14,7 @@
 
 extern "C" {
 void* memcpy(void* dst, const void* src, u32 n);
-void fn_8001B72C(char* dst, const char* src, int size); // a bounded copy (main.dol)
+void CopyStringBounded(char* dst, const char* src, int size); // a bounded copy (main.dol)
 f32 CreatureBaseSpeed(SCreature* c);                            // its speed (Creature_2.cpp)
 }
 extern const char* gCitizenNames[0x26C];
@@ -71,7 +71,7 @@ SCitizen::SCitizen(int name) : SCreature(0x8040, name), mCapture(-1), mCaptureTi
     if (name >= 0x26C) {
         HANG();
     }
-    fn_8001B72C(mName, gCitizenNames[name], 0x15);
+    CopyStringBounded(mName, gCitizenNames[name], 0x15);
     CitizenReset(this);
 }
 
@@ -173,7 +173,7 @@ void SCitizen::V90(int noWarp) {
 // Renames it and tells the clients.
 void WorldNamesSet(WorldNames13F* w, const char* name) {
     SCitizen* c = (SCitizen*)w;
-    fn_8001B72C(c->mName, name, 0x15);
+    CopyStringBounded(c->mName, name, 0x15);
     c->mZone->Touch();
     SendName(c->Base()->GetId(), c->mName);
 }

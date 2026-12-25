@@ -17,9 +17,9 @@
 extern "C" {
 void PlaceRingCaption(void* frame);
 void OpenBackpack(void* player);  // opens the backpack (CMyPlayer_2.cpp)
-void fn_3_2E050(void* player);  // joins hands
-void fn_3_2E2E4(void* player);  // the singles' command
-void fn_3_301B4(void* player);  // goes home
+void OpenConnectRing(void* player);  // joins hands
+void OpenSingleCommandRing(void* player);  // the singles' command
+void RequestReturnHome(void* player);  // goes home
 extern int lbl_804D6DA4;        // online
 extern s8 lbl_3_bss_5B78A;
 extern u8 lbl_3_data_1452C;
@@ -38,7 +38,7 @@ extern const char* const lbl_3_rodata_26E24;
 extern const char* const lbl_3_rodata_26E28;
 extern const char* const lbl_3_rodata_26E2C;
 #ifdef MODULE_ALONE
-u8 fn_2_74B84(int area);  // the area is a field (no going home)
+u8 IsNoSaveArea(int area);  // the area is a field (no going home)
 extern const char* const lbl_2_rodata_3A95C;
 extern const char* const lbl_2_rodata_3A960;
 extern const char* const lbl_2_rodata_3A964;
@@ -189,7 +189,7 @@ bool AmiRingConnectHands::IsEnabled(void* user) {
 }
 
 int AmiRingConnectHands::Run(void* user, Menu* menu) const {
-    fn_3_2E050(user);
+    OpenConnectRing(user);
     return 0;
 }
 
@@ -318,7 +318,7 @@ int AmiRingAsk::Run(void* user, Menu* menu) const {
 }
 
 extern "C" bool CanGoHome();
-extern "C" int fn_3_39544(void* user, Menu* menu, u8 retreat);
+extern "C" int AskGoHome(void* user, Menu* menu, u8 retreat);
 
 class AmiRingRetreat : public MenuItemRing {
 public:
@@ -342,7 +342,7 @@ bool AmiRingRetreat::IsEnabled(void* user) {
 }
 
 int AmiRingRetreat::Run(void* user, Menu* menu) const {
-    return fn_3_39544(user, menu, 1);
+    return AskGoHome(user, menu, 1);
 }
 
 // Whether the player may go home from here.
@@ -359,10 +359,10 @@ static int OnGoHome(void* user, int choice, MenuRingYesNo* menu);
 // A menu's stack, read through a call (loaded before the points are built).
 static inline MenuStack* MenuStackOf(Menu* menu) { return menu->mStack; }
 
-extern "C" int fn_3_39544(void* user, Menu* menu, u8 retreat) {
+extern "C" int AskGoHome(void* user, Menu* menu, u8 retreat) {
 #ifdef MODULE_ALONE
     const char* text;
-    if (fn_2_74B84(*(int*)((u8*)&gCamera + 0xC0))) {
+    if (IsNoSaveArea(*(int*)((u8*)&gCamera + 0xC0))) {
         text = lbl_2_rodata_3A960;
     } else if (retreat) {
         text = lbl_2_rodata_3A95C;
@@ -386,12 +386,12 @@ static int OnGoHome(void* user, int choice, MenuRingYesNo* menu) {
     case 1: {
         void* player = user;
 #ifdef MODULE_ALONE
-        if (fn_2_74B84(*(int*)((u8*)&gCamera + 0xC0))) {
+        if (IsNoSaveArea(*(int*)((u8*)&gCamera + 0xC0))) {
             GameModeEnd(CurrentGameMode(), 2, 1);
             return 3;
         }
 #endif
-        fn_3_301B4(player);
+        RequestReturnHome(player);
         return 3;
     }
     }
@@ -419,7 +419,7 @@ bool AmiRingSingleCS::IsEnabled(void* user) {
 }
 
 int AmiRingSingleCS::Run(void* user, Menu* menu) const {
-    fn_3_2E2E4(user);
+    OpenSingleCommandRing(user);
     return 0;
 }
 #endif

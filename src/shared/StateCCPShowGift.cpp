@@ -54,7 +54,7 @@ void StateCCPShowGift::Update(CControllablePlayer* owner) {
         }
         mTimer--;
     }
-    fn_80021EEC(1, &owner->mPad);
+    SetPadMode(1, &owner->mPad);
     if (PadCancelHeld(PadOf(owner))) {
         u16 id = owner->mId;
         if (NetMsgBegin(0x110)) {

@@ -27,7 +27,7 @@ MemoryCardStateFind::MemoryCardStateFind(int chan, const char* fileName, Callbac
     mExact = exact;
     mCount = 0;
     mCallback = callback;
-    fn_80025650(chan);
+    BeginMemoryCardMount(chan);
 }
 
 void MemoryCardStateFind::Update() {

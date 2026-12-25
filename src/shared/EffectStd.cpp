@@ -11,8 +11,8 @@ extern "C" EffectModelGroup* CreateAnimGroup(u32 id, int a, int b, int c);  // c
 extern "C" void ModelGroupLoadModels(EffectModelGroup* group);                   // (main.dol)
 extern "C" void StartAnimGroup(EffectModelGroup* group);                   // (main.dol)
 extern "C" void ModelGroupSetPos(EffectModelGroup* group, const Vec3* pos);  // place (main.dol)
-extern "C" void fn_80032728(EffectModelGroup* group, u8 variant);       // (main.dol)
-extern "C" void fn_8003A418(EffectModel* model, u8 variant);            // (main.dol)
+extern "C" void ModelGroupSetVariant(EffectModelGroup* group, u8 variant);       // (main.dol)
+extern "C" void SetSubstanceVariant(EffectModel* model, u8 variant);            // (main.dol)
 
 EffectStd::EffectStd(const EffectStdSpec* spec) {
     Init(spec);
@@ -51,7 +51,7 @@ void EffectStd::Start(const Vec3* pos) {
         }
         StartAnimGroup(mModel);
         ModelGroupSetPos(mModel, pos);
-        fn_80032728(mModel, mSpec.mVariant);
+        ModelGroupSetVariant(mModel, mSpec.mVariant);
         for (u32 i = 0; i < mModel->mCount; i++) {
             EffectModel* part = mModel->Part(i);
             part->Instance()->mScale = scale;
@@ -72,7 +72,7 @@ void EffectStd::Start(const Vec3* pos) {
             AddToDrawList(mPlain);
             *(Vec3*)&mPlain->Instance()->mPos = *pos;
             mPlain->Instance()->mScale = scale;
-            fn_8003A418(mPlain, mSpec.mVariant);
+            SetSubstanceVariant(mPlain, mSpec.mVariant);
             mPlain->mFlag15 = mSpec.mAdditive != 0;
         }
     }

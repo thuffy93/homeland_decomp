@@ -10,7 +10,7 @@
 #include "game/Camera.h"
 #include "game/main/TFHSubstNode.h"
 
-extern "C" CCreature* fn_8001983C(void* objects, u16 id); // object by ID (main.dol)
+extern "C" CCreature* ObjArrayFindById(void* objects, u16 id); // object by ID (main.dol)
 extern u8 gObjectTable[];
 extern "C" {
 EffectModel* CreateModuleInstance(u32 id, int a, int b, int c);      // create a model (main.dol)
@@ -18,7 +18,7 @@ void AddToDrawList(EffectModel* model);                       // (main.dol)
 EffectModelGroup* CreateAnimGroup(u32 id, int a, int b, int c); // create a model group (main.dol)
 void ModelGroupLoadModels(EffectModelGroup* group);
 void StartAnimGroup(EffectModelGroup* group);
-void fn_8003A418(EffectModel* model, int layer);
+void SetSubstanceVariant(EffectModel* model, int layer);
 void TintSubstanceMaterials(EffectModel* model, Color* color, int additive);
 }
 
@@ -64,7 +64,7 @@ u8 EffectCCr::Update() {
 }
 
 CCreature* EffectCCr::Owner() const {
-    return fn_8001983C(gObjectTable, mOwner);
+    return ObjArrayFindById(gObjectTable, mOwner);
 }
 
 static inline f32 WrapAngle(f32 a) {
@@ -122,7 +122,7 @@ u8 EffectCCr::Draw(void* scene) {
         inst->mRot.y = WrapAngle(inst->mRot.y);
         inst->mRot.z = WrapAngle(inst->mRot.z);
         inst->mScale = scale;
-        fn_8003A418(model, mSpec.mVariant);
+        SetSubstanceVariant(model, mSpec.mVariant);
         s8 add = mSpec.mAdditive;
         model->mFlag15 = add != 0;
         TintSubstanceMaterials(model, &mColor, add);

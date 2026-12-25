@@ -11,7 +11,7 @@
 
 extern s8 sMarked[]; // the god flag bits (SZoneManager)
 extern CellArray sZones;     // TState_GodSystem
-extern "C" GodZone* fn_80019178(CellArray* cells, int index); // CellArray::Get
+extern "C" GodZone* GetCellArrayEntry(CellArray* cells, int index); // CellArray::Get
 void GodHide();              // unk_0A4860
 
 static inline bool IsGodFlag(int id) {
@@ -47,7 +47,7 @@ void GodStateWorldView::Enter(GodSystem* owner) {
         }
     }
     for (u32 i = 0; i < 0x24; i++) {
-        GodZone* zone = fn_80019178(&sZones, (s8)i);
+        GodZone* zone = GetCellArrayEntry(&sZones, (s8)i);
         if (zone != 0) {
             GodAreaTile* tile = ShowZoneTile(zone);
             if (tile != 0) {

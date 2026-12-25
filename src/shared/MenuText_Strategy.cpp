@@ -42,7 +42,7 @@ int MenuText::Strategy::Input(int sel, PlayerPad* pad) {
     } else {
         mMenu->mFrame->mShowArrow = 1;
         if (PadConfirmHeld(pad)) {
-            fn_80029D18(0x10);
+            PlaySystemSound(0x10);
             mResult = 0;
             if (mCallback) {
                 result = mCallback(mUser, mResult);
@@ -50,7 +50,7 @@ int MenuText::Strategy::Input(int sel, PlayerPad* pad) {
             return result;
         }
         if (PadCancelHeld(pad)) {
-            fn_80029D18(3);
+            PlaySystemSound(3);
             mResult = -1;
             if (mCallback) {
                 result = mCallback(mUser, mResult);

@@ -34,8 +34,8 @@ extern u8 lbl_804D6DA9;
 extern int lbl_804D6DAC;
 extern int lbl_804D7984;  // nonzero: a save is running (main.dol)
 extern u8 lbl_801ACAA4[];
-void fn_80006350(void (*done)());
-void fn_80006060(void);
+void StoreSystemSave(void (*done)());
+void LeaveSavedWorld(void);
 u32 RandomTimeSeed(u8* p);
 }
 extern Mode* gCurrentMode;
@@ -270,7 +270,7 @@ void HostA04BC() {
     if (lbl_804D6DA4 != 1) HANG();
     lbl_804D6DA9 = 0;
     lbl_804D6DAC = 0xFF;
-    fn_80006350(HostA0518);
+    StoreSystemSave(HostA0518);
     SetModeUpdateType(1);
 }
 
@@ -281,8 +281,8 @@ void HostA0518() {
 void HostA0570();
 
 void HostA053C() {
-    fn_80006060();
-    fn_80006350(HostA0570);
+    LeaveSavedWorld();
+    StoreSystemSave(HostA0570);
     SetModeUpdateType(1);
 }
 

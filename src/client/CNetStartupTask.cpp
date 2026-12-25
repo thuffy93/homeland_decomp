@@ -114,50 +114,50 @@ extern const u16 lbl_3_rodata_4A7A0[];
 
 void* memset(void* p, int c, u32 n);
 u32 strlen(const char* s);
-int fn_80021388(NetSettings* settings);
-void* fn_800182A8(int heap, void* p);
-void fn_80018378(void* p);
+int NetSettingsMpsMode(NetSettings* settings);
+void* GameHeapAlloc(int heap, void* p);
+void GameHeapFree(void* p);
 void OSYieldThread(void);
-void fn_8002D210(int);
+void SetLoadingScreenStyle(int);
 void Setup2DTexturedTinted(void);
-void fn_8002FAA4(int, int, ColorBytes);
+void BeginTexQuadsColored(int, int, ColorBytes);
 void EndPrims2D(void);
 void EmitTexQuadS16(u8* p, s16 x, s16 y, s16 w, s16 h, int);
 
 void MpsGetConfig(MpsConfig* config);
 u8 MpsSetupLibrary(MpsConfig* config);
-void fn_3_A1B8C(int);
+void SetPingListenerPort(int);
 void* MpsLibraryHeapSize(void);
 u8 MpsSetLibraryHeap(void* heap, void* p);
 u8 MpsCreateSessions(void);
-u8 fn_3_A1B04(void);
-void fn_3_A1AA0(void);
+u8 OpenPingListener(void);
+void ClosePingListener(void);
 void MpsTerminateLibrary(void);
 int MpsStartLink(NetConfig* config);
 void MpsStartLinkBlocking(NetConfig* config);
 void MpsStopLink(void);
-void fn_3_9FD34(void);
+void MpsAbortLink(void);
 int MpsPollLinkStart(void);
-int fn_3_9FD14(void);
+int MpsIsLinkUp(void);
 
 // The link-up helper (NetLinkTask, unk_088DC8.cpp; by address name).
-void fn_3_88E10(NetLinkTask* task, void* ctx, void (*callback)(void* ctx, bool ok));
-void fn_3_88DF8(NetLinkTask* task);
-void fn_3_88E5C(NetLinkTask* task);
+void NetErrorWatchStart(NetLinkTask* task, void* ctx, void (*callback)(void* ctx, bool ok));
+void NetErrorWatchStop(NetLinkTask* task);
+void NetErrorWatchUpdate(NetLinkTask* task);
 }
 
 u8 IsBelow500(u16 value); // the round trip is under 500 ms
 
 // (Other units call these by their address names.)
-#define NetInit fn_3_74310
-#define NetTerm fn_3_74360
-#define NetStart fn_3_74644
-#define NetIsBusy fn_3_746C8
-#define NetIsUp fn_3_746E0
-#define NetLinkStart fn_3_74820
-#define NetLinkStop fn_3_74868
-#define NetUpdate fn_3_74918
-#define NetDrawStatus fn_3_74964
+#define NetInit ClientNetInit
+#define NetTerm ClientNetTerm
+#define NetStart ClientNetStart
+#define NetIsBusy ClientNetIsBusy
+#define NetIsUp IsNetworkUp
+#define NetLinkStart ClientNetLinkStart
+#define NetLinkStop ClientNetLinkStop
+#define NetUpdate ClientNetUpdate
+#define NetDrawStatus DrawNetStatusIcon
 extern "C" {
 void NetInit();
 void NetTerm();
@@ -212,7 +212,7 @@ static u8 NetSetup() {
     sHeap = NULL;
     memset(&sMpsConfig, 0, sizeof(sMpsConfig));
     MpsGetConfig(&sMpsConfig);
-    sMpsConfig.mode = fn_80021388(&lbl_8017C848);
+    sMpsConfig.mode = NetSettingsMpsMode(&lbl_8017C848);
     sMpsConfig.unk4 = lbl_804D9558;
     sMpsConfig.buffers = lbl_3_bss_57F40;
     sMpsConfig.cipher = lbl_3_bss_57F58;
@@ -251,12 +251,12 @@ static u8 NetSetup() {
     if (!MpsSetupLibrary(&sMpsConfig)) {
         return 0;
     }
-    fn_3_A1B8C(0x32);
+    SetPingListenerPort(0x32);
     void* p = MpsLibraryHeapSize();
     if (p == NULL) {
         return 0;
     }
-    sHeap = fn_800182A8(2, p);
+    sHeap = GameHeapAlloc(2, p);
     if (sHeap == NULL) {
         HANG();
     }
@@ -266,7 +266,7 @@ static u8 NetSetup() {
     if (!MpsCreateSessions()) {
         HANG();
     }
-    if (!fn_3_A1B04()) {
+    if (!OpenPingListener()) {
         HANG();
     }
     return 1;
@@ -275,7 +275,7 @@ static u8 NetSetup() {
 void NetShutdown() {
     if (sStarted) {
         sNetStartupTask.Abort();
-        fn_3_A1AA0();
+        ClosePingListener();
         MpsTerminateLibrary();
         sStarted = 0;
     }
@@ -283,7 +283,7 @@ void NetShutdown() {
         OSYieldThread();
     }
     if (sHeap != NULL) {
-        fn_80018378(sHeap);
+        GameHeapFree(sHeap);
         sHeap = NULL;
     }
 }
@@ -296,7 +296,7 @@ void NetStart(int a, int b, int c) {
         HANG();
     }
     LoadConfig();
-    fn_8002D210(2);
+    SetLoadingScreenStyle(2);
     sNetStartupTask.Start((void*)a, (NetStartupTask::Callback)b, c);
 }
 
@@ -354,11 +354,11 @@ static void LoadStatic(NetSettings* settings) {
 void NetLinkStart(void* ctx, void (*callback)(void* ctx, bool ok)) {
     sCallback.ctx = ctx;
     sCallback.fn = callback;
-    fn_3_88E10(&sNetLinkTask, ctx, OnLinkDone);
+    NetErrorWatchStart(&sNetLinkTask, ctx, OnLinkDone);
 }
 
 void NetLinkStop() {
-    fn_3_88DF8(&sNetLinkTask);
+    NetErrorWatchStop(&sNetLinkTask);
     sCallback.ctx = NULL;
     sCallback.fn = NULL;
 }
@@ -373,7 +373,7 @@ static void OnLinkDone(void* ctx, bool ok) {
 }
 
 void NetUpdate() {
-    fn_3_88E5C(&sNetLinkTask);
+    NetErrorWatchUpdate(&sNetLinkTask);
     sNetStartupTask.Update();
     lbl_3_bss_54BE0.Update();
     lbl_3_bss_55E28.Update();
@@ -388,7 +388,7 @@ void NetDrawStatus() {
         color = lbl_804D9948;
     }
     Setup2DTexturedTinted();
-    fn_8002FAA4(1, 3, color);
+    BeginTexQuadsColored(1, 3, color);
     EmitTexQuadS16(lbl_800F4BE8, lbl_804D958C, lbl_804D9590, lbl_804D9594, lbl_804D9598, 0);
     EndPrims2D();
 }
@@ -406,7 +406,7 @@ void CNetStartupTask::Unk10() {
 }
 
 void CNetStartupTask::Unk14() {
-    fn_3_9FD34();
+    MpsAbortLink();
 }
 
 int CNetStartupTask::Unk18() {
@@ -414,7 +414,7 @@ int CNetStartupTask::Unk18() {
 }
 
 int CNetStartupTask::Unk1C() {
-    return fn_3_9FD14();
+    return MpsIsLinkUp();
 }
 
 int CNetStartupTask::Unk20() {

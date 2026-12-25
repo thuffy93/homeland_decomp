@@ -18,7 +18,7 @@ extern "C" {
 char* strcpy(char* dst, const char* src);
 void SyncTechniquesToLevel(void* obj, SCreature* owner, int a); // the object at SPlayer+0x490 (placeholder)
 void StopFollowingLeader(SPlayer* p);                          // (SPlayer.cpp; placeholder)
-SZone* fn_2_1017EC(int map);                          // the zone of a map (placeholder)
+SZone* FindZoneOfMap(int map);                          // the zone of a map (placeholder)
 extern int lbl_804D6DA4;
 }
 extern const char* gCitizenNames[0x26C];
@@ -173,7 +173,7 @@ void SFellow::ReturnHome() {
     if (!mZone) {
         HANG();
     }
-    SZone* home = fn_2_1017EC(0x12B);
+    SZone* home = FindZoneOfMap(0x12B);
     f32 facing = GetDirAngle(0);
     PutInZone(this, home, (const f32*)&VEC2_ZERO, &facing);
 }

@@ -71,7 +71,7 @@ MenuWorldChargeSheetStrategy::MenuWorldChargeSheetStrategy(Menu* menu, ChargeShe
 
 int MenuWorldChargeSheetStrategy::Input(int sel, PlayerPad* pad) {
     if (PadCancelHeld(pad)) {
-        fn_80029D18(3);
+        PlaySystemSound(3);
         SendClosed(mId);
         return 1;
     }

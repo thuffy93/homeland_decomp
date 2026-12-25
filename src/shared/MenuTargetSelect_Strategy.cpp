@@ -21,7 +21,7 @@ extern "C" {
 void StartTechniqueTargeting(TechniqueTargeting* t, CCreature* actor, const int* technique); // starts it
 void EndTechniqueTargeting(TechniqueTargeting* t);                                       // ends it
 int UpdateTechniqueTargeting(TechniqueTargeting* t, PlayerPad* pad); // a frame: 0 chosen, 1 cancelled
-void fn_8002200C(PlayerPad* pad);
+void UnlockPadDirections(PlayerPad* pad);
 void HideStackMenus(MenuStack* stack);
 void ShowStackMenus(MenuStack* stack);
 }
@@ -77,11 +77,11 @@ MenuTargetSelect::Strategy::~Strategy() {
 
 int MenuTargetSelect::Strategy::Input(int sel, PlayerPad* pad) {
     TechniqueTargeting* t = Targeting();
-    fn_8002200C(pad);
+    UnlockPadDirections(pad);
     switch (UpdateTechniqueTargeting(t, pad)) {
     case 0:
         if (mOnOk && mOnOk(mUser, mMenu, t->mTarget)) {
-            fn_80029D18(0x10);
+            PlaySystemSound(0x10);
             return 3;
         }
         break;
@@ -90,7 +90,7 @@ int MenuTargetSelect::Strategy::Input(int sel, PlayerPad* pad) {
         if (mOnCancel && !(result = mOnCancel(mUser, mMenu))) {
             break;
         }
-        fn_80029D18(3);
+        PlaySystemSound(3);
         return result;
     }
     }

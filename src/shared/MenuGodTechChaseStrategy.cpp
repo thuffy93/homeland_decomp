@@ -17,7 +17,7 @@ void* memcpy(void* dst, const void* src, unsigned long n);
 int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 void GXSetChanMatColor(int chan, TextColor color);
 void Setup2DTexturedTinted();
-void fn_8002FAA4(int a, int b, TextColor color);
+void BeginTexQuadsColored(int a, int b, TextColor color);
 void EndPrims2D();
 extern TextColor lbl_804D919C; // item colour
 extern TextColor lbl_804D91A0; // greyed-out item colour
@@ -96,11 +96,11 @@ MenuGodTechChaseStrategy::MenuGodTechChaseStrategy(MenuGodTechChase* menu, void*
 int MenuGodTechChaseStrategy::Input(int sel, PlayerPad* pad) {
     if (PadConfirmHeld(pad)) {
         mResult = sel;
-        fn_80029D18(0x10);
+        PlaySystemSound(0x10);
         return MenuGodTechChase::Notify(mMenu, mUser);
     }
     if (PadCancelHeld(pad)) {
-        fn_80029D18(3);
+        PlaySystemSound(3);
         mResult = -1;
         return MenuGodTechChase::Notify(mMenu, mUser);
     }
@@ -117,12 +117,12 @@ void MenuGodTechChaseStrategy::DrawItem(int index, const MenuPoint& pos, MenuFra
     u8 second = flags & 2;
     u8 bonded = flags & 1;
     Setup2DTexturedTinted();
-    fn_8002FAA4(1, 3, (frame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4);
+    BeginTexQuadsColored(1, 3, (frame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4);
     int right = FrameRight(frame);
     EmitTexQuadS16(bonded ? &lbl_800F47E8 : &lbl_800F47F8, right - 0x48, pos.y - 2, right - 0x34, pos.y + 0x16, 0);
     EndPrims2D();
     if (second) {
-        fn_8002FAA4(1, 3, (frame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4);
+        BeginTexQuadsColored(1, 3, (frame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4);
         EmitTexQuadS16(&lbl_800F49D8, right - 0x30, pos.y - 2, right - 0x1C, pos.y + 0x16, 0);
         EndPrims2D();
         return;
@@ -132,7 +132,7 @@ void MenuGodTechChaseStrategy::DrawItem(int index, const MenuPoint& pos, MenuFra
     }
     TexDesc icons[5] = {lbl_800F4738, lbl_800F4768, lbl_800F4758, lbl_800F4748, lbl_800F4728};
     if (mEntries[index].mKind < 5 && mEntries[index].mKind >= 0) {
-        fn_8002FAA4(1, 3, (frame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4);
+        BeginTexQuadsColored(1, 3, (frame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4);
         EmitTexQuadS16(&icons[mEntries[index].mKind], right - 0x30, pos.y, right - 0x18, pos.y + 0x18, 0);
         EndPrims2D();
     }

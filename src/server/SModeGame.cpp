@@ -22,24 +22,24 @@ extern "C" {
 extern int lbl_804D6D48;  // boot mode
 extern s8 lbl_804D6DFB;   // (the music is on)
 extern u8 lbl_804D79DD;   // the game runs
-void fn_8000586C(int, int);
-void fn_800309F4(int a);
+void SetNextScene(int, int);
+void ClearScreenLayer(int a);
 void FadeLayerOut(int a, int b);
-s32 fn_800081DC(MsWorldRecord* world); // the world's time limit
-void fn_80029D50(int id);
-void fn_80029A78(int id, int a, int b, int c, int d, int e);
+s32 WorldStartDelayFrames(MsWorldRecord* world); // the world's time limit
+void StopSound(int id);
+void QueueSound(int id, int a, int b, int c, int d, int e);
 void DeleteUserFrames();
 int MasterResultToNetError(int result); // result code -> error code
-void fn_4_6A12C(); // the network layer's frame (SNetStartupTask.cpp)
-void fn_4_6A220(void* ctx, void (*callback)(void* ctx, bool ok)); // starts it
-void fn_4_6A268(); // stops it
-void fn_4_EB2E8(void* sys);
-void fn_4_3C710(void* clock); // the clock's frame (placeholder)
-void fn_4_64D60();  // the god system's frame
-void fn_4_64E48(int time);
-int fn_4_145F4();
-int fn_4_14688();
-SAccountPlayer* fn_4_1485C(int account); // the player with an account id (placeholder)
+void HostNetUpdate(); // the network layer's frame (SNetStartupTask.cpp)
+void ServerNetLinkStart(void* ctx, void (*callback)(void* ctx, bool ok)); // starts it
+void ServerNetLinkStop(); // stops it
+void MpsDisconnectAllClients(void* sys);
+void GameLeaverUpdate(void* clock); // the clock's frame (placeholder)
+void UpdateWorldEnd();  // the god system's frame
+void StartWorldEndCountdown(int time);
+int CountAccountPlayers();
+int CountConnectedPlayers();
+SAccountPlayer* FindPlayerByAccountId(int account); // the player with an account id (placeholder)
 void HostSayToAll(const char* text, int a); // shows a notice (placeholder)
 extern MsWorldRecord lbl_8017C690; // the world's record
 }
@@ -73,14 +73,14 @@ void SModeGame::Enter() {
     mReporting = 1;
     mReportTimer = 1;
     mPlayersAsked = 0;
-    fn_4_6A220(this, OnNetStartup);
-    fn_800309F4(0);
+    ServerNetLinkStart(this, OnNetStartup);
+    ClearScreenLayer(0);
     if (mSocket->IsConnected()) {
         if (lbl_4_bss_53FAC == 0) {
             mSocket->mUnk148 = 1;
             SetStep(1);
         } else {
-            fn_4_64E48(fn_800081DC(&lbl_8017C690));
+            StartWorldEndCountdown(WorldStartDelayFrames(&lbl_8017C690));
             SetStep(0);
         }
         mSocket->SetNoticeCallbacks(this, OnText, (MsReplyCallback)OnNotice);
@@ -88,8 +88,8 @@ void SModeGame::Enter() {
         SetStep(1);
     }
     if (lbl_804D6DFB) {
-        fn_80029D50(0x21C);
-        fn_80029A78(0x21C, 100, 0x40, 0, 0, 0);
+        StopSound(0x21C);
+        QueueSound(0x21C, 100, 0x40, 0, 0, 0);
     }
     gTaskProcessManager.SetState(0, 1);
     gTaskDrawManager.SetState(0, 1);
@@ -100,10 +100,10 @@ void SModeGame::Enter() {
 }
 
 void SModeGame::Exit() {
-    fn_80029D50(0x21C);
+    StopSound(0x21C);
     lbl_4_bss_54520 = 0;
-    fn_4_6A268();
-    fn_4_EB2E8(gClientsActive);
+    ServerNetLinkStop();
+    MpsDisconnectAllClients(gClientsActive);
     mSocket->OnError(0);
     HostA05E8();
     gActingList.mHandler.Shutdown();
@@ -112,12 +112,12 @@ void SModeGame::Exit() {
 }
 
 void SModeGame::Update() {
-    fn_4_6A12C();
+    HostNetUpdate();
     if (mState != NULL) {
         mState->Update();
     }
-    fn_4_3C710(mClock);
-    fn_4_64D60();
+    GameLeaverUpdate(mClock);
+    UpdateWorldEnd();
     switch (mStep) {
     case 0:
         UpdateWait();
@@ -130,7 +130,7 @@ void SModeGame::Update() {
         break;
     case 4:
         Exit();
-        fn_8000586C(0xB, 1);
+        SetNextScene(0xB, 1);
         return;
     }
     TaskManager* process = &gTaskProcessManager;
@@ -177,8 +177,8 @@ void SModeGame::UpdatePlay() {
         if (mReporting) {
             if (mReportTimer > 0) {
                 if (--mReportTimer == 0) {
-                    s8 b = fn_4_145F4();
-                    s8 a = fn_4_14688();
+                    s8 b = CountAccountPlayers();
+                    s8 a = CountConnectedPlayers();
                     mSocket->Request2004(this, OnReported, a, b);
                 }
             }
@@ -192,7 +192,7 @@ void SModeGame::OnPlayerList(void* ctx, void* reply) {
     if (r->mResult == 0) {
         int n = (s8)r->mCount;
         for (int i = 0; i < n; i++) {
-            SAccountPlayer* p = fn_4_1485C(r->mAccounts[i]);
+            SAccountPlayer* p = FindPlayerByAccountId(r->mAccounts[i]);
             if (p) {
                 p->SetLeft();
             }
@@ -219,7 +219,7 @@ void SModeGame::OnText(void* ctx, const char* text) {
 }
 
 int SModeGame::OnNotice(void* ctx, const void* reply) {
-    SAccountPlayer* p = fn_4_1485C(((const NoticeReply*)reply)->mAccount);
+    SAccountPlayer* p = FindPlayerByAccountId(((const NoticeReply*)reply)->mAccount);
     if (p) {
         p->SetLeft();
     }
@@ -246,7 +246,7 @@ void SModeGame::OnNetStartup(void* ctx, bool ok) {
     if (ok) {
         self->SetStep(3);
         gTaskProcessManager.SetState(0, 2);
-        fn_80029D50(0x21C);
+        StopSound(0x21C);
         return;
     }
     self->SetStep(4);

@@ -1,7 +1,7 @@
 // main.dol 0x80017D84-0x80018648: the game heaps. Six OS heaps carved from
 // the arena (5 shares heap 4's handle; its blocks are tracked and capped at
 // 3 MiB), operator new/delete, and placement allocation. The REL sources
-// call fn_800182A8 (allocate) and fn_80018378 (free) by address, and
+// call GameHeapAlloc (allocate) and GameHeapFree (free) by address, and
 // DiscLoad.cpp sets lbl_804D73E1; other names are guesses.
 
 typedef int OSHeapHandle;
@@ -21,18 +21,18 @@ long OSReferentCellSize(void* ptr);
 
 void* HeapAllocFailed(void);
 void* PlacementAlloc(u32 size, void* buffer, u32 bufferSize);
-void fn_80017E38(void* p);
-void fn_80017E58(void);
-u8 fn_80017F44(void);
+void GameHeapFreeWrapper(void* p);
+void InitGameHeaps(void);
+u8 IsHeapBusy(void);
 void RelayoutHeaps(int layout);
 int CreateArenaHeap(int heap, u32 size);
 int DestroyArenaHeap(int heap, u8 clearTable);
 u8 IsInHeap(void* p, int heap);
-void* fn_800182A8(int heap, u32 size);
-void fn_80018378(void* p);
+void* GameHeapAlloc(int heap, u32 size);
+void GameHeapFree(void* p);
 void ClearTrackedAllocs(void);
-void fn_80018460(void* p);
-void fn_800184C0(void* p);
+void TrackHeapAlloc(void* p);
+void UntrackHeapAlloc(void* p);
 bool IsTrackedAlloc(void* p);
 }
 
@@ -55,14 +55,14 @@ static s32 sTrackedSize;
 
 // Allocation failed.
 extern "C" void* HeapAllocFailed(void) {
-    fn_80017E58();
+    InitGameHeaps();
     while (true) {
     }
 }
 
 void* operator new(unsigned long size, int heap) {
-    fn_80017E58();
-    return fn_800182A8(heap, size);
+    InitGameHeaps();
+    return GameHeapAlloc(heap, size);
 }
 
 // Placement allocation into a caller's buffer.
@@ -78,14 +78,14 @@ extern "C" void* PlacementAlloc(u32 size, void* buffer, u32 bufferSize) {
 }
 
 void operator delete(void* p) {
-    fn_80018378(p);
+    GameHeapFree(p);
 }
 
-extern "C" void fn_80017E38(void* p) {
-    fn_80018378(p);
+extern "C" void GameHeapFreeWrapper(void* p) {
+    GameHeapFree(p);
 }
 
-extern "C" void fn_80017E58(void) {
+extern "C" void InitGameHeaps(void) {
     if (!sInitialized) {
         for (int i = 0; i < HEAP_COUNT; i++) {
             sHeaps[i] = -1;
@@ -108,7 +108,7 @@ extern "C" void fn_80017E58(void) {
     }
 }
 
-extern "C" u8 fn_80017F44(void) {
+extern "C" u8 IsHeapBusy(void) {
     return sBusy != 0;
 }
 
@@ -217,7 +217,7 @@ extern "C" u8 IsInHeap(void* p, int heap) {
     return in;
 }
 
-extern "C" void* fn_800182A8(int heap, u32 size) {
+extern "C" void* GameHeapAlloc(int heap, u32 size) {
     if (sBusy) {
         while (true) {
         }
@@ -238,13 +238,13 @@ extern "C" void* fn_800182A8(int heap, u32 size) {
         p = OSAllocFromHeap(sHeaps[heap], size);
     }
     if (heap == TRACKED_HEAP && p) {
-        fn_80018460(p);
+        TrackHeapAlloc(p);
     }
     sBusy = 0;
     return p;
 }
 
-extern "C" void fn_80018378(void* p) {
+extern "C" void GameHeapFree(void* p) {
     int heap;
     if (p == 0) {
         return;
@@ -258,7 +258,7 @@ extern "C" void fn_80018378(void* p) {
     for (int i = 0; i < HEAP_COUNT; heap++, i++) {
         if (sHeapLo[i] <= (u32)p && (u32)p < sHeapHi[i]) {
             if (heap == 4) {
-                fn_800184C0(p);
+                UntrackHeapAlloc(p);
             }
             OSFreeToHeap(sHeaps[i], p);
             sBusy = 0;
@@ -275,7 +275,7 @@ extern "C" void ClearTrackedAllocs(void) {
     }
 }
 
-extern "C" void fn_80018460(void* p) {
+extern "C" void TrackHeapAlloc(void* p) {
     for (int i = 0; i < TABLE_SIZE; i++) {
         if (sTracked[i] == 0) {
             sTracked[i] = p;
@@ -287,7 +287,7 @@ extern "C" void fn_80018460(void* p) {
     }
 }
 
-extern "C" void fn_800184C0(void* p) {
+extern "C" void UntrackHeapAlloc(void* p) {
     for (int i = 0; i < TABLE_SIZE; i++) {
         if (sTracked[i] == p) {
             sTracked[i] = 0;

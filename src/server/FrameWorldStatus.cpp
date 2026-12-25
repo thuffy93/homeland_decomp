@@ -33,8 +33,8 @@ extern TextColor lbl_804D5C8C;
 extern char lbl_8017CCD0[];      // the world's name
 extern WorldRecord lbl_8017C690; // the world's record
 extern int lbl_804D6DB8;         // the guidance count
-int fn_4_145F4();
-int fn_4_14688();
+int CountAccountPlayers();
+int CountConnectedPlayers();
 }
 
 static const char* sLabels[5] = {
@@ -77,7 +77,7 @@ void FrameWorldStatus::Draw() {
     }
     sprintf(buf, sTimeFormat, hours, (int)time->GetMinutes() % 60, (int)time->GetSeconds() % 60);
     DrawText(0x8C, 0x1F, buf, lbl_804D5C8C, 0x14);
-    sprintf(buf, "%2d/%2d", fn_4_14688(), fn_4_145F4());
+    sprintf(buf, "%2d/%2d", CountConnectedPlayers(), CountAccountPlayers());
     DrawText(0x8C, 0x36, buf, lbl_804D5C8C, 0x14);
     WorldRecord* world = &lbl_8017C690;
     const char* password;

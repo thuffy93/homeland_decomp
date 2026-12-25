@@ -140,13 +140,13 @@ TFHModelSubstance* CreateModuleInstance(u32 id, void* block, u32 size, int a);
 void DestroyInstance(TFHModelSubstance* model);
 void AddToDrawList(TFHModelSubstance* model);
 void StopAnimGroup(ModelGroup* group);
-void fn_8003A418(TFHModelSubstance* model, u8 variant);
+void SetSubstanceVariant(TFHModelSubstance* model, u8 variant);
 
 int ModelGroupCreateAnim(ModelGroup* group, TFHAnimData* data, u32* heap);
-void fn_8003287C(ModelGroup* group);
+void ModelGroupFreeContents(ModelGroup* group);
 }
 
-extern "C" ModelGroup* fn_800321D4(ModelGroup* group, TFHAnimData* data, u32* heap) {
+extern "C" ModelGroup* ModelGroupInit(ModelGroup* group, TFHAnimData* data, u32* heap) {
     group->mData = 0;
     group->mAnim = 0;
     group->mCount = 0;
@@ -154,15 +154,15 @@ extern "C" ModelGroup* fn_800321D4(ModelGroup* group, TFHAnimData* data, u32* he
     group->m61 = 0;
     memset(group->mBound, 0, sizeof(group->mBound));
     if (ModelGroupCreateAnim(group, data, heap) < 0) {
-        fn_8003287C(group);
+        ModelGroupFreeContents(group);
     }
     return group;
 }
 
-extern "C" ModelGroup* fn_80032258(ModelGroup* group, s16 del) {
+extern "C" ModelGroup* ModelGroupDestroy(ModelGroup* group, s16 del) {
     if (group) {
         StopAnimGroup(group);
-        fn_8003287C(group);
+        ModelGroupFreeContents(group);
         if (del > 0) {
             while (true) {
             }
@@ -259,10 +259,10 @@ extern "C" void ModelGroupSetRot(ModelGroup* group, const Vec* rot) {
     }
 }
 
-extern "C" void fn_80032728(ModelGroup* group, u8 variant) {
+extern "C" void ModelGroupSetVariant(ModelGroup* group, u8 variant) {
     for (u32 i = 0; i < group->mCount; i++) {
         if (group->mParts[i]) {
-            fn_8003A418(group->mParts[i], variant);
+            SetSubstanceVariant(group->mParts[i], variant);
         }
     }
 }
@@ -294,7 +294,7 @@ extern "C" int ModelGroupCreateAnim(ModelGroup* group, TFHAnimData* data, u32* h
     return 0;
 }
 
-extern "C" void fn_8003287C(ModelGroup* group) {
+extern "C" void ModelGroupFreeContents(ModelGroup* group) {
     for (u32 i = 0; i < group->mCount; i++) {
         if (group->mParts[i]) {
             DestroyInstance(group->mParts[i]);

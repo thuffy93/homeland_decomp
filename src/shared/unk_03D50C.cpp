@@ -9,7 +9,7 @@
 #include "game/common.h"
 extern "C" void* memset(void* dst, int c, u32 n);
 
-extern "C" MotionStateCCreature* fn_3_3DAB8(CCreature* c, int kind, const void* params);
+extern "C" MotionStateCCreature* CreateMotionStateFromHost(CCreature* c, int kind, const void* params);
 
 // A queued motion's parameters (EffectParam+0x8).
 struct MotionArgs {
@@ -131,7 +131,7 @@ class CreatureMotionQueue {
 public:
     typedef TPoolList<MotionEntry, 8> List;
 
-    MotionStateCCreature* State(MotionEntry& e) { return fn_3_3DAB8(mOwner, e.mKind, &e.mArgs); }
+    MotionStateCCreature* State(MotionEntry& e) { return CreateMotionStateFromHost(mOwner, e.mKind, &e.mArgs); }
 
     /* 0x0 */ CCreature* mOwner;
     /* 0x4 */ List mList;

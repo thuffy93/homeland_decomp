@@ -393,12 +393,12 @@ public:
 extern "C" const u32 gFloatTextColor;
 
 extern "C" {
-void* fn_3_73700(void* text);                            // FloatText's constructor
+void* ConstructFloatText(void* text);                            // FloatText's constructor
 }
 
 class FloatText {
 public:
-    FloatText() { fn_3_73700(this); }
+    FloatText() { ConstructFloatText(this); }
     void Show(const char* text, const u32* color);
     void ShowNumber(int value, int kind); // fn_3_73A48 (placeholder)
     void ShowParam(const char* text, const u32* color); // fn_3_73860 (placeholder)

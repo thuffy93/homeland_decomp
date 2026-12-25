@@ -4,11 +4,11 @@
 #include "game/main/Menu.h"
 
 inline u8 PadHeld(PlayerPad* pad, int bit) {
-    return fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mButtons >> bit) & 1 : 0;
+    return IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mButtons >> bit) & 1 : 0;
 }
 
 inline u8 PadRepeat(PlayerPad* pad, int bit) {
-    return fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mRepeat >> bit) & 1 : 0;
+    return IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mRepeat >> bit) & 1 : 0;
 }
 
 // Moves cur toward to by 7/10 of the distance, at most 40.
@@ -97,7 +97,7 @@ int MenuFrameDiscrete::Input(PlayerPad* pad) {
     }
     if (moved) {
         mCursor = row * mCols + col;
-        fn_80029D18(4);
+        PlaySystemSound(4);
     }
     if (mCanSlide && PadHeld(pad, 9)) {
         mSlid = !mSlid;

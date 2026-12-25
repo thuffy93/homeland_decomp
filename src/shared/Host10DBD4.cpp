@@ -104,11 +104,11 @@ int fn_8001A938(void* rng, int lo, int hi); // a random int in [lo, hi]
 f32 RandomRangeF32(void* rng, f32 lo, f32 hi); // a random float
 f32 Vec2Distance(const Vec2* from, const Vec2* to); // the distance
 #ifdef MODULE_SERVER
-u8 fn_4_E5B24(PlaceArgs* args, SpotState* st, f32 size);
-#define FindSpawnPlace fn_4_E5B24
+u8 FindFreeSpotInZone(PlaceArgs* args, SpotState* st, f32 size);
+#define FindSpawnPlace FindFreeSpotInZone
 #else
-u8 fn_2_1F9DC(PlaceArgs* args, SpotState* st, f32 size);
-#define FindSpawnPlace fn_2_1F9DC
+u8 FindFreeSpotInZone(PlaceArgs* args, SpotState* st, f32 size);
+#define FindSpawnPlace FindFreeSpotInZone
 #endif
 }
 extern u8 lbl_801ACAA4[]; // the random generator

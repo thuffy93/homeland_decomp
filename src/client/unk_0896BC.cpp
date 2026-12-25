@@ -29,16 +29,16 @@ struct IpInput {
 };
 
 extern "C" {
-IpInput* fn_3_896BC(IpInput* in);
-void fn_3_896EC(IpInput* in);
-void fn_3_89820(IpInput* in);
-void fn_3_898D8(IpInput* in);
-void fn_3_89AE8(IpInput* in);
-void fn_3_89BC4(IpInput* in);
-void fn_3_89C30(IpInput* in);
-void fn_3_89C80(IpInput* in);
-int fn_3_89B94(MenuNumber* menu, IpInput* in);
-int fn_3_89BB4(MenuNumber* menu, IpInput* in);
+IpInput* ConstructIpInput(IpInput* in);
+void ResetIpInput(IpInput* in);
+void OpenIpInputFrames(IpInput* in);
+void EditIpInput(IpInput* in);
+void OpenIpByteMenu(IpInput* in);
+void AcceptIpInput(IpInput* in);
+void CancelIpInput(IpInput* in);
+void CloseIpInputFrames(IpInput* in);
+int OnIpByteEntered(MenuNumber* menu, IpInput* in);
+int OnIpByteCancel(MenuNumber* menu, IpInput* in);
 }
 
 // The frames' closed flag.
@@ -46,8 +46,8 @@ static const u8 sClosed = 0x40;
 
 static char sNone[] = "";
 static char sFormat[] = " %3d . %3d . %3d . %3d  \x8c\x88\x92\xe8 ";
-static NumberSpec sByte = {0x14, 3, 0, 0xFF, 0, 3, (int (*)(MenuNumber*, CMyPlayer*))fn_3_89B94,
-                           (int (*)(Menu*, CMyPlayer*))fn_3_89BB4};
+static NumberSpec sByte = {0x14, 3, 0, 0xFF, 0, 3, (int (*)(MenuNumber*, CMyPlayer*))OnIpByteEntered,
+                           (int (*)(Menu*, CMyPlayer*))OnIpByteCancel};
 
 // A MenuPoint copied as a plain struct (RelMenu.h's has a copy constructor).
 struct PlainPoint {
@@ -65,15 +65,15 @@ static BytePoint sBytePos[4] = {BytePoint(10, 0xA0), BytePoint(0x41, 0xA0), Byte
                                 BytePoint(0xAD, 0xA0)};
 
 static inline u8 PadHeld(PlayerPad* pad, int bit) {
-    return fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mButtons >> bit) & 1 : 0;
+    return IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mButtons >> bit) & 1 : 0;
 }
 
-extern "C" IpInput* fn_3_896BC(IpInput* in) {
-    fn_3_896EC(in);
+extern "C" IpInput* ConstructIpInput(IpInput* in) {
+    ResetIpInput(in);
     return in;
 }
 
-extern "C" void fn_3_896EC(IpInput* in) {
+extern "C" void ResetIpInput(IpInput* in) {
     in->mState = 0;
     in->mText = 0;
     in->mTitle = 0;
@@ -83,12 +83,12 @@ extern "C" void fn_3_896EC(IpInput* in) {
     in->mCallback = 0;
 }
 
-extern "C" void fn_3_89744(IpInput* in, const char* title, u32 address, void* user, IpInputCallback callback) {
+extern "C" void StartIpInput(IpInput* in, const char* title, u32 address, void* user, IpInputCallback callback) {
     if (in->mText) {
         while (true) {
         }
     }
-    fn_3_896EC(in);
+    ResetIpInput(in);
     in->mTitleText = title;
     in->mAddress[0] = address >> 24;
     in->mAddress[1] = address >> 16;
@@ -99,21 +99,21 @@ extern "C" void fn_3_89744(IpInput* in, const char* title, u32 address, void* us
     in->mState = 1;
 }
 
-extern "C" void fn_3_897C8(IpInput* in) {
+extern "C" void UpdateIpInput(IpInput* in) {
     switch (in->mState) {
     case 1:
-        fn_3_89820(in);
+        OpenIpInputFrames(in);
         break;
     case 2:
-        fn_3_898D8(in);
+        EditIpInput(in);
         break;
     case 3:
-        fn_3_89AE8(in);
+        OpenIpByteMenu(in);
         break;
     }
 }
 
-extern "C" void fn_3_89820(IpInput* in) {
+extern "C" void OpenIpInputFrames(IpInput* in) {
     if (!in->mTitle) {
         in->mTitle = new FrameText(10, 0x50, 1, 1, in->mTitleText);
     }
@@ -124,18 +124,18 @@ extern "C" void fn_3_89820(IpInput* in) {
     in->mState = 2;
 }
 
-extern "C" void fn_3_898D8(IpInput* in) {
+extern "C" void EditIpInput(IpInput* in) {
     PlayerPad pad = {0};
     if (PadConfirmHeld(&pad)) {
         if (in->mCursor == 4) {
-            fn_3_89BC4(in);
+            AcceptIpInput(in);
         } else {
             in->mState = 3;
         }
         return;
     }
     if (PadCancelHeld(&pad)) {
-        fn_3_89C30(in);
+        CancelIpInput(in);
         return;
     }
     PadGetStatus(&pad);
@@ -161,7 +161,7 @@ extern "C" void fn_3_898D8(IpInput* in) {
     in->mText->SetCode((int)text);
 }
 
-extern "C" void fn_3_89AE8(IpInput* in) {
+extern "C" void OpenIpByteMenu(IpInput* in) {
     if (in->mCursor < 0 || in->mCursor > 3) {
         while (true) {
         }
@@ -172,31 +172,31 @@ extern "C" void fn_3_89AE8(IpInput* in) {
     in->mState = 4;
 }
 
-extern "C" int fn_3_89B94(MenuNumber* menu, IpInput* in) {
+extern "C" int OnIpByteEntered(MenuNumber* menu, IpInput* in) {
     in->mAddress[in->mCursor] = menu->mStrategy.mInput.mValue;
     in->mState = 1;
     return 1;
 }
 
-extern "C" int fn_3_89BB4(MenuNumber* menu, IpInput* in) {
+extern "C" int OnIpByteCancel(MenuNumber* menu, IpInput* in) {
     in->mState = 1;
     return 1;
 }
 
-extern "C" void fn_3_89BC4(IpInput* in) {
+extern "C" void AcceptIpInput(IpInput* in) {
     in->mCallback(in->mUser, 1,
                   in->mAddress[0] << 24 | in->mAddress[1] << 16 | in->mAddress[2] << 8 | in->mAddress[3]);
     in->mState = 0;
-    fn_3_89C80(in);
+    CloseIpInputFrames(in);
 }
 
-extern "C" void fn_3_89C30(IpInput* in) {
+extern "C" void CancelIpInput(IpInput* in) {
     in->mCallback(in->mUser, 0, 0);
     in->mState = 0;
-    fn_3_89C80(in);
+    CloseIpInputFrames(in);
 }
 
-extern "C" void fn_3_89C80(IpInput* in) {
+extern "C" void CloseIpInputFrames(IpInput* in) {
     if (in->mTitle) {
         ((u8*)in->mTitle)[2] |= sClosed;
         in->mTitle = 0;

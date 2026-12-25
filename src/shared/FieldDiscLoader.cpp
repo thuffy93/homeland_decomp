@@ -61,7 +61,7 @@ struct FieldHeader {
 };
 
 extern "C" {
-void* fn_800182A8(int heap, u32 size);
+void* GameHeapAlloc(int heap, u32 size);
 void BeginDiscReads(void);
 u8 AreDiscReadsDone(void);                                         // the disc is free
 void QueueDiscRead(int file, int a, DiscCallback done, int b); // reads a file
@@ -71,14 +71,14 @@ void AddLoadingProgress(int n);
 void SetTexture2DPalette(int texture, void* data);
 void LoadModuleFile(int file, int b, void* data, int heap, int a);
 void* LoadModule(u32 key, void* loader, void* buffer, int size, int align, int flag);
-void fn_800397FC(int mode); // hangs unless mode is 0 or 2-7
-void fn_3_7FEF4(int map);
-void fn_3_9CF10(const char* name);
-void fn_3_9C720(void);
-void fn_3_9CA70(void* data);
-void fn_3_9CAC4(void* data);
-void fn_3_9CEE0(u32 size);
-void fn_3_17340(CameraFollow* f);
+void SetRenderFogType(int mode); // hangs unless mode is 0 or 2-7
+void SetCurrentZoneMap(int map);
+void RecheckParticleMesh(const char* name);
+void InitParticleSystem(void);
+void SetParticleSettings(void* data);
+void SetParticleMesh(void* data);
+void SetParticleMeshSize(u32 size);
+void LoadFollowCamera(CameraFollow* f);
 void SetScriptedView(CameraFollow* f, u8 mode, const Vec3* view);
 extern FileRange lbl_800E2EF8[];
 extern s32 lbl_804D6DA4; // nonzero: two players
@@ -98,7 +98,7 @@ void LoadModelPack(void* pack, u32 size, int mode);
 
 inline void* SerLoaderLinear::operator new(u32 size) {
     lbl_804D73E1 = 1;
-    void* p = fn_800182A8(4, size);
+    void* p = GameHeapAlloc(4, size);
     lbl_804D73E1 = 0;
     return p;
 }
@@ -181,13 +181,13 @@ void UpdateFieldLoad() {
 }
 
 void FinishFieldLoad() {
-    fn_3_7FEF4(sMap);
+    SetCurrentZoneMap(sMap);
 #ifdef MODULE_ALONE
     *(u32*)(CAMERA + 0x4CC) = 0;
 #else
     *(u32*)(CAMERA + 0x510) = 0;
 #endif
-    fn_3_9CF10("CZoneDiscLoader::_onDiscLoaded");
+    RecheckParticleMesh("CZoneDiscLoader::_onDiscLoaded");
 }
 
 void ReadNextStep() {
@@ -208,7 +208,7 @@ void OnHeader(int file, int b, void* data) {
     CameraField* f = FIELD;
     FieldHeader* hdr = (FieldHeader*)data;
     FieldLoadSky(f);
-    fn_3_9C720();
+    InitParticleSystem();
     for (int i = 0; i < 0xC; i++) {
         CAMERA[CAMERA_NAME + i] = hdr->mName[i];
     }
@@ -216,26 +216,26 @@ void OnHeader(int file, int b, void* data) {
     *(Color*)&f->mHead.mF8 = *(Color*)&w;
     int mode = hdr->m28;
     lbl_3_bss_5B784 = mode;
-    fn_800397FC(mode);
+    SetRenderFogType(mode);
     lbl_804D8244[0] = hdr->mFog[0];
     lbl_804D8244[1] = hdr->mFog[1];
     lbl_804D8244[2] = hdr->mFog[2];
     lbl_804D8244[3] = hdr->mFog[3];
     lbl_804D823C = hdr->mFogNear;
     lbl_804D8240 = hdr->mFogFar;
-    fn_3_9CA70(hdr->m3C);
+    SetParticleSettings(hdr->m3C);
     CameraFollow* follow = &f->mHead.mFollow;
-    fn_3_17340(follow);
+    LoadFollowCamera(follow);
     SetScriptedView(follow, hdr->mCameraMode, &hdr->mCameraView);
     lbl_3_bss_5B789 = hdr->m60;
     gAppearanceModelId = hdr->mModelId;
     gAppearanceAnimId = hdr->mAnimId;
-    fn_80018378(data);
+    GameHeapFree(data);
 }
 
 void OnPackFile(int file, int b, void* data) {
     LoadModelPack(data, DiscFileSizeAligned(file), 1);
-    fn_80018378(data);
+    GameHeapFree(data);
 }
 
 void OnModels(int file, int b, void* data) {
@@ -245,7 +245,7 @@ void OnModels(int file, int b, void* data) {
     l.Read(&key, 4);
     loader.Seek(0, 1);
     LoadModule(key, &loader, 0, 0, 5, 1);
-    fn_80018378(data);
+    GameHeapFree(data);
 }
 
 void OnFile(int file, u32 b, void* data) {
@@ -256,21 +256,21 @@ void OnFile(int file, u32 b, void* data) {
         SerLoaderLinear* loader = new SerLoaderLinear(data, DiscFileSizeAligned(file));
         (FIELD->*sFileLoaders[b])(loader, 5);
         delete loader;
-        fn_80018378(data);
+        GameHeapFree(data);
     } else if (b == 4) {
-        fn_3_9CAC4(data);
-        fn_3_9CEE0(DiscFileSize(file));
+        SetParticleMesh(data);
+        SetParticleMeshSize(DiscFileSize(file));
     } else if (b == 5) {
         if (lbl_804D6DA4 == 0) {
             SetTexture2DPalette(0xE, data);
         } else {
-            fn_80018378(data);
+            GameHeapFree(data);
         }
     } else if (b == 6) {
         if (lbl_804D6DA4 != 0) {
             SetTexture2DPalette(0xE, data);
         } else {
-            fn_80018378(data);
+            GameHeapFree(data);
         }
     }
 }

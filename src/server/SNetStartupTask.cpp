@@ -129,23 +129,23 @@ extern void* gGameObject;
 
 void* memset(void* p, int c, u32 n);
 u32 strlen(const char* s);
-int fn_80021388(NetSettings* settings);
-void* fn_800182A8(int heap, void* p);
-void fn_80018378(void* p);
+int NetSettingsMpsMode(NetSettings* settings);
+void* GameHeapAlloc(int heap, void* p);
+void GameHeapFree(void* p);
 void OSYieldThread(void);
-void fn_8002D210(int);
+void SetLoadingScreenStyle(int);
 void Setup2DTexturedTinted(void);
-void fn_8002FAA4(int, int, Color);
+void BeginTexQuadsColored(int, int, Color);
 void EndPrims2D(void);
 void EmitTexQuadS16(u8* p, s16 x, s16 y, s16 w, s16 h, int);
 
-void fn_4_E9C6C(MpsServerConfig* config);   // the defaults
-u8 fn_4_E9654(MpsServerConfig* config);     // configures the layer
-void* fn_4_E9634(void);                     // its memory
-u8 fn_4_E9608(void* heap, void* p);
-mpsPlayerServerSystem* fn_4_E9558(void);    // the player server system
-void fn_4_E9504(void);
-void fn_4_EB2E8(mpsPlayerServerSystem* sys);
+void MpsServerGetConfig(MpsServerConfig* config);   // the defaults
+u8 MpsServerConfigure(MpsServerConfig* config);     // configures the layer
+void* MpsServerMemorySize(void);                     // its memory
+u8 MpsServerSetMemory(void* heap, void* p);
+mpsPlayerServerSystem* MpsServerCreate(void);    // the player server system
+void MpsServerDestroy(void);
+void MpsDisconnectAllClients(mpsPlayerServerSystem* sys);
 extern const u16 lbl_4_rodata_3C8B0[];      // the message IDs
 
 // mpsPlayerServerSystem's (by symbol: SSocketMS.h's partial class lacks them).
@@ -160,9 +160,9 @@ int NetStartBlocking__21mpsPlayerServerSystemFP17mpsNetStartParams(mpsPlayerServ
 u8 Listen__21mpsPlayerServerSystemFUsUcUc(mpsPlayerServerSystem* sys, u16 port, u8 a, u8 b);
 
 // The link-up helper (NetLinkTask; by address name).
-void fn_4_E0F94(NetLinkTask* task, void* ctx, void (*callback)(void* ctx, bool ok));
-void fn_4_E0F7C(NetLinkTask* task);
-void fn_4_E0FE0(NetLinkTask* task);
+void NetErrorWatchStart(NetLinkTask* task, void* ctx, void (*callback)(void* ctx, bool ok));
+void NetErrorWatchStop(NetLinkTask* task);
+void NetErrorWatchUpdate(NetLinkTask* task);
 u8 NetLinkShowingError(NetLinkTask* task);
 }
 void ResetHostMsg();
@@ -173,15 +173,15 @@ void GameObjectStart();
 void GameObjectStop();
 
 // (Other units call these by their address names.)
-#define NetSetup fn_4_69C9C
-#define NetShutdown fn_4_69EDC
-#define NetStart fn_4_69F60
-#define NetIsBusy fn_4_69FD0
-#define NetIsUp fn_4_69FE8
-#define NetUpdate fn_4_6A12C
-#define NetDrawStatus fn_4_6A18C
-#define NetLinkStart fn_4_6A220
-#define NetLinkStop fn_4_6A268
+#define NetSetup ServerNetSetup
+#define NetShutdown ServerNetShutdown
+#define NetStart ServerNetStart
+#define NetIsBusy ServerNetIsBusy
+#define NetIsUp IsNetworkUp
+#define NetUpdate HostNetUpdate
+#define NetDrawStatus ServerNetDrawStatus
+#define NetLinkStart ServerNetLinkStart
+#define NetLinkStop ServerNetLinkStop
 extern "C" {
 void NetSetup();
 void NetShutdown();
@@ -216,8 +216,8 @@ void NetSetup() {
     sHeap = NULL;
     MpsServerConfig config;
     memset(&config, 0, sizeof(config));
-    fn_4_E9C6C(&config);
-    config.mode = fn_80021388(&lbl_8017C848);
+    MpsServerGetConfig(&config);
+    config.mode = NetSettingsMpsMode(&lbl_8017C848);
     config.unk4 = lbl_804D954C;
     config.gameObject = &gGameObject;
     config.unk8 = lbl_804D9586;
@@ -248,21 +248,21 @@ void NetSetup() {
     config.unk5C = 0x10;
     config.unk60 = 0;
     config.unk64 = 0;
-    if (!fn_4_E9654(&config)) {
+    if (!MpsServerConfigure(&config)) {
         HANG();
     }
-    void* p = fn_4_E9634();
+    void* p = MpsServerMemorySize();
     if (p == NULL) {
         HANG();
     }
-    sHeap = fn_800182A8(2, p);
+    sHeap = GameHeapAlloc(2, p);
     if (sHeap == NULL) {
         HANG();
     }
-    if (!fn_4_E9608(sHeap, p)) {
+    if (!MpsServerSetMemory(sHeap, p)) {
         HANG();
     }
-    gClientsActive = fn_4_E9558();
+    gClientsActive = MpsServerCreate();
     if (gClientsActive == NULL) {
         HANG();
     }
@@ -278,10 +278,10 @@ void NetShutdown() {
         OSYieldThread();
     }
     if (gClientsActive != NULL) {
-        fn_4_E9504();
+        MpsServerDestroy();
     }
     if (sHeap != NULL) {
-        fn_80018378(sHeap);
+        GameHeapFree(sHeap);
         sHeap = NULL;
     }
 }
@@ -291,7 +291,7 @@ void NetStart(int a, int b, int c) {
         HANG();
     }
     LoadConfig();
-    fn_8002D210(2);
+    SetLoadingScreenStyle(2);
     sNetStartupTask.Start((void*)a, (NetStartupTask::Callback)b, c);
 }
 
@@ -305,7 +305,7 @@ bool NetIsUp() {
 
 static void LoadConfig() {
     MpsServerConfig config;
-    fn_4_E9C6C(&config);
+    MpsServerGetConfig(&config);
     memset(&sNetConfig, 0, sizeof(sNetConfig));
     sNetConfig.unk0 = 0;
     NetSettings* settings = &lbl_8017C848;
@@ -349,7 +349,7 @@ static void LoadStatic(NetSettings* settings) {
 }
 
 void NetUpdate() {
-    fn_4_E0FE0(&sNetLinkTask);
+    NetErrorWatchUpdate(&sNetLinkTask);
     if (!NetLinkShowingError(&sNetLinkTask)) {
         Update__21mpsPlayerServerSystemFv(gClientsActive);
     }
@@ -360,7 +360,7 @@ void NetUpdate() {
 
 void NetDrawStatus() {
     Setup2DTexturedTinted();
-    fn_8002FAA4(1, 3, lbl_804D9948);
+    BeginTexQuadsColored(1, 3, lbl_804D9948);
     EmitTexQuadS16(lbl_800F4BE8, lbl_804D958C, lbl_804D9590, lbl_804D9594, lbl_804D9598, 0);
     EndPrims2D();
 }
@@ -368,18 +368,18 @@ void NetDrawStatus() {
 void NetLinkStart(void* ctx, void (*callback)(void* ctx, bool ok)) {
     sCallback.fn = callback;
     sCallback.ctx = ctx;
-    fn_4_E0F94(&sNetLinkTask, ctx, OnLinkDone);
+    NetErrorWatchStart(&sNetLinkTask, ctx, OnLinkDone);
 }
 
 void NetLinkStop() {
-    fn_4_E0F7C(&sNetLinkTask);
+    NetErrorWatchStop(&sNetLinkTask);
     sCallback.ctx = NULL;
     sCallback.fn = NULL;
 }
 
 static void OnLinkDone(void* ctx, bool ok) {
     if (ok) {
-        fn_4_EB2E8(gClientsActive);
+        MpsDisconnectAllClients(gClientsActive);
         lbl_4_bss_54520 = 0;
         gActingList.mHandler.ResetShutdown();
         lbl_4_bss_54548.OnError(0);
@@ -403,7 +403,7 @@ void SNetStartupTask::Unk10() {
 void SNetStartupTask::Unk14() {
     mpsPlayerServerSystem* const sys = gClientsActive;
     if (*(int*)((u8*)sys + 0x8C) == 1) {
-        fn_4_EB2E8(sys);
+        MpsDisconnectAllClients(sys);
         StopListening__21mpsPlayerServerSystemFv(sys);
         for (int i = 0; i < 10; i++) {
             OSYieldThread();

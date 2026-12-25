@@ -4,14 +4,14 @@
 #include "types.h"
 
 extern "C" {
-void fn_80029E70(int a);  // (main.dol)
-void fn_80028B98();       // reads the pads (main.dol)
+void SetMasterMute(int a);  // (main.dol)
+void UpdateSoundSystem();       // reads the pads (main.dol)
 void DeleteAllMenus();       // (main.dol)
 void DeleteUserFrames();       // (main.dol)
 void CancelDiscReads();       // (main.dol)
-void fn_3_5CA5C();        // (unk_05CA5C)
-void fn_3_5CB18();        // (unk_05CA5C)
-void fn_3_5CC68();        // (unk_05CA5C)
+void InitPlaySystems();        // (unk_05CA5C)
+void TermPlaySystems();        // (unk_05CA5C)
+void SuspendPlaySystems();        // (unk_05CA5C)
 void OSYieldThread();
 }
 void EndFrame();
@@ -47,14 +47,14 @@ void ClientMain() {
 
 void ClientInit() {
     gClientFrame = 0;
-    fn_80029E70(0);
-    fn_3_5CA5C();
+    SetMasterMute(0);
+    InitPlaySystems();
     InitModeManager();
 }
 
 void ClientLoop() {
     do {
-        fn_80028B98();
+        UpdateSoundSystem();
         OSYieldThread();
         UpdateModeManager();
         OSYieldThread();
@@ -71,9 +71,9 @@ void ClientLoop() {
 }
 
 void ClientShutdown() {
-    fn_80029E70(1);
+    SetMasterMute(1);
     ShutdownModeManager();
-    fn_3_5CB18();
+    TermPlaySystems();
     DeleteAllMenus();
     DeleteUserFrames();
     EndFrame();
@@ -87,7 +87,7 @@ void ClientShutdown() {
 void ClientShutdownToScene() {
     CancelDiscReads();
     ShutdownModeManager();
-    fn_3_5CC68();
+    SuspendPlaySystems();
     DeleteAllMenus();
     DeleteUserFrames();
 }

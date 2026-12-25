@@ -28,13 +28,13 @@ double sin(double x);
 void SetScreenProjection(); // 2D drawing (draw_2d.cpp)
 void Setup2DTexturedTinted();
 void EndPrims2D();
-void fn_8002FFD4();
+void SetupScreenFont();
 void GXSetVtxAttrFmt(int vtxfmt, int attr, int cnt, int type, u8 frac);
 void GXSetBlendMode(int type, int src, int dst, int op);
 void GXSetChanMatColor(u32 chan, TextColor color);
 void GXSetTevOp(int stage, int mode);
 extern TextColor lbl_804D5C8C; // the text color
-s8 fn_80022A9C(s8 dir); // the stick's direction (with repeat), -1 if none
+s8 GetMainStickDir8(s8 dir); // the stick's direction (with repeat), -1 if none
 int TextPixelWidth(const char* text); // a text's width
 extern s16 lbl_804D7CDC;  // the text size
 extern s16 lbl_804D7CE6;  // the text spacing
@@ -142,14 +142,14 @@ static inline void CheckItemButton(MenuFrameRing* f, PlayerPad* pad, u32 i) {
         if (PadButtonsHeld(pad, f->mItems[i]->m0)) {
             f->mSel = i;
             if ((u8)f->mItems[i]->IsEnabled(f->mUser)) {
-                fn_80029D18(0x10);
+                PlaySystemSound(0x10);
                 f->mChoice = f->mSel;
                 f->mState = 2;
                 f->mState = 3;
                 f->mTimer = 0;
                 SetRingPaused(f, 0);
             } else {
-                fn_80029D18(0x12);
+                PlaySystemSound(0x12);
             }
         }
     }
@@ -162,7 +162,7 @@ static const int sNeighbours[2] = {1, 7};
 static const u8 sHidden = 2;
 
 int MenuFrameRing::Input(PlayerPad* pad) {
-    s8 dir = fn_80022A9C(mStickDir);
+    s8 dir = GetMainStickDir8(mStickDir);
     mStickDir = dir;
     switch (mState) {
     case 0:
@@ -177,25 +177,25 @@ int MenuFrameRing::Input(PlayerPad* pad) {
         if (!mPaused) {
             if (PadConfirmHeld(pad)) {
                 if (ItemShown(mSel) && (u8)mItems[mSel]->IsEnabled(mUser)) {
-                    fn_80029D18(0x10);
+                    PlaySystemSound(0x10);
                     mChoice = mSel;
                     mState = 2;
                     mState = 3;
                     mTimer = 0;
                 } else {
-                    fn_80029D18(0x12);
+                    PlaySystemSound(0x12);
                 }
             } else if (PadCancelHeld(pad)) {
                 if (mLocked) {
                     SetRingPaused(this, 1);
                     mFlags |= sHidden;
                 } else if (mCancelable) {
-                    fn_80029D18(3);
+                    PlaySystemSound(3);
                     mChoice = -1;
                     mState = 3;
                     mTimer = 0;
                 } else {
-                    fn_80029D18(0x12);
+                    PlaySystemSound(0x12);
                 }
             } else {
                 if (dir != -1 && dir % 2 != 0) {
@@ -217,7 +217,7 @@ int MenuFrameRing::Input(PlayerPad* pad) {
                         }
                     }
                     if (ItemShown(sel) && mSel != sel) {
-                        fn_80029D18(4);
+                        PlaySystemSound(4);
                         mSel = sel;
                     }
                 }
@@ -401,7 +401,7 @@ void MenuFrameRing::Draw() {
         Setup2DTexturedTinted();
         DrawWindowBackScaled(0, box, 0, rect, t);
         if (t == 1.0f) {
-            fn_8002FFD4();
+            SetupScreenFont();
             GXSetChanMatColor(4, text);
             lbl_804D7CDC = 0x140;
             lbl_804D7CE6 = 2;
@@ -440,7 +440,7 @@ void MenuFrameRing::Draw() {
         Setup2DTexturedTinted();
         DrawWindowBackScaled(0, box, 0, rect, t);
         if (t == 1.0f) {
-            fn_8002FFD4();
+            SetupScreenFont();
             GXSetChanMatColor(4, text);
             lbl_804D7CDC = 0x140;
             lbl_804D7CE6 = 2;
@@ -584,7 +584,7 @@ extern "C" void DrawRingItem(MenuFrameRing* frame, u32 index) {
     DrawTexturePartScaled(3, &sRight, innerBody.u1, innerTop, 900.0f, inner, inner);
     const char* label = frame->mItems[index]->GetLabel(frame->mUser);
     s16 size = scale * frame->mFontSize;
-    fn_8002FFD4();
+    SetupScreenFont();
     lbl_804D7CDC = size * 16;
     lbl_804D7CE6 = 2;
     GXSetChanMatColor(4, text);

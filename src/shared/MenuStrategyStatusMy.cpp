@@ -15,8 +15,8 @@ char* strcpy(char* dst, const char* src);
 unsigned long strlen(const char* s);
 int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 void Setup2DTexturedTinted();
-void fn_8002FFD4();
-void fn_8002FAA4(int count, int a, TextColor color);
+void SetupScreenFont();
+void BeginTexQuadsColored(int count, int a, TextColor color);
 struct TexRect;
 void EmitTexQuadS16(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z);
 void EmitScreenMappedQuad(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z, f32 scale);
@@ -174,10 +174,10 @@ void MenuFrameStatusMy::Draw() {
     x1 = mRight;
     int style = mStyle;
     Setup2DTexturedTinted();
-    fn_8002FAA4(1, style, color);
+    BeginTexQuadsColored(1, style, color);
     EmitScreenMappedQuad(&lbl_800F4508, x0 + 8, y0 + 8, x1 - 8, y1 - 8, 0, 2.0f);
     EndPrims2D();
-    fn_8002FAA4(8, 2, color);
+    BeginTexQuadsColored(8, 2, color);
     EmitTexQuadS16(&lbl_800F4528, x0, y0, x0 + 8, y0 + 8, 0);
     EmitTexQuadS16(&lbl_800F4538, x1 - 8, y0, x1 + 8, y0 + 16, 0);
     DrawEdges(x0, y0, x1, bottom);
@@ -268,18 +268,18 @@ u8 StatusMyIsTerritoryBattle(const MenuStrategyStatusMy* s);
 int StatusMyPageCount(const MenuStrategyStatusMy* s);
 u8 StatusMyHasPageRight(const MenuStrategyStatusMy* s);
 u8 StatusMyHasPageLeft(const MenuStrategyStatusMy* s);
-u8 fn_3_6C7B8(const MenuStrategyStatusMy* s);
-u8 fn_3_6C804(const MenuStrategyStatusMy* s);
+u8 StatusMyHasNextPage(const MenuStrategyStatusMy* s);
+u8 StatusMyHasPrevPage(const MenuStrategyStatusMy* s);
 void StatusMyPageRight(MenuStrategyStatusMy* s);
-void fn_3_6C890(MenuStrategyStatusMy* s);
-void fn_3_6C91C(MenuStrategyStatusMy* s);
-void fn_3_6C958(MenuStrategyStatusMy* s);
+void StatusMyPageLeft(MenuStrategyStatusMy* s);
+void StatusMyUpdatePageOut(MenuStrategyStatusMy* s);
+void StatusMyUpdatePageIn(MenuStrategyStatusMy* s);
 void StatusMyUpdateArrows(MenuStrategyStatusMy* s);
 void StatusMyDrawPageOut(const MenuStrategyStatusMy* s, const MenuPoint& pos);
 void StatusMyDrawPageIn(const MenuStrategyStatusMy* s, const MenuPoint& pos);
 void StatusMyDrawPage(const MenuStrategyStatusMy* s, s8 page, const MenuPoint& pos);
 void StatusMyDrawConditionsPage(const MenuStrategyStatusMy* s, const MenuPoint& pos);
-void fn_3_6CF00(const MenuStrategyStatusMy* s, const MenuPoint& pos);
+void StatusMyDrawPartyPage(const MenuStrategyStatusMy* s, const MenuPoint& pos);
 void StatusMyDrawStatsPage(const MenuStrategyStatusMy* s, const MenuPoint& pos);
 void StatusMyDrawLevelPage(const MenuStrategyStatusMy* s, const MenuPoint& pos);
 void StatusMyDrawName(const MenuStrategyStatusMy* s, const MenuPoint& pos);
@@ -292,33 +292,33 @@ int MenuStrategyStatusMy::Input(int sel, PlayerPad* pad) {
     if (mFrame->mOpenTimer) {
         return 0;
     }
-    if (StatusMyButtonDownOrHeld(this, 0x2000000, pad) && fn_3_6C7B8(this) && mInPage == -1) {
-        fn_80029D18(4);
+    if (StatusMyButtonDownOrHeld(this, 0x2000000, pad) && StatusMyHasNextPage(this) && mInPage == -1) {
+        PlaySystemSound(4);
         StatusMyPageRight(this);
     }
-    if (StatusMyButtonDownOrHeld(this, 0x1000000, pad) && fn_3_6C804(this) && mInPage == -1) {
-        fn_80029D18(4);
-        fn_3_6C890(this);
+    if (StatusMyButtonDownOrHeld(this, 0x1000000, pad) && StatusMyHasPrevPage(this) && mInPage == -1) {
+        PlaySystemSound(4);
+        StatusMyPageLeft(this);
     }
     if (PadButtonsHeld(pad, 0x140) && mInPage == -1) {
-        if (fn_3_6C7B8(this)) {
-            fn_80029D18(4);
+        if (StatusMyHasNextPage(this)) {
+            PlaySystemSound(4);
             StatusMyPageRight(this);
         } else {
-            fn_80029D18(0x10);
+            PlaySystemSound(0x10);
             return 3;
         }
     }
     if (PadCancelHeld(pad)) {
-        fn_80029D18(3);
+        PlaySystemSound(3);
         mResult = -1;
         return 1;
     }
     if (mInputDelay > 0) {
         mInputDelay--;
     }
-    fn_3_6C91C(this);
-    fn_3_6C958(this);
+    StatusMyUpdatePageOut(this);
+    StatusMyUpdatePageIn(this);
     StatusMyUpdateArrows(this);
     return 0;
 }
@@ -377,7 +377,7 @@ void MenuStrategyStatusMy::DrawItem(int index, const MenuPoint& pos, MenuFrame* 
     sCurves[2][10] = 0x122;
     StatusMyDrawName(this, pos);
     if (StatusMyIsTerritoryBattle(this)) {
-        fn_8002FFD4();
+        SetupScreenFont();
         lbl_804D7CDC = 0x140;
         lbl_804D7CE6 = 2;
         ((MenuStrategyStatus*)this)->SetColor(lbl_804D5C8C);
@@ -419,7 +419,7 @@ void MenuStrategyStatusMy::DrawItem(int index, const MenuPoint& pos, MenuFrame* 
             Scale(c, (mFrame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4);
         }
         Setup2DTexturedTinted();
-        fn_8002FAA4(1, 3, *(TextColor*)&c);
+        BeginTexQuadsColored(1, 3, *(TextColor*)&c);
         EmitTexQuadS16(&lbl_800F47A8, pos.x - 0x18, pos.y + 0x3C, pos.x, pos.y + 0x54, 0);
         EndPrims2D();
     }
@@ -429,7 +429,7 @@ void MenuStrategyStatusMy::DrawItem(int index, const MenuPoint& pos, MenuFrame* 
             Scale(c, (mFrame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4);
         }
         Setup2DTexturedTinted();
-        fn_8002FAA4(1, 3, *(TextColor*)&c);
+        BeginTexQuadsColored(1, 3, *(TextColor*)&c);
         EmitTexQuadS16(&lbl_800F47B8, pos.x + 0x122, pos.y + 0x3C, pos.x + 0x13A, pos.y + 0x54, 0);
         EndPrims2D();
     }
@@ -455,24 +455,24 @@ extern "C" u8 StatusMyHasPageRight(const MenuStrategyStatusMy* s) {
     if (s->mInPage != -1) {
         return s->mInPage + 1 < StatusMyPageCount(s);
     }
-    return fn_3_6C7B8(s);
+    return StatusMyHasNextPage(s);
 }
 
 extern "C" u8 StatusMyHasPageLeft(const MenuStrategyStatusMy* s) {
     if (s->mInPage != -1) {
         return s->mInPage > 0;
     }
-    return fn_3_6C804(s);
+    return StatusMyHasPrevPage(s);
 }
 
 #pragma push
 #pragma scheduling off
-extern "C" u8 fn_3_6C7B8(const MenuStrategyStatusMy* s) {
+extern "C" u8 StatusMyHasNextPage(const MenuStrategyStatusMy* s) {
     return s->mPage + 1 < StatusMyPageCount(s);
 }
 #pragma pop
 
-extern "C" u8 fn_3_6C804(const MenuStrategyStatusMy* s) {
+extern "C" u8 StatusMyHasPrevPage(const MenuStrategyStatusMy* s) {
     return s->mPage > 0;
 }
 
@@ -487,7 +487,7 @@ extern "C" void StatusMyPageRight(MenuStrategyStatusMy* s) {
     s->mCurve = 2;
 }
 
-extern "C" void fn_3_6C890(MenuStrategyStatusMy* s) {
+extern "C" void StatusMyPageLeft(MenuStrategyStatusMy* s) {
     s->mOutPage = s->mPage;
     s->mOutDir = 1;
     s->mOutFrame = 0;
@@ -498,7 +498,7 @@ extern "C" void fn_3_6C890(MenuStrategyStatusMy* s) {
     s->mCurve = 2;
 }
 
-extern "C" void fn_3_6C91C(MenuStrategyStatusMy* s) {
+extern "C" void StatusMyUpdatePageOut(MenuStrategyStatusMy* s) {
     if (s->mOutPage == -1) {
         return;
     }
@@ -509,7 +509,7 @@ extern "C" void fn_3_6C91C(MenuStrategyStatusMy* s) {
     }
 }
 
-extern "C" void fn_3_6C958(MenuStrategyStatusMy* s) {
+extern "C" void StatusMyUpdatePageIn(MenuStrategyStatusMy* s) {
     if (s->mInPage == -1) {
         return;
     }
@@ -628,7 +628,7 @@ extern "C" void StatusMyDrawPage(const MenuStrategyStatusMy* s, s8 page, const M
     if (s->mPartyCount > 0) {
         switch (page) {
         case 0:
-            fn_3_6CF00(s, pos);
+            StatusMyDrawPartyPage(s, pos);
             break;
         case 1:
             StatusMyDrawStatsPage(s, pos);
@@ -653,14 +653,14 @@ extern "C" void StatusMyDrawPage(const MenuStrategyStatusMy* s, s8 page, const M
 }
 
 #ifdef MODULE_ALONE
-extern "C" void fn_2_8488C(const MenuStrategyStatusMy* s, const MenuPoint& pos);
+extern "C" void StatusMyDrawConditionsOnly(const MenuStrategyStatusMy* s, const MenuPoint& pos);
 #endif
 
 // The conditions page (alone, in its own game, shows only the conditions).
 extern "C" void StatusMyDrawConditionsPage(const MenuStrategyStatusMy* s, const MenuPoint& pos) {
 #ifdef MODULE_ALONE
     if (lbl_804D6DA4 == 0) {
-        fn_2_8488C(s, pos);
+        StatusMyDrawConditionsOnly(s, pos);
     } else {
         StatusMyDrawLevelPage(s, pos);
     }
@@ -675,7 +675,7 @@ static inline void SetRow(MenuPoint& p, const MenuPoint& pos, int i) {
 }
 
 // The party page: the player (when the party has room) and each member.
-extern "C" void fn_3_6CF00(const MenuStrategyStatusMy* s, const MenuPoint& pos) {
+extern "C" void StatusMyDrawPartyPage(const MenuStrategyStatusMy* s, const MenuPoint& pos) {
     PartyList list;
     int i = 0;
     if (s->mPartyCount < 4) {
@@ -695,7 +695,7 @@ extern "C" void fn_3_6CF00(const MenuStrategyStatusMy* s, const MenuPoint& pos) 
 extern "C" {
 void FormatNumberRight(int value, char* out, int digits); // a number as text, padded (main.dol)
 void FormatFullWidthNumber(int value, char* out);            // a level as text (main.dol)
-int fn_8001B514(int value, char* out);             // a number as text: its length (main.dol)
+int FormatNumber(int value, char* out);             // a number as text: its length (main.dol)
 int TextPixelWidth(const char* text);                 // its width (main.dol)
 int FullWidthCharsWidth(int length);                       // the width of length digits (main.dol)
 int sprintf(char* out, const char* format, ...);
@@ -731,7 +731,7 @@ extern "C" void StatusMyDrawStatsPage(const MenuStrategyStatusMy* s, const MenuP
     MenuStrategyStatus* base = (MenuStrategyStatus*)s;
     MenuPoint line(pos.x, pos.y + 0x49);
     base->DrawLine(line, 0x122);
-    fn_8002FFD4();
+    SetupScreenFont();
     lbl_804D7CDC = 0x140;
     lbl_804D7CE6 = 2;
     char text[0x20];
@@ -807,7 +807,7 @@ static inline u32 NextLevelExp(int kind, u8 level) {
 }
 
 #ifdef MODULE_ALONE
-extern "C" void fn_2_8488C(const MenuStrategyStatusMy* s, const MenuPoint& pos) {
+extern "C" void StatusMyDrawConditionsOnly(const MenuStrategyStatusMy* s, const MenuPoint& pos) {
     MenuPoint at(pos.x, pos.y + 0x1E);
     StatusMyDrawConditions(s, at);
 }
@@ -819,7 +819,7 @@ extern "C" void StatusMyDrawLevelPage(const MenuStrategyStatusMy* s, const MenuP
     MenuStrategyStatus* base = (MenuStrategyStatus*)s;
     MenuPoint line(pos.x, pos.y + 0x49);
     base->DrawLine(line, 0x122);
-    fn_8002FFD4();
+    SetupScreenFont();
     base->SetColor(lbl_804D5C8C);
     lbl_804D7CDC = 0x140;
     lbl_804D7CE6 = 2;
@@ -867,7 +867,7 @@ static Color sColorWhite(0xFF, 0xFF, 0xFF, 0xFF);
 // The player's conditions (or, with none, whether it is well, inactive or
 // buffed).
 extern "C" void StatusMyDrawConditions(const MenuStrategyStatusMy* s, const MenuPoint& pos) {
-    fn_8002FFD4();
+    SetupScreenFont();
     ((MenuStrategyStatus*)s)->SetColor(lbl_804D5C8C);
     const ConditionState* state = ShownConditions(s->mPlayer);
     lbl_804D7CDC = 0x140;
@@ -927,7 +927,7 @@ extern "C" void StatusMyDrawName(const MenuStrategyStatusMy* s, const MenuPoint&
 
 // The header: the level and the experience.
 extern "C" void StatusMyDrawHeader(const MenuStrategyStatusMy* s, const MenuPoint& pos) {
-    fn_8002FFD4();
+    SetupScreenFont();
     lbl_804D7CDC = 0x140;
     lbl_804D7CE6 = 2;
     ((MenuStrategyStatus*)s)->SetColor(lbl_804D5C8C);
@@ -936,7 +936,7 @@ extern "C" void StatusMyDrawHeader(const MenuStrategyStatusMy* s, const MenuPoin
     FormatFullWidthNumber(PF(s->mPlayer, u8, 0x346), text + 6);
     PrintfFontText(pos.x + 10, pos.y, 0, text);
     CheckText(text);
-    int length = fn_8001B514(PF(s->mPlayer, int, 0x340), text);
+    int length = FormatNumber(PF(s->mPlayer, int, 0x340), text);
     PrintfFontText(pos.x + 0x118 - FullWidthCharsWidth(length) / 2, pos.y, 0, text);
     CheckText(text);
     if (length < 3) {
@@ -949,7 +949,7 @@ extern "C" void StatusMyDrawHeader(const MenuStrategyStatusMy* s, const MenuPoin
 // and the HP bar. The member is const (its level is read ahead of the text
 // size stores), but what it is passed to is not declared so.
 extern "C" void StatusMyDrawPartyRow(const MenuStrategyStatusMy* s, const MenuPoint& pos, const CCreature* c) {
-    fn_8002FFD4();
+    SetupScreenFont();
     lbl_804D7CDC = 0x140;
     lbl_804D7CE6 = 2;
     if (HurtLevel__FP9CCreature((CCreature*)c) == 2) {
@@ -975,5 +975,5 @@ extern "C" u8 StatusMyButtonDownOrHeld(const MenuStrategyStatusMy* s, u32 mask, 
     if (!(s->mInputDelay > 0) && PadButtonsPressed(pad, mask)) {
         return 1;
     }
-    return fn_80022DE0(pad) ? (u8)((mask & lbl_8030A138[pad->mPort].mButtons) != 0) : (u8)0;
+    return IsPadUsable(pad) ? (u8)((mask & lbl_8030A138[pad->mPort].mButtons) != 0) : (u8)0;
 }

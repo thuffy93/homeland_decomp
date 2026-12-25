@@ -13,14 +13,13 @@
 struct GridData;
 
 #ifdef MODULE_ALONE
-#define fn_4_6A12C fn_2_A0ED4
 #endif
 extern "C" {
-void fn_4_6A12C(); // the network layer's frame (placeholder)
+void HostNetUpdate(); // the network layer's frame (placeholder)
 void BeginDiscReads();
 void QueueDiscReadPartHeap2(int id, void (*done)(int, int, void*), int a, int b, int c); // loads a file by id
 void AddLoadingProgress(int a);
-void fn_80018378(void* p); // frees a block
+void GameHeapFree(void* p); // frees a block
 extern s32 lbl_804D6DA4;   // nonzero: two players
 }
 void LoadScriptImage(u8* image);
@@ -63,7 +62,7 @@ void SModeStateInit::Enter() {
 void SModeStateInit::Exit() {}
 
 void SModeStateInit::Update() {
-    fn_4_6A12C();
+    HostNetUpdate();
     switch (mStep) {
     case 0:
         mConnect.Update();
@@ -104,7 +103,7 @@ void SModeStateInit::LoadFiles() {
 void SModeStateInit::OnScript(int id, int size, void* data) {
     LoadScriptImage((u8*)data);
     AddLoadingProgress(10);
-    fn_80018378(data);
+    GameHeapFree(data);
 }
 
 void SModeStateInit::OnGrid(int id, int size, void* data) {

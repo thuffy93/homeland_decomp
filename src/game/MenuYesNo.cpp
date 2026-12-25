@@ -79,14 +79,14 @@ int MenuYesNo::Strategy::Input(int sel, PlayerPad* pad) {
         }
         mResult = sel;
         choice = c;
-        fn_80029D18(0x10);
+        PlaySystemSound(0x10);
     } else if (PadCancelHeld(pad)) {
         if (mCancelable) {
             mResult = -1;
             choice = 0;
-            fn_80029D18(3);
+            PlaySystemSound(3);
         } else {
-            fn_80029D18(0x12);
+            PlaySystemSound(0x12);
             return false;
         }
     } else {

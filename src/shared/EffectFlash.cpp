@@ -5,9 +5,9 @@
 #include "game/Camera.h"
 
 extern "C" {
-void fn_80030CE8(int layer, int on);            // screen fade on (main.dol)
-void fn_80030D6C(int layer, const Color* color); // screen fade colour (main.dol)
-void fn_800309F4(int layer);                    // screen fade off (main.dol)
+void SetLayerColorMode(int layer, int on);            // screen fade on (main.dol)
+void SetLayerColor(int layer, const Color* color); // screen fade colour (main.dol)
+void ClearScreenLayer(int layer);                    // screen fade off (main.dol)
 
 // System state (main.dol). Placeholder layout.
 struct SystemState {
@@ -23,7 +23,7 @@ EffectFlash::EffectFlash(s16 frame, Vec3 pos) {
 }
 
 EffectFlash::~EffectFlash() {
-    fn_800309F4(3);
+    ClearScreenLayer(3);
 }
 
 void EffectFlash::Setup(s16 start, const Vec3* pos) {
@@ -46,14 +46,14 @@ u8 EffectFlash::Update() {
 u8 EffectFlash::Draw() {
     u32 t = (s16)(mTime - mStart);
     if (t >= 3) {
-        fn_800309F4(3);
+        ClearScreenLayer(3);
         return 1;
     }
     u8 level = (3 - t) * 0xFF / 3;
     Color color(level, level, level, 0xFF);
     lbl_804605AC.mFlash = 1;
-    fn_80030CE8(3, 1);
-    fn_80030D6C(3, &color);
+    SetLayerColorMode(3, 1);
+    SetLayerColor(3, &color);
     return 0;
 }
 

@@ -14,13 +14,13 @@ extern "C" {
 char* strcpy(char* dst, const char* src);
 int strcmp(const char* a, const char* b);
 // AmeInstance_3.cpp (by address name).
-void* fn_4_B2F98(AmeInstanceArray* array, u32 size);   // allocates a cell
-void fn_4_B2FC4(AmeInstanceArray* array, AmeInstance* obj); // frees it
-void fn_4_B3158(AmeInstanceArray* array, void* obj, ScriptManager* manager);
+void* AllocAmeInstance(AmeInstanceArray* array, u32 size);   // allocates a cell
+void FreeAmeInstance(AmeInstanceArray* array, AmeInstance* obj); // frees it
+void SetAmeInstanceOwner(AmeInstanceArray* array, void* obj, ScriptManager* manager);
 }
 
 void* AmeInstance::operator new(u32 size, AmeInstanceArray* array) {
-    return fn_4_B2F98(array, size);
+    return AllocAmeInstance(array, size);
 }
 
 AmeInstance::AmeInstance(int owner, AmeInstanceArray* array, ScriptValue* slots, int count) {
@@ -41,7 +41,7 @@ void SetScriptClass(ScriptObject* obj, ScriptClass* cls) {
 void ScriptCall11E770(ScriptObject* obj) {
     AmeInstance* o = (AmeInstance*)obj;
     if (o->mArray) {
-        fn_4_B2FC4(o->mArray, o);
+        FreeAmeInstance(o->mArray, o);
     }
 }
 
@@ -50,7 +50,7 @@ void ScriptCall11E7A0(void* obj, ScriptManager* manager) {
     if (array == NULL) {
         HANG();
     }
-    fn_4_B3158(array, obj, manager);
+    SetAmeInstanceOwner(array, obj, manager);
 }
 
 void SetScriptSlot(ScriptObject* obj, int i, ScriptValue value) {

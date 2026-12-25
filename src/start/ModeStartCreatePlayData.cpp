@@ -168,16 +168,16 @@ SceneModelGroup* CreateAnimGroup(u32 id, int a, int b, int heap);
 void StartAnimGroup(SceneModelGroup* group);
 void DestroyAnimGroup(SceneModelGroup* group);
 void ModelGroupBind(SceneModelGroup* group, SceneModel* model);
-void fn_80036EAC(int heap);
-void fn_8003A888(SceneModel* model, int a);
-void fn_8003A9F4(SceneModel* model, int a);
+void UnloadModulesInHeap(int heap);
+void SetSubstanceColorMode(SceneModel* model, int a);
+void SetSubstanceEnvMap(SceneModel* model, int a);
 void TintSubstanceMaterials(SceneModel* model, RGBA* color);
 void ProjectToScreen(void* pos); // to the screen
-Color fn_80007D08(const Color& a, const Color& b, f32 t); // colour lerp
+Color BlendColors(const Color& a, const Color& b, f32 t); // colour lerp
 void DrawTexturePart(int texture, const void* uv, f32 x, f32 y, f32 z);
 void SetScreenProjection();
 void Setup2DTexturedWhite();
-void fn_8002FFD4();
+void SetupScreenFont();
 void Setup2DColoredDepth();
 void DrawFilledRectFadeBorder(int x, int y, int z, u16 width, int height, int r, RGBA* color);
 int PrintfFontText(int x, int y, int color, const char* format, ...);
@@ -187,26 +187,26 @@ void PSMTXRotRad(f32 m[3][4], char axis, f32 rad);
 void PSMTXConcat(const f32 a[3][4], const f32 b[3][4], f32 ab[3][4]);
 void PSMTXTrans(f32 m[3][4], f32 x, f32 y, f32 z);
 void PSMTXMultVec(const f32 m[3][4], const Vec3* src, Vec3* dst);
-void fn_80030E50(int a, int b, int frames); // starts a fade
-void fn_800309F4(int a);
-void fn_8001BCF4(int kind, int port, void (*onChange)(), void (*onDone)(int result), int a, char* text, int c,
+void StartLayerFadeBlack(int a, int b, int frames); // starts a fade
+void ClearScreenLayer(int a);
+void OpenKtieEditor(int kind, int port, void (*onChange)(), void (*onDone)(int result), int a, char* text, int c,
                  int d); // starts text entry
-void fn_8001C1EC(int a);
-void fn_8001BF98(int port); // ends text entry
-void fn_8001BFB8();
-void fn_8001C0D4();
-void fn_8001CAD8();
-const char* fn_8001C28C(); // the text entered so far
-void fn_80021F5C(PlayerPad* pad);
-void fn_8000D6F4(const char* text, int priority, void* arg, void (*cb)(void* arg));
-void fn_80006B28(const char* name); // sets the player's name
-void fn_800061A4(const char* fileName, void (*cb)(int result)); // creates the save file
-void fn_80006AFC(const char* name);  // picks the save file
-u8 fn_80006728(mpsStream* s);        // reads the save data's summary
-void fn_80005D5C();
+void SetKtiePredictionEnabled(int a);
+void CloseKtieEditorForPort(int port); // ends text entry
+void CloseKtieEditor();
+void ResetKtieHistory();
+void SeedKtiePhrases();
+const char* GetKtieText(); // the text entered so far
+void ClearPadInput(PlayerPad* pad);
+void ShowConfirmMessageBox(const char* text, int priority, void* arg, void (*cb)(void* arg));
+void SetSavedPlayerName(const char* name); // sets the player's name
+void CreateSystemSave(const char* fileName, void (*cb)(int result)); // creates the save file
+void SetSaveFileName(const char* name);  // picks the save file
+u8 ReadSystemSave(mpsStream* s);        // reads the save data's summary
+void ResetSystemSave();
 void MemoryCardStartFind(const char* name, void (*cb)(int result, MemoryCardFile* files, int count));
 void MemoryCardStartLoad(const char* name, int slot, void (*cb)(int result, mpsStream* s));
-u8 fn_80025620(s32 chan);
+u8 IsMemoryCardReady(s32 chan);
 extern int lbl_804605AC;         // the fade state
 extern s8 lbl_804D798C;          // a card is in use
 extern s32 lbl_804D7988;         // the card channel
@@ -347,11 +347,11 @@ static inline bool Fading() {
 }
 
 static inline u8 PadBit(PlayerPad* pad, int shift) {
-    return fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mButtons >> shift) & 1 : 0;
+    return IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mButtons >> shift) & 1 : 0;
 }
 
 static inline u8 PadRepeatBit(PlayerPad* pad, int shift) {
-    return fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mRepeat >> shift) & 1 : 0;
+    return IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mRepeat >> shift) & 1 : 0;
 }
 
 ModeStartCreatePlayData::ModeStartCreatePlayData(u8 save) : Mode(3), mLoader(NULL) {
@@ -429,7 +429,7 @@ extern "C" void DrawPickedCharLabel() {
         Setup2DColoredDepth();
         int half = w / 2;
         DrawFilledRectFadeBorder(pos.x - half, pos.y - 10.0f, 0, w, 20, 8, &sNameBack);
-        fn_8002FFD4();
+        SetupScreenFont();
         RGBA c = lbl_804D5C88;
         c.a = alpha;
         GXSetChanMatColor(4, c);
@@ -445,7 +445,7 @@ void ModeStartCreatePlayData::Step() {
         } else if (!Fading()) {
             Setup();
             mStep = 1;
-            fn_80030E50(0, 1, 30);
+            StartLayerFadeBlack(0, 1, 30);
             BGMPlay(13, 100, 30);
         }
         break;
@@ -461,14 +461,14 @@ void ModeStartCreatePlayData::Step() {
         if (mDimStep >= 0 && mDim >= 8) {
             mStep = 4;
             mText->SetCode((int)sAskName);
-            fn_8001BCF4(6, mPad.mPort, 0, OnKeyboard, 1, 0, -1, 3);
+            OpenKtieEditor(6, mPad.mPort, 0, OnKeyboard, 1, 0, -1, 3);
             lbl_804D58A8 = sKeyboardX[mGender];
             lbl_804D58AA = 0xDC;
             lbl_804D7639 = 1;
             lbl_804D58B1 = 0;
             lbl_804D58B2 = 0;
-            fn_8001C1EC(0);
-            mNameText = new FrameText(sNameX[mGender], 0xA0, 0x88, 0x24, fn_8001C28C());
+            SetKtiePredictionEnabled(0);
+            mNameText = new FrameText(sNameX[mGender], 0xA0, 0x88, 0x24, GetKtieText());
         } else if (mDim <= 0) {
             mStep = 2;
             mText->SetCode((int)sAskGender);
@@ -478,11 +478,11 @@ void ModeStartCreatePlayData::Step() {
         }
         break;
     case 4:
-        mNameText->SetCode((int)fn_8001C28C());
+        mNameText->SetCode((int)GetKtieText());
         break;
     case 5:
         ResetFiles();
-        if (fn_80025620(lbl_804D7988)) {
+        if (IsMemoryCardReady(lbl_804D7988)) {
             MemoryCardStartFind(lbl_800F4350, OnFind);
             mStep = 6;
         } else {
@@ -502,7 +502,7 @@ void ModeStartCreatePlayData::Step() {
             if (mResult == 0) {
                 Leave(0);
             } else {
-                fn_8000D6F4(lbl_804D95FC, 2, this, OnErrorClosed);
+                ShowConfirmMessageBox(lbl_804D95FC, 2, this, OnErrorClosed);
                 mStep = 12;
             }
         }
@@ -512,10 +512,10 @@ void ModeStartCreatePlayData::Step() {
             Teardown();
             switch (mNext) {
             case 0:
-                fn_800309F4(0);
-                fn_80006AFC(mFileName);
+                ClearScreenLayer(0);
+                SetSaveFileName(mFileName);
                 mStep = 14;
-                fn_80006EC4(OnLoaded);
+                LoadCardNetConfig(OnLoaded);
                 break;
             case 1:
                 SetNextMode(new ModeStartSelectPlayData());
@@ -527,7 +527,7 @@ void ModeStartCreatePlayData::Step() {
 }
 
 void ModeStartCreatePlayData::OnLoaded(int result) {
-    fn_8000586C(11, 0);
+    SetNextScene(11, 0);
 }
 
 static inline void SetPos(SceneInst* inst, const Pos3& p) {
@@ -635,8 +635,8 @@ void ModeStartCreatePlayData::Setup() {
         inst = mStands[i]->Instance();
         SetPos(inst, sChars[i].mStandPos);
         mStands[i]->mShow = 0;
-        fn_8003A888(mStands[i], 0);
-        fn_8003A9F4(mStands[i], 1);
+        SetSubstanceColorMode(mStands[i], 0);
+        SetSubstanceEnvMap(mStands[i], 1);
     }
     SetAnims();
     mText = new FrameText(sTextRect.mX0, sTextRect.mY0, sTextRect.Width(), sTextRect.Height(), sAskGender);
@@ -692,7 +692,7 @@ void ModeStartCreatePlayData::Teardown() {
             mStands[i] = 0;
         }
     }
-    fn_80036EAC(5);
+    UnloadModulesInHeap(5);
     gTaskProcessManager.SetState(4, 2);
     gTaskProcessManager.SetState(5, 2);
     gTaskDrawManager.SetState(2, 2);
@@ -704,24 +704,24 @@ void ModeStartCreatePlayData::Teardown() {
 
 void ModeStartCreatePlayData::Input() {
     if (PadBit(&mPad, 8)) {
-        fn_80029D18(0x10);
+        PlaySystemSound(0x10);
         mStep = 3;
         mDim = 0;
         mDimStep = 1;
         return;
     }
     if (PadBit(&mPad, 9)) {
-        fn_80029D18(3);
+        PlaySystemSound(3);
         Leave(1);
         return;
     }
     if (0.0f == mSlide && PadBit(&mPad, 25)) {
-        fn_80029D18(4);
+        PlaySystemSound(4);
         mGender = 1;
         SetAnims();
     }
     if (1.0f == mSlide && PadRepeatBit(&mPad, 24)) {
-        fn_80029D18(4);
+        PlaySystemSound(4);
         mGender = 0;
         SetAnims();
     }
@@ -748,8 +748,8 @@ void ModeStartCreatePlayData::UpdateScene() {
         switch (mStep) {
         case 3:
             mDim = SMax(SMin(mDim + mDimStep, 8), 0);
-            mLights[2]->Part(2)->mColor = fn_80007D08(sLightDark, COLOR_BLACK, mDim / 8.0f);
-            mLights[3]->Part(1)->mColor = fn_80007D08(sLightGrey, COLOR_BLACK, mDim / 8.0f);
+            mLights[2]->Part(2)->mColor = BlendColors(sLightDark, COLOR_BLACK, mDim / 8.0f);
+            mLights[3]->Part(1)->mColor = BlendColors(sLightGrey, COLOR_BLACK, mDim / 8.0f);
             break;
         }
         switch (mGender) {
@@ -785,7 +785,7 @@ void ModeStartCreatePlayData::UpdateScene() {
         inst->mPos.x = pos.x;
         inst->mPos.y = pos.y;
         inst->mPos.z = pos.z;
-        mLights[4]->Part(2)->mColor = fn_80007D08(COLOR_BLACK, sLightWarm, 2.0f * (f32)__fabs(k - 0.5f));
+        mLights[4]->Part(2)->mColor = BlendColors(COLOR_BLACK, sLightWarm, 2.0f * (f32)__fabs(k - 0.5f));
         Pos3 eye = {0.0f, 0.0f, 0.0f};
         eye.z = mCamDistance;
         SceneCamera* cam = (SceneCamera*)mCamera->Part(4);
@@ -823,10 +823,10 @@ void ModeStartCreatePlayData::OnKeyboard(int result) {
     ModeStartCreatePlayData* m = CUR;
     switch (result) {
     case 2: {
-        const char* text = fn_8001C28C();
+        const char* text = GetKtieText();
         memset(m->mName, 0, 0xD);
         memcpy(m->mName, text, strlen(text));
-        fn_8001BF98(m->mPad.mPort);
+        CloseKtieEditorForPort(m->mPad.mPort);
         m->ResetFiles();
         m->mStep = 5;
         break;
@@ -834,20 +834,20 @@ void ModeStartCreatePlayData::OnKeyboard(int result) {
     case 3:
         m->Retry();
         m->CloseName();
-        fn_8001BF98(m->mPad.mPort);
+        CloseKtieEditorForPort(m->mPad.mPort);
         break;
     }
 }
 
 void ModeStartCreatePlayData::Confirm() {
     ModeStartCreatePlayData* m = CUR;
-    fn_80006B28(m->mName);
+    SetSavedPlayerName(m->mName);
     lbl_804D6DA0 = sChars[m->mGender].mKind;
     m->CloseName();
-    fn_8001BFB8();
+    CloseKtieEditor();
     m->mStep = 10;
     m->mText->SetCode((int)sConfirmName);
-    fn_80021F5C(&m->mPad);
+    ClearPadInput(&m->mPad);
     new MenuYesNo(AskPoint(sAskPos[m->mGender]), m, m->mStack, OnAnswer, 1, 1);
     m->mShowName = 1;
 }
@@ -865,12 +865,12 @@ int ModeStartCreatePlayData::OnAnswer(void* user, int choice) {
         if (m->mSave) {
             lbl_8017CCB0[0] = 0;
         }
-        fn_80006B28(m->mName);
-        fn_8001C0D4();
-        fn_8001CAD8();
+        SetSavedPlayerName(m->mName);
+        ResetKtieHistory();
+        SeedKtiePhrases();
         m->mStep = 11;
         m->mDone = 0;
-        fn_800061A4(m->mFileName, OnCreated);
+        CreateSystemSave(m->mFileName, OnCreated);
         if (lbl_804D798C) {
             m->mText->SetCode((int)sStored);
         }
@@ -910,21 +910,21 @@ void ModeStartCreatePlayData::OnRead(int result, mpsStream* s) {
         return;
     }
     if (s) {
-        fn_80006728(s);
+        ReadSystemSave(s);
         if (strcmp(m->mName, lbl_8017CCD0) == 0) {
-            fn_80005D5C();
+            ResetSystemSave();
             m->mText->SetCode((int)sNameUsed);
             m->mStep = 4;
-            fn_8001BCF4(6, m->mPad.mPort, 0, OnKeyboard, 1, m->mName, -1, 3);
+            OpenKtieEditor(6, m->mPad.mPort, 0, OnKeyboard, 1, m->mName, -1, 3);
             lbl_804D58A8 = sKeyboardX[m->mGender];
             lbl_804D58AA = 0xDC;
             lbl_804D7639 = 1;
             lbl_804D58B1 = 0;
             lbl_804D58B2 = 0;
-            fn_8001C1EC(0);
+            SetKtiePredictionEnabled(0);
             return;
         }
-        fn_80005D5C();
+        ResetSystemSave();
         m->mFileIndex++;
         if (m->mFileIndex < m->mFileCount) {
             m->mStep = 8;
@@ -950,7 +950,7 @@ void ModeStartCreatePlayData::OnErrorClosed(void* arg) {
 void ModeStartCreatePlayData::Leave(int next) {
     mStep = 13;
     mNext = next;
-    fn_80030E50(0, 0, 30);
+    StartLayerFadeBlack(0, 0, 30);
     if (next == 0) {
         BGMFadeOut(30);
     }

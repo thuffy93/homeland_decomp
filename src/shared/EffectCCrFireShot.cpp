@@ -5,9 +5,9 @@
 #include "game/StateCC.h"
 #include "game/Camera.h"
 
-extern "C" CCreature* fn_8001983C(void* objects, u16 id); // object by ID (main.dol)
+extern "C" CCreature* ObjArrayFindById(void* objects, u16 id); // object by ID (main.dol)
 extern u8 gObjectTable[];
-extern "C" void fn_8002A3F8(int id, const Vec3& pos, int a, int b, int c); // play a positioned sound
+extern "C" void PlaySoundAtPosition(int id, const Vec3& pos, int a, int b, int c); // play a positioned sound
 extern "C" double ceil(double x);
 f32 CreatureDistance(CCreature* a, CCreature* b);
 
@@ -40,7 +40,7 @@ EffectCCrFireShot::EffectCCrFireShot(const EffectSpec* spec, CCreature* from, CC
 #pragma opt_common_subs off
 u8 EffectCCrFireShot::IsDone() {
     int left = mSpec.mStart + mFrames - mTime;
-    CCreature* target = fn_8001983C(gObjectTable, mTarget);
+    CCreature* target = ObjArrayFindById(gObjectTable, mTarget);
     if (!target) {
         return 1;
     }
@@ -78,7 +78,7 @@ u8 EffectCCrFireShot::IsDone() {
             pos.x = mFire.mPos.x;
             pos.y = mFire.mPos.y;
             pos.z = mFire.mPos.z;
-            fn_8002A3F8(0x82, pos, 100, 0, 1);
+            PlaySoundAtPosition(0x82, pos, 100, 0, 1);
         }
     }
     return left <= 0;

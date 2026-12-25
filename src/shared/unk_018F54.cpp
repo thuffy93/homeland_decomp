@@ -109,7 +109,7 @@ struct TFHModelList {
 };
 extern TFHModelList<ModelSkeleton*, 1> lbl_80461DEC;
 
-extern "C" HudMarker* fn_3_18F54(HudMarker* m) {
+extern "C" HudMarker* ConstructHudMarker(HudMarker* m) {
     m->mModel = CreateModuleInstance(0xF1, 0, 0, 2);
     m->mAnim = CreateAnimGroup(0xF2, 0, 0, 2);
     if (!m->mModel) {
@@ -138,7 +138,7 @@ extern "C" HudMarker* fn_3_18F54(HudMarker* m) {
     return m;
 }
 
-extern "C" HudMarker* fn_3_19100(HudMarker* m, s16 flags) {
+extern "C" HudMarker* DestroyHudMarker(HudMarker* m, s16 flags) {
     if (m) {
         HideHudMarker(m);
         DestroyInstance(m->mModel);
@@ -151,7 +151,7 @@ extern "C" HudMarker* fn_3_19100(HudMarker* m, s16 flags) {
 }
 
 // (The next three are written last first: deferred inlining emits them in
-// reverse, and the original has fn_3_19160, fn_3_191C8, HideHudMarker.)
+// reverse, and the original has ShowHudMarkerAtCreature, ShowHudMarkerAt, HideHudMarker.)
 extern "C" void HideHudMarker(HudMarker* m) {
     if (m->mShown) {
         StopAnimGroup(m->mAnim);
@@ -160,7 +160,7 @@ extern "C" void HideHudMarker(HudMarker* m) {
     }
 }
 
-extern "C" void fn_3_191C8(HudMarker* m, const Vec3* pos) {
+extern "C" void ShowHudMarkerAt(HudMarker* m, const Vec3* pos) {
     Vec3 p(pos->x, 4.0f + pos->y, pos->z);
     Root(m->mModel)->mPos = p;
     if (!m->mShown) {
@@ -170,12 +170,12 @@ extern "C" void fn_3_191C8(HudMarker* m, const Vec3* pos) {
     }
 }
 
-extern "C" void fn_3_19160(HudMarker* m, CCreature* c) {
+extern "C" void ShowHudMarkerAtCreature(HudMarker* m, CCreature* c) {
     if (c) {
         Vec3 head;
         c->mModel->HeadPosition(&head);
         Vec3 at = head;
-        fn_3_191C8(m, &at);
+        ShowHudMarkerAt(m, &at);
     } else {
         HideHudMarker(m);
     }

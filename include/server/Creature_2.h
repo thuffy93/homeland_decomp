@@ -3,18 +3,15 @@
 struct CameraField;
 struct Vec3;
 unsigned char FieldBlocked(CameraField* field, Vec3* at, short* cells, int flags, float radius);
-#define fn_3_139D4(field, radius, at, cells, flags) FieldBlocked(field, (Vec3*)(at), (short*)(cells), flags, radius)
-#define fn_3_13FC4 fn_4_FA30
+#define IsFieldSpotFree(field, radius, at, cells, flags) FieldBlocked(field, (Vec3*)(at), (short*)(cells), flags, radius)
 #define HurtLevel__FP9CCreature HurtLevel__FP9SCreature
 #define IsBlockedAt__FP9CCreaturePC4Vec2 IsBlockedAt__FP9SCreatureP4Vec2
-#define fn_3_87148 CanWalkTo__FP9SCreatureP5SZonePC4Vec2i
+#define CanCreatureStandAt CanWalkTo__FP9SCreatureP5SZonePC4Vec2i
 #define ResolveRoot__FP9CCreature ResolveRoot__FP9SCreature
-#define fn_3_875A0 ResolveFirst__FP9SCreature
+#define FirstInHandChain ResolveFirst__FP9SCreature
 #define IsInChainOf__FP9CCreatureP9CCreature IsInChainOf__FP9SCreatureP9SCreature
-#define fn_3_87650 fn_4_E67D8
-#define fn_3_876C0 fn_4_E6874
-#define fn_3_87740 IsUndead__9CCreatureFv
-#define fn_3_877A0 SetFocus__FP9SCreatureUc
+#define IsCreatureUndead IsUndead__9CCreatureFv
+#define SetFocusedCreature SetFocus__FP9SCreatureUc
 // fn_3_877C4: not in the server
 #define fn_3_877CC fn_4_E6978
 #define lbl_3_bss_5BF20 lbl_4_bss_BD320
@@ -32,7 +29,5 @@ unsigned char FieldBlocked(CameraField* field, Vec3* at, short* cells, int flags
 #define lbl_3_rodata_4A5E4 lbl_4_rodata_3CDC4
 #define lbl_3_rodata_4A5E8 lbl_4_rodata_3CDC8
 // the alone names the source uses directly
-#define fn_2_1F9DC fn_4_E5B24
-#define fn_2_207E0 fn_4_E6848
 #define fn_3_1644 ItemQueryA__Fi // (by hand: not paired by the generator)
-#define fn_3_16A18 FieldMark__FP11CameraFieldUsP4Vec2 // (by hand: not paired by the generator)
+#define IsPointInRouteNode FieldMark__FP11CameraFieldUsP4Vec2 // (by hand: not paired by the generator)

@@ -114,6 +114,6 @@ extern "C" bool UnregisterMenu(Menu* menu) {
     return sMenus.Remove(menu);
 }
 
-extern "C" bool fn_80009B68(void* p) {
+extern "C" bool IsMenuCell(void* p) {
     return sMenuCells.Contains(p);
 }

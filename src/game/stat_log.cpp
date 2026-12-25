@@ -7,9 +7,9 @@ class StatLog;
 
 extern "C" {
 // MemReader.cpp: reads size raw bytes.
-void fn_800187B8(mpsStream* stream, void* out, u32 size);
+void StreamReadU8s(mpsStream* stream, void* out, u32 size);
 // StatLog's Clear (the REL sources call it by address).
-void fn_8000777C(StatLog* log);
+void ClearStatLog(StatLog* log);
 }
 
 // A fixed-capacity ring buffer.
@@ -113,7 +113,7 @@ public:
     /* 0x004 */ TRing<IdEntry, 35> mEntries;
 };
 
-extern "C" void fn_8000777C(StatLog* log) {
+extern "C" void ClearStatLog(StatLog* log) {
     log->mFlag = 0;
     log->mR = 0xFF;
     log->mG = 0xFF;
@@ -122,7 +122,7 @@ extern "C" void fn_8000777C(StatLog* log) {
 }
 
 StatLog::StatLog() {
-    fn_8000777C(this);
+    ClearStatLog(this);
 }
 
 void StatLog::Set(u8 r, u8 g, u8 b) {
@@ -165,7 +165,7 @@ void StatLog::Read(mpsStream* stream) {
     mEntries.Clear();
     IdEntry entry;
     for (u32 i = 0; i < 35; i++) {
-        fn_800187B8(stream, &entry, 8);
+        StreamReadU8s(stream, &entry, 8);
         if (entry.mId != -1 && !mEntries.IsFull()) {
             mEntries.PushBack(entry);
         }

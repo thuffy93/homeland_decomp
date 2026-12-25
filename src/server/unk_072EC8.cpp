@@ -25,13 +25,13 @@ u8 lbl_4_bss_57094;
 
 extern "C" {
 
-void fn_4_72EC8(void) {
+void InitClientDelayLogs(void) {
     lbl_4_bss_5707C.Create(2, 0x20, 0x23, (int)"ClientInfoArray");
     lbl_4_bss_56C6C[0] = &lbl_4_bss_54548;
     lbl_4_bss_57094 = 1;
 }
 
-void fn_4_72F24(void) {
+void ShutdownClientDelayLogs(void) {
     lbl_4_bss_5707C.Clear();
     lbl_4_bss_5707C.Release();
 }

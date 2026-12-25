@@ -7,16 +7,16 @@ extern "C" {
 char* strcpy(char* dst, const char* src);
 // system_message_box.cpp: the notice window.
 extern const u32 lbl_804D9630;
-void fn_8000D6C4(u32 msg, int a, int b, int c);
-void fn_8000D984(int a, int b);
-void fn_8002D210(int a);
+void ShowMessageBox(u32 msg, int a, int b, int c);
+void CloseMessageBox(int a, int b);
+void SetLoadingScreenStyle(int a);
 // memory_card.cpp: the card driver.
 extern int lbl_804D79D8; // the last asynchronous result
-void fn_8002501C(void);
-void fn_800257D8(void);
-void fn_80025B28(const char* fileName, int offset, u32 length, void* buffer);
+void ClearMemoryCardOp(void);
+void UnmountMemoryCard(void);
+void BeginSaveFileWrite(const char* fileName, int offset, u32 length, void* buffer);
 int WriteSaveFile(void);
-void fn_800260B8(int result);
+void BeginCardResultReport(int result);
 int ReportCardResult(int a);
 // save_buffer.cpp: the save data buffer.
 extern u8 lbl_8031CF80[];
@@ -33,13 +33,13 @@ MemoryCardStateSave::MemoryCardStateSave(int chan, const char* fileName, Callbac
     strcpy(mFileName, fileName);
     mCallback = callback;
     mStep = 0;
-    fn_8002D210(1);
-    fn_80025650(chan);
-    fn_8000D6C4(lbl_804D9630, 2, 0, 0);
+    SetLoadingScreenStyle(1);
+    BeginMemoryCardMount(chan);
+    ShowMessageBox(lbl_804D9630, 2, 0, 0);
 }
 
 MemoryCardStateSave::~MemoryCardStateSave() {
-    fn_8000D984(2, 1);
+    CloseMessageBox(2, 1);
 }
 
 void MemoryCardStateSave::Update() {
@@ -49,7 +49,7 @@ void MemoryCardStateSave::Update() {
         if (result == 0) {
             u8* slots = lbl_8031CF80 + 0x6000;
             StoreSaveChecksum(slots, 0x1A000);
-            fn_80025B28(mFileName, 0x6000, 0x1A000, slots);
+            BeginSaveFileWrite(mFileName, 0x6000, 0x1A000, slots);
             mStep = 1;
         } else {
             Finish(result);
@@ -59,7 +59,7 @@ void MemoryCardStateSave::Update() {
     case 1: {
         int result = WriteSaveFile();
         if (result == 0) {
-            fn_80025B28(mFileName, 0x20000, 0x1A000, lbl_8031CF80 + 0x6000);
+            BeginSaveFileWrite(mFileName, 0x20000, 0x1A000, lbl_8031CF80 + 0x6000);
             mStep = 2;
         } else {
             Finish(result);
@@ -70,7 +70,7 @@ void MemoryCardStateSave::Update() {
         int result = WriteSaveFile();
         if (result == 0 && lbl_804D79F4) {
             StoreSaveChecksum(lbl_8031CF80, 0x6000);
-            fn_80025B28(mFileName, 0, 0x6000, lbl_8031CF80);
+            BeginSaveFileWrite(mFileName, 0, 0x6000, lbl_8031CF80);
             mStep = 3;
         } else {
             Finish(result);
@@ -84,7 +84,7 @@ void MemoryCardStateSave::Update() {
         if (ReportCardResult(1) != 0) {
             break;
         }
-        fn_8002501C();
+        ClearMemoryCardOp();
         mCallback(LastResult());
         delete this;
         break;
@@ -93,8 +93,8 @@ void MemoryCardStateSave::Update() {
 
 void MemoryCardStateSave::Finish(int result) {
     if (result != -1) {
-        fn_800257D8();
+        UnmountMemoryCard();
         mStep = 4;
-        fn_800260B8(result);
+        BeginCardResultReport(result);
     }
 }

@@ -10,7 +10,7 @@
 //   server 99.75, and with myKind read through a u16 getter alone 100 but
 //   server 99.38; it came from an identity-wrapper search, so it is not used.
 //   mvit/homeland matches alone with a comma, mine = (0, lookup), which is
-//   only a trick. Declaration order, a typed declaration of fn_8001983C and an
+//   only a trick. Declaration order, a typed declaration of ObjArrayFindById and an
 //   int myKind do not help. Round 26, no gain: getters for the message's fields or
 //   mine's id, || guards, one check for a full bag, theirs without its local. myKind
 //   declared where it is set gives server 99.66 but alone 98.89. Round 28, all worse:
@@ -290,7 +290,7 @@ struct BusyCharge {
 };
 extern u8 gIdObjects[];
 extern int gWorldId;
-extern "C" void* fn_8001983C(void* objects, u16 id); // a net object by ID (main.dol)
+extern "C" void* ObjArrayFindById(void* objects, u16 id); // a net object by ID (main.dol)
 void HostAddressZone(SCreature* c);
 class STechniqueFeatTeleTransport {
 public:
@@ -859,11 +859,11 @@ void SAccountPlayer::V94() {
 }
 
 #ifndef MODULE_SERVER
-extern "C" void fn_80006B9C(const char* name); // (main.dol; placeholder)
+extern "C" void ChangeSavedPlayerName(const char* name); // (main.dol; placeholder)
 
 void SAccountPlayer::SetName(const char* name) {
     strcpy(mName, name);
-    fn_80006B9C(name);
+    ChangeSavedPlayerName(name);
 }
 
 extern int lbl_804D6DA4;
@@ -1216,7 +1216,7 @@ extern "C" {
 void SetWarpFlag(int on); // (placeholder)
 #ifdef MODULE_SERVER
 extern const char* const lbl_4_rodata_263A4[]; // the rate-up text (placeholder)
-int fn_4_14A4(char* buf, int size, const char* fmt, ...); // (placeholder)
+int ItemFormat(char* buf, int size, const char* fmt, ...); // (placeholder)
 #endif
 }
 #ifdef MODULE_SERVER
@@ -1237,7 +1237,7 @@ void SAccountPlayer::ReturnHome(int how, int b) {
 #ifdef MODULE_SERVER
             if (rate != m5C4) {
                 char buf[0x100];
-                fn_4_14A4(buf, 0xFF, RateUpText(), m5C4);
+                ItemFormat(buf, 0xFF, RateUpText(), m5C4);
                 SayTo(this, buf, 0, 0);
             }
 #endif
@@ -1363,9 +1363,9 @@ void SAccountPlayer::Arrive() {
 }
 
 #ifdef MODULE_SERVER
-#define ZoneEntryInit fn_4_5866C
+#define ZoneEntryInit GetWorldStartEntry
 #else
-#define ZoneEntryInit fn_2_101E68
+#define ZoneEntryInit GetWorldStartEntry
 #endif
 extern "C" void ZoneEntryInit(ZoneEntry* e); // (placeholder)
 int PickSmallestTeam(); // Host116BA8.cpp
@@ -1609,7 +1609,7 @@ void SAccountPlayer::PayRequest() {
     AddMoney(data->mMoney, 1);
     for (int i = 0; i < data->mCount; i++) {
         u16 id = IdAt(data, i);
-        fn_8001983C(gIdObjects, id);
+        ObjArrayFindById(gIdObjects, id);
         ((SBag*)m4C8)->Discard(id);
     }
 }
@@ -1654,20 +1654,20 @@ int CountActive(int i) {
     return n;
 }
 
-extern "C" void fn_800187B8(mpsStream* stream, void* data, u32 size); // reads raw data
+extern "C" void StreamReadU8s(mpsStream* stream, void* data, u32 size); // reads raw data
 
 // Reads the saved state.
 void SAccountPlayer::V174(mpsStream* s) {
     SPlayer::V174(s);
     s->ReadU32((u32*)&m5B8);
-    fn_800187B8(s, &mHome, sizeof(mHome));
-    fn_800187B8(s, &m610, sizeof(m610));
+    StreamReadU8s(s, &mHome, sizeof(mHome));
+    StreamReadU8s(s, &m610, sizeof(m610));
     s->ReadU16((u16*)&m620);
-    fn_800187B8(s, &m634, sizeof(m634));
+    StreamReadU8s(s, &m634, sizeof(m634));
     s->ReadU32((u32*)&m5C0);
     s->ReadU16((u16*)&m5C4);
     s->ReadU8(&m5C6);
-    fn_800187B8(s, mSlots, sizeof(mSlots));
+    StreamReadU8s(s, mSlots, sizeof(mSlots));
     s->ReadU16((u16*)&mBusy);
     s->ReadU16(&m660);
 }
@@ -1780,7 +1780,7 @@ void SAccountPlayer::UpdateBusy() {
     if (mBusy <= 0) {
         SAccountPlayer* by = 0;
         if (m660 != 0xFFFF) {
-            SCreature* c = (SCreature*)fn_8001983C(&gNetObjects, m660);
+            SCreature* c = (SCreature*)ObjArrayFindById(&gNetObjects, m660);
             if (c) {
                 by = AsAccountPlayer(c);
             }
@@ -1792,10 +1792,10 @@ void SAccountPlayer::UpdateBusy() {
 
 #ifdef MODULE_SERVER
 #define PlayerSet490Ex AddTechniquesAndSend
-#define PlayerDropFollowers fn_4_2ACD8
+#define PlayerDropFollowers DropPlayerFollowers
 #else
 #define PlayerSet490Ex AddTechniquesAndSend
-#define PlayerDropFollowers fn_2_B98EC
+#define PlayerDropFollowers DropPlayerFollowers
 #endif
 extern "C" {
 void PlayerSet490Ex(void* obj, SCreature* owner, int a, u8* state, int b); // (placeholder)
@@ -1917,7 +1917,7 @@ int SAccountPlayer::FreeAllSlots() {
 #ifdef MODULE_SERVER
 extern "C" {
 void fn_4_13540(int account);                  // (unk_013160.cpp; placeholder)
-void fn_4_EB34C(void* net, u16 id);            // drops a connection (StateClientNone.cpp's NetDisconnect)
+void MpsDisconnectClient(void* net, u16 id);            // drops a connection (StateClientNone.cpp's NetDisconnect)
 void FormatFullWidthLetters(char** out, long value);      // formats a number (main.dol)
 }
 extern void* gClientsActive;                   // the network connection set
@@ -1932,7 +1932,7 @@ extern "C" u8 KickAccountPlayer(SAccountPlayer* p) {
         return 0;
     }
     fn_4_13540(p->m5B8);
-    fn_4_EB34C(gClientsActive, ClientId(p));
+    MpsDisconnectClient(gClientsActive, ClientId(p));
     char* out = id;
     FormatFullWidthLetters(&out, p->m5B8);
     sprintf(buf, lbl_4_rodata_263B8[0], p->GetName(), id);
@@ -2048,7 +2048,7 @@ void SAccountPlayer::Recv10E(const MsgGift* msg) {
     if (mHp > 0 && !CanGuard() && ActionId(this) != 2) {
         u16 itemId = msg->mItem;
         u16 to = msg->mTo;
-        void* item = fn_8001983C(gIdObjects, itemId);
+        void* item = ObjArrayFindById(gIdObjects, itemId);
         SCreature* c = mZone->Find(to);
         if (item) {
             if (to != 0xFFFF && !c) {
@@ -2100,7 +2100,7 @@ extern s8* const gTextGiftBagFull;
 
 // Puts the item with an ID into a creature's bag.
 static inline void GiveItem(SCreature* to, u16 id) {
-    SItem* item = (SItem*)fn_8001983C(gIdObjects, id);
+    SItem* item = (SItem*)ObjArrayFindById(gIdObjects, id);
     BagAdd(to->GetBag(), item, 1);
 }
 
@@ -2119,7 +2119,7 @@ void SAccountPlayer::Recv10F(const MsgGift* msg) {
         SItem* theirs;
         u16 to = msg->mTo;
         u16 itemId = msg->mItem;
-        mine = (SItem*)fn_8001983C(gIdObjects, itemId);
+        mine = (SItem*)ObjArrayFindById(gIdObjects, itemId);
         SCreature* c = mZone->Find(to);
         if (!mine) {
             return;
@@ -2142,7 +2142,7 @@ void SAccountPlayer::Recv10F(const MsgGift* msg) {
         amount = st->mAmount;
         theirs = 0;
         if (obj != 0xFFFF) {
-            SItem* t = (SItem*)fn_8001983C(gIdObjects, obj);
+            SItem* t = (SItem*)ObjArrayFindById(gIdObjects, obj);
             theirs = t;
             if (!t) {
                 return;
@@ -2330,7 +2330,7 @@ void SAccountPlayer::Recv11C(const MsgTele* msg) {
         UseTechniqueAs(0x20, 2, mId, 0);
         void* item;
         SAccountPlayer* to = FindPlayer(msg->mTo);
-        item = fn_8001983C(gIdObjects, msg->mItem);
+        item = ObjArrayFindById(gIdObjects, msg->mItem);
         if (ActionId(this) == 8) {
             ((STechniqueFeatTeleTransport*)((u8*)mActionStates.Cur() + 0x1C))->SetArgs((int)item, msg->m4, to);
         }
@@ -2347,8 +2347,8 @@ void SAccountPlayer::Recv120(const MsgText* msg) {
 
 #ifdef MODULE_SERVER
 extern "C" {
-void fn_80029A04(int a);                // (main.dol; placeholder)
-void fn_800295EC(int a, int b, int c);  // (main.dol; placeholder)
+void FadeOutAllTunes(int a);                // (main.dol; placeholder)
+void PlayTune(int a, int b, int c);  // (main.dol; placeholder)
 }
 #else
 extern "C" void PlayEventTune(int a, int b, int c); // a jingle (placeholder)
@@ -2395,8 +2395,8 @@ void SAccountPlayer::Recv114(const void* msg) {
         ScriptValue arg = ScriptValue::Make(ScriptRawOf(ScriptSelf()));
         mZone->CallScript("onFirstPlayReturnHomeByDead", 1, &arg, 1)->AddWait((void*)ReturnHomeDone, this);
 #ifdef MODULE_SERVER
-        fn_80029A04(4);
-        fn_800295EC(0x3F, 100, 1);
+        FadeOutAllTunes(4);
+        PlayTune(0x3F, 100, 1);
 #else
         PlayEventTune(0x3F, 100, 0);
 #endif
@@ -2449,7 +2449,7 @@ extern "C" {
 extern const char* const lbl_4_rodata_263D0[]; // (placeholder)
 extern const char* const lbl_4_rodata_263D4[]; // (placeholder)
 extern const char* const lbl_4_rodata_263E0[]; // (placeholder)
-void fn_80029A78(int a, int b, int c, int d, int e, int f); // a sound (main.dol; placeholder)
+void QueueSound(int a, int b, int c, int d, int e, int f); // a sound (main.dol; placeholder)
 }
 static inline const char* Label263D0() { return lbl_4_rodata_263D0[0]; }
 static inline const char* Label263D4() { return lbl_4_rodata_263D4[0]; }
@@ -2458,9 +2458,9 @@ static inline const char* Label263E0() { return lbl_4_rodata_263E0[0]; }
 
 void SAccountPlayer::Recv123(const MsgSay* msg) {
 #ifdef MODULE_SERVER
-    u8* item = (u8*)fn_8001983C(gIdObjects, msg->mItem);
+    u8* item = (u8*)ObjArrayFindById(gIdObjects, msg->mItem);
 #else
-    fn_8001983C(gIdObjects, msg->mItem);
+    ObjArrayFindById(gIdObjects, msg->mItem);
 #endif
     const char* text = ((Condition*)GetStatus())->SealText(msg->mText);
     switch (msg->mKind) {
@@ -2503,7 +2503,7 @@ void SAccountPlayer::Recv123(const MsgSay* msg) {
     case 2:
         HostSay(text, 0, 0);
 #ifdef MODULE_SERVER
-        fn_80029A78(0x13, 0x64, 0x40, 0, 0, 0);
+        QueueSound(0x13, 0x64, 0x40, 0, 0, 0);
 #endif
         break;
     }
@@ -2561,7 +2561,7 @@ void SAccountPlayer::Recv12B(const MsgDrop* msg) {
     int result = -2;
     int value = msg->mValue;
     if (value >= 0) {
-        SItem* item = (SItem*)fn_8001983C(gIdObjects, msg->mItem);
+        SItem* item = (SItem*)ObjArrayFindById(gIdObjects, msg->mItem);
         if (item) {
             result = item->mId;
             if (item->mState & 1) {

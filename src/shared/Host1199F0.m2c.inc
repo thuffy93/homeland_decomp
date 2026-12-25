@@ -49,7 +49,7 @@ int WorldCall6() {
 #endif
 // Reads the random names.
 extern "C" void ReadRandomNames(void* s) {
-    fn_8001878C(s, sRandomNames, 0xC);
+    StreamReadRaw(s, sRandomNames, 0xC);
 }
 
 void Host119AD0(void* arg0) {

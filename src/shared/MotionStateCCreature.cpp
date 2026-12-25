@@ -1,7 +1,7 @@
 // The base of a creature's motion states: their allocator (two buffers in
 // the creature's motion machine, used in turn) and the host's motion
 // messages' factory. Placeholder names.
-// NONMATCHING: fn_3_3DAB8 (fn_2_58DA8 in alone) at 99.7%. What is left:
+// NONMATCHING: CreateMotionStateFromHost (CreateMotionStateFromHost in alone) at 99.7%. What is left:
 // - Dodged's and ParamChanged's results get r27/r26 where the original has
 //   r30 (ParamChanged's four saved arguments then r26-r29, not r27-r30).
 //   Tried without effect or worse: member-initialiser lists, the
@@ -182,7 +182,7 @@ struct JumpParams {
 // A motion state the host started on the creature, from its message.
 // The message comes as a plain (non-const) pointer: read through a const one,
 // the argument loads are scheduled differently (90.3% -> 97.8%).
-extern "C" MotionStateCCreature* fn_3_3DAB8(CCreature* c, int kind, void* params) {
+extern "C" MotionStateCCreature* CreateMotionStateFromHost(CCreature* c, int kind, void* params) {
     switch (kind) {
     case 1:
         return new (c) MotionStateCCNormal;

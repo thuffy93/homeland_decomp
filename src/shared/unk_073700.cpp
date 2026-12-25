@@ -38,9 +38,9 @@ void FormatFullWidthNumber(int value, char* out);
 void SetScreenProjection();
 void Setup2DColoredDepth();
 void Setup2DTexturedTinted();
-void fn_8002FFD4();
+void SetupScreenFont();
 void DrawTexturedRectColored(s16 x, s16 y, int z, u16 w, u16 h, struct RGBA color, int r); // a rounded box (main.dol)
-int fn_8002E214(int x, int y, int color, const char* format, ...);              // outlined text (main.dol)
+int PrintfGameFontText(int x, int y, int color, const char* format, ...);              // outlined text (main.dol)
 void GXSetTevOp(int stage, int mode);
 void GXSetTevColorIn(int stage, int a, int b, int c, int d);
 void GXSetTevColorOp(int stage, int op, int bias, int scale, int clamp, int reg);
@@ -88,7 +88,7 @@ struct ObjectRange {
     CCreature** mCur;
 };
 
-extern "C" void* fn_3_73700(void* t) {
+extern "C" void* ConstructFloatText(void* t) {
     ((FloatText*)t)->Clear();
     return t;
 }
@@ -249,13 +249,13 @@ extern "C" void DrawFloatText(FloatText* t) {
             GXSetTevOp(0, 0);
             GXSetAlphaCompare(6, 0x80, 0, 7, 0);
             DrawTexturedRectColored(x - size, y - size, 0, half + size * 2, size + size * 2, box, 10);
-            fn_8002FFD4();
+            SetupScreenFont();
             GXSetTevOp(0, 0);
             GXSetTevColorIn(0, 0xF, 8, 0xA, 0xF);
             GXSetTevColorOp(0, 0, 0, 1, 1, 0);
             GXSetBlendMode(1, 4, 5, 0);
             GXSetChanMatColor(4, *(RGBA*)l->mColor);
-            fn_8002E214(x, y, 0, l->mText);
+            PrintfGameFontText(x, y, 0, l->mText);
             GXSetAlphaCompare(7, 0, 0, 7, 0);
         } else {
             RGBA c = *(RGBA*)l->mColor;
@@ -268,7 +268,7 @@ extern "C" void DrawFloatText(FloatText* t) {
             GXSetTevColorIn(0, 0xF, 8, 0xA, 0xF);
             GXSetTevColorOp(0, 0, 0, 1, 1, 0);
             GXSetChanMatColor(4, c);
-            fn_8002E214((int)sx, (int)(sy + (f32)(i * 0x12) - (f32)rise), 0, l->mText);
+            PrintfGameFontText((int)sx, (int)(sy + (f32)(i * 0x12) - (f32)rise), 0, l->mText);
         }
     }
 }
@@ -345,7 +345,7 @@ extern "C" void DrawNearbyFloatText() {
         GXGetProjectionv(sProjection);
         GXGetViewportv(sViewport);
         SetScreenProjection();
-        fn_8002FFD4();
+        SetupScreenFont();
         GXSetTevOp(0, 0);
         GXSetTevColorIn(0, 0xF, 8, 0xA, 0xF);
         GXSetTevColorOp(0, 0, 0, 1, 1, 0);

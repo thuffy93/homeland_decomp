@@ -5,9 +5,9 @@
 #include "game/main/Pad.h"
 
 extern "C" {
-void fn_80022D50(PlayerPad* pad); // acquire a pad (main.dol)
-void fn_80022D90(PlayerPad* pad); // release a pad (main.dol)
-void fn_80021F5C(PlayerPad* pad); // (main.dol)
+void HoldPadFocus(PlayerPad* pad); // acquire a pad (main.dol)
+void ReleasePadFocus(PlayerPad* pad); // release a pad (main.dol)
+void ClearPadInput(PlayerPad* pad); // (main.dol)
 extern s8 lbl_804D70B0;           // frames hidden (main.dol), placeholder
 }
 
@@ -57,7 +57,7 @@ void FrameNetWait::Reset() {
 
 FrameNetWait::~FrameNetWait() {
     if (mPadHeld) {
-        fn_80022D90(&sPad);
+        ReleasePadFocus(&sPad);
     }
 }
 
@@ -66,8 +66,8 @@ void FrameNetWait::Update() {
     mTimer++;
     if (mOnClose) {
         if (!mPadHeld) {
-            fn_80022D50(&sPad);
-            fn_80021F5C(&sPad);
+            HoldPadFocus(&sPad);
+            ClearPadInput(&sPad);
             mPadHeld = 1;
         }
         if (mCanClose && PadCancelHeld(&sPad)) {

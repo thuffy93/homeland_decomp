@@ -1,8 +1,8 @@
 // main.dol 0x80005794-0x80005C5C: game initialization and the mode loop.
 // Each mode is a REL module (0x3C0F + n) loaded from disc, linked, run
-// through its prolog and epilog, and unlinked; fn_8000586C picks the next
-// mode from a scene number. main.cpp calls fn_80005794 and fn_8000598C, the
-// REL sources fn_8000586C and the scene and flag globals, so those keep
+// through its prolog and epilog, and unlinked; SetNextScene picks the next
+// mode from a scene number. main.cpp calls InitGame and RunGameMode, the
+// REL sources SetNextScene and the scene and flag globals, so those keep
 // their address names. Other names are guesses.
 #include "game/main/Sheet.h"
 
@@ -28,40 +28,40 @@ extern f32 lbl_804D6F08;
 extern u8 lbl_801ACAA4[];
 extern u8 lbl_804D78C2;
 void SeedRandomFromTime(void* p);
-void fn_80005D38(void);
-void fn_80021900(void);
+void InitSystemSave(void);
+void InitPads(void);
 void InitDiscSystem(void);
-void fn_8002CBA0(void);
-void fn_80024F80(void);
-void fn_8001C0D4(void);
-void fn_8002D31C(void);
+void ResetLoadingScreen(void);
+void InitMemoryCard(void);
+void ResetKtieHistory(void);
+void InitRomFont(void);
 void InitTextures2D(void);
 void InitDraw2D(void);
-void fn_80009E6C(void);
+void InitFrameManager(void);
 void InitMenuManager(void);
-void fn_800308CC(void);
+void InitScreenLayers(void);
 void InitMenuStacks(void);
-int fn_80005C5C(void);
+int GetFirstModeFile(void);
 int fn_80005C64(void);
-void fn_80030964(int a);
-void fn_800288B4(void);
+void SetLayerBlack(int a);
+void InitSoundSystem(void);
 void DestroyArenaHeap(int heap, u8 flag);
 void fn_80005F84(void);
 void fn_80005F90(void);
-void fn_80016DDC(SysMsgSheet* sheet);
-void fn_80029E70(int a);
+void ClearChargeSheet(SysMsgSheet* sheet);
+void SetMasterMute(int a);
 void RelayoutHeaps(int mode);
 void BeginDiscReads(void);
 OSModuleHeader* QueueDiscReadPartHeap2(int file, int a, int b, int c, int d);
 void WaitDiscReads(void);
-void* fn_800182A8(int heap, u32 size);
-void fn_80018378(void* p);
-void fn_80028AA8(void);
-void fn_8001B09C(void);
+void* GameHeapAlloc(int heap, u32 size);
+void GameHeapFree(void* p);
+void ShutdownSoundSystem(void);
+void BlankVideo(void);
 
-void fn_80005794(void);
-void fn_8000586C(int scene, s8 flag);
-int fn_8000598C(void);
+void InitGame(void);
+void SetNextScene(int scene, s8 flag);
+int RunGameMode(void);
 }
 
 int lbl_804D5320 = 1;
@@ -80,28 +80,28 @@ u8 lbl_804D6D59;
 s8 gSceneFlag; // also read by the REL code
 static char* sArgv[1];
 
-extern "C" void fn_80005794(void) {
+extern "C" void InitGame(void) {
     lbl_804D6F08 = *(f32*)__float_max;
     SeedRandomFromTime(lbl_801ACAA4);
     AMemManager::Init();
-    fn_80005D38();
-    fn_80021900();
+    InitSystemSave();
+    InitPads();
     InitDiscSystem();
-    fn_8002CBA0();
-    fn_80024F80();
-    fn_8001C0D4();
-    fn_8002D31C();
+    ResetLoadingScreen();
+    InitMemoryCard();
+    ResetKtieHistory();
+    InitRomFont();
     InitTextures2D();
     InitDraw2D();
-    fn_80009E6C();
+    InitFrameManager();
     InitMenuManager();
-    fn_800308CC();
+    InitScreenLayers();
     InitMenuStacks();
     fn_80005C64();
-    fn_80030964(0);
-    fn_800288B4();
+    SetLayerBlack(0);
+    InitSoundSystem();
     lbl_804D5320 = 0;
-    sMode = fn_80005C5C();
+    sMode = GetFirstModeFile();
     gNextMode = -1;
     sPrevScene = 0;
     lbl_804D6D48 = 3;
@@ -113,7 +113,7 @@ extern "C" void fn_80005794(void) {
     DestroyArenaHeap(2, 0);
 }
 
-extern "C" void fn_8000586C(int scene, s8 flag) {
+extern "C" void SetNextScene(int scene, s8 flag) {
     gSceneFlag = flag;
     sPrevScene = lbl_804D6D48;
     lbl_804D6D48 = scene;
@@ -145,18 +145,18 @@ void LoadScene() {
 }
 
 void SetScene17() {
-    fn_8000586C(0x11, 0);
+    SetNextScene(0x11, 0);
     lbl_804D6D58 = 1;
 }
 
 void ResetSysMsg() {
-    fn_80016DDC(&gSysMsgSheet);
+    ClearChargeSheet(&gSysMsgSheet);
     gSceneFlag = 0;
     lbl_804D78C2 = 1;
 }
 
-extern "C" int fn_8000598C(void) {
-    fn_80029E70(1);
+extern "C" int RunGameMode(void) {
+    SetMasterMute(1);
     ResetSysMsg();
     switch (lbl_804D5320) {
     case 0: {
@@ -169,7 +169,7 @@ extern "C" int fn_8000598C(void) {
         if (bssSize == 0) {
             bssSize = 0x20;
         }
-        sModuleBss = fn_800182A8(2, bssSize);
+        sModuleBss = GameHeapAlloc(2, bssSize);
         if (!OSLink(sModule, sModuleBss)) {
             while (true) {
             }
@@ -179,8 +179,8 @@ extern "C" int fn_8000598C(void) {
         if (!OSUnlink(sModule)) {
             return 0;
         }
-        fn_80018378(sModuleBss);
-        fn_80018378(sModule);
+        GameHeapFree(sModuleBss);
+        GameHeapFree(sModule);
         DestroyArenaHeap(4, gSceneFlag != 0);
         DestroyArenaHeap(3, gSceneFlag != 0);
         DestroyArenaHeap(2, gSceneFlag != 0);
@@ -216,8 +216,8 @@ int GetModeIndex() {
 }
 
 void Reboot() {
-    fn_80028AA8();
-    fn_8001B09C();
+    ShutdownSoundSystem();
+    BlankVideo();
     sArgv[0] = 0;
     OSExecv("netcfg.dol", sArgv);
 }

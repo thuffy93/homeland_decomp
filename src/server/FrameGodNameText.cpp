@@ -21,7 +21,7 @@ extern "C" {
 void SetScreenProjection(void);
 void DrawWindowBack(int a, const TextColor& color, int style, const int* rect);
 void Setup2DTexturedTinted(void);
-void fn_8002FAA4(int n, int texture, TextColor color);
+void BeginTexQuadsColored(int n, int texture, TextColor color);
 void EmitTexQuadS16(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, int flags);
 void EndPrims2D(void);
 }
@@ -66,7 +66,7 @@ void FrameGodNameText::Draw() {
     SCreature* c = (mCreature->mType & 0x10) ? mCreature : 0;
     if (c != 0) {
         Setup2DTexturedTinted();
-        fn_8002FAA4(1, 3, *(const TextColor*)sRodataMask);
+        BeginTexQuadsColored(1, 3, *(const TextColor*)sRodataMask);
         const TexRect* uv = ((SAccountPlayer*)c)->m4EC != 0 ? &lbl_800F47E8 : &lbl_800F47F8;
         EmitTexQuadS16(uv, mRight - 0x20, mY + 4, mRight - 8, mY + 0x1C, 0);
         EndPrims2D();

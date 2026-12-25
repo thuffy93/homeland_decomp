@@ -59,14 +59,14 @@ extern "C" {
 extern int lbl_804D6D48; // boot mode
 extern UnkD6FB8* lbl_804D6FB8;
 extern u8 lbl_804D6DCC; // nonzero: connect by typed-in server IP
-void fn_8000586C(int, int);
-void fn_8000C980(UnkD6FB8*);
+void SetNextScene(int, int);
+void ClearSystemMessages(UnkD6FB8*);
 void StartLoadingScreen(int);
-void fn_8002D19C(void);
+void EndLoadingScreen(void);
 // CNetStartupTask.cpp
-void fn_3_74820(CModeGameInit* ctx, void (*callback)(CModeGameInit*, bool));
-void fn_3_74868(void);
-void fn_3_74918(void);
+void ClientNetLinkStart(CModeGameInit* ctx, void (*callback)(CModeGameInit*, bool));
+void ClientNetLinkStop(void);
+void ClientNetUpdate(void);
 }
 
 #define HANG() while (true) {}
@@ -87,8 +87,8 @@ void CModeGameInit::Enter() {
     gTaskProcessManager.SetupGameTasks();
     gTaskDrawManager.MarkAllEntries();
     gTaskDrawManager.SetupGameTasks();
-    fn_8000C980(lbl_804D6FB8);
-    fn_3_74820(this, OnNetStartup);
+    ClearSystemMessages(lbl_804D6FB8);
+    ClientNetLinkStart(this, OnNetStartup);
     switch (lbl_804D6D48) {
     case 14:
         if (!IsDirectIPMode()) {
@@ -111,8 +111,8 @@ void CModeGameInit::Enter() {
 }
 
 void CModeGameInit::Exit() {
-    fn_8002D19C();
-    fn_3_74868();
+    EndLoadingScreen();
+    ClientNetLinkStop();
 }
 
 void CModeGameInit::Update() {
@@ -134,19 +134,19 @@ void CModeGameInit::Update() {
         if (mState != NULL && mState->GetStatus() == 2) {
             switch (lbl_804D6D48) {
             case 11:
-                fn_8000586C(2, 0);
+                SetNextScene(2, 0);
                 break;
             default:
-                fn_8000586C(11, 0);
+                SetNextScene(11, 0);
                 break;
             }
         }
         break;
     case 1:
-        fn_3_74918();
+        ClientNetUpdate();
         break;
     case 2:
-        fn_8000586C(11, 0);
+        SetNextScene(11, 0);
         break;
     }
     TaskManager* process = &gTaskProcessManager;
@@ -164,7 +164,7 @@ void CModeGameInit::UpdateFlowA() {
     if (state->GetStatus() == 1) {
         switch (state->mId) {
         case 0:
-            fn_8002D19C();
+            EndLoadingScreen();
             if (!IsDirectIPMode()) {
                 ChangeState(new (this) CModeStateSelectWorld(this));
             } else {
@@ -191,7 +191,7 @@ void CModeGameInit::UpdateFlowA() {
     }
     state = mState;
     if (state->GetStatus() == 2 && state->mId == 2) {
-        fn_8002D19C();
+        EndLoadingScreen();
         if (!IsDirectIPMode()) {
             ChangeState(new (this) CModeStateSelectWorld(this));
         } else {

@@ -100,53 +100,53 @@ extern Color lbl_804D7DA8;
 extern struct ModeHeader* gCurrentMode;
 extern CCreature* gSubPlayer;
 
-u8 fn_3_13FC4(CameraField* field, const Vec2* pos, s16* cells);
+u8 FieldGroundAttr(CameraField* field, const Vec2* pos, s16* cells);
 void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance);
 Vec3* Vec2ToXZ(Vec3* out, const Vec2* pos);
 void CancelBindView(void* p);
 void DrawBindViewShade(void* p);
-void fn_80031268();
-void fn_80030964(int a);
-void fn_800309AC(int a);
-void fn_800309F4(int a);
+void EndSpecialFade();
+void SetLayerBlack(int a);
+void SetLayerWhite(int a);
+void ClearScreenLayer(int a);
 void FadeLayerOut(int a, s16 b);
-void fn_80030E50(int a, int b, s16 c);
-void fn_80030F70(int a, int b, s16 c);
-void fn_80031090(int a, const Color* c, s16 b);
+void StartLayerFadeBlack(int a, int b, s16 c);
+void StartLayerFadeWhite(int a, int b, s16 c);
+void StartLayerFadeColor(int a, const Color* c, s16 b);
 void StartIrisWipe(int i, s8 reverse, s16 duration, int texture, TexPoint size, f32 scale); // (fades.cpp)
 void ResetMessageLog();
 void AddMessageLogText(void* p);
-void fn_8001878C(mpsStream* s, void* out, u32 size);
+void StreamReadRaw(mpsStream* s, void* out, u32 size);
 void SetMessageLogLayout(bool a, bool b, int c, int d); // u8 in main.dol; this caller passes the bools unmasked
-Color fn_8002E7E0(u16 a);
-void fn_800397FC(int a);
+Color FontColorFromIndex(u16 a);
+void SetRenderFogType(int a);
 void ProjectToScreen(Vec3* pos); // to the screen (main.dol)
-void fn_3_158C8(void* map, u16 id, u8 a, int b);
-void fn_3_15764(void* map, u16 id);
+void ShowFieldObject(void* map, u16 id, u8 a, int b);
+void HideFieldObject(void* map, u16 id);
 void FieldSetAnimSpeed__FP11CameraFieldUsf(CameraField* field, u16 id, f32 a);
 void FieldSetAnimSpeeds__FP11CameraFieldf(CameraField* field, f32 a);
 u8 RoutePoint__FP11CameraFieldUsP4Vec2(CameraField* field, u16 id, Vec2* out);
-void fn_3_BBDC(Camera* camera, const Vec3* pos, u16 id, f32 a);
-void fn_3_BC48(Camera* camera, u16 id);
-void fn_3_BCE4(Camera* camera, u16 id, u8 a, u8 b);
+void AddZoneTargetPoint(Camera* camera, const Vec3* pos, u16 id, f32 a);
+void RemoveZoneTargetPoint(Camera* camera, u16 id);
+void SetZoneRouteNode(Camera* camera, u16 id, u8 a, u8 b);
 void ClearUnlinkedRouteNodes(Camera* camera);
 void Release__11CameraFieldFv(void* map);
 void FieldFreeTextures__Fv(void* map);
-void fn_3_9C794();
+void ReleaseParticleSystem();
 void DeletePooledObjects();
-void fn_3_5A7D4();
-const Color* fn_3_16FE4(void* map);
-const Color* fn_3_17008(void* map);
-const Color* fn_3_1702C(void* map);
-const Color* fn_3_17050(void* map);
-void fn_3_16EE4(void* map, const Color* c);
-void fn_3_16F24(void* map, const Color* c);
-void fn_3_16F64(void* map, const Color* c);
-void fn_3_16FA4(void* map, const Color* c);
-void fn_3_178B4(CameraFollow* f, f32 fov);
-void fn_3_17B30(CameraFollow* f, const Vec3* at);
+void StartZoneBannerIfNewMap();
+const Color* GetFieldSkyColor0(void* map);
+const Color* GetFieldSkyColor1(void* map);
+const Color* GetFieldSkyColor2(void* map);
+const Color* GetFieldSkyColor3(void* map);
+void SetFieldSkyColor0(void* map, const Color* c);
+void SetFieldSkyColor1(void* map, const Color* c);
+void SetFieldSkyColor2(void* map, const Color* c);
+void SetFieldSkyColor3(void* map, const Color* c);
+void SetFollowCameraFov(CameraFollow* f, f32 fov);
+void AimFollowCamera(CameraFollow* f, const Vec3* at);
 void SetFixedView(CameraFollow* f, f32 fov, const Vec3* eye, const Vec3* target);
-void fn_3_182C0(CameraFollow* f, f32 speed);
+void SpinFollowCamera(CameraFollow* f, f32 speed);
 struct Effect9B8C4;
 struct Effect94480;
 Effect* __ct__12EffectScreenFPC16EffectScreenSpec(void* p, const void* spec); // EffectScreen.cpp
@@ -156,14 +156,14 @@ Effect* __ct__12EffectCameraFPC10EffectSpec(void* p, const void* spec); // Effec
 
 void BeginEventScene();
 void EndEventScene(u8 keep, int mode);
-void fn_3_800E4(Balloon* b);
+void ResetBalloonEventFlags(Balloon* b);
 void SetCreaturesHidden(u8 hide);
-void fn_3_801A0(u8 hide, u16 except);
-void fn_3_8029C(int on);
-void fn_3_80F14(u8 on);
+void SetOtherCreaturesHidden(u8 hide, u16 except);
+void SetZoneFogOn(int on);
+void SetBalloonDistanceScaling(u8 on);
 void fn_3_80F70(u8 on);
-void fn_3_81FD0();
-void fn_3_82328(u32 i, const Color* c);
+void ReleaseField();
+void ApplySkyFadeColor(u32 i, const Color* c);
 }
 extern CCreature* gLocalPlayer;
 void ResetControl(CPlayer* player, int a);
@@ -183,7 +183,7 @@ struct ObjectRange {
 
 // (One block: with extern "C" on each definition MWCC emits some of them out of order.)
 extern "C" {
-void fn_3_7FD90() {
+void InitEventState() {
     lbl_3_bss_5B748 = 0;
     lbl_3_bss_5B788 = 1;
     lbl_3_bss_5B78C = 0;
@@ -209,14 +209,14 @@ u8 IsLineClearGround(const Vec2* from, const f32* angle, f32 length) {
     const f32 step = 1.0f;
     for (f32 d = 1.0f; d < length; d += step) {
         StepAlongAnglePtr(&p, angle, step);
-        if (fn_3_13FC4(gCamera.GetField(), &p, cells) != 0x10 && --misses < 0) {
+        if (FieldGroundAttr(gCamera.GetField(), &p, cells) != 0x10 && --misses < 0) {
             return 0;
         }
     }
     return 1;
 }
 
-void fn_3_7FEF4(int map) {
+void SetCurrentZoneMap(int map) {
     lbl_3_bss_5B790 = PF(&gCamera, int, CAM_OFS(0x104));
     PF(&gCamera, int, CAM_OFS(0x104)) = map;
 }
@@ -242,11 +242,11 @@ static inline bool FadedTo(int mode) {
 // An event ends (keeping the camera where it is, or giving it back).
 void EndEventScene(u8 keep, int mode) {
     if (lbl_804605AC.mMode == 8) {
-        fn_80031268();
+        EndSpecialFade();
     } else if (FadedTo(4)) {
-        fn_80030964(0);
+        SetLayerBlack(0);
     } else if (FadedTo(5)) {
-        fn_800309AC(0);
+        SetLayerWhite(0);
     }
     lbl_3_bss_5B748 = 0;
     if (!keep) {
@@ -254,14 +254,14 @@ void EndEventScene(u8 keep, int mode) {
         FOLLOW->Release();
     }
     if (gLocalPlayer) {
-        fn_3_800E4(gLocalPlayer->GetBalloon());
+        ResetBalloonEventFlags(gLocalPlayer->GetBalloon());
     }
     if (mode != 2) {
         lbl_3_data_1452C = mode == 1 && !lbl_3_bss_5B78A;
     }
 }
 
-void fn_3_800E4(Balloon* b) {
+void ResetBalloonEventFlags(Balloon* b) {
     lbl_3_data_5000 = 1;
     lbl_3_bss_20F1 = 0;
 }
@@ -278,7 +278,7 @@ void SetCreaturesHidden(u8 hide) {
     }
 }
 
-void fn_3_801A0(u8 hide, u16 except) {
+void SetOtherCreaturesHidden(u8 hide, u16 except) {
     for (ObjectRange r = ObjectRange(&gCamera, 0, CAM_PLAYER_SLOTS); r.mCur < r.mEnd; r.Next()) {
         CCreature* c = *r.mCur;
         if (except == c->mId) {
@@ -292,19 +292,19 @@ void fn_3_801A0(u8 hide, u16 except) {
     }
 }
 
-void fn_3_80260() {
+void AbortEventAndReleaseField() {
     if (lbl_3_bss_5B748) {
         EndEventScene(0, 2);
     }
-    fn_3_81FD0();
+    ReleaseField();
 }
 
-void fn_3_8029C(int on) {
+void SetZoneFogOn(int on) {
     lbl_3_bss_5B788 = on;
     if (*(s8*)&lbl_3_bss_5B788) {
-        fn_800397FC(lbl_3_bss_5B784);
+        SetRenderFogType(lbl_3_bss_5B784);
     } else {
-        fn_800397FC(0);
+        SetRenderFogType(0);
     }
 }
 
@@ -328,33 +328,33 @@ void PsOn_027A(const void* msg) {
         }
     }
     if (gCamera.GetField()) {
-        fn_3_158C8(MAP, M(u16, 0), M(s8, 3) != 0, M(int, 4));
+        ShowFieldObject(MAP, M(u16, 0), M(s8, 3) != 0, M(int, 4));
     }
 }
 
 void PsOn_027B(const void* msg) {
     if (gCamera.GetField()) {
         if (M(u16, 0) != 0xFFFF) {
-            fn_3_158C8(MAP, M(u16, 0), 0, 0);
+            ShowFieldObject(MAP, M(u16, 0), 0, 0);
         }
         if (M(u16, 2) != 0xFFFF) {
-            fn_3_158C8(MAP, M(u16, 2), 0, 0);
+            ShowFieldObject(MAP, M(u16, 2), 0, 0);
         }
         if (M(u16, 4) != 0xFFFF) {
-            fn_3_158C8(MAP, M(u16, 4), 0, 0);
+            ShowFieldObject(MAP, M(u16, 4), 0, 0);
         }
         if (M(u16, 6) != 0xFFFF) {
-            fn_3_158C8(MAP, M(u16, 6), 0, 0);
+            ShowFieldObject(MAP, M(u16, 6), 0, 0);
         }
         if (M(u16, 8) != 0xFFFF) {
-            fn_3_158C8(MAP, M(u16, 8), 0, 0);
+            ShowFieldObject(MAP, M(u16, 8), 0, 0);
         }
     }
 }
 
 void PsOn_027C(const void* msg) {
     if (gCamera.GetField()) {
-        fn_3_15764(MAP, M(u16, 0));
+        HideFieldObject(MAP, M(u16, 0));
         if (gLocalPlayer) {
             PF(gLocalPlayer, u8, 0x43C) = 0;
         }
@@ -369,8 +369,8 @@ void PsOn_027C(const void* msg) {
 void PsOn_027D(const void* msg) {
     if (gCamera.GetField()) {
         void* map = MAP;
-        fn_3_15764(map, M(u16, 2));
-        fn_3_158C8(map, M(u16, 0), 0, 0);
+        HideFieldObject(map, M(u16, 2));
+        ShowFieldObject(map, M(u16, 0), 0, 0);
         if (gLocalPlayer) {
             PF(gLocalPlayer, u8, 0x43C) = 0;
         }
@@ -405,17 +405,17 @@ void PsOn_0280(const void* msg) {
             pos.x = p.x;
             pos.z = p.y;
             pos.y = M(f32, 4);
-            fn_3_BBDC(&gCamera, &pos, M(u16, 0), M(f32, 8));
+            AddZoneTargetPoint(&gCamera, &pos, M(u16, 0), M(f32, 8));
         }
     }
 }
 
 void PsOn_0281(const void* msg) {
-    fn_3_BC48(&gCamera, M(u16, 0));
+    RemoveZoneTargetPoint(&gCamera, M(u16, 0));
 }
 
 void PsOn_0282(const void* msg) {
-    fn_3_BCE4(&gCamera, M(u16, 0), M(u8, 2) != 0, M(u8, 3));
+    SetZoneRouteNode(&gCamera, M(u16, 0), M(u8, 2) != 0, M(u8, 3));
 }
 
 void PsOn_0283() {
@@ -435,7 +435,7 @@ void PsOn_0286(const void* msg) {
 }
 
 void PsOn_0287(const void* msg) {
-    fn_3_801A0(M(u8, 0), M(u16, 2));
+    SetOtherCreaturesHidden(M(u8, 0), M(u16, 2));
 }
 
 // The camera looks at a point (its height added).
@@ -443,7 +443,7 @@ void PsOn_0295(const void* msg) {
     CameraFollow* f = FOLLOW;
     f->Hold();
     Vec3 at(M(f32, 0), M(f32, 4) + f->mHeight, M(f32, 8));
-    fn_3_17B30(f, &at);
+    AimFollowCamera(f, &at);
 }
 
 void PsOn_0288(const void* msg) {
@@ -515,7 +515,7 @@ void PsOn_0290(const void* msg) {
 }
 
 void PsOn_0292(const void* msg) {
-    fn_3_178B4(FOLLOW, M(f32, 0));
+    SetFollowCameraFov(FOLLOW, M(f32, 0));
 }
 
 // A camera move: pitch, distance, roll and the target together.
@@ -570,15 +570,15 @@ void PsOn_0291(const void* msg) {
 }
 
 void PsOn_0298(const void* msg) {
-    fn_3_182C0(FOLLOW, M(f32, 0));
+    SpinFollowCamera(FOLLOW, M(f32, 0));
 }
 
 void PsOn_0299(const void* msg) {
     gLocalPlayer->GetBalloon();
-    fn_3_80F14(M(s8, 0) != 0);
+    SetBalloonDistanceScaling(M(s8, 0) != 0);
 }
 
-void fn_3_80F14(u8 on) {
+void SetBalloonDistanceScaling(u8 on) {
     lbl_3_data_5000 = on;
 }
 
@@ -644,14 +644,14 @@ void PsOn_02A1(const void* msg) {
 void PsOn_02A2(const void* msg) {
     // Returned in r3 as a plain word (our Color has a constructor, so it would
     // come back through a hidden pointer).
-    u32 c = ((u32 (*)(u16))fn_8002E7E0)(M(int, 0));
+    u32 c = ((u32 (*)(u16))FontColorFromIndex)(M(int, 0));
     lbl_804D7DA8 = *(Color*)&c;
 }
 
 void PsOn_02A3(mpsStream* s) {
     u32 size;
     s->ReadU32(&size);
-    fn_8001878C(s, lbl_3_bss_5B794, size);
+    StreamReadRaw(s, lbl_3_bss_5B794, size);
     AddMessageLogText(lbl_3_bss_5B794);
 }
 
@@ -660,7 +660,7 @@ void PsOn_02A5(const void* msg) {
 }
 
 void PsOn_02A6(const void* msg) {
-    fn_80030E50(0, 1, M(int, 0));
+    StartLayerFadeBlack(0, 1, M(int, 0));
 }
 
 void PsOn_02A7(const void* msg) {
@@ -673,11 +673,11 @@ void PsOn_02A7(const void* msg) {
     if (FadedTo(5)) {
         return;
     }
-    fn_80030E50(0, 0, M(int, 0));
+    StartLayerFadeBlack(0, 0, M(int, 0));
 }
 
 void PsOn_02A8(const void* msg) {
-    fn_80030F70(0, 1, M(int, 0));
+    StartLayerFadeWhite(0, 1, M(int, 0));
 }
 
 void PsOn_02A9(const void* msg) {
@@ -690,7 +690,7 @@ void PsOn_02A9(const void* msg) {
     if (FadedTo(5)) {
         return;
     }
-    fn_80030F70(0, 0, M(int, 0));
+    StartLayerFadeWhite(0, 0, M(int, 0));
 }
 
 void PsOn_02AA(const void* msg) {
@@ -701,7 +701,7 @@ void PsOn_02AA(const void* msg) {
     }
     lbl_804605AC.m30 = layer;
     // The colour is a temporary passed by reference (the constructor's this).
-    ((void (*)(int, const Color&, s16))fn_80031090)(1, Color(M(u8, 2), M(u8, 3), M(u8, 4), M(u8, 5)), M(s16, 0));
+    ((void (*)(int, const Color&, s16))StartLayerFadeColor)(1, Color(M(u8, 2), M(u8, 3), M(u8, 4), M(u8, 5)), M(s16, 0));
 }
 
 void PsOn_02AB(const void* msg) {
@@ -782,15 +782,15 @@ void PsOn_02B2(const void* msg) {
 #pragma pop
 
 void PsOn_02B3() {
-    fn_80030964(0);
+    SetLayerBlack(0);
 }
 
 void PsOn_02B4() {
-    fn_800309AC(0);
+    SetLayerWhite(0);
 }
 
 void PsOn_02B5() {
-    fn_800309F4(0);
+    ClearScreenLayer(0);
 }
 
 void PsOn_02B6(const void* msg) {
@@ -798,7 +798,7 @@ void PsOn_02B6(const void* msg) {
 }
 
 void PsOn_02B7(const void* msg) {
-    fn_3_8029C(M(s8, 0) != 0);
+    SetZoneFogOn(M(s8, 0) != 0);
 }
 
 // Fades a pair of the screen colours (at once when frames is 0).
@@ -826,11 +826,11 @@ void PsOn_02B7(const void* msg) {
     }
 
 void PsOn_02B8(const void* msg) {
-    FADE_PAIR(0, fn_3_16FE4, fn_3_17008, fn_3_16EE4, fn_3_16F24)
+    FADE_PAIR(0, GetFieldSkyColor0, GetFieldSkyColor1, SetFieldSkyColor0, SetFieldSkyColor1)
 }
 
 void PsOn_02B9(const void* msg) {
-    FADE_PAIR(2, fn_3_1702C, fn_3_17050, fn_3_16F64, fn_3_16FA4)
+    FADE_PAIR(2, GetFieldSkyColor2, GetFieldSkyColor3, SetFieldSkyColor2, SetFieldSkyColor3)
 }
 
 static inline void StartEffect(const EffectStdSpec* spec) {
@@ -922,7 +922,7 @@ void PsOn_02BE() {
 }
 
 void PsOn_02BF() {
-    fn_3_5A7D4();
+    StartZoneBannerIfNewMap();
 }
 
 #pragma push
@@ -939,15 +939,15 @@ void PsOn_02C1(const void* msg) {
 }
 #pragma pop
 
-void fn_3_81FD0() {
+void ReleaseField() {
     void* map = MAP;
     Release__11CameraFieldFv(map);
     FieldFreeTextures__Fv(map);
-    fn_3_9C794();
+    ReleaseParticleSystem();
     ResetMessageLog();
 }
 
-void fn_3_82018() {
+void DrawLocalBindViewShade() {
     if (gCamera.GetField()) {
         CCreature* me = gLocalPlayer;
         if (me) {
@@ -962,11 +962,11 @@ void fn_3_82018() {
     }
 }
 
-void fn_3_82088() {
+void FinishSkyColorFades() {
     for (u32 i = 0; i < 4; i++) {
         FadeSlot* s = &lbl_3_bss_5B754[i];
         s->mFrames = 0;
-        fn_3_82328(i, (Color*)&s->mTo);
+        ApplySkyFadeColor(i, (Color*)&s->mTo);
     }
 }
 
@@ -989,23 +989,23 @@ void UpdateScreenFades() {
             c.a = (f32)(*(Color*)&s->mFrom).a + t * ((f32)(*(Color*)&s->mTo).a - (f32)(*(Color*)&s->mFrom).a);
             s->mFrame++;
         }
-        fn_3_82328(i, &c);
+        ApplySkyFadeColor(i, &c);
     }
 }
 
-void fn_3_82328(u32 i, const Color* c) {
+void ApplySkyFadeColor(u32 i, const Color* c) {
     switch (i) {
     case 0:
-        fn_3_16EE4(MAP, c);
+        SetFieldSkyColor0(MAP, c);
         break;
     case 1:
-        fn_3_16F24(MAP, c);
+        SetFieldSkyColor1(MAP, c);
         break;
     case 2:
-        fn_3_16F64(MAP, c);
+        SetFieldSkyColor2(MAP, c);
         break;
     case 3:
-        fn_3_16FA4(MAP, c);
+        SetFieldSkyColor3(MAP, c);
         break;
     }
 }

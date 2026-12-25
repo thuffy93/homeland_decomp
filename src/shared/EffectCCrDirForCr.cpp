@@ -2,11 +2,11 @@
 #include "game/Effect.h"
 #include "game/StateCC.h"
 
-extern "C" CCreature* fn_8001983C(void* objects, u16 id); // object by ID (main.dol)
+extern "C" CCreature* ObjArrayFindById(void* objects, u16 id); // object by ID (main.dol)
 extern u8 gObjectTable[];
 
 static inline CCreature* CreatureById(const u16& id) {
-    return fn_8001983C(gObjectTable, id);
+    return ObjArrayFindById(gObjectTable, id);
 }
 
 EffectCCrDirForCr::EffectCCrDirForCr(const EffectSpec* spec, CCreature* on, CCreature* toward)

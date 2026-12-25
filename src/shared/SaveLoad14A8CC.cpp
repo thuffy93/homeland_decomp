@@ -53,24 +53,24 @@ void Host115B48(void* s);
 
 // main.dol: the save's section tags, the progress bar and the card.
 extern "C" {
-void fn_80026390(mpsStream* s, const char* tag);  // a section starts
-u8 fn_800263B0(mpsStream* s);                     // still readable
-void fn_800187B8(mpsStream* s, void* dst, int n); // reads n bytes
+void LoadSectionBegin(mpsStream* s, const char* tag);  // a section starts
+u8 LoadSectionEnd(mpsStream* s);                     // still readable
+void StreamReadU8s(mpsStream* s, void* dst, int n); // reads n bytes
 void AddLoadingProgress(int n);                          // progress
 void MemoryCardStartLoad(void* card, int mode, void* done);
-SCreature* fn_8001983C(void* objects, int id);    // a net object by id
+SCreature* ObjArrayFindById(void* objects, int id);    // a net object by id
 #ifdef MODULE_SERVER
-void fn_8001751C(void* p, mpsStream* s);
+void ReadChargeSheet(void* p, mpsStream* s);
 #endif
 }
 #ifdef MODULE_SERVER
 // Server-only readers (address names).
-extern "C" void fn_4_964F0(void* list, mpsStream* s);
+extern "C" void LoadGodSystem(void* list, mpsStream* s);
 extern u8 gGodChargeSheet[]; // the god charge sheet (server GodChargeSheet.cpp)
 extern u8 gActingList[];
 #else
 // Alone-only callees (address names).
-extern "C" SCreature* fn_2_C92F0(u16 a, u16 b);
+extern "C" SCreature* CreateFellowWithId(u16 a, u16 b);
 #endif
 extern s32 lbl_804D6DA4; // nonzero: a two-player save
 extern s8 lbl_804D79DC;
@@ -216,7 +216,7 @@ void PlacePartyIfLoaded() {
 
 // The creature with a net id.
 static inline SCreature* Find(u16 id) {
-    return fn_8001983C(gNetObjects, id);
+    return ObjArrayFindById(gNetObjects, id);
 }
 
 void PlaceParty() {
@@ -302,60 +302,60 @@ void FinishLoad() {
 }
 
 u8 ReadSave(mpsStream* s) {
-    fn_80026390(s, "SSystem");
+    LoadSectionBegin(s, "SSystem");
     SBC_A0678(s);
-    if (!fn_800263B0(s)) {
+    if (!LoadSectionEnd(s)) {
         return 0;
     }
-    fn_80026390(s, "SZoneManager");
+    LoadSectionBegin(s, "SZoneManager");
     SBC_101D28(s);
-    if (!fn_800263B0(s)) {
+    if (!LoadSectionEnd(s)) {
         return 0;
     }
-    fn_80026390(s, "Item");
+    LoadSectionBegin(s, "Item");
     LoadItemFlags(s);
-    if (!fn_800263B0(s)) {
+    if (!LoadSectionEnd(s)) {
         return 0;
     }
-    fn_80026390(s, "AmeGlobal");
+    LoadSectionBegin(s, "AmeGlobal");
     SBC_1475A0(s);
-    if (!fn_800263B0(s)) {
+    if (!LoadSectionEnd(s)) {
         return 0;
     }
-    fn_80026390(s, "BoxStable");
+    LoadSectionBegin(s, "BoxStable");
     SBC_A76B4(s);
-    if (!fn_800263B0(s)) {
+    if (!LoadSectionEnd(s)) {
         return 0;
     }
-    fn_80026390(s, "Jailbreak");
+    LoadSectionBegin(s, "Jailbreak");
     ReadState(s);
-    if (!fn_800263B0(s)) {
+    if (!LoadSectionEnd(s)) {
         return 0;
     }
-    fn_80026390(s, "Devil");
+    LoadSectionBegin(s, "Devil");
     SBC_119AA4(s);
-    if (!fn_800263B0(s)) {
+    if (!LoadSectionEnd(s)) {
         return 0;
     }
-    fn_80026390(s, "Podium");
+    LoadSectionBegin(s, "Podium");
     Host115B48(s);
-    if (!fn_800263B0(s)) {
+    if (!LoadSectionEnd(s)) {
         return 0;
     }
-    fn_80026390(s, "SSound");
+    LoadSectionBegin(s, "SSound");
     SBC_1167E4(s);
-    if (!fn_800263B0(s)) {
+    if (!LoadSectionEnd(s)) {
         return 0;
     }
 #ifdef MODULE_SERVER
-    fn_80026390(s, "GodChargeSheet");
-    fn_8001751C(gGodChargeSheet, s);
-    if (!fn_800263B0(s)) {
+    LoadSectionBegin(s, "GodChargeSheet");
+    ReadChargeSheet(gGodChargeSheet, s);
+    if (!LoadSectionEnd(s)) {
         return 0;
     }
-    fn_80026390(s, "GodSystem");
-    fn_4_964F0(gActingList, s);
-    if (!fn_800263B0(s)) {
+    LoadSectionBegin(s, "GodSystem");
+    LoadGodSystem(gActingList, s);
+    if (!LoadSectionEnd(s)) {
         return 0;
     }
     s->ReadU32((u32*)&sCount);
@@ -397,21 +397,21 @@ u8 ReadAccountPlayer(SaveEntry* e, mpsStream* s) {
     u8 key[4];
     u16 a;
     u16 b;
-    fn_80026390(s, "SAccountPlayer-Header");
+    LoadSectionBegin(s, "SAccountPlayer-Header");
     s->ReadU16(&a);
     s->ReadU16(&b);
-    fn_800187B8(s, key, 4);
+    StreamReadU8s(s, key, 4);
     s->ReadU16((u16*)&e->mKind);
     s->ReadU32((u32*)&e->mPos.x);
     s->ReadU32((u32*)&e->mPos.y);
     s->ReadS8(&e->mFollows);
-    if (!fn_800263B0(s)) {
+    if (!LoadSectionEnd(s)) {
         return 0;
     }
     e->mCreature = (SCreature*)SBC_C9138(a, b, key);
-    fn_80026390(s, "SAccountPlayer");
+    LoadSectionBegin(s, "SAccountPlayer");
     LoadCreature(e->mCreature, s);
-    if (!fn_800263B0(s)) {
+    if (!LoadSectionEnd(s)) {
         return 0;
     }
     if (e->mKind == 0x102) {
@@ -429,7 +429,7 @@ static char sFellowTag[] = "SFellow";
 u8 ReadFellow(SaveEntry* e, mpsStream* s) {
     u16 a;
     u16 b;
-    fn_80026390(s, "SFellow-Header");
+    LoadSectionBegin(s, "SFellow-Header");
     s->ReadU16(&a);
     s->ReadU16(&b);
     s->ReadU32((u32*)&e->mPos.x);
@@ -440,16 +440,16 @@ u8 ReadFellow(SaveEntry* e, mpsStream* s) {
     } else {
         e->mKind = -1;
     }
-    if (!fn_800263B0(s)) {
+    if (!LoadSectionEnd(s)) {
         return 0;
     }
-    e->mCreature = fn_2_C92F0(a, b);
-    fn_80026390(s, "SFellow");
+    e->mCreature = CreateFellowWithId(a, b);
+    LoadSectionBegin(s, "SFellow");
     LoadCreature(e->mCreature, s);
-    return fn_800263B0(s) != 0;
+    return LoadSectionEnd(s) != 0;
 }
 
 void ReadParty(mpsStream* s) {
-    fn_800187B8(s, &sParty, sizeof(sParty));
+    StreamReadU8s(s, &sParty, sizeof(sParty));
 }
 #endif

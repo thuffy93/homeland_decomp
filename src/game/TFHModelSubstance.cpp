@@ -97,8 +97,8 @@ void QueueVisibleNodeUpdate(TFHSubstNode* node, int arg);
 void QueueNodeUpdate(TFHSubstNode* node, int arg);
 void CallQueuedNodes(TFHRenderArgs* args);
 
-int fn_8003A618(TFHModelSubstance* m, TFHModule* module, u32* heap);
-void fn_8003A7B8(TFHModelSubstance* m);
+int InitModelSubstance(TFHModelSubstance* m, TFHModule* module, u32* heap);
+void DestroySubstanceNodes(TFHModelSubstance* m);
 }
 
 // The original's functions here were C++ ones, after each of which mwcc
@@ -109,14 +109,14 @@ void fn_8003A7B8(TFHModelSubstance* m);
 
 TFHModelSubstance::TFHModelSubstance(TFHModule* module, u32* heap)
     : mModule(0), mNodes(0), m14(0), m15(0), mLightMask(1), m18(-1), m1C(0.0f), m20(1.0f) {
-    if (fn_8003A618(this, module, heap) < 0) {
-        fn_8003A7B8(this);
+    if (InitModelSubstance(this, module, heap) < 0) {
+        DestroySubstanceNodes(this);
     }
 }
 
 TFHModelSubstance::~TFHModelSubstance() {
     lbl_80461DEC.Remove(this);
-    fn_8003A7B8(this);
+    DestroySubstanceNodes(this);
 }
 
 // The blend mode all the materials share (9 if they differ or there are
@@ -138,7 +138,7 @@ extern "C" int SharedMaterialBlendMode(TFHModelSubstance* m) {
     return mode;
 }
 
-extern "C" void fn_8003A418(TFHModelSubstance* m, u32 variant) {
+extern "C" void SetSubstanceVariant(TFHModelSubstance* m, u32 variant) {
     for (u32 i = 0; i < m->mModule->mCount; i++) {
         TFHSubstNode* node = m->mNodes[i];
         if (node->mType == 5) {
@@ -147,7 +147,7 @@ extern "C" void fn_8003A418(TFHModelSubstance* m, u32 variant) {
     }
 }
 
-extern "C" void fn_8003A458(TFHModelSubstance* m) {
+extern "C" void UpdateSubstanceNodes(TFHModelSubstance* m) {
     if (m->mNodes) {
         QueueNodeUpdate(m->mNodes[0], 0);
         TFHRenderArgs args = sRenderArgs;
@@ -155,7 +155,7 @@ extern "C" void fn_8003A458(TFHModelSubstance* m) {
     }
 }
 
-extern "C" void fn_8003A4B4(TFHModelSubstance* m) {
+extern "C" void QueueVisibleSubstanceUpdate(TFHModelSubstance* m) {
     if (m->mNodes) {
         QueueVisibleNodeUpdate(m->mNodes[0], 0);
     }
@@ -192,7 +192,7 @@ extern "C" void ResolveSubstanceRefs(TFHModelSubstance* m, TFHModelSubstance* ot
 }
 FLUSH_INLINES(2)
 
-extern "C" int fn_8003A618(TFHModelSubstance* m, TFHModule* module, u32* heap) {
+extern "C" int InitModelSubstance(TFHModelSubstance* m, TFHModule* module, u32* heap) {
     u32 i;
     if (!module) {
         while (true) {}
@@ -231,7 +231,7 @@ extern "C" int fn_8003A618(TFHModelSubstance* m, TFHModule* module, u32* heap) {
 }
 FLUSH_INLINES(3)
 
-extern "C" void fn_8003A7B8(TFHModelSubstance* m) {
+extern "C" void DestroySubstanceNodes(TFHModelSubstance* m) {
     if (m->mModule) {
         if (m->mNodes) {
             for (u32 i = 0; i < m->mCount; i++) {
@@ -246,7 +246,7 @@ extern "C" void fn_8003A7B8(TFHModelSubstance* m) {
 }
 FLUSH_INLINES(4)
 
-extern "C" void fn_8003A888(TFHModelSubstance* m, int mode) {
+extern "C" void SetSubstanceColorMode(TFHModelSubstance* m, int mode) {
     for (u32 i = 0; i < m->mModule->mCount; i++) {
         TFHSubstNode* node = m->mNodes[i];
         if (node->mType == 5) {
@@ -270,7 +270,7 @@ extern "C" void TintSubstanceMaterials(TFHModelSubstance* m, TFHColor color) {
     }
 }
 
-extern "C" void fn_8003A934(TFHModelSubstance* m, u32 value) {
+extern "C" void SetSubstanceLayerImage(TFHModelSubstance* m, u32 value) {
     for (u32 i = 0; i < m->mModule->mCount; i++) {
         TFHSubstNode* node = m->mNodes[i];
         if (node->mType == 5) {
@@ -288,7 +288,7 @@ extern "C" void SubstanceNodeWorldMatrix(const TFHModelSubstance* m, int index, 
     ((TFHSubstNodeTransform*)node)->CalcWorldMatrix(out);
 }
 
-extern "C" void fn_8003A9F4(TFHModelSubstance* m, u8 envMap) {
+extern "C" void SetSubstanceEnvMap(TFHModelSubstance* m, u8 envMap) {
     for (u32 i = 0; i < m->mModule->mCount; i++) {
         TFHSubstNode* node = m->mNodes[i];
         if (node->mType == 5) {

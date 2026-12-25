@@ -26,28 +26,28 @@ extern "C" {
 void* memset(void* dst, int c, unsigned long n);
 char* strcpy(char* dst, const char* src);
 s32 EXIGetType(s32 chan, u32 dev, u32* type);
-void fn_8001C0D4();
-void fn_8001C70C(mpsStream* s); // KtieEditor data
-void fn_8001C750(mpsStream* s);
+void ResetKtieHistory();
+void ReadKtieHistory(mpsStream* s); // KtieEditor data
+void WriteKtieHistory(mpsStream* s);
 u32 RandomTimeSeed(void* rng);
 s8 LoginVersionByte();
 void fn_80028354();
 void fn_8002836C(char* name);
 // Reads size raw bytes (MemReader.cpp).
-void fn_8001878C(mpsStream* s, void* out, u32 size);
-void fn_800187B8(mpsStream* s, void* out, u32 size);
+void StreamReadRaw(mpsStream* s, void* out, u32 size);
+void StreamReadU8s(mpsStream* s, void* out, u32 size);
 // Memory card front end (memory_card.cpp).
-MsgWriter fn_80025028(const char* title, const char* name);
-void fn_80025064(const char* name, void (*cb)(int));
-MsgWriter fn_800250F0(const char* title, const char* name);
+MsgWriter MemoryCardBeginCreate(const char* title, const char* name);
+void MemoryCardCreateSave(const char* name, void (*cb)(int));
+MsgWriter MemoryCardBeginSave(const char* title, const char* name);
 void MemoryCardStartSave(const char* name, void (*cb)(int));
 void MemoryCardStartLoad(const char* name, int slot, void (*cb)(int, mpsStream*));
 void MemoryCardStartNetConfigLoad(void (*cb)(int, int));
 // Save data chunks (memory_card_driver.cpp).
-void fn_80026330(mpsStream* s, const char* name);
-void fn_80026350(mpsStream* s);
-void fn_80026390(mpsStream* s, const char* name);
-u8 fn_800263B0(mpsStream* s);
+void SaveSectionBegin(mpsStream* s, const char* name);
+void SaveSectionEnd(mpsStream* s);
+void LoadSectionBegin(mpsStream* s, const char* name);
+u8 LoadSectionEnd(mpsStream* s);
 
 extern const char lbl_800F4360[]; // the save file's title
 extern u8 lbl_801ACAA4[];         // the game's random generator
@@ -83,13 +83,13 @@ public:
 // A pending master-server request (ms_pending_request.cpp).
 struct PendingRequest;
 extern "C" {
-void fn_80007390(PendingRequest* p, WorldEntry* src);
-void fn_800073A4(PendingRequest* p);
-void fn_800073B8(PendingRequest* p, mpsStream* stream);
-void fn_80007408(PendingRequest* p, mpsStream* stream);
+void SetPendingRequest(PendingRequest* p, WorldEntry* src);
+void ClearPendingRequest(PendingRequest* p);
+void WritePendingRequest(PendingRequest* p, mpsStream* stream);
+void ReadPendingRequest(PendingRequest* p, mpsStream* stream);
 }
 struct PendingRequest {
-    PendingRequest() { fn_800073A4(this); }
+    PendingRequest() { ClearPendingRequest(this); }
 
     /* 0x0 */ s32 mId;
     /* 0x4 */ u16 mValue;
@@ -117,7 +117,7 @@ public:
 
     /* 0x000 */ u8 _000[0x124];
 };
-extern "C" void fn_8000777C(StatLog* log); // clear
+extern "C" void ClearStatLog(StatLog* log); // clear
 
 // random_id.cpp.
 class GameId {
@@ -212,7 +212,7 @@ static u8 sUnused[0x24];
 
 extern "C" {
 u16 lbl_804D6DA0;
-// Offline; volatile: every read reloads it (fn_80006BE8, and
+// Offline; volatile: every read reloads it (MarkGameInProgress, and
 // FrameSystemMessage::Draw in FrameSystemMessage.cpp).
 volatile int lbl_804D6DA4;
 u8 lbl_804D6DA8;
@@ -257,46 +257,46 @@ u8 lbl_804D6E01;
 u8 lbl_804D6E02;
 CardCallback lbl_804D6E04;
 
-void fn_80005D38();
-void fn_80005D5C();
-void fn_80005F60();
+void InitSystemSave();
+void ResetSystemSave();
+void ResetSystemSaveAndKeyboard();
 void fn_80005F84();
 void fn_80005F90();
-s32 fn_80005F9C();
-void fn_80005FE0(int direct);
-void fn_80006060();
-void fn_800060D8(int a, int b, int c, int d, int e);
-void fn_800061A4(const char* name, CardCallback cb);
-void fn_8000626C(int result);
-void fn_800062A4(CardCallback cb);
-void fn_800062F0(int result, mpsStream* s);
-void fn_80006350(CardCallback cb);
-void fn_80006418(int result);
-void fn_80006450(mpsStream* s);
-u8 fn_80006728(mpsStream* s);
-void fn_80006A3C(int money);
-void fn_80006A80(int delta);
-void fn_80006AC8(int delta);
-void fn_80006AFC(const char* name);
-void fn_80006B28(const char* name);
-WorldEntry* fn_80006B54();
-void fn_80006B9C(const char* name);
-int fn_80006BD0();
-void fn_80006BE8();
-void fn_80006C14();
-int fn_80006C40(u32 i);
-void fn_80006C78(u32 i);
-int fn_80006CA8(u32 i);
-void fn_80006CE0(int i);
-int fn_80006D30(u32 i);
-void fn_80006D68(u32 i);
-int fn_80006D98(u32 i);
-void fn_80006DD0(int i);
-int fn_80006E08(u32 i);
-void fn_80006E40(u32 i);
-int fn_80006E70();
-void fn_80006EC4(CardCallback cb);
-void fn_80006EFC(int result, int a);
+s32 GetOwnAccountId();
+void SetDirectIpMode(int direct);
+void LeaveSavedWorld();
+void ApplyClearRewards(int a, int b, int c, int d, int e);
+void CreateSystemSave(const char* name, CardCallback cb);
+void OnSystemSaveCreated(int result);
+void LoadSystemSave(CardCallback cb);
+void OnSystemSaveLoaded(int result, mpsStream* s);
+void StoreSystemSave(CardCallback cb);
+void OnSystemSaveStored(int result);
+void WriteSystemSave(mpsStream* s);
+u8 ReadSystemSave(mpsStream* s);
+void SetClearPoints(int money);
+void AddClearPoints(int delta);
+void AddGuidanceCount(int delta);
+void SetSaveFileName(const char* name);
+void SetSavedPlayerName(const char* name);
+WorldEntry* GetJoinedWorldEntry();
+void ChangeSavedPlayerName(const char* name);
+int GetLocalFellowId();
+void MarkGameInProgress();
+void ClearWornAccessories();
+int IsAccessoryOwned(u32 i);
+void SetAccessoryOwned(u32 i);
+int IsAccessoryUnlocked(u32 i);
+void GrantAccessory(int i);
+int IsFigureOwned(u32 i);
+void SetFigureOwned(u32 i);
+int IsFigureUnlocked(u32 i);
+void UnlockFigure(int i);
+int IsGodTechniqueLearned(u32 i);
+void LearnGodTechnique(u32 i);
+int HasBroadbandAdapter();
+void LoadCardNetConfig(CardCallback cb);
+void OnCardNetConfigLoaded(int result, int a);
 }
 
 static inline int IsDirectIPMode() {
@@ -305,17 +305,17 @@ static inline int IsDirectIPMode() {
 
 static inline void ClearWorld() {
     lbl_8017C660.Clear();
-    fn_800073A4(&lbl_804D6DC4);
+    ClearPendingRequest(&lbl_804D6DC4);
     lbl_8017C690.Clear();
-    fn_8000777C(&lbl_8017C714);
+    ClearStatLog(&lbl_8017C714);
 }
 
-extern "C" void fn_80005D38() {
-    fn_80005D5C();
+extern "C" void InitSystemSave() {
+    ResetSystemSave();
     fn_80028354();
 }
 
-extern "C" void fn_80005D5C() {
+extern "C" void ResetSystemSave() {
     lbl_8017CCB0[0] = 0;
     lbl_8017CCD0[0] = 0;
     lbl_804D6DF6 = 0;
@@ -339,7 +339,7 @@ extern "C" void fn_80005D5C() {
     lbl_804D6DCC = 0;
     lbl_804D6DD0.ClearCount();
     lbl_804D6DF0.Clear();
-    fn_80006C14();
+    ClearWornAccessories();
     lbl_804D6DE0.Clear();
     lbl_804D6DE8.Clear();
     lbl_804D6DF4.Clear();
@@ -357,9 +357,9 @@ extern "C" void fn_80005D5C() {
     lbl_8017CC88.Reset();
 }
 
-extern "C" void fn_80005F60() {
-    fn_80005D5C();
-    fn_8001C0D4();
+extern "C" void ResetSystemSaveAndKeyboard() {
+    ResetSystemSave();
+    ResetKtieHistory();
 }
 
 extern "C" void fn_80005F84() {
@@ -370,53 +370,53 @@ extern "C" void fn_80005F90() {
     lbl_804D6DA4 = 0;
 }
 
-extern "C" s32 fn_80005F9C() {
+extern "C" s32 GetOwnAccountId() {
     if (GetModeIndex() == 1) {
         return 0;
     }
     return !IsDirectIPMode() ? lbl_804D6DBC : lbl_804D6DD0.mId;
 }
 
-extern "C" void fn_80005FE0(int direct) {
+extern "C" void SetDirectIpMode(int direct) {
     if (lbl_804D6DCC != direct) {
         lbl_804D6DCC = direct;
         ClearWorld();
     }
 }
 
-extern "C" void fn_80006060() {
+extern "C" void LeaveSavedWorld() {
     if (!lbl_8017C660.mName[0]) {
         while (true) {}
     }
     if (IsDirectIPMode() == 0) {
-        fn_80007390(&lbl_804D6DC4, &lbl_8017C660);
+        SetPendingRequest(&lbl_804D6DC4, &lbl_8017C660);
     }
     lbl_8017C660.Clear();
 }
 
-extern "C" void fn_800060D8(int a, int b, int c, int d, int e) {
+extern "C" void ApplyClearRewards(int a, int b, int c, int d, int e) {
     if (!(a == 1 || a == 2)) {
         while (true) {}
     }
     if (b == 0 || b == 14) {
         lbl_804D6DF8 = 100;
     }
-    fn_80006A80(c);
+    AddClearPoints(c);
     if (a == 1) {
         lbl_804D6DA9 = 0;
         lbl_804D6DAC = 0xFF;
     } else {
         lbl_8017C660.Clear();
-        fn_800073A4(&lbl_804D6DC4);
+        ClearPendingRequest(&lbl_804D6DC4);
     }
-    fn_80006DD0(d);
-    fn_80006CE0(e);
+    UnlockFigure(d);
+    GrantAccessory(e);
 }
 
-extern "C" void fn_800061A4(const char* name, CardCallback cb) {
-    MsgWriter w = fn_80025028(lbl_800F4360, lbl_8017CCD0);
-    fn_80006450((mpsStream*)&w);
-    fn_80025064(name, fn_8000626C);
+extern "C" void CreateSystemSave(const char* name, CardCallback cb) {
+    MsgWriter w = MemoryCardBeginCreate(lbl_800F4360, lbl_8017CCD0);
+    WriteSystemSave((mpsStream*)&w);
+    MemoryCardCreateSave(name, OnSystemSaveCreated);
     lbl_804D6E04 = cb;
     lbl_804D79DC = 1;
     lbl_804D6DC0 = RandomTimeSeed(lbl_801ACAA4);
@@ -424,21 +424,21 @@ extern "C" void fn_800061A4(const char* name, CardCallback cb) {
     lbl_8017CC70.Reset();
 }
 
-extern "C" void fn_8000626C(int result) {
+extern "C" void OnSystemSaveCreated(int result) {
     if (lbl_804D6E04) {
         lbl_804D6E04(result);
         lbl_804D6E04 = 0;
     }
 }
 
-extern "C" void fn_800062A4(CardCallback cb) {
-    MemoryCardStartLoad(lbl_8017CCB0, 0, fn_800062F0);
+extern "C" void LoadSystemSave(CardCallback cb) {
+    MemoryCardStartLoad(lbl_8017CCB0, 0, OnSystemSaveLoaded);
     lbl_804D6E04 = cb;
     lbl_804D79DC = 1;
 }
 
-extern "C" void fn_800062F0(int result, mpsStream* s) {
-    if (result == 0 && !fn_80006728(s)) {
+extern "C" void OnSystemSaveLoaded(int result, mpsStream* s) {
+    if (result == 0 && !ReadSystemSave(s)) {
         result = -0x7F;
     }
     if (lbl_804D6E04) {
@@ -447,29 +447,29 @@ extern "C" void fn_800062F0(int result, mpsStream* s) {
     }
 }
 
-extern "C" void fn_80006350(CardCallback cb) {
+extern "C" void StoreSystemSave(CardCallback cb) {
     if (lbl_8017C660.mName[0] && lbl_8017C660.m2F) {
         while (true) {}
     }
-    MsgWriter w = fn_800250F0(lbl_800F4360, lbl_8017CCD0);
-    fn_80006450((mpsStream*)&w);
+    MsgWriter w = MemoryCardBeginSave(lbl_800F4360, lbl_8017CCD0);
+    WriteSystemSave((mpsStream*)&w);
     if (cb) {
         lbl_804D79DC = 1;
     }
-    MemoryCardStartSave(lbl_8017CCB0, fn_80006418);
+    MemoryCardStartSave(lbl_8017CCB0, OnSystemSaveStored);
     lbl_804D6E04 = cb;
 }
 
-extern "C" void fn_80006418(int result) {
+extern "C" void OnSystemSaveStored(int result) {
     if (lbl_804D6E04) {
         lbl_804D6E04(result);
         lbl_804D6E04 = 0;
     }
 }
 
-extern "C" void fn_80006450(mpsStream* s) {
+extern "C" void WriteSystemSave(mpsStream* s) {
     fn_8002836C(lbl_8017CCD0);
-    fn_80026330(s, "System");
+    SaveSectionBegin(s, "System");
     s->WriteData(lbl_8017CCD0, 13);
     s->WriteS8(lbl_804D6DF6);
     s->WriteS16(lbl_804D6DA0);
@@ -487,31 +487,31 @@ extern "C" void fn_80006450(mpsStream* s) {
     s->WriteData(lbl_8017CCE0, 0x10);
     s->WriteU32(lbl_804D6DC0);
     s->WriteData(&lbl_8017CC88, sizeof(lbl_8017CC88));
-    fn_80026350(s);
-    fn_80026330(s, "ClientPlay");
+    SaveSectionEnd(s);
+    SaveSectionBegin(s, "ClientPlay");
     lbl_8017C660.Write(s);
-    fn_800073B8(&lbl_804D6DC4, s);
-    fn_80026350(s);
-    fn_80026330(s, "ServerPlay");
+    WritePendingRequest(&lbl_804D6DC4, s);
+    SaveSectionEnd(s);
+    SaveSectionBegin(s, "ServerPlay");
     lbl_8017C690.Write(s);
     lbl_8017C714.Write(s);
     s->WriteU8(lbl_804D6DFA);
-    fn_80026350(s);
-    fn_80026330(s, "OnlineConnect");
+    SaveSectionEnd(s);
+    SaveSectionBegin(s, "OnlineConnect");
     s->WriteU8(lbl_804D6DCC);
     lbl_804D6DD0.Write(s);
-    fn_80026350(s);
-    fn_80026330(s, "KtieEditor");
-    fn_8001C750(s);
-    fn_80026350(s);
-    fn_80026330(s, "FiguresAccessories");
+    SaveSectionEnd(s);
+    SaveSectionBegin(s, "KtieEditor");
+    WriteKtieHistory(s);
+    SaveSectionEnd(s);
+    SaveSectionBegin(s, "FiguresAccessories");
     s->WriteData(&lbl_804D6DF0, sizeof(lbl_804D6DF0));
     s->WriteData(&lbl_804D6DE0, sizeof(lbl_804D6DE0));
     s->WriteData(&lbl_804D6DF4, sizeof(lbl_804D6DF4));
     s->WriteData(&lbl_804D6DE8, sizeof(lbl_804D6DE8));
     s->WriteData(&lbl_804D6DDC, sizeof(lbl_804D6DDC));
-    fn_80026350(s);
-    fn_80026330(s, "Config");
+    SaveSectionEnd(s);
+    SaveSectionBegin(s, "Config");
     s->WriteS8(lbl_804D6DFE);
     s->WriteS8(lbl_804D6DFF);
     s->WriteU8(lbl_804D6E00);
@@ -521,12 +521,12 @@ extern "C" void fn_80006450(mpsStream* s) {
     s->WriteU8(lbl_804D6DFC);
     s->WriteS8(lbl_804D6DFD);
     lbl_8017CC70.Write(s);
-    fn_80026350(s);
+    SaveSectionEnd(s);
 }
 
-extern "C" u8 fn_80006728(mpsStream* s) {
-    fn_80026390(s, "System");
-    fn_8001878C(s, lbl_8017CCD0, 13);
+extern "C" u8 ReadSystemSave(mpsStream* s) {
+    LoadSectionBegin(s, "System");
+    StreamReadRaw(s, lbl_8017CCD0, 13);
     s->ReadS8(&lbl_804D6DF6);
     s->ReadU16(&lbl_804D6DA0);
     u8 offline;
@@ -544,40 +544,40 @@ extern "C" u8 fn_80006728(mpsStream* s) {
     s->ReadU32((u32*)&lbl_804D6DB4);
     s->ReadU32((u32*)&lbl_804D6DB8);
     s->ReadU32((u32*)&lbl_804D6DBC);
-    fn_800187B8(s, lbl_8017CCE0, 0x10);
+    StreamReadU8s(s, lbl_8017CCE0, 0x10);
     s->ReadU32(&lbl_804D6DC0);
-    fn_8001878C(s, &lbl_8017CC88, sizeof(lbl_8017CC88));
-    if (!fn_800263B0(s)) {
+    StreamReadRaw(s, &lbl_8017CC88, sizeof(lbl_8017CC88));
+    if (!LoadSectionEnd(s)) {
         return 0;
     }
-    fn_80026390(s, "ClientPlay");
+    LoadSectionBegin(s, "ClientPlay");
     lbl_8017C660.Read(s);
-    fn_80007408(&lbl_804D6DC4, s);
-    fn_800263B0(s);
-    fn_80026390(s, "ServerPlay");
+    ReadPendingRequest(&lbl_804D6DC4, s);
+    LoadSectionEnd(s);
+    LoadSectionBegin(s, "ServerPlay");
     lbl_8017C690.Read(s);
     lbl_8017C714.Read(s);
     s->ReadU8(&lbl_804D6DFA);
-    fn_800263B0(s);
-    fn_80026390(s, "OnlineConnect");
+    LoadSectionEnd(s);
+    LoadSectionBegin(s, "OnlineConnect");
     s->ReadU8(&lbl_804D6DCC);
     lbl_804D6DD0.Read(s);
-    fn_800263B0(s);
-    fn_80026390(s, "KtieEditor");
-    fn_8001C70C(s);
-    if (!fn_800263B0(s)) {
+    LoadSectionEnd(s);
+    LoadSectionBegin(s, "KtieEditor");
+    ReadKtieHistory(s);
+    if (!LoadSectionEnd(s)) {
         return 0;
     }
-    fn_80026390(s, "FiguresAccessories");
-    fn_8001878C(s, &lbl_804D6DF0, sizeof(lbl_804D6DF0));
-    fn_8001878C(s, &lbl_804D6DE0, sizeof(lbl_804D6DE0));
-    fn_8001878C(s, &lbl_804D6DF4, sizeof(lbl_804D6DF4));
-    fn_8001878C(s, &lbl_804D6DE8, sizeof(lbl_804D6DE8));
-    fn_8001878C(s, &lbl_804D6DDC, sizeof(lbl_804D6DDC));
-    if (!fn_800263B0(s)) {
+    LoadSectionBegin(s, "FiguresAccessories");
+    StreamReadRaw(s, &lbl_804D6DF0, sizeof(lbl_804D6DF0));
+    StreamReadRaw(s, &lbl_804D6DE0, sizeof(lbl_804D6DE0));
+    StreamReadRaw(s, &lbl_804D6DF4, sizeof(lbl_804D6DF4));
+    StreamReadRaw(s, &lbl_804D6DE8, sizeof(lbl_804D6DE8));
+    StreamReadRaw(s, &lbl_804D6DDC, sizeof(lbl_804D6DDC));
+    if (!LoadSectionEnd(s)) {
         return 0;
     }
-    fn_80026390(s, "Config");
+    LoadSectionBegin(s, "Config");
     s->ReadS8(&lbl_804D6DFE);
     s->ReadS8(&lbl_804D6DFF);
     s->ReadU8(&lbl_804D6E00);
@@ -587,14 +587,14 @@ extern "C" u8 fn_80006728(mpsStream* s) {
     s->ReadU8(&lbl_804D6DFC);
     s->ReadS8(&lbl_804D6DFD);
     lbl_8017CC70.Read(s);
-    if (!fn_800263B0(s)) {
+    if (!LoadSectionEnd(s)) {
         return 0;
     }
     fn_8002836C(lbl_8017CCD0);
     return 1;
 }
 
-extern "C" void fn_80006A3C(int money) {
+extern "C" void SetClearPoints(int money) {
     lbl_804D6DB0 = money;
     if (money < 0) {
         lbl_804D6DB0 = 0;
@@ -607,7 +607,7 @@ extern "C" void fn_80006A3C(int money) {
     }
 }
 
-extern "C" void fn_80006A80(int delta) {
+extern "C" void AddClearPoints(int delta) {
     lbl_804D6DB0 += delta;
     if (lbl_804D6DB0 < 0) {
         lbl_804D6DB0 = 0;
@@ -620,7 +620,7 @@ extern "C" void fn_80006A80(int delta) {
     }
 }
 
-extern "C" void fn_80006AC8(int delta) {
+extern "C" void AddGuidanceCount(int delta) {
     lbl_804D6DB8 += delta;
     if (lbl_804D6DB8 < 0) {
         lbl_804D6DB8 = 0;
@@ -629,15 +629,15 @@ extern "C" void fn_80006AC8(int delta) {
     }
 }
 
-extern "C" void fn_80006AFC(const char* name) {
+extern "C" void SetSaveFileName(const char* name) {
     strcpy(lbl_8017CCB0, name);
 }
 
-extern "C" void fn_80006B28(const char* name) {
+extern "C" void SetSavedPlayerName(const char* name) {
     strcpy(lbl_8017CCD0, name);
 }
 
-extern "C" WorldEntry* fn_80006B54() {
+extern "C" WorldEntry* GetJoinedWorldEntry() {
     if (!lbl_8017C660.mName[0]) {
         while (true) {}
     }
@@ -647,12 +647,12 @@ extern "C" WorldEntry* fn_80006B54() {
     return &lbl_8017C660;
 }
 
-extern "C" void fn_80006B9C(const char* name) {
+extern "C" void ChangeSavedPlayerName(const char* name) {
     strcpy(lbl_8017CCD0, name);
     lbl_804D6DF6 = 1;
 }
 
-extern "C" int fn_80006BD0() {
+extern "C" int GetLocalFellowId() {
     int n = 15;
     if (lbl_804D6DA0 == 15) {
         n = 16;
@@ -660,7 +660,7 @@ extern "C" int fn_80006BD0() {
     return n;
 }
 
-extern "C" void fn_80006BE8() {
+extern "C" void MarkGameInProgress() {
     if (lbl_804D6DA4 == 0) {
         lbl_804D6DA8 = 1;
     }
@@ -669,26 +669,26 @@ extern "C" void fn_80006BE8() {
     }
 }
 
-extern "C" void fn_80006C14() {
+extern "C" void ClearWornAccessories() {
     lbl_804D6DD8 = 0xFF;
     for (int i = 0; i < 4; i++) {
         lbl_8017C838[i] = 0xFF;
     }
 }
 
-extern "C" int fn_80006C40(u32 i) {
+extern "C" int IsAccessoryOwned(u32 i) {
     return lbl_804D6DE0.Test(i);
 }
 
-extern "C" void fn_80006C78(u32 i) {
+extern "C" void SetAccessoryOwned(u32 i) {
     lbl_804D6DE0.Set(i);
 }
 
-extern "C" int fn_80006CA8(u32 i) {
+extern "C" int IsAccessoryUnlocked(u32 i) {
     return lbl_804D6DE8.Test(i);
 }
 
-extern "C" void fn_80006CE0(int i) {
+extern "C" void GrantAccessory(int i) {
     if (i == 0xFF) {
         return;
     }
@@ -696,34 +696,34 @@ extern "C" void fn_80006CE0(int i) {
     lbl_804D6DE0.Set(i);
 }
 
-extern "C" int fn_80006D30(u32 i) {
+extern "C" int IsFigureOwned(u32 i) {
     return lbl_804D6DF0.Test(i);
 }
 
-extern "C" void fn_80006D68(u32 i) {
+extern "C" void SetFigureOwned(u32 i) {
     lbl_804D6DF0.Set(i);
 }
 
-extern "C" int fn_80006D98(u32 i) {
+extern "C" int IsFigureUnlocked(u32 i) {
     return lbl_804D6DF4.Test(i);
 }
 
-extern "C" void fn_80006DD0(int i) {
+extern "C" void UnlockFigure(int i) {
     if (i == 0xFF) {
         return;
     }
     lbl_804D6DF4.Set(i);
 }
 
-extern "C" int fn_80006E08(u32 i) {
+extern "C" int IsGodTechniqueLearned(u32 i) {
     return lbl_804D6DDC.Test(i);
 }
 
-extern "C" void fn_80006E40(u32 i) {
+extern "C" void LearnGodTechnique(u32 i) {
     lbl_804D6DDC.Set(i);
 }
 
-extern "C" int fn_80006E70() {
+extern "C" int HasBroadbandAdapter() {
     u32 type;
     if (EXIGetType(0, 2, &type)) {
         return type == 0x04020200 ? 1 : 0;
@@ -731,12 +731,12 @@ extern "C" int fn_80006E70() {
     return 0;
 }
 
-extern "C" void fn_80006EC4(CardCallback cb) {
-    MemoryCardStartNetConfigLoad(fn_80006EFC);
+extern "C" void LoadCardNetConfig(CardCallback cb) {
+    MemoryCardStartNetConfigLoad(OnCardNetConfigLoaded);
     lbl_804D6E04 = cb;
 }
 
-extern "C" void fn_80006EFC(int result, int a) {
+extern "C" void OnCardNetConfigLoaded(int result, int a) {
     if (result == 0) {
         lbl_8017C848.Load(a);
     } else {

@@ -4,13 +4,13 @@
 #include "types.h"
 
 extern "C" {
-void fn_80029E70(int a); // (main.dol)
-void fn_80028B98();      // reads the pads (main.dol)
+void SetMasterMute(int a); // (main.dol)
+void UpdateSoundSystem();      // reads the pads (main.dol)
 void DeleteAllMenus();      // (main.dol)
 void DeleteUserFrames();      // (main.dol)
 void CancelDiscReads();      // (main.dol)
-void fn_1_1A50();        // (unk_001A50)
-void fn_1_1AB0();        // (unk_001A50)
+void InitStartSystems();        // (unk_001A50)
+void ShutdownStartSystems();        // (unk_001A50)
 void OSYieldThread();
 }
 void EndFrame();
@@ -46,14 +46,14 @@ void StartMain() {
 
 void StartInit() {
     gStartFrame = 0;
-    fn_80029E70(0);
-    fn_1_1A50();
+    SetMasterMute(0);
+    InitStartSystems();
     InitModeManager();
 }
 
 void StartLoop() {
     do {
-        fn_80028B98();
+        UpdateSoundSystem();
         OSYieldThread();
         UpdateModeManager();
         OSYieldThread();
@@ -70,9 +70,9 @@ void StartLoop() {
 }
 
 void StartShutdown() {
-    fn_80029E70(1);
+    SetMasterMute(1);
     ShutdownModeManager();
-    fn_1_1AB0();
+    ShutdownStartSystems();
     DeleteAllMenus();
     DeleteUserFrames();
     EndFrame();
@@ -86,7 +86,7 @@ void StartShutdown() {
 void StartShutdownToScene() {
     CancelDiscReads();
     ShutdownModeManager();
-    fn_1_1AB0();
+    ShutdownStartSystems();
     DeleteAllMenus();
     DeleteUserFrames();
 }

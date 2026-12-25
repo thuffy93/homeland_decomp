@@ -19,10 +19,10 @@ void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to); // the angle fro
 void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance);    // moves pos along an angle
 void UpdateBalloonTimers(Balloon* b, SCreature* owner);                   // the server balloon's update
 void ClearBalloonLog(Balloon* b);
-void fn_4_923C(Balloon* b);
+void FinishBalloonMessage(Balloon* b);
 void FinishBalloonTyping(Balloon* b);
 void StartBalloonMessage(Balloon* b, s16 a, const void* msg, int c, int d, u8 e);
-void fn_4_93F4(Balloon* b);
+void ClearBalloonMessage(Balloon* b);
 }
 void GodDrawCreature(SCreature* c, ScreenPos* at); // unk_0A4860
 void DrawMapBalloon(Balloon* b, const Vec2* pos, SCreature* owner); // unk_09DB68
@@ -122,7 +122,7 @@ void GodCreature::Update() {
 }
 
 void GodCreature::Say(const void* msg, int unused) {
-    fn_4_93F4(&mBalloon);
+    ClearBalloonMessage(&mBalloon);
     mBalloon.Set(msg);
 }
 
@@ -153,7 +153,7 @@ void GodCreature::Open() {
 }
 
 void GodCreature::Balloon923C() {
-    fn_4_923C(&mBalloon);
+    FinishBalloonMessage(&mBalloon);
 }
 
 void GodCreature::Balloon9270() {
@@ -161,7 +161,7 @@ void GodCreature::Balloon9270() {
 }
 
 void GodCreature::Balloon93F4() {
-    fn_4_93F4(&mBalloon);
+    ClearBalloonMessage(&mBalloon);
 }
 
 void GodCreature::ClearTimer() {
