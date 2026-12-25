@@ -1,13 +1,10 @@
 /* AVE-TCP: the PPP state machine (RFC 1661; see docs/avetcp.md).
- * NONMATCHING: PP_fsm_send (98.1%). Every instruction is there; the
- * original's frame is 8 bytes larger and its registers differ: the length
- * and the buffer share r30, and the pushed-down buffer goes through r26
- * into r30. Parameter orders and types of the two inlines, the length
- * worked out in the call, a separate pointer for the pushed-down buffer,
- * and macros in place of the inlines all give the same or lower scores.
- * Filling a PppHdr for PppPutHdr (as PP_fsm_proc does) gives the
- * original's frame size and leaves 8 instructions around the length, which
- * then no longer shares r30 with the buffer. */
+ * NONMATCHING: PP_fsm_send (one instruction). Where bp is NULL, the original
+ * copies the empty mbuf's address to bp with `addi r30,r4,0`; here it is
+ * `mr r30,r4`, in the same place. Every spelling of those three statements
+ * (through bp, gMbufParam.mFsm or a second pointer; the data address or its
+ * offset in a local) gives the mr or moves the copy. Inlines for the empty
+ * mbuf and a local in place of the bp parameter are worse. */
 #include "avetcp/avetcp.h"
 #include "ppp_api.h"
 #include "ppp_fsm.h"
@@ -769,18 +766,6 @@ typedef struct MbufParam {
 /* Where an empty mbuf's data starts, from its own address. */
 #define MBUF_DATA_START ((gMbufParam.mSize + 0x80 + 3) & ~3)
 
-/* Puts the header in front of the packet. */
-static inline Mbuf *FsmPutHdr(u8 code, u8 id, u16 len, Mbuf *bp) {
-    u8 *p;
-
-    bp = (Mbuf *)PP_pushdown(bp, 4);
-    p = bp->mData;
-    *p++ = code;
-    *p++ = id;
-    PP_put16(p, len);
-    return bp;
-}
-
 /* Counts the packet (per protocol) and sends it. */
 static inline s16 FsmOutput(u8 *fsm, u8 *st, Mbuf *bp) {
     if (bp == NULL) {
@@ -795,8 +780,7 @@ static inline s16 FsmOutput(u8 *fsm, u8 *st, Mbuf *bp) {
  * none is given). */
 s16 PP_fsm_send(u8 *fsm, u8 code, u8 id, Mbuf *bp) {
     u8 *st = FIELD(fsm, u8 **, 0xC);
-    u8 n;
-    u16 len;
+    PppHdr h;
 
     if (bp == NULL) {
         bp = gMbufParam.mFsm;
@@ -811,8 +795,7 @@ s16 PP_fsm_send(u8 *fsm, u8 code, u8 id, Mbuf *bp) {
         /* fallthrough */
     case 8:
     case 11:
-        n = st[1];
-        st[1]++;
+        h.mId = st[1]++;
         break;
     case 2:
     case 3:
@@ -820,7 +803,7 @@ s16 PP_fsm_send(u8 *fsm, u8 code, u8 id, Mbuf *bp) {
     case 6:
     case 7:
     case 10:
-        n = id;
+        h.mId = id;
         break;
     default:
         return -1;
@@ -832,8 +815,9 @@ s16 PP_fsm_send(u8 *fsm, u8 code, u8 id, Mbuf *bp) {
         PP_put32(bp->mData, FIELD(FIELD(fsm, u8 **, 0x30), s32 *, 0x28));
         break;
     }
-    len = PP_len_p((u8 *)bp) + 4;
-    bp = FsmPutHdr(code, n, len, bp);
+    h.mCode = code;
+    h.mLen = PP_len_p((u8 *)bp) + 4;
+    bp = (Mbuf *)PppPutHdr(&h, (u8 **)bp);
     return FsmOutput(fsm, st, bp);
 }
 
