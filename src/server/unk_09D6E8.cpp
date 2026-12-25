@@ -1,15 +1,6 @@
 // The god's points meter (server): the points as digits on a label and a
 // bar whose length grows with their square root, drawn with a shadow.
 // Names are placeholders.
-// NONMATCHING: DrawGodPoints (98.16): the first (shadow) digits loop: the original
-// adds the digit's offset to x (offset first) and forms x + 0x11 before x + 2. Tried:
-// the expression orders, x/x+2/x+0x11 and the y's as int/s16/const locals, the
-// digit's rect as a pointer, the quad in an inline. An `x + 0x11` const s16 local
-// gives the loop but moves the saved registers of the whole function; the same form
-// in the second loop, or a digit inline for both, doesn't move them back (1,400
-// combinations in round 28).
-// 2026-12-24: 800 more pairs of forms for the two loops (a right edge, a ScreenPos copy,
-// digit inlines taking x and y): none better.
 #include "types.h"
 static const u32 sRodataMask[2] = {0xEBEBEBE6, 0x10101010};
 #include "game/common.h"
@@ -81,8 +72,8 @@ void DrawGodPoints() {
     fn_8002FAA4(n + 1, 3, shadow);
     EmitTexQuadS16(&lbl_800F4958, sLabel.x + 2, sLabel.y + 2, sLabel.x + 0x61, sLabel.y + 0x19, 0);
     for (int i = 0; i < n; i++) {
-        int x = (3 - n + i) * 0xE + sDigits.x;
-        EmitTexQuadS16(&lbl_800F4848[digits[i]], x + 2, sDigits.y + 2, x + 0x11, sDigits.y + 0x19, 0);
+        int x = (3 - n + i) * 0xE + 2 + sDigits.x;
+        EmitTexQuadS16(&lbl_800F4848[digits[i]], x, sDigits.y + 2, x + 0xF, sDigits.y + 0x19, 0);
     }
     EndPrims2D();
     fn_8002FAA4(3, 3, blue);
