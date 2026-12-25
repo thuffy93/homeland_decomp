@@ -1634,7 +1634,7 @@ public:
     void OnBound(SCreature* monster);
     void Unbound(SCreature* monster, int cause);
     void EndBattle(int cause);
-    u8 GetLookKind();
+    u8 GetBindPermission();
     void SetTarget(u16 id);
     void FaceTarget();
     u8 CanMeetNow() const;

@@ -30,7 +30,7 @@ void ClientNetLinkStop();
 void ClientNetUpdate();
 void ClearPlayZone(int mode);   // clears the zone (unk_05CA5C.cpp)
 void StopLobbyTimer();           // stops the lobby timer (unk_083008.cpp)
-void RecheckParticleMesh(const char* name); // marks a profile point
+void RecheckParticleMesh(const char* name); // recomputes the mesh's checksum
 extern u8 lbl_3_bss_54BE0[]; // the socket, a CSocket (NetMsg.cpp)
 extern int lbl_3_bss_5BC14;     // the lobby timer's state (unk_083008.cpp)
 extern u8 lbl_3_bss_497F4;      // the field is loaded

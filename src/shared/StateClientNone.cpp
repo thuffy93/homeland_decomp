@@ -31,7 +31,7 @@ extern void* gClientsActive; // the network connection set
 // The connection set's figures for one client (alone: the local link;
 // server: the socket).
 #ifdef MODULE_SERVER
-#define NetQueued MpsClientBufferRoom
+#define NetSendRoom MpsClientBufferRoom
 #define NetCapacity MpsClientBufferSize
 #define NetDisconnect MpsDisconnectClient
 #define NetAddress MpsGetClientAddress
@@ -42,12 +42,12 @@ extern void* gClientsActive; // the network connection set
 #define ModeOnMsg10B OnPlayerGone__20SModeStateWorldClearFPv
 #define ModeOnMsg10C OnClientDone__20SModeStateWorldClearFPv
 #else
-#define NetQueued LocalLinkBufferRoom
+#define NetSendRoom LocalLinkBufferRoom
 #define NetCapacity LocalLinkBufferSize
 #endif
 
 extern "C" {
-u32 NetQueued(void* net, u16 id, int a);
+u32 NetSendRoom(void* net, u16 id, int a);
 u32 NetCapacity(void* net, u16 id, int a);
 u8 fn_80005C64(void);
 #ifdef MODULE_SERVER
@@ -112,14 +112,14 @@ Client::~Client() {
     mHandler.mState = 0;
 }
 
-u32 ClientQueued(Client* client) {
-    return NetQueued(gClientsActive, client->mId, 0);
+u32 ClientSendRoomOf(Client* client) {
+    return NetSendRoom(gClientsActive, client->mId, 0);
 }
 
 u8 Client::Room() {
     void* net = (void*)gClientsActive;
     f32 capacity = NetCapacity(net, mId, 0);
-    f32 queued = NetQueued(net, mId, 0);
+    f32 queued = NetSendRoom(net, mId, 0);
     return 100.0f * (queued / capacity);
 }
 
@@ -185,7 +185,7 @@ u8 Client::CheckGone() {
 
 static void ClientRefused(Client* client, int id);
 
-u8 ClientMayReceive(Client* client, int id) {
+u8 ClientMaySend(Client* client, int id) {
     if (client->mPlayer && (client->mPlayer->mFlags48 & 1)) {
         for (int i = 0; i < 8; i++) {
             if ((u16)id == sAllowed[i]) {
@@ -214,7 +214,7 @@ void Client::UpdateStats() {
         if (mStats->mPing > mStats->mMaxPing) {
             mStats->mMaxPing = mStats->mPing;
         }
-        mStats->mQueued = ClientQueued(this);
+        mStats->mQueued = ClientSendRoomOf(this);
         mStats->mRoom = Room();
         if (mStats->mRoom < mStats->mMinRoom) {
             mStats->mMinRoom = Room();

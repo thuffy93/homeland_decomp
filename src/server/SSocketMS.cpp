@@ -75,7 +75,7 @@ extern SSocketMS lbl_4_bss_54548; // the master-server socket (SNetStartupTask.c
 extern "C" {
 SZone* RequestZoneOfMap(int map);      // the zone of a map
 int CountAccountPlayers();                // registered player count
-int CountConnectedPlayers();                // the world is open
+int CountConnectedPlayers();                // the connected players
 void HostLogLine(const char* text, int a, int b, int c); // a log line (placeholder)
 void ForgetTechniquesBut3And4(void* a, SAccountPlayer* player);
 void StartLayerFadeBlack(int a, int b, int frames); // starts a fade (main.dol)

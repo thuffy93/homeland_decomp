@@ -2,8 +2,8 @@
 // client names the shared source uses (via include/alone/Creature_2.h). Include under MODULE_SERVER.
 struct CameraField;
 struct Vec3;
-unsigned char FieldBlocked(CameraField* field, Vec3* at, short* cells, int flags, float radius);
-#define IsFieldSpotFree(field, radius, at, cells, flags) FieldBlocked(field, (Vec3*)(at), (short*)(cells), flags, radius)
+unsigned char FieldSpotFree(CameraField* field, Vec3* at, short* cells, int flags, float radius);
+#define IsFieldSpotFree(field, radius, at, cells, flags) FieldSpotFree(field, (Vec3*)(at), (short*)(cells), flags, radius)
 #define HurtLevel__FP9CCreature HurtLevel__FP9SCreature
 #define IsBlockedAt__FP9CCreaturePC4Vec2 IsBlockedAt__FP9SCreatureP4Vec2
 #define CanCreatureStandAt CanWalkTo__FP9SCreatureP5SZonePC4Vec2i

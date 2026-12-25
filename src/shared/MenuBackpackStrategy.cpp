@@ -7,7 +7,7 @@
 
 extern "C" {
 
-u8 CanUseItemNow(BackpackOwner* owner, int* slot, Item* item); // equipped in slot
+u8 CanUseItemNow(BackpackOwner* owner, int* slot, Item* item); // whether the item can be used now
 u8 IsBackpackMoneyHidden(BackpackOwner* owner);                 // money shown separately
 int UseBackpackItem(BackpackOwner* owner, Menu* menu, Item* item);
 Item* ObjArrayFindById(void* objects, u16 id);            // object by ID (main.dol)

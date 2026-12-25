@@ -614,7 +614,7 @@ extern "C" void MpsSetSessionCallback(u32 session, void* cb, void* ctx, int kind
     sSessions[i]->SetCallback(kind, cb, ctx);
 }
 
-// Sets the session's key.
+// Sets the session's keep-alive time in seconds (0: off).
 extern "C" void MpsSetSessionKeepAlive(u32 session, int key) {
     int i = session - 1;
     if (BAD(i)) {

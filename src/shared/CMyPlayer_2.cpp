@@ -182,11 +182,11 @@ double log10(double x);
 extern "C" {
 struct LocalPlayers;
 LocalPlayers* PlayerDataOf(int a);                                  // the local player list (unk_037A84)
-void PlayerDataInit(LocalPlayers* list, CControllablePlayer* player); // adds a player
-void PlayerDataTerm(LocalPlayers* list, CControllablePlayer* player); // removes a player
+void PlayerDataInit(LocalPlayers* list, CControllablePlayer* player); // sets up the player's data
+void PlayerDataTerm(LocalPlayers* list, CControllablePlayer* player); // releases the player's data
 void* MenuStackForPlayer(int player);                                    // a player's menu stack (main.dol)
 void CloseAllMenus(void* stack);                                    // closes its menus (main.dol)
-const char* GetJoinedWorldEntry();                                        // the player's name (main.dol)
+const char* GetJoinedWorldEntry();                                        // the world's entry, which starts with its name (main.dol)
 void CancelBindView(void* object);                                    // (placeholder)
 void AimCameraAtPlayer(CMyPlayer* player);
 int ItemHitBonus(int id);

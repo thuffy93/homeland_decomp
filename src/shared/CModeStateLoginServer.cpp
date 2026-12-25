@@ -22,7 +22,7 @@ void ClearPlayZone(int mode);  // clears the zone (unk_05CA5C.cpp)
 void SetLoadingScreenStyle(int a);
 void AddLoadingProgress(int n);    // the progress (main.dol)
 void SetLayerBlack(int a);
-int GetOwnAccountId();          // the player's name (main.dol)
+int GetOwnAccountId();          // the own account ID (main.dol)
 extern u8 lbl_3_bss_54BE0[]; // the socket, a CSocketPS (NetMsg.cpp)
 extern u8 lbl_3_bss_497F4;   // the field is loaded
 extern u8 lbl_804D6E02;      // who may bind (main.dol)

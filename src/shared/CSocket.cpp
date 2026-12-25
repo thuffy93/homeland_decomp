@@ -50,7 +50,7 @@ void CloseLocalSession(u32 s);
 #define MPS_ERROR LocalSessionError
 #define MPS_STATUS LocalSessionStatus
 #define MPS_SETCB SetLocalSessionCallback
-#define MPS_SETKEY SetLocalSessionKeepAlive
+#define MPS_SETKEEPALIVE SetLocalSessionKeepAlive
 #define MPS_RECV NextLocalHostMessage
 #define MPS_RELEASE ReleaseLocalSessionMessage
 #define MPS_POLL UpdateLocalSession
@@ -87,7 +87,7 @@ u8 MpsStartKeyExchange(u32 s); // sends the cipher's Hello (mpsSession.cpp)
 #define MPS_ERROR MpsSessionError
 #define MPS_STATUS MpsSessionStatus
 #define MPS_SETCB MpsSetSessionCallback
-#define MPS_SETKEY MpsSetSessionKeepAlive
+#define MPS_SETKEEPALIVE MpsSetSessionKeepAlive
 #define MPS_RECV MpsReceiveSessionMessage
 #define MPS_RELEASE MpsReleaseSessionMessage
 #define MPS_POLL MpsUpdateSession
@@ -107,7 +107,7 @@ void SocketStateShowError(CSocket* s);
 void SocketEnterConnected(CSocket* s);
 void SocketRaiseError(CSocket* s, int code);
 void SocketReceiveMessages(CSocket* s);
-int SocketOnRemoteClose(void* x, CSocket* s);
+int SocketOnSendBufferFull(void* x, CSocket* s);
 int SocketOnReceiveBufferFull(void* x, CSocket* s);
 void ShowSocketErrorDialog(CSocket* s);
 void OnSocketErrorDialogClosed(CSocket* s);
@@ -202,12 +202,12 @@ extern "C" void SocketStateOpen(CSocket* s) {
 #ifndef MODULE_ALONE
         s->ScheduleError();
 #endif
-        MPS_SETCB(s->mSession, SocketOnRemoteClose, s, 0);
+        MPS_SETCB(s->mSession, SocketOnSendBufferFull, s, 0);
         MPS_SETCB(s->mSession, SocketOnReceiveBufferFull, s, 1);
         if (s->mConfigIndex == 1) {
-            MPS_SETKEY(s->mSession, lbl_804D9570);
+            MPS_SETKEEPALIVE(s->mSession, lbl_804D9570);
         } else {
-            MPS_SETKEY(s->mSession, 0);
+            MPS_SETKEEPALIVE(s->mSession, 0);
         }
     }
 }
@@ -373,7 +373,7 @@ void CSocket::OnError(int code) {
         mPendingError = code;
         return;
     }
-    MPS_SETKEY(mSession, 0);
+    MPS_SETKEEPALIVE(mSession, 0);
     MPS_DISCONNECT(mSession);
     while (MPS_STATUS(mSession) == 2) {
         for (int i = 0; i < 100; i++) {
@@ -418,8 +418,8 @@ void CSocket::Unk38() {
     ClearDisconnectCallback();
 }
 
-// The session closed from the other side.
-extern "C" int SocketOnRemoteClose(void* x, CSocket* s) {
+// The send buffer is full: starts closing.
+extern "C" int SocketOnSendBufferFull(void* x, CSocket* s) {
     if (s->mClosing) {
         return 0;
     }

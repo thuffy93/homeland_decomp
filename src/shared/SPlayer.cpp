@@ -113,7 +113,7 @@ void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
 void* memcpy(void* dst, const void* src, u32 n);
 void CopyStringBounded(char* dst, const char* src, int size); // a bounded copy (main.dol)
 void qsort(void* base, u32 count, u32 size, int (*cmp)(const void*, const void*));
-int NetObjectIndexOf(SPlayer* p);                 // its slot in the zone (placeholder)
+int NetObjectIndexOf(SPlayer* p);                 // its slot in gNetObjects
 void ForgetTechniques9DToAF(void* list);                // clears a technique list
 void Add__14TechniqueArrayFUlPCUc(void* list, u32 n, const u8* ids); // sets it
 Vec3* Vec2ToXZ(Vec3* out, const Vec2* pos);
@@ -136,7 +136,7 @@ u8 WorldQuery2();
 SItem* PlayerEquipped(SAccountPlayer* player, int slot);
 void PlayerCallBBFA0(SAccountPlayer* player, u8 a);
 SCreature* ResolveFirst(SCreature* c);
-u8 FieldBlocked(CameraField* field, Vec3* at, s16* cells, int flags, f32 radius);
+u8 FieldSpotFree(CameraField* field, Vec3* at, s16* cells, int flags, f32 radius);
 extern int lbl_804D6DA4; // offline flag, an int (system_save.cpp)
 
 // The host's message sender (as STechnique.cpp declares it).
@@ -784,7 +784,7 @@ u8 SPlayer::V58(void* area, const Vec2* to) {
     if (((Camera*)area)->GetField() && V5C()) {
         Vec3 at;
         Vec2ToXZ(&at, to);
-        if (!FieldBlocked(((Camera*)area)->GetField(), &at, Base()->mCells, 0x20, radius)) {
+        if (!FieldSpotFree(((Camera*)area)->GetField(), &at, Base()->mCells, 0x20, radius)) {
             return 0;
         }
     }
@@ -1413,7 +1413,7 @@ SCreature* SPlayer::V120() const {
     return 0;
 }
 
-u8 SPlayer::GetLookKind() {
+u8 SPlayer::GetBindPermission() {
     return m48D;
 }
 
@@ -3067,7 +3067,7 @@ void StreamReadRaw(mpsStream* s, void* out, u32 size); // reads bytes (main.dol)
 void StreamReadU8s(mpsStream* s, void* out, u32 size);
 int CountIds__14TechniqueArrayFPCUc(const u8* ids);              // the number of techniques in a saved list
 void SaveTechniqueList(void* list, u8* out);       // saves a technique list
-void WriteFlagAndValue(void* slots, mpsStream* s);  // saves the equipment slots
+void WriteFlagAndValue(void* slots, mpsStream* s);  // writes a flag and its value
 void DeleteUsedSpecialItems(SBag* bag);                // (SBackpack.cpp)
 void WriteBagItems(SBag* bag, mpsStream* out);
 void ReadBagItems(SBag* bag, mpsStream* in);

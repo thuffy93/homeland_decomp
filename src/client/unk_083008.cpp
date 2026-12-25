@@ -10,7 +10,7 @@
 extern "C" {
 void* CurrentGameMode();                       // the play mode (placeholder)
 void GameModeEnd(void* mode, int id, int a); // changes mode
-void StoreSystemSave(void (*done)());         // waits for the network (main.dol)
+void StoreSystemSave(void (*done)());         // saves the settings (main.dol)
 extern int lbl_804D959C; // the timer's place
 extern int lbl_804D95A0;
 }

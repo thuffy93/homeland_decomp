@@ -218,7 +218,7 @@ volatile int lbl_804D6DA4;
 u8 lbl_804D6DA8;
 u8 lbl_804D6DA9;
 int lbl_804D6DAC;
-int lbl_804D6DB0; // money
+int lbl_804D6DB0; // the clear points
 int lbl_804D6DB4; // most money held
 int lbl_804D6DB8;
 int lbl_804D6DBC; // the saved account ID

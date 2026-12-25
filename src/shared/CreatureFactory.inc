@@ -28,7 +28,7 @@
 #define FindPlayerByName FindAccountPlayerByName
 #define FindPlayerByAccount FindPlayerByAccountId
 #define CheckNewAccount CheckAccountCanJoin
-#define LoadAccount FindReturningAccountPlayer
+#define FindReturningPlayer FindReturningAccountPlayer
 #define CreatureIndex NetObjectIndexOf
 #define AllPlayersDead AreAllPlayersUndead
 #define Msg163 Recv163
@@ -460,7 +460,7 @@ int CheckNewAccount(int account, const char* name) {
 }
 
 // The saved player of an account, or 0 with the error.
-SAccountPlayer* LoadAccount(int account, const char* name, int* error) {
+SAccountPlayer* FindReturningPlayer(int account, const char* name, int* error) {
     if (account == GetOwnAccountId()) {
         *error = 0x3FD;
         return 0;

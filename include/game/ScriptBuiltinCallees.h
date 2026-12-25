@@ -112,8 +112,8 @@ int Write__16PhenomenonResultFP9MsgWriter(void*, void*);
 #define SBC_D62C Write__16PhenomenonResultFP9MsgWriter
 int DropFramesAtLeast30__Fi(int);
 #define SBC_139BC DropFramesAtLeast30__Fi
-u8 FieldBlocked__FP11CameraFieldP4Vec3Psif(void*, Vec3*, s16*, int, f32);
-#define SBC_14310 FieldBlocked__FP11CameraFieldP4Vec3Psif
+u8 FieldSpotFree__FP11CameraFieldP4Vec3Psif(void*, Vec3*, s16*, int, f32);
+#define SBC_14310 FieldSpotFree__FP11CameraFieldP4Vec3Psif
 int GroundY__11CameraFieldFPC4Vec3f(void*, void*, f32);
 #define SBC_14A84 GroundY__11CameraFieldFPC4Vec3f
 int RouteNodeKind__FPC11CameraFieldUsPUs(void*, int, void*);
@@ -536,8 +536,8 @@ int AmountOf__9SCreatureFP10PhenomenonP9SCreaturei(void*, void*, void*, bool);
 #define SBC_B23F0 AmountOf__9SCreatureFP10PhenomenonP9SCreaturei
 int Unequip__14SAccountPlayerFP5SItemi(void*, void*, int);
 #define SBC_B4A0C Unequip__14SAccountPlayerFP5SItemi
-int GetLookKind__7SPlayerFv(int);
-#define SBC_B5D04 GetLookKind__7SPlayerFv
+int GetBindPermission__7SPlayerFv(int);
+#define SBC_B5D04 GetBindPermission__7SPlayerFv
 int SetPlayerBindPermission(int, int);
 #define SBC_B5D0C SetPlayerBindPermission
 int AddFollower__7SPlayerFP9SCreature(int, int);
@@ -1012,10 +1012,10 @@ int RemoveBagItemById(int, int);
 #define SBC_110A94 RemoveBagItemById
 int BagCall110B48__FP4SBagi(int, int);
 #define SBC_110B48 BagCall110B48__FP4SBagi
-int ZoneMusic__FUl(int);
-#define SBC_115658 ZoneMusic__FUl
-int FieldMusic__FUl(int);
-#define SBC_115898 FieldMusic__FUl
+int RewardFigureOf__FUl(int);
+#define SBC_115658 RewardFigureOf__FUl
+int RewardAccessoryOf__FUl(int);
+#define SBC_115898 RewardAccessoryOf__FUl
 int PlayMusic__9ZoneSoundFiUcUl(void*, int, u8, int);
 #define SBC_115D70 PlayMusic__9ZoneSoundFiUcUl
 int PlayMusic2__9ZoneSoundFiUcUl(void*, int, u8, int);
@@ -2570,10 +2570,10 @@ void Stub143F7C__Fv(void);
 #define SBC_143F7C Stub143F7C__Fv
 void Stub143F80__Fv(void);
 #define SBC_143F80 Stub143F80__Fv
-void CardSetup__Fi(int);
-#define SBC_143F84 CardSetup__Fi
-void CardReset__Fv(int);
-#define SBC_143FB8 CardReset__Fv
+void GiveFigure__Fi(int);
+#define SBC_143F84 GiveFigure__Fi
+void UnlockScriptFigure__Fv(int);
+#define SBC_143FB8 UnlockScriptFigure__Fv
 void Call115AD4__Fv(void);
 #define SBC_143FD8 Call115AD4__Fv
 void Call115AF8__Fv(void);
@@ -3265,8 +3265,8 @@ int Write__16PhenomenonResultFP9MsgWriter(void*, void*);
 #define SBC_D62C Write__16PhenomenonResultFP9MsgWriter
 int DropFramesAtLeast30__Fi(int);
 #define SBC_139BC DropFramesAtLeast30__Fi
-u8 FieldBlocked__FP11CameraFieldP4Vec3Psif(void*, Vec3*, s16*, int, f32);
-#define SBC_14310 FieldBlocked__FP11CameraFieldP4Vec3Psif
+u8 FieldSpotFree__FP11CameraFieldP4Vec3Psif(void*, Vec3*, s16*, int, f32);
+#define SBC_14310 FieldSpotFree__FP11CameraFieldP4Vec3Psif
 int GroundY__11CameraFieldFPC4Vec3f(void*, void*, f32);
 #define SBC_14A84 GroundY__11CameraFieldFPC4Vec3f
 int RouteNodeKind__FPC11CameraFieldUsPUs(void*, int, void*);
@@ -3689,8 +3689,8 @@ int AmountOf__9SCreatureFP10PhenomenonP9SCreaturei(void*, void*, void*, bool);
 #define SBC_B23F0 AmountOf__9SCreatureFP10PhenomenonP9SCreaturei
 int Unequip__14SAccountPlayerFP5SItemi(void*, void*, int);
 #define SBC_B4A0C Unequip__14SAccountPlayerFP5SItemi
-int GetLookKind__7SPlayerFv(int);
-#define SBC_B5D04 GetLookKind__7SPlayerFv
+int GetBindPermission__7SPlayerFv(int);
+#define SBC_B5D04 GetBindPermission__7SPlayerFv
 int SetPlayerBindPermission(int, int);
 #define SBC_B5D0C SetPlayerBindPermission
 int AddFollower__7SPlayerFP9SCreature(int, int);
@@ -4165,10 +4165,10 @@ int RemoveBagItemById(int, int);
 #define SBC_110A94 RemoveBagItemById
 int BagCall110B48__FP4SBagi(int, int);
 #define SBC_110B48 BagCall110B48__FP4SBagi
-int ZoneMusic__FUl(int);
-#define SBC_115658 ZoneMusic__FUl
-int FieldMusic__FUl(int);
-#define SBC_115898 FieldMusic__FUl
+int RewardFigureOf__FUl(int);
+#define SBC_115658 RewardFigureOf__FUl
+int RewardAccessoryOf__FUl(int);
+#define SBC_115898 RewardAccessoryOf__FUl
 int PlayMusic__9ZoneSoundFiUcUl(void*, int, u8, int);
 #define SBC_115D70 PlayMusic__9ZoneSoundFiUcUl
 int PlayMusic2__9ZoneSoundFiUcUl(void*, int, u8, int);
@@ -5723,10 +5723,10 @@ void Stub143F7C__Fv(void);
 #define SBC_143F7C Stub143F7C__Fv
 void Stub143F80__Fv(void);
 #define SBC_143F80 Stub143F80__Fv
-void CardSetup__Fi(int);
-#define SBC_143F84 CardSetup__Fi
-void CardReset__Fv(int);
-#define SBC_143FB8 CardReset__Fv
+void GiveFigure__Fi(int);
+#define SBC_143F84 GiveFigure__Fi
+void UnlockScriptFigure__Fv(int);
+#define SBC_143FB8 UnlockScriptFigure__Fv
 void Call115AD4__Fv(void);
 #define SBC_143FD8 Call115AD4__Fv
 void Call115AF8__Fv(void);

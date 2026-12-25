@@ -375,7 +375,7 @@ u8 lbl_804D5C59 = 1; // system sounds enabled
 int lbl_804D7B60; // the last channel used
 int lbl_804D7B64; // groups pushed by SetListedSoundGroups
 u8 lbl_804D7B68;  // initialized
-u8 lbl_804D7B69;  // sound effects muted
+u8 lbl_804D7B69;  // unforced sound effects and tunes muted
 u8 lbl_804D7B6A;  // all muted
 int lbl_804D7B6C; // music volume (percent)
 int lbl_804D7B70; // effects volume (0-127)

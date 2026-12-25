@@ -18,7 +18,7 @@ u8 IsAccessoryUnlocked(int accessory); // the accessory is for sale
 u8 IsAccessoryOwned(int accessory); // the accessory is owned
 void SetAccessoryOwned(int accessory); // owns the accessory
 void AddClearPoints(int amount); // adds money
-extern int lbl_804D6DB0;      // the money
+extern int lbl_804D6DB0;      // the clear points
 extern s16 lbl_804D7CDC;      // text layout (main.dol), placeholder
 extern s16 lbl_804D7CE6;
 extern TextColor lbl_804D919C; // item colour

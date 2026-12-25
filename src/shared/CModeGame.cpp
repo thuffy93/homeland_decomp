@@ -17,7 +17,7 @@
 
 extern "C" {
 char* strcpy(char* dst, const char* src);
-void RecheckParticleMesh(const char* name); // marks a profile point
+void RecheckParticleMesh(const char* name); // recomputes the mesh's checksum
 void SetClearColor(const Color* color); // fades to a colour
 void fn_80030934();
 void SetLayerBlack(int a);

@@ -36,7 +36,7 @@ void MusicInit() {
     sVariant = RandomTimeSeed(lbl_801ACAA4);
 }
 
-u32 ZoneMusic(u32 kind) {
+u32 RewardFigureOf(u32 kind) {
     switch (kind) {
     case 18:
         return 0;
@@ -76,8 +76,8 @@ u32 ZoneMusic(u32 kind) {
 }
 
 #ifndef MODULE_SERVER
-void PlayZoneMusic(u32 kind) {
-    int track = ZoneMusic(kind);
+void GrantFigureReward(u32 kind) {
+    int track = RewardFigureOf(kind);
     switch (kind) {
     case 18:
         UnlockFigure(4);
@@ -111,7 +111,7 @@ void PlayZoneMusic(u32 kind) {
 }
 #endif
 
-u32 FieldMusic(u32 kind) {
+u32 RewardAccessoryOf(u32 kind) {
     switch (kind) {
     case 2: {
         u32 t[11] = {3, 8, 0xD, 0x12, 0x17, 0x1C, 0x21, 0x26, 0x2B, 0x30, 0x35};
@@ -173,27 +173,27 @@ u32 FieldMusic(u32 kind) {
 }
 
 #ifdef MODULE_SERVER
-void PlayFieldMusic(u32 kind) {
-    GrantAccessory(FieldMusic(kind));
+void GrantAccessoryReward(u32 kind) {
+    GrantAccessory(RewardAccessoryOf(kind));
 }
 
-void PlayFieldMusicIn(int kind) {
+void GrantWorldEndAccessory(int kind) {
     switch (kind) {
     case 18:
     case 0:
         break;
     default:
-        PlayFieldMusic(3);
+        GrantAccessoryReward(3);
         break;
     }
 }
 #else
-void PlayLobbyMusic() {
-    PlayZoneMusic(18);
+void GrantReward18() {
+    GrantFigureReward(18);
 }
 
-void PlayTitleMusic() {
-    PlayZoneMusic(0);
+void GrantReward0() {
+    GrantFigureReward(0);
 }
 #endif
 

@@ -17,7 +17,7 @@ void FormatFullWidthNumberRight(int value, char* out, int width);
 u8 IsGodTechniqueLearned(int tech);   // the god technique is known
 void LearnGodTechnique(int tech); // learns the god technique
 void AddClearPoints(int amount); // adds money
-extern int lbl_804D6DB0;      // the money
+extern int lbl_804D6DB0;      // the clear points
 extern s16 lbl_804D7CDC;      // text layout (main.dol), placeholder
 extern s16 lbl_804D7CE6;
 extern TextColor lbl_804D919C; // item colour

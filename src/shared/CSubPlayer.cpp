@@ -19,8 +19,8 @@
 struct LocalPlayers;
 extern "C" {
 LocalPlayers* PlayerDataOf(int a);                          // the local player list
-void PlayerDataInit(LocalPlayers* list, CControllablePlayer* player); // adds a player
-void PlayerDataTerm(LocalPlayers* list, CControllablePlayer* player); // removes a player
+void PlayerDataInit(LocalPlayers* list, CControllablePlayer* player); // sets up the player's data
+void PlayerDataTerm(LocalPlayers* list, CControllablePlayer* player); // releases the player's data
 MenuStack* MenuStackForPlayer(int player);                       // a player's menu stack (main.dol)
 int TechniqueMenuChose(CControllablePlayer* player, MenuTechnique* menu, u8 id); // CControllablePlayer.cpp
 int ShortcutMenuCancel(void* user);                               // CControllablePlayer.cpp

@@ -44,7 +44,7 @@ void StoreSystemSave(void (*done)(int result)); // deletes the saved world (plac
 void StartWorldClearEnd();
 extern MsWorldRecord lbl_8017C690; // the world's record
 }
-void PlayFieldMusicIn(int kind);
+void GrantWorldEndAccessory(int kind);
 int HostA047C(int kind);
 int HostA049C(int kind);
 void HostSendEscaped(SPlayer* player);
@@ -266,7 +266,7 @@ int SModeStateWorldClear::GetStatus() {
 }
 
 void SModeStateWorldClear::LogScores() {
-    PlayFieldMusicIn(mKind);
+    GrantWorldEndAccessory(mKind);
     int a = HostA047C(mKind);
     int b = HostA049C(mKind);
     StatLog* log = &gStatLog;

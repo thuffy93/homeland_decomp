@@ -543,7 +543,7 @@ extern "C" void SpinFollowCamera(CameraFollow* f, f32 speed) {
 }
 #endif
 
-// Zooms out for something of a size (when zooming is allowed).
+// Sets the zoom for something of a size, no farther than the saved distance.
 #ifndef MODULE_SERVER
 #ifndef MAX
 #define MAX(a, b) ((a) < (b) ? (b) : (a))

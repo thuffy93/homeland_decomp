@@ -208,11 +208,11 @@ public:
 // The client message handlers (GameObject.cpp's table calls the message
 // handlers Recv<id>).
 #ifdef MODULE_SERVER
-#define ClientQueued ClientSendRoom
-#define ClientMayReceive IsClientMessageAllowed
+#define ClientSendRoomOf ClientSendRoom
+#define ClientMaySend IsClientMessageAllowed
 #else
-#define ClientQueued ClientSendRoom
-#define ClientMayReceive IsClientMessageAllowed
+#define ClientSendRoomOf ClientSendRoom
+#define ClientMaySend IsClientMessageAllowed
 #endif
 #define ClientOnMsg108 Recv108
 #define ClientOnMsg109 Recv109
@@ -221,8 +221,8 @@ public:
 #define ClientOnMsg10C Recv10C
 
 extern "C" {
-u32 ClientQueued(Client* client); // bytes waiting to be sent
-u8 ClientMayReceive(Client* client, int id);
+u32 ClientSendRoomOf(Client* client); // free bytes in the send buffer
+u8 ClientMaySend(Client* client, int id);
 void ClientOnMsg108(Client* client, void* msg);
 void ClientOnMsg109(Client* client, void* msg);
 void ClientOnMsg10A(Client* client, void* msg);

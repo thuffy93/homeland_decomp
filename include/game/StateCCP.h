@@ -9,7 +9,7 @@
 #include "game/main/Pad.h"
 
 extern "C" {
-void SetPadMode(int a, struct PlayerPad* pad);  // update the pad (main.dol)
+void SetPadMode(int a, struct PlayerPad* pad);  // sets the pad's mode (main.dol)
 }
 
 inline u8 PadAnyFaceHeld(PlayerPad* pad) {

@@ -12,7 +12,7 @@ void MovePointAlongAngle(Vec3* pos, const f32* angle, f32 distance); // move alo
 
 // Whether a creature of the radius would be blocked at the position (alone
 // 0x14310; placeholder).
-u8 FieldBlocked(CameraField* field, Vec3* pos, s16* area, int a, f32 radius);
+u8 FieldSpotFree(CameraField* field, Vec3* pos, s16* area, int a, f32 radius);
 
 // Passes through the wall in front of the owner (to the first free spot
 // within 50).
@@ -44,14 +44,14 @@ u8 STechniqueFeatThroughWall::CanUse(SCreature* owner, int arg) {
     Vec3 pos;
     Vec2ToXZ(&pos, &owner->mPos);
     MovePointAlongAngle(&pos, &owner->mFacing, step);
-    if (FieldBlocked(field, &pos, &owner->mArea, 4, owner->Base()->mRadius)) {
+    if (FieldSpotFree(field, &pos, &owner->mArea, 4, owner->Base()->mRadius)) {
         return 0;
     }
     s16 area = owner->mArea;
     f32 d;
     for (d = step; d < 50.0f; d += step) {
         MovePointAlongAngle(&pos, &owner->mFacing, step);
-        if (FieldBlocked(field, &pos, &area, 4, owner->Base()->mRadius)) {
+        if (FieldSpotFree(field, &pos, &area, 4, owner->Base()->mRadius)) {
             Vec2 to;
             Vec3ToVec2XZ(&to, &pos);
             mTo = to;

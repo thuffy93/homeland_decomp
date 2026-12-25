@@ -6,7 +6,7 @@
 
 extern "C" {
 void SetMasterMute(int a); // (main.dol)
-void UpdateSoundSystem();      // reads the pads (main.dol)
+void UpdateSoundSystem();      // a frame of the sound system (main.dol)
 void DeleteAllMenus();      // (main.dol)
 void DeleteUserFrames();      // (main.dol)
 void CancelDiscReads();      // (main.dol)

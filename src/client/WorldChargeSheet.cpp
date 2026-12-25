@@ -4,7 +4,7 @@
 #include "game/main/Sheet.h"
 
 extern "C" {
-void ClearChargeSheet(ChargeSheet* sheet);                  // rewraps the sheet (main.dol)
+void ClearChargeSheet(ChargeSheet* sheet);                  // clears the sheet (main.dol)
 void CopyStringBounded(char* dst, const char* src, int size); // a bounded copy (main.dol)
 }
 extern const char* const gMsgWorldSheetHeader; // placeholder name

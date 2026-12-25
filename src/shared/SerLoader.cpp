@@ -67,11 +67,11 @@ extern "C" void FreeFollowCamera(CameraFollow* f);
 #ifdef MODULE_CLIENT
 #define FieldMark IsPointInRouteNode
 extern "C" u8 FieldMark(CameraField* f, u16 node, Vec2* pos);
-#define FieldBlocked IsFieldSpotFree
+#define FieldSpotFree IsFieldSpotFree
 #else
-#define FieldBlocked FieldBlocked__FP11CameraFieldP4Vec3Psif
+#define FieldSpotFree FieldSpotFree__FP11CameraFieldP4Vec3Psif
 #endif
-// These five take const pointers (and FieldBlocked's count is an s8), but their
+// These five take const pointers (and FieldSpotFree's count is an s8), but their
 // symbols and the other files' declarations (all ours, not the original's) still
 // say otherwise, so they are defined under the symbol names. IsBlocked is declared
 // in CameraField.
@@ -79,7 +79,7 @@ extern "C" u8 FieldMark(CameraField* f, u16 node, Vec2* pos);
 #define RouteLink RouteLink__FP11CameraFieldUsPUsPUs
 #define RouteAreaRandomPoint RouteAreaRandomPoint__FP9RouteAreaP4Vec2
 extern "C" {
-u8 FieldBlocked(const CameraField* field, const Vec3* pos, s16* cache, s8 count, f32 radius);
+u8 FieldSpotFree(const CameraField* field, const Vec3* pos, s16* cache, s8 count, f32 radius);
 u16 RouteNextStep(const CameraField* f, u16 node, const Vec2* from, const Vec2* to, struct RouteGates* gates, Vec2* hit);
 u8 RouteLink(const CameraField* f, u16 node, u16* to, u16* how);
 u8 IsBlocked__11CameraFieldFPC4Vec2PC4Vec2(const CameraField* f, const Vec2* from, const Vec2* to);
@@ -429,7 +429,7 @@ static inline f32 MaxOf(f32 a, f32 b) {
 
 // Whether a circle (pos, radius; tested at count points around it: 1-4, or
 // 32) stands on walkable ground clear of the walls.
-u8 FieldBlocked(const CameraField* field, const Vec3* pos, s16* cache, s8 count, f32 radius) {
+u8 FieldSpotFree(const CameraField* field, const Vec3* pos, s16* cache, s8 count, f32 radius) {
     f32 dx, dz;
     int cell;
     Vec3 v[3];
@@ -2036,10 +2036,10 @@ SkyColor* FieldSkyColor3(CameraField* f) {
     return SkyColorOf(f->CF_MODELS[3], 1);
 }
 
-// The sky's hour offset.
+// The sky's angle offset (degrees).
 static const f32 sSkyOffset[1] = {17.5f};
 
-// Places the sun for the time of day (hours).
+// Places the sun at an angle (degrees).
 void FollowSetup(CameraField* f, f32 hour) {
     f32 a = 6.2831855f * -(sSkyOffset[0] + hour) / 360.0f;
     f32 x = 10000.0f * (f32)sin(a);

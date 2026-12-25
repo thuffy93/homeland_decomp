@@ -1256,7 +1256,7 @@ bool CanCreatureStandAt(CCreature* c, Camera* area, const Vec2* to, int mode) {
 }
 
 #ifdef CREATURE_HOST
-// (FieldBlocked is declared in alone/Creature_2.h.)
+// (FieldSpotFree is declared in alone/Creature_2.h.)
 extern "C" u8 IsCreatureNearPoint(Camera* area, const Vec2* at, f32 size);
 
 // Whether a spot of a size is free: open ground and (unless any will do)
@@ -1269,7 +1269,7 @@ bool SZone::IsFreeSpot(Vec2* pos, int any, f32 size) {
         for (int i = 0; i < 4; i++) {
             cells[i] = -1;
         }
-        if (!FieldBlocked(((Camera*)this)->GetField(), &at, cells, 4, size)) {
+        if (!FieldSpotFree(((Camera*)this)->GetField(), &at, cells, 4, size)) {
             return 0;
         }
     }

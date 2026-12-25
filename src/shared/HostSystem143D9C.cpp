@@ -203,23 +203,23 @@ void Stub143F80() {
     ALONE_OR_HANG(;)
 }
 
-void CardSetup(int a) {
+void GiveFigure(int a) {
     ALONE_ONLY(UnlockFigure(); SetFigureOwned(a);)
 }
 
-void CardReset() {
+void UnlockScriptFigure() {
     ALONE_ONLY(UnlockFigure();)
 }
 
-void PlayLobbyMusic(); // Host115628.cpp (alone)
-void PlayTitleMusic();
+void GrantReward18(); // Host115628.cpp (alone)
+void GrantReward0();
 
 void Call115AD4() {
-    ALONE_ONLY(PlayLobbyMusic();)
+    ALONE_ONLY(GrantReward18();)
 }
 
 void Call115AF8() {
-    ALONE_ONLY(PlayTitleMusic();)
+    ALONE_ONLY(GrantReward0();)
 }
 
 u8 FlagDA9() {

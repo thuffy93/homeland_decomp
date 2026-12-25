@@ -106,7 +106,7 @@ void LockPadDirections(PlayerPad* pad);
 void UnlockPadDirections(PlayerPad* pad);
 void PollControllers();
 void ScalePadStatus(PADStatus* s);
-u32 ResolveOppositeDirections(u32 buttons, u32 prev);
+u32 ResolveDiagonalDirections(u32 buttons, u32 prev);
 u32 StickToDirBits(s8 x, s8 y);
 int StickToDir16(s8 x, s8 y);
 f32 StickAngle(s8 x, s8 y);
@@ -260,10 +260,10 @@ extern "C" void UpdatePadState(PadState* p) {
     u32 dirL = StickToDirBits(p->mStatus.stickX, p->mStatus.stickY);
     u32 dirR = StickToDirBits(p->mStatus.substickX, p->mStatus.substickY);
     if (p->mMode == 0 || p->mMode == 2) {
-        p->mButtons = ResolveOppositeDirections(p->mButtons, p->mPrev);
-        dirL = ResolveOppositeDirections(dirL, p->mPrev >> 16);
-        dirR = ResolveOppositeDirections(dirR, p->mPrev >> 20);
-        prev = ResolveOppositeDirections(p->mPrev, p->mButtons);
+        p->mButtons = ResolveDiagonalDirections(p->mButtons, p->mPrev);
+        dirL = ResolveDiagonalDirections(dirL, p->mPrev >> 16);
+        dirR = ResolveDiagonalDirections(dirR, p->mPrev >> 20);
+        prev = ResolveDiagonalDirections(p->mPrev, p->mButtons);
     }
     p->mButtons |= dirL << 16;
     p->mButtons |= dirR << 20;
@@ -416,8 +416,8 @@ extern "C" void ScalePadStatus(PADStatus* s) {
     s->analogB *= 0.6666667f;
 }
 
-// Of two opposite directions held at once, keeps the newer one.
-extern "C" u32 ResolveOppositeDirections(u32 b, u32 prev) {
+// Of a diagonal (two adjacent directions held), keeps the newer direction.
+extern "C" u32 ResolveDiagonalDirections(u32 b, u32 prev) {
     if ((b & 0xA) == 0xA) {
         if (prev & 8) {
             b &= ~2;

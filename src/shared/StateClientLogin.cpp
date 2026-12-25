@@ -30,30 +30,30 @@ extern GameClock gGameClock;
 
 #ifdef MODULE_SERVER
 bool Host13508(int account); // (Host0A00F8.cpp)
-#define PlayerSetLook SetPlayerBindPermission
+#define PlayerSetBindPermission SetPlayerBindPermission
 #define ZoneSendJoin SendZoneToPlayer
 #define gHostReady lbl_4_bss_54520
-#define LoadAccount FindReturningAccountPlayer
+#define FindReturningPlayer FindReturningAccountPlayer
 #define AccountInUse Host13508
 #define WorldOpen CountConnectedPlayers
 #define gDirectIp lbl_804D6DCC
 #define gAutoSave lbl_804D6DFD
 #define SaveWorld StartPadRumble
 #else
-#define PlayerSetLook SetPlayerBindPermission
+#define PlayerSetBindPermission SetPlayerBindPermission
 #define ZoneSendJoin SendZoneToPlayer
 #define gHostReady lbl_2_bss_49BA0
 #endif
 
 extern "C" {
-int PlayerSetLook(SAccountPlayer* p, u8 look);
+int PlayerSetBindPermission(SAccountPlayer* p, u8 look);
 void ZoneSendJoin(SZone* zone, SAccountPlayer* player); // (SerLoader_3)
 extern s8 gHostReady;
 extern int lbl_804D6D48; // the scene
 extern s8 lbl_804D6DF7;
 extern u8 lbl_804D6DF9;
 #ifdef MODULE_SERVER
-SAccountPlayer* LoadAccount(u32 account, ClientName* name, int* error);
+SAccountPlayer* FindReturningPlayer(u32 account, ClientName* name, int* error);
 int WorldOpen(void);
 extern u8 gDirectIp;
 extern s8 gAutoSave;
@@ -166,7 +166,7 @@ void StateClientLogin::Start() {
         return;
     }
     int error = 0;
-    mPlayer = LoadAccount(mAccount, &mName, &error);
+    mPlayer = FindReturningPlayer(mAccount, &mName, &error);
     if (error) {
         Fail(error);
         return;
@@ -184,7 +184,7 @@ void StateClientLogin::Start() {
 #else
     mPlayer = FirstAccountPlayer();
 #endif
-    PlayerSetLook(mPlayer, m2C);
+    PlayerSetBindPermission(mPlayer, m2C);
     HostAddressAccount(mClient);
     SendResult(NetIdOf(mClient), 0, NetIdOf(mPlayer), mPlayer->mZone->MapId());
     char buf[0x100];

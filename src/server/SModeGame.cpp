@@ -25,7 +25,7 @@ extern u8 lbl_804D79DD;   // the game runs
 void SetNextScene(int, int);
 void ClearScreenLayer(int a);
 void FadeLayerOut(int a, int b);
-s32 WorldStartDelayFrames(MsWorldRecord* world); // the world's time limit
+s32 WorldStartDelayFrames(MsWorldRecord* world); // the world's start delay
 void StopSound(int id);
 void QueueSound(int id, int a, int b, int c, int d, int e);
 void DeleteUserFrames();
