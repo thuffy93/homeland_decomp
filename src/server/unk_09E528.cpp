@@ -4,10 +4,6 @@
 // blessing, summoning a monster or a golem, a box, lightning, healing,
 // strength, a revival, whispering to a player and chasing one. The
 // miracles are unk_09E444's table. Names are placeholders.
-// NONMATCHING: the weak Zone/CameraField/CameraFollow copy constructors
-// (the server's CameraFollow copies its tweens as sub-structs, Camera.h has
-// them flat); register allocation elsewhere; .data: this unit also emits
-// TState<GodSystem>'s weak RTTI and vtable.
 // ShowChase: the bounds check must be an unsigned constant (sizeof), not a cast of n:
 // the cast numbers the extended n before the sort's entry pointer.
 // CastLightning: the creature model is held as a u16 in its getter, which returns int;
@@ -975,7 +971,7 @@ static void OnWhisperChange() {
     sWhisperFrame->SetWrappedText(fn_8001C28C(), 0x2B);
 }
 
-static const u8 sFrameHidden[1] = {0x40};
+static const u8 sFrameHidden = 0x40;
 
 static void OnWhisperDone() {
     if (strlen(fn_8001C28C()) != 0) {
@@ -1009,7 +1005,7 @@ static void OnWhisperDone() {
         }
     }
     if (sWhisperFrame != 0) {
-        sWhisperFrame->mFlags |= sFrameHidden[0];
+        sWhisperFrame->mFlags |= sFrameHidden;
     }
     sWhisperFrame = 0;
     fn_8001BF98(lbl_4_rodata_29E70.mPort);
@@ -1017,8 +1013,9 @@ static void OnWhisperDone() {
 
 int OnChase(void* user, MenuGodTechChase* menu);
 
-static const u8 sChaseBonded[1] = {1};
-static const u8 sChaseUndead[1] = {2};
+// ORed into a u8, so each is read from .rodata (assigned, or with an int, it is folded).
+static const u8 sChaseBonded = 1;
+static const u8 sChaseUndead = 2;
 
 // Menu.h's MenuPoint is an aggregate; the point is built after operator new.
 struct ScreenPoint : public MenuPoint {
@@ -1034,7 +1031,7 @@ static inline mpsStream* BeginChase(SPlayer* to) {
 // The players to chase, by name: a menu, or sent to a player.
 void ShowChase(u8 send, SPlayer* to) {
     ChaseEntry entries[0x23];
-    int flags;
+    u8 flags;
     SCreature* c;
     ChaseEntry* e;
     PoolIter it = PoolIter(gNetObjects, 0, 0x23, 0x8011);
@@ -1048,10 +1045,10 @@ void ShowChase(u8 send, SPlayer* to) {
         flags = 0;
         e->mId = c->mId;
         if (c->V150()) {
-            flags = sChaseBonded[0];
+            flags |= sChaseBonded;
         }
         if (c->Base()->IsUndead()) {
-            flags |= sChaseUndead[0];
+            flags |= sChaseUndead;
         }
         e->mFlags = flags;
         n++;
@@ -1160,7 +1157,7 @@ int UnlockOption(int i) {
 
 void CloseWhisper() {
     if (sWhisperFrame != 0) {
-        sWhisperFrame->mFlags |= sFrameHidden[0];
+        sWhisperFrame->mFlags |= sFrameHidden;
     }
     sWhisperFrame = 0;
     fn_8001BFB8();
