@@ -1,5 +1,4 @@
-/* AVE-TCP: starting, stopping and the status of PPP (see docs/avetcp.md).
- * NONMATCHING: AT_PPP_Stat (noted there). */
+/* AVE-TCP: starting, stopping and the status of PPP (see docs/avetcp.md). */
 #include "avetcp/avetcp.h"
 #include "ppp_dial.h"
 #include "ppp_dl.h"
@@ -474,18 +473,15 @@ s32 ppp_start(u8 *arg0) {
 
 
 
-/* Fills the PPP status block arg0.
- * NONMATCHING (99.9%): &PP_ppp_str[0xD4] goes in r5 in the original, r4
- * here. Declaration orders, assignment orders and an LCP pointer local
- * don't move it; nor do typed members in place of the ppp local (those go
- * through the section base instead). */
+/* Fills the PPP status block arg0. */
 s32 AT_PPP_Stat(u8 *arg0) {
     s32 sp10;
     s32 spC;
     u8 *ppp;
-    u8 *temp_r31;
+    u8 *v6pdv;
     u8 *st;
-    u8 *ipcp;
+    PppFsmHead *ipcp;
+    PppFsmHead *v6cp;
 
     if (AT_GC_CheckPppCfgFlag() == 0) {
         return 0;
@@ -495,10 +491,11 @@ s32 AT_PPP_Stat(u8 *arg0) {
     }
     AT_WaitSemaphore(AT_PppTaskParam.mLock);
     ppp = (u8 *)&PP_ppp_str;
-    ipcp = ppp + 0xD4;
-    temp_r31 = FIELD(ppp, u8 **, 0x104);
-    st = FIELD(ppp, u8 **, 0x9C);
-    if (ppp[0x6C] == 5) {
+    ipcp = (PppFsmHead *)(ppp + 0x6C);
+    v6cp = (PppFsmHead *)(ppp + 0xD4);
+    st = ipcp->mPdv;
+    v6pdv = v6cp->mPdv;
+    if (ipcp->mState == 5) {
         FIELD(arg0, s16 *, 0) = 1;
     } else {
         FIELD(arg0, s16 *, 0) = 0;
@@ -509,17 +506,17 @@ s32 AT_PPP_Stat(u8 *arg0) {
     FIELD(arg0, s32 *, 0x1C) = (s32) FIELD(st, s32 *, 0x1C);
     FIELD(arg0, s32 *, 0x20) = (s32) FIELD(st, s32 *, 0x64);
     FIELD(arg0, s32 *, 0x24) = (s32) FIELD(st, s32 *, 0x68);
-    if (*ipcp == 5) {
+    if (v6cp->mState == 5) {
         FIELD(arg0, s16 *, 2) = 1;
     } else {
         FIELD(arg0, s16 *, 2) = 0;
     }
-    sp10 = FIELD(temp_r31, s32 *, 8);
-    spC = FIELD(temp_r31, s32 *, 0xC);
+    sp10 = FIELD(v6pdv, s32 *, 8);
+    spC = FIELD(v6pdv, s32 *, 0xC);
     AT_memcpy(arg0 + 0x28, &sp10, 4);
     AT_memcpy(arg0 + 0x2C, &spC, 4);
-    sp10 = FIELD(temp_r31, s32 *, 0x10);
-    spC = FIELD(temp_r31, s32 *, 0x14);
+    sp10 = FIELD(v6pdv, s32 *, 0x10);
+    spC = FIELD(v6pdv, s32 *, 0x14);
     AT_memcpy(arg0 + 0x30, &sp10, 4);
     AT_memcpy(arg0 + 0x34, &spC, 4);
     FIELD(arg0, s16 *, 4) = (s16) PPP_ConnectionStatus;
