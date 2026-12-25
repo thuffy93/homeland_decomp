@@ -1,6 +1,6 @@
 // The creature manager (client): the object table, creating and finding
-// creatures. RTTI and the table's name call it CCreatureManager; the unit
-// keeps the splitter's name. Placeholder names.
+// creatures. The table is named "CCreatureManager"; the unit keeps the
+// splitter's name. Placeholder names.
 // PsOn_017E: the original tests FindCreature's result twice, with a hang that can't be
 // reached (cmplwi; beq; bne; b .). The test is written out, though it can't change
 // anything; the maintainer allows it because the original has it.
@@ -172,14 +172,9 @@ public:
     virtual Menu* V128();
 };
 
-// The creature table.
-class CCreatureManager : public ObjArray {
-public:
-    CCreatureManager() {}
-    ~CCreatureManager() {}
-};
-
-CCreatureManager gObjectTable;
+// The creature table (its RTTI says TObjArray<CCreature>; "CCreatureManager" is only
+// the name it is given).
+TObjArray<CCreature> gObjectTable;
 CCreature* gLocalPlayer;
 CCreature* gSubPlayer;
 extern "C" {
@@ -241,6 +236,27 @@ struct ReflectSet {
     /* 0x00 */ CCreature* mOwner;
     /* 0x04 */ ReflectSlots mSlots;
 };
+
+// One extern "C" block: on each definition it would delay their weak inlines.
+extern "C" {
+void AttachMotionBuffers(CCreature* c);
+void fn_3_290B8(CCreature* c);
+void CreateReflectSet(CCreature* c);
+void DestroyReflectSlots(CCreature* c);
+void AttachStateBuffers(CControllablePlayer* p);
+void fn_3_292A8(CControllablePlayer* p);
+void PsOn_017C(const u8* msg);
+void PsOn_017D(const u8* msg);
+void PsOn_017E(const u8* msg);
+void PsOn_017F(const u8* msg);
+void PsOn_0180(const u8* msg);
+void PsOn_0181(const u8* msg);
+void PsOn_0182(const u8* msg);
+void PsOn_0183(mpsStream* stream);
+void PsOn_0184(mpsStream* stream);
+void PsOn_0185(mpsStream* stream);
+void PsOn_0186(mpsStream* stream);
+}
 
 void InitCreatures() {
     gObjectTable.Create(2, 0x7AC, 0x1E + MAX_PLAYERS, (int)"CCreatureManager");
@@ -408,7 +424,7 @@ static u8 sReflectBuffers[CAMERA_SLOTS][0x168];
 static u8 sStateBuffers[CAMERA_SLOTS][0x20];
 
 // Gives a creature its motion state buffers.
-extern "C" void AttachMotionBuffers(CCreature* c) {
+void AttachMotionBuffers(CCreature* c) {
     u8* buf = sMotionBuffers[gObjectTable.IndexOf(c)];
     c->mMotions.mOwner = c;
     c->mMotions.mCurrent = 0;
@@ -416,7 +432,7 @@ extern "C" void AttachMotionBuffers(CCreature* c) {
     *(u8**)&c->mMotions.unk8[4] = buf + 0x488;
 }
 
-extern "C" void fn_3_290B8(CCreature* c) {
+void fn_3_290B8(CCreature* c) {
     if (c->mMotions.mCurrent) {
         c->mMotions.mCurrent->Exit(c->mMotions.mOwner);
     }
@@ -424,14 +440,14 @@ extern "C" void fn_3_290B8(CCreature* c) {
 }
 
 // Gives a creature its reflect set.
-extern "C" void CreateReflectSet(CCreature* c) {
+void CreateReflectSet(CCreature* c) {
     int i = gObjectTable.IndexOf(c);
     c->m3AC = new (sReflectBuffers[i], 0x168) ReflectSet(c);
 }
 
 // Destroys a creature's reflect slots (the member's destructor tests its
 // own address, m3AC + 4, as the original does).
-extern "C" void DestroyReflectSlots(CCreature* c) {
+void DestroyReflectSlots(CCreature* c) {
     ReflectSet* set = (ReflectSet*)c->m3AC;
     if (set) {
         set->mSlots.~ReflectSlots();
@@ -439,7 +455,7 @@ extern "C" void DestroyReflectSlots(CCreature* c) {
 }
 
 // Gives a player its action state buffers.
-extern "C" void AttachStateBuffers(CControllablePlayer* p) {
+void AttachStateBuffers(CControllablePlayer* p) {
     u8* buf = sStateBuffers[gObjectTable.IndexOf(p)];
     p->mStates.mOwner = p;
     p->mStates.mState = 0;
@@ -447,7 +463,7 @@ extern "C" void AttachStateBuffers(CControllablePlayer* p) {
     *(u8**)p->mStates.mBufB0 = buf + 0x10;
 }
 
-extern "C" void fn_3_292A8(CControllablePlayer* p) {
+void fn_3_292A8(CControllablePlayer* p) {
     if (p->mStates.mState) {
         p->mStates.mState->Exit(p->mStates.mOwner);
     }
@@ -606,7 +622,7 @@ static inline int PartOf(int i) {
 }
 
 // Creates the local player from the host's message.
-extern "C" void PsOn_017C(const u8* msg) {
+void PsOn_017C(const u8* msg) {
     CMyPlayer* p = (CMyPlayer*)CreateMyPlayer(*(const u16*)msg, *(const u16*)(msg + 0x10), (int)(msg + 4),
                                               (int)(msg + 0xC), *(const int*)(msg + 0x14), *(const s16*)(msg + 0x24),
                                               *(const s16*)(msg + 0x26), msg[0x28], *(const int*)(msg + 0x2C),
@@ -681,7 +697,7 @@ int* CMyPlayer::GetCharge() {
 }
 
 // Creates the sub player.
-extern "C" void PsOn_017D(const u8* msg) {
+void PsOn_017D(const u8* msg) {
     CControllablePlayer* p = (CControllablePlayer*)CreateSubPlayer(
         *(const u16*)msg, *(const u16*)(msg + 0x10), (int)(msg + 4), (int)(msg + 0xC), *(const int*)(msg + 0x14),
         *(const s16*)(msg + 0x24), *(const s16*)(msg + 0x26), msg[0x28], (int)(msg + 0x29));
@@ -723,7 +739,7 @@ struct FlagReader {
 };
 
 // Creates a remote player from the host's message.
-extern "C" void PsOn_017E(const u8* msg) {
+void PsOn_017E(const u8* msg) {
     // The hang can't be reached; the original has both tests (beq and bne to one place).
     CCreature* old = FindCreature(*(const u16*)msg);
     if (old) {
@@ -787,7 +803,7 @@ int* CNetPlayer::GetCharge() {
 }
 
 // Creates a monster from the host's message.
-extern "C" void PsOn_017F(const u8* msg) {
+void PsOn_017F(const u8* msg) {
     CCreature* m = CreateMonster(*(const u16*)msg, *(const u16*)(msg + 0x14), (int)(msg + 4), (int)(msg + 0xC),
                                  *(const f32*)(msg + 0x10), *(const int*)(msg + 0x18), *(const s16*)(msg + 0x2A));
     if (!m) {
@@ -809,7 +825,7 @@ extern "C" void PsOn_017F(const u8* msg) {
 }
 
 // Creates a citizen from the host's message.
-extern "C" void PsOn_0180(const u8* msg) {
+void PsOn_0180(const u8* msg) {
     CCreature* c = CreateCitizen(*(const u16*)msg, *(const u16*)(msg + 0x14), (int)(msg + 4), (int)(msg + 0xC),
                                  *(const f32*)(msg + 0x10), *(const int*)(msg + 0x18), *(const s16*)(msg + 0x2A));
     if (!c) {
@@ -830,7 +846,7 @@ CCreature* ToCreature(void* object); // (CCreature.cpp)
 CControllablePlayer* ControllerOf(CCreature* creature); // (CPlayer.cpp)
 
 // Creates a thought being from the host's message.
-extern "C" void PsOn_0181(const u8* msg) {
+void PsOn_0181(const u8* msg) {
     CCreature* t = CreateThoughtBeing(*(const u16*)msg, *(const u16*)(msg + 0x10), (int)(msg + 4), (int)(msg + 0xC),
                                       *(const int*)(msg + 0x14));
     if (!t) {
@@ -841,7 +857,7 @@ extern "C" void PsOn_0181(const u8* msg) {
 }
 
 // Creates an abio from the host's message.
-extern "C" void PsOn_0182(const u8* msg) {
+void PsOn_0182(const u8* msg) {
     CCreature* a = CreateAbio(*(const u16*)msg, *(const u16*)(msg + 0x10), (int)(msg + 4), (int)(msg + 0xC),
                               *(const int*)(msg + 0x14), *(const u16*)(msg + 0x28));
     if (!a) {
@@ -853,7 +869,7 @@ extern "C" void PsOn_0182(const u8* msg) {
 }
 
 // Links pairs of creatures, up to an 0xFFFF.
-extern "C" void PsOn_0183(mpsStream* stream) {
+void PsOn_0183(mpsStream* stream) {
     while (true) {
         u16 a;
         stream->ReadU16(&a);
@@ -871,7 +887,7 @@ extern "C" void PsOn_0183(mpsStream* stream) {
 }
 
 // Players and the monsters binding them, each list ending in 0xFFFF.
-extern "C" void PsOn_0184(mpsStream* stream) {
+void PsOn_0184(mpsStream* stream) {
     while (true) {
         u16 id;
         stream->ReadU16(&id);
@@ -902,7 +918,7 @@ extern "C" void PsOn_0184(mpsStream* stream) {
 }
 
 // Players and the monsters binding them from afar.
-extern "C" void PsOn_0185(mpsStream* stream) {
+void PsOn_0185(mpsStream* stream) {
     while (true) {
         u16 id;
         stream->ReadU16(&id);
@@ -933,7 +949,7 @@ extern "C" void PsOn_0185(mpsStream* stream) {
 }
 
 // Monsters marked by the host.
-extern "C" void PsOn_0186(mpsStream* stream) {
+void PsOn_0186(mpsStream* stream) {
     while (true) {
         u16 id;
         stream->ReadU16(&id);
