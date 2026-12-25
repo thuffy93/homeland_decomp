@@ -609,7 +609,11 @@ typedef struct SendRec {
  * drops the shared 1 but reloads the count. mVecs[1].mLen through a u16, or as
  * the expression without a local, still extends or adds loads. Reusing one local
  * for two of p, v, q or of first, n2, j, i, or pos for pos2, doesn't place the
- * registers either (annealed with the forms above). */
+ * registers either (annealed with the forms above).
+ * On the mVecs[1].mLen store: MWCC leaves the extsh out only when the stored
+ * expression is used once; stored and then used again (a local of any width, a chained
+ * assignment, the expression twice with mSendSize in a local) it is always extended,
+ * and the original uses it again. */
 s32 AT_TCP_GetSendWindow(u32 off, u32 len, IoList* out, Tcb* t) {
     SendRec rec;
     BufCursor c30;
