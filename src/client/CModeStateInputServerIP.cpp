@@ -2,9 +2,6 @@
 // (unk_0896BC.cpp's entry); a changed address is stored (and in the link
 // settings), the game ID regenerated and saved. Cancelling asks whether
 // to go back. GetStatus: 1 done, 2 back. Placeholder names.
-// NONMATCHING: OnAddress (99.2%): the original has `changed` in r6 and the link state's
-// address in r4, ours r4 and r3. Not it: the globals used directly, references, other
-// types or places for `changed`, inline setters (by result, pointer or reference), tricks.py.
 #include "types.h"
 #include "game/ModeState.h"
 #include "game/RelMenu.h"
@@ -28,12 +25,16 @@ void fn_3_89744(IpInput* in, const char* title, u32 address, void* user, void (*
 void fn_3_897C8(IpInput* in);
 }
 
-// The network settings (main.dol). Placeholder names.
-struct NetSettings {
-    u8 unk0[4];
-    u32 mServer;
+// The network game ID (main.dol, random_id.cpp's class): a random ID and the
+// server address typed in.
+class GameId {
+public:
+    void Generate();
+
+    /* 0x0 */ u32 mId;
+    /* 0x4 */ u32 mServer;
 };
-extern NetSettings lbl_804D6DD0;
+extern GameId lbl_804D6DD0;
 
 // A link's state (main.dol; as in unk_05CA5C.cpp).
 struct LinkState {
@@ -42,10 +43,6 @@ struct LinkState {
     /* 0x24 */ u32 mServer;
 };
 extern LinkState lbl_8017C660;
-
-namespace GameId {
-void Generate();
-}
 
 class CModeStateInputServerIP : public ModeState {
 public:
@@ -116,9 +113,9 @@ void CModeStateInputServerIP::Start() {
 static void OnAddress(void* user, int ok, u32 address) {
     if ((u8)ok) {
         u8 changed = 0;
-        NetSettings* s = &lbl_804D6DD0;
-        if (address != s->mServer) {
-            s->mServer = address;
+        GameId* id = &lbl_804D6DD0;
+        if (address != id->mServer) {
+            id->mServer = address;
             changed = 1;
         }
         LinkState* l = &lbl_8017C660;
@@ -127,7 +124,7 @@ static void OnAddress(void* user, int ok, u32 address) {
             changed = 1;
         }
         if (changed) {
-            GameId::Generate();
+            id->Generate();
             fn_80006350(OnAddressSaved);
             sCurrent->mState = 2;
         } else {

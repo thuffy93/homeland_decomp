@@ -12,6 +12,10 @@
 // and a chained assignment do no better. AddLine: return forms, inlines and
 // optimizer pragmas leave the epilogue as it is, as do const locals;
 // line references score 92%. With GC/2.0 to 2.7 both functions still differ.
+// Round 28: Draw: index read through a reference or pointer, index and row or
+// index and k in a struct, k = index +/- row, a while loop, 30 pragmas: no change
+// or worse. AddLine: a block, loop or switch around the last store, a non-void
+// result, the last four stores in an inline: no change.
 #include "game/main/Frame.h"
 #include "game/main/Pad.h"
 #include "game/main/Sheet.h"

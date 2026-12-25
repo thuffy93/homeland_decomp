@@ -2201,7 +2201,7 @@ config.libs += [
             Object(NonMatching, "client/CModeStateSelectWorld.cpp"),
             Object(Matching, "client/CModeStateWorldIn.cpp"),
             Object(Matching, "client/CModeStateLoginServer.cpp", source="shared/CModeStateLoginServer.cpp"),
-            Object(NonMatching, "client/CModeStateInputServerIP.cpp"),
+            Object(Matching, "client/CModeStateInputServerIP.cpp"),
             Object(Matching, "client/CStaticDiscLoader.cpp", source="shared/CStaticDiscLoader.cpp"),
             Object(Matching, "client/CTaskDrawManager.cpp"),
             Object(Matching, "client/CTaskProcessManager.cpp"),

@@ -3,11 +3,12 @@
 // name, area, players, time, band and lock, with the cursor row outlined
 // and its comment below. A locked world asks for its password.
 // GetStatus: 1 chosen, 2 back. Placeholder names.
-// NONMATCHING: DrawWorld: the instructions are the original's; only registers
-// differ (the cursor, y and the row's address at the start, and which of two
-// saved registers holds each of the text and icon offsets). Tried in 150
-// combinations: orders and types of x, y, w and state, the row through inlines,
-// a list or array pointer, inlines for the cursor test, named offsets.
+// NONMATCHING: DrawWorld (six instructions at the start): the original has pos.y
+// in r0 and the cursor and the list's address in r3, ours the other way round.
+// Tried: every order of state, w, x, y and a cursor, frame or test local, the
+// types of x and y, and getters for the cursor, the row, x and y (about 1,100
+// combinations). The outline's fade as one conditional on a named phase fixed the
+// text and icon offsets' registers.
 #include "types.h"
 #include "game/ModeState.h"
 #include "game/main/Menu.h"
@@ -390,10 +391,8 @@ static void DrawWorld(MenuSwitch* menu, void* user, int index, const MenuPoint& 
     s16 x = pos.x;
     s16 y = pos.y;
     if (index == menu->mFrame->mCursor) {
-        u32 t = gClientFrame & 0x1F;
-        if (gClientFrame & 0x10) {
-            t = 0x1F - (gClientFrame & 0x1F);
-        }
+        u32 phase = gClientFrame & 0x1F;
+        u32 t = gClientFrame & 0x10 ? 0x1F - phase : phase;
         SetScreenProjection();
         Setup2DColoredNoDepth();
         GXBegin(0xB0, 0, 13);

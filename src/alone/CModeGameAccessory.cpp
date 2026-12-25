@@ -8,7 +8,9 @@
 // mShown[i] != mWorn[i] and loads mShown first; written that way, the row
 // pointers and this change registers (98.9). mvit/homeland gets 100% with both
 // arrays int and mShown[i] = *(u32*)&mWorn[i], a cast that does nothing, so it
-// is not used here. Getters for either array score 99.7 or less.
+// is not used here. Getters for either array score 99.7 or less; so do the
+// comparison or the comparison and store in an inline, and every pairing of
+// int, s32, u32 and unsigned int for the two arrays.
 // Rect's constructor converts y before x, both ahead of its stores.
 #include "types.h"
 

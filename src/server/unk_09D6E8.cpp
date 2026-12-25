@@ -5,7 +5,9 @@
 // adds the digit's offset to x (offset first) and forms x + 0x11 before x + 2. Tried:
 // the expression orders, x/x+2/x+0x11 and the y's as int/s16/const locals, the
 // digit's rect as a pointer, the quad in an inline. An `x + 0x11` const s16 local
-// gives the loop but moves the saved registers of the whole function.
+// gives the loop but moves the saved registers of the whole function; the same form
+// in the second loop, or a digit inline for both, doesn't move them back (1,400
+// combinations in round 28).
 #include "types.h"
 static const u32 sRodataMask[2] = {0xEBEBEBE6, 0x10101010};
 #include "game/common.h"
