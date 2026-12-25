@@ -2,15 +2,6 @@
 // scrolled after the cursor (or a picked creature), the creatures marked on
 // it, a count of the players there, and the way back to the world or
 // dungeon map. Names are placeholders.
-// NONMATCHING: PickNext: the instructions are the original's; only the saved
-// registers differ. The original has this/sound in r30/r31 and the rest from
-// r29 down (ours: r23/r24, the rest from r31 down, in the same order). The
-// sHasTarget test (as in Start) and the iterator's operator* gave the code and
-// the volatile registers. Tried for this/sound: declaration orders, sc/v
-// declared or set earlier, and inlines for the ID, the pick, the flag tests, the
-// zone check, the target, the centering and the sound, alone and in 185
-// combinations. Both need about five more long-lived neighbours to be colored
-// first; one inline for the whole body or the whole case is not inlined.
 #include "types.h"
 #include "game/common.h"
 #include "game/GodState.h"
@@ -21,7 +12,7 @@
 #define HANG() while (true) {}
 
 // Unreferenced in this unit; kept as in the original (see HostRodata.h).
-static const u32 sGodRodataMask[2] = {0xEC8B445E, 0xABAFAFB0};
+static const u32 sGodRodataMask[2] = {0xEBEBEBE6, 0x10101010};
 static const u32 sRodataHead[2] = {0, 0};
 static const u32 sRodataHead6[2] = {6, 0};
 
@@ -584,12 +575,14 @@ void GodStateDetailView::PickNext(u8 sound) {
                 first = (u16*)c;
             }
             if (cur == 0xFFFF) {
-                mPicked = FindCreaturePanel(*(u16*)c);
+                int id = *(u16*)c;
+                mPicked = FindCreaturePanel(id);
                 found = 1;
                 break;
             }
             if (passed) {
-                mPicked = FindCreaturePanel(*(u16*)c);
+                int id = *(u16*)c;
+                mPicked = FindCreaturePanel(id);
                 found = 1;
                 break;
             }
