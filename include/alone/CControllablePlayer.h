@@ -5,24 +5,8 @@
 #define fn_3_6B458 fn_2_82718
 #define FirstInHandChain ResolveFirst__FP9SCreature
 #define IsInChainOf__FP9CCreatureP9CCreature IsInChainOf__FP9SCreatureP9SCreature
-#define lbl_3_data_1B0F0 lbl_2_data_218C8
-#define lbl_3_data_50C4 lbl_2_data_5ECC
 #define lbl_3_data_7938 lbl_2_data_DF88
 #define lbl_3_data_7B54 lbl_2_data_E1A4
 #define lbl_3_data_7B60 lbl_2_data_E1B0
 #define lbl_3_data_8F20 lbl_2_data_F3C8
-#define lbl_3_rodata_269C8 lbl_2_rodata_3A4E8
-#define lbl_3_rodata_269CC lbl_2_rodata_3A4EC
-#define lbl_3_rodata_269D0 lbl_2_rodata_3A4F0
-#define lbl_3_rodata_26B08 lbl_2_rodata_3A628
-#define lbl_3_rodata_26B5C lbl_2_rodata_3A678
-#define lbl_3_rodata_26B60 lbl_2_rodata_3A67C
-#define lbl_3_rodata_26BC4 lbl_2_rodata_3A6E0
-#define lbl_3_rodata_26BC8 lbl_2_rodata_3A6E4
-#define lbl_3_rodata_26DF8 lbl_2_rodata_3A930
-#define lbl_3_rodata_26E04 lbl_2_rodata_3A93C
-#define lbl_3_rodata_26E34 lbl_2_rodata_3A968
-#define lbl_3_rodata_26E38 lbl_2_rodata_3A96C
-#define lbl_3_rodata_26E3C lbl_2_rodata_3A970
-#define lbl_3_rodata_26E40 lbl_2_rodata_3A974
 #define GroundType__FP9CCreature GroundType__FP9CCreature // (by hand: not paired by the generator)

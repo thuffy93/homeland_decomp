@@ -90,7 +90,7 @@ void STechniqueFeatRetreat::ApplyTo(SCreature* owner, SCreature* target, Techniq
         }
     }
     if (n != 0) {
-        u8 i = RandomRangeU8(&lbl_801ACAA4, 0, n - 1);
+        u8 i = RandomRangeU8(&gRandom, 0, n - 1);
         phenomenon = new PhenomenonRetreat(spots[i]);
     } else {
         phenomenon = new PhenomenonRetreat();

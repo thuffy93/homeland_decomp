@@ -33,7 +33,7 @@ nothing is, so on its own it still builds the matching files.)
 
 **2026-12-24 (boot):** the full-source build of 662fe576 boots in Dolphin: opening movie, character creation and the intro story's quiz, with no crash in about 15 minutes of play, and it wrote a save.
 
-**2026-12-24:** a fresh worktree at 3de52a8a, with a duplicate definition of `lbl_800E2808` removed from `main_extra.c`, links all five files in 2 regen passes; check.py gives the same counts as below. Not booted. (If main.elf fails to link, gen_missing.py takes every main.dol symbol for missing and writes a broken `main_auto.s`: look for the first linker error, not the assembler's.)
+**2026-12-24:** a fresh worktree at 3de52a8a, with a duplicate definition of `gPlayerActiveBits` removed from `main_extra.c`, links all five files in 2 regen passes; check.py gives the same counts as below. Not booted. (If main.elf fails to link, gen_missing.py takes every main.dol symbol for missing and writes a broken `main_auto.s`: look for the first linker error, not the assembler's.)
 
 **2026-12-23:** a fresh worktree at 23c4cd05 links all five files, in 2 regen passes. check.py: 0 referenced traps, 0 overruns, 0 misaligned, 6 duplicated objects (24 at b37eade3 earlier that day), all of them AliveStateSCreature's type data in alone. Not booted.
 
@@ -44,7 +44,7 @@ Later the same day, a fresh worktree at ae9fb8e8 also linked all five files. che
 **All five files link:** main.dol, start, client, alone, server.
 
 - **main.dol:**
-  - KtieEditor defines all its own data. The bit table before it (`lbl_800E2808`), which SAccountPlayer reads, is no source's yet, so its split object links from the original.
+  - KtieEditor defines all its own data. The bit table before it (`gPlayerActiveBits`), which SAccountPlayer reads, is no source's yet, so its split object links from the original.
   - The TFH renderer defines all its objects at the end of `src/game/Renderer.cpp` (the unit is Matching since 2026-12-25); `src/linkall/unk_80036870_data.c` is gone.
 - **RELs:** linked with generated and hand-written link-all files (below).
 - **Linker warnings:** "FORCEACTIVE symbol … is not a global symbol" for static functions and static initializers are harmless.
@@ -97,13 +97,13 @@ The generated files shrink as units get their data defined in source. Delete the
 ### Declaration fixes found by the full-source link
 
 The link-all build fails when code reaches a large object through small-data (sda21) addressing. That means an `extern` declares it with a type of 8 bytes or less, which the original doesn't do. Two such declarations were fixed:
-- `lbl_80170400` in the TFH renderer is a 0x20-byte display list, not an `s32`. RenderShadowTexture rose 95.31 → 95.66%.
-- `lbl_804605AC` in KtieEditor is the screen-layer array (`fades.cpp`), not an `int`. UpdateKtieInput dropped 86.11 → 85.55%: the original's unfolded `addi`/`lwz 0` load isn't reproduced yet. The old small-data form scored higher, but it was wrong and made the link impossible.
+- `sBlobShadowDisplayList` in the TFH renderer is a 0x20-byte display list, not an `s32`. RenderShadowTexture rose 95.31 → 95.66%.
+- `gScreenLayers` in KtieEditor is the screen-layer array (`fades.cpp`), not an `int`. UpdateKtieInput dropped 86.11 → 85.55%: the original's unfolded `addi`/`lwz 0` load isn't reproduced yet. The old small-data form scored higher, but it was wrong and made the link impossible.
 
 ## Fixed along the way
 
-- **server GodMapScreen:** its `.bss` split now covers `lbl_4_bss_69588` and
-  `lbl_4_bss_695A4`, which its source defines. They had been in an auto block,
+- **server GodMapScreen:** its `.bss` split now covers `gGodView` and
+  `gGodScroll`, which its source defines. They had been in an auto block,
   so the link-all build defined them twice.
 - **Static functions:** `OnWaitClosed__FPv`, `OnErrorClosed__FPv` (client,
   alone, server) and `OnNetError__FPvUc` (client) are `static` in their

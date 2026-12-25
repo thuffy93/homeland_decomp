@@ -13,15 +13,15 @@ struct GodMapView {
     ScreenPos mSize;
     int mValue;
 };
-extern const GodMapView lbl_4_rodata_28930[];
-extern const int lbl_4_rodata_266A0[];         // each map's area tile (0x4D: none)
-extern const GodAreaInfo lbl_4_rodata_26BB8[]; // the areas
+extern const GodMapView gGodMapViews[];
+extern const int gMapAreaTile[];         // each map's area tile (0x4D: none)
+extern const GodAreaInfo gGodAreas[]; // the areas
 
 void GodMapBounds(int map, ScreenPos* min, ScreenPos* max, ScreenPos* size) {
     if (map == -1) {
         return;
     }
-    const GodMapView* v = &lbl_4_rodata_28930[map];
+    const GodMapView* v = &gGodMapViews[map];
     *min = v->mMin;
     *max = v->mMax;
     *size = v->mSize;
@@ -30,7 +30,7 @@ void GodMapBounds(int map, ScreenPos* min, ScreenPos* max, ScreenPos* size) {
 u32 GodMapValue(int map) {
     u32 value = 0xFFFFFFFF;
     if (map != -1) {
-        const GodMapView* v = &lbl_4_rodata_28930[map];
+        const GodMapView* v = &gGodMapViews[map];
         value = v->mValue;
     }
     return value;
@@ -40,13 +40,13 @@ s16 GodMapKind(int map) {
     if (map == -1) {
         return 4;
     }
-    int tile = lbl_4_rodata_266A0[map];
+    int tile = gMapAreaTile[map];
     if (tile == 0x4D) {
         return 4;
     }
-    return lbl_4_rodata_26BB8[tile].mKind;
+    return gGodAreas[tile].mKind;
 }
 
 const GodAreaInfo* GodMapArea(int map) {
-    return &lbl_4_rodata_26BB8[lbl_4_rodata_266A0[map]];
+    return &gGodAreas[gMapAreaTile[map]];
 }

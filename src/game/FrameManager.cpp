@@ -28,7 +28,7 @@ public:
 extern "C" {
 void UpdateMenus();  // updates the menus (MenuManager.cpp)
 void Setup2DTexturedTinted();  // draw_2d.cpp
-extern int lbl_804D7D30; // draw_2d.cpp
+extern int g2DVertexSetup; // draw_2d.cpp
 
 void DeleteClosedFrames();
 void DrawFrameIfVisible(Frame* frame);
@@ -41,7 +41,7 @@ static FrameList sFrames;
 static u8 sUpdateEnabled = 1;
 static u8 sDrawEnabled = 1;
 extern "C" {
-FrameSystemMessage* lbl_804D6FB8; // the message window
+FrameSystemMessage* gSystemMessageFrame; // the message window
 }
 static FrameNotice* sNotice;
 static int sUnk;
@@ -60,7 +60,7 @@ extern "C" void FrameCellFree(void* p) {
 }
 
 extern "C" void InitFrameManager() {
-    if (lbl_804D6FB8) {
+    if (gSystemMessageFrame) {
         while (true) {}
     }
     if (sNotice) {
@@ -73,7 +73,7 @@ extern "C" void InitFrameManager() {
         while (true) {}
     }
     sFrameCells.Init(sFrameMemory, 0x2AD4, 15, (int)"FrameManager");
-    lbl_804D6FB8 = new FrameSystemMessage(4, 0);
+    gSystemMessageFrame = new FrameSystemMessage(4, 0);
     sNotice = new FrameNotice();
     sUnk = 0;
     sDrawEnabled = 1;
@@ -128,12 +128,12 @@ extern "C" void DeleteUserFrames() {
 }
 
 extern "C" void UpdateFrames() {
-    lbl_804D6FB8->Update();
+    gSystemMessageFrame->Update();
     UpdateMenus();
     if (sUpdateEnabled) {
         for (FrameList::Iterator it = sFrames.Begin(); !it.IsEnd(); ++it) {
             Frame* frame = *it;
-            if (frame != lbl_804D6FB8 && !(frame->mFlags & 0xD0)) {
+            if (frame != gSystemMessageFrame && !(frame->mFlags & 0xD0)) {
                 frame->Update();
             }
         }
@@ -168,7 +168,7 @@ extern "C" Frame* FindFrameById(int id) {
 // Draws the frames below the menus (and the notice).
 extern "C" void DrawFramesBelowMenus() {
     if (sDrawEnabled) {
-        lbl_804D7D30 = 0;
+        g2DVertexSetup = 0;
         for (FrameList::Iterator it = FirstUserFrame(); !it.IsEnd(); ++it) {
             Frame* frame = *it;
             if (!(frame->mFlags & 1)) {
@@ -187,7 +187,7 @@ extern "C" void DrawFramesAboveMenus() {
             DrawFrameIfVisible(frame);
         }
     }
-    DrawFrameIfVisible(lbl_804D6FB8);
+    DrawFrameIfVisible(gSystemMessageFrame);
 }
 
 extern "C" void DrawFrameIfVisible(Frame* frame) {

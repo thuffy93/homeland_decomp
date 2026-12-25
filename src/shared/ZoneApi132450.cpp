@@ -100,7 +100,7 @@ public:
     void SetFog(s16 frames, const struct ZoneColor* color, u8 on);
     void SlotsOn(u16 a, u16 b, u16 c, u16 d, u16 e);
 };
-extern "C" int lbl_804D6DA4;
+extern "C" int gNotFirstPlay;
 
 // The zone's marked IDs (cleared by Zone1338B8).
 struct MarkEntry {
@@ -577,7 +577,7 @@ void* Zone132ECC(int index, int a, f32 angle, f32 x, f32 y) {
 #ifdef MODULE_SERVER
     ZHANG();
 #else
-    if (lbl_804D6DA4 != 0) {
+    if (gNotFirstPlay != 0) {
         int self = SBC_11AA58();
         int cls = SBC_119FB0(self + SELF_CLASSES, index);
         u8* o = (u8*)((SZone*)self)->SpawnObject((void*)cls, a, ToDir16(angle), x, y);
@@ -592,7 +592,7 @@ void Zone132FD4(int name) {
 #ifdef MODULE_SERVER
     ZHANG();
 #else
-    if (lbl_804D6DA4 != 0) {
+    if (gNotFirstPlay != 0) {
         SAccountPlayer* p = (SAccountPlayer*)SBC_C388C(SBC_11EA74(SBC_11EAB0(name)));
         ((SZone*)SBC_11AA58())->DropPlayer(p);
     } else {

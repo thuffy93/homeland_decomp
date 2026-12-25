@@ -178,7 +178,7 @@ inline int StealChance(u8 agility, u16 bonus) { return agility + (f32)bonus; } /
 // left, which gives the original's load order and registers
 // (STechniqueSpellFire Power).
 inline int SpellDamage(int base, u8 mind, int scale, int range, u8 middle) {
-    int value = base + mind * scale / 0xFF + RandomRangeOrMiddle(&lbl_801ACAA4, -range, range, middle);
+    int value = base + mind * scale / 0xFF + RandomRangeOrMiddle(&gRandom, -range, range, middle);
     return value & ~(value >> 31);
 }
 

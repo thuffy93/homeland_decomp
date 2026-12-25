@@ -297,14 +297,14 @@ extern const MonsterStats gMonsterStats[289] = {
 };
 
 #if defined(MODULE_ALONE) || defined(MODULE_SERVER)
-extern volatile int lbl_804D6DA4; // a mode flag (main.dol)
+extern volatile int gNotFirstPlay; // a mode flag (main.dol)
 
 u8 MonsterStat29(int kind) {
     if (kind < 0x27 || kind > 0x147) {
         while (true) {
         }
     }
-    if (lbl_804D6DA4 == 0) {
+    if (gNotFirstPlay == 0) {
         return gMonsterStats[kind - 0x27].unk28[1];
     }
     return gMonsterStats[kind - 0x27].unk28[3];
@@ -315,7 +315,7 @@ u8 MonsterStat28(int kind) {
         while (true) {
         }
     }
-    if (lbl_804D6DA4 == 0) {
+    if (gNotFirstPlay == 0) {
         return gMonsterStats[kind - 0x27].unk28[0];
     }
     return gMonsterStats[kind - 0x27].unk28[2];

@@ -104,7 +104,7 @@ typedef union {
 volatile PPCWGPipe GXWGFifo : 0xCC008000;
 
 // The text colours (0xB0-0xBF bytes or "#nn").
-GXColor lbl_8016D330[14] = {
+GXColor gFontColors[14] = {
     {0x00, 0x00, 0x00, 0xFF}, {0xEB, 0xEB, 0xEB, 0xFF}, {0x8A, 0x29, 0x35, 0xFF},
     {0x33, 0x80, 0x33, 0xFF}, {0x80, 0x33, 0x80, 0xFF}, {0x80, 0x80, 0x80, 0xFF},
     {0xA1, 0xA1, 0x20, 0xFF}, {0x23, 0x8C, 0x8C, 0xFF}, {0x23, 0x23, 0x8C, 0xFF},
@@ -112,25 +112,25 @@ GXColor lbl_8016D330[14] = {
     {0x14, 0x35, 0xC8, 0xFF}, {0x00, 0x5A, 0x00, 0xFF},
 };
 
-GXColor lbl_804D5C88 = {0xEB, 0xEB, 0xEB, 0xFF}; // white
-GXColor lbl_804D5C8C = {0x00, 0x00, 0x00, 0xFF}; // black
-GXColor lbl_804D5C90 = {0xEB, 0x00, 0x00, 0xFF}; // red
-GXColor lbl_804D5C94 = {0x20, 0xB4, 0xB4, 0xFF};
-GXColor lbl_804D5C98 = {0x00, 0x00, 0xEB, 0xFF}; // blue
-GXColor lbl_804D5C9C = {0xEB, 0x00, 0xEB, 0xFF}; // magenta
-GXColor lbl_804D5CA0 = {0x00, 0xEB, 0xEB, 0xFF}; // cyan
-GXColor lbl_804D5CA4 = {0x7F, 0x7F, 0x7F, 0xFF}; // grey
-GXColor lbl_804D5CA8 = {0xDC, 0xA0, 0x14, 0xFF}; // orange
-GXColor lbl_804D5CAC = {0x14, 0x37, 0xEB, 0xFF};
+GXColor gTextColorWhite = {0xEB, 0xEB, 0xEB, 0xFF}; // white
+GXColor gTextColorBlack = {0x00, 0x00, 0x00, 0xFF}; // black
+GXColor gTextColorRed = {0xEB, 0x00, 0x00, 0xFF}; // red
+GXColor gTextColorTeal = {0x20, 0xB4, 0xB4, 0xFF};
+GXColor gTextColorBlue = {0x00, 0x00, 0xEB, 0xFF}; // blue
+GXColor gTextColorMagenta = {0xEB, 0x00, 0xEB, 0xFF}; // magenta
+GXColor gTextColorCyan = {0x00, 0xEB, 0xEB, 0xFF}; // cyan
+GXColor gTextColorGray = {0x7F, 0x7F, 0x7F, 0xFF}; // grey
+GXColor gTextColorOrange = {0xDC, 0xA0, 0x14, 0xFF}; // orange
+GXColor gTextColorRoyalBlue = {0x14, 0x37, 0xEB, 0xFF};
 
-u8 lbl_8033E900[0x120F00] __attribute__((aligned(32)));
+u8 sRomFontData[0x120F00] __attribute__((aligned(32)));
 
-OSFontHeader* lbl_804D7CD8; // the ROM font
-s16 lbl_804D7CDC;           // the glyph size (1/16 pixels)
+OSFontHeader* sRomFont; // the ROM font
+s16 gFontGlyphSize;           // the glyph size (1/16 pixels)
 s16 lbl_804D7CDE;
-void* lbl_804D7CE0; // the sheet loaded last
-s16 lbl_804D7CE4;   // the space taken off each glyph's advance (pixels)
-s16 lbl_804D7CE6;   // the line spacing (1/16 pixels)
+void* sLoadedFontSheet; // the sheet loaded last
+s16 sFontAdvanceTrim;   // the space taken off each glyph's advance (pixels)
+s16 gFontLineSpacing;   // the line spacing (1/16 pixels)
 
 static inline bool IsLeadByte(u16 c) {
     return (c >= 0x81 && c <= 0x9F) || (c >= 0xE0 && c <= 0xEF) || c == 0xFD || c == 0xFE ||
@@ -138,15 +138,15 @@ static inline bool IsLeadByte(u16 c) {
 }
 
 extern "C" OSFontHeader* InitRomFont(void) {
-    lbl_804D7CD8 = (OSFontHeader*)lbl_8033E900;
-    if (!OSInitFont(lbl_804D7CD8)) {
+    sRomFont = (OSFontHeader*)sRomFontData;
+    if (!OSInitFont(sRomFont)) {
         OSPanic("Font.cpp", 85, "ROM font is available in boot ROM ver 0.8 or later.");
     }
-    lbl_804D7CDC = lbl_804D7CD8->cellWidth * 16;
-    lbl_804D7CE4 = 2;
-    lbl_804D7CE6 = 2;
+    gFontGlyphSize = sRomFont->cellWidth * 16;
+    sFontAdvanceTrim = 2;
+    gFontLineSpacing = 2;
     lbl_804D7CDE = -16;
-    return lbl_804D7CD8;
+    return sRomFont;
 }
 
 static inline bool IsLeadByteI(u32 c) {
@@ -180,15 +180,15 @@ extern "C" void LoadSheet(void* image, int mapID, int format) {
     Mtx mtx;
     GXTexObj texObj;
 
-    if (lbl_804D7CE0 == image) {
+    if (sLoadedFontSheet == image) {
         return;
     }
-    lbl_804D7CE0 = image;
-    GXInitTexObj(&texObj, image, lbl_804D7CD8->sheetWidth, lbl_804D7CD8->sheetHeight, format, 0, 0,
+    sLoadedFontSheet = image;
+    GXInitTexObj(&texObj, image, sRomFont->sheetWidth, sRomFont->sheetHeight, format, 0, 0,
                  0);
     GXInitTexObjLOD(&texObj, 1, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
     GXLoadTexObj(&texObj, mapID);
-    PSMTXScale(mtx, 1.0f / lbl_804D7CD8->sheetWidth, 1.0f / lbl_804D7CD8->sheetHeight, 1.0f);
+    PSMTXScale(mtx, 1.0f / sRomFont->sheetWidth, 1.0f / sRomFont->sheetHeight, 1.0f);
     GXLoadTexMtxImm(mtx, 30, 1);
     GXSetNumTexGens(1);
     GXSetTexCoordGen2(0, 1, 4, 30, 0, 125);
@@ -197,14 +197,14 @@ extern "C" void LoadSheet(void* image, int mapID, int format) {
 // DrawFontChar
 extern "C" void DrawFontChar(int x, int y, int z, int xChar, int yChar) {
     s16 posLeft = x;
-    int cellWidth = lbl_804D7CD8->cellWidth;
-    s16 size = lbl_804D7CDC + 32;
-    s16 posRight = posLeft + lbl_804D7CDC;
-    s16 posTop = y - lbl_804D7CD8->ascent * size / cellWidth;
-    s16 posBottom = y + lbl_804D7CD8->descent * size / cellWidth;
+    int cellWidth = sRomFont->cellWidth;
+    s16 size = gFontGlyphSize + 32;
+    s16 posRight = posLeft + gFontGlyphSize;
+    s16 posTop = y - sRomFont->ascent * size / cellWidth;
+    s16 posBottom = y + sRomFont->descent * size / cellWidth;
     posTop += size;
     posBottom += size;
-    s16 texBottom = yChar + lbl_804D7CD8->cellHeight;
+    s16 texBottom = yChar + sRomFont->cellHeight;
 
     GXBegin(0x80, 0, 4);
     FontVertex(posLeft, posTop, z, xChar, yChar);
@@ -216,7 +216,7 @@ extern "C" void DrawFontChar(int x, int y, int z, int xChar, int yChar) {
 extern "C" const char* NextRomFontGlyph(const char* text, void** image, s32* x, s32* y, s32* width);
 
 static inline void SetFontVtxFmt(void) {
-    lbl_804D7CE0 = 0;
+    sLoadedFontSheet = 0;
     GXClearVtxDesc();
     GXSetVtxDesc(9, 1);
     GXSetVtxDesc(13, 1);
@@ -232,14 +232,14 @@ extern "C" void DrawCharCode(s16 x, s16 y, s16 z, u16 code) {
     s32 fy;
     int offset;
 
-    if (lbl_804D7CD8 == 0) {
+    if (sRomFont == 0) {
         return;
     }
     SetFontVtxFmt();
     NextRomFontGlyph((const char*)&code, &image, &fx, &fy, &width);
-    LoadSheet(image, 0, lbl_804D7CD8->sheetFormat);
+    LoadSheet(image, 0, sRomFont->sheetFormat);
     if (code >= 0xFF) {
-        f32 f = (f32)lbl_804D7CDC * (f32)(24 - width) / 2.0f / 24.0f;
+        f32 f = (f32)gFontGlyphSize * (f32)(24 - width) / 2.0f / 24.0f;
         if (f > 0.0f) {
             offset = 0.5f + f;
         } else {
@@ -275,7 +275,7 @@ extern "C" int TextPixelWidth(const char* text) {
             text++;
             continue;
         }
-        space = lbl_804D7CE4;
+        space = sFontAdvanceTrim;
         u8 c = *text;
         bool wide;
         if (IsLeadByte(c)) {
@@ -299,10 +299,10 @@ extern "C" int TextPixelWidth(const char* text) {
         }
         if (!wide) {
             text++;
-            width += (lbl_804D7CDC / 16 / 2 - space / 2) << 4;
+            width += (gFontGlyphSize / 16 / 2 - space / 2) << 4;
         } else {
             text += 2;
-            width += (lbl_804D7CDC / 16 - space) << 4;
+            width += (gFontGlyphSize / 16 - space) << 4;
         }
     }
     if (width > maxWidth) {
@@ -313,7 +313,7 @@ extern "C" int TextPixelWidth(const char* text) {
 
 // The width of n full-width characters, in pixels.
 extern "C" int FullWidthCharsWidth(int n) {
-    return (n * ((lbl_804D7CDC / 16 - lbl_804D7CE4) << 4) + 15) / 16;
+    return (n * ((gFontGlyphSize / 16 - sFontAdvanceTrim) << 4) + 15) / 16;
 }
 
 // The number of lines.
@@ -340,7 +340,7 @@ extern "C" int TextLinesHeight(int lines) {
     if (lines <= 0) {
         return 0;
     }
-    return lbl_804D7CDC / 16 * lines + lbl_804D7CE6 * (lines - 1);
+    return gFontGlyphSize / 16 * lines + gFontLineSpacing * (lines - 1);
 }
 
 // The height of the text, in pixels.
@@ -362,7 +362,7 @@ extern "C" int PutFontText(s16 x, s16 y, s16 z, const char* text) {
     int narrow;
     u16 code;
 
-    if (lbl_804D7CD8 == 0) {
+    if (sRomFont == 0) {
         return 0;
     }
     SetFontVtxFmt();
@@ -390,10 +390,10 @@ extern "C" int PutFontText(s16 x, s16 y, s16 z, const char* text) {
         if (*text == '\n') {
             advance = 0;
             text++;
-            y += lbl_804D7CDC + lbl_804D7CE6;
+            y += gFontGlyphSize + gFontLineSpacing;
             continue;
         }
-        space = lbl_804D7CE4;
+        space = sFontAdvanceTrim;
         if (IsLeadByte((u8)*text)) {
             code = (u8)text[1] + ((u8)*text << 8);
             if (code == 0x81CE) {
@@ -415,9 +415,9 @@ extern "C" int PutFontText(s16 x, s16 y, s16 z, const char* text) {
             narrow = 1;
         }
         text = NextRomFontGlyph(text, &image, &fx, &fy, &width);
-        LoadSheet(image, 0, lbl_804D7CD8->sheetFormat);
+        LoadSheet(image, 0, sRomFont->sheetFormat);
         if (narrow == 0) {
-            f32 f = (f32)lbl_804D7CDC * (f32)(24 - width) / 2.0f / 24.0f;
+            f32 f = (f32)gFontGlyphSize * (f32)(24 - width) / 2.0f / 24.0f;
             if (f > 0.0f) {
                 offset = 0.5f + f;
             } else {
@@ -431,9 +431,9 @@ extern "C" int PutFontText(s16 x, s16 y, s16 z, const char* text) {
         }
         DrawFontChar(x + offset + advance, y, z, fx, fy);
         if (narrow == 1) {
-            advance += (lbl_804D7CDC / 16 / 2 - space / 2) << 4;
+            advance += (gFontGlyphSize / 16 / 2 - space / 2) << 4;
         } else {
-            advance += (lbl_804D7CDC / 16 - space) << 4;
+            advance += (gFontGlyphSize / 16 - space) << 4;
         }
     }
     return (advance + 15) / 16;
@@ -489,7 +489,7 @@ extern "C" int PrintfFontText(s16 x, s16 y, s16 z, const char* format, ...) {
 // Draws a number in full-width digits, right-aligned at x. Returns its width.
 extern "C" int DrawFullWidthNumber(s16 x, s16 y, int value) {
     bool negative = value < 0 ? true : false;
-    s16 pad = -lbl_804D7CDC / 16 + 5;
+    s16 pad = -gFontGlyphSize / 16 + 5;
     char digit[3] = "\x82\x4F";
     s16 offset = 0;
 
@@ -532,7 +532,7 @@ extern "C" void InitFontCaption(int mode, int width, int height) {
     GXSetTevOrder(0, 0, 0, 4);
     GXSetTevOp(0, 0);
     SetFontBlendMode(mode);
-    GXSetChanMatColor(4, lbl_804D5C88);
+    GXSetChanMatColor(4, gTextColorWhite);
 }
 
 extern "C" int DrawGameFontText(s16 x, s16 y, s16 z, char* text);
@@ -560,7 +560,7 @@ extern "C" int DrawGameFontText(s16 x, s16 y, s16 z, char* text) {
     s32 fy;
     int narrow;
 
-    if (lbl_804D7CD8 == 0) {
+    if (sRomFont == 0) {
         return 0;
     }
     SetFontVtxFmt();
@@ -572,7 +572,7 @@ extern "C" int DrawGameFontText(s16 x, s16 y, s16 z, char* text) {
         if (*text == '\n') {
             advance = 0;
             text++;
-            y += lbl_804D7CDC + lbl_804D7CE6;
+            y += gFontGlyphSize + gFontLineSpacing;
             continue;
         }
         if (IsLeadByte((u8)*text)) {
@@ -584,9 +584,9 @@ extern "C" int DrawGameFontText(s16 x, s16 y, s16 z, char* text) {
         LoadSheet(image, 0, 2);
         DrawGameFontChar(x + advance, y, z, fx, fy);
         if (narrow == 1) {
-            advance += (lbl_804D7CDC / 16 / 2) << 4;
+            advance += (gFontGlyphSize / 16 / 2) << 4;
         } else {
-            advance += (lbl_804D7CDC / 16 - 2) << 4;
+            advance += (gFontGlyphSize / 16 - 2) << 4;
         }
     }
     return (advance + 15) / 16;
@@ -594,7 +594,7 @@ extern "C" int DrawGameFontText(s16 x, s16 y, s16 z, char* text) {
 
 // DrawFontChar for the game's 20x20 glyphs.
 extern "C" void DrawGameFontChar(int x, int y, int z, int xChar, int yChar) {
-    s16 size = lbl_804D7CDC;
+    s16 size = gFontGlyphSize;
     s16 posLeft = x;
     s16 posRight = posLeft + size;
     s16 posTop = y - 20 * size / 20;
@@ -653,73 +653,73 @@ extern "C" char* NextGameFontGlyph(char* text, void** image, s32* x, s32* y, s32
 // Sets the text colour.
 extern "C" void SetFontColor(u16 color) {
     if (color < 14) {
-        GXSetChanMatColor(4, lbl_8016D330[color]);
+        GXSetChanMatColor(4, gFontColors[color]);
     }
 }
 
 extern "C" GXColor FontColorFromIndex(u16 color) {
     if (color < 14) {
-        return lbl_8016D330[color];
+        return gFontColors[color];
     }
-    return lbl_804D5C88;
+    return gTextColorWhite;
 }
 
 // Texture coordinate tables for the menus' and the RELs' sprites.
-extern const TexRect lbl_800F4508 = {0.0f, 0.0f, 1.0f, 1.0f};
-extern const TexRect lbl_800F4518 = {1.0f, 1.0f, 0.0f, 0.0f};
-extern const TexRect lbl_800F4528 = {0.0f, 0.0f, 0.25f, 0.25f};
-extern const TexRect lbl_800F4538 = {0.5f, 0.0f, 1.0f, 0.5f};
-extern const TexRect lbl_800F4548 = {0.5f, 0.5f, 1.0f, 1.0f};
-extern const TexRect lbl_800F4558 = {0.0f, 0.5f, 0.5f, 1.0f};
-extern const TexRect lbl_800F4568 = {0.0f, 0.25f, 0.25f, 0.25f};
-extern const TexRect lbl_800F4578 = {0.25f, 0.0f, 0.25f, 0.25f};
-extern const TexRect lbl_800F4588 = {0.5f, 0.5f, 1.0f, 0.5f};
-extern const TexRect lbl_800F4598 = {0.5f, 0.5f, 0.5f, 1.0f};
-extern const TexRect lbl_800F45A8 = {0.125f, 0.28125f, 0.34375f, 0.375f};
-extern const TexRect lbl_800F45B8 = {0.25f, 0.1875f, 0.3125f, 0.28125f};
-extern const TexRect lbl_800F45C8 = {0.3125f, 0.1875f, 0.359375f, 0.28125f};
-extern const TexRect lbl_800F45D8 = {0.359375f, 0.1875f, 0.40625f, 0.28125f};
-extern const TexRect lbl_800F45E8 = {0.359375f, 0.1875f, 0.359375f, 0.28125f};
-extern const TexRect lbl_800F45F8 = {0.359375f, 0.1875f, 0.359375f, 0.203125f};
-extern const TexRect lbl_800F4608 = {0.359375f, 0.203125f, 0.359375f, 0.265625f};
-extern const TexRect lbl_800F4618 = {0.359375f, 0.265625f, 0.359375f, 0.28125f};
-extern const TexRect lbl_800F4628 = {0.3125f, 0.1875f, 0.359375f, 0.23046875f};
-extern const TexRect lbl_800F4638 = {0.3125f, 0.23046875f, 0.359375f, 0.23828125f};
-extern const TexRect lbl_800F4648 = {0.3125f, 0.23828125f, 0.359375f, 0.28125f};
-extern const TexRect lbl_800F4658 = {0.359375f, 0.1875f, 0.40625f, 0.23046875f};
-extern const TexRect lbl_800F4668 = {0.359375f, 0.23046875f, 0.40625f, 0.23828125f};
-extern const TexRect lbl_800F4678 = {0.359375f, 0.23828125f, 0.40625f, 0.28125f};
-extern const TexRect lbl_800F4688 = {0.5625f, 0.0f, 0.65625f, 0.08984375f};
-extern const TexRect lbl_800F4698 = {0.65625f, 0.0f, 0.6875f, 0.08984375f};
-extern const TexRect lbl_800F46A8 = {0.6875f, 0.0f, 0.78125f, 0.08984375f};
-extern const TexRect lbl_800F46B8 = {0.5625f, 0.1015625f, 0.65625f, 0.1171875f};
-extern const TexRect lbl_800F46C8 = {0.6875f, 0.1015625f, 0.78125f, 0.1171875f};
-extern const TexRect lbl_800F46D8 = {0.78125f, 0.00390625f, 0.875f, 0.25f};
-extern const TexRect lbl_800F46E8 = {0.875f, 0.00390625f, 0.90625f, 0.25f};
-extern const TexRect lbl_800F46F8 = {0.90625f, 0.00390625f, 1.0f, 0.25f};
-extern const TexRect lbl_800F4708 = {0.5625f, 0.125f, 0.78125f, 0.1875f};
-extern const TexRect lbl_800F4718 = {0.0f, 0.8125f, 0.46875f, 0.90625f};
-extern const TexRect lbl_800F4728 = {0.0f, 0.90625f, 0.09375f, 1.0f};
-extern const TexRect lbl_800F4738 = {0.09375f, 0.90625f, 0.1875f, 1.0f};
-extern const TexRect lbl_800F4748 = {0.1875f, 0.90625f, 0.28125f, 1.0f};
-extern const TexRect lbl_800F4758 = {0.28125f, 0.90625f, 0.375f, 1.0f};
-extern const TexRect lbl_800F4768 = {0.375f, 0.90625f, 0.46875f, 1.0f};
-extern const TexRect lbl_800F4778 = {0.46875f, 0.90625f, 0.5625f, 1.0f};
-extern const TexRect lbl_800F4788 = {0.40625f, 0.1875f, 0.5f, 0.28125f};
-extern const TexRect lbl_800F4798 = {0.5f, 0.1875f, 0.59375f, 0.28125f};
-extern const TexRect lbl_800F47A8 = {0.78125f, 0.375f, 0.875f, 0.46875f};
-extern const TexRect lbl_800F47B8 = {0.84375f, 0.46875f, 0.9375f, 0.5625f};
-extern const TexRect lbl_800F47C8 = {0.59375f, 0.1875f, 0.6875f, 0.28125f};
-extern const TexRect lbl_800F47D8 = {0.6875f, 0.1875f, 0.78125f, 0.28125f};
-extern const TexRect lbl_800F47E8 = {0.65625f, 0.46875f, 0.75f, 0.5625f};
-extern const TexRect lbl_800F47F8 = {0.75f, 0.46875f, 0.84375f, 0.5625f};
-extern const TexRect lbl_800F4808 = {0.375f, 0.7265625f, 0.5f, 0.8046875f};
-extern const TexRect lbl_800F4818[3] = {
+extern const TexRect kRectWholeTexture = {0.0f, 0.0f, 1.0f, 1.0f};
+extern const TexRect kRectWholeTextureRotated = {1.0f, 1.0f, 0.0f, 0.0f};
+extern const TexRect kRectWindowTopLeft = {0.0f, 0.0f, 0.25f, 0.25f};
+extern const TexRect kRectWindowTopRight = {0.5f, 0.0f, 1.0f, 0.5f};
+extern const TexRect kRectWindowBottomRight = {0.5f, 0.5f, 1.0f, 1.0f};
+extern const TexRect kRectWindowBottomLeft = {0.0f, 0.5f, 0.5f, 1.0f};
+extern const TexRect kRectWindowLeft = {0.0f, 0.25f, 0.25f, 0.25f};
+extern const TexRect kRectWindowTop = {0.25f, 0.0f, 0.25f, 0.25f};
+extern const TexRect kRectWindowRight = {0.5f, 0.5f, 1.0f, 0.5f};
+extern const TexRect kRectWindowBottom = {0.5f, 0.5f, 0.5f, 1.0f};
+extern const TexRect kRectEquippedTag = {0.125f, 0.28125f, 0.34375f, 0.375f};
+extern const TexRect kRectCursorArrow = {0.25f, 0.1875f, 0.3125f, 0.28125f};
+extern const TexRect kRectSelectBarLeft = {0.3125f, 0.1875f, 0.359375f, 0.28125f};
+extern const TexRect kRectSelectBarRight = {0.359375f, 0.1875f, 0.40625f, 0.28125f};
+extern const TexRect kRectSelectBarMiddle = {0.359375f, 0.1875f, 0.359375f, 0.28125f};
+extern const TexRect kRectTallSelectBarTop = {0.359375f, 0.1875f, 0.359375f, 0.203125f};
+extern const TexRect kRectTallSelectBarCenter = {0.359375f, 0.203125f, 0.359375f, 0.265625f};
+extern const TexRect kRectTallSelectBarBottom = {0.359375f, 0.265625f, 0.359375f, 0.28125f};
+extern const TexRect kRectTallSelectBarTopLeft = {0.3125f, 0.1875f, 0.359375f, 0.23046875f};
+extern const TexRect kRectTallSelectBarLeft = {0.3125f, 0.23046875f, 0.359375f, 0.23828125f};
+extern const TexRect kRectTallSelectBarBottomLeft = {0.3125f, 0.23828125f, 0.359375f, 0.28125f};
+extern const TexRect kRectTallSelectBarTopRight = {0.359375f, 0.1875f, 0.40625f, 0.23046875f};
+extern const TexRect kRectTallSelectBarRight = {0.359375f, 0.23046875f, 0.40625f, 0.23828125f};
+extern const TexRect kRectTallSelectBarBottomRight = {0.359375f, 0.23828125f, 0.40625f, 0.28125f};
+extern const TexRect kRectJintoriWindowTopLeft = {0.5625f, 0.0f, 0.65625f, 0.08984375f};
+extern const TexRect kRectJintoriWindowTop = {0.65625f, 0.0f, 0.6875f, 0.08984375f};
+extern const TexRect kRectJintoriWindowTopRight = {0.6875f, 0.0f, 0.78125f, 0.08984375f};
+extern const TexRect kRectJintoriWindowLeft = {0.5625f, 0.1015625f, 0.65625f, 0.1171875f};
+extern const TexRect kRectJintoriWindowRight = {0.6875f, 0.1015625f, 0.78125f, 0.1171875f};
+extern const TexRect kRectJintoriWindowBottomLeft = {0.78125f, 0.00390625f, 0.875f, 0.25f};
+extern const TexRect kRectJintoriWindowBottom = {0.875f, 0.00390625f, 0.90625f, 0.25f};
+extern const TexRect kRectJintoriWindowBottomRight = {0.90625f, 0.00390625f, 1.0f, 0.25f};
+extern const TexRect kRectJintoriWindowArrows = {0.5625f, 0.125f, 0.78125f, 0.1875f};
+extern const TexRect kRectJintoriWindowControls = {0.0f, 0.8125f, 0.46875f, 0.90625f};
+extern const TexRect kRectTeamRabbit = {0.0f, 0.90625f, 0.09375f, 1.0f};
+extern const TexRect kRectTeamCrab = {0.09375f, 0.90625f, 0.1875f, 1.0f};
+extern const TexRect kRectTeamBear = {0.1875f, 0.90625f, 0.28125f, 1.0f};
+extern const TexRect kRectTeamFrog = {0.28125f, 0.90625f, 0.375f, 1.0f};
+extern const TexRect kRectTeamTiger = {0.375f, 0.90625f, 0.46875f, 1.0f};
+extern const TexRect kRectTeamNone = {0.46875f, 0.90625f, 0.5625f, 1.0f};
+extern const TexRect kRectScrollArrowUp = {0.40625f, 0.1875f, 0.5f, 0.28125f};
+extern const TexRect kRectScrollArrowDown = {0.5f, 0.1875f, 0.59375f, 0.28125f};
+extern const TexRect kRectPageArrowLeft = {0.78125f, 0.375f, 0.875f, 0.46875f};
+extern const TexRect kRectPageArrowRight = {0.84375f, 0.46875f, 0.9375f, 0.5625f};
+extern const TexRect kRectNextArrow = {0.59375f, 0.1875f, 0.6875f, 0.28125f};
+extern const TexRect kRectMapStar = {0.6875f, 0.1875f, 0.78125f, 0.28125f};
+extern const TexRect kRectFaceSmiling = {0.65625f, 0.46875f, 0.75f, 0.5625f};
+extern const TexRect kRectFaceSleeping = {0.75f, 0.46875f, 0.84375f, 0.5625f};
+extern const TexRect kRectButtonY = {0.375f, 0.7265625f, 0.5f, 0.8046875f};
+extern const TexRect kRectButtonX[3] = {
     {0.6875f, 0.90625f, 0.8125f, 1.0f},
     {0.125f, 0.0f, 0.1875f, 0.0625f},
     {0.1875f, 0.0f, 0.25f, 0.0625f},
 };
-extern const TexRect lbl_800F4848[10] = {
+extern const TexRect kRectDigits[10] = {
     {0.0625f, 0.0625f, 0.125f, 0.125f},
     {0.125f, 0.0625f, 0.1875f, 0.125f},
     {0.1875f, 0.0625f, 0.25f, 0.125f},
@@ -731,51 +731,51 @@ extern const TexRect lbl_800F4848[10] = {
     {0.0625f, 0.1875f, 0.125f, 0.25f},
     {0.125f, 0.1875f, 0.1875f, 0.25f},
 };
-extern const TexRect lbl_800F48E8 = {0.0f, 0.25f, 0.0625f, 0.3125f};
-extern const TexRect lbl_800F48F8 = {0.0f, 0.3125f, 0.0625f, 0.375f};
-extern const TexRect lbl_800F4908 = {0.0f, 0.28125f, 0.0625f, 0.34375f};
-extern const TexRect lbl_800F4918 = {0.0625f, 0.28125f, 0.125f, 0.34375f};
-extern const TexRect lbl_800F4928 = {0.0625f, 0.25f, 0.125f, 0.3125f};
-extern const TexRect lbl_800F4938 = {0.0625f, 0.3125f, 0.125f, 0.375f};
-extern const TexRect lbl_800F4948 = {0.25f, 0.0f, 0.46875f, 0.0625f};
-extern const TexRect lbl_800F4958 = {0.25f, 0.0625f, 0.46875f, 0.125f};
-extern const TexRect lbl_800F4968 = {0.25f, 0.125f, 0.265625f, 0.1875f};
-extern const TexRect lbl_800F4978 = {0.29296875f, 0.125f, 0.30859375f, 0.1875f};
-extern const TexRect lbl_800F4988 = {0.28125f, 0.125f, 0.28125f, 0.1875f};
-extern const TexRect lbl_800F4998 = {0.34375f, 0.125f, 0.34375f, 0.1875f};
-extern const TexRect lbl_800F49A8 = {0.40625f, 0.125f, 0.40625f, 0.1875f};
-extern const TexRect lbl_800F49B8 = {0.46875f, 0.125f, 0.46875f, 0.1875f};
-extern const TexRect lbl_800F49C8 = {0.53125f, 0.125f, 0.53125f, 0.1875f};
-extern const TexRect lbl_800F49D8 = {0.46875f, 0.0f, 0.5625f, 0.09375f};
-extern const TexRect lbl_800F49E8 = {0.0f, 0.5f, 0.03125f, 0.53125f};
-extern const TexRect lbl_800F49F8 = {0.03125f, 0.5f, 0.0625f, 0.53125f};
-extern const TexRect lbl_800F4A08 = {0.0f, 0.53125f, 0.03125f, 0.5625f};
-extern const TexRect lbl_800F4A18 = {0.03125f, 0.53125f, 0.0625f, 0.5625f};
-extern const TexRect lbl_800F4A28 = {0.03125f, 0.5f, 0.03125f, 0.53125f};
-extern const TexRect lbl_800F4A38 = {0.03125f, 0.53125f, 0.03125f, 0.5625f};
-extern const TexRect lbl_800F4A48 = {0.0f, 0.53125f, 0.03125f, 0.53125f};
-extern const TexRect lbl_800F4A58 = {0.03125f, 0.53125f, 0.0625f, 0.53125f};
-extern const TexRect lbl_800F4A68 = {0.3125f, 0.375f, 0.4375f, 0.46875f};
-extern const TexRect lbl_800F4A78 = {0.03125f, 0.515625f, 0.03125f, 0.515625f};
-extern const TexRect lbl_800F4A88 = {0.6875f, 0.46875f, 0.71875f, 0.5f};
-extern const TexRect lbl_800F4A98 = {0.5f, 0.0f, 0.6875f, 0.15625f};
-extern const TexRect lbl_800F4AA8 = {0.6875f, 0.0f, 0.875f, 0.1875f};
-extern const TexRect lbl_800F4AB8 = {0.5f, 0.15625f, 0.6875f, 0.34375f};
-extern const TexRect lbl_800F4AC8 = {0.125f, 0.0f, 0.25f, 0.125f};
-extern const TexRect lbl_800F4AD8 = {0.125f, 0.25f, 0.25f, 0.375f};
-extern const TexRect lbl_800F4AE8 = {0.125f, 0.125f, 0.25f, 0.25f};
-extern const TexRect lbl_800F4AF8 = {0.0f, 0.0f, 0.125f, 0.125f};
-extern const TexRect lbl_800F4B08 = {0.0f, 0.25f, 0.125f, 0.375f};
-extern const TexRect lbl_800F4B18 = {0.0f, 0.125f, 0.125f, 0.25f};
-extern const TexRect lbl_800F4B28 = {0.46875f, 0.28125f, 0.625f, 0.46875f};
-extern const TexRect lbl_800F4B38 = {0.625f, 0.28125f, 0.78125f, 0.46875f};
-extern const TexRect lbl_800F4B48 = {0.15625f, 0.46875f, 0.28125f, 0.59375f};
-extern const TexRect lbl_800F4B58 = {0.28125f, 0.46875f, 0.40625f, 0.59375f};
-extern const TexRect lbl_800F4B68 = {0.40625f, 0.46875f, 0.53125f, 0.59375f};
-extern const TexRect lbl_800F4B78 = {0.53125f, 0.46875f, 0.65625f, 0.59375f};
-extern const TexRect lbl_800F4B88 = {0.0625f, 0.5f, 0.15625f, 0.59375f};
-extern const TexRect lbl_800F4B98 = {0.0f, 0.59375f, 0.09375f, 0.71875f};
-extern const TexRect lbl_800F4BA8 = {0.09375f, 0.59375f, 0.21875f, 0.71875f};
-extern const TexRect lbl_800F4BB8 = {0.5f, 0.71875f, 0.65625f, 0.875f};
-extern const TexRect lbl_800F4BC8 = {0.65625f, 0.71875f, 0.8125f, 0.875f};
-extern const TexRect lbl_800F4BD8 = {0.8125f, 0.71875f, 1.0f, 0.9375f};
+extern const TexRect kRectScrollTrackTop = {0.0f, 0.25f, 0.0625f, 0.3125f};
+extern const TexRect kRectScrollTrackBottom = {0.0f, 0.3125f, 0.0625f, 0.375f};
+extern const TexRect kRectScrollTrackMiddle = {0.0f, 0.28125f, 0.0625f, 0.34375f};
+extern const TexRect kRectScrollThumbMiddle = {0.0625f, 0.28125f, 0.125f, 0.34375f};
+extern const TexRect kRectScrollThumbTop = {0.0625f, 0.25f, 0.125f, 0.3125f};
+extern const TexRect kRectScrollThumbBottom = {0.0625f, 0.3125f, 0.125f, 0.375f};
+extern const TexRect kRectLifeLabel = {0.25f, 0.0f, 0.46875f, 0.0625f};
+extern const TexRect kRectPowerLabel = {0.25f, 0.0625f, 0.46875f, 0.125f};
+extern const TexRect kRectGaugeFrameLeft = {0.25f, 0.125f, 0.265625f, 0.1875f};
+extern const TexRect kRectGaugeFrameRight = {0.29296875f, 0.125f, 0.30859375f, 0.1875f};
+extern const TexRect kRectGaugeFrameMiddle = {0.28125f, 0.125f, 0.28125f, 0.1875f};
+extern const TexRect kRectGaugeFillWhite = {0.34375f, 0.125f, 0.34375f, 0.1875f};
+extern const TexRect kRectGaugeFillBlue = {0.40625f, 0.125f, 0.40625f, 0.1875f};
+extern const TexRect kRectGaugeFillRed = {0.46875f, 0.125f, 0.46875f, 0.1875f};
+extern const TexRect kRectGaugeFillYellow = {0.53125f, 0.125f, 0.53125f, 0.1875f};
+extern const TexRect kRectDevilFace = {0.46875f, 0.0f, 0.5625f, 0.09375f};
+extern const TexRect kRectBalloonTopLeft = {0.0f, 0.5f, 0.03125f, 0.53125f};
+extern const TexRect kRectBalloonTopRight = {0.03125f, 0.5f, 0.0625f, 0.53125f};
+extern const TexRect kRectBalloonBottomLeft = {0.0f, 0.53125f, 0.03125f, 0.5625f};
+extern const TexRect kRectBalloonBottomRight = {0.03125f, 0.53125f, 0.0625f, 0.5625f};
+extern const TexRect kRectBalloonTop = {0.03125f, 0.5f, 0.03125f, 0.53125f};
+extern const TexRect kRectBalloonBottom = {0.03125f, 0.53125f, 0.03125f, 0.5625f};
+extern const TexRect kRectBalloonLeft = {0.0f, 0.53125f, 0.03125f, 0.53125f};
+extern const TexRect kRectBalloonRight = {0.03125f, 0.53125f, 0.0625f, 0.53125f};
+extern const TexRect kRectBalloonTail = {0.3125f, 0.375f, 0.4375f, 0.46875f};
+extern const TexRect kRectBalloonInside = {0.03125f, 0.515625f, 0.03125f, 0.515625f};
+extern const TexRect kRectMapCursorDot = {0.6875f, 0.46875f, 0.71875f, 0.5f};
+extern const TexRect kRectMapBigCircle = {0.5f, 0.0f, 0.6875f, 0.15625f};
+extern const TexRect kRectMapBigCircleShadow = {0.6875f, 0.0f, 0.875f, 0.1875f};
+extern const TexRect kRectMapBigCircleGlow = {0.5f, 0.15625f, 0.6875f, 0.34375f};
+extern const TexRect kRectMapSquare = {0.125f, 0.0f, 0.25f, 0.125f};
+extern const TexRect kRectMapSquareGlow = {0.125f, 0.25f, 0.25f, 0.375f};
+extern const TexRect kRectMapSquareShadow = {0.125f, 0.125f, 0.25f, 0.25f};
+extern const TexRect kRectMapSmallCircle = {0.0f, 0.0f, 0.125f, 0.125f};
+extern const TexRect kRectMapSmallCircleGlow = {0.0f, 0.25f, 0.125f, 0.375f};
+extern const TexRect kRectMapSmallCircleShadow = {0.0f, 0.125f, 0.125f, 0.25f};
+extern const TexRect kRectWorldLocked = {0.46875f, 0.28125f, 0.625f, 0.46875f};
+extern const TexRect kRectWorldUnlocked = {0.625f, 0.28125f, 0.78125f, 0.46875f};
+extern const TexRect kRectSignalOver1000 = {0.15625f, 0.46875f, 0.28125f, 0.59375f};
+extern const TexRect kRectSignalUnder1000 = {0.28125f, 0.46875f, 0.40625f, 0.59375f};
+extern const TexRect kRectSignalUnder500 = {0.40625f, 0.46875f, 0.53125f, 0.59375f};
+extern const TexRect kRectSignalUnder200 = {0.53125f, 0.46875f, 0.65625f, 0.59375f};
+extern const TexRect kRectWorldRepeat = {0.0625f, 0.5f, 0.15625f, 0.59375f};
+extern const TexRect kRectLoadingArrow = {0.0f, 0.59375f, 0.09375f, 0.71875f};
+extern const TexRect kRectLoadingDisc = {0.09375f, 0.59375f, 0.21875f, 0.71875f};
+extern const TexRect kRectLoadingConsole = {0.5f, 0.71875f, 0.65625f, 0.875f};
+extern const TexRect kRectLoadingMemoryCard = {0.65625f, 0.71875f, 0.8125f, 0.875f};
+extern const TexRect kRectLoadingNetwork = {0.8125f, 0.71875f, 1.0f, 0.9375f};

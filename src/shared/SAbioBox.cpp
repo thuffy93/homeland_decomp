@@ -6,7 +6,6 @@
 // the clients and passed on to the subclass. MonsterItem picks a monster's
 // drop by weight. Placeholder names.
 #ifdef MODULE_ALONE
-#define lbl_4_rodata_17A58 lbl_2_rodata_50650 // link-all: the alone name (tools/linkall/map_nowhere.py)
 #endif
 #include "types.h"
 #include "game/SCreature.h"
@@ -120,7 +119,7 @@ void SAbioBox::Configure(int kind, u16 lo, u16 hi) {
         if (lo > hi) {
             HANG();
         }
-        mLeft = RandomRangeU8(&lbl_801ACAA4, lo, hi);
+        mLeft = RandomRangeU8(&gRandom, lo, hi);
         for (int i = 0; i < 4; i++) {
             mOpeners[i] = 0xFFFF;
         }
@@ -129,7 +128,7 @@ void SAbioBox::Configure(int kind, u16 lo, u16 hi) {
         if (lo > hi) {
             HANG();
         }
-        *(u8*)mOpeners = RandomRangeU16(&lbl_801ACAA4, lo, hi);
+        *(u8*)mOpeners = RandomRangeU16(&gRandom, lo, hi);
         break;
     case 4:
     case 0:
@@ -496,15 +495,15 @@ struct DropList {
     int mCount;
     DropChoice mChoices[8];
 };
-extern const u8 lbl_4_rodata_17A58[]; // the monster table (0x4A bytes each)
+extern const u8 gMonsterDropTable[]; // the monster table (0x4A bytes each)
 
 // A random number below n (as CPlayer.cpp's PickBinder).
 static inline int RollBelow(int n) {
-    return RandomRangeU8(&lbl_801ACAA4, 0, n - 1);
+    return RandomRangeU8(&gRandom, 0, n - 1);
 }
 
 u16 MonsterItem(int monster) {
-    const MonsterDrops* m = (const MonsterDrops*)(lbl_4_rodata_17A58 + (s16)MonsterStat28(monster) * 0x4A);
+    const MonsterDrops* m = (const MonsterDrops*)(gMonsterDropTable + (s16)MonsterStat28(monster) * 0x4A);
     DropList list;
     list.mCount = 0;
     u8 prev = 0;

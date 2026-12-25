@@ -27,8 +27,8 @@ void ScriptValueFormat(ScriptValue* v, char* out, void* strings);
 extern "C" {
 double log10(double x);
 double pow(double x, double y);
-extern void* lbl_804D6FB8; // the message window
-extern int lbl_804D6DA4;
+extern void* gSystemMessageFrame; // the message window
+extern int gNotFirstPlay;
 }
 #ifdef MODULE_SERVER
 extern "C" void HostClearZoneText(int owner);
@@ -90,7 +90,7 @@ void Script131F70(const char* text) {
         SBC_A0924(owner, (int)text, 0);
     } else
 #endif
-    SBC_8000C728((int)lbl_804D6FB8, (int)text, 1);
+    SBC_8000C728((int)gSystemMessageFrame, (int)text, 1);
 }
 
 void Script131FA4(void* name) {
@@ -106,7 +106,7 @@ void Script131FE0() {
         HostClearZoneText(owner);
     } else
 #endif
-    SBC_8000C980((int)lbl_804D6FB8);
+    SBC_8000C980((int)gSystemMessageFrame);
 }
 
 int Script13200C() {
@@ -126,7 +126,7 @@ int Script1320A0(int p0) {
 }
 
 int Script1320C4() {
-    return lbl_804D6DA4 ? 0 : 1;
+    return gNotFirstPlay ? 0 : 1;
 }
 
 // Calls a member by a formatted name: args[0] the object, args[1] the name.

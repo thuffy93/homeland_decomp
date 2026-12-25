@@ -97,7 +97,7 @@ extern ClientsActive* gClientsActive;
 #else
 class LocalLink;
 extern LocalLink* gClientsActive; // SNetStartupTask.cpp
-extern u8 lbl_2_bss_2954[]; // alone's message (unk_01B184.cpp)
+extern u8 gLocalHostMessage[]; // alone's message (unk_01B184.cpp)
 #define MSG_ID 0x0
 #define MSG_REPLY 0x2
 #endif
@@ -125,8 +125,8 @@ void OpenHostMsg() {
 #ifdef MODULE_SERVER
     sMessage = gClientsActive->mMessages->Get(0);
 #else
-    SBC_1B1AC(lbl_2_bss_2954);
-    sMessage = (HostMessage*)lbl_2_bss_2954;
+    SBC_1B1AC(gLocalHostMessage);
+    sMessage = (HostMessage*)gLocalHostMessage;
 #endif
 }
 

@@ -7,8 +7,8 @@ extern "C" {
 int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 void GXSetChanMatColor(int chan, TextColor color);
 long labs(long x);
-extern TextColor lbl_804D919C; // item colour
-extern TextColor lbl_804D91A0; // greyed-out item colour
+extern TextColor gItemTextColor; // item colour
+extern TextColor gItemTextColorDim; // greyed-out item colour
 }
 extern const char* const gMsgNoMasterTechniques; // placeholder name
 const char* AbioName(int id);
@@ -90,14 +90,14 @@ int MenuMasterTechListStrategy::Close() {
 
 void MenuMasterTechListStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const {
     if (index == -1) {
-        SetColor((frame->mFrameFlags & 1) ? lbl_804D919C : lbl_804D91A0);
+        SetColor((frame->mFrameFlags & 1) ? gItemTextColor : gItemTextColorDim);
         PrintfFontText(pos.x, pos.y, 0, gMsgNoMasterTechniques);
         return;
     }
     if (frame->mFrameFlags & 1) {
-        GXSetChanMatColor(4, lbl_804D919C);
+        GXSetChanMatColor(4, gItemTextColor);
     } else {
-        GXSetChanMatColor(4, lbl_804D91A0);
+        GXSetChanMatColor(4, gItemTextColorDim);
     }
     const char* name = AbioName(mIds[index]);
     PrintfFontText(pos.x, pos.y, 0, name);

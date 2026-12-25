@@ -64,11 +64,11 @@ struct UnkD6FB8Inner {
 };
 
 extern "C" {
-extern int lbl_804D6D48;           // boot mode
-extern UnkD6FB8Inner* lbl_804D6FB8;
-extern u32 lbl_804D758C;
-extern s8 lbl_804D78C4;
-extern int lbl_804D7984;
+extern int gScene;           // boot mode
+extern UnkD6FB8Inner* gSystemMessageFrame;
+extern u32 gRetraceCount;
+extern s8 gResetPressedInDiscWait;
+extern int gMemoryCardOp;
 void DeleteClosedMenus(void);
 void UpdateFrames(void);
 void DeleteClosedFrames(void);
@@ -157,7 +157,7 @@ void FreeModeBuffer(void* p) {
 
 void StartFirstMode() {
 #if defined(MODULE_START)
-    int boot = lbl_804D6D48;
+    int boot = gScene;
     switch (boot) {
     case 1:
         SetNextMode(new ModeStartSelectPlayData());
@@ -175,7 +175,7 @@ void StartFirstMode() {
         HANG();
     }
 #else
-    switch (lbl_804D6D48) {
+    switch (gScene) {
 #if defined(MODULE_ALONE)
     case 9:
     case 10:
@@ -234,13 +234,13 @@ void UpdateModeManager() {
     static u8 sResetRequested = 0;
 
     if (!IsDiscDriveFatal()) {
-        if (lbl_804D78C4) {
+        if (gResetPressedInDiscWait) {
             sResetRequested = 1;
-            lbl_804D78C4 = 0;
+            gResetPressedInDiscWait = 0;
         }
         if (OSGetResetButtonState() != 0) {
             sResetRequested = 1;
-        } else if (sResetRequested && lbl_804D7984 == 0) {
+        } else if (sResetRequested && gMemoryCardOp == 0) {
             sResetRequested = 0;
 #if defined(MODULE_ALONE)
             SetModeUpdateType(0);
@@ -254,8 +254,8 @@ void UpdateModeManager() {
     UpdateUnkTimer();
     switch (gModeUpdateType) {
     case 4:
-        if (lbl_804D7984 == 0) {
-            lbl_804D6FB8->Unk0C();
+        if (gMemoryCardOp == 0) {
+            gSystemMessageFrame->Unk0C();
             UpdateLevelUpLog();
         }
         PrepareFrameDraw();
@@ -266,7 +266,7 @@ void UpdateModeManager() {
     case 2:
     case 3:
     case 5:
-        if (lbl_804D7984 == 0) {
+        if (gMemoryCardOp == 0) {
             fn_800154E4();
             UpdateFrames();
             UpdateLevelUpLog();
@@ -354,7 +354,7 @@ void UpdateUnkTimer() {
 #elif defined(MODULE_SERVER)
 // Server time in frames: the main-loop tick count is at 60 Hz, game logic at 30.
 int GetModeFrameCount() {
-    return lbl_804D758C * 30 / 60;
+    return gRetraceCount * 30 / 60;
 }
 
 void UnkModeFrameFunc(int x) {

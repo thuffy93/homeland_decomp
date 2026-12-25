@@ -30,7 +30,7 @@ void Player490SetB(void* obj, u32 count, const u8* ids);
 void Player490Save(void* obj, void* out);
 void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
 void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance); // moves a point along an angle
-extern int lbl_804D6DA4;
+extern int gNotFirstPlay;
 }
 extern const char* gCitizenNames[0x26C];
 extern u8 gScriptClasses[];
@@ -63,7 +63,7 @@ static inline const char* CitizenName(int name) {
 
 SSubPlayer::SSubPlayer(int name, SAccountPlayer* partner)
     : SPlayer(0x8012, name, CitizenName(name)) {
-    if (lbl_804D6DA4 != 0) {
+    if (gNotFirstPlay != 0) {
         HANG();
     }
     mPartner = partner;

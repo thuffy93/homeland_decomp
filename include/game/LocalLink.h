@@ -57,12 +57,12 @@ struct Countdowns {
 };
 
 extern "C" {
-extern MsgQueue lbl_2_bss_69B0; // to the host (LocalLinkQueues.cpp)
-extern MsgQueue lbl_2_bss_69F4; // to the client
-extern int lbl_2_bss_2CE4;      // the client is connected (LocalLinkState.cpp)
-extern int lbl_2_bss_2CE8;      // the link state: 1 opening, 2 open
-extern int lbl_2_bss_2CEC;
-extern Countdowns lbl_2_bss_2CF0; // the host's receive interval
+extern MsgQueue gLocalToHostQueue; // to the host (LocalLinkQueues.cpp)
+extern MsgQueue gLocalToClientQueue; // to the client
+extern int gLocalClientUp;      // the client is connected (LocalLinkState.cpp)
+extern int gLocalSessionState;      // the link state: 1 opening, 2 open
+extern int gLocalSessionKeepAlive;
+extern Countdowns gLocalLinkCountdowns; // the host's receive interval
 }
 
 #endif

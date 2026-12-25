@@ -69,12 +69,12 @@ struct LookPart {
 };
 
 #ifdef MODULE_SERVER
-#define sLookParts lbl_4_rodata_3AE0
+#define sLookParts gAccessoryInfo
 #define PLAYER_MAX 0x23
 #define kSlotFreedText lbl_4_rodata_26408
 #define SayTo HostSayToPlayer
 #else
-#define sLookParts lbl_2_rodata_3AE8
+#define sLookParts gAccessoryInfo
 #define PLAYER_MAX 0x12
 #define kSlotFreedText lbl_2_rodata_5EE18
 #define SayTo HostSayToPlayer
@@ -227,7 +227,7 @@ public:
     void Answer(SPlayer* player, int ok);
 };
 StateSCreatureEvent* CreatureEvent(SCreature* creature); // StateSCreatureEvent.cpp
-extern "C" const u32 lbl_800E2808[5]; // the active flags' bits (main.dol)
+extern "C" const u32 gPlayerActiveBits[5]; // the active flags' bits (main.dol)
 int CountActive(int i);
 
 // A running script object (ScriptThread11A5D0.cpp; placeholder layout).
@@ -849,12 +849,12 @@ void SAccountPlayer::SetName(const char* name) {
     ChangeSavedPlayerName(name);
 }
 
-extern int lbl_804D6DA4;
-extern char lbl_8017CCD0[];
+extern int gNotFirstPlay;
+extern char gSavedPlayerName[];
 
 const char* SAccountPlayer::GetName() {
-    if (lbl_804D6DA4 == 0) {
-        return lbl_8017CCD0;
+    if (gNotFirstPlay == 0) {
+        return gSavedPlayerName;
     }
     return mName;
 }
@@ -950,7 +950,7 @@ void SAccountPlayer::VB0(int side, SCreature* other) {
     GiftPrepare(other);
 }
 
-extern int lbl_804D6DA4; // nonzero: two players
+extern int gNotFirstPlay; // nonzero: two players
 
 void SAccountPlayer::WarpHere(int map, int a, int b, u16 point, f32 f) {
     if (V74()) {
@@ -1004,7 +1004,7 @@ void SAccountPlayer::CollectParty(PlayerParty* party) {
     for (FollowerIter it(&leader->mFollowers); it.Valid(); it.Next()) {
         party->Add(it.Get());
     }
-    if (!lbl_804D6DA4) {
+    if (!gNotFirstPlay) {
         return;
     }
     if (leader->V74()) {
@@ -1116,7 +1116,7 @@ void SAccountPlayer::V15C(List10C* list) {
         m622 = list->m14;
         m624 = 1;
     }
-    if (lbl_804D6DA4 == 0) {
+    if (gNotFirstPlay == 0) {
         HostA0594(list->m18 == 5);
     }
 }
@@ -1188,12 +1188,12 @@ void SAccountPlayer::SetHome(int map, u16 point, const char* name, u8 check) {
 void HostA01CC(u8 flag); // (placeholder, Host0A00F8.cpp)
 extern "C" {
 #ifdef MODULE_SERVER
-extern const char* const lbl_4_rodata_263A4[]; // the rate-up text (placeholder)
+extern const char* const gMsgDeductionRate[]; // the rate-up text (placeholder)
 int ItemFormat(char* buf, int size, const char* fmt, ...); // (placeholder)
 #endif
 }
 #ifdef MODULE_SERVER
-static inline const char* RateUpText() { return lbl_4_rodata_263A4[0]; }
+static inline const char* RateUpText() { return gMsgDeductionRate[0]; }
 #endif
 
 // Sends the player home (how 2: it fell, losing half its money; in a
@@ -1202,7 +1202,7 @@ void SAccountPlayer::ReturnHome(int how, int b) {
     if (how == 2) {
         Halt(1, 0);
         SetMoney(GetMoney() / 2, 1);
-        if (lbl_804D6DA4 != 0 && m4EC && !IsUndead__9CCreatureFv(this)) {
+        if (gNotFirstPlay != 0 && m4EC && !IsUndead__9CCreatureFv(this)) {
             s16 rate = m5C4;
             if (rate < 50) {
                 SetScore(m5C0, rate + 5);
@@ -1221,7 +1221,7 @@ void SAccountPlayer::ReturnHome(int how, int b) {
             }
         }
     }
-    if (lbl_804D6DA4 == 0) {
+    if (gNotFirstPlay == 0) {
         HostA01CC(0);
     }
     WarpHere(mHome.mMap, how, b, PointOf(&mHome), 0.5f);
@@ -1233,10 +1233,10 @@ void SAccountPlayer::SetHomePoint() {
 
 #ifdef MODULE_SERVER
 extern "C" {
-extern const char* const lbl_4_rodata_263FC[]; // (placeholder)
+extern const char* const gMsgLoggedInRevived[]; // (placeholder)
 void StopFollowingLeader(SAccountPlayer* p);            // (SPlayer.cpp; placeholder)
 }
-static inline const char* Label263FC() { return lbl_4_rodata_263FC[0]; }
+static inline const char* Label263FC() { return gMsgLoggedInRevived[0]; }
 
 // Message 0x1B0: the rejoin text, for a player.
 static inline void SendRejoinText(u16 id, int len) {
@@ -1303,7 +1303,7 @@ void GiftStop(SCreature* owner);
 void HostAddressParty(SCreature* c);
 void PlayerStop(SCreature* p, int a); // alone 0xB37A4 (SPlayer.cpp; placeholder)
 #ifdef MODULE_SERVER
-extern int lbl_4_bss_53FAC; // the god system's state (placeholder)
+extern int gWorldEndPhase; // the god system's state (placeholder)
 #endif
 
 // The player is in its zone and free: drops its followers, tells the
@@ -1329,7 +1329,7 @@ void SAccountPlayer::Arrive() {
         Escape();
     }
 #ifdef MODULE_SERVER
-    if (lbl_4_bss_53FAC == 3 || lbl_4_bss_53FAC == 10) {
+    if (gWorldEndPhase == 3 || gWorldEndPhase == 10) {
         SetLeft();
     }
 #endif
@@ -1348,7 +1348,7 @@ class SSocketMS {
 public:
     void Request2015(int count, s32* values);
 };
-extern SSocketMS lbl_4_bss_54548; // the master-server socket (SNetStartupTask.cpp)
+extern SSocketMS gSSocketMS; // the master-server socket (SNetStartupTask.cpp)
 extern "C" {
 void HostLogLine(const char* text, int a, int b, int c); // a log line (placeholder)
 }
@@ -1358,7 +1358,7 @@ void HostLogLine(const char* text, int a, int b, int c); // a log line (placehol
 void SAccountPlayer::InitAccount() {
     ZoneEntryInit(&mHome);
 #ifdef MODULE_SERVER
-    lbl_4_bss_54548.Request2015(1, (s32*)&m5B8);
+    gSSocketMS.Request2015(1, (s32*)&m5B8);
     char buf[0x100];
     sprintf(buf, "%s\x82\xB3\x82\xF1\x82\xAA \x82\xB9\x82\xA9\x82\xA2\x82\xC9 \x82\xC9\x82\xE3\x82\xA4\x82\xB6\x82\xE5\x82\xA4\x82\xB5\x82\xDC\x82\xB5\x82\xBD\x81\x42", GetName()); // "%s joined the world."
     HostLogLine(buf, 1, 0, 1);
@@ -1368,7 +1368,7 @@ void SAccountPlayer::InitAccount() {
     }
     gActingList.mHandler.Forward0(this);
 #endif
-    if (lbl_804D6DA4 != 0) {
+    if (gNotFirstPlay != 0) {
         SetMoney(30, 1);
     }
     if (WorldQuery1() && mTeam4C == -1) {
@@ -1596,9 +1596,9 @@ void PlayerSetActive(void* player, int i, u8 on) {
         HANG();
     }
     if (on) {
-        ((SAccountPlayer*)player)->m634 |= lbl_800E2808[i];
+        ((SAccountPlayer*)player)->m634 |= gPlayerActiveBits[i];
     } else {
-        ((SAccountPlayer*)player)->m634 &= ~lbl_800E2808[i];
+        ((SAccountPlayer*)player)->m634 &= ~gPlayerActiveBits[i];
     }
     CountActive(i);
 }
@@ -1607,7 +1607,7 @@ int PlayerIsActive(void* player, int i) {
     if (i < 0 || i >= 5) {
         HANG();
     }
-    return (((SAccountPlayer*)player)->m634 & lbl_800E2808[i]) ? 1 : 0;
+    return (((SAccountPlayer*)player)->m634 & gPlayerActiveBits[i]) ? 1 : 0;
 }
 
 // The account players with active flag i.
@@ -1615,7 +1615,7 @@ int CountActive(int i) {
     if (i < 0 || i >= 5) {
         HANG();
     }
-    u32 bit = lbl_800E2808[i];
+    u32 bit = gPlayerActiveBits[i];
     int n = 0;
     CellIter it = CellIter(&gNetObjects, 0, PLAYER_MAX);
     for (; it.mIndex < it.mEnd; it.Next()) {
@@ -1893,7 +1893,7 @@ void MpsDisconnectClient(void* net, u16 id);            // drops a connection (S
 void FormatFullWidthLetters(char** out, long value);      // formats a number (main.dol)
 }
 extern void* gClientsActive;                   // the network connection set
-extern const char* const lbl_4_rodata_263B8[]; // "%s (%s) was kicked" (GodTexts.cpp)
+extern const char* const gMsgKicked[]; // "%s (%s) was kicked" (GodTexts.cpp)
 
 void Host13540(int id); // (placeholder, Host0A00F8.cpp)
 static inline u16 ClientId(const SPlayer* c) { return *(const u16*)c->m4EC; }
@@ -1908,7 +1908,7 @@ extern "C" u8 KickAccountPlayer(SAccountPlayer* p) {
     MpsDisconnectClient(gClientsActive, ClientId(p));
     char* out = id;
     FormatFullWidthLetters(&out, p->m5B8);
-    sprintf(buf, lbl_4_rodata_263B8[0], p->GetName(), id);
+    sprintf(buf, gMsgKicked[0], p->GetName(), id);
     HostLogLine(buf, 0, 0, 1);
     return 1;
 }
@@ -2364,7 +2364,7 @@ void SAccountPlayer::Recv114(const void* msg) {
         m624 = 0;
         return;
     }
-    if (lbl_804D6DA4 == 0) {
+    if (gNotFirstPlay == 0) {
         if (mZone) {
             mZone->SetFlag538();
         }
@@ -2428,14 +2428,14 @@ struct MsgSay {
 };
 #ifdef MODULE_SERVER
 extern "C" {
-extern const char* const lbl_4_rodata_263D0[]; // (placeholder)
-extern const char* const lbl_4_rodata_263D4[]; // (placeholder)
-extern const char* const lbl_4_rodata_263E0[]; // (placeholder)
+extern const char* const gMsgBondBookMessageReceived[]; // (placeholder)
+extern const char* const gMsgBondBookMessageSent[]; // (placeholder)
+extern const char* const gMsgMessageNotDelivered[]; // (placeholder)
 void QueueSound(int a, int b, int c, int d, int e, int f); // a sound (main.dol; placeholder)
 }
-static inline const char* Label263D0() { return lbl_4_rodata_263D0[0]; }
-static inline const char* Label263D4() { return lbl_4_rodata_263D4[0]; }
-static inline const char* Label263E0() { return lbl_4_rodata_263E0[0]; }
+static inline const char* Label263D0() { return gMsgBondBookMessageReceived[0]; }
+static inline const char* Label263D4() { return gMsgBondBookMessageSent[0]; }
+static inline const char* Label263E0() { return gMsgMessageNotDelivered[0]; }
 #endif
 
 void SAccountPlayer::Recv123(const MsgSay* msg) {
@@ -2576,9 +2576,9 @@ void SAccountPlayer::Recv12F(const void* msg) {
 #ifdef MODULE_SERVER
 extern "C" {
 void GodShowMessage(TState<GodSystem>* state, const char* text); // a message on the screen (placeholder)
-extern const char* const lbl_4_rodata_263B0[];
+extern const char* const gMsgCantKickNow[];
 }
-static inline const char* Label263B0() { return lbl_4_rodata_263B0[0]; }
+static inline const char* Label263B0() { return gMsgCantKickNow[0]; }
 #endif
 
 // Message 0x130: the server shows a message on the god screen.

@@ -12,14 +12,14 @@
 typedef void (*CardCallback)(int result);
 
 extern "C" {
-extern char lbl_8017CCB0[0x20];             // the save file name (main.dol)
+extern char gSaveFileName[0x20];             // the save file name (main.dol)
 void LoadSystemSave(CardCallback cb);          // loads the save file (main.dol)
 void LoadCardNetConfig(CardCallback cb);          // (main.dol)
 void SetNextScene(int mode, int a);          // starts a main.dol scene
 void ShowMessageBox(const char* text, int priority, void* arg, void (*cb)(void* arg)); // shows a message
 void CloseMessageBox(int priority, u8 runCallback); // closes the message
 void ShowSystemMessage(void* log, const char* text, int a); // adds a line to the message log
-extern void* lbl_804D6FB8;                  // the message log
+extern void* gSystemMessageFrame;                  // the message log
 void DeleteAllMenus();
 void DeleteUserFrames();
 }

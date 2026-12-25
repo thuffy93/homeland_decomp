@@ -15,9 +15,9 @@ class CEquipment;
 extern "C" {
 int sprintf(char* s, const char* format, ...);
 Item* ToggleEquip(CMyPlayer* p, CEquipment* item); // equips it; returns what it replaced
-extern TextColor lbl_804D5C8C; // the text colours (main.dol)
-extern TextColor lbl_804D5C90; // a loss
-extern TextColor lbl_804D5C98; // a gain
+extern TextColor gTextColorBlack; // the text colours (main.dol)
+extern TextColor gTextColorRed; // a loss
+extern TextColor gTextColorBlue; // a gain
 }
 
 // The labels are fixed-size arrays (the original pads them to 0xC / 8 bytes).
@@ -62,7 +62,7 @@ void FrameEquipStatChange::Draw() {
     BeginDraw();
     int y = 8;
     if (n == 0) {
-        DrawText(0x10, 8, sNoChange, lbl_804D5C8C, 0x14);
+        DrawText(0x10, 8, sNoChange, gTextColorBlack, 0x14);
     } else {
         for (int i = 0; i < 5; i++) {
             if (before.mStats[i] != after.mStats[i]) {
@@ -74,11 +74,11 @@ void FrameEquipStatChange::Draw() {
 }
 
 void FrameEquipStatChange::DrawRow(int y, const char* label, int before, int after) {
-    TextColor colors[2] = {lbl_804D5C90, lbl_804D5C98};
-    DrawText(0x10, y, label, lbl_804D5C8C, 0x14);
+    TextColor colors[2] = {gTextColorRed, gTextColorBlue};
+    DrawText(0x10, y, label, gTextColorBlack, 0x14);
     char text[0x10];
     sprintf(text, "%3d \x81\xa8", before);
-    DrawText(0x60, y, text, lbl_804D5C8C, 0x14);
+    DrawText(0x60, y, text, gTextColorBlack, 0x14);
     sprintf(text, "%3d", after);
     DrawText(0x9C, y, text, colors[after - before > 0], 0x14);
 }

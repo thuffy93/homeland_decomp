@@ -4,7 +4,6 @@
 // their message's data. Placeholder names.
 // gCamera, defined here, is the client's zone object.
 #ifdef MODULE_ALONE
-#define lbl_3_bss_5B790 lbl_2_bss_4937C // link-all: the alone name (tools/linkall/map_nowhere.py)
 #endif
 // gCamera is defined here as the zone object; the headers' `extern Camera
 // gCamera` is renamed out of the way and the Camera view restored below.
@@ -69,34 +68,34 @@ CZone gCamera; // the zone object (after the common header's statics)
 
 extern "C" {
 // This unit's globals.
-u8 lbl_3_bss_5B748; // an event is on (the camera is free)
+u8 gEventSceneOn; // an event is on (the camera is free)
 int gAppearanceModelId;
 int gAppearanceAnimId;
-FadeSlot lbl_3_bss_5B754[4];
-int lbl_3_bss_5B784;
-u8 lbl_3_bss_5B788;
-u8 lbl_3_bss_5B789;
-s8 lbl_3_bss_5B78A;
-u8 lbl_3_bss_5B78B;
-u8 lbl_3_bss_5B78C;
-u8 lbl_3_bss_5B78D;
-int lbl_3_bss_5B790;
-u8 lbl_3_bss_5B794[0x378]; // (alone has room for no more)
+FadeSlot sSkyColorFades[4];
+int gZoneFogType;
+u8 sZoneFogOn;
+u8 gSpotShadeAlpha;
+s8 gPlayerStatusHidden;
+u8 gBackpackMoneyHidden;
+u8 gSpotlightsOn;
+u8 gChargeMeterShown;
+int gPreviousZoneMap;
+u8 sMessageLogText[0x378]; // (alone has room for no more)
 
-extern GameState lbl_804605AC;
-extern u8 lbl_3_data_1452C;
-extern u8 lbl_3_data_5000;  // Balloon.cpp
+extern GameState gScreenLayers;
+extern u8 gPlayerGaugesShown;
+extern u8 gBalloonDistanceScaling;  // Balloon.cpp
 extern u8 lbl_3_bss_20F1;   // Balloon.cpp
-extern u8 lbl_3_data_1B0F0;
-extern u8 lbl_3_bss_5F5B0;
-extern u16 lbl_804D7DA4;
-extern u16 lbl_804D7DA6;
-extern u16 lbl_804D7DB2;
-extern u16 lbl_804D7DA0[2];
-extern s16 lbl_804D7DAC;
-extern u8 lbl_804D7D94;
-extern u8 lbl_804D7D95;
-extern Color lbl_804D7DA8;
+extern u8 gZoneEscapeKind;
+extern u8 gParticlesSpawning;
+extern u16 gMessageLogCharFrames;
+extern u16 gMessageLogFadeFrames;
+extern u16 gMessageLogTimer;
+extern u16 gMessageLogPos[2];
+extern s16 gMessageLogFontSize;
+extern u8 gMessageLogShowAll;
+extern u8 gMessageLogFadingOut;
+extern Color gMessageLogColor;
 extern struct ModeHeader* gCurrentMode;
 extern CCreature* gSubPlayer;
 
@@ -184,17 +183,17 @@ struct ObjectRange {
 // (One block: with extern "C" on each definition MWCC emits some of them out of order.)
 extern "C" {
 void InitEventState() {
-    lbl_3_bss_5B748 = 0;
-    lbl_3_bss_5B788 = 1;
-    lbl_3_bss_5B78C = 0;
-    lbl_3_bss_5B78A = 0;
-    lbl_3_bss_5B78B = 0;
-    lbl_3_bss_5B78D = 0;
-    lbl_3_bss_5B789 = 0xFF;
+    gEventSceneOn = 0;
+    sZoneFogOn = 1;
+    gSpotlightsOn = 0;
+    gPlayerStatusHidden = 0;
+    gBackpackMoneyHidden = 0;
+    gChargeMeterShown = 0;
+    gSpotShadeAlpha = 0xFF;
     PF(&gCamera, int, CAM_OFS(0x104)) = -1; // alone's original has no such store (dropping it scores lower)
-    lbl_3_bss_5B790 = -1;
+    gPreviousZoneMap = -1;
     for (int i = 0; i < 4; i++) {
-        lbl_3_bss_5B754[i].mFrames = 0;
+        sSkyColorFades[i].mFrames = 0;
     }
 }
 
@@ -217,38 +216,38 @@ u8 IsLineClearGround(const Vec2* from, const f32* angle, f32 length) {
 }
 
 void SetCurrentZoneMap(int map) {
-    lbl_3_bss_5B790 = PF(&gCamera, int, CAM_OFS(0x104));
+    gPreviousZoneMap = PF(&gCamera, int, CAM_OFS(0x104));
     PF(&gCamera, int, CAM_OFS(0x104)) = map;
 }
 
 // An event starts: the balloons are cleared.
 void BeginEventScene() {
-    lbl_3_bss_5B748 = 1;
+    gEventSceneOn = 1;
     for (ObjectRange r = ObjectRange(&gCamera, 0, CAM_PLAYER_SLOTS); r.mCur < r.mEnd; r.Next()) {
         (*r.mCur)->GetBalloon()->Clear();
     }
     if (PF(gLocalPlayer, u8, 0x72D)) {
         CancelBindView((u8*)gLocalPlayer + 0x72C);
     }
-    lbl_3_data_1452C = 0;
+    gPlayerGaugesShown = 0;
 }
 
 // Whether the screen layer is fading to black (4) or white (5), not back from it
 // (fades.cpp: the layer's type, and its reversed flag at 0x28).
 static inline bool FadedTo(int mode) {
-    return lbl_804605AC.mMode == mode && !lbl_804605AC.mBusy;
+    return gScreenLayers.mMode == mode && !gScreenLayers.mBusy;
 }
 
 // An event ends (keeping the camera where it is, or giving it back).
 void EndEventScene(u8 keep, int mode) {
-    if (lbl_804605AC.mMode == 8) {
+    if (gScreenLayers.mMode == 8) {
         EndSpecialFade();
     } else if (FadedTo(4)) {
         SetLayerBlack(0);
     } else if (FadedTo(5)) {
         SetLayerWhite(0);
     }
-    lbl_3_bss_5B748 = 0;
+    gEventSceneOn = 0;
     if (!keep) {
         SetCreaturesHidden(0);
         FOLLOW->Release();
@@ -257,12 +256,12 @@ void EndEventScene(u8 keep, int mode) {
         ResetBalloonEventFlags(gLocalPlayer->GetBalloon());
     }
     if (mode != 2) {
-        lbl_3_data_1452C = mode == 1 && !lbl_3_bss_5B78A;
+        gPlayerGaugesShown = mode == 1 && !gPlayerStatusHidden;
     }
 }
 
 void ResetBalloonEventFlags(Balloon* b) {
-    lbl_3_data_5000 = 1;
+    gBalloonDistanceScaling = 1;
     lbl_3_bss_20F1 = 0;
 }
 
@@ -293,16 +292,16 @@ void SetOtherCreaturesHidden(u8 hide, u16 except) {
 }
 
 void AbortEventAndReleaseField() {
-    if (lbl_3_bss_5B748) {
+    if (gEventSceneOn) {
         EndEventScene(0, 2);
     }
     ReleaseField();
 }
 
 void SetZoneFogOn(int on) {
-    lbl_3_bss_5B788 = on;
-    if (*(s8*)&lbl_3_bss_5B788) {
-        SetRenderFogType(lbl_3_bss_5B784);
+    sZoneFogOn = on;
+    if (*(s8*)&sZoneFogOn) {
+        SetRenderFogType(gZoneFogType);
     } else {
         SetRenderFogType(0);
     }
@@ -311,7 +310,7 @@ void SetZoneFogOn(int on) {
 #pragma push
 #pragma optimization_level 3 // the byte copy reuses r3, as in the original
 void PsOn_0279(const void* msg) {
-    lbl_3_data_1B0F0 = M(u8, 0);
+    gZoneEscapeKind = M(u8, 0);
 }
 #pragma pop
 
@@ -579,7 +578,7 @@ void PsOn_0299(const void* msg) {
 }
 
 void SetBalloonDistanceScaling(u8 on) {
-    lbl_3_data_5000 = on;
+    gBalloonDistanceScaling = on;
 }
 
 void PsOn_029A(const void* msg) {
@@ -597,7 +596,7 @@ void PsOn_02A4(const void* msg) {
         while (true) {
         }
     }
-    lbl_804605AC.m4 = v;
+    gScreenLayers.m4 = v;
 }
 
 void PsOn_029B() {
@@ -605,12 +604,12 @@ void PsOn_029B() {
 }
 
 static inline void SetTextWait(u16 a, u16 b) {
-    lbl_804D7DA4 = a;
+    gMessageLogCharFrames = a;
     if (a == 0) {
-        lbl_804D7DA6 = b;
+        gMessageLogFadeFrames = b;
         return;
     }
-    lbl_804D7DA6 = b == 0 ? 0 : a;
+    gMessageLogFadeFrames = b == 0 ? 0 : a;
 }
 
 void PsOn_029C(const void* msg) {
@@ -618,7 +617,7 @@ void PsOn_029C(const void* msg) {
 }
 
 void PsOn_029D(const void* msg) {
-    lbl_804D7D94 = M(int, 0) != 0;
+    gMessageLogShowAll = M(int, 0) != 0;
 }
 
 void PsOn_029E(const void* msg) {
@@ -627,32 +626,32 @@ void PsOn_029E(const void* msg) {
 
 void PsOn_029F(const void* msg) {
     u16 v = M(u16, 0);
-    lbl_804D7D95 = 1;
-    lbl_804D7DA6 = v;
-    lbl_804D7DB2 = v;
+    gMessageLogFadingOut = 1;
+    gMessageLogFadeFrames = v;
+    gMessageLogTimer = v;
 }
 
 void PsOn_02A0(const void* msg) {
-    lbl_804D7DAC = M(int, 0);
+    gMessageLogFontSize = M(int, 0);
 }
 
 void PsOn_02A1(const void* msg) {
-    lbl_804D7DA0[1] = M(int, 4);
-    lbl_804D7DA0[0] = M(int, 0);
+    gMessageLogPos[1] = M(int, 4);
+    gMessageLogPos[0] = M(int, 0);
 }
 
 void PsOn_02A2(const void* msg) {
     // Returned in r3 as a plain word (our Color has a constructor, so it would
     // come back through a hidden pointer).
     u32 c = ((u32 (*)(u16))FontColorFromIndex)(M(int, 0));
-    lbl_804D7DA8 = *(Color*)&c;
+    gMessageLogColor = *(Color*)&c;
 }
 
 void PsOn_02A3(mpsStream* s) {
     u32 size;
     s->ReadU32(&size);
-    StreamReadRaw(s, lbl_3_bss_5B794, size);
-    AddMessageLogText(lbl_3_bss_5B794);
+    StreamReadRaw(s, sMessageLogText, size);
+    AddMessageLogText(sMessageLogText);
 }
 
 void PsOn_02A5(const void* msg) {
@@ -664,7 +663,7 @@ void PsOn_02A6(const void* msg) {
 }
 
 void PsOn_02A7(const void* msg) {
-    if ((u32)(lbl_804605AC.mMode - 1) <= 1) {
+    if ((u32)(gScreenLayers.mMode - 1) <= 1) {
         return;
     }
     if (FadedTo(4)) {
@@ -681,7 +680,7 @@ void PsOn_02A8(const void* msg) {
 }
 
 void PsOn_02A9(const void* msg) {
-    if ((u32)(lbl_804605AC.mMode - 1) <= 1) {
+    if ((u32)(gScreenLayers.mMode - 1) <= 1) {
         return;
     }
     if (FadedTo(4)) {
@@ -699,7 +698,7 @@ void PsOn_02AA(const void* msg) {
         while (true) {
         }
     }
-    lbl_804605AC.m30 = layer;
+    gScreenLayers.m30 = layer;
     // The colour is a temporary passed by reference (the constructor's this).
     ((void (*)(int, const Color&, s16))StartLayerFadeColor)(1, Color(M(u8, 2), M(u8, 3), M(u8, 4), M(u8, 5)), M(s16, 0));
 }
@@ -770,14 +769,14 @@ void PsOn_02B0(const void* msg) {
 
 void PsOn_02B1(const void* msg) {
     s8 v = M(s8, 0);
-    lbl_3_bss_5B78A = v;
-    *(bool*)&lbl_3_data_1452C = v == 0;
+    gPlayerStatusHidden = v;
+    *(bool*)&gPlayerGaugesShown = v == 0;
 }
 
 #pragma push
 #pragma optimization_level 3 // the byte copy reuses r3, as in the original
 void PsOn_02B2(const void* msg) {
-    lbl_3_bss_5B78B = M(u8, 0);
+    gBackpackMoneyHidden = M(u8, 0);
 }
 #pragma pop
 
@@ -794,7 +793,7 @@ void PsOn_02B5() {
 }
 
 void PsOn_02B6(const void* msg) {
-    lbl_3_bss_5F5B0 = M(s8, 0) != 0;
+    gParticlesSpawning = M(s8, 0) != 0;
 }
 
 void PsOn_02B7(const void* msg) {
@@ -807,22 +806,22 @@ void PsOn_02B7(const void* msg) {
     FadeColor b = {M(u8, 3), M(u8, 4), M(u8, 5), 0xFF};                                                       \
     if (M(s16, 6) > 0) {                                                                                      \
         void* map = MAP;                                                                                      \
-        *(Color*)&lbl_3_bss_5B754[first].mFrom = *CUR_A(map);                                                 \
-        *(Color*)&lbl_3_bss_5B754[first].mTo = *(Color*)&a;                                                   \
-        lbl_3_bss_5B754[first].mFrames = M(s16, 6);                                                           \
-        lbl_3_bss_5B754[first].mFrame = 0;                                                                    \
-        *(Color*)&lbl_3_bss_5B754[first + 1].mFrom = *CUR_B(map);                                             \
-        *(Color*)&lbl_3_bss_5B754[first + 1].mTo = *(Color*)&b;                                               \
-        lbl_3_bss_5B754[first + 1].mFrames = M(s16, 6);                                                       \
-        lbl_3_bss_5B754[first + 1].mFrame = 0;                                                                \
+        *(Color*)&sSkyColorFades[first].mFrom = *CUR_A(map);                                                 \
+        *(Color*)&sSkyColorFades[first].mTo = *(Color*)&a;                                                   \
+        sSkyColorFades[first].mFrames = M(s16, 6);                                                           \
+        sSkyColorFades[first].mFrame = 0;                                                                    \
+        *(Color*)&sSkyColorFades[first + 1].mFrom = *CUR_B(map);                                             \
+        *(Color*)&sSkyColorFades[first + 1].mTo = *(Color*)&b;                                               \
+        sSkyColorFades[first + 1].mFrames = M(s16, 6);                                                       \
+        sSkyColorFades[first + 1].mFrame = 0;                                                                \
     } else {                                                                                                  \
         void* map = MAP;                                                                                      \
         SET_A(map, (Color*)&a);                                                                               \
         SET_B(map, (Color*)&b);                                                                               \
-        *(Color*)&lbl_3_bss_5B754[first].mTo = *(Color*)&a;                                                   \
-        *(Color*)&lbl_3_bss_5B754[first + 1].mTo = *(Color*)&b;                                               \
-        lbl_3_bss_5B754[first].mFrames = 0;                                                                   \
-        lbl_3_bss_5B754[first + 1].mFrames = 0;                                                               \
+        *(Color*)&sSkyColorFades[first].mTo = *(Color*)&a;                                                   \
+        *(Color*)&sSkyColorFades[first + 1].mTo = *(Color*)&b;                                               \
+        sSkyColorFades[first].mFrames = 0;                                                                   \
+        sSkyColorFades[first + 1].mFrames = 0;                                                               \
     }
 
 void PsOn_02B8(const void* msg) {
@@ -928,14 +927,14 @@ void PsOn_02BF() {
 #pragma push
 #pragma optimization_level 3 // the byte copy reuses r3, as in the original
 void PsOn_02C0(const void* msg) {
-    lbl_3_bss_5B78C = M(u8, 0);
+    gSpotlightsOn = M(u8, 0);
 }
 #pragma pop
 
 #pragma push
 #pragma optimization_level 3 // the byte copy reuses r3, as in the original
 void PsOn_02C1(const void* msg) {
-    lbl_3_bss_5B78D = M(u8, 0);
+    gChargeMeterShown = M(u8, 0);
 }
 #pragma pop
 
@@ -964,7 +963,7 @@ void DrawLocalBindViewShade() {
 
 void FinishSkyColorFades() {
     for (u32 i = 0; i < 4; i++) {
-        FadeSlot* s = &lbl_3_bss_5B754[i];
+        FadeSlot* s = &sSkyColorFades[i];
         s->mFrames = 0;
         ApplySkyFadeColor(i, (Color*)&s->mTo);
     }
@@ -973,7 +972,7 @@ void FinishSkyColorFades() {
 // The screen fades, a frame on.
 void UpdateScreenFades() {
     for (u32 i = 0; i < 4; i++) {
-        FadeSlot* s = &lbl_3_bss_5B754[i];
+        FadeSlot* s = &sSkyColorFades[i];
         if (s->mFrames == 0) {
             continue;
         }

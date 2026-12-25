@@ -1,9 +1,9 @@
 // The accessory screen (alone, mode 14): the figure picked on the shelf
-// (lbl_804D6DD8) turns in a 3D view while accessories are put on it. Four
+// (gPickedFigure) turns in a 3D view while accessories are put on it. Four
 // tabs (one per body part) each show a 5x3 grid of the owned accessories;
 // picking one wears it on that part (picking it again or the clear spot
 // takes it off), "remove all" asks first, and leaving saves the parts
-// worn to lbl_8017C838. L and R turn the figure.
+// worn to gWornAccessories. L and R turn the figure.
 // NONMATCHING: UpdateView (99.98): one pair of loads. The original compares
 // mShown[i] != mWorn[i] and loads mShown first; written that way, the row
 // pointers and this change registers (98.9). mvit/homeland gets 100% with both
@@ -72,11 +72,11 @@ void* OpenMenuCount(MenuStack* menus); // the menu open on top, if any
 MenuStack* MenuStackForPlayer(int player);
 void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
 f32 Vec2Distance(const Vec2* from, const Vec2* to); // distance
-extern s16 lbl_804D7CDC;
-extern s16 lbl_804D7CE6;
-extern int lbl_804605AC; // the system state
-extern u32 lbl_804D6DD8; // the figure picked on the shelf
-extern int lbl_8017C838[4]; // the accessory worn on each part, 0xFF for none
+extern s16 gFontGlyphSize;
+extern s16 gFontLineSpacing;
+extern int gScreenLayers; // the system state
+extern u32 gPickedFigure; // the figure picked on the shelf
+extern int gWornAccessories[4]; // the accessory worn on each part, 0xFF for none
 extern void* gTFHCamera;
 }
 void SetNextMode(Mode* mode);
@@ -101,14 +101,14 @@ struct AccessoryInfo {
     /* 0x8 */ u8 _8[4];
     /* 0xC */ int mPrice;
 };
-extern "C" const AccessoryInfo lbl_2_rodata_3AE8[60];
+extern "C" const AccessoryInfo gAccessoryInfo[60];
 
 static inline const AccessoryInfo& Accessory(u32 id) {
     if (id >= 60) {
         while (true) {
         }
     }
-    return lbl_2_rodata_3AE8[id];
+    return gAccessoryInfo[id];
 }
 
 // A light node of a scene model.
@@ -262,7 +262,7 @@ static inline bool Fading7(int s) {
     return r;
 }
 static inline bool Fading() {
-    int s = lbl_804605AC;
+    int s = gScreenLayers;
     bool r = true;
     if (!Fading7(s) && s != 8) {
         r = false;
@@ -283,7 +283,7 @@ static inline int& WornPart(int i) {
         while (true) {
         }
     }
-    return lbl_8017C838[i];
+    return gWornAccessories[i];
 }
 
 static inline void SetWornPart(int i, int item) {
@@ -291,7 +291,7 @@ static inline void SetWornPart(int i, int item) {
         while (true) {
         }
     }
-    lbl_8017C838[i] = item;
+    gWornAccessories[i] = item;
 }
 
 static const int sTextures[3] = {0x10, 0x12, 0x11};
@@ -539,16 +539,16 @@ void CModeGameAccessory::DrawScreen() {
             at->y -= 50.0f;
         }
         const char* name = Accessory(mLabelItem).mName;
-        lbl_804D7CDC = 320;
-        lbl_804D7CE6 = 2;
+        gFontGlyphSize = 320;
+        gFontLineSpacing = 2;
         f32 w = TextPixelWidth(name) + 16;
         Rect box(p.x - 0.5f * w, p.y - 18.0f, w, 36.0f);
         DrawWindowBackScaled(0, sWindowStyle, 0, &box, mLabelFade);
         if (1.0f == mLabelFade) {
             SetupScreenFont();
-            GXSetChanMatColor(4, lbl_804D5C8C);
-            lbl_804D7CDC = 320;
-            lbl_804D7CE6 = 2;
+            GXSetChanMatColor(4, gTextColorBlack);
+            gFontGlyphSize = 320;
+            gFontLineSpacing = 2;
             PrintfFontText(box.mX0 + 8, box.mY0 + 8, 0, name);
         }
     }
@@ -741,15 +741,15 @@ static inline f32 DirDistance(int dir, const Vec2* from, const Vec2* to) {
 }
 
 static inline u8 PadHeld(PlayerPad* pad, int bit) {
-    return IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mButtons >> bit) & 1 : 0;
+    return IsPadUsable(pad) ? (gPads[pad->mPort].mButtons >> bit) & 1 : 0;
 }
 
 static inline u8 PadRepeat(PlayerPad* pad, int bit) {
-    return IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mRepeat >> bit) & 1 : 0;
+    return IsPadUsable(pad) ? (gPads[pad->mPort].mRepeat >> bit) & 1 : 0;
 }
 
 static inline u8 PadPressed(PlayerPad* pad, int bit) {
-    return IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mPressed >> bit) & 1 : 0;
+    return IsPadUsable(pad) ? (gPads[pad->mPort].mPressed >> bit) & 1 : 0;
 }
 
 void CModeGameAccessory::Input() {
@@ -936,7 +936,7 @@ void CModeGameAccessory::UpdateView(u8 a) {
                     }
                     AddToDrawList(mParts[i]);
                     ResolveSubstanceRefs(mParts[i], mFigure, 0x80000003);
-                    const PlayerMotionPose* pose = GetPlayerMotionPose(mShown[i], FigureKind(lbl_804D6DD8));
+                    const PlayerMotionPose* pose = GetPlayerMotionPose(mShown[i], FigureKind(gPickedFigure));
                     EffectModel* model = mParts[i];
                     EffectModelInstance* node = model->Instance()->Child(0);
                     SetSubstanceLayerImage(model, info->mAnim);
@@ -995,7 +995,7 @@ void CModeGameAccessory::LoadFigure() {
         DestroyAnimGroup(mFigureAnim);
         mFigureAnim = NULL;
     }
-    int kind = lbl_804D6DD8;
+    int kind = gPickedFigure;
     if (HasParts(kind)) {
         mFigure = CreateModuleInstance(sFigureModels[kind].mModel, 0, 0, 5);
         if (!mFigure) {

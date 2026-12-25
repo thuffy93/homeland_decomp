@@ -19,9 +19,9 @@ void AddClearPoints(void);
 void QueueSound(int screen, int a, int b, int c, int d, int e);
 }
 extern u8 sMarked[]; // the god flag bits (SZoneManager.cpp)
-extern s32 lbl_804D6DB0;
-extern u8 lbl_8017CCD0[];
-extern u8 lbl_804D6DFA;
+extern s32 gClearPoints;
+extern u8 gSavedPlayerName[];
+extern u8 gGodMapOverlayFlags;
 
 #define GOD_FLAG_MAX 0x146
 #endif
@@ -82,7 +82,7 @@ int ActingQuery(int a) {
 int GodValue() {
 #ifdef MODULE_SERVER
     AddClearPoints();
-    return lbl_804D6DB0;
+    return gClearPoints;
 #else
     return 0;
 #endif
@@ -90,7 +90,7 @@ int GodValue() {
 
 const char* GodText() {
 #ifdef MODULE_SERVER
-    return (const char*)lbl_8017CCD0;
+    return (const char*)gSavedPlayerName;
 #else
     return 0;
 #endif
@@ -114,9 +114,9 @@ void SetGodOption(u8 which, int on) {
         HANG();
     }
     if (on != 0) {
-        lbl_804D6DFA |= 1 << which;
+        gGodMapOverlayFlags |= 1 << which;
     } else {
-        lbl_804D6DFA &= ~(1 << which);
+        gGodMapOverlayFlags &= ~(1 << which);
     }
 #endif
 }

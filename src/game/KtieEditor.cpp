@@ -2,13 +2,13 @@
 // (static), the input of text a reel at a time, its drawing, and the
 // quick-chat words. See include/game/main/KtieEditor.h. The editor object
 // lives in a 4-byte static slot (operator new). Placeholder names.
-// The bit table before the unit's .rodata (lbl_800E2808) isn't part of it: the
+// The bit table before the unit's .rodata (gPlayerActiveBits) isn't part of it: the
 // code's .rodata base is lbl_800E2888.
 // MWCC merges a chain like
 // c == 0x8149 || c == 0x8148 into a range check when c is a u16 read
 // straight from memory; the original doesn't: its checks take a u32 and are
 // passed a named u16 local (IsSentenceEnd in LearnKtieText and GetKtiePredictionContext).
-// The pad table is a typed array (extern KPad lbl_8030A138[]): indexing a
+// The pad table is a typed array (extern KPad gPads[]): indexing a
 // cast u8 array coloured the pad address's two registers the other way round.
 // The 0xFD/0xFE checks stay two compares only through a bool-returning
 // IsLeadByte (as in Font.cpp); an if that sets a u8 flag merges them into a
@@ -62,7 +62,7 @@ struct KHira {
     /* 0xBC */ s32 unkBC;                           /* inferred */
 };
 struct KVt {
-    /* 0x00 */ s32 *lbl_804D58BC;
+    /* 0x00 */ s32 *mRtti;
     /* 0x04 */ s32 unk4;                            /* inferred */
     /* 0x08 */ s32 (*IsReady)(KEd *);
     /* 0x0C */ u16 (*unkC)();                       /* inferred */
@@ -180,13 +180,13 @@ void BeginQuads2D(int a);
 void EndPrims2D(void);
 void EmitTexQuadS16(const KTexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z);
 void SetScreenProjection(void);
-extern u8 lbl_804D7610[4]; // the editor's storage
-extern KHira* lbl_804D7614;
-extern s16 lbl_804D7636;
-extern u16 lbl_80304B4C[];
-extern int lbl_804D7620;
-extern s32 (*lbl_804D7618)(u16*);
-extern s32 (*lbl_804D761C)(s32);
+extern u8 sStorage[4]; // the editor's storage
+extern KHira* sKtieEditor;
+extern s16 sKtieTextLength;
+extern u16 sKtieText[];
+extern int sKtieOnIdleTimeout;
+extern s32 (*sKtieOnChange)(u16*);
+extern s32 (*sKtieOnDone)(s32);
 // One pad's state in main.dol's table (0x28 bytes each).
 struct KPad {
     /* 0x00 */ u8 unk0[4];
@@ -197,63 +197,53 @@ struct KPad {
     /* 0x14 */ u32 mRepeat; // pressed, with key repeat
     /* 0x18 */ u8 unk18[0x10];
 };
-extern KPad lbl_8030A138[];
+extern KPad gPads[];
 // The screen layers (fades.cpp's ScreenLayer[4]); only layer 0's type is read here.
 struct KScreenLayer { int mType; u8 mRest[0x2C - 4]; };
-extern KScreenLayer lbl_804605AC[4];
-extern s32 lbl_804D75F0;
-extern Color lbl_804D75F8;
-extern Color lbl_804D75FC;
-extern Color lbl_804D7600;
-extern Color lbl_804D7604;
-extern Color lbl_804D7608;
-extern Color lbl_804D760C;
-extern s32 lbl_804D7628;
-extern s16 lbl_804D7630;
-extern s8 lbl_804D7634;
-extern s8 lbl_804D7635;
-extern s8 lbl_804D7638;
-extern s8 lbl_804D7639;
-extern s16 lbl_804D763A;
-extern s16 lbl_804D763C;
-extern s16 lbl_804D763E;
-extern s16 lbl_804D7640;
-extern s16 lbl_804D7642;
-extern s16 lbl_804D7644;
-extern s16 lbl_804D7646;
-extern s16 lbl_804D7648;
-extern s8 lbl_804D764A;
-extern s32 lbl_804D764C;
-extern u16 lbl_804D7650[4];
-extern u16 lbl_804D7658[4];
-extern s8 lbl_804D7660;
-extern s8 lbl_804D7661;
+extern KScreenLayer gScreenLayers[4];
+extern s32 gKtieState;
+extern s16 sKtieMaxLength;
+extern s8 sKtieReelIndex;
+extern s8 sKtieReelForm;
+extern s8 sKtieReelOpen;
+extern s8 gKtieWindowPlaced;
+extern s16 sKtieLastCursorX;
+extern s16 sKtieLastCursorY;
+extern s16 sKtieSlideFrames;
+extern s16 sKtieSlideStepX;
+extern s16 sKtieSlideStepY;
+extern s16 sKtieInputDelay;
+extern s16 sKtieIdleTimeout;
+extern s16 sKtieIdleFramesLeft;
+extern s8 sKtieIdleNoRestart;
+extern s32 sKtiePhrasePos;
+extern u16 sKtieNextChars[4];
+extern u16 sKtieFollowingChars[4];
+extern s8 sKtieNextCharCount;
+extern s8 sKtieFollowingCharCount;
 // A colour held as one word (copied from a Color with a word copy).
 struct KColorWord {
     u8 r, g, b, a;
     KColorWord(const Color& c) { *(u32*)this = *(const u32*)&c; }
 };
-extern KColorWord lbl_804D7664;
-#define sTextColor (*(Color*)&lbl_804D7664)
-extern s16 lbl_804D7CDC;
-extern s16 lbl_804D7CE6;
-extern s32 lbl_804DA768;
+extern KColorWord sKtieFrameColor;
+#define sTextColor (*(Color*)&sKtieFrameColor)
+extern s16 gFontGlyphSize;
+extern s16 gFontLineSpacing;
 extern KVt __vt__10KtieEditor;
-extern s32 lbl_80304B40;
-extern u16 lbl_80304D50[0x2710];
-extern u16 lbl_80309B70[300];
-extern u8 lbl_80309DC8[0x208];
-extern s32 lbl_804D58A0;
-extern s16 lbl_804D58A8;
-extern s16 lbl_804D58AA;
-extern s16 lbl_804D58AC;
-extern s16 lbl_804D58AE;
-extern s8 lbl_804D58B0;
-extern s8 lbl_804D58B1;
-extern s8 lbl_804D58B2;
-extern s8 lbl_804D58B3;
-extern u8 lbl_804D58B4[8];
-extern s32 lbl_804D58BC;
+extern u16 sKtiePhrases[0x2710];
+extern u16 sKtieCharScores[300];
+extern u8 sKtiePhraseText[0x208];
+extern s32 sKtieMode;
+extern s16 gKtieWindowX;
+extern s16 gKtieWindowY;
+extern s16 sKtieSavedWindowX;
+extern s16 sKtieSavedWindowY;
+extern s8 gKtieDeleteCloses;
+extern s8 gKtieWindowMovable;
+extern s8 gKtieLearnsText;
+extern s8 sKtiePredictionOn;
+extern u8 sKtiePad[8];
 struct KUV {
     f32 u, v;
 };
@@ -276,7 +266,7 @@ u32 strlen(u8 *);
 
 // The words the text prediction starts out with. The US version's are longer
 // than their text (they replaced Japanese ones).
-const char* lbl_800F7D98[0xAF] = {
+const char* sKtieSeedPhrases[0xAF] = {
     "Give up?", "あげて", "あげよう", "Is it right?", "あはは", "Thank you.", "No\0\0",
     "All right.", "Is it okay?\0\0\0\0\0", "いきかえらせて", "いきたい", "いきてる",
     "Revive me!\0\0", "いきます", "いこう", "いってくる", "いませんか？", "うってくる", "うんがわるい", "Money",
@@ -300,7 +290,7 @@ const char* lbl_800F7D98[0xAF] = {
     "モンスター", "ラッキー", "レベルアップ", "ワッチ", "ワハハハハ",
 };
 // Each kana key's characters in turn: 0xFFFF, then the cycle.
-u16 lbl_800F8054[0x158] = {
+u16 sKanaFormTable[0x158] = {
     0xFFFF, 0x82A0, 0x829F, 0x82A0, 0xFFFF, 0x82A2, 0x82A1, 0x82A2, 0xFFFF, 0x82A4, 0x82A3, 0x82A4,
     0xFFFF, 0x82A6, 0x82A5, 0x82A6, 0xFFFF, 0x82A8, 0x82A7, 0x82A8, 0xFFFF, 0x82A9, 0x82AA, 0x82A9,
     0xFFFF, 0x82AB, 0x82AC, 0x82AB, 0xFFFF, 0x82AD, 0x82AE, 0x82AD, 0xFFFF, 0x82AF, 0x82B0, 0x82AF,
@@ -331,10 +321,10 @@ u16 lbl_800F8054[0x158] = {
     0x8275, 0xFFFF, 0x8276, 0x8297, 0x8276, 0xFFFF, 0x8277, 0x8298, 0x8277, 0xFFFF, 0x8278, 0x8299,
     0x8278, 0xFFFF, 0x8279, 0x829A, 0x8279, 0x8140, 0x0000, 0x0000
 };
-extern u16* const lbl_804D9458 = lbl_800F8054;
+extern u16* const sKanaForms = sKanaFormTable;
 // The key the cursor starts on.
-extern const s8 lbl_804D945C = 2;
-extern const s8 lbl_804D945D = 1;
+extern const s8 kKtieStartCol = 2;
+extern const s8 kKtieStartRow = 1;
 // Takes references: the original loads the two constants instead of folding them.
 static inline void SetCursor(const s8& col, const s8& row) {
     gKtieCol = col;
@@ -344,16 +334,15 @@ static inline void SetCursor(const s8& col, const s8& row) {
 int gKtieModeConfig[3] = {-1, -1, -1};
 extern "C" {
 // The scores by number of characters matched.
-s16 lbl_800F8310[6] = {0, 1, 5, 15, 45, 100};
+s16 sKtieMatchScores[6] = {0, 1, 5, 15, 45, 100};
 }
 
-#define sStorage lbl_804D7610
-#define sEditor (*(KtieEditor**)&lbl_804D7614)
+#define sEditor (*(KtieEditor**)&sKtieEditor)
 
 KtieEditor::KtieEditor() {
     sEditor = (KtieEditor*)sStorage;
-    lbl_804D7618 = 0;
-    lbl_804D761C = 0;
+    sKtieOnChange = 0;
+    sKtieOnDone = 0;
     SetKtieIdleTimeout(0, 0, 0);
 }
 
@@ -381,9 +370,9 @@ extern "C" {
 #if 0 // hand-written below
 KEd *__ct__10KtieEditorFv(KEd *this) {
     this->vtable0 = &__vt__10KtieEditor;
-    lbl_804D7614 = &lbl_804D7610;
-    lbl_804D7618 = NULL;
-    lbl_804D761C = NULL;
+    sKtieEditor = &sStorage;
+    sKtieOnChange = NULL;
+    sKtieOnDone = NULL;
     SetKtieIdleTimeout(0, 0U, NULL);
     return this;
 }
@@ -394,37 +383,37 @@ KHira *__nw__10KtieEditorFUl(KEd *this, u32 arg0) {
 loop_1:
         goto loop_1;
     }
-    if ((KHira *) lbl_804D7614 != NULL) {
+    if ((KHira *) sKtieEditor != NULL) {
         __dt__10KtieEditorFv((KVt **)1);
     }
-    return &lbl_804D7610;
+    return &sStorage;
 }
 #endif
 void OpenKtieEditor(int maxLen, u8 port, s32 (*change)(u16*), s32 (*done)(s32), int kana, u8* text, int mode, int e) {
     gKtieCol = 2;
     gKtieRow = 1;
-    lbl_804D7634 = 0;
-    lbl_804D7635 = 0;
-    lbl_804D7638 = 0;
-    lbl_804D58B0 = 1;
-    lbl_804D58B1 = 1;
-    lbl_804D58B2 = 1;
-    lbl_804D58B3 = 1;
-    lbl_804D7639 = 0;
-    lbl_804D763A = 0;
-    lbl_804D763C = 0;
-    lbl_804D763E = 0;
-    lbl_804D7640 = 0;
-    lbl_804D7642 = 0;
-    lbl_804D58A8 = lbl_804D58AC;
-    lbl_804D58AA = lbl_804D58AE;
+    sKtieReelIndex = 0;
+    sKtieReelForm = 0;
+    sKtieReelOpen = 0;
+    gKtieDeleteCloses = 1;
+    gKtieWindowMovable = 1;
+    gKtieLearnsText = 1;
+    sKtiePredictionOn = 1;
+    gKtieWindowPlaced = 0;
+    sKtieLastCursorX = 0;
+    sKtieLastCursorY = 0;
+    sKtieSlideFrames = 0;
+    sKtieSlideStepX = 0;
+    sKtieSlideStepY = 0;
+    gKtieWindowX = sKtieSavedWindowX;
+    gKtieWindowY = sKtieSavedWindowY;
     if (kana >= 5 || kana < 0) {
         while (true) {
         }
     }
     gKtieKana = kana;
     if (mode != -1) {
-        lbl_804D58A0 = mode;
+        sKtieMode = mode;
     }
     gKtieOptions[0] = 1;
     switch (kana) {
@@ -434,60 +423,60 @@ void OpenKtieEditor(int maxLen, u8 port, s32 (*change)(u16*), s32 (*done)(s32), 
         gKtieOptions[1] = 1;
         gKtieOptions[2] = 1;
         gKtieOptions[3] = 1;
-        if (-1 == lbl_804D58A0 || !gKtieOptions[lbl_804D58A0]) {
-            lbl_804D58A0 = 1;
+        if (-1 == sKtieMode || !gKtieOptions[sKtieMode]) {
+            sKtieMode = 1;
         }
         break;
     case 1:
         gKtieOptions[1] = 1;
         gKtieOptions[2] = 1;
         gKtieOptions[3] = 0;
-        if (-1 == lbl_804D58A0 || !gKtieOptions[lbl_804D58A0]) {
-            lbl_804D58A0 = 1;
+        if (-1 == sKtieMode || !gKtieOptions[sKtieMode]) {
+            sKtieMode = 1;
         }
-        lbl_804D58B3 = 0;
+        sKtiePredictionOn = 0;
         break;
     case 2:
         gKtieOptions[3] = 1;
         gKtieOptions[1] = 0;
         gKtieOptions[2] = 0;
-        if (-1 == lbl_804D58A0 || !gKtieOptions[lbl_804D58A0]) {
-            lbl_804D58A0 = 3;
+        if (-1 == sKtieMode || !gKtieOptions[sKtieMode]) {
+            sKtieMode = 3;
         }
-        lbl_804D58B2 = 0;
-        lbl_804D58B3 = 0;
+        gKtieLearnsText = 0;
+        sKtiePredictionOn = 0;
         break;
     default:
         while (true) {
         }
     }
-    lbl_804D7644 = 0;
+    sKtieInputDelay = 0;
     SetKtieIdleTimeout(0, 0, 0);
     if (maxLen <= 0 || maxLen > 0x100) {
         while (true) {
         }
     }
-    lbl_804D7630 = maxLen;
-    lbl_804D58B4[0] = port;
-    *(int*)(lbl_804D58B4 + 4) = e;
-    HoldPadFocus(lbl_804D58B4);
+    sKtieMaxLength = maxLen;
+    sKtiePad[0] = port;
+    *(int*)(sKtiePad + 4) = e;
+    HoldPadFocus(sKtiePad);
     SetKtieText(text);
     ClearKtieNextChars();
     ClearKtieFollowingChars();
     ClearKtieCharScores();
-    lbl_804D7628 = 1;
+    gKtieState = 1;
     CreateKtieModeEditor();
-    lbl_804D7618 = change;
-    lbl_804D761C = done;
-    if (lbl_804D58B3) {
-        UpdateKtiePredictions(lbl_804D7614);
+    sKtieOnChange = change;
+    sKtieOnDone = done;
+    if (sKtiePredictionOn) {
+        UpdateKtiePredictions(sKtieEditor);
     }
 }
 int ResumeKtieEditor(u8* msg) {
     if (*(int*)(msg + 0x204) != -1) {
         OpenKtieEditor(*(int*)(msg + 0x214), msg[0x210], *(s32 (**)(u16*))(msg + 0x208), *(s32 (**)(s32))(msg + 0x20C),
                     *(int*)(msg + 0x218), 0, *(int*)(msg + 0x204), 3);
-        EnterKtieString(lbl_804D7614, msg, 1);
+        EnterKtieString(sKtieEditor, msg, 1);
         ClearSuspendedKtieEntry(msg);
         return 1;
     }
@@ -497,9 +486,9 @@ void CloseKtieEditorForPort(void) {
     CloseKtieEditor();
 }
 void CloseKtieEditor(void) {
-    if (lbl_804D7628 != 0) {
-        lbl_804D7628 = 0;
-        ReleasePadFocus(lbl_804D58B4);
+    if (gKtieState != 0) {
+        gKtieState = 0;
+        ReleasePadFocus(sKtiePad);
     }
 }
 void ClearSuspendedKtieEntry(u8* msg) {
@@ -512,19 +501,19 @@ void ClearSuspendedKtieEntry(u8* msg) {
     *(int*)(msg + 0x218) = 0;
 }
 int SuspendKtieEditor(u8* msg) {
-    if (lbl_804D7628 == 1) {
+    if (gKtieState == 1) {
         const char* text = GetKtieText();
         int len = strlen((u8*)text);
         memcpy(msg, (u8*)text, len);
         ((u16*)msg)[len / 2] = 0;
-        *(int*)(msg + 0x204) = lbl_804D58A0;
-        msg[0x210] = lbl_804D58B4[0];
-        *(s32 (**)(u16*))(msg + 0x208) = lbl_804D7618;
-        *(s32 (**)(s32))(msg + 0x20C) = lbl_804D761C;
-        *(int*)(msg + 0x214) = lbl_804D7630;
+        *(int*)(msg + 0x204) = sKtieMode;
+        msg[0x210] = sKtiePad[0];
+        *(s32 (**)(u16*))(msg + 0x208) = sKtieOnChange;
+        *(s32 (**)(s32))(msg + 0x20C) = sKtieOnDone;
+        *(int*)(msg + 0x214) = sKtieMaxLength;
         *(int*)(msg + 0x218) = gKtieKana;
-        lbl_804D7628 = 0;
-        ReleasePadFocus(lbl_804D58B4);
+        gKtieState = 0;
+        ReleasePadFocus(sKtiePad);
         return 1;
     }
     return 0;
@@ -534,77 +523,77 @@ void ResetKtieHistory(void) {
     s32 var_r3;
 
     for (var_r3 = 0; var_r3 < 0x2710; var_r3++) {
-        lbl_80304D50[var_r3] = 0xFFFF;
+        sKtiePhrases[var_r3] = 0xFFFF;
     }
-    lbl_804D764C = 0;
+    sKtiePhrasePos = 0;
     gKtieKana = 0;
-    lbl_804D58AC = 0x44;
-    lbl_804D58A8 = 0x44;
-    lbl_804D58AE = 0xA4;
-    lbl_804D58AA = 0xA4;
+    sKtieSavedWindowX = 0x44;
+    gKtieWindowX = 0x44;
+    sKtieSavedWindowY = 0xA4;
+    gKtieWindowY = 0xA4;
 }
 void UpdateKtieEditor(void) {
-    if (lbl_804D7614) {
-        if (lbl_804D7628 == 1) {
-            if (lbl_804D7644 > 0) {
-                lbl_804D7644--;
+    if (sKtieEditor) {
+        if (gKtieState == 1) {
+            if (sKtieInputDelay > 0) {
+                sKtieInputDelay--;
             }
-            if (lbl_804D763E > 0) {
-                lbl_804D763E--;
+            if (sKtieSlideFrames > 0) {
+                sKtieSlideFrames--;
             }
-            GetKtieCursorPos(lbl_804D7614, &lbl_804D763A, &lbl_804D763C);
-            UpdateKtieInput(lbl_804D7614);
-            if (lbl_804D58B1) {
+            GetKtieCursorPos(sKtieEditor, &sKtieLastCursorX, &sKtieLastCursorY);
+            UpdateKtieInput(sKtieEditor);
+            if (gKtieWindowMovable) {
                 MoveKtieWindowWithStick();
             }
-        } else if (lbl_804D7628 == 2 || lbl_804D7628 == 3) {
-            lbl_804D7628 = 0;
+        } else if (gKtieState == 2 || gKtieState == 3) {
+            gKtieState = 0;
         }
     }
 }
 void SetKtieIdleTimeout(s16 a, u8 b, void (*cancel)()) {
-    lbl_804D7646 = a;
-    lbl_804D7648 = a;
-    lbl_804D764A = b;
-    lbl_804D7620 = (int)cancel;
+    sKtieIdleTimeout = a;
+    sKtieIdleFramesLeft = a;
+    sKtieIdleNoRestart = b;
+    sKtieOnIdleTimeout = (int)cancel;
 }
 void RestartKtieIdleTimeout(void) {
-    if ((s8) lbl_804D764A == 0) {
-        lbl_804D7648 = lbl_804D7646;
+    if ((s8) sKtieIdleNoRestart == 0) {
+        sKtieIdleFramesLeft = sKtieIdleTimeout;
     }
 }
 void SetKtiePredictionEnabled(u8 on) {
-    KHira* ed = lbl_804D7614;
+    KHira* ed = sKtieEditor;
     if (ed == 0) {
         while (true) {
         }
     }
-    if (lbl_804D58B3 != on) {
-        lbl_804D58B3 = on;
-        if (lbl_804D58B3) {
+    if (sKtiePredictionOn != on) {
+        sKtiePredictionOn = on;
+        if (sKtiePredictionOn) {
             UpdateKtiePredictions(ed);
         } else {
             ClearKtieNextChars();
             ClearKtieFollowingChars();
-            FixKtiePredictionCursor(lbl_804D7614);
+            FixKtiePredictionCursor(sKtieEditor);
         }
     }
 }
 void DrawOpenKtieEditor(void) {
-    if (lbl_804D7614 && lbl_804D7628 == 1) {
-        DrawKtieEditor(lbl_804D7614);
+    if (sKtieEditor && gKtieState == 1) {
+        DrawKtieEditor(sKtieEditor);
     }
 }
 const char* GetKtieText(void) {
-    const char* text = (const char*)lbl_80304B4C;
-    if (lbl_804D7628 == 0) {
+    const char* text = (const char*)sKtieText;
+    if (gKtieState == 0) {
         text = 0;
     }
     return text;
 }
 void NextKanaForm(u16* c) {
     u16 v = *c;
-    for (u16* p = lbl_804D9458; *p != 0x8140; p++) {
+    for (u16* p = sKanaForms; *p != 0x8140; p++) {
         if (v == *p) {
             *c = p[1];
             return;
@@ -635,7 +624,7 @@ int KatakanaToHiragana(int c) {
 u16 ApplyKanaMark(u16 c, u16 mark) {
     u16* p;
     u16* group = 0;
-    for (p = lbl_804D9458; *p != 0x8140; p++) {
+    for (p = sKanaForms; *p != 0x8140; p++) {
         if (*p == 0xFFFF) {
             group = p;
         } else if (c == *p) {
@@ -657,7 +646,7 @@ u16 ApplyKanaMark(u16 c, u16 mark) {
 s32 KanaFormCount(u16 c) {
     u16* p;
     u16* group = 0;
-    for (p = lbl_804D9458; *p != 0x8140; p++) {
+    for (p = sKanaForms; *p != 0x8140; p++) {
         if (*p == 0xFFFF) {
             group = p;
         }
@@ -677,7 +666,7 @@ s32 KanaFormCount(u16 c) {
 u16 KanaMarkOf(u16 c) {
     u16* p;
     int k = 0;
-    for (p = lbl_804D9458; *p != 0x8140; k++, p++) {
+    for (p = sKanaForms; *p != 0x8140; k++, p++) {
         if (*p == 0xFFFF) {
             k = 0;
         } else if (c == *p) {
@@ -700,7 +689,7 @@ u8 IsEmptyOrBlankKtieText(u8* s) {
     return IsAllFullWidthSpaces(s) != 0;
 }
 u8 IsKtieEntryBlank(void) {
-    return IsEmptyOrBlankKtieText((u8*)lbl_80304B4C);
+    return IsEmptyOrBlankKtieText((u8*)sKtieText);
 }
 u8 IsAllFullWidthSpaces(u8 *arg0) {
     u16 temp_r4;
@@ -770,15 +759,15 @@ void LearnKtieText(u16* s) {
     }
 }
 void ReadKtieHistory(mpsStream *arg0) {
-    ReadU32__9mpsStreamFPUl(arg0, (u32*)&lbl_804D764C);
-    ReadU16s__9mpsStreamFPUsUl(arg0, lbl_80304D50, 0x2710U);
+    ReadU32__9mpsStreamFPUl(arg0, (u32*)&sKtiePhrasePos);
+    ReadU16s__9mpsStreamFPUsUl(arg0, sKtiePhrases, 0x2710U);
 }
 void WriteKtieHistory(mpsStream *arg0) {
-    WriteU32__9mpsStreamFUl(arg0, lbl_804D764C);
-    WriteData__9mpsStreamFPvUl(arg0, lbl_80304D50, 0x4E20U);
+    WriteU32__9mpsStreamFUl(arg0, sKtiePhrasePos);
+    WriteData__9mpsStreamFPvUl(arg0, sKtiePhrases, 0x4E20U);
 }
 void CreateKtieModeEditor(void) {
-    switch (lbl_804D58A0) {
+    switch (sKtieMode) {
     case 1:
         new KtieEditorHiragana();
         break;
@@ -802,9 +791,9 @@ void CreateKtieModeEditor(void) {
 }
 void SetKtieText(u8* text) {
     for (int i = 0; i < 0x101; i++) {
-        lbl_80304B4C[i] = 0;
+        sKtieText[i] = 0;
     }
-    lbl_804D7636 = 0;
+    sKtieTextLength = 0;
     if (text) {
         u32 len = strlen(text);
         if (len & 1) {
@@ -812,12 +801,12 @@ void SetKtieText(u8* text) {
             }
         }
         u32 n = len / 2;
-        if (n > lbl_804D7630) {
+        if (n > sKtieMaxLength) {
             while (true) {
             }
         }
-        strcpy((u8*)lbl_80304B4C, text);
-        lbl_804D7636 = n;
+        strcpy((u8*)sKtieText, text);
+        sKtieTextLength = n;
     }
 }
 // Whether c is a two-byte (shift-JIS) character code.
@@ -828,15 +817,15 @@ static inline bool IsLeadByte(u16 c) {
 // what is left of the word buffer. An inline because the original computes n
 // before it loads the position, as for an argument.
 static inline bool WordDoesNotFit(u32 n) {
-    return lbl_804D764C + n + 2 >= 0x2710;
+    return sKtiePhrasePos + n + 2 >= 0x2710;
 }
 void AddKtiePhrase(u16* s) {
     if (WordDoesNotFit(strlen((u8*)s) / 2)) {
-        lbl_804D764C = 0;
+        sKtiePhrasePos = 0;
     }
-    u16* p = &lbl_80304D50[lbl_804D764C];
+    u16* p = &sKtiePhrases[sKtiePhrasePos];
     *p++ = 0xFFF0;
-    lbl_804D764C++;
+    sKtiePhrasePos++;
     u16* q = s;
     u16 c;
     while ((c = *q) & 0xFF00) {
@@ -845,16 +834,16 @@ void AddKtiePhrase(u16* s) {
             }
         }
         *p++ = *q++;
-        if (++lbl_804D764C >= 0x2710) {
+        if (++sKtiePhrasePos >= 0x2710) {
             while (true) {
             }
         }
     }
     *p = 0;
-    lbl_804D764C++;
+    sKtiePhrasePos++;
 }
 u16* NextKtiePhrase(u16* p, u8* out) {
-    u16* end = lbl_80304D50 + 0x2710;
+    u16* end = sKtiePhrases + 0x2710;
     u16 c;
     while ((c = *p) != 0xFFF0) {
         if (c == 0xFFFF) {
@@ -877,11 +866,11 @@ struct KScore {
 // Adds n to c's score (taking the first free entry if it has none; the
 // score saturates at 0xFFFF).
 void AddKtieCharScore(u16 c, u16 n) {
-    KScore* scores = (KScore*)lbl_80309B70;
+    KScore* scores = (KScore*)sKtieCharScores;
     for (int i = 0; i < 0x96; i++) {
         u16 v = scores[i].c;
         if (v == 0 || c == v) {
-            u16* score = &((KScore*)lbl_80309B70)[i].score;
+            u16* score = &((KScore*)sKtieCharScores)[i].score;
             u32 sum = n + *score;
             if (sum > 0xFFFF) {
                 sum = 0xFFFF;
@@ -894,7 +883,7 @@ void AddKtieCharScore(u16 c, u16 n) {
 }
 void SeedKtiePhrases(void) {
     for (int i = 0; i < 0xAF; i++) {
-        AddKtiePhrase((u16*)lbl_800F7D98[i]);
+        AddKtiePhrase((u16*)sKtieSeedPhrases[i]);
     }
 }
 // Whether a screen layer type is in 4..5 (and so on: each level adds one
@@ -928,18 +917,18 @@ static inline u8 KLayerType4to8(int state) {
     return r;
 }
 void UpdateKtieInput(void* ctx) {
-    if (IsPadUsable(lbl_804D58B4)) {
-        if (!KLayerType4to8(lbl_804605AC[0].mType)) {
-            SetPadMode(2, lbl_804D58B4);
-            if (lbl_804D7638) {
+    if (IsPadUsable(sKtiePad)) {
+        if (!KLayerType4to8(gScreenLayers[0].mType)) {
+            SetPadMode(2, sKtiePad);
+            if (sKtieReelOpen) {
                 UpdateKtieReelInput(ctx);
             } else {
                 UpdateKtieGridInput(ctx);
             }
-            if (lbl_804D7646 > 0) {
-                if (--lbl_804D7648 <= 0) {
-                    void (*cancel)() = (void (*)())lbl_804D7620;
-                    lbl_804D7646 = 0;
+            if (sKtieIdleTimeout > 0) {
+                if (--sKtieIdleFramesLeft <= 0) {
+                    void (*cancel)() = (void (*)())sKtieOnIdleTimeout;
+                    sKtieIdleTimeout = 0;
                     if (cancel) {
                         cancel();
                     }
@@ -951,32 +940,32 @@ void UpdateKtieInput(void* ctx) {
 void FinishKtieEntry(void* ctx) {
     CloseKtieReel(ctx);
     if (IsKtieEntryBlank()) {
-        lbl_804D7628 = 3;
-        lbl_80304B4C[0] = 0;
+        gKtieState = 3;
+        sKtieText[0] = 0;
     } else {
-        lbl_804D7628 = 2;
+        gKtieState = 2;
         TrimKtieTrailingSpaces(ctx);
-        if (lbl_804D58B2) {
-            LearnKtieText(lbl_80304B4C);
+        if (gKtieLearnsText) {
+            LearnKtieText(sKtieText);
         }
     }
-    if (lbl_804D761C) {
-        lbl_804D761C(lbl_804D7628);
+    if (sKtieOnDone) {
+        sKtieOnDone(gKtieState);
     }
-    if (lbl_804D7639 == 0) {
-        lbl_804D58AC = lbl_804D58A8;
-        lbl_804D58AE = lbl_804D58AA;
+    if (gKtieWindowPlaced == 0) {
+        sKtieSavedWindowX = gKtieWindowX;
+        sKtieSavedWindowY = gKtieWindowY;
     }
 }
 
 // Whether the editor's pad has the button at bit (from the top) repeating.
 static inline u8 KPadRepeat(int shift) {
-    return IsPadUsable(lbl_804D58B4) ? (lbl_8030A138[lbl_804D58B4[0]].mRepeat >> shift) & 1 : 0;
+    return IsPadUsable(sKtiePad) ? (gPads[sKtiePad[0]].mRepeat >> shift) & 1 : 0;
 }
 
 // Whether the editor's pad's button at the given bit was just pressed.
 static inline u8 KPadPressed(int shift) {
-    return IsPadUsable(lbl_804D58B4) ? (lbl_8030A138[lbl_804D58B4[0]].mPressed >> shift) & 1 : 0;
+    return IsPadUsable(sKtiePad) ? (gPads[sKtiePad[0]].mPressed >> shift) & 1 : 0;
 }
 
 // Whether the cursor is on the given cell.
@@ -1015,38 +1004,38 @@ void UpdateKtieGridInput(void* ctx) {
             return;
         }
         if (gKtieCol == 4) {
-            if (lbl_804D7644 == 0) {
-                if (lbl_804D7636 < lbl_804D7630) {
-                    if (lbl_804D7661 == 0) {
-                        EnterKtieChar(ctx, lbl_804D7650[gKtieRow], 1);
-                        SetCursor(lbl_804D945C, lbl_804D945D);
+            if (sKtieInputDelay == 0) {
+                if (sKtieTextLength < sKtieMaxLength) {
+                    if (sKtieFollowingCharCount == 0) {
+                        EnterKtieChar(ctx, sKtieNextChars[gKtieRow], 1);
+                        SetCursor(kKtieStartCol, kKtieStartRow);
                         StartKtieCursorSlide(ctx);
                     } else {
-                        EnterKtieChar(ctx, lbl_804D7650[gKtieRow], 1);
+                        EnterKtieChar(ctx, sKtieNextChars[gKtieRow], 1);
                     }
-                    lbl_804D7644 = 3;
+                    sKtieInputDelay = 3;
                     return;
                 }
                 PlayKtieErrorSound();
             }
         } else {
-            lbl_804D7634 = 0;
-            lbl_804D7635 = 0;
+            sKtieReelIndex = 0;
+            sKtieReelForm = 0;
             switch (GetKtieReelItemCount((KtieEditor*)ctx)) {
             case 0:
                 break;
             case 1:
-                if (lbl_804D7644 == 0) {
-                    if (lbl_804D7636 < lbl_804D7630) {
+                if (sKtieInputDelay == 0) {
+                    if (sKtieTextLength < sKtieMaxLength) {
                         PickKtieReelItem(ctx);
-                        lbl_804D7644 = 3;
+                        sKtieInputDelay = 3;
                         return;
                     }
                     PlayKtieErrorSound();
                 }
                 break;
             default:
-                if (lbl_804D7636 < lbl_804D7630) {
+                if (sKtieTextLength < sKtieMaxLength) {
                     OpenKtieReel(ctx);
                     return;
                 }
@@ -1056,39 +1045,39 @@ void UpdateKtieGridInput(void* ctx) {
         }
     } else if (KPadPressed(5)) {
         RestartKtieIdleTimeout();
-        if (lbl_804D7644 == 0) {
-            if (lbl_804D7636 < lbl_804D7630) {
+        if (sKtieInputDelay == 0) {
+            if (sKtieTextLength < sKtieMaxLength) {
                 EnterKtieSpace(ctx);
-                lbl_804D7644 = 3;
+                sKtieInputDelay = 3;
                 return;
             }
             PlayKtieErrorSound();
         }
     } else if (KPadPressed(9)) {
         RestartKtieIdleTimeout();
-        if (lbl_804D7644 == 0) {
-            if (lbl_804D7636 == 0 && lbl_804D58B0) {
+        if (sKtieInputDelay == 0) {
+            if (sKtieTextLength == 0 && gKtieDeleteCloses) {
                 PlaySystemSound(3);
                 FinishKtieEntry(ctx);
                 return;
             }
             DeleteKtieLastChar(ctx);
-            lbl_804D7644 = 3;
+            sKtieInputDelay = 3;
         }
     } else if (KPadRepeat(9)) {
         RestartKtieIdleTimeout();
         DeleteKtieLastChar(ctx);
-        lbl_804D7644 = 3;
+        sKtieInputDelay = 3;
     } else if (KPadPressed(10)) {
         RestartKtieIdleTimeout();
-        if (lbl_804D7644 == 0) {
-            if (lbl_804D7636 == 0 || KanaFormCount(lbl_80304B4C[lbl_804D7636 - 1]) < 2) {
+        if (sKtieInputDelay == 0) {
+            if (sKtieTextLength == 0 || KanaFormCount(sKtieText[sKtieTextLength - 1]) < 2) {
                 PlayKtieErrorSound();
             } else {
                 CycleKtieLastCharForm(ctx);
                 PlaySystemSound(0x10);
             }
-            lbl_804D7644 = 3;
+            sKtieInputDelay = 3;
         }
     } else if (KPadPressed(6)) {
         RestartKtieIdleTimeout();
@@ -1123,7 +1112,7 @@ void MoveKtieGridCursor(void* ctx) {
     row0 = gKtieRow;
     col = col0;
     row = row0;
-    if (lbl_804D7660 > 0) {
+    if (sKtieNextCharCount > 0) {
         lim = 4;
     } else {
         lim = 3;
@@ -1145,7 +1134,7 @@ void MoveKtieGridCursor(void* ctx) {
     }
     lim = 3;
     if (col == 4) {
-        lim = lbl_804D7660 - 1;
+        lim = sKtieNextCharCount - 1;
     }
     if (KPadRepeat(26)) {
         RestartKtieIdleTimeout();
@@ -1162,10 +1151,10 @@ void MoveKtieGridCursor(void* ctx) {
     gKtieCol = col;
     gKtieRow = row;
     if (gKtieCol != col0 || gKtieRow != row0) {
-        lbl_804D7644 = 3;
+        sKtieInputDelay = 3;
         PlaySystemSound(4);
     }
-    if (((col == 4 && (col0 != 4 || row != row0)) || (col != 4 && col0 == 4)) && lbl_804D58B3) {
+    if (((col == 4 && (col0 != 4 || row != row0)) || (col != 4 && col0 == 4)) && sKtiePredictionOn) {
         PredictKtieFollowingChars(ctx);
     }
 }
@@ -1173,12 +1162,12 @@ void MoveKtieGridCursor(void* ctx) {
 // close the reel, delete or change the character's form, and the D-pad picks
 // the character (up/down, wrapping) and its alternative (left/right).
 void UpdateKtieReelInput(void* ctx) {
-    s8 index0 = lbl_804D7634;
-    s8 alt0 = lbl_804D7635;
-    if (KPadPressed(8) && lbl_804D7644 == 0) {
+    s8 index0 = sKtieReelIndex;
+    s8 alt0 = sKtieReelForm;
+    if (KPadPressed(8) && sKtieInputDelay == 0) {
         RestartKtieIdleTimeout();
         PickKtieReelItem(ctx);
-        lbl_804D7644 = 3;
+        sKtieInputDelay = 3;
     }
     if (KPadPressed(12)) {
         RestartKtieIdleTimeout();
@@ -1186,22 +1175,22 @@ void UpdateKtieReelInput(void* ctx) {
         FinishKtieEntry(ctx);
     } else if (KPadPressed(9)) {
         RestartKtieIdleTimeout();
-        lbl_804D7644 = 3;
+        sKtieInputDelay = 3;
         CloseKtieReel(ctx);
-        ClearPadInput(lbl_804D58B4);
+        ClearPadInput(sKtiePad);
         PlaySystemSound(3);
     } else if (KPadPressed(5)) {
         RestartKtieIdleTimeout();
-        if (lbl_804D7644 == 0) {
+        if (sKtieInputDelay == 0) {
             EnterKtieSpace(ctx);
-            lbl_804D7644 = 3;
+            sKtieInputDelay = 3;
         }
     } else if (KPadPressed(10)) {
         RestartKtieIdleTimeout();
-        if (lbl_804D7644 == 0) {
+        if (sKtieInputDelay == 0) {
             PickKtieReelItem(ctx);
             CycleKtieLastCharForm(ctx);
-            lbl_804D7644 = 3;
+            sKtieInputDelay = 3;
         }
     } else if (KPadPressed(6)) {
         RestartKtieIdleTimeout();
@@ -1210,54 +1199,54 @@ void UpdateKtieReelInput(void* ctx) {
     } else if (KPadRepeat(26)) {
         RestartKtieIdleTimeout();
         int n = GetKtieReelItemCount((KtieEditor*)ctx);
-        if (++lbl_804D7634 >= n) {
-            lbl_804D7634 = 0;
+        if (++sKtieReelIndex >= n) {
+            sKtieReelIndex = 0;
         }
     } else if (KPadRepeat(27)) {
         RestartKtieIdleTimeout();
-        if (--lbl_804D7634 < 0) {
-            lbl_804D7634 = GetKtieReelItemCount((KtieEditor*)ctx) - 1;
+        if (--sKtieReelIndex < 0) {
+            sKtieReelIndex = GetKtieReelItemCount((KtieEditor*)ctx) - 1;
         }
     } else if (KPadRepeat(24)) {
-        lbl_804D7635--;
+        sKtieReelForm--;
     } else if (KPadRepeat(25)) {
-        lbl_804D7635++;
+        sKtieReelForm++;
     }
-    if (lbl_804D7635 != alt0) {
+    if (sKtieReelForm != alt0) {
         RestartKtieIdleTimeout();
         if (((KtieEditor*)ctx)->GetReelWidth() == 1) {
-            if (lbl_804D7635 < 0) {
-                lbl_804D7635 = KanaFormCount(((KtieEditor*)ctx)->GetChar(gKtieCol, gKtieRow, lbl_804D7634)) - 1;
-            } else if (lbl_804D7635 >= KanaFormCount(((KtieEditor*)ctx)->GetChar(gKtieCol, gKtieRow, lbl_804D7634))) {
-                lbl_804D7635 = 0;
+            if (sKtieReelForm < 0) {
+                sKtieReelForm = KanaFormCount(((KtieEditor*)ctx)->GetChar(gKtieCol, gKtieRow, sKtieReelIndex)) - 1;
+            } else if (sKtieReelForm >= KanaFormCount(((KtieEditor*)ctx)->GetChar(gKtieCol, gKtieRow, sKtieReelIndex))) {
+                sKtieReelForm = 0;
             }
         } else {
-            lbl_804D7635 = alt0;
+            sKtieReelForm = alt0;
         }
-        if (lbl_804D7635 != alt0) {
-            lbl_804D7644 = 3;
+        if (sKtieReelForm != alt0) {
+            sKtieInputDelay = 3;
             PlaySystemSound(4);
         }
     }
-    if (lbl_804D7634 != index0) {
-        if (lbl_804D7635 >= KanaFormCount(((KtieEditor*)ctx)->GetChar(gKtieCol, gKtieRow, lbl_804D7634))) {
-            lbl_804D7635 = KanaFormCount(((KtieEditor*)ctx)->GetChar(gKtieCol, gKtieRow, lbl_804D7634)) - 1;
+    if (sKtieReelIndex != index0) {
+        if (sKtieReelForm >= KanaFormCount(((KtieEditor*)ctx)->GetChar(gKtieCol, gKtieRow, sKtieReelIndex))) {
+            sKtieReelForm = KanaFormCount(((KtieEditor*)ctx)->GetChar(gKtieCol, gKtieRow, sKtieReelIndex)) - 1;
         }
-        lbl_804D7644 = 3;
+        sKtieInputDelay = 3;
         PlaySystemSound(4);
     }
 }
 void PickKtieReelItem(void* ctx) {
     KtieEditor* ed = (KtieEditor*)ctx;
     if (ed->GetReelWidth() == 1) {
-        u16 c = ed->GetChar(gKtieCol, gKtieRow, lbl_804D7634);
-        AdvanceKanaForm(&c, lbl_804D7635);
+        u16 c = ed->GetChar(gKtieCol, gKtieRow, sKtieReelIndex);
+        AdvanceKanaForm(&c, sKtieReelForm);
         EnterKtieChar(ctx, c, 1);
     } else {
-        EnterKtieString(ctx, (u8*)ed->GetString(gKtieCol, gKtieRow, lbl_804D7634), 1);
+        EnterKtieString(ctx, (u8*)ed->GetString(gKtieCol, gKtieRow, sKtieReelIndex), 1);
     }
     CloseKtieReel(ctx);
-    SetCursor(lbl_804D945C, lbl_804D945D);
+    SetCursor(kKtieStartCol, kKtieStartRow);
     StartKtieCursorSlide(ctx);
 }
 const char* KtieEditor::GetString(s8 col, s8 row, s8 index) {
@@ -1270,23 +1259,23 @@ s32 GetString__10KtieEditorFScScSc(KEd *this, s8 arg0, s8 arg1, s8 arg2) {
 #endif
 u8 AppendKtieChar(void* ctx, u16 c) {
     if ((u32)c == 0x814A || (u32)c == 0x814B || (u32)c == 0x81A0) {
-        if (lbl_804D7636 <= 0) {
+        if (sKtieTextLength <= 0) {
             while (true) {
             }
         }
-        u16* buf = lbl_80304B4C - 1;
-        buf[lbl_804D7636] = ApplyKanaMark(buf[lbl_804D7636], c);
+        u16* buf = sKtieText - 1;
+        buf[sKtieTextLength] = ApplyKanaMark(buf[sKtieTextLength], c);
     } else {
-        if (lbl_804D7636 >= lbl_804D7630) {
+        if (sKtieTextLength >= sKtieMaxLength) {
             return 0;
         }
-        lbl_80304B4C[lbl_804D7636] = c;
-        lbl_804D7636++;
+        sKtieText[sKtieTextLength] = c;
+        sKtieTextLength++;
     }
     return 1;
 }
 void EnterKtieChar(void* ctx, u16 c, u8 flag) {
-    if (lbl_804D7636 == 0 && c == 0x8140) {
+    if (sKtieTextLength == 0 && c == 0x8140) {
         if (flag) {
             PlayKtieErrorSound();
         }
@@ -1295,7 +1284,7 @@ void EnterKtieChar(void* ctx, u16 c, u8 flag) {
             PlaySystemSound(0x10);
         }
         NotifyKtieCharChange(ctx, c);
-        if (lbl_804D58B3) {
+        if (sKtiePredictionOn) {
             UpdateKtiePredictions(ctx);
         }
     }
@@ -1324,7 +1313,7 @@ void EnterKtieString(void* ctx, u8* s, u8 flag) {
         PlaySystemSound(0x10);
     }
     NotifyKtieTextChange((int)ctx, buf);
-    if (lbl_804D58B3) {
+    if (sKtiePredictionOn) {
         UpdateKtiePredictions(ctx);
     }
 }
@@ -1332,10 +1321,10 @@ void EnterKtieSpace(void* ctx) {
     EnterKtieChar(ctx, 0x8140, 1);
 }
 void DeleteKtieLastChar(void* ctx) {
-    if (lbl_804D7636 > 0) {
-        lbl_80304B4C[--lbl_804D7636] = 0;
+    if (sKtieTextLength > 0) {
+        sKtieText[--sKtieTextLength] = 0;
         NotifyKtieCharChange(ctx, 0xFFFF);
-        if (lbl_804D58B3) {
+        if (sKtiePredictionOn) {
             UpdateKtiePredictions(ctx);
         }
         PlaySystemSound(3);
@@ -1344,12 +1333,12 @@ void DeleteKtieLastChar(void* ctx) {
 void TrimKtieTrailingSpaces(void* ctx) {
     u16 spaces[0x100];
     int n = 0;
-    while (lbl_804D7636 > 0) {
+    while (sKtieTextLength > 0) {
         if (GetKtieLastChar(ctx) != 0x8140) {
             break;
         }
-        lbl_804D7636--;
-        lbl_80304B4C[lbl_804D7636] = 0;
+        sKtieTextLength--;
+        sKtieText[sKtieTextLength] = 0;
         spaces[n++] = 0xFFFF;
     }
     spaces[n] = 0;
@@ -1359,8 +1348,8 @@ void TrimKtieTrailingSpaces(void* ctx) {
 }
 void FixKtiePredictionCursor(void* ctx) {
     if (gKtieCol == 4) {
-        if (lbl_804D7660 == 0) {
-            SetCursor(lbl_804D945C, lbl_804D945D);
+        if (sKtieNextCharCount == 0) {
+            SetCursor(kKtieStartCol, kKtieStartRow);
             StartKtieCursorSlide(ctx);
         } else {
             gKtieRow = 0;
@@ -1369,59 +1358,59 @@ void FixKtiePredictionCursor(void* ctx) {
 }
 void CycleKtieLastCharForm(void* ctx) {
     if (KanaFormCount(GetKtieLastChar(ctx)) > 1) {
-        NextKanaForm(&lbl_80304B4C[lbl_804D7636 - 1]);
-        u16 m = KanaMarkOf(lbl_80304B4C[lbl_804D7636 - 1]);
+        NextKanaForm(&sKtieText[sKtieTextLength - 1]);
+        u16 m = KanaMarkOf(sKtieText[sKtieTextLength - 1]);
         NotifyKtieCharChange(ctx, m);
-        if (lbl_804D58B3) {
+        if (sKtiePredictionOn) {
             UpdateKtiePredictions(ctx);
         }
     }
 }
 u16 GetKtieLastChar(void* ctx) {
-    if (lbl_804D7636 > 0) {
-        return lbl_80304B4C[lbl_804D7636 - 1];
+    if (sKtieTextLength > 0) {
+        return sKtieText[sKtieTextLength - 1];
     }
     return 0;
 }
 void SwitchKtieMode(void* ctx, int mode) {
-    if (mode == -1 || mode == 4 || mode == lbl_804D58A0) {
+    if (mode == -1 || mode == 4 || mode == sKtieMode) {
         return;
     }
-    lbl_804D58A0 = mode;
+    sKtieMode = mode;
     if (mode == 1 || mode == 2) {
         gKtieDefaultMode = mode;
     }
-    s32 (*change)(u16*) = lbl_804D7618;
-    s32 (*done)(s32) = lbl_804D761C;
-    s16 a = lbl_804D7646;
-    s16 b = lbl_804D7648;
-    u8 keep = (bool)lbl_804D764A; // a bool conversion (addic/subfe), not != 0
-    void (*cancel)() = (void (*)())lbl_804D7620;
+    s32 (*change)(u16*) = sKtieOnChange;
+    s32 (*done)(s32) = sKtieOnDone;
+    s16 a = sKtieIdleTimeout;
+    s16 b = sKtieIdleFramesLeft;
+    u8 keep = (bool)sKtieIdleNoRestart; // a bool conversion (addic/subfe), not != 0
+    void (*cancel)() = (void (*)())sKtieOnIdleTimeout;
     CreateKtieModeEditor();
-    lbl_804D7618 = change;
-    lbl_804D761C = done;
+    sKtieOnChange = change;
+    sKtieOnDone = done;
     SetKtieIdleTimeout(a, keep, cancel);
     if (keep) {
-        lbl_804D7648 = b;
+        sKtieIdleFramesLeft = b;
     }
     ClampKtieReelSelection(ctx);
 }
 void ClampKtieReelSelection(void* ctx) {
     KtieEditor* ed = (KtieEditor*)ctx;
-    if (lbl_804D7638) {
+    if (sKtieReelOpen) {
         if (GetKtieReelItemCount(ed) <= 1) {
             CloseKtieReel(ctx);
         } else {
-            if (lbl_804D7634 >= GetKtieReelItemCount(ed)) {
-                lbl_804D7634 = GetKtieReelItemCount(ed) - 1;
+            if (sKtieReelIndex >= GetKtieReelItemCount(ed)) {
+                sKtieReelIndex = GetKtieReelItemCount(ed) - 1;
             }
-            int n = KanaFormCount(ed->GetChar(gKtieCol, gKtieRow, lbl_804D7634));
+            int n = KanaFormCount(ed->GetChar(gKtieCol, gKtieRow, sKtieReelIndex));
             if (ed->GetReelWidth() == 1) {
-                if (lbl_804D7635 >= n) {
-                    lbl_804D7635 = n - 1;
+                if (sKtieReelForm >= n) {
+                    sKtieReelForm = n - 1;
                 }
             } else {
-                lbl_804D7635 = 0;
+                sKtieReelForm = 0;
             }
         }
     }
@@ -1431,30 +1420,30 @@ void SwitchToKtieNextMode(void* ctx) {
 }
 void ClearKtieNextChars(void) {
     for (int i = 0; i < 4; i++) {
-        lbl_804D7650[i] = 0;
+        sKtieNextChars[i] = 0;
     }
-    lbl_804D7660 = 0;
+    sKtieNextCharCount = 0;
 }
 void ClearKtieFollowingChars(void) {
     for (int i = 0; i < 4; i++) {
-        lbl_804D7658[i] = 0;
+        sKtieFollowingChars[i] = 0;
     }
-    lbl_804D7661 = 0;
+    sKtieFollowingCharCount = 0;
 }
 void ClearKtieCharScores(void) {
     for (int i = 0; i < 0x96; i++) {
-        lbl_80309B70[i * 2] = 0;
-        lbl_80309B70[i * 2 + 1] = 0;
+        sKtieCharScores[i * 2] = 0;
+        sKtieCharScores[i * 2 + 1] = 0;
     }
 }
 u16* GetKtiePredictionContext(void* ctx) {
-    if (lbl_804D7636 == 0) {
+    if (sKtieTextLength == 0) {
         return 0;
     }
-    int i = lbl_804D7636;
+    int i = sKtieTextLength;
     u8 any = 0;
     for (int k = 0; k < 5; k++) {
-        u16 c = lbl_80304B4C[--i];
+        u16 c = sKtieText[--i];
         if (IsSentenceEnd(c)) {
             if (!any) {
                 return 0;
@@ -1467,7 +1456,7 @@ u16* GetKtiePredictionContext(void* ctx) {
             break;
         }
     }
-    return &lbl_80304B4C[i];
+    return &sKtieText[i];
 }
 // Scores the next characters: for each word of the dictionary that ends
 // like the text typed so far, the character after the match gets the weight
@@ -1495,24 +1484,24 @@ void ScoreKtieNextChars(void* ctx, u16* text) {
         len = n >> 1;
         last = (u16*)((u8*)text + (n & ~1) - 2);
     }
-    p = lbl_80304D50;
+    p = sKtiePhrases;
     while (true) {
-        p = NextKtiePhrase(p, lbl_80309DC8);
+        p = NextKtiePhrase(p, sKtiePhraseText);
         if (p == 0) {
             break;
         }
-        wlen = (u32)strlen(lbl_80309DC8) >> 1;
+        wlen = (u32)strlen(sKtiePhraseText) >> 1;
         if (last == 0) {
-            AddKtieCharScore(*(u16*)lbl_80309DC8, 50);
+            AddKtieCharScore(*(u16*)sKtiePhraseText, 50);
             continue;
         }
         for (i = 0, io = 0; i < wlen - 1; i++, io += 2) {
-            w = (u16*)(lbl_80309DC8 + io);
+            w = (u16*)(sKtiePhraseText + io);
             if (*last == *w) {
                 next = w[1];
                 matched = 0;
                 for (j = 0, jo = 0; j < 5; j++, jo += 2) {
-                    if (i - j < 0 || *(u16*)((u8*)last - jo) != ((u16*)lbl_80309DC8)[i - j]) {
+                    if (i - j < 0 || *(u16*)((u8*)last - jo) != ((u16*)sKtiePhraseText)[i - j]) {
                         break;
                     }
                     matched++;
@@ -1524,7 +1513,7 @@ void ScoreKtieNextChars(void* ctx, u16* text) {
                     while (true) {
                     }
                 }
-                AddKtieCharScore(next, lbl_800F8310[matched]);
+                AddKtieCharScore(next, sKtieMatchScores[matched]);
             }
         }
     }
@@ -1538,7 +1527,7 @@ int PickTopKtieChars(void* ctx, u16* out) {
         counts[i] = 0;
     }
     for (int i = 0; i < 0x96; i++) {
-        u16 n = ((KScore*)lbl_80309B70)[i].score;
+        u16 n = ((KScore*)sKtieCharScores)[i].score;
         for (int j = 0; j < 4; j++) {
             if (n > counts[j]) {
                 for (int k = 3; k > j; k--) {
@@ -1546,7 +1535,7 @@ int PickTopKtieChars(void* ctx, u16* out) {
                     chars[k] = chars[k - 1];
                 }
                 counts[j] = n;
-                chars[j] = ((KScore*)lbl_80309B70)[i].c;
+                chars[j] = ((KScore*)sKtieCharScores)[i].c;
                 break;
             }
         }
@@ -1569,12 +1558,12 @@ void PredictKtieNextChars(void* ctx) {
     ClearKtieNextChars();
     u16* s = GetKtiePredictionContext(ctx);
     ScoreKtieNextChars(ctx, s);
-    lbl_804D7660 = PickTopKtieChars(ctx, lbl_804D7650);
+    sKtieNextCharCount = PickTopKtieChars(ctx, sKtieNextChars);
 }
 void PredictKtieFollowingChars(void* ctx) {
     u16 buf[0x100];
     ClearKtieFollowingChars();
-    if (lbl_804D7660) {
+    if (sKtieNextCharCount) {
         u16* word = GetKtiePredictionContext(ctx);
         u32 n = 0;
         if (word) {
@@ -1582,19 +1571,19 @@ void PredictKtieFollowingChars(void* ctx) {
             strcpy((u8*)buf, (u8*)word);
         }
         buf[n + 1] = 0;
-        u16 c = lbl_804D7650[gKtieCol == 4 ? gKtieRow : 0];
+        u16 c = sKtieNextChars[gKtieCol == 4 ? gKtieRow : 0];
         if (c) {
             buf[n] = c;
             ScoreKtieNextChars(ctx, buf);
-            lbl_804D7661 = PickTopKtieChars(ctx, lbl_804D7658);
+            sKtieFollowingCharCount = PickTopKtieChars(ctx, sKtieFollowingChars);
         }
     }
 }
 void OpenKtieReel(void* ctx) {
-    lbl_804D7638 = 1;
+    sKtieReelOpen = 1;
 }
 void CloseKtieReel(void* ctx) {
-    lbl_804D7638 = 0;
+    sKtieReelOpen = 0;
 }
 int GetKtieReelItemCount(KtieEditor* ed) {
     if (ed->IsReady()) {
@@ -1605,8 +1594,8 @@ int GetKtieReelItemCount(KtieEditor* ed) {
 u16 KtieEditor::ComposeChar(s8 col, s8 row, s8 index) {
     u16 c = GetChar(col, row, index);
     if ((u32)c == 0x814A || (u32)c == 0x814B || (u32)c == 0x81A0) {
-        if (lbl_804D7636 > 0) {
-            return ApplyKanaMark(lbl_80304B4C[lbl_804D7636 - 1], c);
+        if (sKtieTextLength > 0) {
+            return ApplyKanaMark(sKtieText[sKtieTextLength - 1], c);
         }
         while (true) {
         }
@@ -1619,8 +1608,8 @@ void ComposeChar__10KtieEditorFScScSc(KEd *this, s8 arg0, s8 arg1, s8 arg2) {
 
     temp_r3 = this->vtable0->unkC();
     if ((temp_r3 == -0x7EB6U) || (temp_r3 == -0x7EB5U) || (temp_r3 == -0x7E60U)) {
-        if ((s16) lbl_804D7636 > 0) {
-            ApplyKanaMark((lbl_80304B4C + (lbl_804D7636 * 2))->unk-2);
+        if ((s16) sKtieTextLength > 0) {
+            ApplyKanaMark((sKtieText + (sKtieTextLength * 2))->unk-2);
             return;
         }
 loop_5:
@@ -1632,22 +1621,22 @@ void DrawKtieEditor(void* ctx) {
     SetScreenProjection();
     Setup2DTexturedTinted();
     SetTexQuadColorAlphaBlend(4, Color(0xFF, 0xFF, 0xFF, 0xFF));
-    lbl_804D7CDC = 0x180;
-    lbl_804D7CE6 = 2;
+    gFontGlyphSize = 0x180;
+    gFontLineSpacing = 2;
     DrawKtieFrame(ctx);
-    if (!lbl_804D7638) {
+    if (!sKtieReelOpen) {
         DrawKtieColumnBacks(ctx);
     }
-    if (!lbl_804D7638) {
+    if (!sKtieReelOpen) {
         DrawKtieGridCursor(ctx);
     }
     DrawKtieModePanel(ctx);
-    if (!lbl_804D7638) {
+    if (!sKtieReelOpen) {
         DrawKtieColumnChars(ctx);
     }
     Setup2DTexturedTinted();
     SetTexQuadColorAlphaBlend(4, Color(0xFF, 0xFF, 0xFF, 0xFF));
-    if (lbl_804D7638) {
+    if (sKtieReelOpen) {
         if (((KtieEditor*)ctx)->GetReelWidth() == 1) {
             DrawKtieReelCells(ctx);
             DrawKtieReelChars(ctx);
@@ -1688,19 +1677,19 @@ void DrawKtieFrame(void* ctx) {
     Color c11(0xFF, 0xE9, 0x9E, 0xFF);
     corner[3] = *(u32*)&c11;
     Setup2DColoredDepth();
-    DrawFilledRect(lbl_804D58A8 + 0xA, lbl_804D58AA + 0xA, 0, 0x62, 0x62, (const KGXColor*)&face[lbl_804D58A0]);
-    DrawFilledRect(lbl_804D58A8 + 0xA, lbl_804D58AA + 0x22, 0, 0x62, 0x18, (const KGXColor*)&side[lbl_804D58A0]);
-    DrawFilledRect(lbl_804D58A8 + 0x3A, lbl_804D58AA + 0xA, 0, 0x18, 0x62, (const KGXColor*)&side[lbl_804D58A0]);
-    DrawFilledRect(lbl_804D58A8 + 0x3A, lbl_804D58AA + 0x22, 0, 0x18, 0x18, (const KGXColor*)&corner[lbl_804D58A0]);
+    DrawFilledRect(gKtieWindowX + 0xA, gKtieWindowY + 0xA, 0, 0x62, 0x62, (const KGXColor*)&face[sKtieMode]);
+    DrawFilledRect(gKtieWindowX + 0xA, gKtieWindowY + 0x22, 0, 0x62, 0x18, (const KGXColor*)&side[sKtieMode]);
+    DrawFilledRect(gKtieWindowX + 0x3A, gKtieWindowY + 0xA, 0, 0x18, 0x62, (const KGXColor*)&side[sKtieMode]);
+    DrawFilledRect(gKtieWindowX + 0x3A, gKtieWindowY + 0x22, 0, 0x18, 0x18, (const KGXColor*)&corner[sKtieMode]);
     Setup2DTexturedTinted();
     SetTexQuadColorAlphaBlend(4, sTextColor);
     BeginQuads2D(2);
     KTexRect uv = {0.0f, 0.0f, 0.46875f, 0.25f};
-    EmitTexQuadS16(&uv, lbl_804D58A8, lbl_804D58AA, lbl_804D58A8 + 0x78, lbl_804D58AA + 0x40, 0);
+    EmitTexQuadS16(&uv, gKtieWindowX, gKtieWindowY, gKtieWindowX + 0x78, gKtieWindowY + 0x40, 0);
     uv.u0 = 0.46875f;
     uv.u1 = 0.9375f;
     uv.v1 = 0.21875f;
-    EmitTexQuadS16(&uv, lbl_804D58A8, lbl_804D58AA + 0x3E, lbl_804D58A8 + 0x78, lbl_804D58AA + 0x76, 0);
+    EmitTexQuadS16(&uv, gKtieWindowX, gKtieWindowY + 0x3E, gKtieWindowX + 0x78, gKtieWindowY + 0x76, 0);
     EndPrims2D();
     SetTexQuadColorAlphaBlend(4, Color(0xFF, 0xFF, 0xFF, 0xFF));
 }
@@ -1711,13 +1700,13 @@ void DrawKtieModePanel(void* ctx) {
     KTexRect face;
     KTexRect lower;
     f32* tv; // the table's v column: the original keeps &t.e[0].v in r31
-    int x = lbl_804D58A8 + 0xB;
-    int y = lbl_804D58AA + 0xB;
+    int x = gKtieWindowX + 0xB;
+    int y = gKtieWindowY + 0xB;
     KTexRect mark;
     BeginQuads2D(2);
-    face.u0 = t.e[lbl_804D58A0].u;
+    face.u0 = t.e[sKtieMode].u;
     tv = &t.e[0].v;
-    face.v0 = tv[lbl_804D58A0 * 2];
+    face.v0 = tv[sKtieMode * 2];
     face.u1 = 0.375f + face.u0;
     face.v1 = 0.28125f + face.v0;
     EmitTexQuadS16(&face, x, y, x + 0x60, y + 0x48, 0);
@@ -1751,8 +1740,8 @@ void DrawKtieGridCursor(void* ctx) {
     s16 x;
     s16 y;
     GetKtieGridCursorPos(ctx, &x, &y);
-    x += GetKtieCursorSlideX(ctx) + lbl_804D58A8;
-    y += GetKtieCursorSlideY(ctx) + lbl_804D58AA;
+    x += GetKtieCursorSlideX(ctx) + gKtieWindowX;
+    y += GetKtieCursorSlideY(ctx) + gKtieWindowY;
     Setup2DTexturedTinted();
     SetTexQuadColorAlphaBlend(4, Color(0xFF, 0xFF, 0xFF, 0xFF));
     BeginQuads2D(1);
@@ -1760,10 +1749,10 @@ void DrawKtieGridCursor(void* ctx) {
     EndPrims2D();
 }
 s16 GetKtieCursorSlideX(void* ctx) {
-    return lbl_804D7640 * lbl_804D763E;
+    return sKtieSlideStepX * sKtieSlideFrames;
 }
 s16 GetKtieCursorSlideY(void* ctx) {
-    return lbl_804D7642 * lbl_804D763E;
+    return sKtieSlideStepY * sKtieSlideFrames;
 }
 void GetKtieGridCursorPos(void* ctx, s16* x, s16* y) {
     u8 corner = 0;
@@ -1793,11 +1782,11 @@ void GetKtieGridCursorPos(void* ctx, s16* x, s16* y) {
 }
 void GetKtieReelCursorPos(void* ctx, s16* x, s16* y) {
     GetKtieReelPos(ctx, x, y);
-    *y -= lbl_804D58AA - lbl_804D7634 * 0x18;
-    *x -= lbl_804D58A8 - lbl_804D7635 * 0x18;
+    *y -= gKtieWindowY - sKtieReelIndex * 0x18;
+    *x -= gKtieWindowX - sKtieReelForm * 0x18;
 }
 void GetKtieCursorPos(void* ctx, s16* x, s16* y) {
-    if (lbl_804D7638) {
+    if (sKtieReelOpen) {
         GetKtieReelCursorPos(ctx, x, y);
     } else {
         GetKtieGridCursorPos(ctx, x, y);
@@ -1809,8 +1798,8 @@ void DrawKtieReelCursor(void* ctx) {
     s16 x;
     s16 y;
     GetKtieReelPos(ctx, &x, &y);
-    y += lbl_804D7634 * 0x18;
-    x += lbl_804D7635 * 0x18;
+    y += sKtieReelIndex * 0x18;
+    x += sKtieReelForm * 0x18;
     x += GetKtieCursorSlideX(ctx);
     y += GetKtieCursorSlideY(ctx);
     Setup2DTexturedTinted();
@@ -1842,12 +1831,12 @@ void DrawKtieReelCells(void* ctx) {
         EmitTexQuadS16(&uv, x, top, x + 0x20, top + 0x20, 0);
     }
     EndPrims2D();
-    n = KanaFormCount(((KtieEditor*)ctx)->GetChar(gKtieCol, gKtieRow, lbl_804D7634));
+    n = KanaFormCount(((KtieEditor*)ctx)->GetChar(gKtieCol, gKtieRow, sKtieReelIndex));
     if (n > 1) {
         uv.v0 = 0.25f;
         uv.v1 = 0.375f;
         BeginQuads2D(n - 1);
-        int top = y + lbl_804D7634 * 0x18;
+        int top = y + sKtieReelIndex * 0x18;
         for (int i = 1; i < n; i++) {
             s16 left = x + i * 0x18;
             EmitTexQuadS16(&uv, left, top, left + 0x20, top + 0x20, 0);
@@ -1892,8 +1881,8 @@ void DrawKtieWordCursor(void* ctx) {
     s16 x;
     s16 y;
     GetKtieWordListPos(ctx, &x, &y);
-    y += lbl_804D7634 * 0x18;
-    x += lbl_804D7635 * 0x18;
+    y += sKtieReelIndex * 0x18;
+    x += sKtieReelForm * 0x18;
     x += GetKtieCursorSlideX(ctx);
     y += GetKtieCursorSlideY(ctx);
     Setup2DTexturedTinted();
@@ -1909,8 +1898,8 @@ void DrawKtieWordCursor(void* ctx) {
 void DrawKtieColumnBacks(void* ctx) {
     Setup2DTexturedTinted();
     SetTexQuadColorAlphaBlend(4, sTextColor);
-    s16 x = lbl_804D58A8;
-    s16 y = lbl_804D58AA;
+    s16 x = gKtieWindowX;
+    s16 y = gKtieWindowY;
     if (gKtieCol == 4) {
         y += gKtieRow * 0x18;
     }
@@ -1918,7 +1907,7 @@ void DrawKtieColumnBacks(void* ctx) {
     int k = 0;
     KTexRect uv = {0.75f, 0.53125f, 0.90625f, 0.6875f};
     do {
-        if (lbl_804D7658[k] == 0) {
+        if (sKtieFollowingChars[k] == 0) {
             break;
         }
         BeginQuads2D(1);
@@ -1939,12 +1928,12 @@ void DrawKtieColumnBacks(void* ctx) {
     i = 0;
     k = 0;
     uv.u0 = 0.75f;
-    y = lbl_804D58AA;
+    y = gKtieWindowY;
     uv.v0 = 0.25f;
     uv.u1 = 0.875f;
     uv.v1 = 0.40625f;
     do {
-        if (lbl_804D7650[k] == 0) {
+        if (sKtieNextChars[k] == 0) {
             break;
         }
         BeginQuads2D(1);
@@ -1979,11 +1968,11 @@ void DrawKtieReelChars(void* ctx) {
     for (int i = 0; i < n; i++) {
         DrawCharCode(x, y + i * 0x18, 0, ((KtieEditor*)ctx)->GetChar(gKtieCol, gKtieRow, i));
     }
-    n = KanaFormCount(c = ((KtieEditor*)ctx)->GetChar(gKtieCol, gKtieRow, lbl_804D7634));
+    n = KanaFormCount(c = ((KtieEditor*)ctx)->GetChar(gKtieCol, gKtieRow, sKtieReelIndex));
     if (n > 1) {
         for (int i = 1; i < n; i++) {
             NextKanaForm(&c);
-            DrawCharCode(x + i * 0x18, y + lbl_804D7634 * 0x18, 0, c);
+            DrawCharCode(x + i * 0x18, y + sKtieReelIndex * 0x18, 0, c);
         }
     }
 }
@@ -2018,14 +2007,14 @@ void DrawKtieColumnChars(void* ctx) {
     int j;
     s16 y2;
     s16 x2;
-    x = lbl_804D58A8 + 0x92;
-    y = lbl_804D58AA + 0xB;
+    x = gKtieWindowX + 0x92;
+    y = gKtieWindowY + 0xB;
     if (gKtieCol == 4) {
         y += gKtieRow * 0x18;
     }
     i = 0;
     do {
-        u16 c = lbl_804D7658[i];
+        u16 c = sKtieFollowingChars[i];
         if (c == 0) {
             break;
         }
@@ -2034,10 +2023,10 @@ void DrawKtieColumnChars(void* ctx) {
         y += 0x18;
     } while (i < 4);
     j = 0;
-    x2 = lbl_804D58A8 + 0x74;
-    y2 = lbl_804D58AA + 0xB;
+    x2 = gKtieWindowX + 0x74;
+    y2 = gKtieWindowY + 0xB;
     do {
-        u16 c = lbl_804D7650[j];
+        u16 c = sKtieNextChars[j];
         if (c == 0) {
             break;
         }
@@ -2047,8 +2036,8 @@ void DrawKtieColumnChars(void* ctx) {
     } while (j < 4);
 }
 void GetKtieReelPos(void* ctx, s16* x, s16* y) {
-    s16 px = gKtieCol * 0x18 + 7 + lbl_804D58A8;
-    s16 py = gKtieRow * 0x18 + 7 + lbl_804D58AA;
+    s16 px = gKtieCol * 0x18 + 7 + gKtieWindowX;
+    s16 py = gKtieRow * 0x18 + 7 + gKtieWindowY;
     s16 h = (GetKtieReelItemCount((KtieEditor*)ctx) - 1) * 0x18 + 0x20;
     if (py + h > 0x1B8) {
         py = 0x1B8 - h;
@@ -2057,8 +2046,8 @@ void GetKtieReelPos(void* ctx, s16* x, s16* y) {
     *y = py;
 }
 void GetKtieWordListPos(void* ctx, s16* x, s16* y) {
-    s16 px = gKtieCol * 0x18 + 7 + lbl_804D58A8;
-    s16 py = gKtieRow * 0x18 + 7 + lbl_804D58AA;
+    s16 px = gKtieCol * 0x18 + 7 + gKtieWindowX;
+    s16 py = gKtieRow * 0x18 + 7 + gKtieWindowY;
     int len = GetKtieReelItemCount((KtieEditor*)ctx);
     int width = FullWidthCharsWidth(((KtieEditor*)ctx)->GetReelWidth());
     s16 w = width + 8;
@@ -2074,20 +2063,20 @@ void GetKtieWordListPos(void* ctx, s16* x, s16* y) {
 }
 void NotifyKtieCharChange(void* ctx, u16 c) {
     u16 buf[2] = {c, 0};
-    if (lbl_804D7618) {
-        lbl_804D7618(buf);
+    if (sKtieOnChange) {
+        sKtieOnChange(buf);
     }
 }
 void NotifyKtieTextChange(int a, u16* text) {
-    if (lbl_804D7618) {
-        lbl_804D7618(text);
+    if (sKtieOnChange) {
+        sKtieOnChange(text);
     }
 }
 void MoveKtieWindowWithStick(void) {
-    s8 sx = IsPadUsable(lbl_804D58B4) ? lbl_8030A138[lbl_804D58B4[0]].mSubStickX : 0;
-    s16 x = lbl_804D58A8 + (s16)(sx / 16);
-    s8 sy = IsPadUsable(lbl_804D58B4) ? lbl_8030A138[lbl_804D58B4[0]].mSubStickY : 0;
-    s16 y = lbl_804D58AA - (s16)(sy / 16);
+    s8 sx = IsPadUsable(sKtiePad) ? gPads[sKtiePad[0]].mSubStickX : 0;
+    s16 x = gKtieWindowX + (s16)(sx / 16);
+    s8 sy = IsPadUsable(sKtiePad) ? gPads[sKtiePad[0]].mSubStickY : 0;
+    s16 y = gKtieWindowY - (s16)(sy / 16);
     if (x < 0x20) {
         x = 0x20;
     } else if (x > 0x1C0) {
@@ -2098,32 +2087,32 @@ void MoveKtieWindowWithStick(void) {
     } else if (y > 0x140) {
         y = 0x140;
     }
-    if (lbl_804D58A8 != x || lbl_804D58AA != y) {
-        lbl_804D7639 = 0;
+    if (gKtieWindowX != x || gKtieWindowY != y) {
+        gKtieWindowPlaced = 0;
     }
-    lbl_804D58A8 = x;
-    lbl_804D58AA = y;
+    gKtieWindowX = x;
+    gKtieWindowY = y;
 }
 void StartKtieCursorSlide(void* ctx) {
-    StartKtieCursorSlideFrom(ctx, lbl_804D763A, lbl_804D763C);
+    StartKtieCursorSlideFrom(ctx, sKtieLastCursorX, sKtieLastCursorY);
 }
 #pragma push
 #pragma opt_propagation off
 void StartKtieCursorSlideFrom(void* ctx, s16 x, s16 y) {
     s16 cx;
     s16 cy;
-    lbl_804D763E = 3;
+    sKtieSlideFrames = 3;
     GetKtieCursorPos(ctx, &cx, &cy);
-    lbl_804D7640 = x - cx;
+    sKtieSlideStepX = x - cx;
     s16 dy = y - cy;
-    lbl_804D7642 = dy;
+    sKtieSlideStepY = dy;
     if (dy > 0x61 || dy < -0x61) {
         f32 scale = 97.0f / (dy >= 0 ? dy : -dy);
-        lbl_804D7640 = lbl_804D7640 * scale;
-        lbl_804D7642 = lbl_804D7642 * scale;
+        sKtieSlideStepX = sKtieSlideStepX * scale;
+        sKtieSlideStepY = sKtieSlideStepY * scale;
     }
-    lbl_804D7640 = lbl_804D7640 / 3;
-    lbl_804D7642 = lbl_804D7642 / 3;
+    sKtieSlideStepX = sKtieSlideStepX / 3;
+    sKtieSlideStepY = sKtieSlideStepY / 3;
 }
 #pragma pop
 void KtieTextToHalfWidth(u8* dst, int size, u16* src) {
@@ -2209,60 +2198,60 @@ void PlayKtieErrorSound(void) {
 // ---- The rest of the unit's data; the names are placeholders.
 extern "C" {
 // .sdata
-s32 lbl_804D58A0 = -1;
+s32 sKtieMode = -1;
 }
 int gKtieDefaultMode = 1;
 extern "C" {
-s16 lbl_804D58A8 = 0x44;
-s16 lbl_804D58AA = 0xA4;
-s16 lbl_804D58AC = 0x44;
-s16 lbl_804D58AE = 0xA4;
-s8 lbl_804D58B0 = 1;
-s8 lbl_804D58B1 = 1;
-s8 lbl_804D58B2 = 1;
-s8 lbl_804D58B3 = 1;
-u8 lbl_804D58B4[8] = {0, 0, 0, 0, 0, 0, 0, 3};
+s16 gKtieWindowX = 0x44;
+s16 gKtieWindowY = 0xA4;
+s16 sKtieSavedWindowX = 0x44;
+s16 sKtieSavedWindowY = 0xA4;
+s8 gKtieDeleteCloses = 1;
+s8 gKtieWindowMovable = 1;
+s8 gKtieLearnsText = 1;
+s8 sKtiePredictionOn = 1;
+u8 sKtiePad[8] = {0, 0, 0, 0, 0, 0, 0, 3};
 // .sbss
-u8 lbl_804D7610[4];
-KHira* lbl_804D7614;
-s32 (*lbl_804D7618)(u16*);
-s32 (*lbl_804D761C)(s32);
-int lbl_804D7620;
+u8 sStorage[4];
+KHira* sKtieEditor;
+s32 (*sKtieOnChange)(u16*);
+s32 (*sKtieOnDone)(s32);
+int sKtieOnIdleTimeout;
 }
 int gKtieKana;
 extern "C" {
-s32 lbl_804D7628;
+s32 gKtieState;
 }
 s8 gKtieOptions[4];
 extern "C" {
-s16 lbl_804D7630;
+s16 sKtieMaxLength;
 }
 s8 gKtieCol;
 s8 gKtieRow;
 extern "C" {
-s8 lbl_804D7634;
-s8 lbl_804D7635;
-s16 lbl_804D7636;
-s8 lbl_804D7638;
-s8 lbl_804D7639;
-s16 lbl_804D763A;
-s16 lbl_804D763C;
-s16 lbl_804D763E;
-s16 lbl_804D7640;
-s16 lbl_804D7642;
-s16 lbl_804D7644;
-s16 lbl_804D7646;
-s16 lbl_804D7648;
-s8 lbl_804D764A;
-s32 lbl_804D764C;
-u16 lbl_804D7650[4];
-u16 lbl_804D7658[4];
-s8 lbl_804D7660;
-s8 lbl_804D7661;
-KColorWord lbl_804D7664 = Color(0xFF, 0xC3, 0xAF, 0xFF);
+s8 sKtieReelIndex;
+s8 sKtieReelForm;
+s16 sKtieTextLength;
+s8 sKtieReelOpen;
+s8 gKtieWindowPlaced;
+s16 sKtieLastCursorX;
+s16 sKtieLastCursorY;
+s16 sKtieSlideFrames;
+s16 sKtieSlideStepX;
+s16 sKtieSlideStepY;
+s16 sKtieInputDelay;
+s16 sKtieIdleTimeout;
+s16 sKtieIdleFramesLeft;
+s8 sKtieIdleNoRestart;
+s32 sKtiePhrasePos;
+u16 sKtieNextChars[4];
+u16 sKtieFollowingChars[4];
+s8 sKtieNextCharCount;
+s8 sKtieFollowingCharCount;
+KColorWord sKtieFrameColor = Color(0xFF, 0xC3, 0xAF, 0xFF);
 // .bss
-u16 lbl_80304B4C[0x102];
-u16 lbl_80304D50[0x2710];
-u16 lbl_80309B70[300];
-u8 lbl_80309DC8[0x208];
+u16 sKtieText[0x102];
+u16 sKtiePhrases[0x2710];
+u16 sKtieCharScores[300];
+u8 sKtiePhraseText[0x208];
 }

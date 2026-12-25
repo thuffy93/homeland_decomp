@@ -24,11 +24,9 @@ public:
 
 extern "C" {
 #if defined(MODULE_ALONE)
-extern CSocketPS lbl_2_bss_46A00;
-#define gSocketPS lbl_2_bss_46A00
+extern CSocketPS gSocketPS;
 #elif defined(MODULE_CLIENT)
-extern CSocketPS lbl_3_bss_54BE0;
-#define gSocketPS lbl_3_bss_54BE0
+extern CSocketPS gSocketPS;
 #endif
 }
 

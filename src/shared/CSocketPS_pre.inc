@@ -25,16 +25,16 @@ struct ModeHeader {
 class CCreature;
 CCreature* FindCreature(u16 id); // game object by network ID
 extern "C" {
-extern const int lbl_804D9658;   // socket error code
-extern const int lbl_804D9574;   // keepalive interval, s
-extern const int lbl_804D9578;   // reply timeout, s
-extern const int lbl_804D957C;
-extern int lbl_8017C838[4];
-extern u8 lbl_804D6DCC;          // direct-IP mode
-extern void* lbl_804D6FB8;       // message window
+extern const int gMsgConnectingGameServer;   // socket error code
+extern const int kPlayerKeepAliveInterval;   // keepalive interval, s
+extern const int gClientTimeout;   // reply timeout, s
+extern const int kMaxBlockingReadSeconds;
+extern int gWornAccessories[4];
+extern u8 gDirectIp;          // direct-IP mode
+extern void* gSystemMessageFrame;       // message window
 extern const char* PS_SYSTEM_TEXTS[];
 extern const int PS_WAIT_FRAME_TIME;
-extern char lbl_8017CCB0[];      // player name
+extern char gSaveFileName[];      // player name
 extern ModeHeader* gCurrentMode;
 s64 OSGetTime();
 int DiscReadElapsedTime();
@@ -52,14 +52,14 @@ int sprintf(char* buf, const char* fmt, ...);
 f32 NormalizeAngle(f32 angle);
 
 inline int IsDirectIPMode() {
-    return lbl_804D6DCC;
+    return gDirectIp;
 }
 
 // The message being dispatched: a global, as CManualMsgRecver reads it too.
 #ifdef MODULE_ALONE
-#define sCurMsg lbl_2_bss_47CCC
+#define sCurMsg gCurrentMsg
 #else
-#define sCurMsg lbl_3_bss_58044
+#define sCurMsg gCurrentMsg
 #endif
 NetMessage* sCurMsg;
 

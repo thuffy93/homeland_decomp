@@ -105,7 +105,7 @@ alone/AccessoryNameTable.cpp:
 	.rodata     start:0x00002C58 end:0x00003EB0
 	.bss        start:0x00000F00 end:0x00000F58
 
-alone/CreatureClassNameTable.cpp:
+alone/FigureNameTable.cpp:
 	.text       start:0x00002BC8 end:0x00002CAC
 	.ctors      start:0x0000003C end:0x00000040
 	.rodata     start:0x00003EB0 end:0x000042C8

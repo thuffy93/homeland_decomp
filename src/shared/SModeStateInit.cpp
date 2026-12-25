@@ -20,7 +20,7 @@ void BeginDiscReads();
 void QueueDiscReadPartHeap2(int id, void (*done)(int, int, void*), int a, int b, int c); // loads a file by id
 void AddLoadingProgress(int a);
 void GameHeapFree(void* p); // frees a block
-extern s32 lbl_804D6DA4;   // nonzero: two players
+extern s32 gNotFirstPlay;   // nonzero: two players
 }
 void LoadScriptImage(u8* image);
 void SetCurrentGrid(GridData* grid);
@@ -95,7 +95,7 @@ void SModeStateInit::OnConnected(void* ctx, bool ok) {
 
 void SModeStateInit::LoadFiles() {
     BeginDiscReads();
-    QueueDiscReadPartHeap2((lbl_804D6DA4 ? 0 : -1) + 0x39A2, OnScript, 0, 0, 0);
+    QueueDiscReadPartHeap2((gNotFirstPlay ? 0 : -1) + 0x39A2, OnScript, 0, 0, 0);
     QueueDiscReadPartHeap2(0x39A3, OnGrid, 0, 0, 0);
     mStep = 2;
 }

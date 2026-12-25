@@ -382,7 +382,7 @@ u8 CanWalkTo(SCreature* c, SZone* zone, const Vec2* to, int a);          // alon
 u8 WalkTo(SCreature* c, int a, const Vec2* from, const Vec2* to, int b);       // alone 0x1FC54 (Creature_2.cpp; placeholder)
 
 
-extern int lbl_804D6DA4; // online (main.dol)
+extern int gNotFirstPlay; // online (main.dol)
 
 void GiftPrepare(SCreature* owner); // alone 0xF526C (placeholder)
 
@@ -1621,7 +1621,7 @@ u8 SCreature::AttackNearby() {
         }
     }
     if (n != 0) {
-        int r = RandomRangeU8(&lbl_801ACAA4, 0, n - 1);
+        int r = RandomRangeU8(&gRandom, 0, n - 1);
         Attack(found[r]->mId);
         return 1;
     }
@@ -1772,7 +1772,7 @@ u8 SCreature::ActConfused() {
     if (mParams.mSlots[1] == 1) {
         if (mParams.mSlots[2] != 3) {
             if (CanGuard()) {
-                int r = fn_8001A938(&lbl_801ACAA4, 0, 100);
+                int r = fn_8001A938(&gRandom, 0, 100);
                 if (r < 50) {
                     if (AttackNearby()) {
                         return 1;
@@ -1902,11 +1902,11 @@ void SCreature::OnDamaged(SCreature* by, s16 amount, s16 power, u8* result, u8 s
         EndActing(true);
     }
     u8 flags = 0;
-    if (mParams.mSlots[3] == 5 && RandomPercent(&lbl_801ACAA4, 100)) {
+    if (mParams.mSlots[3] == 5 && RandomPercent(&gRandom, 100)) {
         mParams.Clear(5);
         flags |= kRevealed;
     }
-    if (mParams.mSlots[0xC] != 0x21 && HurtBadly(HpOf(this), amount, this) && RandomPercent(&lbl_801ACAA4, 15)) {
+    if (mParams.mSlots[0xC] != 0x21 && HurtBadly(HpOf(this), amount, this) && RandomPercent(&gRandom, 15)) {
         if (mParams.TryPanic()) {
             flags |= kPanicked;
         }
@@ -2015,7 +2015,7 @@ void SCreature::OnRevive(int how) {
         SetHp(Base()->GetMaxHp());
         break;
     case 1:
-        if (lbl_804D6DA4 == 0) {
+        if (gNotFirstPlay == 0) {
             SetHp(5);
         } else {
             SetHp(Base()->GetMaxHp());
@@ -2143,7 +2143,7 @@ void SCreature::OnHitSpecial(SCreature* by, s16 motion, int damage) {
     power = HitMotion(motion);
     Phenomenon* p = 0;
     amount = 1.8f * damage;
-    switch (RandomRangeU8(&lbl_801ACAA4, 0, 5)) {
+    switch (RandomRangeU8(&gRandom, 0, 5)) {
     case 0:
         p = new PhenomenonDamageNormal(0, amount, power);
         break;
@@ -2710,7 +2710,7 @@ void SCreature::HurtByGround() {
     cond = &mParams;
     p = 0;
     if (ground == 11) {
-        u16 r = RandomRangeU16(&lbl_801ACAA4, 0, 10);
+        u16 r = RandomRangeU16(&gRandom, 0, 10);
         damage = RoundS((r + 25) * GetResistRate(0));
         if (mResistFlags & 0x81) {
             damage /= 2;

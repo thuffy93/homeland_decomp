@@ -11,7 +11,7 @@ public:
 };
 
 extern "C" {
-extern IServerStream* lbl_4_bss_54784; // SNetStartupTask.cpp
+extern IServerStream* sCurMsg; // SNetStartupTask.cpp
 }
 
 class SManualMsgRecver : public ManualMsgRecver {
@@ -22,11 +22,11 @@ public:
 };
 
 void SManualMsgRecver::ReadU16(u16* out) {
-    lbl_4_bss_54784->ReadU16(out);
+    sCurMsg->ReadU16(out);
 }
 
 void SManualMsgRecver::ReadU32(u32* out) {
-    lbl_4_bss_54784->ReadU32(out);
+    sCurMsg->ReadU32(out);
 }
 
 void SManualMsgRecver::ReadData(u8* data, u32 size) {
@@ -35,7 +35,7 @@ void SManualMsgRecver::ReadData(u8* data, u32 size) {
     n = size;
     p = data;
     while (n--) {
-        lbl_4_bss_54784->ReadU8(p);
+        sCurMsg->ReadU8(p);
         p++;
     }
 }

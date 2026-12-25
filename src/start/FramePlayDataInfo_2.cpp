@@ -4,7 +4,7 @@
 
 extern "C" {
 int sprintf(char* s, const char* format, ...);
-extern TextColor lbl_804D5C8C; // normal text colour (main.dol)
+extern TextColor gTextColorBlack; // normal text colour (main.dol)
 }
 
 static const char* sLabel = "  Play Time:";
@@ -37,10 +37,10 @@ void FramePlayDataInfo::Update() {}
 
 void FramePlayDataInfo::Draw() {
     BeginDraw();
-    DrawText(8, 8, sLabel, lbl_804D5C8C, 0x14);
+    DrawText(8, 8, sLabel, gTextColorBlack, 0x14);
     char text[0x100];
     sprintf(text, sTimeFormat, mHours, mMins);
-    DrawText(0x8C, 8, text, lbl_804D5C8C, 0x14);
+    DrawText(0x8C, 8, text, gTextColorBlack, 0x14);
 }
 
 void FramePlayDataInfo::Set(int hours, int mins, int a, u16 b) {

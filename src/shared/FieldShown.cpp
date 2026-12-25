@@ -40,9 +40,9 @@ static inline void SetBackground(GXColor c) {
 static u8 sShown = 1;
 // Switch even if nothing changed: a global, as CModeGame sets it on entry.
 #ifdef MODULE_ALONE
-#define sFirst lbl_2_data_D7E1
+#define sFirst gForceFieldSwitch
 #else
-#define sFirst lbl_3_data_1F6C9
+#define sFirst gForceFieldSwitch
 #endif
 u8 sFirst = 1;
 

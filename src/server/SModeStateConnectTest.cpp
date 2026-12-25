@@ -16,10 +16,10 @@ void* memset(void* p, int c, u32 n);
 char* strcpy(char* dst, const char* src);
 // Shows the test's outcome (placeholder signature).
 void OpenFormDialog(u8 connected, u8 tested, const char* addr, void* ctx, void (*done)(void* ctx));
-extern const char lbl_800E2D10[]; // the master server's host
-extern const u16 lbl_804D9530;    // its port
+extern const char gMasterServerHost[]; // the master server's host
+extern const u16 kMasterServerPort;    // its port
 }
-extern SSocketMS lbl_4_bss_54548; // the master-server socket (SNetStartupTask.cpp)
+extern SSocketMS gSSocketMS; // the master-server socket (SNetStartupTask.cpp)
 extern mpsPlayerServerSystem* gClientsActive;
 // mpsPlayerServerSystem::GetLocalAddressString, by its symbol (SSocketMS.h's
 // partial class lacks it, and mpsServerSystem.h clashes with SSocketMS.h).
@@ -69,7 +69,7 @@ SModeStateConnectTest* SModeStateConnectTest::sInstance;
 
 SModeStateConnectTest::SModeStateConnectTest(Mode* owner) : ModeState(0xB, owner) {
     sInstance = this;
-    mSocket = &lbl_4_bss_54548;
+    mSocket = &gSSocketMS;
 }
 
 void SModeStateConnectTest::Enter() {
@@ -136,8 +136,8 @@ void SModeStateConnectTest::OnConnected(void* ctx, bool ok) {
 }
 
 void SModeStateConnectTest::ConnectMaster() {
-    u16 port = lbl_804D9530;
-    mSocket->Connect((int)this, (int)OnMasterConnected, lbl_800E2D10, port);
+    u16 port = kMasterServerPort;
+    mSocket->Connect((int)this, (int)OnMasterConnected, gMasterServerHost, port);
     mStep = 2;
 }
 

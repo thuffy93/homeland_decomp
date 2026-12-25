@@ -8,7 +8,7 @@
 #include "game/ZonePools.h"
 
 extern "C" void* memset(void* dst, int c, unsigned long n);
-extern SSocketMS lbl_4_bss_54548; // the master-server socket (SNetStartupTask.cpp)
+extern SSocketMS gSSocketMS; // the master-server socket (SNetStartupTask.cpp)
 
 // A client's record (0x20 bytes).
 struct ClientDelayLog {
@@ -20,31 +20,31 @@ struct ClientDelayLog {
 };
 
 SSocketMS* lbl_4_bss_56C6C[0x101]; // (only the first word is set)
-TCellArray<ClientDelayLog> lbl_4_bss_5707C;
-u8 lbl_4_bss_57094;
+TCellArray<ClientDelayLog> sClientDelayLogs;
+u8 sClientDelayLogsReady;
 
 extern "C" {
 
 void InitClientDelayLogs(void) {
-    lbl_4_bss_5707C.Create(2, 0x20, 0x23, (int)"ClientInfoArray");
-    lbl_4_bss_56C6C[0] = &lbl_4_bss_54548;
-    lbl_4_bss_57094 = 1;
+    sClientDelayLogs.Create(2, 0x20, 0x23, (int)"ClientInfoArray");
+    lbl_4_bss_56C6C[0] = &gSSocketMS;
+    sClientDelayLogsReady = 1;
 }
 
 void ShutdownClientDelayLogs(void) {
-    lbl_4_bss_5707C.Clear();
-    lbl_4_bss_5707C.Release();
+    sClientDelayLogs.Clear();
+    sClientDelayLogs.Release();
 }
 
 // The account's record, made if it has none (0 if the pool is full).
 ClientDelayLog* ClientDelayLogFor(int account) {
-    for (CellArray::Iterator it(&lbl_4_bss_5707C); !it.IsEnd(); it.Next()) {
+    for (CellArray::Iterator it(&sClientDelayLogs); !it.IsEnd(); it.Next()) {
         ClientDelayLog* log = (ClientDelayLog*)it.Get();
         if (log->mAccount == account) {
             return log;
         }
     }
-    ClientDelayLog* log = (ClientDelayLog*)lbl_4_bss_5707C.Alloc(sizeof(ClientDelayLog));
+    ClientDelayLog* log = (ClientDelayLog*)sClientDelayLogs.Alloc(sizeof(ClientDelayLog));
     if (log) {
         memset(log, 0, sizeof(ClientDelayLog));
         log->mAccount = account;

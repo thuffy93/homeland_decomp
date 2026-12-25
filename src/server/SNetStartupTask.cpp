@@ -100,31 +100,31 @@ struct NetCallback {
 };
 
 extern "C" {
-extern NetSettings lbl_8017C848;
-extern int lbl_804D954C;
-extern u16 lbl_804D9586;
-extern int lbl_804D9534;
-extern int lbl_804D9538;
-extern int lbl_804D953C;
-extern u8 lbl_804D9564;
-extern int lbl_804D9568;
-extern int lbl_804D9544;
-extern int lbl_804D9540;
-extern int lbl_804D9548;
-extern int lbl_804D9570;
-extern u8 lbl_804D956C;
-extern int lbl_804D9588;
-extern const u16 lbl_804D9532; // the listen port
-extern const u8 lbl_804D9584;
-extern const u8 lbl_804D9585;
-extern int lbl_804D958C;
-extern int lbl_804D9590;
-extern int lbl_804D9594;
-extern int lbl_804D9598;
-extern const Color lbl_804D9948;
-extern const char lbl_800E2E10[];
-extern const char lbl_800E2E1C[];
-extern u8 lbl_800F4BE8[];
+extern NetSettings gNetSettings;
+extern int kServerTcpWindowSize;
+extern u16 kEtherBufferCount;
+extern int kServerSendBufferSize;
+extern int kServerReceiveBufferSize;
+extern int kServerMessageCount;
+extern u8 kPlayerLinkCipherOn;
+extern int kServerRekeyInterval;
+extern int kServerMasterSendBufferSize;
+extern int kServerMasterReceiveBufferSize;
+extern int kServerMasterMessageCount;
+extern int kMasterKeepAliveInterval;
+extern u8 kMasterLinkCipherOn;
+extern int kPppMtu;
+extern const u16 kHostPort; // the listen port
+extern const u8 kSocketNoDelay;
+extern const u8 kSocketKeepAlive;
+extern int kOnlineLabelLeft;
+extern int kOnlineLabelTop;
+extern int kOnlineLabelRight;
+extern int kOnlineLabelBottom;
+extern const Color kOnlineLabelColor;
+extern const char kPlayerLinkCipherKey[];
+extern const char kMasterLinkCipherKey[];
+extern u8 kRectOnlineLabel[];
 extern void* gGameObject;
 
 void* memset(void* p, int c, u32 n);
@@ -146,7 +146,7 @@ u8 MpsServerSetMemory(void* heap, void* p);
 mpsPlayerServerSystem* MpsServerCreate(void);    // the player server system
 void MpsServerDestroy(void);
 void MpsDisconnectAllClients(mpsPlayerServerSystem* sys);
-extern const u16 lbl_4_rodata_3C8B0[];      // the message IDs
+extern const u16 gPlainMessageIds[];      // the message IDs
 
 // mpsPlayerServerSystem's (by symbol: SSocketMS.h's partial class lacks them).
 void Update__21mpsPlayerServerSystemFv(mpsPlayerServerSystem* sys);
@@ -198,10 +198,10 @@ void NetLinkStop();
 mpsPlayerServerSystem* gClientsActive;
 static NetConfig sNetConfig;
 static SNetStartupTask sNetStartupTask;
-u8 lbl_4_bss_54520; // the world was continued/published
+u8 gHostReady; // the world was continued/published
 static NetLinkTask sNetLinkTask;
 static NetCallback sCallback;
-SSocketMS lbl_4_bss_54548; // the master-server socket
+SSocketMS gSSocketMS; // the master-server socket
 static void* sHeap;
 
 static void LoadConfig();
@@ -217,33 +217,33 @@ void NetSetup() {
     MpsServerConfig config;
     memset(&config, 0, sizeof(config));
     MpsServerGetConfig(&config);
-    config.mode = NetSettingsMpsMode(&lbl_8017C848);
-    config.unk4 = lbl_804D954C;
+    config.mode = NetSettingsMpsMode(&gNetSettings);
+    config.unk4 = kServerTcpWindowSize;
     config.gameObject = &gGameObject;
-    config.unk8 = lbl_804D9586;
+    config.unk8 = kEtherBufferCount;
     config.unk10 = 0x1E;
     config.unk12 = 0x23;
-    config.unk14 = lbl_804D9534;
-    config.unk18 = lbl_804D9538;
+    config.unk14 = kServerSendBufferSize;
+    config.unk18 = kServerReceiveBufferSize;
     config.unk1C = 0x200;
-    config.unk1E = lbl_804D953C;
+    config.unk1E = kServerMessageCount;
     config.unk20 = 0;
-    config.unk24 = lbl_804D9564;
-    config.key = lbl_800E2E10;
-    config.keyLength = strlen(lbl_800E2E10);
+    config.unk24 = kPlayerLinkCipherOn;
+    config.key = kPlayerLinkCipherKey;
+    config.keyLength = strlen(kPlayerLinkCipherKey);
     config.unk2E = 0x10;
-    config.unk30 = lbl_804D9568;
+    config.unk30 = kServerRekeyInterval;
     config.unk34 = 0x10;
-    config.msgIds = lbl_4_rodata_3C8B0;
+    config.msgIds = gPlainMessageIds;
     config.msgIdCount = 0x1E6;
-    config.unk40 = lbl_804D9544;
-    config.unk44 = lbl_804D9540;
+    config.unk40 = kServerMasterSendBufferSize;
+    config.unk44 = kServerMasterReceiveBufferSize;
     config.unk48 = 0x400;
-    config.unk4A = lbl_804D9548;
-    config.unk4C = lbl_804D9570;
-    config.unk50 = lbl_804D956C;
-    config.key2 = lbl_800E2E1C;
-    config.key2Length = strlen(lbl_800E2E1C);
+    config.unk4A = kServerMasterMessageCount;
+    config.unk4C = kMasterKeepAliveInterval;
+    config.unk50 = kMasterLinkCipherOn;
+    config.key2 = kMasterLinkCipherKey;
+    config.key2Length = strlen(kMasterLinkCipherKey);
     config.unk5A = 0x10;
     config.unk5C = 0x10;
     config.unk60 = 0;
@@ -266,14 +266,14 @@ void NetSetup() {
     if (gClientsActive == NULL) {
         HANG();
     }
-    lbl_4_bss_54548.Reset();
+    gSSocketMS.Reset();
     ResetHostMsg();
 }
 
 void NetShutdown() {
     sNetStartupTask.Abort();
     ResetHostMsg2();
-    lbl_4_bss_54548.Close2();
+    gSSocketMS.Close2();
     for (int i = 0; i < 100; i++) {
         OSYieldThread();
     }
@@ -308,7 +308,7 @@ static void LoadConfig() {
     MpsServerGetConfig(&config);
     memset(&sNetConfig, 0, sizeof(sNetConfig));
     sNetConfig.unk0 = 0;
-    NetSettings* settings = &lbl_8017C848;
+    NetSettings* settings = &gNetSettings;
     sNetConfig.unk4 = 0;
     sNetConfig.unk8 = settings->unkC;
     sNetConfig.unk3C = settings->unk4;
@@ -332,7 +332,7 @@ static void LoadPPP(NetSettings* settings) {
     sNetConfig.unk20 = 1;
     sNetConfig.unk21 = 1;
     sNetConfig.unk22 = 1;
-    sNetConfig.unk24 = lbl_804D9588;
+    sNetConfig.unk24 = kPppMtu;
 }
 
 static void LoadDHCP(NetSettings* settings) {
@@ -355,13 +355,13 @@ void NetUpdate() {
     }
     sNetStartupTask.Update();
     OSYieldThread();
-    lbl_4_bss_54548.Update();
+    gSSocketMS.Update();
 }
 
 void NetDrawStatus() {
     Setup2DTexturedTinted();
-    BeginTexQuadsColored(1, 3, lbl_804D9948);
-    EmitTexQuadS16(lbl_800F4BE8, lbl_804D958C, lbl_804D9590, lbl_804D9594, lbl_804D9598, 0);
+    BeginTexQuadsColored(1, 3, kOnlineLabelColor);
+    EmitTexQuadS16(kRectOnlineLabel, kOnlineLabelLeft, kOnlineLabelTop, kOnlineLabelRight, kOnlineLabelBottom, 0);
     EndPrims2D();
 }
 
@@ -380,9 +380,9 @@ void NetLinkStop() {
 static void OnLinkDone(void* ctx, bool ok) {
     if (ok) {
         MpsDisconnectAllClients(gClientsActive);
-        lbl_4_bss_54520 = 0;
+        gHostReady = 0;
         gActingList.mHandler.ResetShutdown();
-        lbl_4_bss_54548.OnError(0);
+        gSSocketMS.OnError(0);
         sNetStartupTask.Abort();
     }
     sCallback.fn(sCallback.ctx, ok);
@@ -409,7 +409,7 @@ void SNetStartupTask::Unk14() {
             OSYieldThread();
         }
     }
-    lbl_4_bss_54548.Close();
+    gSSocketMS.Close();
     CloseHostMsg();
     GameObjectStop();
     NetStop__21mpsPlayerServerSystemFv(sys);
@@ -427,15 +427,15 @@ int SNetStartupTask::Unk1C() {
 }
 
 int SNetStartupTask::Unk20() {
-    u16 port = lbl_804D9532;
-    u8 a = lbl_804D9584;
-    u8 b = lbl_804D9585;
+    u16 port = kHostPort;
+    u8 a = kSocketNoDelay;
+    u8 b = kSocketKeepAlive;
     if (!Listen__21mpsPlayerServerSystemFUsUcUc(gClientsActive, port, a, b)) {
         return -0x3E6;
     }
     GameObjectStart();
     OpenHostMsg();
-    lbl_4_bss_54548.AcquireMessage();
+    gSSocketMS.AcquireMessage();
     return 0;
 }
 

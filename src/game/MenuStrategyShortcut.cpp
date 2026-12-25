@@ -10,8 +10,8 @@ void EndPrims2D();
 }
 
 // Item and button colors (MenuFrame.cpp and Font.cpp).
-extern TextColor lbl_804D91A4;
-extern TextColor lbl_804D5400;
+extern TextColor gUnfocusedWindowColor;
+extern TextColor gFocusedWindowColor;
 
 MenuStrategyShortcut::MenuStrategyShortcut(int count, MenuShortcutItem** table, Menu* menu,
                                            void* user, CancelHandler cancel) {
@@ -66,7 +66,7 @@ void MenuStrategyShortcut::DrawItem(int index, const MenuPoint& pos, MenuFrame* 
         item->Draw(pos, frame);
         if (mShowButtons && mTable[index]->GetButton()) {
             Setup2DTexturedTinted();
-            BeginTexQuadsColored(1, 3, (frame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4);
+            BeginTexQuadsColored(1, 3, (frame->mFrameFlags & 1) ? gFocusedWindowColor : gUnfocusedWindowColor);
             item->DrawButton(pos);
             EndPrims2D();
         }

@@ -33,11 +33,11 @@ void GXSetVtxAttrFmt(int vtxfmt, int attr, int cnt, int type, u8 frac);
 void GXSetBlendMode(int type, int src, int dst, int op);
 void GXSetChanMatColor(u32 chan, TextColor color);
 void GXSetTevOp(int stage, int mode);
-extern TextColor lbl_804D5C8C; // the text color
+extern TextColor gTextColorBlack; // the text color
 s8 GetMainStickDir8(s8 dir); // the stick's direction (with repeat), -1 if none
 int TextPixelWidth(const char* text); // a text's width
-extern s16 lbl_804D7CDC;  // the text size
-extern s16 lbl_804D7CE6;  // the text spacing
+extern s16 gFontGlyphSize;  // the text size
+extern s16 gFontLineSpacing;  // the text spacing
 void SetRingPaused(MenuFrameRing* frame, u8 paused);
 void DrawRingItem(MenuFrameRing* frame, u32 index);
 u32 RingSlotDistance(u32 a, u32 b);
@@ -368,7 +368,7 @@ void MenuFrameRing::Draw() {
     GXWGFifo.f32 = uv.v1;
     EndPrims2D();
     TextColor box = sBoxColor;
-    TextColor text = lbl_804D5C8C;
+    TextColor text = gTextColorBlack;
     box.r = box.r * mAlpha;
     box.g = box.g * mAlpha;
     box.b = box.b * mAlpha;
@@ -385,8 +385,8 @@ void MenuFrameRing::Draw() {
             t = (4 - mTimer) / 4.0f;
             break;
         }
-        lbl_804D7CDC = 0x140;
-        lbl_804D7CE6 = 2;
+        gFontGlyphSize = 0x140;
+        gFontLineSpacing = 2;
         f32 w = TextPixelWidth(help) + 16;
         f32 h = 36.0f;
         int rect[4];
@@ -403,8 +403,8 @@ void MenuFrameRing::Draw() {
         if (t == 1.0f) {
             SetupScreenFont();
             GXSetChanMatColor(4, text);
-            lbl_804D7CDC = 0x140;
-            lbl_804D7CE6 = 2;
+            gFontGlyphSize = 0x140;
+            gFontLineSpacing = 2;
             PrintfFontText(rect[0] + 8, rect[1] + 8, 0, help);
         }
     }
@@ -419,8 +419,8 @@ void MenuFrameRing::Draw() {
             t = (4 - mTimer) / 4.0f;
             break;
         }
-        lbl_804D7CDC = 0x140;
-        lbl_804D7CE6 = 2;
+        gFontGlyphSize = 0x140;
+        gFontLineSpacing = 2;
         f32 w = TextPixelWidth(mText) + 16;
         f32 h = 36.0f;
         for (u32 i = 0; i < len; i++) {
@@ -442,8 +442,8 @@ void MenuFrameRing::Draw() {
         if (t == 1.0f) {
             SetupScreenFont();
             GXSetChanMatColor(4, text);
-            lbl_804D7CDC = 0x140;
-            lbl_804D7CE6 = 2;
+            gFontGlyphSize = 0x140;
+            gFontLineSpacing = 2;
             PrintfFontText(rect[0] + 8, rect[1] + 8, 0, mText);
         }
     }
@@ -467,8 +467,8 @@ void MenuFrameRing::SetCenter(const MenuPoint& center) {
 
 // Puts the caption centred above the ring.
 extern "C" void PlaceRingCaption(MenuFrameRing* frame) {
-    lbl_804D7CDC = 0x140;
-    lbl_804D7CE6 = 2;
+    gFontGlyphSize = 0x140;
+    gFontLineSpacing = 2;
     frame->mCaptionPos.x = frame->mX - TextPixelWidth(frame->mText) / 2 - 8;
     frame->mCaptionPos.y = (int)((f32)frame->mY - 44.0f - 16.0f - 20.0f - 16.0f);
 }
@@ -585,8 +585,8 @@ extern "C" void DrawRingItem(MenuFrameRing* frame, u32 index) {
     const char* label = frame->mItems[index]->GetLabel(frame->mUser);
     s16 size = scale * frame->mFontSize;
     SetupScreenFont();
-    lbl_804D7CDC = size * 16;
-    lbl_804D7CE6 = 2;
+    gFontGlyphSize = size * 16;
+    gFontLineSpacing = 2;
     GXSetChanMatColor(4, text);
     f32 w = TextPixelWidth(label);
     PrintfFontText(x - 0.5f * w, y - 0.5f * size, 0, label);

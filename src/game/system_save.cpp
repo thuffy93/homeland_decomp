@@ -49,9 +49,9 @@ void SaveSectionEnd(mpsStream* s);
 void LoadSectionBegin(mpsStream* s, const char* name);
 u8 LoadSectionEnd(mpsStream* s);
 
-extern const char lbl_800F4360[]; // the save file's title
-extern u8 lbl_801ACAA4[];         // the game's random generator
-extern s8 lbl_804D79DC;           // memory card busy
+extern const char gSaveFileTitle[]; // the save file's title
+extern u8 gRandom[];         // the game's random generator
+extern s8 gCardReportSaved;           // memory card busy
 }
 
 // A world entry (world_entry.cpp).
@@ -211,57 +211,57 @@ FLAG_SET(FlagSet60, 60)
 static u8 sUnused[0x24];
 
 extern "C" {
-u16 lbl_804D6DA0;
+u16 gSavedPlayerKind;
 // Offline; volatile: every read reloads it (MarkGameInProgress, and
 // FrameSystemMessage::Draw in FrameSystemMessage.cpp).
-volatile int lbl_804D6DA4;
-u8 lbl_804D6DA8;
-u8 lbl_804D6DA9;
-int lbl_804D6DAC;
-int lbl_804D6DB0; // the clear points
-int lbl_804D6DB4; // most money held
-int lbl_804D6DB8;
-int lbl_804D6DBC; // the saved account ID
-u32 lbl_804D6DC0;
-WorldEntry lbl_8017C660;
-PendingRequest lbl_804D6DC4;
-u8 lbl_804D6DCC; // direct IP mode
-GameSettings lbl_8017C690;
-StatLog lbl_8017C714;
-GameId lbl_804D6DD0;
-int lbl_804D6DD8;
-int lbl_8017C838[4];
-NetSettings lbl_8017C848;
-PlayTime lbl_8017CC70;
-SaveBlock28 lbl_8017CC88;
-char lbl_8017CCB0[0x20]; // the save file name
-char lbl_8017CCD0[0x10]; // the player's name
-u8 lbl_8017CCE0[0x10];
-FlagSet24 lbl_804D6DDC;
-FlagSet60 lbl_804D6DE0;
-FlagSet60 lbl_804D6DE8;
-FlagSet15 lbl_804D6DF0;
-FlagSet15 lbl_804D6DF4;
-s8 lbl_804D6DF6;
-s8 lbl_804D6DF7;
-u8 lbl_804D6DF8;
+volatile int gNotFirstPlay;
+u8 gOnlineGameInProgress;
+u8 gOfflineGameInProgress;
+int gSoloWorldFigure;
+int gClearPoints; // the clear points
+int gMostClearPoints; // most money held
+int gGuidanceCount;
+int gSavedAccountId; // the saved account ID
+u32 gSaveRandomSeed;
+WorldEntry gJoinedWorld;
+PendingRequest gPendingWorldLeave;
+u8 gDirectIp; // direct IP mode
+GameSettings gHostedWorld;
+StatLog gStatLog;
+GameId gDirectIpLogin;
+int gPickedFigure;
+int gWornAccessories[4];
+NetSettings gNetSettings;
+PlayTime gSavePlayTime;
+SaveBlock28 gWorldFilter;
+char gSaveFileName[0x20]; // the save file name
+char gSavedPlayerName[0x10]; // the player's name
+u8 gSavedAccountKey[0x10];
+FlagSet24 gLearnedGodTechniques;
+FlagSet60 gOwnedAccessories;
+FlagSet60 gUnlockedAccessories;
+FlagSet15 gOwnedFigures;
+FlagSet15 gUnlockedFigures;
+s8 gPlayerNameChanged;
+s8 gAloneStartDone;
+u8 gStoryProgress;
 u8 lbl_804D6DF9;
-u8 lbl_804D6DFA;
-s8 lbl_804D6DFB;
-u8 lbl_804D6DFC;
-s8 lbl_804D6DFD;
-s8 lbl_804D6DFE;
-s8 lbl_804D6DFF;
-u8 lbl_804D6E00;
-u8 lbl_804D6E01;
-u8 lbl_804D6E02;
-CardCallback lbl_804D6E04;
+u8 gGodMapOverlayFlags;
+s8 gGodMusicOn;
+u8 gGodVolumeSetting;
+s8 gGodRumbleOn;
+s8 gBattleZoomOn;
+s8 gRememberTechniqueCursor;
+u8 gMusicVolumeSetting;
+u8 gSoundEffectsVolumeSetting;
+u8 gBindPermission;
+CardCallback gSystemSaveCallback;
 
 void InitSystemSave();
 void ResetSystemSave();
 void ResetSystemSaveAndKeyboard();
-void fn_80005F84();
-void fn_80005F90();
+void SetNotFirstPlay();
+void SetFirstPlay();
 s32 GetOwnAccountId();
 void SetDirectIpMode(int direct);
 void LeaveSavedWorld();
@@ -300,14 +300,14 @@ void OnCardNetConfigLoaded(int result, int a);
 }
 
 static inline int IsDirectIPMode() {
-    return lbl_804D6DCC;
+    return gDirectIp;
 }
 
 static inline void ClearWorld() {
-    lbl_8017C660.Clear();
-    ClearPendingRequest(&lbl_804D6DC4);
-    lbl_8017C690.Clear();
-    ClearStatLog(&lbl_8017C714);
+    gJoinedWorld.Clear();
+    ClearPendingRequest(&gPendingWorldLeave);
+    gHostedWorld.Clear();
+    ClearStatLog(&gStatLog);
 }
 
 extern "C" void InitSystemSave() {
@@ -316,45 +316,45 @@ extern "C" void InitSystemSave() {
 }
 
 extern "C" void ResetSystemSave() {
-    lbl_8017CCB0[0] = 0;
-    lbl_8017CCD0[0] = 0;
-    lbl_804D6DF6 = 0;
-    lbl_804D6DA0 = 0;
-    lbl_804D6DA4 = 1;
-    lbl_804D6DA8 = 0;
-    lbl_804D6DA9 = 0;
-    lbl_804D6DAC = 0xFF;
-    lbl_804D6DF7 = 0;
-    lbl_804D6DF8 = 0;
+    gSaveFileName[0] = 0;
+    gSavedPlayerName[0] = 0;
+    gPlayerNameChanged = 0;
+    gSavedPlayerKind = 0;
+    gNotFirstPlay = 1;
+    gOnlineGameInProgress = 0;
+    gOfflineGameInProgress = 0;
+    gSoloWorldFigure = 0xFF;
+    gAloneStartDone = 0;
+    gStoryProgress = 0;
     lbl_804D6DF9 = 0;
-    lbl_804D6E04 = 0;
-    lbl_804D6DB0 = 0;
-    lbl_804D6DB4 = 0;
-    lbl_804D6DB8 = 0;
-    lbl_804D6DBC = -1;
-    memset(lbl_8017CCE0, 0, sizeof(lbl_8017CCE0));
-    lbl_804D6DC0 = 0;
+    gSystemSaveCallback = 0;
+    gClearPoints = 0;
+    gMostClearPoints = 0;
+    gGuidanceCount = 0;
+    gSavedAccountId = -1;
+    memset(gSavedAccountKey, 0, sizeof(gSavedAccountKey));
+    gSaveRandomSeed = 0;
     ClearWorld();
-    lbl_804D6DFA = 0xFF;
-    lbl_804D6DCC = 0;
-    lbl_804D6DD0.ClearCount();
-    lbl_804D6DF0.Clear();
+    gGodMapOverlayFlags = 0xFF;
+    gDirectIp = 0;
+    gDirectIpLogin.ClearCount();
+    gOwnedFigures.Clear();
     ClearWornAccessories();
-    lbl_804D6DE0.Clear();
-    lbl_804D6DE8.Clear();
-    lbl_804D6DF4.Clear();
-    lbl_804D6DDC.Clear();
-    lbl_8017C848.Clear();
-    lbl_804D6DFE = 1;
-    lbl_804D6DFF = 0;
-    lbl_804D6E00 = 80;
-    lbl_804D6E01 = 80;
-    lbl_804D6E02 = 0;
-    lbl_804D6DFB = 1;
-    lbl_804D6DFC = 80;
-    lbl_804D6DFD = 1;
-    lbl_8017CC70.Reset();
-    lbl_8017CC88.Reset();
+    gOwnedAccessories.Clear();
+    gUnlockedAccessories.Clear();
+    gUnlockedFigures.Clear();
+    gLearnedGodTechniques.Clear();
+    gNetSettings.Clear();
+    gBattleZoomOn = 1;
+    gRememberTechniqueCursor = 0;
+    gMusicVolumeSetting = 80;
+    gSoundEffectsVolumeSetting = 80;
+    gBindPermission = 0;
+    gGodMusicOn = 1;
+    gGodVolumeSetting = 80;
+    gGodRumbleOn = 1;
+    gSavePlayTime.Reset();
+    gWorldFilter.Reset();
 }
 
 extern "C" void ResetSystemSaveAndKeyboard() {
@@ -362,36 +362,36 @@ extern "C" void ResetSystemSaveAndKeyboard() {
     ResetKtieHistory();
 }
 
-extern "C" void fn_80005F84() {
-    lbl_804D6DA4 = 1;
+extern "C" void SetNotFirstPlay() {
+    gNotFirstPlay = 1;
 }
 
-extern "C" void fn_80005F90() {
-    lbl_804D6DA4 = 0;
+extern "C" void SetFirstPlay() {
+    gNotFirstPlay = 0;
 }
 
 extern "C" s32 GetOwnAccountId() {
     if (GetModeIndex() == 1) {
         return 0;
     }
-    return !IsDirectIPMode() ? lbl_804D6DBC : lbl_804D6DD0.mId;
+    return !IsDirectIPMode() ? gSavedAccountId : gDirectIpLogin.mId;
 }
 
 extern "C" void SetDirectIpMode(int direct) {
-    if (lbl_804D6DCC != direct) {
-        lbl_804D6DCC = direct;
+    if (gDirectIp != direct) {
+        gDirectIp = direct;
         ClearWorld();
     }
 }
 
 extern "C" void LeaveSavedWorld() {
-    if (!lbl_8017C660.mName[0]) {
+    if (!gJoinedWorld.mName[0]) {
         while (true) {}
     }
     if (IsDirectIPMode() == 0) {
-        SetPendingRequest(&lbl_804D6DC4, &lbl_8017C660);
+        SetPendingRequest(&gPendingWorldLeave, &gJoinedWorld);
     }
-    lbl_8017C660.Clear();
+    gJoinedWorld.Clear();
 }
 
 extern "C" void ApplyClearRewards(int a, int b, int c, int d, int e) {
@@ -399,169 +399,169 @@ extern "C" void ApplyClearRewards(int a, int b, int c, int d, int e) {
         while (true) {}
     }
     if (b == 0 || b == 14) {
-        lbl_804D6DF8 = 100;
+        gStoryProgress = 100;
     }
     AddClearPoints(c);
     if (a == 1) {
-        lbl_804D6DA9 = 0;
-        lbl_804D6DAC = 0xFF;
+        gOfflineGameInProgress = 0;
+        gSoloWorldFigure = 0xFF;
     } else {
-        lbl_8017C660.Clear();
-        ClearPendingRequest(&lbl_804D6DC4);
+        gJoinedWorld.Clear();
+        ClearPendingRequest(&gPendingWorldLeave);
     }
     UnlockFigure(d);
     GrantAccessory(e);
 }
 
 extern "C" void CreateSystemSave(const char* name, CardCallback cb) {
-    MsgWriter w = MemoryCardBeginCreate(lbl_800F4360, lbl_8017CCD0);
+    MsgWriter w = MemoryCardBeginCreate(gSaveFileTitle, gSavedPlayerName);
     WriteSystemSave((mpsStream*)&w);
     MemoryCardCreateSave(name, OnSystemSaveCreated);
-    lbl_804D6E04 = cb;
-    lbl_804D79DC = 1;
-    lbl_804D6DC0 = RandomTimeSeed(lbl_801ACAA4);
-    lbl_804D6DD0.Generate();
-    lbl_8017CC70.Reset();
+    gSystemSaveCallback = cb;
+    gCardReportSaved = 1;
+    gSaveRandomSeed = RandomTimeSeed(gRandom);
+    gDirectIpLogin.Generate();
+    gSavePlayTime.Reset();
 }
 
 extern "C" void OnSystemSaveCreated(int result) {
-    if (lbl_804D6E04) {
-        lbl_804D6E04(result);
-        lbl_804D6E04 = 0;
+    if (gSystemSaveCallback) {
+        gSystemSaveCallback(result);
+        gSystemSaveCallback = 0;
     }
 }
 
 extern "C" void LoadSystemSave(CardCallback cb) {
-    MemoryCardStartLoad(lbl_8017CCB0, 0, OnSystemSaveLoaded);
-    lbl_804D6E04 = cb;
-    lbl_804D79DC = 1;
+    MemoryCardStartLoad(gSaveFileName, 0, OnSystemSaveLoaded);
+    gSystemSaveCallback = cb;
+    gCardReportSaved = 1;
 }
 
 extern "C" void OnSystemSaveLoaded(int result, mpsStream* s) {
     if (result == 0 && !ReadSystemSave(s)) {
         result = -0x7F;
     }
-    if (lbl_804D6E04) {
-        lbl_804D6E04(result);
-        lbl_804D6E04 = 0;
+    if (gSystemSaveCallback) {
+        gSystemSaveCallback(result);
+        gSystemSaveCallback = 0;
     }
 }
 
 extern "C" void StoreSystemSave(CardCallback cb) {
-    if (lbl_8017C660.mName[0] && lbl_8017C660.m2F) {
+    if (gJoinedWorld.mName[0] && gJoinedWorld.m2F) {
         while (true) {}
     }
-    MsgWriter w = MemoryCardBeginSave(lbl_800F4360, lbl_8017CCD0);
+    MsgWriter w = MemoryCardBeginSave(gSaveFileTitle, gSavedPlayerName);
     WriteSystemSave((mpsStream*)&w);
     if (cb) {
-        lbl_804D79DC = 1;
+        gCardReportSaved = 1;
     }
-    MemoryCardStartSave(lbl_8017CCB0, OnSystemSaveStored);
-    lbl_804D6E04 = cb;
+    MemoryCardStartSave(gSaveFileName, OnSystemSaveStored);
+    gSystemSaveCallback = cb;
 }
 
 extern "C" void OnSystemSaveStored(int result) {
-    if (lbl_804D6E04) {
-        lbl_804D6E04(result);
-        lbl_804D6E04 = 0;
+    if (gSystemSaveCallback) {
+        gSystemSaveCallback(result);
+        gSystemSaveCallback = 0;
     }
 }
 
 extern "C" void WriteSystemSave(mpsStream* s) {
-    fn_8002836C(lbl_8017CCD0);
+    fn_8002836C(gSavedPlayerName);
     SaveSectionBegin(s, "System");
-    s->WriteData(lbl_8017CCD0, 13);
-    s->WriteS8(lbl_804D6DF6);
-    s->WriteS16(lbl_804D6DA0);
-    s->WriteU8(lbl_804D6DA4);
-    s->WriteS8(lbl_804D6DA8);
-    s->WriteS8(lbl_804D6DA9);
-    s->WriteU8(lbl_804D6DAC);
-    s->WriteS8(lbl_804D6DF7);
-    s->WriteU8(lbl_804D6DF8);
+    s->WriteData(gSavedPlayerName, 13);
+    s->WriteS8(gPlayerNameChanged);
+    s->WriteS16(gSavedPlayerKind);
+    s->WriteU8(gNotFirstPlay);
+    s->WriteS8(gOnlineGameInProgress);
+    s->WriteS8(gOfflineGameInProgress);
+    s->WriteU8(gSoloWorldFigure);
+    s->WriteS8(gAloneStartDone);
+    s->WriteU8(gStoryProgress);
     s->WriteU8(lbl_804D6DF9);
-    s->WriteU32(lbl_804D6DB0);
-    s->WriteU32(lbl_804D6DB4);
-    s->WriteU32(lbl_804D6DB8);
-    s->WriteU32(lbl_804D6DBC);
-    s->WriteData(lbl_8017CCE0, 0x10);
-    s->WriteU32(lbl_804D6DC0);
-    s->WriteData(&lbl_8017CC88, sizeof(lbl_8017CC88));
+    s->WriteU32(gClearPoints);
+    s->WriteU32(gMostClearPoints);
+    s->WriteU32(gGuidanceCount);
+    s->WriteU32(gSavedAccountId);
+    s->WriteData(gSavedAccountKey, 0x10);
+    s->WriteU32(gSaveRandomSeed);
+    s->WriteData(&gWorldFilter, sizeof(gWorldFilter));
     SaveSectionEnd(s);
     SaveSectionBegin(s, "ClientPlay");
-    lbl_8017C660.Write(s);
-    WritePendingRequest(&lbl_804D6DC4, s);
+    gJoinedWorld.Write(s);
+    WritePendingRequest(&gPendingWorldLeave, s);
     SaveSectionEnd(s);
     SaveSectionBegin(s, "ServerPlay");
-    lbl_8017C690.Write(s);
-    lbl_8017C714.Write(s);
-    s->WriteU8(lbl_804D6DFA);
+    gHostedWorld.Write(s);
+    gStatLog.Write(s);
+    s->WriteU8(gGodMapOverlayFlags);
     SaveSectionEnd(s);
     SaveSectionBegin(s, "OnlineConnect");
-    s->WriteU8(lbl_804D6DCC);
-    lbl_804D6DD0.Write(s);
+    s->WriteU8(gDirectIp);
+    gDirectIpLogin.Write(s);
     SaveSectionEnd(s);
     SaveSectionBegin(s, "KtieEditor");
     WriteKtieHistory(s);
     SaveSectionEnd(s);
     SaveSectionBegin(s, "FiguresAccessories");
-    s->WriteData(&lbl_804D6DF0, sizeof(lbl_804D6DF0));
-    s->WriteData(&lbl_804D6DE0, sizeof(lbl_804D6DE0));
-    s->WriteData(&lbl_804D6DF4, sizeof(lbl_804D6DF4));
-    s->WriteData(&lbl_804D6DE8, sizeof(lbl_804D6DE8));
-    s->WriteData(&lbl_804D6DDC, sizeof(lbl_804D6DDC));
+    s->WriteData(&gOwnedFigures, sizeof(gOwnedFigures));
+    s->WriteData(&gOwnedAccessories, sizeof(gOwnedAccessories));
+    s->WriteData(&gUnlockedFigures, sizeof(gUnlockedFigures));
+    s->WriteData(&gUnlockedAccessories, sizeof(gUnlockedAccessories));
+    s->WriteData(&gLearnedGodTechniques, sizeof(gLearnedGodTechniques));
     SaveSectionEnd(s);
     SaveSectionBegin(s, "Config");
-    s->WriteS8(lbl_804D6DFE);
-    s->WriteS8(lbl_804D6DFF);
-    s->WriteU8(lbl_804D6E00);
-    s->WriteU8(lbl_804D6E01);
-    s->WriteU8(lbl_804D6E02);
-    s->WriteS8(lbl_804D6DFB);
-    s->WriteU8(lbl_804D6DFC);
-    s->WriteS8(lbl_804D6DFD);
-    lbl_8017CC70.Write(s);
+    s->WriteS8(gBattleZoomOn);
+    s->WriteS8(gRememberTechniqueCursor);
+    s->WriteU8(gMusicVolumeSetting);
+    s->WriteU8(gSoundEffectsVolumeSetting);
+    s->WriteU8(gBindPermission);
+    s->WriteS8(gGodMusicOn);
+    s->WriteU8(gGodVolumeSetting);
+    s->WriteS8(gGodRumbleOn);
+    gSavePlayTime.Write(s);
     SaveSectionEnd(s);
 }
 
 extern "C" u8 ReadSystemSave(mpsStream* s) {
     LoadSectionBegin(s, "System");
-    StreamReadRaw(s, lbl_8017CCD0, 13);
-    s->ReadS8(&lbl_804D6DF6);
-    s->ReadU16(&lbl_804D6DA0);
+    StreamReadRaw(s, gSavedPlayerName, 13);
+    s->ReadS8(&gPlayerNameChanged);
+    s->ReadU16(&gSavedPlayerKind);
     u8 offline;
     s->ReadU8(&offline);
-    lbl_804D6DA4 = offline;
-    s->ReadS8((s8*)&lbl_804D6DA8);
-    s->ReadS8((s8*)&lbl_804D6DA9);
+    gNotFirstPlay = offline;
+    s->ReadS8((s8*)&gOnlineGameInProgress);
+    s->ReadS8((s8*)&gOfflineGameInProgress);
     u8 v;
     s->ReadU8(&v);
-    lbl_804D6DAC = v;
-    s->ReadS8(&lbl_804D6DF7);
-    s->ReadU8(&lbl_804D6DF8);
+    gSoloWorldFigure = v;
+    s->ReadS8(&gAloneStartDone);
+    s->ReadU8(&gStoryProgress);
     s->ReadU8(&lbl_804D6DF9);
-    s->ReadU32((u32*)&lbl_804D6DB0);
-    s->ReadU32((u32*)&lbl_804D6DB4);
-    s->ReadU32((u32*)&lbl_804D6DB8);
-    s->ReadU32((u32*)&lbl_804D6DBC);
-    StreamReadU8s(s, lbl_8017CCE0, 0x10);
-    s->ReadU32(&lbl_804D6DC0);
-    StreamReadRaw(s, &lbl_8017CC88, sizeof(lbl_8017CC88));
+    s->ReadU32((u32*)&gClearPoints);
+    s->ReadU32((u32*)&gMostClearPoints);
+    s->ReadU32((u32*)&gGuidanceCount);
+    s->ReadU32((u32*)&gSavedAccountId);
+    StreamReadU8s(s, gSavedAccountKey, 0x10);
+    s->ReadU32(&gSaveRandomSeed);
+    StreamReadRaw(s, &gWorldFilter, sizeof(gWorldFilter));
     if (!LoadSectionEnd(s)) {
         return 0;
     }
     LoadSectionBegin(s, "ClientPlay");
-    lbl_8017C660.Read(s);
-    ReadPendingRequest(&lbl_804D6DC4, s);
+    gJoinedWorld.Read(s);
+    ReadPendingRequest(&gPendingWorldLeave, s);
     LoadSectionEnd(s);
     LoadSectionBegin(s, "ServerPlay");
-    lbl_8017C690.Read(s);
-    lbl_8017C714.Read(s);
-    s->ReadU8(&lbl_804D6DFA);
+    gHostedWorld.Read(s);
+    gStatLog.Read(s);
+    s->ReadU8(&gGodMapOverlayFlags);
     LoadSectionEnd(s);
     LoadSectionBegin(s, "OnlineConnect");
-    s->ReadU8(&lbl_804D6DCC);
-    lbl_804D6DD0.Read(s);
+    s->ReadU8(&gDirectIp);
+    gDirectIpLogin.Read(s);
     LoadSectionEnd(s);
     LoadSectionBegin(s, "KtieEditor");
     ReadKtieHistory(s);
@@ -569,158 +569,158 @@ extern "C" u8 ReadSystemSave(mpsStream* s) {
         return 0;
     }
     LoadSectionBegin(s, "FiguresAccessories");
-    StreamReadRaw(s, &lbl_804D6DF0, sizeof(lbl_804D6DF0));
-    StreamReadRaw(s, &lbl_804D6DE0, sizeof(lbl_804D6DE0));
-    StreamReadRaw(s, &lbl_804D6DF4, sizeof(lbl_804D6DF4));
-    StreamReadRaw(s, &lbl_804D6DE8, sizeof(lbl_804D6DE8));
-    StreamReadRaw(s, &lbl_804D6DDC, sizeof(lbl_804D6DDC));
+    StreamReadRaw(s, &gOwnedFigures, sizeof(gOwnedFigures));
+    StreamReadRaw(s, &gOwnedAccessories, sizeof(gOwnedAccessories));
+    StreamReadRaw(s, &gUnlockedFigures, sizeof(gUnlockedFigures));
+    StreamReadRaw(s, &gUnlockedAccessories, sizeof(gUnlockedAccessories));
+    StreamReadRaw(s, &gLearnedGodTechniques, sizeof(gLearnedGodTechniques));
     if (!LoadSectionEnd(s)) {
         return 0;
     }
     LoadSectionBegin(s, "Config");
-    s->ReadS8(&lbl_804D6DFE);
-    s->ReadS8(&lbl_804D6DFF);
-    s->ReadU8(&lbl_804D6E00);
-    s->ReadU8(&lbl_804D6E01);
-    s->ReadU8(&lbl_804D6E02);
-    s->ReadS8(&lbl_804D6DFB);
-    s->ReadU8(&lbl_804D6DFC);
-    s->ReadS8(&lbl_804D6DFD);
-    lbl_8017CC70.Read(s);
+    s->ReadS8(&gBattleZoomOn);
+    s->ReadS8(&gRememberTechniqueCursor);
+    s->ReadU8(&gMusicVolumeSetting);
+    s->ReadU8(&gSoundEffectsVolumeSetting);
+    s->ReadU8(&gBindPermission);
+    s->ReadS8(&gGodMusicOn);
+    s->ReadU8(&gGodVolumeSetting);
+    s->ReadS8(&gGodRumbleOn);
+    gSavePlayTime.Read(s);
     if (!LoadSectionEnd(s)) {
         return 0;
     }
-    fn_8002836C(lbl_8017CCD0);
+    fn_8002836C(gSavedPlayerName);
     return 1;
 }
 
 extern "C" void SetClearPoints(int money) {
-    lbl_804D6DB0 = money;
+    gClearPoints = money;
     if (money < 0) {
-        lbl_804D6DB0 = 0;
+        gClearPoints = 0;
     }
-    if (lbl_804D6DB0 > 999999) {
-        lbl_804D6DB0 = 999999;
+    if (gClearPoints > 999999) {
+        gClearPoints = 999999;
     }
-    if (lbl_804D6DB4 < lbl_804D6DB0) {
-        lbl_804D6DB4 = lbl_804D6DB0;
+    if (gMostClearPoints < gClearPoints) {
+        gMostClearPoints = gClearPoints;
     }
 }
 
 extern "C" void AddClearPoints(int delta) {
-    lbl_804D6DB0 += delta;
-    if (lbl_804D6DB0 < 0) {
-        lbl_804D6DB0 = 0;
+    gClearPoints += delta;
+    if (gClearPoints < 0) {
+        gClearPoints = 0;
     }
-    if (lbl_804D6DB0 > 999999) {
-        lbl_804D6DB0 = 999999;
+    if (gClearPoints > 999999) {
+        gClearPoints = 999999;
     }
-    if (lbl_804D6DB4 < lbl_804D6DB0) {
-        lbl_804D6DB4 = lbl_804D6DB0;
+    if (gMostClearPoints < gClearPoints) {
+        gMostClearPoints = gClearPoints;
     }
 }
 
 extern "C" void AddGuidanceCount(int delta) {
-    lbl_804D6DB8 += delta;
-    if (lbl_804D6DB8 < 0) {
-        lbl_804D6DB8 = 0;
-    } else if (lbl_804D6DB8 > 99999) {
-        lbl_804D6DB8 = 99999;
+    gGuidanceCount += delta;
+    if (gGuidanceCount < 0) {
+        gGuidanceCount = 0;
+    } else if (gGuidanceCount > 99999) {
+        gGuidanceCount = 99999;
     }
 }
 
 extern "C" void SetSaveFileName(const char* name) {
-    strcpy(lbl_8017CCB0, name);
+    strcpy(gSaveFileName, name);
 }
 
 extern "C" void SetSavedPlayerName(const char* name) {
-    strcpy(lbl_8017CCD0, name);
+    strcpy(gSavedPlayerName, name);
 }
 
 extern "C" WorldEntry* GetJoinedWorldEntry() {
-    if (!lbl_8017C660.mName[0]) {
+    if (!gJoinedWorld.mName[0]) {
         while (true) {}
     }
     if (GetModeIndex() != 2) {
         while (true) {}
     }
-    return &lbl_8017C660;
+    return &gJoinedWorld;
 }
 
 extern "C" void ChangeSavedPlayerName(const char* name) {
-    strcpy(lbl_8017CCD0, name);
-    lbl_804D6DF6 = 1;
+    strcpy(gSavedPlayerName, name);
+    gPlayerNameChanged = 1;
 }
 
 extern "C" int GetLocalFellowId() {
     int n = 15;
-    if (lbl_804D6DA0 == 15) {
+    if (gSavedPlayerKind == 15) {
         n = 16;
     }
     return n;
 }
 
 extern "C" void MarkGameInProgress() {
-    if (lbl_804D6DA4 == 0) {
-        lbl_804D6DA8 = 1;
+    if (gNotFirstPlay == 0) {
+        gOnlineGameInProgress = 1;
     }
-    if (lbl_804D6DA4 != 0) {
-        lbl_804D6DA9 = 1;
+    if (gNotFirstPlay != 0) {
+        gOfflineGameInProgress = 1;
     }
 }
 
 extern "C" void ClearWornAccessories() {
-    lbl_804D6DD8 = 0xFF;
+    gPickedFigure = 0xFF;
     for (int i = 0; i < 4; i++) {
-        lbl_8017C838[i] = 0xFF;
+        gWornAccessories[i] = 0xFF;
     }
 }
 
 extern "C" int IsAccessoryOwned(u32 i) {
-    return lbl_804D6DE0.Test(i);
+    return gOwnedAccessories.Test(i);
 }
 
 extern "C" void SetAccessoryOwned(u32 i) {
-    lbl_804D6DE0.Set(i);
+    gOwnedAccessories.Set(i);
 }
 
 extern "C" int IsAccessoryUnlocked(u32 i) {
-    return lbl_804D6DE8.Test(i);
+    return gUnlockedAccessories.Test(i);
 }
 
 extern "C" void GrantAccessory(int i) {
     if (i == 0xFF) {
         return;
     }
-    lbl_804D6DE8.Set(i);
-    lbl_804D6DE0.Set(i);
+    gUnlockedAccessories.Set(i);
+    gOwnedAccessories.Set(i);
 }
 
 extern "C" int IsFigureOwned(u32 i) {
-    return lbl_804D6DF0.Test(i);
+    return gOwnedFigures.Test(i);
 }
 
 extern "C" void SetFigureOwned(u32 i) {
-    lbl_804D6DF0.Set(i);
+    gOwnedFigures.Set(i);
 }
 
 extern "C" int IsFigureUnlocked(u32 i) {
-    return lbl_804D6DF4.Test(i);
+    return gUnlockedFigures.Test(i);
 }
 
 extern "C" void UnlockFigure(int i) {
     if (i == 0xFF) {
         return;
     }
-    lbl_804D6DF4.Set(i);
+    gUnlockedFigures.Set(i);
 }
 
 extern "C" int IsGodTechniqueLearned(u32 i) {
-    return lbl_804D6DDC.Test(i);
+    return gLearnedGodTechniques.Test(i);
 }
 
 extern "C" void LearnGodTechnique(u32 i) {
-    lbl_804D6DDC.Set(i);
+    gLearnedGodTechniques.Set(i);
 }
 
 extern "C" int HasBroadbandAdapter() {
@@ -733,17 +733,17 @@ extern "C" int HasBroadbandAdapter() {
 
 extern "C" void LoadCardNetConfig(CardCallback cb) {
     MemoryCardStartNetConfigLoad(OnCardNetConfigLoaded);
-    lbl_804D6E04 = cb;
+    gSystemSaveCallback = cb;
 }
 
 extern "C" void OnCardNetConfigLoaded(int result, int a) {
     if (result == 0) {
-        lbl_8017C848.Load(a);
+        gNetSettings.Load(a);
     } else {
-        lbl_8017C848.Clear();
+        gNetSettings.Clear();
     }
-    if (lbl_804D6E04) {
-        lbl_804D6E04(result);
-        lbl_804D6E04 = 0;
+    if (gSystemSaveCallback) {
+        gSystemSaveCallback(result);
+        gSystemSaveCallback = 0;
     }
 }

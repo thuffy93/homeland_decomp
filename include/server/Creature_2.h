@@ -15,7 +15,6 @@ unsigned char FieldSpotFree(CameraField* field, Vec3* at, short* cells, int flag
 // fn_3_877C4: not in the server
 #define fn_3_877CC fn_4_E6978
 #define lbl_3_bss_5BF20 lbl_4_bss_BD320
-#define lbl_3_data_1B298 lbl_4_data_17168
 #define lbl_3_rodata_4A508 lbl_4_rodata_3CCE8
 #define lbl_3_rodata_4A50C lbl_4_rodata_3CCEC
 #define lbl_3_rodata_4A510 lbl_4_rodata_3CCF0

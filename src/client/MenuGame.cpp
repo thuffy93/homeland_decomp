@@ -19,16 +19,16 @@ bool CanGoHome();                   // whether the player may go home (AmiRingSi
 int AskGoHome(void* player, Menu* menu, u8 retreat); // goes home (AmiRingSingleCS.cpp)
 void ShowSystemMessage(void* log, const char* text, int a); // adds a line to the message log (main.dol)
 void PlaceRingCaption(void* frame);
-extern int lbl_804D6DA4;
-extern int lbl_804D6D48;
-extern int lbl_3_bss_5BC14; // saving is off
-extern void* lbl_804D6FB8;  // the message log (main.dol)
-extern const char* lbl_804D96A4; // the texts (main.dol)
-extern const char* lbl_804D96BC;
-extern const char* lbl_804D96C0;
-extern const char* lbl_804D96C4;
-extern const char* lbl_804D96E8[]; // the return question
-extern const char* const lbl_3_rodata_26E24; // "retreat"
+extern int gNotFirstPlay;
+extern int gScene;
+extern int gLobbyTimerState; // saving is off
+extern void* gSystemMessageFrame;  // the message log (main.dol)
+extern const char* gMsgNoHistory; // the texts (main.dol)
+extern const char* gMsgMenuLogOut;
+extern const char* gMsgMenuHistory;
+extern const char* gMsgMenuSettings;
+extern const char* gMsgAskReturnToRoom[]; // the return question
+extern const char* const gMsgRetreatLabel; // "retreat"
 }
 extern CCreature* gLocalPlayer;
 void OpenChargeSheet(int count, MenuStack* stack, ChargeSheet* sheet);
@@ -48,7 +48,7 @@ struct Point : public MenuPoint {
 
 class MIRingGameConfig : public MenuItemRing {
 public:
-    virtual const char* GetLabel(void* user) const { return lbl_804D96C4; }
+    virtual const char* GetLabel(void* user) const { return gMsgMenuSettings; }
     virtual int Run(void* user, Menu* menu) const {
         OpenConfigMenu(menu->mStack);
         return 0;
@@ -57,11 +57,11 @@ public:
 
 class MIRingGameLog : public MenuItemRing {
 public:
-    virtual const char* GetLabel(void* user) const { return lbl_804D96C0; }
+    virtual const char* GetLabel(void* user) const { return gMsgMenuHistory; }
     virtual int Run(void* user, Menu* menu) const {
         int n = gSysMsgSheet.mHead;
         if (n == 0) {
-            ShowSystemMessage(lbl_804D6FB8, lbl_804D96A4, 0);
+            ShowSystemMessage(gSystemMessageFrame, gMsgNoHistory, 0);
             return 3;
         }
         OpenChargeSheet(n, menu->mStack, &gSysMsgSheet);
@@ -88,7 +88,7 @@ public:
         }
         if (enabled) {
             PlayerPad pad = *(PlayerPad*)((u8*)StackOf(user) + 0x7C);
-            u8 pressed = IsPadUsable(&pad) ? (lbl_8030A138[pad.mPort].mButtons >> 6) & 1 : 0;
+            u8 pressed = IsPadUsable(&pad) ? (gPads[pad.mPort].mButtons >> 6) & 1 : 0;
             if (pressed) {
                 PlaySystemSound(4);
                 mRetreat = !mRetreat;
@@ -107,7 +107,7 @@ int OnReturnAsked(void* user, int choice, MenuRingYesNo* menu);
 
 class MIRingGameReturnHome : public MIRingGameRetreat {
 public:
-    virtual const char* GetLabel(void* user) const { return mRetreat ? lbl_3_rodata_26E24 : lbl_804D96BC; }
+    virtual const char* GetLabel(void* user) const { return mRetreat ? gMsgRetreatLabel : gMsgMenuLogOut; }
     virtual bool IsEnabled(void* user) {
         if (mRetreat) {
             return 1;
@@ -119,7 +119,7 @@ public:
             return AskGoHome(user, menu, 0);
         } else {
             MenuRingYesNo* m = new MenuRingYesNo(Point(0x140, 0xF0), user, MenuStackOf(menu), OnReturnAsked, 1, 0,
-                                                 Point(0, 0), lbl_804D96E8[0]);
+                                                 Point(0, 0), gMsgAskReturnToRoom[0]);
             PlaceRingCaption(m->mFrame);
         }
         return 0;
@@ -148,7 +148,7 @@ extern "C" MenuGame* OpenGameMenu() {
         return 0;
     }
     sClosing = 0;
-    if (lbl_804D6DA4 && lbl_804D6D48 != 11) {
+    if (gNotFirstPlay && gScene != 11) {
         sLayout.mItems[2] = &sReturnHome;
         sLayout.mItems[6] = &sLog;
     }
@@ -182,7 +182,7 @@ static int OnSaved(int result);
 int OnReturnAsked(void* user, int choice, MenuRingYesNo* menu) {
     switch (choice) {
     case 1:
-        if (lbl_3_bss_5BC14 == 0) {
+        if (gLobbyTimerState == 0) {
             OpenOnlineConfigMenu(menu->mStack, user, OnSaved);
         } else {
             GameModeQuit(CurrentGameMode());

@@ -111,7 +111,7 @@ u8 FindFreeSpotInZone(PlaceArgs* args, SpotState* st, f32 size);
 #define FindSpawnPlace FindFreeSpotInZone
 #endif
 }
-extern u8 lbl_801ACAA4[]; // the random generator
+extern u8 gRandom[]; // the random generator
 
 #ifndef MODULE_SERVER
 // The saved players' positions (SaveLoad14A8CC.cpp).
@@ -171,7 +171,7 @@ int EventPick(ZoneEvent* ev) {
     for (int i = 0; i < ev->mEntryCount; i++) {
         total += ev->mEntries[i].mWeight;
     }
-    int r = fn_8001A938(lbl_801ACAA4, 0, total - 1);
+    int r = fn_8001A938(gRandom, 0, total - 1);
     for (int j = 0; j < ev->mEntryCount; j++) {
         if (r < ev->mEntries[j].mWeight) {
             return j;
@@ -237,7 +237,7 @@ SCreature* EventSpawnAt(ZoneEvent* ev, const Vec2* pos, int b) {
 // A random facing.
 static inline Angle RandomFacing() {
     Angle a;
-    a.value = NormalizeAngle(RandomRangeF32(lbl_801ACAA4, 0.0f, 6.2831855f));
+    a.value = NormalizeAngle(RandomRangeF32(gRandom, 0.0f, 6.2831855f));
     return a;
 }
 

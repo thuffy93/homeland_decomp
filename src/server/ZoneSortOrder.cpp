@@ -5,4 +5,4 @@
 #include "game/common.h"
 
 // The order SZone's qsort compares by (set in src/shared/SZone.cpp).
-void* lbl_4_bss_535C4;
+void* gZoneCreatureOrder;

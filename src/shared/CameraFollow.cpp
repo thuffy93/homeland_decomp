@@ -33,9 +33,9 @@ Vec2* Vec3ToVec2XZ(Vec2* out, const Vec3* in); // (x, z) (main.dol)
 f32 Vec2Distance(const Vec2* a, const Vec2* b);
 int GetInputMode__19CControllablePlayerCFv(CCreature* player);
 extern void* gTFHCamera;   // the camera node in use (main.dol)
-extern Vec3 lbl_801703DC; // the eye (main.dol)
-extern u8 lbl_801ACAA4[]; // the random state (main.dol)
-extern s8 lbl_804D6DFE;   // zooming allowed (placeholder)
+extern Vec3 gShadowCenter; // the eye (main.dol)
+extern u8 gRandom[]; // the random state (main.dol)
+extern s8 gBattleZoomOn;   // zooming allowed (placeholder)
 
 void FreeFollowCamera(CameraFollow* f);
 void TweenFollowCamera(CameraFollow* f);
@@ -153,9 +153,9 @@ extern "C" void UpdateFollowCamera(CameraFollow* f) {
         d.y = y - by;
         d.z = z - bz;
         f32 length = PSVECMag((const Vec*)&d);
-        lbl_801703DC.x = x;
-        lbl_801703DC.y = y;
-        lbl_801703DC.z = z;
+        gShadowCenter.x = x;
+        gShadowCenter.y = y;
+        gShadowCenter.z = z;
         NODE(camera, f32, 0x18) = length;
     } else {
         ApplyFollowCamera(f);
@@ -219,9 +219,9 @@ extern "C" void ApplyFollowCamera(CameraFollow* f) {
     f32 sz;
     if (f->mShaking) {
         f32 s = f->mShake;
-        sx = RandomRangeF32(lbl_801ACAA4, -s, s);
-        sy = RandomRangeF32(lbl_801ACAA4, -s, s);
-        sz = RandomRangeF32(lbl_801ACAA4, -s, s);
+        sx = RandomRangeF32(gRandom, -s, s);
+        sy = RandomRangeF32(gRandom, -s, s);
+        sz = RandomRangeF32(gRandom, -s, s);
     } else {
         sz = 0.0f;
         sy = sz;
@@ -243,9 +243,9 @@ extern "C" void ApplyFollowCamera(CameraFollow* f) {
     NODE(root, f32, 0x20) = focus.x;
     NODE(root, f32, 0x24) = focus.y;
     NODE(root, f32, 0x28) = focus.z;
-    lbl_801703DC.x = target.x;
-    lbl_801703DC.y = target.y;
-    lbl_801703DC.z = target.z;
+    gShadowCenter.x = target.x;
+    gShadowCenter.y = target.y;
+    gShadowCenter.z = target.z;
 }
 
 extern "C" void SetFollowCameraFov(CameraFollow* f, f32 fov) {
@@ -550,7 +550,7 @@ extern "C" void SpinFollowCamera(CameraFollow* f, f32 speed) {
 #endif
 
 extern "C" void ZoomFollowCameraForSize(CameraFollow* f, f32 size) {
-    if (lbl_804D6DFE) {
+    if (gBattleZoomOn) {
         f->mZoomed = 1;
         f->mZoomDistance = MAX(20.0f * (size - 0.5f), 100.0f);
         if (f->mSaved.mDistance < f->mZoomDistance) {
@@ -571,7 +571,7 @@ void CameraFollow::ResetDistance() {
 
 #ifndef MODULE_SERVER
 extern "C" void RestoreFollowCameraZoom(CameraFollow* f) {
-    if (lbl_804D6DFE) {
+    if (gBattleZoomOn) {
         f->mZoomed = 1;
         f->SetDistance(f->mZoomDistance, 0, 0);
     }

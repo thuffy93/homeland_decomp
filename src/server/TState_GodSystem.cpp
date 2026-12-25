@@ -75,18 +75,18 @@ void HostA0390(int a);
 void StartSave(void (*done)(int result));
 void GodCursorScreenPos(ScreenPos* out);
 
-extern void* lbl_804D6FB8;
-extern int lbl_804D7984;
-extern GodAnnouncer* lbl_4_bss_55854;
-extern const char lbl_8017CCB0[];
+extern void* gSystemMessageFrame;
+extern int gMemoryCardOp;
+extern GodAnnouncer* gHostStream;
+extern const char gSaveFileName[];
 class mpsPlayerServerSystem;
 extern mpsPlayerServerSystem* gClientsActive; // SNetStartupTask.cpp
-extern const char* lbl_804D96A8;
+extern const char* gMsgShutdownCancelled;
 extern u8 gNetObjects[];
-extern const int lbl_4_rodata_266A0[]; // each map's world (0x4D: none)
-extern const char* const lbl_4_rodata_2632C[];
-extern const char* const lbl_4_rodata_2636C; // (GodTexts's texts)
-extern const char* const lbl_4_rodata_26370;
+extern const int gMapAreaTile[]; // each map's world (0x4D: none)
+extern const char* const gMsgZoneOpened[];
+extern const char* const gMsgCantSaveNow; // (GodTexts's texts)
+extern const char* const gMsgCantSuspendDuringEvent;
 extern CellArray sZones;
 
 void InitGodSystem(GodStateHandler* h) {
@@ -109,7 +109,7 @@ void GodStateHandler::ToWorldView() {
     mPhase = 0;
     mSaveAtEnd = 0;
     mAutoSave = 0x4650;
-    ClearSystemMessages(lbl_804D6FB8);
+    ClearSystemMessages(gSystemMessageFrame);
 }
 
 void TState<GodSystem>::Enter(GodSystem* owner) {
@@ -132,7 +132,7 @@ void GodStateHandler::Shutdown() {
 // A frame of the god system (a task).
 void UpdateGodSystemTask(void) {
     gGodLogSender.Tick();
-    if (lbl_804D7984 == 0 && !gActingList.mHandler.TickShutdown()) {
+    if (gMemoryCardOp == 0 && !gActingList.mHandler.TickShutdown()) {
         gActingList.mHandler.AutoSave();
         if (gActingList.mHandler.mState != 0) {
             gActingList.mHandler.mState->Update(&gActingList);
@@ -165,13 +165,13 @@ u8 GodStateHandler::TickShutdown() {
             u32 seconds = (u32)mCountdown / 30;
             HostAddressAll();
             if (BeginHostMessage(0x176)) {
-                lbl_4_bss_55854->Countdown(seconds);
+                gHostStream->Countdown(seconds);
                 EndHostMessage();
             }
             char num[0x64];
             char text[0xC8];
             FormatFullWidthNumber(seconds, num);
-            sprintf(text, "\x82\xa0\x82\xc6 %s\x82\xd1\x82\xe5\x82\xa4\x82\xc5 \x82\xbf\x82\xe3\x82\xa4\x82\xbe\x82\xf1\x82\xb5\x82\xdc\x82\xb7\x81\x42", num, lbl_8017CCB0);
+            sprintf(text, "\x82\xa0\x82\xc6 %s\x82\xd1\x82\xe5\x82\xa4\x82\xc5 \x82\xbf\x82\xe3\x82\xa4\x82\xbe\x82\xf1\x82\xb5\x82\xdc\x82\xb7\x81\x42", num, gSaveFileName);
             HostLogLine(text, 0, 0, 1);
             break;
         }
@@ -248,7 +248,7 @@ template <class T> static inline T ReadRef(T& v) { return v; }
 void GodStateHandler::AddZone(SZone* zone) {
     GodZone* z = (GodZone*)zone;
     int map = ReadRef(z->mMap);
-    int world = lbl_4_rodata_266A0[map];
+    int world = gMapAreaTile[map];
     if (world != 0x4D) {
         bool on = GodFlagOn(this, world);
         if (!on) {
@@ -256,7 +256,7 @@ void GodStateHandler::AddZone(SZone* zone) {
             int m = z->mMap;
             if (m != 0x13 && m != 0xBF && info->mName[0] != 0) {
                 char text[0x64];
-                sprintf(text, lbl_4_rodata_2632C[0], info->mName);
+                sprintf(text, gMsgZoneOpened[0], info->mName);
                 HostLogLine(text, 0, 0, 1);
             }
         }
@@ -374,7 +374,7 @@ SCreature* GodStateHandler::CurrentPicked() {
 // The world shuts down (with a save at the end).
 void GodStateHandler::StartShutdown() {
     if (AnyEventZone()) {
-        GodShowMessage((GodState*)mState, lbl_4_rodata_26370);
+        GodShowMessage((GodState*)mState, gMsgCantSuspendDuringEvent);
         return;
     }
     mPhase = 1;
@@ -400,7 +400,7 @@ void GodStateHandler::CancelShutdown() {
         if (BeginHostMessage(0x177)) {
             EndHostMessage();
         }
-        HostSay(lbl_804D96A8, 1, 0);
+        HostSay(gMsgShutdownCancelled, 1, 0);
     }
 }
 
@@ -498,7 +498,7 @@ void GodStateHandler::SaveNow() {
         StartSave(OnAutoSaved);
         return;
     }
-    GodShowMessage((GodState*)mState, lbl_4_rodata_2636C);
+    GodShowMessage((GodState*)mState, gMsgCantSaveNow);
 }
 
 int GodStateHandler::AddPoints(int n) {

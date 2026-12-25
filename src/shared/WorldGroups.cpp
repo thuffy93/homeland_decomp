@@ -20,13 +20,13 @@ struct WorldGroup {
     int mCount;
 };
 extern "C" {
-extern const WorldGroup lbl_3_rodata_4A368[0x31]; // the groups
-extern const char* const lbl_3_rodata_47570[0xB7E]; // the worlds' names
-extern const char lbl_3_rodata_3C800[];          // "" (any)
+extern const WorldGroup gWorldGroups[0x31]; // the groups
+extern const char* const gWorldNames[0xB7E]; // the worlds' names
+extern const char gWorldNameNationwide[];          // "" (any)
 }
 // The "any" world's name (Shift-JIS); the tables are a data-only unit
 // (<module>/<unit>_worlds.cpp).
-extern "C" const char lbl_3_rodata_3C800[12] = "\x82\xBA\x82\xF1\x82\xB1\x82\xAD";
+extern "C" const char gWorldNameNationwide[12] = "\x82\xBA\x82\xF1\x82\xB1\x82\xAD";
 
 #if !defined(MODULE_SERVER) && !defined(MODULE_ALONE)
 static char sSeparator[8] = ":";
@@ -45,7 +45,7 @@ extern "C" s16 WorldGroupFirstWorld(int group) {
     }
     s16 first = 0;
     for (u32 i = 0; i < count; i++) {
-        first += lbl_3_rodata_4A368[i].mCount;
+        first += gWorldGroups[i].mCount;
     }
     return first;
 }
@@ -59,7 +59,7 @@ extern "C" int WorldGroupWorldCount(int group) {
         while (true) {
         }
     }
-    return lbl_3_rodata_4A368[g].mCount;
+    return gWorldGroups[g].mCount;
 }
 
 #ifndef MODULE_ALONE // (not in alone's copy)
@@ -72,7 +72,7 @@ extern "C" int FindWorldGroup(int world) {
         }
         s16 end = 0;
         for (int i = 0; (u32)(s16)i < 0x31; i++) {
-            end += lbl_3_rodata_4A368[(s16)i].mCount;
+            end += gWorldGroups[(s16)i].mCount;
             if (w < end) {
                 return i;
             }
@@ -87,25 +87,25 @@ extern "C" int FindWorldGroup(int world) {
 extern "C" const char* GetWorldName(int world) {
     s16 w = world;
     if (w == 5000) {
-        return lbl_3_rodata_3C800;
+        return gWorldNameNationwide;
     }
     if ((u32)w >= 0xB7E) {
         while (true) {
         }
     }
-    return lbl_3_rodata_47570[w];
+    return gWorldNames[w];
 }
 
 extern "C" const char* GetWorldGroupName(int group) {
     s16 g = group;
     if (g == 5000) {
-        return lbl_3_rodata_3C800;
+        return gWorldNameNationwide;
     }
     if ((u32)g >= 0x31) {
         while (true) {
         }
     }
-    return lbl_3_rodata_4A368[g].mName;
+    return gWorldGroups[g].mName;
 }
 
 #if !defined(MODULE_SERVER) && !defined(MODULE_ALONE) // (client only)

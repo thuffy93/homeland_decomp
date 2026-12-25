@@ -9,8 +9,8 @@
 
 extern "C" {
 // memory_card.cpp: the card driver.
-extern s8 lbl_804D798C;  // a card is in use
-extern s32 lbl_804D79B8; // its channel
+extern s8 gMemoryCardEnabled;  // a card is in use
+extern s32 gCardChannel; // its channel
 void BeginMemoryCardMount(int chan);
 int MountMemoryCard(void); // -1 while busy, else the result
 int FindSaveFileNo(const char* fileName);

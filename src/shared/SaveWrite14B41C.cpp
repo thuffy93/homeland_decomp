@@ -62,15 +62,15 @@ void WriteChargeSheet(void* p, mpsStream* s);
 void MarkGameInProgress(void);
 #endif
 }
-extern s32 lbl_804D6DA4; // nonzero: a two-player save
-extern s32 lbl_804D6D48;
+extern s32 gNotFirstPlay; // nonzero: a two-player save
+extern s32 gScene;
 extern u8 gNetObjects[];
 #ifdef MODULE_SERVER
 extern "C" void SaveGodSystem(void* list, mpsStream* s); // GodStateHandler save (TState_GodSystem.cpp)
 extern u8 gGodChargeSheet[]; // the god charge sheet (server GodChargeSheet.cpp)
 extern u8 gActingList[];
-extern s32 lbl_4_bss_53FAC;
-extern u8 lbl_8017C690[];
+extern s32 gWorldEndPhase;
+extern u8 gHostedWorld[];
 #else
 extern "C" void SetHomePoint__14SAccountPlayerFv(SCreature* c);
 #endif
@@ -156,16 +156,16 @@ void StartSave(SaveCallback done) {
     if (sWriteDone != 0) {
         HANG();
     }
-    if (lbl_804D6D48 == 0xB) {
+    if (gScene == 0xB) {
         HANG();
     }
 #ifdef MODULE_SERVER
-    if (lbl_4_bss_53FAC != 0 && lbl_4_bss_53FAC != 6) {
+    if (gWorldEndPhase != 0 && gWorldEndPhase != 6) {
         HANG();
     }
     MsgWriter w = MemoryCardSlotWriter(3);
 #else
-    if (lbl_804D6DA4 == 0) {
+    if (gNotFirstPlay == 0) {
         SetHomePoint__14SAccountPlayerFv(FirstAccountPlayer());
     } else {
         PoolIter it = PoolIter(gNetObjects, 0, PLAYER_MAX, 0x8011);
@@ -174,7 +174,7 @@ void StartSave(SaveCallback done) {
         }
     }
     int mode = 1;
-    if (lbl_804D6DA4 != 0) {
+    if (gNotFirstPlay != 0) {
         mode = 2;
     }
     MsgWriter w = MemoryCardSlotWriter(mode);
@@ -201,8 +201,8 @@ void SaveWritten(int err);
 
 void WriteToCard() {
 #ifdef MODULE_SERVER
-    lbl_8017C690[0x80] = 1;
-    lbl_8017C690[0x81] = 1;
+    gHostedWorld[0x80] = 1;
+    gHostedWorld[0x81] = 1;
 #else
     MarkGameInProgress();
 #endif
@@ -260,7 +260,7 @@ void WriteSave(mpsStream* s) {
     int i;
     CellIter it = CellIter(gNetObjects, 0, PLAYER_MAX);
 #ifndef MODULE_SERVER
-    if (lbl_804D6DA4 == 0) {
+    if (gNotFirstPlay == 0) {
         players[0] = FirstAccountPlayer();
         n = 1;
         for (; it.mIndex < it.mEnd; it.Next()) {
@@ -278,7 +278,7 @@ void WriteSave(mpsStream* s) {
         return;
     }
 #else
-    if (lbl_804D6DA4 == 0) {
+    if (gNotFirstPlay == 0) {
         return;
     }
 #endif

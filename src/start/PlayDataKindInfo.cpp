@@ -3,8 +3,8 @@
 // known. Names are placeholders.
 #include "types.h"
 
-extern const u32 lbl_1_rodata_48[3720];
-const u32 lbl_1_rodata_48[3720] = {
+extern const u32 gStartModelInfo[3720];
+const u32 gStartModelInfo[3720] = {
     0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
     0x3F000000, 0x3F000000, 0x4086B852, 0x3FFFF7CF, 0x3F733AFC, 0x400D74BC,
     0x3F000000, 0x3F000000, 0x40B570A4, 0x3FCB367A, 0x3F61BFE3, 0x400D85F0,

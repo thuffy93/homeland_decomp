@@ -196,11 +196,10 @@ void PsOpenDebugMenu__5SZoneFPC11CreatureMsg();
 
 f32 NormalizeAngle(f32 angle);
 
-extern "C" PsStream* lbl_2_bss_49C0C;
-#define sCurMsg lbl_2_bss_49C0C
+extern "C" PsStream* sCurMsg;
 
 GameObject gGameObject;
-PsStream* lbl_2_bss_49C0C; // the message being dispatched
+PsStream* sCurMsg; // the message being dispatched
 ClientRecord* gCurClient;  // its sender (read by the handlers)
 static SManualMsgRecver sRecver;
 

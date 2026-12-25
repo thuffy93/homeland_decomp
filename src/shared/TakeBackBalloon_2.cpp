@@ -18,10 +18,10 @@ void AddLoadingProgress(int n);                // the progress (main.dol)
 int NetSettingsMpsMode(void* settings);       // 1: the connection retries (main.dol)
 void ShowConfirmMessageBox(int message, int buttons, void* arg, void (*onClose)(void*)); // a message box (main.dol)
 int GetNetStartupErrorText(int code);                // an error's message
-extern u8 lbl_8017C848[];               // the network settings (main.dol)
-extern const int lbl_804D9650[1];          // the wait messages (main.dol)
-extern const int lbl_804D9654[1];
-extern const int lbl_804D9664;
+extern u8 gNetSettings[];               // the network settings (main.dol)
+extern const int gMsgConnectingNetwork[1];          // the wait messages (main.dol)
+extern const int gMsgTestingNetwork[1];
+extern const int gMsgDisconnectingNetwork;
 }
 
 // The wait frame's closed flag.
@@ -154,8 +154,8 @@ void NetStartupTask::Fail() {
         }
     }
     CloseWait();
-    if (NetSettingsMpsMode(lbl_8017C848) == 1) {
-        mWaitFrame = new FrameNetWait(lbl_804D9664);
+    if (NetSettingsMpsMode(gNetSettings) == 1) {
+        mWaitFrame = new FrameNetWait(gMsgDisconnectingNetwork);
         mDelay = 2;
     } else {
         mDelay = 0;
@@ -198,7 +198,7 @@ void NetStartupTask::Finish() {
 
 void NetStartupTask::OpenWait() {
     if (mShowWait && !mWaitFrame) {
-        mWaitFrame = new FrameNetWait(this, OnWaitClosed, mQuiet ? lbl_804D9654[0] : lbl_804D9650[0]);
+        mWaitFrame = new FrameNetWait(this, OnWaitClosed, mQuiet ? gMsgTestingNetwork[0] : gMsgConnectingNetwork[0]);
     }
 }
 

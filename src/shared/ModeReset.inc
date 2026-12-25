@@ -12,7 +12,7 @@ void ShutdownSoundSystem(void);
 void BlankVideo(void);
 void StartSpecialFade(int);
 void EndSpecialFade(void);
-extern int lbl_804605AC;
+extern int gScreenLayers;
 #if defined(MODULE_START)
 void ShutdownMoviePlayer(void);
 u8 IsMovieShutdownDone(void);
@@ -63,12 +63,12 @@ void ModeReset::Exit() {
 void ModeReset::Update() {
     switch (mStep) {
     case 1:
-        if (lbl_804605AC != 1 && lbl_804605AC != 8) {
+        if (gScreenLayers != 1 && gScreenLayers != 8) {
             StartSpecialFade(5);
         }
         mStep = 2;
     case 2:
-        if (lbl_804605AC == 8) {
+        if (gScreenLayers == 8) {
             break;
         }
         EndSpecialFade();

@@ -15,7 +15,7 @@ struct SystemState {
     /* 0x04 */ u8 unk4[0x84];
     /* 0x88 */ int mFlash;
 };
-extern SystemState lbl_804605AC;
+extern SystemState gScreenLayers;
 }
 
 EffectFlash::EffectFlash(s16 frame, Vec3 pos) {
@@ -51,7 +51,7 @@ u8 EffectFlash::Draw() {
     }
     u8 level = (3 - t) * 0xFF / 3;
     Color color(level, level, level, 0xFF);
-    lbl_804605AC.mFlash = 1;
+    gScreenLayers.mFlash = 1;
     SetLayerColorMode(3, 1);
     SetLayerColor(3, &color);
     return 0;

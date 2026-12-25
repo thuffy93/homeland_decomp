@@ -12,8 +12,6 @@
 #include "game/common.h"
 
 #ifdef MODULE_SERVER
-#define lbl_2_bss_49B0C lbl_4_bss_30FC
-#define lbl_2_bss_49B10 lbl_4_bss_3100
 #define lbl_2_bss_49B14 lbl_4_bss_3104
 #endif
 
@@ -25,8 +23,8 @@ extern "C" {
 u32 strlen(const char* s);
 int ShowSystemMessageColor(FrameSystemMessage* frame, const char* text, int color, u8 log); // shows a line (main.dol)
 void SetSystemMessageCallback(FrameSystemMessage* frame, void (*onDone)(), int a, int b, int c); // waits for the player (main.dol)
-extern FrameSystemMessage* lbl_804D6FB8; // the message window (main.dol)
-extern int lbl_804D6DA4;                 // nonzero: two players (main.dol)
+extern FrameSystemMessage* gSystemMessageFrame; // the message window (main.dol)
+extern int gNotFirstPlay;                 // nonzero: two players (main.dol)
 }
 void HostAddressAll();
 ScriptObj* ScriptFind(void* table, int id);
@@ -48,8 +46,8 @@ struct ScriptManagerView {
 };
 extern ScriptManagerView* gScriptManager;
 
-void* lbl_2_bss_49B0C; // the script thread to start (0: none)
-int lbl_2_bss_49B10;
+void* sResumeScriptThreads; // the script thread to start (0: none)
+int sResumeScriptThread;
 u8 lbl_2_bss_49B14;    // (a script builtin reads it)
 
 #ifdef MODULE_SERVER
@@ -93,7 +91,7 @@ void HostSay(const char* text, bool sheet, int color) {
     if (sheet) {
         AddSheetLine((ChargeSheet*)gGodChargeSheet, len, text);
     }
-    ShowSystemMessageColor(lbl_804D6FB8, text, color, 1);
+    ShowSystemMessageColor(gSystemMessageFrame, text, color, 1);
 #endif
 }
 
@@ -115,7 +113,7 @@ void HostLogLine(const char* text, bool sheet, int color) {
     if (sheet) {
         AddSheetLine((ChargeSheet*)gGodChargeSheet, strlen(text), text);
     }
-    ShowSystemMessageColor(lbl_804D6FB8, text, color, 1);
+    ShowSystemMessageColor(gSystemMessageFrame, text, color, 1);
 #endif
 }
 
@@ -165,7 +163,7 @@ void HostSayToAll(const char* text, int color) {
         EndHostMsg();
     }
 #ifdef MODULE_SERVER
-    ShowSystemMessageColor(lbl_804D6FB8, text, color, 1);
+    ShowSystemMessageColor(gSystemMessageFrame, text, color, 1);
 #endif
 }
 
@@ -182,7 +180,7 @@ void HostSayToPlayer2(SPlayer* player, const char* text, int color) {
 // A line for the server's log only (nothing in alone).
 void HostServerLogLine(const char* text, int color) {
 #ifdef MODULE_SERVER
-    ShowSystemMessageColor(lbl_804D6FB8, text, color, 1);
+    ShowSystemMessageColor(gSystemMessageFrame, text, color, 1);
 #endif
 }
 
@@ -197,15 +195,15 @@ void HostShowScriptMessage(int a, int b) {
     while (true) {
     }
 #else
-    if (lbl_804D6DA4) {
+    if (gNotFirstPlay) {
         while (true) {
         }
     }
     ScriptManagerView* sm = gScriptManager;
-    lbl_2_bss_49B0C = sm->mThreads;
-    lbl_2_bss_49B10 = sm->mThread;
+    sResumeScriptThreads = sm->mThreads;
+    sResumeScriptThread = sm->mThread;
     sm->m244 = 2;
-    SetSystemMessageCallback(lbl_804D6FB8, HostResumeScriptAfterMessage, 0, a, b);
+    SetSystemMessageCallback(gSystemMessageFrame, HostResumeScriptAfterMessage, 0, a, b);
 #endif
 }
 
@@ -239,12 +237,12 @@ void HostSendNumberToAll(u32 value) {
 #ifndef MODULE_SERVER
 // The window was read: starts the saved script thread.
 void HostResumeScriptAfterMessage() {
-    if (lbl_2_bss_49B0C) {
-        ScriptObj* obj = ScriptFind(lbl_2_bss_49B0C, lbl_2_bss_49B10);
+    if (sResumeScriptThreads) {
+        ScriptObj* obj = ScriptFind(sResumeScriptThreads, sResumeScriptThread);
         if (obj) {
             ScriptObjStart(obj);
         }
-        lbl_2_bss_49B0C = 0;
+        sResumeScriptThreads = 0;
     }
 }
 #endif

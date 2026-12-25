@@ -28,27 +28,27 @@ void DrawFilledRect(s16 x, s16 y, int z, u16 w, u16 h, const Color* color); // a
 void GXSetChanMatColor(int chan, TextColor color);
 #define fn_3_C3DC AreaName__Fi // AreaName (src/shared/TeamNames.cpp), by its symbol name
 const char* fn_3_C3DC(s8 group); // a group's name; AreaName sign-extends it itself, and the caller passes the raw byte
-extern s16 lbl_804D7CDC;
-extern s16 lbl_804D7CE6;
-extern TextColor lbl_804D5C8C;
-extern const TexRect lbl_800F4688; // the window pieces
-extern const TexRect lbl_800F4698;
-extern const TexRect lbl_800F46A8;
-extern const TexRect lbl_800F46B8;
-extern const TexRect lbl_800F46C8;
-extern const TexRect lbl_800F46D8;
-extern const TexRect lbl_800F46E8;
-extern const TexRect lbl_800F46F8;
-extern const TexRect lbl_800F4708;
-extern const TexRect lbl_800F4718;
-extern const TexRect lbl_800F4728; // the group icons
-extern const TexRect lbl_800F4738;
-extern const TexRect lbl_800F4748;
-extern const TexRect lbl_800F4758;
-extern const TexRect lbl_800F4768;
-extern const TexRect lbl_800F4778; // no group
-extern const TexRect lbl_800F4788; // the arrows
-extern const TexRect lbl_800F4798;
+extern s16 gFontGlyphSize;
+extern s16 gFontLineSpacing;
+extern TextColor gTextColorBlack;
+extern const TexRect kRectJintoriWindowTopLeft; // the window pieces
+extern const TexRect kRectJintoriWindowTop;
+extern const TexRect kRectJintoriWindowTopRight;
+extern const TexRect kRectJintoriWindowLeft;
+extern const TexRect kRectJintoriWindowRight;
+extern const TexRect kRectJintoriWindowBottomLeft;
+extern const TexRect kRectJintoriWindowBottom;
+extern const TexRect kRectJintoriWindowBottomRight;
+extern const TexRect kRectJintoriWindowArrows;
+extern const TexRect kRectJintoriWindowControls;
+extern const TexRect kRectTeamRabbit; // the group icons
+extern const TexRect kRectTeamCrab;
+extern const TexRect kRectTeamBear;
+extern const TexRect kRectTeamFrog;
+extern const TexRect kRectTeamTiger;
+extern const TexRect kRectTeamNone; // no group
+extern const TexRect kRectScrollArrowUp; // the arrows
+extern const TexRect kRectScrollArrowDown;
 }
 
 typedef void (*MenuCallback)(void* user);
@@ -160,13 +160,13 @@ int MenuFrameJintoriStatus::Input(PlayerPad* pad) {
         menu->mOnCancel(menu->mUser);
         return 1;
     }
-    if ((u8)(IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mRepeat >> 27) & 1 : 0)) {
+    if ((u8)(IsPadUsable(pad) ? (gPads[pad->mPort].mRepeat >> 27) & 1 : 0)) {
         if (mTop > 0) {
             mTop--;
             mScrollDir = 1;
             mScroll = 0x10;
         }
-    } else if ((u8)(IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mRepeat >> 26) & 1 : 0)) {
+    } else if ((u8)(IsPadUsable(pad) ? (gPads[pad->mPort].mRepeat >> 26) & 1 : 0)) {
         if (mTop + 7 < mCount) {
             mTop++;
             mScrollDir = -1;
@@ -216,13 +216,13 @@ void MenuFrameJintoriStatus::Draw() {
     if (mUpAlpha > 0) {
         SetTexQuadColorAlphaBlend(3, Color(0xFF, 0xFF, 0xFF, mUpAlpha));
         BeginQuads2D(1);
-        EmitTexQuadS16(&lbl_800F4788, ax, mY + 0xA, ax + 0x18, mY + 0x22, 0);
+        EmitTexQuadS16(&kRectScrollArrowUp, ax, mY + 0xA, ax + 0x18, mY + 0x22, 0);
         EndPrims2D();
     }
     if (mDownAlpha > 0) {
         SetTexQuadColorAlphaBlend(3, Color(0xFF, 0xFF, 0xFF, mDownAlpha));
         BeginQuads2D(1);
-        EmitTexQuadS16(&lbl_800F4798, ax, mY + 0xCB, ax + 0x18, mY + 0xE3, 0);
+        EmitTexQuadS16(&kRectScrollArrowDown, ax, mY + 0xCB, ax + 0x18, mY + 0xE3, 0);
         EndPrims2D();
     }
 }
@@ -240,8 +240,8 @@ extern "C" void DrawJintoriStatusRow(MenuFrameJintoriStatus* f, int row, const M
     };
     ColorWord groups[5] = {Color(0xE8, 0xAC, 0x93, 0xFF), Color(0xE8, 0xE8, 0x66, 0xFF), Color(0x9F, 0xE8, 0x9F, 0xFF),
                            Color(0xAC, 0xBC, 0xAC, 0xFF), Color(0xFF, 0xFF, 0xFF, 0xFF)};
-    TexRect icons[5] = {lbl_800F4738, lbl_800F4768, lbl_800F4758, lbl_800F4748, lbl_800F4728};
-    TexRect none = lbl_800F4778;
+    TexRect icons[5] = {kRectTeamCrab, kRectTeamTiger, kRectTeamFrog, kRectTeamBear, kRectTeamRabbit};
+    TexRect none = kRectTeamNone;
     MenuPoint p = *at;
     if (row == -1) {
         SetScreenProjection();
@@ -267,17 +267,17 @@ extern "C" void DrawJintoriStatusRow(MenuFrameJintoriStatus* f, int row, const M
     DrawFilledRect(at->x + 0x14, at->y, 0, 0x14F, 0x18, &band);
     DrawFilledRect(at->x + 0x14, at->y + 0x17, 0, 0x14F, 1, &sColorLine);
     SetupScreenFont();
-    lbl_804D7CDC = 0x140;
-    lbl_804D7CE6 = 2;
-    SetColor(lbl_804D5C8C);
+    gFontGlyphSize = 0x140;
+    gFontLineSpacing = 2;
+    SetColor(gTextColorBlack);
     PrintfFontText(p.x + 0x28, p.y + 2, 0, fn_3_C3DC(index));
     char text[0x100];
     FormatFullWidthNumber(f->mEntries[index].mRank, text);
     int y = p.y;
     p.x = at->x + 0xFA;
     int w = PrintfFontText(p.x, y, 0, text);
-    lbl_804D7CDC = 0xC0;
-    lbl_804D7CE6 = 2;
+    gFontGlyphSize = 0xC0;
+    gFontLineSpacing = 2;
     sprintf(text, "\x82\xC4\x82\xF1");
     PrintfFontText(p.x + w, y + 6, 0, text);
     const TexRect* icon = group != -2 ? &icons[group] : &none;
@@ -306,26 +306,26 @@ extern "C" void DrawJintoriStatusWindow(MenuFrameJintoriStatus* f, const MenuPoi
     }
     Setup2DTexturedTinted();
     SetTexQuadColorAlphaBlend(3, Color(0xFF, 0xFF, 0xFF, 0xFF));
-    Piece(&lbl_800F4688, x, y, x + 0x18, y + 0x18);
+    Piece(&kRectJintoriWindowTopLeft, x, y, x + 0x18, y + 0x18);
     int x1 = x + 0x18;
     int y1 = y + 0x18;
-    Piece(&lbl_800F4698, x1, y, w + x1, y1);
+    Piece(&kRectJintoriWindowTop, x1, y, w + x1, y1);
     // (The repeated sums are in the original's order: each is shared from its second use.)
-    Piece(&lbl_800F46A8, w + x1, y, x + 0x30 + w, y1);
+    Piece(&kRectJintoriWindowTopRight, w + x1, y, x + 0x30 + w, y1);
     int x2 = w + x1;
-    Piece(&lbl_800F46B8, x, y1, x1, h + y1);
+    Piece(&kRectJintoriWindowLeft, x, y1, x1, h + y1);
     int y2 = h + y1;
     int x3 = x + 0x30 + w;
-    Piece(&lbl_800F46C8, x2, y1, x3, y2);
-    Piece(&lbl_800F46D8, x, y2, x1, y2 + 0x40);
-    Piece(&lbl_800F46E8, x1, y2, x2, y2 + 0x40);
-    Piece(&lbl_800F46F8, x2, y2, x3, y2 + 0x40);
+    Piece(&kRectJintoriWindowRight, x2, y1, x3, y2);
+    Piece(&kRectJintoriWindowBottomLeft, x, y2, x1, y2 + 0x40);
+    Piece(&kRectJintoriWindowBottom, x1, y2, x2, y2 + 0x40);
+    Piece(&kRectJintoriWindowBottomRight, x2, y2, x3, y2 + 0x40);
     int tx = x + 0x32;
     int ty = y2 + 0x17;
-    Piece(&lbl_800F4718, tx, ty, tx + 0x78, ty + 0x18);
+    Piece(&kRectJintoriWindowControls, tx, ty, tx + 0x78, ty + 0x18);
     int bx = x + 0x113;
     int by = y2 + 0x1C;
-    Piece(&lbl_800F4708, bx, by, bx + 0x38, by + 0x10);
+    Piece(&kRectJintoriWindowArrows, bx, by, bx + 0x38, by + 0x10);
 }
 
 extern "C" u8 JintoriStatusCanScrollUp(MenuFrameJintoriStatus* f) {

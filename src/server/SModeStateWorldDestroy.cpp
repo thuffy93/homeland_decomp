@@ -11,10 +11,10 @@ extern "C" {
 void HostNetUpdate(); // the network layer's frame (placeholder)
 void AddLoadingProgress(int a);
 void StoreSystemSave(void (*done)(int result), MsWorldRecord* world); // deletes a saved world (placeholder)
-extern u8 lbl_804D6DCC;           // direct-IP mode (no master server)
-extern MsWorldRecord lbl_8017C690; // the world's record
+extern u8 gDirectIp;           // direct-IP mode (no master server)
+extern MsWorldRecord gHostedWorld; // the world's record
 }
-extern SSocketMS lbl_4_bss_54548; // the master-server socket (SNetStartupTask.cpp)
+extern SSocketMS gSSocketMS; // the master-server socket (SNetStartupTask.cpp)
 
 
 class SModeStateWorldDestroy : public ModeState {
@@ -38,9 +38,9 @@ public:
 SModeStateWorldDestroy* SModeStateWorldDestroy::sInstance;
 
 SModeStateWorldDestroy::SModeStateWorldDestroy(Mode* owner)
-    : ModeState(9, owner), mWithdrawer(&lbl_4_bss_54548, &lbl_4_bss_54548) {
+    : ModeState(9, owner), mWithdrawer(&gSSocketMS, &gSSocketMS) {
     sInstance = this;
-    if ((int)lbl_804D6DCC == 0) {
+    if ((int)gDirectIp == 0) {
         mStep = 0;
     } else {
         mStep = 2;
@@ -62,8 +62,8 @@ void SModeStateWorldDestroy::Update() {
         mWithdrawer.Update();
         break;
     case 2:
-        ((u8*)&lbl_8017C690)[0x81] = 0; // (past MsWorldRecord's known fields)
-        StoreSystemSave(OnDeleted, &lbl_8017C690);
+        ((u8*)&gHostedWorld)[0x81] = 0; // (past MsWorldRecord's known fields)
+        StoreSystemSave(OnDeleted, &gHostedWorld);
         mStep = 3;
         break;
     case 3: // deleting (its callback finishes)

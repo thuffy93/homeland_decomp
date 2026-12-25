@@ -89,7 +89,7 @@ struct mpsLinkState {
     /* 0x28 */ u8 mNeedsFlush;
 };
 
-// The server's mps session system (*lbl_4_bss_544AC).
+// The server's mps session system (*gClientsActive).
 class mpsPlayerServerSystem {
 public:
     u8 Connect(const char* host, u16 port, u8 a, u8 b);

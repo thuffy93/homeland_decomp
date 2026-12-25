@@ -34,9 +34,9 @@ void GXSetAlphaCompare(int comp0, u8 ref0, int op, int comp1, u8 ref1);
 void GXSetChanMatColor(int chan, TextColor color);
 void PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 double __frsqrte(double);
-extern s16 lbl_804D7CDC; // the text size
-extern TextColor lbl_804D5C8C;
-extern TextColor lbl_804D5C9C;
+extern s16 gFontGlyphSize; // the text size
+extern TextColor gTextColorBlack;
+extern TextColor gTextColorMagenta;
 }
 int HurtLevel(SCreature* c);
 
@@ -88,7 +88,7 @@ void DrawMapBalloon(Balloon* b, const Vec2* pos, SCreature* owner) {
     }
     int height = size;
     b->mF8 = height;
-    lbl_804D7CDC = height;
+    gFontGlyphSize = height;
     SetScreenProjection();
     Setup2DColoredDepth();
     Setup2DTexturedTinted();
@@ -118,7 +118,7 @@ void DrawMapBalloon(Balloon* b, const Vec2* pos, SCreature* owner) {
         h = height;
         b->mF8 = 0;
     }
-    lbl_804D7CDC = h - 32;
+    gFontGlyphSize = h - 32;
     int rows = (h - 32) / 16;
     int width = 0;
     for (line = 0; line < 3; line++) {
@@ -192,12 +192,12 @@ void DrawMapBalloon(Balloon* b, const Vec2* pos, SCreature* owner) {
         DrawBalloonFrame((int)(left - 8.0f), (int)(top - 8.0f), boxWW, boxH, 0, &color, 0, 0, tailX);
     }
     SetupScreenFont();
-    GXSetChanMatColor(4, lbl_804D5C8C);
-    lbl_804D7CDC = h - 32;
+    GXSetChanMatColor(4, gTextColorBlack);
+    gFontGlyphSize = h - 32;
     for (int i = 0; i < line; i++) {
         PrintfFontText(left, top + i * lineH, 0, b->mLines[i]);
     }
-    GXSetChanMatColor(4, lbl_804D5C9C);
+    GXSetChanMatColor(4, gTextColorMagenta);
     for (int i = 0, k = b->mLogPos; i < logCount;) {
         if (b->mLog[k][0]) {
             PrintfFontText(left, top + i * lineH, 0, b->mLog[k]);

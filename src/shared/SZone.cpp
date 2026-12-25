@@ -89,9 +89,8 @@ struct CreatureOrder {
     virtual int Compare(SCreature* a, SCreature* b); // slot 0x08
 };
 #ifdef MODULE_SERVER
-#define lbl_2_bss_57D74 lbl_4_bss_535C4
 #endif
-extern CreatureOrder* lbl_2_bss_57D74; // the order qsort uses (ZoneSortOrder.cpp)
+extern CreatureOrder* gZoneCreatureOrder; // the order qsort uses (ZoneSortOrder.cpp)
 extern "C" void qsort(void* base, u32 count, u32 size, int (*compare)(const void*, const void*));
 static int CompareCreatures(const void* a, const void* b);
 
@@ -234,7 +233,7 @@ SAccountPlayer* FirstAccountPlayer(); // alone 0xC9C70 (placeholder)
 u8 IsCaptureZone(int zone);           // Host118864.cpp
 void CallCaptureSub(SZone* zone);     // Host118864.cpp
 extern u8 gCaptureWaiting;            // Host118864.cpp
-extern int lbl_804D6DA4;              // online (main.dol)
+extern int gNotFirstPlay;              // online (main.dol)
 #ifdef MODULE_SERVER
 #endif
 extern "C" void MarkZoneEntered(SZone* zone);            // SZoneManager.cpp (placeholder)
@@ -330,7 +329,7 @@ extern "C" void SetFixedView(void* obj, Vec3* a, Vec3* b, f32 c); // (placeholde
 #ifdef MODULE_SERVER
 #endif
 extern "C" u32 ClientSendRoom(void* account); // (placeholder)
-extern u32 lbl_804D9534;                  // main.dol (placeholder)
+extern u32 kServerSendBufferSize;                  // main.dol (placeholder)
 
 
 // Client messages 0x166/0x167 (GameObject.cpp's table; placeholder layout).
@@ -403,13 +402,12 @@ static inline void SendSlotTime(u16 id, f32 time) {
 
 
 #ifdef MODULE_SERVER
-#define lbl_2_rodata_5EE10 lbl_4_rodata_26400
 #endif
 extern int gWorldId;
 extern "C" u8 AreAllPlayersUndead();                    // (placeholder)
 extern "C" void WorldCall1__Fv(int a);         // HostWorldState1431C8.cpp
 int HostSay(const char* text, bool a, int b);  // alone 0xA07F0 (placeholder)
-extern const char* const lbl_2_rodata_5EE10;   // the ending message (placeholder)
+extern const char* const gMsgAllQuestersBecameDorakuro;   // the ending message (placeholder)
 extern "C" void SetZoneVisited(int map, int a);   // SZoneManager.cpp (placeholder)
 void MoveAll(int map, int a, int b, u16 g);    // ZoneManager1088DC.cpp
 
@@ -526,7 +524,7 @@ ZoneTable SZone::Collect(CreaturePredicate* test, CreatureOrder* order) {
         }
     }
     if (order) {
-        lbl_2_bss_57D74 = order;
+        gZoneCreatureOrder = order;
         u16 n = 0;
         for (int i = 0; i < ZONE_SLOTS; i++) {
             if (list.mSlots[i]) {
@@ -538,7 +536,7 @@ ZoneTable SZone::Collect(CreaturePredicate* test, CreatureOrder* order) {
     return list;
 }
 static int CompareCreatures(const void* a, const void* b) {
-    return lbl_2_bss_57D74->Compare(*(SCreature**)a, *(SCreature**)b);
+    return gZoneCreatureOrder->Compare(*(SCreature**)a, *(SCreature**)b);
 }
 void SZone::Update() {
 #ifdef MODULE_SERVER
@@ -857,7 +855,7 @@ SCreature* SZone::SpawnRandom(const Vec2* pos, int b) {
     if (count == 0) {
         return 0;
     }
-    u32 r = RandomRangeU32(&lbl_801ACAA4, 1, count);
+    u32 r = RandomRangeU32(&gRandom, 1, count);
     for (int j = 0; j < 0x10; j++) {
         if (ready[j] && --r == 0) {
             return EventSpawnAt(&mEvents[j], pos, b);
@@ -1002,7 +1000,7 @@ void SZone::Deactivate() {
 #pragma opt_dead_assignments off
 bool SZone::CanSleep() {
 #ifndef MODULE_SERVER
-    if (lbl_804D6DA4 == 0 && MapId() == 0x12B) {
+    if (gNotFirstPlay == 0 && MapId() == 0x12B) {
         return 0;
     }
 #endif
@@ -1082,7 +1080,7 @@ void SZone::EnterPlayers(SCreature** creatures, int count, int arg, u8 script, c
     }
 }
 void SZone::LeaveHero(SCreature* hero) {
-    if (lbl_804D6DA4 == 0 && hero->mType == 0x8011) {
+    if (gNotFirstPlay == 0 && hero->mType == 0x8011) {
         ScriptValue v = ScriptValue::Make(ScriptRawOf(hero->ScriptSelf()));
         CallMethod("onLeaveHero", 1, &v);
     }
@@ -1378,7 +1376,7 @@ void SZone::Send295(Vec3* pos) {
     }
 }
 void SZone::Send296(f32 f) {
-    if (*(int*)((u8*)this + ZONE_CAMERA_ACTIVE) == 0 && lbl_804D6DA4 != 0) {
+    if (*(int*)((u8*)this + ZONE_CAMERA_ACTIVE) == 0 && gNotFirstPlay != 0) {
         HANG();
     }
     Touch();
@@ -1425,7 +1423,7 @@ u32 SZone::PlayerAverage() {
     if (n) {
         return sum / n;
     }
-    return lbl_804D9534;
+    return kServerSendBufferSize;
 }
 // Runs the zone script's debugScript<n> for a player, if it has one.
 void SZone::PsDebugScript(const CreatureMsg* msg) {
@@ -1701,7 +1699,7 @@ u8 SZone::CheckEnding() {
     }
     if (AreAllPlayersUndead()) {
         WorldCall1__Fv(2);
-        HostSay(lbl_2_rodata_5EE10, 1, 0);
+        HostSay(gMsgAllQuestersBecameDorakuro, 1, 0);
         ZoneEntry t = GetEnding();
         SetZoneVisited(t.mMap, 1);
         MoveAll(t.mMap, 0, 0, (u16)t.mPoint);

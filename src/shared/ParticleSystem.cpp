@@ -20,7 +20,7 @@ struct Particle; // Particle
 
 extern "C" {
 f32 RandomRangeF32(void* rng, f32 min, f32 max); // a random value
-extern u8 lbl_801ACAA4[];                     // the random generator
+extern u8 gRandom[];                     // the random generator
 void GameHeapFree(void* p);                    // frees a block
 Vec2* Vec3ToVec2XZ(Vec2* out, const Vec3* in); // (x, z) of a Vec3
 Vec3* Vec2ToXZ(Vec3* out, const Vec2* in); // a Vec3 from (x, z)
@@ -83,24 +83,23 @@ struct TriList {
 };
 
 // The system's state (defined at the end of the file).
-extern f32 lbl_3_bss_5F55C; // the particles due
-extern s8 lbl_3_bss_5F560;  // (it is set)
-extern ParticleSettings lbl_3_bss_5F564;
-extern FieldMesh* lbl_3_bss_5F588;
-extern TCellArray<Particle> lbl_3_bss_5F598; // the particles
-extern s8 lbl_3_bss_5F5B0;  // spawning
-extern s8 lbl_3_bss_5F5B1;  // shown
-extern u32 lbl_3_bss_5F5B4; // the mesh's size
-extern u8 lbl_3_bss_5F5B8;  // its checksum
-#define sDue lbl_3_bss_5F55C
-#define sDueSet lbl_3_bss_5F560
-#define sSettings lbl_3_bss_5F564
-#define sMesh lbl_3_bss_5F588
-#define sParticles lbl_3_bss_5F598
-#define sSpawning lbl_3_bss_5F5B0
-#define sShown lbl_3_bss_5F5B1
-#define sMeshSize lbl_3_bss_5F5B4
-#define sMeshSum lbl_3_bss_5F5B8
+extern f32 sParticlesDue; // the particles due
+extern s8 sParticlesDueSet;  // (it is set)
+extern ParticleSettings sParticleSettings;
+extern FieldMesh* sParticleMesh;
+extern TCellArray<Particle> sParticles; // the particles
+extern s8 gParticlesSpawning;  // spawning
+extern s8 sParticlesShown;  // shown
+extern u32 sParticleMeshSize; // the mesh's size
+extern u8 sParticleMeshSum;  // its checksum
+#define sDue sParticlesDue
+#define sDueSet sParticlesDueSet
+#define sSettings sParticleSettings
+#define sMesh sParticleMesh
+#define sSpawning gParticlesSpawning
+#define sShown sParticlesShown
+#define sMeshSize sParticleMeshSize
+#define sMeshSum sParticleMeshSum
 
 // A particle (Particle).
 struct Particle {
@@ -276,7 +275,7 @@ static inline f32 HeightIn(const Vec3* pos, FieldVert a, FieldVert b, FieldVert 
 
 // A random point on the listed triangles, weighted by their area.
 void PickRandomMeshPoint(f32* pos, const FieldMesh* mesh, const TriList* list) {
-    f32 r = RandomRangeF32(lbl_801ACAA4, 0.0f, list->mArea);
+    f32 r = RandomRangeF32(gRandom, 0.0f, list->mArea);
     const FieldTri* tri;
     u32 i;
     for (i = 0; i < list->mCount; i++) {
@@ -323,15 +322,15 @@ u8 ParticleMeshChecksum() {
 }
 }
 
-f32 lbl_3_bss_5F55C; // the particles due
-s8 lbl_3_bss_5F560;  // (it is set)
-ParticleSettings lbl_3_bss_5F564;
-FieldMesh* lbl_3_bss_5F588;
-TCellArray<Particle> lbl_3_bss_5F598; // the particles
-s8 lbl_3_bss_5F5B0;  // spawning
-s8 lbl_3_bss_5F5B1;  // shown
-u32 lbl_3_bss_5F5B4; // the mesh's size
-u8 lbl_3_bss_5F5B8;  // its checksum
+f32 sParticlesDue; // the particles due
+s8 sParticlesDueSet;  // (it is set)
+ParticleSettings sParticleSettings;
+FieldMesh* sParticleMesh;
+TCellArray<Particle> sParticles; // the particles
+s8 gParticlesSpawning;  // spawning
+s8 sParticlesShown;  // shown
+u32 sParticleMeshSize; // the mesh's size
+u8 sParticleMeshSum;  // its checksum
 
 // A helper of the original's that nothing calls: compiled and dropped, it
 // leaves its constants at the end of the file's .rodata (placeholder; its

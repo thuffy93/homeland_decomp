@@ -12,7 +12,7 @@ PhenomenonAbsorbPow::PhenomenonAbsorbPow(int amount) : Phenomenon(0x5A, 0x21) {
 void PhenomenonAbsorbPow::Apply(PhenomenonResult* out) {
     Phenomenon::Apply(out);
     AbsorbResult* result = (AbsorbResult*)out;
-    if (RandomChanceF32(&lbl_801ACAA4, Chance(mSource, mTarget))) {
+    if (RandomChanceF32(&gRandom, Chance(mSource, mTarget))) {
         result->mSourceId = mSource->mId;
         int power;
         int amount = mAmount;

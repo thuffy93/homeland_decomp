@@ -14,9 +14,7 @@
 #endif
 
 #ifdef MODULE_SERVER
-#define gNoDash lbl_4_bss_302D
 #else
-#define gNoDash lbl_2_bss_49A3D
 #endif
 extern s8 gNoDash; // HostGame1437C8.cpp's FLAG_B (placeholder)
 

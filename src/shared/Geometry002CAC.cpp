@@ -88,13 +88,13 @@ void RandomPointInTriangle(Vec2* out, const Vec2* a, const Vec2* b, const Vec2* 
     f32 x;
     f32 lo;
     f32 hi;
-    if (RandomRangeF32(&lbl_801ACAA4, p0->x, p2->x) < p1->x) {
-        x = (p1->x - p0->x) * RandomTowardOne(&lbl_801ACAA4);
+    if (RandomRangeF32(&gRandom, p0->x, p2->x) < p1->x) {
+        x = (p1->x - p0->x) * RandomTowardOne(&gRandom);
         lo = p0->y + x * (p2->y - p0->y) / (p2->x - p0->x);
         hi = p0->y + x * (p1->y - p0->y) / (p1->x - p0->x);
         x += p0->x;
     } else {
-        f32 d = (p2->x - p1->x) * RandomTowardOne(&lbl_801ACAA4);
+        f32 d = (p2->x - p1->x) * RandomTowardOne(&gRandom);
         x = p2->x - d;
         lo = p2->y - d * (p2->y - p0->y) / (p2->x - p0->x);
         hi = p2->y - d * (p2->y - p1->y) / (p2->x - p1->x);
@@ -105,7 +105,7 @@ void RandomPointInTriangle(Vec2* out, const Vec2* a, const Vec2* b, const Vec2* 
         hi = tmp;
     }
     out->x = x;
-    out->y = RandomRangeF32(&lbl_801ACAA4, lo, hi);
+    out->y = RandomRangeF32(&gRandom, lo, hi);
 }
 
 void MakePlane(Plane* out, const Vec3* a, const Vec3* b, const Vec3* c);

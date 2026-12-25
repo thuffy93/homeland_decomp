@@ -28,7 +28,7 @@ extern const f32 DIR_ANGLE_STEP = PI / 8;
 
 // The largest float, set by mode_loop.cpp's game init (sbss after this
 // unit's header statics, so it was defined here).
-f32 lbl_804D6F08;
+f32 gFloatMax;
 
 // 16-way direction -> angle. (Index -1 means "no direction".)
 static const f32 sDirAngles[16] = {

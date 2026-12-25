@@ -21,26 +21,26 @@ void SetSoundEffectsVolume(int volume);               // sets the music volume
 void StopSound(int sound);                // stops a sound
 void QueueSound(int sound, int volume, int pan, int a, int b, int c);
 void FormatFullWidthNumber(int value, char* out);     // a number's text
-extern s32 lbl_804D7B70; // the music volume (0..127)
-extern s8 lbl_804D6DFB;  // the host options
-extern s8 lbl_804D6DFC;
-extern s8 lbl_804D6DFD;
-extern s8 lbl_804D6DFF;
+extern s32 gSoundEffectsVolume; // the music volume (0..127)
+extern s8 gGodMusicOn;  // the host options
+extern s8 gGodVolumeSetting;
+extern s8 gGodRumbleOn;
+extern s8 gRememberTechniqueCursor;
 }
-extern const char* const lbl_4_rodata_263C0[];
-extern const char* const lbl_4_rodata_263C4[];
-extern const char* const lbl_4_rodata_263C8[];
-extern const char* const lbl_4_rodata_263CC[];
+extern const char* const gMsgTechniqueCursor[];
+extern const char* const gMsgBgm[];
+extern const char* const gMsgVolume[];
+extern const char* const gMsgVibration[];
 extern "C" {
-extern const char* const lbl_804D95B8[];
-extern const char* const lbl_804D95BC[];
-extern const char* const lbl_804D95C0[];
-extern const char* const lbl_804D95C4[];
-extern const char* const lbl_804D95C8[];
-extern const char* const lbl_804D95CC[];
-extern const char* const lbl_804D95D0[];
-extern const char* const lbl_804D95D4[];
-extern const char* const lbl_804D95D8[];
+extern const char* const gMsgNoArrow[];
+extern const char* const gMsgLeftArrow[];
+extern const char* const gMsgRightArrow[];
+extern const char* const gMsgOptionOn[];
+extern const char* const gMsgOptionOff[];
+extern const char* const gMsgSettingsSet[];
+extern const char* const gMsgOptionRemember[];
+extern const char* const gMsgOptionReset[];
+extern const char* const gMsgArrowGap[];
 }
 
 // The account ID frame (FrameAccountID.cpp).
@@ -112,11 +112,11 @@ static inline u8 IsOn(s8 setting) {
 
 void OpenGameSettings(MenuStack* stack) {
     static u8 sSettingsEnabled[4] = {1, 1, 1, 1};
-    int volume = (lbl_804D7B70 * 100 + 99) / 127;
-    sSubtitles = IsOn(lbl_804D6DFF);
-    sMusic = sOldMusic = IsOn(lbl_804D6DFB);
+    int volume = (gSoundEffectsVolume * 100 + 99) / 127;
+    sSubtitles = IsOn(gRememberTechniqueCursor);
+    sMusic = sOldMusic = IsOn(gGodMusicOn);
     sVolume = sOldVolume = volume;
-    sFlag3 = IsOn(lbl_804D6DFD);
+    sFlag3 = IsOn(gGodRumbleOn);
     new MenuSwitch(sPos, 0, stack, &sSettingsDesc, OnSettingsClosed, sSettingsEnabled);
     sAccount = new FrameAccountID();
 }
@@ -125,31 +125,31 @@ void DrawSetting(MenuSwitch* menu, void* user, int index, const MenuPoint& pos) 
     menu->BeginText();
     switch (index) {
     case 0:
-        PrintfFontText(pos.x, pos.y, 0, lbl_4_rodata_263C0[0]);
-        PrintfFontText(pos.x + 0x82, pos.y, 0, sSubtitles ? lbl_804D95D0[0] : lbl_804D95D4[0]);
+        PrintfFontText(pos.x, pos.y, 0, gMsgTechniqueCursor[0]);
+        PrintfFontText(pos.x + 0x82, pos.y, 0, sSubtitles ? gMsgOptionRemember[0] : gMsgOptionReset[0]);
         break;
     case 1:
-        PrintfFontText(pos.x, pos.y, 0, lbl_4_rodata_263C4[0]);
-        PrintfFontText(pos.x + 0x82, pos.y, 0, sMusic ? lbl_804D95C4[0] : lbl_804D95C8[0]);
+        PrintfFontText(pos.x, pos.y, 0, gMsgBgm[0]);
+        PrintfFontText(pos.x + 0x82, pos.y, 0, sMusic ? gMsgOptionOn[0] : gMsgOptionOff[0]);
         break;
     case 2: {
-        PrintfFontText(pos.x, pos.y, 0, lbl_4_rodata_263C8[0]);
+        PrintfFontText(pos.x, pos.y, 0, gMsgVolume[0]);
         char text[0x80];
-        strcpy(text, sVolume >= 5 ? lbl_804D95BC[0] : lbl_804D95B8[0]);
+        strcpy(text, sVolume >= 5 ? gMsgLeftArrow[0] : gMsgNoArrow[0]);
         if (sVolume < 10) {
-            strcat(text, lbl_804D95B8[0]);
+            strcat(text, gMsgNoArrow[0]);
             FormatFullWidthNumber(sVolume, text + 4);
         } else {
-            strcat(text, lbl_804D95D8[0]);
+            strcat(text, gMsgArrowGap[0]);
             FormatFullWidthNumber(sVolume, text + 4);
         }
-        strcat(text, sVolume <= 0x5F ? lbl_804D95C0[0] : lbl_804D95B8[0]);
+        strcat(text, sVolume <= 0x5F ? gMsgRightArrow[0] : gMsgNoArrow[0]);
         PrintfFontText(pos.x + 0x82, pos.y, 0, text);
         break;
     }
     case 3:
-        PrintfFontText(pos.x, pos.y, 0, lbl_4_rodata_263CC[0]);
-        PrintfFontText(pos.x + 0x82, pos.y, 0, sFlag3 ? lbl_804D95C4[0] : lbl_804D95C8[0]);
+        PrintfFontText(pos.x, pos.y, 0, gMsgVibration[0]);
+        PrintfFontText(pos.x + 0x82, pos.y, 0, sFlag3 ? gMsgOptionOn[0] : gMsgOptionOff[0]);
         break;
     }
 }
@@ -236,13 +236,13 @@ void SwitchSetting(MenuSwitch* menu, void* user, int sel, u32 dir) {
 
 int ConfirmSettings(MenuSwitch* menu, void* user, int sel) {
     sAccount->mFlags |= sFrameHidden[0];
-    lbl_804D6DFF = sSubtitles != 0;
-    lbl_804D6DFB = sMusic != 0;
-    lbl_804D6DFC = sVolume;
-    lbl_804D6DFD = sFlag3 != 0;
-    MenuPoint pos = MenuText::Place(sNoticePos, lbl_804D95CC[0], 0x14);
+    gRememberTechniqueCursor = sSubtitles != 0;
+    gGodMusicOn = sMusic != 0;
+    gGodVolumeSetting = sVolume;
+    gGodRumbleOn = sFlag3 != 0;
+    MenuPoint pos = MenuText::Place(sNoticePos, gMsgSettingsSet[0], 0x14);
     MenuText* t = new MenuText(pos, 0, menu->mStack, 0, 0);
-    strcpy(t->mText, lbl_804D95CC[0]);
+    strcpy(t->mText, gMsgSettingsSet[0]);
     int h = MenuText::TextHeight(t->mText, *(u16*)((u8*)t->mFrame + 0x32));
     int w = MenuText::TextWidth(t->mText, *(u16*)((u8*)t->mFrame + 0x32));
     t->mFrame->SetSize(w, h);

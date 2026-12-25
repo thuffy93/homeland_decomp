@@ -80,16 +80,16 @@ void SetParticleMesh(void* data);
 void SetParticleMeshSize(u32 size);
 void LoadFollowCamera(CameraFollow* f);
 void SetScriptedView(CameraFollow* f, u8 mode, const Vec3* view);
-extern FileRange lbl_800E2EF8[];
-extern s32 lbl_804D6DA4; // nonzero: two players
-extern s8 lbl_804D78C3;  // set while nothing is loading
-extern u32 lbl_804D78B4;
-extern u8 lbl_804D73E1; // allocate from the tail of the heap
-extern u8 lbl_804D8244[4];
-extern f32 lbl_804D823C;
-extern f32 lbl_804D8240;
-extern int lbl_3_bss_5B784;
-extern u8 lbl_3_bss_5B789;
+extern FileRange gZoneFileRanges[];
+extern s32 gNotFirstPlay; // nonzero: two players
+extern s8 gDiscReadsUnthrottled;  // set while nothing is loading
+extern u32 gFinishedDiscReads;
+extern u8 gHeapAllocFromTail; // allocate from the tail of the heap
+extern u8 gFogColor[4];
+extern f32 gFogStart;
+extern f32 gFogEnd;
+extern int gZoneFogType;
+extern u8 gSpotShadeAlpha;
 extern u32 gAppearanceModelId;
 extern u32 gAppearanceAnimId;
 }
@@ -97,9 +97,9 @@ void FieldLoadSky(CameraField* f);
 void LoadModelPack(void* pack, u32 size, int mode);
 
 inline void* SerLoaderLinear::operator new(u32 size) {
-    lbl_804D73E1 = 1;
+    gHeapAllocFromTail = 1;
     void* p = GameHeapAlloc(4, size);
-    lbl_804D73E1 = 0;
+    gHeapAllocFromTail = 0;
     return p;
 }
 
@@ -142,9 +142,9 @@ static int sStep;
 // The field is loaded: CModeStateLoginServer and CModeGameMoveZone wait on
 // it by its label, so it carries that name (one object, as in the original).
 #ifdef MODULE_ALONE
-#define sDone lbl_2_bss_44F24
+#define sDone gFieldLoaded
 #else
-#define sDone lbl_3_bss_497F4
+#define sDone gFieldLoaded
 #endif
 u8 sDone;
 
@@ -156,7 +156,7 @@ void SetFieldLoaded() {
 }
 
 void StartFieldLoad(int map) {
-    lbl_804D78C3 = 0;
+    gDiscReadsUnthrottled = 0;
     if (!AreDiscReadsDone()) {
         HANG();
     }
@@ -173,7 +173,7 @@ void UpdateFieldLoad() {
         if (sStep == 7) {
             sDone = 1;
             FinishFieldLoad();
-            lbl_804D78C3 = 1;
+            gDiscReadsUnthrottled = 1;
         } else {
             ReadNextStep();
         }
@@ -195,8 +195,8 @@ void ReadNextStep() {
         HANG();
     }
     BeginDiscReads();
-    lbl_804D78B4 = 0;
-    FileRange* files = &lbl_800E2EF8[sMap * 7 + sStep];
+    gFinishedDiscReads = 0;
+    FileRange* files = &gZoneFileRanges[sMap * 7 + sStep];
     for (int i = 0; i < files->mCount; i++) {
         QueueDiscRead(files->mFirst + i, 0, sSteps[sStep], 4);
     }
@@ -215,19 +215,19 @@ void OnHeader(int file, int b, void* data) {
     u32 w = *(u32*)&hdr->mColor;
     *(Color*)&f->mHead.mF8 = *(Color*)&w;
     int mode = hdr->m28;
-    lbl_3_bss_5B784 = mode;
+    gZoneFogType = mode;
     SetRenderFogType(mode);
-    lbl_804D8244[0] = hdr->mFog[0];
-    lbl_804D8244[1] = hdr->mFog[1];
-    lbl_804D8244[2] = hdr->mFog[2];
-    lbl_804D8244[3] = hdr->mFog[3];
-    lbl_804D823C = hdr->mFogNear;
-    lbl_804D8240 = hdr->mFogFar;
+    gFogColor[0] = hdr->mFog[0];
+    gFogColor[1] = hdr->mFog[1];
+    gFogColor[2] = hdr->mFog[2];
+    gFogColor[3] = hdr->mFog[3];
+    gFogStart = hdr->mFogNear;
+    gFogEnd = hdr->mFogFar;
     SetParticleSettings(hdr->m3C);
     CameraFollow* follow = &f->mHead.mFollow;
     LoadFollowCamera(follow);
     SetScriptedView(follow, hdr->mCameraMode, &hdr->mCameraView);
-    lbl_3_bss_5B789 = hdr->m60;
+    gSpotShadeAlpha = hdr->m60;
     gAppearanceModelId = hdr->mModelId;
     gAppearanceAnimId = hdr->mAnimId;
     GameHeapFree(data);
@@ -261,13 +261,13 @@ void OnFile(int file, u32 b, void* data) {
         SetParticleMesh(data);
         SetParticleMeshSize(DiscFileSize(file));
     } else if (b == 5) {
-        if (lbl_804D6DA4 == 0) {
+        if (gNotFirstPlay == 0) {
             SetTexture2DPalette(0xE, data);
         } else {
             GameHeapFree(data);
         }
     } else if (b == 6) {
-        if (lbl_804D6DA4 != 0) {
+        if (gNotFirstPlay != 0) {
             SetTexture2DPalette(0xE, data);
         } else {
             GameHeapFree(data);

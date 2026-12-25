@@ -46,8 +46,8 @@ void ClearDepthToFar();
 void BindTexture2D(int a);
 void Setup2DColoredDepth();
 void DrawFilledRect(int x, int y, int z, int w, int h, const Color* color);
-extern s8 lbl_3_bss_5B78C;  // spots are drawn
-extern u8 lbl_3_bss_5B789;  // the field's shade
+extern s8 gSpotlightsOn;  // spots are drawn
+extern u8 gSpotShadeAlpha;  // the field's shade
 extern u8* gLocalPlayer;
 // The screen's viewport (placeholder).
 struct Viewport {
@@ -58,7 +58,7 @@ struct Viewport {
     /* 0xA */ u16 mX;
     /* 0xC */ u16 mY;
 };
-extern Viewport lbl_801ACACC;
+extern Viewport gRenderMode;
 }
 
 // The GX write-gather pipe (dolphin/gx/GXVert.h pulls in the C library).
@@ -81,8 +81,8 @@ struct Spot {
     /* 0x18 */ s8 mDone;
 };
 
-TCellArray<Spot> lbl_3_bss_5F728; // the spots
-#define sSpots lbl_3_bss_5F728
+TCellArray<Spot> gSpots; // the spots
+#define sSpots gSpots
 
 extern "C" {
 void SpotFree(Spot* s);  // frees it (Spot)
@@ -136,7 +136,7 @@ void UpdateSpots() {
 
 // Draws the spots as quads, then shades the field behind them.
 void DrawSpots() {
-    if (lbl_3_bss_5B78C) {
+    if (gSpotlightsOn) {
     u8* player = gLocalPlayer;
     u8 menu = 0;
     if (player[0x72D] && *(u32*)(player + 0x730) >= 4) {
@@ -167,7 +167,7 @@ void DrawSpots() {
     GXSetTevOp(0, 3);
     BindTexture2D(6);
     SpotVec origin = {0.0f, 0.0f, 0.0f};
-    Viewport* vp = &lbl_801ACACC;
+    Viewport* vp = &gRenderMode;
     origin.x = (f32)(vp->mX - 0x28);
     origin.y = (f32)(int)vp->mY;
     CellArrayIterator3 it(&sSpots);
@@ -221,7 +221,7 @@ void DrawSpots() {
     Setup2DColoredDepth();
     GXSetZMode(1, 3, 0);
     SpotColor shade = {0, 0, 0, 0};
-    shade.a = lbl_3_bss_5B789;
+    shade.a = gSpotShadeAlpha;
     DrawFilledRect(0, 0, -0x46, 0x280, 0x1E0, (const Color*)&shade);
     break;
     }

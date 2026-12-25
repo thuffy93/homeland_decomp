@@ -81,7 +81,7 @@ public:
     /* 0x4 */ Node mNodes[N];
 };
 
-extern TFHModelList lbl_80461DEC;
+extern TFHModelList gDrawnModels;
 
 // A three-word argument block for CallQueuedNodes (Renderer).
 struct TFHRenderArgs {
@@ -115,7 +115,7 @@ TFHModelSubstance::TFHModelSubstance(TFHModule* module, u32* heap)
 }
 
 TFHModelSubstance::~TFHModelSubstance() {
-    lbl_80461DEC.Remove(this);
+    gDrawnModels.Remove(this);
     DestroySubstanceNodes(this);
 }
 

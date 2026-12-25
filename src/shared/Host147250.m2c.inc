@@ -19,7 +19,7 @@
 
 #define HANG() while (true) {}
 
-extern "C" int lbl_804D6DA4;
+extern "C" int gNotFirstPlay;
 void* FirstAccountPlayer();
 struct SZone {
     void SetFlag538();
@@ -101,7 +101,7 @@ void ScriptVarSet(u32 kind, u32 index, ScriptValue value) {
         break;
     }
 #ifndef MODULE_SERVER
-    if (lbl_804D6DA4 != 0 || !*(s8*)&SBD_49A3A) {
+    if (gNotFirstPlay != 0 || !*(s8*)&SBD_49A3A) {
         return;
     }
     if (changed) {

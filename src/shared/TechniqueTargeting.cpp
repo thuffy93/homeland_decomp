@@ -19,7 +19,6 @@
 //   uses first: MWCC emits a function late when it is the first to need an
 //   implicit copy. Without AreaKind, MarkTechniqueTargets comes out after UpdateTargetingRing.
 #ifdef MODULE_ALONE
-#define lbl_3_rodata_26EF4 lbl_2_rodata_3AA0C // link-all: the alone name (tools/linkall/map_nowhere.py)
 #endif
 #include "game/CCreature.h"
 #include "game/StateCC.h"
@@ -67,8 +66,8 @@ int TechniqueFilterKind__Fi(int technique);                     // its target fi
 ModelSkeleton* PlayerDataShowAimModel(PlayerData* data);       // the HUD's aim model
 void PlayerDataHideAimModel(PlayerData* data);
 extern u8 gObjectTable[];
-extern const u32 lbl_3_rodata_367D4;               // a float text colour
-extern const char* const lbl_3_rodata_26EF4;       // "no target"
+extern const u32 gFloatTextYellow;               // a float text colour
+extern const char* const gMsgNoTargetFound;       // "no target"
 }
 f32 CreatureDistance(CCreature* a, CCreature* b);
 void AngleBetween(f32* angle, CCreature* from, CCreature* to);
@@ -371,11 +370,11 @@ extern "C" int UpdateTechniqueTargeting(TechniqueTargeting* t, PlayerPad* pad) {
         StepTechniqueTarget(t, &found, pad);
         break;
     case 2: {
-        f32 angle = NormalizeAngle(IsPadUsable(pad) ? StickAngle(lbl_8030A138[pad->mPort].mStickX,
-                                                                  ((s8*)&lbl_8030A138[pad->mPort])[3])
+        f32 angle = NormalizeAngle(IsPadUsable(pad) ? StickAngle(gPads[pad->mPort].mStickX,
+                                                                  ((s8*)&gPads[pad->mPort])[3])
                                                     : 0.0f);
-        f32 push = IsPadUsable(pad) ? StickMagnitude(lbl_8030A138[pad->mPort].mStickX,
-                                                  ((s8*)&lbl_8030A138[pad->mPort])[3])
+        f32 push = IsPadUsable(pad) ? StickMagnitude(gPads[pad->mPort].mStickX,
+                                                  ((s8*)&gPads[pad->mPort])[3])
                                     : 0.0f;
         if (push >= 50.0f) {
             t->mAim.value = angle;
@@ -395,7 +394,7 @@ extern "C" int UpdateTechniqueTargeting(TechniqueTargeting* t, PlayerPad* pad) {
             return 0;
         }
         FloatText* ft = &t->mActor->mFloatText;
-        ft->ShowColored(lbl_3_rodata_26EF4, lbl_3_rodata_367D4);
+        ft->ShowColored(gMsgNoTargetFound, gFloatTextYellow);
     } else if (PadCancelHeld(pad)) {
         return 1;
     }
@@ -794,7 +793,7 @@ extern "C" void StepTechniqueTarget(TechniqueTargeting* t, TargetList* list, Pla
         }
         s8 dir;
         if (IsPadUsable(pad)) {
-            dir = StickToDir16(lbl_8030A138[pad->mPort].mStickX, ((s8*)&lbl_8030A138[pad->mPort])[3]);
+            dir = StickToDir16(gPads[pad->mPort].mStickX, ((s8*)&gPads[pad->mPort])[3]);
         } else {
             dir = -1;
         }

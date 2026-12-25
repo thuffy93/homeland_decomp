@@ -7,20 +7,20 @@
 #include "types.h"
 
 extern "C" {
-extern const char* const lbl_4_rodata_2630C[]; // the item labels (placeholder)
-extern const char* const lbl_4_rodata_26310[];
-extern const char* const lbl_4_rodata_26300[];
-extern const char* const lbl_4_rodata_26304[];
-extern const char* const lbl_4_rodata_26308[];
-extern const char* const lbl_804D96C0[];
+extern const char* const gMsgChase[]; // the item labels (placeholder)
+extern const char* const gMsgAnnounce[];
+extern const char* const gMsgMiracles[];
+extern const char* const gMsgDescend[];
+extern const char* const gMsgAscend[];
+extern const char* const gMsgMenuHistory[];
 }
 
-static inline const char* Label2630C() { return lbl_4_rodata_2630C[0]; }
-static inline const char* Label26310() { return lbl_4_rodata_26310[0]; }
-static inline const char* Label26300() { return lbl_4_rodata_26300[0]; }
-static inline const char* Label26304() { return lbl_4_rodata_26304[0]; }
-static inline const char* Label26308() { return lbl_4_rodata_26308[0]; }
-static inline const char* LabelD96C0() { return lbl_804D96C0[0]; }
+static inline const char* Label2630C() { return gMsgChase[0]; }
+static inline const char* Label26310() { return gMsgAnnounce[0]; }
+static inline const char* Label26300() { return gMsgMiracles[0]; }
+static inline const char* Label26304() { return gMsgDescend[0]; }
+static inline const char* Label26308() { return gMsgAscend[0]; }
+static inline const char* LabelD96C0() { return gMsgMenuHistory[0]; }
 
 // Down: into the picked zone's detail view.
 class GodCmiRingDown : public MenuItemRing {

@@ -137,7 +137,7 @@ SItem* PlayerEquipped(SAccountPlayer* player, int slot);
 void PlayerCallBBFA0(SAccountPlayer* player, u8 a);
 SCreature* ResolveFirst(SCreature* c);
 u8 FieldSpotFree(CameraField* field, Vec3* at, s16* cells, int flags, f32 radius);
-extern int lbl_804D6DA4; // offline flag, an int (system_save.cpp)
+extern int gNotFirstPlay; // offline flag, an int (system_save.cpp)
 
 // The host's message sender (as STechnique.cpp declares it).
 class SManualMsgSender : public ManualMsgSender {
@@ -443,7 +443,7 @@ void SPlayer::V90(int noWarp) {
                flags.Bits());
 #endif
 #ifndef MODULE_SERVER
-    if (lbl_804D6DA4 && p->mType == 0x8011 && p->mLeader) {
+    if (gNotFirstPlay && p->mType == 0x8011 && p->mLeader) {
         SendFollowing(p->Base()->GetId(), 1);
     }
 #endif
@@ -1281,7 +1281,7 @@ void SPlayer::OnBound(SCreature* monster) {
         if (m165) {
             EndActing(true);
         }
-        if (!lbl_804D6DA4 && mType == 0x8011 && KindOf(monster) == 0x68) {
+        if (!gNotFirstPlay && mType == 0x8011 && KindOf(monster) == 0x68) {
             HostA01CC(0);
         }
         PlayerStop(this, 0);
@@ -2270,7 +2270,7 @@ u8 SPlayer::CanEscape(Angle* dir) {
     if (V48() && V48()[1] == 0x46) {
         chance += 0.5f;
     }
-    return RandomChanceF32(&lbl_801ACAA4, chance) != 0;
+    return RandomChanceF32(&gRandom, chance) != 0;
 }
 
 u16* SPlayer::V48() {
@@ -2360,7 +2360,7 @@ void SPlayer::VA0() {
     PlayerInit490(m490, this, 0);
     u8 tell = 0;
     if (KindOf(this) == 1 && unk14 >= 10 && !(mResistFlags & 0x3F)) {
-        u8 bit = RandomRangeU8(&lbl_801ACAA4, 0, 5);
+        u8 bit = RandomRangeU8(&gRandom, 0, 5);
         mResistFlags = (1 << bit) | mResistFlags;
         tell = 1;
     }

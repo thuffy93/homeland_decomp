@@ -3,7 +3,7 @@
 #include "game/main/Frame.h"
 
 extern "C" unsigned long strlen(const char* s);
-extern TextColor lbl_804D5C8C; // Font.cpp
+extern TextColor gTextColorBlack; // Font.cpp
 
 FrameTextArray::FrameTextArray(s16 x, s16 y, const char** lines, int count) {
     Init(x, y, 0, 0, CalcHeight(), 0);
@@ -37,7 +37,7 @@ void FrameTextArray::Draw() {
     BeginDraw();
     int step = (CalcHeight() - 16) / mCount;
     for (int i = 0; i < mCount; i++) {
-        DrawText(16, i * step + 8, mLines[i], lbl_804D5C8C, 0x14);
+        DrawText(16, i * step + 8, mLines[i], gTextColorBlack, 0x14);
     }
 }
 

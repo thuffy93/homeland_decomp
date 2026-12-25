@@ -36,8 +36,6 @@ extern void* gClientsActive; // the network connection set
 #define NetDisconnect MpsDisconnectClient
 #define NetAddress MpsGetClientAddress
 #define ClientStatsFor ClientDelayLogFor
-#define gClientTimeout lbl_804D9578
-#define gClientLateMs lbl_804D9574
 #define ClientMode Get__9SModeGameFv
 #define ModeOnMsg10B OnPlayerGone__20SModeStateWorldClearFPv
 #define ModeOnMsg10C OnClientDone__20SModeStateWorldClearFPv
@@ -55,7 +53,7 @@ void NetDisconnect(void* net, u16 id);
 void NetAddress(void* net, u16 id, u32* a, u32* b);
 ClientStats* ClientStatsFor(u32 account);
 extern int gClientTimeout;
-extern int gClientLateMs;
+extern int kPlayerKeepAliveInterval;
 void* ClientMode(void);
 void ModeOnMsg10B(void* mode, void* msg);
 void ModeOnMsg10C(void* mode, void* msg);
@@ -131,7 +129,7 @@ u32 Client::Elapsed() {
 
 int Client::Ping(u8* late) {
     int ms = Elapsed();
-    if (ms >= gClientLateMs * 1000 + 1000) {
+    if (ms >= kPlayerKeepAliveInterval * 1000 + 1000) {
         *late = 1;
     } else {
         *late = 0;

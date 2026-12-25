@@ -77,7 +77,7 @@ void WaitDiscReads(void);                                     // unlocks the dis
 void Setup2DTexturedWhite(void);
 void SetScreenProjection(void);
 void DrawWholeTexture(f32 x, f32 y, f32 z, int texture);
-extern u8 lbl_800FBD40[]; // the built-in palette
+extern u8 gBuiltInTexturesTpl[]; // the built-in palette
 
 void InitTextures2D(void);
 bool IsTexture2DLoaded(int texture);
@@ -110,7 +110,7 @@ static int sOverlay; // the texture DrawTextureOverlay draws (0xFFFF: none)
 extern "C" void InitTextures2D(void) {
     memset(sTexObjs, 0, sizeof(sTexObjs));
     memset(sLoaded, 0, sizeof(sLoaded));
-    sBuiltIn = (TEXPalette*)lbl_800FBD40;
+    sBuiltIn = (TEXPalette*)gBuiltInTexturesTpl;
     UnpackTexPaletteOnce(sBuiltIn);
     for (int i = 0; i < FIRST_LOADED; i++) {
         TEXGetGXTexObjFromPalette(sBuiltIn, &sTexObjs[i], i);

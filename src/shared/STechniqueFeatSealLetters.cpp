@@ -24,7 +24,7 @@ void STechniqueFeatSealLetters::ApplyTo(SCreature* owner, SCreature* target, Tec
     s16 power;
     owner->OnTechniqueTarget(target);
     // (read through a non-const pointer: the load is not hoisted above the result stores)
-    u16 letters = ((u16*)sLetters)[RandomRangeU32(&lbl_801ACAA4, 0, 0x2D)];
+    u16 letters = ((u16*)sLetters)[RandomRangeU32(&gRandom, 0, 0x2D)];
     PhenomenonResult result;
     result.mFlags = 0;
     result.mDamageResult = 0;

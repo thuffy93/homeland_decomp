@@ -5,7 +5,7 @@
 #include "types.h"
 
 struct Random;
-extern Random lbl_801ACAA4; // the game's random generator (main.dol)
+extern Random gRandom; // the game's random generator (main.dol)
 extern "C" {
 int fn_8001A938(Random* r, int lo, int hi); // in [lo, hi]
 int RandomPercent(Random* r, int percent);
@@ -18,7 +18,7 @@ struct ScriptValue {
 };
 
 static inline int PickInRange(int lo, int hi) {
-    return fn_8001A938(&lbl_801ACAA4, lo, hi);
+    return fn_8001A938(&gRandom, lo, hi);
 }
 
 int RandomRange(int lo, int hi) {
@@ -26,7 +26,7 @@ int RandomRange(int lo, int hi) {
 }
 
 u8 RandomChance(int percent) {
-    return RandomPercent(&lbl_801ACAA4, percent);
+    return RandomPercent(&gRandom, percent);
 }
 
 // Index of a weighted random pick; weights are script integers (at most 16).

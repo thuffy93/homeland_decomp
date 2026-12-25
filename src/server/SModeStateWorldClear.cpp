@@ -26,7 +26,6 @@ public:
     virtual void WriteS16(s16 value);
     virtual void WriteSize(u32 value); // slot 0x28
 };
-#define gHostStream lbl_4_bss_55854
 #define BeginHostMsg BeginHostMessage
 #define EndHostMsg EndHostMessage
 extern "C" {
@@ -42,15 +41,15 @@ void CountAccountPlayers();
 void AddGuidanceCount();
 void StoreSystemSave(void (*done)(int result)); // deletes the saved world (placeholder)
 void StartWorldClearEnd();
-extern MsWorldRecord lbl_8017C690; // the world's record
+extern MsWorldRecord gHostedWorld; // the world's record
 }
 void GrantWorldEndAccessory(int kind);
 int HostA047C(int kind);
 int HostA049C(int kind);
 void HostSendEscaped(SPlayer* player);
 void HostA0258(int a);
-extern SSocketMS lbl_4_bss_54548; // the master-server socket (SNetStartupTask.cpp)
-extern u8 lbl_4_bss_54520;        // the world was continued/published
+extern SSocketMS gSSocketMS; // the master-server socket (SNetStartupTask.cpp)
+extern u8 gHostReady;        // the world was continued/published
 extern Client* gCurClient;
 extern u8 gNetObjects[];
 
@@ -123,12 +122,11 @@ public:
     /* 0x003 */ u8 mB;
     /* 0x004 */ StatRing mRing;
 };
-extern "C" StatLog lbl_8017C714;
+extern "C" StatLog gStatLog;
 // StatLog::Set as this caller sees it: the three are passed unnarrowed, so
 // it is called by its symbol with int parameters (main.dol stat_log.cpp
 // declares them u8).
 extern "C" void Set__7StatLogFUcUcUc(StatLog* log, int kind, int a, int b);
-#define gStatLog lbl_8017C714
 
 struct PoolView {
     u8 unk0[4];
@@ -225,9 +223,9 @@ SModeStateWorldClear::SModeStateWorldClear(Mode* owner, int kind) : ModeState(0x
 
 void SModeStateWorldClear::Enter() {
     mStep = 0;
-    mSocket = &lbl_4_bss_54548;
+    mSocket = &gSSocketMS;
     mSocket->ClearCallbacks();
-    lbl_4_bss_54520 = 0;
+    gHostReady = 0;
 }
 
 void SModeStateWorldClear::Exit() {}
@@ -334,7 +332,7 @@ void SModeStateWorldClear::OnReported(void* ctx, int result) {
 }
 
 void SModeStateWorldClear::DeleteWorld() {
-    ((u8*)&lbl_8017C690)[0x81] = 0; // (past MsWorldRecord's known fields)
+    ((u8*)&gHostedWorld)[0x81] = 0; // (past MsWorldRecord's known fields)
     CountAccountPlayers();
     AddGuidanceCount();
     StoreSystemSave(OnDeleted);

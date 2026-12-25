@@ -57,12 +57,12 @@ void DrawMessageLog(void);
 void DrawSubmittedPolygons(void);
 void RenderShadowTexture(void);
 void DrawTakeBackBalloon(void*);
-extern u8 lbl_2_bss_6F0C[];
-extern u8 lbl_2_data_1B05C;
+extern u8 gTakeBackBalloon[];
+extern u8 gPlayerGaugesShown;
 }
 #define UNK_DRAW_TASK_FN DrawTakeBackBalloon
-#define UNK_DRAW_TASK_OBJ lbl_2_bss_6F0C
-#define DRAW_SETUP_FLAG lbl_2_data_1B05C
+#define UNK_DRAW_TASK_OBJ gTakeBackBalloon
+#define DRAW_SETUP_FLAG gPlayerGaugesShown
 static void UnkDrawTask();
 #define TASK_COUNT 24
 
@@ -114,12 +114,12 @@ void DrawMessageLog(void);
 void DrawSubmittedPolygons(void);
 void RenderShadowTexture(void);
 void DrawTakeBackBalloon(void*);
-extern u8 lbl_3_bss_5C12C[];
-extern u8 lbl_3_data_1452C;
+extern u8 gTakeBackBalloon[];
+extern u8 gPlayerGaugesShown;
 }
 #define UNK_DRAW_TASK_FN DrawTakeBackBalloon
-#define UNK_DRAW_TASK_OBJ lbl_3_bss_5C12C
-#define DRAW_SETUP_FLAG lbl_3_data_1452C
+#define UNK_DRAW_TASK_OBJ gTakeBackBalloon
+#define DRAW_SETUP_FLAG gPlayerGaugesShown
 static void UnkDrawTask();
 #define TASK_COUNT 20
 
@@ -235,16 +235,16 @@ void TASK_DRAW_MANAGER::SetupResetTasks() {
 }
 
 extern "C" {
-extern s8 lbl_804D7D60;
+extern s8 gSpecialFadeDrawn;
 void ApplyClearColor(u8);
 void DrawScreenLayersGroup0(void);
 }
 
 void TASK_DRAW_MANAGER::Execute() {
 #if !defined(MODULE_START)
-    ApplyClearColor(lbl_804D7D60 != 0);
+    ApplyClearColor(gSpecialFadeDrawn != 0);
 #endif
-    if (lbl_804D7D60) {
+    if (gSpecialFadeDrawn) {
         DrawScreenLayersGroup0();
     } else {
         TaskManager::Execute();

@@ -18,11 +18,11 @@ void BeginTexQuadsColored(int n, int texture, GXColor color);
 void EmitTexQuadS16(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z);
 void EndPrims2D(void);
 int DrawFullWidthNumber(s16 x, s16 y, int value); // draws a number
-extern TextColor lbl_804D5C8C;
+extern TextColor gTextColorBlack;
 // The team badges (main.dol).
-extern const TexRect lbl_800F4728, lbl_800F4738, lbl_800F4748, lbl_800F4758, lbl_800F4768;
+extern const TexRect kRectTeamRabbit, kRectTeamCrab, kRectTeamBear, kRectTeamFrog, kRectTeamTiger;
 }
-extern const char* const lbl_4_rodata_263AC; // the label
+extern const char* const gMsgPoints; // the label
 int TeamCall1175A0(int team);                 // the team's points
 
 static const GXColor sBadgeColor = {0xEB, 0xEB, 0xEB, 0xE6};
@@ -43,10 +43,10 @@ void FrameJintoriPoint::Draw() {
     BeginDraw();
     for (int team = 0; team < 5; team++) {
         s8 points = TeamCall1175A0(team);
-        DrawText(0x48, team * 0x1A + 8, lbl_4_rodata_263AC, lbl_804D5C8C, 0x14);
+        DrawText(0x48, team * 0x1A + 8, gMsgPoints, gTextColorBlack, 0x14);
         DrawFullWidthNumber(mX + 0x48, mY + 8 + team * 0x1A, points);
     }
-    TexRect badges[5] = {lbl_800F4738, lbl_800F4768, lbl_800F4758, lbl_800F4748, lbl_800F4728};
+    TexRect badges[5] = {kRectTeamCrab, kRectTeamTiger, kRectTeamFrog, kRectTeamBear, kRectTeamRabbit};
     Setup2DTexturedTinted();
     BeginTexQuadsColored(5, 3, sBadgeColor);
     for (int i = 0; i < 5; i++) {

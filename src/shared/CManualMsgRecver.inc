@@ -6,11 +6,9 @@
 
 extern "C" {
 #if defined(MODULE_ALONE)
-extern NetMessage* lbl_2_bss_47CCC; // CSocketPS.cpp
-#define gCurrentMsg lbl_2_bss_47CCC
+extern NetMessage* gCurrentMsg; // CSocketPS.cpp
 #elif defined(MODULE_CLIENT)
-extern NetMessage* lbl_3_bss_58044; // CSocketPS.cpp
-#define gCurrentMsg lbl_3_bss_58044
+extern NetMessage* gCurrentMsg; // CSocketPS.cpp
 #endif
 }
 

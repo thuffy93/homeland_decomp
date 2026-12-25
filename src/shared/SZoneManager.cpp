@@ -56,11 +56,11 @@ void* GetCellArrayEntry(CellArray* cells, int index); // ObjArray::Get
 int ObjArrayIdOf(CellArray* cells, void* p);     // ObjArray's id of a cell
 void StreamReadRaw(mpsStream* s, void* data, u32 size); // reads a block
 void TrackJailCells();
-extern s32 lbl_804D6DA4; // the number of players
-extern s32 lbl_804D6D48; // the game kind
-extern const ZoneEntrySource lbl_4_rodata_26420; // the start zone: no players
-extern const ZoneEntrySource lbl_4_rodata_26468; // with players
-extern const ZoneEntrySource lbl_4_rodata_264B0; // kind 0xB
+extern s32 gNotFirstPlay; // the number of players
+extern s32 gScene; // the game kind
+extern const ZoneEntrySource gStartEntryFirstPlay; // the start zone: no players
+extern const ZoneEntrySource gStartEntrySubspace; // with players
+extern const ZoneEntrySource gStartEntryRoom; // kind 0xB
 }
 int GetModeFrameCount();
 int FramesSince(int then, int now);
@@ -352,16 +352,16 @@ void StartZones() {
 
 // The zone the game starts in.
 void GetStartEntry(ZoneEntry* out) {
-    int kind = lbl_804D6D48;
-    if (lbl_804D6DA4 == 0) {
-        *out = ZoneEntry(&lbl_4_rodata_26420);
+    int kind = gScene;
+    if (gNotFirstPlay == 0) {
+        *out = ZoneEntry(&gStartEntryFirstPlay);
         return;
     }
     if (kind == 0xB) {
-        *out = ZoneEntry(&lbl_4_rodata_264B0);
+        *out = ZoneEntry(&gStartEntryRoom);
         return;
     }
-    *out = ZoneEntry(&lbl_4_rodata_26468);
+    *out = ZoneEntry(&gStartEntrySubspace);
 }
 
 void SendWorldFlags() {

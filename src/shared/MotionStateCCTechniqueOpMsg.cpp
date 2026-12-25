@@ -64,62 +64,62 @@ void MotionStateCCTechniqueOpMsg::ShowOpMessage(CCreature* owner) {
     }
 }
 
-extern const char* const lbl_3_rodata_2692C; // (placeholder)
-extern const char* const lbl_3_rodata_26930; // (placeholder)
-extern const char* const lbl_3_rodata_26934; // (placeholder)
-extern const char* const lbl_3_rodata_26938; // (placeholder)
-extern const char* const lbl_3_rodata_26954; // (placeholder)
-extern const char* const lbl_3_rodata_269DC; // (placeholder)
-extern const char* const lbl_3_rodata_269E0; // (placeholder)
-extern const char* const lbl_3_rodata_269E4; // (placeholder)
-extern const char* const lbl_3_rodata_269E8; // (placeholder)
-extern const char* const lbl_3_rodata_269EC; // (placeholder)
-extern const char* const lbl_3_rodata_269F0; // (placeholder)
-extern const char* const lbl_3_rodata_269F4; // (placeholder)
-extern const char* const lbl_3_rodata_269F8; // (placeholder)
-extern const char* const lbl_3_rodata_269FC; // (placeholder)
-extern const char* const lbl_3_rodata_26A00; // (placeholder)
-extern const char* const lbl_3_rodata_26A04; // (placeholder)
-extern const char* const lbl_3_rodata_26A08; // (placeholder)
-extern const char* const lbl_3_rodata_26A14; // (placeholder)
-extern const char* const lbl_3_rodata_26A18; // (placeholder)
-extern const char* const lbl_3_rodata_26A1C; // (placeholder)
-extern const char* const lbl_3_rodata_26A20; // (placeholder)
-extern const char* const lbl_3_rodata_26A24; // (placeholder)
-extern const char* const lbl_3_rodata_26A2C; // (placeholder)
-extern const char* const lbl_3_rodata_26A30; // (placeholder)
-extern const char* const lbl_3_rodata_26A5C; // (placeholder)
-extern const char* const lbl_3_rodata_26A60; // (placeholder)
-extern const char* const lbl_3_rodata_26A64; // (placeholder)
-extern const char* const lbl_3_rodata_26A68; // (placeholder)
-extern const char* const lbl_3_rodata_26A6C; // (placeholder)
-extern const char* const lbl_3_rodata_26A70; // (placeholder)
-extern const char* const lbl_3_rodata_26A74; // (placeholder)
-extern const char* const lbl_3_rodata_26A78; // (placeholder)
-extern const char* const lbl_3_rodata_26A7C; // (placeholder)
-extern const char* const lbl_3_rodata_26A80; // (placeholder)
-extern const char* const lbl_3_rodata_26A84; // (placeholder)
-extern const char* const lbl_3_rodata_26A88; // (placeholder)
-extern const char* const lbl_3_rodata_26A8C; // (placeholder)
-extern const char* const lbl_3_rodata_26A90; // (placeholder)
-extern const char* const lbl_3_rodata_26A94; // (placeholder)
-extern const char* const lbl_3_rodata_26A98; // (placeholder)
-extern const char* const lbl_3_rodata_26A9C; // (placeholder)
-extern const char* const lbl_3_rodata_26AA0; // (placeholder)
-extern const char* const lbl_3_rodata_26AA4; // (placeholder)
-extern const char* const lbl_3_rodata_26AA8; // (placeholder)
-extern const char* const lbl_3_rodata_26AAC; // (placeholder)
-extern const char* const lbl_3_rodata_26AB0; // (placeholder)
-extern const char* const lbl_3_rodata_26AB4; // (placeholder)
-extern const char* const lbl_3_rodata_26AB8; // (placeholder)
-extern const char* const lbl_3_rodata_26ABC; // (placeholder)
-extern const char* const lbl_3_rodata_26AC4; // (placeholder)
-extern const char* const lbl_3_rodata_26AC8; // (placeholder)
-extern const char* const lbl_3_rodata_26AD8; // (placeholder)
-extern const char* const lbl_3_rodata_26ADC; // (placeholder)
-extern const char* const lbl_3_rodata_26AF8; // (placeholder)
-extern const char* const lbl_3_rodata_26AFC; // (placeholder)
-extern const char* const lbl_3_rodata_26B00; // (placeholder)
+extern const char* const gMsgStoleMoney; // (placeholder)
+extern const char* const gMsgStoleItem; // (placeholder)
+extern const char* const gMsgCannotStealMore; // (placeholder)
+extern const char* const gMsgStealFailed; // (placeholder)
+extern const char* const gMsgStripFailed; // (placeholder)
+extern const char* const gMsgSmellyGel; // (placeholder)
+extern const char* const gMsgStickyGel; // (placeholder)
+extern const char* const gMsgSourGel; // (placeholder)
+extern const char* const gMsgFireBreath; // (placeholder)
+extern const char* const gMsgScorchingBreath; // (placeholder)
+extern const char* const gMsgIceBreath; // (placeholder)
+extern const char* const gMsgThunderousRoar; // (placeholder)
+extern const char* const gMsgTerrifyingRoar; // (placeholder)
+extern const char* const gMsgRoarOfPower; // (placeholder)
+extern const char* const gMsgCopiedStrength; // (placeholder)
+extern const char* const gMsgCopiedAgility; // (placeholder)
+extern const char* const gMsgCopiedIntelligence; // (placeholder)
+extern const char* const gMsgPhased; // (placeholder)
+extern const char* const gMsgForceFieldRaised; // (placeholder)
+extern const char* const gMsgAwkwardBeam; // (placeholder)
+extern const char* const gMsgSplitFriendsBeam; // (placeholder)
+extern const char* const gMsgMuscleRelaxBeam; // (placeholder)
+extern const char* const gMsgRinseBeam; // (placeholder)
+extern const char* const gMsgCalledFriends; // (placeholder)
+extern const char* const gMsgConfusionGasSpray; // (placeholder)
+extern const char* const gMsgConfusionGasSpread; // (placeholder)
+extern const char* const gMsgBlindingGasSpray; // (placeholder)
+extern const char* const gMsgBlindingGasSpread; // (placeholder)
+extern const char* const gMsgSleepGasSpread; // (placeholder)
+extern const char* const gMsgMouthSealGasSpread; // (placeholder)
+extern const char* const gMsgPoisonGasSpread; // (placeholder)
+extern const char* const gMsgDeadlyPoisonGasSpread; // (placeholder)
+extern const char* const gMsgShuffleRay; // (placeholder)
+extern const char* const gMsgShiftAwayRay; // (placeholder)
+extern const char* const gMsgSwapPlacesRay; // (placeholder)
+extern const char* const gMsgPullCloserRay; // (placeholder)
+extern const char* const gMsgBlowAwayRay; // (placeholder)
+extern const char* const gMsgSeparateRay; // (placeholder)
+extern const char* const gMsgPoisonAttack; // (placeholder)
+extern const char* const gMsgDeadlyPoisonAttack; // (placeholder)
+extern const char* const gMsgFireAttack; // (placeholder)
+extern const char* const gMsgLightningAttack; // (placeholder)
+extern const char* const gMsgFreezingAttack; // (placeholder)
+extern const char* const gMsgSureHitAttack; // (placeholder)
+extern const char* const gMsgBlowAwayAttack; // (placeholder)
+extern const char* const gMsgRummagedPockets; // (placeholder)
+extern const char* const gMsgRummagedBags; // (placeholder)
+extern const char* const gMsgSlippedHandIn; // (placeholder)
+extern const char* const gMsgDimensionBeam; // (placeholder)
+extern const char* const gMsgLetterSealCurse; // (placeholder)
+extern const char* const gMsgRaisedLoudVoice; // (placeholder)
+extern const char* const gMsgStrengthDrainCurse; // (placeholder)
+extern const char* const gMsgEvilPrayer; // (placeholder)
+extern const char* const gMsgDivideFailed; // (placeholder)
+extern const char* const gMsgMultipliedItem; // (placeholder)
+extern const char* const gMsgCouldNotMultiplyItem; // (placeholder)
 
 #define T0(T, off) (*(const T*)((const u8*)&(*targets)[0] + (off)))
 
@@ -136,7 +136,7 @@ extern "C" void FormatTechniqueMessages(MotionStateCCTechniqueOpMsg* state, int 
     const char* format;
     switch (technique) {
     case 0x73:
-        op = lbl_3_rodata_26AB0;
+        op = gMsgRummagedPockets;
         if (targets->mCount != 1) {
             while (true) {
             }
@@ -153,10 +153,10 @@ extern "C" void FormatTechniqueMessages(MotionStateCCTechniqueOpMsg* state, int 
         }
         switch (T0(u8, 0x10)) {
         case 0:
-            ItemFormat(text, 0x3E, lbl_3_rodata_2692C, T0(int, 8));
+            ItemFormat(text, 0x3E, gMsgStoleMoney, T0(int, 8));
             break;
         case 1:
-            sprintf(text, lbl_3_rodata_26938);
+            sprintf(text, gMsgStealFailed);
             break;
         default:
             while (true) {
@@ -164,7 +164,7 @@ extern "C" void FormatTechniqueMessages(MotionStateCCTechniqueOpMsg* state, int 
         }
         break;
     case 0x1F:
-        op = lbl_3_rodata_26AB4;
+        op = gMsgRummagedBags;
         if (targets->mCount != 1) {
             while (true) {
             }
@@ -181,13 +181,13 @@ extern "C" void FormatTechniqueMessages(MotionStateCCTechniqueOpMsg* state, int 
         }
         switch (T0(u8, 0xA)) {
         case 0:
-            sprintf(text, lbl_3_rodata_26930, gItemNames[T0(u16, 8)]);
+            sprintf(text, gMsgStoleItem, gItemNames[T0(u16, 8)]);
             break;
         case 1:
-            sprintf(text, lbl_3_rodata_26934);
+            sprintf(text, gMsgCannotStealMore);
             break;
         case 2:
-            sprintf(text, lbl_3_rodata_26938);
+            sprintf(text, gMsgStealFailed);
             break;
         default:
             while (true) {
@@ -195,7 +195,7 @@ extern "C" void FormatTechniqueMessages(MotionStateCCTechniqueOpMsg* state, int 
         }
         break;
     case 0x72:
-        op = lbl_3_rodata_26AB8;
+        op = gMsgSlippedHandIn;
         if (T0(u8, 6) & 1) {
             break;
         }
@@ -203,49 +203,49 @@ extern "C" void FormatTechniqueMessages(MotionStateCCTechniqueOpMsg* state, int 
             break;
         }
         if (T0(u8, 9) == 1) {
-            sprintf(text, lbl_3_rodata_26954);
+            sprintf(text, gMsgStripFailed);
         }
         break;
     case 0x8E:
         if (T0(u16, 8) == 0xFFFF) {
-            sprintf(text, lbl_3_rodata_26AF8);
+            sprintf(text, gMsgDivideFailed);
         }
         break;
     case 0x52:
-        op = lbl_3_rodata_269DC;
+        op = gMsgSmellyGel;
         break;
     case 0x53:
-        op = lbl_3_rodata_269E0;
+        op = gMsgStickyGel;
         break;
     case 0x54:
-        op = lbl_3_rodata_269E4;
+        op = gMsgSourGel;
         break;
     case 0x56:
-        op = lbl_3_rodata_269E8;
+        op = gMsgFireBreath;
         break;
     case 0x57:
-        op = lbl_3_rodata_269EC;
+        op = gMsgScorchingBreath;
         break;
     case 0x58:
-        op = lbl_3_rodata_269F0;
+        op = gMsgIceBreath;
         break;
     case 0x5E:
-        op = lbl_3_rodata_269F4;
+        op = gMsgThunderousRoar;
         break;
     case 0x5F:
-        op = lbl_3_rodata_269F8;
+        op = gMsgTerrifyingRoar;
         break;
     case 0x60:
-        op = lbl_3_rodata_269FC;
+        op = gMsgRoarOfPower;
         break;
     case 0x7D:
-        format = lbl_3_rodata_26A00;
+        format = gMsgCopiedStrength;
         goto named;
     case 0x7E:
-        format = lbl_3_rodata_26A04;
+        format = gMsgCopiedAgility;
         goto named;
     case 0x7F:
-        format = lbl_3_rodata_26A08;
+        format = gMsgCopiedIntelligence;
     named: {
         CCreature* target = FindCreature(T0(u16, 4));
         if (!target) {
@@ -257,101 +257,101 @@ extern "C" void FormatTechniqueMessages(MotionStateCCTechniqueOpMsg* state, int 
         break;
     }
     case 0x5A:
-        op = lbl_3_rodata_26A14;
+        op = gMsgPhased;
         break;
     case 0x5B:
-        op = lbl_3_rodata_26A18;
+        op = gMsgForceFieldRaised;
         break;
     case 0x5C:
-        op = lbl_3_rodata_26ABC;
+        op = gMsgDimensionBeam;
         break;
     case 0x65:
-        op = lbl_3_rodata_26A1C;
+        op = gMsgAwkwardBeam;
         break;
     case 0x66:
-        op = lbl_3_rodata_26A20;
+        op = gMsgSplitFriendsBeam;
         break;
     case 0x67:
-        op = lbl_3_rodata_26A24;
+        op = gMsgMuscleRelaxBeam;
         break;
     case 0x68:
-        op = lbl_3_rodata_26A2C;
+        op = gMsgRinseBeam;
         break;
     case 0x89:
-        message = lbl_3_rodata_26A30;
+        message = gMsgCalledFriends;
         break;
     case 0x74:
-        op = lbl_3_rodata_26A5C;
+        op = gMsgConfusionGasSpray;
         break;
     case 0x75:
-        op = lbl_3_rodata_26A60;
+        op = gMsgConfusionGasSpread;
         break;
     case 0x76:
-        op = lbl_3_rodata_26A64;
+        op = gMsgBlindingGasSpray;
         break;
     case 0x77:
-        op = lbl_3_rodata_26A68;
+        op = gMsgBlindingGasSpread;
         break;
     case 0x78:
-        op = lbl_3_rodata_26A6C;
+        op = gMsgSleepGasSpread;
         break;
     case 0x79:
-        op = lbl_3_rodata_26A70;
+        op = gMsgMouthSealGasSpread;
         break;
     case 0x7A:
-        op = lbl_3_rodata_26A74;
+        op = gMsgPoisonGasSpread;
         break;
     case 0x7B:
-        op = lbl_3_rodata_26A78;
+        op = gMsgDeadlyPoisonGasSpread;
         break;
     case 0x48:
-        op = lbl_3_rodata_26A7C;
+        op = gMsgShuffleRay;
         break;
     case 0x45:
-        op = lbl_3_rodata_26A80;
+        op = gMsgShiftAwayRay;
         break;
     case 0x46:
-        op = lbl_3_rodata_26A84;
+        op = gMsgSwapPlacesRay;
         break;
     case 0x47:
-        op = lbl_3_rodata_26A88;
+        op = gMsgPullCloserRay;
         break;
     case 0x49:
     case 0x4B:
     case 0x4C:
     case 0x4D:
     case 0x4E:
-        op = lbl_3_rodata_26A8C;
+        op = gMsgBlowAwayRay;
         break;
     case 0x4A:
-        op = lbl_3_rodata_26A90;
+        op = gMsgSeparateRay;
         break;
     case 0x4F:
-        op = lbl_3_rodata_26AC4;
+        op = gMsgLetterSealCurse;
         break;
     case 0x50:
-        op = lbl_3_rodata_26AC8;
+        op = gMsgRaisedLoudVoice;
         break;
     case 0x69:
-        op = lbl_3_rodata_26A94;
+        op = gMsgPoisonAttack;
         break;
     case 0x6A:
-        op = lbl_3_rodata_26A98;
+        op = gMsgDeadlyPoisonAttack;
         break;
     case 0x6B:
-        op = lbl_3_rodata_26A9C;
+        op = gMsgFireAttack;
         break;
     case 0x6C:
-        op = lbl_3_rodata_26AA0;
+        op = gMsgLightningAttack;
         break;
     case 0x6D:
-        op = lbl_3_rodata_26AA4;
+        op = gMsgFreezingAttack;
         break;
     case 0x6E:
-        op = lbl_3_rodata_26AA8;
+        op = gMsgSureHitAttack;
         break;
     case 0x6F:
-        op = lbl_3_rodata_26AAC;
+        op = gMsgBlowAwayAttack;
         break;
     case 0x27:
         if (targets->mCount != 1) {
@@ -363,20 +363,20 @@ extern "C" void FormatTechniqueMessages(MotionStateCCTechniqueOpMsg* state, int 
             }
         }
         if (!(T0(u8, 6) & 1) && !(T0(u8, 6) & 4) && T0(u16, 8) == 0) {
-            op = lbl_3_rodata_26B00;
+            op = gMsgCouldNotMultiplyItem;
             break;
         }
-        sprintf(opText, lbl_3_rodata_26AFC, gItemNames[T0(u16, 8)]);
+        sprintf(opText, gMsgMultipliedItem, gItemNames[T0(u16, 8)]);
         if (strlen(opText) >= 0x3E) {
             while (true) {
             }
         }
         break;
     case 0x81:
-        op = lbl_3_rodata_26AD8;
+        op = gMsgStrengthDrainCurse;
         break;
     case 0x82:
-        op = lbl_3_rodata_26ADC;
+        op = gMsgEvilPrayer;
         break;
     }
     SetTechniqueHitMessage(state, message);

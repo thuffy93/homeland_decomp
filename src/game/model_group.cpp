@@ -133,7 +133,7 @@ struct ModelList {
     /* 0x4 */ u8 _4[0x2EF0 - 0x4];
 };
 
-extern ModelList lbl_80461DEC;
+extern ModelList gDrawnModels;
 
 extern "C" {
 TFHModelSubstance* CreateModuleInstance(u32 id, void* block, u32 size, int a);
@@ -227,7 +227,7 @@ extern "C" void ModelGroupRemoveFromLive(ModelGroup* group) {
     for (u32 i = 0; i < group->mCount; i++) {
         TFHModelSubstance* part = group->mParts[i];
         if (part) {
-            lbl_80461DEC.Remove(part);
+            gDrawnModels.Remove(part);
         }
     }
 }

@@ -21,7 +21,7 @@
 #      its unit is built from source and has its own object at that place:
 #      two objects where the original had one. Typically a source defines it
 #      as a static (`static LocalMessage sMessage;`) while another source
-#      names it by its label (`lbl_2_bss_2954`); each side then uses its own
+#      names it by its label (`gLocalHostMessage`); each side then uses its own
 #      copy (the alone ZoneSound::PlayMusic crash). Fix: give the source's
 #      object the label's name (or make the users name the source's object).
 #      Read-only data (.rodata, .sdata2) is left out: a copy of it is harmless.

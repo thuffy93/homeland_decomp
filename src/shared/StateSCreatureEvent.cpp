@@ -33,7 +33,7 @@ struct ScriptRef {
 extern u8 gIdObjects[];
 extern "C" SItem* ObjArrayFindById(void* objects, u16 id);
 #ifndef MODULE_SERVER
-extern "C" int lbl_804D6DA4; // chat allowed (main.dol), placeholder
+extern "C" int gNotFirstPlay; // chat allowed (main.dol), placeholder
 #endif
 
 u8 GiftTransfer(SCreature* from, SCreature* to, SItem* item, int amount); // StateSCreatureShowGift.cpp
@@ -203,7 +203,7 @@ StateSCreatureEvent::StateSCreatureEvent(SCreature* owner, ScriptRef* ref, int a
 #ifdef MODULE_SERVER
     mPlayer = 0;
 #else
-    if (lbl_804D6DA4 == 0) {
+    if (gNotFirstPlay == 0) {
         mPlayer = FirstAccountPlayer();
     } else {
         mPlayer = 0;
@@ -371,7 +371,7 @@ void StateSCreatureEvent::Start(ScriptObj* obj, int a, int c) {
         player = mPlayer;
     }
 #ifndef MODULE_SERVER
-    else if (lbl_804D6DA4 == 0) {
+    else if (gNotFirstPlay == 0) {
         player = FirstAccountPlayer();
     }
 #endif

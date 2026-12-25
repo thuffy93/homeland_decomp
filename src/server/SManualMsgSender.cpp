@@ -11,7 +11,7 @@ public:
 };
 
 extern "C" {
-extern ServerStream* lbl_4_bss_55854; // HostMsg0A3084.cpp
+extern ServerStream* gHostStream; // HostMsg0A3084.cpp
 u8 BeginHostMessage(u16 id);                // HostMsg0A3084.cpp
 void EndHostMessage(void);
 #ifndef fn_4_EFD3C
@@ -44,13 +44,13 @@ void SManualMsgSender::EndMsg() {
 }
 
 void SManualMsgSender::WriteU16(u16 value) {
-    lbl_4_bss_55854->WriteU16(value);
+    gHostStream->WriteU16(value);
 }
 
 void SManualMsgSender::WriteU32(u32 value) {
-    lbl_4_bss_55854->WriteU32(value);
+    gHostStream->WriteU32(value);
 }
 
 void SManualMsgSender::WriteData(void* data, u32 size) {
-    fn_4_EFD3C(lbl_4_bss_55854, data, size, 0, 2);
+    fn_4_EFD3C(gHostStream, data, size, 0, 2);
 }

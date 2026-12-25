@@ -18,8 +18,8 @@
 #define HANG() while (true) {}
 
 #ifdef MODULE_SERVER
-extern SSocketMS lbl_4_bss_54548; // the master-server socket
-#define NET_SOCKET lbl_4_bss_54548
+extern SSocketMS gSSocketMS; // the master-server socket
+#define NET_SOCKET gSSocketMS
 #define TASK_DRAW_STATE 5
 #define TASK_PROCESS_STATE 6
 #define PasswordInit ConstructPasswordInput
@@ -28,8 +28,8 @@ extern SSocketMS lbl_4_bss_54548; // the master-server socket
 #define PasswordRetry RetryPasswordInput
 #define FindConnection ServerNetStart
 #else
-extern CSocketMS lbl_3_bss_55E28; // the master-server socket
-#define NET_SOCKET lbl_3_bss_55E28
+extern CSocketMS gCSocketMS; // the master-server socket
+#define NET_SOCKET gCSocketMS
 #define TASK_DRAW_STATE 0x11
 #define TASK_PROCESS_STATE 0x10
 #define PasswordInit ConstructPasswordInput
@@ -77,11 +77,11 @@ MenuStack* MenuStackForPlayer(int player);
 void QueueSound(int sound, int volume, int pan, int a, int b, int c);
 void AddLoadingProgress(int n);
 void ClearScreenLayer(int i);
-extern NetSettings lbl_8017C848;
-extern s8 lbl_804D6D58;   // already connected
-extern u8 lbl_804D6DCC;
-extern int lbl_804D7CA4;
-extern const char* lbl_804D964C; // the connect question
+extern NetSettings gNetSettings;
+extern s8 gRepeatingWorld;   // already connected
+extern u8 gDirectIp;
+extern int gLoadingDone;
+extern const char* gMsgAskConnectNetwork; // the connect question
 }
 
 // Its question box (allocated from the menu heap).
@@ -94,7 +94,7 @@ public:
 };
 
 static NetConnectTask* sTask;
-static const char* sQuestion[1] = {lbl_804D964C};
+static const char* sQuestion[1] = {gMsgAskConnectNetwork};
 static MenuPoint sQuestionPos(100, 200);
 
 void Ask(NetConnectTask* task);
@@ -119,7 +119,7 @@ void NetConnectTask::Start(void* ctx, Callback callback, int a, int b) {
     ClearScreenLayer(0);
     mState = 0;
     mRetry = 0;
-    if (lbl_804D6D58) {
+    if (gRepeatingWorld) {
         mState = 5;
     }
 }
@@ -186,8 +186,8 @@ int OnAnswer(void* user, int answer) {
 }
 
 void CheckPassword(NetConnectTask* task) {
-    lbl_8017C848.ClearPassword();
-    if (lbl_8017C848.NeedsPassword()) {
+    gNetSettings.ClearPassword();
+    if (gNetSettings.NeedsPassword()) {
         sTask->mState = 3;
     } else {
         sTask->mState = 5;
@@ -196,7 +196,7 @@ void CheckPassword(NetConnectTask* task) {
 
 void OnPassword(void* user, int ok, const char* text) {
     if ((u8)ok) {
-        lbl_8017C848.SetPassword(text);
+        gNetSettings.SetPassword(text);
         sTask->mRetry = 1;
         sTask->mState = 5;
     } else {
@@ -209,14 +209,14 @@ void OnFound(NetConnectTask* task, int result) {
         switch (result) {
         case 15:
             sTask->mState = 3;
-            lbl_804D7CA4 = 0;
+            gLoadingDone = 0;
             return;
         }
     }
     if (result == 0) {
         if (sTask->m10) {
             Finish(sTask, 1);
-        } else if ((int)lbl_804D6DCC == 0) {
+        } else if ((int)gDirectIp == 0) {
             sTask->mState = 7;
         } else {
             Finish(sTask, 1);

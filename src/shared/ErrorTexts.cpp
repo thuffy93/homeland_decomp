@@ -26,9 +26,9 @@ struct ErrorText {
 };
 
 extern "C" {
-extern const char lbl_3_rodata_5D78[56][0x80]; // the network errors (1000-1055)
-extern const ErrorText lbl_3_rodata_3CF8[32];  // the other errors
-extern const ErrorText lbl_3_rodata_7978[25];
+extern const char gNetworkErrorTexts[56][0x80]; // the network errors (1000-1055)
+extern const ErrorText gConnectionErrorTexts[32];  // the other errors
+extern const ErrorText gNetStartupErrorTexts[25];
 }
 
 // The error texts (generated from the asm).
@@ -44,21 +44,21 @@ extern "C" const char* ErrorCodeMessage(int code) {
     const char* text = 0;
     if (code >= 1000) {
         if (code - 1000 < 0x38) {
-            text = lbl_3_rodata_5D78[code - 1000];
+            text = gNetworkErrorTexts[code - 1000];
             shown = code + 20000;
         }
     } else {
         for (int i = 0; i < 32; i++) {
-            if (code == lbl_3_rodata_3CF8[i].mCode) {
+            if (code == gConnectionErrorTexts[i].mCode) {
                 shown = code + 10000;
-                text = lbl_3_rodata_3CF8[i].mText;
+                text = gConnectionErrorTexts[i].mText;
                 break;
             }
         }
     }
     if (!text) {
         shown = code + 20000;
-        text = lbl_3_rodata_5D78[0x37];
+        text = gNetworkErrorTexts[0x37];
     }
     if (*text == '*') {
         sprintf(sText, sFormat, shown, text + 1);
@@ -93,13 +93,13 @@ extern "C" int CheckDiscCardCable() {
 extern "C" const char* GetNetStartupErrorText(int code) {
     const char* text = 0;
     for (int i = 0; i < 25; i++) {
-        if (code == lbl_3_rodata_7978[i].mCode) {
-            text = lbl_3_rodata_7978[i].mText;
+        if (code == gNetStartupErrorTexts[i].mCode) {
+            text = gNetStartupErrorTexts[i].mText;
             break;
         }
     }
     if (!text) {
-        text = lbl_3_rodata_7978[-996].mText; // (sic)
+        text = gNetStartupErrorTexts[-996].mText; // (sic)
     }
     if (*text == '*') {
         sprintf(sText2, sFormat, code + 30000, text + 1);

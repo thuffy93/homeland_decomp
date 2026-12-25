@@ -25,13 +25,11 @@ public:
 #define fn_4_EFD3C Write__20mtStreamOutputBufferFPCviii // mtStreamOutputBuffer::Write(data, size, offset, whence), by its symbol name
 #endif
 #define HostStreamWriteData fn_4_EFD3C
-#define gHostStream lbl_4_bss_55854
 #define BeginHostMsg BeginHostMessage
 #define EndHostMsg EndHostMessage
 #else
 #include "game/main/mpsStream.h"
 typedef mpsStream HostStream;
-#define gHostStream lbl_2_bss_4ACB8
 #define BeginHostMsg BeginHostMessage
 #define EndHostMsg EndHostMessage
 #endif

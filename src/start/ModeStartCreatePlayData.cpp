@@ -207,24 +207,24 @@ void ResetSystemSave();
 void MemoryCardStartFind(const char* name, void (*cb)(int result, MemoryCardFile* files, int count));
 void MemoryCardStartLoad(const char* name, int slot, void (*cb)(int result, mpsStream* s));
 u8 IsMemoryCardReady(s32 chan);
-extern int lbl_804605AC;         // the fade state
-extern s8 lbl_804D798C;          // a card is in use
-extern s32 lbl_804D7988;         // the card channel
-extern const char lbl_800F4350[0x10]; // "HomeLand"
-extern u16 lbl_804D6DA0;
-extern const char* lbl_804D95FC;
-extern char lbl_8017CCD0[];      // the player's name
+extern int gScreenLayers;         // the fade state
+extern s8 gMemoryCardEnabled;          // a card is in use
+extern s32 gMemoryCardChannel;         // the card channel
+extern const char gSaveFilePrefix[0x10]; // "HomeLand"
+extern u16 gSavedPlayerKind;
+extern const char* gMsgMemoryCardProblem;
+extern char gSavedPlayerName[];      // the player's name
 extern SerMemSegment lbl_8016EF28[];
-extern s16 lbl_804D58A8;         // text entry window position
-extern s16 lbl_804D58AA;
-extern u8 lbl_804D7639;
-extern u8 lbl_804D58B1;
-extern u8 lbl_804D58B2;
-extern s16 lbl_804D7CDC;
-extern s16 lbl_804D7CE6;
-extern RGBA lbl_804D5C88;
+extern s16 gKtieWindowX;         // text entry window position
+extern s16 gKtieWindowY;
+extern u8 gKtieWindowPlaced;
+extern u8 gKtieWindowMovable;
+extern u8 gKtieLearnsText;
+extern s16 gFontGlyphSize;
+extern s16 gFontLineSpacing;
+extern RGBA gTextColorWhite;
 extern void* gTFHCamera;
-extern const KindInfo lbl_1_rodata_48[];
+extern const KindInfo gStartModelInfo[];
 }
 
 void BGMPlay(int track, u8 volume, int fade);
@@ -338,7 +338,7 @@ static inline bool Fading7(int s) {
     return r;
 }
 static inline bool Fading() {
-    int s = lbl_804605AC;
+    int s = gScreenLayers;
     bool r = true;
     if (!Fading7(s) && s != 8) {
         r = false;
@@ -347,11 +347,11 @@ static inline bool Fading() {
 }
 
 static inline u8 PadBit(PlayerPad* pad, int shift) {
-    return IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mButtons >> shift) & 1 : 0;
+    return IsPadUsable(pad) ? (gPads[pad->mPort].mButtons >> shift) & 1 : 0;
 }
 
 static inline u8 PadRepeatBit(PlayerPad* pad, int shift) {
-    return IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mRepeat >> shift) & 1 : 0;
+    return IsPadUsable(pad) ? (gPads[pad->mPort].mRepeat >> shift) & 1 : 0;
 }
 
 ModeStartCreatePlayData::ModeStartCreatePlayData(u8 save) : Mode(3), mLoader(NULL) {
@@ -379,7 +379,7 @@ void ModeStartCreatePlayData::Enter() {
         SerLoaderMem loader(lbl_8016EF28);
         LoadModule(0x70000004, (DataStream*)&loader, 0, 0, 5, 1);
     }
-    sprintf(mFileName, "%s%010u", lbl_800F4350, (u32)(OSGetTime() & 0xFFFFFFFF));
+    sprintf(mFileName, "%s%010u", gSaveFilePrefix, (u32)(OSGetTime() & 0xFFFFFFFF));
     memset(mName, 0, 0xD);
 }
 
@@ -422,18 +422,18 @@ extern "C" void DrawPickedCharLabel() {
         ProjectToScreen(&pos);
         pos.y += 40.0f;
         SetScreenProjection();
-        lbl_804D7CDC = 320;
-        lbl_804D7CE6 = 2;
-        int w = TextPixelWidth(lbl_8017CCD0);
+        gFontGlyphSize = 320;
+        gFontLineSpacing = 2;
+        int w = TextPixelWidth(gSavedPlayerName);
         sNameBack.a = 0.5019608f * alpha;
         Setup2DColoredDepth();
         int half = w / 2;
         DrawFilledRectFadeBorder(pos.x - half, pos.y - 10.0f, 0, w, 20, 8, &sNameBack);
         SetupScreenFont();
-        RGBA c = lbl_804D5C88;
+        RGBA c = gTextColorWhite;
         c.a = alpha;
         GXSetChanMatColor(4, c);
-        PrintfFontText(pos.x - half, pos.y - 10.0f, 0, lbl_8017CCD0);
+        PrintfFontText(pos.x - half, pos.y - 10.0f, 0, gSavedPlayerName);
     }
 }
 
@@ -462,11 +462,11 @@ void ModeStartCreatePlayData::Step() {
             mStep = 4;
             mText->SetCode((int)sAskName);
             OpenKtieEditor(6, mPad.mPort, 0, OnKeyboard, 1, 0, -1, 3);
-            lbl_804D58A8 = sKeyboardX[mGender];
-            lbl_804D58AA = 0xDC;
-            lbl_804D7639 = 1;
-            lbl_804D58B1 = 0;
-            lbl_804D58B2 = 0;
+            gKtieWindowX = sKeyboardX[mGender];
+            gKtieWindowY = 0xDC;
+            gKtieWindowPlaced = 1;
+            gKtieWindowMovable = 0;
+            gKtieLearnsText = 0;
             SetKtiePredictionEnabled(0);
             mNameText = new FrameText(sNameX[mGender], 0xA0, 0x88, 0x24, GetKtieText());
         } else if (mDim <= 0) {
@@ -482,8 +482,8 @@ void ModeStartCreatePlayData::Step() {
         break;
     case 5:
         ResetFiles();
-        if (IsMemoryCardReady(lbl_804D7988)) {
-            MemoryCardStartFind(lbl_800F4350, OnFind);
+        if (IsMemoryCardReady(gMemoryCardChannel)) {
+            MemoryCardStartFind(gSaveFilePrefix, OnFind);
             mStep = 6;
         } else {
             Confirm();
@@ -502,7 +502,7 @@ void ModeStartCreatePlayData::Step() {
             if (mResult == 0) {
                 Leave(0);
             } else {
-                ShowConfirmMessageBox(lbl_804D95FC, 2, this, OnErrorClosed);
+                ShowConfirmMessageBox(gMsgMemoryCardProblem, 2, this, OnErrorClosed);
                 mStep = 12;
             }
         }
@@ -622,7 +622,7 @@ void ModeStartCreatePlayData::Setup() {
         inst->mRot.x = WrapAngle(inst->mRot.x);
         inst->mRot.y = WrapAngle(inst->mRot.y);
         inst->mRot.z = WrapAngle(inst->mRot.z);
-        f32 scale = lbl_1_rodata_48[sChars[i].mKind].mScale;
+        f32 scale = gStartModelInfo[sChars[i].mKind].mScale;
         mChars[i]->m18 = 1;
         mChars[i]->mScale = scale;
         mChars[i]->m20 = 1.0f;
@@ -842,7 +842,7 @@ void ModeStartCreatePlayData::OnKeyboard(int result) {
 void ModeStartCreatePlayData::Confirm() {
     ModeStartCreatePlayData* m = CUR;
     SetSavedPlayerName(m->mName);
-    lbl_804D6DA0 = sChars[m->mGender].mKind;
+    gSavedPlayerKind = sChars[m->mGender].mKind;
     m->CloseName();
     CloseKtieEditor();
     m->mStep = 10;
@@ -863,7 +863,7 @@ int ModeStartCreatePlayData::OnAnswer(void* user, int choice) {
     switch (choice) {
     case 1:
         if (m->mSave) {
-            lbl_8017CCB0[0] = 0;
+            gSaveFileName[0] = 0;
         }
         SetSavedPlayerName(m->mName);
         ResetKtieHistory();
@@ -871,7 +871,7 @@ int ModeStartCreatePlayData::OnAnswer(void* user, int choice) {
         m->mStep = 11;
         m->mDone = 0;
         CreateSystemSave(m->mFileName, OnCreated);
-        if (lbl_804D798C) {
+        if (gMemoryCardEnabled) {
             m->mText->SetCode((int)sStored);
         }
         break;
@@ -911,16 +911,16 @@ void ModeStartCreatePlayData::OnRead(int result, mpsStream* s) {
     }
     if (s) {
         ReadSystemSave(s);
-        if (strcmp(m->mName, lbl_8017CCD0) == 0) {
+        if (strcmp(m->mName, gSavedPlayerName) == 0) {
             ResetSystemSave();
             m->mText->SetCode((int)sNameUsed);
             m->mStep = 4;
             OpenKtieEditor(6, m->mPad.mPort, 0, OnKeyboard, 1, m->mName, -1, 3);
-            lbl_804D58A8 = sKeyboardX[m->mGender];
-            lbl_804D58AA = 0xDC;
-            lbl_804D7639 = 1;
-            lbl_804D58B1 = 0;
-            lbl_804D58B2 = 0;
+            gKtieWindowX = sKeyboardX[m->mGender];
+            gKtieWindowY = 0xDC;
+            gKtieWindowPlaced = 1;
+            gKtieWindowMovable = 0;
+            gKtieLearnsText = 0;
             SetKtiePredictionEnabled(0);
             return;
         }

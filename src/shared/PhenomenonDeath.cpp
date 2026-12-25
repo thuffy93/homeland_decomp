@@ -29,7 +29,7 @@ void PhenomenonDeath::Apply(PhenomenonResult* out) {
     }
     rate = rate < 1.0f ? rate : 1.0f;
     rate = rate > 0.0f ? rate : 0.0f;
-    if (RandomChanceF32(&lbl_801ACAA4, rate)) {
+    if (RandomChanceF32(&gRandom, rate)) {
         mTarget->Kill(mSource, mPower);
         out->mSuccess = 1;
     } else {

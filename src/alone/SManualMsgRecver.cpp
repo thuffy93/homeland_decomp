@@ -10,7 +10,7 @@ public:
 };
 
 extern "C" {
-extern mpsStream* lbl_2_bss_49C0C; // GameObject.cpp
+extern mpsStream* sCurMsg; // GameObject.cpp
 }
 
 class SManualMsgRecver : public ManualMsgRecver {
@@ -21,11 +21,11 @@ public:
 };
 
 void SManualMsgRecver::ReadU16(u16* out) {
-    lbl_2_bss_49C0C->ReadU16(out);
+    sCurMsg->ReadU16(out);
 }
 
 void SManualMsgRecver::ReadU32(u32* out) {
-    lbl_2_bss_49C0C->ReadU32(out);
+    sCurMsg->ReadU32(out);
 }
 
 void SManualMsgRecver::ReadData(u8* data, u32 size) {
@@ -34,7 +34,7 @@ void SManualMsgRecver::ReadData(u8* data, u32 size) {
     n = size;
     p = data;
     while (n--) {
-        lbl_2_bss_49C0C->ReadU8(p);
+        sCurMsg->ReadU8(p);
         p++;
     }
 }

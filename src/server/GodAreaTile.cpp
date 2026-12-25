@@ -10,9 +10,9 @@ static const u32 sRodataMask[2] = {0xEBEBEBE6, 0x10101010};
 
 #define HANG() while (true) {}
 
-extern const GodAreaInfo lbl_4_rodata_26BB8[]; // the areas
-extern const GodAreaInfo lbl_4_rodata_27A90[]; // the dungeons
-extern const int lbl_4_rodata_266A0[];         // each map's area tile
+extern const GodAreaInfo gGodAreas[]; // the areas
+extern const GodAreaInfo gGodDungeonAreas[]; // the dungeons
+extern const int gMapAreaTile[];         // each map's area tile
 extern "C" {
 GodZone* FindZoneOfMap(int zone);
 #define fn_4_E6C7C ZonePlayerCount__FP4Zone
@@ -44,13 +44,13 @@ void GodAreaTile::GetPos(ScreenPos* out) {
 }
 
 GodAreaTile::GodAreaTile(int area) {
-    mInfo = &lbl_4_rodata_26BB8[area];
+    mInfo = &gGodAreas[area];
     mTile = area;
     mIsArea = 1;
 }
 
 GodAreaTile::GodAreaTile(u32 dungeon) {
-    mInfo = &lbl_4_rodata_27A90[dungeon];
+    mInfo = &gGodDungeonAreas[dungeon];
     mTile = dungeon;
     mIsArea = 0;
 }
@@ -81,9 +81,9 @@ void GodAreaTile::Draw() {
             }
         } else {
             GodZone* mine = FindZoneOfMap(mInfo->mZone);
-            int tile = lbl_4_rodata_266A0[mInfo->mZone];
+            int tile = gMapAreaTile[mInfo->mZone];
             for (int i = 0; i < 0x146; i++) {
-                if (tile == lbl_4_rodata_266A0[i]) {
+                if (tile == gMapAreaTile[i]) {
                     GodZone* z = FindZoneOfMap(i);
                     if (z != 0) {
                         count += fn_4_E6C7C(z);

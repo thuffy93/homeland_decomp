@@ -22,15 +22,15 @@ void fn_4_A1AEC(void* menu, void* ctx, int a, void (*done)(void*, const MsWorldR
                 MsWorldRecord* world); // the world-creation menu (MenuWorldCreateStrategy; placeholder)
 void PrepareWorldEnd(); // starts the god system (placeholder)
 void UpdateWorldEnd(); // its frame
-extern u8 lbl_804D6DCC;           // direct-IP mode (no master server)
-extern s8 lbl_804D6D58;           // the world record is set
-extern void* lbl_804D6FB8;
-extern MsWorldRecord lbl_8017C690; // the world's record
+extern u8 gDirectIp;           // direct-IP mode (no master server)
+extern s8 gRepeatingWorld;           // the world record is set
+extern void* gSystemMessageFrame;
+extern MsWorldRecord gHostedWorld; // the world's record
 }
 void StartSave(void (*done)(int result));
-extern SSocketMS lbl_4_bss_54548; // the master-server socket (SNetStartupTask.cpp)
-extern u8 lbl_4_bss_54520;        // the world was continued/published
-extern int lbl_4_bss_53FAC;       // the god system's state (2: running)
+extern SSocketMS gSSocketMS; // the master-server socket (SNetStartupTask.cpp)
+extern u8 gHostReady;        // the world was continued/published
+extern int gWorldEndPhase;       // the god system's state (2: running)
 
 class SModeStateServerWorldCreate : public ModeState {
 public:
@@ -61,16 +61,16 @@ public:
 SModeStateServerWorldCreate* SModeStateServerWorldCreate::sInstance;
 
 SModeStateServerWorldCreate::SModeStateServerWorldCreate(Mode* owner)
-    : ModeState(7, owner), mPublisher(&lbl_4_bss_54548, &lbl_4_bss_54548) {
+    : ModeState(7, owner), mPublisher(&gSSocketMS, &gSSocketMS) {
     sInstance = this;
 }
 
 void SModeStateServerWorldCreate::Enter() {
-    if ((int)lbl_804D6DCC == 1) {
+    if ((int)gDirectIp == 1) {
         mStep = 6;
         return;
     }
-    if (lbl_804D6D58) {
+    if (gRepeatingWorld) {
         mStep = 1;
         return;
     }
@@ -79,7 +79,7 @@ void SModeStateServerWorldCreate::Enter() {
 }
 
 void SModeStateServerWorldCreate::Exit() {
-    ClearSystemMessages(lbl_804D6FB8);
+    ClearSystemMessages(gSystemMessageFrame);
 }
 
 void SModeStateServerWorldCreate::Update() {
@@ -123,13 +123,13 @@ int SModeStateServerWorldCreate::GetStatus() {
 void SModeStateServerWorldCreate::ShowMenu() {
     void* menu = __nw__4MenuFUl(0x30);
     if (menu) {
-        fn_4_A1AEC(menu, this, MenuStackForPlayer(0), OnCreated, OnCancelled, &lbl_8017C690);
+        fn_4_A1AEC(menu, this, MenuStackForPlayer(0), OnCreated, OnCancelled, &gHostedWorld);
     }
     mStep = 7;
 }
 
 void SModeStateServerWorldCreate::OnCreated(void* ctx, const MsWorldRecord* world) {
-    lbl_8017C690 = *world;
+    gHostedWorld = *world;
     sInstance->mStep = 1;
 }
 
@@ -138,14 +138,14 @@ void SModeStateServerWorldCreate::OnCancelled(void* ctx) {
 }
 
 void SModeStateServerWorldCreate::Publish() {
-    mPublisher.Publish(this, OnPublished, &lbl_8017C690, 0);
+    mPublisher.Publish(this, OnPublished, &gHostedWorld, 0);
     mStep = 7;
 }
 
 void SModeStateServerWorldCreate::OnPublished(void* ctx, int result) {
     if (result == 0) {
-        lbl_4_bss_54520 = 1;
-        if (lbl_8017C690.startDelay == 0) {
+        gHostReady = 1;
+        if (gHostedWorld.startDelay == 0) {
             sInstance->mStep = 4;
             return;
         }
@@ -162,7 +162,7 @@ void SModeStateServerWorldCreate::StartGod() {
 
 void SModeStateServerWorldCreate::WaitGod() {
     UpdateWorldEnd();
-    if (lbl_4_bss_53FAC == 2) {
+    if (gWorldEndPhase == 2) {
         mStep = 8;
     }
 }
@@ -181,8 +181,8 @@ void SModeStateServerWorldCreate::OnSaved(int result) {
 }
 
 void SModeStateServerWorldCreate::SetUpOffline() {
-    lbl_4_bss_54520 = 1;
-    ResetWorldRecord(&lbl_8017C690);
+    gHostReady = 1;
+    ResetWorldRecord(&gHostedWorld);
     StartSave(OnSaved);
     mStep = 7;
 }

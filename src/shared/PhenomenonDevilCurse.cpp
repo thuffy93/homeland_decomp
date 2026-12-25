@@ -57,7 +57,7 @@ void PhenomenonDevilCurse::Curse(PhenomenonResult* out) {
     u16 id;
 #endif
     if (mSource) {
-        f32 spread = RandomSpreadF32(&lbl_801ACAA4, 2.0f);
+        f32 spread = RandomSpreadF32(&gRandom, 2.0f);
         f32 p = pow((f32)BestOfMindAgility(mSource) / (f32)BestOfMindAgility(mTarget), 0.8f);
         f32 v = 23.0f * p + spread;
         int n = v >= 0.0f ? FloorF(0.5f + v) : CeilF(v - 0.5f);

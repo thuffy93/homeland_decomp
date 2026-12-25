@@ -1,6 +1,6 @@
 // main.dol 0x800255B4-0x800265A4: the memory card driver. One operation at a
 // time (mount, create, write, read, format, error report) runs as a state
-// machine in lbl_804D79BC; each step function runs it as far as it can
+// machine in gCardStep; each step function runs it as far as it can
 // without waiting and returns -1 while busy, else the CARD result. Also the
 // save file's checksum and the system area's icon and banner. Names are
 // guesses; the functions and globals other code uses keep their fn_/lbl_
@@ -107,20 +107,20 @@ void UnpackTexPaletteOnce(void* pal);
 int NETCFGIsConfigFile(u8 attr, CARDStat* stat);
 
 // The error messages (NoticeTexts's .sdata2).
-extern const char* const lbl_804D95F0;
-extern const char* const lbl_804D9604;
-extern const char* const lbl_804D9614;
-extern const char* const lbl_804D961C;
-extern const char* const lbl_804D9620;
-extern const char* const lbl_804D9624;
-extern const char* const lbl_804D9628;
-extern const char* const lbl_804D962C;
-extern const char* const lbl_804D9634;
-extern const char* const lbl_804D9640;
+extern const char* const gMsgNoMemoryCard;
+extern const char* const gMsgMemoryCardNeedsFormat;
+extern const char* const gMsgMemoryCardBroken;
+extern const char* const gMsgSaveDataMissingCantSave;
+extern const char* const gMsgSaveDataMissingCantLoad;
+extern const char* const gMsgNotAMemoryCard;
+extern const char* const gMsgMemoryCardSaveFailed;
+extern const char* const gMsgMemoryCardLoadFailed;
+extern const char* const gMsgAdventureSaved;
+extern const char* const gMsgRepairingSaveRecord;
 
-extern u8 lbl_800F9CC0[]; // the icon TPL
-extern u8 lbl_800FB500[]; // the banner TPL
-extern const u8 lbl_800F4340[0x10];
+extern u8 gSaveIconTpl[]; // the icon TPL
+extern u8 gSaveBannerTpl[]; // the banner TPL
+extern const u8 kSaveVersion[0x10];
 
 s32 FindSaveFileNo(const char* fileName);
 s32 CardStepResult(u8 async, s32 result);
@@ -141,36 +141,36 @@ static CARDFileInfo sFileInfo;
 static CARDStat sStat;
 
 extern "C" {
-s32 lbl_804D79B8; // the channel
-s32 lbl_804D79BC; // the state
-s32 lbl_804D79C0; // the file number
-u64 lbl_804D79C8; // the card's serial number
-void* lbl_804D79D0; // the banner
-void* lbl_804D79D4; // the icon
-s32 lbl_804D79D8; // the last asynchronous result
-s8 lbl_804D79DC;
-s8 lbl_804D79DD;
-s32 lbl_804D79E0; // free bytes
-s32 lbl_804D79E4; // free files
-u8* lbl_804D79E8; // the buffer
-s32 lbl_804D79EC; // the offset
-s32 lbl_804D79F0; // the length
-s8 lbl_804D79F4;  // the system area changed
+s32 gCardChannel; // the channel
+s32 gCardStep; // the state
+s32 gCardFileNo; // the file number
+u64 gCardSerialNo; // the card's serial number
+void* gSaveBannerPalette; // the banner
+void* gSaveIconPalette; // the icon
+s32 gCardResult; // the last asynchronous result
+s8 gCardReportSaved;
+s8 gCardInGameMode;
+s32 gCardFreeBytes; // free bytes
+s32 gCardFreeFiles; // free files
+u8* gCardBuffer; // the buffer
+s32 gCardOffset; // the offset
+s32 gCardLength; // the length
+s8 gSaveHeaderChanged;  // the system area changed
 }
 
 extern "C" void InitMemoryCardDriver() {
-    lbl_804D79B8 = -1;
+    gCardChannel = -1;
     SaveClear();
-    lbl_804D79D0 = lbl_800FB500;
-    lbl_804D79D4 = lbl_800F9CC0;
-    UnpackTexPaletteOnce(lbl_804D79D0);
-    UnpackTexPaletteOnce(lbl_804D79D4);
-    lbl_804D79DC = 0;
-    lbl_804D79C0 = -1;
-    lbl_804D79E0 = -1;
-    lbl_804D79E4 = -1;
-    lbl_804D79F4 = 0;
-    lbl_804D79DD = 0;
+    gSaveBannerPalette = gSaveBannerTpl;
+    gSaveIconPalette = gSaveIconTpl;
+    UnpackTexPaletteOnce(gSaveBannerPalette);
+    UnpackTexPaletteOnce(gSaveIconPalette);
+    gCardReportSaved = 0;
+    gCardFileNo = -1;
+    gCardFreeBytes = -1;
+    gCardFreeFiles = -1;
+    gSaveHeaderChanged = 0;
+    gCardInGameMode = 0;
 }
 
 extern "C" u8 IsMemoryCardReady(s32 chan) {
@@ -178,8 +178,8 @@ extern "C" u8 IsMemoryCardReady(s32 chan) {
 }
 
 extern "C" void BeginMemoryCardMount(s32 chan) {
-    lbl_804D79B8 = chan;
-    lbl_804D79BC = 9;
+    gCardChannel = chan;
+    gCardStep = 9;
 }
 
 // Mounts the card.
@@ -189,44 +189,44 @@ extern "C" s32 MountMemoryCard() {
     s32 memSize;
     s32 sectorSize;
     do {
-        switch (lbl_804D79BC) {
+        switch (gCardStep) {
         case 9:
-            r = CARDProbeEx(lbl_804D79B8, &memSize, &sectorSize);
+            r = CARDProbeEx(gCardChannel, &memSize, &sectorSize);
             if (r == CARD_RESULT_BUSY) {
                 break;
             }
-            lbl_804D79BC++;
+            gCardStep++;
         case 10:
             result = CardStepResult(0, r);
             break;
         case 11:
-            CARDMountAsync(lbl_804D79B8, sWorkArea, 0, 0);
-            lbl_804D79BC++;
+            CARDMountAsync(gCardChannel, sWorkArea, 0, 0);
+            gCardStep++;
         case 12:
         {
             s32 r2 = CardStepResult(1, 0);
             result = r2;
             if (r2 == CARD_RESULT_BROKEN) {
-                lbl_804D79BC++;
+                gCardStep++;
                 result = 0;
             }
             break;
         }
         case 13:
-            CARDCheckAsync(lbl_804D79B8, 0);
-            lbl_804D79BC++;
+            CARDCheckAsync(gCardChannel, 0);
+            gCardStep++;
         case 14:
             result = CardStepResult(1, 0);
             break;
         case 15:
-            r = CARDGetSerialNo(lbl_804D79B8, &lbl_804D79C8);
-            lbl_804D79BC++;
+            r = CARDGetSerialNo(gCardChannel, &gCardSerialNo);
+            gCardStep++;
         case 16:
             result = CardStepResult(0, r);
             break;
         case 17:
-            CARDFreeBlocks(lbl_804D79B8, &lbl_804D79E0, &lbl_804D79E4);
-            lbl_804D79BC++;
+            CARDFreeBlocks(gCardChannel, &gCardFreeBytes, &gCardFreeFiles);
+            gCardStep++;
         case 18:
             return 0;
         default:
@@ -237,18 +237,18 @@ extern "C" s32 MountMemoryCard() {
 }
 
 extern "C" void UnmountMemoryCard() {
-    CARDUnmount(lbl_804D79B8);
+    CARDUnmount(gCardChannel);
 }
 
 extern "C" int GetCardFileStatus(s32 fileNo, CARDStat* stat) {
-    return CARDGetStatus(lbl_804D79B8, fileNo, stat) == 0 ? 1 : 0;
+    return CARDGetStatus(gCardChannel, fileNo, stat) == 0 ? 1 : 0;
 }
 
 // The number of this game's file named fileName (-1 if none).
 extern "C" s32 FindSaveFileNo(const char* fileName) {
     CARDStat stat;
     for (s32 i = 0; i < 127; i++) {
-        if (CARDGetStatus(lbl_804D79B8, i, &stat) == 0 && IsGameDisc(stat.company, stat.gameName) &&
+        if (CARDGetStatus(gCardChannel, i, &stat) == 0 && IsGameDisc(stat.company, stat.gameName) &&
             strcmp(fileName, stat.fileName) == 0) {
             return i;
         }
@@ -257,11 +257,11 @@ extern "C" s32 FindSaveFileNo(const char* fileName) {
 }
 
 extern "C" void BeginSaveFileCreate(const char* fileName, s32 offset, s32 length, u8* buffer) {
-    lbl_804D79BC = 19;
+    gCardStep = 19;
     strcpy(sFileName, fileName);
-    lbl_804D79EC = offset;
-    lbl_804D79F0 = length;
-    lbl_804D79E8 = buffer;
+    gCardOffset = offset;
+    gCardLength = length;
+    gCardBuffer = buffer;
 }
 
 // Polls the pending async card call; on success the state machine moves on.
@@ -272,9 +272,9 @@ extern "C" s32 CreateSaveFile() {
     s32 result;
     u32 sectorSize;
     do {
-        switch (lbl_804D79BC) {
+        switch (gCardStep) {
         case 19:
-            result = CARDGetSectorSize(lbl_804D79B8, &sectorSize);
+            result = CARDGetSectorSize(gCardChannel, &sectorSize);
             if (result != 0) {
                 break;
             }
@@ -282,45 +282,45 @@ extern "C" s32 CreateSaveFile() {
                 result = CARD_RESULT_WRONGDEVICE;
                 break;
             }
-            CARDCreateAsync(lbl_804D79B8, sFileName, 0x3A000, &sFileInfo, 0);
-            lbl_804D79BC++;
+            CARDCreateAsync(gCardChannel, sFileName, 0x3A000, &sFileInfo, 0);
+            gCardStep++;
         case 20:
             result = PollAsyncStep();
             break;
         case 21:
-            result = CARDOpen(lbl_804D79B8, sFileName, &sFileInfo);
+            result = CARDOpen(gCardChannel, sFileName, &sFileInfo);
             if (result != 0) {
                 break;
             }
-            CARDSetAttributesAsync(lbl_804D79B8, sFileInfo.fileNo, 0xC, 0);
-            lbl_804D79BC++;
+            CARDSetAttributesAsync(gCardChannel, sFileInfo.fileNo, 0xC, 0);
+            gCardStep++;
             break;
         case 22:
             result = PollAsyncStep();
             break;
         case 23:
-            result = CARDGetStatus(lbl_804D79B8, sFileInfo.fileNo, &sStat);
+            result = CARDGetStatus(gCardChannel, sFileInfo.fileNo, &sStat);
             if (result != 0) {
                 break;
             }
-            lbl_804D79BC++;
+            gCardStep++;
         case 24:
-            StoreSaveChecksum(lbl_804D79E8, 0x6000);
-            CARDWriteAsync(&sFileInfo, lbl_804D79E8, lbl_804D79F0, lbl_804D79EC, 0);
-            lbl_804D79BC++;
+            StoreSaveChecksum(gCardBuffer, 0x6000);
+            CARDWriteAsync(&sFileInfo, gCardBuffer, gCardLength, gCardOffset, 0);
+            gCardStep++;
         case 25:
             result = PollAsyncStep();
             break;
         case 26:
             SetSaveFileCardStat();
-            CARDSetStatusAsync(lbl_804D79B8, sFileInfo.fileNo, &sStat, 0);
-            lbl_804D79BC++;
+            CARDSetStatusAsync(gCardChannel, sFileInfo.fileNo, &sStat, 0);
+            gCardStep++;
         case 27:
             result = PollAsyncStep();
             break;
         case 28:
             CARDClose(&sFileInfo);
-            lbl_804D79BC++;
+            gCardStep++;
         case 29:
             return 0;
         default:
@@ -331,30 +331,30 @@ extern "C" s32 CreateSaveFile() {
 }
 
 extern "C" void BeginSaveFileWrite(const char* fileName, s32 offset, s32 length, u8* buffer) {
-    lbl_804D79BC = 30;
+    gCardStep = 30;
     strcpy(sFileName, fileName);
-    lbl_804D79EC = offset;
-    lbl_804D79F0 = length;
-    lbl_804D79E8 = buffer;
+    gCardOffset = offset;
+    gCardLength = length;
+    gCardBuffer = buffer;
 }
 
 // Writes to the file.
 extern "C" s32 WriteSaveFile() {
     s32 result;
     do {
-        switch (lbl_804D79BC) {
+        switch (gCardStep) {
         case 30:
-            result = CARDOpen(lbl_804D79B8, sFileName, &sFileInfo);
+            result = CARDOpen(gCardChannel, sFileName, &sFileInfo);
             if (result != 0) {
                 break;
             }
-            lbl_804D79BC++;
+            gCardStep++;
         case 31:
             result = CardStepResult(1, 0);
             break;
         case 32:
-            CARDWriteAsync(&sFileInfo, lbl_804D79E8, lbl_804D79F0, lbl_804D79EC, 0);
-            lbl_804D79BC++;
+            CARDWriteAsync(&sFileInfo, gCardBuffer, gCardLength, gCardOffset, 0);
+            gCardStep++;
         case 33:
             result = CardStepResult(1, 0);
             break;
@@ -369,42 +369,42 @@ extern "C" s32 WriteSaveFile() {
 }
 
 extern "C" void BeginSaveFileRead(const char* fileName, s32 offset, s32 length, u8* buffer) {
-    lbl_804D79C0 = FindSaveFileNo(fileName);
-    lbl_804D79BC = 35;
-    lbl_804D79EC = offset;
-    lbl_804D79F0 = length;
-    lbl_804D79E8 = buffer;
-    lbl_804D79D8 = 0;
+    gCardFileNo = FindSaveFileNo(fileName);
+    gCardStep = 35;
+    gCardOffset = offset;
+    gCardLength = length;
+    gCardBuffer = buffer;
+    gCardResult = 0;
 }
 
 extern "C" void BeginCardFileReadByNo(u16 fileNo, s32 offset, s32 length, u8* buffer) {
-    lbl_804D79C0 = fileNo;
-    lbl_804D79BC = 35;
-    lbl_804D79EC = offset;
-    lbl_804D79F0 = length;
-    lbl_804D79E8 = buffer;
+    gCardFileNo = fileNo;
+    gCardStep = 35;
+    gCardOffset = offset;
+    gCardLength = length;
+    gCardBuffer = buffer;
 }
 
 // Reads from the file.
 extern "C" s32 ReadSaveFile() {
     s32 result;
     do {
-        switch (lbl_804D79BC) {
+        switch (gCardStep) {
         case 35:
-            result = CARDFastOpen(lbl_804D79B8, lbl_804D79C0, &sFileInfo);
+            result = CARDFastOpen(gCardChannel, gCardFileNo, &sFileInfo);
             if (result != 0) {
                 break;
             }
-            lbl_804D79BC++;
+            gCardStep++;
         case 36:
-            result = CARDGetStatus(lbl_804D79B8, sFileInfo.fileNo, &sStat);
+            result = CARDGetStatus(gCardChannel, sFileInfo.fileNo, &sStat);
             if (result != 0) {
                 break;
             }
-            lbl_804D79BC++;
+            gCardStep++;
         case 37:
-            CARDReadAsync(&sFileInfo, lbl_804D79E8, lbl_804D79F0, lbl_804D79EC, 0);
-            lbl_804D79BC++;
+            CARDReadAsync(&sFileInfo, gCardBuffer, gCardLength, gCardOffset, 0);
+            gCardStep++;
         case 38:
             result = CardStepResult(1, 0);
             break;
@@ -419,25 +419,25 @@ extern "C" s32 ReadSaveFile() {
 }
 
 extern "C" void BeginMemoryCardFormat() {
-    lbl_804D79BC = 41;
+    gCardStep = 41;
 }
 
 // Formats the card.
 extern "C" s32 FormatMemoryCard() {
     s32 result = CARD_RESULT_BUSY;
     do {
-        switch (lbl_804D79BC) {
+        switch (gCardStep) {
         case 41:
-            result = CARDFormatAsync(lbl_804D79B8, OnMemoryCardFormatted);
-            lbl_804D79BC++;
+            result = CARDFormatAsync(gCardChannel, OnMemoryCardFormatted);
+            gCardStep++;
             break;
         case 42:
             break;
         case 43:
-            lbl_804D79BC = 0;
+            gCardStep = 0;
             return 0;
         case 44:
-            lbl_804D79BC = 0;
+            gCardStep = 0;
             return CARD_RESULT_BROKEN;
         default:
             return 0;
@@ -447,27 +447,27 @@ extern "C" s32 FormatMemoryCard() {
 }
 
 extern "C" void OnMemoryCardFormatted(s32 chan, s32 result) {
-    lbl_804D79BC = result == 0 ? 43 : 44;
+    gCardStep = result == 0 ? 43 : 44;
 }
 
 // The result of a step: with async, the result of the pending operation.
 // Moves to the next state on success.
 extern "C" s32 CardStepResult(u8 async, s32 result) {
     if (async == 1) {
-        result = CARDGetResultCode(lbl_804D79B8);
+        result = CARDGetResultCode(gCardChannel);
     }
     if (result == 0) {
-        lbl_804D79BC++;
+        gCardStep++;
     }
     return result;
 }
 
 // Whether there is room for a new file of the given size.
 extern "C" int HasRoomForSaveFile(s32 bytes) {
-    if (lbl_804D79E0 < bytes) {
+    if (gCardFreeBytes < bytes) {
         return 0;
     }
-    return lbl_804D79E4 >= 1 ? 1 : 0;
+    return gCardFreeFiles >= 1 ? 1 : 0;
 }
 
 struct TEXHeader {
@@ -505,12 +505,12 @@ extern "C" void FillSaveHeader(const char* title, const char* comment, SaveHeade
     strncpy(data->mTitle, title, 0x1F);
     data->mTitle[0x1F] = 0;
     strcpy(buf, comment);
-    lbl_804D79F4 = strncmp(data->mComment, buf, strlen(buf) + 1) != 0;
+    gSaveHeaderChanged = strncmp(data->mComment, buf, strlen(buf) + 1) != 0;
     strcpy(data->mComment, buf);
     strncpy(data->mComment2, data->mComment, 0x20);
-    memcpy(data->mIcon, ((TEXPalette*)lbl_804D79D4)->descriptorArray->textureHeader->data, 0x1800);
-    memcpy(data->mBanner, ((TEXPalette*)lbl_804D79D0)->descriptorArray->textureHeader->data, 0x800);
-    memcpy(data->mVersion, lbl_800F4340, 0x10);
+    memcpy(data->mIcon, ((TEXPalette*)gSaveIconPalette)->descriptorArray->textureHeader->data, 0x1800);
+    memcpy(data->mBanner, ((TEXPalette*)gSaveBannerPalette)->descriptorArray->textureHeader->data, 0x800);
+    memcpy(data->mVersion, kSaveVersion, 0x10);
 }
 
 extern "C" void SetSaveFileCardStat() {
@@ -528,52 +528,52 @@ extern "C" void SetSaveFileCardStat() {
 }
 
 extern "C" void BeginCardResultReport(s32 result) {
-    lbl_804D79D8 = result;
-    lbl_804D79BC = 53;
+    gCardResult = result;
+    gCardStep = 53;
 }
 
 // Reports the result of an operation in the message box.
 extern "C" s32 ReportCardResult(u8 saving) {
     s32 result = -1;
     u8 wait = 1;
-    u8 failed = lbl_804D79DC != 0;
+    u8 failed = gCardReportSaved != 0;
     const char* text;
-    switch (lbl_804D79BC) {
+    switch (gCardStep) {
     case 53:
-        switch (lbl_804D79D8) {
+        switch (gCardResult) {
         case -3:
-            text = lbl_804D95F0;
+            text = gMsgNoMemoryCard;
             break;
         case -4:
             if (saving) {
-                text = lbl_804D961C;
+                text = gMsgSaveDataMissingCantSave;
             } else {
-                text = lbl_804D9620;
+                text = gMsgSaveDataMissingCantLoad;
             }
             break;
         case -13:
         case -6:
-            if (lbl_804D79DD) {
-                lbl_804D79D8 = -4;
-                text = lbl_804D961C;
+            if (gCardInGameMode) {
+                gCardResult = -4;
+                text = gMsgSaveDataMissingCantSave;
             } else {
-                text = lbl_804D9604;
+                text = gMsgMemoryCardNeedsFormat;
             }
             break;
         case -5:
-            text = lbl_804D9614;
+            text = gMsgMemoryCardBroken;
             break;
         case -2:
-            text = lbl_804D9624;
+            text = gMsgNotAMemoryCard;
             break;
         case 0:
             if (failed && saving) {
-                text = lbl_804D9634;
+                text = gMsgAdventureSaved;
                 wait = 0;
                 break;
             }
             CloseMessageBox(2, 1);
-            lbl_804D79BC = 55;
+            gCardStep = 55;
             return 0;
         case -127:
             text = 0;
@@ -584,13 +584,13 @@ extern "C" s32 ReportCardResult(u8 saving) {
             result = -126;
             break;
         case -124:
-            text = lbl_804D9640;
+            text = gMsgRepairingSaveRecord;
             break;
         default:
             if (saving) {
-                text = lbl_804D9628;
+                text = gMsgMemoryCardSaveFailed;
             } else {
-                text = lbl_804D962C;
+                text = gMsgMemoryCardLoadFailed;
             }
             break;
         }
@@ -601,7 +601,7 @@ extern "C" s32 ReportCardResult(u8 saving) {
                 ShowTimedMessageBox(text, 2, 30, 0, OnCardResultMessageClosed);
             }
         }
-        lbl_804D79BC = 54;
+        gCardStep = 54;
         break;
     case 54:
         break;
@@ -612,7 +612,7 @@ extern "C" s32 ReportCardResult(u8 saving) {
 }
 
 extern "C" void OnCardResultMessageClosed(void* arg) {
-    lbl_804D79BC = 55;
+    gCardStep = 55;
 }
 
 // The first file that NETCFGIsConfigFile accepts (-1 if none).
@@ -621,8 +621,8 @@ extern "C" s32 FindNetConfigFile() {
     for (s32 i = 0; i < 127; i++) {
         CARDStat stat;
         u8 attr;
-        CARDGetStatus(lbl_804D79B8, i, &stat);
-        CARDGetAttributes(lbl_804D79B8, i, &attr);
+        CARDGetStatus(gCardChannel, i, &stat);
+        CARDGetAttributes(gCardChannel, i, &attr);
         if (NETCFGIsConfigFile(attr, &stat)) {
             result = i;
             break;

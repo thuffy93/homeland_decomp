@@ -4,7 +4,7 @@
 
 void LeaveShop(BackpackOwner* owner);     // CMyPlayer (placeholder)
 void BackOutOfShop(BackpackOwner* owner); // CMyPlayer (placeholder)
-extern "C" int lbl_804D6DA4;              // menus time out (main.dol), placeholder
+extern "C" int gNotFirstPlay;              // menus time out (main.dol), placeholder
 const char* ItemDescription(int id); // (Item.cpp)
 
 extern const char* const gMsgShopConfirm;
@@ -110,7 +110,7 @@ int MenuShopStrategy::Input(int sel, PlayerPad* pad) {
             PlaySystemSound(0x10);
             MenuYesNo* question = new MenuYesNo(MenuPoint(0xDC, 0xFA), this, StackOf(mMenu), OnYesNo, 1, 1);
             question->SetText(gMsgShopConfirm);
-            if (lbl_804D6DA4) {
+            if (gNotFirstPlay) {
                 question->SetTimeout(300, 0);
             }
             return 0;
@@ -187,7 +187,7 @@ void MenuShopStrategy::Confirm() {
     }
     s16 y = mLines->mBottom + 6;
     MenuShopVariable* menu = new MenuShopVariable(MenuPoint(0x158, y), this, StackOf(mMenu), &sConfirmDesc);
-    if (lbl_804D6DA4) {
+    if (gNotFirstPlay) {
         menu->SetTimeout(300, 0);
     }
 }

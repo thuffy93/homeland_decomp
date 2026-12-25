@@ -353,7 +353,7 @@ static inline void SendPair(SAccountPlayer* me, SAccountPlayer* other, u16 msg) 
 
 int Host13D2C0(int slot, int how);
 
-extern "C" int lbl_804D6DB0;
+extern "C" int gClearPoints;
 
 // A state's ID (virtual slot 0x14).
 struct HState {
@@ -437,7 +437,7 @@ static inline void SetCount(ScriptObject* obj, int n) {
     SetScriptSlot(obj, 0, ScriptValue::Make((n << 2) | 1));
 }
 
-extern "C" s8 lbl_804D6DF6;
+extern "C" s8 gPlayerNameChanged;
 
 // Free functions defined below.
 int Host13CBC8(int p0);
@@ -763,7 +763,7 @@ int Host13D5F4() {
 }
 
 int Host13D628() {
-    return lbl_804D6DB0;
+    return gClearPoints;
 }
 
 int Host13D638(int p0) {
@@ -1442,7 +1442,7 @@ void Host13EF1C(const char* name) {
 }
 
 u8 Host13EF54() {
-    return lbl_804D6DF6 != 0;
+    return gPlayerNameChanged != 0;
 }
 
 void Host13EF70() {

@@ -19,8 +19,8 @@ struct GodDungeonRange {
     int mMap;
     int mFirst;
 };
-extern const GodDungeonRange lbl_4_rodata_279F8[];
-extern int lbl_4_bss_5A158; // the dungeon map shown
+extern const GodDungeonRange gGodDungeonRanges[];
+extern int gGodDungeonMap; // the dungeon map shown
 void GodShowCursor();       // GodMapScreen
 
 // A screen position set up at startup.
@@ -38,8 +38,8 @@ void GodStateDungeonView::Enter(GodSystem* owner) {
     mPicked = 0;
     GodLinesInit();
     GodPanelsInit();
-    int map = lbl_4_bss_5A158;
-    const GodDungeonRange* t = lbl_4_rodata_279F8;
+    int map = gGodDungeonMap;
+    const GodDungeonRange* t = gGodDungeonRanges;
     int n = 0;
     for (;;) {
         int m = t[n].mMap;
@@ -51,7 +51,7 @@ void GodStateDungeonView::Enter(GodSystem* owner) {
         }
         n++;
     }
-    const GodDungeonRange* r = &lbl_4_rodata_279F8[n];
+    const GodDungeonRange* r = &gGodDungeonRanges[n];
     int end = r[1].mFirst;
     for (int i = r->mFirst; i < end; i++) {
         GodAreaTile* tile = ShowDungeonTile(i);

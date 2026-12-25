@@ -4,7 +4,7 @@
 #include "game/LocalLink.h"
 #include "game/common.h"
 
-u8 lbl_2_bss_2DA4[0x1400];
-u8 lbl_2_bss_41A4[0x2800];
-MsgQueue lbl_2_bss_69B0(lbl_2_bss_2DA4, 0x1400, 0);
-MsgQueue lbl_2_bss_69F4(lbl_2_bss_41A4, 0x2800, 1);
+u8 gLocalToHostBuffer[0x1400];
+u8 gLocalToClientBuffer[0x2800];
+MsgQueue gLocalToHostQueue(gLocalToHostBuffer, 0x1400, 0);
+MsgQueue gLocalToClientQueue(gLocalToClientBuffer, 0x2800, 1);

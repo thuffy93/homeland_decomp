@@ -37,10 +37,10 @@ struct TFHDrawEntry {
 };
 extern "C" {
 void SetRenderBlendMode(int mode, int arg, u8 force); // sets the blend mode
-extern const f32 lbl_800F4DE0[3][4];           // identity
-extern TFHDrawEntry lbl_8046AAC0[];            // the draw list
-extern u32 lbl_804D81FC;                       // its length
-extern u32 lbl_804D8200;                       // the entry being drawn
+extern const f32 gFlipTexMtx[3][4];           // identity
+extern TFHDrawEntry gDrawPolygons[];            // the draw list
+extern u32 gDrawPolygonCount;                       // its length
+extern u32 gDrawPolygonIndex;                       // the entry being drawn
 }
 extern TFHSubstNodeMaterial* gTFHMaterial;
 extern GXTexObj gTFHEnvTexObj;
@@ -96,10 +96,10 @@ void TFHSubstNodeMaterial::Apply() {
             Mtx env;
             PSMTXCopy(gTFHEnvTexMtx, env);
             Mtx world;
-            if (!(lbl_804D8200 < lbl_804D81FC)) {
+            if (!(gDrawPolygonIndex < gDrawPolygonCount)) {
                 while (true) {}
             }
-            PSMTXCopy(lbl_8046AAC0[lbl_804D8200].mTransform->mMtx, world);
+            PSMTXCopy(gDrawPolygons[gDrawPolygonIndex].mTransform->mMtx, world);
             PSMTXConcat(env, world, env);
             GXLoadTexMtxImm(env, 30 + state.mTexGen * 3, 0);
             GXSetTexCoordGen2(state.mTexGen, 0, 0, 30 + state.mTexGen * 3, 0, 125);
@@ -126,7 +126,7 @@ void TFHSubstNodeMaterial::SetUVTexGen(u32 texgen, u32 texcoord, const TFHUVXfor
     Mtx t;
     Mtx m;
     bool set = false;
-    PSMTXCopy(lbl_800F4DE0, m);
+    PSMTXCopy(gFlipTexMtx, m);
     if (0.0f != xf->mRotation) {
         PSMTXTrans(t, 0.5f, 0.5f, 0.0f);
         PSMTXConcat(m, t, m);

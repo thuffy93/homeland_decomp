@@ -18,14 +18,14 @@ void SetKtiePredictionEnabled(int a);
 const char* GetKtieText();       // the text entered so far
 void KtieTextToHalfWidth(char* dst, int size, const char* src);
 void OpenMessageDialog(int message, int a, int b, void* user, void (*onClose)()); // a message box (MS_SHOW_MESSAGE)
-extern int lbl_800E2EC0[];       // the messages, by retry (main.dol)
-extern const int lbl_804D966C;   // the retries
-extern const char* lbl_804D9668; // the prompt
-extern s16 lbl_804D58A8;         // text entry window position (main.dol)
-extern s16 lbl_804D58AA;
-extern u8 lbl_804D58B1;
-extern u8 lbl_804D58B2;
-extern u8 lbl_804D7639;
+extern int gPasswordMessages[];       // the messages, by retry (main.dol)
+extern const int kPasswordTries;   // the retries
+extern const char* gMsgEnterProviderPassword; // the prompt
+extern s16 gKtieWindowX;         // text entry window position (main.dol)
+extern s16 gKtieWindowY;
+extern u8 gKtieWindowMovable;
+extern u8 gKtieLearnsText;
+extern u8 gKtieWindowPlaced;
 }
 
 typedef void (*PasswordCallback)(void* user, int ok, const char* text);
@@ -106,13 +106,13 @@ extern "C" void RetryPasswordInput(PasswordInput* in, void* user, PasswordCallba
 }
 
 extern "C" void ShowPasswordMessage(PasswordInput* in) {
-    OpenMessageDialog(lbl_800E2EC0[in->mTries], 0, 0, in, OnPasswordMessageClosed);
+    OpenMessageDialog(gPasswordMessages[in->mTries], 0, 0, in, OnPasswordMessageClosed);
     in->mState = 2;
 }
 
 extern "C" void OnPasswordMessageClosed() {
     sCurrent->mTries++;
-    if (sCurrent->mTries < lbl_804D966C) {
+    if (sCurrent->mTries < kPasswordTries) {
         sCurrent->mState = 1;
     } else {
         sCurrent->mTries = 0;
@@ -123,13 +123,13 @@ extern "C" void OnPasswordMessageClosed() {
 extern "C" void OpenPasswordKeyboard(PasswordInput* in) {
     ClosePasswordFrames(in);
     OpenKtieEditor(0x100, 0, 0, OnPasswordKeyboardDone, 2, 0, -1, 3);
-    lbl_804D58B2 = 0;
+    gKtieLearnsText = 0;
     SetKtiePredictionEnabled(0);
-    lbl_804D58A8 = 10;
-    lbl_804D58AA = 0x78;
-    lbl_804D7639 = 1;
-    lbl_804D58B1 = 0;
-    in->mPrompt = new FrameText(10, 0x50, 1, 1, lbl_804D9668);
+    gKtieWindowX = 10;
+    gKtieWindowY = 0x78;
+    gKtieWindowPlaced = 1;
+    gKtieWindowMovable = 0;
+    in->mPrompt = new FrameText(10, 0x50, 1, 1, gMsgEnterProviderPassword);
     in->mText = new FrameText(10, 0x10E, 0x250, 0x14, sNone);
     in->mState = 4;
 }

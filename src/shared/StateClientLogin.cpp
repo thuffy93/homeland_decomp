@@ -32,25 +32,22 @@ extern GameClock gGameClock;
 bool Host13508(int account); // (Host0A00F8.cpp)
 #define PlayerSetBindPermission SetPlayerBindPermission
 #define ZoneSendJoin SendZoneToPlayer
-#define gHostReady lbl_4_bss_54520
 #define FindReturningPlayer FindReturningAccountPlayer
 #define AccountInUse Host13508
 #define WorldOpen CountConnectedPlayers
-#define gDirectIp lbl_804D6DCC
-#define gAutoSave lbl_804D6DFD
+#define gAutoSave gGodRumbleOn
 #define SaveWorld StartPadRumble
 #else
 #define PlayerSetBindPermission SetPlayerBindPermission
 #define ZoneSendJoin SendZoneToPlayer
-#define gHostReady lbl_2_bss_49BA0
 #endif
 
 extern "C" {
 int PlayerSetBindPermission(SAccountPlayer* p, u8 look);
 void ZoneSendJoin(SZone* zone, SAccountPlayer* player); // (SerLoader_3)
 extern s8 gHostReady;
-extern int lbl_804D6D48; // the scene
-extern s8 lbl_804D6DF7;
+extern int gScene; // the scene
+extern s8 gAloneStartDone;
 extern u8 lbl_804D6DF9;
 #ifdef MODULE_SERVER
 SAccountPlayer* FindReturningPlayer(u32 account, ClientName* name, int* error);
@@ -92,7 +89,7 @@ StateClientLogin::StateClientLogin(Client* client, const LoginInfo* info)
     : mPhase(0), mClient(client), mPlayer(0), mVersion(info->mVersion), mAccount(info->mAccount),
       mName(info->mName), m28(info->m18), m2C(info->m1C), mTimer(0), mBusySent(0) {
 #ifndef MODULE_SERVER
-    switch (lbl_804D6D48) {
+    switch (gScene) {
     case 9:
         mAloneStart = 1;
         break;
@@ -100,7 +97,7 @@ StateClientLogin::StateClientLogin(Client* client, const LoginInfo* info)
         mAloneStart = 1;
         break;
     case 11:
-        mAloneStart = !lbl_804D6DF7;
+        mAloneStart = !gAloneStartDone;
         if ((int)lbl_804D6DF9 == 1) {
             mAloneStart = 1;
         }
@@ -276,8 +273,8 @@ void StateClientLogin::Wait() {
 #ifndef MODULE_SERVER
         if (mAloneStart) {
             mPlayer->mZone->CallScript("onAloneStart", 0, 0, 1);
-            if (lbl_804D6D48 == 11) {
-                lbl_804D6DF7 = 1;
+            if (gScene == 11) {
+                gAloneStartDone = 1;
             }
         }
 #endif

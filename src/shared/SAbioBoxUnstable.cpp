@@ -4,7 +4,6 @@
 // kind's weighted rewards (WorldStateQuery13C); an item that did not fit
 // the opener's bag is kept for their next try. Placeholder names.
 #ifdef MODULE_ALONE
-#define lbl_4_rodata_17A58 lbl_2_rodata_50650 // link-all: the alone name (tools/linkall/map_nowhere.py)
 #endif
 #include "types.h"
 #include "game/SCreature.h"
@@ -12,9 +11,9 @@
 #include "game/Random.h"
 
 #ifdef MODULE_SERVER
-#define sBoxTable lbl_4_rodata_17A58
+#define sBoxTable gMonsterDropTable
 #else
-#define sBoxTable lbl_2_rodata_50650
+#define sBoxTable gMonsterDropTable
 #endif
 
 
@@ -55,7 +54,7 @@ SAbioBoxUnstable::SAbioBoxUnstable(int a, int kind) : SAbioBox(a) {
 void SAbioBoxUnstable::SetKind(int kind) {
     mBoxKind = kind;
     BoxKind k = sBoxTable[kind];
-    mState = RandomRangeU8(&lbl_801ACAA4, k.mUsesLo, k.mUsesHi);
+    mState = RandomRangeU8(&gRandom, k.mUsesLo, k.mUsesHi);
     if (mState) {
         m44 = 0xFF;
     }
@@ -96,7 +95,7 @@ void SAbioBoxUnstable::Vanish() {
 void SAbioBoxUnstable::OnOpen(SCreature* by) {
     if (mPending == 0) {
         const BoxKind* k = &sBoxTable[mBoxKind];
-        s16 roll = RandomRangeS16(&lbl_801ACAA4, 0, k->mTotal);
+        s16 roll = RandomRangeS16(&gRandom, 0, k->mTotal);
         for (int i = 0; i < k->mRewardCount; i++) {
             if (roll < k->mRewards[i].mUpTo) {
                 WorldStateQuery13C(this, by, k->mRewards[i].mKind, k->mRewards[i].mValue, k->mRewards[i].mArg);

@@ -14,28 +14,28 @@ void EndPrims2D();
 void EmitTexQuadS16(u8* texture, s16 x0, s16 y0, s16 x1, s16 y1, int flags);
 void SetScreenProjection();
 long labs(long x);
-extern s16 lbl_804D7CDC;
-extern s16 lbl_804D7CE6;
-extern u8 lbl_800F47C8[]; // the arrow icon
+extern s16 gFontGlyphSize;
+extern s16 gFontLineSpacing;
+extern u8 kRectNextArrow[]; // the arrow icon
 }
 
 static const TextColor sFocusedColor = {0xEB, 0xEB, 0xEB, 0xE6};
-extern const TextColor lbl_804D919C = {0x00, 0x00, 0x00, 0xFF}; // lit item
-extern const TextColor lbl_804D91A0 = {0x40, 0x40, 0x64, 0xFF}; // unlit item
-extern const TextColor lbl_804D91A4 = {0xBF, 0xBF, 0xBF, 0x99}; // unfocused window
-extern const MenuPoint lbl_804D91A8 = {8, 8}; // a window border's size (the RELs read it; Draw's 8s are constants)
+extern const TextColor gItemTextColor = {0x00, 0x00, 0x00, 0xFF}; // lit item
+extern const TextColor gItemTextColorDim = {0x40, 0x40, 0x64, 0xFF}; // unlit item
+extern const TextColor gUnfocusedWindowColor = {0xBF, 0xBF, 0xBF, 0x99}; // unfocused window
+extern const MenuPoint gWindowBorderSize = {8, 8}; // a window border's size (the RELs read it; Draw's 8s are constants)
 
-extern const TextColor lbl_804D5400 = sFocusedColor; // focused window
+extern const TextColor gFocusedWindowColor = sFocusedColor; // focused window
 
 // The window color: lighter when focused.
 static inline const TextColor& WindowColor(const MenuFrame* frame) {
-    return *((frame->mFrameFlags & 1) ? &lbl_804D5400 : &lbl_804D91A4);
+    return *((frame->mFrameFlags & 1) ? &gFocusedWindowColor : &gUnfocusedWindowColor);
 }
 
 // Sets the 2D text size (Font.cpp's state).
 static inline void SetTextSize(s16 size) {
-    lbl_804D7CE6 = 2;
-    lbl_804D7CDC = size << 4;
+    gFontLineSpacing = 2;
+    gFontGlyphSize = size << 4;
 }
 
 MenuFrame::~MenuFrame() {
@@ -98,7 +98,7 @@ void MenuFrame::DrawWindow() {
             Setup2DTexturedTinted();
             static const TextColor arrow = {0xFF, 0xFF, 0xFF, 0xC8};
             BeginTexQuadsColored(1, 3, arrow);
-            EmitTexQuadS16(lbl_800F47C8, x - 12, y - 12 + mArrowFrame, x + 12, y + 12 + mArrowFrame, 0);
+            EmitTexQuadS16(kRectNextArrow, x - 12, y - 12 + mArrowFrame, x + 12, y + 12 + mArrowFrame, 0);
             EndPrims2D();
         }
     }

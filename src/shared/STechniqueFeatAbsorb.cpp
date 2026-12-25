@@ -117,7 +117,7 @@ static inline void SendAbsorbed(u16 id, u16 from, s8 taken) {
 }
 
 static inline SCreature* PickOne(SCreatureList& list) {
-    s8 pick = RandomRangeS8(&lbl_801ACAA4, 1, list.mCount);
+    s8 pick = RandomRangeS8(&gRandom, 1, list.mCount);
     if (pick < 1) {
         HANG();
     }
@@ -150,7 +150,7 @@ void STechniqueFeatAbsorb::Absorb(SCreature* owner) {
     owner->mZone->Touch();
     SendAbsorbed(owner->Base()->GetId(), player->Base()->GetId(), 1);
     if (count > 0) {
-        int spell = spells[RandomRangeS8(&lbl_801ACAA4, 0, count - 1)];
+        int spell = spells[RandomRangeS8(&gRandom, 0, count - 1)];
         u16 target = mTarget;
         if (spell < 1 || spell >= 0xFB) {
             HANG();

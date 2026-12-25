@@ -40,7 +40,7 @@ void PlaceFieldSun(CameraField* field, f32 height);
 void RestoreFollowCameraZoom(CameraFollow* follow);
 void FinishSkyColorFades();
 u8 FieldGroundAttr(CameraField* field, const Vec2* pos, s16* cells);
-extern s8 lbl_3_bss_5B78C;
+extern s8 gSpotlightsOn;
 extern CCreature* gLocalPlayer;
 }
 
@@ -192,7 +192,7 @@ void UpdateBindView(BindView* v) {
 // Starts it for a binding creature.
 void StartBindView(BindView* v, CCreature* source, const f32* eye, const f32* at, s16 frames, s16 length, u32 top,
                 u32 middle, f32 yaw, u32 bottom) {
-    if (v->mEnabled && !lbl_3_bss_5B78C) {
+    if (v->mEnabled && !gSpotlightsOn) {
         v->mSource = source;
         u8 clamp = 0;
         v->mEye[0] = eye[0];
@@ -342,8 +342,8 @@ void PlaceBindViewMarker(BindView* v) {
     }
 }
 
-extern s16 lbl_3_bss_5F6C2; // the bands' boundary (set once)
-extern s8 lbl_3_bss_5F6C4;
+extern s16 sBindShadeBoundary; // the bands' boundary (set once)
+extern s8 sBindShadeBoundarySet;
 
 // Darkens the screen in two gradient bands.
 void DrawBindViewShade(BindView* v) {
@@ -353,9 +353,9 @@ void DrawBindViewShade(BindView* v) {
     if (v->Running()) {
         SetScreenProjection();
         Setup2DColoredDepth();
-        if (!lbl_3_bss_5F6C4) {
-            lbl_3_bss_5F6C2 = 400;
-            lbl_3_bss_5F6C4 = 1;
+        if (!sBindShadeBoundarySet) {
+            sBindShadeBoundary = 400;
+            sBindShadeBoundarySet = 1;
         }
         u32 top = v->mTop;
         u32 middle = v->mMiddle;
@@ -371,19 +371,19 @@ void DrawBindViewShade(BindView* v) {
         GXWGFifo.s16 = 0;
         GXWGFifo.u32 = top;
         GXWGFifo.s16 = 640;
-        GXWGFifo.s16 = lbl_3_bss_5F6C2;
+        GXWGFifo.s16 = sBindShadeBoundary;
         GXWGFifo.s16 = 0;
         GXWGFifo.u32 = middle;
         GXWGFifo.s16 = 0;
-        GXWGFifo.s16 = lbl_3_bss_5F6C2;
+        GXWGFifo.s16 = sBindShadeBoundary;
         GXWGFifo.s16 = 0;
         GXWGFifo.u32 = middle;
         GXWGFifo.s16 = 0;
-        GXWGFifo.s16 = lbl_3_bss_5F6C2;
+        GXWGFifo.s16 = sBindShadeBoundary;
         GXWGFifo.s16 = 0;
         GXWGFifo.u32 = middle;
         GXWGFifo.s16 = 640;
-        GXWGFifo.s16 = lbl_3_bss_5F6C2;
+        GXWGFifo.s16 = sBindShadeBoundary;
         GXWGFifo.s16 = 0;
         GXWGFifo.u32 = middle;
         GXWGFifo.s16 = 640;
@@ -424,5 +424,5 @@ u8 IsShownInBindView(BindView* v, CCreature* c) {
 }
 }
 
-s16 lbl_3_bss_5F6C2;
-s8 lbl_3_bss_5F6C4;
+s16 sBindShadeBoundary;
+s8 sBindShadeBoundarySet;

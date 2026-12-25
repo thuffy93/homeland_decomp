@@ -63,7 +63,7 @@ void AloneHostNetShutdown(void);
 }
 
 void MusicInit(); // Host115628.cpp
-extern void* lbl_804D6FB8;
+extern void* gSystemMessageFrame;
 extern int sSoundCount; // ZoneSound115D38.cpp
 #define SOUND_COUNT sSoundCount
 
@@ -80,33 +80,33 @@ public:
 extern STaskProcessManager gTaskProcessManager;
 extern STaskDrawManager gTaskDrawManager;
 extern u8 gActingList[];
-extern u8 lbl_804D6DFC;
-extern u8 lbl_804D78C2;
-extern NetSettings lbl_8017C848; // the network settings (system_save.cpp)
-extern void* lbl_804D9664;
-extern u32 lbl_804D5C8C;
+extern u8 gGodVolumeSetting;
+extern u8 gDiscWaitAllowed;
+extern NetSettings gNetSettings; // the network settings (system_save.cpp)
+extern void* gMsgDisconnectingNetwork;
+extern u32 gTextColorBlack;
 void InvalidateCaches();
 void EndFrame();
 #else
-extern u8 lbl_2_bss_49BA0;
+extern u8 gHostReady;
 #endif
 
 extern "C" void GameStart(void) {
 #ifdef MODULE_SERVER
     LoadServerSoundGroups();
-    SetSoundEffectsVolume(lbl_804D6DFC);
+    SetSoundEffectsVolume(gGodVolumeSetting);
 #endif
     InitDraw2D();
     SBC_A00F8();
     ResetSave();
     ResetSaveWrite();
-    ClearSystemMessages(lbl_804D6FB8);
+    ClearSystemMessages(gSystemMessageFrame);
     SBC_A0E10();
     InitClients();
 #ifdef MODULE_SERVER
     InitClientDelayLogs();
 #else
-    lbl_2_bss_49BA0 = 1;
+    gHostReady = 1;
 #endif
     Host147250();
     CurrentGridNop();
@@ -129,7 +129,7 @@ extern "C" void GameStart(void) {
     LoadGodMapTextures();
     gTaskProcessManager.Setup();
     gTaskDrawManager.Setup();
-    lbl_804D78C2 = 0;
+    gDiscWaitAllowed = 0;
 #else
     MusicInit();
     SOUND_COUNT = 0;
@@ -141,8 +141,8 @@ extern "C" void GameStart(void) {
 static inline void CloseNetwork(NetSettings* settings) {
     if (ServerNetIsBusy() && NetSettingsMpsMode(settings) == 1) {
         InvalidateCaches();
-        u32 word = lbl_804D5C8C;
-        DrawTextWindowCentered(lbl_804D9664, &word, 0x14);
+        u32 word = gTextColorBlack;
+        DrawTextWindowCentered(gMsgDisconnectingNetwork, &word, 0x14);
         EndFrame();
     }
     ServerNetShutdown();
@@ -167,10 +167,10 @@ extern "C" void GameEnd(void) {
 #endif
     FreeCurrentGrid();
 #ifdef MODULE_SERVER
-    NetSettings* settings = &lbl_8017C848;
+    NetSettings* settings = &gNetSettings;
     CloseNetwork(settings);
     HostA0188();
-    lbl_804D78C2 = 1;
+    gDiscWaitAllowed = 1;
 #else
     AloneHostNetShutdown();
     HostA0188();
@@ -183,7 +183,7 @@ extern "C" void GameSuspend(void) {
     PopListedSoundGroups();
     UnloadServerSoundGroups();
     FreeGodMapTextures();
-    NetSettings* settings = &lbl_8017C848;
+    NetSettings* settings = &gNetSettings;
     CloseNetwork(settings);
 #endif
 }

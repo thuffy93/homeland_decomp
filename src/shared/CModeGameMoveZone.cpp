@@ -4,7 +4,6 @@
 // (client). Alone first waits for the players to settle.
 // Placeholder names.
 #ifdef MODULE_ALONE
-#define lbl_3_bss_497F4 lbl_2_bss_44F24 // link-all: the alone name (tools/linkall/map_nowhere.py)
 #endif
 #include "game/ZoneScene.h"
 #include "types.h"
@@ -31,11 +30,10 @@ void ClientNetUpdate();
 void ClearPlayZone(int mode);   // clears the zone (GameModeSystems.cpp)
 void StopLobbyTimer();           // stops the lobby timer (LobbyTimer.cpp)
 void RecheckParticleMesh(const char* name); // recomputes the mesh's checksum
-extern u8 lbl_3_bss_54BE0[]; // the socket, a CSocket (NetMsg.cpp)
-extern int lbl_3_bss_5BC14;     // the lobby timer's state (LobbyTimer.cpp)
-extern u8 lbl_3_bss_497F4;      // the field is loaded
-extern int lbl_804605AC;        // the system state (main.dol)
-extern void* lbl_804D6FB8;      // the message log
+extern int gLobbyTimerState;     // the lobby timer's state (LobbyTimer.cpp)
+extern u8 gFieldLoaded;      // the field is loaded
+extern int gScreenLayers;        // the system state (main.dol)
+extern void* gSystemMessageFrame;      // the message log
 }
 #ifdef MODULE_ALONE
 extern "C" {
@@ -90,7 +88,7 @@ void CModeGameMoveZone::Enter() {
 #ifdef MODULE_ALONE
     mState = 0;
 #else
-    CSocket* s = (CSocket*)lbl_3_bss_54BE0;
+    CSocket* s = &gSocketPS;
     if (s->IsConnected()) {
         s->SetDisconnectCallback(this, (void*)OnDisconnect);
     }
@@ -123,7 +121,7 @@ bool CSocket::IsConnected() {
 void CModeGameMoveZone::Exit() {
 #ifndef MODULE_ALONE
     ClientNetLinkStop();
-    ((CSocket*)lbl_3_bss_54BE0)->ClearDisconnectCallback();
+    ((CSocket*)&gSocketPS)->ClearDisconnectCallback(); // (a virtual call in the original)
 #endif
     NetMsgClearFlag();
 }
@@ -155,7 +153,7 @@ void CModeGameMoveZone::Update() {
         Color black;
         *(u32*)&black = *(const u32*)&COLOR_BLACK;
         SetClearColor(&black);
-        ClearSystemMessages(lbl_804D6FB8);
+        ClearSystemMessages(gSystemMessageFrame);
         ClearPlayZone(1);
         SetNextScene(11, 0);
     }
@@ -171,7 +169,7 @@ void CModeGameMoveZone::Draw() {
 }
 
 void CModeGameMoveZone::Load() {
-    if (!lbl_3_bss_497F4) {
+    if (!gFieldLoaded) {
         UpdateFieldLoad();
     } else {
         AddLoadingProgress(1);
@@ -180,7 +178,7 @@ void CModeGameMoveZone::Load() {
 }
 
 void CModeGameMoveZone::Notify() {
-    if (lbl_804605AC != 8) {
+    if (gScreenLayers != 8) {
         AddLoadingProgress(1);
         if (NetMsgBegin(0x109)) {
             NetMsgEnd();
@@ -192,7 +190,7 @@ void CModeGameMoveZone::Notify() {
 void CModeGameMoveZone::OnZoneDataEnd() {
     AddLoadingProgress(1);
     RecheckParticleMesh("CModeGameMoveZone::recvZoneDataEnd");
-    *(int*)(lbl_3_bss_54BE0 + 0x128) = 2;
+    gSocketPS.mReceiveMode = 2;
     if (NetMsgBegin(0x10A)) {
         NetMsgEnd();
     }
@@ -204,10 +202,10 @@ void CModeGameMoveZone::OnZoneDataEnd() {
 static void OnDisconnect(void* ctx, int a, u8 lost) {
     if (lost) {
         sCurrent->mState = 6;
-        if (lbl_3_bss_5BC14) {
+        if (gLobbyTimerState) {
             StopLobbyTimer();
         }
-        if (lbl_804605AC == 8) {
+        if (gScreenLayers == 8) {
             EndSpecialFade();
         }
     } else {

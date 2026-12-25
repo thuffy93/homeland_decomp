@@ -55,12 +55,12 @@ void GXSetProjection(const f32 m[4][4], int type);
 void GXGetProjectionv(f32* p);
 void GXGetViewportv(f32* viewport);
 int GetInputMode__19CControllablePlayerCFv(CCreature* player);
-extern s16 lbl_804D7CDC;
-extern s16 lbl_804D7CE6;
-extern u8 lbl_3_bss_5B748;
-extern const char* const lbl_3_rodata_268C8; // "%s" with the damage mark
-extern const char* const lbl_3_rodata_268D0; // "MISS"
-extern const char* const lbl_3_rodata_268D4; // the guard text
+extern s16 gFontGlyphSize;
+extern s16 gFontLineSpacing;
+extern u8 gEventSceneOn;
+extern const char* const gMsgDamageNumber; // "%s" with the damage mark
+extern const char* const gMsgVitalSpotHit; // "MISS"
+extern const char* const gMsgAttackHasNoEffect; // the guard text
 void UpdateFloatText(FloatText* t);
 }
 extern f32 gTFHViewMtx[3][4];
@@ -70,13 +70,13 @@ extern CCreature* gLocalPlayer;
 
 // The float text colours.
 extern "C" {
-extern const u32 lbl_3_rodata_367C8 = 0x20FF20CC;
-extern const u32 lbl_3_rodata_367CC = 0xFF20FFCC;
-extern const u32 lbl_3_rodata_367D0 = 0xCC4020CC; // damage
-extern const u32 lbl_3_rodata_367D4 = 0xCCCC64CC;
-extern const u32 lbl_3_rodata_367D8 = 0xCC4020CC;
+extern const u32 gFloatTextGreen = 0x20FF20CC;
+extern const u32 gFloatTextMagenta = 0xFF20FFCC;
+extern const u32 gFloatTextDamageColor = 0xCC4020CC; // damage
+extern const u32 gFloatTextYellow = 0xCCCC64CC;
+extern const u32 gFloatTextErrorColor = 0xCC4020CC;
 extern const u32 gFloatTextColor = 0xCCCCCCCC;
-extern const u32 lbl_3_rodata_367E0 = 0x4040FFCC;
+extern const u32 gFloatTextColorBlue = 0x4040FFCC;
 }
 
 struct ObjectRange {
@@ -200,19 +200,19 @@ static inline void ShowIn(FloatText* t, const char* text, const u32& color) {
 void FloatText::ShowNumber(int value, int kind) {
     if (value == -1) {
         unk90 = 8;
-        ShowIn(this, lbl_3_rodata_268D0, lbl_3_rodata_367D0);
+        ShowIn(this, gMsgVitalSpotHit, gFloatTextDamageColor);
         return;
     }
     if (value == -2) {
-        ShowDefault(lbl_3_rodata_268D4);
+        ShowDefault(gMsgAttackHasNoEffect);
         return;
     }
     unk90 = 8;
     char number[0xC];
     FormatFullWidthNumber(value, number);
     char text[0x40];
-    sprintf(text, lbl_3_rodata_268C8, number);
-    ShowIn(this, text, lbl_3_rodata_367D0);
+    sprintf(text, gMsgDamageNumber, number);
+    ShowIn(this, text, gFloatTextDamageColor);
 }
 
 // Draws a creature's lines over it.
@@ -239,10 +239,10 @@ extern "C" void DrawFloatText(FloatText* t) {
             s16 grow = (s16)(l->mDelay < 5 ? l->mDelay : 7) - 2;
             u16 size = grow * 2 + 0x12;
             u32 half = (size * strlen(l->mText)) >> 1;
-            lbl_804D7CDC = (s16)size << 4;
+            gFontGlyphSize = (s16)size << 4;
             int x = sx - (f32)(grow * 4);
             int y = (sy - (f32)(i * 0x12)) - (f32)(grow * 2);
-            lbl_804D7CE6 = 2;
+            gFontLineSpacing = 2;
             SetScreenProjection();
             Setup2DColoredDepth();
             Setup2DTexturedTinted();
@@ -263,8 +263,8 @@ extern "C" void DrawFloatText(FloatText* t) {
             if (i != 0) {
                 rise = t->mRise;
             }
-            lbl_804D7CDC = 0x120;
-            lbl_804D7CE6 = 2;
+            gFontGlyphSize = 0x120;
+            gFontLineSpacing = 2;
             GXSetTevColorIn(0, 0xF, 8, 0xA, 0xF);
             GXSetTevColorOp(0, 0, 0, 1, 1, 0);
             GXSetChanMatColor(4, c);
@@ -308,7 +308,7 @@ extern "C" void DrawNearbyFloatText() {
     f32 x;
     f32 z;
     u32 count = 0;
-    if (lbl_3_bss_5B748 || GetInputMode__19CControllablePlayerCFv(gLocalPlayer) == 7) {
+    if (gEventSceneOn || GetInputMode__19CControllablePlayerCFv(gLocalPlayer) == 7) {
         x = CAM(f32, 0x134);
         z = CAM(f32, 0x13C);
     } else {

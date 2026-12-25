@@ -16,9 +16,9 @@ void DrawFilledRect(s16 x, s16 y, int z, u16 w, u16 h, const TextColor* color);
 int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 void GXSetChanMatColor(int chan, TextColor color);
 double pow(double x, double y);
-extern s16 lbl_804D7CDC;
-extern s16 lbl_804D7CE6;
-extern TextColor lbl_804D5C8C;
+extern s16 gFontGlyphSize;
+extern s16 gFontLineSpacing;
+extern TextColor gTextColorBlack;
 }
 
 // The currency mark.
@@ -63,9 +63,9 @@ void MenuMoney::Strategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* f
     DrawFilledRect(pos.x + mDigitSize * (mInput.mCount - 1 - mInput.mCursor), pos.y + (mDigitSize >> 1), 0,
                 mDigitSize, mDigitSize >> 1, &cursor);
     SetupScreenFont();
-    lbl_804D7CDC = (s16)mDigitSize << 4;
-    lbl_804D7CE6 = 2;
-    GXSetChanMatColor(4, lbl_804D5C8C);
+    gFontGlyphSize = (s16)mDigitSize << 4;
+    gFontLineSpacing = 2;
+    GXSetChanMatColor(4, gTextColorBlack);
     if (mInput.mCount > 10) {
         while (true) {
         }

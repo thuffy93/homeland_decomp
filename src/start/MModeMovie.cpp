@@ -31,8 +31,8 @@ void* GameHeapAlloc(int heap, u32 size); // allocates from a heap (main.dol)
 static inline void* HeapAlloc(int heap, u32 size) { return GameHeapAlloc(heap, size); }
 extern "C" {
 void GameHeapFree(void* p);             // frees to the game heap (main.dol)
-extern int lbl_804D6D48;               // how the game was booted (main.dol)
-extern u8 lbl_804D78C5;
+extern int gScene;               // how the game was booted (main.dol)
+extern u8 gWatchDriveStatus;
 // The movie player (MoviePlayer.cpp).
 s8 OpenMovie(const char* path, u8 loop); // opens and starts a movie
 void FadeMovieSound(int frames);                // fades the sound out
@@ -93,7 +93,7 @@ void MModeMovie::Enter() {
     gTaskDrawManager.SetupResetTasks();
     gTaskProcessManager.SetState(0, 1);
     gTaskDrawManager.SetState(1, 1);
-    lbl_804D78C5 = 0;
+    gWatchDriveStatus = 0;
 }
 
 void MModeMovie::Exit() {
@@ -101,7 +101,7 @@ void MModeMovie::Exit() {
     gTaskDrawManager.SetState(1, 2);
     SetRetraceSwap();
     CloseMovie();
-    lbl_804D78C5 = 1;
+    gWatchDriveStatus = 1;
 }
 
 void MModeMovie::Update() {
@@ -168,7 +168,7 @@ void MModeMovie::UpdatePlay() {
                 return;
             }
         }
-        switch (lbl_804D6D48) {
+        switch (gScene) {
         case 5:
             SetNextScene(11, 1);
             break;

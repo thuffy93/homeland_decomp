@@ -11,16 +11,16 @@ int ItemFormat(char* buf, int size, const char* fmt, ...); // Item.cpp
 void PushSystemMessage(void* log, const char* text, int a); // adds a line
 void ClearSystemMessages(void* log);                          // closes the log
 void SetSystemMessageCallback(void* log, void (*onDone)(), int a, int b, int c); // waits for the player
-extern void* lbl_804D6FB8;   // the message log
-extern const char* const lbl_2_rodata_3A7AC; // "learnt %s"
-extern const char* const lbl_2_rodata_3A7E8; // "%s is now level %d"
+extern void* gSystemMessageFrame;   // the message log
+extern const char* const gMsgLearnedTechnique; // "learnt %s"
+extern const char* const gMsgSomeoneLevelUp; // "%s is now level %d"
 // The status lines (string pointers defined in ClientTexts.cpp's .rodata).
-extern const char* const lbl_2_rodata_3A7EC; // life
-extern const char* const lbl_2_rodata_3A7F0; // power
-extern const char* const lbl_2_rodata_3A7F4; // force
-extern const char* const lbl_2_rodata_3A7F8; // agility ("subayasa")
-extern const char* const lbl_2_rodata_3A7FC; // mind ("kashikosa")
-extern const char* const lbl_2_rodata_3A800; // "%s learnt %s"
+extern const char* const gMsgLevelUpLife; // life
+extern const char* const gMsgLevelUpPow; // power
+extern const char* const gMsgLevelUpForce; // force
+extern const char* const gMsgLevelUpAgility; // agility ("subayasa")
+extern const char* const gMsgLevelUpMind; // mind ("kashikosa")
+extern const char* const gMsgSomeoneLearnedTechnique; // "%s learnt %s"
 }
 const char* AbioName(int id);
 void SetModeUpdateType(u8 type);
@@ -148,14 +148,14 @@ extern "C" void StartLevelUpLog() {
     if (gSubPlayer) {
         *(u8*)(*(u8**)((u8*)gSubPlayer + 0x6E8) + 0x84) = 0;
     }
-    ((u8*)lbl_804D6FB8)[0x2A] = 0;
+    ((u8*)gSystemMessageFrame)[0x2A] = 0;
     SetModeUpdateType(4);
     sIndex = 0;
     sLine = 0;
     LevelUpLineText(text, 0, 0);
-    PushSystemMessage(lbl_804D6FB8, text, 1);
+    PushSystemMessage(gSystemMessageFrame, text, 1);
     sLine++;
-    SetSystemMessageCallback(lbl_804D6FB8, OnLevelUpLineDone, 0, 2, 0);
+    SetSystemMessageCallback(gSystemMessageFrame, OnLevelUpLineDone, 0, 2, 0);
     sState = 2;
 }
 
@@ -167,13 +167,13 @@ extern "C" void OnLevelUpLineDone() {
 extern "C" void ShowNextLevelUpLine() {
     char text[0x100];
     if (LevelUpLineText(text, sIndex, sLine)) {
-        PushSystemMessage(lbl_804D6FB8, text, 1);
+        PushSystemMessage(gSystemMessageFrame, text, 1);
         sLine++;
     } else {
         sLine = 0;
         sIndex++;
         if (LevelUpLineText(text, sIndex, 0)) {
-            PushSystemMessage(lbl_804D6FB8, text, 1);
+            PushSystemMessage(gSystemMessageFrame, text, 1);
             sLine++;
         } else {
             sTimer = 30;
@@ -181,7 +181,7 @@ extern "C" void ShowNextLevelUpLine() {
             return;
         }
     }
-    SetSystemMessageCallback(lbl_804D6FB8, OnLevelUpLineDone, 0, 2, 0);
+    SetSystemMessageCallback(gSystemMessageFrame, OnLevelUpLineDone, 0, 2, 0);
     sState = 2;
 }
 
@@ -190,11 +190,11 @@ extern "C" void CloseLevelUpLog() {
     if (sTimer-- > 0) {
         return;
     }
-    ClearSystemMessages(lbl_804D6FB8);
+    ClearSystemMessages(gSystemMessageFrame);
     if (gModeUpdateType == 4) {
         SetModeUpdateType(0);
     }
-    ((u8*)lbl_804D6FB8)[0x2A] = 1;
+    ((u8*)gSystemMessageFrame)[0x2A] = 1;
     if (gLocalPlayer) {
         *(u8*)(*(u8**)((u8*)gLocalPlayer + 0x6E8) + 0x84) = 1;
     }
@@ -233,13 +233,13 @@ extern "C" u8 PlayerLevelUpLine(char* out, CCreature* c, u8 from, u8 to, int lin
     LevelUpInfo info;
     ((CLevelUpCreature*)c)->GetLevelUp(&info, from, to);
     if (line-- == 0) {
-        ItemFormat(out, 0xFF, lbl_2_rodata_3A7E8, c->GetName(), to);
+        ItemFormat(out, 0xFF, gMsgSomeoneLevelUp, c->GetName(), to);
         return 1;
     }
     StatusLine lines[5] = {
-        {info.mLife, lbl_2_rodata_3A7EC},  {info.mPower, lbl_2_rodata_3A7F0},
-        {info.mForce, lbl_2_rodata_3A7F4}, {info.mMind, lbl_2_rodata_3A7FC},
-        {info.mAgility, lbl_2_rodata_3A7F8},
+        {info.mLife, gMsgLevelUpLife},  {info.mPower, gMsgLevelUpPow},
+        {info.mForce, gMsgLevelUpForce}, {info.mMind, gMsgLevelUpMind},
+        {info.mAgility, gMsgLevelUpAgility},
     };
     for (int i = 0; i < 5; i++) {
         if (lines[i].mValue != 0 && line-- == 0) {
@@ -249,7 +249,7 @@ extern "C" u8 PlayerLevelUpLine(char* out, CCreature* c, u8 from, u8 to, int lin
     }
     for (int i = 0; i < info.mTechCount; i++) {
         if (line-- == 0) {
-            ItemFormat(out, 0xFF, lbl_2_rodata_3A7AC, AbioName(info.mTechs[i]));
+            ItemFormat(out, 0xFF, gMsgLearnedTechnique, AbioName(info.mTechs[i]));
             return 1;
         }
     }
@@ -261,12 +261,12 @@ extern "C" u8 SecondPlayerLevelUpLine(char* out, CCreature* c, u8 from, u8 to, i
     LevelUpInfo info;
     ((CLevelUpCreature*)c)->GetLevelUp(&info, from, to);
     if (line-- == 0) {
-        ItemFormat(out, 0xFF, lbl_2_rodata_3A7E8, c->GetName(), to);
+        ItemFormat(out, 0xFF, gMsgSomeoneLevelUp, c->GetName(), to);
         return 1;
     }
     for (int i = 0; i < info.mTechCount; i++) {
         if (line-- == 0) {
-            ItemFormat(out, 0xFF, lbl_2_rodata_3A800, c->GetName(), AbioName(info.mTechs[i]));
+            ItemFormat(out, 0xFF, gMsgSomeoneLearnedTechnique, c->GetName(), AbioName(info.mTechs[i]));
             return 1;
         }
     }

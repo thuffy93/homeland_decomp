@@ -28,10 +28,10 @@ void EmitTexQuadS16(u8* texture, s16 x0, s16 y0, s16 x1, s16 y1, int flags);
 void SetScreenProjection();
 void SetupScreenFont();
 void GXSetChanMatColor(u32 chan, TextColor color);
-extern TextColor lbl_804D5C8C; // Font.cpp
-extern s16 lbl_804D7CDC;
-extern s16 lbl_804D7CE6;
-extern u8 lbl_800F47C8[]; // the arrow icon
+extern TextColor gTextColorBlack; // Font.cpp
+extern s16 gFontGlyphSize;
+extern s16 gFontLineSpacing;
+extern u8 kRectNextArrow[]; // the arrow icon
 
 void ResetMessageBox();
 void OpenMessageBox(const char* text, int priority, int type, s16 timer, void* arg, MessageCallback cb);
@@ -60,14 +60,14 @@ static void* sArg;
 static MessageCallback sCallback;
 // Read by other units and the RELs (FrameNetWait), so global, under their
 // address names.
-s8 lbl_804D70B0; // a message is shown
-long lbl_804D70B4; // its priority; long, not int: see OpenMessageBox
+s8 gMessageBoxShown; // a message is shown
+long gMessageBoxPriority; // its priority; long, not int: see OpenMessageBox
 static int sType;
 static s16 sTimer; // the timeout, or the arrow's animation frame
 
 static inline void SetTextSize(s16 size) {
-    lbl_804D7CDC = size << 4;
-    lbl_804D7CE6 = 2;
+    gFontGlyphSize = size << 4;
+    gFontLineSpacing = 2;
 }
 
 // The text colour; a by-value argument built inside an inline gets its own
@@ -77,8 +77,8 @@ static inline void SetColor(const TextColor& c) {
 }
 
 extern "C" void ResetMessageBox() {
-    lbl_804D70B0 = 0;
-    lbl_804D70B4 = 0;
+    gMessageBoxShown = 0;
+    gMessageBoxPriority = 0;
     sType = TYPE_MANUAL;
     sArg = 0;
     sCallback = 0;
@@ -86,23 +86,23 @@ extern "C" void ResetMessageBox() {
 
 extern "C" void OpenMessageBox(const char* text, int priority, int type, s16 timer, void* arg,
                             MessageCallback cb) {
-    if (lbl_804D70B4 > priority || (lbl_804D70B4 == priority && priority == 3)) {
+    if (gMessageBoxPriority > priority || (gMessageBoxPriority == priority && priority == 3)) {
         return;
     }
-    // The comparisons mix long (lbl_804D70B4) and int, so mwcc's front end
+    // The comparisons mix long (gMessageBoxPriority) and int, so mwcc's front end
     // doesn't share its load with this call (which reloads it).
-    CloseMessageBox(lbl_804D70B4, 1);
+    CloseMessageBox(gMessageBoxPriority, 1);
     if (type == TYPE_BUTTON) {
         HoldPadFocus(&sPad);
         ClearPadInput(&sPad);
     }
     strcpy(sText, text);
-    lbl_804D70B4 = priority;
+    gMessageBoxPriority = priority;
     sType = type;
     sTimer = timer;
     sArg = arg;
     sCallback = cb;
-    lbl_804D70B0 = 1;
+    gMessageBoxShown = 1;
     SetTextSize(20);
     int width = TextPixelWidth(sText) + 16;
     int x = (640 - width) / 2;
@@ -134,26 +134,26 @@ extern "C" void UpdateMessageBox() {
     switch (sType) {
     case TYPE_BUTTON:
         if (PadButtonsHeld(&sPad, 0xFFFFFFFF)) {
-            CloseMessageBox(lbl_804D70B4, 1);
+            CloseMessageBox(gMessageBoxPriority, 1);
         }
         break;
     case TYPE_TIMEOUT:
         if (--sTimer <= 0) {
-            CloseMessageBox(lbl_804D70B4, 1);
+            CloseMessageBox(gMessageBoxPriority, 1);
         }
         break;
     }
 }
 
 extern "C" void DrawMessageBox() {
-    if (!lbl_804D70B0) {
+    if (!gMessageBoxShown) {
         return;
     }
     SetScreenProjection();
     Setup2DTexturedTinted();
     DrawWindowBack(0, sWindowColor, 0, sRect);
     SetupScreenFont();
-    SetColor(lbl_804D5C8C);
+    SetColor(gTextColorBlack);
     SetTextSize(20);
     PrintfFontText(sRect[0] + 8, sRect[1] + 8, 0, sText);
     if (sType == TYPE_BUTTON) {
@@ -163,7 +163,7 @@ extern "C" void DrawMessageBox() {
         Setup2DTexturedTinted();
         BeginTexQuadsColored(1, 3, sArrowColor);
         int ay = y + sTimer / 6;
-        EmitTexQuadS16(lbl_800F47C8, x - 12, ay - 12, x + 12, ay + 12, 0);
+        EmitTexQuadS16(kRectNextArrow, x - 12, ay - 12, x + 12, ay + 12, 0);
         EndPrims2D();
         if (++sTimer > 18) {
             sTimer = 0;
@@ -172,7 +172,7 @@ extern "C" void DrawMessageBox() {
 }
 
 extern "C" void CloseMessageBox(int priority, u8 runCallback) {
-    if (lbl_804D70B4 == priority && lbl_804D70B0) {
+    if (gMessageBoxPriority == priority && gMessageBoxShown) {
         if (runCallback) {
             RunMessageBoxCallback();
         }

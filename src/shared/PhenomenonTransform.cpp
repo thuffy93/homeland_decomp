@@ -110,7 +110,7 @@ void PhenomenonTransform::Apply(PhenomenonResult* out) {
         case 0x3C: {
             int count = CountAccountPlayers();
             if (count) {
-                int pick = RandomRangeS16(&lbl_801ACAA4, 0, count - 1);
+                int pick = RandomRangeS16(&gRandom, 0, count - 1);
                 PoolIter it = PoolIter(&gNetObjects, 0, TRANSFORM_PLAYERS, 0x8011);
                 int i = 0;
                 for (; it.mIndex < it.mEnd; it.Next()) {
@@ -136,7 +136,7 @@ void PhenomenonTransform::Apply(PhenomenonResult* out) {
                 mSource->mParams.Add11(0x7FFF);
                 SCreature* c;
                 for (int tries = 0; tries < 10; tries++) {
-                    u16 idx = RandomRangeS16(&lbl_801ACAA4, 0, n - 1);
+                    u16 idx = RandomRangeS16(&gRandom, 0, n - 1);
                     if (idx >= ZONE_SLOTS) {
                         HANG();
                     }

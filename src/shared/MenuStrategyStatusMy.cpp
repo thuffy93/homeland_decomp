@@ -24,26 +24,26 @@ void EndPrims2D();
 void GXSetScissor(u32 x, u32 y, u32 w, u32 h);
 void FormatFullWidthNumberRight(int value, char* out, int size); // a number as text (main.dol)
 void DrawWindow__9MenuFrameFv(MenuFrame* frame); // MenuFrame::DrawWindow (not in RelMenu.h)
-extern s16 lbl_804D7CDC; // text layout (main.dol), placeholder
-extern s16 lbl_804D7CE6;
-extern TextColor lbl_804D91A4; // mark colour, unfocused
-extern TextColor lbl_804D5400; // mark colour, focused
-extern TextColor lbl_804D5C8C;
-extern int lbl_804D6DA4; // the game mode (1: territory battle)
-extern int lbl_804D6DB0; // the clear points
-extern MenuPoint lbl_804D91A8; // the menu padding (main.dol)
-extern u16 lbl_801ACACC[4]; // the screen (x, y, w, h)
-extern const TexRect lbl_800F4508; // the window's inside
-extern const TexRect lbl_800F4528; // its corners and edges
-extern const TexRect lbl_800F4538;
-extern const TexRect lbl_800F4548;
-extern const TexRect lbl_800F4558;
-extern const TexRect lbl_800F4568;
-extern const TexRect lbl_800F4578;
-extern const TexRect lbl_800F4588;
-extern const TexRect lbl_800F4598;
-extern const TexRect lbl_800F47A8; // the page arrows
-extern const TexRect lbl_800F47B8;
+extern s16 gFontGlyphSize; // text layout (main.dol), placeholder
+extern s16 gFontLineSpacing;
+extern TextColor gUnfocusedWindowColor; // mark colour, unfocused
+extern TextColor gFocusedWindowColor; // mark colour, focused
+extern TextColor gTextColorBlack;
+extern int gNotFirstPlay; // the game mode (1: territory battle)
+extern int gClearPoints; // the clear points
+extern MenuPoint gWindowBorderSize; // the menu padding (main.dol)
+extern u16 gRenderMode[4]; // the screen (x, y, w, h)
+extern const TexRect kRectWholeTexture; // the window's inside
+extern const TexRect kRectWindowTopLeft; // its corners and edges
+extern const TexRect kRectWindowTopRight;
+extern const TexRect kRectWindowBottomRight;
+extern const TexRect kRectWindowBottomLeft;
+extern const TexRect kRectWindowLeft;
+extern const TexRect kRectWindowTop;
+extern const TexRect kRectWindowRight;
+extern const TexRect kRectWindowBottom;
+extern const TexRect kRectPageArrowLeft; // the page arrows
+extern const TexRect kRectPageArrowRight;
 }
 
 // Unreferenced file statics (as in MenuStatusSub_Strategy).
@@ -144,17 +144,17 @@ struct StatusCondition {
 };
 
 static inline TextColor MarkColor(const MenuFrame* frame) {
-    return (frame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4;
+    return (frame->mFrameFlags & 1) ? gFocusedWindowColor : gUnfocusedWindowColor;
 }
 
 // The box's lower corners and its edges.
 static inline void DrawEdges(s16 x0, s16 y0, s16 x1, s16 y1) {
-    EmitTexQuadS16(&lbl_800F4558, x0, y1 - 8, x0 + 16, y1 + 8, 0);
-    EmitTexQuadS16(&lbl_800F4548, x1 - 8, y1 - 8, x1 + 8, y1 + 8, 0);
-    EmitTexQuadS16(&lbl_800F4578, x0 + 8, y0, x1 - 8, y0 + 8, 0);
-    EmitTexQuadS16(&lbl_800F4568, x0, y0 + 8, x0 + 8, y1 - 8, 0);
-    EmitTexQuadS16(&lbl_800F4598, x0 + 16, y1 - 8, x1 - 8, y1 + 8, 0);
-    EmitTexQuadS16(&lbl_800F4588, x1 - 8, y0 + 16, x1 + 8, y1 - 8, 0);
+    EmitTexQuadS16(&kRectWindowBottomLeft, x0, y1 - 8, x0 + 16, y1 + 8, 0);
+    EmitTexQuadS16(&kRectWindowBottomRight, x1 - 8, y1 - 8, x1 + 8, y1 + 8, 0);
+    EmitTexQuadS16(&kRectWindowTop, x0 + 8, y0, x1 - 8, y0 + 8, 0);
+    EmitTexQuadS16(&kRectWindowLeft, x0, y0 + 8, x0 + 8, y1 - 8, 0);
+    EmitTexQuadS16(&kRectWindowBottom, x0 + 16, y1 - 8, x1 - 8, y1 + 8, 0);
+    EmitTexQuadS16(&kRectWindowRight, x1 - 8, y0 + 16, x1 + 8, y1 - 8, 0);
 }
 
 void MenuFrameStatusMy::Draw() {
@@ -175,11 +175,11 @@ void MenuFrameStatusMy::Draw() {
     int style = mStyle;
     Setup2DTexturedTinted();
     BeginTexQuadsColored(1, style, color);
-    EmitScreenMappedQuad(&lbl_800F4508, x0 + 8, y0 + 8, x1 - 8, y1 - 8, 0, 2.0f);
+    EmitScreenMappedQuad(&kRectWholeTexture, x0 + 8, y0 + 8, x1 - 8, y1 - 8, 0, 2.0f);
     EndPrims2D();
     BeginTexQuadsColored(8, 2, color);
-    EmitTexQuadS16(&lbl_800F4528, x0, y0, x0 + 8, y0 + 8, 0);
-    EmitTexQuadS16(&lbl_800F4538, x1 - 8, y0, x1 + 8, y0 + 16, 0);
+    EmitTexQuadS16(&kRectWindowTopLeft, x0, y0, x0 + 8, y0 + 8, 0);
+    EmitTexQuadS16(&kRectWindowTopRight, x1 - 8, y0, x1 + 8, y0 + 16, 0);
     DrawEdges(x0, y0, x1, bottom);
     EndPrims2D();
     pos.x = mX + 8;
@@ -214,7 +214,7 @@ struct RawPoint {
     u16 y;
 };
 static const RawPoint sPos = {0xA0, 0x10E};
-static const RawPoint sSize = {lbl_804D91A8.x * 2 + 0x122, lbl_804D91A8.y * 2 + 0x8C};
+static const RawPoint sSize = {gWindowBorderSize.x * 2 + 0x122, gWindowBorderSize.y * 2 + 0x8C};
 
 // The conditions the status page lists, by slot.
 static StatusCondition sConditions[20] = {
@@ -378,13 +378,13 @@ void MenuStrategyStatusMy::DrawItem(int index, const MenuPoint& pos, MenuFrame* 
     StatusMyDrawName(this, pos);
     if (StatusMyIsTerritoryBattle(this)) {
         SetupScreenFont();
-        lbl_804D7CDC = 0x140;
-        lbl_804D7CE6 = 2;
-        ((MenuStrategyStatus*)this)->SetColor(lbl_804D5C8C);
+        gFontGlyphSize = 0x140;
+        gFontLineSpacing = 2;
+        ((MenuStrategyStatus*)this)->SetColor(gTextColorBlack);
         char text[0x20];
         strcpy(text, STR_CLEAR_POINTS);
         int x = PrintfFontText(pos.x + 0x12, pos.y + 0x46, 0, text);
-        FormatFullWidthNumberRight(lbl_804D6DB0, text, 12);
+        FormatFullWidthNumberRight(gClearPoints, text, 12);
         x += PrintfFontText(pos.x + 0x12 + x, pos.y + 0x46, 0, text);
         if (strlen(text) >= 0x20) {
             while (true) {
@@ -410,34 +410,34 @@ void MenuStrategyStatusMy::DrawItem(int index, const MenuPoint& pos, MenuFrame* 
         }
         StatusMyDrawPage(this, mPage, pos);
     }
-    GXSetScissor(0, 0, lbl_801ACACC[2], lbl_801ACACC[3]);
+    GXSetScissor(0, 0, gRenderMode[2], gRenderMode[3]);
     // The page arrows: white faded in, darkened when not focused. Written out
     // twice: the original computes the corners after the colour calls.
     if (mLeftAlpha > 0) {
         Color c(0xFF, 0xFF, 0xFF, mLeftAlpha);
         if (!(mFrame->mFrameFlags & 1)) {
-            Scale(c, (mFrame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4);
+            Scale(c, (mFrame->mFrameFlags & 1) ? gFocusedWindowColor : gUnfocusedWindowColor);
         }
         Setup2DTexturedTinted();
         BeginTexQuadsColored(1, 3, *(TextColor*)&c);
-        EmitTexQuadS16(&lbl_800F47A8, pos.x - 0x18, pos.y + 0x3C, pos.x, pos.y + 0x54, 0);
+        EmitTexQuadS16(&kRectPageArrowLeft, pos.x - 0x18, pos.y + 0x3C, pos.x, pos.y + 0x54, 0);
         EndPrims2D();
     }
     if (mRightAlpha > 0) {
         Color c(0xFF, 0xFF, 0xFF, mRightAlpha);
         if (!(mFrame->mFrameFlags & 1)) {
-            Scale(c, (mFrame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4);
+            Scale(c, (mFrame->mFrameFlags & 1) ? gFocusedWindowColor : gUnfocusedWindowColor);
         }
         Setup2DTexturedTinted();
         BeginTexQuadsColored(1, 3, *(TextColor*)&c);
-        EmitTexQuadS16(&lbl_800F47B8, pos.x + 0x122, pos.y + 0x3C, pos.x + 0x13A, pos.y + 0x54, 0);
+        EmitTexQuadS16(&kRectPageArrowRight, pos.x + 0x122, pos.y + 0x3C, pos.x + 0x13A, pos.y + 0x54, 0);
         EndPrims2D();
     }
 }
 
 // The territory battle's screen.
 extern "C" u8 StatusMyIsTerritoryBattle(const MenuStrategyStatusMy* s) {
-    if (lbl_804D6DA4 == 1 && CAM(int, 0x104) == 2) {
+    if (gNotFirstPlay == 1 && CAM(int, 0x104) == 2) {
         return 1;
     }
     return 0;
@@ -587,7 +587,7 @@ extern "C" void StatusMyDrawPageOut(const MenuStrategyStatusMy* s, const MenuPoi
         break;
     }
     }
-    GXSetScissor(0, 0, lbl_801ACACC[2], lbl_801ACACC[3]);
+    GXSetScissor(0, 0, gRenderMode[2], gRenderMode[3]);
 }
 
 // The page sliding in.
@@ -620,7 +620,7 @@ extern "C" void StatusMyDrawPageIn(const MenuStrategyStatusMy* s, const MenuPoin
         StatusMyDrawPage(s, s->mInPage, p);
         break;
     }
-    GXSetScissor(0, 0, lbl_801ACACC[2], lbl_801ACACC[3]);
+    GXSetScissor(0, 0, gRenderMode[2], gRenderMode[3]);
 }
 
 // A page by number (without a party there is no party page).
@@ -659,7 +659,7 @@ extern "C" void StatusMyDrawConditionsOnly(const MenuStrategyStatusMy* s, const 
 // The conditions page (alone, in its own game, shows only the conditions).
 extern "C" void StatusMyDrawConditionsPage(const MenuStrategyStatusMy* s, const MenuPoint& pos) {
 #ifdef MODULE_ALONE
-    if (lbl_804D6DA4 == 0) {
+    if (gNotFirstPlay == 0) {
         StatusMyDrawConditionsOnly(s, pos);
     } else {
         StatusMyDrawLevelPage(s, pos);
@@ -703,15 +703,15 @@ int HurtLevel__FP9CCreature(CCreature* c);                      // how hurt (Cre
 void DrawSmallHpPowerBars(int x, int y, CCreature* c, int alpha, MenuFrame* frame); // an HP bar
 void StatusMyDrawConditions(const MenuStrategyStatusMy* s, const MenuPoint& pos);
 void fn_3_6DAA0(const MenuStrategyStatusMy* s, const MenuPoint& pos);
-extern s8 lbl_3_bss_5B78D;
-extern const char* const lbl_3_rodata_26EB4; // no condition
-extern const char* const lbl_3_rodata_26EB8; // inactive
-extern const char* const lbl_3_rodata_26EBC; // the buffs
-extern const char* const lbl_3_rodata_26EC0;
-extern const char* const lbl_3_rodata_26EC4;
-extern const char* const lbl_3_rodata_26EC8;
-extern const char* const lbl_3_rodata_26ECC;
-extern const char* const lbl_3_rodata_26ED0;
+extern s8 gChargeMeterShown;
+extern const char* const gMsgStatusNormal; // no condition
+extern const char* const gMsgStatusFainted; // inactive
+extern const char* const gMsgStatusResistFire; // the buffs
+extern const char* const gMsgStatusResistCold;
+extern const char* const gMsgStatusResistWind;
+extern const char* const gMsgStatusResistLightning;
+extern const char* const gMsgStatusNoSleep;
+extern const char* const gMsgStatusNoPoison;
 }
 extern const u32 gLevelExp[32][50];
 
@@ -732,8 +732,8 @@ extern "C" void StatusMyDrawStatsPage(const MenuStrategyStatusMy* s, const MenuP
     MenuPoint line(pos.x, pos.y + 0x49);
     base->DrawLine(line, 0x122);
     SetupScreenFont();
-    lbl_804D7CDC = 0x140;
-    lbl_804D7CE6 = 2;
+    gFontGlyphSize = 0x140;
+    gFontLineSpacing = 2;
     char text[0x20];
     int v = s->mPlayer->GetForce();
     FormatStat(v, text);
@@ -750,7 +750,7 @@ extern "C" void StatusMyDrawStatsPage(const MenuStrategyStatusMy* s, const MenuP
     base->SetCompareColor(v & 0xFF, s->mPlayer->GetBaseMind());
     PrintfFontText(pos.x + 10 + TextPixelWidth("    Mind:"), pos.y + 0x78, 0, text);
     CheckText(text);
-    base->SetColor(lbl_804D5C8C);
+    base->SetColor(gTextColorBlack);
     PrintfFontText(pos.x + 10, pos.y + 0x50, 0, "   Force:");
     PrintfFontText(pos.x + 10, pos.y + 0x64, 0, " Agility:");
     PrintfFontText(pos.x + 10, pos.y + 0x78, 0, "    Mind:");
@@ -760,7 +760,7 @@ extern "C" void StatusMyDrawStatsPage(const MenuStrategyStatusMy* s, const MenuP
     base->SetCompareColor((s16)s->mPlayer->GetAttack(0), before);
     FormatNumberRight((s16)s->mPlayer->GetAttack(0), text, 3);
     PrintfFontText(pos.x + 0xA0 + TextPixelWidth("  Attack:"), pos.y + 0x50, 0, text);
-    base->SetColor(lbl_804D5C8C);
+    base->SetColor(gTextColorBlack);
     CheckText(text);
     strcpy(text, " Defense:");
     FormatNumberRight((s16)s->mPlayer->GetDefense(), text + 9, 3);
@@ -782,7 +782,7 @@ extern "C" void StatusMyDrawStatsPage(const MenuStrategyStatusMy* s, const MenuP
     FormatNumberRight(PF(s->mPlayer, s16, 0x336), text, 3);
     PrintfFontText(pos.x + 0x8E + w, pos.y + 0x1E, 0, text);
     CheckText(text);
-    base->SetColor(lbl_804D5C8C);
+    base->SetColor(gTextColorBlack);
     strcpy(text, STR_OF);
     w = PrintfFontText(pos.x + 0x8E, pos.y + 0x32, 0, text);
     before = PF(s->mPlayer, s16, 0x18);
@@ -820,9 +820,9 @@ extern "C" void StatusMyDrawLevelPage(const MenuStrategyStatusMy* s, const MenuP
     MenuPoint line(pos.x, pos.y + 0x49);
     base->DrawLine(line, 0x122);
     SetupScreenFont();
-    base->SetColor(lbl_804D5C8C);
-    lbl_804D7CDC = 0x140;
-    lbl_804D7CE6 = 2;
+    base->SetColor(gTextColorBlack);
+    gFontGlyphSize = 0x140;
+    gFontLineSpacing = 2;
     char text[0x20];
     strcpy(text, STR_NEXT_LEVEL);
     PrintfFontText(pos.x + 0x24, pos.y + 0x1E, 0, text);
@@ -842,7 +842,7 @@ extern "C" void StatusMyDrawLevelPage(const MenuStrategyStatusMy* s, const MenuP
     PrintfFontText(pos.x + 0x118 - TextPixelWidth(text), pos.y + 0x32, 0, text);
     CheckText(text);
     StatusMyDrawConditions(s, MenuPoint(pos.x, pos.y + 0x50));
-    if (lbl_3_bss_5B78D) {
+    if (gChargeMeterShown) {
         fn_3_6DAA0(s, MenuPoint(pos.x, pos.y + 0x50));
     }
 }
@@ -868,10 +868,10 @@ static Color sColorWhite(0xFF, 0xFF, 0xFF, 0xFF);
 // buffed).
 extern "C" void StatusMyDrawConditions(const MenuStrategyStatusMy* s, const MenuPoint& pos) {
     SetupScreenFont();
-    ((MenuStrategyStatus*)s)->SetColor(lbl_804D5C8C);
+    ((MenuStrategyStatus*)s)->SetColor(gTextColorBlack);
     const ConditionState* state = ShownConditions(s->mPlayer);
-    lbl_804D7CDC = 0x140;
-    lbl_804D7CE6 = 2;
+    gFontGlyphSize = 0x140;
+    gFontLineSpacing = 2;
     MenuPoint base = pos;
     const RawPoint* at = sConditionGrid;
     s8 shown = 0;
@@ -896,11 +896,11 @@ extern "C" void StatusMyDrawConditions(const MenuStrategyStatusMy* s, const Menu
         const char* text;
         CCreature* p = s->mPlayer;
         if (!p->mActive49) {
-            text = lbl_3_rodata_26EB4;
+            text = gMsgStatusNormal;
             int kind = p->unk2;
             if (kind == 1 && (p->mBuffs & 0x3F)) {
-                static const char* sBuffs[6] = {lbl_3_rodata_26EBC, lbl_3_rodata_26EC0, lbl_3_rodata_26EC4,
-                                                lbl_3_rodata_26EC8, lbl_3_rodata_26ECC, lbl_3_rodata_26ED0};
+                static const char* sBuffs[6] = {gMsgStatusResistFire, gMsgStatusResistCold, gMsgStatusResistWind,
+                                                gMsgStatusResistLightning, gMsgStatusNoSleep, gMsgStatusNoPoison};
                 for (int i = 0; i < 6; i++) {
                     if ((1 << i) & s->mPlayer->mBuffs) {
                         text = sBuffs[i];
@@ -909,7 +909,7 @@ extern "C" void StatusMyDrawConditions(const MenuStrategyStatusMy* s, const Menu
                 }
             }
         } else {
-            text = lbl_3_rodata_26EB8;
+            text = gMsgStatusFainted;
         }
         PrintfFontText(pos.x + sConditionGrid[0].x, pos.y + sConditionGrid[0].y, 0, text);
     }
@@ -928,9 +928,9 @@ extern "C" void StatusMyDrawName(const MenuStrategyStatusMy* s, const MenuPoint&
 // The header: the level and the experience.
 extern "C" void StatusMyDrawHeader(const MenuStrategyStatusMy* s, const MenuPoint& pos) {
     SetupScreenFont();
-    lbl_804D7CDC = 0x140;
-    lbl_804D7CE6 = 2;
-    ((MenuStrategyStatus*)s)->SetColor(lbl_804D5C8C);
+    gFontGlyphSize = 0x140;
+    gFontLineSpacing = 2;
+    ((MenuStrategyStatus*)s)->SetColor(gTextColorBlack);
     char text[0x20];
     strcpy(text, " Level");
     FormatFullWidthNumber(PF(s->mPlayer, u8, 0x346), text + 6);
@@ -950,19 +950,19 @@ extern "C" void StatusMyDrawHeader(const MenuStrategyStatusMy* s, const MenuPoin
 // size stores), but what it is passed to is not declared so.
 extern "C" void StatusMyDrawPartyRow(const MenuStrategyStatusMy* s, const MenuPoint& pos, const CCreature* c) {
     SetupScreenFont();
-    lbl_804D7CDC = 0x140;
-    lbl_804D7CE6 = 2;
+    gFontGlyphSize = 0x140;
+    gFontLineSpacing = 2;
     if (HurtLevel__FP9CCreature((CCreature*)c) == 2) {
         ((MenuStrategyStatus*)s)->SetColor(*(const TextColor*)&COLOR_DARK_RED);
     } else {
-        ((MenuStrategyStatus*)s)->SetColor(lbl_804D5C8C);
+        ((MenuStrategyStatus*)s)->SetColor(gTextColorBlack);
     }
     PrintfFontText(pos.x + 10, pos.y + 3, 0, ((CCreature*)c)->GetName());
-    lbl_804D7CDC = 0x100;
-    lbl_804D7CE6 = 2;
+    gFontGlyphSize = 0x100;
+    gFontLineSpacing = 2;
     int w = PrintfFontText(pos.x + 0x78, pos.y + 6, 0, "LV");
-    lbl_804D7CDC = 0x140;
-    lbl_804D7CE6 = 2;
+    gFontGlyphSize = 0x140;
+    gFontLineSpacing = 2;
     char text[0x20];
     u8 level = c->mLevel;
     sprintf(text, "%d", level);
@@ -975,5 +975,5 @@ extern "C" u8 StatusMyButtonDownOrHeld(const MenuStrategyStatusMy* s, u32 mask, 
     if (!(s->mInputDelay > 0) && PadButtonsPressed(pad, mask)) {
         return 1;
     }
-    return IsPadUsable(pad) ? (u8)((mask & lbl_8030A138[pad->mPort].mButtons) != 0) : (u8)0;
+    return IsPadUsable(pad) ? (u8)((mask & gPads[pad->mPort].mButtons) != 0) : (u8)0;
 }

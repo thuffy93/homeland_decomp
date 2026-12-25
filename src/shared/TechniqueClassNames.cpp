@@ -5,95 +5,95 @@
 #include "game/common.h"
 
 extern "C" {
-extern const char* const lbl_3_rodata_4AB78[1];
-extern const char* const lbl_3_rodata_4AB7C[1];
-extern const char* const lbl_3_rodata_4AB80[1];
-extern const char* const lbl_3_rodata_4AB84[1];
-extern const char* const lbl_3_rodata_4AB88[1];
-extern const char* const lbl_3_rodata_4AB8C[1];
-extern const char* const lbl_3_rodata_4AB90[1];
-extern const char* const lbl_3_rodata_4AB94[1];
-extern const char* const lbl_3_rodata_4AB98[1];
-extern const char* const lbl_3_rodata_4AB9C[1];
-extern const char* const lbl_3_rodata_4ABA0[1];
-extern const char* const lbl_3_rodata_4ABA4[1];
-extern const char* const lbl_3_rodata_4ABA8[1];
-extern const char* const lbl_3_rodata_4ABAC[1];
-extern const char* const lbl_3_rodata_4ABB0[1];
-extern const char* const lbl_3_rodata_4ABB4[1];
-extern const char* const lbl_3_rodata_4ABB8[1];
-extern const char* const lbl_3_rodata_4ABBC[1];
-extern const char* const lbl_3_rodata_4ABC0[1];
-extern void* const lbl_3_rodata_4ABC4[1];
-extern const char* const lbl_3_rodata_4ABC8[1];
-extern void* const lbl_3_rodata_4ABCC[1];
-extern const char* const lbl_3_rodata_4ABD0[1];
+extern const char* const gTargetNameNone[1];
+extern const char* const gTargetNameSelf[1];
+extern const char* const gTargetNameAlly[1];
+extern const char* const gTargetNameEnemy[1];
+extern const char* const gTargetNameMovableRock[1];
+extern const char* const gTargetNameEveryoneAround[1];
+extern const char* const gTargetNameAlliesAround[1];
+extern const char* const gTargetNameEnemiesAround[1];
+extern const char* const gTargetNameDistantTarget[1];
+extern const char* const gTargetNameDistantAlly[1];
+extern const char* const gTargetNameDistantEnemy[1];
+extern const char* const gTargetNameDistantMovableRock[1];
+extern const char* const gTargetNameWholeArea[1];
+extern const char* const gTargetNameWideAllies[1];
+extern const char* const gTargetNameWideEnemies[1];
+extern const char* const gTargetNameAllEnemies[1];
+extern const char* const gTargetNameSomeEnemyAround[1];
+extern const char* const gTargetNameSomeWideEnemy[1];
+extern const char* const gTargetNameFallenAlliesAround[1];
+extern void* const gTargetNameFallenAlly[1];
+extern const char* const gTargetNameFallenTarget[1];
+extern void* const gTargetNameFallenAllyArea[1];
+extern const char* const gTargetNameWideAlliesAnyState[1];
 extern u32 lbl_3_data_1DED0[5];
 
-extern const char* const lbl_3_rodata_4AB78[1] = {
+extern const char* const gTargetNameNone[1] = {
     "なし",
 };
-extern const char* const lbl_3_rodata_4AB7C[1] = {
+extern const char* const gTargetNameSelf[1] = {
     "じぶん",
 };
-extern const char* const lbl_3_rodata_4AB80[1] = {
+extern const char* const gTargetNameAlly[1] = {
     "みかた",
 };
-extern const char* const lbl_3_rodata_4AB84[1] = {
+extern const char* const gTargetNameEnemy[1] = {
     "てき",
 };
-extern const char* const lbl_3_rodata_4AB88[1] = {
+extern const char* const gTargetNameMovableRock[1] = {
     "＊動かせる岩",
 };
-extern const char* const lbl_3_rodata_4AB8C[1] = {
+extern const char* const gTargetNameEveryoneAround[1] = {
     "まわりぜんいん",
 };
-extern const char* const lbl_3_rodata_4AB90[1] = {
+extern const char* const gTargetNameAlliesAround[1] = {
     "まわりのみかた",
 };
-extern const char* const lbl_3_rodata_4AB94[1] = {
+extern const char* const gTargetNameEnemiesAround[1] = {
     "まわりのてき",
 };
-extern const char* const lbl_3_rodata_4AB98[1] = {
+extern const char* const gTargetNameDistantTarget[1] = {
     "はなれたあいて",
 };
-extern const char* const lbl_3_rodata_4AB9C[1] = {
+extern const char* const gTargetNameDistantAlly[1] = {
     "はなれたみかた",
 };
-extern const char* const lbl_3_rodata_4ABA0[1] = {
+extern const char* const gTargetNameDistantEnemy[1] = {
     "はなれたてき",
 };
-extern const char* const lbl_3_rodata_4ABA4[1] = {
+extern const char* const gTargetNameDistantMovableRock[1] = {
     "＊離れた動かせる岩",
 };
-extern const char* const lbl_3_rodata_4ABA8[1] = {
+extern const char* const gTargetNameWholeArea[1] = {
     "あたりいちめん",
 };
-extern const char* const lbl_3_rodata_4ABAC[1] = {
+extern const char* const gTargetNameWideAllies[1] = {
     "こうはんいのみかた",
 };
-extern const char* const lbl_3_rodata_4ABB0[1] = {
+extern const char* const gTargetNameWideEnemies[1] = {
     "こうはんいのてき",
 };
-extern const char* const lbl_3_rodata_4ABB4[1] = {
+extern const char* const gTargetNameAllEnemies[1] = {
     "すべてのてき",
 };
-extern const char* const lbl_3_rodata_4ABB8[1] = {
+extern const char* const gTargetNameSomeEnemyAround[1] = {
     "まわりのてきのだれか",
 };
-extern const char* const lbl_3_rodata_4ABBC[1] = {
+extern const char* const gTargetNameSomeWideEnemy[1] = {
     "こうはんいのてきのだれか",
 };
-extern const char* const lbl_3_rodata_4ABC0[1] = {
+extern const char* const gTargetNameFallenAlliesAround[1] = {
     "まわりのたおれたみかた",
 };
-extern void* const lbl_3_rodata_4ABC4[1] = {(void*)&lbl_3_data_1DED0};
+extern void* const gTargetNameFallenAlly[1] = {(void*)&lbl_3_data_1DED0};
 extern u32 lbl_3_data_1DED0[5] = {0x82BD82A8, 0x82EA82C4, 0x82A282E9, 0x2082DD82, 0xA982BD00};
-extern const char* const lbl_3_rodata_4ABC8[1] = {
+extern const char* const gTargetNameFallenTarget[1] = {
     "たおれている あいて",
 };
-extern void* const lbl_3_rodata_4ABCC[1] = {(void*)&lbl_3_data_1DED0};
-extern const char* const lbl_3_rodata_4ABD0[1] = {
+extern void* const gTargetNameFallenAllyArea[1] = {(void*)&lbl_3_data_1DED0};
+extern const char* const gTargetNameWideAlliesAnyState[1] = {
     "広範囲の味方生死問わず",
 };
 }

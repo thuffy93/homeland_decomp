@@ -16,7 +16,7 @@ public:
 };
 
 static inline u8 PadRepeat(PlayerPad* pad, int bit) {
-    return IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mRepeat >> bit) & 1 : 0;
+    return IsPadUsable(pad) ? (gPads[pad->mPort].mRepeat >> bit) & 1 : 0;
 }
 
 void MenuFrameScrollView::Init(const MenuPoint& pos, const MenuGrid* grid, Menu* menu, MenuStrategy* strategy) {

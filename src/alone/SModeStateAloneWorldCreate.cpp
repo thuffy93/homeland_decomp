@@ -23,13 +23,13 @@ SZone* RequestZoneOfMap(s16 map);                     // the zone of a map (plac
 void GetWorldStartEntry(ZoneEntry* entry);              // the start zone (placeholder)
 SCreature* CreateFellowAt(int index, int name);      // makes a creature at an object index (placeholder)
 void CreateAccountPlayerAt(int a, int map, const u8* looks, int b, void* c); // creates the players (placeholder)
-extern s32 lbl_804D6DA4; // the number of players
-extern s32 lbl_804D6D48; // the game kind (0xC: story)
-extern s32 lbl_804D6DD8; // the story chapter
-extern s32 lbl_804D6DAC; // (the chapter played)
-extern u16 lbl_804D6DA0; // the chosen map
-extern s32 lbl_8017C838[4]; // the players' looks
-extern u8 lbl_8017CCD0[];
+extern s32 gNotFirstPlay; // the number of players
+extern s32 gScene; // the game kind (0xC: story)
+extern s32 gPickedFigure; // the story chapter
+extern s32 gSoloWorldFigure; // (the chapter played)
+extern u16 gSavedPlayerKind; // the chosen map
+extern s32 gWornAccessories[4]; // the players' looks
+extern u8 gSavedPlayerName[];
 }
 
 // A walk over the zone's map texts (placeholder).
@@ -79,7 +79,7 @@ SModeStateAloneWorldCreate::SModeStateAloneWorldCreate(Mode* owner) : ModeState(
 void SModeStateAloneWorldCreate::Enter() {
     mZone = 0;
     GetWorldStartEntry(&mEntry);
-    if (lbl_804D6DA4 == 0) {
+    if (gNotFirstPlay == 0) {
         mStep = 0;
     } else {
         mStep = 2;
@@ -152,9 +152,9 @@ void SModeStateAloneWorldCreate::SetUpShared() {
 void SModeStateAloneWorldCreate::CreatePlayers() {
     int map;
     int chapter;
-    int players = lbl_804D6DA4;
-    if (players == 1 && lbl_804D6D48 == 0xC) {
-        chapter = lbl_804D6DD8;
+    int players = gNotFirstPlay;
+    if (players == 1 && gScene == 0xC) {
+        chapter = gPickedFigure;
         if ((u8)chapter >= 15) {
             HANG();
         }
@@ -169,9 +169,9 @@ void SModeStateAloneWorldCreate::CreatePlayers() {
             HANG();
         }
         map = chapter == 14 ? 0x1F3 : chapter + 1;
-        lbl_804D6DAC = chapter;
+        gSoloWorldFigure = chapter;
     } else {
-        map = lbl_804D6DA0;
+        map = gSavedPlayerKind;
     }
     u8 looks[4];
     if (players == 0) {
@@ -183,10 +183,10 @@ void SModeStateAloneWorldCreate::CreatePlayers() {
             if (i >= 4) {
                 HANG();
             }
-            looks[i] = lbl_8017C838[i];
+            looks[i] = gWornAccessories[i];
         }
     }
-    CreateAccountPlayerAt(0, map, looks, 0, lbl_8017CCD0);
+    CreateAccountPlayerAt(0, map, looks, 0, gSavedPlayerName);
     mZone = RequestZoneOfMap(mEntry.mMap);
     mZone->Load();
     mStep = 3;

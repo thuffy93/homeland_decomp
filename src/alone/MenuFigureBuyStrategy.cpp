@@ -19,12 +19,12 @@ u8 IsFigureUnlocked(int figure); // the figure is for sale
 u8 IsFigureOwned(int figure); // the figure is owned
 void SetFigureOwned(int figure); // owns the figure
 void AddClearPoints(int amount); // adds money
-extern int lbl_804D6DB0;      // the clear points
-extern s16 lbl_804D7CDC;      // text layout (main.dol), placeholder
-extern s16 lbl_804D7CE6;
-extern TextColor lbl_804D919C; // item colour
-extern TextColor lbl_804D91A0; // greyed-out item colour
-extern const char* const lbl_2_rodata_3A9E8; // "buy"
+extern int gClearPoints;      // the clear points
+extern s16 gFontGlyphSize;      // text layout (main.dol), placeholder
+extern s16 gFontLineSpacing;
+extern TextColor gItemTextColor; // item colour
+extern TextColor gItemTextColorDim; // greyed-out item colour
+extern const char* const gMsgMake; // "buy"
 }
 
 class BackpackOwner;
@@ -37,7 +37,7 @@ struct FigureInfo {
     /* 0x4 */ const char* mDesc;
     /* 0x8 */ int mPrice;
 };
-extern "C" const FigureInfo lbl_2_rodata_420C[15];
+extern "C" const FigureInfo gFigureInfo[15];
 
 // A figure's fields, each through a bounds-checked accessor that returns
 // the value: the original indexes the table again at every read (in
@@ -48,7 +48,7 @@ static inline const char* Name(int id) {
         while (true) {
         }
     }
-    return lbl_2_rodata_420C[id].mName;
+    return gFigureInfo[id].mName;
 }
 
 static inline const char* Desc(int id) {
@@ -56,7 +56,7 @@ static inline const char* Desc(int id) {
         while (true) {
         }
     }
-    return lbl_2_rodata_420C[id].mDesc;
+    return gFigureInfo[id].mDesc;
 }
 
 static inline int Price(int id) {
@@ -64,7 +64,7 @@ static inline int Price(int id) {
         while (true) {
         }
     }
-    return lbl_2_rodata_420C[id].mPrice;
+    return gFigureInfo[id].mPrice;
 }
 
 static inline MenuStack* StackOf(Menu* menu) {
@@ -176,7 +176,7 @@ int CompareFigures(const void* a, const void* b) {
 
 void MenuFigureBuyStrategy::MoneyText(char* out, int cost) {
     char num[100];
-    FormatFullWidthNumber(lbl_804D6DB0, num);
+    FormatFullWidthNumber(gClearPoints, num);
     strcpy(out, sMoneyLabel);
     strcat(out, num);
     if (cost) {
@@ -195,12 +195,12 @@ void MenuFigureBuyStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame*
         return;
     }
     int price = Price(id);
-    lbl_804D7CDC = 0x140;
-    lbl_804D7CE6 = 2;
-    if (lbl_804D6DB0 >= price && (mMenu->mFlags & 1)) {
-        SetColor(lbl_804D919C);
+    gFontGlyphSize = 0x140;
+    gFontLineSpacing = 2;
+    if (gClearPoints >= price && (mMenu->mFlags & 1)) {
+        SetColor(gItemTextColor);
     } else {
-        SetColor(lbl_804D91A0);
+        SetColor(gItemTextColorDim);
     }
     PrintfFontText(pos.x, pos.y, 0, Name(id));
     DrawFullWidthNumber(pos.x + 0x103, pos.y, Price(id));
@@ -223,7 +223,7 @@ int MenuFigureBuyStrategy::Input(int sel, PlayerPad* pad) {
     }
     if (PadConfirmHeld(pad)) {
         if (id != 0xFF) {
-            int money = lbl_804D6DB0; // read before the price's bounds check
+            int money = gClearPoints; // read before the price's bounds check
             if (money >= Price(id)) {
                 PlaySystemSound(0x10);
                 mResult = sel;
@@ -257,7 +257,7 @@ static int BuyFigure(void* user, MenuScrollVariable* menu) {
 }
 
 void MenuFigureBuyStrategy::Confirm() {
-    static MenuScrollVariableStrategy::Item sItems[1] = {{lbl_2_rodata_3A9E8, 0, BuyFigure}};
+    static MenuScrollVariableStrategy::Item sItems[1] = {{gMsgMake, 0, BuyFigure}};
     static const MenuScrollVariable::Desc sDesc = {{1, 0x14, 0x9C, 0x27, 1, 1}, sItems, CancelFigureBuy};
     new MenuScrollVariable(MenuPoint(0x140, 0x8C), this, StackOf(mMenu), &sDesc);
 }

@@ -16,15 +16,15 @@ void EmitTexQuadCropped(u8* texture, s16 x, s16 y, int w, int h, int flags);
 void EndPrims2D();
 Item* ObjArrayFindById(void* objects, u16 id); // object by ID (main.dol)
 extern u8 gItemPool[];
-extern s16 lbl_804D7CDC; // text layout (main.dol), placeholder
-extern s16 lbl_804D7CE6;
-extern u8 lbl_800F45A8[];      // the "equipped" mark
-extern TextColor lbl_804D919C; // item colour
-extern TextColor lbl_804D91A0; // greyed-out item colour
-extern TextColor lbl_804D91A4; // mark colour, unfocused
-extern TextColor lbl_804D5400; // mark colour, focused
-extern TextColor lbl_804D5CA8; // picked item colour
-extern TextColor lbl_804D5CAC; // "end" colour with a basket
+extern s16 gFontGlyphSize; // text layout (main.dol), placeholder
+extern s16 gFontLineSpacing;
+extern u8 kRectEquippedTag[];      // the "equipped" mark
+extern TextColor gItemTextColor; // item colour
+extern TextColor gItemTextColorDim; // greyed-out item colour
+extern TextColor gUnfocusedWindowColor; // mark colour, unfocused
+extern TextColor gFocusedWindowColor; // mark colour, focused
+extern TextColor gTextColorOrange; // picked item colour
+extern TextColor gTextColorRoyalBlue; // "end" colour with a basket
 }
 
 Item* FindItem(u16 netId);                                         // (CItem)
@@ -55,11 +55,11 @@ static inline void SetColor(const TextColor& color) {
 // The item text colour: normal while the frame has focus, greyed out
 // otherwise.
 static inline void SetItemColor(const MenuFrame* frame) {
-    SetColor((frame->mFrameFlags & 1) ? lbl_804D919C : lbl_804D91A0);
+    SetColor((frame->mFrameFlags & 1) ? gItemTextColor : gItemTextColorDim);
 }
 
 static inline u8 PadButton10Held(PlayerPad* pad) {
-    return IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mButtons >> 10) & 1 : 0;
+    return IsPadUsable(pad) ? (gPads[pad->mPort].mButtons >> 10) & 1 : 0;
 }
 
 class MenuShopSellStrategy : public MenuShopStrategy, public MyBackpackObserver {
@@ -157,8 +157,8 @@ int MenuShopSellStrategy::Input(int sel, PlayerPad* pad) {
 
 void MenuShopSellStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const {
     frame->BeginText();
-    lbl_804D7CDC = 0x140;
-    lbl_804D7CE6 = 2;
+    gFontGlyphSize = 0x140;
+    gFontLineSpacing = 2;
     if (index < 0) {
         SetItemColor(frame);
         PrintfFontText(pos.x, pos.y, 0, gMsgBackpackEmpty);
@@ -170,9 +170,9 @@ void MenuShopSellStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* 
             }
         }
         if (((MenuShopSellStrategy*)this)->PickedCount()) {
-            SetColor(lbl_804D5CAC);
+            SetColor(gTextColorRoyalBlue);
         } else {
-            SetColor(lbl_804D91A0);
+            SetColor(gItemTextColorDim);
         }
         PrintfFontText(pos.x, pos.y, 0, gMsgShopSellEnd);
         return;
@@ -182,12 +182,12 @@ void MenuShopSellStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* 
         return;
     }
     if ((frame->mFrameFlags & 1) && ((MenuShopSellStrategy*)this)->CanPick(index)) {
-        SetColor(lbl_804D919C);
+        SetColor(gItemTextColor);
     } else {
-        SetColor(lbl_804D91A0);
+        SetColor(gItemTextColorDim);
     }
     if (((MenuShopSellStrategy*)this)->IsPicked(index)) {
-        SetColor(lbl_804D5CA8);
+        SetColor(gTextColorOrange);
     }
     const char* name = item->GetName();
     int width = PrintfFontText(pos.x, pos.y, 0, name);
@@ -200,9 +200,9 @@ void MenuShopSellStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* 
         s16 x = pos.x + width;
         s16 y = pos.y - (0x18 - fontSize) / 2;
         Setup2DTexturedTinted();
-        BeginTexQuadsColored(1, 3, (frame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4);
+        BeginTexQuadsColored(1, 3, (frame->mFrameFlags & 1) ? gFocusedWindowColor : gUnfocusedWindowColor);
         int room = pos.x + 0xFD - priceWidth - x;
-        EmitTexQuadCropped(lbl_800F45A8, x, y, (s16)(room > 0x38 ? 0x38 : room), 0x18, 0);
+        EmitTexQuadCropped(kRectEquippedTag, x, y, (s16)(room > 0x38 ? 0x38 : room), 0x18, 0);
         EndPrims2D();
     }
 }

@@ -19,19 +19,19 @@ static mpsStream* sOut;
 static mpsStream* sIn;
 
 extern "C" int StartLocalLink(LocalClient* c) {
-    lbl_2_bss_2CE4 = 1;
+    gLocalClientUp = 1;
     return 0;
 }
 
 extern "C" int StartLocalLinkBlocking(LocalClient* c) {
-    lbl_2_bss_2CE4 = 1;
+    gLocalClientUp = 1;
     return 0;
 }
 
 extern "C" void CancelLocalLinkStart(LocalClient* c) {}
 
 extern "C" void StopLocalLink(LocalClient* c) {
-    lbl_2_bss_2CE4 = 0;
+    gLocalClientUp = 0;
 }
 
 extern "C" int PollLocalLinkStart(LocalClient* c) {
@@ -39,7 +39,7 @@ extern "C" int PollLocalLinkStart(LocalClient* c) {
 }
 
 extern "C" int IsLocalLinkUp(LocalClient* c) {
-    return lbl_2_bss_2CE4;
+    return gLocalClientUp;
 }
 
 static int sFrame = -1;
@@ -64,16 +64,16 @@ extern "C" int OpenLocalSession(LocalClient* c) {
 extern "C" void CloseLocalSession(LocalClient* c) {}
 
 extern "C" int ConnectLocalSession(LocalClient* c) {
-    lbl_2_bss_2CE8 = 1;
+    gLocalSessionState = 1;
     return 1;
 }
 
 extern "C" void DisconnectLocalSession(LocalClient* c) {
-    lbl_2_bss_2CE8 = 0;
+    gLocalSessionState = 0;
 }
 
 extern "C" int LocalSessionStatus(LocalClient* c) {
-    return lbl_2_bss_2CE8;
+    return gLocalSessionState;
 }
 
 extern "C" int LocalSessionError(LocalClient* c) {
@@ -81,12 +81,12 @@ extern "C" int LocalSessionError(LocalClient* c) {
 }
 
 NetMessage* mpsBeginSend(u32 session) {
-    sOut = (mpsStream*)lbl_2_bss_69B0.BeginWrite();
+    sOut = (mpsStream*)gLocalToHostQueue.BeginWrite();
     return &sMessage;
 }
 
 u8 mpsEndSend(u32 session) {
-    lbl_2_bss_69B0.EndWrite();
+    gLocalToHostQueue.EndWrite();
     sOut = 0;
     return 1;
 }
@@ -94,7 +94,7 @@ u8 mpsEndSend(u32 session) {
 // The next message from the host, or null.
 extern "C" NetMessage* NextLocalHostMessage(LocalClient* c) {
     u32 size;
-    lbl_2_bss_69F4.BeginRead((MemReader**)&sIn, &size);
+    gLocalToClientQueue.BeginRead((MemReader**)&sIn, &size);
     if (sIn) {
         return &sMessage;
     }
@@ -102,14 +102,14 @@ extern "C" NetMessage* NextLocalHostMessage(LocalClient* c) {
 }
 
 extern "C" void ReleaseLocalSessionMessage(LocalClient* c) {
-    lbl_2_bss_69F4.EndRead();
+    gLocalToClientQueue.EndRead();
     sIn = 0;
 }
 
 extern "C" void SetLocalSessionCallback(LocalClient* c) {}
 
 extern "C" void SetLocalSessionKeepAlive(LocalClient* c, int a) {
-    lbl_2_bss_2CEC = a;
+    gLocalSessionKeepAlive = a;
 }
 
 u8 NetMessage::WriteS8(s8 value) {

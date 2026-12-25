@@ -11,12 +11,12 @@ extern "C" {
 char* strcpy(char* dst, const char* src);
 char* strcat(char* dst, const char* src);
 int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
-extern u8 lbl_804D6E02;                     // the setting (main.dol)
-extern const char* const lbl_3_rodata_26F18; // the switch's label
-extern const char* lbl_804D95B8;            // "  " (no arrow)
-extern const char* lbl_804D95BC;            // the left arrow
-extern const char* lbl_804D95C0;            // the right arrow
-extern const char* lbl_804D95D8;            // the space after it
+extern u8 gBindPermission;                     // the setting (main.dol)
+extern const char* const gMsgStayFriendLabel; // the switch's label
+extern const char* gMsgNoArrow;            // "  " (no arrow)
+extern const char* gMsgLeftArrow;            // the left arrow
+extern const char* gMsgRightArrow;            // the right arrow
+extern const char* gMsgArrowGap;            // the space after it
 }
 
 static char sAnyone[16] = "\x82\xbe\x82\xea\x82\xc5\x82\xe0\x82\x6e\x82\x6a";
@@ -28,17 +28,17 @@ static int sValue;
 static void* sUser;
 
 extern "C" void InitBindSwitch(void* user) {
-    sValue = lbl_804D6E02;
+    sValue = gBindPermission;
     sUser = user;
 }
 
 extern "C" void DrawBindSwitch(void* menu, void* user, int index, const MenuPoint* pos) {
-    PrintfFontText(pos->x, pos->y, 0, lbl_3_rodata_26F18);
+    PrintfFontText(pos->x, pos->y, 0, gMsgStayFriendLabel);
     char text[0x80];
-    strcpy(text, sValue ? lbl_804D95BC : lbl_804D95B8);
-    strcat(text, lbl_804D95D8);
+    strcpy(text, sValue ? gMsgLeftArrow : gMsgNoArrow);
+    strcat(text, gMsgArrowGap);
     strcat(text, sNames[sValue]);
-    strcat(text, sValue != 2 ? lbl_804D95C0 : lbl_804D95B8);
+    strcat(text, sValue != 2 ? gMsgRightArrow : gMsgNoArrow);
     PrintfFontText(pos->x + 0xAA, pos->y, 0, text);
 }
 
@@ -67,7 +67,7 @@ extern "C" void MoveBindSwitch(void* menu, void* user, int index, int dir) {
 
 extern "C" void ApplyBindSwitch() {
     u8 value = sValue;
-    lbl_804D6E02 = value;
+    gBindPermission = value;
     u16 id = *(u16*)sUser;
     if (NetMsgBegin(0x153)) {
         NetMsgWriteU16(id);

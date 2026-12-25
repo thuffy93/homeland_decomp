@@ -9,7 +9,7 @@
 extern "C" {
 int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 void GXSetChanMatColor(int chan, TextColor color);
-extern TextColor lbl_804D5C8C; // charge sheet text colour (main.dol)
+extern TextColor gTextColorBlack; // charge sheet text colour (main.dol)
 }
 
 // The world's charge sheet (WorldChargeSheet.cpp). Names are placeholders.
@@ -90,7 +90,7 @@ int MenuWorldChargeSheetStrategy::Close() {
 void MenuWorldChargeSheetStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const {
     MenuPoint p = pos;
     p.x -= 10;
-    GXSetChanMatColor(4, lbl_804D5C8C);
+    GXSetChanMatColor(4, gTextColorBlack);
     const char* text = mSheet->GetLine(index);
     PrintfFontText(p.x, p.y, 0, text);
 }

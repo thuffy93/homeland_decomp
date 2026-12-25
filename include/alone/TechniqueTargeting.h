@@ -2,4 +2,3 @@
 // client address names the shared source uses. Include under MODULE_ALONE.
 #define fn_3_575A0 fn_2_72888
 #define TechniqueFilterKind__Fi TechniqueFilterKind__Fi // (by hand: not paired by the generator)
-#define lbl_3_rodata_367D4 lbl_2_rodata_4A13C // (by hand: the float text colour, FloatText)

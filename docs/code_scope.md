@@ -16,7 +16,7 @@ The units below contain patched strings. Their code can match, but their data se
 |---|---|
 | main | `game/memory_card_driver.cpp` (19), `game/KtieEditor.cpp` (14), `game/disc_system.cpp` (5), `game/unk_80016D5C` (3), `game/MenuYesNo.cpp` (2), `game/ktie_editor_digits.cpp` (2), `game/memory_card.cpp` (1) |
 | start | `MoviePlayer` (6), `TitleMenuTexts` (5), `ModeStartSelectPlayData` (5), `ModeStartCreatePlayData` (5), `ModeStartLoadPlayData` (3), `FramePlayDataInfo_2` (2) |
-| alone | `SerLoader_2` (56), `MenuStrategyStatusMy` (15), `ItemNameTable` (12), `CAbio` (7), `MenuStatusSub_Strategy` (5), `Item` (3), `MenuLevelUp_Strategy` (3), `TakeBackBalloon` (3), `CreatureClassNameTable` (3), `FrameEquipStatChange` (2), `FrameMenuShopMoney` (2), `CMoneyItem`, `CMyPlayer_2`, `MapTexts`, `CModeGameFigure` (1 each) |
+| alone | `SerLoader_2` (56), `MenuStrategyStatusMy` (15), `ItemNameTable` (12), `CAbio` (7), `MenuStatusSub_Strategy` (5), `Item` (3), `MenuLevelUp_Strategy` (3), `TakeBackBalloon` (3), `FigureNameTable` (3), `FrameEquipStatChange` (2), `FrameMenuShopMoney` (2), `CMoneyItem`, `CMyPlayer_2`, `MapTexts`, `CModeGameFigure` (1 each) |
 | client | `FrameEquipStatChange` (28), `ItemNameTable` (12), `MenuStrategyStatusMy` (7), `MenuStatusSub_Strategy` (5), `CAbio_2` (4), `Creature` (3), `MenuLevelUp_Strategy` (3), `FrameMenuShopMoney` (2), `Item` (2), `CMoneyItem` (1) |
 | server | `ItemNameTable` (12), `MenuGodTechChaseStrategy` (4), `PhenomenonResultTables` (2), `TState_GodSystem` (1) |
 

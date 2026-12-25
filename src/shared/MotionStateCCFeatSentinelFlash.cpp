@@ -20,7 +20,7 @@ struct SystemState {
     /* 0x04 */ u8 unk4[0x84];
     /* 0x88 */ int mFlash;
 };
-extern SystemState lbl_804605AC;
+extern SystemState gScreenLayers;
 }
 extern CCreature* gLocalPlayer;
 
@@ -54,7 +54,7 @@ void MotionStateCCFeatSentinelFlash::Enter(CCreature* owner) {
         mTargets[i].Apply(owner, frame, &mParam);
     }
     mTargets[last].Apply(owner, frame + 40, &mParam);
-    lbl_804605AC.mFlash = 1;
+    gScreenLayers.mFlash = 1;
     SetLayerColorMode(3, 1);
     SetLayerColor(3, &COLOR_BLACK);
     EffectSpec spec = sFlashSpec;

@@ -14,7 +14,7 @@ extern "C" {
 void* memcpy(void* dst, const void* src, u32 n);
 f32 GetColorKeysEnd(const void* keys);                        // a colour fade's start (main.dol)
 void SampleColorKeys(Color* out, f32 t, const void* keys);    // the colour along it
-extern MotionDef lbl_3_rodata_27790[];              // gMotionDefs
+extern MotionDef gMotionDefs[];              // gMotionDefs
 }
 void CreatureEffect(CCreature* c, int anim, u8 priority, int mode, bool hold, int arg, int speed);
 void PlaySoundAt(int sound, const Vec3& pos, u8 volume, s16 delay);
@@ -24,7 +24,7 @@ struct MotionDefRange {
     int mFirst;
     s16 mCount;
 };
-extern "C" const MotionDefRange lbl_3_rodata_27090[];
+extern "C" const MotionDefRange gMotionDefRanges[];
 
 void MotionEffectStart(int motion, CCreature* creature);
 void MotionEffectSound(int motion, CCreature* creature);
@@ -34,7 +34,7 @@ extern "C" MotionDef* MotionDefAt(int index) {
         while (true) {
         }
     }
-    return &lbl_3_rodata_27790[index];
+    return &gMotionDefs[index];
 }
 
 // The definition of a motion for a creature kind.
@@ -48,17 +48,17 @@ extern "C" int MotionDefForKind(int motion, int kind) {
         }
     }
     u8 code = gCreatureKindTable[kind];
-    const MotionDefRange* r = &lbl_3_rodata_27090[motion];
+    const MotionDefRange* r = &gMotionDefRanges[motion];
     if (r->mCount == 1) {
         return r->mFirst;
     }
     for (int i = 0; i < r->mCount; i++) {
-        if (code == lbl_3_rodata_27790[r->mFirst + i].mKind) {
+        if (code == gMotionDefs[r->mFirst + i].mKind) {
             return r->mFirst + i;
         }
     }
     for (int i = 0; i < r->mCount; i++) {
-        if (lbl_3_rodata_27790[r->mFirst + i].mKind == 0xFF) {
+        if (gMotionDefs[r->mFirst + i].mKind == 0xFF) {
             return r->mFirst + i;
         }
     }
@@ -190,15 +190,15 @@ void MotionPlayer::Stop() {
 }
 
 s16 MotionPlayer::GetFrame() {
-    return lbl_3_rodata_27790[mIndex].mFrame;
+    return gMotionDefs[mIndex].mFrame;
 }
 
 s16 MotionPlayer::GetLength() {
-    return lbl_3_rodata_27790[mIndex].mLength;
+    return gMotionDefs[mIndex].mLength;
 }
 
 int MotionPlayer::GetEndFrame() {
-    return lbl_3_rodata_27790[mIndex].mEnd;
+    return gMotionDefs[mIndex].mEnd;
 }
 
 s16 MotionLength(int motion, int kind) {

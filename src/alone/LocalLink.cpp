@@ -8,7 +8,7 @@
 
 u32 MsgWriterRemaining(MsgWriter* writer);
 extern "C" {
-extern int lbl_2_bss_2C88;    // connected (below)
+extern int gLocalHostUp;    // connected (below)
 }
 int GetModeFrameCount();
 
@@ -32,29 +32,29 @@ LocalLink::LocalLink() {}
 
 // SNetStartupTask.cpp and HostMsg0A3084.cpp reach these two by their labels,
 // so they carry those names (one object each, as in the original).
-#define sLink lbl_2_bss_2934
-#define sMessage lbl_2_bss_2954
+#define sLink gLocalLink
+#define sMessage gLocalHostMessage
 LocalLink sLink;
 static GameObject sHost;
 LocalMessage sMessage;
 static int sLastState;
 extern "C" {
-int lbl_2_bss_2C88 __attribute__((aligned(8))); // the host is connected (8-aligned in the original's .bss)
+int gLocalHostUp __attribute__((aligned(8))); // the host is connected (8-aligned in the original's .bss)
 }
 
 extern "C" {
 int LocalLinkHostStart(LocalLink* link) {
-    lbl_2_bss_2C88 = 1;
+    gLocalHostUp = 1;
     return 0;
 }
 
 int LocalLinkHostStartBlocking(LocalLink* link) {
-    lbl_2_bss_2C88 = 1;
+    gLocalHostUp = 1;
     return 0;
 }
 
 void LocalLinkHostStop(LocalLink* link) {
-    lbl_2_bss_2C88 = 0;
+    gLocalHostUp = 0;
 }
 
 int LocalLinkHostPoll(LocalLink* link) {
@@ -71,9 +71,9 @@ void UpdateLocalLink(LocalLink* link) {
         return;
     }
     sFrame = frame;
-    Countdowns* c = &lbl_2_bss_2CF0;
+    Countdowns* c = &gLocalLinkCountdowns;
     if (c->mA <= 0) {
-        MsgQueue* q = &lbl_2_bss_69B0;
+        MsgQueue* q = &gLocalToHostQueue;
         MemReader* reader;
         u32 size;
         while (q->BeginRead(&reader, &size)) {
@@ -81,15 +81,15 @@ void UpdateLocalLink(LocalLink* link) {
             sHost.OnReceive(&msg);
             q->EndRead();
         }
-        c->mA = lbl_2_bss_2CF0.mStartA;
+        c->mA = gLocalLinkCountdowns.mStartA;
     }
-    int state = lbl_2_bss_2CE8;
+    int state = gLocalSessionState;
     if (state == 1) {
         sHost.Unk1C(0);
-        lbl_2_bss_2CE8 = 2;
+        gLocalSessionState = 2;
     } else if (sLastState == 2 && state == 0) {
         sHost.Unk20(0);
-        lbl_2_bss_69F4.Reset();
+        gLocalToClientQueue.Reset();
     }
     sLastState = state;
     sHost.Unk10();
@@ -97,7 +97,7 @@ void UpdateLocalLink(LocalLink* link) {
 
 // Queues a message to the client (when the first listed client is 0).
 void LocalLinkQueueToClient(void* user, u16* clients, u16 count, LocalMessage* msg) {
-    MsgQueue* q = &lbl_2_bss_69F4;
+    MsgQueue* q = &gLocalToClientQueue;
     while (count-- != 0) {
         if (clients[count] == 0) {
             mpsStream* w = (mpsStream*)q->BeginWrite();
@@ -112,9 +112,9 @@ void LocalLinkQueueToClient(void* user, u16* clients, u16 count, LocalMessage* m
 
 u32 LocalLinkBufferSize(void* user, int a, int toHost) {
     if (toHost == 0) {
-        return lbl_2_bss_69F4.mSize;
+        return gLocalToClientQueue.mSize;
     }
-    return lbl_2_bss_69B0.mSize;
+    return gLocalToHostQueue.mSize;
 }
 
 u32 LocalLinkBufferRoom(void* user, u16 client, int toHost) {
@@ -123,8 +123,8 @@ u32 LocalLinkBufferRoom(void* user, u16 client, int toHost) {
         }
     }
     if (toHost == 0) {
-        return MsgWriterRemaining(&lbl_2_bss_69F4.mWriter);
+        return MsgWriterRemaining(&gLocalToClientQueue.mWriter);
     }
-    return MsgWriterRemaining(&lbl_2_bss_69B0.mWriter);
+    return MsgWriterRemaining(&gLocalToHostQueue.mWriter);
 }
 }

@@ -36,16 +36,16 @@ CCreature* FindCreature(u16 id);
 extern Mode* gCurrentMode;
 extern CCreature* gLocalPlayer;
 extern int gClientFrame;
-extern "C" s8 lbl_3_bss_5B78A;
-extern u8 lbl_3_data_1452C; // the gauges are shown
+extern "C" s8 gPlayerStatusHidden;
+extern u8 gPlayerGaugesShown; // the gauges are shown
 struct SystemMode {
     int mMode;
 };
-extern SystemMode lbl_804605AC;
+extern SystemMode gScreenLayers;
 
 // The reason the wind items can't be used here, or 0 (set by message 0x279, EventCommands.cpp; read by
 // the item menu, CMyPlayer_2.cpp).
-extern "C" u8 lbl_3_data_1B0F0 = 3;
+extern "C" u8 gZoneEscapeKind = 3;
 
 // The mode between two zones (CModeGameMoveZone.cpp).
 class CModeGameMoveZone : public Mode {
@@ -138,9 +138,9 @@ struct IdsMsg {
 };
 
 int gInputLocked;
-CPlayerNetIDArray lbl_3_bss_5BB68; // the players kept
-int lbl_3_bss_5BBB8;               // the kind
-int lbl_3_bss_5BBBC;               // the frame the release was asked
+CPlayerNetIDArray gKeptPlayers; // the players kept
+int sArrivalKind;               // the kind
+int sKeptPlayersReleaseFrame;               // the frame the release was asked
 template <class T>
 int ZoneScene<T>::sId = -1;
 
@@ -163,7 +163,7 @@ static inline CPlayer* ToPlayer(CCreature* c) {
 
 extern "C" {
 void ResetZoneScene() {
-    lbl_3_bss_5BB68.mCount = 0;
+    gKeptPlayers.mCount = 0;
     ZoneScene<int>::sId = -1;
     gInputLocked = 0;
 }
@@ -175,7 +175,7 @@ void UpdateZoneScene() {
     case 2:
         break;
     case 4:
-        if (lbl_3_bss_5BBBC != gClientFrame) {
+        if (sKeptPlayersReleaseFrame != gClientFrame) {
             StartKeptPlayersZoneMove();
         }
         break;
@@ -188,7 +188,7 @@ void PsOn_02C2() {
 
 void PsOn_02C3(const u8* msg) {
     PlayMode(11);
-    if ((lbl_3_bss_5BBB8 = msg[0]) == 0) {
+    if ((sArrivalKind = msg[0]) == 0) {
         FadeLayerOut(0, 0x1E);
         StartZoneBannerIfNewMap();
     }
@@ -234,7 +234,7 @@ void PsOn_02C5(const KeepMsg* msg) {
         p->unk48 |= 1;
         LeaveByExit(p, msg->mKind);
     }
-    IdSetAssign(&lbl_3_bss_5BB68, msg->mIds, n);
+    IdSetAssign(&gKeptPlayers, msg->mIds, n);
     ZoneScene<int>::sId = msg->mScene;
     gInputLocked = 3;
 }
@@ -245,12 +245,12 @@ void PsOn_02C6() {
         while (true) {
         }
     }
-    int mode = (&lbl_804605AC)->mMode;
+    int mode = (&gScreenLayers)->mMode;
     if ((u32)(mode - 1) <= 1 || mode == 8) {
         StartKeptPlayersZoneMove();
     } else {
         StartSpecialFade(0x1E);
-        lbl_3_bss_5BBBC = gClientFrame;
+        sKeptPlayersReleaseFrame = gClientFrame;
         gInputLocked = 4;
     }
 }
@@ -267,7 +267,7 @@ void StartKeptPlayersZoneMove() {
         while (true) {
         }
     }
-    for (IdSet::Iter it(&lbl_3_bss_5BB68); !it.IsEnd(); ++it) {
+    for (IdSet::Iter it(&gKeptPlayers); !it.IsEnd(); ++it) {
         CPlayer* p = ToPlayer(FindCreature(*it));
         if (!p) {
             while (true) {
@@ -282,15 +282,15 @@ void StartKeptPlayersZoneMove() {
 void PsOn_02C7() {
     ((CModeGameMoveZone*)PlayMode(12))->OnZoneDataEnd();
     MarkGatesAtMyPlayer((CMyPlayer*)gLocalPlayer);
-    *(bool*)&lbl_3_data_1452C = lbl_3_bss_5B78A == 0;
+    *(bool*)&gPlayerGaugesShown = gPlayerStatusHidden == 0;
 }
 
 void ArriveKeptPlayers();
 
 void PsOn_02C8(const KindMsg* msg) {
     PlayMode(11);
-    IdSetAssign(&lbl_3_bss_5BB68, msg->mIds, msg->mCount);
-    if ((lbl_3_bss_5BBB8 = msg->mKind) == 11) {
+    IdSetAssign(&gKeptPlayers, msg->mIds, msg->mCount);
+    if ((sArrivalKind = msg->mKind) == 11) {
         gInputLocked = 2;
     } else {
         FadeLayerOut(0, 0x1E);
@@ -301,7 +301,7 @@ void PsOn_02C8(const KindMsg* msg) {
 
 // Each kept player arrives by the entrance of the stored kind.
 void ArriveKeptPlayers() {
-    for (IdSet::Iter it(&lbl_3_bss_5BB68); !it.IsEnd(); ++it) {
+    for (IdSet::Iter it(&gKeptPlayers); !it.IsEnd(); ++it) {
         CCreature* c = FindCreature(*it);
         if (!c) {
             while (true) {
@@ -311,7 +311,7 @@ void ArriveKeptPlayers() {
             while (true) {
             }
         }
-        ArriveByEntrance(c, lbl_3_bss_5BBB8);
+        ArriveByEntrance(c, sArrivalKind);
     }
     gInputLocked = 2;
 }
@@ -328,7 +328,7 @@ void PsOn_02C9() {
         while (true) {
         }
     }
-    for (IdSet::Iter it(&lbl_3_bss_5BB68); !it.IsEnd(); ++it) {
+    for (IdSet::Iter it(&gKeptPlayers); !it.IsEnd(); ++it) {
         CCreature* c = FindCreature(*it);
         c->unk48 &= ~1;
         c->mFlags36D &= ~1;

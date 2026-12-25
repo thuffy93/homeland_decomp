@@ -37,24 +37,24 @@ void CreatureEffect(CCreature* c, int anim, u8 priority, int mode, bool hold, in
 u32 ReadActionTargets(ActionTargetList* list, void* buf, u32 size);
 extern const char* gItemNames[];
 extern const char* gCitizenNames[];
-extern const char* const lbl_3_rodata_26C04; // (placeholders)
-extern const char* const lbl_3_rodata_26C08;
-extern const char* const lbl_3_rodata_26C0C;
-extern const char* const lbl_3_rodata_26C10;
-extern const char* const lbl_3_rodata_26C14;
-extern const char* const lbl_3_rodata_26C18;
-extern const char* const lbl_3_rodata_26C1C;
-extern const char* const lbl_3_rodata_26C20;
-extern const char* const lbl_3_rodata_26C24;
-extern const char* const lbl_3_rodata_26C28;
-extern const char* const lbl_3_rodata_26C2C;
-extern const char* const lbl_3_rodata_26C30;
-extern const char* const lbl_3_rodata_26C34;
-extern const char* const lbl_3_rodata_26C38;
-extern const char* const lbl_3_rodata_26C3C;
-extern const char* const lbl_3_rodata_26C40;
-extern const char* const lbl_3_rodata_26C44;
-extern const u32 lbl_3_rodata_367D8; // (placeholder colour)
+extern const char* const gMsgAbioItemTaken; // (placeholders)
+extern const char* const gMsgAbioItemNoSpace;
+extern const char* const gMsgMonsterJumpedOut;
+extern const char* const gMsgTrapWasSet;
+extern const char* const gMsgAbioRecoverLife;
+extern const char* const gMsgAbioRecoverPow;
+extern const char* const gMsgAbioCurePoison;
+extern const char* const gMsgAbioCureAilments;
+extern const char* const gMsgAbioDidNotWork;
+extern const char* const gMsgNothingCameOut;
+extern const char* const gMsgRatingRose;
+extern const char* const gMsgAlreadyEmpty;
+extern const char* const gMsgNotOpenNeedCount;
+extern const char* const gMsgNotOpenNeedOne;
+extern const char* const gMsgNotOpenNeedTwo;
+extern const char* const gMsgTooWeakToOpen;
+extern const char* const gMsgSomeoneElseOpening;
+extern const u32 gFloatTextErrorColor; // (placeholder colour)
 
 CAbio::CAbio(u16 id, int a, int b, int c, int d, u16 flags) : CCreature(id, 0x4080, a, b, c, d, 999, 0) {
     u16 f = flags;
@@ -125,7 +125,7 @@ extern "C" void PsOn_0270(CAbio* c) {
 
 extern "C" void PsOn_0271(CAbio* c) {
     FloatText* text = &c->mFloatText;
-    text->ShowDefault(lbl_3_rodata_26C30);
+    text->ShowDefault(gMsgAlreadyEmpty);
 }
 
 // The host's answer to using an item on it.
@@ -135,18 +135,18 @@ extern "C" void PsOn_0272(CAbio* c, const u8* msg) {
     switch (msg[6]) {
     case 0:
         if (*(const u16*)(msg + 4)) {
-            sprintf(text, lbl_3_rodata_26C04, gItemNames[*(const u16*)(msg + 4)]);
+            sprintf(text, gMsgAbioItemTaken, gItemNames[*(const u16*)(msg + 4)]);
             { FloatText* ft = &user->mFloatText; ft->ShowDefault(text); }
         }
         AbioOnHit(c);
         break;
     case 1:
-        sprintf(text, lbl_3_rodata_26C08, gItemNames[*(const u16*)(msg + 4)]);
-        { FloatText* ft = &user->mFloatText; ft->ShowColored(text, lbl_3_rodata_367D8); }
+        sprintf(text, gMsgAbioItemNoSpace, gItemNames[*(const u16*)(msg + 4)]);
+        { FloatText* ft = &user->mFloatText; ft->ShowColored(text, gFloatTextErrorColor); }
         PlaySoundAtPosition(0x11, user->GetPosition(), 100, 0, 1);
         break;
     case 2:
-        { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26C30); }
+        { FloatText* ft = &c->mFloatText; ft->ShowDefault(gMsgAlreadyEmpty); }
         AbioOnHit(c);
         break;
     }
@@ -154,9 +154,9 @@ extern "C" void PsOn_0272(CAbio* c, const u8* msg) {
 
 extern "C" void PsOn_0273(CAbio* c, const u8* msg) {
     if (((const s8*)msg)[4]) {
-        { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26C0C); }
+        { FloatText* ft = &c->mFloatText; ft->ShowDefault(gMsgMonsterJumpedOut); }
     } else {
-        { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26C28); }
+        { FloatText* ft = &c->mFloatText; ft->ShowDefault(gMsgNothingCameOut); }
     }
     c->mCharges = 1;
     AbioOnHit(c);
@@ -167,7 +167,7 @@ extern "C" void PsOn_0274(CAbio* c, const u8* msg) {
     FormatFullWidthNumber(*(const u16*)(msg + 4), count);
     CCreature* user = FindCreature(*(const u16*)(msg + 2));
     char text[0x80];
-    sprintf(text, lbl_3_rodata_26C2C, count);
+    sprintf(text, gMsgRatingRose, count);
     { FloatText* ft = &user->mFloatText; ft->ShowDefault(text); }
     AbioOnHit(c);
 }
@@ -190,20 +190,20 @@ void PsOn_0275(CAbio* c, mpsStream* s) {
     }
     const char* word = 0;
     if (kind >= 7 && kind <= 0xB) {
-        word = lbl_3_rodata_26C10;
+        word = gMsgTrapWasSet;
     } else {
         switch (kind) {
         case 3:
-            word = lbl_3_rodata_26C14;
+            word = gMsgAbioRecoverLife;
             break;
         case 4:
-            word = lbl_3_rodata_26C18;
+            word = gMsgAbioRecoverPow;
             break;
         case 5:
-            word = lbl_3_rodata_26C1C;
+            word = gMsgAbioCurePoison;
             break;
         case 6:
-            word = lbl_3_rodata_26C20;
+            word = gMsgAbioCureAilments;
             break;
         }
     }
@@ -218,7 +218,7 @@ void PsOn_0275(CAbio* c, mpsStream* s) {
         target.Apply(c, 0, &param);
         AbioOnHit(c);
     } else {
-        { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26C24); }
+        { FloatText* ft = &c->mFloatText; ft->ShowDefault(gMsgAbioDidNotWork); }
     }
 }
 
@@ -235,24 +235,24 @@ void PsOn_0276(CAbio* c, const u8* msg) {
     case 0:
         switch (msg[5]) {
         case 1:
-            words = lbl_3_rodata_26C38;
+            words = gMsgNotOpenNeedOne;
             break;
         case 2:
-            words = lbl_3_rodata_26C3C;
+            words = gMsgNotOpenNeedTwo;
             break;
         default:
-            sprintf(text, lbl_3_rodata_26C34, msg[5]);
+            sprintf(text, gMsgNotOpenNeedCount, msg[5]);
             break;
         }
         c->GetBalloon()->Set(words);
         return;
     case 1:
         who = c;
-        shown = lbl_3_rodata_26C40;
+        shown = gMsgTooWeakToOpen;
         break;
     case 2:
         who = other;
-        shown = lbl_3_rodata_26C44;
+        shown = gMsgSomeoneElseOpening;
         break;
     default:
         while (true) {

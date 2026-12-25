@@ -17,8 +17,8 @@
 #define HANG() while (true) {}
 
 extern "C" {
-extern const int lbl_804D965C;  // socket error code
-extern const int lbl_804D9580;  // request timeout, seconds
+extern const int gMsgConnectingMatchServer;  // socket error code
+extern const int kMsRequestTimeoutSec;  // request timeout, seconds
 s64 OSGetTime();
 int LoginVersionByte();              // version/region byte (6 or 2)
 int strcmp(const char* a, const char* b); // strcmp
@@ -64,7 +64,7 @@ struct MsJoinReply {
     u32 unk8;
 };
 
-CSocketMS::CSocketMS() : CSocket(1, lbl_804D965C) {}
+CSocketMS::CSocketMS() : CSocket(1, gMsgConnectingMatchServer) {}
 
 void CSocketMS::Init() {
     CSocket::Init();
@@ -77,7 +77,7 @@ void CSocketMS::Update() {
     CSocket::Update();
     if (mState == 5 && mPendingId != 0xFFFF) {
         s32 sent = (s32)mSentTime;
-        if ((s32)OSTicksToMilliseconds((s32)OSGetTime() - sent) > lbl_804D9580 * 1000) {
+        if ((s32)OSTicksToMilliseconds((s32)OSGetTime() - sent) > kMsRequestTimeoutSec * 1000) {
             OnError(0x41A);
         }
     }

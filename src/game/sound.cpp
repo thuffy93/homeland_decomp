@@ -369,27 +369,27 @@ static SoundGroupStack sGroups;
 static SoundSlot sSlots[64];
 
 extern "C" {
-u8 lbl_804D5C58 = 1; // sound enabled
-u8 lbl_804D5C59 = 1; // system sounds enabled
+u8 gSoundEnabled = 1; // sound enabled
+u8 gSystemSoundsEnabled = 1; // system sounds enabled
 
-int lbl_804D7B60; // the last channel used
-int lbl_804D7B64; // groups pushed by SetListedSoundGroups
-u8 lbl_804D7B68;  // initialized
-u8 lbl_804D7B69;  // unforced sound effects and tunes muted
-u8 lbl_804D7B6A;  // all muted
-int lbl_804D7B6C; // music volume (percent)
-int lbl_804D7B70; // effects volume (0-127)
+int gLastTuneChannel; // the last channel used
+int gListedSoundGroupCount; // groups pushed by SetListedSoundGroups
+u8 gSoundInitialized;  // initialized
+u8 gGameSoundMuted;  // unforced sound effects and tunes muted
+u8 gMasterMuted;  // all muted
+int gMusicVolume; // music volume (percent)
+int gSoundEffectsVolume; // effects volume (0-127)
 int lbl_804D7B74;
 u8 lbl_804D7B78;
-void* lbl_804D7B7C; // the group/sound id table file
-u16* lbl_804D7B80;
-u16* lbl_804D7B84;
-u32 lbl_804D7B88; // the sample window's offset
-u32 lbl_804D7B8C; // the sample file's size
-int lbl_804D7B90;
-int lbl_804D7B94; // how the samples are read
-int lbl_804D7B98 = lbl_804D7B90; // the sample file
-void* lbl_804D7B9C; // the sample window
+void* gSoundIdTable; // the group/sound id table file
+u16* gMusyxGroupIds;
+u16* gMusyxFxIds;
+u32 gSampleWindowOffset; // the sample window's offset
+u32 gSampleFileSize; // the sample file's size
+int gNoSampleFile;
+int gSampleReadMode; // how the samples are read
+int gSampleFile = gNoSampleFile; // the sample file
+void* gSampleWindow; // the sample window
 }
 
 static const int sGroup0[1] = {0};
@@ -405,42 +405,42 @@ extern "C" void SoundHeapFree(void* p) {
 
 extern "C" void LoadSoundIdTable() {
     BeginDiscReads();
-    lbl_804D7B7C = QueueDiscReadHeap1(0x392C, 0);
+    gSoundIdTable = QueueDiscReadHeap1(0x392C, 0);
     WaitDiscReads();
     ParseSoundIdTable();
 }
 
 extern "C" void ParseSoundIdTable() {
-    u16* p = (u16*)lbl_804D7B7C;
+    u16* p = (u16*)gSoundIdTable;
     if (*p++ != 29) {
         while (true) {}
     }
-    lbl_804D7B80 = p;
-    lbl_804D7B84 = p + 30;
+    gMusyxGroupIds = p;
+    gMusyxFxIds = p + 30;
 }
 
 extern "C" u16 SoundGroupMusyxId(int group) {
     if (group < 0 || group >= 29) {
         while (true) {}
     }
-    return lbl_804D7B80[group];
+    return gMusyxGroupIds[group];
 }
 
 extern "C" u16 SoundMusyxFxId(int sound) {
     if (sound < 0 || sound >= 0x21D) {
         return 0;
     }
-    return lbl_804D7B84[sound];
+    return gMusyxFxIds[sound];
 }
 
 extern "C" void InitSoundSystem() {
     AIInit(0);
-    if (lbl_804D5C58) {
+    if (gSoundEnabled) {
         SND_HOOKS hooks = {SoundHeapAlloc, SoundHeapFree};
         sndSetHooks(&hooks);
         sndInit(0x40, 0x10, 0x30, 1, 0, 0x900000);
         sndSetSampleDataUploadCallback(StreamSoundSampleWindow, 0x40000);
-        lbl_804D7B88 = 0;
+        gSampleWindowOffset = 0;
         switch (OSGetSoundMode()) {
         case 0:
             sndOutputMode(0);
@@ -450,8 +450,8 @@ extern "C" void InitSoundSystem() {
             sndOutputMode(1);
             break;
         }
-        lbl_804D7B6C = 80;
-        lbl_804D7B70 = 101;
+        gMusicVolume = 80;
+        gSoundEffectsVolume = 101;
         lbl_804D7B74 = 0xFF;
         lbl_804D7B78 = 100;
         InitStreamCaches();
@@ -460,18 +460,18 @@ extern "C" void InitSoundSystem() {
             sChannels[i].mId = 0xFF;
             InitBgm(&sChannels[i].mBgm, i);
         }
-        lbl_804D7B60 = 0;
+        gLastTuneChannel = 0;
         sGroups.mCount = 0;
-        lbl_804D7B64 = 0;
-        lbl_804D7B68 = 1;
-        lbl_804D7B69 = 0;
-        lbl_804D7B6A = 0;
+        gListedSoundGroupCount = 0;
+        gSoundInitialized = 1;
+        gGameSoundMuted = 0;
+        gMasterMuted = 0;
         LoadSoundIdTable();
         LoadCommonSoundGroup();
         sndMasterVolume(0x7F, 50, 1, 1);
         sndVolume(0x7F, 50, 0xFF);
-        sndVolume(lbl_804D7B70, 50, 0xFE);
-        lbl_804D5C59 = 1;
+        sndVolume(gSoundEffectsVolume, 50, 0xFE);
+        gSystemSoundsEnabled = 1;
         for (int i = 0; i < 64; i++) {
             ClearSoundSlot(&sSlots[i]);
         }
@@ -481,7 +481,7 @@ extern "C" void InitSoundSystem() {
 }
 
 extern "C" void ShutdownSoundSystem() {
-    if (lbl_804D7B68) {
+    if (gSoundInitialized) {
         OSCancelAlarm(&sAlarm);
         StopAllTunes();
         for (int i = 0; i < 2; i++) {
@@ -499,7 +499,7 @@ extern "C" void ShutdownSoundSystem() {
             PopSoundGroup();
         }
         sndQuit();
-        lbl_804D7B68 = 0;
+        gSoundInitialized = 0;
     }
 }
 
@@ -551,7 +551,7 @@ extern "C" void SetMusicVolume(int volume) {
     if (volume < 0 || volume > 100) {
         while (true) {}
     }
-    lbl_804D7B6C = volume;
+    gMusicVolume = volume;
     BgmChannel* c;
     for (int i = 0; i < 2; i++) {
         c = &sChannels[i];
@@ -566,7 +566,7 @@ extern "C" u8 ScaleTuneVolume(int id, int volume) {
         return 0;
     }
     int v = volume * sBgmVolumes[id] / 100;
-    v = v * lbl_804D7B6C / 100;
+    v = v * gMusicVolume / 100;
     if (v > 0x7F) {
         v = 0x7F;
     }
@@ -577,12 +577,12 @@ extern "C" void SetSoundEffectsVolume(int volume) {
     if (volume < 0 || volume > 100) {
         while (true) {}
     }
-    lbl_804D7B70 = volume * 0x7F / 100;
-    sndVolume(lbl_804D7B70, 20, 0xFE);
+    gSoundEffectsVolume = volume * 0x7F / 100;
+    sndVolume(gSoundEffectsVolume, 20, 0xFE);
 }
 
 extern "C" u8 ScaleSoundEffectVolume(int volume) {
-    return volume * lbl_804D7B70 / 100;
+    return volume * gSoundEffectsVolume / 100;
 }
 
 extern "C" const char* TuneName(int id) {
@@ -617,7 +617,7 @@ extern "C" u8 IsSoundGroupLoaded(int group) {
 }
 
 extern "C" void LoadSoundGroup(int group, int mode) {
-    if (!lbl_804D7B68) {
+    if (!gSoundInitialized) {
         return;
     }
     if (IsSoundGroupLoaded(group)) {
@@ -625,11 +625,11 @@ extern "C" void LoadSoundGroup(int group, int mode) {
     }
     switch (mode) {
     case 1:
-        lbl_804D7B9C = GameHeapAlloc(3, 0x40000);
+        gSampleWindow = GameHeapAlloc(3, 0x40000);
         break;
     case 0:
     case 2:
-        lbl_804D7B9C = GameHeapAlloc(4, 0x40000);
+        gSampleWindow = GameHeapAlloc(4, 0x40000);
         break;
     default:
         while (true) {}
@@ -645,15 +645,15 @@ extern "C" void LoadSoundGroup(int group, int mode) {
     g.mPool = QueueDiscReadHeap1(file, 0);
     g.mProject = QueueDiscReadHeap1(file + 1, 0);
     g.mSampleDir = QueueDiscReadHeap1(file + 2, 0);
-    u32 total = lbl_804D7B8C = DiscFileSizeAligned(file + 3);
+    u32 total = gSampleFileSize = DiscFileSizeAligned(file + 3);
     u32 size = total < 0x40000 ? total : 0x40000;
     switch (mode) {
     case 1:
-        QueueDiscReadPartHeap2(file + 3, 0, lbl_804D7B9C, size, 0);
+        QueueDiscReadPartHeap2(file + 3, 0, gSampleWindow, size, 0);
         break;
     case 0:
     case 2:
-        QueueDiscReadPartHeap4(file + 3, 0, lbl_804D7B9C, size, 0);
+        QueueDiscReadPartHeap4(file + 3, 0, gSampleWindow, size, 0);
         break;
     default:
         while (true) {}
@@ -670,18 +670,18 @@ extern "C" void LoadSoundGroup(int group, int mode) {
         if (pool) {
             GameHeapFree(pool);
         }
-        GameHeapFree(lbl_804D7B9C);
+        GameHeapFree(gSampleWindow);
         return;
     }
     WaitDiscReadsSystemDraw();
-    lbl_804D7B94 = mode;
-    lbl_804D7B98 = file + 3;
-    lbl_804D7B88 = 0;
+    gSampleReadMode = mode;
+    gSampleFile = file + 3;
+    gSampleWindowOffset = 0;
     bool ok = sndPushGroup(project, gid, 0, sdir, pool);
-    lbl_804D7B98 = lbl_804D7B90;
-    if (lbl_804D7B9C) {
-        GameHeapFree(lbl_804D7B9C);
-        lbl_804D7B9C = 0;
+    gSampleFile = gNoSampleFile;
+    if (gSampleWindow) {
+        GameHeapFree(gSampleWindow);
+        gSampleWindow = 0;
     }
     sGroups.Push(g);
     if (!ok) {
@@ -690,7 +690,7 @@ extern "C" void LoadSoundGroup(int group, int mode) {
 }
 
 extern "C" void PopSoundGroup() {
-    if (!lbl_804D7B68) {
+    if (!gSoundInitialized) {
         return;
     }
     if (sGroups.mCount < 1) {
@@ -701,8 +701,8 @@ extern "C" void PopSoundGroup() {
     GameHeapFree(g.mSampleDir);
     GameHeapFree(g.mPool);
     GameHeapFree(g.mProject);
-    if (lbl_804D7B64 > 0) {
-        lbl_804D7B64--;
+    if (gListedSoundGroupCount > 0) {
+        gListedSoundGroupCount--;
     }
 }
 
@@ -714,7 +714,7 @@ extern "C" void PopSoundGroupIfTop(int group) {
 }
 
 extern "C" void SetListedSoundGroups(int count, const int* groups) {
-    int depth = lbl_804D7B64;
+    int depth = gListedSoundGroupCount;
     int i = 0;
     int k = depth - 1;
     while (depth > 0 && count > 0) {
@@ -736,13 +736,13 @@ extern "C" void SetListedSoundGroups(int count, const int* groups) {
         }
         if (!IsSoundGroupLoaded(g)) {
             LoadSoundGroup(g, 2);
-            lbl_804D7B64++;
+            gListedSoundGroupCount++;
         }
     }
 }
 
 extern "C" void PopListedSoundGroups() {
-    while (lbl_804D7B64 > 0) {
+    while (gListedSoundGroupCount > 0) {
         PopSoundGroup();
     }
 }
@@ -780,35 +780,35 @@ extern "C" void UnloadStageSoundGroups() {
 }
 
 extern "C" void SetGameSoundMuted(u8 mute) {
-    lbl_804D7B69 = mute;
+    gGameSoundMuted = mute;
     if (mute) {
         StopAllSounds();
     }
 }
 
 extern "C" void PlayTune(int id, u8 volume, u8 force) {
-    if (!lbl_804D7B68) {
+    if (!gSoundInitialized) {
         return;
     }
-    if (lbl_804D7B69 && !force) {
+    if (gGameSoundMuted && !force) {
         return;
     }
     int ch = FindTuneChannel(id);
     if (ch >= 0) {
         SetBgmVolume(&sChannels[ch].mBgm, ScaleTuneVolume(id, volume));
-        lbl_804D7B60 = ch;
+        gLastTuneChannel = ch;
         sChannels[ch].mVolume = volume;
     } else {
         ch = FindFreeTuneChannel();
         PlayBgm(&sChannels[ch].mBgm, TuneName(id), ScaleTuneVolume(id, volume));
         sChannels[ch].mId = id;
-        lbl_804D7B60 = ch;
+        gLastTuneChannel = ch;
         sChannels[ch].mVolume = volume;
     }
 }
 
 extern "C" void StopTune(int id) {
-    if (!lbl_804D7B68) {
+    if (!gSoundInitialized) {
         return;
     }
     int ch;
@@ -820,7 +820,7 @@ extern "C" void StopTune(int id) {
 }
 
 extern "C" void StopAllTunes() {
-    if (lbl_804D7B68) {
+    if (gSoundInitialized) {
         for (int i = 0; i < 2; i++) {
             StopBgm(&sChannels[i].mBgm);
             sChannels[i].mVolume = 0;
@@ -830,44 +830,44 @@ extern "C" void StopAllTunes() {
 }
 
 extern "C" void FadeTuneVolume(int id, u8 volume, int fade) {
-    if (!lbl_804D7B68) {
+    if (!gSoundInitialized) {
         return;
     }
     int ch = FindTuneChannel(id);
     if (ch >= 0) {
         FadeBgmVolume(&sChannels[ch].mBgm, ScaleTuneVolume(id, volume), fade);
-        lbl_804D7B60 = ch;
+        gLastTuneChannel = ch;
         sChannels[ch].mVolume = volume;
     }
 }
 
 extern "C" void PlayTuneFadeIn(int id, u8 volume, int fade, u8 force) {
-    if (lbl_804D7B69 && !force) {
+    if (gGameSoundMuted && !force) {
         return;
     }
     if (fade <= 0) {
         PlayTune(id, volume, force);
         return;
     }
-    if (!lbl_804D7B68) {
+    if (!gSoundInitialized) {
         return;
     }
     int ch = FindTuneChannel(id);
     if (ch >= 0) {
         sChannels[ch].mVolume = volume;
         FadeBgmVolume(&sChannels[ch].mBgm, ScaleTuneVolume(id, volume), fade);
-        lbl_804D7B60 = ch;
+        gLastTuneChannel = ch;
     } else {
         ch = FindFreeTuneChannel();
         PlayBgmFadeIn(&sChannels[ch].mBgm, TuneName(id), ScaleTuneVolume(id, volume), fade);
         sChannels[ch].mId = id;
-        lbl_804D7B60 = ch;
+        gLastTuneChannel = ch;
         sChannels[ch].mVolume = volume;
     }
 }
 
 extern "C" void FadeOutTune(int id, int fade) {
-    if (!lbl_804D7B68) {
+    if (!gSoundInitialized) {
         return;
     }
     int ch = FindTuneChannel(id);
@@ -878,7 +878,7 @@ extern "C" void FadeOutTune(int id, int fade) {
 }
 
 extern "C" void FadeOutAllTunes(int fade) {
-    if (lbl_804D7B68) {
+    if (gSoundInitialized) {
         for (int i = 0; i < 2; i++) {
             FadeOutBgm(&sChannels[i].mBgm, fade);
             sChannels[i].mVolume = 0;
@@ -936,10 +936,10 @@ extern "C" SoundSlot* QueueSound(int sound, u8 volume, u8 pan, int delay, int fa
 }
 
 extern "C" int StartSoundVoice(int sound, u8 volume, u8 pan, u8 force) {
-    if (!lbl_804D7B68) {
+    if (!gSoundInitialized) {
         return -1;
     }
-    if (lbl_804D7B69 && !force) {
+    if (gGameSoundMuted && !force) {
         return -1;
     }
     if (!volume) {
@@ -976,13 +976,13 @@ extern "C" void UpdateSoundSlots() {
 }
 
 extern "C" void PlaySystemSound(int sound) {
-    if (lbl_804D5C59) {
+    if (gSystemSoundsEnabled) {
         StartSoundVoice(sound, 100, 64, 1);
     }
 }
 
 extern "C" void StopSound(int sound) {
-    if (!lbl_804D7B68) {
+    if (!gSoundInitialized) {
         return;
     }
     if (sound == -1) {
@@ -1001,7 +1001,7 @@ extern "C" void StopSound(int sound) {
 }
 
 extern "C" void StopAllSounds() {
-    if (lbl_804D7B68) {
+    if (gSoundInitialized) {
         for (int i = 0; i < 64; i++) {
             SoundSlot* s = &sSlots[i];
             if (s->mSound != -1 && s->mDelay > 0 && s->mVoice != -1) {
@@ -1013,10 +1013,10 @@ extern "C" void StopAllSounds() {
 }
 
 extern "C" void SetMasterMute(u8 mute) {
-    if (!lbl_804D7B68) {
+    if (!gSoundInitialized) {
         return;
     }
-    lbl_804D7B6A = mute;
+    gMasterMuted = mute;
     if (mute) {
         sndMasterVolume(0, 20, 1, 1);
     } else {
@@ -1049,7 +1049,7 @@ extern "C" int FindFreeTuneChannel() {
             return i;
         }
     }
-    return (lbl_804D7B60 + 1) % 2;
+    return (gLastTuneChannel + 1) % 2;
 }
 
 extern "C" int StartFadeInSound(SoundSlot* s) {
@@ -1084,34 +1084,34 @@ extern "C" void FadeOutSound(int sound, int fade) {
 
 // Streams the sample data through the 256 KiB window as MusyX uploads it.
 extern "C" void* StreamSoundSampleWindow(u32 offset, u32 bytes) {
-    u32 end = lbl_804D7B88 + 0x40000;
-    if (offset + bytes > end && end < lbl_804D7B8C) {
+    u32 end = gSampleWindowOffset + 0x40000;
+    if (offset + bytes > end && end < gSampleFileSize) {
         u32 kept = end - offset;
-        memcpy(lbl_804D7B9C, (u8*)lbl_804D7B9C + 0x40000 - kept, kept);
-        DCStoreRange(lbl_804D7B9C, kept);
+        memcpy(gSampleWindow, (u8*)gSampleWindow + 0x40000 - kept, kept);
+        DCStoreRange(gSampleWindow, kept);
         u32 pos = offset + kept;
         u32 size = 0x40000 - kept;
-        lbl_804D7B88 = offset;
-        if (pos + size > lbl_804D7B8C) {
-            size = lbl_804D7B8C - pos;
+        gSampleWindowOffset = offset;
+        if (pos + size > gSampleFileSize) {
+            size = gSampleFileSize - pos;
         }
         BeginDiscReads();
-        u8* dst = (u8*)lbl_804D7B9C + kept;
-        switch (lbl_804D7B94) {
+        u8* dst = (u8*)gSampleWindow + kept;
+        switch (gSampleReadMode) {
         case 1:
-            QueueDiscReadPartHeap2(lbl_804D7B98, 0, dst, size, pos);
+            QueueDiscReadPartHeap2(gSampleFile, 0, dst, size, pos);
             break;
         case 0:
         case 2:
-            QueueDiscReadPartHeap4(lbl_804D7B98, 0, dst, size, pos);
+            QueueDiscReadPartHeap4(gSampleFile, 0, dst, size, pos);
             break;
         default:
             while (true) {}
         }
         WaitDiscReads();
-        return lbl_804D7B9C;
+        return gSampleWindow;
     }
-    return (u8*)lbl_804D7B9C + offset - lbl_804D7B88;
+    return (u8*)gSampleWindow + offset - gSampleWindowOffset;
 }
 
 // The group i places below the top.

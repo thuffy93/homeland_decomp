@@ -21,9 +21,9 @@ void BeginTexQuadsColored(int a, int b, TextColor color);
 void SetTexQuadColorAlphaBlend(int a, TextColor color);
 void BeginQuads2D(int a);
 void EndPrims2D();
-extern TextColor lbl_804D91A4;      // mark colour, unfocused
-extern TextColor lbl_804D5400;      // mark colour, focused
-extern const char* lbl_804D9700;    // "no members" (main.dol), placeholder
+extern TextColor gUnfocusedWindowColor;      // mark colour, unfocused
+extern TextColor gFocusedWindowColor;      // mark colour, focused
+extern const char* gMsgNobodyThere;    // "no members" (main.dol), placeholder
 }
 extern CCreature* gLocalPlayer;
 const char* TeamName(int team); // TeamNames.cpp (placeholder)
@@ -34,13 +34,13 @@ struct TexDesc {
 };
 extern "C" {
 void EmitTexQuadS16(const TexDesc* texture, s16 x0, s16 y0, s16 x1, s16 y1, int flags); // a textured box (main.dol)
-extern TexDesc lbl_800F47E8; // the "member" mark
-extern TexDesc lbl_800F47F8; // the "not member" mark
-extern TexDesc lbl_800F4728; // the team icons
-extern TexDesc lbl_800F4738;
-extern TexDesc lbl_800F4748;
-extern TexDesc lbl_800F4758;
-extern TexDesc lbl_800F4768;
+extern TexDesc kRectFaceSmiling; // the "member" mark
+extern TexDesc kRectFaceSleeping; // the "not member" mark
+extern TexDesc kRectTeamRabbit; // the team icons
+extern TexDesc kRectTeamCrab;
+extern TexDesc kRectTeamBear;
+extern TexDesc kRectTeamFrog;
+extern TexDesc kRectTeamTiger;
 }
 
 // The charge sheet's frame (MenuFrameChargeSheet_2.cpp).
@@ -140,14 +140,14 @@ void MenuJintoriMemberStrategy::DrawItem(int index, const MenuPoint& pos, MenuFr
     }
     p.x -= 10;
     if (mCount == 0 && index == 1) {
-        PrintfFontText(p.x, p.y, 0, lbl_804D9700);
+        PrintfFontText(p.x, p.y, 0, gMsgNobodyThere);
         return;
     }
     if (index > 0) {
         PrintfFontText(p.x, p.y, 0, mNames[index - 1]);
     }
     if (index == 0) {
-        TexDesc icons[5] = {lbl_800F4738, lbl_800F4768, lbl_800F4758, lbl_800F4748, lbl_800F4728};
+        TexDesc icons[5] = {kRectTeamCrab, kRectTeamTiger, kRectTeamFrog, kRectTeamBear, kRectTeamRabbit};
         const TexDesc* icon = &icons[mTeam];
         SetScreenProjection();
         Setup2DTexturedTinted();
@@ -158,9 +158,9 @@ void MenuJintoriMemberStrategy::DrawItem(int index, const MenuPoint& pos, MenuFr
     }
     if (mCount != 0 && index > 0) {
         Setup2DTexturedTinted();
-        BeginTexQuadsColored(1, 3, (frame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4);
+        BeginTexQuadsColored(1, 3, (frame->mFrameFlags & 1) ? gFocusedWindowColor : gUnfocusedWindowColor);
         int right = frame->mRight;
-        EmitTexQuadS16(mFlags[index - 1] ? &lbl_800F47E8 : &lbl_800F47F8, right - 0x20, pos.y - 1, right - 8,
+        EmitTexQuadS16(mFlags[index - 1] ? &kRectFaceSmiling : &kRectFaceSleeping, right - 0x20, pos.y - 1, right - 8,
                     pos.y + 0x17, 0);
         EndPrims2D();
     }

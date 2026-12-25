@@ -10,7 +10,7 @@
 
 extern "C" {
 f32 RandomRangeF32(void* rng, f32 min, f32 max); // a random value
-extern u8 lbl_801ACAA4[];                     // the random generator
+extern u8 gRandom[];                     // the random generator
 double sin(double x);
 }
 
@@ -28,8 +28,8 @@ struct Spot {
 // The markers' pool is SpotSystem's global (SpotSystem), set up and
 // destroyed there.
 extern "C" {
-extern u32 lbl_3_bss_5F728[6]; // (SpotSystem's TCellArray<Spot>, SpotSystem)
-#define sPool (*(TCellArray<Spot>*)lbl_3_bss_5F728)
+extern u32 gSpots[6]; // (SpotSystem's TCellArray<Spot>, SpotSystem)
+#define sPool (*(TCellArray<Spot>*)gSpots)
 
 void* SpotAlloc(u32 size) {
     return sPool.Alloc(size);
@@ -45,7 +45,7 @@ Spot* InitSpot(Spot* m) {
     m->mDone = 0;
     m->mHeight = m->m0 = m->m4 = m->m8 = 0.0f;
     m->mState = 0;
-    m->mPhase = RandomRangeF32(lbl_801ACAA4, -3.1415927f, 3.1415927f);
+    m->mPhase = RandomRangeF32(gRandom, -3.1415927f, 3.1415927f);
     return m;
 }
 

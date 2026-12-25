@@ -10,7 +10,7 @@ s32 CARDDelete(s32 chan, const char* fileName);
 MemoryCardStateRemove::MemoryCardStateRemove(int chan, const char* fileName, Callback callback) {
     strcpy(mFileName, fileName);
     mCallback = callback;
-    if (!lbl_804D798C) {
+    if (!gMemoryCardEnabled) {
         return;
     }
     mStep = 0;
@@ -18,7 +18,7 @@ MemoryCardStateRemove::MemoryCardStateRemove(int chan, const char* fileName, Cal
 }
 
 void MemoryCardStateRemove::Update() {
-    if (!lbl_804D798C) {
+    if (!gMemoryCardEnabled) {
         mCallback(0);
         delete this;
         return;
@@ -42,7 +42,7 @@ void MemoryCardStateRemove::Update() {
 void MemoryCardStateRemove::Remove() {
     int result;
     if (FindSaveFileNo(mFileName) >= 0) {
-        result = CARDDelete(lbl_804D79B8, mFileName);
+        result = CARDDelete(gCardChannel, mFileName);
     } else {
         result = -4;
     }

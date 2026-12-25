@@ -72,9 +72,9 @@ extern u8 gActingList[];
 // Alone-only callees (address names).
 extern "C" SCreature* CreateFellowWithId(u16 a, u16 b);
 #endif
-extern s32 lbl_804D6DA4; // nonzero: a two-player save
-extern s8 lbl_804D79DC;
-extern u8 lbl_8017CCB0[];
+extern s32 gNotFirstPlay; // nonzero: a two-player save
+extern s8 gCardReportSaved;
+extern u8 gSaveFileName[];
 extern u8 gNetObjects[];
 
 // A loaded player (0x14 bytes; its constructor is in the next unit).
@@ -168,12 +168,12 @@ void StartLoad(LoadCallback done) {
     int mode = LOAD_MODE;
 #else
     int mode = 1;
-    if (lbl_804D6DA4 != 0) {
+    if (gNotFirstPlay != 0) {
         mode = 2;
     }
 #endif
-    MemoryCardStartLoad(lbl_8017CCB0, mode, (void*)LoadDone);
-    lbl_804D79DC = 1;
+    MemoryCardStartLoad(gSaveFileName, mode, (void*)LoadDone);
+    gCardReportSaved = 1;
     sDone = done;
     sState = 1;
 }
@@ -245,7 +245,7 @@ void PlaceParty() {
     f32 angle = GetDirAngle(0);
     pos = &sEntries[0].mPos;
     SBC_109084(sEntries[0].mCreature, pos, &angle);
-    if (lbl_804D6DA4 == 0) {
+    if (gNotFirstPlay == 0) {
         for (int i = 1; i < sCount; i++) {
             e = &sEntries[i];
             if (e->mFollows) {
@@ -359,7 +359,7 @@ u8 ReadSave(mpsStream* s) {
         return 0;
     }
     s->ReadU32((u32*)&sCount);
-    if (lbl_804D6DA4 != 0) {
+    if (gNotFirstPlay != 0) {
         for (int i = 0; i < sCount; i++) {
             if (!ReadAccountPlayer(&sEntries[i], s)) {
                 return 0;
@@ -368,7 +368,7 @@ u8 ReadSave(mpsStream* s) {
     }
 #else
     s->ReadU32((u32*)&sCount);
-    if (lbl_804D6DA4 == 0) {
+    if (gNotFirstPlay == 0) {
         ReadAccountPlayer(&sEntries[0], s);
         for (int i = 1; i < sCount; i++) {
             if (!ReadFellow(&sEntries[i], s)) {

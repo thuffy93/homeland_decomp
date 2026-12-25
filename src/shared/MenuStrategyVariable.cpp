@@ -6,8 +6,8 @@
 
 extern "C" {
 void GXSetChanMatColor(int chan, TextColor color);
-extern TextColor lbl_804D919C; // item colour (main.dol), placeholder
-extern TextColor lbl_804D91A0; // greyed-out item colour, placeholder
+extern TextColor gItemTextColor; // item colour (main.dol), placeholder
+extern TextColor gItemTextColorDim; // greyed-out item colour, placeholder
 }
 
 class MenuStrategyVariable : public MenuStrategy {
@@ -36,7 +36,7 @@ MenuStrategyVariable::MenuStrategyVariable(void* user, SelectHandler onSelect, C
 void MenuStrategyVariable::DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const {
     bool selectable = IsSelectable(index);
     bool lit = (frame->mFrameFlags & 1) && selectable;
-    GXSetChanMatColor(4, lit ? lbl_804D919C : lbl_804D91A0);
+    GXSetChanMatColor(4, lit ? gItemTextColor : gItemTextColorDim);
     DrawEntry(index, pos, frame);
 }
 

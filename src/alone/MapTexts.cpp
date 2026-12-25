@@ -71,7 +71,7 @@ extern char lbl_2_data_2C95C[24] = "Fellow_Unicorn_Perserka";
 
 #define HANG() while (true) {}
 
-extern "C" u16 lbl_804D6DA0; // the current map
+extern "C" u16 gSavedPlayerKind; // the current map
 
 struct MapText {
     int mMap;
@@ -123,7 +123,7 @@ void MapTextIter::Next() {
         return;
     }
     const MapText* text = &kMapTexts[mIndex];
-    if (text->mMap == lbl_804D6DA0) {
+    if (text->mMap == gSavedPlayerKind) {
         mIndex++;
     }
 }

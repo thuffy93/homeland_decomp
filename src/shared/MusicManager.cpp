@@ -32,12 +32,12 @@ void FadeOutSound(int id, int volume);
 void FadeSoundVolume(int id, int a, int b);
 void SetListedSoundGroups(int count, const int* ids);  // loads sounds
 void PopListedSoundGroups();
-extern u8 lbl_804D78C2;
+extern u8 gDiscWaitAllowed;
 }
 extern "C" CCreature* GetLinkedCreature(CCreature* c, int which); // the next creature bound to it
 extern CCreature* gLocalPlayer;
 #ifdef MODULE_ALONE
-extern "C" int lbl_804D6DA4; // online (main.dol)
+extern "C" int gNotFirstPlay; // online (main.dol)
 
 // A walk over the creatures in the object table (ObjectIters00B71C.cpp).
 struct ObjectRange {
@@ -335,7 +335,7 @@ void PlaySituationTune() {
     }
 #ifdef MODULE_ALONE
     // Offline, any creature in danger counts.
-    if (!danger && !lbl_804D6DA4) {
+    if (!danger && !gNotFirstPlay) {
         ObjectRange r = ObjectRange(&gCamera, 0, 0x12);
         while (r.mCur < r.mEnd) {
             if ((*r.mCur)->CanGuard()) {
@@ -493,9 +493,9 @@ extern "C" void PsOn_02E4(const SoundListMsg* msg) {
     for (int i = 0; i < msg->mCount; i++) {
         ids[i] = msg->mIds[i];
     }
-    lbl_804D78C2 = 1;
+    gDiscWaitAllowed = 1;
     SetListedSoundGroups(msg->mCount, ids);
-    lbl_804D78C2 = 0;
+    gDiscWaitAllowed = 0;
 }
 
 extern "C" void PsOn_02E5() {

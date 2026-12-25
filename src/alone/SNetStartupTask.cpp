@@ -28,8 +28,8 @@ public:
 
 extern "C" {
 void OSYieldThread(void);
-extern LocalLink lbl_2_bss_2934; // the link (LocalLink.cpp)
-extern int lbl_2_bss_2C88;       // the host is connected (LocalLinkState.cpp)
+extern LocalLink gLocalLink; // the link (LocalLink.cpp)
+extern int gLocalHostUp;       // the host is connected (LocalLinkState.cpp)
 int LocalLinkHostStart(LocalLink* link, const NetConfig* config);  // opens it
 int LocalLinkHostStartBlocking(LocalLink* link, const NetConfig* config);  // (blocking)
 void LocalLinkHostStop(LocalLink* link);                          // closes it
@@ -60,10 +60,10 @@ void NetUpdate();
 LocalLink* gClientsActive;
 static NetConfig sNetConfig;
 static SNetStartupTask sNetStartupTask;
-u8 lbl_2_bss_49BA0; // the world was continued/published
+u8 gHostReady; // the world was continued/published
 
 void NetSetup() {
-    gClientsActive = &lbl_2_bss_2934;
+    gClientsActive = &gLocalLink;
     ResetHostMsg();
 }
 
@@ -113,7 +113,7 @@ int SNetStartupTask::Unk18() {
 }
 
 int SNetStartupTask::Unk1C() {
-    return lbl_2_bss_2C88;
+    return gLocalHostUp;
 }
 
 int SNetStartupTask::Unk20() {

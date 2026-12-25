@@ -7,16 +7,16 @@
 #include "game/common.h"
 
 extern "C" {
-extern const char* const lbl_3_rodata_26E48;
-extern const char* const lbl_3_rodata_26E4C;
-extern const char* const lbl_3_rodata_26E50;
-extern const char* const lbl_3_rodata_26E54;
-extern const char* const lbl_3_rodata_26E58;
-extern const char* const lbl_3_rodata_26E5C;
+extern const char* const gMsgItemUseLabel;
+extern const char* const gMsgItemEquipLabel;
+extern const char* const gMsgItemUnequipLabel;
+extern const char* const gMsgItemDiscardLabel;
+extern const char* const gMsgItemGiveLabel;
+extern const char* const gMsgItemExchangeLabel;
 
-u32 lbl_3_data_14800[1] = {0};
-const void* lbl_3_data_14804[7] = {
-    lbl_3_rodata_26E48, lbl_3_data_14800,   lbl_3_rodata_26E4C, lbl_3_rodata_26E50,
-    lbl_3_rodata_26E54, lbl_3_rodata_26E58, lbl_3_rodata_26E5C,
+u32 sPeculiarUseNoLabel[1] = {0};
+const void* gPeculiarUseLabels[7] = {
+    gMsgItemUseLabel, sPeculiarUseNoLabel,   gMsgItemEquipLabel, gMsgItemUnequipLabel,
+    gMsgItemDiscardLabel, gMsgItemGiveLabel, gMsgItemExchangeLabel,
 };
 }

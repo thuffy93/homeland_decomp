@@ -19,10 +19,10 @@ void GXSetChanMatColor(int chan, TextColor color);
 void Setup2DTexturedTinted();
 void BeginTexQuadsColored(int a, int b, TextColor color);
 void EndPrims2D();
-extern TextColor lbl_804D919C; // item colour
-extern TextColor lbl_804D91A0; // greyed-out item colour
-extern TextColor lbl_804D91A4; // mark colour, unfocused
-extern TextColor lbl_804D5400; // mark colour, focused
+extern TextColor gItemTextColor; // item colour
+extern TextColor gItemTextColorDim; // greyed-out item colour
+extern TextColor gUnfocusedWindowColor; // mark colour, unfocused
+extern TextColor gFocusedWindowColor; // mark colour, focused
 }
 
 // A texture to draw (main.dol). Placeholder.
@@ -31,14 +31,14 @@ struct TexDesc {
 };
 extern "C" {
 void EmitTexQuadS16(const TexDesc* texture, s16 x0, s16 y0, s16 x1, s16 y1, int flags); // a textured box (main.dol)
-extern TexDesc lbl_800F47E8; // the "bonded" mark
-extern TexDesc lbl_800F47F8; // the "not bonded" mark
-extern TexDesc lbl_800F49D8; // the flag-2 mark
-extern TexDesc lbl_800F4728; // the kind icons
-extern TexDesc lbl_800F4738;
-extern TexDesc lbl_800F4748;
-extern TexDesc lbl_800F4758;
-extern TexDesc lbl_800F4768;
+extern TexDesc kRectFaceSmiling; // the "bonded" mark
+extern TexDesc kRectFaceSleeping; // the "not bonded" mark
+extern TexDesc kRectDevilFace; // the flag-2 mark
+extern TexDesc kRectTeamRabbit; // the kind icons
+extern TexDesc kRectTeamCrab;
+extern TexDesc kRectTeamBear;
+extern TexDesc kRectTeamFrog;
+extern TexDesc kRectTeamTiger;
 }
 
 static inline void SetColor(const TextColor& color) {
@@ -111,28 +111,28 @@ void MenuGodTechChaseStrategy::DrawItem(int index, const MenuPoint& pos, MenuFra
     if (index < 0) {
         return;
     }
-    SetColor((frame->mFrameFlags & 1) ? lbl_804D919C : lbl_804D91A0);
+    SetColor((frame->mFrameFlags & 1) ? gItemTextColor : gItemTextColorDim);
     PrintfFontText(pos.x, pos.y, 0, mEntries[index].mName);
     u8 flags = mEntries[index].mFlags;
     u8 second = flags & 2;
     u8 bonded = flags & 1;
     Setup2DTexturedTinted();
-    BeginTexQuadsColored(1, 3, (frame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4);
+    BeginTexQuadsColored(1, 3, (frame->mFrameFlags & 1) ? gFocusedWindowColor : gUnfocusedWindowColor);
     int right = FrameRight(frame);
-    EmitTexQuadS16(bonded ? &lbl_800F47E8 : &lbl_800F47F8, right - 0x48, pos.y - 2, right - 0x34, pos.y + 0x16, 0);
+    EmitTexQuadS16(bonded ? &kRectFaceSmiling : &kRectFaceSleeping, right - 0x48, pos.y - 2, right - 0x34, pos.y + 0x16, 0);
     EndPrims2D();
     if (second) {
-        BeginTexQuadsColored(1, 3, (frame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4);
-        EmitTexQuadS16(&lbl_800F49D8, right - 0x30, pos.y - 2, right - 0x1C, pos.y + 0x16, 0);
+        BeginTexQuadsColored(1, 3, (frame->mFrameFlags & 1) ? gFocusedWindowColor : gUnfocusedWindowColor);
+        EmitTexQuadS16(&kRectDevilFace, right - 0x30, pos.y - 2, right - 0x1C, pos.y + 0x16, 0);
         EndPrims2D();
         return;
     }
     if (mEntries[index].mKind == -1) {
         return;
     }
-    TexDesc icons[5] = {lbl_800F4738, lbl_800F4768, lbl_800F4758, lbl_800F4748, lbl_800F4728};
+    TexDesc icons[5] = {kRectTeamCrab, kRectTeamTiger, kRectTeamFrog, kRectTeamBear, kRectTeamRabbit};
     if (mEntries[index].mKind < 5 && mEntries[index].mKind >= 0) {
-        BeginTexQuadsColored(1, 3, (frame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4);
+        BeginTexQuadsColored(1, 3, (frame->mFrameFlags & 1) ? gFocusedWindowColor : gUnfocusedWindowColor);
         EmitTexQuadS16(&icons[mEntries[index].mKind], right - 0x30, pos.y, right - 0x18, pos.y + 0x18, 0);
         EndPrims2D();
     }

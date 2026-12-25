@@ -25,11 +25,11 @@ extern "C" {
 void ClearScreenLayer(int i);
 void AloneNetStart(NetConnectTask* task, FindCallback callback, int arg); // (CNetStartupTask.cpp)
 void AloneHostNetStart(NetConnectTask* task, FindCallback callback, int arg);
-extern const char* lbl_804D964C; // the connect question
+extern const char* gMsgAskConnectNetwork; // the connect question
 }
 
 static NetConnectTask* sTask;
-static const char* sQuestion[1] = {lbl_804D964C};
+static const char* sQuestion[1] = {gMsgAskConnectNetwork};
 static MenuPoint sQuestionPos(100, 200);
 
 void Connect(NetConnectTask* task);

@@ -92,10 +92,10 @@ public:
 };
 
 extern "C" {
-extern SSocketMS lbl_4_bss_54548;     // the master-server socket (SNetStartupTask.cpp)
+extern SSocketMS gSSocketMS;     // the master-server socket (SNetStartupTask.cpp)
 extern u8 gClientRecords[];          // client records
 extern u8 gNetObjects[];          // game objects
-extern s8 lbl_4_bss_54520;
+extern s8 gHostReady;
 ClientRecord* GetCellArrayEntry(void* records, u16 id);
 NetObject* ObjArrayFindById(void* objects, u16 id);
 u8 IsClientMessageAllowed(ClientRecord* client, int id);   // may this client send id now?
@@ -210,11 +210,10 @@ void ClientManagerNop();
 
 f32 NormalizeAngle(f32 angle);
 
-extern "C" mtNetStreamInputBuffer* lbl_4_bss_54784;
-#define sCurMsg lbl_4_bss_54784
+extern "C" mtNetStreamInputBuffer* sCurMsg;
 
 GameObject gGameObject;
-mtNetStreamInputBuffer* lbl_4_bss_54784; // the message being dispatched
+mtNetStreamInputBuffer* sCurMsg; // the message being dispatched
 ClientRecord* gCurClient;                 // its sender (read by the handlers)
 static SManualMsgRecver sRecver;
 
@@ -467,7 +466,7 @@ void GameObject::Unk10() {
 }
 
 int GameObject::Unk1C(void* a) {
-    if (!lbl_4_bss_54520) {
+    if (!gHostReady) {
         return 0;
     }
     NewClientOrHang(a);
@@ -490,22 +489,22 @@ int GameObject::OnDisconnect(int id) {
 void GameObject::Unk14() {}
 
 void GameObject::OnSystemMessage(mpsMessage* msg) {
-    lbl_4_bss_54548.OnMessage(msg);
+    gSSocketMS.OnMessage(msg);
 }
 
 void GameObject::Unk28() {
-    lbl_4_bss_54548.mSubState = 2;
+    gSSocketMS.mSubState = 2;
 }
 
 void GameObject::Unk2C() {
-    lbl_4_bss_54548.mSubState = 0;
+    gSSocketMS.mSubState = 0;
 }
 
 void GameObject::Unk30() {
-    lbl_4_bss_54548.mSubState = 0;
+    gSSocketMS.mSubState = 0;
 }
 
 int GameObject::Unk34() {
-    lbl_4_bss_54548.Cancel();
+    gSSocketMS.Cancel();
     return 0;
 }

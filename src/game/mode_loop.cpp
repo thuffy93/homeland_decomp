@@ -24,9 +24,9 @@ extern int __float_max[];
 int OSLink(OSModuleHeader* module, void* bss);
 int OSUnlink(OSModuleHeader* module);
 void OSExecv(const char* dolfile, char** argv);
-extern f32 lbl_804D6F08;
-extern u8 lbl_801ACAA4[];
-extern u8 lbl_804D78C2;
+extern f32 gFloatMax;
+extern u8 gRandom[];
+extern u8 gDiscWaitAllowed;
 void SeedRandomFromTime(void* p);
 void InitSystemSave(void);
 void InitPads(void);
@@ -46,8 +46,8 @@ int fn_80005C64(void);
 void SetLayerBlack(int a);
 void InitSoundSystem(void);
 void DestroyArenaHeap(int heap, u8 flag);
-void fn_80005F84(void);
-void fn_80005F90(void);
+void SetNotFirstPlay(void);
+void SetFirstPlay(void);
 void ClearChargeSheet(SysMsgSheet* sheet);
 void SetMasterMute(int a);
 void RelayoutHeaps(int mode);
@@ -64,25 +64,25 @@ void SetNextScene(int scene, s8 flag);
 int RunGameMode(void);
 }
 
-int lbl_804D5320 = 1;
+int gGameModeStep = 1;
 static int sMode;
 int gNextMode; // also read by the REL code
 extern "C" {
-int lbl_804D6D48; // the scene
+int gScene; // the scene
 }
 static int sPrevScene;
 static OSModuleHeader* sModule;
 static void* sModuleBss;
 extern "C" {
-u8 lbl_804D6D58;
-u8 lbl_804D6D59;
+u8 gRepeatingWorld;
+u8 gBuildType;
 }
 s8 gSceneFlag; // also read by the REL code
 static char* sArgv[1];
 
 extern "C" void InitGame(void) {
-    lbl_804D6F08 = *(f32*)__float_max;
-    SeedRandomFromTime(lbl_801ACAA4);
+    gFloatMax = *(f32*)__float_max;
+    SeedRandomFromTime(gRandom);
     AMemManager::Init();
     InitSystemSave();
     InitPads();
@@ -100,13 +100,13 @@ extern "C" void InitGame(void) {
     fn_80005C64();
     SetLayerBlack(0);
     InitSoundSystem();
-    lbl_804D5320 = 0;
+    gGameModeStep = 0;
     sMode = GetFirstModeFile();
     gNextMode = -1;
     sPrevScene = 0;
-    lbl_804D6D48 = 3;
-    lbl_804D6D58 = 0;
-    lbl_804D6D59 = 2;
+    gScene = 3;
+    gRepeatingWorld = 0;
+    gBuildType = 2;
     gSceneFlag = 0;
     DestroyArenaHeap(4, 0);
     DestroyArenaHeap(3, 0);
@@ -115,8 +115,8 @@ extern "C" void InitGame(void) {
 
 extern "C" void SetNextScene(int scene, s8 flag) {
     gSceneFlag = flag;
-    sPrevScene = lbl_804D6D48;
-    lbl_804D6D48 = scene;
+    sPrevScene = gScene;
+    gScene = scene;
     if (scene >= 1 && scene <= 6) {
         gNextMode = 0x3C0F;
     } else if (scene <= 13) {
@@ -129,36 +129,36 @@ extern "C" void SetNextScene(int scene, s8 flag) {
         while (true) {
         }
     }
-    lbl_804D6D58 = 0;
+    gRepeatingWorld = 0;
 }
 
 void LoadScene() {
-    switch (lbl_804D6D48) {
+    switch (gScene) {
     case 9:
     case 10:
-        fn_80005F90();
+        SetFirstPlay();
         break;
     default:
-        fn_80005F84();
+        SetNotFirstPlay();
         break;
     }
 }
 
 void SetScene17() {
     SetNextScene(0x11, 0);
-    lbl_804D6D58 = 1;
+    gRepeatingWorld = 1;
 }
 
 void ResetSysMsg() {
     ClearChargeSheet(&gSysMsgSheet);
     gSceneFlag = 0;
-    lbl_804D78C2 = 1;
+    gDiscWaitAllowed = 1;
 }
 
 extern "C" int RunGameMode(void) {
     SetMasterMute(1);
     ResetSysMsg();
-    switch (lbl_804D5320) {
+    switch (gGameModeStep) {
     case 0: {
         LoadScene();
         RelayoutHeaps(sMode);
@@ -186,7 +186,7 @@ extern "C" int RunGameMode(void) {
         DestroyArenaHeap(2, gSceneFlag != 0);
         sMode = gNextMode;
         gNextMode = -1;
-        lbl_804D5320 = 0;
+        gGameModeStep = 0;
         return 1;
     }
     }

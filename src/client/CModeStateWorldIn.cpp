@@ -28,20 +28,19 @@ void OpenKtieEditor(int kind, int port, void (*onChange)(), void (*onDone)(int r
 void CloseKtieEditorForPort(int port); // end text entry
 void SetKtiePredictionEnabled(int a);
 const char* GetKtieText();  // the text entered so far
-extern u8 lbl_3_bss_54BE0[]; // the socket, a CSocketPS (NetMsg.cpp)
-extern u8 lbl_3_bss_55E28[]; // the master-server socket, a CSocketMS
-extern int lbl_804D7CA0;
-extern int lbl_804D6DD8;     // the world kind
-extern u16 lbl_804D9532;     // the server's port
-extern s16 lbl_804D58A8;     // text entry window position
-extern s16 lbl_804D58AA;
-extern u8 lbl_804D58B1;
-extern u8 lbl_804D58B2;
-extern u8 lbl_804D7639;
-extern char lbl_8017CCD0[];  // the player's name
-extern const char* const lbl_3_rodata_26F40;
-extern const char* const lbl_3_rodata_26F44;
-extern const char* const lbl_3_rodata_26F48;
+extern u8 gCSocketMS[]; // the master-server socket, a CSocketMS
+extern int gLoadingScreenKind;
+extern int gPickedFigure;     // the world kind
+extern u16 kHostPort;     // the server's port
+extern s16 gKtieWindowX;     // text entry window position
+extern s16 gKtieWindowY;
+extern u8 gKtieWindowMovable;
+extern u8 gKtieLearnsText;
+extern u8 gKtieWindowPlaced;
+extern char gSavedPlayerName[];  // the player's name
+extern const char* const gMsgChooseNameLetter;
+extern const char* const gMsgAskUseThisName;
+extern const char* const gMsgAskCancelWorldEntry;
 void* __nw__4MenuFUl(unsigned long size); // the menu heap
 }
 
@@ -109,13 +108,13 @@ public:
     /* 0x2E */ u8 m2E;
     /* 0x2F */ u8 m2F;
 };
-extern WorldEntry lbl_8017C660;
+extern WorldEntry gJoinedWorld;
 
 struct NetSettings {
     u8 unk0[4];
     u32 mServer;
 };
-extern NetSettings lbl_804D6DD0;
+extern NetSettings gDirectIpLogin;
 
 // Joining a world through the master server (WorldJoin.cpp).
 class WorldJoin : public MsConnect {
@@ -181,12 +180,12 @@ struct Point : public MenuPoint {
 
 static MenuPoint sPos = Point(0x50, 0x78);
 static CModeStateWorldIn* sCurrent;
-static const char* sAskUse[1] = {lbl_3_rodata_26F44};
-static const char* sAskQuit[1] = {lbl_3_rodata_26F48};
+static const char* sAskUse[1] = {gMsgAskUseThisName};
+static const char* sAskQuit[1] = {gMsgAskCancelWorldEntry};
 static const u8 sClosed = 0x40;
 
 static inline CSocketPS* Socket() {
-    return (CSocketPS*)lbl_3_bss_54BE0;
+    return &gSocketPS;
 }
 static inline void CloseFrame(FrameText* t) {
     ((Frame*)t)->mFlags |= sClosed;
@@ -203,7 +202,7 @@ int OnGiveUpWorldInAnswer(void* user, int choice);
 }
 
 CModeStateWorldIn::CModeStateWorldIn(Mode* owner, int world)
-    : ModeState(2, owner), mJoin((CSocketMS*)lbl_3_bss_55E28, (CSocketMS*)lbl_3_bss_55E28) {
+    : ModeState(2, owner), mJoin((CSocketMS*)gCSocketMS, (CSocketMS*)gCSocketMS) {
     WorldListItem* w = (WorldListItem*)world;
     mTryAlt = 1;
     mServer = w->mServer;
@@ -214,9 +213,9 @@ CModeStateWorldIn::CModeStateWorldIn(Mode* owner, int world)
 }
 
 CModeStateWorldIn::CModeStateWorldIn(Mode* owner)
-    : ModeState(2, owner), mJoin((CSocketMS*)lbl_3_bss_55E28, (CSocketMS*)lbl_3_bss_55E28) {
+    : ModeState(2, owner), mJoin((CSocketMS*)gCSocketMS, (CSocketMS*)gCSocketMS) {
     mTryAlt = -1;
-    mServer = lbl_804D6DD0.mServer;
+    mServer = gDirectIpLogin.mServer;
     mWorld = -1;
     mToken = 0;
     mState = 2;
@@ -224,7 +223,7 @@ CModeStateWorldIn::CModeStateWorldIn(Mode* owner)
 
 void CModeStateWorldIn::Enter() {
     sCurrent = this;
-    strcpy(mName, lbl_8017CCD0);
+    strcpy(mName, gSavedPlayerName);
     mCaption = 0;
     mNameText = 0;
 }
@@ -232,7 +231,7 @@ void CModeStateWorldIn::Enter() {
 void CModeStateWorldIn::Exit() {
     if (mState == 0xC) {
         Socket()->OnError(0);
-        lbl_8017C660.Reset();
+        gJoinedWorld.Reset();
     }
     if (mCaption) {
         CloseFrame(mCaption);
@@ -297,7 +296,7 @@ void CModeStateWorldIn::UpdateJoin() {
     switch (mJoin.mJoinState) {
     case 2:
         mState = 2;
-        mServer = lbl_8017C660.m24;
+        mServer = gJoinedWorld.m24;
         break;
     case 3:
         mState = 0xC;
@@ -306,14 +305,14 @@ void CModeStateWorldIn::UpdateJoin() {
 }
 
 void CModeStateWorldIn::Connect() {
-    if (!lbl_804D7CA0) {
+    if (!gLoadingScreenKind) {
         StartLoadingScreen(7);
     }
     CSocketPS* s = Socket();
     if (mTryAlt > 0) {
-        s->ConnectToAlt((int)this, (int)OnWorldConnectResult, mServer, lbl_804D9532);
+        s->ConnectToAlt((int)this, (int)OnWorldConnectResult, mServer, kHostPort);
     } else {
-        s->ConnectTo((int)this, (int)OnWorldConnectResult, mServer, lbl_804D9532);
+        s->ConnectTo((int)this, (int)OnWorldConnectResult, mServer, kHostPort);
     }
     mState = 3;
 }
@@ -321,10 +320,10 @@ void CModeStateWorldIn::Connect() {
 extern "C" void OnWorldConnectResult(void* ctx, int error) {
     if (error == 0) {
         Socket()->SetDisconnectCallback(sCurrent, (void*)OnWorldInDisconnect);
-        lbl_3_bss_54BE0[0] = 0;
+        gSocketPS.mConnectFlag = 0;
         sCurrent->mState = 4;
     } else if (error != 0 && error >= -0x113 && error <= 0x3ED && sCurrent->mTryAlt > 0) {
-        sCurrent->mServer = lbl_8017C660.m28;
+        sCurrent->mServer = gJoinedWorld.m28;
         sCurrent->mTryAlt = 0;
         sCurrent->mState = 2;
     } else {
@@ -334,7 +333,7 @@ extern "C" void OnWorldConnectResult(void* ctx, int error) {
 
 // The world kind (0-13; 14 is the special one).
 static inline int WorldKind() {
-    int kind = lbl_804D6DD8;
+    int kind = gPickedFigure;
     if ((u8)kind >= 0xF) {
         while (true) {
         }
@@ -368,7 +367,7 @@ extern "C" void OnWorldEnterReply(void* ctx, const void* reply) {
     switch (r->mError) {
     case 0: {
         int kind = WorldKind();
-        WorldEntry* e = &lbl_8017C660;
+        WorldEntry* e = &gJoinedWorld;
         CModeStateWorldIn* st = sCurrent;
         e->Set(st->mName, r->m4, r->mOwner, st->mServer, st->mTryAlt >= 0 ? e->m28 : st->mServer, st->mToken, kind);
         if (r->mKnown) {
@@ -417,28 +416,28 @@ extern "C" void OnWorldEntrySaved(int result) {
 
 void CModeStateWorldIn::AskName() {
     EndLoadingScreen();
-    strcpy(mName, lbl_8017CCD0);
+    strcpy(mName, gSavedPlayerName);
     OpenKtieEditor(1, 0, 0, OnWorldNameTyped, 1, 0, -1, 3);
-    lbl_804D58B2 = 0;
+    gKtieLearnsText = 0;
     SetKtiePredictionEnabled(0);
-    lbl_804D58A8 = 0x50;
-    lbl_804D58AA = 0x50;
-    lbl_804D7639 = 1;
-    lbl_804D58B1 = 0;
-    mCaption = new FrameText(0x50, 0x28, 0, lbl_3_rodata_26F40);
+    gKtieWindowX = 0x50;
+    gKtieWindowY = 0x50;
+    gKtieWindowPlaced = 1;
+    gKtieWindowMovable = 0;
+    mCaption = new FrameText(0x50, 0x28, 0, gMsgChooseNameLetter);
     mNameText = new FrameText(0x50, 0xC8, 0, mName);
     mState = 7;
 }
 
 void CModeStateWorldIn::TypeName() {
-    WorldEntry::FormatName(mName, lbl_8017CCD0, GetKtieText());
+    WorldEntry::FormatName(mName, gSavedPlayerName, GetKtieText());
     mNameText->SetCode((int)mName);
 }
 
 extern "C" void OnWorldNameTyped(int result) {
     MenuStack* stack = MenuStackForPlayer(0);
     if (result == 2) {
-        WorldEntry::FormatName(sCurrent->mName, lbl_8017CCD0, GetKtieText());
+        WorldEntry::FormatName(sCurrent->mName, gSavedPlayerName, GetKtieText());
         new MenuYesNo(sPos, sCurrent, stack, OnUseWorldNameAnswer, 1, sAskUse, 1, 0);
         sCurrent->mState = 8;
     } else {

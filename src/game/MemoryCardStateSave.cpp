@@ -6,12 +6,12 @@
 extern "C" {
 char* strcpy(char* dst, const char* src);
 // system_message_box.cpp: the notice window.
-extern const u32 lbl_804D9630;
+extern const u32 gMsgSaving;
 void ShowMessageBox(u32 msg, int a, int b, int c);
 void CloseMessageBox(int a, int b);
 void SetLoadingScreenStyle(int a);
 // memory_card.cpp: the card driver.
-extern int lbl_804D79D8; // the last asynchronous result
+extern int gCardResult; // the last asynchronous result
 void ClearMemoryCardOp(void);
 void UnmountMemoryCard(void);
 void BeginSaveFileWrite(const char* fileName, int offset, u32 length, void* buffer);
@@ -19,14 +19,14 @@ int WriteSaveFile(void);
 void BeginCardResultReport(int result);
 int ReportCardResult(int a);
 // save_buffer.cpp: the save data buffer.
-extern u8 lbl_8031CF80[];
-extern s8 lbl_804D79F4; // the system area changed
+extern u8 gSaveBuffer[];
+extern s8 gSaveHeaderChanged; // the system area changed
 void StoreSaveChecksum(void* p, u32 size);
 }
 
 // The last result, with -124 counted as success.
 static inline int LastResult() {
-    return lbl_804D79D8 == -0x7C ? 0 : lbl_804D79D8;
+    return gCardResult == -0x7C ? 0 : gCardResult;
 }
 
 MemoryCardStateSave::MemoryCardStateSave(int chan, const char* fileName, Callback callback) {
@@ -35,7 +35,7 @@ MemoryCardStateSave::MemoryCardStateSave(int chan, const char* fileName, Callbac
     mStep = 0;
     SetLoadingScreenStyle(1);
     BeginMemoryCardMount(chan);
-    ShowMessageBox(lbl_804D9630, 2, 0, 0);
+    ShowMessageBox(gMsgSaving, 2, 0, 0);
 }
 
 MemoryCardStateSave::~MemoryCardStateSave() {
@@ -47,7 +47,7 @@ void MemoryCardStateSave::Update() {
     case 0: {
         int result = MountMemoryCard();
         if (result == 0) {
-            u8* slots = lbl_8031CF80 + 0x6000;
+            u8* slots = gSaveBuffer + 0x6000;
             StoreSaveChecksum(slots, 0x1A000);
             BeginSaveFileWrite(mFileName, 0x6000, 0x1A000, slots);
             mStep = 1;
@@ -59,7 +59,7 @@ void MemoryCardStateSave::Update() {
     case 1: {
         int result = WriteSaveFile();
         if (result == 0) {
-            BeginSaveFileWrite(mFileName, 0x20000, 0x1A000, lbl_8031CF80 + 0x6000);
+            BeginSaveFileWrite(mFileName, 0x20000, 0x1A000, gSaveBuffer + 0x6000);
             mStep = 2;
         } else {
             Finish(result);
@@ -68,9 +68,9 @@ void MemoryCardStateSave::Update() {
     }
     case 2: {
         int result = WriteSaveFile();
-        if (result == 0 && lbl_804D79F4) {
-            StoreSaveChecksum(lbl_8031CF80, 0x6000);
-            BeginSaveFileWrite(mFileName, 0, 0x6000, lbl_8031CF80);
+        if (result == 0 && gSaveHeaderChanged) {
+            StoreSaveChecksum(gSaveBuffer, 0x6000);
+            BeginSaveFileWrite(mFileName, 0, 0x6000, gSaveBuffer);
             mStep = 3;
         } else {
             Finish(result);

@@ -17,7 +17,7 @@
 void SetModeUpdateType(u8 type);
 extern "C" {
 void StoreSystemSave(void (*done)());
-extern u8 lbl_804D6D59;
+extern u8 gBuildType;
 }
 
 #ifdef MODULE_SERVER
@@ -45,11 +45,11 @@ void Host131CDC(int arg0) {
 }
 
 extern "C" int fn_2_131D14() {
-    return (u8)(lbl_804D6D59 == 0);
+    return (u8)(gBuildType == 0);
 }
 
 extern "C" int fn_2_131D28() {
-    return (u8)(lbl_804D6D59 == 1);
+    return (u8)(gBuildType == 1);
 }
 
 void Host131D40() {

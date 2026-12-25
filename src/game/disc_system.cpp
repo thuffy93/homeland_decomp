@@ -3,7 +3,7 @@
 // the DVD callback; the files are numbered: below 0x3C0F they are pieces of
 // "all.bin" (lbl_800E52D4 has their offsets), above it the four RELs by name.
 // Also the frame loops that wait for the disc, and the drive error messages.
-// The unit's data (the file tables, the zone file ranges lbl_800E2EF8 and
+// The unit's data (the file tables, the zone file ranges gZoneFileRanges and
 // texts and images other units use by their lbl_ names) is generated into
 // disc_system_data.inc. Names are placeholders.
 #include "types.h"
@@ -47,11 +47,11 @@ void ShowMessageBox(const char* msg, int a, int b, int c);
 void CloseMessageBox(int a, int b);
 void* GameHeapAlloc(int heap, u32 size);
 void GameHeapFree(void* p);
-extern s8 lbl_804D70B0;
-extern const char* lbl_804D95DC; // the drive error messages
-extern const char* lbl_804D95E0;
-extern const char* lbl_804D95E4;
-extern const char* lbl_804D95E8;
+extern s8 gMessageBoxShown;
+extern const char* gMsgDiscCoverOpen; // the drive error messages
+extern const char* gMsgInsertGameDisc;
+extern const char* gMsgDiscReadError;
+extern const char* gMsgDiscFatalError;
 }
 
 #include "game/disc_system_data.inc"
@@ -63,19 +63,19 @@ extern const char* lbl_804D95E8;
 
 
 extern "C" {
-DiscLoad* lbl_804D78B0; // the request being read
-int lbl_804D78B4;       // the requests finished
-u32 lbl_804D78B8;       // when the reads began (high and low words)
-u32 lbl_804D78BC;
-s8 lbl_804D78C0;        // reads may start
-s8 lbl_804D78C1;        // reads are going on
-s8 lbl_804D78C2;        // the wait loops may run
-s8 lbl_804D78C3;        // set while nothing is loading (no size limit)
-s8 lbl_804D78C4;        // the reset button was pressed
-s8 lbl_804D78C5;        // watch the drive status
-u8 lbl_804D78C6;        // the reads started this frame
+DiscLoad* gCurrentDiscLoad; // the request being read
+int gFinishedDiscReads;       // the requests finished
+u32 gDiscReadsStartTimeHigh;       // when the reads began (high and low words)
+u32 gDiscReadsStartTimeLow;
+s8 gDiscReadChaining;        // reads may start
+s8 gDiscReadsActive;        // reads are going on
+s8 gDiscWaitAllowed;        // the wait loops may run
+s8 gDiscReadsUnthrottled;        // set while nothing is loading (no size limit)
+s8 gResetPressedInDiscWait;        // the reset button was pressed
+s8 gWatchDriveStatus;        // watch the drive status
+u8 gDiscReadsChainedThisFrame;        // the reads started this frame
 }
-#define sCurrent lbl_804D78B0
+#define sCurrent gCurrentDiscLoad
 
 #pragma push
 #pragma dont_inline on
@@ -95,34 +95,34 @@ u8 IsDiscDriveFatal(void);
 }
 
 extern "C" void InitDiscSystem(void) {
-    lbl_804D78C0 = 1;
-    lbl_804D78C1 = 0;
-    lbl_804D78C2 = 1;
-    lbl_804D78C3 = 1;
-    lbl_804D78C5 = 1;
+    gDiscReadChaining = 1;
+    gDiscReadsActive = 0;
+    gDiscWaitAllowed = 1;
+    gDiscReadsUnthrottled = 1;
+    gWatchDriveStatus = 1;
     sCurrent = 0;
-    lbl_804D78BC = 0;
-    lbl_804D78B8 = 0;
+    gDiscReadsStartTimeLow = 0;
+    gDiscReadsStartTimeHigh = 0;
     DiscInit();
     ResetMessageBox();
 }
 
 extern "C" void BeginDiscReads(void) {
-    if (lbl_804D78C1) {
+    if (gDiscReadsActive) {
         HANG();
     }
-    lbl_804D78C1 = 1;
+    gDiscReadsActive = 1;
     OSTime t = OSGetTime();
-    lbl_804D78BC = (u32)t;
-    lbl_804D78B8 = (u32)(t >> 32);
-    lbl_804D78C6 = 0;
+    gDiscReadsStartTimeLow = (u32)t;
+    gDiscReadsStartTimeHigh = (u32)(t >> 32);
+    gDiscReadsChainedThisFrame = 0;
     sQueue.Clear();
 }
 
 extern "C" void EndDiscReads(void) {
-    lbl_804D78C1 = 0;
-    lbl_804D78BC = 0;
-    lbl_804D78B8 = 0;
+    gDiscReadsActive = 0;
+    gDiscReadsStartTimeLow = 0;
+    gDiscReadsStartTimeHigh = 0;
 }
 
 // A file's size.
@@ -218,14 +218,14 @@ extern "C" void DiscReadDoneCallback(s32 result, DVDFileInfo* fileInfo) {
     if (sCurrent) {
         sCurrent->mState = 4;
     }
-    if (!IsHeapBusy() && lbl_804D78C0) {
+    if (!IsHeapBusy() && gDiscReadChaining) {
         DiscLoad* next = sQueue.PeekNext();
         if (next) {
-            if (!lbl_804D78C3) {
+            if (!gDiscReadsUnthrottled) {
                 if (next->GetLoadSize() > 0x19000) {
                     return;
                 }
-                if (lbl_804D78C6 > 8) {
+                if (gDiscReadsChainedThisFrame > 8) {
                     return;
                 }
             }
@@ -233,7 +233,7 @@ extern "C" void DiscReadDoneCallback(s32 result, DVDFileInfo* fileInfo) {
                 sCurrent = next;
                 if ((u8)next->Start()) {
                     sQueue.AdvanceRead();
-                    lbl_804D78C6++;
+                    gDiscReadsChainedThisFrame++;
                 }
             }
         }
@@ -241,7 +241,7 @@ extern "C" void DiscReadDoneCallback(s32 result, DVDFileInfo* fileInfo) {
 }
 
 static inline u8 Reading() {
-    return lbl_804D78C1 != 0;
+    return gDiscReadsActive != 0;
 }
 
 // Starts reading a whole file.
@@ -298,12 +298,12 @@ extern "C" int StartDiscPartRead(int file, void* buffer, DVDFileInfo* info, s32 
 
 // Runs frames until the reads are done.
 extern "C" void WaitDiscReads(void) {
-    if (!lbl_804D78C2) {
+    if (!gDiscWaitAllowed) {
         HANG();
     }
     do {
         if (OSGetResetButtonState()) {
-            lbl_804D78C4 = 1;
+            gResetPressedInDiscWait = 1;
         }
         UpdateDiscReads();
         UpdateScreenLayers();
@@ -319,15 +319,15 @@ extern "C" void WaitDiscReads(void) {
 
 // The same, drawing only while the system frames run.
 extern "C" void WaitDiscReadsSystemDraw(void) {
-    if (!lbl_804D78C2) {
+    if (!gDiscWaitAllowed) {
         HANG();
     }
     do {
         if (OSGetResetButtonState()) {
-            lbl_804D78C4 = 1;
+            gResetPressedInDiscWait = 1;
         }
         UpdateDiscReads();
-        if (lbl_804D70B0) {
+        if (gMessageBoxShown) {
             UpdateScreenLayers();
             UpdateMessageBox();
             InvalidateCaches();
@@ -340,7 +340,7 @@ extern "C" void WaitDiscReadsSystemDraw(void) {
 
 // The frame update: finishes the reads that are done and starts the next.
 extern "C" u8 UpdateDiscReads(void) {
-    if (lbl_804D78C5) {
+    if (gWatchDriveStatus) {
         ShowDiscDriveError(DiscGetDriveStatus());
     }
     if (AreDiscReadsDone()) {
@@ -359,8 +359,8 @@ extern "C" u8 UpdateDiscReads(void) {
         d->Finish();
         delete d;
     }
-    lbl_804D78C6 = 0;
-    lbl_804D78C0 = 0;
+    gDiscReadsChainedThisFrame = 0;
+    gDiscReadChaining = 0;
     d = sQueue.PeekHead();
     if (d && d->mState == 1) {
         sCurrent = d;
@@ -368,7 +368,7 @@ extern "C" u8 UpdateDiscReads(void) {
             sQueue.ResetRead();
         }
     }
-    lbl_804D78C0 = 1;
+    gDiscReadChaining = 1;
     return 1;
 }
 
@@ -376,20 +376,20 @@ extern "C" u8 UpdateDiscReads(void) {
 extern "C" u8 ShowDiscDriveError(s32 status) {
     switch (status) {
     case 5:
-        ShowMessageBox(lbl_804D95DC, 1, 0, 0);
+        ShowMessageBox(gMsgDiscCoverOpen, 1, 0, 0);
         return 0;
     case 4:
     case 6:
-        ShowMessageBox(lbl_804D95E0, 1, 0, 0);
+        ShowMessageBox(gMsgInsertGameDisc, 1, 0, 0);
         return 0;
     case 11:
-        ShowMessageBox(lbl_804D95E4, 1, 0, 0);
+        ShowMessageBox(gMsgDiscReadError, 1, 0, 0);
         return 0;
     case -1:
-        ShowMessageBox(lbl_804D95E8, 1, 0, 0);
+        ShowMessageBox(gMsgDiscFatalError, 1, 0, 0);
         return 0;
     default:
-        if (lbl_804D70B0) {
+        if (gMessageBoxShown) {
             CloseMessageBox(1, 1);
         }
         return 1;
@@ -408,7 +408,7 @@ extern "C" u8 AreDiscReadsDone(void) {
 // Cancels every read.
 extern "C" void CancelDiscReads(void) {
     if (sQueue.Count() != 0) {
-        lbl_804D78C0 = 0;
+        gDiscReadChaining = 0;
         for (;;) {
             DiscLoad* d = sQueue.PeekHead();
             if (!d) {
@@ -420,7 +420,7 @@ extern "C" void CancelDiscReads(void) {
         if (DiscCancelAll()) {
             HANG();
         }
-        lbl_804D78C0 = 1;
+        gDiscReadChaining = 1;
     }
 }
 
@@ -453,7 +453,7 @@ extern "C" u32 DiscReadElapsedTime(void) {
     if (AreDiscReadsDone()) {
         return 0;
     }
-    return ((u32)OSGetTime() - lbl_804D78BC) / (*(u32*)0x800000F8 / 4);
+    return ((u32)OSGetTime() - gDiscReadsStartTimeLow) / (*(u32*)0x800000F8 / 4);
 }
 
 // Whether the disc is the game's (its game and maker codes).
@@ -470,7 +470,7 @@ extern "C" void* AllocDiscLoad(unsigned long size) {
 }
 
 extern "C" void PopFinishedDiscLoad(void) {
-    lbl_804D78B4++;
+    gFinishedDiscReads++;
     sQueue.PopHead();
 }
 

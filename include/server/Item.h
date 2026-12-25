@@ -5,9 +5,8 @@
 #define lbl_3_data_148 lbl_4_data_108
 #define lbl_3_data_150 lbl_4_data_110
 #define lbl_3_data_2B4 lbl_4_data_274
-// unmapped: lbl_3_data_3854 (alone lbl_2_data_3854)
+// unmapped: gItemDescriptions (alone gItemDescriptions)
 #define lbl_3_rodata_40 lbl_4_rodata_38
 #define lbl_3_rodata_50 lbl_4_rodata_48
 #define lbl_3_rodata_6C lbl_4_rodata_64
 // the alone names the source uses directly
-#define lbl_2_rodata_20F0 lbl_4_rodata_20E8

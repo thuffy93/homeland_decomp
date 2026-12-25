@@ -8,8 +8,8 @@ extern "C" {
 int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 int TextPixelWidth(const char* text); // text width (main.dol)
 int TextLineCount(const char* text); // text line count (main.dol)
-extern s16 lbl_804D7CDC;           // text layout (main.dol), placeholder
-extern s16 lbl_804D7CE6;
+extern s16 gFontGlyphSize;           // text layout (main.dol), placeholder
+extern s16 gFontLineSpacing;
 }
 
 MenuText::MenuText(const MenuPoint& pos, void* user, MenuStack* stack, Callback callback, s16 delay)
@@ -71,8 +71,8 @@ int MenuText::Strategy::Close() {
 }
 
 static inline void SetFontSize(s16 size) {
-    lbl_804D7CDC = size * 16;
-    lbl_804D7CE6 = 2;
+    gFontGlyphSize = size * 16;
+    gFontLineSpacing = 2;
 }
 
 int MenuText::TextWidth(const char* text, int fontSize) {

@@ -38,14 +38,14 @@ struct RenderMode {
     u16 mEfbHeight;
     u8 _08[0x54 - 0x8];
 };
-extern RenderMode lbl_801ACACC;
-extern volatile int lbl_804D6DA4; // offline (system_save.cpp)
+extern RenderMode gRenderMode;
+extern volatile int gNotFirstPlay; // offline (system_save.cpp)
 struct ScreenLayer {
     int mType;
 };
-extern ScreenLayer lbl_804605AC[]; // the screen layers (fades.cpp)
-extern u8 lbl_800F47C8[]; // the arrow icon
-extern u8 lbl_800F4808[];
+extern ScreenLayer gScreenLayers[]; // the screen layers (fades.cpp)
+extern u8 kRectNextArrow[]; // the arrow icon
+extern u8 kRectButtonY[];
 }
 
 struct MessageLine {
@@ -119,12 +119,12 @@ static inline bool IsLeadByte(u8 b) {
 }
 
 static inline bool IsFading() {
-    int t = lbl_804605AC[0].mType;
+    int t = gScreenLayers[0].mType;
     return (t == 8) | ((t == 4) | (t == 1));
 }
 
 inline u8 PadButton11Held(PlayerPad* pad) {
-    return IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mButtons >> 11) & 1 : 0;
+    return IsPadUsable(pad) ? (gPads[pad->mPort].mButtons >> 11) & 1 : 0;
 }
 
 FrameSystemMessage::FrameSystemMessage(s16 lines, u8 flag)
@@ -338,7 +338,7 @@ void FrameSystemMessage::Update() {
             }
         }
         if (mLines[i].mDelay > 0) {
-            if (--mLines[i].mDelay == 0 && lbl_804D6DA4 != 0) {
+            if (--mLines[i].mDelay == 0 && gNotFirstPlay != 0) {
                 if (CountShown() < 4) {
                     mLines[i].mTimer = mDuration;
                 } else {
@@ -435,12 +435,12 @@ void FrameSystemMessage::Draw() {
             }
         }
     }
-    GXSetScissor(0, 0, lbl_801ACACC.mFbWidth, lbl_801ACACC.mEfbHeight);
+    GXSetScissor(0, 0, gRenderMode.mFbWidth, gRenderMode.mEfbHeight);
     if (((mCallback && mWaitType != 0) || mLines[0].mTimer <= -1 || mLines[0].mTimer > 0) &&
         (!mCallback || mWaitTimer <= 0) &&
-        (mCallback || (mLines[0].mDelay <= 0 && (lbl_804D6DA4 != 0 || mLines[0].mTimer < 0) &&
+        (mCallback || (mLines[0].mDelay <= 0 && (gNotFirstPlay != 0 || mLines[0].mTimer < 0) &&
                        mLines[0].mTimer >= -1))) {
-        if (lbl_804D6DA4 == 0) {
+        if (gNotFirstPlay == 0) {
             if (--mArrowTimer < 0) {
                 mArrowTimer = 6;
                 if (++mArrowFrame > 2) {
@@ -459,10 +459,10 @@ void FrameSystemMessage::Draw() {
         } else {
             x = 320;
         }
-        if (lbl_804D6DA4) {
-            EmitTexQuadS16(lbl_800F4808, x - 16, mArrowFrame + 0x1AB, x + 16, mArrowFrame + 0x1BF, 0);
+        if (gNotFirstPlay) {
+            EmitTexQuadS16(kRectButtonY, x - 16, mArrowFrame + 0x1AB, x + 16, mArrowFrame + 0x1BF, 0);
         } else {
-            EmitTexQuadS16(lbl_800F47C8, x - 18, mArrowFrame + 0x1AB, x + 18, mArrowFrame + 0x1C9, 0);
+            EmitTexQuadS16(kRectNextArrow, x - 18, mArrowFrame + 0x1AB, x + 18, mArrowFrame + 0x1C9, 0);
         }
         EndPrims2D();
     }

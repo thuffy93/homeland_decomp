@@ -2,7 +2,7 @@
 // the arena (5 shares heap 4's handle; its blocks are tracked and capped at
 // 3 MiB), operator new/delete, and placement allocation. The REL sources
 // call GameHeapAlloc (allocate) and GameHeapFree (free) by address, and
-// DiscLoad.cpp sets lbl_804D73E1; other names are guesses.
+// DiscLoad.cpp sets gHeapAllocFromTail; other names are guesses.
 
 typedef int OSHeapHandle;
 
@@ -49,7 +49,7 @@ static u32 sHeapLo[HEAP_COUNT];
 static u32 sHeapHi[HEAP_COUNT];
 static void* sTracked[TABLE_SIZE]; // the blocks of heap 5
 static s8 sInitialized;
-s8 lbl_804D73E1; // allocate from the tail of the heap
+s8 gHeapAllocFromTail; // allocate from the tail of the heap
 static s8 sBusy;
 static s32 sTrackedSize;
 
@@ -181,7 +181,7 @@ extern "C" int CreateArenaHeap(int heap, u32 size) {
     if (heap == 4) {
         sHeaps[5] = sHeaps[4];
     }
-    lbl_804D73E1 = 0;
+    gHeapAllocFromTail = 0;
     sBusy = 0;
     return 1;
 }
@@ -232,7 +232,7 @@ extern "C" void* GameHeapAlloc(int heap, u32 size) {
         return 0;
     }
     void* p;
-    if (lbl_804D73E1) {
+    if (gHeapAllocFromTail) {
         p = OSAllocFromHeapTail(sHeaps[heap], size);
     } else {
         p = OSAllocFromHeap(sHeaps[heap], size);

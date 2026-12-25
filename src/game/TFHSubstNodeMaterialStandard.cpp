@@ -35,10 +35,10 @@ void QueueNodeUpdate(TFHSubstNode* node, int arg);
 u32 LoadMaskLights(u8 mask);
 u32 LoadMaskSpecularLights(u8 mask, Vec* pos, f32 range);
 Color* MaskAmbient(u8 mask);
-extern const int lbl_800F4E50[]; // TEV mode of each texture blend mode
-extern TFHDrawEntry lbl_8046AAC0[];
-extern u32 lbl_804D81FC;
-extern u32 lbl_804D8200;
+extern const int gTevModeByBlendMode[]; // TEV mode of each texture blend mode
+extern TFHDrawEntry gDrawPolygons[];
+extern u32 gDrawPolygonCount;
+extern u32 gDrawPolygonIndex;
 }
 extern TFHSubstNodeMaterial* gTFHMaterial;
 
@@ -331,7 +331,7 @@ void TFHSubstNodeMaterialStandard::SetupTev(TFHTevState* state) {
             slot->mTex->Load(texgen, slot->mImage, m18);
             SetUVTexGen(texgen, GetNode()->mSlots[i].mXform.mTexCoord, &mSlots[i].mUV);
             GXSetTevOrder(stage, texgen, texgen, 0xFF);
-            SetTevStage(stage, lbl_800F4E50[GetNode()->mSlots[i].mBlend], prev, 8, 0);
+            SetTevStage(stage, gTevModeByBlendMode[GetNode()->mSlots[i].mBlend], prev, 8, 0);
             prev = 0;
             texgen++;
             stage++;
@@ -342,10 +342,10 @@ void TFHSubstNodeMaterialStandard::SetupTev(TFHTevState* state) {
     stage++;
     if (GetNode()->mHasTexB && mTexB->mTex != 0) {
         mTexB->mTex->Load(texgen, mTexB->mImage, m18);
-        if (!(lbl_804D8200 < lbl_804D81FC)) {
+        if (!(gDrawPolygonIndex < gDrawPolygonCount)) {
             while (true) {}
         }
-        SetEnvTexGen(texgen, lbl_8046AAC0[lbl_804D8200].m0->mNormal);
+        SetEnvTexGen(texgen, gDrawPolygons[gDrawPolygonIndex].m0->mNormal);
         static const TFHColor sEnvBase = {0xFF, 0xFF, 0xFF, 0x00};
         TFHColor env = sEnvBase;
         env.a = GetNode()->mHasTexB;
@@ -360,10 +360,10 @@ void TFHSubstNodeMaterialStandard::SetupTev(TFHTevState* state) {
     }
     if (GetNode()->mSpecular.r != 0 || GetNode()->mSpecular.g != 0 || GetNode()->mSpecular.b != 0 ||
         (mLayerA != 0 && mLayerA->mTex != 0)) {
-        if (!(lbl_804D8200 < lbl_804D81FC)) {
+        if (!(gDrawPolygonIndex < gDrawPolygonCount)) {
             while (true) {}
         }
-        MtxPtr m = lbl_8046AAC0[lbl_804D8200].m0->mModel;
+        MtxPtr m = gDrawPolygons[gDrawPolygonIndex].m0->mModel;
         Vec pos;
         pos.x = m[0][3];
         pos.y = m[1][3];

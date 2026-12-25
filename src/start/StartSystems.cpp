@@ -9,7 +9,7 @@ void InitRenderer(u32 size, int count); // the model heap (main.dol)
 void ShutdownRenderer();
 void LoadTexture2D(int slot, int id, int a); // loads a texture (main.dol)
 void FreeTexture2D(int slot);                // frees it
-extern u8 lbl_804D78C2;
+extern u8 gDiscWaitAllowed;
 }
 void BGMInit();
 void BGMStop();
@@ -20,12 +20,12 @@ extern "C" void InitStartSystems() {
     gTaskProcessManager.Setup();
     gTaskDrawManager.Setup();
     BGMInit();
-    lbl_804D78C2 = 0;
+    gDiscWaitAllowed = 0;
 }
 
 extern "C" void ShutdownStartSystems() {
     BGMStop();
-    lbl_804D78C2 = 1;
+    gDiscWaitAllowed = 1;
     FreeTexture2D(0xE);
     ShutdownRenderer();
 }

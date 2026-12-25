@@ -33,7 +33,7 @@ int PADReset(u32 mask);
 void PADControlMotor(s32 chan, u32 command);
 }
 
-// A controller's state (lbl_8030A138[port]).
+// A controller's state (gPads[port]).
 struct PadState {
     /* 0x00 */ PADStatus mStatus;
     /* 0x0C */ u32 mButtons;   // held, with the stick directions
@@ -70,29 +70,29 @@ f32 GetDirAngle(s8 dir);
 static u8 sUnused[0x24];
 
 extern "C" {
-extern u32 lbl_8016C420[]; // PAD_CHAN0_BIT...
-extern char lbl_800F93FC[];
-extern char lbl_800F9468[];
-extern char lbl_800F94D0[];
-extern char lbl_800F9548[];
-extern char lbl_800F95E8[];
+extern u32 gPadChannelBits[]; // PAD_CHAN0_BIT...
+extern char gMsgPppoePasswordNotSaved[];
+extern char gMsgSavePppoePasswordToSkipEntry[];
+extern char gMsgNintendoNotLiableForMisuse[];
+extern char gMsgWavebirdMayLeakCredentials[];
+extern char gMsgNintendoNotLiableForWavebird[];
 
-extern const char* const lbl_800E2EC0[] = {
-    lbl_800F93FC, lbl_800F9468, lbl_800F94D0, lbl_800F9548, lbl_800F95E8, 0,
+extern const char* const gPasswordMessages[] = {
+    gMsgPppoePasswordNotSaved, gMsgSavePppoePasswordToSkipEntry, gMsgNintendoNotLiableForMisuse, gMsgWavebirdMayLeakCredentials, gMsgNintendoNotLiableForWavebird, 0,
 };
 
-PadHistory lbl_8030A0D0[2];
-PadState lbl_8030A138[4];
-u32 lbl_8030A1D8[4]; // frames since the rumble started
-PadState lbl_8030A1E8;  // all zero, for an unusable pad
-u8 lbl_8030A210[4][7]; // the menus holding each pad, per focus level
+PadHistory gPadHistory[2];
+PadState gPads[4];
+u32 gPadRumbleFrames[4]; // frames since the rumble started
+PadState gEmptyPadState;  // all zero, for an unusable pad
+u8 gPadFocusCounts[4][7]; // the menus holding each pad, per focus level
 
-u8 lbl_804D7840; // PADInit done
-s8 lbl_804D7844[4]; // connected
-u8 lbl_804D7848;
-u8 lbl_804D7849;
-volatile u16 lbl_804D784A; // frames of history filled (volatile: every read reloads)
-int lbl_804D784C; // frames without input
+u8 gPadInitialized; // PADInit done
+s8 gPadConnected[4]; // connected
+u8 gPadHistoryReadIndex;
+u8 gPadHistoryWriteIndex;
+volatile u16 gPadHistoryCount; // frames of history filled (volatile: every read reloads)
+int gPadIdleFrames; // frames without input
 
 void InitPads();
 void FetchPadStatus();
@@ -139,7 +139,7 @@ static inline f32 SqrtF(f32 x) {
 }
 
 static inline PadState* StateOf(PlayerPad* pad) {
-    return &lbl_8030A138[pad->mPort];
+    return &gPads[pad->mPort];
 }
 
 static inline int MainDir(PlayerPad* pad) {
@@ -180,55 +180,55 @@ static inline u8 TriggerDeadZone(u8 v) {
 }
 
 extern "C" void InitPads() {
-    if (!lbl_804D7840) {
+    if (!gPadInitialized) {
         PADInit();
-        lbl_804D7840 = 1;
+        gPadInitialized = 1;
     }
-    lbl_804D784A = 0;
-    lbl_804D7849 = 0;
-    lbl_804D7848 = 0;
-    memset(lbl_8030A0D0, 0, sizeof(lbl_8030A0D0));
-    memset(lbl_8030A138, 0, sizeof(lbl_8030A138));
-    memset(&lbl_8030A1E8, 0, sizeof(lbl_8030A1E8));
+    gPadHistoryCount = 0;
+    gPadHistoryWriteIndex = 0;
+    gPadHistoryReadIndex = 0;
+    memset(gPadHistory, 0, sizeof(gPadHistory));
+    memset(gPads, 0, sizeof(gPads));
+    memset(&gEmptyPadState, 0, sizeof(gEmptyPadState));
     for (int i = 0; i < 4; i++) {
-        lbl_804D7844[i] = 0;
-        lbl_8030A1D8[i] = 60;
-        lbl_8030A138[i].mRepeatDelay = 10;
-        lbl_8030A138[i].mRepeatRate = 3;
-        lbl_8030A138[i].mMode = 0;
+        gPadConnected[i] = 0;
+        gPadRumbleFrames[i] = 60;
+        gPads[i].mRepeatDelay = 10;
+        gPads[i].mRepeatRate = 3;
+        gPads[i].mMode = 0;
         for (int j = 0; j < 7; j++) {
-            lbl_8030A210[i][j] = 0;
+            gPadFocusCounts[i][j] = 0;
         }
     }
-    lbl_804D784C = 0;
+    gPadIdleFrames = 0;
 }
 
 extern "C" void FetchPadStatus() {
-    if (!lbl_804D7840) {
+    if (!gPadInitialized) {
         while (true) {}
     }
     PollControllers();
-    u32 delay = lbl_804D784A;
+    u32 delay = gPadHistoryCount;
     if (delay) {
-        lbl_804D784A = delay - 1;
+        gPadHistoryCount = delay - 1;
     }
     if (delay == 0) {
-        lbl_804D7848 = (lbl_804D7848 + 1) % 2;
+        gPadHistoryReadIndex = (gPadHistoryReadIndex + 1) % 2;
     }
     for (int i = 0; i < 4; i++) {
-        memcpy(&lbl_8030A138[i], &lbl_8030A0D0[lbl_804D7848].mStatus[i], sizeof(PADStatus));
+        memcpy(&gPads[i], &gPadHistory[gPadHistoryReadIndex].mStatus[i], sizeof(PADStatus));
     }
-    lbl_804D7848 = (lbl_804D7848 + 3) % 2;
+    gPadHistoryReadIndex = (gPadHistoryReadIndex + 3) % 2;
 }
 
 extern "C" void UpdatePads() {
-    if (!lbl_804D7840) {
+    if (!gPadInitialized) {
         while (true) {}
     }
     for (int i = 0; i < 4; i++) {
-        if (lbl_8030A1D8[i] <= 60) {
-            lbl_8030A1D8[i]++;
-            if (lbl_8030A1D8[i] == 60 && lbl_804D7844[i]) {
+        if (gPadRumbleFrames[i] <= 60) {
+            gPadRumbleFrames[i]++;
+            if (gPadRumbleFrames[i] == 60 && gPadConnected[i]) {
                 PADControlMotor(i, 2);
             }
         }
@@ -238,9 +238,9 @@ extern "C" void UpdatePads() {
 }
 
 extern "C" void UpdatePadButtons() {
-    lbl_804D784C++;
+    gPadIdleFrames++;
     for (int i = 0; i < 4; i++) {
-        UpdatePadState(&lbl_8030A138[i]);
+        UpdatePadState(&gPads[i]);
     }
 }
 
@@ -248,8 +248,8 @@ extern "C" void StartPadRumble(u32 chan) {
     if (chan >= 4) {
         while (true) {}
     }
-    if (lbl_804D7844[chan]) {
-        lbl_8030A1D8[chan] = 0;
+    if (gPadConnected[chan]) {
+        gPadRumbleFrames[chan] = 0;
         PADControlMotor(chan, 1);
     }
 }
@@ -275,7 +275,7 @@ extern "C" void UpdatePadState(PadState* p) {
     }
     p->mButtons |= ((p->mButtons | (p->mButtons >> 16)) & 0xF) << 24;
     if (p->mButtons != p->mPrev) {
-        lbl_804D784C = 0;
+        gPadIdleFrames = 0;
     }
     p->mPressed = p->mButtons & ~p->mPrev;
     p->mRepeat = 0;
@@ -351,32 +351,32 @@ extern "C" void PollControllers() {
     PADStatus status[4];
     u32 mask = PADRead(status);
     for (i = 0; i < 4; i++) {
-        if (mask & lbl_8016C420[i]) {
-            lbl_804D7844[i] = 1;
+        if (mask & gPadChannelBits[i]) {
+            gPadConnected[i] = 1;
         } else {
-            lbl_804D7844[i] = 0;
-            lbl_8030A1D8[i] = 60;
+            gPadConnected[i] = 0;
+            gPadRumbleFrames[i] = 60;
         }
     }
-    if (lbl_804D784A >= 2) {
-        lbl_804D7849 = (lbl_804D7849 + 1) % 2;
+    if (gPadHistoryCount >= 2) {
+        gPadHistoryWriteIndex = (gPadHistoryWriteIndex + 1) % 2;
     }
-    u16 n = lbl_804D784A;
+    u16 n = gPadHistoryCount;
     if (!IsFull(n)) {
-        lbl_804D784A = n + 1;
+        gPadHistoryCount = n + 1;
     }
-    PadHistory* h = &lbl_8030A0D0[lbl_804D7849];
+    PadHistory* h = &gPadHistory[gPadHistoryWriteIndex];
     h->mMask = mask;
     memcpy(h->mStatus, status, sizeof(status));
     for (i = 0; i < 4; i++) {
         ScalePadStatus(&h->mStatus[i]);
     }
-    lbl_804D7849 = (lbl_804D7849 + 3) % 2;
+    gPadHistoryWriteIndex = (gPadHistoryWriteIndex + 3) % 2;
     u32 reset = 0;
     for (i = 0; i < 4; i++) {
         if (status[i].err == -1) {
-            reset |= lbl_8016C420[i];
-            lbl_8030A1D8[i] = 60;
+            reset |= gPadChannelBits[i];
+            gPadRumbleFrames[i] = 60;
         }
     }
     if (reset) {
@@ -534,7 +534,7 @@ extern "C" void HoldPadFocus(PlayerPad* pad) {
         while (true) {}
     }
     if (pad->mLevel > 0) {
-        lbl_8030A210[pad->mPort][pad->mLevel - 1]++;
+        gPadFocusCounts[pad->mPort][pad->mLevel - 1]++;
     }
 }
 
@@ -543,10 +543,10 @@ extern "C" void ReleasePadFocus(PlayerPad* pad) {
         while (true) {}
     }
     if (pad->mLevel > 0) {
-        if (lbl_8030A210[pad->mPort][pad->mLevel - 1] == 0) {
+        if (gPadFocusCounts[pad->mPort][pad->mLevel - 1] == 0) {
             while (true) {}
         }
-        lbl_8030A210[pad->mPort][pad->mLevel - 1]--;
+        gPadFocusCounts[pad->mPort][pad->mLevel - 1]--;
     }
 }
 
@@ -558,7 +558,7 @@ extern "C" u8 IsPadUsable(PlayerPad* pad) {
         return 1;
     }
     for (int i = pad->mLevel; i < 7; i++) {
-        if (lbl_8030A210[pad->mPort][i]) {
+        if (gPadFocusCounts[pad->mPort][i]) {
             return 0;
         }
     }
@@ -567,7 +567,7 @@ extern "C" u8 IsPadUsable(PlayerPad* pad) {
 
 extern "C" int IsPadConnected(u8 chan) {
     if (chan < 4) {
-        return lbl_8030A138[chan].mStatus.err == 0 ? 1 : 0;
+        return gPads[chan].mStatus.err == 0 ? 1 : 0;
     }
     return 0;
 }

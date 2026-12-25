@@ -20,26 +20,26 @@ int FullWidthCharsWidth(int cols);         // width of cols characters
 int TextLinesHeight(int lines);        // height of lines lines
 int TextPixelHeight(const char* text); // height
 void PrintfFontText(s16 x, s16 y, s16 z, const char* format, ...);
-extern s16 lbl_804D7CDC;
-extern s16 lbl_804D7CE6;
+extern s16 gFontGlyphSize;
+extern s16 gFontLineSpacing;
 // Window and icon textures (Font.cpp's .rodata).
-extern u8 lbl_800F4508[];
-extern u8 lbl_800F4528[];
-extern u8 lbl_800F4538[];
-extern u8 lbl_800F4548[];
-extern u8 lbl_800F4558[];
-extern u8 lbl_800F4568[];
-extern u8 lbl_800F4578[];
-extern u8 lbl_800F4588[];
-extern u8 lbl_800F4598[];
-extern u8 lbl_800F4788[]; // arrow up
-extern u8 lbl_800F4798[]; // arrow down
-extern u8 lbl_800F48E8[];
-extern u8 lbl_800F48F8[];
-extern u8 lbl_800F4908[];
-extern u8 lbl_800F4918[];
-extern u8 lbl_800F4928[];
-extern u8 lbl_800F4938[];
+extern u8 kRectWholeTexture[];
+extern u8 kRectWindowTopLeft[];
+extern u8 kRectWindowTopRight[];
+extern u8 kRectWindowBottomRight[];
+extern u8 kRectWindowBottomLeft[];
+extern u8 kRectWindowLeft[];
+extern u8 kRectWindowTop[];
+extern u8 kRectWindowRight[];
+extern u8 kRectWindowBottom[];
+extern u8 kRectScrollArrowUp[]; // arrow up
+extern u8 kRectScrollArrowDown[]; // arrow down
+extern u8 kRectScrollTrackTop[];
+extern u8 kRectScrollTrackBottom[];
+extern u8 kRectScrollTrackMiddle[];
+extern u8 kRectScrollThumbMiddle[];
+extern u8 kRectScrollThumbTop[];
+extern u8 kRectScrollThumbBottom[];
 
 // 2D drawing (draw_2d.cpp).
 void Setup2DTexturedTinted();
@@ -58,8 +58,8 @@ void DrawWindowBack(int a, const TextColor& color, int style, const int* rect);
 }
 
 static inline void SetFontSize(s16 size) {
-    lbl_804D7CDC = size << 4;
-    lbl_804D7CE6 = 2;
+    gFontGlyphSize = size << 4;
+    gFontLineSpacing = 2;
 }
 
 static const TextColor sWindowColor = {0xEB, 0xEB, 0xEB, 0xE6};
@@ -205,17 +205,17 @@ extern "C" void DrawWindowBack(int a, const TextColor& color, int style, const i
     shade.b = color.b * k;
     shade.a = color.a * k;
     BeginTexQuadsColored(1, style, shade);
-    EmitScreenMappedQuad(lbl_800F4508, x0 + 8, y0 + 8, x1 - 8, y1 - 8, a, 2.0f);
+    EmitScreenMappedQuad(kRectWholeTexture, x0 + 8, y0 + 8, x1 - 8, y1 - 8, a, 2.0f);
     EndPrims2D();
     BeginTexQuadsColored(8, 2, shade);
-    EmitTexQuadS16(lbl_800F4528, x0, y0, x0 + 8, y0 + 8, a);
-    EmitTexQuadS16(lbl_800F4538, x1 - 8, y0, x1 + 8, y0 + 16, a);
-    EmitTexQuadS16(lbl_800F4558, x0, y1 - 8, x0 + 16, y1 + 8, a);
-    EmitTexQuadS16(lbl_800F4548, x1 - 8, y1 - 8, x1 + 8, y1 + 8, a);
-    EmitTexQuadS16(lbl_800F4578, x0 + 8, y0, x1 - 8, y0 + 8, a);
-    EmitTexQuadS16(lbl_800F4568, x0, y0 + 8, x0 + 8, y1 - 8, a);
-    EmitTexQuadS16(lbl_800F4598, x0 + 16, y1 - 8, x1 - 8, y1 + 8, a);
-    EmitTexQuadS16(lbl_800F4588, x1 - 8, y0 + 16, x1 + 8, y1 - 8, a);
+    EmitTexQuadS16(kRectWindowTopLeft, x0, y0, x0 + 8, y0 + 8, a);
+    EmitTexQuadS16(kRectWindowTopRight, x1 - 8, y0, x1 + 8, y0 + 16, a);
+    EmitTexQuadS16(kRectWindowBottomLeft, x0, y1 - 8, x0 + 16, y1 + 8, a);
+    EmitTexQuadS16(kRectWindowBottomRight, x1 - 8, y1 - 8, x1 + 8, y1 + 8, a);
+    EmitTexQuadS16(kRectWindowTop, x0 + 8, y0, x1 - 8, y0 + 8, a);
+    EmitTexQuadS16(kRectWindowLeft, x0, y0 + 8, x0 + 8, y1 - 8, a);
+    EmitTexQuadS16(kRectWindowBottom, x0 + 16, y1 - 8, x1 - 8, y1 + 8, a);
+    EmitTexQuadS16(kRectWindowRight, x1 - 8, y0 + 16, x1 + 8, y1 - 8, a);
     EndPrims2D();
 }
 
@@ -279,22 +279,22 @@ extern "C" void DrawWindowScrollBar(s16 visible, s16 total, s16 top, u8 arrows, 
     }
     Setup2DTexturedTinted();
     BeginTexQuadsColored(style, 3, color);
-    EmitTexQuadS16(lbl_800F48E8, left, y0, right, y0 + 16, 0);
-    EmitTexQuadS16(lbl_800F48F8, left, y0 + len - 16, right, y0 + len, 0);
-    EmitTexQuadS16(lbl_800F4908, left, y0 + 16, right, rect[3] - 16, 0);
-    EmitTexQuadS16(lbl_800F4918, left, barTop, right, barBottom, 0);
-    EmitTexQuadS16(lbl_800F4928, left, barTop - 16, right, barTop, 0);
-    EmitTexQuadS16(lbl_800F4938, left, barBottom, right, barBottom + 16, 0);
+    EmitTexQuadS16(kRectScrollTrackTop, left, y0, right, y0 + 16, 0);
+    EmitTexQuadS16(kRectScrollTrackBottom, left, y0 + len - 16, right, y0 + len, 0);
+    EmitTexQuadS16(kRectScrollTrackMiddle, left, y0 + 16, right, rect[3] - 16, 0);
+    EmitTexQuadS16(kRectScrollThumbMiddle, left, barTop, right, barBottom, 0);
+    EmitTexQuadS16(kRectScrollThumbTop, left, barTop - 16, right, barTop, 0);
+    EmitTexQuadS16(kRectScrollThumbBottom, left, barBottom, right, barBottom + 16, 0);
     if (arrows) {
         if (top != 0) {
             s16 x = rect[0] + (rect[2] - rect[0]) / 2 - 12;
             s16 y = rect[1] - 12;
-            EmitTexQuadS16(lbl_800F4788, x, y, x + 24, y + 24, 0);
+            EmitTexQuadS16(kRectScrollArrowUp, x, y, x + 24, y + 24, 0);
         }
         if (end < total) {
             s16 x = rect[0] + (rect[2] - rect[0]) / 2 - 12;
             s16 y = rect[3] - 12;
-            EmitTexQuadS16(lbl_800F4798, x, y, x + 24, y + 24, 0);
+            EmitTexQuadS16(kRectScrollArrowDown, x, y, x + 24, y + 24, 0);
         }
     }
     EndPrims2D();

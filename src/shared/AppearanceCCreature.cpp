@@ -351,7 +351,7 @@ extern const u8 gModelVariants[];
 int AnimationId(int model, int anim);
 
 extern "C" u32 RandomRangeU32(void* rng, int lo, int hi); // a random number in [lo, hi] (main.dol)
-extern "C" u8 lbl_801ACAA4[];                        // the game's random generator
+extern "C" u8 gRandom[];                        // the game's random generator
 extern s8 gAnimLoops[16]; // whether each standard animation loops
 const AnimOverride* FindAnimOverride(int model, int anim);
 
@@ -482,7 +482,7 @@ extern "C" u8 HiddenFromLocal(CCreature* creature); // hidden from the local pla
 u8 CanSeeHidden(CCreature* player); // (CCreature.cpp, placeholder)
 u8 IsDrawn(CCreature* creature);    // (CCreature.cpp, placeholder)
 extern CCreature* gLocalPlayer;
-extern s8 lbl_3_bss_5B78C;
+extern s8 gSpotlightsOn;
 
 // The tint of each condition, cycled through.
 struct ConditionTint {
@@ -906,7 +906,7 @@ void AppearanceCCreature::StartAnim(int anim, int force, int randomize) {
     if ((u8)randomize) {
         u32 frames = mAnim->mNode->mNode->mEndTime;
         if (frames) {
-            u32 frame = RandomRangeU32(lbl_801ACAA4, 0, frames - 1);
+            u32 frame = RandomRangeU32(gRandom, 0, frames - 1);
             TFHSubstNodeAnimation* node = mAnim->mNode;
             node->mTime = frame;
             node->WrapTime();
@@ -1083,11 +1083,11 @@ void AppearanceCCreature::V14() {
         } else if (--mBC5E <= 0) {
             if (mBC6E) {
                 mBC6E = 0;
-                if (!mBC6F && !RandomRangeU8(lbl_801ACAA4, 0, 9)) {
+                if (!mBC6F && !RandomRangeU8(gRandom, 0, 9)) {
                     mBC5E = 2;
                     mBC6F = 1;
                 } else {
-                    mBC5E = RandomRangeS16(lbl_801ACAA4, 30, 150);
+                    mBC5E = RandomRangeS16(gRandom, 30, 150);
                     mBC6F = 0;
                 }
             } else {
@@ -1426,7 +1426,7 @@ void AppearanceCCreature::V18() {
         mSkeleton->mShadow = (30.0f - height) / 20.0f;
 
         if (!fn_80005C64()) {
-            if (lbl_3_bss_5B78C && mOwner->unk48 == 0 && !((mOwner->mFlags21 >> 7) & 1) && (mOwner->mFlags22 & 0x40)) {
+            if (gSpotlightsOn && mOwner->unk48 == 0 && !((mOwner->mFlags21 >> 7) & 1) && (mOwner->mFlags22 & 0x40)) {
                 if (!mMarker) {
                     mMarker = new JointMarker;
                 }

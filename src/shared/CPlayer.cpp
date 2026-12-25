@@ -29,9 +29,9 @@ extern "C" {
 u8 IsFieldSpotFree(CameraField* field, f32 radius, const Vec3* to, void* at, int flags); // whether the ground is free
 void Vec2ToXZ(Vec3* out, const Vec2* in); // (x, 0, y) (main.dol)
 }
-extern "C" const char* const lbl_3_rodata_26978; // the warning text (placeholder)
-extern "C" const char* const lbl_3_rodata_26910; // the text shown when the player is freed (placeholder)
-extern "C" const u32 lbl_3_rodata_367D0;         // its colour (placeholder)
+extern "C" const char* const gMsgHeldOutHand; // the warning text (placeholder)
+extern "C" const char* const gMsgLostConsciousness; // the text shown when the player is freed (placeholder)
+extern "C" const u32 gFloatTextDamageColor;         // its colour (placeholder)
 extern const char* gMsgMonsterEscaped;
 extern "C" {
 void LearnTechniques(CControllablePlayer* player, int a, const void* b, u8 c); // (CControllablePlayer.cpp)
@@ -42,29 +42,29 @@ void NetPlayerUnequip(void* player, int item, int a);         // unequips (CNetP
 void PutOnItem(CMyPlayer* player, CItem* item, int a); // equips (CMyPlayer_2.cpp)
 void TakeOffItem(CMyPlayer* player, CItem* item, int a); // unequips (CMyPlayer_2.cpp)
 unsigned long strlen(const char* s);
-extern const char* const lbl_3_rodata_26B08;
-extern const char* const lbl_3_rodata_26B64;
-extern const char* const lbl_3_rodata_26BEC;
-extern const char* const lbl_3_rodata_26BF0;
-extern const char* const lbl_3_rodata_26BF4;
-extern const char* const lbl_3_rodata_26B68;
-extern const char* const lbl_3_rodata_26B6C;
-extern const char* const lbl_3_rodata_26B70;
-extern const char* const lbl_3_rodata_26B74;
-extern const char* const lbl_3_rodata_26B78;
-extern const char* const lbl_3_rodata_26B7C;
-extern const char* const lbl_3_rodata_26B80;
-extern const char* const lbl_3_rodata_26B84;
-extern const char* const lbl_3_rodata_26B88;
-extern const char* const lbl_3_rodata_26B8C;
-extern const char* const lbl_3_rodata_26B90;
-extern const char* const lbl_3_rodata_26B94;
-extern const char* const lbl_3_rodata_26B98;
-extern const char* const lbl_3_rodata_26B9C;
-extern const char* const lbl_3_rodata_26BA0;
-extern const char* const lbl_3_rodata_26BA4;
-extern const char* const lbl_3_rodata_26BA8;
-extern const char* const lbl_3_rodata_26BAC;
+extern const char* const gMsgCannotGo;
+extern const char* const gMsgInheritedTraitCount;
+extern const char* const gMsgEquippedShort;
+extern const char* const gMsgEquippedLong;
+extern const char* const gMsgUnequipped;
+extern const char* const gMsgGainedTraitFire;
+extern const char* const gMsgGainedTraitCold;
+extern const char* const gMsgGainedTraitWind;
+extern const char* const gMsgGainedTraitLightning;
+extern const char* const gMsgGainedTraitNoSleep;
+extern const char* const gMsgGainedTraitNoPoison;
+extern const char* const gMsgInheritedTraitFire;
+extern const char* const gMsgInheritedTraitCold;
+extern const char* const gMsgInheritedTraitWind;
+extern const char* const gMsgInheritedTraitLightning;
+extern const char* const gMsgInheritedTraitNoSleep;
+extern const char* const gMsgInheritedTraitNoPoison;
+extern const char* const gMsgInheritedTraitStatsUp;
+extern const char* const gMsgInheritedTraitFeedback;
+extern const char* const gMsgInheritedTraitSeeInvisible;
+extern const char* const gMsgInheritedTraitFire16;
+extern const char* const gMsgInheritedTraitLightning17;
+extern const char* const gMsgInheritedTraitPoisonResist;
 }
 // A flag and a value (FlagAndValue.cpp).
 struct FlagAndValue {
@@ -83,7 +83,7 @@ extern "C" {
 void SetExpShown(CCreature* creature, int value, s16 frames); // (CCreature.cpp)
 void SetHpShown(CCreature* creature, s16 value, s16 frames); // (CCreature.cpp)
 void SetPowerShown(CCreature* creature, s16 value, s16 frames); // (CCreature.cpp)
-extern const char* const lbl_3_rodata_26CC8;
+extern const char* const gMsgThinking;
 }
 class ActionTargetReader {
 public:
@@ -129,28 +129,28 @@ extern "C" void PlaySoundAtPosition(int sound, const Vec3& pos, u8 volume, s16 a
 extern "C" void ReportStuckInFieldObject(CCreature* creature, int a); // (CCreature.cpp)
 extern "C" {
 void ShowSystemMessage(void* log, const char* text, int a); // adds a line to the message log (main.dol)
-extern void* lbl_804D6FB8;                            // the message log
+extern void* gSystemMessageFrame;                            // the message log
 u8 IsCreatureInWayAt(CCreature* creature, Camera* camera, const Vec2* pos, int level);
 void ClearCreatureMotionQueue(void* motion);    // (placeholder)
 void ResetSentControl(CCreature* creature); // (CCreature.cpp)
 void ApplyFollowCamera(CameraFollow* f); // the camera takes up its followed point (CameraFollow.cpp)
 int sprintf(char* buf, const char* format, ...);
-extern const char* const lbl_3_rodata_26C90; // "learned %s" (placeholder)
-extern const char* const lbl_3_rodata_2697C;
-extern const char* const lbl_3_rodata_26980;
-extern const char* const lbl_3_rodata_26984;
-extern const char* const lbl_3_rodata_26988;
-extern const char* const lbl_3_rodata_2698C;
-extern const char* const lbl_3_rodata_26990;
-extern const char* const lbl_3_rodata_26994;
-extern const char* const lbl_3_rodata_26998;
-extern const char* const lbl_3_rodata_2699C;
-extern const char* const lbl_3_rodata_269A0;
-extern const char* const lbl_3_rodata_269A4;
-extern const char* const lbl_3_rodata_269A8;
-extern const char* const lbl_3_rodata_269AC;
-extern const char* const lbl_3_rodata_269B0;
-extern const char* const lbl_3_rodata_269B4;
+extern const char* const gMsgLearnedTechnique; // "learned %s" (placeholder)
+extern const char* const gMsgCouldNotJoinHands;
+extern const char* const gMsgHandCannotReach;
+extern const char* const gMsgCannotJoinHandsWell;
+extern const char* const gMsgHandsAreFull;
+extern const char* const gMsgLeaderCannotOfferHand;
+extern const char* const gMsgNoHandPartner;
+extern const char* const gMsgAlreadyHoldingHands;
+extern const char* const gMsgGolemJoinsOnlyOwner;
+extern const char* const gMsgCannotCarryInHands7;
+extern const char* const gMsgCannotCarryThat;
+extern const char* const gMsgCannotCarryInHands9;
+extern const char* const gMsgCannotJoinWhileCarrying;
+extern const char* const gMsgCannotJoinNow;
+extern const char* const gMsgHandsNotPossible;
+extern const char* const gMsgNoBondFormed;
 }
 
 // One-pointer holders (PointerSlot.cpp, CreatureRef.cpp).
@@ -195,7 +195,7 @@ public:
 extern "C" {
 CCreature* ObjArrayFindById(CellArray* table, u16 id); // the object with an ID (main.dol)
 u8 RandomRangeU8(void* rng, u8 lo, u8 hi);          // a random number in [lo, hi] (main.dol)
-extern u8 lbl_801ACAA4[];                         // the game's random generator
+extern u8 gRandom[];                         // the game's random generator
 }
 
 BindIter RemovePreBinder(CPlayer* player, const BindIter& it); // fn_3_34894 (placeholder)
@@ -248,7 +248,7 @@ void CPlayer::VDC() {
     if (mWarn) {
         if (--mWarnTimer <= 0) {
             mWarnTimer = 150;
-            { FloatText* ft = &mFloatText; ft->ShowColored(lbl_3_rodata_26978, gFloatTextColor); }
+            { FloatText* ft = &mFloatText; ft->ShowColored(gMsgHeldOutHand, gFloatTextColor); }
         }
     }
     CCreature::VDC();
@@ -337,7 +337,7 @@ u8 CPlayer::VA0() const {
 
 // A random creature binding the player from near.
 // A random index into the binders.
-static inline u8 PickBinder(u8 count) { return RandomRangeU8(lbl_801ACAA4, 0, count - 1); }
+static inline u8 PickBinder(u8 count) { return RandomRangeU8(gRandom, 0, count - 1); }
 CCreature* FindBindEscape(CControllablePlayer* player) {
     u8 count = player->VA0();
     if (count) {
@@ -535,8 +535,8 @@ void CPlayer::VA8() {
     if (!(unk48 & 2)) {
         FloatText* t = &mFloatText;
         t->unk90 = 7;
-        u32 color = lbl_3_rodata_367D0;
-        t->Show(lbl_3_rodata_26910, &color);
+        u32 color = gFloatTextDamageColor;
+        t->Show(gMsgLostConsciousness, &color);
         PlaySoundAtPosition(0x9D, GetPosition(), 100, 0, 1);
     }
     CCreature::VA8();
@@ -624,63 +624,63 @@ void CPlayer::V100(int reason) {
     ((AppearanceCPlayer*)player->mModel)->Release();
     switch (reason) {
     case 1:
-        { FloatText* ft = &player->mFloatText; ft->ShowColored(lbl_3_rodata_26984, gFloatTextColor); }
+        { FloatText* ft = &player->mFloatText; ft->ShowColored(gMsgCannotJoinHandsWell, gFloatTextColor); }
         break;
     case 2:
-        { FloatText* ft = &player->mFloatText; ft->ShowColored(lbl_3_rodata_26988, gFloatTextColor); }
+        { FloatText* ft = &player->mFloatText; ft->ShowColored(gMsgHandsAreFull, gFloatTextColor); }
         break;
     case 12:
-        { FloatText* ft = &player->mFloatText; ft->ShowColored(lbl_3_rodata_2698C, gFloatTextColor); }
+        { FloatText* ft = &player->mFloatText; ft->ShowColored(gMsgLeaderCannotOfferHand, gFloatTextColor); }
         break;
     case 13:
-        { FloatText* ft = &player->mFloatText; ft->ShowColored(lbl_3_rodata_26990, gFloatTextColor); }
+        { FloatText* ft = &player->mFloatText; ft->ShowColored(gMsgNoHandPartner, gFloatTextColor); }
         break;
     case 3:
-        { FloatText* ft = &player->mFloatText; ft->ShowColored(lbl_3_rodata_26994, gFloatTextColor); }
+        { FloatText* ft = &player->mFloatText; ft->ShowColored(gMsgAlreadyHoldingHands, gFloatTextColor); }
         break;
     case 14:
-        { FloatText* ft = &player->mFloatText; ft->ShowColored(lbl_3_rodata_269AC, gFloatTextColor); }
+        { FloatText* ft = &player->mFloatText; ft->ShowColored(gMsgCannotJoinNow, gFloatTextColor); }
         break;
     case 15:
-        { FloatText* ft = &player->mFloatText; ft->ShowColored(lbl_3_rodata_269AC, gFloatTextColor); }
+        { FloatText* ft = &player->mFloatText; ft->ShowColored(gMsgCannotJoinNow, gFloatTextColor); }
         break;
     case 5:
-        { FloatText* ft = &player->mFloatText; ft->ShowColored(lbl_3_rodata_269B0, gFloatTextColor); }
+        { FloatText* ft = &player->mFloatText; ft->ShowColored(gMsgHandsNotPossible, gFloatTextColor); }
         break;
     case 4:
-        { FloatText* ft = &player->mFloatText; ft->ShowColored(lbl_3_rodata_2697C, gFloatTextColor); }
+        { FloatText* ft = &player->mFloatText; ft->ShowColored(gMsgCouldNotJoinHands, gFloatTextColor); }
         if (player->mType == 0x4011) {
-            ShowSystemMessage(lbl_804D6FB8, lbl_3_rodata_26998, 1);
+            ShowSystemMessage(gSystemMessageFrame, gMsgGolemJoinsOnlyOwner, 1);
         }
         break;
     case 6:
-        { FloatText* ft = &player->mFloatText; ft->ShowColored(lbl_3_rodata_26980, gFloatTextColor); }
+        { FloatText* ft = &player->mFloatText; ft->ShowColored(gMsgHandCannotReach, gFloatTextColor); }
         break;
     case 7:
-        { FloatText* ft = &player->mFloatText; ft->ShowColored(lbl_3_rodata_26988, gFloatTextColor); }
+        { FloatText* ft = &player->mFloatText; ft->ShowColored(gMsgHandsAreFull, gFloatTextColor); }
         if (player->mType == 0x4011) {
-            ShowSystemMessage(lbl_804D6FB8, lbl_3_rodata_2699C, 1);
+            ShowSystemMessage(gSystemMessageFrame, gMsgCannotCarryInHands7, 1);
         }
         break;
     case 8:
-        { FloatText* ft = &player->mFloatText; ft->ShowColored(lbl_3_rodata_269A0, gFloatTextColor); }
+        { FloatText* ft = &player->mFloatText; ft->ShowColored(gMsgCannotCarryThat, gFloatTextColor); }
         break;
     case 9:
-        { FloatText* ft = &player->mFloatText; ft->ShowColored(lbl_3_rodata_26988, gFloatTextColor); }
+        { FloatText* ft = &player->mFloatText; ft->ShowColored(gMsgHandsAreFull, gFloatTextColor); }
         if (player->mType == 0x4011) {
-            ShowSystemMessage(lbl_804D6FB8, lbl_3_rodata_269A4, 1);
+            ShowSystemMessage(gSystemMessageFrame, gMsgCannotCarryInHands9, 1);
         }
         break;
     case 10:
-        { FloatText* ft = &player->mFloatText; ft->ShowColored(lbl_3_rodata_26988, gFloatTextColor); }
+        { FloatText* ft = &player->mFloatText; ft->ShowColored(gMsgHandsAreFull, gFloatTextColor); }
         if (player->mType == 0x4011) {
-            ShowSystemMessage(lbl_804D6FB8, lbl_3_rodata_269A8, 1);
+            ShowSystemMessage(gSystemMessageFrame, gMsgCannotJoinWhileCarrying, 1);
         }
         break;
     case 11:
-        { FloatText* ft = &player->mFloatText; ft->ShowColored(lbl_3_rodata_2697C, gFloatTextColor); }
+        { FloatText* ft = &player->mFloatText; ft->ShowColored(gMsgCouldNotJoinHands, gFloatTextColor); }
         if (player->mType == 0x4011) {
-            ShowSystemMessage(lbl_804D6FB8, lbl_3_rodata_269B4, 1);
+            ShowSystemMessage(gSystemMessageFrame, gMsgNoBondFormed, 1);
         }
         break;
     }
@@ -783,7 +783,7 @@ static inline bool IsMyPlayerType(CCreature* c) {
 void PsOn_0204(CPlayer* player, const MsgTechnique* msg) {
     if (!msg->mForget) {
         char buf[0x100];
-        sprintf(buf, lbl_3_rodata_26C90, AbioName(msg->mId));
+        sprintf(buf, gMsgLearnedTechnique, AbioName(msg->mId));
         FloatText* t = &player->mFloatText;
         t->unk90 = 0;
         u32 color = gFloatTextColor;
@@ -819,7 +819,7 @@ void PsOn_0205(CPlayer* player, const MsgTechniques* msg) {
         FloatText* text;
         for (int i = 0; i < msg->mCount; i++) {
             char buf[0x100];
-            sprintf(buf, lbl_3_rodata_26C90, AbioName(msg->mIds[i]));
+            sprintf(buf, gMsgLearnedTechnique, AbioName(msg->mIds[i]));
             text = &player->mFloatText;
             text->ShowColored(buf, gFloatTextColor);
         }
@@ -845,12 +845,12 @@ struct MsgBuffs {
     s8 mAnnounce;
 };
 void PsOn_0211(CControllablePlayer* player, const MsgBuffs* msg) {
-    static const char* sItemMsgs[6] = {lbl_3_rodata_26B68, lbl_3_rodata_26B6C, lbl_3_rodata_26B70,
-                                       lbl_3_rodata_26B74, lbl_3_rodata_26B78, lbl_3_rodata_26B7C};
-    static const char* sSkillMsgs[12] = {lbl_3_rodata_26B80, lbl_3_rodata_26B84, lbl_3_rodata_26B88,
-                                         lbl_3_rodata_26B8C, lbl_3_rodata_26B90, lbl_3_rodata_26B94,
-                                         lbl_3_rodata_26B98, lbl_3_rodata_26B9C, lbl_3_rodata_26BA0,
-                                         lbl_3_rodata_26BA4, lbl_3_rodata_26BA8, lbl_3_rodata_26BAC};
+    static const char* sItemMsgs[6] = {gMsgGainedTraitFire, gMsgGainedTraitCold, gMsgGainedTraitWind,
+                                       gMsgGainedTraitLightning, gMsgGainedTraitNoSleep, gMsgGainedTraitNoPoison};
+    static const char* sSkillMsgs[12] = {gMsgInheritedTraitFire, gMsgInheritedTraitCold, gMsgInheritedTraitWind,
+                                         gMsgInheritedTraitLightning, gMsgInheritedTraitNoSleep, gMsgInheritedTraitNoPoison,
+                                         gMsgInheritedTraitStatsUp, gMsgInheritedTraitFeedback, gMsgInheritedTraitSeeInvisible,
+                                         gMsgInheritedTraitFire16, gMsgInheritedTraitLightning17, gMsgInheritedTraitPoisonResist};
     u32 was = player->mBuffs;
     u32 old = was;
     u32 buffs = msg->mBuffs;
@@ -859,7 +859,7 @@ void PsOn_0211(CControllablePlayer* player, const MsgBuffs* msg) {
         if ((buffs & 0x3F) && !(was & 0x3F)) {
             for (int i = 0; i < 6; i++) {
                 if (buffs & (1 << i)) {
-                    ShowSystemMessage(lbl_804D6FB8, sItemMsgs[i], 1);
+                    ShowSystemMessage(gSystemMessageFrame, sItemMsgs[i], 1);
                     old |= 1 << (i + 7);
                     break;
                 }
@@ -875,11 +875,11 @@ void PsOn_0211(CControllablePlayer* player, const MsgBuffs* msg) {
         }
         if (count > 2) {
             char buf[0x80];
-            sprintf(buf, lbl_3_rodata_26B64, count);
-            ShowSystemMessage(lbl_804D6FB8, buf, 1);
+            sprintf(buf, gMsgInheritedTraitCount, count);
+            ShowSystemMessage(gSystemMessageFrame, buf, 1);
         } else if (count > 0) {
             for (int i = 0; i < count; i++) {
-                ShowSystemMessage(lbl_804D6FB8, sSkillMsgs[added[i]], 1);
+                ShowSystemMessage(gSystemMessageFrame, sSkillMsgs[added[i]], 1);
             }
         }
     }
@@ -975,7 +975,7 @@ void PsOn_0209(CPlayer* player) {
 void PsOn_020A(CPlayer* player, const u16* msg) {
     CCreature* target = FindCreature(msg[1]);
     if (!IsInChainOf__FP9CCreatureP9CCreature(player, target)) {
-        { FloatText* ft = &player->mFloatText; ft->ShowColored(lbl_3_rodata_26B08, gFloatTextColor); }
+        { FloatText* ft = &player->mFloatText; ft->ShowColored(gMsgCannotGo, gFloatTextColor); }
     }
 }
 
@@ -1012,9 +1012,9 @@ void PsOn_020B(CControllablePlayer* player, const MsgEquip* msg) {
         char buf[0x20];
         if (msg->mEquip) {
             if (strlen(gItemNames[kind]) <= 0x12) {
-                sprintf(buf, lbl_3_rodata_26BEC, gItemNames[kind]);
+                sprintf(buf, gMsgEquippedShort, gItemNames[kind]);
             } else {
-                sprintf(buf, lbl_3_rodata_26BF0, gItemNames[kind]);
+                sprintf(buf, gMsgEquippedLong, gItemNames[kind]);
             }
             { FloatText* ft = &player->mFloatText; ft->ShowColored(buf, gFloatTextColor); }
             switch (ItemSubtype(kind)) {
@@ -1029,7 +1029,7 @@ void PsOn_020B(CControllablePlayer* player, const MsgEquip* msg) {
                 break;
             }
         } else {
-            sprintf(buf, lbl_3_rodata_26BF4, gItemNames[kind]);
+            sprintf(buf, gMsgUnequipped, gItemNames[kind]);
             { FloatText* ft = &player->mFloatText; ft->ShowColored(buf, gFloatTextColor); }
             player->mMotions.Change(new ((CCreature*)player) MotionStateCCMES(0x92));
         }
@@ -1062,7 +1062,7 @@ void PsOn_020D(CCreature* player, const MsgEffect* msg) {
 
 // message 0x20E
 void PsOn_020E(CCreature* player) {
-    { FloatText* ft = &player->mFloatText; ft->ShowColored(lbl_3_rodata_26CC8, gFloatTextColor); }
+    { FloatText* ft = &player->mFloatText; ft->ShowColored(gMsgThinking, gFloatTextColor); }
 }
 
 // Shows or hides the weapon (message 0x20C).

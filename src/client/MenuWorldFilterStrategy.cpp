@@ -18,11 +18,11 @@ void OpenKtieEditor(int kind, int port, void (*onChange)(), void (*onDone)(int r
                  int d);       // start text entry (main.dol)
 void CloseKtieEditorForPort(int port);    // end text entry (main.dol)
 const char* GetKtieText();     // the text entered so far (main.dol)
-extern s16 lbl_804D58A8;       // text entry window position (main.dol)
-extern s16 lbl_804D58AA;
-extern u8 lbl_804D7639;
-extern TextColor lbl_804D919C; // item colour
-extern TextColor lbl_804D91A0; // greyed-out item colour
+extern s16 gKtieWindowX;       // text entry window position (main.dol)
+extern s16 gKtieWindowY;
+extern u8 gKtieWindowPlaced;
+extern TextColor gItemTextColor; // item colour
+extern TextColor gItemTextColorDim; // greyed-out item colour
 int FindWorldGroup(int world);         // the world's group (placeholder)
 unsigned long WorldGroupWorldCount(int group); // the worlds in a group (WorldGroups.cpp)
 const char* GetWorldName(int world); // the world's name (placeholder)
@@ -52,8 +52,8 @@ static const char* sContains = "\x82\xF0\x82\xD3\x82\xAD\x82\xDE";
 static const char* sDontCare = "\x82\xAB\x82\xC9\x82\xB5\x82\xC8\x82\xA2";
 
 // The item colours as Colors (copied member by member).
-#define kItemColor (*(const Color*)&lbl_804D919C)
-#define kGreyColor (*(const Color*)&lbl_804D91A0)
+#define kItemColor (*(const Color*)&gItemTextColor)
+#define kGreyColor (*(const Color*)&gItemTextColorDim)
 
 // The filter's conditions.
 struct WorldFilter {
@@ -330,9 +330,9 @@ int MenuWorldFilterStrategy::Choose(int sel) {
         mEditing = 1;
         sEditing = this;
         OpenKtieEditor(6, ((u8*)mMenu->mStack)[0x7C], 0, OnNameDone, 1, mFilter.mName, -1, 3);
-        lbl_804D58A8 = 0x10C;
-        lbl_804D58AA = 0xF0;
-        lbl_804D7639 = 1;
+        gKtieWindowX = 0x10C;
+        gKtieWindowY = 0xF0;
+        gKtieWindowPlaced = 1;
         break;
     case 3:
         new MenuFix(pos, this, mMenu->mStack, FIX_DESC(kDescB));

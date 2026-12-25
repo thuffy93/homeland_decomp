@@ -71,7 +71,7 @@ struct TeamPlayer {
 };
 
 struct Random;
-extern Random lbl_801ACAA4; // the game's random generator (main.dol)
+extern Random gRandom; // the game's random generator (main.dol)
 
 struct TeamBasePos {
     s16 mZone;
@@ -451,7 +451,7 @@ int PickSmallestTeam() {
             choice.Add(t);
         }
     }
-    return choice.At(SBC_8001A938((int*)&lbl_801ACAA4, 0, choice.mCount - 1));
+    return choice.At(SBC_8001A938((int*)&gRandom, 0, choice.mCount - 1));
 }
 
 void TeamScores(s8* out) {
@@ -633,7 +633,7 @@ void ZoneOccupied(void* who, int team) {
             here.Remove(owner);
         }
         if (here.mCount > 0) {
-            team = here.At(SBC_8001A938((int*)&lbl_801ACAA4, 0, here.mCount - 1));
+            team = here.At(SBC_8001A938((int*)&gRandom, 0, here.mCount - 1));
         }
     }
     if (team == -1) {

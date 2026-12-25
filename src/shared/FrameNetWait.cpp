@@ -8,7 +8,7 @@ extern "C" {
 void HoldPadFocus(PlayerPad* pad); // acquire a pad (main.dol)
 void ReleasePadFocus(PlayerPad* pad); // release a pad (main.dol)
 void ClearPadInput(PlayerPad* pad); // (main.dol)
-extern s8 lbl_804D70B0;           // frames hidden (main.dol), placeholder
+extern s8 gMessageBoxShown;           // frames hidden (main.dol), placeholder
 }
 
 typedef void (*FrameCallback)(void* owner);
@@ -78,7 +78,7 @@ void FrameNetWait::Update() {
 }
 
 void FrameNetWait::Draw() {
-    if (!lbl_804D70B0 && IsVisible()) {
+    if (!gMessageBoxShown && IsVisible()) {
         FrameText::Draw();
     }
 }

@@ -20,28 +20,28 @@ void OpenBackpack(void* player);  // opens the backpack (CMyPlayer_2.cpp)
 void OpenConnectRing(void* player);  // joins hands
 void OpenSingleCommandRing(void* player);  // the singles' command
 void RequestReturnHome(void* player);  // goes home
-extern int lbl_804D6DA4;        // online
-extern s8 lbl_3_bss_5B78A;
-extern u8 lbl_3_data_1452C;
-extern const char* const lbl_3_rodata_26DF8; // the labels
-extern const char* const lbl_3_rodata_26DFC;
-extern const char* const lbl_3_rodata_26E00;
-extern const char* const lbl_3_rodata_26E04;
-extern const char* const lbl_3_rodata_26E08;
-extern const char* const lbl_3_rodata_26E0C;
-extern const char* const lbl_3_rodata_26E10;
-extern const char* const lbl_3_rodata_26E14;
-extern const char* const lbl_3_rodata_26E18;
-extern const char* const lbl_3_rodata_26E1C;
-extern const char* const lbl_3_rodata_26E20;
-extern const char* const lbl_3_rodata_26E24;
-extern const char* const lbl_3_rodata_26E28;
-extern const char* const lbl_3_rodata_26E2C;
+extern int gNotFirstPlay;        // online
+extern s8 gPlayerStatusHidden;
+extern u8 gPlayerGaugesShown;
+extern const char* const gMsgStatusLabel; // the labels
+extern const char* const gMsgPointsLabel;
+extern const char* const gMsgItemsLabel;
+extern const char* const gMsgTechniquesLabel;
+extern const char* const gMsgAskLabel;
+extern const char* const gMsgOpenLabel;
+extern const char* const gMsgExamineLabel;
+extern const char* const gMsgReceiveLabel;
+extern const char* const gMsgTalkLabel;
+extern const char* const gMsgHoldHandsLabel;
+extern const char* const gMsgFeelingsLabel;
+extern const char* const gMsgRetreatLabel;
+extern const char* const gMsgAskRetreatToSafety;
+extern const char* const gMsgAskGiveUpAndRetreat;
 #ifdef MODULE_ALONE
 u8 IsNoSaveArea(int area);  // the area is a field (no going home)
-extern const char* const lbl_2_rodata_3A95C;
-extern const char* const lbl_2_rodata_3A960;
-extern const char* const lbl_2_rodata_3A964;
+extern const char* const gMsgAskRespawnSafe;
+extern const char* const gMsgAskGiveUpToTitle;
+extern const char* const gMsgAskRetreatLoseMoney;
 struct CModeGame;
 CModeGame* CurrentGameMode();
 void GameModeEnd(CModeGame* mode, int next, int save);
@@ -87,17 +87,17 @@ public:
 AmiRingStatus::AmiRingStatus() : MenuItemRing(0x40) {}
 
 const char* AmiRingStatus::GetLabel(void* user) const {
-    if (!lbl_804D6DA4) {
-        return lbl_3_rodata_26DF8;
+    if (!gNotFirstPlay) {
+        return gMsgStatusLabel;
     }
     if (CanShow(user)) {
-        return lbl_3_rodata_26DF8;
+        return gMsgStatusLabel;
     }
-    return lbl_3_rodata_26DFC;
+    return gMsgPointsLabel;
 }
 
 bool AmiRingStatus::IsEnabled(void* user) {
-    return !lbl_804D6DA4 ? CanShow(user) : true;
+    return !gNotFirstPlay ? CanShow(user) : true;
 }
 
 int AmiRingStatus::Run(void* user, Menu* menu) const {
@@ -107,7 +107,7 @@ int AmiRingStatus::Run(void* user, Menu* menu) const {
 
 bool AmiRingStatus::CanShow(void* user) const {
     P(user)->GetCamera();
-    return lbl_3_bss_5B78A == 0;
+    return gPlayerStatusHidden == 0;
 }
 
 class AmiRingTechnique : public MenuItemRing {
@@ -124,7 +124,7 @@ const char* AmiRingTechnique::GetLabel(void* user) const {
     if (*(int*)((u8*)user + 0x4B0) == 0) {
         return sNone;
     }
-    return lbl_3_rodata_26E04;
+    return gMsgTechniquesLabel;
 }
 
 bool AmiRingTechnique::IsEnabled(void* user) {
@@ -153,7 +153,7 @@ public:
 AmiRingItemInventory::AmiRingItemInventory() : MenuItemRing(0) {}
 
 const char* AmiRingItemInventory::GetLabel(void* user) const {
-    return lbl_3_rodata_26E00;
+    return gMsgItemsLabel;
 }
 
 bool AmiRingItemInventory::IsEnabled(void* user) {
@@ -181,7 +181,7 @@ public:
 AmiRingConnectHands::AmiRingConnectHands() : MenuItemRing(0x20) {}
 
 const char* AmiRingConnectHands::GetLabel(void* user) const {
-    return lbl_3_rodata_26E1C;
+    return gMsgHoldHandsLabel;
 }
 
 bool AmiRingConnectHands::IsEnabled(void* user) {
@@ -204,7 +204,7 @@ public:
 AmiRingChat::AmiRingChat() : MenuItemRing(0xF) {}
 
 const char* AmiRingChat::GetLabel(void* user) const {
-    return !lbl_804D6DA4 ? sNone : lbl_3_rodata_26E18;
+    return !gNotFirstPlay ? sNone : gMsgTalkLabel;
 }
 
 bool AmiRingChat::IsEnabled(void* user) {
@@ -234,20 +234,20 @@ const char* AmiRingAsk::GetLabel(void* user) const {
     CCreature* t = HudOf(user)->Target();
     if (t) {
         if (t->mSunk) {
-            return lbl_3_rodata_26E14;
+            return gMsgReceiveLabel;
         }
         if (t->mType & 0x80) {
             if (t->mType == 0x4081) {
-                return lbl_3_rodata_26E0C;
+                return gMsgOpenLabel;
             }
-            return lbl_3_rodata_26E10;
+            return gMsgExamineLabel;
         }
-        return lbl_3_rodata_26E08;
+        return gMsgAskLabel;
     }
     if (*(int*)((u8*)HudOf(user) + 0x10) != 0) {
-        return lbl_3_rodata_26E10;
+        return gMsgExamineLabel;
     }
-    return lbl_3_rodata_26E08;
+    return gMsgAskLabel;
 }
 
 bool AmiRingAsk::IsEnabled(void* user) {
@@ -332,7 +332,7 @@ AmiRingRetreat::AmiRingRetreat() : MenuItemRing(0) {}
 
 const char* AmiRingRetreat::GetLabel(void* user) const {
     if (((s8*)user)[0x49]) {
-        return lbl_3_rodata_26E24;
+        return gMsgRetreatLabel;
     }
     return sNone;
 }
@@ -347,7 +347,7 @@ int AmiRingRetreat::Run(void* user, Menu* menu) const {
 
 // Whether the player may go home from here.
 extern "C" bool CanGoHome() {
-    if (!lbl_3_data_1452C || *(int*)((u8*)&gCamera + CAM_OFS(0x104)) == 0x102) {
+    if (!gPlayerGaugesShown || *(int*)((u8*)&gCamera + CAM_OFS(0x104)) == 0x102) {
         return 0;
     }
     return 1;
@@ -363,14 +363,14 @@ extern "C" int AskGoHome(void* user, Menu* menu, u8 retreat) {
 #ifdef MODULE_ALONE
     const char* text;
     if (IsNoSaveArea(*(int*)((u8*)&gCamera + 0xC0))) {
-        text = lbl_2_rodata_3A960;
+        text = gMsgAskGiveUpToTitle;
     } else if (retreat) {
-        text = lbl_2_rodata_3A95C;
+        text = gMsgAskRespawnSafe;
     } else {
-        text = lbl_2_rodata_3A964;
+        text = gMsgAskRetreatLoseMoney;
     }
 #else
-    const char* text = retreat ? lbl_3_rodata_26E28 : lbl_3_rodata_26E2C;
+    const char* text = retreat ? gMsgAskRetreatToSafety : gMsgAskGiveUpAndRetreat;
 #endif
     MenuRingYesNo* m =
         new MenuRingYesNo(MenuPoint(0x140, 0xF0), user, MenuStackOf(menu), OnGoHome, 1, 0, MenuPoint(0, 0), text);
@@ -411,7 +411,7 @@ public:
 AmiRingSingleCS::AmiRingSingleCS() : MenuItemRing(0) {}
 
 const char* AmiRingSingleCS::GetLabel(void* user) const {
-    return lbl_3_rodata_26E20;
+    return gMsgFeelingsLabel;
 }
 
 bool AmiRingSingleCS::IsEnabled(void* user) {
@@ -432,5 +432,5 @@ AmiRingChat gMenuPartE;
 AmiRingAsk gMenuPartF;
 AmiRingRetreat gMenuPartG;
 #ifndef MODULE_ALONE
-AmiRingSingleCS lbl_3_bss_45FBC;
+AmiRingSingleCS gAmiRingSingleCS;
 #endif

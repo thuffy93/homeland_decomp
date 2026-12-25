@@ -8,12 +8,12 @@
 extern "C" {
 extern const char* const lbl_1_rodata_3D38[3];
 extern const char* const lbl_1_rodata_3D44[1];
-extern const char* const lbl_1_rodata_3D48[1];
-extern const char* const lbl_1_rodata_3D4C[1];
-extern const char* const lbl_1_rodata_3D50[1];
-extern const char* const lbl_1_rodata_3D54[1];
-extern const char* const lbl_1_rodata_3D58[1];
-extern const char* const lbl_1_rodata_3D5C[1];
+extern const char* const gMsgTitleNewGame[1];
+extern const char* const gMsgTitleNetwork[1];
+extern const char* const gMsgTitleNetworkSetup[1];
+extern const char* const gMsgTitleConnectionTest[1];
+extern const char* const gMsgTitleCredits[1];
+extern const char* const gMsgAskNetworkSettings[1];
 }
 
 // Copied when the unit starts (before the table is defined, so not folded).
@@ -27,21 +27,21 @@ extern const char* const lbl_1_rodata_3D38[3] = {
 extern const char* const lbl_1_rodata_3D44[1] = {
     "You have  %D EXP",
 };
-extern const char* const lbl_1_rodata_3D48[1] = {
+extern const char* const gMsgTitleNewGame[1] = {
     "New Game\0\0\0\0\0\0\0\0",
 };
-extern const char* const lbl_1_rodata_3D4C[1] = {
+extern const char* const gMsgTitleNetwork[1] = {
     "Network\0\0\0\0\0",
 };
-extern const char* const lbl_1_rodata_3D50[1] = {
+extern const char* const gMsgTitleNetworkSetup[1] = {
     "Network Setup",
 };
-extern const char* const lbl_1_rodata_3D54[1] = {
+extern const char* const gMsgTitleConnectionTest[1] = {
     "Connection Test",
 };
-extern const char* const lbl_1_rodata_3D58[1] = {
+extern const char* const gMsgTitleCredits[1] = {
     "Credits\0\0\0\0\0\0\0\0\0",
 };
-extern const char* const lbl_1_rodata_3D5C[1] = {
+extern const char* const gMsgAskNetworkSettings[1] = {
     "Go To The Network Settings.       \nIs This OK?\0\0\0\0\0\0\0\0\0\0",
 };

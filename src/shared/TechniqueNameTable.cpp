@@ -4,12 +4,12 @@
 #include "game/common.h"
 
 extern const char* const gTechniqueNames[251];
-extern const char* const lbl_3_rodata_A284[251];
-extern u32 lbl_3_data_5090[5];
-extern const char* lbl_3_data_50C4[5];
+extern const char* const gTechniqueDescriptions[251];
+extern u32 gProvideExpAmount[5];
+extern const char* gProvideExpLabels[5];
 
-extern u32 lbl_3_data_5090[5] = {0x00000064, 0x000001F4, 0x000003E8, 0x00001388, 0x00002710};
-extern const char* lbl_3_data_50C4[5] = {
+extern u32 gProvideExpAmount[5] = {0x00000064, 0x000001F4, 0x000003E8, 0x00001388, 0x00002710};
+extern const char* gProvideExpLabels[5] = {
     "100",
     "500",
     "1000",
@@ -269,7 +269,7 @@ extern const char* const gTechniqueNames[251] = {
     "内部処理：生物に向かって移動",
     "内部処理：生物の近くまで移動",
 };
-extern const char* const lbl_3_rodata_A284[251] = {
+extern const char* const gTechniqueDescriptions[251] = {
     "バグ技説明",
     "かいはつよう",
     "(せつめい)",

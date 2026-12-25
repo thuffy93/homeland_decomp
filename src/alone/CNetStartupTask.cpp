@@ -39,7 +39,7 @@ public:
 
 static s8 sStarted;
 extern "C" {
-CSocketPS lbl_2_bss_46A00; // the game socket (NetMsg.cpp's lbl_3_bss_54BE0)
+CSocketPS gSocketPS; // the game socket (NetMsg.cpp's gSocketPS)
 }
 static LocalClient sClient;
 static CNetStartupTask sTask;
@@ -51,7 +51,7 @@ extern "C" void AloneNetShutdown();
 extern "C" void AloneNetInit() {
     sStarted = AloneNetSetup();
     if (sStarted) {
-        lbl_2_bss_46A00.Init();
+        gSocketPS.Init();
     }
 }
 
@@ -84,7 +84,7 @@ extern "C" void AloneNetStart(void* ctx, void (*callback)(void* ctx, int result)
 // NetUpdate (ClientNetUpdate in client).
 extern "C" void AloneNetUpdate() {
     sTask.Update();
-    lbl_2_bss_46A00.Update();
+    gSocketPS.Update();
 }
 
 // NetDrawStatus.

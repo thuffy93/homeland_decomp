@@ -107,7 +107,7 @@ struct TFHModelList {
     Node* mHead;
     Node mNodes[N];
 };
-extern TFHModelList<ModelSkeleton*, 1> lbl_80461DEC;
+extern TFHModelList<ModelSkeleton*, 1> gDrawnModels;
 
 extern "C" HudMarker* ConstructHudMarker(HudMarker* m) {
     m->mModel = CreateModuleInstance(0xF1, 0, 0, 2);
@@ -155,7 +155,7 @@ extern "C" HudMarker* DestroyHudMarker(HudMarker* m, s16 flags) {
 extern "C" void HideHudMarker(HudMarker* m) {
     if (m->mShown) {
         StopAnimGroup(m->mAnim);
-        lbl_80461DEC.Remove(m->mModel);
+        gDrawnModels.Remove(m->mModel);
         m->mShown = 0;
     }
 }

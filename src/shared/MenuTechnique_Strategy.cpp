@@ -16,8 +16,8 @@ Menu* MenuAtOffset(MenuStack* stack, Menu* menu, s16 offset); // the menu offset
 void CloseMenusFrom(MenuStack* stack, Menu* menu);                // closes menus down to menu (main.dol)
 int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 void GXSetChanMatColor(int chan, TextColor color);
-extern TextColor lbl_804D919C; // item colour
-extern TextColor lbl_804D91A0; // greyed-out item colour
+extern TextColor gItemTextColor; // item colour
+extern TextColor gItemTextColorDim; // greyed-out item colour
 }
 extern const char* const gMsgNoTechniques; // placeholder name
 const char* AbioName(int id);
@@ -120,7 +120,7 @@ int MenuTechnique::Strategy::Input(int sel, PlayerPad* pad) {
 
 void MenuTechnique::Strategy::DrawEntry(int index, const MenuPoint& pos, MenuFrame* frame) const {
     if (Count() == 0 && index == -1) {
-        SetColor((frame->mFrameFlags & 1) ? lbl_804D919C : lbl_804D91A0);
+        SetColor((frame->mFrameFlags & 1) ? gItemTextColor : gItemTextColorDim);
         PrintfFontText(pos.x, pos.y, 0, gMsgNoTechniques);
         return;
     }

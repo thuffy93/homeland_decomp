@@ -65,7 +65,7 @@ static BytePoint sBytePos[4] = {BytePoint(10, 0xA0), BytePoint(0x41, 0xA0), Byte
                                 BytePoint(0xAD, 0xA0)};
 
 static inline u8 PadHeld(PlayerPad* pad, int bit) {
-    return IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mButtons >> bit) & 1 : 0;
+    return IsPadUsable(pad) ? (gPads[pad->mPort].mButtons >> bit) & 1 : 0;
 }
 
 extern "C" IpInput* ConstructIpInput(IpInput* in) {

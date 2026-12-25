@@ -1,7 +1,7 @@
 // main.dol 0x80021170-0x800214A8: the network settings read from the
 // system's network configuration (NETCFG, src/dolphin/netcfg): connection type,
 // DHCP host name, PPPoE user and password, or a static address. The client's
-// CNetStartupTask reads the global copy (lbl_8017C848) field by field. Names
+// CNetStartupTask reads the global copy (gNetSettings) field by field. Names
 // are guesses.
 
 extern "C" {

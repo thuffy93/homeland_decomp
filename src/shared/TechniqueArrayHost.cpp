@@ -13,7 +13,6 @@
 
 #ifdef MODULE_SERVER
 #define TechniquesLearnedBetween TechniquesBetweenLevels // stripped by the server link
-#define lbl_2_rodata_A3E4 lbl_4_rodata_A04C
 #endif
 
 extern "C" void qsort(void* base, u32 count, u32 size, int (*compare)(const void*, const void*));
@@ -25,7 +24,7 @@ struct LearnedTechnique {
     u8 mLevel;
     u8 mId;
 };
-extern "C" const LearnedTechnique* const lbl_2_rodata_A3E4[0x26];
+extern "C" const LearnedTechnique* const gTechniqueLearnTable[0x26];
 
 extern "C" {
 
@@ -41,7 +40,7 @@ u8 SyncTechniquesToLevel(TechniqueArray* a, SPlayer* owner, u8 send) {
         }
     }
     u8 level = lv;
-    const LearnedTechnique* e = lbl_2_rodata_A3E4[kind - 1];
+    const LearnedTechnique* e = gTechniqueLearnTable[kind - 1];
     u8 changed = 0;
     for (; e->mId; e++) {
         if (e->mLevel <= level) {
@@ -237,7 +236,7 @@ int TechniquesLearnedBetween(u8* out, int kind, u8 from, u8 to) {
         while (true) {
         }
     }
-    const LearnedTechnique* e = lbl_2_rodata_A3E4[kind - 1];
+    const LearnedTechnique* e = gTechniqueLearnTable[kind - 1];
     int n = 0;
     if (from < to) {
         for (; e->mId; e++) {

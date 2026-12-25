@@ -112,7 +112,7 @@ void ApplyKind3E(ActionTarget* t, CCreature* actor, s16 frame, const ActionParam
 void ApplyKind3F(ActionTarget* t, CCreature* actor, s16 frame, const ActionParam* param);
 }
 extern const char* const gMsgBoomerangMissed;
-extern const int lbl_3_rodata_268DC; // (placeholder)
+extern const int gMsgNoEffect; // (placeholder)
 void PlaySoundAt(int sound, const Vec3& pos, u8 volume, s16 a);
 
 
@@ -163,7 +163,7 @@ void ActionTarget::Apply(CCreature* actor, s16 frame, const ActionParam* param) 
         EffectParam e;
         e.unk4 = frame;
         e.mId = 0x64;
-        e.unk8 = lbl_3_rodata_268DC;
+        e.unk8 = gMsgNoEffect;
         target->StartEffect(&e);
         return;
     }
@@ -389,7 +389,7 @@ static inline void StartUnbound(CCreature* target, s16 frame) {
     EffectParam e;
     e.unk4 = frame;
     e.mId = 0x64;
-    e.unk8 = lbl_3_rodata_268DC;
+    e.unk8 = gMsgNoEffect;
     target->StartEffect(&e);
 }
 
@@ -595,7 +595,7 @@ extern "C" void ApplyKind05(ActionTarget* t, CCreature* actor, s16 frame, const 
 // the union members not yet named).
 #define TD(t, T, off) (*(T*)((u8*)(t) + (off)))
 
-extern const int lbl_3_rodata_2691C; // (placeholder)
+extern const int gMsgLifeDecreased; // (placeholder)
 
 // Kinds 4 and 6: hits shown as 0xA6 and 0xA5.
 static inline void ShowHit(ActionTarget* t, CCreature* target, CCreature* actor, s16 frame, int kind) {
@@ -669,11 +669,11 @@ extern "C" void ApplyKind08(ActionTarget* t, CCreature* actor, s16 frame, const 
     CCreature* target = FindCreature(t->mId);
     EffectParam e(0x63, 0x21);
     if (TD(t, s8, 0xE)) {
-        e.unkC = lbl_3_rodata_2691C;
+        e.unkC = gMsgLifeDecreased;
         e.unk10 = TD(t, int, 0x8);
         TakeHp(target, actor, TD(t, int, 0x8), TD(t, s16, 0xC), frame, 1);
     } else {
-        e.unkC = lbl_3_rodata_268DC;
+        e.unkC = gMsgNoEffect;
     }
     e.unk4 = frame;
     e.unk8 = 0xC4;
@@ -687,13 +687,13 @@ extern "C" void ApplyKind0A(ActionTarget* t, CCreature* actor, s16 frame, const 
     EffectParam e(0x63, 0x21);
     if (r.mSuccess) {
         e.unk8 = 0xC4;
-        e.unkC = lbl_3_rodata_2691C;
+        e.unkC = gMsgLifeDecreased;
         e.unk10 = r.mAmount;
         TakeHp(target, actor, r.mAmount, r.mTargetValue, frame, 1);
         SetHpShown(FindCreature(r.mSourceId), r.mSourceValue, frame);
     } else {
         e.unk8 = 0xDF;
-        e.unkC = lbl_3_rodata_268DC;
+        e.unkC = gMsgNoEffect;
     }
     e.unk4 = frame;
     target->StartEffect(&e);
@@ -726,12 +726,12 @@ extern "C" void ApplyKind0B(ActionTarget* t, CCreature* actor, s16 frame, const 
     SetHpShown(target, r.mSourceHp, frame);
 }
 
-extern const int lbl_3_rodata_26920; // (placeholder)
-extern const int lbl_3_rodata_26948;
-extern const int lbl_3_rodata_2694C;
-extern const int lbl_3_rodata_26950;
-extern const int lbl_3_rodata_26C7C;
-extern const int lbl_3_rodata_26C80;
+extern const int gMsgPowDecreased; // (placeholder)
+extern const int gMsgWeaponRemoved;
+extern const int gMsgShieldRemoved;
+extern const int gMsgAccessoryRemoved;
+extern const int gMsgLifeRecovered;
+extern const int gMsgFullyRecovered;
 extern "C" {
 void SetPower__9CCreatureFs(CCreature* c, s16 value); // (placeholder)
 }
@@ -743,13 +743,13 @@ extern "C" void ApplyKind0C(ActionTarget* t, CCreature* actor, s16 frame, const 
     CCreature* other = FindCreature(r.mSourceId);
     EffectParam e(0x63, 0x21);
     if (r.mSuccess) {
-        e.unkC = lbl_3_rodata_26920;
+        e.unkC = gMsgPowDecreased;
         e.unk10 = r.mAmount;
         SetPower__9CCreatureFs(target, r.mTargetValue);
         SetPower__9CCreatureFs(other, r.mSourceValue);
         e.unk8 = 0xC0;
     } else {
-        e.unkC = lbl_3_rodata_268DC;
+        e.unkC = gMsgNoEffect;
     }
     e.unk4 = frame;
     target->StartEffect(&e);
@@ -805,13 +805,13 @@ extern "C" void ApplyKind0F(ActionTarget* t, CCreature* actor, s16 frame, const 
     if (r.mFailed == 0) {
         switch (r.mSlot) {
         case 0:
-            e.unkC = lbl_3_rodata_26948;
+            e.unkC = gMsgWeaponRemoved;
             break;
         case 1:
-            e.unkC = lbl_3_rodata_2694C;
+            e.unkC = gMsgShieldRemoved;
             break;
         case 2:
-            e.unkC = lbl_3_rodata_26950;
+            e.unkC = gMsgAccessoryRemoved;
             break;
         }
         if (target->mType == 0x4011) {
@@ -852,7 +852,7 @@ extern "C" void ApplyKind10(ActionTarget* t, CCreature* actor, s16 frame, const 
         if (param->a == 1 && param->b == 0x33) {
             e.unk8 = 0xC2;
         }
-        e.unkC = lbl_3_rodata_26C7C;
+        e.unkC = gMsgLifeRecovered;
         e.unk10 = r.mAmount;
         target->StartEffect(&e);
         SetHpShown(target, (s16)r.mTotal, frame);
@@ -873,18 +873,18 @@ extern "C" void ApplyKind11(ActionTarget* t, CCreature* actor, s16 frame, const 
     EffectParam e(0x63, 0x21);
     e.unk4 = frame;
     e.unk8 = 0xC3;
-    e.unkC = lbl_3_rodata_26C80;
+    e.unkC = gMsgFullyRecovered;
     target->StartEffect(&e);
     SetHpShown(target, (s16)r.mTotal, frame);
 }
 
-extern const int lbl_3_rodata_26918; // (placeholders)
-extern const int lbl_3_rodata_26C84;
-extern const int lbl_3_rodata_26C88;
-extern const int lbl_3_rodata_26C8C;
-extern const int lbl_3_rodata_26C94;
-extern const int lbl_3_rodata_26C98;
-extern const int lbl_3_rodata_26C9C;
+extern const int gMsgReviveFailed; // (placeholders)
+extern const int gMsgBurstingWithHealth;
+extern const int gMsgPowRecovered;
+extern const int gMsgPowLost;
+extern const int gMsgExpGained;
+extern const int gMsgExpLost;
+extern const int gMsgExpLostBySword;
 extern "C" {
 void SetPowerShown(CCreature* c, s16 value, s16 frame); // (CCreature.cpp)
 void SetExpShown(CCreature* c, int value, s16 frame); // (CCreature.cpp)
@@ -897,7 +897,7 @@ extern "C" void ApplyKind12(ActionTarget* t, CCreature* actor, s16 frame, const 
     EffectParam e(0x63, 0x21);
     e.unk4 = frame;
     e.unk8 = 0xC3;
-    e.unkC = lbl_3_rodata_26C84;
+    e.unkC = gMsgBurstingWithHealth;
     target->StartEffect(&e);
     SetHpShown(target, (s16)r.mTotal, frame);
     SetPowerShown(target, (s16)r.mPower, frame);
@@ -913,25 +913,25 @@ extern "C" void ApplyKind13(ActionTarget* t, CCreature* actor, s16 frame, const 
     if (value > 0) {
         if (param->a == 1 && param->b == 0x11) {
             e.unk8 = 0xB6;
-            e.unkC = lbl_3_rodata_26C94;
+            e.unkC = gMsgExpGained;
             e.unk10 = value;
         } else {
             e.unk8 = 0xB5;
-            e.unkC = lbl_3_rodata_26C94;
+            e.unkC = gMsgExpGained;
             e.unk10 = r.mExp;
         }
     } else if (value < 0) {
         if (param->a == 1 && param->b == 0x11) {
             e.unk8 = 0xDF;
-            e.unkC = lbl_3_rodata_26C98;
+            e.unkC = gMsgExpLost;
             e.unk10 = -value;
         } else if (param->a == 2 && param->b == 0x33) {
             e.unk8 = 0xDF;
-            e.unkC = lbl_3_rodata_26C9C;
+            e.unkC = gMsgExpLostBySword;
             e.unk10 = -r.mExp;
         } else {
             e.unk8 = 0xDF;
-            e.unkC = lbl_3_rodata_26C98;
+            e.unkC = gMsgExpLost;
             e.unk10 = -r.mExp;
         }
     } else {
@@ -972,7 +972,7 @@ extern "C" void ApplyKind19(ActionTarget* t, CCreature* actor, s16 frame, const 
         e.mId = 0x6B;
     } else {
         e.Set(0x63, 0x21);
-        e.unkC = lbl_3_rodata_26918;
+        e.unkC = gMsgReviveFailed;
         e.unk8 = 0xDF;
         e.unk4 = frame;
     }
@@ -989,7 +989,7 @@ extern "C" void ApplyKind15(ActionTarget* t, CCreature* actor, s16 frame, const 
     if (param->a == 1 && param->b == 0x33) {
         e.unk8 = 0xBF;
     }
-    e.unkC = lbl_3_rodata_26C88;
+    e.unkC = gMsgPowRecovered;
     e.unk10 = r.mAmount;
     target->StartEffect(&e);
     SetPowerShown(target, (s16)r.mTotal, frame);
@@ -1002,7 +1002,7 @@ extern "C" void ApplyKind16(ActionTarget* t, CCreature* actor, s16 frame, const 
     EffectParam e(0x63, 0x21);
     e.unk4 = frame;
     e.unk8 = 0xBE;
-    e.unkC = lbl_3_rodata_26C80;
+    e.unkC = gMsgFullyRecovered;
     target->StartEffect(&e);
     SetPowerShown(target, (s16)r.mTotal, frame);
 }
@@ -1017,13 +1017,13 @@ extern "C" void ApplyKind17(ActionTarget* t, CCreature* actor, s16 frame, const 
     if (param->a == 1 && param->b == 0x10) {
         e.unk8 = 0xDF;
     }
-    e.unkC = lbl_3_rodata_26C8C;
+    e.unkC = gMsgPowLost;
     e.unk10 = r.mAmount;
     target->StartEffect(&e);
     SetPowerShown(target, (s16)r.mTotal, frame);
 }
 
-extern const int lbl_3_rodata_26B3C; // (placeholder)
+extern const int gMsgDidNotBudge; // (placeholder)
 extern "C" {
 // The condition a kind adds, its effect, and its info (two bytes: the
 // condition's value and the effect's argument). Later in this unit.
@@ -1127,7 +1127,7 @@ extern "C" void ApplyKind25(ActionTarget* t, CCreature* actor, s16 frame, const 
     EffectParam e;
     if (r.mSealed == 0) {
         e.mId = 0x64;
-        e.unk8 = lbl_3_rodata_268DC;
+        e.unk8 = gMsgNoEffect;
     } else {
         InitCondition(e);
         e.unk8 = 0xAE;
@@ -1205,9 +1205,9 @@ extern "C" void ApplyKind27(ActionTarget* t, CCreature* actor, s16 frame, const 
         e.mId = 0x64;
         e.unk4 = frame;
         if (r.mSteps == 0) {
-            e.unk8 = lbl_3_rodata_268DC;
+            e.unk8 = gMsgNoEffect;
         } else {
-            e.unk8 = lbl_3_rodata_26B3C;
+            e.unk8 = gMsgDidNotBudge;
         }
         target->StartEffect(&e);
     }
@@ -1219,7 +1219,7 @@ extern "C" void ApplyKind27(ActionTarget* t, CCreature* actor, s16 frame, const 
     }
 }
 
-extern const int lbl_3_rodata_26DDC; // (placeholder)
+extern const int gMsgTransformFailedHere; // (placeholder)
 
 // Kind 0x28: a blow that knocks back (and hurts), dodged, or only shown.
 extern "C" void ApplyKind28(ActionTarget* t, CCreature* actor, s16 frame, const ActionParam* param) {
@@ -1310,10 +1310,10 @@ extern "C" void ApplyKind29(ActionTarget* t, CCreature* actor, s16 frame, const 
             while (true) {
             }
         case 1:
-            e.unk8 = lbl_3_rodata_268DC;
+            e.unk8 = gMsgNoEffect;
             break;
         case 2:
-            e.unk8 = lbl_3_rodata_26B3C;
+            e.unk8 = gMsgDidNotBudge;
             break;
         }
     }
@@ -1357,7 +1357,7 @@ extern "C" void ApplyKind30(ActionTarget* t, CCreature* actor, s16 frame, const 
         EffectParam e;
         e.unk4 = frame;
         e.mId = 0x64;
-        e.unk8 = lbl_3_rodata_26DDC;
+        e.unk8 = gMsgTransformFailedHere;
         target->StartEffect(&e);
         return;
     }
@@ -1384,12 +1384,12 @@ extern "C" void ApplyKind31(ActionTarget* t, CCreature* actor, s16 frame, const 
     actor->mCondition.Remove(0xB);
 }
 
-extern const int lbl_3_rodata_26C70; // (placeholders)
-extern const int lbl_3_rodata_26C74;
-extern const int lbl_3_rodata_26C78;
-extern const int lbl_3_rodata_26CB8;
-extern const char* const lbl_3_rodata_26BBC;
-extern const char* const lbl_3_rodata_26BC0;
+extern const int gMsgGolemNotHere; // (placeholders)
+extern const int gMsgGolemNotPlaced;
+extern const int gMsgGolemNoMore;
+extern const int gMsgDevilCursed;
+extern const char* const gMsgItemTeleported;
+extern const char* const gMsgItemTeleportFailed;
 
 // A flag and a value (FlagAndValue).
 struct FlagAndValue {
@@ -1459,13 +1459,13 @@ extern "C" void ApplyKind36(ActionTarget* t, CCreature* actor, s16 frame, const 
         e.unk18 = 0;
         switch (result) {
         case 1:
-            e.unkC = lbl_3_rodata_26C70;
+            e.unkC = gMsgGolemNotHere;
             break;
         case 2:
-            e.unkC = lbl_3_rodata_26C74;
+            e.unkC = gMsgGolemNotPlaced;
             break;
         case 3:
-            e.unkC = lbl_3_rodata_26C78;
+            e.unkC = gMsgGolemNoMore;
             break;
         }
         target->StartEffect(&e);
@@ -1483,7 +1483,7 @@ extern "C" void ApplyKind37(ActionTarget* t, CCreature* actor, s16 frame, const 
     EffectParam e;
     InitCondition(e, frame);
     e.unk8 = 0xD0;
-    e.unkC = lbl_3_rodata_26CB8;
+    e.unkC = gMsgDevilCursed;
     e.unk10 = r.mChance;
     target->StartEffect(&e);
     if (target->V88()) {
@@ -1501,43 +1501,43 @@ extern "C" void ApplyKind3A(ActionTarget* t, CCreature* actor, s16 frame, const 
     switch (r.mResult) {
     case 1: {
         FloatText* ft = &actor->mFloatText;
-        ft->ShowDefault(lbl_3_rodata_26BBC);
+        ft->ShowDefault(gMsgItemTeleported);
         break;
     }
     case 0:
     case 2: {
         FloatText* ft = &actor->mFloatText;
-        ft->ShowDefault(lbl_3_rodata_26BC0);
+        ft->ShowDefault(gMsgItemTeleportFailed);
         break;
     }
     case 3: {
         FloatText* ft = &actor->mFloatText;
-        ft->ShowDefault(lbl_3_rodata_26BC0);
+        ft->ShowDefault(gMsgItemTeleportFailed);
         break;
     }
     }
 }
 
-extern const char* const lbl_3_rodata_26AF4; // (placeholders)
-extern const int lbl_3_rodata_26C50;
-extern const int lbl_3_rodata_26C54;
-extern const int lbl_3_rodata_26C58;
-extern const int lbl_3_rodata_26C5C;
-extern const int lbl_3_rodata_26D24;
-extern const int lbl_3_rodata_26D28;
-extern const int lbl_3_rodata_26D2C;
-extern const int lbl_3_rodata_26D30;
-extern const int lbl_3_rodata_26D34;
-extern const int lbl_3_rodata_26D38;
-extern const int lbl_3_rodata_26D3C;
-extern const int lbl_3_rodata_26DD8;
-extern const int lbl_3_rodata_26DE0;
-extern const int lbl_3_rodata_26DE4;
-extern const int lbl_3_rodata_26DE8;
-extern const int lbl_3_rodata_26DEC;
-extern const int lbl_3_rodata_26DF0;
-extern const int lbl_3_rodata_26DF4;
-extern const int lbl_3_rodata_2695C;
+extern const char* const gMsgGolemSpellFailed; // (placeholders)
+extern const int gMsgCourageWelledUp;
+extern const int gMsgCourageReadied2;
+extern const int gMsgCourageReadied3;
+extern const int gMsgSwordFullOfCourage;
+extern const int gMsgTremorEnd;
+extern const int gMsgConfusionEnd;
+extern const int gMsgSlowEnd;
+extern const int gMsgBindEnd;
+extern const int gMsgSleepEnd;
+extern const int gMsgInvisibleEnd;
+extern const int gMsgSeeInvisibleEnd;
+extern const int gMsgNoEffectOnDeadlyPoison;
+extern const int gMsgCanMoveFreely;
+extern const int gMsgPoisonGone;
+extern const int gMsgBarrierDispelled;
+extern const int gMsgAllConditionsCured;
+extern const int gMsgCureNoEffect;
+extern const int gMsgBecameVisible;
+extern const int gMsgBarrierWeakened;
 extern const char* const gMsgFieldReflectEnd;
 extern "C" {
 int ConditionName(u8 condition, const ActionParam* param);     // (placeholder)
@@ -1559,7 +1559,7 @@ extern "C" void ApplyKind3F(ActionTarget* t, CCreature* actor, s16 frame, const 
     case 0xED:
         if (TD(t, int, 0xC) == 0) {
             FloatText* ft = &actor->mFloatText;
-            ft->ShowDefault(lbl_3_rodata_26AF4);
+            ft->ShowDefault(gMsgGolemSpellFailed);
         }
         break;
     default:
@@ -1587,26 +1587,26 @@ extern "C" void ApplyKind3D(ActionTarget* t, CCreature* actor, s16 frame, const 
     case 4:
         break;
     case 1:
-        e.unkC = lbl_3_rodata_26C50;
+        e.unkC = gMsgCourageWelledUp;
         show = 1;
         break;
     case 2:
-        e.unkC = lbl_3_rodata_26C54;
+        e.unkC = gMsgCourageReadied2;
         show = 1;
         break;
     case 3:
         e.unk8 = 0xD3;
-        e.unkC = lbl_3_rodata_26C58;
+        e.unkC = gMsgCourageReadied3;
         show = 1;
         break;
     case 5:
-        e.unkC = lbl_3_rodata_26C5C;
+        e.unkC = gMsgSwordFullOfCourage;
         show = 1;
         break;
     case 6:
         SetPowerShown(actor, (s16)TD(t, int, 0x10), frame);
         e.unk8 = 0xBE;
-        e.unkC = lbl_3_rodata_26C88;
+        e.unkC = gMsgPowRecovered;
         e.unk10 = TD(t, int, 0xC);
         show = 1;
         break;
@@ -1687,9 +1687,9 @@ extern "C" void ApplyKind24(ActionTarget* t, CCreature* actor, s16 frame, const 
                 }
             }
             if (TD(t, u8, 0x8) == 0xC) {
-                e.unk8 = lbl_3_rodata_26DD8;
+                e.unk8 = gMsgNoEffectOnDeadlyPoison;
             } else {
-                e.unk8 = lbl_3_rodata_26DF0;
+                e.unk8 = gMsgCureNoEffect;
             }
             e.mId = 0x64;
             target->StartEffect(&e);
@@ -1700,30 +1700,30 @@ extern "C" void ApplyKind24(ActionTarget* t, CCreature* actor, s16 frame, const 
                 switch (kind) {
                 case 0xB:
                 case 0xC:
-                    e.unkC = lbl_3_rodata_26DE4;
+                    e.unkC = gMsgPoisonGone;
                     break;
                 case 0:
-                    e.unkC = lbl_3_rodata_26D24;
+                    e.unkC = gMsgTremorEnd;
                     break;
                 case 1:
-                    e.unkC = lbl_3_rodata_26D28;
+                    e.unkC = gMsgConfusionEnd;
                     break;
                 case 2:
-                    e.unkC = lbl_3_rodata_26D2C;
+                    e.unkC = gMsgSlowEnd;
                     break;
                 case 3:
-                    e.unkC = lbl_3_rodata_26D30;
+                    e.unkC = gMsgBindEnd;
                     break;
                 case 4:
-                    e.unkC = lbl_3_rodata_26D34;
+                    e.unkC = gMsgSleepEnd;
                     break;
                 case 5:
                     e.unk8 = 0xDF;
-                    e.unkC = lbl_3_rodata_26DF4;
+                    e.unkC = gMsgBecameVisible;
                     break;
                 case 0x17:
                     e.unk8 = 0xDF;
-                    e.unkC = lbl_3_rodata_26D3C;
+                    e.unkC = gMsgSeeInvisibleEnd;
                     break;
                 default:
                     while (true) {
@@ -1732,7 +1732,7 @@ extern "C" void ApplyKind24(ActionTarget* t, CCreature* actor, s16 frame, const 
                 target->StartEffect(&e);
                 target->ShowFieldReflect(TD(t, u8, 0x8), frame);
             } else if (kind == 0x1E) {
-                e.unkC = lbl_3_rodata_26DE0;
+                e.unkC = gMsgCanMoveFreely;
                 target->StartEffect(&e);
                 u8* elements = (u8*)&target->mCondition;
                 if (elements[0] != 0x21) {
@@ -1745,7 +1745,7 @@ extern "C" void ApplyKind24(ActionTarget* t, CCreature* actor, s16 frame, const 
                     target->ShowFieldReflect(elements[2], frame);
                 }
             } else if (kind == 0x20) {
-                e.unkC = lbl_3_rodata_26DE8;
+                e.unkC = gMsgBarrierDispelled;
                 target->StartEffect(&e);
                 int element = ((u8*)target)[0x64];
                 if (element == 0x21) {
@@ -1754,7 +1754,7 @@ extern "C" void ApplyKind24(ActionTarget* t, CCreature* actor, s16 frame, const 
                 }
                 target->ShowFieldReflect(element, frame);
             } else if (kind == 0x1C) {
-                e.unkC = lbl_3_rodata_26DEC;
+                e.unkC = gMsgAllConditionsCured;
                 target->StartEffect(&e);
                 CCondition* conditions = (CCondition*)&target->mCondition;
                 for (int i = 0; i < 0x1B; i++) {
@@ -1763,7 +1763,7 @@ extern "C" void ApplyKind24(ActionTarget* t, CCreature* actor, s16 frame, const 
                     }
                 }
             } else if (kind == 0x1D) {
-                e.unkC = lbl_3_rodata_26DEC;
+                e.unkC = gMsgAllConditionsCured;
                 target->StartEffect(&e);
                 int i;
                 CCondition* conditions = (CCondition*)&target->mCondition;
@@ -1803,7 +1803,7 @@ static inline void StartReflect(CCreature* c, s16 frame) {
     EffectParam e;
     e.unk4 = frame;
     InitCondition(e);
-    e.unkC = lbl_3_rodata_26D38;
+    e.unkC = gMsgInvisibleEnd;
     e.unk8 = 0xDF;
     c->StartEffect(&e);
     c->ShowFieldReflect(5, frame);
@@ -1816,7 +1816,7 @@ static inline void StartFieldReflect(CCreature* c, s16 frame, u8 flags) {
     if (end) {
         e.unkC = (int)gMsgFieldReflectEnd;
     } else {
-        e.unkC = lbl_3_rodata_2695C;
+        e.unkC = gMsgBarrierWeakened;
     }
     switch (((u8*)c)[0x64]) {
     case 0x13:

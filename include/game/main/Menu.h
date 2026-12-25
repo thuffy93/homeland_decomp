@@ -477,18 +477,18 @@ public:
 };
 
 // Text colors (Font.cpp).
-extern TextColor lbl_804D5C8C; // normal
-extern TextColor lbl_804D5CA4; // greyed out
+extern TextColor gTextColorBlack; // normal
+extern TextColor gTextColorGray; // greyed out
 
 extern "C" void GXSetChanMatColor(u32 chan, TextColor color);
 
 // Item colors (MenuFrame.cpp).
-extern const TextColor lbl_804D919C; // lit
-extern const TextColor lbl_804D91A0; // unlit
+extern const TextColor gItemTextColor; // lit
+extern const TextColor gItemTextColorDim; // unlit
 
 // Sets the color of a menu item's text.
 inline void MenuSetItemColor(bool lit) {
-    GXSetChanMatColor(4, lit ? lbl_804D919C : lbl_804D91A0);
+    GXSetChanMatColor(4, lit ? gItemTextColor : gItemTextColorDim);
 }
 
 // A fixed list whose items can be greyed out: mEnabled[i] == 0 disables
@@ -519,7 +519,7 @@ int TMenuStrategyGray<T, M>::Input(int sel, PlayerPad* pad) {
 template <class T, class M>
 void TMenuStrategyGray<T, M>::DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const {
     if (index >= 0) {
-        GXSetChanMatColor(4, mEnabled[index] ? lbl_804D5C8C : lbl_804D5CA4);
+        GXSetChanMatColor(4, mEnabled[index] ? gTextColorBlack : gTextColorGray);
         PrintfFontText(pos.x, pos.y, 0, this->mItems[index].mLabel);
     }
 }

@@ -10,37 +10,37 @@ void* memcpy(void* dst, const void* src, unsigned long n);
 void* GameHeapAlloc(int heap, u32 size);
 void GameHeapFree(void* p);
 // system_message_box.cpp: the notice window.
-extern const u32 lbl_804D9630;
+extern const u32 gMsgSaving;
 void ShowMessageBox(u32 msg, int a, int b, int c);
 void CloseMessageBox(int a, int b);
 void SetLoadingScreenStyle(int a);
 // memory_card.cpp: the card driver.
-extern int lbl_804D79D8; // the last asynchronous result
+extern int gCardResult; // the last asynchronous result
 void UnmountMemoryCard(void);
 void BeginSaveFileCreate(const char* fileName, int offset, u32 length, void* buffer);
 int CreateSaveFile(void);
 void BeginCardResultReport(int result);
 int ReportCardResult(int a);
 // save_buffer.cpp: the save data buffer.
-extern u8 lbl_8031CF80[];
+extern u8 gSaveBuffer[];
 void StoreSaveChecksum(void* p, u32 size);
 }
 
 // The last result, with -124 counted as success.
 static inline int LastResult() {
-    return lbl_804D79D8 == -0x7C ? 0 : lbl_804D79D8;
+    return gCardResult == -0x7C ? 0 : gCardResult;
 }
 
 MemoryCardStateCreate::MemoryCardStateCreate(int chan, const char* fileName, Callback callback) {
     strcpy(mFileName, fileName);
     mCallback = callback;
-    if (!lbl_804D798C) {
+    if (!gMemoryCardEnabled) {
         return;
     }
     SetLoadingScreenStyle(1);
     BeginMemoryCardMount(chan);
     mStep = 0;
-    ShowMessageBox(lbl_804D9630, 2, 0, 0);
+    ShowMessageBox(gMsgSaving, 2, 0, 0);
     mData = 0;
 }
 
@@ -49,7 +49,7 @@ MemoryCardStateCreate::~MemoryCardStateCreate() {
 }
 
 void MemoryCardStateCreate::Update() {
-    if (!lbl_804D798C) {
+    if (!gMemoryCardEnabled) {
         mCallback(0);
         delete this;
         return;
@@ -58,10 +58,10 @@ void MemoryCardStateCreate::Update() {
     case 0: {
         int result = MountMemoryCard();
         if (result == 0) {
-            u8* slots = lbl_8031CF80 + 0x6000;
+            u8* slots = gSaveBuffer + 0x6000;
             StoreSaveChecksum(slots, 0x1A000);
             mData = (u8*)GameHeapAlloc(4, 0x3A000);
-            memcpy(mData, lbl_8031CF80, 0x6000);
+            memcpy(mData, gSaveBuffer, 0x6000);
             memcpy(mData + 0x6000, slots, 0x1A000);
             memcpy(mData + 0x20000, slots, 0x1A000);
             BeginSaveFileCreate(mFileName, 0, 0x3A000, mData);

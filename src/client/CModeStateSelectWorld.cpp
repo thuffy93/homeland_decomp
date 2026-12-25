@@ -27,22 +27,22 @@ void CloseKtieEditorForPort(int port); // end text entry
 const char* GetKtieText();  // the text entered so far
 void ClientNetUpdate();
 const char* FormatWorldFullName(int world); // the world's area name (WorldGroups.cpp)
-extern s16 lbl_804D58A8;    // text entry window position
-extern s16 lbl_804D58AA;
-extern u8 lbl_804D7639;
-extern u8 lbl_800F4B28[];   // icons
-extern u8 lbl_800F4B38[];
-extern u8 lbl_800F4B88[];
-extern u8 lbl_3_bss_55E28[]; // the master-server socket, a CSocketMS
-extern const char* const lbl_3_rodata_26ED4; // the texts
-extern const char* const lbl_3_rodata_26ED8;
-extern const char* const lbl_3_rodata_26EDC;
-extern const char* const lbl_3_rodata_26EE0;
-extern const char* const lbl_3_rodata_26EE4;
-extern const char* const lbl_3_rodata_26EE8;
-extern const char* const lbl_3_rodata_26EEC;
-extern const char* const lbl_3_rodata_26EF0;
-extern const char* const lbl_3_rodata_26F4C;
+extern s16 gKtieWindowX;    // text entry window position
+extern s16 gKtieWindowY;
+extern u8 gKtieWindowPlaced;
+extern u8 kRectWorldLocked[];   // icons
+extern u8 kRectWorldUnlocked[];
+extern u8 kRectWorldRepeat[];
+extern u8 gCSocketMS[]; // the master-server socket, a CSocketMS
+extern const char* const gMsgNoHomelandFound; // the texts
+extern const char* const gMsgHomelandsFound;
+extern const char* const gMsgHomelandsFoundLimited;
+extern const char* const gMsgEnterPassword;
+extern const char* const gMsgWorldPlayerCount;
+extern const char* const gMsgWorldGuidanceCount;
+extern const char* const gMsgWorldMinutesToStart;
+extern const char* const gMsgWorldElapsedTime;
+extern const char* const gMsgHomelandFull;
 void GXBegin(int type, int fmt, u16 count);
 }
 
@@ -76,7 +76,7 @@ struct WorldFilter {
     /* 0x18 */ s16 mWorld;
     /* 0x1A */ char mName[13];
 };
-extern WorldFilter lbl_8017CC88; // the last filter (main.dol)
+extern WorldFilter gWorldFilter; // the last filter (main.dol)
 
 class MenuWorldFilter : public Menu {
 public:
@@ -195,7 +195,7 @@ static inline void CloseFrame(Frame* f) {
 }
 
 CModeStateSelectWorld::CModeStateSelectWorld(Mode* owner)
-    : ModeState(1, owner), mQuery((CSocketMS*)lbl_3_bss_55E28, (CSocketMS*)lbl_3_bss_55E28) {
+    : ModeState(1, owner), mQuery((CSocketMS*)gCSocketMS, (CSocketMS*)gCSocketMS) {
     sCurrent = this;
     mComment = 0;
     mPassword = 0;
@@ -237,14 +237,14 @@ int CModeStateSelectWorld::GetStatus() {
 }
 
 void CModeStateSelectWorld::OpenFilter() {
-    new MenuWorldFilter(this, MenuStackForPlayer(0), OnWorldFilterApplied, OnWorldFilterLeft, &lbl_8017CC88);
+    new MenuWorldFilter(this, MenuStackForPlayer(0), OnWorldFilterApplied, OnWorldFilterLeft, &gWorldFilter);
     mState = 4;
 }
 
 // The filter is applied: ask for its worlds.
 void OnWorldFilterApplied(void* user, const WorldFilter* filter) {
     WorldFilter f = *filter;
-    lbl_8017CC88 = *filter;
+    gWorldFilter = *filter;
     sCurrent->mQuery.Request(user, (void (*)(void*, WorldList*))OnWorldListArrived, &f);
     sCurrent->mState = 4;
 }
@@ -258,7 +258,7 @@ void OnWorldFilterLeft(void* user) {
 void OnWorldListArrived(void* ctx, const WorldList* list) {
     if (list->mResult == 0) {
         if (list->mCount <= 0) {
-            ShowConfirmMessageBox(lbl_3_rodata_26ED4, 3, sCurrent, OnNoWorldsClosed);
+            ShowConfirmMessageBox(gMsgNoHomelandFound, 3, sCurrent, OnNoWorldsClosed);
             sCurrent->mState = 2;
             return;
         }
@@ -266,10 +266,10 @@ void OnWorldListArrived(void* ctx, const WorldList* list) {
         char num[100];
         if (list->mTotal > 50) {
             FormatFullWidthNumber(list->mTotal, num);
-            sprintf(text, lbl_3_rodata_26EDC, num);
+            sprintf(text, gMsgHomelandsFoundLimited, num);
         } else {
             FormatFullWidthNumber(list->mCount, num);
-            sprintf(text, lbl_3_rodata_26ED8, num);
+            sprintf(text, gMsgHomelandsFound, num);
         }
         ShowConfirmMessageBox(text, 3, sCurrent, OnWorldCountClosed);
         sList = *list;
@@ -345,18 +345,18 @@ void OpenWorldList(CModeStateSelectWorld* state) {
 static int ChooseWorld(MenuSwitch* menu, void* user, int sel) {
     CModeStateSelectWorld* state = (CModeStateSelectWorld*)user;
     if ((u32)sList.mWorlds[sel].mMax >= 0x23) {
-        ShowConfirmMessageBox(lbl_3_rodata_26F4C, 3, sCurrent, OnWorldRefusedClosed);
+        ShowConfirmMessageBox(gMsgHomelandFull, 3, sCurrent, OnWorldRefusedClosed);
         state->mState = 4;
         return 0;
     }
     sSelected = sel;
     if (sList.mWorlds[sel].mPassword[0]) {
         OpenKtieEditor(8, 0, 0, OnWorldPasswordEntered, 0, 0, -1, 3);
-        lbl_804D58A8 = 0x108;
-        lbl_804D58AA = 0xF2;
-        lbl_804D7639 = 1;
+        gKtieWindowX = 0x108;
+        gKtieWindowY = 0xF2;
+        gKtieWindowPlaced = 1;
         state->mPassword = new FrameText(0xF0, 0xC8, 8, sEmpty);
-        state->mPasswordCaption = new FrameText(0xBA, 0x9E, lbl_3_rodata_26EE0);
+        state->mPasswordCaption = new FrameText(0xBA, 0x9E, gMsgEnterPassword);
         state->mState = 1;
         return 0;
     }
@@ -407,20 +407,20 @@ static void DrawWorld(MenuSwitch* menu, void* user, int index, const MenuPoint& 
     PrintfFontText(x + 10, y - 10, 0, w->mName);
     PrintfFontText(x + 0x8C, y - 10, 0, FormatWorldFullName(w->mWorld));
     int bottom = y + 0xE;
-    PrintfFontText(x + 0x28, bottom, 0, lbl_3_rodata_26EE4, w->mPlayers, w->mMax);
+    PrintfFontText(x + 0x28, bottom, 0, gMsgWorldPlayerCount, w->mPlayers, w->mMax);
     int time = w->mTime;
     if (time < 0) {
-        PrintfFontText(x + 0x8C, bottom, 0, lbl_3_rodata_26EEC, -time);
+        PrintfFontText(x + 0x8C, bottom, 0, gMsgWorldMinutesToStart, -time);
     } else {
-        PrintfFontText(x + 0x8C, bottom, 0, lbl_3_rodata_26EF0, time / 60, time % 60);
+        PrintfFontText(x + 0x8C, bottom, 0, gMsgWorldElapsedTime, time / 60, time % 60);
     }
-    PrintfFontText(x + 0x118, bottom, 0, lbl_3_rodata_26EE8, w->m98);
+    PrintfFontText(x + 0x118, bottom, 0, gMsgWorldGuidanceCount, w->m98);
     static int sOffset = -0x18;
     u8* band = (u8*)BandTableOfMax(sList.mMaxBand, w->mBand);
     menu->mFrame->DrawIcon(band, x + 0x1DA, y + 4, x + 0x1FA, y + 0x24, 0);
-    menu->mFrame->DrawIcon(!w->mPassword[0] ? lbl_800F4B38 : lbl_800F4B28, x + 0x1FA, y - 0xC, x + 0x222, y + 0x24, 0);
+    menu->mFrame->DrawIcon(!w->mPassword[0] ? kRectWorldUnlocked : kRectWorldLocked, x + 0x1FA, y - 0xC, x + 0x222, y + 0x24, 0);
     if (w->m9C) {
-        menu->mFrame->DrawIcon(lbl_800F4B88, x + 0x222, y + 0xC, x + 0x23A, y + 0x24, 0);
+        menu->mFrame->DrawIcon(kRectWorldRepeat, x + 0x222, y + 0xC, x + 0x23A, y + 0x24, 0);
     }
 }
 #pragma pop

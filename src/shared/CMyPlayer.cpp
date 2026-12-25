@@ -205,7 +205,7 @@ struct KeepList {
         return -1;
     }
 };
-extern KeepList lbl_3_bss_5BB68;
+extern KeepList gKeptPlayers;
 
 // A reflect slot of a creature (0x2C bytes). Placeholder names.
 struct ReflectSlot {
@@ -385,7 +385,7 @@ void ResetPlayerView() {
 // Clears the creatures for a zone change: all of them (modes 1 and 3), or
 // all but the kept players.
 void ClearCreatures(int mode) {
-    KeepList* keep = &lbl_3_bss_5BB68;
+    KeepList* keep = &gKeptPlayers;
     ObjectRange range = ObjectRange(&gCamera);
     while (range.mCur < range.mEnd) {
         CCreature* c = *range.mCur;
@@ -481,11 +481,11 @@ void PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 void GXSetChanMatColor(u32 chan, TextColor color);
 u8 TargetingHasMarked(void* settings);          // whether icons are on (placeholder)
 void DrawSmallHpPowerBars(int x, int y, CCreature* player, int alpha, int a); // a player's icon (placeholder)
-extern s16 lbl_804D7CDC;                // the font size << 4
-extern s16 lbl_804D7CE6;
-extern TextColor lbl_804D5C88;          // white
-extern TextColor lbl_804D5CA0;          // cyan
-extern int lbl_804D6DA4;                // (placeholder)
+extern s16 gFontGlyphSize;                // the font size << 4
+extern s16 gFontLineSpacing;
+extern TextColor gTextColorWhite;          // white
+extern TextColor gTextColorCyan;          // cyan
+extern int gNotFirstPlay;                // (placeholder)
 }
 u8 IsDrawn(CCreature* creature);
 
@@ -497,7 +497,7 @@ struct ScreenPos {
 #pragma push
 #pragma opt_propagation off
 void DrawNames() {
-    static TextColor sHighlight = lbl_804D5CA0;
+    static TextColor sHighlight = gTextColorCyan;
     // A local static, after sHighlight in .data (start's DrawPickedCharLabel
     // has its own).
     static TextColor sNameBack = {0, 0, 0x40, 0xFF};
@@ -506,8 +506,8 @@ void DrawNames() {
     int halfWidth;
     u8 icons;
     SetScreenProjection();
-    lbl_804D7CDC = 20 << 4;
-    lbl_804D7CE6 = 2;
+    gFontGlyphSize = 20 << 4;
+    gFontLineSpacing = 2;
     icons = 0;
     u8* list = (u8*)((CControllablePlayer*)gLocalPlayer)->GetData() + 0x820;
     if (list && TargetingHasMarked(list)) {
@@ -562,7 +562,7 @@ void DrawNames() {
                 halfWidth = width / 2;
                 DrawFilledRectFadeBorder(pos.x - halfWidth, pos.y - 10.0f, 0, width, 20, 8, &sNameBack);
                 SetupScreenFont();
-                TextColor color = lbl_804D5C88;
+                TextColor color = gTextColorWhite;
                 CCreature* remote = c->mType == 0x4013 ? c : 0;
                 if (remote && !((s8*)remote)[0x411] && ((s8*)remote)[0x412]) {
                     color.r = sHighlight.r;
@@ -576,7 +576,7 @@ void DrawNames() {
                 if (remote && icons) {
                     // Two tests of the same flag, as the original has them (the
                     // first branch is always taken when 0x413 is set).
-                    if ((((s8*)remote)[0x413] && lbl_804D6DA4 == 0) || lbl_804D6DA4 != 0) {
+                    if ((((s8*)remote)[0x413] && gNotFirstPlay == 0) || gNotFirstPlay != 0) {
                         // The original converts alpha to f32, then rounds the
                         // double product back to f32.
                         f32 fade = alpha;
@@ -599,9 +599,9 @@ void SetShaking(CCreature* c, u8 a);     // (CCreature.cpp)
 void UpdateShownConditions(CCreature* c, int a);    // (CCreature.cpp)
 void SetDisguise(CCreature* c, int a);    // (CCreature.cpp)
 void SetSunk(CCreature* c, int a, int b); // (CCreature.cpp)
-extern int lbl_804D6D48;                 // the game mode (main.dol)
-extern int lbl_804D6DD8;                 // (main.dol)
-extern int lbl_8017C838[4];              // parts (main.dol)
+extern int gScene;                 // the game mode (main.dol)
+extern int gPickedFigure;                 // (main.dol)
+extern int gWornAccessories[4];              // parts (main.dol)
 }
 u8 ApplyTransform(CCreature* c, u8 kind, u16 a); // (placeholder)
 
@@ -618,7 +618,7 @@ static inline int PartOf(int i) {
         while (true) {
         }
     }
-    return lbl_8017C838[i];
+    return gWornAccessories[i];
 }
 
 // Creates the local player from the host's message.
@@ -653,8 +653,8 @@ void PsOn_017C(const u8* msg) {
     p->mCondition.SetLetters((const u16*)(msg + 0x6C), (const s8*)(msg + 0x7C));
     p->mActive49 = msg[0x8E];
     *((u8*)p + 0x782) = msg[0x8F];
-    if (lbl_804D6D48 == 11) {
-        int disguise = lbl_804D6DD8;
+    if (gScene == 11) {
+        int disguise = gPickedFigure;
         if (disguise != 0xFF) {
             if ((u8)disguise >= 15) {
                 while (true) {

@@ -2,7 +2,6 @@
 // states and techniques. Placeholder names.
 #ifdef MODULE_ALONE
 #ifdef MODULE_ALONE
-#define lbl_3_data_5090 gProvideExpAmount // link-all: the alone name (tools/linkall/map_nowhere.py)
 #endif
 #include "alone/CControllablePlayer.h"
 #endif
@@ -31,13 +30,13 @@ s8 TrackPadStickDir16(f32* angle, PlayerPad* pad);  // the direction pressed (ma
 void StepAlongAnglePtr(Vec2* pos, const f32* angle, f32 distance); // moves pos along angle (main.dol)
 f32 Vec2Distance(const Vec2* a, const Vec2* b); // the distance (main.dol)
 u8 RandomRangeU8(void* rng, u8 lo, u8 hi);      // a random number (main.dol)
-extern u8 lbl_801ACAA4[];                     // the game's random generator
+extern u8 gRandom[];                     // the game's random generator
 CCreature* FindNearestBlockingCreature(Camera* camera, CCreature* self, const Vec2* at, int level); // the creature in the way
 u8 IsInChainOf__FP9CCreatureP9CCreature(CCreature* creature, CCreature* other);
 void MovePlayerDraggingHeld(CControllablePlayer* player, const Vec2* to); // (placeholder)
 void ClampHeldFacing(CCreature* creature);         // (CCreature.cpp)
 CCreature* GetLinkedCreature(const CCreature* creature, int a); // the creature holding it
-extern const char* const lbl_3_rodata_26B08;
+extern const char* const gMsgCannotGo;
 }
 f32 GetDirAngle(s8 dir);
 void PlaySituationTune();
@@ -114,8 +113,8 @@ void UpdateShownTechniques(CControllablePlayer* player); // (placeholder)
 void* __nw__4MenuFUl(unsigned long size);        // Menu's operator new (main.dol)
 int AttackMenuChoseBinder(void* user, MenuTargetSelect* menu, void* target);
 int EscapeMenuChoseDirection(void* user, MenuDirSelect* menu, const Angle* angle);
-extern const char* const lbl_3_rodata_26E3C; // "escape" (placeholder)
-extern const char* const lbl_3_rodata_26E40; // "struggle" (placeholder)
+extern const char* const gMsgEscapeLabel; // "escape" (placeholder)
+extern const char* const gMsgWaitItOutLabel; // "struggle" (placeholder)
 }
 // An entry of a ring menu (as Menu.h's MenuItemRing, which this unit can't include).
 class Menu;
@@ -155,8 +154,8 @@ public:
     virtual int Run(void* user, Menu* menu) const;
 };
 extern "C" {
-extern const char* const lbl_3_rodata_26E34; // "attack" (placeholder)
-extern const char* const lbl_3_rodata_26E38; // "defend" (placeholder)
+extern const char* const gMsgAttackLabel; // "attack" (placeholder)
+extern const char* const gMsgDefendLabel; // "defend" (placeholder)
 void FormatFullWidthNumber(int value, char* out);      // formats a number (main.dol)
 double pow(double x, double y);
 int sprintf(char* buf, const char* format, ...);
@@ -211,9 +210,9 @@ u8 TechniqueClassNeedsTarget(const int* cls);                // whether the clas
 CCreature* UnpickedClassTarget(const int* cls, CControllablePlayer* player); // the default target
 void PlaceRingCaption(void* frame);                // (main.dol)
 Menu* MenuAtOffset(MenuStack* stack, void* menu, s16 offset); // (main.dol)
-extern s8 lbl_3_data_1B0F0;                   // (placeholder)
-extern const char* const lbl_3_rodata_26BC4;
-extern const char* const lbl_3_rodata_26BC8;
+extern s8 gZoneEscapeKind;                   // (placeholder)
+extern const char* const gMsgAskGoOutside;
+extern const char* const gMsgAskReturnToTown;
 int TechniqueYesNoChose(void* user, int choice, MenuRingYesNo* menu);
 int TechniqueTargetChose(void* user, MenuTargetSelect* menu, void* picked);
 int TechniqueTargetCancel(void* user, MenuTargetSelect* menu);
@@ -302,13 +301,13 @@ extern const char* const gMsgNoWindDestination;
 extern "C" {
 void* memcpy(void* dst, const void* src, unsigned long n);
 void PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
-extern const char* const lbl_3_rodata_269C8;
-extern const char* const lbl_3_rodata_269CC;
-extern const char* const lbl_3_rodata_269D0;
-extern const char* const lbl_3_rodata_26DF8; // "status" (placeholder)
-extern const char* const lbl_3_rodata_26E04; // "techniques" (placeholder)
-extern const char* const lbl_3_data_50C4[5]; // the field menu's labels (CAbio_2.cpp)
-extern const int lbl_3_data_5090[5];         // their levels (CAbio_2.cpp)
+extern const char* const gMsgNoSwordEquipped;
+extern const char* const gMsgOnlyWhenNearDeath;
+extern const char* const gMsgCannotUseAtThisSpot;
+extern const char* const gMsgStatusLabel; // "status" (placeholder)
+extern const char* const gMsgTechniquesLabel; // "techniques" (placeholder)
+extern const char* const gProvideExpLabels[5]; // the field menu's labels (CAbio_2.cpp)
+extern const int gProvideExpAmount[5];         // their levels (CAbio_2.cpp)
 void ForgetTechniques9DToAF(TechniqueArray* techs);   // clears (placeholder)
 void ClearMyPlayerLevelUpTimer(CMyPlayer* player);       // (CMyPlayer_2.cpp)
 void ClearNetPlayerLevelUpTimer(PartyObject* member);     // (CNetPlayer.cpp)
@@ -316,10 +315,10 @@ void CancelBindView(void* object);            // (placeholder)
 void CloseAllMenus(MenuStack* stack);       // closes the menus (main.dol)
 void SetPowerShown(CCreature* creature, s16 value, s16 frames);
 void* FirstInHandChain(CCreature* creature);    // the first creature of a chain
-extern void* lbl_804D6FB8;                // the message log
+extern void* gSystemMessageFrame;                // the message log
 void ShowSystemMessage(void* log, const char* text, int a);
-extern const char* const lbl_3_rodata_26B5C;
-extern const char* const lbl_3_rodata_26B60;
+extern const char* const gMsgInheritedTechnique;
+extern const char* const gMsgInheritedTechniqueCount;
 }
 extern "C" MenuStack* MenuStackForPlayer(int player);
 
@@ -576,7 +575,7 @@ static inline u16 BeamNodeOf(const CCreature* creature) {
 }
 static inline u8 PadPressed(PlayerPad* pad, int button) {
     if (IsPadUsable(pad)) {
-        return (lbl_8030A138[pad->mPort].mPressed >> button) & 1;
+        return (gPads[pad->mPort].mPressed >> button) & 1;
     }
     return 0;
 }
@@ -602,8 +601,8 @@ u8 CControllablePlayer::CanWalk() {
     u8 hit = 0;
     u8 walked = 0;
     s8 last = *(s8*)&mWalkFlag; // (an s8, though StateCCP.h has it as u8)
-    mWalkFlag = IsPadUsable(pad) ? StickToDir16(lbl_8030A138[pad->mPort].mStickX,
-                                                ((s8*)&lbl_8030A138[pad->mPort])[3])
+    mWalkFlag = IsPadUsable(pad) ? StickToDir16(gPads[pad->mPort].mStickX,
+                                                ((s8*)&gPads[pad->mPort])[3])
                                  : -1;
     if (mMover.mActive || mDelayedHp <= 0 || V74()) {
         m434 = mFacing;
@@ -634,7 +633,7 @@ u8 CControllablePlayer::CanWalk() {
             if (dir != -1) {
                 if (--mConfusedTimer <= 0) {
                     mConfusedTimer = 30;
-                    dir = RandomRangeU8(lbl_801ACAA4, 0, 15);
+                    dir = RandomRangeU8(gRandom, 0, 15);
                 } else {
                     dir = last;
                 }
@@ -702,7 +701,7 @@ u8 CControllablePlayer::CanWalk() {
                                     if (mType == 0x4011) {
                                         SendBump(IdOf(this), facing, IdOf(other));
                                     } else {
-                                        { FloatText* ft = &other->mFloatText; ft->ShowColored(lbl_3_rodata_26B08, gFloatTextColor); }
+                                        { FloatText* ft = &other->mFloatText; ft->ShowColored(gMsgCannotGo, gFloatTextColor); }
                                     }
                                 }
                             } else {
@@ -1167,10 +1166,10 @@ static inline bool CanStruggle(CControllablePlayer* player) {
 bool CControllablePlayer::BindMenuItemEscape::IsUsable(void* user) {
     CControllablePlayer* player = (CControllablePlayer*)user;
     if (((u8*)&player->mCondition)[2] == 3) {
-        mLabel = lbl_3_rodata_26E40;
+        mLabel = gMsgWaitItOutLabel;
         return 1;
     }
-    mLabel = lbl_3_rodata_26E3C;
+    mLabel = gMsgEscapeLabel;
     return CanStruggle(player);
 }
 
@@ -1178,7 +1177,7 @@ CControllablePlayer::BmiRingAttack::BmiRingAttack() {
 }
 
 const char* CControllablePlayer::BmiRingAttack::GetLabel(void* user) const {
-    return lbl_3_rodata_26E34;
+    return gMsgAttackLabel;
 }
 
 bool CControllablePlayer::BmiRingAttack::IsEnabled(void* user) {
@@ -1241,7 +1240,7 @@ CControllablePlayer::BmiRingDefense::BmiRingDefense() {
 }
 
 const char* CControllablePlayer::BmiRingDefense::GetLabel(void* user) const {
-    return lbl_3_rodata_26E38;
+    return gMsgDefendLabel;
 }
 
 bool CControllablePlayer::BmiRingDefense::IsEnabled(void* user) {
@@ -1268,9 +1267,9 @@ CControllablePlayer::BmiRingEscape::BmiRingEscape() {
 
 const char* CControllablePlayer::BmiRingEscape::GetLabel(void* user) const {
     if (((u8*)&((CControllablePlayer*)user)->mCondition)[2] == 3) {
-        return lbl_3_rodata_26E40;
+        return gMsgWaitItOutLabel;
     }
-    return lbl_3_rodata_26E3C;
+    return gMsgEscapeLabel;
 }
 
 bool CControllablePlayer::BmiRingEscape::IsEnabled(void* user) {
@@ -1384,10 +1383,10 @@ extern "C" int TechniqueMenuChose(CControllablePlayer* player, MenuTechnique* me
         OpenFieldTechniqueMenu(player);
         return 0;
     case 0xE0: {
-        int reason = lbl_3_data_1B0F0;
+        int reason = gZoneEscapeKind;
         if (reason == 1) {
             MenuRingYesNo* m = new MenuRingYesNo(sYesNoCenter, player, StackOf(menu), TechniqueYesNoChose, 1, 0,
-                                                 MenuPoint(0, 0), lbl_3_rodata_26BC4);
+                                                 MenuPoint(0, 0), gMsgAskGoOutside);
             PlaceRingCaption(m->mFrame);
             return 0;
         }
@@ -1397,10 +1396,10 @@ extern "C" int TechniqueMenuChose(CControllablePlayer* player, MenuTechnique* me
         return 1;
     }
     case 0xE1: {
-        int reason = lbl_3_data_1B0F0;
+        int reason = gZoneEscapeKind;
         if (reason == 0) {
             MenuRingYesNo* m = new MenuRingYesNo(sYesNoCenter, player, StackOf(menu), TechniqueYesNoChose, 1, 0,
-                                                 MenuPoint(0, 0), lbl_3_rodata_26BC8);
+                                                 MenuPoint(0, 0), gMsgAskReturnToTown);
             PlaceRingCaption(m->mFrame);
             return 0;
         }
@@ -1826,13 +1825,13 @@ void LearnTechniques(CControllablePlayer* player, int count, const u8* ids, u8 a
     if (announce) {
         char buf[0x80];
         if (n > 2) {
-            sprintf(buf, lbl_3_rodata_26B60, n);
-            ShowSystemMessage(lbl_804D6FB8, buf, 1);
+            sprintf(buf, gMsgInheritedTechniqueCount, n);
+            ShowSystemMessage(gSystemMessageFrame, buf, 1);
         } else if (n > 0) {
             int* a = added;
             for (int i = 0; i < n; i++) {
-                sprintf(buf, lbl_3_rodata_26B5C, TECHNIQUE_SHOWN_NAMES[a[i]]);
-                ShowSystemMessage(lbl_804D6FB8, buf, 1);
+                sprintf(buf, gMsgInheritedTechnique, TECHNIQUE_SHOWN_NAMES[a[i]]);
+                ShowSystemMessage(gSystemMessageFrame, buf, 1);
             }
         }
     }
@@ -1931,13 +1930,13 @@ void PsOn_0260(CControllablePlayer* player, const u8* msg) {
 void PsOn_0264(CControllablePlayer* player, const u8* msg) {
     switch (msg[2]) {
     case 0x10:
-        ShowSystemMessage(lbl_804D6FB8, lbl_3_rodata_269C8, 1);
+        ShowSystemMessage(gSystemMessageFrame, gMsgNoSwordEquipped, 1);
         break;
     case 0x11:
-        ShowSystemMessage(lbl_804D6FB8, lbl_3_rodata_269CC, 1);
+        ShowSystemMessage(gSystemMessageFrame, gMsgOnlyWhenNearDeath, 1);
         break;
     case 0x12:
-        ShowSystemMessage(lbl_804D6FB8, lbl_3_rodata_269D0, 1);
+        ShowSystemMessage(gSystemMessageFrame, gMsgCannotUseAtThisSpot, 1);
         break;
     }
 }
@@ -1953,7 +1952,7 @@ void PsOn_0262(CControllablePlayer* player, const u8* msg) {
         dests.mBits[0] = 0;
         memcpy(&dests, msg + 3, 1);
         if (dests.None()) {
-            ShowSystemMessage(lbl_804D6FB8, gMsgNoWindDestination, 1);
+            ShowSystemMessage(gSystemMessageFrame, gMsgNoWindDestination, 1);
         } else {
             OpenWindMenu(MenuSize(0xF0, 0x78), me, RemoteMenu(me), 1, &dests);
         }
@@ -2028,7 +2027,7 @@ int FieldTechMenuCancel(void* user, MenuScrollVariable* menu);
 extern "C" void OpenFieldTechniqueMenu(CControllablePlayer* player) {
     static MenuScrollVariableStrategy::Item sItems[5];
     for (int i = 0; i < 5; i++) {
-        sItems[i].mLabel = lbl_3_data_50C4[i];
+        sItems[i].mLabel = gProvideExpLabels[i];
         sItems[i].mCheck = (MenuScrollVariableStrategy::Check)IsFieldTechEntryUnlocked;
         sItems[i].mHandler = (MenuScrollVariableStrategy::Handler)FieldTechEntryChose;
     }
@@ -2046,9 +2045,9 @@ extern "C" void OpenFieldTechniqueMenu(CControllablePlayer* player) {
 }
 
 // Whether the player's experience reaches the entry's requirement
-// (lbl_3_data_5090, by index).
+// (gProvideExpAmount, by index).
 extern "C" bool IsFieldTechEntryUnlocked(CCreature* user, MenuScrollVariable* menu, s16 index, const char** label) {
-    return user->mExp >= lbl_3_data_5090[index];
+    return user->mExp >= gProvideExpAmount[index];
 }
 
 extern "C" int FieldTechEntryChose(CControllablePlayer* user, MenuScrollVariable* menu) {
@@ -2082,17 +2081,17 @@ inline void CControllablePlayer::BindMenuItemEscape::Draw(const MenuPoint& pos, 
 }
 
 inline void CControllablePlayer::BindMenuItemDefense::Draw(const MenuPoint& pos, MenuFrame* frame) {
-    PrintfFontText(pos.x, pos.y, 0, lbl_3_rodata_26E38);
+    PrintfFontText(pos.x, pos.y, 0, gMsgDefendLabel);
 }
 
 inline void CControllablePlayer::BindMenuItemAttack::Draw(const MenuPoint& pos, MenuFrame* frame) {
-    PrintfFontText(pos.x, pos.y, 0, lbl_3_rodata_26E34);
+    PrintfFontText(pos.x, pos.y, 0, gMsgAttackLabel);
 }
 
 inline void CControllablePlayer::ActionMenuItemTechnique::Draw(const MenuPoint& pos, MenuFrame* frame) {
-    PrintfFontText(pos.x, pos.y, 0, lbl_3_rodata_26E04);
+    PrintfFontText(pos.x, pos.y, 0, gMsgTechniquesLabel);
 }
 
 inline void CControllablePlayer::ActionMenuItemStatus::Draw(const MenuPoint& pos, MenuFrame* frame) {
-    PrintfFontText(pos.x, pos.y, 0, lbl_3_rodata_26DF8);
+    PrintfFontText(pos.x, pos.y, 0, gMsgStatusLabel);
 }

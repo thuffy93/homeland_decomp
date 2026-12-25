@@ -15,10 +15,10 @@ void EmitTexQuadS16(u8* texture, s16 x0, s16 y0, s16 x1, s16 y1, int flags);
 void GXSetScissor(u32 left, u32 top, u32 width, u32 height);
 void GXSetScissorBoxOffset(s32 x, s32 y);
 // The cursor textures.
-extern u8 lbl_800F45B8[]; // arrow
-extern u8 lbl_800F45C8[]; // bar, left end
-extern u8 lbl_800F45D8[]; // bar, right end
-extern u8 lbl_800F45E8[]; // bar, middle
+extern u8 kRectCursorArrow[]; // arrow
+extern u8 kRectSelectBarLeft[]; // bar, left end
+extern u8 kRectSelectBarRight[]; // bar, right end
+extern u8 kRectSelectBarMiddle[]; // bar, middle
 }
 
 // The video mode (its frame buffer size).
@@ -28,15 +28,15 @@ struct RenderMode {
     u16 mEfbHeight;
     u8 _08[0x54 - 0x8];
 };
-extern RenderMode lbl_801ACACC;
+extern RenderMode gRenderMode;
 
 // Item and window colors (MenuFrame.cpp).
-extern TextColor lbl_804D5400;
-extern const TextColor lbl_804D91A4;
+extern TextColor gFocusedWindowColor;
+extern const TextColor gUnfocusedWindowColor;
 
 // The window color: lighter when focused.
 static inline const TextColor& WindowColor(const MenuFrame* frame) {
-    return *((frame->mFrameFlags & 1) ? &lbl_804D5400 : &lbl_804D91A4);
+    return *((frame->mFrameFlags & 1) ? &gFocusedWindowColor : &gUnfocusedWindowColor);
 }
 
 struct MenuPosT : MenuPos {
@@ -67,7 +67,7 @@ static inline int Max0(int v) {
 }
 
 inline u8 PadRepeat(PlayerPad* pad, int bit) {
-    return IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mRepeat >> bit) & 1 : 0;
+    return IsPadUsable(pad) ? (gPads[pad->mPort].mRepeat >> bit) & 1 : 0;
 }
 
 // A size built in place for an argument.
@@ -157,7 +157,7 @@ void MenuFrameRowCol::DrawArrow(const MenuPoint& pos) {
     s16 y = p.y;
     Setup2DTexturedTinted();
     BeginTexQuadsColored(1, 3, WindowColor(this));
-    EmitTexQuadS16(lbl_800F45B8, x, y, x + mFontSize, y + mFontSize, 0);
+    EmitTexQuadS16(kRectCursorArrow, x, y, x + mFontSize, y + mFontSize, 0);
     EndPrims2D();
 }
 
@@ -284,7 +284,7 @@ void MenuFrameRowCol::Draw() {
         }
         p.y += mItemHeight;
     }
-    GXSetScissor(0, 0, lbl_801ACACC.mFbWidth, lbl_801ACACC.mEfbHeight);
+    GXSetScissor(0, 0, gRenderMode.mFbWidth, gRenderMode.mEfbHeight);
     if (HasCursorColumn()) {
         DrawCursor();
     }
@@ -312,8 +312,8 @@ void MenuFrameRowCol::DrawBar(const MenuPos& pos) {
     Setup2DTexturedTinted();
     BeginTexQuadsColored(3, 3, dim);
     s16 x = p.x;
-    EmitTexQuadS16(lbl_800F45C8, x, y0, x + mFontSize / 2, y0 + h, 0);
-    EmitTexQuadS16(lbl_800F45E8, x + mFontSize / 2, y0, mRight - 8 - mFontSize / 2 - mBarInset, y0 + h, 0);
-    EmitTexQuadS16(lbl_800F45D8, mRight - 8 - mFontSize / 2 - mBarInset, y0, mRight - 8 - mBarInset, y0 + h, 0);
+    EmitTexQuadS16(kRectSelectBarLeft, x, y0, x + mFontSize / 2, y0 + h, 0);
+    EmitTexQuadS16(kRectSelectBarMiddle, x + mFontSize / 2, y0, mRight - 8 - mFontSize / 2 - mBarInset, y0 + h, 0);
+    EmitTexQuadS16(kRectSelectBarRight, mRight - 8 - mFontSize / 2 - mBarInset, y0, mRight - 8 - mBarInset, y0 + h, 0);
     EndPrims2D();
 }

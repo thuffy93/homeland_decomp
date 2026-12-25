@@ -10,7 +10,7 @@ void BagDuplicate(SBag* bag, int item);  // alone 0x110710 (placeholder)
 void BagTake(SBag* bag, SItem* item);    // alone 0x110894 (placeholder)
 
 // The "you got %s" notice (main.dol).
-extern "C" const char* lbl_804D9708;
+extern "C" const char* gMsgItWasItem;
 
 static char sText[0x104];
 
@@ -30,7 +30,7 @@ bool SToolItem::Use(SCreature* user, int* arg, u16 target, s16* time) {
         break;
     case 0x15A: {
         SBag* bag = user->GetBag();
-        int roll = fn_8001A938(&lbl_801ACAA4, 1, 100);
+        int roll = fn_8001A938(&gRandom, 1, 100);
         int item;
         if (roll <= 5) {
             item = 0x15B;
@@ -75,7 +75,7 @@ bool SToolItem::Use(SCreature* user, int* arg, u16 target, s16* time) {
         }
         BagTake(bag, this);
         BagDuplicate(bag, item);
-        sprintf(sText, lbl_804D9708, gItemNames[item]);
+        sprintf(sText, gMsgItWasItem, gItemNames[item]);
         user->Run2((s8*)sText);
         break;
     }

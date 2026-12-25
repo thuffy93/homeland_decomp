@@ -1,7 +1,7 @@
 // CSocketPS methods and session handlers, shared by client/ and alone/
 // CSocketPS.cpp (alone: no keepalive timeout, no 0x103, no shutdown notice).
 
-CSocketPS::CSocketPS() : CSocket(0, lbl_804D9658) {}
+CSocketPS::CSocketPS() : CSocket(0, gMsgConnectingGameServer) {}
 
 void CSocketPS::Init() {
     CSocket::Init();
@@ -31,20 +31,20 @@ u8 CSocketPS::CheckTimeout() {
     }
     int a = DiscReadElapsedTime();
     int b = MemoryCardOpSeconds();
-    if (a >= lbl_804D957C || b >= lbl_804D957C) {
+    if (a >= kMaxBlockingReadSeconds || b >= kMaxBlockingReadSeconds) {
         OnError(0x3EF);
         return 0;
     }
     s32 sent = (s32)mLastSend;
     s32 elapsed = OSTicksToMilliseconds((s32)OSGetTime() - sent);
     if (mLastSend < mLastRecv) {
-        if (elapsed >= lbl_804D9574 * 1000) {
+        if (elapsed >= kPlayerKeepAliveInterval * 1000) {
             mLastSend = OSGetTime();
             if (NetMsgBegin(0x108)) {
                 NetMsgEnd();
             }
         }
-    } else if (elapsed >= lbl_804D9578 * 1000) {
+    } else if (elapsed >= gClientTimeout * 1000) {
         OnError(0x3ED);
         return 0;
     }
@@ -165,7 +165,7 @@ void CSocketPS::EnterWorld(void* ctx, void (*cb)(void*, void*), s32 account, voi
         if (i >= 4) {
             HANG();
         }
-        bytes[i] = lbl_8017C838[i];
+        bytes[i] = gWornAccessories[i];
     }
     if (mEnterCb.fn) {
         HANG();
@@ -256,20 +256,20 @@ void PsOn_0170(CSocketPS* self, u8* msg) {
 }
 
 void PsOn_0171(CSocketPS* self, const u8* msg) {
-    ShowSystemMessageColor(lbl_804D6FB8, msg + 4, *(const u16*)(msg + 0x196), 1);
+    ShowSystemMessageColor(gSystemMessageFrame, msg + 4, *(const u16*)(msg + 0x196), 1);
 }
 
 void PsOn_0172(CSocketPS* self, u8* msg) {
-    ShowSystemMessage(lbl_804D6FB8, PS_SYSTEM_TEXTS[*(s32*)msg], 1);
+    ShowSystemMessage(gSystemMessageFrame, PS_SYSTEM_TEXTS[*(s32*)msg], 1);
 }
 
 void PsOn_0173(CSocketPS* self, u8* msg) {
-    ClearSystemMessages(lbl_804D6FB8);
+    ClearSystemMessages(gSystemMessageFrame);
 }
 
 void PsOn_0174(CSocketPS* self, u8* msg) {
     s16 v = *(s32*)msg;
-    u8* window = (u8*)lbl_804D6FB8;
+    u8* window = (u8*)gSystemMessageFrame;
     if (v < 0) {
         HANG();
     }
@@ -291,8 +291,8 @@ void PsOn_0176(CSocketPS* self, u8* msg) {
     char seconds[0x64];
     char text[0xC8];
     FormatFullWidthNumber(*(s32*)msg, seconds);
-    sprintf(text, "\x82\xa0\x82\xc6 %s\x82\xd1\x82\xe5\x82\xa4\x82\xc5 \x82\xbf\x82\xe3\x82\xa4\x82\xbe\x82\xf1\x82\xb5\x82\xdc\x82\xb7\x81""B", seconds, lbl_8017CCB0);
-    ShowSystemMessage(lbl_804D6FB8, text, 1);
+    sprintf(text, "\x82\xa0\x82\xc6 %s\x82\xd1\x82\xe5\x82\xa4\x82\xc5 \x82\xbf\x82\xe3\x82\xa4\x82\xbe\x82\xf1\x82\xb5\x82\xdc\x82\xb7\x81""B", seconds, gSaveFileName);
+    ShowSystemMessage(gSystemMessageFrame, text, 1);
     self->mNotice = *(s32*)msg;
 }
 

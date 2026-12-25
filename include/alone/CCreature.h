@@ -2,50 +2,6 @@
 // client address names the shared source uses. Include under MODULE_ALONE.
 #define fn_3_285F4 fn_2_43DEC
 #define fn_3_8BC4 fn_2_7E40
-#define lbl_3_bss_5B78C lbl_2_bss_49378
-#define lbl_3_bss_5C12C lbl_2_bss_6F0C
-#define lbl_3_data_1B298 lbl_2_data_97C0
-#define lbl_3_rodata_268C4 lbl_2_rodata_3A3E4
-#define lbl_3_rodata_268E4 lbl_2_rodata_3A404
-#define lbl_3_rodata_268E8 lbl_2_rodata_3A408
-#define lbl_3_rodata_268EC lbl_2_rodata_3A40C
-#define lbl_3_rodata_268F0 lbl_2_rodata_3A410
-#define lbl_3_rodata_268F4 lbl_2_rodata_3A414
-#define lbl_3_rodata_268F8 lbl_2_rodata_3A418
-#define lbl_3_rodata_268FC lbl_2_rodata_3A41C
-#define lbl_3_rodata_26908 lbl_2_rodata_3A428
-#define lbl_3_rodata_2690C lbl_2_rodata_3A42C
-#define lbl_3_rodata_2693C lbl_2_rodata_3A45C
-#define lbl_3_rodata_26940 lbl_2_rodata_3A460
-#define lbl_3_rodata_26944 lbl_2_rodata_3A464
-#define lbl_3_rodata_269B8 lbl_2_rodata_3A4D8
-#define lbl_3_rodata_269BC lbl_2_rodata_3A4DC
-#define lbl_3_rodata_269C0 lbl_2_rodata_3A4E0
-#define lbl_3_rodata_26A0C lbl_2_rodata_3A52C
-#define lbl_3_rodata_26A10 lbl_2_rodata_3A530
-#define lbl_3_rodata_26A28 lbl_2_rodata_3A548
-#define lbl_3_rodata_26B14 lbl_2_rodata_3A634
-#define lbl_3_rodata_26B18 lbl_2_rodata_3A638
-#define lbl_3_rodata_26B1C lbl_2_rodata_3A63C
-#define lbl_3_rodata_26B20 lbl_2_rodata_3A640
-#define lbl_3_rodata_26B24 lbl_2_rodata_3A644
-#define lbl_3_rodata_26B28 lbl_2_rodata_3A648
-#define lbl_3_rodata_26B2C lbl_2_rodata_3A64C
-#define lbl_3_rodata_26B30 lbl_2_rodata_3A650
-#define lbl_3_rodata_26B34 lbl_2_rodata_3A654
-#define lbl_3_rodata_26B58 lbl_2_rodata_3A674
-#define lbl_3_rodata_26BE8 lbl_2_rodata_3A704
-#define lbl_3_rodata_26C48 lbl_2_rodata_3A764
-#define lbl_3_rodata_26C4C lbl_2_rodata_3A768
-#define lbl_3_rodata_26C80 lbl_2_rodata_3A79C
-#define lbl_3_rodata_26C94 lbl_2_rodata_3A7B0
-#define lbl_3_rodata_26CA0 lbl_2_rodata_3A7BC
-#define lbl_3_rodata_26CA4 lbl_2_rodata_3A7C0
-#define lbl_3_rodata_26CBC lbl_2_rodata_3A7D8
-#define lbl_3_rodata_26CC0 lbl_2_rodata_3A7DC
-#define lbl_3_rodata_26CC4 lbl_2_rodata_3A7E0
-#define lbl_3_rodata_367D0 lbl_2_rodata_4A138
-#define lbl_3_rodata_367D8 lbl_2_rodata_4A140
 #define SetPower__9CCreatureFs SetPower__9CCreatureFs // (by hand: not paired by the generator)
 #define FindFreePos__FP9CCreatureP4Vec2iiP4Vec2PfiiffUs FindFreePos__FP9CCreatureP4Vec2iiP4Vec2PfiiffUs // (by hand: not paired by the generator)
 #define CanCreatureStandAt CanWalkTo__FP9SCreatureP5SZonePC4Vec2i // (by hand: not paired by the generator)

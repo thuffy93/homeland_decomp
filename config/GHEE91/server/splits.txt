@@ -98,7 +98,7 @@ server/AccessoryNameTable.cpp:
 	.rodata     start:0x00002C50 end:0x00003EA8
 	.bss        start:0x00000E00 end:0x00000E58
 
-server/CreatureClassNameTable.cpp:
+server/FigureNameTable.cpp:
 	.text       start:0x000024B0 end:0x00002594
 	.ctors      start:0x00000038 end:0x0000003C
 	.rodata     start:0x00003EA8 end:0x000042C0

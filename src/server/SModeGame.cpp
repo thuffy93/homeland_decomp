@@ -19,9 +19,9 @@ public:
 };
 
 extern "C" {
-extern int lbl_804D6D48;  // boot mode
-extern s8 lbl_804D6DFB;   // (the music is on)
-extern u8 lbl_804D79DD;   // the game runs
+extern int gScene;  // boot mode
+extern s8 gGodMusicOn;   // (the music is on)
+extern u8 gCardInGameMode;   // the game runs
 void SetNextScene(int, int);
 void ClearScreenLayer(int a);
 void FadeLayerOut(int a, int b);
@@ -41,17 +41,17 @@ int CountAccountPlayers();
 int CountConnectedPlayers();
 SAccountPlayer* FindPlayerByAccountId(int account); // the player with an account id (placeholder)
 void HostSayToAll(const char* text, int a); // shows a notice (placeholder)
-extern MsWorldRecord lbl_8017C690; // the world's record
+extern MsWorldRecord gHostedWorld; // the world's record
 }
 void HostA05B0();
 void HostA05E8();
-extern SSocketMS lbl_4_bss_54548; // the master-server socket (SNetStartupTask.cpp)
-extern u8 lbl_4_bss_54520;        // the world was continued/published
-extern int lbl_4_bss_53FAC;       // the god system's state
-extern s8 lbl_4_bss_53FD8;        // it failed
+extern SSocketMS gSSocketMS; // the master-server socket (SNetStartupTask.cpp)
+extern u8 gHostReady;        // the world was continued/published
+extern int gWorldEndPhase;       // the god system's state
+extern s8 gWorldEndFailed;        // it failed
 extern void* gClientsActive;
 extern Mode* gCurrentMode;
-extern const char* const lbl_4_rodata_263BC; // the notice title
+extern const char* const gMsgUrgentNoticeTitle; // the notice title
 
 // The master server's player list (0x2008).
 struct PlayerListReply {
@@ -67,27 +67,27 @@ struct NoticeReply {
 
 void SModeGame::Enter() {
     HostA05B0();
-    lbl_804D79DD = 1;
+    gCardInGameMode = 1;
     gActingList.mHandler.ToWorldView();
-    mSocket = &lbl_4_bss_54548;
+    mSocket = &gSSocketMS;
     mReporting = 1;
     mReportTimer = 1;
     mPlayersAsked = 0;
     ServerNetLinkStart(this, OnNetStartup);
     ClearScreenLayer(0);
     if (mSocket->IsConnected()) {
-        if (lbl_4_bss_53FAC == 0) {
+        if (gWorldEndPhase == 0) {
             mSocket->mUnk148 = 1;
             SetStep(1);
         } else {
-            StartWorldEndCountdown(WorldStartDelayFrames(&lbl_8017C690));
+            StartWorldEndCountdown(WorldStartDelayFrames(&gHostedWorld));
             SetStep(0);
         }
         mSocket->SetNoticeCallbacks(this, OnText, (MsReplyCallback)OnNotice);
     } else {
         SetStep(1);
     }
-    if (lbl_804D6DFB) {
+    if (gGodMusicOn) {
         StopSound(0x21C);
         QueueSound(0x21C, 100, 0x40, 0, 0, 0);
     }
@@ -101,14 +101,14 @@ void SModeGame::Enter() {
 
 void SModeGame::Exit() {
     StopSound(0x21C);
-    lbl_4_bss_54520 = 0;
+    gHostReady = 0;
     ServerNetLinkStop();
     MpsDisconnectAllClients(gClientsActive);
     mSocket->OnError(0);
     HostA05E8();
     gActingList.mHandler.Shutdown();
     DeleteUserFrames();
-    lbl_804D79DD = 0;
+    gCardInGameMode = 0;
 }
 
 void SModeGame::Update() {
@@ -158,8 +158,8 @@ void SModeGame::SetStep(int step) {
 
 // Waits for the god system to start.
 void SModeGame::UpdateWait() {
-    if (lbl_4_bss_53FAC == 0) {
-        if (lbl_4_bss_53FD8) {
+    if (gWorldEndPhase == 0) {
+        if (gWorldEndFailed) {
             SetStep(4);
             return;
         }
@@ -170,7 +170,7 @@ void SModeGame::UpdateWait() {
 
 void SModeGame::UpdatePlay() {
     if (mSocket->IsConnected()) {
-        if (lbl_804D6D48 == 0x12 && !mPlayersAsked) {
+        if (gScene == 0x12 && !mPlayersAsked) {
             mSocket->Request2008(this, OnPlayerList);
             mPlayersAsked = 1;
         }
@@ -214,7 +214,7 @@ void SModeGame::OnReported(void* ctx, int result) {
 }
 
 void SModeGame::OnText(void* ctx, const char* text) {
-    HostSayToAll(lbl_4_rodata_263BC, 10);
+    HostSayToAll(gMsgUrgentNoticeTitle, 10);
     HostSayToAll(text, 10);
 }
 

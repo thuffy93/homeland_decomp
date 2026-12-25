@@ -50,7 +50,7 @@ void MemoryCardStateFind::Update() {
 void MemoryCardStateFind::Find() {
     CardStat stat;
     for (int i = 0; i < 127; i++) {
-        if (CARDGetStatus(lbl_804D79B8, i, &stat) != 0) {
+        if (CARDGetStatus(gCardChannel, i, &stat) != 0) {
             continue;
         }
         if (!IsGameDisc((const char*)stat.company, (const char*)stat.gameName)) {

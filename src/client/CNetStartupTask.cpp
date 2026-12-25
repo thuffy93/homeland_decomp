@@ -91,26 +91,26 @@ struct NetCallback {
 };
 
 extern "C" {
-extern NetSettings lbl_8017C848;
-extern int lbl_804D9550;
-extern int lbl_804D9554;
-extern int lbl_804D9558;
-extern int lbl_804D955C;
-extern int lbl_804D9560;
-extern u8 lbl_804D9564;
-extern u8 lbl_804D956C;
-extern u16 lbl_804D9586;
-extern int lbl_804D9588;
-extern int lbl_804D958C;
-extern int lbl_804D9590;
-extern int lbl_804D9594;
-extern int lbl_804D9598;
-extern const ColorBytes lbl_804D9948;
-extern const ColorBytes lbl_804D994C;
-extern const char lbl_800E2E10[]; // "abcdefgh"
-extern const char lbl_800E2E1C[]; // "abcdefgh"
-extern u8 lbl_800F4BE8[];
-extern const u16 lbl_3_rodata_4A7A0[];
+extern NetSettings gNetSettings;
+extern int kClientSendBufferSize;
+extern int kClientReceiveBufferSize;
+extern int kClientTcpWindowSize;
+extern int kClientMasterSendBufferSize;
+extern int kClientMasterReceiveBufferSize;
+extern u8 kPlayerLinkCipherOn;
+extern u8 kMasterLinkCipherOn;
+extern u16 kEtherBufferCount;
+extern int kPppMtu;
+extern int kOnlineLabelLeft;
+extern int kOnlineLabelTop;
+extern int kOnlineLabelRight;
+extern int kOnlineLabelBottom;
+extern const ColorBytes kOnlineLabelColor;
+extern const ColorBytes kOnlineLabelColorSlow;
+extern const char kPlayerLinkCipherKey[]; // "abcdefgh"
+extern const char kMasterLinkCipherKey[]; // "abcdefgh"
+extern u8 kRectOnlineLabel[];
+extern const u16 gPlainMessageIds[];
 
 void* memset(void* p, int c, u32 n);
 u32 strlen(const char* s);
@@ -175,15 +175,15 @@ void NetDrawStatus();
 static s8 sStarted;
 // The sockets and the mps configurations are globals: the login, world and
 // zone states, NetMsg, ManualMsgSender, CMyPlayer_2 and CSocket use them too.
-CSocketPS lbl_3_bss_54BE0; // the game socket
+CSocketPS gSocketPS; // the game socket
 static NetConfig sNetConfig;
 static CNetStartupTask sNetStartupTask;
 static NetLinkTask sNetLinkTask;
 static NetCallback sCallback;
-CSocketMS lbl_3_bss_55E28; // the master-server socket
+CSocketMS gCSocketMS; // the master-server socket
 static MpsConfig sMpsConfig;
-MpsBufferConfig lbl_3_bss_57F40[2]; // buffer sizes
-MpsCipherConfig lbl_3_bss_57F58[2]; // cipher setup
+MpsBufferConfig gMpsBufferConfigs[2]; // buffer sizes
+MpsCipherConfig gMpsCipherConfigs[2]; // cipher setup
 static void* sHeap;
 
 static u8 NetSetup();
@@ -197,8 +197,8 @@ static void OnLinkDone(void* ctx, bool ok);
 void NetInit() {
     sStarted = NetSetup();
     if (sStarted) {
-        lbl_3_bss_54BE0.Init();
-        lbl_3_bss_55E28.Init();
+        gSocketPS.Init();
+        gCSocketMS.Init();
     }
 }
 
@@ -212,35 +212,35 @@ static u8 NetSetup() {
     sHeap = NULL;
     memset(&sMpsConfig, 0, sizeof(sMpsConfig));
     MpsGetConfig(&sMpsConfig);
-    sMpsConfig.mode = NetSettingsMpsMode(&lbl_8017C848);
-    sMpsConfig.unk4 = lbl_804D9558;
-    sMpsConfig.buffers = lbl_3_bss_57F40;
-    sMpsConfig.cipher = lbl_3_bss_57F58;
+    sMpsConfig.mode = NetSettingsMpsMode(&gNetSettings);
+    sMpsConfig.unk4 = kClientTcpWindowSize;
+    sMpsConfig.buffers = gMpsBufferConfigs;
+    sMpsConfig.cipher = gMpsCipherConfigs;
     sMpsConfig.unk14 = 2;
-    sMpsConfig.unk8 = lbl_804D9586;
-    memset(lbl_3_bss_57F40, 0, sizeof(lbl_3_bss_57F40));
-    memset(lbl_3_bss_57F58, 0, sizeof(lbl_3_bss_57F58));
-    MpsBufferConfig* buffer = &lbl_3_bss_57F40[0];
-    MpsCipherConfig* cipher = &lbl_3_bss_57F58[0];
-    buffer->mSendSize = lbl_804D9550;
-    buffer->mReceiveSize = lbl_804D9554;
+    sMpsConfig.unk8 = kEtherBufferCount;
+    memset(gMpsBufferConfigs, 0, sizeof(gMpsBufferConfigs));
+    memset(gMpsCipherConfigs, 0, sizeof(gMpsCipherConfigs));
+    MpsBufferConfig* buffer = &gMpsBufferConfigs[0];
+    MpsCipherConfig* cipher = &gMpsCipherConfigs[0];
+    buffer->mSendSize = kClientSendBufferSize;
+    buffer->mReceiveSize = kClientReceiveBufferSize;
     buffer->mMaxMessage = 0x200;
-    cipher->mOn = lbl_804D9564;
-    cipher->mKey = lbl_800E2E10;
+    cipher->mOn = kPlayerLinkCipherOn;
+    cipher->mKey = kPlayerLinkCipherKey;
     cipher->mKeyLength = strlen(cipher->mKey);
     cipher->mClientKeyLength = 0x10;
     cipher->mSessionKeyLength = 0x10;
     cipher->mBlockLength = 0x200;
     cipher->mHeaderLength = 2;
-    cipher->mPlainIds = lbl_3_rodata_4A7A0;
+    cipher->mPlainIds = gPlainMessageIds;
     cipher->mPlainIdCount = 0x1E6;
-    buffer = &lbl_3_bss_57F40[1];
-    cipher = &lbl_3_bss_57F58[1];
-    buffer->mSendSize = lbl_804D955C;
-    buffer->mReceiveSize = lbl_804D9560;
+    buffer = &gMpsBufferConfigs[1];
+    cipher = &gMpsCipherConfigs[1];
+    buffer->mSendSize = kClientMasterSendBufferSize;
+    buffer->mReceiveSize = kClientMasterReceiveBufferSize;
     buffer->mMaxMessage = 0x400;
-    cipher->mOn = lbl_804D956C;
-    cipher->mKey = lbl_800E2E1C;
+    cipher->mOn = kMasterLinkCipherOn;
+    cipher->mKey = kMasterLinkCipherKey;
     cipher->mKeyLength = strlen(cipher->mKey);
     cipher->mClientKeyLength = 0x10;
     cipher->mSessionKeyLength = 0x10;
@@ -311,7 +311,7 @@ bool NetIsUp() {
 static void LoadConfig() {
     memset(&sNetConfig, 0, sizeof(sNetConfig));
     sNetConfig.unk0 = 0;
-    NetSettings* settings = &lbl_8017C848;
+    NetSettings* settings = &gNetSettings;
     sNetConfig.unk4 = 0;
     sNetConfig.unk8 = settings->unkC;
     sNetConfig.unk3C = settings->unk4;
@@ -335,7 +335,7 @@ static void LoadPPP(NetSettings* settings) {
     sNetConfig.unk20 = 1;
     sNetConfig.unk21 = 1;
     sNetConfig.unk22 = 1;
-    sNetConfig.unk24 = lbl_804D9588;
+    sNetConfig.unk24 = kPppMtu;
 }
 
 static void LoadDHCP(NetSettings* settings) {
@@ -365,8 +365,8 @@ void NetLinkStop() {
 
 static void OnLinkDone(void* ctx, bool ok) {
     if (ok) {
-        lbl_3_bss_54BE0.OnError(0);
-        lbl_3_bss_55E28.OnError(0);
+        gSocketPS.OnError(0);
+        gCSocketMS.OnError(0);
         sNetStartupTask.Abort();
     }
     sCallback.fn(sCallback.ctx, ok);
@@ -375,21 +375,21 @@ static void OnLinkDone(void* ctx, bool ok) {
 void NetUpdate() {
     NetErrorWatchUpdate(&sNetLinkTask);
     sNetStartupTask.Update();
-    lbl_3_bss_54BE0.Update();
-    lbl_3_bss_55E28.Update();
+    gSocketPS.Update();
+    gCSocketMS.Update();
 }
 
 // The colours are the plain struct: with Color (a declared default constructor) the
 // socket state is loaded before the copy.
 void NetDrawStatus() {
     ColorBytes color;
-    color = lbl_804D994C;
-    if (lbl_3_bss_54BE0.mState == 5 && IsBelow500((u32)lbl_3_bss_54BE0.mRtt)) {
-        color = lbl_804D9948;
+    color = kOnlineLabelColorSlow;
+    if (gSocketPS.mState == 5 && IsBelow500((u32)gSocketPS.mRtt)) {
+        color = kOnlineLabelColor;
     }
     Setup2DTexturedTinted();
     BeginTexQuadsColored(1, 3, color);
-    EmitTexQuadS16(lbl_800F4BE8, lbl_804D958C, lbl_804D9590, lbl_804D9594, lbl_804D9598, 0);
+    EmitTexQuadS16(kRectOnlineLabel, kOnlineLabelLeft, kOnlineLabelTop, kOnlineLabelRight, kOnlineLabelBottom, 0);
     EndPrims2D();
 }
 

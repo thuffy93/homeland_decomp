@@ -4,7 +4,6 @@
 #define lbl_3_data_148 lbl_2_data_148
 #define lbl_3_data_150 lbl_2_data_150
 #define lbl_3_data_2B4 lbl_2_data_2B4
-#define lbl_3_data_3854 lbl_2_data_3854
 #define lbl_3_rodata_40 lbl_2_rodata_40
 #define lbl_3_rodata_50 lbl_2_rodata_50
 #define lbl_3_rodata_6C lbl_2_rodata_6C

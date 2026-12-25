@@ -56,9 +56,9 @@ public:
 class UnkD6FB8;
 
 extern "C" {
-extern int lbl_804D6D48; // boot mode
-extern UnkD6FB8* lbl_804D6FB8;
-extern u8 lbl_804D6DCC; // nonzero: connect by typed-in server IP
+extern int gScene; // boot mode
+extern UnkD6FB8* gSystemMessageFrame;
+extern u8 gDirectIp; // nonzero: connect by typed-in server IP
 void SetNextScene(int, int);
 void ClearSystemMessages(UnkD6FB8*);
 void StartLoadingScreen(int);
@@ -72,7 +72,7 @@ void ClientNetUpdate(void);
 #define HANG() while (true) {}
 
 inline int IsDirectIPMode() {
-    return lbl_804D6DCC;
+    return gDirectIp;
 }
 
 CModeGameInit* CModeGameInit::sInstance;
@@ -87,9 +87,9 @@ void CModeGameInit::Enter() {
     gTaskProcessManager.SetupGameTasks();
     gTaskDrawManager.MarkAllEntries();
     gTaskDrawManager.SetupGameTasks();
-    ClearSystemMessages(lbl_804D6FB8);
+    ClearSystemMessages(gSystemMessageFrame);
     ClientNetLinkStart(this, OnNetStartup);
-    switch (lbl_804D6D48) {
+    switch (gScene) {
     case 14:
         if (!IsDirectIPMode()) {
             StartLoadingScreen(6);
@@ -121,7 +121,7 @@ void CModeGameInit::Update() {
         if (mState != NULL) {
             mState->Update();
         }
-        switch (lbl_804D6D48) {
+        switch (gScene) {
         case 14:
             UpdateFlowA();
             break;
@@ -132,7 +132,7 @@ void CModeGameInit::Update() {
             break;
         }
         if (mState != NULL && mState->GetStatus() == 2) {
-            switch (lbl_804D6D48) {
+            switch (gScene) {
             case 11:
                 SetNextScene(2, 0);
                 break;

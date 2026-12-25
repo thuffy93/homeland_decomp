@@ -36,21 +36,21 @@ struct GodView {
     f32 mHeight;
     int mMap;
 };
-extern GodView lbl_4_bss_69588;
-extern ScreenPos lbl_4_bss_695A4; // the scroll
+extern GodView gGodView;
+extern ScreenPos gGodScroll; // the scroll
 
 static Vec2 sCursor(0.0f, 0.0f); // the cursor on the zone's map
 static Vec2 sTarget;             // where to go back to
 static s8 sHasTarget;
 
-extern PlayerPad lbl_4_rodata_29E70; // the god's pad (previous unit)
-extern const int lbl_4_rodata_266A0[]; // each map's world
+extern PlayerPad gGodPad; // the god's pad (previous unit)
+extern const int gMapAreaTile[]; // each map's world
 struct MapInfo {
     u8 unk0[0xC];
     u32 mFile;
 };
-extern const MapInfo lbl_4_rodata_28930[];
-extern int lbl_4_bss_5A158;
+extern const MapInfo gGodMapViews[];
+extern int gGodDungeonMap;
 
 
 extern "C" {
@@ -150,8 +150,8 @@ void GodStateDetailView::Start() {
     }
     UpdateMarks(mMarks);
     mPicked = 0;
-    ScreenPos* sc = &lbl_4_bss_695A4;
-    GodView* v = &lbl_4_bss_69588;
+    ScreenPos* sc = &gGodScroll;
+    GodView* v = &gGodView;
     if (sHasTarget) {
         sCursor = sTarget;
         FocusOn(mFocus);
@@ -179,13 +179,13 @@ void GodStateDetailView::Frame1(GodSystem* owner) {
     }
     UpdateMarks(mMarks);
     if (!mFollowing) {
-        if (Scroll(owner, &lbl_4_rodata_29E70)) {
+        if (Scroll(owner, &gGodPad)) {
             return;
         }
     } else {
         u8 b;
-        if (IsPadUsable(&lbl_4_rodata_29E70)) {
-            b = (lbl_8030A138[lbl_4_rodata_29E70.mPort].mButtons >> 10) & 1;
+        if (IsPadUsable(&gGodPad)) {
+            b = (gPads[gGodPad.mPort].mButtons >> 10) & 1;
         } else {
             b = 0;
         }
@@ -213,15 +213,15 @@ void GodStateDetailView::Frame1(GodSystem* owner) {
 }
 
 static inline s8 PadX(PlayerPad* pad) {
-    return IsPadUsable(pad) ? (u8)lbl_8030A138[pad->mPort].mStickX : 0;
+    return IsPadUsable(pad) ? (u8)gPads[pad->mPort].mStickX : 0;
 }
 
 static inline s8 PadY(PlayerPad* pad) {
-    return IsPadUsable(pad) ? (u8)lbl_8030A138[pad->mPort].mStickY : 0;
+    return IsPadUsable(pad) ? (u8)gPads[pad->mPort].mStickY : 0;
 }
 
 static inline u8 PadButton(PlayerPad* pad, int bit) {
-    return IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mButtons >> bit) & 1 : 0;
+    return IsPadUsable(pad) ? (gPads[pad->mPort].mButtons >> bit) & 1 : 0;
 }
 
 // A creature's position and last step, by value (the original reads each
@@ -261,8 +261,8 @@ u8 GodStateDetailView::Scroll(GodSystem* owner, PlayerPad* pad) {
     } else if (mPicked != 0) {
         keep = 1;
     }
-    ScreenPos* sc = &lbl_4_bss_695A4;
-    GodView* v = &lbl_4_bss_69588;
+    ScreenPos* sc = &gGodScroll;
+    GodView* v = &gGodView;
     f32 kx = 2.0f * v->mScaleX;
     f32 ky = 2.0f * v->mScaleY;
     s16 sx = kx * (sCursor.x - (f32)sc->x) / v->mWidth;
@@ -352,7 +352,7 @@ void OnCancelDone(int a, int b, void* data) {
     GodZone* zone = FindZoneOfMap(self->mZone);
     if (zone != 0 && GodMapKind(self->mZone) == 2) {
         GodStateDungeonView* s = new (sys) GodStateDungeonView;
-        lbl_4_bss_5A158 = lbl_4_rodata_266A0[zone->mMap];
+        gGodDungeonMap = gMapAreaTile[zone->mMap];
         sys->Change(s);
     } else {
         sys->Change(new (sys) GodStateWorldView);
@@ -390,10 +390,10 @@ void GodStateDetailView::UpdateTexts() {
     DrawPanels();
     int map = zone->mMap;
     int count = 0;
-    int world = lbl_4_rodata_266A0[map];
+    int world = gMapAreaTile[map];
     if (GodMapKind(map) != 2) {
         for (int i = 0; i < 0x146; i++) {
-            if (world == lbl_4_rodata_266A0[i]) {
+            if (world == gMapAreaTile[i]) {
                 GodZone* z = FindZoneOfMap(i);
                 if (z != 0) {
                     if (z == zone) {
@@ -529,7 +529,7 @@ int GodStateDetailView::PickedValue() {
 #pragma push
 #pragma optimization_level 0
 u8 GodStateDetailView::SetZone(int zone) {
-    if (lbl_4_rodata_28930[zone].mFile == 0xFFFFFFFF) {
+    if (gGodMapViews[zone].mFile == 0xFFFFFFFF) {
         return 0;
     }
     mZone = zone;
@@ -600,8 +600,8 @@ void GodStateDetailView::PickNext(u8 sound) {
         p.x = at.x;
         p.y = at.y - 0.3;
         SetTarget(&p, PickedValue());
-        ScreenPos* sc = &lbl_4_bss_695A4;
-        GodView* v = &lbl_4_bss_69588;
+        ScreenPos* sc = &gGodScroll;
+        GodView* v = &gGodView;
         sHasTarget = 1;
         if (sHasTarget) {
             sCursor = sTarget;

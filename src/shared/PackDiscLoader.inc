@@ -9,8 +9,8 @@ struct FileGroup {
 };
 
 extern "C" {
-extern const FileGroup lbl_800E2EF8[];
-extern int lbl_804D78B4;
+extern const FileGroup gZoneFileRanges[];
+extern int gFinishedDiscReads;
 u8 AreDiscReadsDone(void); // disc ready
 void BeginDiscReads(void);
 void QueueDiscRead(int file, int, u32, u32);
@@ -54,12 +54,12 @@ void PackDiscLoader::OnFinished() {}
 void PackDiscLoader::LoadNext() {
     int group = mIndex + mPack->base;
     if (ShouldLoad(group, mIndex)) {
-        const FileGroup* g = &lbl_800E2EF8[group];
+        const FileGroup* g = &gZoneFileRanges[group];
         if (!AreDiscReadsDone()) {
             HANG();
         }
         BeginDiscReads();
-        lbl_804D78B4 = 0;
+        gFinishedDiscReads = 0;
         for (int i = 0; i < g->count; i++) {
             QueueDiscRead(g->first + i, 0, mPack->params[mIndex].a, mPack->params[mIndex].b);
         }
@@ -81,7 +81,7 @@ int PackDiscLoader::CountFiles() {
     // The index copy in the condition reproduces the original register use.
     for (u32 i = 0; index = i, i < pack->count; i++) {
         int group = pack->base + index;
-        const FileGroup* g = &lbl_800E2EF8[group];
+        const FileGroup* g = &gZoneFileRanges[group];
         if (ShouldLoad(group, index)) {
             total += g->count;
         }

@@ -27,23 +27,23 @@ void PlaceRingCaption(void* frame);
 void MoveRingCaption(void* frame, int x, int y);          // moves a frame
 void CloseAllMenus(MenuStack* stack);
 void StoreSystemSave(void (*done)(int result));
-extern int lbl_804D6DA4;     // online
-extern int lbl_804D6D48;     // the mode
-extern void* lbl_804D6FB8;   // the message log
-extern const char* lbl_804D96A4; // the texts (main.dol)
-extern const char* lbl_804D96AC;
-extern const char* lbl_804D96B0;
-extern const char* lbl_804D96C0;
-extern const char* lbl_804D96C4;
-extern const char* lbl_804D96CC;
-extern const char* lbl_804D96D0;
-extern const char* lbl_804D96D4;
-extern const char* lbl_804D96D8;
-extern const char* lbl_804D96DC;
-extern const char* lbl_804D96E0;
-extern const char* lbl_804D96E4;
-extern const char* lbl_804D96EC;
-extern const char* const lbl_2_rodata_3A958; // "retreat"
+extern int gNotFirstPlay;     // online
+extern int gScene;     // the mode
+extern void* gSystemMessageFrame;   // the message log
+extern const char* gMsgNoHistory; // the texts (main.dol)
+extern const char* gMsgMenuSave;
+extern const char* gMsgMenuQuit;
+extern const char* gMsgMenuHistory;
+extern const char* gMsgMenuSettings;
+extern const char* gMsgAskSave;
+extern const char* gMsgAskSaveTwoPlayers;
+extern const char* gMsgAskSaveAndExit;
+extern const char* gMsgAskQuitUnsaved;
+extern const char* gMsgCannotQuitHere;
+extern const char* gMsgAskSaveAndGoHome;
+extern const char* gMsgAskSaveAndGoHomeTwoPlayers;
+extern const char* gMsgNoSaveNearMonsters;
+extern const char* const gMsgRetreatLabel; // "retreat"
 }
 extern "C" void CurrentGameMode();
 extern CCreature* gLocalPlayer;
@@ -123,7 +123,7 @@ void QuitGameAfterSave(int result);
 // Whether a second player is on (the asking window moves up).
 static inline u8 TwoPlayers() {
     u8 two = 0;
-    if (!lbl_804D6DA4 && gSubPlayer) {
+    if (!gNotFirstPlay && gSubPlayer) {
         two = 1;
     }
     return two;
@@ -140,7 +140,7 @@ static inline u8 SaveOk(u8 report) {
 
 class MIRingGameConfig : public MenuItemRing {
 public:
-    virtual const char* GetLabel(void* user) const { return lbl_804D96C4; }
+    virtual const char* GetLabel(void* user) const { return gMsgMenuSettings; }
     virtual int Run(void* user, Menu* menu) const {
         OpenConfigMenu(menu->mStack);
         return 0;
@@ -149,11 +149,11 @@ public:
 
 class MIRingGameLog : public MenuItemRing {
 public:
-    virtual const char* GetLabel(void* user) const { return lbl_804D96C0; }
+    virtual const char* GetLabel(void* user) const { return gMsgMenuHistory; }
     virtual int Run(void* user, Menu* menu) const {
         int n = gSysMsgSheet.mHead;
         if (n == 0) {
-            ShowSystemMessage(lbl_804D6FB8, lbl_804D96A4, 0);
+            ShowSystemMessage(gSystemMessageFrame, gMsgNoHistory, 0);
             return 3;
         }
         OpenChargeSheet(n, menu->mStack, &gSysMsgSheet);
@@ -180,7 +180,7 @@ public:
         }
         if (enabled) {
             PlayerPad pad = *(PlayerPad*)((u8*)StackOf(user) + 0x7C);
-            u8 pressed = IsPadUsable(&pad) ? (lbl_8030A138[pad.mPort].mButtons >> 6) & 1 : 0;
+            u8 pressed = IsPadUsable(&pad) ? (gPads[pad.mPort].mButtons >> 6) & 1 : 0;
             if (pressed) {
                 PlaySystemSound(4);
                 mRetreat = !mRetreat;
@@ -193,7 +193,7 @@ public:
 
 class MIRingGameReturnHome : public MIRingGameRetreat {
 public:
-    virtual const char* GetLabel(void* user) const { return mRetreat ? lbl_2_rodata_3A958 : lbl_804D96B0; }
+    virtual const char* GetLabel(void* user) const { return mRetreat ? gMsgRetreatLabel : gMsgMenuQuit; }
     virtual bool IsEnabled(void* user) {
         if (mRetreat) {
             return 1;
@@ -205,12 +205,12 @@ public:
             return AskGoHome(user, menu, 0);
         }
         if (!SaveOk(1)) {
-            ShowSystemMessage(lbl_804D6FB8, lbl_804D96DC, 0);
+            ShowSystemMessage(gSystemMessageFrame, gMsgCannotQuitHere, 0);
             return 3;
         }
         u8 two = TwoPlayers();
         MenuRingYesNo* m = new MenuRingYesNo(Point(0x140, 0xF0), user, MenuStackOf(menu), OnSaveAndQuitAnswer, 1, 0, Point(0, 0),
-                                             two ? lbl_804D96E4 : lbl_804D96E0);
+                                             two ? gMsgAskSaveAndGoHomeTwoPlayers : gMsgAskSaveAndGoHome);
         PlaceRingCaption(m->mFrame);
         if (two) {
             MoveRingCaption(m->mFrame, 0, -0x14);
@@ -221,7 +221,7 @@ public:
 
 class MIRingGameSaveAndExit : public MIRingGameRetreat {
 public:
-    virtual const char* GetLabel(void* user) const { return mRetreat ? lbl_2_rodata_3A958 : lbl_804D96B0; }
+    virtual const char* GetLabel(void* user) const { return mRetreat ? gMsgRetreatLabel : gMsgMenuQuit; }
     virtual bool IsEnabled(void* user) {
         if (mRetreat) {
             return 1;
@@ -238,7 +238,7 @@ public:
         }
         u8 two = TwoPlayers();
         MenuRingYesNo* m = new MenuRingYesNo(Point(0x140, 0xF0), user, MenuStackOf(menu), OnSaveBeforeQuitAnswer, 1, 1, Point(0, 0),
-                                             two ? lbl_804D96D0 : lbl_804D96CC);
+                                             two ? gMsgAskSaveTwoPlayers : gMsgAskSave);
         PlaceRingCaption(m->mFrame);
         if (two) {
             MoveRingCaption(m->mFrame, 0, -0x14);
@@ -249,13 +249,13 @@ public:
 
 class MIRingGameSave : public MenuItemRing {
 public:
-    virtual const char* GetLabel(void* user) const { return lbl_804D96AC; }
+    virtual const char* GetLabel(void* user) const { return gMsgMenuSave; }
     virtual bool IsEnabled(void* user) { return CanSaveHere((CControllablePlayer*)user); }
     virtual int Run(void* user, Menu* menu) const {
         if (SaveOk(1)) {
             u8 two = TwoPlayers();
             MenuRingYesNo* m = new MenuRingYesNo(Point(0x140, 0xF0), user, MenuStackOf(menu), OnSaveGameAnswer, 1, 1, Point(0, 0),
-                                                 two ? lbl_804D96D0 : lbl_804D96CC);
+                                                 two ? gMsgAskSaveTwoPlayers : gMsgAskSave);
             PlaceRingCaption(m->mFrame);
             if (two) {
                 MoveRingCaption(m->mFrame, 0, -0x14);
@@ -283,12 +283,12 @@ extern "C" MenuGame* OpenGameMenu() {
     }
     sQuit = 0;
     int dir;
-    if (!lbl_804D6DA4) {
+    if (!gNotFirstPlay) {
         sLayout.mItems[2] = &sReturnHome;
         dir = 6;
         sLayout.mItems[6] = &sSave;
     } else {
-        if (lbl_804D6D48 == 11) {
+        if (gScene == 11) {
             sLayout.mItems[2] = &sSaveAndExit;
             sLayout.mItems[6] = &sSave;
         } else {
@@ -344,18 +344,18 @@ u8 IsSafeToSave(u8 report) {
         DangerCheck* fellow = (DangerCheck*)FellowOf((SCreature*)c);
         if (fellow && *(void**)((u8*)fellow + 0x500) && fellow->V6C()) {
             ok = 0;
-            why = lbl_804D96EC;
+            why = gMsgNoSaveNearMonsters;
         }
         if (*(u16*)((u8*)c + 4) & 0x20) {
             if (CreatureDistance((CCreature*)me, c) < 40.0f) {
                 ok = 0;
-                why = lbl_804D96EC;
+                why = gMsgNoSaveNearMonsters;
             }
         }
         it.Next();
     }
     if (report && why) {
-        ShowSystemMessage(lbl_804D6FB8, why, 0);
+        ShowSystemMessage(gSystemMessageFrame, why, 0);
     }
     return ok;
 }
@@ -383,7 +383,7 @@ int OnSaveGameAnswer(void* user, int choice, MenuRingYesNo* menu) {
 }
 
 void SaveFromGameMenu(Menu* menu, void (*done)(int result)) {
-    if (lbl_804D6D48 == 11) {
+    if (gScene == 11) {
         StoreSystemSave(done);
     } else {
         StartSave(done);
@@ -416,7 +416,7 @@ void AskQuitAfterSave(int result) {
 
 // Asks whether to quit.
 void AskQuitGame(Menu* menu) {
-    const char* text = SaveOk(0) ? lbl_804D96D4 : lbl_804D96D8;
+    const char* text = SaveOk(0) ? gMsgAskSaveAndExit : gMsgAskQuitUnsaved;
     MenuRingYesNo* m = new MenuRingYesNo(Point(0x140, 0xF0), 0, MenuStackOf(menu), OnQuitGameAnswer, 1, 0, Point(0, 0), text);
     PlaceRingCaption(m->mFrame);
 }

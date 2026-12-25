@@ -15,9 +15,9 @@ int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 void GXSetChanMatColor(int chan, TextColor color);
 void SetupScreenFont();
 void FormatFullWidthNumber(int n, char* out); // formats a number (main.dol)
-extern TextColor lbl_804D5C8C;      // label colour
-extern TextColor lbl_804D5C98;      // gain colour
-extern MenuPoint lbl_804D91A8;      // a window border's size (main.dol), placeholder
+extern TextColor gTextColorBlack;      // label colour
+extern TextColor gTextColorBlue;      // gain colour
+extern MenuPoint gWindowBorderSize;      // a window border's size (main.dol), placeholder
 MenuStack* MenuStackForPlayer(int player); // the player's menu stack (main.dol)
 }
 extern CCreature* gLocalPlayer;
@@ -106,7 +106,7 @@ public:
 };
 
 static MenuPoint sPos = MenuPoint(0xA0, 0x10E);
-static MenuPoint sSize = MenuPoint(lbl_804D91A8.x * 2 + 0x122, lbl_804D91A8.y * 2 + 0x8C);
+static MenuPoint sSize = MenuPoint(gWindowBorderSize.x * 2 + 0x122, gWindowBorderSize.y * 2 + 0x8C);
 
 static inline void CheckLength(const char* s) {
     if (strlen(s) >= 0x20) {
@@ -179,20 +179,20 @@ void MenuLevelUp::Strategy::DrawItem(int index, const MenuPoint& pos, MenuFrame*
     ((Strategy*)this)->DrawLine(MenuPoint(pos.x, pos.y + 0x49), 0x122);
     SetupScreenFont();
 
-    GXSetChanMatColor(4, lbl_804D5C8C);
+    GXSetChanMatColor(4, gTextColorBlack);
     strcpy(buf, " Level");
     FormatFullWidthNumber(mMenu->mTo, buf + 6);
     PrintfFontText(pos.x + 10, pos.y, 0, buf);
     CheckLength(buf);
 
-    GXSetChanMatColor(4, lbl_804D5C8C);
+    GXSetChanMatColor(4, gTextColorBlack);
     strcpy(buf, "Life\0t");
     PrintfFontText(pos.x + 0x1B, pos.y + 0x1E, 0, buf);
     CheckLength(buf);
     strcpy(buf, "  \x82\xB3\x82\xA2\x82\xBE\x82\xA2");
     PrintfFontText(pos.x + 0x8E, pos.y + 0x1E, 0, buf);
     CheckLength(buf);
-    GXSetChanMatColor(4, lbl_804D5C98);
+    GXSetChanMatColor(4, gTextColorBlue);
     sprintf(buf, "%+4d", info.mLife);
     if (buf[0] == ' ') {
         buf[0] = ':';
@@ -200,14 +200,14 @@ void MenuLevelUp::Strategy::DrawItem(int index, const MenuPoint& pos, MenuFrame*
     PrintfFontText(pos.x + 0xF2, pos.y + 0x1E, 0, buf);
     CheckLength(buf);
 
-    GXSetChanMatColor(4, lbl_804D5C8C);
+    GXSetChanMatColor(4, gTextColorBlack);
     strcpy(buf, " Pow");
     PrintfFontText(pos.x + 0x1B, pos.y + 0x32, 0, buf);
     CheckLength(buf);
     strcpy(buf, "  \x82\xB3\x82\xA2\x82\xBE\x82\xA2");
     PrintfFontText(pos.x + 0x8E, pos.y + 0x32, 0, buf);
     CheckLength(buf);
-    GXSetChanMatColor(4, lbl_804D5C98);
+    GXSetChanMatColor(4, gTextColorBlue);
     sprintf(buf, "%+4d", info.mPower);
     if (buf[0] == ' ') {
         buf[0] = ':';
@@ -220,13 +220,13 @@ void MenuLevelUp::Strategy::DrawItem(int index, const MenuPoint& pos, MenuFrame*
     rows.mRows[1].mValue = info.mAgility;
     rows.mRows[2].mValue = info.mMind;
     for (i = 0; i < 3; i++) {
-        GXSetChanMatColor(4, lbl_804D5C8C);
+        GXSetChanMatColor(4, gTextColorBlack);
         row = &rows.mRows[i];
         int x = PrintfFontText(pos.x + row->mX, pos.y + row->mY, 0, row->mName);
         if (row->mValue < 100) {
             x += PrintfFontText(pos.x + row->mX + x, pos.y + row->mY, 0, ":");
         }
-        GXSetChanMatColor(4, lbl_804D5C98);
+        GXSetChanMatColor(4, gTextColorBlue);
         if (row->mValue < 100) {
             sprintf(buf, "%+3d", row->mValue);
         } else {

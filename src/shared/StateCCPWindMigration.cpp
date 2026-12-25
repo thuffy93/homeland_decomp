@@ -10,7 +10,7 @@ extern "C" void* memcpy(void* dst, const void* src, u32 n);
 extern "C" {
 void CloseAllMenus(void* menu);                            // close the open menus (main.dol)
 void ShowSystemMessage(void* window, const char* text, int a); // show a message (main.dol)
-extern void* lbl_804D6FB8;                               // the message window (main.dol)
+extern void* gSystemMessageFrame;                               // the message window (main.dol)
 }
 extern const char* const gMsgNoWindDestination; // placeholder name
 
@@ -86,7 +86,7 @@ void StateCCPWindMigration::Update(CControllablePlayer* owner) {
     case 1: {
         CMyPlayer* me = ToMyPlayer(owner);
         if (mDests.None()) {
-            ShowSystemMessage(lbl_804D6FB8, gMsgNoWindDestination, 1);
+            ShowSystemMessage(gSystemMessageFrame, gMsgNoWindDestination, 1);
             me->ReturnToNormal();
         } else {
             void* menu = mRemote ? me->mRemoteMenu : me->mMenu;

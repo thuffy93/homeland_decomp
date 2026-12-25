@@ -2,7 +2,7 @@
 // 3D scene. The cursor (a floating marker) moves between them with the
 // stick, labels show the selected figure's name and comment, and picking
 // an owned figure plays a short "taken" animation before returning to the
-// game (lbl_804D6DD8 holds the figure picked, 0xFF for none).
+// game (gPickedFigure holds the figure picked, 0xFF for none).
 //
 // - sFigures is const (it stays in .data in the original too): that lets
 //   the shelf position copies load ahead of their stores, as the original
@@ -68,14 +68,14 @@ void ModelGroupBind(EffectModelGroup* group, EffectModel* model); // animate the
 void UnloadModulesInHeap(int heap);
 void TintSubstanceMaterials(EffectModel* model, TFHColor* color); // tint (TFHModelSubstance.cpp)
 void PlaySystemSound(int sound);
-extern s16 lbl_804D7CDC;
-extern s16 lbl_804D7CE6;
-extern Color lbl_804D5C8C;
-extern int lbl_804605AC; // the system state
-extern int lbl_804D6DAC; // the figure on display
-extern u32 lbl_804D6DD8; // the figure picked
-extern u8 lbl_8017C660[];
-extern u8 lbl_8017C690[];
+extern s16 gFontGlyphSize;
+extern s16 gFontLineSpacing;
+extern Color gTextColorBlack;
+extern int gScreenLayers; // the system state
+extern int gSoloWorldFigure; // the figure on display
+extern u32 gPickedFigure; // the figure picked
+extern u8 gJoinedWorld[];
+extern u8 gHostedWorld[];
 extern void* gTFHCamera;
 }
 void SetNextMode(Mode* mode);
@@ -93,27 +93,27 @@ struct FigureKindInfo {
 };
 extern "C" const FigureKindInfo* CreatureKindInfoOf(int model);
 
-// The figure names, comments and prices (main.dol strings, CreatureClassNameTable.cpp).
-extern const char* const lbl_2_rodata_420C[];
+// The figure names, comments and prices (main.dol strings, FigureNameTable.cpp).
+extern const char* const gFigureInfo[];
 // Comment texts (ClientTexts.cpp).
-extern const char* const lbl_2_rodata_3AA28[1];
-extern const char* const lbl_2_rodata_3AA2C[1];
-extern const char* const lbl_2_rodata_3AA30[1];
-extern const char* const lbl_2_rodata_3AA34[1];
-extern const char* const lbl_2_rodata_3AA38[1];
-extern const char* const lbl_2_rodata_3AA3C[1];
-extern const char* const lbl_2_rodata_3AA40[1];
-extern const char* const lbl_2_rodata_3AA44[1];
-extern const char* const lbl_2_rodata_3AA48[1];
-extern const char* const lbl_2_rodata_3AA4C[1];
-extern const char* const lbl_2_rodata_3AA50[1];
-extern const char* const lbl_2_rodata_3AA54[1];
-extern const char* const lbl_2_rodata_3AA58[1];
-extern const char* const lbl_2_rodata_3AA5C[1];
-extern const char* const lbl_2_rodata_3AA60[1];
-extern const char* const lbl_2_rodata_3AA64[1]; // (no figure)
-extern const char* const lbl_2_rodata_3AA68[1]; // (on display)
-extern const char* const lbl_2_rodata_3AA6C[1]; // (figure 14 taken)
+extern const char* const gMsgMascotBlock[1];
+extern const char* const gMsgMascotFrey[1];
+extern const char* const gMsgMascotKirara[1];
+extern const char* const gMsgMascotPolka[1];
+extern const char* const gMsgMascotPinnock[1];
+extern const char* const gMsgMascotCocotte[1];
+extern const char* const gMsgMascotCron[1];
+extern const char* const gMsgMascotNendoo[1];
+extern const char* const gMsgMascotMysteka[1];
+extern const char* const gMsgMascotRobo[1];
+extern const char* const gMsgMascotGanto[1];
+extern const char* const gMsgMascotUnicorn[1];
+extern const char* const gMsgMascotComcom[1];
+extern const char* const gMsgMascotParadica[1];
+extern const char* const gMsgMascotGod[1];
+extern const char* const gMsgNoMascotHere[1]; // (no figure)
+extern const char* const gMsgMascotOnAdventure[1]; // (on display)
+extern const char* const gMsgMascotInGodPlay[1]; // (figure 14 taken)
 
 // A light node of a scene model.
 struct SceneLight {
@@ -260,7 +260,7 @@ static inline bool Fading7(int s) {
     return r;
 }
 static inline bool Fading() {
-    int s = lbl_804605AC;
+    int s = gScreenLayers;
     bool r = true;
     if (!Fading7(s) && s != 8) {
         r = false;
@@ -277,7 +277,7 @@ static inline void CheckFigure(u8 i) {
 
 static inline const char* FigureName(int i) {
     CheckFigure(i);
-    return lbl_2_rodata_420C[i * 3];
+    return gFigureInfo[i * 3];
 }
 
 // The original checks the index here and again in Get (one compare, two
@@ -313,21 +313,21 @@ static PackLoad sPackLoads[1] = {{LoadDone, 4}};
 static PackInfo sPack = {0x8EE, 1, (PackInfo::Param*)sPackLoads};
 
 static const FigureSpot sFigures[15] = {
-    {0xA18, 0xA19, {-0.031f, 7.722f, -3.613f}, {0.0f, 7.3f, -3.8f}, 0.0f, 0.88f, {320.0f, 255.0f}, lbl_2_rodata_3AA28[0]},
-    {0xA09, 0xA0A, {-14.11f, 9.16f, -10.746f}, {-14.0f, 9.75f, -10.5f}, 0.0f, 0.71f, {80.0f, 180.0f}, lbl_2_rodata_3AA2C[0]},
-    {0xA0C, 0xA0D, {0.02f, 5.617f, 3.368f}, {0.0f, 5.85f, 3.35f}, 0.0f, 0.99f, {320.0f, 335.0f}, lbl_2_rodata_3AA30[0]},
-    {0xA21, 0xA22, {7.023f, 7.234f, -3.5f}, {7.0f, 7.3f, -3.8f}, 0.0f, 0.86f, {440.0f, 255.0f}, lbl_2_rodata_3AA34[0]},
-    {0xA0F, 0xA10, {-14.068f, 5.56f, 2.987f}, {-14.0f, 5.85f, 3.35f}, 0.0f, 0.87f, {80.0f, 335.0f}, lbl_2_rodata_3AA38[0]},
-    {0xA06, 0xA07, {7.024f, 6.465f, 3.5f}, {7.0f, 5.85f, 3.35f}, 0.0f, 0.9f, {440.0f, 335.0f}, lbl_2_rodata_3AA3C[0]},
-    {0xA1B, 0xA1C, {14.179f, 6.8f, -4.234f}, {14.0f, 7.3f, -3.8f}, 0.0f, 0.85f, {560.0f, 255.0f}, lbl_2_rodata_3AA40[0]},
-    {0xA00, 0xA01, {14.023f, 5.461f, 3.498f}, {14.0f, 5.85f, 3.35f}, 0.0f, 0.9f, {560.0f, 335.0f}, lbl_2_rodata_3AA44[0]},
-    {0xA12, 0xA13, {7.023f, 9.54f, -10.504f}, {7.0f, 9.75f, -10.5f}, 0.0f, 0.8f, {440.0f, 180.0f}, lbl_2_rodata_3AA48[0]},
-    {0xA15, 0xA16, {-13.977f, 7.695f, -4.19f}, {-14.0f, 7.3f, -3.8f}, 0.0f, 0.94f, {80.0f, 255.0f}, lbl_2_rodata_3AA4C[0]},
-    {0x9FD, 0x9FE, {-6.973f, 9.546f, -10.5f}, {-7.0f, 9.75f, -10.5f}, 0.0f, 0.67f, {200.0f, 180.0f}, lbl_2_rodata_3AA50[0]},
-    {0xA1E, 0xA1F, {14.021f, 9.746f, -10.5f}, {14.0f, 9.75f, -10.5f}, 0.0f, 0.75f, {560.0f, 180.0f}, lbl_2_rodata_3AA54[0]},
-    {0xA03, 0xA04, {-6.977f, 7.226f, -3.505f}, {-7.0f, 7.3f, -3.8f}, 0.0f, 0.88f, {200.0f, 255.0f}, lbl_2_rodata_3AA58[0]},
-    {0x9F6, 0x9F7, {-6.979f, 6.174f, 3.5f}, {-7.0f, 5.85f, 3.35f}, 0.0f, 0.95f, {200.0f, 335.0f}, lbl_2_rodata_3AA5C[0]},
-    {0x9F9, 0x9FA, {0.022f, 10.817f, -10.5f}, {0.0f, 9.75f, -10.5f}, 0.0f, 0.69f, {320.0f, 180.0f}, lbl_2_rodata_3AA60[0]},
+    {0xA18, 0xA19, {-0.031f, 7.722f, -3.613f}, {0.0f, 7.3f, -3.8f}, 0.0f, 0.88f, {320.0f, 255.0f}, gMsgMascotBlock[0]},
+    {0xA09, 0xA0A, {-14.11f, 9.16f, -10.746f}, {-14.0f, 9.75f, -10.5f}, 0.0f, 0.71f, {80.0f, 180.0f}, gMsgMascotFrey[0]},
+    {0xA0C, 0xA0D, {0.02f, 5.617f, 3.368f}, {0.0f, 5.85f, 3.35f}, 0.0f, 0.99f, {320.0f, 335.0f}, gMsgMascotKirara[0]},
+    {0xA21, 0xA22, {7.023f, 7.234f, -3.5f}, {7.0f, 7.3f, -3.8f}, 0.0f, 0.86f, {440.0f, 255.0f}, gMsgMascotPolka[0]},
+    {0xA0F, 0xA10, {-14.068f, 5.56f, 2.987f}, {-14.0f, 5.85f, 3.35f}, 0.0f, 0.87f, {80.0f, 335.0f}, gMsgMascotPinnock[0]},
+    {0xA06, 0xA07, {7.024f, 6.465f, 3.5f}, {7.0f, 5.85f, 3.35f}, 0.0f, 0.9f, {440.0f, 335.0f}, gMsgMascotCocotte[0]},
+    {0xA1B, 0xA1C, {14.179f, 6.8f, -4.234f}, {14.0f, 7.3f, -3.8f}, 0.0f, 0.85f, {560.0f, 255.0f}, gMsgMascotCron[0]},
+    {0xA00, 0xA01, {14.023f, 5.461f, 3.498f}, {14.0f, 5.85f, 3.35f}, 0.0f, 0.9f, {560.0f, 335.0f}, gMsgMascotNendoo[0]},
+    {0xA12, 0xA13, {7.023f, 9.54f, -10.504f}, {7.0f, 9.75f, -10.5f}, 0.0f, 0.8f, {440.0f, 180.0f}, gMsgMascotMysteka[0]},
+    {0xA15, 0xA16, {-13.977f, 7.695f, -4.19f}, {-14.0f, 7.3f, -3.8f}, 0.0f, 0.94f, {80.0f, 255.0f}, gMsgMascotRobo[0]},
+    {0x9FD, 0x9FE, {-6.973f, 9.546f, -10.5f}, {-7.0f, 9.75f, -10.5f}, 0.0f, 0.67f, {200.0f, 180.0f}, gMsgMascotGanto[0]},
+    {0xA1E, 0xA1F, {14.021f, 9.746f, -10.5f}, {14.0f, 9.75f, -10.5f}, 0.0f, 0.75f, {560.0f, 180.0f}, gMsgMascotUnicorn[0]},
+    {0xA03, 0xA04, {-6.977f, 7.226f, -3.505f}, {-7.0f, 7.3f, -3.8f}, 0.0f, 0.88f, {200.0f, 255.0f}, gMsgMascotComcom[0]},
+    {0x9F6, 0x9F7, {-6.979f, 6.174f, 3.5f}, {-7.0f, 5.85f, 3.35f}, 0.0f, 0.95f, {200.0f, 335.0f}, gMsgMascotParadica[0]},
+    {0x9F9, 0x9FA, {0.022f, 10.817f, -10.5f}, {0.0f, 9.75f, -10.5f}, 0.0f, 0.69f, {320.0f, 180.0f}, gMsgMascotGod[0]},
 };
 
 CModeGameFigure::CModeGameFigure() : Mode(13), mLoader(NULL) {
@@ -346,13 +346,13 @@ void CModeGameFigure::Enter() {
     for (u32 i = 0; i < 15; i++) {
         mOwned.Set(i, IsFigureOwned(i));
     }
-    if (lbl_804D6DAC != 0xFF) {
-        mOwned.Set(lbl_804D6DAC, 0);
+    if (gSoloWorldFigure != 0xFF) {
+        mOwned.Set(gSoloWorldFigure, 0);
     }
-    if ((int)lbl_8017C660[0x2E] != 0xFF) {
-        mOwned.Set(lbl_8017C660[0x2E], 0);
+    if ((int)gJoinedWorld[0x2E] != 0xFF) {
+        mOwned.Set(gJoinedWorld[0x2E], 0);
     }
-    if (((s8*)lbl_8017C690)[0x81]) {
+    if (((s8*)gHostedWorld)[0x81]) {
         mOwned.Set(14, 0);
     }
     mLoader.mPack = &sPack;
@@ -448,8 +448,8 @@ void CModeGameFigure::DrawLabels() {
         SetScreenProjection();
         Setup2DTexturedWhite();
         const char* name = FigureName(mCursor);
-        lbl_804D7CDC = 320;
-        lbl_804D7CE6 = 2;
+        gFontGlyphSize = 320;
+        gFontLineSpacing = 2;
         f32 w = TextPixelWidth(name) + 16;
         f32 y = label->y - 18.0f;
         f32 x = label->x - 0.5f * w;
@@ -457,9 +457,9 @@ void CModeGameFigure::DrawLabels() {
         DrawWindowBackScaled(0, sWindowStyle, 0, &box, shown);
         if (1.0f == shown) {
             SetupScreenFont();
-            GXSetChanMatColor(4, lbl_804D5C8C);
-            lbl_804D7CDC = 320;
-            lbl_804D7CE6 = 2;
+            GXSetChanMatColor(4, gTextColorBlack);
+            gFontGlyphSize = 320;
+            gFontLineSpacing = 2;
             PrintfFontText(box.mX0 + 8, box.mY0 + 8, 0, name);
         }
     }
@@ -467,22 +467,22 @@ void CModeGameFigure::DrawLabels() {
     Setup2DTexturedWhite();
     Rect box(sCommentCenter[0] - 268.0f, sCommentCenter[1] - 38.0f, 536.0f, 76.0f);
     DrawWindowBackScaled(0, sWindowStyle, 0, &box, 1.0f);
-    const char* text = lbl_2_rodata_3AA64[0];
+    const char* text = gMsgNoMascotHere[0];
     if (mCursor != 0xFF && IsFigureOwned(mCursor)) {
         int i = mCursor;
         text = sFigures[i].mComment;
         if (i == 14) {
-            if (((s8*)lbl_8017C690)[0x81]) {
-                text = lbl_2_rodata_3AA6C[0];
+            if (((s8*)gHostedWorld)[0x81]) {
+                text = gMsgMascotInGodPlay[0];
             }
-        } else if (i == lbl_804D6DAC || i == lbl_8017C660[0x2E]) {
-            text = lbl_2_rodata_3AA68[0];
+        } else if (i == gSoloWorldFigure || i == gJoinedWorld[0x2E]) {
+            text = gMsgMascotOnAdventure[0];
         }
     }
     SetupScreenFont();
-    GXSetChanMatColor(4, lbl_804D5C8C);
-    lbl_804D7CDC = 320;
-    lbl_804D7CE6 = 2;
+    GXSetChanMatColor(4, gTextColorBlack);
+    gFontGlyphSize = 320;
+    gFontLineSpacing = 2;
     PrintfFontText(box.mX0 + 8, box.mY0 + 8, 0, text);
 }
 
@@ -523,10 +523,10 @@ void CModeGameFigure::Step() {
 
 // The two figures that are away.
 static inline int FigureOnDisplay() {
-    return lbl_804D6DAC;
+    return gSoloWorldFigure;
 }
 static inline int FigureOut() {
-    return lbl_8017C660[0x2E];
+    return gJoinedWorld[0x2E];
 }
 
 void CModeGameFigure::Setup() {
@@ -596,7 +596,7 @@ void CModeGameFigure::Setup() {
     } else {
         mGone[1] = NULL;
     }
-    if (((s8*)lbl_8017C690)[0x81] && IsFigureOwned(14)) {
+    if (((s8*)gHostedWorld)[0x81] && IsFigureOwned(14)) {
         mGone[2] = CreateModuleInstance(0x975, 0, 0, 5);
         if (!mGone[2]) {
             while (true) {
@@ -786,7 +786,7 @@ void CModeGameFigure::Teardown() {
 }
 
 static inline u8 PadRepeat(PlayerPad* pad, int bit) {
-    return IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mRepeat >> bit) & 1 : 0;
+    return IsPadUsable(pad) ? (gPads[pad->mPort].mRepeat >> bit) & 1 : 0;
 }
 
 void CModeGameFigure::Input() {
@@ -794,7 +794,7 @@ void CModeGameFigure::Input() {
     if (PadConfirmHeld(&mPad)) {
         if (mOwned.Get(mCursor)) {
             PlaySystemSound(0x10);
-            lbl_804D6DD8 = mCursor;
+            gPickedFigure = mCursor;
             StartTake();
         } else {
             PlaySystemSound(0x12);
@@ -803,7 +803,7 @@ void CModeGameFigure::Input() {
     }
     if (PadCancelHeld(&mPad)) {
         PlaySystemSound(3);
-        lbl_804D6DD8 = 0xFF;
+        gPickedFigure = 0xFF;
         mState = 4;
         StartLayerFadeBlack(0, 0, 30);
         return;

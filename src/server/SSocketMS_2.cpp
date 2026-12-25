@@ -13,7 +13,6 @@
 //   0x2013 a player left     0x2014 firewall check      0x2015 a player joined
 //   0x201B update comment    0x701D notice               (0x2012, 0x2016: open)
 #ifdef MODULE_SERVER
-#define lbl_4_bss_544AC gClientsActive // link-all: the server name (tools/linkall/map_nowhere.py)
 #endif
 #include "types.h"
 #include "game/SSocketMS.h"
@@ -21,15 +20,15 @@
 #define HANG() while (true) {}
 
 extern "C" {
-extern mpsPlayerServerSystem* lbl_4_bss_544AC;
-extern const int lbl_804D965C;   // socket error code
-extern const int lbl_804D9580;   // request timeout, seconds
-extern const u8 lbl_804D9584;
-extern const u8 lbl_804D9585;
-extern int lbl_804D7984;
-extern void* lbl_804D6FB8;
-extern char lbl_8017CCD0[];      // host player name
-extern int lbl_804D6DB8;         // guidance count
+extern mpsPlayerServerSystem* gClientsActive;
+extern const int gMsgConnectingMatchServer;   // socket error code
+extern const int kMsRequestTimeoutSec;   // request timeout, seconds
+extern const u8 kSocketNoDelay;
+extern const u8 kSocketKeepAlive;
+extern int gMemoryCardOp;
+extern void* gSystemMessageFrame;
+extern char gSavedPlayerName[];      // host player name
+extern int gGuidanceCount;         // guidance count
 extern s16 gSocketRetryWait;
 s64 OSGetTime();
 int LoginVersionByte();               // version/region byte
@@ -45,7 +44,7 @@ void* memset(void* p, int c, u32 n);
 int sprintf(char* buf, const char* fmt, ...);
 }
 
-#define gServerSystem lbl_4_bss_544AC
+#define gServerSystem gClientsActive
 #define OS_TIMER_CLOCK (*(u32*)0x800000F8 / 4)
 #define OSTicksToMilliseconds(ticks) ((ticks) / (OS_TIMER_CLOCK / 1000))
 
@@ -96,7 +95,7 @@ struct Ms2013Reply {
     s32 value;
 };
 
-SSocketMS::SSocketMS() : SocketBase(lbl_804D965C) {
+SSocketMS::SSocketMS() : SocketBase(gMsgConnectingMatchServer) {
     Reset();
 }
 
@@ -173,7 +172,7 @@ void SSocketMS::ResetState() {
 }
 
 void SSocketMS::StateConnect() {
-    if (!gServerSystem->Connect(mHost, mPort, lbl_804D9584, lbl_804D9585)) {
+    if (!gServerSystem->Connect(mHost, mPort, kSocketNoDelay, kSocketKeepAlive)) {
         Fail(0x3EB);
     } else {
         mState = 2;
@@ -216,7 +215,7 @@ void SSocketMS::StateOnline() {
         s64 wide; // a 64-bit copy gives `this` r31 (found by decomp-permuter)
         s32 sent = wide = (s32)mSentTime;
         s32 elapsed = OSTicksToMilliseconds((s32)OSGetTime() - sent);
-        s32 limit = lbl_804D9580 * 1000;
+        s32 limit = kMsRequestTimeoutSec * 1000;
         if (mPendingId == 0x2001 || mPendingId == 0x2014) {
             limit += limit;
         }
@@ -227,7 +226,7 @@ void SSocketMS::StateOnline() {
 }
 
 void SSocketMS::StateFailed() {
-    if (lbl_804D7984 == 0 && AreDiscReadsDone()) {
+    if (gMemoryCardOp == 0 && AreDiscReadsDone()) {
         ShowFailure();
     }
 }
@@ -257,10 +256,10 @@ void SSocketMS::ShowFailure() {
     } else {
         if (mError == 0x41C) {
             const char* text = ErrorCodeMessage(mError);
-            ShowSystemMessage(lbl_804D6FB8, text, 1);
+            ShowSystemMessage(gSystemMessageFrame, text, 1);
         } else {
             const char* text = ErrorCodeMessage(0x41B);
-            ShowSystemMessage(lbl_804D6FB8, text, 1);
+            ShowSystemMessage(gSystemMessageFrame, text, 1);
         }
         FinishFailure();
     }
@@ -596,13 +595,13 @@ void SSocketMS::RegisterWorld(void* ctx, MsResultCallback cb, MsWorldRecord* wor
         mtNetStreamOutputBuffer* w = mMsg->Writer();
         w->WriteS8(resumed);
         w->WriteU32(ip);
-        w->WriteString(lbl_8017CCD0);
+        w->WriteString(gSavedPlayerName);
         w->WriteS16((s16)world->location);
         w->WriteS8(world->startDelay);
         w->WriteString(world->password);
         w->WriteString(world->comment);
         w->WriteS8(CountAccountPlayers());
-        w->WriteS32(lbl_804D6DB8);
+        w->WriteS32(gGuidanceCount);
         w->WriteS8(world->repeat != 0);
         w->WriteU8(LoginVersionByte());
         mMsg->Finish();

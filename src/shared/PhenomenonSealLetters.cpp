@@ -14,7 +14,7 @@ void PhenomenonSealLetters::Apply(PhenomenonResult* out) {
     Phenomenon::Apply(out);
     u16 sealed = 0;
     f32 rate = PhenomenonInterp(sResistDiff, sRate, PhenomenonInterpArg(mResist - (u8)mTarget->Base()->GetMind()));
-    if (RandomChanceF32(&lbl_801ACAA4, rate * mTarget->GetResistRate(0xA))) {
+    if (RandomChanceF32(&gRandom, rate * mTarget->GetResistRate(0xA))) {
         SCondition* condition = &mTarget->mParams;
         if (condition->AddSeal(mKind) == 0) {
             sealed = condition->Seal(mLetters);

@@ -11,8 +11,8 @@ extern "C" {
 void EndLoadingScreen();
 void StoreSystemSave(void (*done)(int result)); // saves (main.dol)
 MenuStack* MenuStackForPlayer(int player);
-extern const char* lbl_804D9670; // the title
-extern const char* lbl_804D9674; // the question
+extern const char* gMsgEnterServerIp; // the title
+extern const char* gMsgAskStopConnecting; // the question
 }
 
 // The IP entry (IpAddressEntry.cpp).
@@ -34,7 +34,7 @@ public:
     /* 0x0 */ u32 mId;
     /* 0x4 */ u32 mServer;
 };
-extern GameId lbl_804D6DD0;
+extern GameId gDirectIpLogin;
 
 // A link's state (main.dol; as in GameModeSystems.cpp).
 struct LinkState {
@@ -42,7 +42,7 @@ struct LinkState {
     /* 0x01 */ u8 unk1[0x23];
     /* 0x24 */ u32 mServer;
 };
-extern LinkState lbl_8017C660;
+extern LinkState gJoinedWorld;
 
 class CModeStateInputServerIP : public ModeState {
 public:
@@ -60,7 +60,7 @@ public:
 };
 
 static CModeStateInputServerIP* sCurrent;
-static const char* sQuestion[1] = {lbl_804D9674};
+static const char* sQuestion[1] = {gMsgAskStopConnecting};
 static MenuPoint sPos(0xC8, 0xC8);
 
 CModeStateInputServerIP::CModeStateInputServerIP(Mode* owner) : ModeState(3, owner) {
@@ -106,19 +106,19 @@ static int OnBack(void* user, int choice);
 
 void CModeStateInputServerIP::Start() {
     EndLoadingScreen();
-    StartIpInput(&mInput, lbl_804D9670, lbl_804D6DD0.mServer, this, OnAddress);
+    StartIpInput(&mInput, gMsgEnterServerIp, gDirectIpLogin.mServer, this, OnAddress);
     mState = 1;
 }
 
 static void OnAddress(void* user, int ok, u32 address) {
     if ((u8)ok) {
         u8 changed = 0;
-        GameId* id = &lbl_804D6DD0;
+        GameId* id = &gDirectIpLogin;
         if (address != id->mServer) {
             id->mServer = address;
             changed = 1;
         }
-        LinkState* l = &lbl_8017C660;
+        LinkState* l = &gJoinedWorld;
         if (l->mActive && address != l->mServer) {
             l->mServer = address;
             changed = 1;

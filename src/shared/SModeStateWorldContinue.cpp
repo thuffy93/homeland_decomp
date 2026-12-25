@@ -9,7 +9,6 @@
 #endif
 
 #ifdef MODULE_ALONE
-#define lbl_4_bss_54520 lbl_2_bss_49BA0
 #endif
 extern "C" {
 void HostNetUpdate(); // the network layer's frame (placeholder)
@@ -18,12 +17,12 @@ void StartLoad(void (*done)(int result));
 void UpdateSave();
 
 #ifdef MODULE_SERVER
-extern SSocketMS lbl_4_bss_54548; // the master-server socket (SNetStartupTask.cpp)
-extern "C" u8 lbl_804D6DCC;       // offline
-extern "C" MsWorldRecord lbl_8017C690; // the world's record
+extern SSocketMS gSSocketMS; // the master-server socket (SNetStartupTask.cpp)
+extern "C" u8 gDirectIp;       // offline
+extern "C" MsWorldRecord gHostedWorld; // the world's record
 #endif
 
-extern u8 lbl_4_bss_54520; // the world was continued
+extern u8 gHostReady; // the world was continued
 
 class SModeStateWorldContinue : public ModeState {
 public:
@@ -56,7 +55,7 @@ SModeStateWorldContinue::SModeStateWorldContinue(Mode* owner)
     : ModeState(8, owner)
 #ifdef MODULE_SERVER
       ,
-      mPublisher(&lbl_4_bss_54548, &lbl_4_bss_54548)
+      mPublisher(&gSSocketMS, &gSSocketMS)
 #endif
 {
     sInstance = this;
@@ -68,7 +67,7 @@ void SModeStateWorldContinue::Enter() {
 
 void SModeStateWorldContinue::Exit() {
     if (mStep == 4) {
-        lbl_4_bss_54520 = 1;
+        gHostReady = 1;
     }
 }
 
@@ -116,7 +115,7 @@ void SModeStateWorldContinue::UpdateLoading() {
 void SModeStateWorldContinue::OnLoaded(int result) {
     if (result == 0) {
 #ifdef MODULE_SERVER
-        if ((int)lbl_804D6DCC == 0) {
+        if ((int)gDirectIp == 0) {
             sInstance->mStep = 2;
             return;
         }
@@ -133,7 +132,7 @@ void SModeStateWorldContinue::OnLoaded(int result) {
 
 #ifdef MODULE_SERVER
 void SModeStateWorldContinue::Publish() {
-    mPublisher.Publish(this, OnPublished, &lbl_8017C690, 1);
+    mPublisher.Publish(this, OnPublished, &gHostedWorld, 1);
     mStep = 3;
 }
 

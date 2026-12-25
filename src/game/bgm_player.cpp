@@ -55,7 +55,7 @@ s32 IntTweenStep(IntTween* t);
 }
 
 // Music muted (set elsewhere).
-extern u8 lbl_804D7B6A;
+extern u8 gMasterMuted;
 
 struct Bgm {
     /* 0x000 */ u32 mId;
@@ -79,18 +79,18 @@ void QueueBgm(Bgm* bgm, const char* name, u8 volume, int fade);
 void StopBgmStreams(Bgm* bgm);
 }
 
-char* lbl_804D5C68 = "sound/BGM/";
-char* lbl_804D5C74 = "_L.dsp";
-char* lbl_804D5C80 = "_R.dsp";
+char* gBgmDirectory = "sound/BGM/";
+char* gBgmLeftSuffix = "_L.dsp";
+char* gBgmRightSuffix = "_R.dsp";
 
 // Builds the paths of a tune's two streams.
 extern "C" void BuildBgmStreamPaths(const char* name, char* left, char* right) {
-    strcpy(left, lbl_804D5C68);
+    strcpy(left, gBgmDirectory);
     strcat(left, name);
-    strcat(left, lbl_804D5C74);
-    strcpy(right, lbl_804D5C68);
+    strcat(left, gBgmLeftSuffix);
+    strcpy(right, gBgmDirectory);
     strcat(right, name);
-    strcat(right, lbl_804D5C80);
+    strcat(right, gBgmRightSuffix);
 }
 
 extern "C" void InitBgm(Bgm* bgm, u32 id) {
@@ -176,7 +176,7 @@ extern "C" void UpdateBgm(Bgm* bgm) {
     }
     if (bgm->mVolume.mLeft != 0) {
         int volume = IntTweenStep(&bgm->mVolume);
-        if (lbl_804D7B6A) {
+        if (gMasterMuted) {
             BgmStreamSetVolume(&bgm->mLeft, 0);
             BgmStreamSetVolume(&bgm->mRight, 0);
         } else {
@@ -189,8 +189,8 @@ extern "C" void UpdateBgm(Bgm* bgm) {
             }
             bgm->mStopAfterFade = 0;
         }
-    } else if (bgm->mMuted != lbl_804D7B6A) {
-        bgm->mMuted = lbl_804D7B6A;
+    } else if (bgm->mMuted != gMasterMuted) {
+        bgm->mMuted = gMasterMuted;
         if (bgm->mMuted) {
             BgmStreamSetVolume(&bgm->mLeft, 0);
             BgmStreamSetVolume(&bgm->mRight, 0);

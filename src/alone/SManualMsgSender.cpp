@@ -10,7 +10,7 @@ public:
 };
 
 extern "C" {
-extern mpsStream* lbl_2_bss_4ACB8; // HostMsg0A3084.cpp
+extern mpsStream* gHostStream; // HostMsg0A3084.cpp
 u8 BeginHostMessage(u16 id);             // HostMsg0A3084.cpp
 void EndHostMessage(void);
 }
@@ -39,13 +39,13 @@ void SManualMsgSender::EndMsg() {
 }
 
 void SManualMsgSender::WriteU16(u16 value) {
-    lbl_2_bss_4ACB8->WriteS16(value);
+    gHostStream->WriteS16(value);
 }
 
 void SManualMsgSender::WriteU32(u32 value) {
-    lbl_2_bss_4ACB8->WriteU32(value);
+    gHostStream->WriteU32(value);
 }
 
 void SManualMsgSender::WriteData(void* data, u32 size) {
-    lbl_2_bss_4ACB8->WriteData(data, size);
+    gHostStream->WriteData(data, size);
 }

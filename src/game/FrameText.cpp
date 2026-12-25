@@ -16,7 +16,7 @@ int TextWindowHeight(const char* text, s16 size); // height of text
 int SplitTextLines(char** lines, int count, u32 width, const char* text);
 }
 
-extern TextColor lbl_804D5C8C; // Font.cpp
+extern TextColor gTextColorBlack; // Font.cpp
 
 FrameText::FrameText(s16 x, s16 y, u16 width, u16 height, const char* text)
     : Frame(x, y, 0, width, height, 0) {
@@ -144,5 +144,5 @@ void FrameText::Update() {
 
 void FrameText::Draw() {
     BeginDraw();
-    DrawText(8, 8, mText, lbl_804D5C8C, 20);
+    DrawText(8, 8, mText, gTextColorBlack, 20);
 }

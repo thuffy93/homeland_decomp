@@ -1183,7 +1183,7 @@ u8 IsCreatureInWayAt(CCreature* c, Camera* area, const Vec2* to, int mode);
 u8 IsCreatureBlockingAt(CCreature* self, const Vec2* to, CCreature* other, int mode);
 CCreature* ResolveRoot__FP9CCreature(CCreature* c);
 u8 ItemQueryA__Fi(u16 item);
-u16 lbl_3_data_1B298 = 0xFFFF; // the creature in focus (0xFFFF: none)
+u16 gFocusedCreatureId = 0xFFFF; // the creature in focus (0xFFFF: none)
 }
 
 // Whether the creature can step to a point: 0 yes, 1 the way is taken,
@@ -1483,7 +1483,7 @@ FlagAndValue* Creature::V88() const {
 
 extern "C" {
 void SetFocusedCreature(const u16* item, u8 use) {
-    lbl_3_data_1B298 = use ? *item : 0xFFFF;
+    gFocusedCreatureId = use ? *item : 0xFFFF;
 }
 }
 

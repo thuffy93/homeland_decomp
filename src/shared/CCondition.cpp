@@ -13,77 +13,77 @@ extern "C" {
 int ItemFormat(char* buf, int size, const char* fmt, ...);
 void CreatureWarpConditionOn(CCreature* c, int id); // a condition started (CCreature.cpp)
 void CreatureWarpConditionOff(CCreature* c, int id); // a condition ended (CCreature.cpp)
-extern const u32 lbl_3_rodata_367C8; // green (FloatText.cpp)
-extern const u32 lbl_3_rodata_367CC; // magenta (FloatText.cpp)
+extern const u32 gFloatTextGreen; // green (FloatText.cpp)
+extern const u32 gFloatTextMagenta; // magenta (FloatText.cpp)
 
 // The messages (ClientTexts.cpp).
-extern const char* const lbl_3_rodata_26CCC;
-extern const char* const lbl_3_rodata_26CD0;
-extern const char* const lbl_3_rodata_26CD4;
-extern const char* const lbl_3_rodata_26CD8;
-extern const char* const lbl_3_rodata_26CDC;
-extern const char* const lbl_3_rodata_26CE0;
-extern const char* const lbl_3_rodata_26CE4;
-extern const char* const lbl_3_rodata_26CE8;
-extern const char* const lbl_3_rodata_26CEC;
-extern const char* const lbl_3_rodata_26CF0;
-extern const char* const lbl_3_rodata_26CF4;
-extern const char* const lbl_3_rodata_26CF8;
-extern const char* const lbl_3_rodata_26CFC;
-extern const char* const lbl_3_rodata_26D00;
-extern const char* const lbl_3_rodata_26D04;
-extern const char* const lbl_3_rodata_26D08;
-extern const char* const lbl_3_rodata_26D0C;
-extern const char* const lbl_3_rodata_26D10;
-extern const char* const lbl_3_rodata_26D14;
-extern const char* const lbl_3_rodata_26D18;
-extern const char* const lbl_3_rodata_26D1C;
-extern const char* const lbl_3_rodata_26D20;
-extern const char* const lbl_3_rodata_26D24;
-extern const char* const lbl_3_rodata_26D28;
-extern const char* const lbl_3_rodata_26D2C;
-extern const char* const lbl_3_rodata_26D30;
-extern const char* const lbl_3_rodata_26D34;
-extern const char* const lbl_3_rodata_26D38;
-extern const char* const lbl_3_rodata_26D3C;
-extern const char* const lbl_3_rodata_26D40;
-extern const char* const lbl_3_rodata_26D44;
-extern const char* const lbl_3_rodata_26D48;
-extern const char* const lbl_3_rodata_26D4C;
-extern const char* const lbl_3_rodata_26D50;
-extern const char* const lbl_3_rodata_26D54;
-extern const char* const lbl_3_rodata_26D58;
-extern const char* const lbl_3_rodata_26D5C;
-extern const char* const lbl_3_rodata_26D60;
-extern const char* const lbl_3_rodata_26D64;
-extern const char* const lbl_3_rodata_26D68;
-extern const char* const lbl_3_rodata_26D6C;
-extern const char* const lbl_3_rodata_26D70;
-extern const char* const lbl_3_rodata_26D74;
-extern const char* const lbl_3_rodata_26D78;
-extern const char* const lbl_3_rodata_26D7C;
-extern const char* const lbl_3_rodata_26D80;
-extern const char* const lbl_3_rodata_26D84;
-extern const char* const lbl_3_rodata_26D88;
-extern const char* const lbl_3_rodata_26D8C;
-extern const char* const lbl_3_rodata_26D90;
-extern const char* const lbl_3_rodata_26D94;
-extern const char* const lbl_3_rodata_26D98;
-extern const char* const lbl_3_rodata_26D9C;
-extern const char* const lbl_3_rodata_26DA0;
-extern const char* const lbl_3_rodata_26DA4;
-extern const char* const lbl_3_rodata_26DA8;
-extern const char* const lbl_3_rodata_26DAC;
-extern const char* const lbl_3_rodata_26DB0;
-extern const char* const lbl_3_rodata_26DB4;
-extern const char* const lbl_3_rodata_26DB8;
-extern const char* const lbl_3_rodata_26DBC;
-extern const char* const lbl_3_rodata_26DC0;
-extern const char* const lbl_3_rodata_26DC4;
-extern const char* const lbl_3_rodata_26DC8;
-extern const char* const lbl_3_rodata_26DCC;
-extern const char* const lbl_3_rodata_26DD0;
-extern const char* const lbl_3_rodata_26DD4;
+extern const char* const gMsgTremorStart;
+extern const char* const gMsgConfusionStart;
+extern const char* const gMsgSlowStart;
+extern const char* const gMsgBindStart;
+extern const char* const gMsgSleepStart;
+extern const char* const gMsgSeeInvisibleStart;
+extern const char* const gMsgBlindStart;
+extern const char* const gMsgHardOfHearingStart;
+extern const char* const gMsgSharpHearingStart;
+extern const char* const gMsgMouthSealStart;
+extern const char* const gMsgLetterSealStart;
+extern const char* const gMsgPoisonStart;
+extern const char* const gMsgDeadlyPoisonStart;
+extern const char* const gMsgTransformStart16;
+extern const char* const gMsgTransformStart17;
+extern const char* const gMsgTransformStart18;
+extern const char* const gMsgStrengthUp;
+extern const char* const gMsgAgilityUp;
+extern const char* const gMsgIntelligenceUp;
+extern const char* const gMsgStrengthDown;
+extern const char* const gMsgAgilityDown;
+extern const char* const gMsgIntelligenceDown;
+extern const char* const gMsgTremorEnd;
+extern const char* const gMsgConfusionEnd;
+extern const char* const gMsgSlowEnd;
+extern const char* const gMsgBindEnd;
+extern const char* const gMsgSleepEnd;
+extern const char* const gMsgInvisibleEnd;
+extern const char* const gMsgSeeInvisibleEnd;
+extern const char* const gMsgBlindEnd;
+extern const char* const gMsgHardOfHearingEnd;
+extern const char* const gMsgSharpHearingEnd;
+extern const char* const gMsgMouthSealEnd;
+extern const char* const gMsgLetterSealEnd;
+extern const char* const gMsgPoisonEnd;
+extern const char* const gMsgDeadlyPoisonEnd;
+extern const char* const gMsgTransformEnd16;
+extern const char* const gMsgTransformEnd17;
+extern const char* const gMsgTransformEnd18;
+extern const char* const gMsgStrengthNormal;
+extern const char* const gMsgAgilityNormal;
+extern const char* const gMsgIntelligenceNormal;
+extern const char* const gMsgTremorResisted;
+extern const char* const gMsgConfusionResisted;
+extern const char* const gMsgSlowResisted;
+extern const char* const gMsgBindResisted;
+extern const char* const gMsgSleepResisted;
+extern const char* const gMsgInvisibleNoEffect;
+extern const char* const gMsgSeeInvisibleNoEffect;
+extern const char* const gMsgBlindResisted;
+extern const char* const gMsgHardOfHearingResisted;
+extern const char* const gMsgSharpHearingNoEffect;
+extern const char* const gMsgMouthSealResisted;
+extern const char* const gMsgLetterSealResisted;
+extern const char* const gMsgPoisonResisted;
+extern const char* const gMsgDeadlyPoisonResisted;
+extern const char* const gMsgNumbnessResisted;
+extern const char* const gMsgTremorSlotText;
+extern const char* const gMsgConfusionSlotText;
+extern const char* const gMsgSlowSlotText;
+extern const char* const gMsgBindSlotText;
+extern const char* const gMsgSleepSlotText;
+extern const char* const gMsgSeeInvisibleSlotText;
+extern const char* const gMsgBlindSlotText;
+extern const char* const gMsgMouthSealSlotText;
+extern const char* const gMsgPoisonSlotText;
+extern const char* const gMsgDeadlyPoisonSlotText;
 }
 
 CCondition::CCondition(CCreature* owner) {
@@ -116,15 +116,15 @@ struct ConditionText {
 // amount).
 void CCondition::Play(int id, s8 amount) {
     ConditionText names[CONDITION_COUNT] = {
-        {lbl_3_rodata_26CCC, 1}, {lbl_3_rodata_26CD0, 1}, {lbl_3_rodata_26CD4, 1}, {lbl_3_rodata_26CD8, 1},
-        {lbl_3_rodata_26CDC, 1}, {"", 0},                 {lbl_3_rodata_26CE4, 1}, {lbl_3_rodata_26CE8, 1},
-        {lbl_3_rodata_26CEC, 0}, {lbl_3_rodata_26CF4, 1}, {lbl_3_rodata_26CF0, 1}, {lbl_3_rodata_26CF8, 1},
-        {lbl_3_rodata_26CFC, 1}, {lbl_3_rodata_26D0C, 0}, {lbl_3_rodata_26D10, 0}, {lbl_3_rodata_26D14, 0},
-        {lbl_3_rodata_26D00, 1}, {lbl_3_rodata_26D04, 1}, {lbl_3_rodata_26D08, 1}, {"", 0},
-        {"", 0},                 {"", 0},                 {"", 0},                 {lbl_3_rodata_26CE0, 0},
+        {gMsgTremorStart, 1}, {gMsgConfusionStart, 1}, {gMsgSlowStart, 1}, {gMsgBindStart, 1},
+        {gMsgSleepStart, 1}, {"", 0},                 {gMsgBlindStart, 1}, {gMsgHardOfHearingStart, 1},
+        {gMsgSharpHearingStart, 0}, {gMsgLetterSealStart, 1}, {gMsgMouthSealStart, 1}, {gMsgPoisonStart, 1},
+        {gMsgDeadlyPoisonStart, 1}, {gMsgStrengthUp, 0}, {gMsgAgilityUp, 0}, {gMsgIntelligenceUp, 0},
+        {gMsgTransformStart16, 1}, {gMsgTransformStart17, 1}, {gMsgTransformStart18, 1}, {"", 0},
+        {"", 0},                 {"", 0},                 {"", 0},                 {gMsgSeeInvisibleStart, 0},
         {"", 0},                 {"", 0},                 {"", 0},
     };
-    const char* lowered[3] = {lbl_3_rodata_26D18, lbl_3_rodata_26D1C, lbl_3_rodata_26D20};
+    const char* lowered[3] = {gMsgStrengthDown, gMsgAgilityDown, gMsgIntelligenceDown};
     if (id >= 13 && id <= 15) {
         char text[0x100];
         if (amount >= 0) {
@@ -135,11 +135,11 @@ void CCondition::Play(int id, s8 amount) {
                 amount = 0;
             }
             ItemFormat(text, 0xFF, lowered[id - 13], -amount);
-            mOwner->mFloatText.ShowColored(text, lbl_3_rodata_367CC);
+            mOwner->mFloatText.ShowColored(text, gFloatTextMagenta);
         }
     } else if (names[id].mBad) {
         const char* text = names[id].mText;
-        mOwner->mFloatText.ShowColored(text, lbl_3_rodata_367CC);
+        mOwner->mFloatText.ShowColored(text, gFloatTextMagenta);
     } else {
         mOwner->mFloatText.ShowDefault(names[id].mText);
     }
@@ -148,30 +148,30 @@ void CCondition::Play(int id, s8 amount) {
 // The text when a condition ends.
 void CCondition::PlayEnd(int id) {
     static const char* sEnded[CONDITION_COUNT] = {
-        lbl_3_rodata_26D24, lbl_3_rodata_26D28, lbl_3_rodata_26D2C, lbl_3_rodata_26D30, lbl_3_rodata_26D34,
-        lbl_3_rodata_26D38, lbl_3_rodata_26D40, lbl_3_rodata_26D44, lbl_3_rodata_26D48, lbl_3_rodata_26D50,
-        lbl_3_rodata_26D4C, lbl_3_rodata_26D54, lbl_3_rodata_26D58, lbl_3_rodata_26D68, lbl_3_rodata_26D6C,
-        lbl_3_rodata_26D70, lbl_3_rodata_26D5C, lbl_3_rodata_26D60, lbl_3_rodata_26D64, "",
-        "",                 "",                 "",                 lbl_3_rodata_26D3C, "",
+        gMsgTremorEnd, gMsgConfusionEnd, gMsgSlowEnd, gMsgBindEnd, gMsgSleepEnd,
+        gMsgInvisibleEnd, gMsgBlindEnd, gMsgHardOfHearingEnd, gMsgSharpHearingEnd, gMsgLetterSealEnd,
+        gMsgMouthSealEnd, gMsgPoisonEnd, gMsgDeadlyPoisonEnd, gMsgStrengthNormal, gMsgAgilityNormal,
+        gMsgIntelligenceNormal, gMsgTransformEnd16, gMsgTransformEnd17, gMsgTransformEnd18, "",
+        "",                 "",                 "",                 gMsgSeeInvisibleEnd, "",
         "",                 "",
     };
     const char* text = sEnded[id];
-    mOwner->mFloatText.ShowColored(text, lbl_3_rodata_367C8);
+    mOwner->mFloatText.ShowColored(text, gFloatTextGreen);
 }
 
 // A condition's name (in the action list; a kind-4 action of kind 2 has
 // its own).
 extern "C" const char* ConditionName(int id, const ActionParam* param) {
     const char* names[CONDITION_COUNT] = {
-        lbl_3_rodata_26D74, lbl_3_rodata_26D78, lbl_3_rodata_26D7C, lbl_3_rodata_26D80, lbl_3_rodata_26D84,
-        lbl_3_rodata_26D88, lbl_3_rodata_26D90, lbl_3_rodata_26D94, lbl_3_rodata_26D98, lbl_3_rodata_26DA0,
-        lbl_3_rodata_26D9C, lbl_3_rodata_26DA4, lbl_3_rodata_26DA8, 0,                  0,
+        gMsgTremorResisted, gMsgConfusionResisted, gMsgSlowResisted, gMsgBindResisted, gMsgSleepResisted,
+        gMsgInvisibleNoEffect, gMsgBlindResisted, gMsgHardOfHearingResisted, gMsgSharpHearingNoEffect, gMsgLetterSealResisted,
+        gMsgMouthSealResisted, gMsgPoisonResisted, gMsgDeadlyPoisonResisted, 0,                  0,
         0,                  0,                  0,                  0,                  0,
-        0,                  0,                  0,                  lbl_3_rodata_26D8C, 0,
+        0,                  0,                  0,                  gMsgSeeInvisibleNoEffect, 0,
         0,                  0,
     };
     if (param->a == 4 && (u32)param->b == 2) {
-        return lbl_3_rodata_26DAC;
+        return gMsgNumbnessResisted;
     }
     return names[id];
 }
@@ -183,11 +183,11 @@ const char* CCondition::SlotText(int id) {
         return 0;
     }
     const char* names[CONDITION_COUNT] = {
-        lbl_3_rodata_26DB0, lbl_3_rodata_26DB4, lbl_3_rodata_26DB8, lbl_3_rodata_26DBC, lbl_3_rodata_26DC0,
-        0,                  lbl_3_rodata_26DC8, 0,                  0,                  0,
-        lbl_3_rodata_26DCC, lbl_3_rodata_26DD0, lbl_3_rodata_26DD4, 0,                  0,
+        gMsgTremorSlotText, gMsgConfusionSlotText, gMsgSlowSlotText, gMsgBindSlotText, gMsgSleepSlotText,
+        0,                  gMsgBlindSlotText, 0,                  0,                  0,
+        gMsgMouthSealSlotText, gMsgPoisonSlotText, gMsgDeadlyPoisonSlotText, 0,                  0,
         0,                  0,                  0,                  0,                  0,
-        0,                  0,                  0,                  lbl_3_rodata_26DC4, 0,
+        0,                  0,                  0,                  gMsgSeeInvisibleSlotText, 0,
         0,                  0,
     };
     return names[now];

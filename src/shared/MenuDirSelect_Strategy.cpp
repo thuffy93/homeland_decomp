@@ -127,7 +127,7 @@ int MenuDirSelect::Strategy::Input(int sel, PlayerPad* pad) {
     } else {
         s8 dir;
         if (IsPadUsable(pad)) {
-            PadStatus* s = &lbl_8030A138[pad->mPort];
+            PadStatus* s = &gPads[pad->mPort];
             dir = StickToDir16(((s8*)s)[2], ((s8*)s)[3]);
         } else {
             dir = -1;

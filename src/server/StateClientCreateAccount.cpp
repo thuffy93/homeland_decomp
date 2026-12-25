@@ -30,19 +30,17 @@ struct ModeHeader {
 };
 extern ModeHeader* gCurrentMode;
 
-#define gHostReady lbl_4_bss_54520
 #define AccountInUse Host13508
-#define gDirectIp lbl_804D6DCC
 #define ClientMode Get__9SModeGameFv
 #define ZoneById FindZoneOfMap
 
 extern "C" {
 extern s8 gHostReady;
 extern u8 gDirectIp;
-extern WorldRecord lbl_8017C690; // the world record
-extern char lbl_8017CCD0[];       // the host player's name
-extern u8 lbl_4_bss_3029;
-extern int lbl_4_bss_53FAC;       // the game's phase
+extern WorldRecord gHostedWorld; // the world record
+extern char gSavedPlayerName[];       // the host player's name
+extern u8 sSaveFlags;
+extern int gWorldEndPhase;       // the game's phase
 extern int gWorldId;
 s32 GetOwnAccountId(void);
 int CheckAccountCanJoin(u32 account, ClientName* name);
@@ -57,7 +55,7 @@ static inline bool InMode(ModeHeader* mode, int id) {
 }
 
 static inline void SendResult(int code, s8 god) {
-    char* host = lbl_8017CCD0;
+    char* host = gSavedPlayerName;
     s32 check = GetOwnAccountId();
     if (BeginHostMsg(0x16F)) {
         HostWriteSize(code);
@@ -100,7 +98,7 @@ void StateClientCreateAccount::Start() {
         Fail(0x3F1);
         return;
     }
-    if (((s8*)&lbl_8017C690)[2] && strcmp(lbl_8017C690.mPassword, mPassword.mText) != 0) {
+    if (((s8*)&gHostedWorld)[2] && strcmp(gHostedWorld.mPassword, mPassword.mText) != 0) {
         Fail(0x3FE);
         return;
     }
@@ -112,7 +110,7 @@ void StateClientCreateAccount::Start() {
         Fail(0x407);
         return;
     }
-    if (lbl_4_bss_3029 != 0) {
+    if (sSaveFlags != 0) {
         int e = Host13430();
         Fail(e);
         return;
@@ -127,7 +125,7 @@ void StateClientCreateAccount::Start() {
         return;
     }
     int map;
-    if (lbl_4_bss_53FAC == 0) {
+    if (gWorldEndPhase == 0) {
         ZoneEntry exit;
         GetWorldStartEntry(&exit);
         map = exit.mMap;
@@ -138,7 +136,7 @@ void StateClientCreateAccount::Start() {
         return;
     }
     mPlayer = CreateAccountPlayer(m26, &m28, mAccount, &mName);
-    if (lbl_4_bss_53FAC == 0) {
+    if (gWorldEndPhase == 0) {
         ZoneEntry exit;
         GetWorldStartEntry(&exit);
         StartList4(0, map, 1, 0);
@@ -171,7 +169,7 @@ u8 StateClientCreateAccount::IsBusy(int map) {
     if (!InMode(mode, 0x11)) {
         return 1;
     }
-    if (lbl_4_bss_53FAC != 0 && lbl_4_bss_53FAC != 3) {
+    if (gWorldEndPhase != 0 && gWorldEndPhase != 3) {
         return 1;
     }
     if (*(int*)(ClientMode() + 0x420) != 0) {

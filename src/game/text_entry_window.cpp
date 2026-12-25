@@ -12,18 +12,18 @@ void OpenKtieEditor(int maxLength, int port, void (*onChange)(), void (*onDone)(
 void CloseKtieEditorForPort(int port); // closes it
 void SetKtieIdleTimeout(int a, int b, void (*onCancel)());
 const char* GetKtieText(void); // the text entered so far
-extern u8 lbl_804D7639;
-extern u16 lbl_804D58A8;
-extern u16 lbl_804D58AA;
-extern u8 lbl_804D58B0;
+extern u8 gKtieWindowPlaced;
+extern u16 gKtieWindowX;
+extern u16 gKtieWindowY;
+extern u8 gKtieDeleteCloses;
 }
 
 // Places the keyboard's cursor window (KtieEditor.cpp).
 static inline void SetKeyboardPos(u16 x, u16 y) {
-    lbl_804D7639 = 1;
-    lbl_804D58A8 = x;
-    lbl_804D58AA = y;
-    lbl_804D58B0 = 0;
+    gKtieWindowPlaced = 1;
+    gKtieWindowX = x;
+    gKtieWindowY = y;
+    gKtieDeleteCloses = 0;
 }
 
 typedef void (*TextEntryCallback)(void* context);

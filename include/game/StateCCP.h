@@ -13,7 +13,7 @@ void SetPadMode(int a, struct PlayerPad* pad);  // sets the pad's mode (main.dol
 }
 
 inline u8 PadAnyFaceHeld(PlayerPad* pad) {
-    return IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mButtons & 0xF) != 0 : 0;
+    return IsPadUsable(pad) ? (gPads[pad->mPort].mButtons & 0xF) != 0 : 0;
 }
 
 // What the HUD points at: a creature (mode 1) or one of the zone's places

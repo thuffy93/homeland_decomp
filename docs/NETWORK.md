@@ -316,7 +316,7 @@ What this shows about the protocol:
   layout. The u8 after the 16-byte data block is 0 from a client and 1 from
   a host, so it marks the role. The last s8 comes from main.dol
   `LoginVersionByte`, which returns 6 or 2 depending on a byte set at boot
-  (`lbl_804D6D59`); probably a version or region code.
+  (`gBuildType`); probably a version or region code.
 - **Some messages are common to both roles:** 0x2005, 0x2006, 0x2007,
   0x2009, 0x2011 and 0x2012 have the same request layouts on the host and
   the client.
@@ -464,7 +464,7 @@ Other facts from it:
 
 - **Version byte** (the last field of login, registration and search;
   `LoginVersionByte`): the retail game always sends 6 (its init sets
-  `lbl_804D6D59` to 2), otherwise 2, a test disc according to
+  `gBuildType` to 2), otherwise 2, a test disc according to
   HomeLandServer. It also treats 3 and 7 as overseas, which the translation uses, and then maps the location
   index 0-8 onto world regions 2933-2941 (the end of the decomp's
   2942-entry location table). 5000 = any location.
@@ -522,13 +522,13 @@ sockets.
 - `CModeGameInit` (client) starts the network startup task, then shows either
   the world list (`CModeStateSelectWorld`) or a server-IP entry screen
   (`CModeStateInputServerIP`). Which one depends on a main.dol flag
-  (`lbl_804D6DCC`, wrapped as `IsDirectIPMode()` in
+  (`gDirectIp`, wrapped as `IsDirectIPMode()` in
   `src/client/CModeGameInit.cpp`). Joining a world then goes through
   `CModeStateWorldIn`.
 
 ### Direct-IP mode
 
-The game can run with no master server at all. `lbl_804D6DCC` (main.dol,
+The game can run with no master server at all. `gDirectIp` (main.dol,
 `src/game/system_save.cpp`) is the connection mode: 0 = through the master
 server, 1 = direct IP.
 

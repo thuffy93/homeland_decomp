@@ -43,8 +43,8 @@ void ArriveByEntrance(CCreature* c, int frames);
 u8 LevelForExpChange(CCreature* c, int level, int oldExp, int exp); // the level for the experience
 void GainLevels(CCreature* c, int levels, s16 frame);
 }
-extern u8 lbl_3_bss_5C12C[]; // the shared balloon (placeholder)
-extern u16 lbl_3_data_1B298; // the creature using it (0xFFFF: none)
+extern u8 gTakeBackBalloon[]; // the shared balloon (placeholder)
+extern u16 gFocusedCreatureId; // the creature using it (0xFFFF: none)
 void DropFrames(int frames);
 int CountNonPlayers();
 #include "game/ObjArray.h" // the object table (CMyPlayer.cpp defines it)
@@ -196,8 +196,8 @@ void CCreature::operator delete(void* p) {
 
 // The shared balloon while this creature uses it, else its own label.
 Balloon* CCreature::GetBalloon() {
-    if (lbl_3_data_1B298 == mId) {
-        return (Balloon*)lbl_3_bss_5C12C;
+    if (gFocusedCreatureId == mId) {
+        return (Balloon*)gTakeBackBalloon;
     }
     return (Balloon*)&mLabel;
 }
@@ -402,8 +402,8 @@ extern "C" void UpdateShownConditions(CCreature* c, u8 effects) {
     c->mShownCondition = *real;
 }
 
-extern const char* const lbl_3_rodata_26CA0; // "up to level %d!" (placeholder)
-extern const char* const lbl_3_rodata_26CA4; // "down to level %d!" (placeholder)
+extern const char* const gMsgLevelUp; // "up to level %d!" (placeholder)
+extern const char* const gMsgLevelDown; // "down to level %d!" (placeholder)
 extern "C" int ItemFormat(char* buf, int size, const char* fmt, ...);
 
 // The level changed: a message with the new level, and an effect if it rose.
@@ -415,9 +415,9 @@ void CCreature::V98(u8 from, u8 to) {
         e.unk4 = 0;
         e.unk8 = 0xB7;
         StartEffect(&e);
-        ItemFormat(text, 0x20, lbl_3_rodata_26CA0, to);
+        ItemFormat(text, 0x20, gMsgLevelUp, to);
     } else if (to < from) {
-        ItemFormat(text, 0x20, lbl_3_rodata_26CA4, to);
+        ItemFormat(text, 0x20, gMsgLevelDown, to);
     }
     FloatText* ft = &mFloatText;
     ft->ShowDefault(text);
@@ -654,19 +654,19 @@ extern "C" void ReportStuckInFieldObject(CCreature* c, u16 area) {
     }
 }
 
-extern const char* const lbl_3_rodata_26B14; // (placeholders)
-extern const char* const lbl_3_rodata_26B18;
-extern const char* const lbl_3_rodata_26B1C;
+extern const char* const gMsgCannotUseNow; // (placeholders)
+extern const char* const gMsgCannotUseHere0;
+extern const char* const gMsgCannotUseHere1;
 
 // Why an action can't be done (0-2).
 extern "C" const char* CantActText(int reason) {
     switch (reason) {
     case 2:
-        return lbl_3_rodata_26B14;
+        return gMsgCannotUseNow;
     case 0:
-        return lbl_3_rodata_26B18;
+        return gMsgCannotUseHere0;
     case 1:
-        return lbl_3_rodata_26B1C;
+        return gMsgCannotUseHere1;
     }
     return 0;
 }
@@ -1133,7 +1133,7 @@ void CCreature::SetForm(int form) {
     InitModel(form, 1);
 }
 
-extern "C" s8 lbl_3_bss_5B78C; // (placeholder)
+extern "C" s8 gSpotlightsOn; // (placeholder)
 
 // In areas 0x6B-0x6D and 0x80-0x81.
 
@@ -1143,7 +1143,7 @@ void CCreature::SetCostume(int on) {
     if ((u8)on) {
         model = 0x251;
     }
-    if (lbl_3_bss_5B78C) {
+    if (gSpotlightsOn) {
         switch (*(int*)((u8*)GetCamera() + CAMERA_AREA)) {
         case 0x6B:
         case 0x6C:
@@ -1160,7 +1160,7 @@ void CCreature::SetCostume(int on) {
 
 // Whether the creature wears the area's costume.
 extern "C" u8 WearsAreaCostume(CCreature* c) {
-    if (!lbl_3_bss_5B78C) {
+    if (!gSpotlightsOn) {
         return 0;
     }
     if (((u8*)c->GetStatus())[0xB] != 0x10) {
@@ -2405,7 +2405,7 @@ extern "C" CCreature* CreatureBinderOfKind(CCreature* c, int kind) {
 }
 
 extern "C" void SetHpShown(CCreature* c, s16 hp, s16 frames);
-extern const int lbl_3_rodata_26C94; // (placeholder)
+extern const int gMsgExpGained; // (placeholder)
 
 // HP taken (shown after a delay); a zombie's charm glows.
 extern "C" void TakeHp(CCreature* c, int a, int amount, s16 hp, s16 frames) {
@@ -2416,7 +2416,7 @@ extern "C" void TakeHp(CCreature* c, int a, int amount, s16 hp, s16 frames) {
         int at = frames + 1;
         param.unk4 = at;
         param.unk8 = 0xB5;
-        param.unkC = lbl_3_rodata_26C94;
+        param.unkC = gMsgExpGained;
         f32 f = amount;
         param.unk10 = f;
         c->StartEffect(&param);
@@ -2446,11 +2446,11 @@ void CCreature::VAC(s16 hp, s16 power) {
     PlaySituationTune();
 }
 
-extern const char* const lbl_3_rodata_268C4; // (placeholder)
+extern const char* const gMsgCouldNotEscape; // (placeholder)
 
 // Faces an angle with a word over its head.
 void CCreature::VB4(const f32* facing) {
-    { FloatText* ft = &mFloatText; ft->ShowDefault(lbl_3_rodata_268C4); }
+    { FloatText* ft = &mFloatText; ft->ShowDefault(gMsgCouldNotEscape); }
     if (!(mFlags23 & 0x10)) {
         mFacing = *facing;
     }
@@ -2493,7 +2493,7 @@ extern "C" void StartGuard(CCreature* c) {
     c->mMotions.Change(new (c) MotionStateCCGuardStart);
 }
 
-extern const char* const lbl_3_rodata_26A28; // (placeholder)
+extern const char* const gMsgGuardBroken; // (placeholder)
 
 // Stops guarding; a broken guard says so.
 extern "C" void EndGuard(CCreature* c, const u8* msg) {
@@ -2502,7 +2502,7 @@ extern "C" void EndGuard(CCreature* c, const u8* msg) {
         c->StopMotionEffect();
     }
     if (msg[2]) {
-        { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26A28); }
+        { FloatText* ft = &c->mFloatText; ft->ShowDefault(gMsgGuardBroken); }
         PlaySoundAtPosition(0x74, c->GetPosition(), 100, 0, 1);
     }
 }
@@ -2764,8 +2764,8 @@ extern "C" void PsOn_0195(CCreature* c, const u8* msg) {
     }
 }
 
-extern const char* const lbl_3_rodata_26CBC; // (placeholders)
-extern const char* const lbl_3_rodata_26CC0;
+extern const char* const gMsgHandCurseStart; // (placeholders)
+extern const char* const gMsgHandCurseEnd;
 
 extern "C" void PsOn_0196(CCreature* c, const u8* msg) {
     if (((const s8*)msg)[2]) {
@@ -2774,9 +2774,9 @@ extern "C" void PsOn_0196(CCreature* c, const u8* msg) {
         c->mFlags22 &= ~0x10;
     }
     if (((const s8*)msg)[2]) {
-        { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26CBC); }
+        { FloatText* ft = &c->mFloatText; ft->ShowDefault(gMsgHandCurseStart); }
     } else {
-        { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26CC0); }
+        { FloatText* ft = &c->mFloatText; ft->ShowDefault(gMsgHandCurseEnd); }
     }
 }
 
@@ -2851,9 +2851,9 @@ void SetFocusedCreature(CCreature* c, u8 talking);
 
 // Talking: the window shows the creature's name.
 extern "C" void PsOn_01AF(CCreature* c, const u8* msg) {
-    ResetBalloon((NameLabel*)lbl_3_bss_5C12C);
+    ResetBalloon((NameLabel*)gTakeBackBalloon);
     if (((const s8*)msg)[3]) {
-        ((NameLabel*)lbl_3_bss_5C12C)->SetText(c->GetName());
+        ((NameLabel*)gTakeBackBalloon)->SetText(c->GetName());
     }
 #ifndef MODULE_ALONE
     SetFocusedCreature(c, ((const s8*)msg)[2] != 0);
@@ -2864,10 +2864,10 @@ extern "C" void PsOn_01B0(CCreature* c, const u8* msg) {
     { FloatText* ft = &c->mFloatText; ft->ShowDefault((const char*)(msg + 8)); }
 }
 
-extern const char* const lbl_3_rodata_26CC4; // (placeholder)
+extern const char* const gMsgWaitingForTurn; // (placeholder)
 
 extern "C" void PsOn_01B1(CCreature* c) {
-    { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26CC4); }
+    { FloatText* ft = &c->mFloatText; ft->ShowDefault(gMsgWaitingForTurn); }
 }
 
 extern "C" void PsOn_01B2(CCreature* c) {
@@ -3019,9 +3019,9 @@ public:
     static void ShowGot(int id, CCreature* creature, CCreature* from);
 };
 extern const char* gItemNames[];
-extern const char* const lbl_3_rodata_2693C; // (placeholders)
-extern const char* const lbl_3_rodata_26940;
-extern const char* const lbl_3_rodata_26944;
+extern const char* const gMsgUsedItemNoEffect; // (placeholders)
+extern const char* const gMsgUsedItem;
+extern const char* const gMsgHasNoItems;
 extern "C" int sprintf(char* buf, const char* format, ...);
 extern "C" void SetTechniqueHitMessage(MotionStateCCTechniqueOpMsg* state, const char* message); // sets its message
 
@@ -3053,11 +3053,11 @@ extern "C" void PsOn_01BE(CCreature* c, mpsStream* s) {
         MotionStateCCTechniqueOpMsg* state = new (c) MotionStateCCTechniqueOpMsg(0x71, &none);
         char text[0x80];
         if (kind == 1) {
-            sprintf(text, lbl_3_rodata_2693C, gItemNames[item]);
+            sprintf(text, gMsgUsedItemNoEffect, gItemNames[item]);
         } else if (kind == 2) {
-            sprintf(text, lbl_3_rodata_26944);
+            sprintf(text, gMsgHasNoItems);
         } else if (kind == 3) {
-            sprintf(text, lbl_3_rodata_26940, gItemNames[item]);
+            sprintf(text, gMsgUsedItem, gItemNames[item]);
         }
         SetTechniqueHitMessage(state, text);
         c->mMotions.Change(state);
@@ -3110,12 +3110,12 @@ extern "C" void PsOn_01C0(CCreature* c, const u8* msg) {
 }
 
 extern "C" const char* CantActText(int reason);
-extern const char* const lbl_3_rodata_26B20; // (placeholders)
-extern const char* const lbl_3_rodata_26B24;
-extern const char* const lbl_3_rodata_26B28;
-extern const char* const lbl_3_rodata_26B2C;
-extern const char* const lbl_3_rodata_26B30;
-extern const char* const lbl_3_rodata_26B34;
+extern const char* const gMsgActionNotEnoughPow; // (placeholders)
+extern const char* const gMsgActionFailed;
+extern const char* const gMsgDoNotLeaveFriends;
+extern const char* const gMsgCannotDoNow;
+extern const char* const gMsgCannotLeaveNow;
+extern const char* const gMsgJumpOutFailedBug;
 
 // Why the local player's action failed, over its head.
 extern "C" void PsOn_01C1(CCreature* c, const u8* msg) {
@@ -3127,21 +3127,21 @@ extern "C" void PsOn_01C1(CCreature* c, const u8* msg) {
         { const char* t = CantActText(((const s8*)msg)[3]); FloatText* ft = &c->mFloatText; ft->ShowDefault(t); }
         break;
     case 7:
-        { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26B34); }
+        { FloatText* ft = &c->mFloatText; ft->ShowDefault(gMsgJumpOutFailedBug); }
         break;
     case 3:
-        { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26B20); }
+        { FloatText* ft = &c->mFloatText; ft->ShowDefault(gMsgActionNotEnoughPow); }
         break;
     case 4:
-        { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26B24); }
+        { FloatText* ft = &c->mFloatText; ft->ShowDefault(gMsgActionFailed); }
         break;
     case 5:
-        { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26B28); }
+        { FloatText* ft = &c->mFloatText; ft->ShowDefault(gMsgDoNotLeaveFriends); }
     case 6:
-        { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26B2C); }
+        { FloatText* ft = &c->mFloatText; ft->ShowDefault(gMsgCannotDoNow); }
         break;
     case 2:
-        { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26B30); }
+        { FloatText* ft = &c->mFloatText; ft->ShowDefault(gMsgCannotLeaveNow); }
         break;
     }
 }
@@ -3182,10 +3182,10 @@ public:
 };
 struct Random;
 extern "C" {
-extern Random lbl_801ACAA4;
+extern Random gRandom;
 int fn_8001A938(Random* r, int lo, int hi);
 }
-extern const char* const lbl_3_rodata_26C80; // (placeholder)
+extern const char* const gMsgFullyRecovered; // (placeholder)
 
 // A reaction the host shows.
 extern "C" void PsOn_01C4(CCreature* c, const u8* msg) {
@@ -3196,25 +3196,25 @@ extern "C" void PsOn_01C4(CCreature* c, const u8* msg) {
     int value;
     switch (msg[2]) {
     case 0:
-        state = new (c) MotionStateCCParamChanged(0xC3, lbl_3_rodata_26C80, 0, 0x21, 0);
+        state = new (c) MotionStateCCParamChanged(0xC3, gMsgFullyRecovered, 0, 0x21, 0);
         break;
     case 1:
-        state = new (c) MotionStateCCParamChanged(0xBE, lbl_3_rodata_26C80, 0, 0x21, 0);
+        state = new (c) MotionStateCCParamChanged(0xBE, gMsgFullyRecovered, 0, 0x21, 0);
         break;
     case 2:
         motion = 0xC5;
         reaction = 0xD;
-        value = fn_8001A938(&lbl_801ACAA4, 1, 0x7F);
+        value = fn_8001A938(&gRandom, 1, 0x7F);
         goto changed;
     case 3:
         motion = 0xC9;
         reaction = 0xE;
-        value = fn_8001A938(&lbl_801ACAA4, 1, 0x7F);
+        value = fn_8001A938(&gRandom, 1, 0x7F);
         goto changed;
     case 4:
         motion = 0xC7;
         reaction = 0xF;
-        value = fn_8001A938(&lbl_801ACAA4, 1, 0x7F);
+        value = fn_8001A938(&gRandom, 1, 0x7F);
     changed:
         state = new (c) MotionStateCCParamChanged(motion, 0, 0, reaction, value);
         break;
@@ -3230,7 +3230,7 @@ extern "C" void PsOn_01C4(CCreature* c, const u8* msg) {
     case 8:
         hurt = 0xA5;
     damaged: {
-        value = fn_8001A938(&lbl_801ACAA4, 10, 0x6F);
+        value = fn_8001A938(&gRandom, 10, 0x6F);
         state = new (c) MotionStateCCDamaged(hurt, value, 0x21);
         break;
     }
@@ -3244,8 +3244,8 @@ extern "C" void PsOn_01C4(CCreature* c, const u8* msg) {
     c->ChangeMotion(state);
 }
 
-extern const char* const lbl_3_rodata_26A0C; // (placeholders)
-extern const char* const lbl_3_rodata_26A10;
+extern const char* const gMsgSearchedMemory; // (placeholders)
+extern const char* const gMsgKnewNoSpell;
 
 // Turns the creature toward a point, unless its facing is locked. The angle
 // is in an inline of its own: its stack slot is below ShowDefault's colour.
@@ -3280,11 +3280,11 @@ void PsOn_01C5(CCreature* c, const u8* msg) {
         ActionTargetList none;
         MotionStateCCTechniqueOpMsg* state = new (c) MotionStateCCTechniqueOpMsg(0x80, &none);
         char text[0x80];
-        sprintf(text, lbl_3_rodata_26A0C, FindCreature(*(const u16*)(msg + 2))->GetName());
+        sprintf(text, gMsgSearchedMemory, FindCreature(*(const u16*)(msg + 2))->GetName());
         SetTechniqueHitMessage(state, text);
         c->ChangeMotion(state);
     } else {
-        { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26A10); }
+        { FloatText* ft = &c->mFloatText; ft->ShowDefault(gMsgKnewNoSpell); }
     }
 }
 
@@ -3326,17 +3326,17 @@ void PsOn_01B4(CCreature* c, const u8* msg) {
 
 extern "C" const char* const gMsgMissCast4;
 extern "C" const char* const gMsgMissCast5;
-extern const char* const lbl_3_rodata_268E4; // (placeholders)
-extern const char* const lbl_3_rodata_268E8;
-extern const char* const lbl_3_rodata_268EC;
-extern const char* const lbl_3_rodata_26908;
-extern const char* const lbl_3_rodata_2690C;
+extern const char* const gMsgCastNotEnoughPow; // (placeholders)
+extern const char* const gMsgBodyWillNotMove;
+extern const char* const gMsgDeepAsleep;
+extern const char* const gMsgDidNotKnowWhatToDo;
+extern const char* const gMsgStaringFixedly;
 
 // Why a technique can't be used (8: no word).
 extern "C" void PsOn_01B7(CCreature* c, const u8* msg) {
     static const char* sReasons[] = {
-        lbl_3_rodata_268E4, lbl_3_rodata_268E8, lbl_3_rodata_268EC, lbl_3_rodata_26908,
-        gMsgMissCast4,      gMsgMissCast5,      lbl_3_rodata_2690C,
+        gMsgCastNotEnoughPow, gMsgBodyWillNotMove, gMsgDeepAsleep, gMsgDidNotKnowWhatToDo,
+        gMsgMissCast4,      gMsgMissCast5,      gMsgStaringFixedly,
     };
     if (msg[2] != 8) {
         FloatText* text = &c->mFloatText;
@@ -3452,7 +3452,7 @@ void PsOn_01BC(CCreature* c, const u8* msg) {
     c->mBlockLevel = 0;
     c->mModel->ClearFlag69();
     if (msg[2]) {
-        { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26A28); }
+        { FloatText* ft = &c->mFloatText; ft->ShowDefault(gMsgGuardBroken); }
         PlaySoundAtPosition(0x74, c->GetPosition(), 100, 0, 1);
     }
     MotionStateCCreature* state = c->mMotions.Current();
@@ -3524,11 +3524,11 @@ extern "C" void PsOn_01C9(CCreature* c) {
 
 extern "C" void FormatFullWidthNumber(int n, char* out); // formats a count
 extern "C" void StartReflectEffects(u8 effect, CCreature* c, int frame);
-extern const char* const lbl_3_rodata_268F0; // (placeholders)
-extern const char* const lbl_3_rodata_268F4;
-extern const char* const lbl_3_rodata_268F8;
-extern const char* const lbl_3_rodata_268FC;
-extern const u32 lbl_3_rodata_367D0; // the healing colour (placeholder)
+extern const char* const gMsgPoisonDamage; // (placeholders)
+extern const char* const gMsgDeadlyPoisonDamage;
+extern const char* const gMsgMagmaDamage;
+extern const char* const gMsgElectricDamage;
+extern const u32 gFloatTextDamageColor; // the healing colour (placeholder)
 
 // Healed (0xB: HP, 0xC: power).
 extern "C" void PsOn_01CA(CCreature* c, const u8* msg) {
@@ -3538,15 +3538,15 @@ extern "C" void PsOn_01CA(CCreature* c, const u8* msg) {
     char text[0x44];
     switch (msg[2]) {
     case 0xB:
-        sprintf(text, lbl_3_rodata_268F0, count);
+        sprintf(text, gMsgPoisonDamage, count);
         break;
     case 0xC:
-        sprintf(text, lbl_3_rodata_268F4, count);
+        sprintf(text, gMsgDeadlyPoisonDamage, count);
         break;
     }
     FloatText* ft = &c->mFloatText;
     ft->unk90 = 7;
-    u32 color = lbl_3_rodata_367D0;
+    u32 color = gFloatTextDamageColor;
     ft->Show(text, &color);
     if (*(const s16*)(msg + 6) > 0) {
         Vec3 p;
@@ -3563,15 +3563,15 @@ extern "C" void PsOn_01CB(CCreature* c, const u8* msg) {
     switch (msg[6]) {
     case 0xA:
         motion = 0xA9;
-        format = lbl_3_rodata_268F0;
+        format = gMsgPoisonDamage;
         break;
     case 0xB:
         motion = 0xA7;
-        format = lbl_3_rodata_268F8;
+        format = gMsgMagmaDamage;
         break;
     case 0xC:
         motion = 0xA4;
-        format = lbl_3_rodata_268FC;
+        format = gMsgElectricDamage;
         break;
     default:
         while (true) {
@@ -3583,7 +3583,7 @@ extern "C" void PsOn_01CB(CCreature* c, const u8* msg) {
     sprintf(text, format, count);
     FloatText* ft = &c->mFloatText;
     ft->unk90 = 7;
-    u32 color = lbl_3_rodata_367D0;
+    u32 color = gFloatTextDamageColor;
     ft->Show(text, &color);
     if (*(const s16*)(msg + 4) > 0) {
         c->SetHp(*(const s16*)(msg + 2));
@@ -3642,8 +3642,8 @@ extern "C" void PsOn_01D2(CCreature* c, const u8* msg) {
     c->mModel->UpdateBind(0);
 }
 
-extern const char* const lbl_3_rodata_26C48; // (placeholders)
-extern const char* const lbl_3_rodata_26C4C;
+extern const char* const gMsgLightOn; // (placeholders)
+extern const char* const gMsgLightOff;
 
 extern "C" void PsOn_01D3(CCreature* c, const u8* msg) {
     if (((const s8*)msg)[2]) {
@@ -3652,7 +3652,7 @@ extern "C" void PsOn_01D3(CCreature* c, const u8* msg) {
         c->mFlags22 &= ~0x40;
     }
     if (((const s8*)msg)[3]) {
-        const char* t = ((const s8*)msg)[2] ? lbl_3_rodata_26C48 : lbl_3_rodata_26C4C;
+        const char* t = ((const s8*)msg)[2] ? gMsgLightOn : gMsgLightOff;
         FloatText* text = &c->mFloatText;
         text->ShowDefault(t);
     }
@@ -3700,8 +3700,8 @@ extern "C" void PsOn_01D6(CCreature* c, const u8* msg) {
     PlaySituationTune();
 }
 
-extern const char* const lbl_3_rodata_269B8; // (placeholders)
-extern const char* const lbl_3_rodata_269BC;
+extern const char* const gMsgHandsWereParted; // (placeholders)
+extern const char* const gMsgLetGoOfHand;
 
 // Let go (bit 0: of its holder, bit 1: of what it holds).
 extern "C" void PsOn_01D7(CCreature* c, const u8* msg) {
@@ -3711,11 +3711,11 @@ extern "C" void PsOn_01D7(CCreature* c, const u8* msg) {
     }
     switch (msg[9]) {
     case 1:
-        { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_269B8); }
+        { FloatText* ft = &c->mFloatText; ft->ShowDefault(gMsgHandsWereParted); }
         PlaySoundAtPosition(0x69, c->GetPosition(), 100, 0, 1);
         break;
     case 2:
-        { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_269BC); }
+        { FloatText* ft = &c->mFloatText; ft->ShowDefault(gMsgLetGoOfHand); }
         break;
     }
 }
@@ -3739,7 +3739,7 @@ extern "C" void PsOn_01D8(CCreature* c, const ChainFacingMsg* msg) {
         m = next;
     }
     if (msg->mShow) {
-        { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_269B8); }
+        { FloatText* ft = &c->mFloatText; ft->ShowDefault(gMsgHandsWereParted); }
         PlaySoundAtPosition(0x69, c->GetPosition(), 100, 0, 1);
     }
 }
@@ -3790,8 +3790,8 @@ extern "C" void PsOn_01D9(CCreature* c, mpsStream* s) {
 AngleSlot::AngleSlot() {
 }
 
-extern const char* const lbl_3_rodata_269C0; // (placeholder)
-extern const u32 lbl_3_rodata_367D8;         // (placeholder colour)
+extern const char* const gMsgCannotReverse; // (placeholder)
+extern const u32 gFloatTextErrorColor;         // (placeholder colour)
 
 // A word over each creature listed.
 extern "C" void PsOn_01DA(CCreature* c, const u8* msg) {
@@ -3799,7 +3799,7 @@ extern "C" void PsOn_01DA(CCreature* c, const u8* msg) {
         CCreature* other = FindCreature(((const u16*)msg)[i + 4]);
         if (other) {
             FloatText* text = &other->mFloatText;
-            text->ShowColored(lbl_3_rodata_269C0, lbl_3_rodata_367D8);
+            text->ShowColored(gMsgCannotReverse, gFloatTextErrorColor);
         }
     }
 }
@@ -3814,7 +3814,7 @@ extern "C" void PsOn_01DB(CCreature* c, const u8* msg) {
 }
 
 extern "C" void SetPowerShown(CCreature* c, s16 power, s16 frames);
-extern const char* const lbl_3_rodata_26B58; // (placeholder)
+extern const char* const gMsgHandsPowerUp; // (placeholder)
 
 // The kind's variant (set by SetRank).
 static inline s8 RankOf(const CCreature* c) {
@@ -3828,7 +3828,7 @@ extern "C" void PsOn_01DC(CCreature* c, const u8* msg) {
     SetHpShown(c, *(const s16*)(msg + 4), 0);
     SetPowerShown(c, *(const s16*)(msg + 6), 0);
     if ((((const s8*)msg)[8] & (c->mType == 0x4011)) && ((const s8*)msg)[2] > old) {
-        { FloatText* ft = &c->mFloatText; ft->ShowDefault(lbl_3_rodata_26B58); }
+        { FloatText* ft = &c->mFloatText; ft->ShowDefault(gMsgHandsPowerUp); }
     }
 }
 
@@ -3840,7 +3840,7 @@ extern "C" void PsOn_01DE(CCreature* c, const u8* msg) {
     SetSunk(c, 0, ((const s8*)msg)[2] != 0);
 }
 
-extern const char* const lbl_3_rodata_26BE8; // (placeholder)
+extern const char* const gMsgReceivedItem; // (placeholder)
 
 // An item found.
 #pragma push
@@ -3848,7 +3848,7 @@ extern const char* const lbl_3_rodata_26BE8; // (placeholder)
 extern "C" void PsOn_01DF(CCreature* c, const u8* msg) {
     char text[0x80];
     u16 item = *(const u16*)(msg + 2);
-    sprintf(text, lbl_3_rodata_26BE8, gItemNames[item]);
+    sprintf(text, gMsgReceivedItem, gItemNames[item]);
     { FloatText* ft = &c->mFloatText; ft->ShowDefault(text); }
     PlaySoundAtPosition(9, c->GetPosition(), 100, 0, 1);
 }

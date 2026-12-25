@@ -844,7 +844,7 @@ struct TFHModelList {
     Node* mHead;
     Node mNodes[N];
 };
-extern TFHModelList<TFHModelSubstance*, 1> lbl_80461DEC;
+extern TFHModelList<TFHModelSubstance*, 1> gDrawnModels;
 
 static inline u32 ResSize(u32 id) {
     ResEntry* e = FindModule(id);
@@ -963,7 +963,7 @@ void CameraField::LoadObjects(SerLoader* loader, int heap) {
                     ((FieldAnim*)o->mAnim)->mNode->mLoop = 1;
                 }
                 if (flags & 1) {
-                    f32 t = RandomRangeFrac(&lbl_801ACAA4, 0, (int)(1000.0f * *(f32*)((u8*)((FieldAnim*)o->mAnim)->mNode->mNode + 0x14))) / 1000.0f;
+                    f32 t = RandomRangeFrac(&gRandom, 0, (int)(1000.0f * *(f32*)((u8*)((FieldAnim*)o->mAnim)->mNode->mNode + 0x14))) / 1000.0f;
                     TFHSubstNodeAnimation* n = ((FieldAnim*)o->mAnim)->mNode;
                     n->mTime = t;
                     n->WrapTime();
@@ -976,7 +976,7 @@ void CameraField::LoadObjects(SerLoader* loader, int heap) {
         }
         if (flags & 4) {
             if (o->mModel != 0) {
-                lbl_80461DEC.Remove(o->mModel);
+                gDrawnModels.Remove(o->mModel);
             }
             if (o->mAnim != 0) {
                 StopAnimGroup((FieldAnim*)o->mAnim);
@@ -1020,7 +1020,7 @@ void FollowAdd(CameraFollow* f, TFHModelSubstance* model);
 void FollowRemove(CameraFollow* f, TFHModelSubstance* model);
 }
 
-extern s32 lbl_804D6DA4; // nonzero: two players
+extern s32 gNotFirstPlay; // nonzero: two players
 
 static inline u32 RouteNodeCount(const CameraField* f) {
     return f->mRoute.mPointCount + f->mRoute.mMarkerCount + f->mRoute.mAreaCount + f->mRoute.mSpotCount;
@@ -1047,7 +1047,7 @@ void CameraField::LoadFile6(SerLoader* loader, int heap) {
     u16 triCount, vertCount;
     u16 skip0, skip1, skip2;
     s8* mask = maskTwo;
-    if (lbl_804D6DA4 == 0) {
+    if (gNotFirstPlay == 0) {
         mask = maskOne;
     }
     u32 total = 0x2C;
@@ -1225,7 +1225,7 @@ void CameraField::LoadFile6(SerLoader* loader, int heap) {
         for (int i = 0; i < linkCounts[j]; i++) {
             u8 read = 0;
             if (j == 0 || j == 2) {
-                if (lbl_804D6DA4 == 0) {
+                if (gNotFirstPlay == 0) {
                     loader->Read(&skip0, 2);
                     loader->Read(&skip1, 2);
                     loader->Read(&skip2, 2);
@@ -1237,7 +1237,7 @@ void CameraField::LoadFile6(SerLoader* loader, int heap) {
                 }
             }
             if (j == 0 || j == 1) {
-                if (lbl_804D6DA4 == 0) {
+                if (gNotFirstPlay == 0) {
                     loader->Read(&mRoute.mLinks[at], 2);
                     loader->Read(&mRoute.mLinks[at] + 1, 2);
                     loader->Read(&mRoute.mLinks[at] + 2, 2);
@@ -1297,7 +1297,7 @@ void FieldHideObject(CameraField* f, u16 i) {
         return;
     }
     if (o->mModel != 0) {
-        lbl_80461DEC.Remove(o->mModel);
+        gDrawnModels.Remove(o->mModel);
         if (FindSubstanceNode(o->mModel, 2) != 0) {
             FollowRemove(&f->mHead.mFollow, o->mModel);
         }
@@ -1323,7 +1323,7 @@ void FieldShowObject(CameraField* f, u16 i, u8 setTime, int time) {
     if (o->mAnim != 0) {
         StartAnimGroup((FieldAnim*)o->mAnim);
         if (o->mFlags & 1) {
-            f32 ms = RandomRangeFrac(&lbl_801ACAA4, 0, (int)(1000.0f * *(f32*)((u8*)((FieldAnim*)o->mAnim)->mNode->mNode + 0x14)));
+            f32 ms = RandomRangeFrac(&gRandom, 0, (int)(1000.0f * *(f32*)((u8*)((FieldAnim*)o->mAnim)->mNode->mNode + 0x14)));
             TFHSubstNodeAnimation* n = ((FieldAnim*)o->mAnim)->mNode;
             n->mTime = ms / 1000.0f;
             n->WrapTime();
@@ -1908,7 +1908,7 @@ void RouteAreaRandomPoint(const RouteArea* a, Vec2* out) {
             total += weights[i];
         }
     }
-    f32 r = RandomRangeF32(&lbl_801ACAA4, 0.0f, total);
+    f32 r = RandomRangeF32(&gRandom, 0.0f, total);
     int i;
     for (i = 0; i < n; i++) {
         r -= weights[i];
@@ -1931,8 +1931,8 @@ void RouteAreaRandomPoint(const RouteArea* a, Vec2* out) {
 // A random point in a spot's circle.
 void RouteSpotRandomPoint(Vec3* spot, Vec2* out) {
     f32 a, r, s, c;
-    r = spot->z * RandomTowardOne(&lbl_801ACAA4);
-    a = RandomRangeF32(&lbl_801ACAA4, 0.0f, 6.2831855f);
+    r = spot->z * RandomTowardOne(&gRandom);
+    a = RandomRangeF32(&gRandom, 0.0f, 6.2831855f);
     s = sin(a);
     out->x = spot->x + r * s;
     c = cos(a);
@@ -1950,8 +1950,8 @@ u8 RouteRandomPoint(const CameraField* f, u16 node, Vec2* out) {
         return 1;
     }
     case 1:
-        out->x = RandomRangeF32(&lbl_801ACAA4, f->mRoute.mMarkers[i].m00, f->mRoute.mMarkers[i].m08);
-        out->y = RandomRangeF32(&lbl_801ACAA4, f->mRoute.mMarkers[i].m04, f->mRoute.mMarkers[i].m0C);
+        out->x = RandomRangeF32(&gRandom, f->mRoute.mMarkers[i].m00, f->mRoute.mMarkers[i].m08);
+        out->y = RandomRangeF32(&gRandom, f->mRoute.mMarkers[i].m04, f->mRoute.mMarkers[i].m0C);
         return 1;
     case 2:
         RouteAreaRandomPoint(&f->mRoute.mAreas[i], out);
@@ -1970,7 +1970,7 @@ u8 RouteRandomAreaPoint(CameraField* f, Vec2* out) {
         return 0;
     }
     u16 node = f->mRoute.mPointCount + f->mRoute.mMarkerCount;
-    node += RandomRangeU16(&lbl_801ACAA4, 0, n - 1);
+    node += RandomRangeU16(&gRandom, 0, n - 1);
     u16 i;
     if (RouteNodeKind(f, node, &i) != 2) {
         HANG();

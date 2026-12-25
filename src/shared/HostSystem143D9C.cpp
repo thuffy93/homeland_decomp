@@ -86,16 +86,16 @@ void HostA053C(); // Host0A00F8.cpp
 
 extern u8 gNetObjects[];
 extern void* gCurrentMode;
-extern s32 lbl_804D6DA4; // nonzero: two players
-extern s32 lbl_804D6DD8; // the mode slot (0-14, or 0xFF)
-extern s8 lbl_804D6DA8;
-extern s8 lbl_804D6DA9;
-extern u8 lbl_804D6DCC;
-extern u8 lbl_804D6DF8;
+extern s32 gNotFirstPlay; // nonzero: two players
+extern s32 gPickedFigure; // the mode slot (0-14, or 0xFF)
+extern s8 gOnlineGameInProgress;
+extern s8 gOfflineGameInProgress;
+extern u8 gDirectIp;
+extern u8 gStoryProgress;
 extern u8 lbl_804D6DF9;
-extern s8 lbl_8017C660;
-extern u8 lbl_8017C690[];
-extern u8 lbl_8017C848[];
+extern s8 gJoinedWorld;
+extern u8 gHostedWorld[];
+extern u8 gNetSettings[];
 
 // Name tables in the module's .rodata (other units).
 struct NameEntry12 {
@@ -107,20 +107,20 @@ struct NameEntry16 {
     u8 unk4[0xC];
 };
 #ifdef MODULE_SERVER
-extern NameEntry12 lbl_4_rodata_4204[];
-extern NameEntry16 lbl_4_rodata_3AE0[];
-extern const char* const lbl_4_rodata_29FE8[];
-extern s32 lbl_4_bss_53FAC;
-#define NAMES12 lbl_4_rodata_4204
-#define NAMES16 lbl_4_rodata_3AE0
-#define GOD_NAMES lbl_4_rodata_29FE8
+extern NameEntry12 gFigureInfo[];
+extern NameEntry16 gAccessoryInfo[];
+extern const char* const gGodMiracleNames[];
+extern s32 gWorldEndPhase;
+#define NAMES12 gFigureInfo
+#define NAMES16 gAccessoryInfo
+#define GOD_NAMES gGodMiracleNames
 #else
-extern NameEntry12 lbl_2_rodata_420C[];
-extern NameEntry16 lbl_2_rodata_3AE8[];
-extern const char* const lbl_2_rodata_5F140[];
-#define NAMES12 lbl_2_rodata_420C
-#define NAMES16 lbl_2_rodata_3AE8
-#define GOD_NAMES lbl_2_rodata_5F140
+extern NameEntry12 gFigureInfo[];
+extern NameEntry16 gAccessoryInfo[];
+extern const char* const gGodTechniqueShopNames[];
+#define NAMES12 gFigureInfo
+#define NAMES16 gAccessoryInfo
+#define GOD_NAMES gGodTechniqueShopNames
 #endif
 
 static char sName12[0x10];
@@ -154,7 +154,7 @@ void AccountPlayers(ScriptValue* out) {
 }
 
 int ModeSlot() {
-    ALONE_OR_HANG(return lbl_804D6DD8;)
+    ALONE_OR_HANG(return gPickedFigure;)
 }
 
 void SetModeSlot(int slot) {
@@ -164,7 +164,7 @@ void SetModeSlot(int slot) {
     if (slot >= 0xF && slot != 0xFF) {
         HANG();
     }
-    lbl_804D6DD8 = slot;
+    gPickedFigure = slot;
 #endif
 }
 
@@ -223,15 +223,15 @@ void Call115AF8() {
 }
 
 u8 FlagDA9() {
-    return lbl_804D6DA9 != 0;
+    return gOfflineGameInProgress != 0;
 }
 
 u8 FlagC660() {
-    return lbl_8017C660 != 0;
+    return gJoinedWorld != 0;
 }
 
 u8 FlagC711() {
-    return (s8)lbl_8017C690[0x81] != 0;
+    return (s8)gHostedWorld[0x81] != 0;
 }
 
 static inline u8 IsRoomSlot(int slot) {
@@ -242,7 +242,7 @@ static inline u8 IsRoomSlot(int slot) {
     return ok;
 }
 static inline void CheckRoomSlot() {
-    int slot = lbl_804D6DD8;
+    int slot = gPickedFigure;
     CheckSlot(slot);
     if (!IsRoomSlot(slot)) {
         HANG();
@@ -274,7 +274,7 @@ void OpenMenuA() {
 }
 
 u8 FlagDA8() {
-    return lbl_804D6DA8 != 0;
+    return gOnlineGameInProgress != 0;
 }
 
 void OpenMenuE() {
@@ -303,7 +303,7 @@ void OpenMenu13() {
 
 void OpenMenuB() {
 #ifndef MODULE_SERVER
-    if (lbl_804D6DA4 == 0) {
+    if (gNotFirstPlay == 0) {
         HANG();
     }
     OPEN_MENU(0xB);
@@ -320,7 +320,7 @@ void Menu910B4() {
 
 u8 CanUseMenu() {
 #ifdef MODULE_SERVER
-    return lbl_4_bss_53FAC == 0;
+    return gWorldEndPhase == 0;
 #else
     return 1;
 #endif
@@ -342,11 +342,11 @@ void SetValueDF8(int value) {
     if (value < 0 || value > 0xFF) {
         HANG();
     }
-    lbl_804D6DF8 = value;
+    gStoryProgress = value;
 }
 
 u8 ValueDF8() {
-    return lbl_804D6DF8;
+    return gStoryProgress;
 }
 
 u8 ValueDF9() {
@@ -361,13 +361,13 @@ void SetValueDF9(int value) {
 }
 
 u8 ValueDF8Full() {
-    return lbl_804D6DF8 >= 100;
+    return gStoryProgress >= 100;
 }
 
 void Stub1444D0() {}
 
 void CallA03B8(int a) {
-    if (lbl_804D6DA4 != 1) {
+    if (gNotFirstPlay != 1) {
         HANG();
     }
     SBC_A03B8(a);
@@ -378,7 +378,7 @@ u8 Query6E70() {
 }
 
 u8 ByteC848() {
-    return lbl_8017C848[0x424];
+    return gNetSettings[0x424];
 }
 
 int Is14453C() {
@@ -390,7 +390,7 @@ int Is14453C() {
 }
 
 u8 ByteDCC() {
-    return lbl_804D6DCC;
+    return gDirectIp;
 }
 
 void Call5FE0() {

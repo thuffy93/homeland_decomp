@@ -3,7 +3,6 @@
 // loads the first field and tells the host; then waits for its zone data.
 // GetStatus: 1 done, 2 failed. Placeholder names.
 #ifdef MODULE_ALONE
-#define lbl_3_bss_497F4 lbl_2_bss_44F24 // link-all: the alone name (tools/linkall/map_nowhere.py)
 #endif
 #include "types.h"
 #ifdef MODULE_ALONE
@@ -23,15 +22,14 @@ void SetLoadingScreenStyle(int a);
 void AddLoadingProgress(int n);    // the progress (main.dol)
 void SetLayerBlack(int a);
 int GetOwnAccountId();          // the own account ID (main.dol)
-extern u8 lbl_3_bss_54BE0[]; // the socket, a CSocketPS (NetMsg.cpp)
-extern u8 lbl_3_bss_497F4;   // the field is loaded
-extern u8 lbl_804D6E02;      // who may bind (main.dol)
-extern u16 lbl_804D9532;     // the server's port
+extern u8 gFieldLoaded;   // the field is loaded
+extern u8 gBindPermission;      // who may bind (main.dol)
+extern u16 kHostPort;     // the server's port
 }
 #ifdef MODULE_ALONE
 extern "C" {
 void HostNetUpdate();
-extern u8 lbl_8017CCD0[]; // the alone login settings (main.dol)
+extern u8 gSavedPlayerName[]; // the alone login settings (main.dol)
 }
 #endif
 void SetFieldLoaded();
@@ -47,7 +45,7 @@ struct LinkState {
     /* 0x24 */ u32 mServer;
     /* 0x28 */ u32 mServerAlt;
 };
-extern LinkState lbl_8017C660;
+extern LinkState gJoinedWorld;
 
 // The static disc pack loader (CStaticDiscLoader.cpp).
 class CStaticDiscLoader : public PackDiscLoader {
@@ -88,7 +86,7 @@ public:
 static CModeStateLoginServer* sCurrent;
 
 static inline CSocketPS* Socket() {
-    return (CSocketPS*)lbl_3_bss_54BE0;
+    return &gSocketPS;
 }
 
 static void OnLoginDisconnect(void* ctx, int a, u8 lost);
@@ -99,7 +97,7 @@ CModeStateLoginServer::CModeStateLoginServer(Mode* owner) : ModeState(4, owner) 
 #ifdef MODULE_ALONE
     mServer = 0;
 #else
-    LinkState* l = &lbl_8017C660;
+    LinkState* l = &gJoinedWorld;
     mServer = l->mServer;
     if (mServer != l->mServerAlt) {
         mTryAlt = 1;
@@ -187,9 +185,9 @@ void CModeStateLoginServer::Connect() {
         return;
     }
     if (mTryAlt) {
-        s->ConnectToAlt((int)this, (int)OnLoginConnected, mServer, lbl_804D9532);
+        s->ConnectToAlt((int)this, (int)OnLoginConnected, mServer, kHostPort);
     } else {
-        s->ConnectTo((int)this, (int)OnLoginConnected, mServer, lbl_804D9532);
+        s->ConnectTo((int)this, (int)OnLoginConnected, mServer, kHostPort);
     }
     mState = 3;
 }
@@ -197,17 +195,17 @@ void CModeStateLoginServer::Connect() {
 static void OnLoginConnected(void* ctx, int error) {
     if (error == 0) {
         Socket()->SetDisconnectCallback(sCurrent, (void*)OnLoginDisconnect);
-        lbl_3_bss_54BE0[0] = 0;
-        u8 bind = lbl_804D6E02;
+        gSocketPS.mConnectFlag = 0;
+        u8 bind = gBindPermission;
 #ifdef MODULE_ALONE
-        Socket()->Send105(sCurrent, OnLoggedIn, GetOwnAccountId(), lbl_8017CCD0, GetOwnAccountId(), bind);
+        Socket()->Send105(sCurrent, OnLoggedIn, GetOwnAccountId(), gSavedPlayerName, GetOwnAccountId(), bind);
 #else
-        Socket()->Send105(sCurrent, OnLoggedIn, GetOwnAccountId(), &lbl_8017C660, lbl_8017C660.m10, bind);
+        Socket()->Send105(sCurrent, OnLoggedIn, GetOwnAccountId(), &gJoinedWorld, gJoinedWorld.m10, bind);
 #endif
         AddLoadingProgress(10);
         sCurrent->mState = 4;
     } else if (error != 0 && error >= -0x113 && error <= 0x3ED && sCurrent->mTryAlt) {
-        sCurrent->mServer = lbl_8017C660.mServerAlt;
+        sCurrent->mServer = gJoinedWorld.mServerAlt;
         sCurrent->mTryAlt = 0;
         sCurrent->mState = 2;
     } else {
@@ -237,7 +235,7 @@ static void OnLoggedIn(void* ctx, void* reply) {
 }
 
 void CModeStateLoginServer::LoadField() {
-    if (lbl_3_bss_497F4) {
+    if (gFieldLoaded) {
         AddLoadingProgress(10);
         if (NetMsgBegin(0x109)) {
             NetMsgEnd();
@@ -252,7 +250,7 @@ void CModeStateLoginServer::LoadField() {
 // The host's zone data end (CZone.cpp; the state's id is 4).
 extern "C" void LoginOnZoneDataEnd(CModeStateLoginServer* state) {
     if (state->mState != 9) {
-        *(int*)(lbl_3_bss_54BE0 + 0x128) = 2;
+        gSocketPS.mReceiveMode = 2;
         AddLoadingProgress(10);
         state->mState = 7;
     }

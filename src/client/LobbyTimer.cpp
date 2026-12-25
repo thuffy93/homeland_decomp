@@ -11,8 +11,8 @@ extern "C" {
 void* CurrentGameMode();                       // the play mode (placeholder)
 void GameModeEnd(void* mode, int id, int a); // changes mode
 void StoreSystemSave(void (*done)());         // saves the settings (main.dol)
-extern int lbl_804D959C; // the timer's place
-extern int lbl_804D95A0;
+extern int kCountdownFrameX; // the timer's place
+extern int kCountdownFrameY;
 }
 int CountPlayers();
 const char* FormatTime(u32 frames, int players);
@@ -25,12 +25,12 @@ struct LinkState {
     /* 0x01 */ u8 unk1[0x2E];
     /* 0x2F */ s8 m2F;
 };
-extern LinkState lbl_8017C660;
+extern LinkState gJoinedWorld;
 
 // The frames' closed flag.
 static const u8 sClosed = 0x40;
 
-int lbl_3_bss_5BC14; // (sState) 0 off, 1 counting, 2 leaving, 3 left, 4 waiting, 5 the host's countdown
+int gLobbyTimerState; // (sState) 0 off, 1 counting, 2 leaving, 3 left, 4 waiting, 5 the host's countdown
 static int sTimer;
 static FrameText* sFrame;
 static s8 sShown;
@@ -44,7 +44,7 @@ extern "C" void TickHostCountdown();
 extern "C" void ConfirmLobbyTimeUp();
 
 extern "C" void ResetLobbyTimer() {
-    lbl_3_bss_5BC14 = 0;
+    gLobbyTimerState = 0;
     sTimer = 0;
     sFrame = 0;
     sShown = 0;
@@ -55,18 +55,18 @@ extern "C" void StartLobbyTimer() {
     if (NetMsgBegin(0x168)) {
         NetMsgEnd();
     }
-    lbl_3_bss_5BC14 = 1;
+    gLobbyTimerState = 1;
 }
 
 extern "C" void StopLobbyTimer() {
-    if (lbl_3_bss_5BC14 >= 4 || lbl_3_bss_5BC14 < 2) {
+    if (gLobbyTimerState >= 4 || gLobbyTimerState < 2) {
         CloseLobbyTimerFrame();
-        lbl_3_bss_5BC14 = 0;
+        gLobbyTimerState = 0;
     }
 }
 
 extern "C" void UpdateLobbyTimer() {
-    switch (lbl_3_bss_5BC14) {
+    switch (gLobbyTimerState) {
     case 1:
         TickLobbyTimer();
         break;
@@ -97,28 +97,28 @@ extern "C" void TickLobbyTimer() {
 }
 
 extern "C" void PsOn_02E6(const int* msg) {
-    if (lbl_3_bss_5BC14 == 1) {
+    if (gLobbyTimerState == 1) {
         sTimer = msg[0];
         if (!sFrame) {
-            sFrame = new FrameText(lbl_804D959C, lbl_804D95A0, sNone);
+            sFrame = new FrameText(kCountdownFrameX, kCountdownFrameY, sNone);
         }
     }
 }
 
 extern "C" void PsOn_02E7() {
     CloseLobbyTimerFrame();
-    lbl_3_bss_5BC14 = 2;
+    gLobbyTimerState = 2;
 }
 
 extern "C" void StartLobbyTimeUpExit() {
     Mode* mode = gCurrentMode;
     if ((u8)(mode ? mode->mId == 11 : false)) {
-        LinkState* s = &lbl_8017C660;
+        LinkState* s = &gJoinedWorld;
         if (s->mActive) {
             s->m2F = 0;
         }
         StoreSystemSave(ConfirmLobbyTimeUp);
-        lbl_3_bss_5BC14 = 3;
+        gLobbyTimerState = 3;
     }
 }
 
@@ -126,15 +126,15 @@ extern "C" void ConfirmLobbyTimeUp() {
     if (NetMsgBegin(0x169)) {
         NetMsgEnd();
     }
-    lbl_3_bss_5BC14 = 0;
+    gLobbyTimerState = 0;
 }
 
 extern "C" void WaitForHostCountdown() {
-    if (lbl_3_bss_5BC14 != 0) {
+    if (gLobbyTimerState != 0) {
         while (true) {
         }
     }
-    lbl_3_bss_5BC14 = 4;
+    gLobbyTimerState = 4;
 }
 
 // The host's countdown: whether to show it, and from how far.
@@ -148,9 +148,9 @@ extern "C" void PsOn_02E8(const CountMsg* msg) {
     sTimer = msg->mFrames;
     CloseLobbyTimerFrame();
     if (sShown) {
-        sFrame = new FrameText(lbl_804D959C, lbl_804D95A0, sNone);
+        sFrame = new FrameText(kCountdownFrameX, kCountdownFrameY, sNone);
     }
-    lbl_3_bss_5BC14 = 5;
+    gLobbyTimerState = 5;
 }
 
 extern "C" void TickHostCountdown() {
@@ -165,7 +165,7 @@ extern "C" void TickHostCountdown() {
 
 extern "C" void PsOn_02E9() {
     GameModeEnd(CurrentGameMode(), 11, 1);
-    lbl_3_bss_5BC14 = 0;
+    gLobbyTimerState = 0;
 }
 
 extern "C" void CloseLobbyTimerFrame() {

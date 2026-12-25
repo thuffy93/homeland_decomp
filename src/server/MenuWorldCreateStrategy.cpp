@@ -22,10 +22,10 @@ void OpenKtieEditor(int kind, int port, void (*onChange)(), void (*onDone)(int r
 void CloseKtieEditorForPort(int port);    // end text entry (main.dol)
 const char* GetKtieText();     // the text entered so far (main.dol)
 void SplitTextLines(char** lines, int count, int width, const char* text); // splits text into lines (main.dol)
-extern s16 lbl_804D58A8;       // text entry window position (main.dol)
-extern s16 lbl_804D58AA;
-extern u8 lbl_804D7639;
-extern TextColor lbl_804D5C98; // value colour
+extern s16 gKtieWindowX;       // text entry window position (main.dol)
+extern s16 gKtieWindowY;
+extern u8 gKtieWindowPlaced;
+extern TextColor gTextColorBlue; // value colour
 int FindWorldGroup(int world);         // the world's group (placeholder)
 unsigned long WorldGroupWorldCount();        // number of groups (placeholder)
 const char* GetWorldName(int world); // the world's name (placeholder)
@@ -34,14 +34,14 @@ void OpenWorldPicker(const MenuPoint& pos, void* user, MenuStack* stack, void (*
                int a); // opens the location list (placeholder)
 }
 // The delay choices' labels (another unit's rodata).
-extern const char* const lbl_4_rodata_262C8;
-extern const char* const lbl_4_rodata_262CC;
-extern const char* const lbl_4_rodata_262D0;
-extern const char* const lbl_4_rodata_262D4;
-extern const char* const lbl_4_rodata_262D8;
-extern const char* const lbl_4_rodata_262DC;
-extern const char* const lbl_4_rodata_262E0;
-extern const char* const lbl_4_rodata_262E4; // no password
+extern const char* const gMsgStartNow;
+extern const char* const gMsgStartIn10Minutes;
+extern const char* const gMsgStartIn20Minutes;
+extern const char* const gMsgStartIn30Minutes;
+extern const char* const gMsgStartIn40Minutes;
+extern const char* const gMsgStartIn50Minutes;
+extern const char* const gMsgStartIn60Minutes;
+extern const char* const gMsgNoPassword; // no password
 
 // The host units' unreferenced file statics (as in SerLoaderLinear).
 static u32 sRed = 0xA40025FF;
@@ -168,10 +168,10 @@ struct ShortcutDesc {
 // Which cells of the 9 rows hold an item.
 static const s8 sCells[9] = {1, 1, 1, 0, 1, 1, 0, 1, 1};
 static const MenuFix::Strategy::Item sDelayItems[7] = {
-    {lbl_4_rodata_262C8, MenuWorldCreateStrategy::OnDelay}, {lbl_4_rodata_262CC, MenuWorldCreateStrategy::OnDelay},
-    {lbl_4_rodata_262D0, MenuWorldCreateStrategy::OnDelay}, {lbl_4_rodata_262D4, MenuWorldCreateStrategy::OnDelay},
-    {lbl_4_rodata_262D8, MenuWorldCreateStrategy::OnDelay}, {lbl_4_rodata_262DC, MenuWorldCreateStrategy::OnDelay},
-    {lbl_4_rodata_262E0, MenuWorldCreateStrategy::OnDelay},
+    {gMsgStartNow, MenuWorldCreateStrategy::OnDelay}, {gMsgStartIn10Minutes, MenuWorldCreateStrategy::OnDelay},
+    {gMsgStartIn20Minutes, MenuWorldCreateStrategy::OnDelay}, {gMsgStartIn30Minutes, MenuWorldCreateStrategy::OnDelay},
+    {gMsgStartIn40Minutes, MenuWorldCreateStrategy::OnDelay}, {gMsgStartIn50Minutes, MenuWorldCreateStrategy::OnDelay},
+    {gMsgStartIn60Minutes, MenuWorldCreateStrategy::OnDelay},
 };
 static const FixDesc sDelayDesc = {{7, 0x14, 0x9C, 0xB1, 7, 1}, sDelayItems, MenuWorldCreateStrategy::OnDelayCancel};
 static const MenuFix::Strategy::Item sRepeatItems[2] = {
@@ -199,7 +199,7 @@ s16 sCaptionX;
 s8 sCaptionSet;
 
 // The item colours as Colors (copied member by member).
-#define kItemColor (*(const Color*)&lbl_804D919C)
+#define kItemColor (*(const Color*)&gItemTextColor)
 
 MenuWorldCreate::MenuWorldCreate(void* ctx, MenuStack* stack, WorldCreatedCallback done, WorldCancelCallback cancel,
                                  const MsWorldRecord* world)
@@ -274,7 +274,7 @@ void MenuWorldCreateStrategy::DrawItem(int index, const MenuPoint& pos, MenuFram
         if (sWorld.password[0]) {
             sprintf(buf, "%s", sWorld.password);
         } else {
-            sprintf(buf, "%s", lbl_4_rodata_262E4);
+            sprintf(buf, "%s", gMsgNoPassword);
         }
         text = buf;
         break;
@@ -304,7 +304,7 @@ void MenuWorldCreateStrategy::DrawItem(int index, const MenuPoint& pos, MenuFram
         break;
     }
     if (text) {
-        GXSetChanMatColor(4, lbl_804D5C98);
+        GXSetChanMatColor(4, gTextColorBlue);
         PrintfFontText(p.x, p.y, 0, text);
     }
 }
@@ -323,15 +323,15 @@ int MenuWorldCreateStrategy::Choose(int sel) {
     }
     case 1:
         OpenKtieEditor(8, 0, OnPasswordChange, OnPasswordDone, 0, sWorld.password, -1, 3);
-        lbl_804D58A8 = 0x9A;
-        lbl_804D58AA = 0x76;
-        lbl_804D7639 = 1;
+        gKtieWindowX = 0x9A;
+        gKtieWindowY = 0x76;
+        gKtieWindowPlaced = 1;
         break;
     case 2:
         OpenKtieEditor(0x32, 0, OnCommentChange, OnCommentDone, 0, sWorld.comment, -1, 3);
-        lbl_804D58A8 = 0x9A;
-        lbl_804D58AA = 0xA5;
-        lbl_804D7639 = 1;
+        gKtieWindowX = 0x9A;
+        gKtieWindowY = 0xA5;
+        gKtieWindowPlaced = 1;
         break;
     case 4: {
         MenuStack* stack = MenuStackForPlayer(0);

@@ -77,9 +77,9 @@ void SBC_146DB8() {
     }
 }
 #else
-extern "C" void* lbl_804D6FB8;
+extern "C" void* gSystemMessageFrame;
 void SBC_146DB8() {
-    SBC_8000C980((int)lbl_804D6FB8);
+    SBC_8000C980((int)gSystemMessageFrame);
 }
 #endif
 

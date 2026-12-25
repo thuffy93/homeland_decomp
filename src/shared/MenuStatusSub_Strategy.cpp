@@ -11,8 +11,8 @@ unsigned long strlen(const char* s);
 int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 void GXSetChanMatColor(int chan, TextColor color);
 void SetupScreenFont();
-extern TextColor lbl_804D5C8C; // value colour
-extern MenuPoint lbl_804D91A8; // a window border's size (main.dol), placeholder
+extern TextColor gTextColorBlack; // value colour
+extern MenuPoint gWindowBorderSize; // a window border's size (main.dol), placeholder
 }
 
 // The shown life and power. Passed straight from an s16 getter, the values
@@ -63,7 +63,7 @@ struct PlainPoint {
     u16 x, y;
 };
 static const PlainPoint kPos = {0x1D4, 0xFA};
-static const PlainPoint sSize = {lbl_804D91A8.x * 2 + 0x8C, lbl_804D91A8.y * 2 + 0x96};
+static const PlainPoint sSize = {gWindowBorderSize.x * 2 + 0x8C, gWindowBorderSize.y * 2 + 0x96};
 
 MenuStatusSub::MenuStatusSub(CCreature* creature, MenuStack* stack) : Menu(stack) {
     mStrategy.mCreature = creature;
@@ -88,7 +88,7 @@ void MenuStatusSub::Strategy::DrawItem(int index, const MenuPoint& pos, MenuFram
     ((Strategy*)this)->DrawLabel(mCreature->GetName(), label);
     ((Strategy*)this)->DrawLine(MenuPoint(pos.x, pos.y + 0x2B), 0x8C);
     SetupScreenFont();
-    GXSetChanMatColor(4, lbl_804D5C8C);
+    GXSetChanMatColor(4, gTextColorBlack);
 
     sprintf(buf, "\x83\x89\x83\x43\x83\x74:%3d/%3d", HpOf(mCreature), (s16)mCreature->GetMaxHp());
     PrintfFontText(pos.x, pos.y, 0, buf);

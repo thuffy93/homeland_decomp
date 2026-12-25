@@ -1,5 +1,5 @@
 // TakeBackBalloon (client and alone): the shared balloon drawn at a fixed
-// spot on the screen (lbl_3_bss_5C12C, drawn as a draw task), a Balloon
+// spot on the screen (gTakeBackBalloon, drawn as a draw task), a Balloon
 // with lines 50 characters wide. Placeholder names.
 // Matching (alone and client).
 #include "types.h"
@@ -44,12 +44,12 @@ void GXSetAlphaCompare(int comp0, u8 ref0, int op, int comp1, u8 ref1);
 void GXSetChanMatColor(int chan, TextColor color);
 int BalloonLinesInUse(Balloon* b);
 void DrawBalloonFrame(int x, int y, u32 w, u32 h, u8 tail, const TextColor* color, int tabW, int tabH, u32 tailX);
-extern s16 lbl_804D7CDC; // text size (main.dol)
-extern s16 lbl_804D7CE6;
-extern TextColor lbl_804D5C8C; // the text colours (main.dol)
-extern TextColor lbl_804D5C98;
-extern TextColor lbl_804D5C9C;
-extern const TexRect lbl_800F47C8; // the wait mark
+extern s16 gFontGlyphSize; // text size (main.dol)
+extern s16 gFontLineSpacing;
+extern TextColor gTextColorBlack; // the text colours (main.dol)
+extern TextColor gTextColorBlue;
+extern TextColor gTextColorMagenta;
+extern const TexRect kRectNextArrow; // the wait mark
 }
 
 class TakeBackBalloon : public Balloon {
@@ -77,7 +77,7 @@ public:
     /* 0x36C */ u8 unk36C[8];
 };
 
-extern "C" TakeBackBalloon lbl_3_bss_5C12C;
+extern "C" TakeBackBalloon gTakeBackBalloon;
 
 // Sets the text colour.
 static inline void SetColor(const TextColor& color) {
@@ -99,8 +99,8 @@ extern "C" void DrawTakeBackBalloon(TakeBackBalloon* b) {
             logs++;
         }
     }
-    lbl_804D7CDC = 0x140;
-    lbl_804D7CE6 = 2;
+    gFontGlyphSize = 0x140;
+    gFontLineSpacing = 2;
     int width = 0;
     int lines;
     for (lines = 0; lines < 3; lines++) {
@@ -132,8 +132,8 @@ extern "C" void DrawTakeBackBalloon(TakeBackBalloon* b) {
     int nameW = 0;
     int nameH = 0;
     if (b->mName[0]) {
-        lbl_804D7CDC = 0x100;
-        lbl_804D7CE6 = 2;
+        gFontGlyphSize = 0x100;
+        gFontLineSpacing = 2;
         nameW = TextPixelWidth(b->mName) + 0x10;
         nameH = 0x11;
         if ((f32)nameW > boxW) {
@@ -144,13 +144,13 @@ extern "C" void DrawTakeBackBalloon(TakeBackBalloon* b) {
         DrawBalloonFrame(left, top, boxW, height, 0, &sBoxColor, nameW, nameH, 0x10);
     }
     SetupScreenFont();
-    SetColor(lbl_804D5C8C);
-    lbl_804D7CDC = 0x140;
-    lbl_804D7CE6 = 2;
+    SetColor(gTextColorBlack);
+    gFontGlyphSize = 0x140;
+    gFontLineSpacing = 2;
     for (int i = 0; i < lines; i++) {
         PrintfFontText(textX, 332.0f + i * 0x16, 0, b->Line(i));
     }
-    SetColor(lbl_804D5C9C);
+    SetColor(gTextColorMagenta);
     int i;
     int k = b->mLogPos;
     for (i = 0; i < logs;) {
@@ -163,9 +163,9 @@ extern "C" void DrawTakeBackBalloon(TakeBackBalloon* b) {
     }
     if (b->mName[0] && (b->unk104 || logs + lines != 0)) {
         SetupScreenFont();
-        SetColor(lbl_804D5C98);
-        lbl_804D7CDC = 0x100;
-        lbl_804D7CE6 = 2;
+        SetColor(gTextColorBlue);
+        gFontGlyphSize = 0x100;
+        gFontLineSpacing = 2;
         PrintfFontText(textX, nameY, 0, b->mName);
     }
     if (b->unk104 && (b->mFlags & 1) && b->mMode == 0) {
@@ -174,12 +174,12 @@ extern "C" void DrawTakeBackBalloon(TakeBackBalloon* b) {
         SetScreenProjection();
         Setup2DTexturedTinted();
         BeginTexQuadsColored(1, 3, sMarkColor);
-        EmitTexQuadS16(&lbl_800F47C8, (s16)(bx - 12.0f), (s16)((by - 12.0f) + b->mBlinkFrame), (s16)(12.0f + bx),
+        EmitTexQuadS16(&kRectNextArrow, (s16)(bx - 12.0f), (s16)((by - 12.0f) + b->mBlinkFrame), (s16)(12.0f + bx),
                     (s16)((12.0f + by) + b->mBlinkFrame), 0);
         EndPrims2D();
     }
 }
 
 extern "C" {
-TakeBackBalloon lbl_3_bss_5C12C;
+TakeBackBalloon gTakeBackBalloon;
 }

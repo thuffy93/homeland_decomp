@@ -19,7 +19,7 @@ char* strcpy(char* dst, const char* src);
 void SyncTechniquesToLevel(void* obj, SCreature* owner, int a); // the object at SPlayer+0x490 (placeholder)
 void StopFollowingLeader(SPlayer* p);                          // (SPlayer.cpp; placeholder)
 SZone* FindZoneOfMap(int map);                          // the zone of a map (placeholder)
-extern int lbl_804D6DA4;
+extern int gNotFirstPlay;
 }
 extern const char* gCitizenNames[0x26C];
 f32 GetDirAngle(s8 dir);
@@ -46,7 +46,7 @@ static inline int ZoneMap(SZone* zone) {
 
 #ifndef MODULE_SERVER // (the server keeps only the helpers)
 SFellow::SFellow(int name) : SPlayer(0x8014, name, CitizenName(name)) {
-    if (lbl_804D6DA4 != 0) {
+    if (gNotFirstPlay != 0) {
         HANG();
     }
     SyncTechniquesToLevel(m490, this, 0);

@@ -40,7 +40,7 @@ void PhenomenonDoppelganger::Apply(PhenomenonResult* out) {
     f32 x = mTarget->mPos.x;
     Angle dir;
     f32 y = mTarget->mPos.y;
-    u16 deg = RandomRangeU16(&lbl_801ACAA4, 0, 360);
+    u16 deg = RandomRangeU16(&gRandom, 0, 360);
     dir.value = NormalizeAngle(6.2831855f * deg / 360.0f);
     f32 toX;
     f32 toY;

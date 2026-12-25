@@ -31,45 +31,45 @@ struct GodMiracle {
     s8 mTarget; // 0: a creature, 1: a monster, 2: a dead one, 3: nothing, 4: anything
     u8 m5;
 };
-extern const char* const lbl_4_rodata_29FE8[24]; // the names (GodMiracleTable)
-extern const char* const lbl_4_rodata_2A048[24]; // the descriptions
-extern const GodMiracle lbl_4_rodata_2A0A8[24];
+extern const char* const gGodMiracleNames[24]; // the names (GodMiracleTable)
+extern const char* const gGodMiracleDescs[24]; // the descriptions
+extern const GodMiracle gGodMiracles[24];
 
 // The messages (GodTexts's texts).
-extern const char* const lbl_4_rodata_26318;
-extern const char* const lbl_4_rodata_2631C;
-extern const char* const lbl_4_rodata_26320;
-extern const char* const lbl_4_rodata_26334;
-extern const char* const lbl_4_rodata_26338;
-extern const char* const lbl_4_rodata_2633C;
-extern const char* const lbl_4_rodata_26340;
-extern const char* const lbl_4_rodata_26344;
-extern const char* const lbl_4_rodata_26348;
-extern const char* const lbl_4_rodata_2634C;
-extern const char* const lbl_4_rodata_26350;
-extern const char* const lbl_4_rodata_26354;
-extern const char* const lbl_4_rodata_26358;
-extern const char* const lbl_4_rodata_2635C;
-extern const char* const lbl_4_rodata_26360;
-extern const char* const lbl_4_rodata_26364;
-extern const char* const lbl_4_rodata_26368;
-extern const char* const lbl_4_rodata_26374;
-extern const char* const lbl_4_rodata_26378;
-extern const char* const lbl_4_rodata_2637C;
-extern const char* const lbl_4_rodata_26380;
-extern const char* const lbl_4_rodata_26384;
-extern const char* const lbl_4_rodata_26388;
-extern const char* const lbl_4_rodata_2638C;
-extern const char* const lbl_4_rodata_26390;
-extern const char* const lbl_4_rodata_26394;
-extern const char* const lbl_4_rodata_26398;
-extern const char* const lbl_4_rodata_2639C;
-extern const char* const lbl_4_rodata_263A0;
-extern const char* const lbl_4_rodata_263A8;
+extern const char* const gMsgCantDescendNobody;
+extern const char* const gMsgChaseFailedMoving;
+extern const char* const gMsgChaseFailedIndoors;
+extern const char* const gMsgMiracleFailed;
+extern const char* const gMsgCantPlaceMonsterHere;
+extern const char* const gMsgNoMoreChests;
+extern const char* const gMsgCantPlaceChestHere;
+extern const char* const gMsgCantPlaceGenkiChestHere;
+extern const char* const gMsgNobodyYet;
+extern const char* const gMsgNotEnoughPow;
+extern const char* const gMsgCantHealMore;
+extern const char* const gMsgCantStrengthenMore;
+extern const char* const gMsgStrengthenFailed;
+extern const char* const gMsgNotThereResult7;
+extern const char* const gMsgNotThereResult8;
+extern const char* const gMsgNoMoreMonsters;
+extern const char* const gMsgCantInterfereNow;
+extern const char* const gMsgEventReadyLog;
+extern const char* const gMsgEventReady;
+extern const char* const gMsgPickLureTarget;
+extern const char* const gMsgPickMonsterSpot;
+extern const char* const gMsgPickLightningTarget;
+extern const char* const gMsgPickReviveTarget;
+extern const char* const gMsgPickStrengthenTarget;
+extern const char* const gMsgPickHealTarget;
+extern const char* const gMsgPickChestSpot;
+extern const char* const gMsgPickWhisperTarget;
+extern const char* const gMsgWhisperReceived;
+extern const char* const gMsgWhisperSent;
+extern const char* const gMsgAskMiracle;
 
-extern PlayerPad lbl_4_rodata_29E70; // the god's pad
+extern PlayerPad gGodPad; // the god's pad
 
-// The announcer (lbl_4_bss_55854).
+// The announcer (gHostStream).
 class GodAnnouncer {
 public:
     virtual void V08();
@@ -82,7 +82,7 @@ public:
     virtual void Flag24(int v); // slot 0x24
     virtual void Size(int n);   // slot 0x28
 };
-extern GodAnnouncer* lbl_4_bss_55854;
+extern GodAnnouncer* gHostStream;
 
 // A chase menu entry (MenuGodTechChaseStrategy.cpp).
 struct ChaseEntry {
@@ -187,7 +187,7 @@ int MiracleCount() {
 }
 
 static inline const GodMiracle* Miracle(int i) {
-    return &lbl_4_rodata_2A0A8[i];
+    return &gGodMiracles[i];
 }
 
 static inline bool CanPay(int i) { return gActingList.mHandler.mPoints >= Miracle(i)->mCost; }
@@ -294,16 +294,16 @@ s16 MiracleCost(int i) {
 
 const char* MiracleName(int i) {
     if (IsGodEnabled(i)) {
-        return lbl_4_rodata_29FE8[i];
+        return gGodMiracleNames[i];
     }
-    return lbl_4_rodata_29FE8[0];
+    return gGodMiracleNames[0];
 }
 
 const char* MiracleDesc(int i) {
     if (IsGodEnabled(i)) {
-        return lbl_4_rodata_2A048[i];
+        return gGodMiracleDescs[i];
     }
-    return lbl_4_rodata_2A048[0];
+    return gGodMiracleDescs[0];
 }
 
 // The cast miracle's cost is paid (not for the free ones).
@@ -329,7 +329,7 @@ int StartMiracle(u32 i, MenuStack* stack) {
     case 3:
         break;
     case 2:
-        GodShowMessage((GodState*)gActingList.mHandler.mState, lbl_4_rodata_26334);
+        GodShowMessage((GodState*)gActingList.mHandler.mState, gMsgMiracleFailed);
         break;
     case 6:
         return 0;
@@ -353,13 +353,13 @@ int AskMiracle(u32 i, MenuStack* stack) {
         AskYesNo(stack);
         return 6;
     case 5:
-        text = lbl_4_rodata_2637C;
+        text = gMsgPickLureTarget;
         break;
     case 7:
-        text = lbl_4_rodata_2638C;
+        text = gMsgPickStrengthenTarget;
         break;
     case 8:
-        text = lbl_4_rodata_26390;
+        text = gMsgPickHealTarget;
         break;
     case 6:
     case 14:
@@ -370,24 +370,24 @@ int AskMiracle(u32 i, MenuStack* stack) {
     case 19:
     case 20:
     case 21:
-        text = lbl_4_rodata_26380;
+        text = gMsgPickMonsterSpot;
         break;
     case 2:
     case 3:
     case 4:
-        text = lbl_4_rodata_26384;
+        text = gMsgPickLightningTarget;
         break;
     case 9:
-        text = lbl_4_rodata_26388;
+        text = gMsgPickReviveTarget;
         break;
     case 10:
     case 11:
     case 12:
     case 13:
-        text = lbl_4_rodata_26394;
+        text = gMsgPickChestSpot;
         break;
     case 1:
-        text = lbl_4_rodata_26398;
+        text = gMsgPickWhisperTarget;
         break;
     default:
         HANG();
@@ -420,43 +420,43 @@ int ConfirmMiracle(Menu* menu) {
     case 6:
         return 0;
     case 2:
-        text = lbl_4_rodata_26334;
+        text = gMsgMiracleFailed;
         break;
     case 7:
-        text = lbl_4_rodata_2635C;
+        text = gMsgNotThereResult7;
         break;
     case 8:
-        text = lbl_4_rodata_26360;
+        text = gMsgNotThereResult8;
         break;
     case 9:
-        text = lbl_4_rodata_26338;
+        text = gMsgCantPlaceMonsterHere;
         break;
     case 10:
-        text = lbl_4_rodata_2633C;
+        text = gMsgNoMoreChests;
         break;
     case 11:
-        text = lbl_4_rodata_26340;
+        text = gMsgCantPlaceChestHere;
         break;
     case 12:
-        text = lbl_4_rodata_26344;
+        text = gMsgCantPlaceGenkiChestHere;
         break;
     case 14:
-        text = lbl_4_rodata_2634C;
+        text = gMsgNotEnoughPow;
         break;
     case 15:
-        text = lbl_4_rodata_26350;
+        text = gMsgCantHealMore;
         break;
     case 16:
-        text = lbl_4_rodata_26358;
+        text = gMsgStrengthenFailed;
         break;
     case 17:
-        text = lbl_4_rodata_26354;
+        text = gMsgCantStrengthenMore;
         break;
     case 13:
-        text = lbl_4_rodata_26364;
+        text = gMsgNoMoreMonsters;
         break;
     case 18:
-        text = lbl_4_rodata_26368;
+        text = gMsgCantInterfereNow;
         break;
     }
     GodShowMessage((GodState*)gActingList.mHandler.mState, text);
@@ -554,7 +554,7 @@ void AskYesNo(MenuStack* stack) {
     offset.y = 0x8C;
     char cost[0x64];
     FormatFullWidthNumber(MiracleCost(sMiracle), cost);
-    sprintf(sQuestion, lbl_4_rodata_263A8, MiracleName(sMiracle), cost);
+    sprintf(sQuestion, gMsgAskMiracle, MiracleName(sMiracle), cost);
     if (strlen(sQuestion) >= 0x64) {
         HANG();
     }
@@ -792,7 +792,7 @@ int CastLightning(int i) {
     }
     k = &kinds[i - 2];
     effect = k->mEffect;
-    amount = k->mBase + RandomSpreadInt(&lbl_801ACAA4, k->mRange);
+    amount = k->mBase + RandomSpreadInt(&gRandom, k->mRange);
     kind = KindOf(c);
     PhenomenonLightning p(3, amount, VariantA(0x75, kind) + VariantB(0xA4, kind), 0, AttackInfo(0x384, 1, 0, 0, 0, 0));
     TechniqueMsg msg;
@@ -961,7 +961,7 @@ int CastWhisper() {
     if (c->mType != 0x8011) {
         return 2;
     }
-    OpenKtieEditor(0x2A, PadPort(&lbl_4_rodata_29E70), OnWhisperChange, OnWhisperDone, 0, 0, -1, 3);
+    OpenKtieEditor(0x2A, PadPort(&gGodPad), OnWhisperChange, OnWhisperDone, 0, 0, -1, 3);
     sWhisperFrame = new FrameText(0x44, 0x64, 0x15, 2);
     sWhisperTo = c->mId;
     return 5;
@@ -981,9 +981,9 @@ static void OnWhisperDone() {
         if (sWhisperTo != 0xFFFF) {
             SPlayer* p = (SPlayer*)FindPlayer(sWhisperTo);
             if (p != 0) {
-                HostSayToPlayer(p, lbl_4_rodata_2639C, 0, 1);
+                HostSayToPlayer(p, gMsgWhisperReceived, 0, 1);
                 HostSayToPlayer(p, text, 0, 0);
-                sprintf(line, lbl_4_rodata_263A0, ((SCreature*)p)->GetName());
+                sprintf(line, gMsgWhisperSent, ((SCreature*)p)->GetName());
                 HostLogLine(line, 0, 0, 1);
                 HostLogLine(text, 0, 0, 1);
                 if (((GodState*)gActingList.mHandler.mState)->GetId() == 3) {
@@ -993,11 +993,11 @@ static void OnWhisperDone() {
                 QueueSound(0x216, 0x64, 0x40, 0, 0, 0);
                 HostSendEscaped(p);
                 if (BeginHostMessage(0x2DD)) {
-                    lbl_4_bss_55854->Begin(0x13);
-                    lbl_4_bss_55854->Byte(0x64);
-                    lbl_4_bss_55854->Byte(0);
-                    lbl_4_bss_55854->Flag24(0);
-                    lbl_4_bss_55854->Flag20(0);
+                    gHostStream->Begin(0x13);
+                    gHostStream->Byte(0x64);
+                    gHostStream->Byte(0);
+                    gHostStream->Flag24(0);
+                    gHostStream->Flag20(0);
                     EndHostMessage();
                 }
                 PayMiracle();
@@ -1008,7 +1008,7 @@ static void OnWhisperDone() {
         sWhisperFrame->mFlags |= sFrameHidden;
     }
     sWhisperFrame = 0;
-    CloseKtieEditorForPort(lbl_4_rodata_29E70.mPort);
+    CloseKtieEditorForPort(gGodPad.mPort);
 }
 
 int OnChase(void* user, MenuGodTechChase* menu);
@@ -1058,7 +1058,7 @@ void ShowChase(u8 send, SPlayer* to) {
         HANG();
     }
     if (n == 0) {
-        GodShowMessage((GodState*)gActingList.mHandler.mState, lbl_4_rodata_26348);
+        GodShowMessage((GodState*)gActingList.mHandler.mState, gMsgNobodyYet);
         return;
     }
     for (int i = 0; i < n; i++) {
@@ -1097,24 +1097,24 @@ int OnChase(void* user, MenuGodTechChase* menu) {
     }
     SCreature* c = FindCreature(menu->mStrategy.SelectedId());
     if (c == 0) {
-        GodShowMessage((GodState*)gActingList.mHandler.mState, lbl_4_rodata_26318);
+        GodShowMessage((GodState*)gActingList.mHandler.mState, gMsgCantDescendNobody);
         return 1;
     }
     if (c->mFlags48 != 0) {
-        GodShowMessage((GodState*)gActingList.mHandler.mState, lbl_4_rodata_2631C);
+        GodShowMessage((GodState*)gActingList.mHandler.mState, gMsgChaseFailedMoving);
         return 0;
     }
     GodZone* zone = (GodZone*)c->mZone;
     if (zone == 0) {
-        GodShowMessage((GodState*)gActingList.mHandler.mState, lbl_4_rodata_2631C);
+        GodShowMessage((GodState*)gActingList.mHandler.mState, gMsgChaseFailedMoving);
         return 0;
     }
     if (zone->mState != 3) {
-        GodShowMessage((GodState*)gActingList.mHandler.mState, lbl_4_rodata_2631C);
+        GodShowMessage((GodState*)gActingList.mHandler.mState, gMsgChaseFailedMoving);
         return 0;
     }
     if (GodMapValue(zone->mMap) == 0xFFFFFFFF) {
-        GodShowMessage((GodState*)gActingList.mHandler.mState, lbl_4_rodata_26320);
+        GodShowMessage((GodState*)gActingList.mHandler.mState, gMsgChaseFailedIndoors);
         return 0;
     }
     GodStateDetailView* s = new (&gActingList.mHandler) GodStateDetailView;
@@ -1143,13 +1143,13 @@ int UnlockOption(int i) {
         return 2;
     }
     gActingList.mHandler.SetFlag(i);
-    HostLogLine(lbl_4_rodata_26374, 0, 0, 1);
+    HostLogLine(gMsgEventReadyLog, 0, 0, 1);
     HostAddressAll();
-    int size = strlen(lbl_4_rodata_26378) + 1;
+    int size = strlen(gMsgEventReady) + 1;
     if (BeginHostMessage(0x171)) {
-        lbl_4_bss_55854->Size(size);
-        fn_4_EFD3C(lbl_4_bss_55854, lbl_4_rodata_26378, size, 0, 2);
-        lbl_4_bss_55854->Begin(0);
+        gHostStream->Size(size);
+        fn_4_EFD3C(gHostStream, gMsgEventReady, size, 0, 2);
+        gHostStream->Begin(0);
         EndHostMessage();
     }
     return 0;

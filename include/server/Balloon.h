@@ -14,9 +14,9 @@
 // unmapped: IsBalloonCharAudible (alone IsBalloonCharAudible)
 // unmapped: fn_3_BADC (alone fn_2_ADB0)
 #define lbl_3_bss_20A0 lbl_4_bss_2110
-// unmapped: lbl_3_bss_5B748 (alone lbl_2_bss_49334)
-// unmapped: lbl_3_data_1B298 (alone lbl_2_data_97C0)
-// unmapped: lbl_3_data_5000 (alone lbl_2_data_4E28)
+// unmapped: gEventSceneOn (alone gEventSceneOn)
+// unmapped: gFocusedCreatureId (alone gFocusedCreatureId)
+// unmapped: gBalloonDistanceScaling (alone gBalloonDistanceScaling)
 #define lbl_3_data_5004 lbl_4_data_1938
 #define lbl_3_rodata_9488 lbl_4_rodata_9A48
 // unmapped: lbl_3_rodata_9670 (alone lbl_2_rodata_9C40)

@@ -1,4 +1,0 @@
-#define lbl_3_rodata_26F08 lbl_2_rodata_3AA14
-#define lbl_3_rodata_26F0C lbl_2_rodata_3AA18
-#define lbl_3_rodata_26F10 lbl_2_rodata_3AA1C
-#define lbl_3_rodata_26F14 lbl_2_rodata_3AA20

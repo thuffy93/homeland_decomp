@@ -7,7 +7,7 @@ STECHNIQUE_CLASS_P(STechniqueFeatSentinelFlash);
 // Heals the owner too. An inline taking the model as a parameter (it is
 // loaded before the random call).
 static inline void FlashHeal(STechnique* t, SCreature* owner, u16 kind, PhenomenonResult* result) {
-    int amount = fn_8001A938(&lbl_801ACAA4, 0, 0x32);
+    int amount = fn_8001A938(&gRandom, 0, 0x32);
     PhenomenonHealHp heal(amount + 200, VariantB(0x60, kind));
     owner->ReceiveTechnique(owner, t->mId, &heal, result);
 }

@@ -75,8 +75,8 @@ int strcmp(const char* a, const char* b);
 void* GetCellArrayEntry(void* array, int index);        // CellArray::Get (main.dol)
 void* ObjArrayFindById(void* objects, u16 id);         // a net object by ID (main.dol)
 s32 GetOwnAccountId(void);                            // the host's own account
-extern char lbl_8017CCD0[];                       // the host player's name
-extern int lbl_804D6DA4;                          // nonzero: two players
+extern char gSavedPlayerName[];                       // the host player's name
+extern int gNotFirstPlay;                          // nonzero: two players
 extern u8 gBoxStates[];                           // SAbioBoxStable.cpp
 u8 FindSummonSpot(Vec2* out, SZone* zone, const Vec2* center, const f32* angle, u32 tries, f32 size, f32 dist, f32 step);
 void SubPlayerJoined(SSubPlayer* p);
@@ -88,7 +88,7 @@ char* strcpy(char* dst, const char* src);
 char* strcat(char* dst, const char* src);
 int sprintf(char* buf, const char* format, ...);
 struct Random;
-extern Random lbl_801ACAA4;                       // the game's random generator
+extern Random gRandom;                       // the game's random generator
 u16 RandomRangeU16(Random* r, u16 lo, u16 hi);
 void FormatFullWidthNumberRight(int n, char* buf, int size);     // a number as text
 int GetLocalFellowId();                                // the local fellow's ID
@@ -264,7 +264,7 @@ SAccountPlayer* FindPlayerByAccount(int account);
 // The second local player: a free ID, and the citizen name of its kind (with
 // a number while it is taken) unless it has its own.
 SAccountPlayer* NewNamedPlayer(int kind, const char* name) {
-    if (lbl_804D6DA4 == 0) {
+    if (gNotFirstPlay == 0) {
         HANG();
     }
     if (CountCreatures() == PLAYER_MAX) {
@@ -272,7 +272,7 @@ SAccountPlayer* NewNamedPlayer(int kind, const char* name) {
     }
     u16 id;
     do {
-        id = RandomRangeU16(&lbl_801ACAA4, 0x1000, 0xFFFF);
+        id = RandomRangeU16(&gRandom, 0x1000, 0xFFFF);
     } while (FindPlayerByAccount(id));
     char text[0x15] = {0};
     if (name && strlen(name)) {
@@ -308,7 +308,7 @@ SAccountPlayer* NewNamedPlayer(int kind, const char* name) {
 }
 
 void* SummonSubPlayer(int kind, SAccountPlayer* owner) {
-    if (lbl_804D6DA4 != 0) {
+    if (gNotFirstPlay != 0) {
         HANG();
     }
     if (CountCreatures() == PLAYER_MAX || owner->GetHandsLeader()) {
@@ -430,7 +430,7 @@ int CheckNewAccount(int account, const char* name) {
     if (account == GetOwnAccountId()) {
         return 0x3FD;
     }
-    if (strcmp(name, lbl_8017CCD0) == 0) {
+    if (strcmp(name, gSavedPlayerName) == 0) {
         return 0x3F7;
     }
     u32 n = 0;

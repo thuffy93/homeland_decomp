@@ -5,7 +5,7 @@
 extern "C" {
 s32 GetOwnAccountId();                         // the account ID (main.dol)
 void FormatFullWidthLetters(char** out, long value);  // formats a number (main.dol)
-extern TextColor lbl_804D5C8C;             // text colour
+extern TextColor gTextColorBlack;             // text colour
 }
 
 class FrameAccountID : public Frame {
@@ -31,8 +31,8 @@ void FrameAccountID::Draw() {
     char* out = text;
     FormatFullWidthLetters(&out, GetOwnAccountId());
     BeginDraw();
-    DrawText(8, 8, "\x82\xB1\x82\xD7\x82\xC2\x83R\x81[\x83h", lbl_804D5C8C, 0x14);
-    DrawText(8, 0x1F, text, lbl_804D5C8C, 0x14);
+    DrawText(8, 8, "\x82\xB1\x82\xD7\x82\xC2\x83R\x81[\x83h", gTextColorBlack, 0x14);
+    DrawText(8, 0x1F, text, gTextColorBlack, 0x14);
 }
 
 FrameAccountID::~FrameAccountID() {}

@@ -22,11 +22,11 @@ int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 void GXSetChanMatColor(int chan, TextColor color);
 long labs(long n);
 extern u8 gItemPool[];
-extern u8 lbl_800F45A8[];         // the "equipped" mark
-extern TextColor lbl_804D919C;    // item colour
-extern TextColor lbl_804D91A0;    // greyed-out item colour
-extern TextColor lbl_804D91A4;    // mark colour, unfocused
-extern TextColor lbl_804D5400;    // mark colour, focused
+extern u8 kRectEquippedTag[];         // the "equipped" mark
+extern TextColor gItemTextColor;    // item colour
+extern TextColor gItemTextColorDim;    // greyed-out item colour
+extern TextColor gUnfocusedWindowColor;    // mark colour, unfocused
+extern TextColor gFocusedWindowColor;    // mark colour, focused
 }
 
 extern const char* const gMsgBackpackButtons; // the X-button caption
@@ -86,7 +86,7 @@ static inline void SendSort(u16 id) {
 }
 
 static inline u8 PadButton10Held(PlayerPad* pad) {
-    return IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mButtons >> 10) & 1 : 0;
+    return IsPadUsable(pad) ? (gPads[pad->mPort].mButtons >> 10) & 1 : 0;
 }
 
 int MenuBackpackStrategy::Input(int sel, PlayerPad* pad) {
@@ -143,7 +143,7 @@ static inline void SetColor(const TextColor& color) {
 // The item text colour, by focus. Nested one inline deeper than SetColor so
 // its colour copy sits lowest on the stack, as in the original.
 static inline void SetItemColor(const MenuFrame* frame) {
-    SetColor((frame->mFrameFlags & 1) ? lbl_804D919C : lbl_804D91A0);
+    SetColor((frame->mFrameFlags & 1) ? gItemTextColor : gItemTextColorDim);
 }
 
 static inline s16 MinS16(s16 a, s16 b) {
@@ -161,9 +161,9 @@ void MenuBackpackStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* 
         return;
     }
     if ((frame->mFrameFlags & 1) && CanChoose(index)) {
-        SetColor(lbl_804D919C);
+        SetColor(gItemTextColor);
     } else {
-        SetColor(lbl_804D91A0);
+        SetColor(gItemTextColorDim);
     }
     const char* name = item->GetName();
     int width = PrintfFontText(pos.x, pos.y, 0, name);
@@ -177,8 +177,8 @@ void MenuBackpackStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* 
         }
         s16 w = MinS16(room, 0x38);
         Setup2DTexturedTinted();
-        BeginTexQuadsColored(1, 3, (frame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4);
-        EmitTexQuadCropped(lbl_800F45A8, x, y, w, 0x18, 0);
+        BeginTexQuadsColored(1, 3, (frame->mFrameFlags & 1) ? gFocusedWindowColor : gUnfocusedWindowColor);
+        EmitTexQuadCropped(kRectEquippedTag, x, y, w, 0x18, 0);
         EndPrims2D();
         frame->BeginText();
     }

@@ -18,7 +18,7 @@ struct SceneModelGroup {
 
 extern "C" {
 f32 RandomRangeF32(void* rng, f32 min, f32 max); // a random value
-extern u8 lbl_801ACAA4[];                     // the random generator
+extern u8 gRandom[];                     // the random generator
 double sin(double x);
 f32 PSVECMag(const Vec3* v);
 void PSVECAdd(const Vec3* a, const Vec3* b, Vec3* out);
@@ -77,8 +77,8 @@ struct Particle {
 
 
 extern "C" {
-extern u32 lbl_3_bss_5F598[6];
-#define sPool (*(TCellArray<Particle>*)lbl_3_bss_5F598) // (ParticleSystem's, ParticleSystem)
+extern u32 sParticles[6];
+#define sPool (*(TCellArray<Particle>*)sParticles) // (ParticleSystem's, ParticleSystem)
 
 static inline DriftNode* NodeOf(DriftModel* m) {
     return m->mNode ? *m->mNode : 0;
@@ -127,7 +127,7 @@ Particle* InitParticle(Particle* d, const Vec3* pos, const DriftSpec* spec) {
     node->mPos.z = pos->z;
     ApplyParticleColor(d);
     d->mState = 0;
-    f32 phase = RandomRangeF32(lbl_801ACAA4, 0.0f, 6.2831855f);
+    f32 phase = RandomRangeF32(gRandom, 0.0f, 6.2831855f);
     while (phase < 0.0f) {
         phase += 6.2831855f;
     }

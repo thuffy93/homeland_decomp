@@ -9,20 +9,20 @@ void DrawWindowScrollBar(s16 visible, s16 total, s16 top, u8 flag, const int* re
 }
 
 // Item and window colors (MenuFrame.cpp).
-extern TextColor lbl_804D5400;
-extern const TextColor lbl_804D91A4;
+extern TextColor gFocusedWindowColor;
+extern const TextColor gUnfocusedWindowColor;
 
 // The window color: lighter when focused.
 static inline const TextColor& WindowColor(const MenuFrame* frame) {
-    return *((frame->mFrameFlags & 1) ? &lbl_804D5400 : &lbl_804D91A4);
+    return *((frame->mFrameFlags & 1) ? &gFocusedWindowColor : &gUnfocusedWindowColor);
 }
 
 inline u8 PadHeld(PlayerPad* pad, int bit) {
-    return IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mButtons >> bit) & 1 : 0;
+    return IsPadUsable(pad) ? (gPads[pad->mPort].mButtons >> bit) & 1 : 0;
 }
 
 inline u8 PadRepeat(PlayerPad* pad, int bit) {
-    return IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mRepeat >> bit) & 1 : 0;
+    return IsPadUsable(pad) ? (gPads[pad->mPort].mRepeat >> bit) & 1 : 0;
 }
 
 static inline int Max0(int v) {

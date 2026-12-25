@@ -75,12 +75,12 @@ void EmitTexQuadS16(u8* texture, s16 x0, s16 y0, s16 x1, s16 y1, int flags); // 
 void EndPrims2D();
 void StreamReadRaw(mpsStream* stream, char* out, int size); // reads a string (main.dol)
 void PlaceRingCaption(MenuFrame* frame); // (main.dol)
-extern TextColor lbl_804D919C;      // item colour
-extern TextColor lbl_804D91A0;      // greyed-out item colour
-extern TextColor lbl_804D91A4;      // mark colour, unfocused
-extern TextColor lbl_804D5400;      // mark colour, focused
-extern u8 lbl_800F47E8[];           // the "bonded" mark
-extern u8 lbl_800F47F8[];           // the "not bonded" mark
+extern TextColor gItemTextColor;      // item colour
+extern TextColor gItemTextColorDim;      // greyed-out item colour
+extern TextColor gUnfocusedWindowColor;      // mark colour, unfocused
+extern TextColor gFocusedWindowColor;      // mark colour, focused
+extern u8 kRectFaceSmiling[];           // the "bonded" mark
+extern u8 kRectFaceSleeping[];           // the "not bonded" mark
 }
 // Messages (placeholder names).
 extern const char* const gMsgBondNone;
@@ -226,13 +226,13 @@ void MenuBondItem::Strategy::DrawItem(int index, const MenuPoint& pos, MenuFrame
         PrintfFontText(pos.x, pos.y, 0, gMsgBondHeader);
         return;
     }
-    SetColor((frame->mFrameFlags & 1) ? lbl_804D919C : lbl_804D91A0);
+    SetColor((frame->mFrameFlags & 1) ? gItemTextColor : gItemTextColorDim);
     int i = index - 1;
     PrintfFontText(pos.x, pos.y, 0, mEntries[i].mName);
     Setup2DTexturedTinted();
-    BeginTexQuadsColored(1, 3, (frame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4);
+    BeginTexQuadsColored(1, 3, (frame->mFrameFlags & 1) ? gFocusedWindowColor : gUnfocusedWindowColor);
     int right = frame->mRight;
-    EmitTexQuadS16(mEntries[i].mBonded ? lbl_800F47E8 : lbl_800F47F8, right - 0x38, pos.y - 2, right - 0x20, pos.y + 0x16, 0);
+    EmitTexQuadS16(mEntries[i].mBonded ? kRectFaceSmiling : kRectFaceSleeping, right - 0x38, pos.y - 2, right - 0x20, pos.y + 0x16, 0);
     EndPrims2D();
 }
 

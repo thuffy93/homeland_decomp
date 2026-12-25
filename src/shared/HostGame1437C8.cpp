@@ -104,18 +104,18 @@ void Send27F__5SZoneFf(Camera* zone, f32 value); // SZone::Send27F
 #endif
 }
 
-extern s32 lbl_804D6DA4; // nonzero: two players
-extern u16 lbl_804D6DA0;
+extern s32 gNotFirstPlay; // nonzero: two players
+extern u16 gSavedPlayerKind;
 #ifdef MODULE_SERVER
-extern s8 lbl_4_bss_302B;
-extern s8 lbl_4_bss_302D;
-#define FLAG_A lbl_4_bss_302B
-#define FLAG_B lbl_4_bss_302D
+extern s8 gLastWarpWasLoad;
+extern s8 gNoDash;
+#define FLAG_A gLastWarpWasLoad
+#define FLAG_B gNoDash
 #else
-extern s8 lbl_2_bss_49A3B;
-extern s8 lbl_2_bss_49A3D;
-#define FLAG_A lbl_2_bss_49A3B
-#define FLAG_B lbl_2_bss_49A3D
+extern s8 gLastWarpWasLoad;
+extern s8 gNoDash;
+#define FLAG_A gLastWarpWasLoad
+#define FLAG_B gNoDash
 #endif
 
 void* PlayerScript() {
@@ -239,7 +239,7 @@ int CanSave() {
 #ifdef MODULE_SERVER
     return 0;
 #else
-    if (lbl_804D6DA4 != 0) {
+    if (gNotFirstPlay != 0) {
         HANG();
     }
     SCreature* c;
@@ -261,7 +261,7 @@ int CanSave() {
 
 void Save() {
 #ifndef MODULE_SERVER
-    if (lbl_804D6DA4 != 0) {
+    if (gNotFirstPlay != 0) {
         HANG();
     }
     SetModeUpdateType(1);
@@ -273,7 +273,7 @@ int InMode15() {
 #ifdef MODULE_SERVER
     return 0;
 #else
-    return lbl_804D6DA0 == 0xF ? 1 : 0;
+    return gSavedPlayerKind == 0xF ? 1 : 0;
 #endif
 }
 

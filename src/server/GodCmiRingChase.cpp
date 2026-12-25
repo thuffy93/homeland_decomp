@@ -25,7 +25,7 @@ public:
     int EventAverage();
 };
 
-// The god's announcer (lbl_4_bss_55854; see GodMiracles.cpp).
+// The god's announcer (gHostStream; see GodMiracles.cpp).
 class GodAnnouncer {
 public:
     virtual void V08();
@@ -69,22 +69,22 @@ char* strcpy(char* dst, const char* src);
 char* strcat(char* dst, const char* src);
 u32 strlen(const char* s);
 int sprintf(char* out, const char* fmt, ...);
-extern int lbl_4_bss_53FAC;            // nonzero: the god view is locked (placeholder)
-extern int lbl_4_bss_5A158[];
-extern s8 lbl_804D6DFF;
-extern char lbl_8017CCD0[];            // the host player's name
-extern const u8 lbl_4_rodata_29E70[];  // the god's pad
-extern const int lbl_4_rodata_266A0[]; // each map's world
-extern GodAnnouncer* lbl_4_bss_55854;
-extern const char* const lbl_4_rodata_2630C[]; // the item labels (placeholder)
-extern const char* const lbl_4_rodata_26310[];
-extern const char* const lbl_4_rodata_26300[];
-extern const char* const lbl_4_rodata_26304[];
-extern const char* const lbl_4_rodata_26308[];
-extern const char* const lbl_4_rodata_26318[];
-extern const char* const lbl_4_rodata_26324[];
-extern const char* const lbl_804D96C0[];
-extern const char* const lbl_804D96A4[];
+extern int gWorldEndPhase;            // nonzero: the god view is locked (placeholder)
+extern int gGodDungeonMap[];
+extern s8 gRememberTechniqueCursor;
+extern char gSavedPlayerName[];            // the host player's name
+extern const u8 gGodPad[];  // the god's pad
+extern const int gMapAreaTile[]; // each map's world
+extern GodAnnouncer* gHostStream;
+extern const char* const gMsgChase[]; // the item labels (placeholder)
+extern const char* const gMsgAnnounce[];
+extern const char* const gMsgMiracles[];
+extern const char* const gMsgDescend[];
+extern const char* const gMsgAscend[];
+extern const char* const gMsgCantDescendNobody[];
+extern const char* const gMsgDescendFailed[];
+extern const char* const gMsgMenuHistory[];
+extern const char* const gMsgNoHistory[];
 }
 
 s16 MiracleCount();
@@ -129,10 +129,10 @@ public:
     u8 unk0[0x10];
 };
 
-static inline const char* Label26318() { return lbl_4_rodata_26318[0]; }
-static inline const char* Label26324() { return lbl_4_rodata_26324[0]; }
-static inline const char* LabelD96A4() { return lbl_804D96A4[0]; }
-static inline GodAnnouncer* Announcer() { return lbl_4_bss_55854; }
+static inline const char* Label26318() { return gMsgCantDescendNobody[0]; }
+static inline const char* Label26324() { return gMsgDescendFailed[0]; }
+static inline const char* LabelD96A4() { return gMsgNoHistory[0]; }
+static inline GodAnnouncer* Announcer() { return gHostStream; }
 
 static inline GodState* Screen(void* user) { return (GodState*)user; }
 
@@ -225,7 +225,7 @@ bool GodCmiRingDown::IsEnabled(void* user) {
 }
 
 static void OnDownFaded(int a, int b, void* data);
-#define sDungeonMap lbl_4_bss_5A158
+#define sDungeonMap gGodDungeonMap
 static inline int& DungeonMap() { return sDungeonMap[0]; }
 
 int GodCmiRingDown::Run(void* user, Menu* menu) const {
@@ -242,9 +242,9 @@ int GodCmiRingDown::Run(void* user, Menu* menu) const {
     int index = ((GodAreaTile*)pick)->GetZone();
     GodZone* zone = FindZoneOfMap(index);
     bool other = false;
-    int world = lbl_4_rodata_266A0[index];
+    int world = gMapAreaTile[index];
     for (int i = 0; i < 0x146; i++) {
-        if (world == lbl_4_rodata_266A0[i]) {
+        if (world == gMapAreaTile[i]) {
             GodZone* z = FindZoneOfMap(i);
             if (z != 0 && zone != z && fn_4_E6C7C(z) != 0) {
                 other = true;
@@ -332,7 +332,7 @@ int GodCmiRingChargeSheet::Run(void* user, Menu* menu) const {
 
 // Whether the god may act.
 static inline u8 GodFree() {
-    return lbl_4_bss_53FAC == 0;
+    return gWorldEndPhase == 0;
 }
 
 GodCmiRingGodTechnique::GodCmiRingGodTechnique() : MenuItemRing(0xF00000) {
@@ -365,7 +365,7 @@ int GodCmiRingGodTechnique::Run(void* user, Menu* menu) const {
             sel = i;
         }
     }
-    if (!lbl_804D6DFF) {
+    if (!gRememberTechniqueCursor) {
         sel = 0;
     }
     new MenuSpiral(&MenuPoint(0x140, 0x130), user, (MenuStack*)gActingList.mHandler.m1BC, &sDesc, sel, (int)&MenuPoint(0x96, 0x186));
@@ -388,7 +388,7 @@ GodCmiRingTalk::GodCmiRingTalk() : MenuItemRing(0xF) {
 }
 
 static void OnTalkChange();
-static inline u8 Port() { return lbl_4_rodata_29E70[0]; }
+static inline u8 Port() { return gGodPad[0]; }
 static void OnTalkDone(int result);
 
 int GodCmiRingTalk::Run(void* user, Menu* menu) const {
@@ -430,7 +430,7 @@ static void OnTalkDone(int result) {
 // "<host>: <text>" (GodMiracles uses it too).
 extern "C" void FormatHostSpeech(const char* text, char* out) {
     char line[0x80];
-    strcpy(line, lbl_8017CCD0);
+    strcpy(line, gSavedPlayerName);
     strcat(line, "\x81\x46\x81\x75");
     strcat(line, text);
     CopyStringBounded(out, line, 0x73);

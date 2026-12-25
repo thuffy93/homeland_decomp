@@ -16,16 +16,16 @@ void Setup2DTexturedTinted();
 void BeginTexQuadsColored(int a, int b, TextColor color);
 void EmitTexQuadCropped(u8* texture, s16 x, s16 y, int w, int h, int flags);
 void EndPrims2D();
-extern s16 lbl_804D7CDC;       // text layout (main.dol), placeholder
-extern s16 lbl_804D7CE6;
-extern int lbl_804D6DA4;       // menus time out (main.dol), placeholder
-extern u8 lbl_800F4DB0[];      // the "better" mark
-extern TextColor lbl_804D919C; // item colour
-extern TextColor lbl_804D91A0; // greyed-out item colour
-extern TextColor lbl_804D91A4; // mark colour, unfocused
-extern TextColor lbl_804D5400; // mark colour, focused
-extern TextColor lbl_804D5CA8; // picked item colour
-extern TextColor lbl_804D5CAC; // "end" colour with a basket
+extern s16 gFontGlyphSize;       // text layout (main.dol), placeholder
+extern s16 gFontLineSpacing;
+extern int gNotFirstPlay;       // menus time out (main.dol), placeholder
+extern u8 kRectUpMark[];      // the "better" mark
+extern TextColor gItemTextColor; // item colour
+extern TextColor gItemTextColorDim; // greyed-out item colour
+extern TextColor gUnfocusedWindowColor; // mark colour, unfocused
+extern TextColor gFocusedWindowColor; // mark colour, focused
+extern TextColor gTextColorOrange; // picked item colour
+extern TextColor gTextColorRoyalBlue; // "end" colour with a basket
 }
 
 int ItemSubtype(int item);                                  // fn_3_15B8
@@ -134,29 +134,29 @@ static inline const char* ItemNameOf(const u16& id) {
 }
 
 void MenuShopBuyStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const {
-    lbl_804D7CDC = 0x140;
-    lbl_804D7CE6 = 2;
+    gFontGlyphSize = 0x140;
+    gFontLineSpacing = 2;
     if (index == ((MenuShopBuyStrategy*)this)->EndIndex()) {
         if (!mConfirmed) {
             while (true) {
             }
         }
         if (((MenuShopBuyStrategy*)this)->PickedCount()) {
-            SetColor(lbl_804D5CAC);
+            SetColor(gTextColorRoyalBlue);
         } else {
-            SetColor(lbl_804D91A0);
+            SetColor(gItemTextColorDim);
         }
         PrintfFontText(pos.x, pos.y, 0, gMsgShopEnd);
         return;
     }
     TextColor color;
     if (mMenu->mFlags & 1) {
-        color = lbl_804D919C;
+        color = gItemTextColor;
     } else {
-        color = lbl_804D91A0;
+        color = gItemTextColorDim;
     }
     if (((MenuShopBuyStrategy*)this)->IsPicked(index)) {
-        color = lbl_804D5CA8;
+        color = gTextColorOrange;
     }
     SetColor(color);
     if ((u32)index >= (u32)mCount) {
@@ -168,8 +168,8 @@ void MenuShopBuyStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* f
         s16 x = pos.x + width;
         s16 y = pos.y - (0x18 - frame->mFontSize) / 2;
         Setup2DTexturedTinted();
-        BeginTexQuadsColored(1, 3, (frame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4);
-        EmitTexQuadCropped(lbl_800F4DB0, x, y, 0x20, 0x18, 0);
+        BeginTexQuadsColored(1, 3, (frame->mFrameFlags & 1) ? gFocusedWindowColor : gUnfocusedWindowColor);
+        EmitTexQuadCropped(kRectUpMark, x, y, 0x20, 0x18, 0);
         EndPrims2D();
         frame->BeginText();
     }
@@ -289,7 +289,7 @@ void MenuShopBuyStrategy::OnFull() {
     int height = MenuText::TextHeight(text->mText, text->mFrame->mFontSize);
     int width = MenuText::TextWidth(text->mText, text->mFrame->mFontSize);
     text->mFrame->SetSize(width, height);
-    if (lbl_804D6DA4) {
+    if (gNotFirstPlay) {
         text->SetTimeout(300, 0);
     }
     PlaySystemSound(0x11);

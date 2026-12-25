@@ -14,7 +14,7 @@ STechniqueFeatFakeAffect::STechniqueFeatFakeAffect(int id, int kind, u16 target)
 // The effect read through an inline and the id masked: their temporaries
 // give the server owner one more neighbour, which it needs for r31.
 static inline u8 RandomEffect() {
-    return RandomRangeU8(&lbl_801ACAA4, 0, 0xD);
+    return RandomRangeU8(&gRandom, 0, 0xD);
 }
 
 void STechniqueFeatFakeAffect::Execute(SCreature* owner, s16* time) {

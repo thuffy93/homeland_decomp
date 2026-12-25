@@ -89,7 +89,7 @@ TargetFilter* TargetFilter::Create(int kind, CCreature* owner, int heap) {
 }
 
 #ifdef TARGETFILTER_HOST
-extern "C" u8 lbl_801ACAA4[];                         // random generator (main.dol)
+extern "C" u8 gRandom[];                         // random generator (main.dol)
 extern "C" u32 RandomRangeU32(void* rng, int lo, int hi); // random in [lo, hi] (main.dol)
 
 struct CreatureList {
@@ -160,7 +160,7 @@ void TargetFilter::PickRandom(CCreature** out, CCreature** list, u32 count) {
         u32 slot;
         u8 used;
         do {
-            slot = RandomRangeU32(lbl_801ACAA4, 0, from.Count() - 1);
+            slot = RandomRangeU32(gRandom, 0, from.Count() - 1);
             used = picked.Test(slot);
         } while (used);
         picked.Set(slot);

@@ -24,33 +24,33 @@ struct PlayerPad {
 };
 
 extern "C" {
-extern PadStatus lbl_8030A138[];
-extern PadStatus lbl_8030A1E8; // all zero, for an unusable pad
+extern PadStatus gPads[];
+extern PadStatus gEmptyPadState; // all zero, for an unusable pad
 u8 IsPadUsable(PlayerPad* pad); // pad usable
 void PlaySystemSound(int sound);    // plays a system sound
 }
 
 inline u8 PadCancelHeld(PlayerPad* pad) {
-    return IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mButtons >> 9) & 1 : 0;
+    return IsPadUsable(pad) ? (gPads[pad->mPort].mButtons >> 9) & 1 : 0;
 }
 
 inline u8 PadConfirmHeld(PlayerPad* pad) {
-    return IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mButtons >> 8) & 1 : 0;
+    return IsPadUsable(pad) ? (gPads[pad->mPort].mButtons >> 8) & 1 : 0;
 }
 
 // The pad's state, or an empty one when it is unusable.
 inline PadStatus* PadGetStatus(PlayerPad* pad) {
-    return IsPadUsable(pad) ? &lbl_8030A138[pad->mPort] : &lbl_8030A1E8;
+    return IsPadUsable(pad) ? &gPads[pad->mPort] : &gEmptyPadState;
 }
 
 // Whether any of the buttons in mask is held.
 inline u8 PadButtonsHeld(PlayerPad* pad, u32 mask) {
-    return IsPadUsable(pad) ? (mask & lbl_8030A138[pad->mPort].mButtons) != 0 : 0;
+    return IsPadUsable(pad) ? (mask & gPads[pad->mPort].mButtons) != 0 : 0;
 }
 
 // Whether any of the buttons in mask was pressed this frame.
 inline u8 PadButtonsPressed(PlayerPad* pad, u32 mask) {
-    return IsPadUsable(pad) ? (mask & lbl_8030A138[pad->mPort].mPressed) != 0 : 0;
+    return IsPadUsable(pad) ? (mask & gPads[pad->mPort].mPressed) != 0 : 0;
 }
 
 #endif

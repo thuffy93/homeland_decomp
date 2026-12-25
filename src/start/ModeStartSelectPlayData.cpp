@@ -33,28 +33,28 @@ void ResetSystemSaveAndKeyboard();
 void FadeLayerOut(int i, s16 duration);
 void SetTextureOverlay(int texture);
 void StartLayerFadeBlack(int a, int b, int frames); // starts a fade
-extern int lbl_804605AC;             // the fade state
-extern s8 lbl_804D798C;              // a card is in use
-extern s32 lbl_804D7988;             // the card channel
-extern const char lbl_800F4350[0x10]; // "HomeLand"
-extern s8 lbl_804D79DC;              // memory card busy
-extern volatile int lbl_804D6DA4;
-extern u16 lbl_804D6DA0;
-extern u8 lbl_804D6DF8;
-extern u8 lbl_804D6D59;
-extern const char* lbl_804D95F4;     // "no memory card"
-extern const char* lbl_804D95F8;     // "not enough room (%d blocks)"
-extern const char* lbl_804D9614;
-extern const char* lbl_804D9618;
-extern const char* lbl_804D9638;     // "the save data is damaged"
-extern const char* lbl_804D963C;     // "the save data is from another game"
+extern int gScreenLayers;             // the fade state
+extern s8 gMemoryCardEnabled;              // a card is in use
+extern s32 gMemoryCardChannel;             // the card channel
+extern const char gSaveFilePrefix[0x10]; // "HomeLand"
+extern s8 gCardReportSaved;              // memory card busy
+extern volatile int gNotFirstPlay;
+extern u16 gSavedPlayerKind;
+extern u8 gStoryProgress;
+extern u8 gBuildType;
+extern const char* gMsgNoMemoryCardWarning;     // "no memory card"
+extern const char* gMsgMemoryCardFull;     // "not enough room (%d blocks)"
+extern const char* gMsgMemoryCardBroken;
+extern const char* gMsgPlayingWithoutSave;
+extern const char* gMsgSaveVersionDiffers;     // "the save data is damaged"
+extern const char* gMsgSaveDamaged;     // "the save data is from another game"
 // The title menu's texts (TitleMenuTexts.cpp).
-extern const char* const lbl_1_rodata_3D48[1]; // "New Game"
-extern const char* const lbl_1_rodata_3D4C[1];
-extern const char* const lbl_1_rodata_3D50[1];
-extern const char* const lbl_1_rodata_3D54[1];
-extern const char* const lbl_1_rodata_3D58[1];
-extern const char* const lbl_1_rodata_3D5C[1];
+extern const char* const gMsgTitleNewGame[1]; // "New Game"
+extern const char* const gMsgTitleNetwork[1];
+extern const char* const gMsgTitleNetworkSetup[1];
+extern const char* const gMsgTitleConnectionTest[1];
+extern const char* const gMsgTitleCredits[1];
+extern const char* const gMsgAskNetworkSettings[1];
 }
 
 class PlayTime {
@@ -64,7 +64,7 @@ public:
 
     /* 0x00 */ u8 _00[0x18];
 };
-extern PlayTime lbl_8017CC70; // the play time clock (main.dol)
+extern PlayTime gSavePlayTime; // the play time clock (main.dol)
 
 void BGMPlay(int track, u8 volume, int fade);
 void BGMFadeOut(int fade);
@@ -143,8 +143,8 @@ static const TMenuFixDesc<void, MenuFix> sCardDesc = {{3, 20, 476, 85, 3, 1}, sC
 
 static MenuPoint sOptionsPos = MenuPoint(280, 120);
 static TMenuFixItem<void, MenuFix> sOptionItems[2] = {
-    {lbl_1_rodata_3D50[0], ModeStartSelectPlayData::OnOption},
-    {lbl_1_rodata_3D54[0], ModeStartSelectPlayData::OnOption},
+    {gMsgTitleNetworkSetup[0], ModeStartSelectPlayData::OnOption},
+    {gMsgTitleConnectionTest[0], ModeStartSelectPlayData::OnOption},
 };
 static const TMenuFixDesc<void, MenuFix> sOptionsDesc = {{2, 20, 196, 62, 2, 1}, sOptionItems,
                                                          ModeStartSelectPlayData::OnOptionCancel};
@@ -181,8 +181,8 @@ void ModeStartSelectPlayData::Enter() {
     ResetSystemSaveAndKeyboard();
     Reset();
     mMenu = 0;
-    lbl_804D798C = 1;
-    if (lbl_804605AC != 0) {
+    gMemoryCardEnabled = 1;
+    if (gScreenLayers != 0) {
         FadeLayerOut(0, 30);
     }
     SetTextureOverlay(14);
@@ -237,8 +237,8 @@ void ModeStartSelectPlayData::Update() {
     case 0:
         Reset();
         BGMPlay(13, 100, 0);
-        if (IsMemoryCardReady(lbl_804D7988)) {
-            MemoryCardStartFind(lbl_800F4350, ModeStartSelectPlayData::OnFind);
+        if (IsMemoryCardReady(gMemoryCardChannel)) {
+            MemoryCardStartFind(gSaveFilePrefix, ModeStartSelectPlayData::OnFind);
             mStep = 1;
         } else {
             mStep = 11;
@@ -253,7 +253,7 @@ void ModeStartSelectPlayData::Update() {
         break;
     case 4:
         MemoryCardStartLoad(sFiles[mLoaded].mName, 0, ModeStartSelectPlayData::OnLoad);
-        lbl_804D79DC = 1;
+        gCardReportSaved = 1;
         mStep = 5;
         break;
     case 6:
@@ -274,15 +274,15 @@ void ModeStartSelectPlayData::Update() {
             n++;
         }
         if (mCount < 10) {
-            sItems[n].mLabel = lbl_1_rodata_3D48[0];
+            sItems[n].mLabel = gMsgTitleNewGame[0];
             sItems[n].mHandler = ModeStartSelectPlayData::OnNew;
             n++;
         }
-        sItems[n].mLabel = lbl_1_rodata_3D4C[0];
+        sItems[n].mLabel = gMsgTitleNetwork[0];
         sItems[n].mHandler = ModeStartSelectPlayData::OnOptions;
         n++;
-        if (lbl_804D6D59) {
-            sItems[n].mLabel = lbl_1_rodata_3D58[0];
+        if (gBuildType) {
+            sItems[n].mLabel = gMsgTitleCredits[0];
             sItems[n].mHandler = ModeStartSelectPlayData::OnNetwork;
             n++;
         }
@@ -316,18 +316,18 @@ void ModeStartSelectPlayData::Update() {
         Finish(0);
         break;
     case 11:
-        if (IsMemoryCardReady(lbl_804D7988)) {
+        if (IsMemoryCardReady(gMemoryCardChannel)) {
             if (HasRoomForSaveFile(0x3A000)) {
                 mCreate = 1;
                 Finish(1);
             } else {
                 char text[0xD0];
-                sprintf(text, lbl_804D95F8, 29);
+                sprintf(text, gMsgMemoryCardFull, 29);
                 ShowMessageBox(text, 2, 0, 0);
                 mStep = 16;
             }
         } else {
-            ShowMessageBox(lbl_804D95F4, 2, 0, 0);
+            ShowMessageBox(gMsgNoMemoryCardWarning, 2, 0, 0);
             mStep = 16;
         }
         break;
@@ -347,7 +347,7 @@ void ModeStartSelectPlayData::Update() {
         mStep = 17;
         break;
     case 17:
-        IsMemoryCardReady(lbl_804D7988);
+        IsMemoryCardReady(gMemoryCardChannel);
         break;
     case 18:
         MemoryCardStartFormat(ModeStartSelectPlayData::OnFormat);
@@ -366,7 +366,7 @@ void ModeStartSelectPlayData::Update() {
         mStep = 26;
         break;
     case 27:
-        if (!Fading(lbl_804605AC)) {
+        if (!Fading(gScreenLayers)) {
             Next();
         }
         break;
@@ -393,7 +393,7 @@ void ModeStartSelectPlayData::OnFind(int result, MemoryCardFile* files, int coun
     } else if (result == -6 || result == -13) {
         self->mStep = 18;
     } else if (result == -5) {
-        ShowMessageBox(lbl_804D9614, 2, 0, 0);
+        ShowMessageBox(gMsgMemoryCardBroken, 2, 0, 0);
         self->mStep = 16;
     } else {
         self->mStep = 3;
@@ -405,11 +405,11 @@ void ModeStartSelectPlayData::OnLoad(int result, mpsStream* s) {
     if (result != 0) {
         switch (result) {
         case -0x7F:
-            ShowMessageBox(lbl_804D9638, 2, 0, 0);
+            ShowMessageBox(gMsgSaveVersionDiffers, 2, 0, 0);
             self->mStep = 23;
             return;
         case -0x7E:
-            ShowMessageBox(lbl_804D963C, 2, 0, 0);
+            ShowMessageBox(gMsgSaveDamaged, 2, 0, 0);
             self->mStep = 23;
             return;
         }
@@ -417,20 +417,20 @@ void ModeStartSelectPlayData::OnLoad(int result, mpsStream* s) {
     if (s) {
         ReadSystemSave(s);
         strcpy(sNames[self->mLoaded], SaveGetName());
-        self->mSlots[self->mLoaded].mHours = lbl_8017CC70.GetHours();
-        self->mSlots[self->mLoaded].mMins = lbl_8017CC70.GetMinutes() % 60;
-        self->mSlots[self->mLoaded].m8 = lbl_804D6DA4;
-        self->mSlots[self->mLoaded].mC = lbl_804D6DA0;
+        self->mSlots[self->mLoaded].mHours = gSavePlayTime.GetHours();
+        self->mSlots[self->mLoaded].mMins = gSavePlayTime.GetMinutes() % 60;
+        self->mSlots[self->mLoaded].m8 = gNotFirstPlay;
+        self->mSlots[self->mLoaded].mC = gSavedPlayerKind;
         s64 t = sFiles[self->mLoaded].mTime;
         if (sLatest < t) {
             sLatest = t;
             self->mSel = self->mLoaded;
         }
         self->mLoaded++;
-        if (lbl_804D6DA4) {
+        if (gNotFirstPlay) {
             self->m428 = 1;
         }
-        if (lbl_804D6DF8 >= 100) {
+        if (gStoryProgress >= 100) {
             self->m429 = 1;
         }
         ResetSystemSave();
@@ -459,7 +459,7 @@ int ModeStartSelectPlayData::OnAskErase(void* user, int choice) {
     if (choice == 1) {
         self->mStep = 25;
     } else {
-        ShowMessageBox(lbl_804D9618, 2, 0, 0);
+        ShowMessageBox(gMsgPlayingWithoutSave, 2, 0, 0);
         self->mStep = 16;
     }
     return 1;
@@ -489,8 +489,8 @@ int ModeStartSelectPlayData::OnCardMenu(void* user, MenuFix* menu, int sel) {
     CloseMessageBox(2, 1);
     switch (sel) {
     case 0:
-        if (!IsMemoryCardReady(lbl_804D7988)) {
-            ShowMessageBox(lbl_804D95F4, 2, 0, 0);
+        if (!IsMemoryCardReady(gMemoryCardChannel)) {
+            ShowMessageBox(gMsgNoMemoryCardWarning, 2, 0, 0);
             self->mStep = 16;
         } else {
             self->mStep = 0;
@@ -501,7 +501,7 @@ int ModeStartSelectPlayData::OnCardMenu(void* user, MenuFix* menu, int sel) {
         break;
     case 2:
         self->mStep = 22;
-        lbl_804D798C = 0;
+        gMemoryCardEnabled = 0;
         break;
     }
     return 1;
@@ -523,7 +523,7 @@ void ModeStartSelectPlayData::OnFormat(int result) {
     ModeStartSelectPlayData* self = CUR;
     self->mStep = 0;
     if (result == -6) {
-        ShowMessageBox(lbl_804D9618, 2, 0, 0);
+        ShowMessageBox(gMsgPlayingWithoutSave, 2, 0, 0);
         self->mStep = 16;
     }
 }
@@ -554,7 +554,7 @@ void ModeStartSelectPlayData::Next() {
     }
 }
 
-static const char* sConfirmText[1] = {lbl_1_rodata_3D5C[0]};
+static const char* sConfirmText[1] = {gMsgAskNetworkSettings[0]};
 
 int ModeStartSelectPlayData::OnOption(void* user, MenuFix* menu, int sel) {
     ModeStartSelectPlayData* self = (ModeStartSelectPlayData*)user;

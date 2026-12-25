@@ -12,11 +12,11 @@
 extern "C" {
 void* FindPlayerByAccountId(int account); // the player with an account id
 void SendPlayerToLobby(SAccountPlayer* player); // sends the player off
-extern int lbl_804D7984;        // nonzero: a save is running (main.dol)
+extern int gMemoryCardOp;        // nonzero: a save is running (main.dol)
 }
 extern u8 gNetObjects[];
-extern int lbl_4_bss_53FAC;       // nonzero: the god system is busy
-extern SSocketMS lbl_4_bss_54548; // the master-server socket (SNetStartupTask.cpp)
+extern int gWorldEndPhase;       // nonzero: the god system is busy
+extern SSocketMS gSSocketMS; // the master-server socket (SNetStartupTask.cpp)
 
 struct PoolView {
     u8 unk0[4];
@@ -122,7 +122,7 @@ void GameLeaverWaitGone(GameLeaver* l) {
             return;
         }
     }
-    if (lbl_4_bss_53FAC == 0) {
+    if (gWorldEndPhase == 0) {
         gActingList.mHandler.ClearAutoSave();
         l->mState = 2;
     } else {
@@ -133,15 +133,15 @@ void GameLeaverWaitGone(GameLeaver* l) {
 
 // Waits for the save to start.
 void GameLeaverWaitSave(GameLeaver* l) {
-    if (lbl_804D7984) {
+    if (gMemoryCardOp) {
         l->mState = 3;
     }
 }
 
 // Once the save is done, reports the accounts.
 void GameLeaverReportAccounts(GameLeaver* l) {
-    if (lbl_804D7984 == 0) {
-        SSocketMS* socket = &lbl_4_bss_54548;
+    if (gMemoryCardOp == 0) {
+        SSocketMS* socket = &gSSocketMS;
         AccountIdIter it(&l->mIds);
         int n = 0;
         s32 ids[0x24];

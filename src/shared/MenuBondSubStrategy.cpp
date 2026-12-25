@@ -8,10 +8,10 @@
 extern "C" {
 int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 void GXSetChanMatColor(int chan, TextColor color);
-extern s16 lbl_804D7CDC; // text layout (main.dol), placeholder
-extern s16 lbl_804D7CE6;
-extern TextColor lbl_804D919C; // item colour
-extern TextColor lbl_804D91A0; // greyed-out item colour
+extern s16 gFontGlyphSize; // text layout (main.dol), placeholder
+extern s16 gFontLineSpacing;
+extern TextColor gItemTextColor; // item colour
+extern TextColor gItemTextColorDim; // greyed-out item colour
 }
 // The choices' labels and descriptions (placeholder names).
 extern const char* const gMsgBondSub0;
@@ -79,17 +79,17 @@ void MenuBondSubStrategy::CreateCaption() {
 }
 
 void MenuBondSubStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const {
-    lbl_804D7CDC = 0x140;
-    lbl_804D7CE6 = 2;
+    gFontGlyphSize = 0x140;
+    gFontLineSpacing = 2;
     if (index >= 3) {
         while (true) {
         }
     }
     static const char* sLabels[3] = {gMsgBondSub0, gMsgBondSub1, gMsgBondSub2};
     if ((frame->mFrameFlags & 1) && IsEnabled(index)) {
-        GXSetChanMatColor(4, lbl_804D919C);
+        GXSetChanMatColor(4, gItemTextColor);
     } else {
-        GXSetChanMatColor(4, lbl_804D91A0);
+        GXSetChanMatColor(4, gItemTextColorDim);
     }
     PrintfFontText(pos.x, pos.y, 0, sLabels[index]);
 }

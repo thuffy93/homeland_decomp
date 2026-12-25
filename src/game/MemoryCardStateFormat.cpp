@@ -5,10 +5,10 @@
 
 extern "C" {
 // NoticeTexts: the notice texts.
-extern const char* const lbl_804D9600; // format the card?
-extern const char* const lbl_804D9608; // really format it?
-extern const char* const lbl_804D960C; // formatting failed
-extern const char* const lbl_804D9610; // formatted
+extern const char* const gMsgAskFormatCard; // format the card?
+extern const char* const gMsgConfirmFormatCard; // really format it?
+extern const char* const gMsgFormatFailed; // formatting failed
+extern const char* const gMsgFormatDone; // formatted
 // system_message_box.cpp: the notice window.
 void ShowMessageBox(const char* text, int a, int b, int c);
 void ShowConfirmMessageBox(const char* text, int buttons, void* ctx, void (*callback)(void*));
@@ -41,14 +41,14 @@ void MemoryCardStateFormat::Update() {
     switch (mStep) {
     case 0:
         new MenuYesNo(sMenuPos, this, MenuStackForPlayer(0), OnConfirm, 0, 0);
-        ShowMessageBox(lbl_804D9600, 2, 0, 0);
+        ShowMessageBox(gMsgAskFormatCard, 2, 0, 0);
         mStep = 1;
         break;
     case 1:
         break;
     case 2:
         new MenuYesNo(sMenuPos, this, MenuStackForPlayer(0), OnReconfirm, 0, 0);
-        ShowMessageBox(lbl_804D9608, 2, 0, 0);
+        ShowMessageBox(gMsgConfirmFormatCard, 2, 0, 0);
         mStep = 3;
         break;
     case 3:
@@ -102,9 +102,9 @@ int MemoryCardStateFormat::OnReconfirm(void* user, int choice) {
 void MemoryCardStateFormat::ShowResult(int result) {
     const char* text;
     if (result == 0) {
-        text = lbl_804D9610;
+        text = gMsgFormatDone;
     } else {
-        text = lbl_804D960C;
+        text = gMsgFormatFailed;
     }
     ShowConfirmMessageBox(text, 2, 0, OnResultClosed);
 }

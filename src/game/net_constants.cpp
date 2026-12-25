@@ -3,15 +3,15 @@
 // src/client/CNetStartupTask.cpp refers to the keys by these lbl_ names.
 
 extern "C" {
-extern u8 lbl_804D6D59; // set to 2 by the game init (mode_loop.cpp), so the retail game sends 6
+extern u8 gBuildType; // set to 2 by the game init (mode_loop.cpp), so the retail game sends 6
 int MasterResultToNetError(int code);
 int LoginVersionByte();
 }
 
 // Master server host name, in a fixed 0x100-byte buffer.
-extern const char lbl_800E2D10[0x100] = "njzbnpup.chunsoft.co.jp";
-extern const char lbl_800E2E10[] = "abcdefgh";
-extern const char lbl_800E2E1C[] = "abcdefgh";
+extern const char gMasterServerHost[0x100] = "njzbnpup.chunsoft.co.jp";
+extern const char kPlayerLinkCipherKey[] = "abcdefgh";
+extern const char kMasterLinkCipherKey[] = "abcdefgh";
 
 struct CodeMap {
     int code;
@@ -55,5 +55,5 @@ int MasterResultToNetError(int code) {
 // The version byte sent with login, world registration and search: 6 for
 // the retail game, 2 otherwise (a test disc, per HomeLandServer).
 int LoginVersionByte() {
-    return lbl_804D6D59 != 2 ? 2 : 6;
+    return gBuildType != 2 ? 2 : 6;
 }

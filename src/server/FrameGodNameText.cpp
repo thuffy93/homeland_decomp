@@ -14,9 +14,9 @@ static const u32 sRodataHead6[2] = {6, 0};
 struct TexRect {
     f32 u0, v0, u1, v1;
 };
-extern TextColor lbl_804D5C8C;       // normal text
-extern const TexRect lbl_800F47E8;   // the player icons
-extern const TexRect lbl_800F47F8;
+extern TextColor gTextColorBlack;       // normal text
+extern const TexRect kRectFaceSmiling;   // the player icons
+extern const TexRect kRectFaceSleeping;
 extern "C" {
 void SetScreenProjection(void);
 void DrawWindowBack(int a, const TextColor& color, int style, const int* rect);
@@ -62,12 +62,12 @@ void FrameGodNameText::Draw() {
         break;
     }
     DrawWindowBack(0, color, 0, &mX);
-    DrawText(8, 8, mText, lbl_804D5C8C, 0x14);
+    DrawText(8, 8, mText, gTextColorBlack, 0x14);
     SCreature* c = (mCreature->mType & 0x10) ? mCreature : 0;
     if (c != 0) {
         Setup2DTexturedTinted();
         BeginTexQuadsColored(1, 3, *(const TextColor*)sRodataMask);
-        const TexRect* uv = ((SAccountPlayer*)c)->m4EC != 0 ? &lbl_800F47E8 : &lbl_800F47F8;
+        const TexRect* uv = ((SAccountPlayer*)c)->m4EC != 0 ? &kRectFaceSmiling : &kRectFaceSleeping;
         EmitTexQuadS16(uv, mRight - 0x20, mY + 4, mRight - 8, mY + 0x1C, 0);
         EndPrims2D();
     }

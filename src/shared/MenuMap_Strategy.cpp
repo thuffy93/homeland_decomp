@@ -22,9 +22,9 @@ void EmitTexQuadS16(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z);
 void EndPrims2D();
 void FadeMusicVolume(int volume, int fade); // the music volume (MusicManager.cpp)
 void RestoreMusicVolume(int fade);             // and back
-extern const TexRect lbl_800F4508;     // the map's parts (main.dol)
-extern const TexRect lbl_800F4518;
-extern const TexRect lbl_800F47D8;     // the mark
+extern const TexRect kRectWholeTexture;     // the map's parts (main.dol)
+extern const TexRect kRectWholeTextureRotated;
+extern const TexRect kRectMapStar;     // the mark
 }
 
 class MenuMap;
@@ -76,16 +76,16 @@ void MenuMap::Strategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* fra
     GXSetTevOp(0, 0);
     GXSetTevOp(1, 1);
     BeginTexQuadsPremultiplied(2, 5);
-    EmitTexQuadS16(&lbl_800F4508, 0x98, 0x88, 0xA8, 0x150, 0x384);
-    EmitTexQuadS16(&lbl_800F4518, 0x1E4, 0x88, 0x1F4, 0x150, 0x384);
+    EmitTexQuadS16(&kRectWholeTexture, 0x98, 0x88, 0xA8, 0x150, 0x384);
+    EmitTexQuadS16(&kRectWholeTextureRotated, 0x1E4, 0x88, 0x1F4, 0x150, 0x384);
     EndPrims2D();
     BeginTexQuadsPremultiplied(1, 0xE);
-    EmitTexQuadS16(&lbl_800F4508, 0xA5, 0x88, 0x1E7, 0x150, 0x384);
+    EmitTexQuadS16(&kRectWholeTexture, 0xA5, 0x88, 0x1E7, 0x150, 0x384);
     EndPrims2D();
     s16 x = mX - 0x10;
     s16 y = mY - 0x20;
     BeginTexQuadsPremultiplied(1, 3);
-    EmitTexQuadS16(&lbl_800F47D8, x, y, x + 0x20, y + 0x20, 0x384);
+    EmitTexQuadS16(&kRectMapStar, x, y, x + 0x20, y + 0x20, 0x384);
     EndPrims2D();
 }
 

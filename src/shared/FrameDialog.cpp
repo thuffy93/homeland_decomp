@@ -3,10 +3,8 @@
 // and closes on any button, or closes by itself after a time; closing
 // calls back. Placeholder names.
 #ifdef MODULE_SERVER
-#define lbl_3_rodata_34F0 lbl_4_rodata_3AE0 // link-all: the server name (tools/linkall/map_nowhere.py)
 #endif
 #ifdef MODULE_SERVER
-#define lbl_3_rodata_3C14 lbl_4_rodata_4204 // link-all: the server name (tools/linkall/map_nowhere.py)
 #endif
 #include "types.h"
 #ifdef MODULE_SERVER
@@ -31,14 +29,14 @@ void Setup2DTexturedTinted();
 void BeginTexQuadsColored(int count, int a, TextColor color);
 void EmitTexQuadS16(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z);
 void EndPrims2D();
-extern TextColor lbl_804D5C8C;
-extern const TexRect lbl_800F47C8; // the wait mark
-extern const char* lbl_804D9694;   // the guidance texts (main.dol)
-extern const char* lbl_804D9698;
-extern const char* lbl_804D969C;
-extern const char* lbl_804D96A0;
-extern const char* const lbl_3_rodata_3C14[]; // the error kinds (12 bytes each)
-extern const char* const lbl_3_rodata_34F0[]; // the error places (16 bytes each)
+extern TextColor gTextColorBlack;
+extern const TexRect kRectNextArrow; // the wait mark
+extern const char* gMsgRewardsHeader;   // the guidance texts (main.dol)
+extern const char* gMsgRewardClearPoints;
+extern const char* gMsgRewardMascotRecipe;
+extern const char* gMsgRewardAccessory;
+extern const char* const gFigureInfo[]; // the error kinds (12 bytes each)
+extern const char* const gAccessoryInfo[]; // the error places (16 bytes each)
 }
 
 typedef void (*DialogCallback)(void* ctx);
@@ -143,16 +141,16 @@ void FrameDialog::SetForm(u8 a, u8 b, const char* c) {
 
 // The guidance for an error: its code, kind and place.
 extern "C" void ShowErrorGuidance(int unused, int code, int kind, int place, void* ctx, DialogCallback callback) {
-    sprintf(sText, lbl_804D9694);
-    sprintf(sText + strlen(sText), lbl_804D9698, code);
+    sprintf(sText, gMsgRewardsHeader);
+    sprintf(sText + strlen(sText), gMsgRewardClearPoints, code);
     if (kind != 0xFF) {
         strcat(sText, sNewline);
         if ((u8)kind >= 0xF) {
             while (true) {
             }
         }
-        const char* s = lbl_3_rodata_3C14[kind * 3];
-        sprintf(sText + strlen(sText), lbl_804D969C, s);
+        const char* s = gFigureInfo[kind * 3];
+        sprintf(sText + strlen(sText), gMsgRewardMascotRecipe, s);
     }
     if (place != 0xFF) {
         strcat(sText, sNewline);
@@ -160,8 +158,8 @@ extern "C" void ShowErrorGuidance(int unused, int code, int kind, int place, voi
             while (true) {
             }
         }
-        const char* s = lbl_3_rodata_34F0[place * 4];
-        sprintf(sText + strlen(sText), lbl_804D96A0, s);
+        const char* s = gAccessoryInfo[place * 4];
+        sprintf(sText + strlen(sText), gMsgRewardAccessory, s);
     }
     OpenMessageDialog(sText, 0, sDelay[0], ctx, callback);
 }
@@ -193,14 +191,14 @@ void FrameDialog::Update() {
 void FrameDialog::Draw() {
     BeginDraw();
     if (mForm) {
-        DrawText(8, 8, sLabels[0], lbl_804D5C8C, 0x14);
-        DrawText(8, 0x1F, sLabels[1], lbl_804D5C8C, 0x14);
-        DrawText(8, 0x36, sIpLabel, lbl_804D5C8C, 0x14);
-        DrawText(0xC6, 8, mValues[0], lbl_804D5C8C, 0x14);
-        DrawText(0xC6, 0x1F, mValues[1], lbl_804D5C8C, 0x14);
-        DrawText(0xC6, 0x36, mValues[2], lbl_804D5C8C, 0x14);
+        DrawText(8, 8, sLabels[0], gTextColorBlack, 0x14);
+        DrawText(8, 0x1F, sLabels[1], gTextColorBlack, 0x14);
+        DrawText(8, 0x36, sIpLabel, gTextColorBlack, 0x14);
+        DrawText(0xC6, 8, mValues[0], gTextColorBlack, 0x14);
+        DrawText(0xC6, 0x1F, mValues[1], gTextColorBlack, 0x14);
+        DrawText(0xC6, 0x36, mValues[2], gTextColorBlack, 0x14);
     } else {
-        DrawText(8, 8, sText, lbl_804D5C8C, 0x14);
+        DrawText(8, 8, sText, gTextColorBlack, 0x14);
     }
     DrawMark();
 }
@@ -214,7 +212,7 @@ void FrameDialog::DrawMark() {
         TextColor color = sMarkColor;
         BeginTexQuadsColored(1, 3, color);
         int at = y + mTimer / 6;
-        EmitTexQuadS16(&lbl_800F47C8, x - 0xC, at - 0xC, x + 0xC, at + 0xC, 0);
+        EmitTexQuadS16(&kRectNextArrow, x - 0xC, at - 0xC, x + 0xC, at + 0xC, 0);
         EndPrims2D();
         if (++mTimer > 0x12) {
             mTimer = 0;

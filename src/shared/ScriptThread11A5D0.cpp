@@ -111,7 +111,7 @@ struct ObjectRange {
 };
 
 extern "C" char* strcpy(char* dst, const char* src);
-extern int lbl_804D6DA4;                                     // main.dol: a mode flag
+extern int gNotFirstPlay;                                     // main.dol: a mode flag
 // Something with a name (its vtable pointer is at 0x54).
 class NamedObject {
 public:
@@ -1145,7 +1145,7 @@ static inline void* SelfCreature(int* self) {
 
 static inline void SpeakerName(ScriptObj* t, char* out) {
 #ifndef MODULE_SERVER
-    if (lbl_804D6DA4 == 0) {
+    if (gNotFirstPlay == 0) {
         NamedObject* p = FirstAccountPlayer();
         strcpy(out, p->GetName());
     } else
@@ -1187,7 +1187,7 @@ int ScriptObj::OpAppendInitial(int* args) {
 }
 
 int ScriptObj::OpAppendPlayerName(int* args) {
-    if (lbl_804D6DA4 != 0) {
+    if (gNotFirstPlay != 0) {
         while (true) {
         }
     }

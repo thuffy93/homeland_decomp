@@ -13,7 +13,7 @@ void MoveBindSwitch(MenuSwitch* menu, void* user, int sel, u32 dir);            
 void ApplyBindSwitch();                                                         // applied
 void CenterFrameX(void* frame); // brings a frame to the front (main.dol)
 int TextWindowHeightForLines(int lines, int size); // a text's height
-extern const char* const lbl_3_rodata_26F1C; // the title
+extern const char* const gMsgStayFriendPermission; // the title
 }
 
 // A menu point built in place (as GodGameMenu.h's).
@@ -48,7 +48,7 @@ extern "C" void OpenOnlineConfigMenu(MenuStack* stack, void* user, void (*callba
     InitBindSwitch(user);
     MenuSwitch* m = new MenuSwitch(sPos, 0, stack, &sDesc, CloseOnlineConfigTitle, sEnabled);
     CenterFrameX(m->mFrame);
-    sTitle = new FrameText(0, 0xD2 - TextWindowHeightForLines(3, 0x14), lbl_3_rodata_26F1C);
+    sTitle = new FrameText(0, 0xD2 - TextWindowHeightForLines(3, 0x14), gMsgStayFriendPermission);
     CenterFrameX(sTitle);
 }
 

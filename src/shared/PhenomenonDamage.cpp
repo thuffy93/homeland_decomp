@@ -69,8 +69,8 @@ void PhenomenonDamage::Apply(PhenomenonResult* out) {
         if (mDamageFlags & 2) {
             evade = 0;
         }
-        if (!RandomPercent(&lbl_801ACAA4, evade)) {
-            if (RandomPercent(&lbl_801ACAA4, mCritical)) {
+        if (!RandomPercent(&gRandom, evade)) {
+            if (RandomPercent(&gRandom, mCritical)) {
                 critical = 1;
             }
         } else {
@@ -217,19 +217,19 @@ int PhenomenonDamage::CalcDamage(int mode, u8 critical) {
     } else {
         switch (mElement) {
         case 0:
-            value = base + RandomSpreadOrZero(&lbl_801ACAA4, mode != 2, 1.0f + base / 20.0f);
+            value = base + RandomSpreadOrZero(&gRandom, mode != 2, 1.0f + base / 20.0f);
             break;
         case 1:
-            value = base + RandomSpreadOrZero(&lbl_801ACAA4, mode != 2, 1.0f + base / 30.0f);
+            value = base + RandomSpreadOrZero(&gRandom, mode != 2, 1.0f + base / 30.0f);
             break;
         case 2:
-            value = base + RandomSpreadOrZero(&lbl_801ACAA4, mode != 2, 1.0f + base / 12.0f);
+            value = base + RandomSpreadOrZero(&gRandom, mode != 2, 1.0f + base / 12.0f);
             break;
         case 3:
-            value = base + RandomSpreadOrZero(&lbl_801ACAA4, mode != 2, 1.0f + base / 6.0f);
+            value = base + RandomSpreadOrZero(&gRandom, mode != 2, 1.0f + base / 6.0f);
             break;
         case 4:
-            value = base + RandomSpreadOrZero(&lbl_801ACAA4, mode != 2, 1.0f + base / 20.0f);
+            value = base + RandomSpreadOrZero(&gRandom, mode != 2, 1.0f + base / 20.0f);
             break;
         }
     }
@@ -307,7 +307,7 @@ int PhenomenonDamage::CalcDamage(int mode, u8 critical) {
     if (mode == 2 && (int)mTarget->unk2 == 0x68 && (mTarget->mFlags23 & 0x40)) {
         value = 0.0f;
         if (mDamageFlags & 4) {
-            value = fn_8001A938(&lbl_801ACAA4, 0, 5);
+            value = fn_8001A938(&gRandom, 0, 5);
         }
     }
     switch (mKind) {

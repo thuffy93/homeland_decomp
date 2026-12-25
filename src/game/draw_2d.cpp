@@ -83,13 +83,13 @@ void GXBegin(int type, int vtxfmt, u16 nverts);
 u16 GXGetTexObjWidth(const GXTexObj* obj);
 u16 GXGetTexObjHeight(const GXTexObj* obj);
 
-extern GXRenderModeObj lbl_801ACACC; // the render mode (video.cpp)
+extern GXRenderModeObj gRenderMode; // the render mode (video.cpp)
 
 // Textures (textures_2d.cpp, Font.cpp).
 void InitFontCaption(int a, int width, int height);
 void BindTexture2D(int texture);
 GXTexObj* Texture2DObj(int texture);
-extern const TexRect lbl_800F4508; // the whole texture (Font.cpp)
+extern const TexRect kRectWholeTexture; // the whole texture (Font.cpp)
 }
 
 typedef union {
@@ -149,61 +149,61 @@ static inline void VertexC(const s16 x, const s16 y, const s16 z, const u32 c) {
 }
 
 // Unused here; the REL code reads them by address.
-extern const GXColor lbl_804D9948 = {0xF0, 0xEB, 0x0F, 0xFF};
-extern const GXColor lbl_804D994C = {0xE1, 0x69, 0x00, 0xFF};
+extern const GXColor kOnlineLabelColor = {0xF0, 0xEB, 0x0F, 0xFF};
+extern const GXColor kOnlineLabelColorSlow = {0xE1, 0x69, 0x00, 0xFF};
 
-extern const TexRect lbl_800F4BE8 = {0.0f, 0.71875f, 0.34375f, 0.8125f};
-extern const TexRect lbl_800F4BF8 = {0.0f, 0.0f, 1.0f, 0.5625f};
-extern const TexRect lbl_800F4C08 = {0.0f, 0.5625f, 1.0f, 1.0f};
-extern const TexRect lbl_800F4C18 = {1.0f, 1.0f, 0.0f, 0.5625f};
-extern const TexRect lbl_800F4C28 = {1.0f, 0.5625f, 0.0f, 0.0f};
-extern const TexSprite lbl_800F4C38 = {{0.25f, 0.0f, 0.43350f, 0.375f}, 0x30, 0x60};
-extern const TexSprite lbl_800F4C4C = {{0.875f, 0.0f, 0.99600f, 0.375f}, 0x20, 0x60};
-extern const TexSprite lbl_800F4C60 = {{0.25f, 0.375f, 0.5f, 0.5f}, 0x40, 0x20};
-extern const TexSprite lbl_800F4C74 = {{0.5f, 0.375f, 0.25f, 0.5f}, 0x40, 0x20};
-extern const TexSprite lbl_800F4C88 = {{0.4375f, 0.0f, 0.5f, 0.0625f}, 0x10, 0x10};
-extern const TexSprite lbl_800F4C9C = {{0.4375f, 0.0625f, 0.5f, 0.125f}, 0x10, 0x10};
-extern const TexSprite lbl_800F4CB0 = {{0.4375f, 0.125f, 0.5f, 0.1875f}, 0x10, 0x10};
-extern const TexSprite lbl_800F4CC4 = {{0.4375f, 0.1875f, 0.5f, 0.25f}, 0x10, 0x10};
-extern const TexSprite lbl_800F4CD8 = {{0.5f, 0.34375f, 0.6875f, 0.5f}, 0x30, 0x28};
-extern const TexSprite lbl_800F4CEC = {{0.5f, 0.34375f, 0.6875f, 0.5f}, 0x37, 0x2E};
-extern const TexSprite lbl_800F4D00 = {{0.6875f, 0.1875f, 0.78125f, 0.28125f}, 0x18, 0x18};
-extern const TexSprite lbl_800F4D14 = {{0.6875f, 0.1875f, 0.78125f, 0.28125f}, 0x1C, 0x1C};
-extern const TexSprite lbl_800F4D28 = {{0.6875f, 0.28125f, 0.78125f, 0.375f}, 0x18, 0x18};
-extern const TexSprite lbl_800F4D3C = {{0.6875f, 0.28125f, 0.78125f, 0.375f}, 0x1C, 0x1C};
-extern const TexSprite lbl_800F4D50 = {{0.78125f, 0.1875f, 0.875f, 0.28125f}, 0x18, 0x18};
-extern const TexSprite lbl_800F4D64 = {{0.78125f, 0.1875f, 0.875f, 0.28125f}, 0x1C, 0x1C};
-extern const TexSprite lbl_800F4D78 = {{0.78125f, 0.28125f, 0.875f, 0.375f}, 0x18, 0x18};
-extern const TexSprite lbl_800F4D8C = {{0.78125f, 0.28125f, 0.875f, 0.375f}, 0x1C, 0x1C};
-extern const TexRect lbl_800F4DA0 = {0.6875f, 0.375f, 0.78125f, 0.46875f};
-extern const TexRect lbl_800F4DB0 = {0.5625f, 0.90625f, 0.6875f, 1.0f};
+extern const TexRect kRectOnlineLabel = {0.0f, 0.71875f, 0.34375f, 0.8125f};
+extern const TexRect kRectMapCloudsTopLeft = {0.0f, 0.0f, 1.0f, 0.5625f};
+extern const TexRect kRectMapCloudsBottomLeft = {0.0f, 0.5625f, 1.0f, 1.0f};
+extern const TexRect kRectMapCloudsTopRight = {1.0f, 1.0f, 0.0f, 0.5625f};
+extern const TexRect kRectMapCloudsBottomRight = {1.0f, 0.5625f, 0.0f, 0.0f};
+extern const TexSprite kSpriteLightningWide = {{0.25f, 0.0f, 0.43350f, 0.375f}, 0x30, 0x60};
+extern const TexSprite kSpriteLightningNarrow = {{0.875f, 0.0f, 0.99600f, 0.375f}, 0x20, 0x60};
+extern const TexSprite kSpriteLightningFlash = {{0.25f, 0.375f, 0.5f, 0.5f}, 0x40, 0x20};
+extern const TexSprite kSpriteLightningFlashMirrored = {{0.5f, 0.375f, 0.25f, 0.5f}, 0x40, 0x20};
+extern const TexSprite kSpriteSparkle1 = {{0.4375f, 0.0f, 0.5f, 0.0625f}, 0x10, 0x10};
+extern const TexSprite kSpriteSparkle2 = {{0.4375f, 0.0625f, 0.5f, 0.125f}, 0x10, 0x10};
+extern const TexSprite kSpriteSparkle3 = {{0.4375f, 0.125f, 0.5f, 0.1875f}, 0x10, 0x10};
+extern const TexSprite kSpriteSparkle4 = {{0.4375f, 0.1875f, 0.5f, 0.25f}, 0x10, 0x10};
+extern const TexSprite kSpriteBurst = {{0.5f, 0.34375f, 0.6875f, 0.5f}, 0x30, 0x28};
+extern const TexSprite kSpriteBurstLarge = {{0.5f, 0.34375f, 0.6875f, 0.5f}, 0x37, 0x2E};
+extern const TexSprite kSpriteSmokeWhite = {{0.6875f, 0.1875f, 0.78125f, 0.28125f}, 0x18, 0x18};
+extern const TexSprite kSpriteSmokeWhiteLarge = {{0.6875f, 0.1875f, 0.78125f, 0.28125f}, 0x1C, 0x1C};
+extern const TexSprite kSpriteSmokeBlack = {{0.6875f, 0.28125f, 0.78125f, 0.375f}, 0x18, 0x18};
+extern const TexSprite kSpriteSmokeBlackLarge = {{0.6875f, 0.28125f, 0.78125f, 0.375f}, 0x1C, 0x1C};
+extern const TexSprite kSpriteSmokeGray = {{0.78125f, 0.1875f, 0.875f, 0.28125f}, 0x18, 0x18};
+extern const TexSprite kSpriteSmokeGrayLarge = {{0.78125f, 0.1875f, 0.875f, 0.28125f}, 0x1C, 0x1C};
+extern const TexSprite kSpriteSmokePink = {{0.78125f, 0.28125f, 0.875f, 0.375f}, 0x18, 0x18};
+extern const TexSprite kSpriteSmokePinkLarge = {{0.78125f, 0.28125f, 0.875f, 0.375f}, 0x1C, 0x1C};
+extern const TexRect kRectMapDevilFace = {0.6875f, 0.375f, 0.78125f, 0.46875f};
+extern const TexRect kRectUpMark = {0.5625f, 0.90625f, 0.6875f, 1.0f};
 
 static VecS sCamPos = {320.0f, 240.0f, -100.0f};
 static VecS sCamUp = {0.0f, -1.0f, 0.0f};
 static VecS sCamTarget = {320.0f, 240.0f, 0.0f};
 
-Mtx44 lbl_8046052C; // the screen projection
-Mtx lbl_8046056C;   // the screen view
+Mtx44 gScreenProjection; // the screen projection
+Mtx gScreenView;   // the screen view
 
-int lbl_804D7D30;     // the current vertex setup (0: none)
-GXColor lbl_804D7D34; // the EFB clear colour
-s8 lbl_804D7D38;      // the clear colour changed: fill the screen with it once
+int g2DVertexSetup;     // the current vertex setup (0: none)
+GXColor gEfbClearColor; // the EFB clear colour
+s8 gEfbClearColorChanged;      // the clear colour changed: fill the screen with it once
 
 extern "C" void InitDraw2D(void) {
-    C_MTXOrtho(lbl_8046052C, lbl_801ACACC.efbHeight / 2, -lbl_801ACACC.efbHeight / 2,
-               -lbl_801ACACC.fbWidth / 2, lbl_801ACACC.fbWidth / 2, 10.0f, 1000.0f);
-    C_MTXLookAt(lbl_8046056C, &sCamPos, &sCamUp, &sCamTarget);
-    lbl_804D7D34.r = COLOR_BLACK.r;
-    lbl_804D7D34.g = COLOR_BLACK.g;
-    lbl_804D7D34.b = COLOR_BLACK.b;
-    lbl_804D7D34.a = COLOR_BLACK.a;
-    lbl_804D7D38 = 0;
-    lbl_804D7D30 = 0;
+    C_MTXOrtho(gScreenProjection, gRenderMode.efbHeight / 2, -gRenderMode.efbHeight / 2,
+               -gRenderMode.fbWidth / 2, gRenderMode.fbWidth / 2, 10.0f, 1000.0f);
+    C_MTXLookAt(gScreenView, &sCamPos, &sCamUp, &sCamTarget);
+    gEfbClearColor.r = COLOR_BLACK.r;
+    gEfbClearColor.g = COLOR_BLACK.g;
+    gEfbClearColor.b = COLOR_BLACK.b;
+    gEfbClearColor.a = COLOR_BLACK.a;
+    gEfbClearColorChanged = 0;
+    g2DVertexSetup = 0;
 }
 
 // Textured quads tinted by the material colour.
 extern "C" void Setup2DTexturedTinted(void) {
-    lbl_804D7D30 = 1;
+    g2DVertexSetup = 1;
     GXClearVtxDesc();
     GXSetVtxDesc(9, 1);
     GXSetVtxDesc(13, 1);
@@ -223,7 +223,7 @@ extern "C" void Setup2DTexturedTinted(void) {
 
 // Textured quads modulated by the white material colour.
 extern "C" void Setup2DTexturedWhite(void) {
-    lbl_804D7D30 = 2;
+    g2DVertexSetup = 2;
     GXClearVtxDesc();
     GXSetVtxDesc(9, 1);
     GXSetVtxDesc(13, 1);
@@ -244,7 +244,7 @@ extern "C" void Setup2DTexturedWhite(void) {
 
 // Vertex-coloured quads (3D positions).
 extern "C" void Setup2DColoredDepth(void) {
-    lbl_804D7D30 = 3;
+    g2DVertexSetup = 3;
     GXSetZMode(1, 7, 0);
     GXClearVtxDesc();
     GXSetVtxDesc(9, 1);
@@ -264,7 +264,7 @@ extern "C" void Setup2DColoredDepth(void) {
 
 // Vertex-coloured quads (2D positions), without the depth test.
 extern "C" void Setup2DColoredNoDepth(void) {
-    lbl_804D7D30 = 3;
+    g2DVertexSetup = 3;
     GXSetZMode(0, 7, 0);
     GXClearVtxDesc();
     GXSetVtxDesc(9, 1);
@@ -353,7 +353,7 @@ extern "C" void DrawTexturedRectColored(s16 x, s16 y, s16 z, s16 w, s16 h, const
                             int texture) {
     GXSetChanMatColor(4, *color);
     BeginTexQuadsPremultiplied(1, texture);
-    EmitTexQuadS16(&lbl_800F4508, x, y, x + w, y + h, z);
+    EmitTexQuadS16(&kRectWholeTexture, x, y, x + w, y + h, z);
     EndPrims2D();
 }
 
@@ -461,8 +461,8 @@ extern "C" void EmitScreenMappedQuad(const TexRect* uv, s16 x0, s16 y0, s16 x1, 
 
 // Switches to the screen projection.
 extern "C" void SetScreenProjection(void) {
-    GXSetProjection(lbl_8046052C, 1);
-    GXLoadPosMtxImm(lbl_8046056C, 0);
+    GXSetProjection(gScreenProjection, 1);
+    GXLoadPosMtxImm(gScreenView, 0);
     GXSetCurrentMtx(0);
     GXSetCullMode(0);
     GXSetZMode(0, 7, 0);
@@ -569,21 +569,21 @@ extern "C" void DrawWholeTexture(f32 x, f32 y, f32 z, int texture) {
     f32 w = GXGetTexObjWidth(obj);
     f32 h = GXGetTexObjHeight(obj);
     BeginTexQuadsF32(1, texture);
-    EmitTexQuadF32(lbl_800F4508, x, y, x + w, y + h, z);
+    EmitTexQuadF32(kRectWholeTexture, x, y, x + w, y + h, z);
     EndPrims2D();
 }
 
 // Sets the EFB clear colour; when it changed, fills the screen with it.
 extern "C" void ApplyClearColor(u8 skip) {
     if (!skip) {
-        if (lbl_804D7D38) {
+        if (gEfbClearColorChanged) {
             SetScreenProjection();
             Setup2DColoredDepth();
             GXSetBlendMode(0, 4, 5, 0);
-            DrawFilledRect(0, 0, 900, 640, 480, &lbl_804D7D34);
-            lbl_804D7D38 = 0;
+            DrawFilledRect(0, 0, 900, 640, 480, &gEfbClearColor);
+            gEfbClearColorChanged = 0;
         }
-        GXSetCopyClear(lbl_804D7D34, 0xFFFFFF);
+        GXSetCopyClear(gEfbClearColor, 0xFFFFFF);
     }
 }
 
@@ -594,9 +594,9 @@ extern "C" void SetClearColor(const GXColor* color) {
 }
 
 extern "C" void SetClearColorRGBA(u8 r, u8 g, u8 b, u8 a) {
-    lbl_804D7D34.r = r;
-    lbl_804D7D34.g = g;
-    lbl_804D7D34.b = b;
-    lbl_804D7D34.a = a;
-    lbl_804D7D38 = 1;
+    gEfbClearColor.r = r;
+    gEfbClearColor.g = g;
+    gEfbClearColor.b = b;
+    gEfbClearColor.a = a;
+    gEfbClearColorChanged = 1;
 }

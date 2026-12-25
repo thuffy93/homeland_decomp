@@ -35,17 +35,17 @@ int ItemListCountId__FPC8ItemListi(int, int);
 void* Get__13ItemArrayIterFv(int*);
 #define SBC_25A0 Get__13ItemArrayIterFv
 #ifdef SBD_DECLARE
-extern int lbl_4_rodata_3AE0;
+extern int gAccessoryInfo;
 #endif
-#define SBD_3AE8 lbl_4_rodata_3AE0
+#define SBD_3AE8 gAccessoryInfo
 void* Begin__15ManualMsgSenderFUs(int*, int);
 #define SBC_3C14 Begin__15ManualMsgSenderFUs
 int Send__15ManualMsgSenderFv(int*);
 #define SBC_3C2C Send__15ManualMsgSenderFv
 #ifdef SBD_DECLARE
-extern int lbl_4_rodata_4204;
+extern int gFigureInfo;
 #endif
-#define SBD_420C lbl_4_rodata_4204
+#define SBD_420C gFigureInfo
 #ifdef SBD_DECLARE
 extern int gTechniqueClass;
 #endif
@@ -191,37 +191,37 @@ extern int __vt__17SPlayerNetIDArray;
 #endif
 #define SBD_232A8 __vt__17SPlayerNetIDArray
 #ifdef SBD_DECLARE
-extern int lbl_4_data_A7C8;
+extern int gSZonePassengerGroupArrayName;
 #endif
-#define SBD_2B938 lbl_4_data_A7C8
+#define SBD_2B938 gSZonePassengerGroupArrayName
 #ifdef SBD_DECLARE
 extern int lbl_4_bss_2EC0;
 #endif
 #define SBD_498D0 lbl_4_bss_2EC0
 #ifdef SBD_DECLARE
-extern int lbl_4_bss_2F14;
+extern int sLastFrame;
 #endif
-#define SBD_49924 lbl_4_bss_2F14
+#define SBD_49924 sLastFrame
 #ifdef SBD_DECLARE
-extern int lbl_4_bss_2F18;
+extern int sSaveId;
 #endif
-#define SBD_49928 lbl_4_bss_2F18
+#define SBD_49928 sSaveId
 #ifdef SBD_DECLARE
 extern int gGameClock;
 #endif
 #define SBD_4992C gGameClock
 #ifdef SBD_DECLARE
-extern int lbl_4_bss_2F38;
+extern int sSlotTimes;
 #endif
-#define SBD_49948 lbl_4_bss_2F38
+#define SBD_49948 sSlotTimes
 #ifdef SBD_DECLARE
-extern int lbl_4_bss_3028;
+extern int sHostFlags;
 #endif
-#define SBD_49A38 lbl_4_bss_3028
+#define SBD_49A38 sHostFlags
 #ifdef SBD_DECLARE
-extern int lbl_4_bss_3029;
+extern int sSaveFlags;
 #endif
-#define SBD_49A39 lbl_4_bss_3029
+#define SBD_49A39 sSaveFlags
 #ifdef SBD_DECLARE
 extern int gZonesActive;
 #endif
@@ -231,9 +231,9 @@ extern int lbl_4_bss_3104;
 #endif
 #define SBD_49B14 lbl_4_bss_3104
 #ifdef SBD_DECLARE
-extern int lbl_4_bss_55854;
+extern int gHostStream;
 #endif
-#define SBD_4ACB8 lbl_4_bss_55854
+#define SBD_4ACB8 gHostStream
 #ifdef SBD_DECLARE
 extern int gSManualMsgSender;
 #endif
@@ -3188,17 +3188,17 @@ int ItemListCountId__FPC8ItemListi(int, int);
 void* Get__13ItemArrayIterFv(int*);
 #define SBC_25A0 Get__13ItemArrayIterFv
 #ifdef SBD_DECLARE
-extern int lbl_2_rodata_3AE8;
+extern int gAccessoryInfo;
 #endif
-#define SBD_3AE8 lbl_2_rodata_3AE8
+#define SBD_3AE8 gAccessoryInfo
 void* Begin__15ManualMsgSenderFUs(int*, int);
 #define SBC_3C14 Begin__15ManualMsgSenderFUs
 int Send__15ManualMsgSenderFv(int*);
 #define SBC_3C2C Send__15ManualMsgSenderFv
 #ifdef SBD_DECLARE
-extern int lbl_2_rodata_420C;
+extern int gFigureInfo;
 #endif
-#define SBD_420C lbl_2_rodata_420C
+#define SBD_420C gFigureInfo
 #ifdef SBD_DECLARE
 extern int gTechniqueClass;
 #endif
@@ -3344,37 +3344,37 @@ extern int __vt__17SPlayerNetIDArray;
 #endif
 #define SBD_232A8 __vt__17SPlayerNetIDArray
 #ifdef SBD_DECLARE
-extern int lbl_2_data_2B938;
+extern int gSZonePassengerGroupArrayName;
 #endif
-#define SBD_2B938 lbl_2_data_2B938
+#define SBD_2B938 gSZonePassengerGroupArrayName
 #ifdef SBD_DECLARE
 extern int lbl_2_bss_498D0;
 #endif
 #define SBD_498D0 lbl_2_bss_498D0
 #ifdef SBD_DECLARE
-extern int lbl_2_bss_49924;
+extern int sLastFrame;
 #endif
-#define SBD_49924 lbl_2_bss_49924
+#define SBD_49924 sLastFrame
 #ifdef SBD_DECLARE
-extern int lbl_2_bss_49928;
+extern int sSaveId;
 #endif
-#define SBD_49928 lbl_2_bss_49928
+#define SBD_49928 sSaveId
 #ifdef SBD_DECLARE
 extern int gGameClock;
 #endif
 #define SBD_4992C gGameClock
 #ifdef SBD_DECLARE
-extern int lbl_2_bss_49948;
+extern int sSlotTimes;
 #endif
-#define SBD_49948 lbl_2_bss_49948
+#define SBD_49948 sSlotTimes
 #ifdef SBD_DECLARE
-extern int lbl_2_bss_49A38;
+extern int sHostFlags;
 #endif
-#define SBD_49A38 lbl_2_bss_49A38
+#define SBD_49A38 sHostFlags
 #ifdef SBD_DECLARE
-extern int lbl_2_bss_49A39;
+extern int sSaveFlags;
 #endif
-#define SBD_49A39 lbl_2_bss_49A39
+#define SBD_49A39 sSaveFlags
 #ifdef SBD_DECLARE
 extern int gZonesActive;
 #endif
@@ -3384,9 +3384,9 @@ extern int lbl_2_bss_49B14;
 #endif
 #define SBD_49B14 lbl_2_bss_49B14
 #ifdef SBD_DECLARE
-extern int lbl_2_bss_4ACB8;
+extern int gHostStream;
 #endif
-#define SBD_4ACB8 lbl_2_bss_4ACB8
+#define SBD_4ACB8 gHostStream
 #ifdef SBD_DECLARE
 extern int gSManualMsgSender;
 #endif

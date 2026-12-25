@@ -172,7 +172,7 @@ The layers, from the bottom up. [NETWORK.md](NETWORK.md) describes them, and
 ## Reading the source
 
 - **Placeholder names:**
-  - `fn_8001A938` and `lbl_801ACAA4` are a function and a data label at that address in
+  - `fn_8001A938` and `gRandom` are a function and a data label at that address in
     `main.dol`.
   - `FindZoneOfMap` and `lbl_2_bss_57B20` are in a REL. The number after `fn_` or `lbl_` is the
     module: 1 is start, 2 is alone, 3 is client and 4 is server.

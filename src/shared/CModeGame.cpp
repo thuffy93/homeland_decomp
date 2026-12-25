@@ -49,14 +49,13 @@ void StopLobbyTimer();           // stops the lobby timer (LobbyTimer.cpp)
 void WaitForHostCountdown();
 void FadeOutMusic(int time);
 void CloseHostWindows(CCreature* player);
-extern u8 lbl_3_bss_54BE0[]; // the socket, a CSocketPS (NetMsg.cpp)
-extern int lbl_3_bss_5BC14;  // the lobby timer's state (LobbyTimer.cpp)
-extern int lbl_804605AC;     // the system state (main.dol)
-extern int lbl_804D6D48;     // the previous mode
-extern u8 lbl_804D79DD;      // in the game
-extern u8 lbl_3_data_1F6C9;
-extern u8* lbl_804D6FB8;     // the message log
-extern u8 lbl_801ACAA4[];
+extern int gLobbyTimerState;  // the lobby timer's state (LobbyTimer.cpp)
+extern int gScreenLayers;     // the system state (main.dol)
+extern int gScene;     // the previous mode
+extern u8 gCardInGameMode;      // in the game
+extern u8 gForceFieldSwitch;
+extern u8* gSystemMessageFrame;     // the message log
+extern u8 gRandom[];
 }
 void UpdateCreatures();
 void WaitForHost();
@@ -71,7 +70,7 @@ extern u8 gModeUpdateType;
 extern "C" {
 void UpdateLevelUpLog();
 void HostNetUpdate();
-extern int lbl_804D6DA4; // online
+extern int gNotFirstPlay; // online
 }
 #define CAMERA_FADE 0x1BC
 #else
@@ -129,7 +128,7 @@ struct LinkState {
         mSaved = 0;
     }
 };
-extern LinkState lbl_8017C660;
+extern LinkState gJoinedWorld;
 
 class CModeGameMoveZone : public Mode {
 public:
@@ -186,7 +185,7 @@ static CModeGame* sCurrent;
 static LinkState sSaved; // alone defines it too, unused there
 
 static inline CSocketPS* Socket() {
-    return (CSocketPS*)lbl_3_bss_54BE0;
+    return &gSocketPS;
 }
 
 extern "C" {
@@ -209,7 +208,7 @@ CModeGame::CModeGame() : Mode(0xB) {
 
 void CModeGame::Enter() {
     RecheckParticleMesh("CMG::enter start");
-    lbl_804D79DD = 1;
+    gCardInGameMode = 1;
 #ifdef MODULE_ALONE
     HostA05B0();
 #endif
@@ -224,9 +223,9 @@ void CModeGame::Enter() {
     RecheckParticleMesh("CMG::enter aft EffectSystem::initialize");
     InitMessageLog();
     InitZoneBanner();
-    lbl_3_data_1F6C9 = 1;
+    gForceFieldSwitch = 1;
     RecheckParticleMesh("CMG::enter aft Banner::initialize");
-    lbl_804D6FB8[0x1C] = 1;
+    gSystemMessageFrame[0x1C] = 1;
     gTaskProcessManager.MarkAllEntries();
     gTaskProcessManager.SetupGameTasks();
     gTaskDrawManager.MarkAllEntries();
@@ -281,7 +280,7 @@ void CModeGame::Enter() {
 #endif
     *(int*)((u8*)s + 0x128) = 0;
     RecheckParticleMesh("CMG::enter aft setup network");
-    int state = lbl_804605AC;
+    int state = gScreenLayers;
     if (state == 4) {
         SetLayerBlack(0);
     } else if (state == 5) {
@@ -318,7 +317,7 @@ void CModeGame::Exit() {
     Color black;
     *(u32*)&black = *(const u32*)&COLOR_BLACK;
     SetClearColor(&black);
-    lbl_804D79DD = 0;
+    gCardInGameMode = 0;
 }
 
 // The system states of a stop (main.dol's, inlined).
@@ -358,7 +357,7 @@ void CModeGame::Update() {
     case 0:
         UpdateZoneScene();
         UpdateCreatures();
-        if (!lbl_804D6DA4) {
+        if (!gNotFirstPlay) {
             UpdateLevelUpLog();
         }
         break;
@@ -374,7 +373,7 @@ void CModeGame::Update() {
         GameModeEndUnlessDiscError(this);
         break;
     case 7: {
-        int state = lbl_804605AC;
+        int state = gScreenLayers;
         if (!IsStopping(state)) {
             HideZoneBanner();
             mState = 8;
@@ -408,10 +407,10 @@ void CModeGame::Update() {
         GameModeEndUnlessDiscError(this);
         break;
     case 7: {
-        int state = lbl_804605AC;
+        int state = gScreenLayers;
         if (!IsStopping(state)) {
             HideZoneBanner();
-            if (!lbl_3_bss_5BC14) {
+            if (!gLobbyTimerState) {
                 mState = 8;
             }
         }
@@ -434,7 +433,7 @@ void CModeGame::Draw() {
 // Leaves to the next mode.
 extern "C" void GameModeLeaveTo(CModeGame* mode, int next) {
     mode->mLeave = 1;
-    ClearSystemMessages(lbl_804D6FB8);
+    ClearSystemMessages(gSystemMessageFrame);
     Color black;
     *(u32*)&black = *(const u32*)&COLOR_BLACK;
     SetClearColor(&black);
@@ -451,8 +450,8 @@ extern "C" void GameModeEnd(CModeGame* mode, int next, int save) {
     WaitForHost();
     CloseHostWindows(gLocalPlayer);
     CloseKtieEditor();
-    if (save && lbl_804605AC != 1) {
-        RandomRangeU8(lbl_801ACAA4, 0, 4);
+    if (save && gScreenLayers != 1) {
+        RandomRangeU8(gRandom, 0, 4);
         if (!IsDiscDriveError()) {
             StartSpecialFade(0x1E);
         }
@@ -462,7 +461,7 @@ extern "C" void GameModeEnd(CModeGame* mode, int next, int save) {
 
 extern "C" void GameModeEndUnlessDiscError(CModeGame* mode) {
     if (!IsDiscDriveFatal()) {
-        if (lbl_804D6D48 == 0xB) {
+        if (gScene == 0xB) {
             GameModeEnd(mode, 2, 1);
         } else {
             GameModeEnd(mode, 0xB, 1);
@@ -472,7 +471,7 @@ extern "C" void GameModeEndUnlessDiscError(CModeGame* mode) {
 
 // Leaves the game (the menu's "quit").
 extern "C" void GameModeQuit(CModeGame* mode) {
-    if (lbl_804D6D48 != 0xB) {
+    if (gScene != 0xB) {
         GameModeEndUnlessDiscError(mode);
     } else {
 #ifdef MODULE_ALONE
@@ -482,7 +481,7 @@ extern "C" void GameModeQuit(CModeGame* mode) {
         GameModeEndUnlessDiscError(mode);
 #endif
     }
-    ClearSystemMessages(lbl_804D6FB8);
+    ClearSystemMessages(gSystemMessageFrame);
 }
 
 // Entered a zone (CZone.cpp).
@@ -516,7 +515,7 @@ extern "C" void GameModeOnSaveSettings(CModeGame* mode, const Mode11Reply* reply
     SetLayerBlack(0);
     ResetMessageLog();
 #ifndef MODULE_ALONE
-    sSaved.Copy(&lbl_8017C660);
+    sSaved.Copy(&gJoinedWorld);
 #endif
     ApplyClearRewards(GetModeIndex(), reply->a, reply->b, reply->c, reply->d);
     if (NetMsgBegin(0x10B)) {
@@ -535,8 +534,8 @@ extern "C" void GameModeOnSettingsSaved(int result) {
     GameModeLeaveTo(mode, 0xB);
 #else
     if (result == 0) {
-        lbl_8017C660.Copy(&sSaved);
-        lbl_8017C660.mSaved = 1;
+        gJoinedWorld.Copy(&sSaved);
+        gJoinedWorld.mSaved = 1;
         if (NetMsgBegin(0x10C)) {
             NetMsgEnd();
         }
@@ -566,7 +565,7 @@ extern "C" void GameModeOpenAccessory(CModeGame* mode) {
 extern "C" void GameModeResetLink(CModeGame* mode) {
     ResetMessageLog();
     CloseKtieEditor();
-    lbl_8017C660.Reset();
+    gJoinedWorld.Reset();
     StoreSystemSave(GameModeOnLinkReset);
     mode->mState = 5;
 }
@@ -588,7 +587,7 @@ extern "C" void GameModeOnNetLost(void* ctx, u8 lost) {
     sCurrent->mLost = 1;
     if (lost) {
         sCurrent->mState = 9;
-        if (lbl_3_bss_5BC14) {
+        if (gLobbyTimerState) {
             StopLobbyTimer();
         }
         EndSpecialFade();

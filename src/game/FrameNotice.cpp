@@ -2,7 +2,7 @@
 // text that closes itself after a while.
 #include "game/main/Frame.h"
 
-extern TextColor lbl_804D5C8C; // Font.cpp
+extern TextColor gTextColorBlack; // Font.cpp
 
 FrameNotice::FrameNotice() {
     Init(320, 280, 0, 0, 0x24, 1);
@@ -23,7 +23,7 @@ void FrameNotice::Update() {
 void FrameNotice::Draw() {
     if (mTimer > 0) {
         BeginDraw();
-        DrawText(8, 8, mText, lbl_804D5C8C, 0x14);
+        DrawText(8, 8, mText, gTextColorBlack, 0x14);
     }
 }
 

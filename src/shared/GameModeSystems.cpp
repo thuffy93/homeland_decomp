@@ -45,14 +45,14 @@ void DestroySpotSystem();
 void FinishShrinkingSpots();
 void FreeStaticPack(); // CStaticDiscLoader.cpp
 void PooledObjectsOnLeave(); // TaskObjectList.cpp
-extern int lbl_804D6FB8;
-extern u8 lbl_804D6E00;
-extern u8 lbl_804D6E01;
-extern int lbl_804D6D48;
-extern u8 lbl_804D78C2;
-extern u8 lbl_8017C848[]; // the network settings (main.dol)
-extern TextColor lbl_804D5C8C;
-extern int lbl_804D9664;
+extern int gSystemMessageFrame;
+extern u8 gMusicVolumeSetting;
+extern u8 gSoundEffectsVolumeSetting;
+extern int gScene;
+extern u8 gDiscWaitAllowed;
+extern u8 gNetSettings[]; // the network settings (main.dol)
+extern TextColor gTextColorBlack;
+extern int gMsgDisconnectingNetwork;
 }
 void InitCreatures();
 void ReleaseCreatures();
@@ -76,10 +76,10 @@ struct LinkState {
     /* 0x2E */ u8 m2E;
     /* 0x2F */ s8 m2F;
 };
-extern LinkState lbl_8017C660;
+extern LinkState gJoinedWorld;
 
 static inline void ResetLink() {
-    LinkState* s = &lbl_8017C660;
+    LinkState* s = &gJoinedWorld;
     if (s->mActive && s->m2F) {
         s->mActive = 0;
         s->m10 = -1;
@@ -96,8 +96,8 @@ static inline void ResetLink() {
 static inline void WaitNetError(void* settings) {
     if (ClientNetIsBusy() && NetSettingsMpsMode(settings) == 1) {
         InvalidateCaches();
-        TextColor color = lbl_804D5C8C;
-        DrawTextWindowCentered(lbl_804D9664, &color, 0x14);
+        TextColor color = gTextColorBlack;
+        DrawTextWindowCentered(gMsgDisconnectingNetwork, &color, 0x14);
         EndFrame();
     }
 }
@@ -105,10 +105,10 @@ static inline void WaitNetError(void* settings) {
 
 extern "C" void InitPlaySystems() {
     InitDraw2D();
-    ClearSystemMessages(lbl_804D6FB8);
+    ClearSystemMessages(gSystemMessageFrame);
     LoadStageSoundGroups();
-    SetMusicVolume(lbl_804D6E00);
-    SetSoundEffectsVolume(lbl_804D6E01);
+    SetMusicVolume(gMusicVolumeSetting);
+    SetSoundEffectsVolume(gSoundEffectsVolumeSetting);
     InitRenderer(0xC00000, 10000);
     ClientNetInit();
     InitEventState();
@@ -117,8 +117,8 @@ extern "C" void InitPlaySystems() {
     ResetLobbyTimer();
 #endif
     InitMusic();
-    lbl_804D78C2 = 0;
-    if (lbl_804D6D48 == 11) {
+    gDiscWaitAllowed = 0;
+    if (gScene == 11) {
         ClearWornAccessories();
     }
     InitCreatures();
@@ -139,14 +139,14 @@ extern "C" void TermPlaySystems() {
     DestroySpotSystem();
     FreeStaticPack();
 #ifndef MODULE_ALONE
-    void* settings = lbl_8017C848;
+    void* settings = gNetSettings;
     WaitNetError(settings);
 #endif
     ClientNetTerm();
     UnloadModuleById(0xF7);
     UnloadModuleById(0xF8);
     ShutdownRenderer();
-    lbl_804D78C2 = 1;
+    gDiscWaitAllowed = 1;
 }
 
 extern "C" void ClearPlayZone(int mode) {
@@ -173,7 +173,7 @@ extern "C" void SuspendPlaySystems() {
     PopListedSoundGroups();
     UnloadStageSoundGroups();
 #ifndef MODULE_ALONE
-    void* settings = lbl_8017C848;
+    void* settings = gNetSettings;
     WaitNetError(settings);
 #endif
     ClientNetTerm();

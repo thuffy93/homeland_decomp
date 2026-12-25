@@ -25,7 +25,7 @@ s16 AttackInfo::Choose() {
     for (int i = 1; i < 3; i++) {
         sums[i] = sums[i - 1] + mWeights[i];
     }
-    s8 pick = RandomRangeS8(&lbl_801ACAA4, 1, sums[2]);
+    s8 pick = RandomRangeS8(&gRandom, 1, sums[2]);
     if (pick < 1 || pick > sums[2]) {
         HANG();
     }
@@ -102,7 +102,7 @@ void PhenomenonCondition::Apply(PhenomenonResult* out) {
     switch (mA) {
     case 0:
         CheckKind(mKind10);
-        if (!RandomChanceF32(&lbl_801ACAA4, Chance(2))) {
+        if (!RandomChanceF32(&gRandom, Chance(2))) {
             if (mKind10 == 3) {
                 mKind10 = 0;
                 Apply(out);
@@ -282,7 +282,7 @@ bool PhenomenonCondition::Roll() {
     default:
         HANG();
     }
-    return RandomChanceF32(&lbl_801ACAA4, chance);
+    return RandomChanceF32(&gRandom, chance);
 }
 
 u8 PhenomenonCondition::ClearAll() {

@@ -36,8 +36,8 @@ void ClearScreenLayer(int a);
 void SetScreenProjection();
 void EmitTexQuadS16(const u8* texture, s16 x0, s16 y0, s16 x1, s16 y1, int flags); // a screen quad
 void EndPrims2D();
-extern int lbl_804D7B6C;     // the music volume
-extern u8 lbl_800F4508[];
+extern int gMusicVolume;     // the music volume
+extern u8 kRectWholeTexture[];
 
 // The HVQM4 player (hvqm4/HVQM4PlayerEx.c).
 typedef struct HVQM4PlayerEx HVQM4PlayerEx;
@@ -292,7 +292,7 @@ void DrawMovieFrame() {
         GXInitTexObjLOD(&sTexUV, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
         GXLoadTexObj(&sTexUV, GX_TEXMAP0);
         GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-        EmitTexQuadS16(lbl_800F4508, 0, 16, 640, 464, 900);
+        EmitTexQuadS16(kRectWholeTexture, 0, 16, 640, 464, 900);
         EndPrims2D();
         for (int i = 0; i < 16; i++) {
             GXSetTevSwapMode((GXTevStageID)i, GX_TEV_SWAP0, GX_TEV_SWAP0);
@@ -407,8 +407,8 @@ void InitMovieStreams() {
         for (int i = 0; i < 8; i++) {
             VIWaitForRetrace();
         }
-        sndStreamMixParameterEx(sStreamL, lbl_804D7B6C, 0, 0, 0, 0);
-        sndStreamMixParameterEx(sStreamR, lbl_804D7B6C, 0x7F, 0, 0, 0);
+        sndStreamMixParameterEx(sStreamL, gMusicVolume, 0, 0, 0, 0);
+        sndStreamMixParameterEx(sStreamR, gMusicVolume, 0x7F, 0, 0, 0);
     }
 }
 
@@ -439,7 +439,7 @@ void UpdateMovie() {
     }
     if (sFadeFrames != 0 && sStreamR != -1 && sStreamL != -1) {
         if (sFadeLeft > 0) {
-            int vol = sFadeLeft * (lbl_804D7B6C / sFadeFrames);
+            int vol = sFadeLeft * (gMusicVolume / sFadeFrames);
             sndStreamMixParameterVolume(sStreamL, vol, vol, vol);
             sndStreamMixParameterVolume(sStreamR, vol, vol, vol);
             sFadeLeft--;

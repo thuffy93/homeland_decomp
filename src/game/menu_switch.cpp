@@ -5,15 +5,15 @@
 extern "C" void InitFontCaption(int a, int width, int height); // Font.cpp
 
 inline u8 PadPressed(PlayerPad* pad, int bit) {
-    return IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mPressed >> bit) & 1 : 0;
+    return IsPadUsable(pad) ? (gPads[pad->mPort].mPressed >> bit) & 1 : 0;
 }
 
 inline u8 PadRepeat(PlayerPad* pad, int bit) {
-    return IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mRepeat >> bit) & 1 : 0;
+    return IsPadUsable(pad) ? (gPads[pad->mPort].mRepeat >> bit) & 1 : 0;
 }
 
 inline s8 PadStickX(PlayerPad* pad) {
-    return IsPadUsable(pad) ? (u8)lbl_8030A138[pad->mPort].mStickX : 0;
+    return IsPadUsable(pad) ? (u8)gPads[pad->mPort].mStickX : 0;
 }
 
 MenuSwitch::MenuSwitch(const MenuPoint& pos, void* user, MenuStack* stack, const Desc* desc,

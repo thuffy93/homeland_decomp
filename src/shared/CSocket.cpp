@@ -23,10 +23,10 @@ void ShowConfirmMessageBox(const char* text, int buttons, void* ctx, void (*cb)(
 #endif
 const char* ErrorCodeMessage(int code); // the error's text
 extern s16 gSocketRetryWait;
-extern int lbl_804D7984;
-extern int lbl_804D9570;
-extern const u8 lbl_804D9584[1];
-extern const u8 lbl_804D9585;
+extern int gMemoryCardOp;
+extern int kMasterKeepAliveInterval;
+extern const u8 kSocketNoDelay[1];
+extern const u8 kSocketKeepAlive;
 }
 
 #ifdef MODULE_ALONE
@@ -66,8 +66,8 @@ struct MpsCipher {
     u8 m1[0x1B];
 };
 extern "C" {
-extern MpsBuffer lbl_3_bss_57F40[];
-extern MpsCipher lbl_3_bss_57F58[];
+extern MpsBuffer gMpsBufferConfigs[];
+extern MpsCipher gMpsCipherConfigs[];
 u32 MpsOpenSession(MpsBuffer* buf, MpsCipher* cipher);
 u8 MpsConnectSession(u32 s, const char* host, u16 port, u8 a, u8 b);
 int MpsSessionError(u32 s);
@@ -82,7 +82,7 @@ void MpsCloseSession(u32 s);
 u8 MpsAuthenticateSession(u32 s);
 u8 MpsStartKeyExchange(u32 s); // sends the cipher's Hello (mpsSession.cpp)
 }
-#define MPS_OPEN(cfg) MpsOpenSession(&lbl_3_bss_57F40[cfg], &lbl_3_bss_57F58[cfg])
+#define MPS_OPEN(cfg) MpsOpenSession(&gMpsBufferConfigs[cfg], &gMpsCipherConfigs[cfg])
 #define MPS_CONNECT MpsConnectSession
 #define MPS_ERROR MpsSessionError
 #define MPS_STATUS MpsSessionStatus
@@ -190,7 +190,7 @@ extern "C" void SocketStateOpen(CSocket* s) {
             HANG();
         }
     }
-    if (!MPS_CONNECT(s->mSession, s->mHost, s->mPort, lbl_804D9584[0], lbl_804D9585)) {
+    if (!MPS_CONNECT(s->mSession, s->mHost, s->mPort, kSocketNoDelay[0], kSocketKeepAlive)) {
         if (MPS_ERROR(s->mSession) != -0x103) {
             SocketRaiseError(s, SocketError(s, 0x3E8));
         }
@@ -205,7 +205,7 @@ extern "C" void SocketStateOpen(CSocket* s) {
         MPS_SETCB(s->mSession, SocketOnSendBufferFull, s, 0);
         MPS_SETCB(s->mSession, SocketOnReceiveBufferFull, s, 1);
         if (s->mConfigIndex == 1) {
-            MPS_SETKEEPALIVE(s->mSession, lbl_804D9570);
+            MPS_SETKEEPALIVE(s->mSession, kMasterKeepAliveInterval);
         } else {
             MPS_SETKEEPALIVE(s->mSession, 0);
         }
@@ -222,7 +222,7 @@ extern "C" void SocketStateWaitConnect(CSocket* s) {
 #ifdef MODULE_ALONE
         SocketEnterConnected(s);
 #else
-        if (lbl_3_bss_57F58[s->mConfigIndex].mAuth) {
+        if (gMpsCipherConfigs[s->mConfigIndex].mAuth) {
             if (MpsStartKeyExchange(s->mSession)) {
                 s->mState = 3;
                 return;
@@ -281,7 +281,7 @@ extern "C" void SocketStateReceive(CSocket* s) {
 
 // Shows the error when the disc is free.
 extern "C" void SocketStateShowError(CSocket* s) {
-    if (lbl_804D7984 == 0 && AreDiscReadsDone()) {
+    if (gMemoryCardOp == 0 && AreDiscReadsDone()) {
         if (s->mLastError == 0x406) {
             s->Unk3C();
             return;
@@ -309,7 +309,7 @@ extern "C" void SocketRaiseError(CSocket* s, int code) {
 // Hands the session's messages to OnMessage.
 extern "C" void SocketReceiveMessages(CSocket* s) {
 #ifdef MODULE_ALONE
-    Countdowns* c = &lbl_2_bss_2CF0;
+    Countdowns* c = &gLocalLinkCountdowns;
     if (c->mB > 0) {
         return;
     }

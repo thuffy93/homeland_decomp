@@ -14,7 +14,7 @@ struct PadInfo {
 PadInfo* FindFrameById(int a);                      // (main.dol)
 void* OpenMenuCount(void* menu);                    // the menu open on top, if any (main.dol)
 void CloseAllMenus(void* menu);                     // close the open menus (main.dol)
-extern u8 lbl_801ACAA4[];                         // random generator (main.dol)
+extern u8 gRandom[];                         // random generator (main.dol)
 u8 RandomPercent(void* rng, int percent);           // chance (main.dol)
 int fn_8001A938(void* rng, int lo, int hi);       // random in range (main.dol)
 }
@@ -99,7 +99,7 @@ void StateCCPBindMenu::Update(CControllablePlayer* owner) {
             RequestEscape(owner, 1);
             return;
         }
-        if (RandomPercent(lbl_801ACAA4, 0x1C) && (owner->V74() || owner->V78())) {
+        if (RandomPercent(gRandom, 0x1C) && (owner->V74() || owner->V78())) {
             u16 id = owner->mId;
             if (NetMsgBegin(0x150)) {
                 NetMsgWriteU16(id);
@@ -107,7 +107,7 @@ void StateCCPBindMenu::Update(CControllablePlayer* owner) {
             }
             return;
         }
-        int roll = fn_8001A938(lbl_801ACAA4, 0, 100);
+        int roll = fn_8001A938(gRandom, 0, 100);
         if (roll < 50) {
             void* escape = FindBindEscape(owner);
             if (escape) {

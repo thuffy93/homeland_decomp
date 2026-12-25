@@ -59,9 +59,9 @@ u32 DiscFileSizeAligned(void);                                        // the siz
 void* GetCellArrayEntry(CellArray* array, int index);               // CellArray::Get
 }
 extern CellArray sZones;
-extern ZoneFiles lbl_800E2EF8[];
-extern s32 lbl_804D6DA4; // nonzero: two players
-extern s8 lbl_804D78C3;  // set while nothing is loading
+extern ZoneFiles gZoneFileRanges[];
+extern s32 gNotFirstPlay; // nonzero: two players
+extern s8 gDiscReadsUnthrottled;  // set while nothing is loading
 
 #ifdef MODULE_SERVER
 extern "C" void SetScriptedView(void* p, int a, void* b);
@@ -176,7 +176,7 @@ void ZoneLoad(SZone* zone) {
         sQueue.mItems[i] = id;
         sQueue.mCount++;
     }
-    lbl_804D78C3 = 0;
+    gDiscReadsUnthrottled = 0;
     if (sQueue.mCount == 1) {
         if (sState != 0) {
             HANG();
@@ -222,7 +222,7 @@ void FileLoaded() {
             sState = 1;
         } else {
             sState = 0;
-            lbl_804D78C3 = 1;
+            gDiscReadsUnthrottled = 1;
         }
     }
 }
@@ -244,7 +244,7 @@ void StartZoneLoad() {
         HANG();
     }
     sLoaded = 0;
-    ZoneFiles* files = &lbl_800E2EF8[map];
+    ZoneFiles* files = &gZoneFileRanges[map];
     sTotal = files->mCount;
     for (int i = 0; i < sTotal; i++) {
         switch (i) {
@@ -252,14 +252,14 @@ void StartZoneLoad() {
             QueueDiscRead(files->mFirst + i, 0, OnZoneHeader, 3);
             break;
         case 1:
-            if (lbl_804D6DA4 == 0) {
+            if (gNotFirstPlay == 0) {
                 QueueDiscRead(files->mFirst + i, 0, OnZoneFile1, 3);
             } else {
                 QueueDiscRead(files->mFirst + i, 0, OnZoneFileSkipped, 3);
             }
             break;
         case 2:
-            if (lbl_804D6DA4 == 1) {
+            if (gNotFirstPlay == 1) {
                 QueueDiscRead(files->mFirst + i, 0, OnZoneFile1, 3);
             } else {
                 QueueDiscRead(files->mFirst + i, 0, OnZoneFileSkipped, 3);

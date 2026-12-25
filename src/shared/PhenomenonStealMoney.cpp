@@ -25,14 +25,14 @@ void PhenomenonStealMoney::Apply(PhenomenonResult* out) {
         return;
     }
     f32 rate = PhenomenonInterp(sChanceDiff, sRate, mChance - (u8)mTarget->Base()->GetAgility());
-    if (RandomChanceF32(&lbl_801ACAA4, rate)) {
+    if (RandomChanceF32(&gRandom, rate)) {
         SAccountPlayer* player = ToAccountPlayer(mTarget);
         int kind = mSource->unk2;
         if (kind < 0x27 || kind > 0x147) {
             HANG();
         }
         int base = (f32)gMonsterStats[kind - 0x27].mMoney;
-        int amount = base * RandomRangeF32(&lbl_801ACAA4, 0.5f, 0.7f);
+        int amount = base * RandomRangeF32(&gRandom, 0.5f, 0.7f);
         int money = player->GetMoney();
         amount = amount < money ? amount : money;
         amount = amount > 0 ? amount : 0;

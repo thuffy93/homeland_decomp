@@ -6,7 +6,7 @@
 
 extern "C" {
 // The save data buffer (memory card image).
-u8 lbl_8031CF80[0x20000] __attribute__((aligned(32)));
+u8 gSaveBuffer[0x20000] __attribute__((aligned(32)));
 void* MemoryCardStateNew(void);
 void MemoryCardStateDelete(void* p);
 void* memset(void* dst, int c, unsigned long n);
@@ -25,28 +25,28 @@ void MemoryCardState::operator delete(void* p) {
 u8* SaveGetSlot(int slot) {
     switch (slot) {
     case 0:
-        return lbl_8031CF80 + 0x6000;
+        return gSaveBuffer + 0x6000;
     case 1:
-        return lbl_8031CF80 + 0xC000;
+        return gSaveBuffer + 0xC000;
     case 2:
-        return lbl_8031CF80 + 0x10000;
+        return gSaveBuffer + 0x10000;
     case 3:
-        return lbl_8031CF80 + 0x14000;
+        return gSaveBuffer + 0x14000;
     }
     while (true) {}
 }
 
 void SaveClear() {
-    memset(lbl_8031CF80, 0, 0x5870);
+    memset(gSaveBuffer, 0, 0x5870);
 }
 
 const char* SaveGetName() {
-    char* name = (char*)lbl_8031CF80 + 0x20;
-    lbl_8031CF80[0x3F] = 0;
+    char* name = (char*)gSaveBuffer + 0x20;
+    gSaveBuffer[0x3F] = 0;
     if (strlen(name) >= 0x20) {
         while (true) {}
     }
-    char* def = (char*)lbl_8031CF80 + 0x5850;
+    char* def = (char*)gSaveBuffer + 0x5850;
     if (strcmp(name, def) != 0) {
         return def;
     }

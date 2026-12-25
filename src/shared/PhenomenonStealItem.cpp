@@ -85,7 +85,7 @@ void PhenomenonStealItem::Apply(PhenomenonResult* out) {
     f32 rate = PhenomenonInterp(sChanceDiff, sRate, mChance - (u8)mTarget->Base()->GetAgility());
     out->mBytes[2] = 2;
     SItem* item = 0;
-    if (RandomChanceF32(&lbl_801ACAA4, rate)) {
+    if (RandomChanceF32(&gRandom, rate)) {
         item = StealFrom(mTarget);
         if (item) {
             out->mBytes[2] = 0;
@@ -139,7 +139,7 @@ static SItem* StealFromPlayer(SAccountPlayer* player) {
     }
     SItem* chosen = 0;
     if (items.Count() > 0) {
-        chosen = items[RandomRangeU8(&lbl_801ACAA4, 0, items.Count() - 1)];
+        chosen = items[RandomRangeU8(&gRandom, 0, items.Count() - 1)];
     }
     if (chosen) {
         BagTake(bag, chosen);

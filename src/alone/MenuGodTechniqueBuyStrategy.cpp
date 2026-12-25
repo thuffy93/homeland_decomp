@@ -17,12 +17,12 @@ void FormatFullWidthNumberRight(int value, char* out, int width);
 u8 IsGodTechniqueLearned(int tech);   // the god technique is known
 void LearnGodTechnique(int tech); // learns the god technique
 void AddClearPoints(int amount); // adds money
-extern int lbl_804D6DB0;      // the clear points
-extern s16 lbl_804D7CDC;      // text layout (main.dol), placeholder
-extern s16 lbl_804D7CE6;
-extern TextColor lbl_804D919C; // item colour
-extern TextColor lbl_804D91A0; // greyed-out item colour
-extern const char* const lbl_2_rodata_3A9E8; // "buy"
+extern int gClearPoints;      // the clear points
+extern s16 gFontGlyphSize;      // text layout (main.dol), placeholder
+extern s16 gFontLineSpacing;
+extern TextColor gItemTextColor; // item colour
+extern TextColor gItemTextColorDim; // greyed-out item colour
+extern const char* const gMsgMake; // "buy"
 }
 
 class BackpackOwner;
@@ -34,9 +34,9 @@ struct GodTechniqueCost {
     /* 0x0 */ s16 mPrice;
     /* 0x2 */ u8 _2[4];
 };
-extern "C" const char* const lbl_2_rodata_5F140[];        // the names
-extern "C" const char* const lbl_2_rodata_5F1A0[];        // the descriptions
-extern "C" const GodTechniqueCost lbl_2_rodata_5F200[];   // the prices
+extern "C" const char* const gGodTechniqueShopNames[];        // the names
+extern "C" const char* const gGodTechniqueShopDescs[];        // the descriptions
+extern "C" const GodTechniqueCost gGodTechniquePrices[];   // the prices
 
 static inline MenuStack* StackOf(Menu* menu) {
     return menu->mStack;
@@ -129,7 +129,7 @@ MenuGodTechniqueBuyStrategy::~MenuGodTechniqueBuyStrategy() {
 
 void MenuGodTechniqueBuyStrategy::MoneyText(char* out, int cost) {
     char num[100];
-    FormatFullWidthNumber(lbl_804D6DB0, num);
+    FormatFullWidthNumber(gClearPoints, num);
     strcpy(out, sMoneyLabel);
     strcat(out, num);
     if (cost) {
@@ -144,19 +144,19 @@ void MenuGodTechniqueBuyStrategy::DrawItem(int index, const MenuPoint& pos, Menu
         return;
     }
     int id = mTechs[index];
-    int price = lbl_2_rodata_5F200[id].mPrice; // read before the layout stores
-    lbl_804D7CDC = 0x140;
-    lbl_804D7CE6 = 2;
+    int price = gGodTechniquePrices[id].mPrice; // read before the layout stores
+    gFontGlyphSize = 0x140;
+    gFontLineSpacing = 2;
     if (id == 0) {
-        SetColor(lbl_804D91A0);
+        SetColor(gItemTextColorDim);
     } else if (IsGodTechniqueLearned(id)) {
-        SetColor(lbl_804D91A0);
-    } else if (lbl_804D6DB0 >= price && (mMenu->mFlags & 1)) {
-        SetColor(lbl_804D919C);
+        SetColor(gItemTextColorDim);
+    } else if (gClearPoints >= price && (mMenu->mFlags & 1)) {
+        SetColor(gItemTextColor);
     } else {
-        SetColor(lbl_804D91A0);
+        SetColor(gItemTextColorDim);
     }
-    PrintfFontText(pos.x, pos.y, 0, lbl_2_rodata_5F140[id]);
+    PrintfFontText(pos.x, pos.y, 0, gGodTechniqueShopNames[id]);
     DrawFullWidthNumber(pos.x + 0x103, pos.y, price);
 }
 
@@ -169,13 +169,13 @@ int MenuGodTechniqueBuyStrategy::Input(int sel, PlayerPad* pad) {
     int id = mTechs[sel];
     if (mDesc) {
         mDesc->mFlags &= ~0x20;
-        mDesc->SetCode((int)lbl_2_rodata_5F1A0[id]);
+        mDesc->SetCode((int)gGodTechniqueShopDescs[id]);
     } else if (mDesc) {
         mDesc->mFlags |= sHidden;
     }
     if (PadConfirmHeld(pad)) {
-        int price = lbl_2_rodata_5F200[id].mPrice;
-        if (id != 0 && !IsGodTechniqueLearned(id) && lbl_804D6DB0 >= price) {
+        int price = gGodTechniquePrices[id].mPrice;
+        if (id != 0 && !IsGodTechniqueLearned(id) && gClearPoints >= price) {
             PlaySystemSound(0x10);
             mResult = sel;
             Confirm();
@@ -201,13 +201,13 @@ static int BuyGodTechnique(void* user, MenuScrollVariable* menu) {
     MenuGodTechniqueBuyStrategy* s = (MenuGodTechniqueBuyStrategy*)user;
     int id = s->mTechs[s->mResult];
     LearnGodTechnique(id);
-    AddClearPoints(-lbl_2_rodata_5F200[id].mPrice);
+    AddClearPoints(-gGodTechniquePrices[id].mPrice);
     SendGodTechniqueBought(s->mOwner, id);
     return 3;
 }
 
 void MenuGodTechniqueBuyStrategy::Confirm() {
-    static MenuScrollVariableStrategy::Item sItems[1] = {{lbl_2_rodata_3A9E8, 0, BuyGodTechnique}};
+    static MenuScrollVariableStrategy::Item sItems[1] = {{gMsgMake, 0, BuyGodTechnique}};
     static const MenuScrollVariable::Desc sDesc = {{1, 0x14, 0x9C, 0x27, 1, 1}, sItems, CancelGodTechniqueBuy};
     new MenuScrollVariable(MenuPoint(0x140, 0x8C), this, StackOf(mMenu), &sDesc);
 }

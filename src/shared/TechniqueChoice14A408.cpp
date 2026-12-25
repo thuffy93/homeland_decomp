@@ -113,7 +113,7 @@ void TechniqueChoice::Add(int weight, int technique, u32 key, int margin) {
         }
     }
     if (i < end) {
-        i = fn_8001A938(&lbl_801ACAA4, i, end);
+        i = fn_8001A938(&gRandom, i, end);
     }
     for (int j = MAX - 1; j > i; j--) {
         TechniqueCandidate* d = &mCandidates[j];
@@ -144,7 +144,7 @@ void TechniqueChoice::Choose() {
         mChosen = 0;
         return;
     }
-    int r = fn_8001A938(&lbl_801ACAA4, 0, total - 1);
+    int r = fn_8001A938(&gRandom, 0, total - 1);
     for (i = 0; i < MAX; i++) {
         if (r < weights[i]) {
             mChosen = i;

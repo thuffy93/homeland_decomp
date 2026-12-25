@@ -6,7 +6,7 @@
 // The server's message stream as the script builtins see it: the host
 // writes through mpsStream's virtual writers (alone calls mpsStream's
 // WriteU8/WriteS16/... directly). Slot names follow the alone call each
-// replaces; the stream pointer is SBD_4ACB8 (server lbl_4_bss_55854).
+// replaces; the stream pointer is SBD_4ACB8 (server gHostStream).
 struct WStreamV {
     virtual void d8();
     virtual void U8(u8 v);    // 0x0C: WriteU8

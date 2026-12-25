@@ -1,7 +1,6 @@
 // A sub player (client): the second local player on the same console,
 // summoned beside the main one. Placeholder names.
 #ifdef MODULE_ALONE
-#define lbl_3_rodata_26B0C lbl_2_rodata_3A62C // link-all: the alone name (tools/linkall/map_nowhere.py)
 #endif
 #ifdef MODULE_ALONE
 #define ShortcutMenuCancel ShortcutMenuCancel // link-all: the alone names (as include/alone/CControllablePlayer.h)
@@ -26,7 +25,7 @@ int TechniqueMenuChose(CControllablePlayer* player, MenuTechnique* menu, u8 id);
 int ShortcutMenuCancel(void* user);                               // CControllablePlayer.cpp
 int BindMenuCancel(void* user);                               // CControllablePlayer.cpp
 }
-extern const char* const lbl_3_rodata_26B0C; // the balloon of an idle player (placeholder)
+extern const char* const gMsgSubPlayerMenuBalloon; // the balloon of an idle player (placeholder)
 
 // A shortcut menu and its layout (MenuShortcut.cpp in main.dol).
 struct MenuShortcutDesc {
@@ -155,7 +154,7 @@ void CSubPlayer::Walk(const Vec2* from, const Vec2* to, u8 a) {
 }
 
 Menu* CSubPlayer::OpenMainMenu() {
-    GetBalloon()->Set(lbl_3_rodata_26B0C);
+    GetBalloon()->Set(gMsgSubPlayerMenuBalloon);
     MenuShortcut* menu = new MenuShortcut(MenuPoint(500, 0x178), this, MenuOf(this), &sMainDesc);
     menu->mShowButtons = 0;
     menu->mFrame->mWrap = 0;
@@ -164,7 +163,7 @@ Menu* CSubPlayer::OpenMainMenu() {
 }
 
 Menu* CSubPlayer::V128() {
-    GetBalloon()->Set(lbl_3_rodata_26B0C);
+    GetBalloon()->Set(gMsgSubPlayerMenuBalloon);
     MenuShortcut* menu = new MenuShortcut(MenuPoint(500, 0x13C), this, MenuOf(this), &sBindDesc);
     menu->mShowButtons = 0;
     menu->mFrame->mWrap = 0;

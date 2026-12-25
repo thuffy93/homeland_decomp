@@ -21,14 +21,14 @@ void DrawFilledRect(s16 x, s16 y, int z, u16 w, u16 h, const TextColor* color);
 int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 void GXSetChanMatColor(int chan, TextColor color);
 double pow(double x, double y);
-extern s16 lbl_804D7CDC;
-extern s16 lbl_804D7CE6;
-extern TextColor lbl_804D5C8C;
+extern s16 gFontGlyphSize;
+extern s16 gFontLineSpacing;
+extern TextColor gTextColorBlack;
 }
 
 // Whether the button (bit) auto-repeats this frame.
 static inline u8 PadRepeat(PlayerPad* pad, int bit) {
-    return IsPadUsable(pad) ? (lbl_8030A138[pad->mPort].mRepeat >> bit) & 1 : 0;
+    return IsPadUsable(pad) ? (gPads[pad->mPort].mRepeat >> bit) & 1 : 0;
 }
 
 extern "C" void InitNumberInput(NumberInput* in, int min, int max, int value, int count) {
@@ -103,9 +103,9 @@ void MenuNumber::Strategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* 
     DrawFilledRect(pos.x + 0.45f * (f32)(int)(mFontSize * (mInput.mCount - mInput.mCursor)), pos.y, 0,
                 0.5f * mFontSize, mFontSize, &cursor);
     SetupScreenFont();
-    lbl_804D7CDC = (s16)mFontSize << 4;
-    lbl_804D7CE6 = 2;
-    GXSetChanMatColor(4, lbl_804D5C8C);
+    gFontGlyphSize = (s16)mFontSize << 4;
+    gFontLineSpacing = 2;
+    GXSetChanMatColor(4, gTextColorBlack);
     if (mInput.mCount > 10) {
         while (true) {
         }

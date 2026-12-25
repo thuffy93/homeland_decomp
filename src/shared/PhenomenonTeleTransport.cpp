@@ -13,10 +13,10 @@ u8 BagAdd(SBag* bag, SItem* item, int a);  // SItemManager.cpp
 u8 BagTake(SBag* bag, SItem* item);        // SItemManager.cpp
 
 extern "C" {
-extern const char* lbl_804D96F0; // "the item vanished"
-extern const char* lbl_804D96F4; // "%s's bag is full"
-extern const char* lbl_804D96F8; // "this item cannot be sent"
-extern const char* lbl_804D96FC; // "%s is offline"
+extern const char* gMsgTeleSendFailed; // "the item vanished"
+extern const char* gMsgCantCarryMore; // "%s's bag is full"
+extern const char* gMsgItemCantBeSent; // "this item cannot be sent"
+extern const char* gMsgCantSendToAbsent; // "%s is offline"
 }
 
 static inline int ActionId(SCreature* c) {
@@ -45,11 +45,11 @@ void PhenomenonTeleTransport::Apply(PhenomenonResult* out) {
         return;
     case 0:
         HostSendEscaped(WorldKeyB(mTarget));
-        SAY_TEXT(lbl_804D96F0);
+        SAY_TEXT(gMsgTeleSendFailed);
         break;
     case 2: {
         char buf[100];
-        sprintf(buf, lbl_804D96F4, mPlayer->GetName());
+        sprintf(buf, gMsgCantCarryMore, mPlayer->GetName());
         if (strlen(buf) >= 100) {
             HANG();
         }
@@ -59,11 +59,11 @@ void PhenomenonTeleTransport::Apply(PhenomenonResult* out) {
     }
     case 3:
         HostSendEscaped(WorldKeyB(mTarget));
-        SAY_TEXT(lbl_804D96F8);
+        SAY_TEXT(gMsgItemCantBeSent);
         break;
     case 4:
         HostSendEscaped(WorldKeyB(mTarget));
-        SAY_TEXT(lbl_804D96FC);
+        SAY_TEXT(gMsgCantSendToAbsent);
         break;
     default:
         break;

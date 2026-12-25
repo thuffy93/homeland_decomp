@@ -391,7 +391,7 @@ enum {
 // The renderer's manager (class name from the RTTI of its module table,
 // "TCellArray<TFHManager::ModuleInfo>").
 struct TFHManager {
-    // A loaded module (8-byte cells of lbl_80461DC8).
+    // A loaded module (8-byte cells of sModules).
     struct ModuleInfo {
         /* 0x0 */ TFHModule* mModule;
         /* 0x4 */ s8 mOwned; // its block was allocated here
@@ -425,14 +425,14 @@ inline void* operator new(unsigned long, void* p) {
     return p;
 }
 
-extern "C" u8 lbl_804D73E1; // allocate from the tail of the heap
+extern "C" u8 gHeapAllocFromTail; // allocate from the tail of the heap
 extern "C" void* GameHeapAlloc(int heap, u32 size);
 
 // A block from the tail of heap 4.
 static inline void* TailAlloc(u32 size) {
-    lbl_804D73E1 = 1;
+    gHeapAllocFromTail = 1;
     void* p = GameHeapAlloc(4, size);
-    lbl_804D73E1 = 0;
+    gHeapAllocFromTail = 0;
     return p;
 }
 
@@ -476,7 +476,7 @@ struct TFHCameraView {
     /* 0x14 */ int mOrtho; // 1: orthographic
 };
 
-// A module's source (lbl_8016D418).
+// A module's source (sFieldModuleSources).
 struct TFHSource {
     /* 0x0 */ int mKind; // 0 memory segments, 1 disc file, 2 TFH pack entry
     /* 0x4 */ int mArg;
@@ -641,18 +641,18 @@ struct TFHIter {
     typename L::Node* mNode;
 };
 
-// The module table (lbl_80461DC8) and the lists, defined here.
+// The module table (sModules) and the lists, defined here.
 template <class T>
 class TCellArray : public CellArray {
 public:
     TCellArray() {}
     ~TCellArray() {}
 };
-extern TCellArray<TFHResEntry> lbl_80461DC8;
-extern TFHModelList lbl_80461DEC; // the model instances to draw
-extern TFHAnimList lbl_80464CDC;  // the running animation groups
-extern TFHNodeList lbl_80467BCC;  // the nodes to update
-extern TFHNodeList lbl_8046934C;  // the nodes queued again
+extern TCellArray<TFHResEntry> sModules;
+extern TFHModelList gDrawnModels; // the model instances to draw
+extern TFHAnimList sRunningAnimGroups;  // the running animation groups
+extern TFHNodeList sNodeQueue;  // the nodes to update
+extern TFHNodeList sNodeResubmitQueue;  // the nodes queued again
 
 extern "C" {
 // --- hand prototypes ---
@@ -660,14 +660,14 @@ void RenderShadowTexture();
 void DrawSubmittedPolygons();
 Vec* ProjectToScreen(Vec* p);
 struct TFHRenderMode { u32 mTvMode; u16 mFbWidth; u16 mEfbHeight; u16 mXfbHeight; u16 mViXOrigin; u16 mViYOrigin; }; // GXRenderModeObj's head
-extern TFHRenderMode lbl_801ACACC; // the render mode
+extern TFHRenderMode gRenderMode; // the render mode
 #define FIFO_F32 (*(volatile f32*)0xCC008000) // the GX write-gather pipe
 void DrawScreenFade();
 void QueueNodeUpdate(TFHSubstNode* node, int where);
 void QueueVisibleNodeUpdate(TFHSubstNode* node, int where);
 void SetRenderFog(s8 on);
-extern s8 lbl_804D8248; // the fog is on
-extern GXColor lbl_804D8244; // the fog colour
+extern s8 sFogOn; // the fog is on
+extern GXColor gFogColor; // the fog colour
 int SortByLayer(TFHPolyEntry** a, TFHPolyEntry** b);
 int SortBackToFront(TFHPolyEntry** a, TFHPolyEntry** b);
 void LoadRequiredModuleFile(int file, int b, void* data);
@@ -691,24 +691,24 @@ void SetMaskAmbients(const GXColor* color, u8 mask);
 GXColor* MaskAmbient(u8 mask);
 int SubmitLight(TFHSubstNodeTransform* transform, TFHSubstNodeObjectLight* light);
 int SubmitPolygon(TFHSubstNodeTransform* transform, TFHSubstNodeObjectPolygon* polygon);
-extern u32 lbl_804D821C; // how many
-extern u32 lbl_804D8218; // the GX lights it loaded
-extern u8 lbl_804D8214; // the light mask loaded
-extern u32 lbl_804D8208; // their count
-extern TFHLightEntry lbl_80486698[8]; // the lights submitted this frame
-extern u32 lbl_804D81FC; // their count
-extern TFHPolyEntry lbl_8046AAC0[7100]; // the polygons submitted this frame
+extern u32 sLoadedLightCount; // how many
+extern u32 sLoadedGXLights; // the GX lights it loaded
+extern u8 sLoadedLightMask; // the light mask loaded
+extern u32 sFrameLightCount; // their count
+extern TFHLightEntry sFrameLights[8]; // the lights submitted this frame
+extern u32 gDrawPolygonCount; // their count
+extern TFHPolyEntry gDrawPolygons[7100]; // the polygons submitted this frame
 void GXLoadLightObjIndx(u32 index, u32 light);
 SerLoader* CreateModuleLoader(const TFHSource* src, u32 id);
 void LoadFieldModules();
 void InitRenderer();
-extern TFHSource lbl_8016D418[]; // the field modules' sources
+extern TFHSource sFieldModuleSources[]; // the field modules' sources
 extern Mtx gTFHViewMtx;
-extern u8 lbl_80460C28[]; // the module cells
-extern u8 lbl_80170420[0x1000]; // a 32x32 RGBA8 texture (defined below)
-extern u32 lbl_801703D0[3]; // the work buffers' word counts (defined below)
-extern GXColor lbl_804D8210;
-extern GXColor lbl_804D820C;
+extern u8 sModuleCells[]; // the module cells
+extern u8 sBlobShadowTexture[0x1000]; // a 32x32 RGBA8 texture (defined below)
+extern u32 sPassCapacities[3]; // the work buffers' word counts (defined below)
+extern GXColor sLightMask1Ambient;
+extern GXColor sLightMask0Ambient;
 extern void* gTFHCamera;
 void ModelGroupAddToDraw(TFHAnimGroup* g);
 void ModelGroupRemoveFromLive(TFHAnimGroup* g);
@@ -724,15 +724,15 @@ TFHModelSubstance* CreateModuleInstance(u32 id, void* buffer, u32 size, int heap
 void UnloadNonFieldModules();
 void UnloadModulesInHeap(int heap);
 TFHModule* LoadModule(u32 id, DataStream* stream, void* buffer, u32 size, int heap, u8 must);
-extern u8 lbl_804D73E1; // allocate from the tail of the heap
+extern u8 gHeapAllocFromTail; // allocate from the tail of the heap
 void UnloadAllModules();
 void UnloadModule(TFHResEntry* e);
 void UnloadModuleById(u32 id);
 TFHResEntry* FindModule(u32 id);
 void ShutdownRenderer();
 extern void* lbl_804D81F8;
-extern void* lbl_80486680[3]; // the three work buffers
-extern void* lbl_804D8230; // the environment texture's buffer
+extern void* sPassPolygons[3]; // the three work buffers
+extern void* sEnvTexBuffer; // the environment texture's buffer
 s32 IndexOf__9CellArrayFPv(CellArray* a, void* p);
 u32 GXGetTexBufferSize(u16 width, u16 height, u32 format, u8 mipmap, u8 max_lod);
 u8 IsEnd__Q29CellArray8IteratorCFv(CellArray::Iterator* it);
@@ -812,43 +812,32 @@ extern s32 __vt__9SerLoader;
 extern s32 __vt__9TFHModule;
 extern s32 gTFHMaterial;
 extern int gTFHProjection;
-extern s32 lbl_804D81D8;
-extern s32 lbl_804D81E0;
-extern s32 lbl_804D81E4;
-extern s32 lbl_804D81E8;
-extern s32 lbl_804D81EC;
-extern s32 lbl_804D81F0;
-extern u32 lbl_804D8200;
-extern s32 lbl_804D8228;
-extern int lbl_804D822C;
-extern u32 lbl_804D8234;
-extern int lbl_804D8238;
-extern f32 lbl_804D823C;
-extern f32 lbl_804D8240;
-extern f32 lbl_804D824C;
-extern s32 lbl_804DA778;
-extern s32 lbl_804DA77C;
-extern Vec lbl_801703DC; // the shadow light's position (defined below)
-extern u8 lbl_80170400[0x20]; // a 0x20-byte display list (defined below)
-extern s32 lbl_80171470;
-extern s32 lbl_801714F0;
+extern u32 gDrawPolygonIndex;
+extern s32 sRenderBlendMode;
+extern int sRenderLogicOp;
+extern u32 sEnvTexBufferSize;
+extern int sFogType;
+extern f32 gFogStart;
+extern f32 gFogEnd;
+extern f32 sScreenFade;
+extern Vec gShadowCenter; // the shadow light's position (defined below)
+extern u8 sBlobShadowDisplayList[0x20]; // a 0x20-byte display list (defined below)
 // The axes' starting values (zero; after VEC3_ZERO in .bss, in reverse).
 static Vec sZeroAz;
 static Vec sZeroAy;
 static Vec sZeroAx;
-extern u32 lbl_8048668C[3]; // the work buffers' counts
-extern GXLightObj lbl_804866D8[8]; // the lights' GX objects
+extern u32 sPassPolygonCounts[3]; // the work buffers' counts
+extern GXLightObj sFrameLightObjs[8]; // the lights' GX objects
 extern f32 gTFHProjMtx[0x10];
 extern f32 gTFHEnvTexMtx[0xC];
-extern Point3d lbl_80486978;
-extern Point3d lbl_80486984;
-extern Point3d lbl_80486990;
-extern Point3d lbl_8048699C;
+extern Point3d sFrustumTopNormal;
+extern Point3d sFrustumBottomNormal;
+extern Point3d sFrustumRightNormal;
+extern Point3d sFrustumLeftNormal;
 extern GXTexObj gTFHEnvTexObj;
-extern GXTexObj lbl_804869C8;
-extern GXColor lbl_804D6238; // the shadow texture's clear colour
-extern GXColor lbl_804D623C; // the shadow colour
-extern s32 lbl_804D9B68;
+extern GXTexObj sBlobShadowTexObj;
+extern GXColor sShadowClearColor; // the shadow texture's clear colour
+extern GXColor sBlobShadowColor; // the shadow colour
 s32 Apply__24TFHSubstNodeObjectCameraFv(void *);
 s32 CalcSize__9TFHModuleFPUlP10DataStream(s32 *, s32 *);
 f32 (*CalcViewMatrices__21TFHSubstNodeTransformFv(s32))[4];
@@ -884,14 +873,14 @@ void SetScreenFade(f32 farg0);
 // Sets the renderer up: the module table, the lists, the work buffers, the
 // view matrix, the colours and the two textures.
 void InitRenderer() {
-    lbl_80461DC8.Init(lbl_80460C28, 8, 500, (int)"ModuleInfo");
-    lbl_80461DEC.Clear();
-    lbl_80464CDC.Clear();
-    lbl_80467BCC.Clear();
-    lbl_8046934C.Clear();
+    sModules.Init(sModuleCells, 8, 500, (int)"ModuleInfo");
+    gDrawnModels.Clear();
+    sRunningAnimGroups.Clear();
+    sNodeQueue.Clear();
+    sNodeResubmitQueue.Clear();
     for (u32 i = 0; i < 3; i++) {
-        lbl_80486680[i] = GameHeapAlloc(2, lbl_801703D0[i] * 4);
-        if (lbl_80486680[i] == 0) {
+        sPassPolygons[i] = GameHeapAlloc(2, sPassCapacities[i] * 4);
+        if (sPassPolygons[i] == 0) {
             while (true) {
             }
         }
@@ -899,36 +888,36 @@ void InitRenderer() {
     gTFHCamera = 0;
     PSMTXIdentity(gTFHViewMtx);
     GXColor c = {0x40, 0x40, 0x40, 0xFF};
-    lbl_804D820C = c;
-    lbl_804D8210 = c;
-    lbl_804D8234 = GXGetTexBufferSize(180, 180, 1, 0, 0);
-    lbl_804D8230 = GameHeapAlloc(2, lbl_804D8234);
-    if (lbl_804D8230 == 0) {
+    sLightMask0Ambient = c;
+    sLightMask1Ambient = c;
+    sEnvTexBufferSize = GXGetTexBufferSize(180, 180, 1, 0, 0);
+    sEnvTexBuffer = GameHeapAlloc(2, sEnvTexBufferSize);
+    if (sEnvTexBuffer == 0) {
         while (true) {
         }
     }
-    GXInitTexObj(&gTFHEnvTexObj, lbl_804D8230, 180, 180, 1, 0, 0, 0);
+    GXInitTexObj(&gTFHEnvTexObj, sEnvTexBuffer, 180, 180, 1, 0, 0, 0);
     GXInitTexObjLOD(&gTFHEnvTexObj, 1, 1, 1.0f, 1.0f, 0.0f, 0, 0, 0);
-    GXInitTexObj(&lbl_804869C8, lbl_80170420, 32, 32, 6, 0, 0, 0);
-    GXInitTexObjLOD(&lbl_804869C8, 1, 1, 1.0f, 1.0f, 0.0f, 0, 0, 0);
-    lbl_804D8238 = 0;
-    lbl_804D824C = 0.0f;
-    lbl_804D822C = 0;
+    GXInitTexObj(&sBlobShadowTexObj, sBlobShadowTexture, 32, 32, 6, 0, 0, 0);
+    GXInitTexObjLOD(&sBlobShadowTexObj, 1, 1, 1.0f, 1.0f, 0.0f, 0, 0, 0);
+    sFogType = 0;
+    sScreenFade = 0.0f;
+    sRenderLogicOp = 0;
     LoadFieldModules();
 }
 void ShutdownRenderer() {
     UnloadAllModules();
-    if (lbl_804D8230 != 0) {
-        GameHeapFree(lbl_804D8230);
-        lbl_804D8230 = 0;
+    if (sEnvTexBuffer != 0) {
+        GameHeapFree(sEnvTexBuffer);
+        sEnvTexBuffer = 0;
     }
     for (u32 i = 0; i < 3; i++) {
-        if (lbl_80486680[i] != 0) {
-            GameHeapFree(lbl_80486680[i]);
-            lbl_80486680[i] = 0;
+        if (sPassPolygons[i] != 0) {
+            GameHeapFree(sPassPolygons[i]);
+            sPassPolygons[i] = 0;
         }
     }
-    lbl_80461DC8.Release();
+    sModules.Release();
     if (lbl_804D81F8 != 0) {
         lbl_804D81F8 = 0;
     }
@@ -954,11 +943,11 @@ TFHModule* LoadModule(u32 id, DataStream* stream, void* buffer, u32 size, int he
     u32 mem[2];
     u8 owned;
     if (buffer == 0) {
-        lbl_804D73E1 = 1;
+        gHeapAllocFromTail = 1;
         u8* p = (u8*)GameHeapAlloc(heap, total);
         mem[0] = (u32)p;
         owned = 1;
-        lbl_804D73E1 = 0;
+        gHeapAllocFromTail = 0;
         mem[1] = (u32)(p + sizes[0]);
     } else {
         if (total > size) {
@@ -970,7 +959,7 @@ TFHModule* LoadModule(u32 id, DataStream* stream, void* buffer, u32 size, int he
         mem[1] = (u32)buffer + sizes[0];
     }
     if (mem[0] != 0) {
-        e = (TFHResEntry*)lbl_80461DC8.Alloc(8);
+        e = (TFHResEntry*)sModules.Alloc(8);
         if (e == 0) {
             while (true) {
             }
@@ -992,7 +981,7 @@ TFHModule* LoadModule(u32 id, DataStream* stream, void* buffer, u32 size, int he
 }
 // The loaded module with this id (the 0x40000000 bit ignored).
 TFHResEntry* FindModule(u32 id) {
-    CellArray::Iterator it(&lbl_80461DC8);
+    CellArray::Iterator it(&sModules);
     id &= ~0x40000000;
     while (!it.IsEnd()) {
         TFHResEntry* e = (TFHResEntry*)it.Get();
@@ -1016,11 +1005,11 @@ void UnloadModule(TFHResEntry* e) {
         if (e->mOwned) {
             GameHeapFree(e->mModule);
         }
-        ((CellArray*)&lbl_80461DC8)->Free(lbl_80461DC8.IndexOf(e));
+        ((CellArray*)&sModules)->Free(sModules.IndexOf(e));
     }
 }
 void UnloadAllModules() {
-    CellArrayIterator3 it(&lbl_80461DC8);
+    CellArrayIterator3 it(&sModules);
     while (!it.IsEnd()) {
         UnloadModule((TFHResEntry*)it.Get());
         it.Next();
@@ -1030,7 +1019,7 @@ void UnloadAllModules() {
 #pragma push
 #pragma opt_loop_invariants off
 void UnloadModulesInHeap(int heap) {
-    CellArray::Iterator it(&lbl_80461DC8);
+    CellArray::Iterator it(&sModules);
     while (!it.IsEnd()) {
         TFHResEntry* e = (TFHResEntry*)it.Get();
         if (IsInHeap(e->mModule, heap)) {
@@ -1042,7 +1031,7 @@ void UnloadModulesInHeap(int heap) {
 #pragma pop
 // Unloads the modules except ids 0x70000005-0x7000000A (the field's).
 void UnloadNonFieldModules() {
-    CellArray::Iterator it(&lbl_80461DC8);
+    CellArray::Iterator it(&sModules);
     while (!it.IsEnd()) {
         TFHResEntry* e = (TFHResEntry*)it.Get();
         u32 id = e->mModule->mId;
@@ -1103,7 +1092,7 @@ void DestroyInstance(TFHModelSubstance* s) {
 // Adds an instance to the draw list (0, or -1 when the list is full).
 // Adds an instance to the draw list (0, or -1 when the list is full).
 int AddToDrawList(void* item) {
-    return lbl_80461DEC.PushBack((TFHModelSubstance*)item) ? 0 : -1;
+    return gDrawnModels.PushBack((TFHModelSubstance*)item) ? 0 : -1;
 }
 // The bytes an instance of the module needs (sizes: the object's, its data's).
 u32 InstanceSize(TFHModule* m, u32* sizes) {
@@ -1172,7 +1161,7 @@ void DestroyAnimGroup(TFHAnimGroup* g) {
 // Starts an animation group (0, or -1 when the list is full).
 // Starts an animation group (0, or -1 when the list is full).
 int StartAnimGroup(TFHAnimGroup* g) {
-    if (!lbl_80464CDC.PushBack(g)) {
+    if (!sRunningAnimGroups.PushBack(g)) {
         return -1;
     }
     ModelGroupAddToDraw(g);
@@ -1180,8 +1169,8 @@ int StartAnimGroup(TFHAnimGroup* g) {
 }
 // Stops an animation group (whether it was running).
 bool StopAnimGroup(TFHAnimGroup* g) {
-    const TFHAnimList::It& it = lbl_80464CDC.Find(g);
-    bool ok = lbl_80464CDC.Remove(it);
+    const TFHAnimList::It& it = sRunningAnimGroups.Find(g);
+    bool ok = sRunningAnimGroups.Remove(it);
     if (ok) {
         ModelGroupRemoveFromLive(g);
     }
@@ -1201,7 +1190,7 @@ u32 AnimGroupSize(TFHModule* m, u32* sizes) {
 }
 // Updates the running animation groups (destroying the finished auto ones).
 void UpdateAnimGroups() {
-    TFHIter<TFHAnimList> it(lbl_80464CDC.mHead);
+    TFHIter<TFHAnimList> it(sRunningAnimGroups.mHead);
     while (!it.IsEnd()) {
         TFHAnimGroup* g = it.Get()->mItem;
         it.Next();
@@ -1216,7 +1205,7 @@ void UpdateAnimGroups() {
             }
         }
     }
-    TFHIter<TFHAnimList> it2(lbl_80464CDC.mHead);
+    TFHIter<TFHAnimList> it2(sRunningAnimGroups.mHead);
     while (!it2.IsEnd()) {
         ModelGroupUpdateAnim(it2.Get()->mItem);
         it2.Next();
@@ -1230,27 +1219,27 @@ void PrepareFrameDraw() {
     if (gTFHCamera == 0) {
         return;
     }
-    lbl_804D8208 = 0;
-    lbl_804D81FC = 0;
-    TFHIter<TFHModelList> it(lbl_80461DEC.mHead);
+    sFrameLightCount = 0;
+    gDrawPolygonCount = 0;
+    TFHIter<TFHModelList> it(gDrawnModels.mHead);
     while (!it.IsEnd()) {
         UpdateSubstanceNodes(it.Get()->mItem);
         it.Next();
     }
-    lbl_80467BCC.Clear();
-    lbl_8046934C.Clear();
-    TFHIter<TFHModelList> it2(lbl_80461DEC.mHead);
+    sNodeQueue.Clear();
+    sNodeResubmitQueue.Clear();
+    TFHIter<TFHModelList> it2(gDrawnModels.mHead);
     while (!it2.IsEnd()) {
         QueueVisibleSubstanceUpdate(it2.Get()->mItem);
         UpdateQueuedNodes();
         it2.Next();
     }
     u32 n;
-    while ((n = lbl_8046934C.Count()) != 0) {
-        TFHNodeList& again = lbl_8046934C;
+    while ((n = sNodeResubmitQueue.Count()) != 0) {
+        TFHNodeList& again = sNodeResubmitQueue;
         for (u32 i = 0; i < n; i++) {
-            lbl_80467BCC.Insert(lbl_80467BCC.End(), *again.Begin());
-            lbl_8046934C.Erase(again.Begin());
+            sNodeQueue.Insert(sNodeQueue.End(), *again.Begin());
+            sNodeResubmitQueue.Erase(again.Begin());
         }
         UpdateQueuedNodes();
     }
@@ -1258,12 +1247,12 @@ void PrepareFrameDraw() {
 // Queues a node first (0) or last (1); null when it cannot. An inline: both
 // callers test its one result, and its iterators share the callers' frames.
 static inline TFHNodeList* QueueFirst(TFHSubstNode* node) {
-    TFHNodeList::It b = lbl_80467BCC.Begin();
-    return lbl_80467BCC.Insert(b, node);
+    TFHNodeList::It b = sNodeQueue.Begin();
+    return sNodeQueue.Insert(b, node);
 }
 static inline TFHNodeList* QueueLast(TFHSubstNode* node) {
-    TFHNodeList::It e = lbl_80467BCC.End();
-    return lbl_80467BCC.Insert(e, node);
+    TFHNodeList::It e = sNodeQueue.End();
+    return sNodeQueue.Insert(e, node);
 }
 static inline TFHNodeList* QueueNode(TFHSubstNode* node, int where) {
     TFHNodeList* r = 0;
@@ -1289,14 +1278,14 @@ void QueueVisibleNodeUpdate(TFHSubstNode* node, int where) {
 // Queues a node to submit again (false when the queue is full).
 // Queues a node to submit again (false when the queue is full).
 bool QueueNodeResubmit(TFHSubstNode* node) {
-    return lbl_8046934C.PushBack(node);
+    return sNodeResubmitQueue.PushBack(node);
 }
 // Updates the queued nodes, emptying the queue.
 // Updates the queued nodes, emptying the queue.
 void UpdateQueuedNodes() {
     TFHNodeList::It b;
-    while ((b = lbl_80467BCC.Begin()).mNode != 0) {
-        lbl_80467BCC.Erase(b);
+    while ((b = sNodeQueue.Begin()).mNode != 0) {
+        sNodeQueue.Erase(b);
         (*b)->Update();
     }
 }
@@ -1311,8 +1300,8 @@ void QueueNodeUpdate(TFHSubstNode* node, int where) {
 // Calls a method on each queued node, emptying the queue.
 void CallQueuedNodes(void (TFHSubstNode::*f)()) {
     TFHNodeList::It b;
-    while ((b = lbl_80467BCC.Begin()).mNode != 0) {
-        lbl_80467BCC.Erase(b);
+    while ((b = sNodeQueue.Begin()).mNode != 0) {
+        sNodeQueue.Erase(b);
         ((*b)->*f)();
     }
 }
@@ -1329,7 +1318,7 @@ static inline f32 TFHPlaneDist(const Vec& axis, const Vec& a, const Vec& b) {
 // the submitted lights and draws the three passes, then the fade.
 // Flips t (t = 1 - t) for the texture matrix: the first object in the
 // unit's .rodata (TFHSubstNodeMaterial reads it too).
-extern "C" const Mtx lbl_800F4DE0 = {
+extern "C" const Mtx gFlipTexMtx = {
     {1.0f, 0.0f, 0.0f, 0.0f},
     {0.0f, -1.0f, 0.0f, 1.0f},
     {0.0f, 0.0f, 1.0f, 0.0f},
@@ -1337,7 +1326,7 @@ extern "C" const Mtx lbl_800F4DE0 = {
 // The test of gTFHProjection compiles to a `beq; b` pair in the original, which a
 // switch gives and an if doesn't.
 void DrawSubmittedPolygons() {
-    TFHRenderMode* rm = &lbl_801ACACC; // taken before the camera check
+    TFHRenderMode* rm = &gRenderMode; // taken before the camera check
     if (gTFHCamera == 0) {
         return;
     }
@@ -1345,9 +1334,9 @@ void DrawSubmittedPolygons() {
     u32 pass;
     gTFHMaterial = 0;
     for (u32 i = 0; i < 3; i++) {
-        lbl_8048668C[i] = 0;
+        sPassPolygonCounts[i] = 0;
     }
-    GXLoadTexMtxImm(lbl_800F4DE0, 0x39, GX_MTX3x4);
+    GXLoadTexMtxImm(gFlipTexMtx, 0x39, GX_MTX3x4);
     ((TFHSubstNodeObjectCamera*)gTFHCamera)->Apply();
     cam = (TFHSubstNodeObjectCamera*)gTFHCamera;
     f32 aspect = (f32)rm->mFbWidth / (f32)rm->mEfbHeight;
@@ -1362,22 +1351,22 @@ void DrawSubmittedPolygons() {
     a.y = halfH;
     a.x = -halfW;
     b.x = -halfW - halfW;
-    PSVECCrossProduct(&a, &b, &lbl_80486978);
+    PSVECCrossProduct(&a, &b, &sFrustumTopNormal);
     a.x = halfW;
     a.y = halfH;
     a.z = -near;
     b.x = 0.0f;
     b.y = halfH + halfH;
     b.z = 0.0f;
-    PSVECCrossProduct(&a, &b, &lbl_80486990);
-    lbl_80486984.x = lbl_80486978.x;
-    lbl_80486984.y = -lbl_80486978.y;
-    lbl_80486984.z = lbl_80486978.z;
-    lbl_8048699C.x = -lbl_80486990.x;
-    lbl_8048699C.y = lbl_80486990.y;
-    lbl_8048699C.z = lbl_80486990.z;
-    TFHPolyEntry* e = lbl_8046AAC0;
-    for (u32 i = 0; i < lbl_804D81FC; i++, e++) {
+    PSVECCrossProduct(&a, &b, &sFrustumRightNormal);
+    sFrustumBottomNormal.x = sFrustumTopNormal.x;
+    sFrustumBottomNormal.y = -sFrustumTopNormal.y;
+    sFrustumBottomNormal.z = sFrustumTopNormal.z;
+    sFrustumLeftNormal.x = -sFrustumRightNormal.x;
+    sFrustumLeftNormal.y = sFrustumRightNormal.y;
+    sFrustumLeftNormal.z = sFrustumRightNormal.z;
+    TFHPolyEntry* e = gDrawPolygons;
+    for (u32 i = 0; i < gDrawPolygonCount; i++, e++) {
         MtxPtr m = e->mTransform->CalcViewMatrices();
         u8 culled = 1;
         Mtx t;
@@ -1403,16 +1392,16 @@ void DrawSubmittedPolygons() {
                         break;
                     default:
                         PSMTXMultVec(m + 3, &c, &cv);
-                        PSMTXMultVecSR(t, &lbl_80486990, &pn);
+                        PSMTXMultVecSR(t, &sFrustumRightNormal, &pn);
                         if (PSVECMag(&pn) != 0.0f) {
                             if (TFHPlaneDist(pn, c, cv) < r) {
-                                PSMTXMultVecSR(t, &lbl_8048699C, &pn);
+                                PSMTXMultVecSR(t, &sFrustumLeftNormal, &pn);
                                 if (PSVECMag(&pn) != 0.0f) {
                                     if (TFHPlaneDist(pn, c, cv) < r) {
-                                        PSMTXMultVecSR(t, &lbl_80486978, &pn);
+                                        PSMTXMultVecSR(t, &sFrustumTopNormal, &pn);
                                         if (PSVECMag(&pn) != 0.0f) {
                                             if (TFHPlaneDist(pn, c, cv) < r) {
-                                                PSMTXMultVecSR(t, &lbl_80486984, &pn);
+                                                PSMTXMultVecSR(t, &sFrustumBottomNormal, &pn);
                                                 if (PSVECMag(&pn) != 0.0f) {
                                                     if (TFHPlaneDist(pn, c, cv) < r) {
                                                         culled = 0;
@@ -1434,40 +1423,40 @@ void DrawSubmittedPolygons() {
             e->mDepth = ((MtxPtr)e->m0)[2][3];
             for (pass = 0; pass < 3; pass++) {
                 if (e->mPolygon->IsInPass(pass)) {
-                    u32 n = lbl_8048668C[pass];
-                    if (n < lbl_801703D0[pass]) {
-                        ((TFHPolyEntry**)lbl_80486680[pass])[n] = e;
-                        lbl_8048668C[pass]++;
+                    u32 n = sPassPolygonCounts[pass];
+                    if (n < sPassCapacities[pass]) {
+                        ((TFHPolyEntry**)sPassPolygons[pass])[n] = e;
+                        sPassPolygonCounts[pass]++;
                     }
                 }
             }
         }
     }
-    qsort(lbl_80486680[0], lbl_8048668C[0], 4, (int (*)(const void*, const void*))SortBackToFront);
-    qsort(lbl_80486680[1], lbl_8048668C[1], 4, (int (*)(const void*, const void*))SortByLayer);
-    qsort(lbl_80486680[2], lbl_8048668C[2], 4, (int (*)(const void*, const void*))SortByLayer);
+    qsort(sPassPolygons[0], sPassPolygonCounts[0], 4, (int (*)(const void*, const void*))SortBackToFront);
+    qsort(sPassPolygons[1], sPassPolygonCounts[1], 4, (int (*)(const void*, const void*))SortByLayer);
+    qsort(sPassPolygons[2], sPassPolygonCounts[2], 4, (int (*)(const void*, const void*))SortByLayer);
     GXSetProjection((const f32(*)[4])gTFHProjMtx, gTFHProjection);
-    for (u32 i = 0; i < lbl_804D8208; i++) {
-        TFHLightEntry* l = &lbl_80486698[i];
-        l->mLight->InitLightObj(&lbl_804866D8[i], l->mTransform);
+    for (u32 i = 0; i < sFrameLightCount; i++) {
+        TFHLightEntry* l = &sFrameLights[i];
+        l->mLight->InitLightObj(&sFrameLightObjs[i], l->mTransform);
     }
-    DCStoreRange(lbl_804866D8, 0x200);
-    GXSetArray(0x18, lbl_804866D8, 0x40);
-    lbl_804D8214 = 0;
-    lbl_804D8218 = 0;
-    lbl_804D8248 = 0;
-    GXSetFog(GX_FOG_NONE, 0.0f, 1.0f, 0.1f, 1.0f, lbl_804D8244);
+    DCStoreRange(sFrameLightObjs, 0x200);
+    GXSetArray(0x18, sFrameLightObjs, 0x40);
+    sLoadedLightMask = 0;
+    sLoadedGXLights = 0;
+    sFogOn = 0;
+    GXSetFog(GX_FOG_NONE, 0.0f, 1.0f, 0.1f, 1.0f, gFogColor);
     SetRenderBlendMode(0, 1, 1);
     for (pass = 0; pass < 3; pass++) {
-        if (pass == 2 && lbl_8048668C[pass] != 0) {
+        if (pass == 2 && sPassPolygonCounts[pass] != 0) {
             SetScreenProjection();
             ClearDepthToFar();
             GXSetProjection((const f32(*)[4])gTFHProjMtx, gTFHProjection);
             SetRenderBlendMode(0, 1, 1);
         }
-        for (u32 i = 0; i < lbl_8048668C[pass]; i++) {
-            TFHPolyEntry* p = ((TFHPolyEntry**)lbl_80486680[pass])[i];
-            lbl_804D8200 = ((u32)p - (u32)lbl_8046AAC0) / sizeof(TFHPolyEntry);
+        for (u32 i = 0; i < sPassPolygonCounts[pass]; i++) {
+            TFHPolyEntry* p = ((TFHPolyEntry**)sPassPolygons[pass])[i];
+            gDrawPolygonIndex = ((u32)p - (u32)gDrawPolygons) / sizeof(TFHPolyEntry);
             GXSetCurrentMtx(0);
             GXLoadPosMtxImm((MtxPtr)p->m0, 0);
             GXLoadNrmMtxImm((MtxPtr)((u8*)p->m0 + 0x60), 0);
@@ -1480,72 +1469,72 @@ void DrawSubmittedPolygons() {
 }
 // Submits a polygon to draw this frame (-1 when full).
 int SubmitPolygon(TFHSubstNodeTransform* transform, TFHSubstNodeObjectPolygon* polygon) {
-    if (lbl_804D81FC >= 7100) {
+    if (gDrawPolygonCount >= 7100) {
         return -1;
     }
-    lbl_8046AAC0[lbl_804D81FC].mTransform = transform;
-    lbl_8046AAC0[lbl_804D81FC].mPolygon = polygon;
-    lbl_804D81FC++;
+    gDrawPolygons[gDrawPolygonCount].mTransform = transform;
+    gDrawPolygons[gDrawPolygonCount].mPolygon = polygon;
+    gDrawPolygonCount++;
     return 0;
 }
 // Submits a light for this frame (-1 when full).
 int SubmitLight(TFHSubstNodeTransform* transform, TFHSubstNodeObjectLight* light) {
-    if (lbl_804D8208 >= 8) {
+    if (sFrameLightCount >= 8) {
         return -1;
     }
-    u32 n = lbl_804D8208;
-    lbl_804D8208 = n + 1;
-    lbl_80486698[n].mTransform = transform;
-    lbl_80486698[n].mLight = light;
+    u32 n = sFrameLightCount;
+    sFrameLightCount = n + 1;
+    sFrameLights[n].mTransform = transform;
+    sFrameLights[n].mLight = light;
     return 0;
 }
 // The ambient colour of a light mask (bit 0 or 1; else none).
 GXColor* MaskAmbient(u8 mask) {
     if (mask & 1) {
-        return &lbl_804D820C;
+        return &sLightMask0Ambient;
     }
     if (!(mask & 2)) {
         return (GXColor*)&COLOR_WHITE;
     }
-    return &lbl_804D8210;
+    return &sLightMask1Ambient;
 }
 // Sets the ambient colour of light mask bits 0 and 1.
 void SetMaskAmbients(const GXColor* color, u8 mask) {
     if (mask & 1) {
-        lbl_804D820C = *color;
+        sLightMask0Ambient = *color;
     }
     if (mask & 2) {
-        lbl_804D8210 = *color;
+        sLightMask1Ambient = *color;
     }
 }
 // Loads the lights of a mask into GX (at most four); the GX lights used.
 u32 LoadMaskLights(u8 mask) {
-    if (lbl_804D8214 != mask) {
-        lbl_804D8214 = mask;
+    if (sLoadedLightMask != mask) {
+        sLoadedLightMask = mask;
         u32 bit = 1;
-        lbl_804D8218 = 0;
-        lbl_804D821C = 0;
-        for (u32 i = 0; i < lbl_804D8208; i++) {
-            if (lbl_80486698[i].mLight->mKind & lbl_804D8214) {
+        sLoadedGXLights = 0;
+        sLoadedLightCount = 0;
+        for (u32 i = 0; i < sFrameLightCount; i++) {
+            if (sFrameLights[i].mLight->mKind & sLoadedLightMask) {
                 GXLoadLightObjIndx(i, bit);
-                lbl_804D8218 |= bit;
-                lbl_804D821C++;
-                if (lbl_804D821C >= 4) {
+                sLoadedGXLights |= bit;
+                sLoadedLightCount++;
+                if (sLoadedLightCount >= 4) {
                     break;
                 }
                 bit <<= 1;
             }
         }
     }
-    return lbl_804D8218;
+    return sLoadedGXLights;
 }
 // Loads the specular lights of a mask after the diffuse ones; the GX lights used.
 u32 LoadMaskSpecularLights(u8 mask, const Vec* eye, f32 shininess) {
     u32 used = 0;
     u32 n = 0;
-    u32 bit = 1 << lbl_804D821C;
-    for (u32 i = 0; i < lbl_804D8208; i++) {
-        TFHLightEntry* e = &lbl_80486698[i];
+    u32 bit = 1 << sLoadedLightCount;
+    for (u32 i = 0; i < sFrameLightCount; i++) {
+        TFHLightEntry* e = &sFrameLights[i];
         if (mask & e->mLight->mKind) {
             if (e->mLight->LoadSpecular(e->mTransform, shininess, bit, eye) >= 0) {
                 n++;
@@ -1563,8 +1552,8 @@ void SetRenderBlendMode(s32 arg0, s8 arg1, u8 arg2) {
     s8 var_r31;
 
     var_r31 = arg1;
-    if ((arg2 != 0) || ((s32) lbl_804D8228 != arg0)) {
-        lbl_804D8228 = arg0;
+    if ((arg2 != 0) || ((s32) sRenderBlendMode != arg0)) {
+        sRenderBlendMode = arg0;
         switch (arg0) {
         case 0:
             GXSetBlendMode(GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
@@ -1613,7 +1602,7 @@ void SetRenderBlendMode(s32 arg0, s8 arg1, u8 arg2) {
             var_r31 = 0;
             break;
         case 7:
-            GXSetBlendMode(GX_BM_LOGIC, GX_BL_ZERO, GX_BL_ZERO, lbl_804D822C);
+            GXSetBlendMode(GX_BM_LOGIC, GX_BL_ZERO, GX_BL_ZERO, sRenderLogicOp);
             GXSetZCompLoc(1U);
             GXSetZMode(1U, GX_LEQUAL, 0U);
             GXSetAlphaCompare(GX_ALWAYS, 0U, GX_AOP_AND, GX_ALWAYS, 0U);
@@ -1627,7 +1616,7 @@ void SetRenderBlendMode(s32 arg0, s8 arg1, u8 arg2) {
 void LoadFieldModules() {
     for (u32 i = 0; i < 6; i++) {
         u32 id = 0x70000005 + i;
-        SerLoader* s = CreateModuleLoader(&lbl_8016D418[i], id);
+        SerLoader* s = CreateModuleLoader(&sFieldModuleSources[i], id);
         LoadModule(id, (DataStream*)s, 0, 0, 2, 1);
         delete s;
     }
@@ -1690,7 +1679,7 @@ SerLoader* CreateModuleLoader(const TFHSource* src, u32 id) {
 // Renders the shadow texture: clears a 360x360 area, then draws each drawn
 // model's blob shadow (a textured quad at its shadow joint, scaled by the
 // joint's axes and the model's shadow size, faded by its alpha) seen from
-// the light (lbl_801703DC) and copies it into the environment texture.
+// the light (gShadowCenter) and copies it into the environment texture.
 // The lengths of a matrix's three axes (its scale). An inline: the axes sit
 // below the caller's locals, the first lowest.
 static inline void TFHMtxScale(const Mtx m, f32& sx, f32& sy, f32& sz) {
@@ -1755,7 +1744,7 @@ void RenderShadowTexture() {
     GXSetTevOrder(0, 0xFF, 0xFF, 4);
     GXSetTevOp(0, 4);
     GXSetChanCtrl(4, 0, 0, 0, 0, 0, 2);
-    GXSetChanMatColor(4, lbl_804D6238);
+    GXSetChanMatColor(4, sShadowClearColor);
     GXBegin(0x80, 0, 4);
     FIFO_F32 = 0.0f;
     FIFO_F32 = 0.0f;
@@ -1770,9 +1759,9 @@ void RenderShadowTexture() {
     depth = 2.0f * (f32)far;
     Mtx light;
     PSMTXRotRad(light, 'x', 1.5707964f);
-    light[0][3] = -lbl_801703DC.x;
-    light[1][3] = lbl_801703DC.z;
-    light[2][3] = -lbl_801703DC.y - depth;
+    light[0][3] = -gShadowCenter.x;
+    light[1][3] = gShadowCenter.z;
+    light[2][3] = -gShadowCenter.y - depth;
     f32 k = ((TFHSubstNodeObjectCamera*)gTFHCamera)->mDistance / 160.0f;
     right = 30.0f * k;
     top = 50.0f * k;
@@ -1788,7 +1777,7 @@ void RenderShadowTexture() {
     GXSetNumTevStages(1);
     GXSetNumTexGens(1);
     GXSetTexCoordGen2(0, 1, 4, 0x3C, 0, 0x7D);
-    GXLoadTexObj(&lbl_804869C8, 0);
+    GXLoadTexObj(&sBlobShadowTexObj, 0);
     GXSetTevOrder(0, 0, 0, 4);
     GXSetChanCtrl(4, 0, 0, 0, 0, 0, 2);
     GXSetTevColorOp(0, 0, 0, 0, 1, 0);
@@ -1800,7 +1789,7 @@ void RenderShadowTexture() {
     GXSetVtxDesc(0xD, 1);
     GXSetVtxAttrFmt(0, 9, 1, 1, 0);
     GXSetVtxAttrFmt(0, 0xD, 1, 1, 0);
-    TFHIter<TFHModelList> it(lbl_80461DEC.mHead);
+    TFHIter<TFHModelList> it(gDrawnModels.mHead);
     while (!it.IsEnd()) {
         s = it.Get()->mItem;
         joint = s->m18;
@@ -1809,8 +1798,8 @@ void RenderShadowTexture() {
         if (joint != 0xFFFFFFFF && alpha > 0.0f && size > 0.0f) {
             TFHSubstNode* root = s->mNodes != 0 ? s->mNodes[0] : 0;
             if (((u8*)root)[0x110]) {
-                lbl_804D623C.a = 200.0f * alpha;
-                GXSetChanMatColor(4, lbl_804D623C);
+                sBlobShadowColor.a = 200.0f * alpha;
+                GXSetChanMatColor(4, sBlobShadowColor);
                 if (joint >= s->mCount) {
                     while (true) {
                     }
@@ -1828,27 +1817,27 @@ void RenderShadowTexture() {
                 PSMTXConcat(tr, sc, tr);
                 PSMTXConcat(light, tr, m);
                 GXLoadPosMtxImm(m, 0);
-                GXCallDisplayList(lbl_80170400, 0x20);
+                GXCallDisplayList(sBlobShadowDisplayList, 0x20);
             }
         }
         it.Next();
     }
     GXSetTexCopySrc(0, 0, 360, 360);
     GXSetTexCopyDst(180, 180, 0x28, 1);
-    GXCopyTex(lbl_804D8230, 1);
+    GXCopyTex(sEnvTexBuffer, 1);
     GXPixModeSync();
     GXInvalidateTexAll();
-    DCInvalidateRange(lbl_804D8230, lbl_804D8234);
-    GXSetViewport(0.0f, 0.0f, lbl_801ACACC.mFbWidth, lbl_801ACACC.mEfbHeight, 0.0f, 1.0f);
-    GXSetScissor(0, 0, lbl_801ACACC.mFbWidth, lbl_801ACACC.mEfbHeight);
+    DCInvalidateRange(sEnvTexBuffer, sEnvTexBufferSize);
+    GXSetViewport(0.0f, 0.0f, gRenderMode.mFbWidth, gRenderMode.mEfbHeight, 0.0f, 1.0f);
+    GXSetScissor(0, 0, gRenderMode.mFbWidth, gRenderMode.mEfbHeight);
 }
 // The three work buffers' word counts (polygons per pass).
-extern "C" u32 lbl_801703D0[3] = {4000, 3000, 100};
+extern "C" u32 sPassCapacities[3] = {4000, 3000, 100};
 // The shadow light's position (src/shared/CameraFollow.cpp writes it).
-extern "C" Vec lbl_801703DC = {0.0f, 0.0f, 0.0f};
+extern "C" Vec gShadowCenter = {0.0f, 0.0f, 0.0f};
 // The blob shadow's quad: GX_QUADS, format 0, four vertices of an s8
 // position and an s8 texture coordinate.
-extern "C" u8 lbl_80170400[0x20] __attribute__((aligned(32))) = {
+extern "C" u8 sBlobShadowDisplayList[0x20] __attribute__((aligned(32))) = {
     0x80, 0x00, 0x04,
     0xFF, 0x00, 0xFF, 0x00, 0x00,
     0x01, 0x00, 0xFF, 0x01, 0x00,
@@ -1856,7 +1845,7 @@ extern "C" u8 lbl_80170400[0x20] __attribute__((aligned(32))) = {
     0xFF, 0x00, 0x01, 0x00, 0x01,
 };
 // The blob shadow's texture: 32x32 RGBA8 (GX tiles).
-extern "C" u8 lbl_80170420[0x1000] __attribute__((aligned(32))) = {
+extern "C" u8 sBlobShadowTexture[0x1000] __attribute__((aligned(32))) = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -2119,22 +2108,22 @@ void SetRenderFogType(int arg0) {
 loop_3:
         goto loop_3;
     }
-    lbl_804D8238 = arg0;
+    sFogType = arg0;
 }
 // Turns the fog on (with the camera's near and far) or off.
 void SetRenderFog(s8 on) {
-    if (lbl_804D8238 != 0) {
+    if (sFogType != 0) {
         int flag = on;
-        if (lbl_804D8248 != flag) {
-            if ((lbl_804D8248 = flag) != 0) {
+        if (sFogOn != flag) {
+            if ((sFogOn = flag) != 0) {
                 TFHCameraView* cam = (TFHCameraView*)gTFHCamera;
-                int type = lbl_804D8238;
+                int type = sFogType;
                 if (cam->mOrtho == 1) {
                     type += 8;
                 }
-                GXSetFog(type, lbl_804D823C, lbl_804D8240, cam->mLens->Near(), cam->mLens->Far(), lbl_804D8244);
+                GXSetFog(type, gFogStart, gFogEnd, cam->mLens->Near(), cam->mLens->Far(), gFogColor);
             } else {
-                GXSetFog(0, 0.0f, 1.0f, 0.1f, 1.0f, lbl_804D8244);
+                GXSetFog(0, 0.0f, 1.0f, 0.1f, 1.0f, gFogColor);
             }
         }
     }
@@ -2143,15 +2132,15 @@ void SetRenderFog(s8 on) {
 void SetScreenFade(f32 fade) {
     fade = fade < 1.0f ? fade : 1.0f;
     fade = fade > 0.0f ? fade : 0.0f;
-    lbl_804D824C = fade;
+    sScreenFade = fade;
 }
 // Draws the screen fade: the screen inverted toward white by the fade,
 // then darkened (two full-screen quads).
 void DrawScreenFade() {
-    if (!(lbl_804D824C <= 0.0f)) {
+    if (!(sScreenFade <= 0.0f)) {
         SetScreenProjection();
         GXColor white = {0, 0, 0, 0};
-        u8 v = 255.0f * lbl_804D824C;
+        u8 v = 255.0f * sScreenFade;
         white.r = v;
         white.g = v;
         white.b = v;
@@ -2183,7 +2172,7 @@ void DrawScreenFade() {
         FIFO_F32 = 480.0f;
         FIFO_F32 = 900.0f;
         GXColor black = {0, 0, 0, 0};
-        black.a = (u8)(120.0f * lbl_804D824C);
+        black.a = (u8)(120.0f * sScreenFade);
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
         GXSetChanMatColor(GX_COLOR0A0, black);
         GXBegin(GX_QUADS, GX_VTXFMT0, 4);
@@ -2204,12 +2193,12 @@ void DrawScreenFade() {
 // Projects a world point to the screen (in place).
 Vec* ProjectToScreen(Vec* p) {
     Vec origin = {0.0f, 0.0f, 0.0f};
-    origin.x = (int)(lbl_801ACACC.mViXOrigin - 40);
-    origin.y = (int)lbl_801ACACC.mViYOrigin;
+    origin.x = (int)(gRenderMode.mViXOrigin - 40);
+    origin.y = (int)gRenderMode.mViYOrigin;
     PSMTXMultVec(gTFHViewMtx, p, p);
     PSMTX44MultVec((Mtx44Ptr)gTFHProjMtx, p, p);
-    p->x = origin.x + (0.5f + 0.5f * p->x) * lbl_801ACACC.mFbWidth;
-    p->y = origin.y + (0.5f + -0.5f * p->y) * lbl_801ACACC.mEfbHeight;
+    p->x = origin.x + (0.5f + 0.5f * p->x) * gRenderMode.mFbWidth;
+    p->y = origin.y + (0.5f + -0.5f * p->y) * gRenderMode.mEfbHeight;
     return p;
 }
 // Sorts polygons back to front.
@@ -2246,53 +2235,53 @@ int SortByLayer(TFHPolyEntry** a, TFHPolyEntry** b) {
 // (Defined after the code, which addresses them by symbol; the static
 // initializer addresses them from the section base.) The zero Vecs follow
 // VEC3_ZERO; the module cells are 500 of 8 bytes plus a byte each.
-u8 lbl_80460C28[500 * 9];
-TCellArray<TFHResEntry> lbl_80461DC8;
-TFHModelList lbl_80461DEC;
-TFHAnimList lbl_80464CDC;
-TFHNodeList lbl_80467BCC;
-TFHNodeList lbl_8046934C;
+u8 sModuleCells[500 * 9];
+TCellArray<TFHResEntry> sModules;
+TFHModelList gDrawnModels;
+TFHAnimList sRunningAnimGroups;
+TFHNodeList sNodeQueue;
+TFHNodeList sNodeResubmitQueue;
 
 // The unit's remaining objects, defined after the functions so the code is unchanged.
 #ifdef LINK_ALL
-TFHPolyEntry lbl_8046AAC0[7100] __attribute__((aligned(32))); // 32-aligned in the original, by placement
+TFHPolyEntry gDrawPolygons[7100] __attribute__((aligned(32))); // 32-aligned in the original, by placement
 #else
-TFHPolyEntry lbl_8046AAC0[7100];
+TFHPolyEntry gDrawPolygons[7100];
 #endif
-void* lbl_80486680[3];
-u32 lbl_8048668C[3];
-TFHLightEntry lbl_80486698[8];
-GXLightObj lbl_804866D8[8];
+void* sPassPolygons[3];
+u32 sPassPolygonCounts[3];
+TFHLightEntry sFrameLights[8];
+GXLightObj sFrameLightObjs[8];
 f32 gTFHProjMtx[0x10];
 Mtx gTFHViewMtx;
 f32 gTFHEnvTexMtx[0xC];
-Point3d lbl_80486978;
-Point3d lbl_80486984;
-Point3d lbl_80486990;
-Point3d lbl_8048699C;
+Point3d sFrustumTopNormal;
+Point3d sFrustumBottomNormal;
+Point3d sFrustumRightNormal;
+Point3d sFrustumLeftNormal;
 GXTexObj gTFHEnvTexObj;
-GXTexObj lbl_804869C8;
-GXColor lbl_804D6238 = {0xFF, 0xFF, 0xFF, 0xFF};
-GXColor lbl_804D623C = {0xFF, 0xFF, 0xFF, 0x00};
+GXTexObj sBlobShadowTexObj;
+GXColor sShadowClearColor = {0xFF, 0xFF, 0xFF, 0xFF};
+GXColor sBlobShadowColor = {0xFF, 0xFF, 0xFF, 0x00};
 void* lbl_804D81F8;
-u32 lbl_804D81FC;
-u32 lbl_804D8200;
+u32 gDrawPolygonCount;
+u32 gDrawPolygonIndex;
 s32 gTFHMaterial;
-u32 lbl_804D8208;
-GXColor lbl_804D820C;
-GXColor lbl_804D8210;
-u8 lbl_804D8214;
-u32 lbl_804D8218;
-u32 lbl_804D821C;
+u32 sFrameLightCount;
+GXColor sLightMask0Ambient;
+GXColor sLightMask1Ambient;
+u8 sLoadedLightMask;
+u32 sLoadedGXLights;
+u32 sLoadedLightCount;
 void* gTFHCamera;
 int gTFHProjection;
-s32 lbl_804D8228;
-int lbl_804D822C;
-void* lbl_804D8230;
-u32 lbl_804D8234;
-int lbl_804D8238;
-f32 lbl_804D823C;
-f32 lbl_804D8240;
-GXColor lbl_804D8244;
-s8 lbl_804D8248;
-f32 lbl_804D824C;
+s32 sRenderBlendMode;
+int sRenderLogicOp;
+void* sEnvTexBuffer;
+u32 sEnvTexBufferSize;
+int sFogType;
+f32 gFogStart;
+f32 gFogEnd;
+GXColor gFogColor;
+s8 sFogOn;
+f32 sScreenFade;

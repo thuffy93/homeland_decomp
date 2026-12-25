@@ -9,12 +9,12 @@ extern "C" void qsort(void* base, u32 count, u32 size, int (*compare)(const void
 void SortTechniques(u8* techniques, int count); // CAbio.cpp
 int CompareTechniques(const void* a, const void* b);
 
-// The techniques a kind learns, by level (lbl_3_rodata_9DFC; id 0 ends).
+// The techniques a kind learns, by level (gTechniqueLearnTable; id 0 ends).
 struct LearnedTechnique {
     u8 mLevel;
     u8 mId;
 };
-extern "C" const LearnedTechnique* const lbl_3_rodata_9DFC[0x26];
+extern "C" const LearnedTechnique* const gTechniqueLearnTable[0x26];
 
 bool TechniqueArray::Add(u32 count, const u8* ids) {
     int changed = 0;
@@ -68,7 +68,7 @@ extern "C" int TechniquesLearnedBetween(u8* out, int kind, u8 from, u8 to) {
         while (true) {
         }
     }
-    const LearnedTechnique* e = lbl_3_rodata_9DFC[kind - 1];
+    const LearnedTechnique* e = gTechniqueLearnTable[kind - 1];
     int n = 0;
     if (from < to) {
         for (; e->mId; e++) {

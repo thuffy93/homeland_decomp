@@ -177,4 +177,4 @@ static void SkipTexXform(u32* size, DataStream* stream) {
 }
 
 // The TEV mode of each texture blend mode (TFHSubstNodeMaterialStandard reads it).
-extern const int lbl_800F4E50[4] = {1, 0, 3, 4};
+extern const int gTevModeByBlendMode[4] = {1, 0, 3, 4};

@@ -15,9 +15,9 @@ void CloseKtieEditor();
 void CloseMessageBox(int a, int b);
 u8 AreDiscReadsDone();                  // the pad is free (main.dol)
 void ShowConfirmMessageBox(int message, int buttons, void* arg, void (*onClose)(void*)); // a message box
-extern int lbl_804D70B4;
-extern s8 lbl_804D70B0;
-extern int lbl_804D7984;
+extern int gMessageBoxPriority;
+extern s8 gMessageBoxShown;
+extern int gMemoryCardOp;
 }
 
 typedef void (*NetErrorCallback)(void* ctx, int raised);
@@ -90,7 +90,7 @@ extern "C" void NetErrorWatchPoll(NetLinkTask* w) {
         CloseKtieEditor();
 #endif
         u8 close = 0;
-        if (lbl_804D70B4 == 3 && lbl_804D70B0) {
+        if (gMessageBoxPriority == 3 && gMessageBoxShown) {
             close = 1;
         }
         if (close) {
@@ -104,7 +104,7 @@ extern "C" void NetErrorWatchPoll(NetLinkTask* w) {
 }
 
 extern "C" void NetErrorWatchShow(NetLinkTask* w) {
-    if (lbl_804D7984 == 0 && AreDiscReadsDone()) {
+    if (gMemoryCardOp == 0 && AreDiscReadsDone()) {
         ShowConfirmMessageBox(ErrorCodeMessage(w->mError), 3, w, NetErrorWatchOnClosed);
         w->mState = 3;
     }

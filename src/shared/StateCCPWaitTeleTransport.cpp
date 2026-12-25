@@ -10,7 +10,7 @@
 extern "C" {
 void CloseAllMenus(void* menu);                            // close the open menus (main.dol)
 void ShowSystemMessage(void* window, const char* text, int a); // show a message (main.dol)
-extern void* lbl_804D6FB8;                               // the message window (main.dol)
+extern void* gSystemMessageFrame;                               // the message window (main.dol)
 void StreamReadRaw(mpsStream* stream, char* out, u32 size); // read a fixed-size string (main.dol)
 void* __nw__4MenuFUl(u32 size);                             // menu object allocator (main.dol)
 }
@@ -152,7 +152,7 @@ void StateCCPWaitTeleTransport::Update(CControllablePlayer* owner) {
     }
     case 5:
         if (sCount == 0) {
-            ShowSystemMessage(lbl_804D6FB8, gMsgNoTeleTarget, 1);
+            ShowSystemMessage(gSystemMessageFrame, gMsgNoTeleTarget, 1);
             sOwner->ReturnToNormal();
         } else {
             new MenuTeletalk(sOwner->mMenu, sOwner, sCount, sNames);

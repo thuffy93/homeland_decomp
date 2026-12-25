@@ -19,43 +19,43 @@ class CCreature;
 
 extern "C" {
 // The class names (shared/TechniqueClassNames.cpp).
-extern const char* const lbl_3_rodata_4AB78;
-extern const char* const lbl_3_rodata_4AB7C;
-extern const char* const lbl_3_rodata_4AB80;
-extern const char* const lbl_3_rodata_4AB84;
-extern const char* const lbl_3_rodata_4AB88;
-extern const char* const lbl_3_rodata_4AB8C;
-extern const char* const lbl_3_rodata_4AB90;
-extern const char* const lbl_3_rodata_4AB94;
-extern const char* const lbl_3_rodata_4AB98;
-extern const char* const lbl_3_rodata_4AB9C;
-extern const char* const lbl_3_rodata_4ABA0;
-extern const char* const lbl_3_rodata_4ABA4;
-extern const char* const lbl_3_rodata_4ABA8;
-extern const char* const lbl_3_rodata_4ABAC;
-extern const char* const lbl_3_rodata_4ABB0;
-extern const char* const lbl_3_rodata_4ABB4;
-extern const char* const lbl_3_rodata_4ABB8;
-extern const char* const lbl_3_rodata_4ABBC;
-extern const char* const lbl_3_rodata_4ABC0;
-extern const char* const lbl_3_rodata_4ABC4;
-extern const char* const lbl_3_rodata_4ABC8;
-extern const char* const lbl_3_rodata_4ABCC;
-extern const char* const lbl_3_rodata_4ABD0;
+extern const char* const gTargetNameNone;
+extern const char* const gTargetNameSelf;
+extern const char* const gTargetNameAlly;
+extern const char* const gTargetNameEnemy;
+extern const char* const gTargetNameMovableRock;
+extern const char* const gTargetNameEveryoneAround;
+extern const char* const gTargetNameAlliesAround;
+extern const char* const gTargetNameEnemiesAround;
+extern const char* const gTargetNameDistantTarget;
+extern const char* const gTargetNameDistantAlly;
+extern const char* const gTargetNameDistantEnemy;
+extern const char* const gTargetNameDistantMovableRock;
+extern const char* const gTargetNameWholeArea;
+extern const char* const gTargetNameWideAllies;
+extern const char* const gTargetNameWideEnemies;
+extern const char* const gTargetNameAllEnemies;
+extern const char* const gTargetNameSomeEnemyAround;
+extern const char* const gTargetNameSomeWideEnemy;
+extern const char* const gTargetNameFallenAlliesAround;
+extern const char* const gTargetNameFallenAlly;
+extern const char* const gTargetNameFallenTarget;
+extern const char* const gTargetNameFallenAllyArea;
+extern const char* const gTargetNameWideAlliesAnyState;
 }
 
 TechniqueClass gTechniqueClass[0x1F] = {
-    {lbl_3_rodata_4AB78, 0x4000}, {lbl_3_rodata_4AB7C, 0x4041}, {lbl_3_rodata_4AB7C, 0x4041},
-    {lbl_3_rodata_4AB7C, 0x41F2}, {lbl_3_rodata_4AB84, 0x5401}, {lbl_3_rodata_4AB80, 0x5201},
-    {lbl_3_rodata_4AB88, 0x5081}, {lbl_3_rodata_4ABA4, 0x6081}, {lbl_3_rodata_4AB9C, 0x6801},
-    {lbl_3_rodata_4AB80, 0x5011}, {lbl_3_rodata_4AB8C, 0x5032}, {lbl_3_rodata_4AB90, 0x5052},
-    {lbl_3_rodata_4AB94, 0x5022}, {lbl_3_rodata_4AB98, 0x6071}, {lbl_3_rodata_4AB9C, 0x6051},
-    {lbl_3_rodata_4ABA0, 0x6021}, {lbl_3_rodata_4AB9C, 0x6011}, {lbl_3_rodata_4ABA8, 0x60B1},
-    {lbl_3_rodata_4ABA8, 0xE0F1}, {lbl_3_rodata_4ABA8, 0x6072}, {lbl_3_rodata_4ABA8, 0x60B2},
-    {lbl_3_rodata_4ABAC, 0x6052}, {lbl_3_rodata_4ABB0, 0x6022}, {lbl_3_rodata_4ABB8, 0x5023},
-    {lbl_3_rodata_4ABBC, 0x6023}, {lbl_3_rodata_4ABB4, 0x7022}, {lbl_3_rodata_4ABC0, 0x9011},
-    {lbl_3_rodata_4ABC4, 0xA011}, {lbl_3_rodata_4ABC8, 0xA031}, {lbl_3_rodata_4ABCC, 0xA032},
-    {lbl_3_rodata_4ABD0, 0xE012},
+    {gTargetNameNone, 0x4000}, {gTargetNameSelf, 0x4041}, {gTargetNameSelf, 0x4041},
+    {gTargetNameSelf, 0x41F2}, {gTargetNameEnemy, 0x5401}, {gTargetNameAlly, 0x5201},
+    {gTargetNameMovableRock, 0x5081}, {gTargetNameDistantMovableRock, 0x6081}, {gTargetNameDistantAlly, 0x6801},
+    {gTargetNameAlly, 0x5011}, {gTargetNameEveryoneAround, 0x5032}, {gTargetNameAlliesAround, 0x5052},
+    {gTargetNameEnemiesAround, 0x5022}, {gTargetNameDistantTarget, 0x6071}, {gTargetNameDistantAlly, 0x6051},
+    {gTargetNameDistantEnemy, 0x6021}, {gTargetNameDistantAlly, 0x6011}, {gTargetNameWholeArea, 0x60B1},
+    {gTargetNameWholeArea, 0xE0F1}, {gTargetNameWholeArea, 0x6072}, {gTargetNameWholeArea, 0x60B2},
+    {gTargetNameWideAllies, 0x6052}, {gTargetNameWideEnemies, 0x6022}, {gTargetNameSomeEnemyAround, 0x5023},
+    {gTargetNameSomeWideEnemy, 0x6023}, {gTargetNameAllEnemies, 0x7022}, {gTargetNameFallenAlliesAround, 0x9011},
+    {gTargetNameFallenAlly, 0xA011}, {gTargetNameFallenTarget, 0xA031}, {gTargetNameFallenAllyArea, 0xA032},
+    {gTargetNameWideAlliesAnyState, 0xE012},
 };
 
 

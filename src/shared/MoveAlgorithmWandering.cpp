@@ -198,14 +198,14 @@ void MoveAlgorithmWandering::Update() {
         return;
     }
     if (mTimer <= 0) {
-        if ((mOwner->mType & 0x20) && RandomPercent(&lbl_801ACAA4, 0x16) && !mRested) {
-            mRest = RandomRangeS16(&lbl_801ACAA4, 0x3C, 0x96);
+        if ((mOwner->mType & 0x20) && RandomPercent(&gRandom, 0x16) && !mRested) {
+            mRest = RandomRangeS16(&gRandom, 0x3C, 0x96);
             mOwner->StartAction();
             return;
         }
         mRested = 0;
         angle.value = AngleTo(&mOwner->mPos, &mHome);
-        angle += RandomSpreadF32(&lbl_801ACAA4, 1.5707964f);
+        angle += RandomSpreadF32(&gRandom, 1.5707964f);
         mTarget = mHome;
         StepAlongAnglePtr(&mTarget, &angle.value, mRadius);
         Retarget();

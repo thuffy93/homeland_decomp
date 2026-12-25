@@ -11,4 +11,3 @@
 #define fn_3_88650 fn_2_21C44
 #define fn_3_88658 fn_2_21C4C
 #define fn_3_88660 fn_2_21C54
-#define lbl_3_bss_5C12C lbl_2_bss_6F0C

@@ -233,7 +233,7 @@ struct MapIter {
     int mIndex;
 };
 
-extern s32 lbl_804D6DA4; // nonzero: two players
+extern s32 gNotFirstPlay; // nonzero: two players
 extern int gWorldId;
 extern "C" void* ObjArrayFindById(void* objects, int id); // a net object by id
 SCreature* WorldKeyB(void* p);
@@ -755,7 +755,7 @@ void MoveMap(int map, int a, int b, int c, u8 here, u16 g) {
 // Moves the players in a set of maps to another map; with a cue, the
 // players not already there get it.
 void MoveMaps(MapSet* maps, int map, int a, int b, u8 here, u16 g, const char* cue) {
-    if (lbl_804D6DA4 == 0) {
+    if (gNotFirstPlay == 0) {
         HANG();
     }
     if (!sMoves.AnyBusy()) {
@@ -829,7 +829,7 @@ struct PlayerSlotIter {
 
 // Moves the given players (and the players heading to the map) there.
 void MovePlayers(SCreature** players, int map, int a, int b, u8 here, u16 g) {
-    if (lbl_804D6DA4 == 0) {
+    if (gNotFirstPlay == 0) {
         HANG();
     }
     if (!sMoves.AnyBusy()) {
@@ -870,7 +870,7 @@ void MovePlayers(SCreature** players, int map, int a, int b, u8 here, u16 g) {
 
 // Moves every player to a map.
 void MoveAll(int map, int a, int b, u16 g) {
-    if (lbl_804D6DA4 == 0) {
+    if (gNotFirstPlay == 0) {
         HANG();
     }
     if (map == 0x104 && gWorldId == -1) {
@@ -1172,7 +1172,7 @@ void ListState2(List10C* list) {
     if (sMoves.HasMap(list->m2C)) {
         return;
     }
-    if (lbl_804D6DA4 == 0 && ListHasPlayer(list) && sListPool.mCells.CountUsed() >= 2) {
+    if (gNotFirstPlay == 0 && ListHasPlayer(list) && sListPool.mCells.CountUsed() >= 2) {
         return;
     }
     if (list->m1C != 0) {
@@ -1352,7 +1352,7 @@ void ListState7(List10C* list) {
     int count;
     ListObjects(list, objects);
     zone->PlacePlayers((SCreature**)objects, list->mCount);
-    if (lbl_804D6DA4 == 0) {
+    if (gNotFirstPlay == 0) {
         SBC_10BA0C(list);
     }
     ListIter10C it = ListIter10C(list);

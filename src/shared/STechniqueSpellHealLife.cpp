@@ -87,7 +87,7 @@ int HealAmount(int id, SCreature* owner, u8 middle) {
         amount = SpellDamage(0x78, owner->Base()->GetMind(), 0x1C2, 0x14, middle);
         break;
     case 0x82:
-        amount = owner->Base()->GetMaxHp() / 4 + fn_8001A938(&lbl_801ACAA4, 0, 0x32);
+        amount = owner->Base()->GetMaxHp() / 4 + fn_8001A938(&gRandom, 0, 0x32);
         break;
     case 0xB2:
         amount = SpellDamage(0xEB, owner->Base()->GetMind(), 0x10E, 0x14, middle);

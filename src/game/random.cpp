@@ -1,5 +1,5 @@
 // main.dol 0x8001A608-0x8001AD78: a Tausworthe ("taus88") random number
-// generator and its range helpers, with the game's generator (lbl_801ACAA4,
+// generator and its range helpers, with the game's generator (gRandom,
 // seeded from the clock at startup). The RELs call RandomPercent,
 // fn_8001A938 and RandomRangeU32 by address; other names are guesses.
 
@@ -38,7 +38,7 @@ u32 RandomTimeSeed(void);
 }
 
 // The game's generator (read by the RELs).
-Random lbl_801ACAA4;
+Random gRandom;
 
 // sqrtf with the Newton constants as literals.
 static inline f32 SqrtF(f32 x) {

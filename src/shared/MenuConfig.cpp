@@ -16,23 +16,23 @@ char* strcat(char* dst, const char* src);
 void FormatFullWidthNumber(int value, char* out); // formats a number (main.dol)
 void SetMusicVolume(int volume);           // the music volume
 void SetSoundEffectsVolume(int volume);           // the sound volume
-extern s8 lbl_804D6DFE;                 // the settings (main.dol)
-extern s8 lbl_804D6DFF;
-extern u8 lbl_804D6E00;
-extern u8 lbl_804D6E01;
-extern const char* const lbl_3_rodata_26F08; // the row labels
-extern const char* const lbl_3_rodata_26F0C;
-extern const char* const lbl_3_rodata_26F10;
-extern const char* const lbl_3_rodata_26F14;
-extern const char* lbl_804D95B8; // the texts (main.dol)
-extern const char* lbl_804D95BC;
-extern const char* lbl_804D95C0;
-extern const char* lbl_804D95C4;
-extern const char* lbl_804D95C8;
-extern const char* lbl_804D95CC; // "saved"
-extern const char* lbl_804D95D0;
-extern const char* lbl_804D95D4;
-extern const char* lbl_804D95D8;
+extern s8 gBattleZoomOn;                 // the settings (main.dol)
+extern s8 gRememberTechniqueCursor;
+extern u8 gMusicVolumeSetting;
+extern u8 gSoundEffectsVolumeSetting;
+extern const char* const gMsgConfigBattleZoom; // the row labels
+extern const char* const gMsgConfigTechniqueCursor;
+extern const char* const gMsgConfigBgmVolume;
+extern const char* const gMsgConfigSeVolume;
+extern const char* gMsgNoArrow; // the texts (main.dol)
+extern const char* gMsgLeftArrow;
+extern const char* gMsgRightArrow;
+extern const char* gMsgOptionOn;
+extern const char* gMsgOptionOff;
+extern const char* gMsgSettingsSet; // "saved"
+extern const char* gMsgOptionRemember;
+extern const char* gMsgOptionReset;
+extern const char* gMsgArrowGap;
 }
 
 // A menu showing a message (RelMenu.h's, MenuText_Strategy.cpp).
@@ -113,10 +113,10 @@ static const MenuSwitch::Desc sDesc = {{5, 0x14, 0x164, 0x83, 5, 1}, ChangeConfi
 
 extern "C" void OpenConfigMenu(MenuStack* stack, void* user) {
 #endif
-    sMusic = sOldMusic = lbl_804D6E00;
-    sSound = sOldSound = lbl_804D6E01;
-    sOption0 = lbl_804D6DFE != 0;
-    sOption1 = lbl_804D6DFF != 0;
+    sMusic = sOldMusic = gMusicVolumeSetting;
+    sSound = sOldSound = gSoundEffectsVolumeSetting;
+    sOption0 = gBattleZoomOn != 0;
+    sOption1 = gRememberTechniqueCursor != 0;
 #ifdef MODULE_ALONE
     new MenuSwitch(sPos, 0, stack, &sDesc, OnConfigMenuClosed, 0);
 #else
@@ -128,15 +128,15 @@ extern "C" void OpenConfigMenu(MenuStack* stack, void* user) {
 
 // The volume with its arrows.
 static inline void VolumeText(char* text, const int& volume) {
-    strcpy(text, volume >= 5 ? lbl_804D95BC : lbl_804D95B8);
+    strcpy(text, volume >= 5 ? gMsgLeftArrow : gMsgNoArrow);
     if (volume < 10) {
-        strcat(text, lbl_804D95B8);
+        strcat(text, gMsgNoArrow);
         FormatFullWidthNumber(volume, text + 4);
     } else {
-        strcat(text, lbl_804D95D8);
+        strcat(text, gMsgArrowGap);
         FormatFullWidthNumber(volume, text + 4);
     }
-    strcat(text, volume <= 0x5F ? lbl_804D95C0 : lbl_804D95B8);
+    strcat(text, volume <= 0x5F ? gMsgRightArrow : gMsgNoArrow);
 }
 
 extern "C" void DrawConfigMenuItem(MenuSwitch* menu, void* user, int index, const MenuPoint& pos) {
@@ -144,20 +144,20 @@ extern "C" void DrawConfigMenuItem(MenuSwitch* menu, void* user, int index, cons
     char text[0x80];
     switch (index) {
     case 0:
-        PrintfFontText(pos.x, pos.y, 0, lbl_3_rodata_26F08);
-        PrintfFontText(pos.x + 0xAA, pos.y, 0, sOption0 ? lbl_804D95C4 : lbl_804D95C8);
+        PrintfFontText(pos.x, pos.y, 0, gMsgConfigBattleZoom);
+        PrintfFontText(pos.x + 0xAA, pos.y, 0, sOption0 ? gMsgOptionOn : gMsgOptionOff);
         break;
     case 1:
-        PrintfFontText(pos.x, pos.y, 0, lbl_3_rodata_26F0C);
-        PrintfFontText(pos.x + 0xAA, pos.y, 0, sOption1 ? lbl_804D95D0 : lbl_804D95D4);
+        PrintfFontText(pos.x, pos.y, 0, gMsgConfigTechniqueCursor);
+        PrintfFontText(pos.x + 0xAA, pos.y, 0, sOption1 ? gMsgOptionRemember : gMsgOptionReset);
         break;
     case 2:
-        PrintfFontText(pos.x, pos.y, 0, lbl_3_rodata_26F10);
+        PrintfFontText(pos.x, pos.y, 0, gMsgConfigBgmVolume);
         VolumeText(text, sMusic);
         PrintfFontText(pos.x + 0xAA, pos.y, 0, text);
         break;
     case 3:
-        PrintfFontText(pos.x, pos.y, 0, lbl_3_rodata_26F14);
+        PrintfFontText(pos.x, pos.y, 0, gMsgConfigSeVolume);
         VolumeText(text, sSound);
         PrintfFontText(pos.x + 0xAA, pos.y, 0, text);
         break;
@@ -257,16 +257,16 @@ extern "C" int AcceptConfigMenu(MenuSwitch* menu, void* user, int sel) {
 #ifndef MODULE_ALONE
     ((u8*)sAccount)[2] |= sClosed;
 #endif
-    lbl_804D6DFE = sOption0;
-    lbl_804D6DFF = sOption1;
-    lbl_804D6E00 = sMusic;
-    lbl_804D6E01 = sSound;
+    gBattleZoomOn = sOption0;
+    gRememberTechniqueCursor = sOption1;
+    gMusicVolumeSetting = sMusic;
+    gSoundEffectsVolumeSetting = sSound;
 #ifndef MODULE_ALONE
     ApplyBindSwitch();
 #endif
-    Point pos = Place__8MenuTextF9MenuPointPCci(sSavedPos, lbl_804D95CC, 0x14);
+    Point pos = Place__8MenuTextF9MenuPointPCci(sSavedPos, gMsgSettingsSet, 0x14);
     MenuText* text = new MenuText(pos, 0, menu->mStack, 0, 0);
-    strcpy(text->mText, lbl_804D95CC);
+    strcpy(text->mText, gMsgSettingsSet);
     int height = MenuText::TextHeight(text->mText, text->mFrame->mFontSize);
     int width = MenuText::TextWidth(text->mText, text->mFrame->mFontSize);
     text->mFrame->SetSize(width, height);

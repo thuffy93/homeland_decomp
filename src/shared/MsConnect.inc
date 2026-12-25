@@ -93,26 +93,26 @@ public:
 };
 
 extern "C" {
-extern s32 lbl_804D6DBC;          // account ID
-extern u8 lbl_804D6DCC;           // direct-IP mode
-extern SavedWorld lbl_8017C660;
-extern u8 lbl_8017CCE0[16];       // account key
-extern const int lbl_804D9660;    // wait frame message
-extern const u16 lbl_804D9530;    // master-server port (12417)
-extern const char lbl_800E2D10[]; // master-server host name
-extern const int lbl_804D9690;
-extern Pending2007 lbl_804D6DC4;
-extern StatLog lbl_8017C714;
-extern s8 lbl_804D6D58;
+extern s32 gSavedAccountId;          // account ID
+extern u8 gDirectIp;           // direct-IP mode
+extern SavedWorld gJoinedWorld;
+extern u8 gSavedAccountKey[16];       // account key
+extern const int gMsgAccessingMatchServer;    // wait frame message
+extern const u16 kMasterServerPort;    // master-server port (12417)
+extern const char gMasterServerHost[]; // master-server host name
+extern const int gMsgWaitingForWorld;
+extern Pending2007 gPendingWorldLeave;
+extern StatLog gStatLog;
+extern s8 gRepeatingWorld;
 extern const char* const MS_ANNOUNCE_TITLE;
-extern const char* const lbl_804D9678;
-extern const char* const lbl_804D967C;
-extern const char* const lbl_804D9680;
-extern const char* const lbl_804D9684;
-extern const char* const lbl_804D9688;
-extern const char* const lbl_804D968C;
-extern int lbl_804D784C;
-extern const int lbl_804D9580;    // request timeout, seconds
+extern const char* const gMsgVisitedWorldEnded;
+extern const char* const gMsgVisitedWorldGone;
+extern const char* const gMsgChosenWorldGone;
+extern const char* const gMsgWorldSuspended;
+extern const char* const gMsgAskWaitForWorld;
+extern const char* const gMsgAskRumbleWhenFound;
+extern int gPadIdleFrames;
+extern const int kMsRequestTimeoutSec;    // request timeout, seconds
 s32 GetOwnAccountId();                // saved account ID
 int MasterResultToNetError(int result);      // result code -> error code
 void ClearPendingRequest(Pending2007* p);
@@ -137,7 +137,7 @@ extern const u8 kFrameClosed;
 const u8 kFrameClosed = 0x40;
 
 static inline int IsDirectIPMode() {
-    return lbl_804D6DCC;
+    return gDirectIp;
 }
 
 static MenuPoint sDialogPos(100, 200);
@@ -172,8 +172,8 @@ void MsConnect::Reset() {
     m2012Reply.result = 0x14;
     mStartTime = 0;
     mJoinResult = -1;
-    if (lbl_8017C660.valid) {
-        strcpy(mWorldName, lbl_8017C660.name);
+    if (gJoinedWorld.valid) {
+        strcpy(mWorldName, gJoinedWorld.name);
     } else {
         mWorldName[0] = 0;
     }
@@ -193,7 +193,7 @@ void MsConnect::Reset() {
 }
 
 void MsConnect::Start(void* ctx, void (*cb)(void*, int), const s8 login) {
-    s32 account = lbl_804D6DBC;
+    s32 account = gSavedAccountId;
     s32 saved = GetOwnAccountId();
     if (saved != account) {
         HANG();
@@ -214,7 +214,7 @@ void MsConnect::Start(void* ctx, void (*cb)(void*, int), const s8 login) {
 #ifdef MODULE_SERVER
 // As Start, without the login announcement (the host).
 void MsConnect::StartNoAnnounce(void* ctx, void (*cb)(void*, int), const s8 login) {
-    s32 account = lbl_804D6DBC;
+    s32 account = gSavedAccountId;
     s32 saved = GetOwnAccountId();
     if (saved != account) {
         HANG();
@@ -234,7 +234,7 @@ void MsConnect::StartNoAnnounce(void* ctx, void (*cb)(void*, int), const s8 logi
 }
 #else
 void MsConnect::StartJoin(void* ctx, void (*cb)(void*, int), s32 world, u16 token) {
-    s32 account = lbl_804D6DBC;
+    s32 account = gSavedAccountId;
     s32 saved = GetOwnAccountId();
     if (saved != account) {
         HANG();
@@ -292,7 +292,7 @@ void MsConnect::Update() {
             StateConfirm2();
             break;
         case 34:
-            mErrorFrame = new FrameNetWait(this, (void (*)(void*))OnErrorClosed, lbl_804D9690);
+            mErrorFrame = new FrameNetWait(this, (void (*)(void*))OnErrorClosed, gMsgWaitingForWorld);
             StateRejoin();
             break;
         case 35:
@@ -336,7 +336,7 @@ void MsConnect::Update() {
 }
 
 void MsConnect::StateShowWait() {
-    mSocket->ShowWaitFrame(lbl_804D9660);
+    mSocket->ShowWaitFrame(gMsgAccessingMatchServer);
     mTimer = 30;
     mState = 2;
 }
@@ -348,8 +348,8 @@ void MsConnect::StateWait() {
 }
 
 void MsConnect::StateConnect() {
-    u16 port = lbl_804D9530;
-    mSocket->Connect((int)this, (int)OnConnected, lbl_800E2D10, port);
+    u16 port = kMasterServerPort;
+    mSocket->Connect((int)this, (int)OnConnected, gMasterServerHost, port);
     mState = 4;
 }
 
@@ -404,12 +404,12 @@ void MsConnect::OnReconnected(MsConnect* self, int result) {
 }
 
 void MsConnect::StateLogin() {
-    mMs->Login(this, (MsReplyCallback)OnLogin, GetOwnAccountId(), lbl_8017CCE0, 1);
+    mMs->Login(this, (MsReplyCallback)OnLogin, GetOwnAccountId(), gSavedAccountKey, 1);
     mState = 11;
 }
 
 void MsConnect::StateLoginNew() {
-    mMs->Login(this, (MsReplyCallback)OnLogin, -1, lbl_8017CCE0, 0);
+    mMs->Login(this, (MsReplyCallback)OnLogin, -1, gSavedAccountKey, 0);
     mState = 13;
 }
 
@@ -423,8 +423,8 @@ void MsConnect::OnLogin(MsConnect* self, const MsLoginReplyData* reply) {
         self->mSaved = 1;
         s32 saved = GetOwnAccountId();
         if (saved != reply->account) {
-            lbl_804D6DBC = reply->account;
-            memcpy(lbl_8017CCE0, reply->key, 0x10);
+            gSavedAccountId = reply->account;
+            memcpy(gSavedAccountKey, reply->key, 0x10);
         }
         if (!self->mJoin) {
             self->mStatus = reply->status;
@@ -528,7 +528,7 @@ void MsConnect::StateJoin() {
 #else
 void MsConnect::StateJoin() {
     if (!mJoin) {
-        const SavedWorld* saved = &lbl_8017C660;
+        const SavedWorld* saved = &gJoinedWorld;
         if (!saved->valid) {
             mState = 14;
         } else {
@@ -543,7 +543,7 @@ void MsConnect::StateJoin() {
 
 void MsConnect::OnJoin(MsConnect* self, const MsJoinReplyData* reply) {
     self->mJoinReply = *reply;
-    SavedWorld* saved = &lbl_8017C660;
+    SavedWorld* saved = &gJoinedWorld;
     switch (reply->result) {
     case 0:
         self->mJoinResult = 0;
@@ -584,7 +584,7 @@ void MsConnect::On2012(MsConnect* self, const Ms2012ReplyData* reply) {
 #endif
 
 void MsConnect::State2007() {
-    const Pending2007* p = &lbl_804D6DC4;
+    const Pending2007* p = &gPendingWorldLeave;
     if (p->a == -1) {
         mState = 14;
     } else {
@@ -594,13 +594,13 @@ void MsConnect::State2007() {
 }
 
 void MsConnect::On2007(MsConnect* self, int result) {
-    ClearPendingRequest(&lbl_804D6DC4);
+    ClearPendingRequest(&gPendingWorldLeave);
     self->mSaved = 1;
     self->mState = 14;
 }
 
 void MsConnect::State2011() {
-    StatLog* log = &lbl_8017C714;
+    StatLog* log = &gStatLog;
     if (!log->enabled) {
         mState = 14;
     } else {
@@ -614,7 +614,7 @@ void MsConnect::State2011() {
 }
 
 void MsConnect::On2005(MsConnect* self, int result) {
-    ClearStatLog(&lbl_8017C714);
+    ClearStatLog(&gStatLog);
     self->mSaved = 1;
     self->mState = 14;
 }
@@ -644,7 +644,7 @@ void MsConnect::OnSaveDone(int result) {
 void MsConnect::StateAnnounce() {
     if (mStatus == 0) {
         mState = 14;
-    } else if ((lbl_804D6D58 && mStatus == 2) || !mShowAnnounce) {
+    } else if ((gRepeatingWorld && mStatus == 2) || !mShowAnnounce) {
         mState = 14;
     } else {
         if (sLoginText2[0]) {
@@ -678,12 +678,12 @@ void MsConnect::StateMessage() {
     const char* fmt = 0;
     if (!mJoin) {
         if (mJoinResult == 1) {
-            fmt = lbl_804D9678;
+            fmt = gMsgVisitedWorldEnded;
         } else if (mJoinResult == 2) {
-            fmt = lbl_804D967C;
+            fmt = gMsgVisitedWorldGone;
         }
     } else if (mJoinResult == 2) {
-        fmt = lbl_804D9680;
+        fmt = gMsgChosenWorldGone;
     }
     if (fmt) {
         if (!mJoin) {
@@ -706,21 +706,21 @@ void MsConnect::StateMessage() {
     const char* fmt = 0;
     if (!mJoin) {
         if (mJoinResult == 1) {
-            fmt = lbl_804D9678;
+            fmt = gMsgVisitedWorldEnded;
         } else if (mJoinResult == 2) {
-            fmt = lbl_804D967C;
+            fmt = gMsgVisitedWorldGone;
         }
     } else if (mJoinResult == 2) {
-        fmt = lbl_804D9680;
+        fmt = gMsgChosenWorldGone;
     }
     u8 confirm = 0;
     if (mJoinResult == 3) {
         if (!mWorldName[0]) {
             mJoinResult = 2;
-            fmt = lbl_804D9680;
+            fmt = gMsgChosenWorldGone;
         } else {
             confirm = 1;
-            fmt = lbl_804D9684;
+            fmt = gMsgWorldSuspended;
         }
     }
     if (fmt) {
@@ -747,7 +747,7 @@ void MsConnect::StateMessage() {
 
 void MsConnect::StateConfirm() {
     MenuStack* stack = MenuStackForPlayer(0);
-    strcpy(sConfirmText, lbl_804D9688);
+    strcpy(sConfirmText, gMsgAskWaitForWorld);
     sConfirmTextPtr = sConfirmText;
     new MenuYesNo(sDialogPos, this, stack, (MenuYesNoCallback)OnConfirm, 1, &sConfirmTextPtr, 1, 0);
     mState = 30;
@@ -777,7 +777,7 @@ int MsConnect::OnConfirm(MsConnect* self, int choice) {
 
 void MsConnect::StateConfirm2() {
     MenuStack* stack = MenuStackForPlayer(0);
-    strcpy(sConfirmText2, lbl_804D968C);
+    strcpy(sConfirmText2, gMsgAskRumbleWhenFound);
     sConfirmText2Ptr = sConfirmText2;
     new MenuYesNo(sDialogPos, this, stack, (MenuYesNoCallback)OnConfirm2, 1, &sConfirmText2Ptr, 1, 0);
     mState = 32;
@@ -799,11 +799,11 @@ void MsConnect::OnErrorClosed(MsConnect* self) {
     self->mFailed = 0;
     self->mPrevState = 26;
     self->mState = 14;
-    lbl_804D784C = 0;
+    gPadIdleFrames = 0;
 }
 
 void MsConnect::StateRejoin() {
-    const SavedWorld* saved = &lbl_8017C660;
+    const SavedWorld* saved = &gJoinedWorld;
     mMs->JoinWorld(this, (MsReplyCallback)OnRejoin, saved->world, saved->token);
     mState = 36;
 }
@@ -818,7 +818,7 @@ void MsConnect::OnRejoin(MsConnect* self, const MsJoinReplyData* reply) {
         if (self->mDisconnectOnError) {
             StartPadRumble(0);
         }
-        lbl_804D784C = 0;
+        gPadIdleFrames = 0;
         self->mSocket->OnError(0);
         self->Reset();
         self->mCtx = self->mStartCtx;
@@ -866,7 +866,7 @@ void MsConnect::OnGuidanceClosed(MsConnect* self) {
 }
 
 void MsConnect::StateRelogin() {
-    mMs->Login(this, (MsReplyCallback)OnRelogin, GetOwnAccountId(), lbl_8017CCE0, 1);
+    mMs->Login(this, (MsReplyCallback)OnRelogin, GetOwnAccountId(), gSavedAccountKey, 1);
     mState = 41;
 }
 
@@ -896,7 +896,7 @@ void MsConnect::StateWaitPing() {
         Finish(0);
     } else {
         s32 start = (s32)mStartTime;
-        if ((s32)OSTicksToMilliseconds((s32)OSGetTime() - start) >= lbl_804D9580 * 1000) {
+        if ((s32)OSTicksToMilliseconds((s32)OSGetTime() - start) >= kMsRequestTimeoutSec * 1000) {
             mSocket->OnError(0x41A);
         }
     }

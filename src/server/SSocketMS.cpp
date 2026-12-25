@@ -34,7 +34,6 @@ public:
     virtual void WriteS16(s16 value);
     virtual void WriteSize(u32 value); // slot 0x28
 };
-#define gHostStream lbl_4_bss_55854
 #define BeginHostMsg BeginHostMessage
 #define EndHostMsg EndHostMessage
 extern "C" {
@@ -70,7 +69,7 @@ struct ClientBits : BitArray<PLAYER_MAX> {
 
 extern u8 gNetObjects[];
 extern Client* gCurClient;
-extern SSocketMS lbl_4_bss_54548; // the master-server socket (SNetStartupTask.cpp)
+extern SSocketMS gSSocketMS; // the master-server socket (SNetStartupTask.cpp)
 
 extern "C" {
 SZone* RequestZoneOfMap(int map);      // the zone of a map
@@ -80,11 +79,11 @@ void HostLogLine(const char* text, int a, int b, int c); // a log line (placehol
 void ForgetTechniquesBut3And4(void* a, SAccountPlayer* player);
 void StartLayerFadeBlack(int a, int b, int frames); // starts a fade (main.dol)
 void SetNextScene(int a, int b);
-extern const int lbl_804D959C; // the countdown window's position (main.dol)
-extern const int lbl_804D95A0;
-extern int lbl_804605AC;       // the fade state (main.dol)
-extern MsWorldRecord lbl_8017C690; // the world record
-extern const char* const lbl_4_rodata_26328;
+extern const int kCountdownFrameX; // the countdown window's position (main.dol)
+extern const int kCountdownFrameY;
+extern int gScreenLayers;       // the fade state (main.dol)
+extern MsWorldRecord gHostedWorld; // the world record
+extern const char* const gMsgAllPlayersLoggedOut;
 }
 int FormatTime(u32 frames, int players);
 int FormatTime2(u32 frames);
@@ -104,9 +103,9 @@ static inline Client* AccountOf(void* player) {
 const u8 kFrameClosed = 0x40; // Frame::mFlags: closed
 
 extern "C" {
-int lbl_4_bss_53FAC;        // the phase (0: none)
+int gWorldEndPhase;        // the phase (0: none)
 static SSocketMS* sSocket;
-int lbl_4_bss_53FB4;
+int gWorldEndKind;
 static s8 sRepeat;          // the world is to be repeated
 static int sTime;           // frames left
 static int sReportTime;     // frames to the next 0x200F
@@ -114,7 +113,7 @@ static SZone* sZone;
 static ClientBits sConfirmed;
 static Frame* sTimeFrame;
 static Frame* sWaitFrame;
-s8 lbl_4_bss_53FD8; // the world end failed (SModeGame.cpp)
+s8 gWorldEndFailed; // the world end failed (SModeGame.cpp)
 static int sLeftTime;
 
 void CloseWorldEndFrames();
@@ -138,8 +137,8 @@ void OnWorldEndDisconnect(void* ctx, int code, u8 flag);
 void OnWorldEndTimeReported(void* ctx, int result);
 
 void ResetWorldEnd() {
-    lbl_4_bss_53FAC = 0;
-    lbl_4_bss_53FB4 = 0;
+    gWorldEndPhase = 0;
+    gWorldEndKind = 0;
     sRepeat = 0;
     sTime = 0;
     sReportTime = 0;
@@ -147,9 +146,9 @@ void ResetWorldEnd() {
     sConfirmed.Clear();
     sTimeFrame = 0;
     sWaitFrame = 0;
-    sSocket = &lbl_4_bss_54548;
+    sSocket = &gSSocketMS;
     sReportTime = sSocket->GetUnk144Seconds();
-    lbl_4_bss_53FD8 = 0;
+    gWorldEndFailed = 0;
     sLeftTime = 0;
 }
 
@@ -159,7 +158,7 @@ void FinishWorldEnd() {
 }
 
 void UpdateWorldEnd() {
-    switch (lbl_4_bss_53FAC) {
+    switch (gWorldEndPhase) {
     case 1:
         WaitWorldEndZone();
         break;
@@ -204,15 +203,15 @@ void PrepareWorldEnd() {
         HANG();
     }
     sZone->Load();
-    lbl_4_bss_53FB4 = 1;
-    lbl_4_bss_53FAC = 1;
+    gWorldEndKind = 1;
+    gWorldEndPhase = 1;
 }
 
 void StartWorldEndCountdown(int time) {
-    if (lbl_4_bss_53FAC == 2 || lbl_4_bss_53FAC == 3) {
+    if (gWorldEndPhase == 2 || gWorldEndPhase == 3) {
         if (sSocket->IsConnected()) {
             sTime = time;
-            lbl_4_bss_53FAC = 3;
+            gWorldEndPhase = 3;
             sSocket->SetDisconnectCallback(0, (void*)OnWorldEndDisconnect);
             gActingList.mHandler.Forward2();
             sSocket->Request200F(0, 0, sTime, (s8)CountConnectedPlayers(), (s8)CountAccountPlayers());
@@ -235,7 +234,7 @@ static inline bool ZoneLoaded(SZone* zone) {
 
 void WaitWorldEndZone() {
     if (ZoneLoaded(sZone)) {
-        lbl_4_bss_53FAC = 2;
+        gWorldEndPhase = 2;
     }
 }
 
@@ -273,15 +272,15 @@ void TickWorldEndCountdown() {
     sSocket->Request200F(0, (MsResultCallback)OnWorldEndTimeReported, 0, (s8)CountConnectedPlayers(), (s8)CountAccountPlayers());
     CloseWorldEndTimeFrame();
     gActingList.mHandler.Forward3();
-    lbl_4_bss_53FAC = 4;
+    gWorldEndPhase = 4;
 }
 
 void OnWorldEndDisconnect(void* ctx, int code, u8 flag) {
     if (flag) {
-        lbl_4_bss_53FAC = 13;
+        gWorldEndPhase = 13;
     } else {
         FinishWorldEnd();
-        lbl_4_bss_53FD8 = 1;
+        gWorldEndFailed = 1;
     }
 }
 
@@ -295,12 +294,12 @@ void OnWorldEndTimeReported(void* ctx, int result) {
 
 void LeaveWorldEndZone() {
     LeaveGodZone();
-    lbl_4_bss_53FAC = 5;
+    gWorldEndPhase = 5;
 }
 
 void WaitWorldEndListsIdle() {
     if (ListsIdle()) {
-        lbl_4_bss_53FAC = 6;
+        gWorldEndPhase = 6;
     }
 }
 
@@ -310,17 +309,17 @@ void SaveWorldAtEnd() {
     if (BeginHostMsg(0x2E7)) {
         EndHostMsg();
     }
-    lbl_4_bss_53FAC = 7;
+    gWorldEndPhase = 7;
 }
 
 void OnWorldEndSaved(int result) {
-    if (lbl_4_bss_53FAC != 13) {
+    if (gWorldEndPhase != 13) {
         if (result == 0) {
-            lbl_4_bss_53FAC = 8;
+            gWorldEndPhase = 8;
             OpenWorldEndWaitFrame();
         } else {
             FinishWorldEnd();
-            lbl_4_bss_53FD8 = 1;
+            gWorldEndFailed = 1;
         }
     }
 }
@@ -349,7 +348,7 @@ void Recv169() {
 
 // Message 0x168: a client asks for the time left.
 void Recv168() {
-    if (lbl_4_bss_53FAC == 3 && gCurClient->mPlayer != 0) {
+    if (gWorldEndPhase == 3 && gCurClient->mPlayer != 0) {
         HostSendEscaped((SPlayer*)gCurClient->mPlayer);
         int time = sTime;
         if (BeginHostMsg(0x2E6)) {
@@ -360,11 +359,11 @@ void Recv168() {
 }
 
 void StartWorldClearEnd() {
-    if (lbl_4_bss_53FAC != 0) {
+    if (gWorldEndPhase != 0) {
         HANG();
     }
-    lbl_4_bss_53FB4 = 2;
-    sRepeat = lbl_8017C690.repeat;
+    gWorldEndKind = 2;
+    sRepeat = gHostedWorld.repeat;
     MoveAll(0x102, 0, 0, 0);
     PoolIter it = PoolIter(gNetObjects, 0, PLAYER_MAX, 0x8011);
     for (; it.mIndex < it.mEnd; it.Next()) {
@@ -374,7 +373,7 @@ void StartWorldClearEnd() {
         BagDuplicate(p->GetBag(), 0x91);
         ForgetTechniquesBut3And4(p->m490, p);
     }
-    lbl_4_bss_53FAC = 9;
+    gWorldEndPhase = 9;
 }
 
 void CancelWorldRepeat() {
@@ -400,7 +399,7 @@ void SendWorldRepeat() {
             gHostStream->WriteSize(time);
             EndHostMsg();
         }
-        lbl_4_bss_53FAC = 10;
+        gWorldEndPhase = 10;
     }
 }
 
@@ -415,14 +414,14 @@ void TickWorldRepeat() {
             if (BeginHostMsg(0x2E9)) {
                 EndHostMsg();
             }
-            lbl_4_bss_53FAC = 11;
+            gWorldEndPhase = 11;
         }
     }
-    if (lbl_4_bss_53FAC == 10 && CountConnectedPlayers() == 0) {
-        HostLogLine(lbl_4_rodata_26328, 0, 0, 1);
-        lbl_4_bss_53FAC = 11;
+    if (gWorldEndPhase == 10 && CountConnectedPlayers() == 0) {
+        HostLogLine(gMsgAllPlayersLoggedOut, 0, 0, 1);
+        gWorldEndPhase = 11;
     }
-    if (lbl_4_bss_53FAC == 11) {
+    if (gWorldEndPhase == 11) {
         gActingList.mHandler.Forward7();
     }
 }
@@ -430,7 +429,7 @@ void TickWorldRepeat() {
 void FadeOutWorldEnd() {
     CloseWorldEndTimeFrame();
     StartLayerFadeBlack(0, 0, 5);
-    lbl_4_bss_53FAC = 12;
+    gWorldEndPhase = 12;
 }
 
 static inline u8 Fading45(int s) {
@@ -463,7 +462,7 @@ static inline u8 Fading(int s) {
 }
 
 void LeaveWorldEndAfterFade() {
-    if (!Fading(lbl_804605AC)) {
+    if (!Fading(gScreenLayers)) {
         if (sRepeat) {
             SetScene17();
         } else {
@@ -475,7 +474,7 @@ void LeaveWorldEndAfterFade() {
 
 void OpenWorldEndTimeFrame() {
     if (sTimeFrame == 0) {
-        sTimeFrame = new FrameText((s16)lbl_804D959C, (s16)lbl_804D95A0, "");
+        sTimeFrame = new FrameText((s16)kCountdownFrameX, (s16)kCountdownFrameY, "");
     }
 }
 

@@ -71,17 +71,17 @@ void BlankVideo(void);
 #define XFB_SIZE 0x8C000
 
 // Read by other units under its address name.
-GXRenderModeObj lbl_801ACACC; // the render mode
+GXRenderModeObj gRenderMode; // the render mode
 static u8 sFifo[0x40000] __attribute__((aligned(32)));
 static u8 sXfbMemory[XFB_SIZE * 2];
 static u32 sInterval = 1; // retraces per frame
 static u32 sFrame;
-u32 lbl_804D758C; // retraces so far (the RELs' ModeManager reads it)
+u32 gRetraceCount; // retraces so far (the RELs' ModeManager reads it)
 static u32 sLastSwap;
 static u8 sSwapPending;
 static u8 sSwapDone;
 static void* sXfb[2];
-u8 lbl_804D75A0; // clear the EFB on copy (set by fades.cpp)
+u8 gClearEfbOnCopy; // clear the EFB on copy (set by fades.cpp)
 static s8 sManualSwap;
 
 static void RetraceCallback(u32 count);
@@ -91,28 +91,28 @@ extern "C" void InitVideo(u32 interval) {
     sSwapPending = 0;
     sInterval = interval;
     sFrame = 0;
-    lbl_804D758C = 0;
+    gRetraceCount = 0;
     sLastSwap = 0;
     sSwapDone = 0;
-    lbl_804D75A0 = 1;
+    gClearEfbOnCopy = 1;
     sManualSwap = 0;
     VIInit();
-    GXAdjustForOverscan(&GXNtsc480IntDf, &lbl_801ACACC, 0, 16);
-    VIConfigure(&lbl_801ACACC);
+    GXAdjustForOverscan(&GXNtsc480IntDf, &gRenderMode, 0, 16);
+    VIConfigure(&gRenderMode);
     GXInit(sFifo, sizeof(sFifo));
-    u16 xfbHeight = GXSetDispCopyYScale(GXGetYScaleFactor(lbl_801ACACC.efbHeight, lbl_801ACACC.xfbHeight));
-    GXSetDispCopySrc(0, 0, lbl_801ACACC.fbWidth, lbl_801ACACC.efbHeight);
-    GXSetDispCopyDst(lbl_801ACACC.fbWidth, xfbHeight);
-    GXSetCopyFilter(lbl_801ACACC.aa, lbl_801ACACC.sample_pattern, GX_TRUE, lbl_801ACACC.vfilter);
-    if (lbl_801ACACC.aa) {
+    u16 xfbHeight = GXSetDispCopyYScale(GXGetYScaleFactor(gRenderMode.efbHeight, gRenderMode.xfbHeight));
+    GXSetDispCopySrc(0, 0, gRenderMode.fbWidth, gRenderMode.efbHeight);
+    GXSetDispCopyDst(gRenderMode.fbWidth, xfbHeight);
+    GXSetCopyFilter(gRenderMode.aa, gRenderMode.sample_pattern, GX_TRUE, gRenderMode.vfilter);
+    if (gRenderMode.aa) {
         GXSetPixelFmt(GX_PF_RGB565_Z16, GX_ZC_LINEAR);
     } else {
         GXSetPixelFmt(GX_PF_RGB8_Z24, GX_ZC_LINEAR);
     }
     GXSetDispCopyGamma(GX_GM_1_0);
-    GXSetViewport(0.0f, 0.0f, lbl_801ACACC.fbWidth, lbl_801ACACC.efbHeight, 0.0f, 1.0f);
-    GXSetScissor(0, 0, lbl_801ACACC.fbWidth, lbl_801ACACC.efbHeight);
-    if ((u32)(((u16)(lbl_801ACACC.fbWidth + 15) & ~15) * lbl_801ACACC.xfbHeight * 2) != XFB_SIZE) {
+    GXSetViewport(0.0f, 0.0f, gRenderMode.fbWidth, gRenderMode.efbHeight, 0.0f, 1.0f);
+    GXSetScissor(0, 0, gRenderMode.fbWidth, gRenderMode.efbHeight);
+    if ((u32)(((u16)(gRenderMode.fbWidth + 15) & ~15) * gRenderMode.xfbHeight * 2) != XFB_SIZE) {
         while (true) {
         }
     }
@@ -139,7 +139,7 @@ extern "C" void BlankVideo(void) {
 void EndFrame() {
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
     GXSetColorUpdate(GX_TRUE);
-    GXCopyDisp(sXfb[sFrame & 1], lbl_804D75A0);
+    GXCopyDisp(sXfb[sFrame & 1], gClearEfbOnCopy);
     GXDrawDone();
     sSwapDone = 0;
     sSwapPending = 1;
@@ -153,13 +153,13 @@ void EndFrame() {
 }
 
 static void RetraceCallback(u32 count) {
-    lbl_804D758C++;
-    if (!sSwapPending || lbl_804D758C - sLastSwap < sInterval) {
+    gRetraceCount++;
+    if (!sSwapPending || gRetraceCount - sLastSwap < sInterval) {
         return;
     }
     VISetNextFrameBuffer(sXfb[sFrame & 1]);
     VIFlush();
-    sLastSwap = lbl_804D758C;
+    sLastSwap = gRetraceCount;
     sFrame++;
     sSwapPending = 0;
     sSwapDone = 1;

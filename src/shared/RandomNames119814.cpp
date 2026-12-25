@@ -5,7 +5,7 @@
 extern "C" int strcmp(const char* a, const char* b);
 
 struct Random;
-extern Random lbl_801ACAA4; // the game's random generator (main.dol)
+extern Random gRandom; // the game's random generator (main.dol)
 extern "C" u16 RandomRangeU16(Random* r, u16 lo, u16 hi);
 
 // Unreferenced file static (fills the unit's .bss to 0x68).
@@ -26,7 +26,7 @@ void MakeRandomNames(RandomName* names, int count) {
         u8 unique = 1;
         do {
             for (int j = 0; j < 4; j++) {
-                const char* c = &sNameChars[RandomRangeU16(&lbl_801ACAA4, 0, 0x23) * 2];
+                const char* c = &sNameChars[RandomRangeU16(&gRandom, 0, 0x23) * 2];
                 name->mText[j * 2] = c[0];
                 name->mText[j * 2 + 1] = c[1];
             }

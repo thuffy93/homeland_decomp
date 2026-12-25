@@ -128,11 +128,11 @@ struct GodView {
     /* 0x18 */ int mMap;
 };
 
-int lbl_4_bss_6957C;      // 0: hidden, 1: the cursor only, 2: the map
-int lbl_4_bss_69580;      // the glow's colour
-u32 lbl_4_bss_69584;      // the cursor's frame counter
-GodView lbl_4_bss_69588;  // (GodStateDetailView reads it)
-ScreenPos lbl_4_bss_695A4; // the scroll
+int sGodScreenMode;      // 0: hidden, 1: the cursor only, 2: the map
+int sGodGlowColor;      // the glow's colour
+u32 sGodCursorTick;      // the cursor's frame counter
+GodView gGodView;  // (GodStateDetailView reads it)
+ScreenPos gGodScroll; // the scroll
 
 class CCreature {
 public:
@@ -157,13 +157,13 @@ struct ActingList {
 };
 extern ActingList gActingList;
 
-extern const TexRect lbl_800F4508; // the whole texture
-extern const TexRect lbl_800F4728, lbl_800F4738, lbl_800F4748, lbl_800F4758, lbl_800F4768, lbl_800F4778;
-extern const TexRect lbl_800F4848[]; // the digits
-extern const TexRect lbl_800F4A88, lbl_800F4A98, lbl_800F4AA8, lbl_800F4AB8, lbl_800F4AC8, lbl_800F4AD8,
-    lbl_800F4AE8, lbl_800F4AF8, lbl_800F4B08, lbl_800F4B18;
-extern const TexRect lbl_800F4BF8, lbl_800F4C08, lbl_800F4C18, lbl_800F4C28, lbl_800F4DA0;
-extern u8 lbl_804D6DFA; // god options
+extern const TexRect kRectWholeTexture; // the whole texture
+extern const TexRect kRectTeamRabbit, kRectTeamCrab, kRectTeamBear, kRectTeamFrog, kRectTeamTiger, kRectTeamNone;
+extern const TexRect kRectDigits[]; // the digits
+extern const TexRect kRectMapCursorDot, kRectMapBigCircle, kRectMapBigCircleShadow, kRectMapBigCircleGlow, kRectMapSquare, kRectMapSquareGlow,
+    kRectMapSquareShadow, kRectMapSmallCircle, kRectMapSmallCircleGlow, kRectMapSmallCircleShadow;
+extern const TexRect kRectMapCloudsTopLeft, kRectMapCloudsBottomLeft, kRectMapCloudsTopRight, kRectMapCloudsBottomRight, kRectMapDevilFace;
+extern u8 gGodMapOverlayFlags; // god options
 
 extern "C" {
 double exp(double x);
@@ -208,7 +208,7 @@ void GodCursorScreenPos(ScreenPos* out);
 
 // Loads the textures.
 void LoadGodMapTextures(void) {
-    lbl_4_bss_6957C = 0;
+    sGodScreenMode = 0;
     LoadTexture2D(0xD, 0x3B4E, 2);
     LoadTexture2D(0xE, 0x3B48, 2);
     LoadTexture2D(0xF, 0x3B4D, 2);
@@ -227,8 +227,8 @@ void LoadGodMapTextures(void) {
         LoadTexture2D(slot, ids[i], 2);
         i++;
     }
-    lbl_4_bss_69580 = 0;
-    lbl_4_bss_69584 = 0;
+    sGodGlowColor = 0;
+    sGodCursorTick = 0;
     EffectStopAll();
 }
 
@@ -247,7 +247,7 @@ void FreeGodMapTextures(void) {
 }
 
 void DrawGodScreen(void) {
-    switch (lbl_4_bss_6957C) {
+    switch (sGodScreenMode) {
     case 0:
         GodDrawMode0();
         break;
@@ -292,26 +292,26 @@ void GodDrawMarker(int kind, ScreenPos* pos, u32 level, u8 picked, u8 fade) {
         w = 0x18;
         h = 0x14;
         h2 = 0x18;
-        icon = lbl_800F4A98;
-        glow = lbl_800F4AB8;
-        back = lbl_800F4AA8;
+        icon = kRectMapBigCircle;
+        glow = kRectMapBigCircleGlow;
+        back = kRectMapBigCircleShadow;
         break;
     case 1:
         h2 = 0x10;
         h = 0x10;
         w = 0x10;
-        icon = lbl_800F4AF8;
-        glow = lbl_800F4B08;
-        back = lbl_800F4B18;
+        icon = kRectMapSmallCircle;
+        glow = kRectMapSmallCircleGlow;
+        back = kRectMapSmallCircleShadow;
         break;
     case 2:
     default:
         h2 = 0x10;
         h = 0x10;
         w = 0x10;
-        icon = lbl_800F4AC8;
-        glow = lbl_800F4AD8;
-        back = lbl_800F4AE8;
+        icon = kRectMapSquare;
+        glow = kRectMapSquareGlow;
+        back = kRectMapSquareShadow;
         break;
     }
     Setup2DTexturedTinted();
@@ -328,12 +328,12 @@ void GodDrawMarker(int kind, ScreenPos* pos, u32 level, u8 picked, u8 fade) {
         };
         GXSetTevOp(0, 0);
         GXSetAlphaCompare(6, 0x80, 0, 7, 0);
-        BeginTexQuadsColored(1, 0xF, glows[lbl_4_bss_69580]);
+        BeginTexQuadsColored(1, 0xF, glows[sGodGlowColor]);
         int y = pos->y - h;
         EmitTexQuadS16(&glow, pos->x - w - 1, y - 2, pos->x + w - 1, y + h2 * 2 - 2, 900);
         EndPrims2D();
         BeginTexQuadsColored(1, 0xF, color);
-        lbl_4_bss_69580 = (lbl_4_bss_69580 + 1) % 6;
+        sGodGlowColor = (sGodGlowColor + 1) % 6;
     }
     EmitTexQuadS16(&icon, pos->x - w, pos->y - h, pos->x + w, pos->y + h, 900);
     EndPrims2D();
@@ -347,7 +347,7 @@ void GodDrawMarker(int kind, ScreenPos* pos, u32 level, u8 picked, u8 fade) {
         for (int i = 0; i < n; i++) {
             int indent = level < 10 ? 6 : 0;
             int x = pos->x + ((2 - n + i) * 12 - 14 - indent);
-            EmitTexQuadS16(&lbl_800F4848[digits[i]], x, pos->y - 12, x + 15, pos->y + 8, 0);
+            EmitTexQuadS16(&kRectDigits[digits[i]], x, pos->y - 12, x + 15, pos->y + 8, 0);
         }
         EndPrims2D();
     }
@@ -373,11 +373,11 @@ struct SCreature {
 };
 
 void GodDrawCreature(SCreature* c, ScreenPos* at) {
-    f32 kx = 2.0f * lbl_4_bss_69588.mScaleX;
-    f32 ky = 2.0f * lbl_4_bss_69588.mScaleY;
-    s16 x = kx * (f32)(at->x - lbl_4_bss_695A4.x) / lbl_4_bss_69588.mWidth;
+    f32 kx = 2.0f * gGodView.mScaleX;
+    f32 ky = 2.0f * gGodView.mScaleY;
+    s16 x = kx * (f32)(at->x - gGodScroll.x) / gGodView.mWidth;
     int kind = c->mKind;
-    s16 y = ky * (f32)(at->y - lbl_4_bss_695A4.y) / lbl_4_bss_69588.mHeight;
+    s16 y = ky * (f32)(at->y - gGodScroll.y) / gGodView.mHeight;
     GXColor color;
     if (c->mHp <= 0) {
         c->mHitTimer = 0;
@@ -431,28 +431,28 @@ void GodDrawCreature(SCreature* c, ScreenPos* at) {
     top -= h;
     int bottom = top + 0x10;
     x1 = x + w / 2;
-    EmitTexQuadS16(&lbl_800F4508, x0, dy + bottom, x1, y + 0x10 + dy, 900);
+    EmitTexQuadS16(&kRectWholeTexture, x0, dy + bottom, x1, y + 0x10 + dy, 900);
     EndPrims2D();
     TexRect badge;
     u8 shown = 1;
     switch (c->mTeam) {
     case 0:
-        badge = lbl_800F4738;
+        badge = kRectTeamCrab;
         break;
     case 1:
-        badge = lbl_800F4768;
+        badge = kRectTeamTiger;
         break;
     case 2:
-        badge = lbl_800F4758;
+        badge = kRectTeamFrog;
         break;
     case 3:
-        badge = lbl_800F4748;
+        badge = kRectTeamBear;
         break;
     case 4:
-        badge = lbl_800F4728;
+        badge = kRectTeamRabbit;
         break;
     case -2:
-        badge = lbl_800F4778;
+        badge = kRectTeamNone;
         break;
     default:
         shown = 0;
@@ -465,20 +465,20 @@ void GodDrawCreature(SCreature* c, ScreenPos* at) {
     }
     if (((CCreature*)c)->IsUndead()) {
         BeginTexQuadsPremultiplied(1, 0xF);
-        EmitTexQuadS16(&lbl_800F4DA0, x0, bottom, x1, top + 0x28, 900);
+        EmitTexQuadS16(&kRectMapDevilFace, x0, bottom, x1, top + 0x28, 900);
         EndPrims2D();
     }
 }
 
 void GodShowCursor() {
-    lbl_4_bss_6957C = 1;
+    sGodScreenMode = 1;
 }
 
 void GodMapBounds(int map, ScreenPos* min, ScreenPos* max, ScreenPos* size); // GodMapRecords
 
 // Shows the map of a zone.
 void GodShowMap(int map) {
-    GodView* v = &lbl_4_bss_69588;
+    GodView* v = &gGodView;
     ScreenPos size;
     GodMapBounds(map, (ScreenPos*)&v->mMinX, (ScreenPos*)&v->mMaxX, &size);
     v->mMap = map;
@@ -486,13 +486,13 @@ void GodShowMap(int map) {
     v->mScaleY = size.y;
     v->mWidth = v->mMaxX - v->mMinX;
     v->mHeight = v->mMaxY - v->mMinY;
-    lbl_4_bss_6957C = 2;
-    lbl_4_bss_695A4.x = -160.0f * (v->mWidth / v->mScaleX);
-    lbl_4_bss_695A4.y = -120.0f * (v->mHeight / v->mScaleY);
+    sGodScreenMode = 2;
+    gGodScroll.x = -160.0f * (v->mWidth / v->mScaleX);
+    gGodScroll.y = -120.0f * (v->mHeight / v->mScaleY);
 }
 
 void GodHide() {
-    lbl_4_bss_6957C = 0;
+    sGodScreenMode = 0;
 }
 
 void GodDrawMode0() {
@@ -508,10 +508,10 @@ void GodDrawMap() {
     ScreenPos cur;
     fn_4_95F24(&gActingList, &cur);
     TexRect uv;
-    uv.u0 = (f32)(lbl_4_bss_695A4.x - lbl_4_bss_69588.mMinX) / lbl_4_bss_69588.mWidth;
-    uv.u1 = uv.u0 + 320.0f / lbl_4_bss_69588.mScaleX;
-    uv.v0 = (f32)(lbl_4_bss_695A4.y - lbl_4_bss_69588.mMinY) / lbl_4_bss_69588.mHeight;
-    uv.v1 = uv.v0 + 240.0f / lbl_4_bss_69588.mScaleY;
+    uv.u0 = (f32)(gGodScroll.x - gGodView.mMinX) / gGodView.mWidth;
+    uv.u1 = uv.u0 + 320.0f / gGodView.mScaleX;
+    uv.v0 = (f32)(gGodScroll.y - gGodView.mMinY) / gGodView.mHeight;
+    uv.v1 = uv.v0 + 240.0f / gGodView.mScaleY;
     SetScreenProjection();
     Setup2DTexturedTinted();
     GXSetTevOp(0, 3);
@@ -531,14 +531,14 @@ void GodDrawMap() {
     f32 ox, oy;
     int tex;
     s16 w, h;
-    if (lbl_4_bss_69588.mMap == 0x97 && (lbl_804D6DFA & 1)) {
+    if (gGodView.mMap == 0x97 && (gGodMapOverlayFlags & 1)) {
         ox = 374.0f;
         tex = 0x13;
         oy = 128.0f;
         overlay = 1;
         w = 0xFB;
         h = 0x77;
-    } else if (lbl_4_bss_69588.mMap == 0x75 && (lbl_804D6DFA & 2)) {
+    } else if (gGodView.mMap == 0x75 && (gGodMapOverlayFlags & 2)) {
         ox = 315.0f;
         overlay = 1;
         oy = 359.0f;
@@ -548,8 +548,8 @@ void GodDrawMap() {
     }
     if (overlay) {
         GXColor black = {0x00, 0x00, 0x00, 0xFF};
-        s16 x = (2.0f * (lbl_4_bss_69588.mScaleX * (((f32)lbl_4_bss_69588.mMinX + lbl_4_bss_69588.mWidth * (ox / lbl_4_bss_69588.mScaleX)) - (f32)lbl_4_bss_695A4.x)) / lbl_4_bss_69588.mWidth);
-        s16 y = (2.0f * (lbl_4_bss_69588.mScaleY * (((f32)lbl_4_bss_69588.mMinY + lbl_4_bss_69588.mHeight * (oy / lbl_4_bss_69588.mScaleY)) - (f32)lbl_4_bss_695A4.y)) / lbl_4_bss_69588.mHeight);
+        s16 x = (2.0f * (gGodView.mScaleX * (((f32)gGodView.mMinX + gGodView.mWidth * (ox / gGodView.mScaleX)) - (f32)gGodScroll.x)) / gGodView.mWidth);
+        s16 y = (2.0f * (gGodView.mScaleY * (((f32)gGodView.mMinY + gGodView.mHeight * (oy / gGodView.mScaleY)) - (f32)gGodScroll.y)) / gGodView.mHeight);
         GXSetChanMatColor(4, black);
         Setup2DTexturedTinted();
         SetScreenProjection();
@@ -559,7 +559,7 @@ void GodDrawMap() {
         GXSetTevOp(0, 0);
         GXSetTevOp(1, 1);
         BeginTexQuadsPremultiplied(1, tex);
-        EmitTexQuadS16(&lbl_800F4508, x, y, x + w * 2, y + h * 2, 900);
+        EmitTexQuadS16(&kRectWholeTexture, x, y, x + w * 2, y + h * 2, 900);
         EndPrims2D();
     }
     EffectDraw(0);
@@ -575,10 +575,10 @@ void GodDrawMap() {
     GXSetTevOp(0, 0);
     GXSetTevOp(1, 1);
     BeginTexQuadsPremultiplied(4, 0x11);
-    EmitTexQuadS16(&lbl_800F4BF8, 0, 0, 0x180, 0xAB, 900);
-    EmitTexQuadS16(&lbl_800F4C08, 0, 0x138, 0x180, 0x1E0, 900);
-    EmitTexQuadS16(&lbl_800F4C18, 0x100, 0, 0x280, 0xA8, 900);
-    EmitTexQuadS16(&lbl_800F4C28, 0x100, 0x108, 0x280, 0x1E0, 900);
+    EmitTexQuadS16(&kRectMapCloudsTopLeft, 0, 0, 0x180, 0xAB, 900);
+    EmitTexQuadS16(&kRectMapCloudsBottomLeft, 0, 0x138, 0x180, 0x1E0, 900);
+    EmitTexQuadS16(&kRectMapCloudsTopRight, 0x100, 0, 0x280, 0xA8, 900);
+    EmitTexQuadS16(&kRectMapCloudsBottomRight, 0x100, 0x108, 0x280, 0x1E0, 900);
     EndPrims2D();
     ScreenPos p;
     GodCursorScreenPos(&p);
@@ -595,7 +595,7 @@ void GodDrawMode1() {
 
 // The cursor: an animated hand and a pulsing ring.
 void GodDrawCursor(ScreenPos pos) {
-    u32 tick = lbl_4_bss_69584++;
+    u32 tick = sGodCursorTick++;
     u32 frame = (tick >> 1) & 3;
     f32 v = 0.25f * (f32)((tick >> 3) & 1);
     GXColor white = {0xFF, 0xFF, 0xFF, 0xFF};
@@ -614,13 +614,13 @@ void GodDrawCursor(ScreenPos pos) {
     EmitTexQuadS16(&uv, pos.x - 8, pos.y - 8, pos.x + 0x38, pos.y + 0x38, 900);
     EndPrims2D();
     GXColor ring = {0xFF, 0xFF, 0xFF, 0x00};
-    u32 t = lbl_4_bss_69584 & 0x3F;
+    u32 t = sGodCursorTick & 0x3F;
     ring.a = (0x40 - t) * 4;
     BeginTexQuadsAlphaBlend(1, 0xF, ring);
     int r = t / 3;
     int y = pos.y - 2;
     int x = pos.x - 2;
-    EmitTexQuadS16(&lbl_800F4A88, x - (s16)r, y - (s16)r, (s16)r + x, (s16)r + y, 900);
+    EmitTexQuadS16(&kRectMapCursorDot, x - (s16)r, y - (s16)r, (s16)r + x, (s16)r + y, 900);
     EndPrims2D();
 }
 
@@ -630,26 +630,26 @@ void GodDrawFullscreen(int texture) {
     GXSetTevOp(0, 3);
     GXSetZMode(0, 3, 0);
     BeginTexQuadsPremultiplied(1, texture);
-    EmitTexQuadS16(&lbl_800F4508, 0, 0, 0x280, 0x1E0, 900);
+    EmitTexQuadS16(&kRectWholeTexture, 0, 0, 0x280, 0x1E0, 900);
     EndPrims2D();
 }
 
 // A map point on the screen.
 void GodMapToScreen(const Vec2* pos, ScreenPos* out) {
-    f32 kx = 2.0f * lbl_4_bss_69588.mScaleX;
-    f32 ky = 2.0f * lbl_4_bss_69588.mScaleY;
-    out->x = kx * (pos->x - (f32)lbl_4_bss_695A4.x) / lbl_4_bss_69588.mWidth;
-    out->y = ky * (pos->y - (f32)lbl_4_bss_695A4.y) / lbl_4_bss_69588.mHeight;
+    f32 kx = 2.0f * gGodView.mScaleX;
+    f32 ky = 2.0f * gGodView.mScaleY;
+    out->x = kx * (pos->x - (f32)gGodScroll.x) / gGodView.mWidth;
+    out->y = ky * (pos->y - (f32)gGodScroll.y) / gGodView.mHeight;
 }
 
 // The cursor on the screen, kept inside it.
 void GodCursorScreenPos(ScreenPos* out) {
     ScreenPos p;
     fn_4_95F24(&gActingList, &p);
-    f32 kx = 2.0f * lbl_4_bss_69588.mScaleX;
-    f32 ky = 2.0f * lbl_4_bss_69588.mScaleY;
-    s16 x = kx * (f32)(p.x - lbl_4_bss_695A4.x) / lbl_4_bss_69588.mWidth;
-    s16 y = ky * (f32)(p.y - lbl_4_bss_695A4.y) / lbl_4_bss_69588.mHeight;
+    f32 kx = 2.0f * gGodView.mScaleX;
+    f32 ky = 2.0f * gGodView.mScaleY;
+    s16 x = kx * (f32)(p.x - gGodScroll.x) / gGodView.mWidth;
+    s16 y = ky * (f32)(p.y - gGodScroll.y) / gGodView.mHeight;
     if ((f32)x < 64.0f) {
         x = 0x40;
     }

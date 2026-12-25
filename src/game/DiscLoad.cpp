@@ -15,11 +15,11 @@ u32 DiscFileSize(int file);
 u32 DiscFileSizeAligned(int file);
 int StartDiscFileRead(int file, void* buffer, void* request);
 int StartDiscPartRead(int file, void* buffer, void* request, u32 size, u32 offset);
-extern int lbl_804D78B4;
+extern int gFinishedDiscReads;
 // heaps.cpp: the game heap.
 void* GameHeapAlloc(int heap, u32 size);
 void GameHeapFree(void* p);
-extern u8 lbl_804D73E1;
+extern u8 gHeapAllocFromTail;
 // AMemManager.cpp: decompression.
 void* DecompressComp(void* data, u32 size);
 }
@@ -79,11 +79,11 @@ int DiscLoad::Start() {
     mState = 2;
     if (mBuffer == 0) {
         if (mHeap == 3) {
-            lbl_804D73E1 = 1;
+            gHeapAllocFromTail = 1;
         }
         mBuffer = GameHeapAlloc(mHeap, GetLoadSize());
         if (mHeap == 3) {
-            lbl_804D73E1 = 0;
+            gHeapAllocFromTail = 0;
         }
     }
     if (mBuffer) {
@@ -106,7 +106,7 @@ void DiscLoad::Decompress() {
 
 void DiscLoad::Finish() {
     if (mCallback) {
-        mCallback(mFile, lbl_804D78B4, mBuffer);
+        mCallback(mFile, gFinishedDiscReads, mBuffer);
     }
     mCallback = 0;
 }

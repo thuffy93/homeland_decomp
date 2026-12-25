@@ -25,9 +25,9 @@ u8 KickAccountPlayer(SCreature* c);        // kicks a player (placeholder)
 void StartWorldEndCountdown(int a);
 void GodShowMessage(GodState* s, const char* text); // shows a message (MenuRing)
 }
-extern const char* const lbl_4_rodata_263B4[]; // "Kick %s?"
-extern const char* const lbl_4_rodata_263B0[]; // the kick failed
-extern int lbl_4_bss_53FAC;
+extern const char* const gMsgAskKick[]; // "Kick %s?"
+extern const char* const gMsgCantKickNow[]; // the kick failed
+extern int gWorldEndPhase;
 extern "C" {
 char* strcpy(char* dst, const char* src);
 int OpenKtieEditor(int a, int port, void (*change)(void), void (*done)(int result), int b, char* text, int d,
@@ -35,18 +35,18 @@ int OpenKtieEditor(int a, int port, void (*change)(void), void (*done)(int resul
 const char* GetKtieText(void);              // its text
 void CloseKtieEditorForPort(int port);                 // closes it
 void Open__11MenuGodKickFssPvPFPvPv_v(int x, int y, void* user, void (*chosen)(void*, SCreature*)); // MenuGodKick::Open, the player list (MenuScroll.cpp)
-extern s16 lbl_804D58A8; // the keyboard's place
-extern s16 lbl_804D58AA;
-extern u8 lbl_804D7639;
-extern const char* const lbl_804D96AC[]; // main.dol's texts
-extern const char* const lbl_804D96B0[];
-extern const char* const lbl_804D96B4[];
-extern const char* const lbl_804D96B8[];
-extern const char* const lbl_804D96C4[];
-extern const char* const lbl_804D96C8[];
-extern const char* const lbl_804D96CC[];
+extern s16 gKtieWindowX; // the keyboard's place
+extern s16 gKtieWindowY;
+extern u8 gKtieWindowPlaced;
+extern const char* const gMsgMenuSave[]; // main.dol's texts
+extern const char* const gMsgMenuQuit[];
+extern const char* const gMsgMenuFinish[];
+extern const char* const gMsgMenuStart[];
+extern const char* const gMsgMenuSettings[];
+extern const char* const gMsgMenuKick[];
+extern const char* const gMsgAskSave[];
 }
-extern WorldComment lbl_8017C690;    // the world record
+extern WorldComment gHostedWorld;    // the world record
 // The master-server socket (SSocketMS.h, which pulls in RelFrame.h; only
 // these here).
 class SSocketMS {
@@ -58,15 +58,15 @@ public:
     virtual bool IsConnected();
     void Request201B(void* ctx, const char* text);
 };
-extern SSocketMS lbl_4_bss_54548;
-extern const PlayerPad lbl_4_rodata_29E70; // the god's pad (MenuRing.cpp)
-extern const char* const lbl_4_rodata_26314[]; // labels and questions (GodTexts)
-extern const char* const lbl_4_rodata_262FC[];
-extern const char* const lbl_4_rodata_262F8[];
-extern const char* const lbl_4_rodata_262F0[];
-extern const char* const lbl_4_rodata_262F4[];
-extern const char* const lbl_4_rodata_262EC[];
-extern const char* const lbl_4_rodata_26330[];
+extern SSocketMS gSSocketMS;
+extern const PlayerPad gGodPad; // the god's pad (MenuRing.cpp)
+extern const char* const gMsgComment[]; // labels and questions (GodTexts)
+extern const char* const gMsgCaseBook[];
+extern const char* const gMsgHomelandIntroduction[];
+extern const char* const gMsgAskCloseHomeland[];
+extern const char* const gMsgAskCloseArkAndStart[];
+extern const char* const gMsgAskSaveAndEnd[];
+extern const char* const gMsgNoCaseBookYet[];
 
 // The god's log (GodChargeSheet.cpp).
 class GodChargeSheet : public ChargeSheet {
@@ -102,24 +102,24 @@ public:
         gCommentInput = 0;
     }
     virtual const char* GetLabel(void* user) const {
-        return lbl_4_rodata_26314[0];
+        return gMsgComment[0];
     }
     virtual bool IsEnabled(void* user) {
-        SSocketMS* s = &lbl_4_bss_54548;
+        SSocketMS* s = &gSSocketMS;
         if (s != 0 && s->IsConnected() && s->Unk10()) {
             return 1;
         }
         return 0;
     }
     virtual int Run(void* user, Menu* menu) const {
-        gCommentRecord = lbl_8017C690;
+        gCommentRecord = gHostedWorld;
         char* text = gCommentRecord.mComment;
-        u8 port = lbl_4_rodata_29E70.mPort;
+        u8 port = gGodPad.mPort;
         OpenKtieEditor(0x32, port, OnCommentChange, OnCommentDone, 0, text, -1, 3);
-        lbl_804D58A8 = 0x44;
-        lbl_804D58AA = 0xC8;
-        lbl_804D7639 = 1;
-        gCommentTitle = new FrameText(0x44, 0x64, lbl_4_rodata_262F8[0]);
+        gKtieWindowX = 0x44;
+        gKtieWindowY = 0xC8;
+        gKtieWindowPlaced = 1;
+        gCommentTitle = new FrameText(0x44, 0x64, gMsgHomelandIntroduction[0]);
         gCommentInput = new FrameText(0x44, 0x8C, 0x19, 2);
         gCommentInput->SetWrappedText(text, 0x33);
         return 1;
@@ -131,7 +131,7 @@ public:
     virtual void Update(void* user, Menu* menu) {
         if ((u8)IsEnabled(user)) {
             PlayerPad pad = *(PlayerPad*)((u8*)gActingList.mHandler.m1BC + 0x7C);
-            if ((u8)(IsPadUsable(&pad) ? (lbl_8030A138[pad.mPort].mButtons >> 6) & 1 : 0)) {
+            if ((u8)(IsPadUsable(&pad) ? (gPads[pad.mPort].mButtons >> 6) & 1 : 0)) {
                 PlaySystemSound(4);
                 mOn = !mOn;
             }
@@ -145,9 +145,9 @@ public:
     MIRingGameConfig() {}
     virtual const char* GetLabel(void* user) const {
         if (mOn) {
-            return lbl_804D96C8[0];
+            return gMsgMenuKick[0];
         }
-        return lbl_804D96C4[0];
+        return gMsgMenuSettings[0];
     }
     virtual int Run(void* user, Menu* menu) const {
         if (mOn) {
@@ -162,12 +162,12 @@ class MIRingGameLog : public MenuItemRing {
 public:
     MIRingGameLog() {}
     virtual const char* GetLabel(void* user) const {
-        return lbl_4_rodata_262FC[0];
+        return gMsgCaseBook[0];
     }
     virtual int Run(void* user, Menu* menu) const {
         GodChargeSheet* sheet = &gGodChargeSheet;
         if (sheet->mHead == 0) {
-            GodShowMessage(Screen(), lbl_4_rodata_26330[0]);
+            GodShowMessage(Screen(), gMsgNoCaseBookYet[0]);
             return 3;
         }
         OpenChargeSheetLeft(sheet->mHead, (MenuStack*)gActingList.mHandler.m1BC, sheet);
@@ -178,11 +178,11 @@ class MIRingGameWorldClearLobbyExit : public MenuItemRing {
 public:
     MIRingGameWorldClearLobbyExit() {}
     virtual const char* GetLabel(void* user) const {
-        return lbl_804D96B4[0];
+        return gMsgMenuFinish[0];
     }
     virtual int Run(void* user, Menu* menu) const {
         MenuRingYesNo* m = new MenuRingYesNo(Pt(0x140, 0xF0), user, StackOf(menu), OnRestart, 1, 0, Pt(0, 0),
-                                             *(const char* const*)lbl_4_rodata_262F0);
+                                             *(const char* const*)gMsgAskCloseHomeland);
         PlaceRingCaption(m->mFrame);
         return 0;
     }
@@ -191,11 +191,11 @@ class MIRingGameStart : public MenuItemRing {
 public:
     MIRingGameStart() {}
     virtual const char* GetLabel(void* user) const {
-        return lbl_804D96B8[0];
+        return gMsgMenuStart[0];
     }
     virtual int Run(void* user, Menu* menu) const {
         MenuRingYesNo* m = new MenuRingYesNo(Pt(0x140, 0xF0), user, StackOf(menu), OnStart, 1, 0, Pt(0, 0),
-                                             *(const char* const*)lbl_4_rodata_262F4);
+                                             *(const char* const*)gMsgAskCloseArkAndStart);
         PlaceRingCaption(m->mFrame);
         return 0;
     }
@@ -204,11 +204,11 @@ class MIRingGameExit : public MenuItemRing {
 public:
     MIRingGameExit() {}
     virtual const char* GetLabel(void* user) const {
-        return lbl_804D96B0[0];
+        return gMsgMenuQuit[0];
     }
     virtual int Run(void* user, Menu* menu) const {
         MenuRingYesNo* m = new MenuRingYesNo(Pt(0x140, 0xF0), user, StackOf(menu), OnExit, 1, 0, Pt(0, 0),
-                                             *(const char* const*)lbl_4_rodata_262EC);
+                                             *(const char* const*)gMsgAskSaveAndEnd);
         PlaceRingCaption(m->mFrame);
         return 0;
     }
@@ -217,14 +217,14 @@ class MIRingGameSave : public MenuItemRing {
 public:
     MIRingGameSave() {}
     virtual const char* GetLabel(void* user) const {
-        return lbl_804D96AC[0];
+        return gMsgMenuSave[0];
     }
     virtual bool IsEnabled(void* user) {
         return 1;
     }
     virtual int Run(void* user, Menu* menu) const {
         MenuRingYesNo* m = new MenuRingYesNo(Pt(0x140, 0xF0), user, StackOf(menu), OnSave, 1, 1, Pt(0, 0),
-                                             *(const char* const*)lbl_804D96CC);
+                                             *(const char* const*)gMsgAskSave);
         PlaceRingCaption(m->mFrame);
         return 0;
     }
@@ -341,7 +341,7 @@ int OnRestart(void* user, int choice, MenuRingYesNo* menu) {
 int OnStart(void* user, int choice, MenuRingYesNo* menu) {
     switch (choice) {
     case 1:
-        if (lbl_4_bss_53FAC == 3) {
+        if (gWorldEndPhase == 3) {
             StartWorldEndCountdown(0);
         }
         gGodGameMenu->Close();
@@ -356,7 +356,7 @@ int OnStart(void* user, int choice, MenuRingYesNo* menu) {
 int OnKick(void* user, int choice, MenuRingYesNo* menu);
 
 void AskKick(void* user, SCreature* c) {
-    sprintf(sKickQuestion, lbl_4_rodata_263B4[0], c->GetName());
+    sprintf(sKickQuestion, gMsgAskKick[0], c->GetName());
     gGodGameMenu->mKick = c;
     MenuRingYesNo* m =
         new MenuRingYesNo(Pt(0x140, 0xF0), user, StackOf(gGodGameMenu), OnKick, 1, 0, Pt(0, 0), sKickQuestion);
@@ -371,16 +371,16 @@ int OnKick(void* user, int choice, MenuRingYesNo* menu) {
             if (c->mZone != 0 && !c->mFlags48 && ((SAccountPlayer*)c)->m4EC != 0) {
                 if (c->mType == 0x8011) {
                     if (!KickAccountPlayer(c)) {
-                        GodShowMessage((GodState*)gActingList.mHandler.mState, lbl_4_rodata_263B0[0]);
+                        GodShowMessage((GodState*)gActingList.mHandler.mState, gMsgCantKickNow[0]);
                     }
                 } else {
-                    GodShowMessage((GodState*)gActingList.mHandler.mState, lbl_4_rodata_263B0[0]);
+                    GodShowMessage((GodState*)gActingList.mHandler.mState, gMsgCantKickNow[0]);
                 }
             } else {
-                GodShowMessage((GodState*)gActingList.mHandler.mState, lbl_4_rodata_263B0[0]);
+                GodShowMessage((GodState*)gActingList.mHandler.mState, gMsgCantKickNow[0]);
             }
         } else {
-            GodShowMessage((GodState*)gActingList.mHandler.mState, lbl_4_rodata_263B0[0]);
+            GodShowMessage((GodState*)gActingList.mHandler.mState, gMsgCantKickNow[0]);
         }
         gGodGameMenu->Close();
         return 1;
@@ -400,8 +400,8 @@ static inline void OnCommentDone(int result) {
         strcpy(gGodComment, GetKtieText());
         char* text = gCommentRecord.mComment;
         strcpy(text, gGodComment);
-        lbl_8017C690 = gCommentRecord;
-        lbl_4_bss_54548.Request201B(0, gGodComment);
+        gHostedWorld = gCommentRecord;
+        gSSocketMS.Request201B(0, gGodComment);
     }
     if (gCommentInput != 0) {
         gCommentInput->mFlags |= sFrameHidden[0];
@@ -409,7 +409,7 @@ static inline void OnCommentDone(int result) {
     if (gCommentTitle != 0) {
         gCommentTitle->mFlags |= sFrameHidden[0];
     }
-    CloseKtieEditorForPort(lbl_4_rodata_29E70.mPort);
+    CloseKtieEditorForPort(gGodPad.mPort);
 }
 
 static inline void OnCommentChange() {

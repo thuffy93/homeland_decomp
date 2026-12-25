@@ -7,10 +7,10 @@
 extern "C" {
 int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 void GXSetChanMatColor(int chan, TextColor color);
-extern s16 lbl_804D7CDC; // text layout (main.dol), placeholder
-extern s16 lbl_804D7CE6;
-extern TextColor lbl_804D919C; // item colour
-extern TextColor lbl_804D91A0; // greyed-out item colour
+extern s16 gFontGlyphSize; // text layout (main.dol), placeholder
+extern s16 gFontLineSpacing;
+extern TextColor gItemTextColor; // item colour
+extern TextColor gItemTextColorDim; // greyed-out item colour
 }
 
 class StateCCPWaitTeleTransport {
@@ -83,12 +83,12 @@ void MenuTeletalkStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* 
         while (true) {
         }
     }
-    lbl_804D7CDC = 0x140;
-    lbl_804D7CE6 = 2;
+    gFontGlyphSize = 0x140;
+    gFontLineSpacing = 2;
     if (mMenu->mFlags & 1) {
-        GXSetChanMatColor(4, lbl_804D919C);
+        GXSetChanMatColor(4, gItemTextColor);
     } else {
-        GXSetChanMatColor(4, lbl_804D91A0);
+        GXSetChanMatColor(4, gItemTextColorDim);
     }
     PrintfFontText(pos.x, pos.y, 0, mNames[index]);
 }

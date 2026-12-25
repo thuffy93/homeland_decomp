@@ -24,7 +24,7 @@ u32 strlen(const char* s);
 int abs(int n);
 void FormatFullWidthNumber(int value, char* out); // formats a number (main.dol)
 extern unsigned char __ctype_map[];
-extern const char* lbl_3_data_3854[]; // the descriptions, by item ID
+extern const char* gItemDescriptions[]; // the descriptions, by item ID
 }
 
 // The techniques items teach: the item and the technique.
@@ -42,7 +42,7 @@ Item::Item(int id) {
 
 #ifndef MODULE_SERVER // (not in the server's copy)
 const char* ItemDescription(int id) {
-    return lbl_3_data_3854[id];
+    return gItemDescriptions[id];
 }
 #endif
 
@@ -133,14 +133,14 @@ struct ItemCost {
     s16 unk2;
     s16 mCost;
 };
-extern "C" const ItemCost lbl_2_rodata_20F0[];
+extern "C" const ItemCost gItemBonusTable[];
 
 extern "C" int GetItemHealAmount(int item) {
     if (item < 0x77 || item > 0x171) {
         while (true) {
         }
     }
-    return lbl_2_rodata_20F0[item - 0x77].mCost;
+    return gItemBonusTable[item - 0x77].mCost;
 }
 #endif
 

@@ -5,7 +5,7 @@
 #include "game/StateCCP.h"
 #include "game/NetMsg.h"
 
-extern "C" int lbl_804D6DA4;                       // chat allowed (main.dol), placeholder
+extern "C" int gNotFirstPlay;                       // chat allowed (main.dol), placeholder
 extern const char* const gMsgGiftWait; // message table entry (placeholder name)
 
 // Taking the pad through a call (not &owner->mPad) keeps it in a register
@@ -29,7 +29,7 @@ void StateCCPShowGift::Enter(CControllablePlayer* owner) {
         return;
     }
     if (!mGiver) {
-        if (lbl_804D6DA4 && owner->CanStartTalk()) {
+        if (gNotFirstPlay && owner->CanStartTalk()) {
             owner->StartTalk();
         }
         return;
@@ -61,7 +61,7 @@ void StateCCPShowGift::Update(CControllablePlayer* owner) {
             NetMsgWriteU16(id);
             NetMsgEnd();
         }
-    } else if (PadAnyFaceHeld(PadOf(owner)) && owner->mType == 0x4011 && lbl_804D6DA4 && owner->CanStartTalk()) {
+    } else if (PadAnyFaceHeld(PadOf(owner)) && owner->mType == 0x4011 && gNotFirstPlay && owner->CanStartTalk()) {
         owner->StartTalk();
     }
 }

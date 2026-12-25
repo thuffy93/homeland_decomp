@@ -3,7 +3,6 @@
 // Placeholder names.
 #ifdef MODULE_ALONE
 #ifdef MODULE_ALONE
-#define lbl_3_bss_5B790 lbl_2_bss_4937C // link-all: the alone name (tools/linkall/map_nowhere.py)
 #endif
 #include "alone/ZoneBanner.h"
 #endif
@@ -21,7 +20,7 @@ void SetScreenProjection();
 void Setup2DTexturedWhite();
 void GXSetChanMatColor(int chan, TextColor color);
 void DrawTexturePartScaled(f32 x, f32 y, f32 z, f32 sx, f32 sy, int texture, const void* rect); // a scaled texture piece
-extern int lbl_3_bss_5B790; // the map last entered (EventCommands.cpp)
+extern int gPreviousZoneMap; // the map last entered (EventCommands.cpp)
 }
 
 struct TexPieceRect {
@@ -97,7 +96,7 @@ extern "C" void DrawZoneBanner() {
 
 extern "C" void StartZoneBannerIfNewMap() {
     Zone* zone = (Zone*)&gCamera;
-    if (zone->mMap != lbl_3_bss_5B790) {
+    if (zone->mMap != gPreviousZoneMap) {
         sState = 1;
         sTimer = 0;
         sAlpha = 0.0f;

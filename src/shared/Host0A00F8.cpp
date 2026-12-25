@@ -29,11 +29,11 @@ struct Mode {
 };
 
 extern "C" {
-extern int lbl_804D6DA4;  // the save state (main.dol)
-extern u8 lbl_804D6DA9;
-extern int lbl_804D6DAC;
-extern int lbl_804D7984;  // nonzero: a save is running (main.dol)
-extern u8 lbl_801ACAA4[];
+extern int gNotFirstPlay;  // the save state (main.dol)
+extern u8 gOfflineGameInProgress;
+extern int gSoloWorldFigure;
+extern int gMemoryCardOp;  // nonzero: a save is running (main.dol)
+extern u8 gRandom[];
 void StoreSystemSave(void (*done)());
 void LeaveSavedWorld(void);
 u32 RandomTimeSeed(u8* p);
@@ -48,32 +48,21 @@ int HostA047C(int music);
 int HostA049C(int music);
 
 #ifdef MODULE_SERVER
-#define sLastFrame lbl_4_bss_2F14
-#define sSaveId lbl_4_bss_2F18
-#define gPlayTime lbl_4_bss_2F20
-#define sSlotTimes lbl_4_bss_2F38
-#define sHostFlags lbl_4_bss_3028
-#define sSaveFlags lbl_4_bss_3029
-#define sFlag302B lbl_4_bss_302B
+#define sFlag302B gLastWarpWasLoad
 #define sFlag302C lbl_4_bss_302C
-#define sFlag302D lbl_4_bss_302D
+#define sFlag302D gNoDash
 #define sRecent lbl_4_bss_3030
 #define MODE_GAME 0x11
 #define ZONE_TASK_MODE 0x524
-extern int lbl_4_bss_53FAC; // nonzero: the god view is locked
+extern int gWorldEndPhase; // nonzero: the god view is locked
 class SModeGame {
 public:
     void ClearWorld(int map);
 };
 #else
-#define sLastFrame lbl_2_bss_49924
-#define sSaveId lbl_2_bss_49928
-#define sSlotTimes lbl_2_bss_49948
-#define sHostFlags lbl_2_bss_49A38
-#define sSaveFlags lbl_2_bss_49A39
-#define sFlag302B lbl_2_bss_49A3B
+#define sFlag302B gLastWarpWasLoad
 #define sFlag302C lbl_2_bss_49A3C
-#define sFlag302D lbl_2_bss_49A3D
+#define sFlag302D gNoDash
 #define sRecent gRecentIds
 #define MODE_GAME 0xB
 #define ZONE_TASK_MODE 0x4E4
@@ -106,7 +95,7 @@ void HostA00F8() {
     sFlag302B = 0;
     sFlag302C = 0;
     sFlag302D = 0;
-    sSaveId = RandomTimeSeed(lbl_801ACAA4);
+    sSaveId = RandomTimeSeed(gRandom);
     for (int i = 0; i < 30; i++) {
         sRecent[i] = -1;
     }
@@ -124,7 +113,7 @@ PlayTime* HostA01A8(u32 slot) {
 }
 
 void HostA01CC(u8 flag) {
-    if (lbl_804D6DA4 == 0) {
+    if (gNotFirstPlay == 0) {
         sFlag302C = flag;
     }
 }
@@ -158,11 +147,11 @@ static inline bool InGame() {
 
 // Whether the host may save now.
 int HostA0280() {
-    if (lbl_804D7984 != 0) {
+    if (gMemoryCardOp != 0) {
         return 0;
     }
 #ifdef MODULE_SERVER
-    if (lbl_4_bss_53FAC != 0 || !InGame()) {
+    if (gWorldEndPhase != 0 || !InGame()) {
         return 0;
     }
 #else
@@ -267,9 +256,9 @@ void Host13540(int id) {
 void HostA0518();
 
 void HostA04BC() {
-    if (lbl_804D6DA4 != 1) HANG();
-    lbl_804D6DA9 = 0;
-    lbl_804D6DAC = 0xFF;
+    if (gNotFirstPlay != 1) HANG();
+    gOfflineGameInProgress = 0;
+    gSoloWorldFigure = 0xFF;
     StoreSystemSave(HostA0518);
     SetModeUpdateType(1);
 }
@@ -292,7 +281,7 @@ void HostA0570() {
 #endif
 
 void HostA0594(bool flag) {
-    if (lbl_804D6DA4 == 0) {
+    if (gNotFirstPlay == 0) {
         sFlag302B = flag;
     }
 }

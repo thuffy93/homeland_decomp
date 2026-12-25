@@ -18,12 +18,12 @@
 # SAccountPlayer::GetName: inlined in the server; alone's out-of-line copy.
 .balign 4
 .fn GetName__14SAccountPlayerFv, global
-	lis r4, lbl_804D6DA4@ha
-	lwz r0, lbl_804D6DA4@l(r4)
+	lis r4, gNotFirstPlay@ha
+	lwz r0, gNotFirstPlay@l(r4)
 	cmpwi r0, 0x0
 	bne .L_named
-	lis r3, lbl_8017CCD0@ha
-	addi r3, r3, lbl_8017CCD0@l
+	lis r3, gSavedPlayerName@ha
+	addi r3, r3, gSavedPlayerName@l
 	blr
 .L_named:
 	addi r3, r3, 0x480
@@ -50,7 +50,7 @@
 
 # The script's alone-only speaker lookups (alone FirstAccountPlayer, GetLocalFellow):
 # the server compiles that branch out (ScriptThread11A5D0.cpp). Unreachable here.
-# link-all expected-ref PlayerC9C70__Fv: only when lbl_804D6DA4 == 0 (offline), never on the server
+# link-all expected-ref PlayerC9C70__Fv: only when gNotFirstPlay == 0 (offline), never on the server
 # link-all expected-ref PlayerC9CAC__Fv: same guard (OpAppendPlayerName hangs first when online)
 .balign 4
 .fn PlayerC9C70__Fv, global

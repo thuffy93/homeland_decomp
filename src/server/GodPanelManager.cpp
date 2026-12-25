@@ -10,7 +10,7 @@
 
 #define HANG() while (true) {}
 
-extern const int lbl_4_rodata_266A0[]; // each map's area tile (0x4D: none)
+extern const int gMapAreaTile[]; // each map's area tile (0x4D: none)
 TCellArray<GodPanel> gGodPanels;
 GodPanel* gGodDrawList[0x4C];
 s8 sShowBalloons;
@@ -35,11 +35,11 @@ void ClearDrawList() {
 }
 
 GodAreaTile* ShowZoneTile(GodZone* zone) {
-    return ShowTile(lbl_4_rodata_266A0[zone->mMap]);
+    return ShowTile(gMapAreaTile[zone->mMap]);
 }
 
 GodAreaTile* ShowMapTile(int map) {
-    return ShowTile(lbl_4_rodata_266A0[map]);
+    return ShowTile(gMapAreaTile[map]);
 }
 
 GodAreaTile* ShowTile(int tile) {
@@ -83,11 +83,11 @@ GodAreaTile* FindTile(int tile) {
 }
 
 GodAreaTile* FindZoneTile(GodZone* zone) {
-    return FindTile(lbl_4_rodata_266A0[zone->mMap]);
+    return FindTile(gMapAreaTile[zone->mMap]);
 }
 
 GodAreaTile* FindMapTile(int map) {
-    return FindTile(lbl_4_rodata_266A0[map]);
+    return FindTile(gMapAreaTile[map]);
 }
 
 GodCreature* FindCreaturePanel(u16 id) {

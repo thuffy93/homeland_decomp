@@ -45,7 +45,7 @@ static TextColor sHpFriend = {0x67, 0xCC, 0x67, 0xFF};
 
 // The gauges are shown.
 extern "C" {
-u8 lbl_3_data_1452C = 1;
+u8 gPlayerGaugesShown = 1;
 }
 
 // A texture rectangle (main.dol; 0x10 bytes).
@@ -77,21 +77,21 @@ int SmallGaugeLength(int max);
 void DrawGaugeFrame(s16 x, s16 y, u16 h, TextColor color, int w);
 void DrawGaugeBar(int x, int y, int z, int length, int fill, int height, const Color* frame, const Color* fillColor,
                 const Color* back);
-extern s8 lbl_3_bss_5B78D;            // the charge meter is shown
+extern s8 gChargeMeterShown;            // the charge meter is shown
 extern u32 gClientFrame;
-extern TextColor lbl_804D91A4;        // the tint, unfocused (main.dol)
-extern TextColor lbl_804D5400;        // the tint, focused (main.dol)
-extern const TexRect lbl_800F4848[];  // the digits
-extern const TexRect lbl_800F4948;    // the HP frame
-extern const TexRect lbl_800F4958;    // the power frame
-extern const TexRect lbl_800F4968;    // a bar's left end
-extern const TexRect lbl_800F4978;    // a bar's right end
-extern const TexRect lbl_800F4988;    // a bar's middle
-extern const TexRect lbl_800F4998;    // the HP fill
-extern const TexRect lbl_800F49A8;    // the power fill
-extern const TexRect lbl_800F49B8;    // the HP fill, other side
-extern const TexRect lbl_800F49C8;    // the HP fill, enemy
-extern const TexRect lbl_800F49D8;    // the charge icon
+extern TextColor gUnfocusedWindowColor;        // the tint, unfocused (main.dol)
+extern TextColor gFocusedWindowColor;        // the tint, focused (main.dol)
+extern const TexRect kRectDigits[];  // the digits
+extern const TexRect kRectLifeLabel;    // the HP frame
+extern const TexRect kRectPowerLabel;    // the power frame
+extern const TexRect kRectGaugeFrameLeft;    // a bar's left end
+extern const TexRect kRectGaugeFrameRight;    // a bar's right end
+extern const TexRect kRectGaugeFrameMiddle;    // a bar's middle
+extern const TexRect kRectGaugeFillWhite;    // the HP fill
+extern const TexRect kRectGaugeFillBlue;    // the power fill
+extern const TexRect kRectGaugeFillRed;    // the HP fill, other side
+extern const TexRect kRectGaugeFillYellow;    // the HP fill, enemy
+extern const TexRect kRectDevilFace;    // the charge icon
 }
 extern CCreature* gLocalPlayer;
 extern CCreature* gSubPlayer;
@@ -111,7 +111,7 @@ extern "C" void UpdateShownGauges() {
 
 // Draws the players' gauges.
 extern "C" void DrawPlayersGauges() {
-    if (lbl_3_data_1452C) {
+    if (gPlayerGaugesShown) {
         CControllablePlayer* players[2] = {(CControllablePlayer*)gLocalPlayer, (CControllablePlayer*)gSubPlayer};
         for (int i = 0; i < 2; i++) {
             if (players[i]) {
@@ -126,7 +126,7 @@ extern "C" void DrawPlayersGauges() {
 #define DRAW_DIGITS(digits, count, x, y, d)                                                                 \
     for (i = 0; i < (count); i++) {                                                                         \
         int dx = (3 - (count) + i) * 0xE + (d);                                                             \
-        EmitTexQuadS16(&lbl_800F4848[(digits)[i]], (x) + dx, (y) + (d), (x) + dx + 0xF, (y) + (d) + 0x17, 0);  \
+        EmitTexQuadS16(&kRectDigits[(digits)[i]], (x) + dx, (y) + (d), (x) + dx + 0xF, (y) + (d) + 0x17, 0);  \
     }
 
 // One player's gauges.
@@ -164,11 +164,11 @@ extern "C" void DrawPlayerGauges(CControllablePlayer* p) {
     GXSetTevOp(0, 0);
     bool blink = side == 2 && (gClientFrame & 4);
     BeginTexQuadsColored(1, 3, shadow);
-    EmitTexQuadS16(&lbl_800F4948, sFramePos[sub].x + 2, sFramePos[sub].y + 2, sFramePos[sub].x + 0x55,
+    EmitTexQuadS16(&kRectLifeLabel, sFramePos[sub].x + 2, sFramePos[sub].y + 2, sFramePos[sub].x + 0x55,
                 sFramePos[sub].y + 0x19, 0);
     EndPrims2D();
     BeginTexQuadsColored(1, 3, !undead ? sHpFriend : grey);
-    EmitTexQuadS16(&lbl_800F4948, sFramePos[sub].x, sFramePos[sub].y, sFramePos[sub].x + 0x53, sFramePos[sub].y + 0x17, 0);
+    EmitTexQuadS16(&kRectLifeLabel, sFramePos[sub].x, sFramePos[sub].y, sFramePos[sub].x + 0x53, sFramePos[sub].y + 0x17, 0);
     EndPrims2D();
     if (!blink) {
         BeginTexQuadsColored(hpCount, 3, shadow);
@@ -179,10 +179,10 @@ extern "C" void DrawPlayerGauges(CControllablePlayer* p) {
         EndPrims2D();
     }
     BeginTexQuadsColored(3, 3, !undead ? green : grey);
-    EmitTexQuadS16(&lbl_800F4968, sHpBarPos[sub].x, sHpBarPos[sub].y, sHpBarPos[sub].x + 6, sHpBarPos[sub].y + 0x17, 0);
-    EmitTexQuadS16(&lbl_800F4988, sHpBarPos[sub].x + 6, sHpBarPos[sub].y, hpLength + (sHpBarPos[sub].x + 6),
+    EmitTexQuadS16(&kRectGaugeFrameLeft, sHpBarPos[sub].x, sHpBarPos[sub].y, sHpBarPos[sub].x + 6, sHpBarPos[sub].y + 0x17, 0);
+    EmitTexQuadS16(&kRectGaugeFrameMiddle, sHpBarPos[sub].x + 6, sHpBarPos[sub].y, hpLength + (sHpBarPos[sub].x + 6),
                 sHpBarPos[sub].y + 0x17, 0);
-    EmitTexQuadS16(&lbl_800F4978, sHpBarPos[sub].x + 6 + hpLength, sHpBarPos[sub].y, sHpBarPos[sub].x + 0xC + hpLength,
+    EmitTexQuadS16(&kRectGaugeFrameRight, sHpBarPos[sub].x + 6 + hpLength, sHpBarPos[sub].y, sHpBarPos[sub].x + 0xC + hpLength,
                 sHpBarPos[sub].y + 0x17, 0);
     EndPrims2D();
     TextColor fill;
@@ -205,32 +205,32 @@ extern "C" void DrawPlayerGauges(CControllablePlayer* p) {
     BeginTexQuadsColored(1, 3, fill);
     switch (side) {
     case 1:
-        EmitTexQuadS16(&lbl_800F49C8, sHpBarPos[sub].x + 6, sHpBarPos[sub].y, sHpBarPos[sub].x + 7 + hpFill,
+        EmitTexQuadS16(&kRectGaugeFillYellow, sHpBarPos[sub].x + 6, sHpBarPos[sub].y, sHpBarPos[sub].x + 7 + hpFill,
                     sHpBarPos[sub].y + 0x17, 0);
         break;
     case 2:
-        EmitTexQuadS16(&lbl_800F49B8, sHpBarPos[sub].x + 6, sHpBarPos[sub].y, sHpBarPos[sub].x + 7 + hpFill,
+        EmitTexQuadS16(&kRectGaugeFillRed, sHpBarPos[sub].x + 6, sHpBarPos[sub].y, sHpBarPos[sub].x + 7 + hpFill,
                     sHpBarPos[sub].y + 0x17, 0);
         break;
     case 0:
     default:
-        EmitTexQuadS16(&lbl_800F4998, sHpBarPos[sub].x + 6, sHpBarPos[sub].y, sHpBarPos[sub].x + 7 + hpFill,
+        EmitTexQuadS16(&kRectGaugeFillWhite, sHpBarPos[sub].x + 6, sHpBarPos[sub].y, sHpBarPos[sub].x + 7 + hpFill,
                     sHpBarPos[sub].y + 0x17, 0);
         break;
     }
     EndPrims2D();
     if (maxPower >= 1) {
         BeginTexQuadsColored(powerCount + 1, 3, shadow);
-        EmitTexQuadS16(&lbl_800F4958, sFramePos[sub].x + 2, sFramePos[sub].y + 0x1A, sFramePos[sub].x + 0x55,
+        EmitTexQuadS16(&kRectPowerLabel, sFramePos[sub].x + 2, sFramePos[sub].y + 0x1A, sFramePos[sub].x + 0x55,
                     sFramePos[sub].y + 0x31, 0);
         DRAW_DIGITS(powerDigits, powerCount, sPowerDigitPos[sub].x, sPowerDigitPos[sub].y, 2);
         EndPrims2D();
         DrawGaugeFrame(sPowerBarPos[sub].x, sPowerBarPos[sub].y, 0x17, blue, powerLength);
         BeginTexQuadsColored(powerCount + 2, 3, white);
-        EmitTexQuadS16(&lbl_800F4958, sFramePos[sub].x, sFramePos[sub].y + 0x18, sFramePos[sub].x + 0x53,
+        EmitTexQuadS16(&kRectPowerLabel, sFramePos[sub].x, sFramePos[sub].y + 0x18, sFramePos[sub].x + 0x53,
                     sFramePos[sub].y + 0x2F, 0);
         DRAW_DIGITS(powerDigits, powerCount, sPowerDigitPos[sub].x, sPowerDigitPos[sub].y, 0);
-        EmitTexQuadS16(&lbl_800F49A8, sPowerBarPos[sub].x + 6, sPowerBarPos[sub].y, sPowerBarPos[sub].x + 7 + powerFill,
+        EmitTexQuadS16(&kRectGaugeFillBlue, sPowerBarPos[sub].x + 6, sPowerBarPos[sub].y, sPowerBarPos[sub].x + 7 + powerFill,
                     sPowerBarPos[sub].y + 0x17, 0);
         EndPrims2D();
     }
@@ -239,19 +239,19 @@ extern "C" void DrawPlayerGauges(CControllablePlayer* p) {
         DRAW_DIGITS(hpDigits, hpCount, sHpDigitPos[sub].x, sHpDigitPos[sub].y, 0);
         EndPrims2D();
     }
-    if (lbl_3_bss_5B78D && !IsCreatureUndead(p)) {
+    if (gChargeMeterShown && !IsCreatureUndead(p)) {
         FlagAndValue* charge = p->V88();
         if (charge && Get__12FlagAndValueFv(charge)) {
             int value = ((CMyPlayer*)gLocalPlayer)->m728;
             s8 digits[4];
             int count = DecimalDigits(value, digits);
             BeginTexQuadsColored(1, 3, white);
-            EmitTexQuadS16(&lbl_800F49D8, sChargeIconPos.x, sChargeIconPos.y, sChargeIconPos.x + 0x18,
+            EmitTexQuadS16(&kRectDevilFace, sChargeIconPos.x, sChargeIconPos.y, sChargeIconPos.x + 0x18,
                         sChargeIconPos.y + 0x18, 0);
             EndPrims2D();
             DrawGaugeFrame(sChargeBarPos.x, sChargeBarPos.y, 0xB, purple, 0x98);
             BeginTexQuadsColored(1, 3, red);
-            EmitTexQuadS16(&lbl_800F4998, sChargeBarPos.x + 6, sChargeBarPos.y,
+            EmitTexQuadS16(&kRectGaugeFillWhite, sChargeBarPos.x + 6, sChargeBarPos.y,
                         sChargeBarPos.x + 7 + (int)(152.0f * value / 100.0f), sChargeBarPos.y + 0xB, 0);
             EndPrims2D();
             BeginTexQuadsColored(count, 3, shadow);
@@ -260,7 +260,7 @@ extern "C" void DrawPlayerGauges(CControllablePlayer* p) {
             BeginTexQuadsColored(count, 3, white);
             for (i = 0; i < count; i++) {
                 int x = (3 - count + i) * 0xE + 2 + sChargeDigitPos.x;
-                EmitTexQuadS16(&lbl_800F4848[digits[i]], x, sChargeDigitPos.y, x + 0xF, sChargeDigitPos.y + 0x17, 0);
+                EmitTexQuadS16(&kRectDigits[digits[i]], x, sChargeDigitPos.y, x + 0xF, sChargeDigitPos.y + 0x17, 0);
             }
             EndPrims2D();
         }
@@ -270,9 +270,9 @@ extern "C" void DrawPlayerGauges(CControllablePlayer* p) {
 // A bar's frame: its left end, middle (w wide) and right end.
 extern "C" void DrawGaugeFrame(s16 x, s16 y, u16 h, TextColor color, int w) {
     BeginTexQuadsColored(3, 3, color);
-    EmitTexQuadS16(&lbl_800F4968, x, y, x + 6, y + h, 0);
-    EmitTexQuadS16(&lbl_800F4988, x + 6, y, x + 6 + w, y + h, 0);
-    EmitTexQuadS16(&lbl_800F4978, x + 6 + w, y, x + 0xC + w, y + h, 0);
+    EmitTexQuadS16(&kRectGaugeFrameLeft, x, y, x + 6, y + h, 0);
+    EmitTexQuadS16(&kRectGaugeFrameMiddle, x + 6, y, x + 6 + w, y + h, 0);
+    EmitTexQuadS16(&kRectGaugeFrameRight, x + 6 + w, y, x + 0xC + w, y + h, 0);
     EndPrims2D();
 }
 
@@ -282,7 +282,7 @@ extern "C" int GaugeLength(int max) {
 }
 
 static inline void Tint(Color* c, MenuFrame* frame) {
-    TextColor t = (frame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4;
+    TextColor t = (frame->mFrameFlags & 1) ? gFocusedWindowColor : gUnfocusedWindowColor;
     c->r = c->r * t.r / 0xFF;
     c->g = c->g * t.g / 0xFF;
     c->b = c->b * t.b / 0xFF;

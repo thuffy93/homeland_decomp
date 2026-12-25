@@ -98,9 +98,9 @@ u16 ApplyKanaMark(u16 c, u16 mark); // a character with a voicing mark (main.dol
 u8 IsEventTalkFast(CCreature* player);
 void PlayBalloonTextSound();
 void PlayBalloonTextSoundAt(const Vec3* pos, u8 a);
-extern u16 lbl_3_data_1B298; // the creature in focus (Creature_2.cpp)
+extern u16 gFocusedCreatureId; // the creature in focus (Creature_2.cpp)
 #ifndef MODULE_SERVER // (not in the server's copy)
-u8 lbl_3_data_5000 = 1; // set by a server message too (PsOn_0299, EventCommands.cpp)
+u8 gBalloonDistanceScaling = 1; // set by a server message too (PsOn_0299, EventCommands.cpp)
 #endif
 }
 
@@ -228,13 +228,13 @@ void PSVECScale(const void* src, void* dst, f32 scale);
 u8 WearsAreaCostume(CCreature* c);
 int HurtLook(CCreature* c); // its side: 0 neutral, 1 enemy, 2 other
 u16 ClampBalloonToScreen(f32* x, f32* y, u8* visible);
-extern s16 lbl_804D7CDC; // text size (main.dol)
-extern s16 lbl_804D7CE6;
-extern TextColor lbl_804D5C8C; // the text colours (main.dol)
-extern TextColor lbl_804D5C94;
-extern TextColor lbl_804D5C98;
-extern TextColor lbl_804D5C9C;
-extern const TexRect lbl_800F47C8; // the wait mark
+extern s16 gFontGlyphSize; // text size (main.dol)
+extern s16 gFontLineSpacing;
+extern TextColor gTextColorBlack; // the text colours (main.dol)
+extern TextColor gTextColorTeal;
+extern TextColor gTextColorBlue;
+extern TextColor gTextColorMagenta;
+extern const TexRect kRectNextArrow; // the wait mark
 }
 extern f32 gTFHViewMtx[3][4];
 extern "C" void DrawBalloonFrame(int x, int y, int w, int h, bool tail, const TextColor* color, int tabW, int tabH,
@@ -287,7 +287,7 @@ void Balloon::Draw(CCreature* owner, int height) {
     if (nameSize < 4) {
         nameSize = 4;
     }
-    lbl_804D7CDC = h - 32;
+    gFontGlyphSize = h - 32;
     width = 0;
     for (line = 0; line < 3; line++) {
         if (!Line(line)[0]) {
@@ -350,8 +350,8 @@ void Balloon::Draw(CCreature* owner, int height) {
     sx = bx;
     sy = by;
     if (!mHideName && mName[0]) {
-        lbl_804D7CDC = (s16)nameSize * 16;
-        lbl_804D7CE6 = 2;
+        gFontGlyphSize = (s16)nameSize * 16;
+        gFontLineSpacing = 2;
         tabW = TextPixelWidth(mName) + 16;
         tabH = nameSize + 1;
         if (tabW > boxWidth) {
@@ -426,15 +426,15 @@ void Balloon::Draw(CCreature* owner, int height) {
     }
     SetupScreenFont();
     if ((int)owner->unk2 == 8 && WearsAreaCostume(owner)) {
-        SetColor(lbl_804D5C94);
+        SetColor(gTextColorTeal);
     } else {
-        SetColor(lbl_804D5C8C);
+        SetColor(gTextColorBlack);
     }
-    lbl_804D7CDC = h - 32;
+    gFontGlyphSize = h - 32;
     for (int i = 0; i < line; i++) {
         PrintfFontText(left, top + i * lineH, 0, Line(i));
     }
-    SetColor(lbl_804D5C9C);
+    SetColor(gTextColorMagenta);
     for (int i = 0, k = mLogPos; i < logCount;) {
         char* l = LogLine(k);
         if (l[0]) {
@@ -445,8 +445,8 @@ void Balloon::Draw(CCreature* owner, int height) {
     }
     if (mName[0] && (unk104 || logCount + line != 0) && !mHideName && !offScreen) {
         SetupScreenFont();
-        SetColor(lbl_804D5C98);
-        lbl_804D7CDC = nameSize * 16;
+        SetColor(gTextColorBlue);
+        gFontGlyphSize = nameSize * 16;
         PrintfFontText(left, top - nameSize - 2.0f, 0, mName);
     }
     if (unk104 && (mFlags & 1) && mMode == 0) {
@@ -455,7 +455,7 @@ void Balloon::Draw(CCreature* owner, int height) {
         SetScreenProjection();
         Setup2DTexturedTinted();
         BeginTexQuadsColored(1, 3, sColorMark);
-        EmitTexQuadS16(&lbl_800F47C8, bx - 12.0f, (by - 12.0f) + mBlinkFrame, 12.0f + bx, (12.0f + by) + mBlinkFrame, 0);
+        EmitTexQuadS16(&kRectNextArrow, bx - 12.0f, (by - 12.0f) + mBlinkFrame, 12.0f + bx, (12.0f + by) + mBlinkFrame, 0);
         EndPrims2D();
     }
 }
@@ -463,16 +463,16 @@ void Balloon::Draw(CCreature* owner, int height) {
 
 // The balloon frame's pieces (main.dol).
 extern "C" {
-extern const TexRect lbl_800F49E8; // top left
-extern const TexRect lbl_800F49F8; // top right
-extern const TexRect lbl_800F4A08; // bottom left
-extern const TexRect lbl_800F4A18; // bottom right
-extern const TexRect lbl_800F4A28; // top
-extern const TexRect lbl_800F4A38; // bottom
-extern const TexRect lbl_800F4A48; // left
-extern const TexRect lbl_800F4A58; // right
-extern const TexRect lbl_800F4A68; // the tail
-extern const TexRect lbl_800F4A78; // inside
+extern const TexRect kRectBalloonTopLeft; // top left
+extern const TexRect kRectBalloonTopRight; // top right
+extern const TexRect kRectBalloonBottomLeft; // bottom left
+extern const TexRect kRectBalloonBottomRight; // bottom right
+extern const TexRect kRectBalloonTop; // top
+extern const TexRect kRectBalloonBottom; // bottom
+extern const TexRect kRectBalloonLeft; // left
+extern const TexRect kRectBalloonRight; // right
+extern const TexRect kRectBalloonTail; // the tail
+extern const TexRect kRectBalloonInside; // inside
 }
 
 // The balloon's frame, with the name's tab on top and the tail below.
@@ -489,41 +489,41 @@ extern "C" void DrawBalloonFrame(int x, int y, int w, int h, bool tail, const Te
     Setup2DTexturedTinted();
     BeginTexQuadsColored(count, 3, *color);
     if (tabW <= 0 || tabH <= 0) {
-        EmitTexQuadS16(&lbl_800F49E8, x, y, x + 8, y + 8, 0);
+        EmitTexQuadS16(&kRectBalloonTopLeft, x, y, x + 8, y + 8, 0);
     }
     int right = x + w;
     int innerRight;
-    EmitTexQuadS16(&lbl_800F4A28, x + 8, y, innerRight = right - 8, y + 8, 0);
-    EmitTexQuadS16(&lbl_800F49F8, innerRight, y, right, y + 8, 0);
+    EmitTexQuadS16(&kRectBalloonTop, x + 8, y, innerRight = right - 8, y + 8, 0);
+    EmitTexQuadS16(&kRectBalloonTopRight, innerRight, y, right, y + 8, 0);
     int bottom = y + h;
     int innerBottom;
-    EmitTexQuadS16(&lbl_800F4A48, x, y + 8, x + 8, innerBottom = bottom - 8, 0);
-    EmitTexQuadS16(&lbl_800F4A78, x + 8, y + 8, innerRight, innerBottom, 0);
-    EmitTexQuadS16(&lbl_800F4A58, innerRight, y + 8, right, innerBottom, 0);
-    EmitTexQuadS16(&lbl_800F4A08, x, innerBottom, x + 8, bottom, 0);
-    EmitTexQuadS16(&lbl_800F4A38, x + 8, innerBottom, innerRight, bottom, 0);
-    EmitTexQuadS16(&lbl_800F4A18, innerRight, innerBottom, right, bottom, 0);
+    EmitTexQuadS16(&kRectBalloonLeft, x, y + 8, x + 8, innerBottom = bottom - 8, 0);
+    EmitTexQuadS16(&kRectBalloonInside, x + 8, y + 8, innerRight, innerBottom, 0);
+    EmitTexQuadS16(&kRectBalloonRight, innerRight, y + 8, right, innerBottom, 0);
+    EmitTexQuadS16(&kRectBalloonBottomLeft, x, innerBottom, x + 8, bottom, 0);
+    EmitTexQuadS16(&kRectBalloonBottom, x + 8, innerBottom, innerRight, bottom, 0);
+    EmitTexQuadS16(&kRectBalloonBottomRight, innerRight, innerBottom, right, bottom, 0);
     if (tabW > 0 && tabH > 0) {
         int top;
         int edge;
         int tabBottom = y + 3;
         top = tabBottom - tabH;
         edge = top + 8;
-        EmitTexQuadS16(&lbl_800F49E8, x, top, x + 8, edge, 0);
+        EmitTexQuadS16(&kRectBalloonTopLeft, x, top, x + 8, edge, 0);
         int tabRight = x + tabW;
         int tabInner;
-        EmitTexQuadS16(&lbl_800F4A28, x + 8, top, tabInner = tabRight - 8, edge, 0);
-        EmitTexQuadS16(&lbl_800F49F8, tabInner, top, tabRight, edge, 0);
-        EmitTexQuadS16(&lbl_800F4A48, x, edge, x + 8, y + 8, 0);
-        EmitTexQuadS16(&lbl_800F4A78, x + 8, edge, tabInner, tabBottom, 0);
-        EmitTexQuadS16(&lbl_800F4A58, tabInner, edge, tabRight, tabBottom, 0);
+        EmitTexQuadS16(&kRectBalloonTop, x + 8, top, tabInner = tabRight - 8, edge, 0);
+        EmitTexQuadS16(&kRectBalloonTopRight, tabInner, top, tabRight, edge, 0);
+        EmitTexQuadS16(&kRectBalloonLeft, x, edge, x + 8, y + 8, 0);
+        EmitTexQuadS16(&kRectBalloonInside, x + 8, edge, tabInner, tabBottom, 0);
+        EmitTexQuadS16(&kRectBalloonRight, tabInner, edge, tabRight, tabBottom, 0);
     }
     if (tail) {
         if (tailX > w - 32) {
             tailX = w - 32;
         }
         int tx = x + tailX;
-        EmitTexQuadS16(&lbl_800F4A68, tx, bottom - 4, tx + 0x18, bottom + 0xC, 0);
+        EmitTexQuadS16(&kRectBalloonTail, tx, bottom - 4, tx + 0x18, bottom + 0xC, 0);
     }
     EndPrims2D();
 }
@@ -582,7 +582,7 @@ void qsort(void* base, unsigned long n, unsigned long size, int (*compare)(const
 double sin(double x);
 double cos(double x);
 int CompareBalloonDistance(const f32* a, const f32* b); // sorts farthest first
-extern u8 lbl_3_bss_5B748; // the camera is free (placeholder)
+extern u8 gEventSceneOn; // the camera is free (placeholder)
 }
 struct Plane;
 void MakePlane(Plane* out, const Vec3* a, const Vec3* b, const Vec3* c); // the plane through three points (Geometry002CAC.cpp)
@@ -655,7 +655,7 @@ extern "C" void DrawBalloonsAround(f32 x, f32 z, f32 range, f32 nearHeight, f32 
         e->mBalloon->mHideName = e->mDistance > range ? 1 : 0;
         e->mOwner = c;
         if (e->mBalloon->mHideName) {
-            e->mHeight = e->mBalloon->mF8 = lbl_3_data_5000 ? 128.0f : nearHeight;
+            e->mHeight = e->mBalloon->mF8 = gBalloonDistanceScaling ? 128.0f : nearHeight;
         } else {
             f32 t = Max(0.0f, Min(1.0f, (e->mDistance - 10.0f) / range));
             f32 h = nearHeight + t * (farHeight - nearHeight);
@@ -724,11 +724,11 @@ extern "C" void DrawAllBalloons() {
     f32 range;
     f32 nearHeight;
     f32 farHeight;
-    if (lbl_3_bss_5B748) {
+    if (gEventSceneOn) {
         range = 50.0f;
         x = CAM(f32, 0x134);
         z = CAM(f32, 0x13C);
-        if (lbl_3_data_5000) {
+        if (gBalloonDistanceScaling) {
             nearHeight = 320.0f;
             farHeight = 192.0f;
         } else {
@@ -1227,11 +1227,11 @@ extern "C" void TypeBalloonMessage(Balloon* b, CCreature* owner) {
         b->mWait = b->mSpeed;
 #ifndef MODULE_SERVER
         if (IsBalloonCharAudible(b, ch)) {
-            if (lbl_3_data_1B298 == owner->mId) {
+            if (gFocusedCreatureId == owner->mId) {
                 PlayBalloonTextSound();
             } else {
                 const Vec3& pos = owner->GetPosition();
-                PlayBalloonTextSoundAt(&pos, lbl_3_data_5000);
+                PlayBalloonTextSoundAt(&pos, gBalloonDistanceScaling);
             }
         }
 #endif
@@ -1282,7 +1282,7 @@ extern "C" void UpdateBalloonTalkInput(Balloon* b, CCreature* owner) {
             timeout = 1;
         }
     }
-    if (timeout || PadConfirmHeld(&pad) || (u8)(IsPadUsable(&pad) ? (lbl_8030A138[pad.mPort].mPressed >> 9) & 1 : 0)) {
+    if (timeout || PadConfirmHeld(&pad) || (u8)(IsPadUsable(&pad) ? (gPads[pad.mPort].mPressed >> 9) & 1 : 0)) {
         u16 myId = me->mId;
         u16 id = owner->mId;
         if (NetMsgBegin(0x158)) {

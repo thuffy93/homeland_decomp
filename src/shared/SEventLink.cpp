@@ -13,8 +13,6 @@
 #endif
 
 #ifdef MODULE_SERVER
-#define lbl_2_data_97C0 lbl_4_data_17168
-#define lbl_2_bss_52B8C lbl_4_bss_4FF24
 #endif
 
 extern "C" {
@@ -22,13 +20,13 @@ u32 strlen(const char* s);
 char* strcpy(char* dst, const char* src);
 u16 NextMessageChar(const char* s, const char** next); // the next character (Balloon.cpp)
 const char* SkipPastPageMark(const char* s);            // past the next page mark (Balloon.cpp)
-extern u16 lbl_2_data_97C0;                      // the creature whose text is shared (placeholder)
+extern u16 gFocusedCreatureId;                      // the creature whose text is shared (placeholder)
 }
 void HostAddressParty(SCreature* c);
 void ScriptObjStart(ScriptObj* obj);
 void ScriptObjStop(ScriptObj* obj);
 
-static char lbl_2_bss_52B8C[0x9C]; // the shared text
+static char sSharedEventText[0x9C]; // the shared text
 
 SEventLink::SEventLink(SCreature* owner) {
     mOwner = owner;
@@ -44,7 +42,7 @@ void SEventLink::Start(ScriptObj* obj, SAccountPlayer* player, int text, u8 b, i
         mPlayer = 0;
     }
     mScript = obj;
-    mText.Set((const char*)text, mOwner->Base()->mId == lbl_2_data_97C0);
+    mText.Set((const char*)text, mOwner->Base()->mId == gFocusedCreatureId);
     m7C = b;
     m7D = c;
     if (!(u8)c) {
@@ -217,8 +215,8 @@ void EventText::Clear() {
 
 void EventText::Set(const char* text, bool shared) {
     if (shared) {
-        strcpy(lbl_2_bss_52B8C, text);
-        mCur = mEnd = lbl_2_bss_52B8C;
+        strcpy(sSharedEventText, text);
+        mCur = mEnd = sSharedEventText;
     } else {
         if (strlen(text) >= 0x64) {
             while (true) {

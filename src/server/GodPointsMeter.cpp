@@ -12,12 +12,12 @@ struct TexRect {
     f32 u0, v0, u1, v1;
 };
 extern "C" {
-extern const TexRect lbl_800F4848[]; // the digits
-extern const TexRect lbl_800F4958;   // the label
-extern const TexRect lbl_800F4968;   // the bar's left end
-extern const TexRect lbl_800F4978;   // its right end
-extern const TexRect lbl_800F4988;   // its middle
-extern const TexRect lbl_800F49A8;   // its fill
+extern const TexRect kRectDigits[]; // the digits
+extern const TexRect kRectPowerLabel;   // the label
+extern const TexRect kRectGaugeFrameLeft;   // the bar's left end
+extern const TexRect kRectGaugeFrameRight;   // its right end
+extern const TexRect kRectGaugeFrameMiddle;   // its middle
+extern const TexRect kRectGaugeFillBlue;   // its fill
 int DecimalDigits(u32 value, s8* digits); // a number's digits (their count)
 void SetScreenProjection(void);
 void Setup2DTexturedTinted(void);
@@ -70,24 +70,24 @@ void DrawGodPoints() {
     TextColor blue = *(const TextColor*)sBlue;
     GXSetTevOp(0, 0);
     BeginTexQuadsColored(n + 1, 3, shadow);
-    EmitTexQuadS16(&lbl_800F4958, sLabel.x + 2, sLabel.y + 2, sLabel.x + 0x61, sLabel.y + 0x19, 0);
+    EmitTexQuadS16(&kRectPowerLabel, sLabel.x + 2, sLabel.y + 2, sLabel.x + 0x61, sLabel.y + 0x19, 0);
     for (int i = 0; i < n; i++) {
         int x = (3 - n + i) * 0xE + 2 + sDigits.x;
-        EmitTexQuadS16(&lbl_800F4848[digits[i]], x, sDigits.y + 2, x + 0xF, sDigits.y + 0x19, 0);
+        EmitTexQuadS16(&kRectDigits[digits[i]], x, sDigits.y + 2, x + 0xF, sDigits.y + 0x19, 0);
     }
     EndPrims2D();
     BeginTexQuadsColored(3, 3, blue);
-    EmitTexQuadS16(&lbl_800F4968, sBar.x, sBar.y, sBar.x + 6, sBar.y + 0x17, 0);
-    EmitTexQuadS16(&lbl_800F4988, sBar.x + 6, sBar.y, sBar.x + 6 + length, sBar.y + 0x17, 0);
-    EmitTexQuadS16(&lbl_800F4978, sBar.x + length + 6, sBar.y, sBar.x + length + 0xC, sBar.y + 0x17, 0);
+    EmitTexQuadS16(&kRectGaugeFrameLeft, sBar.x, sBar.y, sBar.x + 6, sBar.y + 0x17, 0);
+    EmitTexQuadS16(&kRectGaugeFrameMiddle, sBar.x + 6, sBar.y, sBar.x + 6 + length, sBar.y + 0x17, 0);
+    EmitTexQuadS16(&kRectGaugeFrameRight, sBar.x + length + 6, sBar.y, sBar.x + length + 0xC, sBar.y + 0x17, 0);
     EndPrims2D();
     BeginTexQuadsColored(n + 2, 3, white);
-    EmitTexQuadS16(&lbl_800F4958, sLabel.x, sLabel.y, sLabel.x + 0x5F, sLabel.y + 0x17, 0);
+    EmitTexQuadS16(&kRectPowerLabel, sLabel.x, sLabel.y, sLabel.x + 0x5F, sLabel.y + 0x17, 0);
     for (int i = 0; i < n; i++) {
         int x = sDigits.x + (3 - n + i) * 0xE;
-        EmitTexQuadS16(&lbl_800F4848[digits[i]], x, sDigits.y, x + 0xF, sDigits.y + 0x17, 0);
+        EmitTexQuadS16(&kRectDigits[digits[i]], x, sDigits.y, x + 0xF, sDigits.y + 0x17, 0);
     }
-    EmitTexQuadS16(&lbl_800F49A8, sBar.x + 6, sBar.y, sBar.x + 7 + length, sBar.y + 0x17, 0);
+    EmitTexQuadS16(&kRectGaugeFillBlue, sBar.x + 6, sBar.y, sBar.x + 7 + length, sBar.y + 0x17, 0);
     EndPrims2D();
 }
 

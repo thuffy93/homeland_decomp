@@ -97,7 +97,7 @@ static inline void FaceAngle(SCreature* owner, f32 angle) {
 
 // One of 16 directions at random.
 static inline void TurnRandom(MoveAlgorithm* m) {
-    u8 n = RandomRangeU8(&lbl_801ACAA4, 0, 15);
+    u8 n = RandomRangeU8(&gRandom, 0, 15);
     f32 a = 6.2831855f * n;
     a *= 0.0625f;
     f32 angle = NormalizeAngle(a);

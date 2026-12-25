@@ -7,7 +7,7 @@ extern "C" {
 void* GameHeapAlloc(int heap, u32 size);
 void GameHeapFree(void* p);
 // memory_card.cpp: the card driver.
-extern int lbl_804D79D8; // the last asynchronous result
+extern int gCardResult; // the last asynchronous result
 void UnmountMemoryCard(void);
 void GetCardFileStatus(int fileNo, void* stat);
 void BeginCardFileReadByNo(u16 fileNo, int offset, u32 length, void* buffer);
@@ -26,7 +26,7 @@ struct CardStat {
 
 // The last result, with -124 counted as success.
 static inline int LastResult() {
-    return lbl_804D79D8 == -0x7C ? 0 : lbl_804D79D8;
+    return gCardResult == -0x7C ? 0 : gCardResult;
 }
 
 MemoryCardStateNetConfigLoad::MemoryCardStateNetConfigLoad(int chan, Callback callback) {

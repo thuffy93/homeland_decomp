@@ -25,14 +25,14 @@ struct PlayTime {
     s64 GetMinutes();
     s64 GetSeconds();
 };
-extern PlayTime lbl_4_bss_2F20; // the play time
+extern PlayTime gPlayTime; // the play time
 
 extern "C" {
 int sprintf(char* out, const char* format, ...);
-extern TextColor lbl_804D5C8C;
-extern char lbl_8017CCD0[];      // the world's name
-extern WorldRecord lbl_8017C690; // the world's record
-extern int lbl_804D6DB8;         // the guidance count
+extern TextColor gTextColorBlack;
+extern char gSavedPlayerName[];      // the world's name
+extern WorldRecord gHostedWorld; // the world's record
+extern int gGuidanceCount;         // the guidance count
 int CountAccountPlayers();
 int CountConnectedPlayers();
 }
@@ -66,27 +66,27 @@ void FrameWorldStatus::Draw() {
     BeginDraw();
     int y = 8;
     for (int i = 0; i < 5; i++) {
-        DrawText(8, y, sLabels[i], lbl_804D5C8C, 0x14);
+        DrawText(8, y, sLabels[i], gTextColorBlack, 0x14);
         y += 0x17;
     }
-    DrawText(0x8C, 8, lbl_8017CCD0, lbl_804D5C8C, 0x14);
-    PlayTime* time = &lbl_4_bss_2F20;
+    DrawText(0x8C, 8, gSavedPlayerName, gTextColorBlack, 0x14);
+    PlayTime* time = &gPlayTime;
     int hours = time->GetHours();
     if (hours > 99) {
         hours = 99;
     }
     sprintf(buf, sTimeFormat, hours, (int)time->GetMinutes() % 60, (int)time->GetSeconds() % 60);
-    DrawText(0x8C, 0x1F, buf, lbl_804D5C8C, 0x14);
+    DrawText(0x8C, 0x1F, buf, gTextColorBlack, 0x14);
     sprintf(buf, "%2d/%2d", CountConnectedPlayers(), CountAccountPlayers());
-    DrawText(0x8C, 0x36, buf, lbl_804D5C8C, 0x14);
-    WorldRecord* world = &lbl_8017C690;
+    DrawText(0x8C, 0x36, buf, gTextColorBlack, 0x14);
+    WorldRecord* world = &gHostedWorld;
     const char* password;
     if ((s8)world->password[0]) {
         password = world->password;
     } else {
         password = sNone;
     }
-    DrawText(0x8C, 0x4D, password, lbl_804D5C8C, 0x14);
-    sprintf(buf, "%d", lbl_804D6DB8);
-    DrawText(0x8C, 0x64, buf, lbl_804D5C8C, 0x14);
+    DrawText(0x8C, 0x4D, password, gTextColorBlack, 0x14);
+    sprintf(buf, "%d", gGuidanceCount);
+    DrawText(0x8C, 0x64, buf, gTextColorBlack, 0x14);
 }

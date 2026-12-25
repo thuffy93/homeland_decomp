@@ -36,9 +36,9 @@ void QueueNodeUpdate(TFHSubstNode* node, int arg);
 u32 LoadMaskLights(u8 mask);                      // the lights in mask
 u32 LoadMaskSpecularLights(u8 mask, Vec* pos, f32 range); // ... near pos
 Color* MaskAmbient(u8 mask);                   // the ambient color
-extern TFHDrawEntry lbl_8046AAC0[];
-extern u32 lbl_804D81FC;
-extern u32 lbl_804D8200;
+extern TFHDrawEntry gDrawPolygons[];
+extern u32 gDrawPolygonCount;
+extern u32 gDrawPolygonIndex;
 }
 extern TFHSubstNodeMaterial* gTFHMaterial;
 
@@ -266,10 +266,10 @@ void TFHSubstNodeMaterialEx::SetupTev(TFHTevState* state) {
             break;
         }
         case 1: {
-            if (!(lbl_804D8200 < lbl_804D81FC)) {
+            if (!(gDrawPolygonIndex < gDrawPolygonCount)) {
                 while (true) {}
             }
-            MtxPtr m = lbl_8046AAC0[lbl_804D8200].m0->mModel;
+            MtxPtr m = gDrawPolygons[gDrawPolygonIndex].m0->mModel;
             Vec pos;
             pos.x = m[0][3];
             pos.y = m[1][3];
@@ -324,10 +324,10 @@ void TFHSubstNodeMaterialEx::SetupTev(TFHTevState* state) {
                 SetUVTexGen(i, src->mTexGen, &tex->mUV);
                 break;
             case 4:
-                if (!(lbl_804D8200 < lbl_804D81FC)) {
+                if (!(gDrawPolygonIndex < gDrawPolygonCount)) {
                     while (true) {}
                 }
-                SetEnvTexGen(i, lbl_8046AAC0[lbl_804D8200].m0->mNormal);
+                SetEnvTexGen(i, gDrawPolygons[gDrawPolygonIndex].m0->mNormal);
                 break;
             case 5:
             case 6:

@@ -18,10 +18,10 @@ void LoadModuleFile(int file, int b, void* data, int heap, int a);
 void LoadRequiredModuleFile(int file, int b, void* data);
 void* LoadModule(u32 key, SerLoader* loader, void* buffer, int size, int align, int flag);
 void UnloadNonFieldModules();
-extern int lbl_804D6DA4;         // nonzero: two players
-extern SerMemSegment lbl_8016EDA4[]; // main.dol's built-in resource blocks
-extern SerMemSegment lbl_8016EDFC[];
-extern SerMemSegment lbl_8016EE54[];
+extern int gNotFirstPlay;         // nonzero: two players
+extern SerMemSegment gWeaponTrailModelKind3[]; // main.dol's built-in resource blocks
+extern SerMemSegment gWeaponTrailModelKind2[];
+extern SerMemSegment gWeaponTrailModelKind1[];
 }
 void LoadModelPackFile(int a, int b, void* buffer);
 
@@ -75,15 +75,15 @@ extern "C" void FreeStaticPack() {
 
 void CStaticDiscLoader::OnFinished() {
     {
-        SerLoaderMem loader(lbl_8016EDA4);
+        SerLoaderMem loader(gWeaponTrailModelKind3);
         LoadModule(0x70000001, &loader, 0, 0, 2, 1);
     }
     {
-        SerLoaderMem loader(lbl_8016EDFC);
+        SerLoaderMem loader(gWeaponTrailModelKind2);
         LoadModule(0x70000002, &loader, 0, 0, 2, 1);
     }
     {
-        SerLoaderMem loader(lbl_8016EE54);
+        SerLoaderMem loader(gWeaponTrailModelKind1);
         LoadModule(0x70000003, &loader, 0, 0, 2, 1);
     }
     sLoaded = 1;
@@ -91,11 +91,11 @@ void CStaticDiscLoader::OnFinished() {
 
 bool CStaticDiscLoader::ShouldLoad(int group, int index) {
     u32 g = group;
-    if (lbl_804D6DA4 == 0) {
+    if (gNotFirstPlay == 0) {
         if (g == 0x8F0 || g == 0x8F3) {
             return 0;
         }
-    } else if (lbl_804D6DA4 != 0) {
+    } else if (gNotFirstPlay != 0) {
         if (g == 0x8EF || g == 0x8F2) {
             return 0;
         }
@@ -114,7 +114,7 @@ extern "C" void LoadStaticModule(int file, int b, void* data) {
 }
 
 extern "C" void LoadStaticModuleOrDrop(int file, int b, void* data) {
-    if (!lbl_804D6DA4) {
+    if (!gNotFirstPlay) {
         GameHeapFree(data);
     } else {
         LoadModuleFile(file, b, data, 2, 1);

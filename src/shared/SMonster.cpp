@@ -347,7 +347,7 @@ int SMonster::V34() {
 }
 
 u8 SMonster::CanEscape(Angle* dir) {
-    return RandomRangeF32(&lbl_801ACAA4, 0.0f, 1.0f) < 0.9f;
+    return RandomRangeF32(&gRandom, 0.0f, 1.0f) < 0.9f;
 }
 
 // A creature it watched escaped: its script may answer (onEscaped).
@@ -438,7 +438,7 @@ void SMonster::V134(SCreature* helper) {
     SPlayer* player = WorldKeyB(helper);
     if (player->mParams.mSlots[3] == 5) {
         Base()->GetAgility();
-        if (RandomChanceF32(&lbl_801ACAA4, 0.4f)) {
+        if (RandomChanceF32(&gRandom, 0.4f)) {
             return;
         }
     }
@@ -473,7 +473,7 @@ void SMonster::OnActionTurn(SCreature* player) {
     }
     if (player->mParams.mSlots[3] == 5) {
         Base()->GetAgility();
-        if (RandomChanceF32(&lbl_801ACAA4, 0.4f)) {
+        if (RandomChanceF32(&gRandom, 0.4f)) {
             return;
         }
     }
@@ -494,7 +494,7 @@ void SMonster::OnActionTurn(SCreature* player) {
             f32 xs[4] = {-40.0f, -7.0f, 7.0f, 35.0f};
             f32 ys[4] = {0.4f, 0.69f, 0.71f, 0.95f};
             f32 diff = (u8)player->Base()->GetAgility() - (u8)Base()->GetAgility();
-            acts = RandomChanceF32(&lbl_801ACAA4, 1.0f - Interp(xs, ys, diff));
+            acts = RandomChanceF32(&gRandom, 1.0f - Interp(xs, ys, diff));
         }
         mMarks.Set(index, 1);
     }
@@ -620,7 +620,7 @@ void SMonster::TakeTurn(SCreature* player) {
                 }
                 m48E = 1;
                 f32 chance = EscapeChance(player);
-                if (RandomChanceF32(&lbl_801ACAA4, chance)) {
+                if (RandomChanceF32(&gRandom, chance)) {
                     OnActionTurn(player);
                 }
                 return;
@@ -954,7 +954,7 @@ void SMonster::OnHpZero() {
         }
     }
     if (!mDropped) {
-        if (mStolenItem != 0 || RandomPercent(&lbl_801ACAA4, (u8)MonsterStat29(unk2))) {
+        if (mStolenItem != 0 || RandomPercent(&gRandom, (u8)MonsterStat29(unk2))) {
             int dir = (int)(0.19634955f + (mFacing * 16.0f) / 6.2831855f) % 16;
             SZone* zone = mZone;
             SAbioBoxUnstable* box = (SAbioBoxUnstable*)zone->CreateBox(dir, &mPos, MonsterStat28(unk2));

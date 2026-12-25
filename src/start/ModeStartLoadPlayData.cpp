@@ -12,8 +12,8 @@
 extern "C" {
 MenuStack* MenuStackForPlayer(int player);
 void MemoryCardStartRemove(const char* name, CardCallback cb); // removes a save file (main.dol)
-extern const char* lbl_804D9638; // "the save data is damaged" (main.dol)
-extern const char* lbl_804D963C; // "the save data is from another game"
+extern const char* gMsgSaveVersionDiffers; // "the save data is damaged" (main.dol)
+extern const char* gMsgSaveDamaged; // "the save data is from another game"
 }
 
 static MenuPoint sPos = MenuPoint(80, 120);
@@ -24,7 +24,7 @@ static const char* sAskErase[2] = {
 };
 
 ModeStartLoadPlayData::ModeStartLoadPlayData() : Mode(4) {
-    if (!(s8)lbl_8017CCB0[0]) {
+    if (!(s8)gSaveFileName[0]) {
         HANG();
     }
     sCurrent = this;
@@ -85,15 +85,15 @@ void ModeStartLoadPlayData::OnLoad(int result) {
         sCurrent->mStep = 2;
         break;
     case -0x7F:
-        ShowMessageBox(lbl_804D9638, 2, 0, 0);
+        ShowMessageBox(gMsgSaveVersionDiffers, 2, 0, 0);
         sCurrent->mStep = 4;
         break;
     case -0x7E:
-        ShowMessageBox(lbl_804D963C, 2, 0, 0);
+        ShowMessageBox(gMsgSaveDamaged, 2, 0, 0);
         sCurrent->mStep = 4;
         break;
     default:
-        ShowSystemMessage(lbl_804D6FB8, "Failed to load this memory card\0\0\0\0\0\0\0", 1);
+        ShowSystemMessage(gSystemMessageFrame, "Failed to load this memory card\0\0\0\0\0\0\0", 1);
         sCurrent->mStep = 9;
         break;
     }
@@ -127,7 +127,7 @@ int ModeStartLoadPlayData::OnAnswer(void* user, int choice) {
 }
 
 void ModeStartLoadPlayData::Erase() {
-    MemoryCardStartRemove(lbl_8017CCB0, OnErase);
+    MemoryCardStartRemove(gSaveFileName, OnErase);
     mStep = 7;
 }
 

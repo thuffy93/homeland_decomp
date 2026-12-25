@@ -8,8 +8,8 @@
 extern "C" {
 int PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 void GXSetChanMatColor(int chan, TextColor color);
-extern TextColor lbl_804D919C; // item colour
-extern TextColor lbl_804D91A0; // greyed-out item colour
+extern TextColor gItemTextColor; // item colour
+extern TextColor gItemTextColorDim; // greyed-out item colour
 }
 
 // An item kind's static data (6 bytes; gItemKind in StateCC.h).
@@ -122,7 +122,7 @@ static inline void SetColor(const TextColor& color) {
 
 void MenuItemKeeperValuablesStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const {
     if (index < 0) {
-        SetColor((frame->mFrameFlags & 1) ? lbl_804D919C : lbl_804D91A0);
+        SetColor((frame->mFrameFlags & 1) ? gItemTextColor : gItemTextColorDim);
         PrintfFontText(pos.x, pos.y, 0, gMsgBackpackEmpty);
         return;
     }
@@ -131,9 +131,9 @@ void MenuItemKeeperValuablesStrategy::DrawItem(int index, const MenuPoint& pos, 
         return;
     }
     if (frame->mFrameFlags & 1) {
-        GXSetChanMatColor(4, lbl_804D919C);
+        GXSetChanMatColor(4, gItemTextColor);
     } else {
-        GXSetChanMatColor(4, lbl_804D91A0);
+        GXSetChanMatColor(4, gItemTextColorDim);
     }
     PrintfFontText(pos.x, pos.y, 0, gItemNames[id]);
 }

@@ -16,7 +16,7 @@ extern "C" {
 CItem* PickedItem(const CMyPlayer* p);                                  // the picked item
 u8 CanUseItemNow(CMyPlayer* p, const ItemUse* use, CItem* item);           // whether it can be done
 int OnItemMenuChoice(CMyPlayer* p, Menu* menu, CItem* item, const int* use);  // does it
-extern const char* lbl_3_data_14804[]; // the command labels (MenuRingPCLabels.cpp)
+extern const char* gPeculiarUseLabels[]; // the command labels (MenuRingPCLabels.cpp)
 }
 
 // The kinds a peculiar item may be used as, in order of preference.
@@ -55,7 +55,7 @@ public:
     virtual const char* GetLabel(void* user) const {
         RingUse use = GetUse(user);
         const int& kind = use.mKind;
-        return kind < 7 ? lbl_3_data_14804[kind] : sRingPCNone;
+        return kind < 7 ? gPeculiarUseLabels[kind] : sRingPCNone;
     }
     virtual bool IsEnabled(void* user) {
         CMyPlayer* p = (CMyPlayer*)user;

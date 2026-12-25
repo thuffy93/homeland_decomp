@@ -86,14 +86,14 @@ extern "C" void NetPlayerUnequip(CNetPlayer* p, int item, s16 frames) {
 }
 
 extern "C" {
-extern int lbl_804D6DA4;                // online (main.dol)
+extern int gNotFirstPlay;                // online (main.dol)
 void QueueLevelUp(CNetPlayer* p, u8 from, u8 to); // shows its level-up (alone)
 }
 
 void CNetPlayer::V98(u8 a, u8 b) {
     CCreature::V98(a, b);
 #ifdef MODULE_ALONE
-    if (!lbl_804D6DA4 && mShowLevelUp && ((CControllablePlayer*)gLocalPlayer)->GetInputMode() != 7) {
+    if (!gNotFirstPlay && mShowLevelUp && ((CControllablePlayer*)gLocalPlayer)->GetInputMode() != 7) {
         if (mLevelUpTimer == 0) {
             mLevelFrom = a;
         }
@@ -120,7 +120,7 @@ extern "C" void UpdateNetPlayerLevelUp(CNetPlayer* p) {
         if (p->mLevelUpTimer == 0) {
             u8 from = p->mLevelFrom;
             u8 to = p->mLevelTo;
-            if (!lbl_804D6DA4 && p->mHp > 0 && to > from) {
+            if (!gNotFirstPlay && p->mHp > 0 && to > from) {
                 QueueLevelUp(p, from, to);
             }
         }

@@ -37,10 +37,10 @@ void PSMTXTrans(f32 m[3][4], f32 x, f32 y, f32 z);
 void PSMTXRotRad(f32 m[3][4], char axis, f32 rad);
 void PSMTXConcat(const f32 a[3][4], const f32 b[3][4], f32 out[3][4]);
 void PSMTXMultVecArray(const f32 m[3][4], const Vec3* src, Vec3* dst, u32 count);
-extern s16 lbl_804D7CDC;
-extern s16 lbl_804D7CE6;
-extern Color lbl_804D5C8C;
-s16 lbl_3_data_4E68 = 4; // the frames a choice takes to close
+extern s16 gFontGlyphSize;
+extern s16 gFontLineSpacing;
+extern Color gTextColorBlack;
+s16 sSpiralCloseFrames = 4; // the frames a choice takes to close
 }
 f32 GetDirAngle(s8 dir);
 
@@ -167,7 +167,7 @@ int MenuFrameSpiral::Input(PlayerPad* pad) {
                 PlaySystemSound(0x10);
                 mChosen = mSel;
                 mState = 3;
-                lbl_3_data_4E68 = 0;
+                sSpiralCloseFrames = 0;
                 mTimer = 0;
             } else {
                 PlaySystemSound(0x12);
@@ -176,7 +176,7 @@ int MenuFrameSpiral::Input(PlayerPad* pad) {
             PlaySystemSound(3);
             mChosen = -1;
             mState = 3;
-            lbl_3_data_4E68 = 0;
+            sSpiralCloseFrames = 0;
             mTimer = 0;
         }
         if (mState == 2) {
@@ -200,11 +200,11 @@ int MenuFrameSpiral::Input(PlayerPad* pad) {
             }
             break;
         }
-        if (lbl_3_data_4E68 > 0) {
+        if (sSpiralCloseFrames > 0) {
             break;
         }
     case 3:
-        if (++mTimer >= lbl_3_data_4E68) {
+        if (++mTimer >= sSpiralCloseFrames) {
             mState = 4;
             mAngle = GetDirAngle((mSel & 7) << 1);
             int r;
@@ -397,7 +397,7 @@ void MenuFrameSpiral::Draw() {
         color.a = 255.0f * (mTimer / 4.0f);
         break;
     case 3:
-        color.a = 255.0f * (1.0f - mTimer / (f32)lbl_3_data_4E68);
+        color.a = 255.0f * (1.0f - mTimer / (f32)sSpiralCloseFrames);
         break;
     }
     f32 m[3][4];
@@ -441,22 +441,22 @@ void MenuFrameSpiral::Draw() {
             shown = (mTimer + 1) / 4.0f;
             break;
         case 3:
-            if (lbl_3_data_4E68 > 0) {
-                shown = (f32)(lbl_3_data_4E68 - mTimer) / (f32)lbl_3_data_4E68;
+            if (sSpiralCloseFrames > 0) {
+                shown = (f32)(sSpiralCloseFrames - mTimer) / (f32)sSpiralCloseFrames;
             }
             break;
         }
-        lbl_804D7CDC = 0x140;
-        lbl_804D7CE6 = 2;
+        gFontGlyphSize = 0x140;
+        gFontLineSpacing = 2;
         f32 w = TextPixelWidth(help) + 0x10;
         HelpBox box(mHelpX, mHelpY, w, 36.0f);
         Setup2DTexturedTinted();
         DrawWindowBackScaled(0, sHelpStyle, 0, &box, shown);
         if (1.0f == shown) {
             SetupScreenFont();
-            GXSetChanMatColor(4, lbl_804D5C8C);
-            lbl_804D7CDC = 0x140;
-            lbl_804D7CE6 = 2;
+            GXSetChanMatColor(4, gTextColorBlack);
+            gFontGlyphSize = 0x140;
+            gFontLineSpacing = 2;
             PrintfFontText((s16)(box.mX0 + 8), (s16)(box.mY0 + 8), 0, help);
         }
     }
@@ -563,10 +563,10 @@ void DrawSpiralItem(MenuFrameSpiral* f, u32 i) {
         alpha = fade * (f->mTimer / 4.0f);
         break;
     case 3:
-        if (lbl_3_data_4E68 > 0) {
+        if (sSpiralCloseFrames > 0) {
             f32 one = reach;
-            reach = reach - (f32)pow(0.5, (f32)(lbl_3_data_4E68 - f->mTimer));
-            alpha = fade * (one - (f32)f->mTimer / (f32)lbl_3_data_4E68);
+            reach = reach - (f32)pow(0.5, (f32)(sSpiralCloseFrames - f->mTimer));
+            alpha = fade * (one - (f32)f->mTimer / (f32)sSpiralCloseFrames);
         }
         break;
     }
@@ -616,8 +616,8 @@ void DrawSpiralItem(MenuFrameSpiral* f, u32 i) {
     box[2] = box[0] + 200.0f * size;
     box[3] = top + 40.0f * size;
     int font = size * f->mFontSize;
-    lbl_804D7CDC = (s16)font << 4;
-    lbl_804D7CE6 = 2;
+    gFontGlyphSize = (s16)font << 4;
+    gFontLineSpacing = 2;
     Setup2DTexturedTinted();
     GXSetBlendMode(1, 4, 5, 0);
     GXSetChanMatColor(4, *(Color*)&plate);

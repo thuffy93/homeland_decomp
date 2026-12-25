@@ -19,7 +19,7 @@ struct RenderMode {
     /* 0x6 */ u16 mEfbHeight;
     /* 0x8 */ u8 _08[0x3C - 0x8];
 };
-extern "C" RenderMode lbl_801ACACC;
+extern "C" RenderMode gRenderMode;
 
 // The renderer's camera state (Renderer).
 extern TFHSubstNodeObjectCamera* gTFHCamera;
@@ -69,7 +69,7 @@ void TFHSubstNodeObjectCamera::Apply() {
         target.y = pos.y - transform->mMtx[1][2];
         target.z = pos.z - transform->mMtx[2][2];
     }
-    f32 aspect = 0.8958333f * ((f32)lbl_801ACACC.mFbWidth / (f32)lbl_801ACACC.mEfbHeight);
+    f32 aspect = 0.8958333f * ((f32)gRenderMode.mFbWidth / (f32)gRenderMode.mEfbHeight);
     Mtx44 proj;
     Mtx view;
     switch (mProjection) {

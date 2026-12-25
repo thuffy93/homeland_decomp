@@ -46,8 +46,8 @@ public:
 };
 
 extern "C" {
-extern int lbl_804D6D48; // boot mode
-extern u8 lbl_804D6DCC;  // direct-IP mode (no master server)
+extern int gScene; // boot mode
+extern u8 gDirectIp;  // direct-IP mode (no master server)
 void SetNextScene(int, int);
 void StartLoadingScreen(int);
 void EndLoadingScreen(void);
@@ -78,7 +78,7 @@ public:
 SModeGameInit* SModeGameInit::sInstance;
 
 inline int IsOffline() {
-    return lbl_804D6DCC;
+    return gDirectIp;
 }
 
 SModeGameInit::SModeGameInit() : Mode(0x10) {
@@ -91,7 +91,7 @@ void SModeGameInit::Enter() {
     gTaskDrawManager.MarkAllEntries();
     gTaskDrawManager.SetupGameTasks();
     ServerNetLinkStart(this, OnNetStartup);
-    switch (lbl_804D6D48) {
+    switch (gScene) {
     case 17:
         if (!IsOffline()) {
             StartLoadingScreen(0xD);
@@ -135,7 +135,7 @@ void SModeGameInit::Update() {
         if (mState != NULL) {
             mState->Update();
         }
-        switch (lbl_804D6D48) {
+        switch (gScene) {
         case 17:
             UpdateNewWorld();
             break;

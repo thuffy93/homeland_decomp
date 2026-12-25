@@ -11,7 +11,7 @@ struct Random {
 };
 
 extern "C" {
-extern Random lbl_801ACAA4; // the game's generator
+extern Random gRandom; // the game's generator
 bool RandomPercent(Random* r, int percent);   // true with the given chance
 bool RandomChanceF32(Random* r, f32 chance);    // true with the given chance (0-1)
 s8 RandomRangeS8(Random* r, s8 lo, s8 hi);     // lo..hi

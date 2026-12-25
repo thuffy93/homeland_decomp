@@ -24,7 +24,7 @@ extern "C" {
 char* strcpy(char* dst, const char* src);
 char* strcat(char* dst, const char* src);
 void qsort(void* base, unsigned long count, unsigned long size, int (*compare)(const void*, const void*));
-extern const char* lbl_804D9704; // the suffix of spell names (main.dol)
+extern const char* gMsgSpellNameSuffix; // the suffix of spell names (main.dol)
 }
 extern const char* const gTechniqueNames[]; // (CAbio_2.cpp)
 int SumItemBonus(const u16* items, int kind);
@@ -93,7 +93,7 @@ static inline bool IsSpell(int technique) {
 const char* AbioName(int id) {
     if (IsSpell(id)) {
         strcpy(sNameBuffer, gTechniqueNames[id]);
-        strcat(sNameBuffer, lbl_804D9704);
+        strcat(sNameBuffer, gMsgSpellNameSuffix);
         return sNameBuffer;
     }
     return gTechniqueNames[id];

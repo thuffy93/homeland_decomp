@@ -38,9 +38,9 @@ void GXSetTevOp(int stage, int mode);
 int TextPixelWidth(const char* text); // width
 void PrintfFontText(s16 x, s16 y, int color, const char* format, ...);
 void SetFontBlendMode(int a);
-extern TextColor lbl_804D5C88;
-extern s16 lbl_804D7CDC;
-extern s16 lbl_804D7CE6;
+extern TextColor gTextColorWhite;
+extern s16 gFontGlyphSize;
+extern s16 gFontLineSpacing;
 // 2D drawing (unk_8002EF60).
 void Setup2DTexturedTinted();
 void BeginTexQuadsColored(int a, int b, TextColor color);
@@ -57,56 +57,56 @@ void SetLoadingText(const char* text);
 
 int GetModeIndex();
 
-extern const char* const lbl_804D95EC; // NoticeTexts
+extern const char* const gMsgPleaseWait; // NoticeTexts
 
 // Icon texture coordinates (Font.cpp's .rodata).
-extern const TexRect lbl_800F4B98;
-extern const TexRect lbl_800F4BA8;
-extern const TexRect lbl_800F4BB8;
-extern const TexRect lbl_800F4BC8;
-extern const TexRect lbl_800F4BD8;
+extern const TexRect kRectLoadingArrow;
+extern const TexRect kRectLoadingDisc;
+extern const TexRect kRectLoadingConsole;
+extern const TexRect kRectLoadingMemoryCard;
+extern const TexRect kRectLoadingNetwork;
 
 // The total of each kind of load.
-int lbl_8016D2D8[22] = {
+int gLoadingTotals[22] = {
     0,   0x20E, 0x20E, 0x1E0, 0x1E0, 0x20E, 0xFD,  0x1CB, 0x2E3, 0xFC, 0x105,
     0xFC, 0x1CB, 0x111, 0x135, 0x112, 0x110, 0x134, 0x110, 4,    9,     0x16,
 };
 
-int lbl_804D7CA0; // kind of load (0: none)
-int lbl_804D7CA4; // done
-int lbl_804D7CA8; // total
-int lbl_804D7CAC; // limit of done (0: none)
-int lbl_804D7CB0; // style
-u8 lbl_804D7CB4;  // frame counter
-char lbl_8033E854[0x8C];
+int gLoadingScreenKind; // kind of load (0: none)
+int gLoadingDone; // done
+int gLoadingTotal; // total
+int gLoadingDoneLimit; // limit of done (0: none)
+int gLoadingScreenStyle; // style
+u8 gLoadingScreenFrame;  // frame counter
+char gLoadingText[0x8C];
 
 extern "C" void ResetLoadingScreen() {
-    lbl_804D7CA0 = 0;
-    lbl_804D7CA4 = 0;
-    lbl_804D7CA8 = 0;
-    lbl_804D7CAC = 0;
-    SetLoadingText(lbl_804D95EC);
-    lbl_804D7CB0 = 0;
-    lbl_804D7CB4 = 0;
+    gLoadingScreenKind = 0;
+    gLoadingDone = 0;
+    gLoadingTotal = 0;
+    gLoadingDoneLimit = 0;
+    SetLoadingText(gMsgPleaseWait);
+    gLoadingScreenStyle = 0;
+    gLoadingScreenFrame = 0;
 }
 
 extern "C" void TickLoadingScreen() {
-    lbl_804D7CB4++;
+    gLoadingScreenFrame++;
 }
 
 extern "C" void DrawLoadingScreen() {
-    if (lbl_804D7CA0 == 0) {
+    if (gLoadingScreenKind == 0) {
         return;
     }
     SetScreenProjection();
     SetupScreenFont();
-    TextColor color = lbl_804D5C88;
-    lbl_804D7CDC = 0x140;
-    lbl_804D7CE6 = 2;
+    TextColor color = gTextColorWhite;
+    gFontGlyphSize = 0x140;
+    gFontLineSpacing = 2;
     GXSetChanMatColor(4, color);
     SetFontBlendMode(0);
-    int x = (640 - TextPixelWidth(lbl_8033E854)) / 2;
-    PrintfFontText(x, 0x140, 0, lbl_8033E854);
+    int x = (640 - TextPixelWidth(gLoadingText)) / 2;
+    PrintfFontText(x, 0x140, 0, gLoadingText);
     DrawLoadingLamps(x, 0x166);
 }
 
@@ -134,19 +134,19 @@ extern "C" void DrawLoadingLamps(s16 x, s16 y) {
     TextColor white = {0xFF, 0xFF, 0xFF, 0xFF};
     TextColor grey = {0x40, 0x40, 0x40, 0xFF};
     TexRect rect;
-    switch (lbl_804D7CB0) {
+    switch (gLoadingScreenStyle) {
     case 0:
-        rect = lbl_800F4BA8;
+        rect = kRectLoadingDisc;
         leftSize.w = size0.w;
         leftSize.h = size0.h;
         break;
     case 1:
-        rect = lbl_800F4BB8;
+        rect = kRectLoadingConsole;
         leftSize.w = size1.w;
         leftSize.h = size1.h;
         break;
     case 2:
-        rect = lbl_800F4BD8;
+        rect = kRectLoadingNetwork;
         leftSize.w = size2.w;
         leftSize.h = size2.h;
         break;
@@ -159,15 +159,15 @@ extern "C" void DrawLoadingLamps(s16 x, s16 y) {
     EndPrims2D();
 
     TexRect rect2;
-    switch (lbl_804D7CB0) {
+    switch (gLoadingScreenStyle) {
     case 0:
     case 2:
-        rect2 = lbl_800F4BB8;
+        rect2 = kRectLoadingConsole;
         rightSize.w = size1.w;
         rightSize.h = size1.h;
         break;
     case 1:
-        rect2 = lbl_800F4BC8;
+        rect2 = kRectLoadingMemoryCard;
         rightSize.w = size1b.w;
         rightSize.h = size1b.h;
         break;
@@ -183,13 +183,13 @@ extern "C" void DrawLoadingLamps(s16 x, s16 y) {
     pos3.y = y + (32 - lamp.h) / 2;
     for (i = 0; i < 3; i++) {
         u8 states[4][3] = {{1, 0, 0}, {1, 1, 0}, {1, 1, 1}, {2, 2, 2}};
-        u8 state = lbl_804D7CA0 == 0x15 ? states[2][i] : states[level][i];
+        u8 state = gLoadingScreenKind == 0x15 ? states[2][i] : states[level][i];
         switch (state) {
         case 0:
             BeginTexQuadsColored(1, 3, grey);
             break;
         case 1:
-            if (lbl_804D7CB4 % 13 <= 10) {
+            if (gLoadingScreenFrame % 13 <= 10) {
                 BeginTexQuadsColored(1, 3, white);
             } else {
                 BeginTexQuadsColored(1, 3, grey);
@@ -200,26 +200,26 @@ extern "C" void DrawLoadingLamps(s16 x, s16 y) {
             break;
         }
         int lx = 284 + i * 24;
-        EmitTexQuadS16(&lbl_800F4B98, lx, pos3.y, lx + lamp.w, pos3.y + lamp.h, 0);
+        EmitTexQuadS16(&kRectLoadingArrow, lx, pos3.y, lx + lamp.w, pos3.y + lamp.h, 0);
         EndPrims2D();
     }
 }
 
 // The load's progress in percent.
 extern "C" int LoadingProgressPercent() {
-    f32 p = 1.0 + 100.0f * ((f32)lbl_804D7CA4 / (f32)lbl_804D7CA8);
+    f32 p = 1.0 + 100.0f * ((f32)gLoadingDone / (f32)gLoadingTotal);
     return (int)((int)p > 100 ? 100.0f : p);
 }
 
 // Starts a load of the given kind.
 extern "C" void StartLoadingScreen(int kind) {
     ResetLoadingScreen();
-    lbl_804D7CA0 = kind;
-    int total = lbl_8016D2D8[kind];
-    lbl_804D7CAC = 0;
-    lbl_804D7CA8 = total;
+    gLoadingScreenKind = kind;
+    int total = gLoadingTotals[kind];
+    gLoadingDoneLimit = 0;
+    gLoadingTotal = total;
     if (kind == 0x15) {
-        lbl_804D7CA4 = total;
+        gLoadingDone = total;
     }
 }
 
@@ -228,19 +228,19 @@ extern "C" void EndLoadingScreen() {
 }
 
 extern "C" void AddLoadingProgress(int n) {
-    lbl_804D7CA4 += n;
-    if (lbl_804D7CAC > 0L && lbl_804D7CA4 > lbl_804D7CAC) {
-        lbl_804D7CA4 = lbl_804D7CAC;
+    gLoadingDone += n;
+    if (gLoadingDoneLimit > 0L && gLoadingDone > gLoadingDoneLimit) {
+        gLoadingDone = gLoadingDoneLimit;
     }
 }
 
 extern "C" void SetLoadingText(const char* text) {
-    strcpy(lbl_8033E854, text);
+    strcpy(gLoadingText, text);
 }
 
 extern "C" void SetLoadingScreenStyle(int style) {
     if (style != 2 || GetModeIndex() != 1) {
-        lbl_804D7CB0 = style;
+        gLoadingScreenStyle = style;
     }
 }
 

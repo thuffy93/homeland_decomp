@@ -33,7 +33,7 @@ int HostSay(const char* text, bool a, int b); // alone 0xA07F0 (placeholder)
 u8 ListHas(void* list, void* p);              // alone 0x20C0 (placeholder)
 void BagRemove(SBag* bag, SItem* item);       // alone 0x110798
 
-extern "C" int lbl_804D6DA4; // chat allowed (main.dol), placeholder
+extern "C" int gNotFirstPlay; // chat allowed (main.dol), placeholder
 
 // A cell pool walk (as in HostWorldState1431C8.cpp).
 struct CellArrayView {
@@ -156,7 +156,7 @@ SItem* MakeItem(int id) {
     } else if (id == 0x91 || (u32)(id - 0x8D) <= 2 || id == 0x90) {
         item = new SToolZoneJumpOut(id);
     } else if ((u32)(id - 0x84) <= 4 || id == 0x89) {
-        if (lbl_804D6DA4) {
+        if (gNotFirstPlay) {
             return 0;
         }
         item = new SToolGolemEgg(id);
