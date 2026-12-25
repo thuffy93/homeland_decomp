@@ -186,7 +186,10 @@ u16 PP_ntohtcp(u8 *arg0, u8 *arg1) {
  * beq`. MWCC only emits that when the 0 reaches the compare as an inline's
  * argument: `static inline s32 f(u16 n, u16 m) { return n > m; }` called as
  * f(olen, 0) is 100%, but nothing says what that inline was, so it's left
- * out. >= 1, a named zero and the other casts don't give it. */
+ * out. >= 1, a named zero and the other casts don't give it. A pointer
+ * compare folds to the same code (`hp + (u16)olen > hp` is 100%), so the
+ * original may test a cursor against its start; with the cursor or the end in
+ * a local, or hp + 0x14 in place of hp, MWCC keeps the adds. Left out too. */
 u16 **PP_htontcp(u8 *arg0, s32 arg1, u8 *arg2) {
     struct {
         u16 mSport;
