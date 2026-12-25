@@ -10,13 +10,8 @@
 // TState<GodSystem>'s weak RTTI and vtable.
 // ShowChase: the bounds check must be an unsigned constant (sizeof), not a cast of n:
 // the cast numbers the extended n before the sort's entry pointer.
-// CastLightning (99.59): only saved registers differ. effect has 28 register
-// neighbours where the original's needs 29. Tried: declaration orders at the top and
-// at first use, types and const of effect/amount/kind/k, the kinds table as a class,
-// getters for its fields and the kind, helpers for the amount, the power, the
-// result, the receive, the send and the effect.
-// 2026-12-24: 500 more mixes of those with the index, the attack and the technique id
-// named: none better.
+// CastLightning: the creature model is held as a u16 in its getter, which returns int;
+// without that step the saved registers move.
 #include "types.h"
 #define HOSTRODATA_TABLE_ONLY
 static const u32 sRodataMask[2] = {0xEBEBEBE6, 0x10101010};
@@ -759,13 +754,19 @@ struct LightningKind {
     int mResult;
 };
 
+// The creature's model id (for the technique variants).
+static inline int KindOf(const SCreature* c) {
+    u16 model = c->unk2;
+    return model;
+}
+
 // Lightning on the picked creature (three strengths).
 int CastLightning(int i) {
     SCreature* c;
-    int effect;
     int kind;
-    LightningKind* k;
     int amount;
+    LightningKind* k;
+    int effect;
     c = gActingList.mHandler.CurrentPicked();
     if (c == 0 || c->mZone == 0) {
         return 2;
@@ -796,7 +797,7 @@ int CastLightning(int i) {
     k = &kinds[i - 2];
     effect = k->mEffect;
     amount = k->mBase + RandomSpreadInt(&lbl_801ACAA4, k->mRange);
-    kind = c->unk2;
+    kind = KindOf(c);
     PhenomenonLightning p(3, amount, VariantA(0x75, kind) + VariantB(0xA4, kind), 0, AttackInfo(0x384, 1, 0, 0, 0, 0));
     TechniqueMsg msg;
     PhenomenonResult result;
