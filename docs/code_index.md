@@ -26,7 +26,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `AmeZone.cpp` | 29 | alone/AmeInstance_2, server/AmeInstance_2 | A zone's script object (server and alone AmeInstance_2; RTTI "AmeZone"): an AmeInstance of owner kind 5 with 32 slots and its zone. |
 | `AmiRingSingleCS.cpp` | 436 | alone/AmiRingRetreat, client/AmiRingSingleCS | The player's command ring items (client and alone; CMyPlayer_2's rings use them): status, techniques, items, joining hands, chat, asking (the creature or place the... |
 | `Appearance.cpp` | 66 | alone/Appearance, client/Appearance | A creature's appearance (alone and client): its model skeleton, placed and turned through the root bone, and tinted. |
-| `AppearanceCCreature.cpp` | 2237 | alone/AppearanceCCreature, client/AppearanceCCreature | A creature's model (alone and client): the skeleton with its animations, scale and pose, the creature-level effects drawn with it, and the per-frame updates. |
+| `AppearanceCCreature.cpp` | 2247 | alone/AppearanceCCreature, client/AppearanceCCreature | A creature's model (alone and client): the skeleton with its animations, scale and pose, the creature-level effects drawn with it, and the per-frame updates. |
 | `AppearanceCNpc.cpp` | 50 | alone/AppearanceCNpc, client/AppearanceCNpc | An NPC's model (alone and client): allocated from a pool of 30 cells, updated together once a frame. |
 | `AppearanceCPlayer.cpp` | 712 | alone/AppearanceCPlayer, client/AppearanceCPlayer | A player's model (alone and client), from a pool of 35 cells (18 in alone). |
 | `Balloon.cpp` | 1497 | alone/Balloon, client/Balloon, server/Balloon | The name and speech balloon over a creature: its text lines and log, typing a pending message out a character at a time (with the message's wait, speed and pause... |
@@ -50,8 +50,8 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `CModeStateLoginServer.cpp` | 259 | alone/CModeStateLoginServer, client/CModeStateLoginServer | CModeStateLoginServer (client and alone): loads the static disc pack, connects to the server (trying the other address once if the first fails), logs in, loads the... |
 | `CMoneyItem.cpp` | 50 | alone/CMoneyItem, client/CMoneyItem | Money (alone and client). |
 | `CMonster.cpp` | 423 | alone/CMonster, client/CMonster | A monster on the client (alone and client): its action states (moving, about to bind, binding, escaping), the players binding it, and the host messages about it. |
-| `CMyPlayer.cpp` | 955 | alone/CMyPlayer, client/CMyPlayer | The creature manager (client): the object table, creating and finding creatures. |
-| `CMyPlayer_2.cpp` | 3915 | alone/CMyPlayer_2, client/CMyPlayer_2 | CMyPlayer: the local player (client). Placeholder names: the plain ones (OpenBackpack, PutOnItem, ...) describe what the function does and are not original. |
+| `CMyPlayer.cpp` | 946 | alone/CMyPlayer, client/CMyPlayer | The creature manager (client): the object table, creating and finding creatures. |
+| `CMyPlayer_2.cpp` | 3918 | alone/CMyPlayer_2, client/CMyPlayer_2 | CMyPlayer: the local player (client). Placeholder names: the plain ones (OpenBackpack, PutOnItem, ...) describe what the function does and are not original. |
 | `CNetPlayer.cpp` | 249 | alone/CNetPlayer, client/CNetPlayer | CNetPlayer: a remote player (client). Placeholder names. |
 | `CPlayer.cpp` | 1215 | alone/CPlayer, client/CPlayer | A player (client): the common base of the local and remote players, with the creatures binding it. |
 | `CPlayerNetIDArray.cpp` | 30 | alone/CPlayerNetIDArray, client/CPlayerNetIDArray | The player network ID array (alone and client): looks a player up by network ID. |
@@ -306,7 +306,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `MotionStateCCWarpIn.cpp` | 62 | alone/MotionStateCCWarpIn, client/MotionStateCCWarpIn | A creature warps in (alone and client): starts as a thin column of light and widens back to normal size over 14 frames, with a sound/effect at its position. |
 | `MotionStateCCWarpOut.cpp` | 66 | alone/MotionStateCCWarpOut, client/MotionStateCCWarpOut | A creature warps out (alone and client): it swells for 6 frames, then thins into a column of light and vanishes, with a sound/effect at its position. |
 | `MotionStateCCYMove.cpp` | 113 | alone/MotionStateCCYMove, client/MotionStateCCYMove | A creature moves vertically to a height (alone and client) on a ballistic arc: given a launch speed and gravity, Enter solves for the number of frames (if not given)... |
-| `MotionStateCCreature.cpp` | 243 | alone/MotionStateCCreature, client/MotionStateCCreature | The base of a creature's motion states: their allocator (two buffers in the creature's motion machine, used in turn) and the host's motion messages' factory. |
+| `MotionStateCCreature.cpp` | 249 | alone/MotionStateCCreature, client/MotionStateCCreature | The base of a creature's motion states: their allocator (two buffers in the creature's motion machine, used in turn) and the host's motion messages' factory. |
 | `MotionStateCMFakeDead.cpp` | 47 | alone/MotionStateCMFakeDead, client/MotionStateCMFakeDead | A monster plays dead (alone and client) for 90 frames; on exit it says its line. |
 | `MotionStateCSPReturn.cpp` | 39 | alone/MotionStateCSPReturn, client/MotionStateCSPReturn | A creature returns (sinks away spinning) (alone and client): each frame the model turns and drops a little further. |
 | `MoveAlgorithm.cpp` | 651 | alone/MoveAlgorithm, server/MoveAlgorithm | The base of the host creatures' move algorithms (a TState2 state of the creature): stepping, the moves of a blocked or confused creature, the clients' move messages,... |
@@ -405,7 +405,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `SAbioBox.cpp` | 537 | alone/SAbioBox, server/SAbioBox | SAbioBox (server and alone; type 0x8081): a box players ask to open, the base of SAbioBoxStable/SAbioBoxUnstable. |
 | `SAbioBoxStable.cpp` | 123 | alone/SAbioBoxStable, server/SAbioBoxStable | SAbioBoxStable (server and alone): one of 250 boxes whose state (0: shut, 1: opened, 2: broken) is kept in a table that is saved with the game. |
 | `SAbioBoxUnstable.cpp` | 145 | alone/SAbioBoxUnstable, server/SAbioBoxUnstable | SAbioBoxUnstable (server and alone): a box of a kind from the box table (0x4A bytes each). |
-| `SAccountPlayer.cpp` | 2752 | alone/SAccountPlayer, server/SAccountPlayer | An account player on the host (alone and server): a player with an account (money), a look, its jump slots, its pending script request and the request replies from... |
+| `SAccountPlayer.cpp` | 2755 | alone/SAccountPlayer, server/SAccountPlayer | An account player on the host (alone and server): a player with an account (money), a look, its jump slots, its pending script request and the request replies from... |
 | `SAccountPlayerAppear.inc` | 44 | alone/SAccountPlayer, server/SAccountPlayer | Message 0x17C: an account player appears (SAccountPlayer.cpp includes this before SendAppear on the server, where it is inlined, and after it in alone, where it stays... |
 | `SActionQueue.cpp` | 292 | alone/unk_0CA068, server/unk_03B364 | The zone's turn queue of actions (SZone::mActions; alone unk_0CA068, server unk_03B364): a pool list (game/main/PoolList.inc) of who acts on whom, and the queries the... |
 | `SBackpack.cpp` | 330 | alone/SBackpack, server/SBackpack | SBackpack (server and alone): a host player's bag, an item holding up to 14 items in a list over its slot block. |
@@ -534,7 +534,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `ScriptBuiltins120990.cpp` | 4113 | alone/unk_120990, server/unk_0B4B10 | The script builtin table (alone unk_120990, server unk_0B4B10): 876 builtins of the form ScriptValue F(int argc, ScriptValue* argv). |
 | `ScriptClass11E11C.cpp` | 171 | alone/unk_11E11C, server/unk_0B229C | A script class loaded from the compiled script image (alone unk_11E11C, server unk_0B229C): its name, parent class and tables of fields, methods and member variables,... |
 | `ScriptCreatures141660.cpp` | 334 | alone/unk_141660, server/unk_0D6390 | Script builtins on arrays of world objects (alone unk_141660, server unk_0D6390): new/copy/contains, calling or filtering by a script member, and filters on creatures... |
-| `ScriptImage119C1C.cpp` | 279 | alone/unk_119C1C, server/unk_0ADE74 | The compiled script image, "CNDY" (alone unk_119C1C, server unk_0ADE74): a name table (sorted by a one-byte hash), a string table and up to 192 script classes, loaded... |
+| `ScriptImage119C1C.cpp` | 281 | alone/unk_119C1C, server/unk_0ADE74 | The compiled script image, "CNDY" (alone unk_119C1C, server unk_0ADE74): a name table (sorted by a one-byte hash), a string table and up to 192 script classes, loaded... |
 | `ScriptObjects1408A8.cpp` | 86 | alone/unk_1408A8, server/unk_0D55D8 | Script builtins on the script manager's objects (alone unk_1408A8, server unk_0D55D8). |
 | `ScriptStack11F16C.cpp` | 359 | alone/unk_11F16C, server/unk_0B32EC | The script VM's value stack and its operators (alone unk_11F16C, server unk_0B32EC). |
 | `ScriptThread11A5D0.cpp` | 1424 | alone/unk_11A5D0, server/unk_0AE828 | The script VM's thread (alone unk_11A5D0, server unk_0AE828): a bytecode interpreter. |
@@ -891,7 +891,7 @@ alone.rel only (offline play; the host runs in the same process).
 
 | File | Lines | What it is |
 |---|---|---|
-| `CModeGameAccessory.cpp` | 1026 | The accessory screen (alone, mode 14): the figure picked on the shelf (lbl_804D6DD8) turns in a 3D view while accessories are put on it. |
+| `CModeGameAccessory.cpp` | 1028 | The accessory screen (alone, mode 14): the figure picked on the shelf (lbl_804D6DD8) turns in a 3D view while accessories are put on it. |
 | `CModeGameFigure.cpp` | 984 | The figure shelf (alone, mode 13): the 15 figures stand on a shelf in a 3D scene. |
 | `CModeGameInit.cpp` | 173 |  |
 | `CNetStartupTask.cpp` | 121 | The network start-up (alone): no network stack; "starting" opens the local link (game/LocalLink.h) and the task's steps are the link client's calls. |
@@ -1130,13 +1130,13 @@ The AVE-TCP network stack in main.dol (C). See docs/avetcp.md.
 | `buffer.c` | 283 |  |
 | `dhcp.c` | 1209 |  |
 | `dix.c` | 795 | AVE-TCP: dix, the Ethernet II layer (m2c draft; see docs/avetcp.md). |
-| `dl.c` | 397 |  |
+| `dl.c` | 386 |  |
 | `dns.c` | 1644 |  |
 | `ethif.c` | 744 |  |
 | `icmp4.c` | 244 | AVE-TCP: ICMP: received messages, and sending errors and replies. |
 | `icmp6.c` | 255 | AVE-TCP: ICMPv6: received messages, and sending errors and replies. |
 | `ip.c` | 265 |  |
-| `ip4.c` | 794 |  |
+| `ip4.c` | 785 | AVE-TCP: IPv4 input, forwarding, output and raw sockets (see docs/avetcp.md). |
 | `ip4route.c` | 789 | AVE-TCP: IPv4 interfaces and routes (see docs/avetcp.md). |
 | `ip6.c` | 896 |  |
 | `ip6route.c` | 2484 |  |
@@ -1151,7 +1151,7 @@ The AVE-TCP network stack in main.dol (C). See docs/avetcp.md.
 | `ppp_crc.c` | 38 | AVE-TCP: the PPP frame check sequence (FCS-16) lookup table. |
 | `ppp_dial.c` | 683 |  |
 | `ppp_dl.c` | 532 |  |
-| `ppp_fsm.c` | 874 |  |
+| `ppp_fsm.c` | 877 |  |
 | `ppp_ip.c` | 484 | AVE-TCP: ppp_ip, IP headers and checksums for PPP (see docs/avetcp.md). |
 | `ppp_ipcp.c` | 573 | AVE-TCP: ppp (m2c draft; see docs/avetcp.md). |
 | `ppp_ipcp_2.c` | 585 |  |
@@ -1168,7 +1168,7 @@ The AVE-TCP network stack in main.dol (C). See docs/avetcp.md.
 | `ppp_slhc_2.c` | 187 |  |
 | `ppp_slhc_3.c` | 323 |  |
 | `ppp_task.c` | 217 | AVE-TCP: ppp_task, PPP's task and its timers (see docs/avetcp.md). |
-| `ppp_tcp.c` | 267 |  |
+| `ppp_tcp.c` | 260 |  |
 | `ppp_v6cp.c` | 371 | AVE-TCP: ppp_v6cp (m2c draft; see docs/avetcp.md). |
 | `ppp_v6cp_2.c` | 373 | AVE-TCP: ppp_v6cp_2, IPV6CP's options (RFC 2472; see docs/avetcp.md). |
 | `pppoe.c` | 1069 |  |
@@ -1181,7 +1181,7 @@ The AVE-TCP network stack in main.dol (C). See docs/avetcp.md.
 | `tcpsock.c` | 1240 |  |
 | `tcpwin.c` | 611 |  |
 | `tcpwin_2.c` | 126 |  |
-| `tcpwin_3.c` | 889 |  |
+| `tcpwin_3.c` | 874 | AVE-TCP: tcpwin_3 (see docs/avetcp.md). |
 | `udp.c` | 375 |  |
 | `vptr.c` | 372 |  |
 
