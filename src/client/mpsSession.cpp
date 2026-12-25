@@ -12,6 +12,8 @@
 // mvit/homeland at 7f53389), so that the load isn't moved into the compare; not kept, the
 // size isn't hardware or shared. Also no better: typed getters for the size, signed or
 // unsigned int fields, a constructor, a setter, an initializer list, an operator!=.
+// 2026-12-25: one instruction off with opt_propagation off (own's size gets li r31,0 in the original,
+// a shift here), whatever the loop, constructors or an inline destructor on the config; not kept.
 // The link and library settings are not const in the original: with a const pointer
 // GC/1.3.2 moves all of the copy's loads above its stores.
 #define MPSCOMM_STOP_DECL_ONLY

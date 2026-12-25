@@ -1,9 +1,6 @@
 // The "heal" feat (alone and client): a healing shot to the single target
 // (its look depends on the technique and the caster's weapon kind); the
 // target is healed when the shot arrives.
-// NONMATCHING: GetHitFrame (90%): one extsh too many. The original returns
-// EffectCCrShotHeal::TravelFrames's result as it is, so that returns an s16
-// (Effect.h has an int); with that this file matches.
 #include "game/StateCC.h"
 #include "game/Effect.h"
 

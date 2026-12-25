@@ -2,7 +2,6 @@
 // shown, model, motions, effects, conditions and the host's messages about
 // it. Placeholder names throughout: the plain ones (HurtLook, StartGuard,
 // ...) describe what the function does and are not original.
-// NONMATCHING: only the client's weak ~Creature (see CCreature.h).
 #ifdef MODULE_ALONE
 #include "alone/CCreature.h"
 #endif

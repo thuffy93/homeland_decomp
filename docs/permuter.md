@@ -268,6 +268,17 @@ who gets r31, r30, … Most were found by the permuter, then reused by hand.
   every caller with an include overlay (`-i overlay/` ahead of `include`;
   batch 61's `impact.py`): here it closed four functions and moved ten.
 
+- **An inline destructor on a base class** makes MWCC save a new object in a
+  temporary before it evaluates the constructor's arguments. If every result of
+  a factory sits in the wrong saved register, look for a missing
+  `~Base() {}`: MotionPlayer's fixed CreateMotionStateFromHost.
+- **Declare a local where it is set**, with a small typed lookup and an `int`
+  getter around it: together these fixed Recv10F in both modules, where each
+  change alone had helped only one.
+- **Exact functions, REL still different?** Compare sections and relocations.
+  In SAccountPlayer it was two functions out of order, a 0x200-byte .bss block
+  that nothing refers to, and a vtable slot whose override had another name.
+
 ## Copies that match in one module only
 
 A shared source builds one copy per module. When one copy is exact and

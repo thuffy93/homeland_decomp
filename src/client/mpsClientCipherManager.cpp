@@ -6,6 +6,7 @@
 // 2026-12-25: exact only with a comma expression around mSession->Receive() (mvit/homeland at
 // 7f53389), which makes the inlined copy's msg a temporary; not kept. Also no better: msg
 // assigned in the test, const, copied from another local, or the session in a local.
+// Nor a local with a destructor, or mSession->Receive() through an inline that has one.
 #define MPSCOMM_STOP_DECL_ONLY
 #include "game/mpsClientCipherManager.h"
 

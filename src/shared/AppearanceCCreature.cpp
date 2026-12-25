@@ -2,8 +2,7 @@
 // scale and pose, the creature-level effects drawn with it, and the
 // per-frame updates. Names are placeholders.
 // NONMATCHING: all 71 functions written and in the original order; .data
-// matches. All but three match exactly. Left (99.2-99.8%): Scale, UpdateIdle
-// and V18. The original's constant pool also has a 7.0f (.rodata+0x6C) that
+// matches. All but two match exactly. Left: UpdateIdle and V18. The original's constant pool also has a 7.0f (.rodata+0x6C) that
 // no function reads: some early function's unused expression.
 // What decided the ones done last, useful elsewhere in this file:
 // - MWCC only reuses a constant already in a register (li rX,0 becomes

@@ -15,6 +15,7 @@
 // in a struct with or without operator[]. mvit/homeland still has the cast at 7f53389.
 // A const int* to mWorn read for both gives 99.93; a worn local 98.9, with or without
 // opt_dead_assignments, opt_propagation or opt_common_subs off.
+// Nor the store through an inline (by reference or value) or a local with a destructor.
 // Rect's constructor converts y before x, both ahead of its stores.
 #include "types.h"
 

@@ -1649,9 +1649,6 @@ public:
 
 // Uses a technique: the basic actions (0xF5-0xFA) directly, any other one
 // through StateSCreatureUseTechnique. Self-targeted kinds aim at itself.
-// NONMATCHING (99.0%): the original never truncates a to u16 (ours: a clrlwi
-// at entry). A u16 parameter matches the entry but UseTechniqueById then
-// truncates before the call, which its original does not.
 void SCreature::UseTechniqueAs(int id, int kind, u16 target, int arg) {
     if (kind == 2 || kind == 1) {
         target = mId;

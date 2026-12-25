@@ -28,7 +28,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `AmeZone.cpp` | 29 | alone/AmeInstance_2, server/AmeInstance_2 | A zone's script object (server and alone AmeInstance_2; RTTI "AmeZone"): an AmeInstance of owner kind 5 with 32 slots and its zone. |
 | `AmiRingSingleCS.cpp` | 436 | alone/AmiRingRetreat, client/AmiRingSingleCS | The player's command ring items (client and alone; CMyPlayer_2's rings use them): status, techniques, items, joining hands, chat, asking (the creature or place the... |
 | `Appearance.cpp` | 66 | alone/Appearance, client/Appearance | A creature's appearance (alone and client): its model skeleton, placed and turned through the root bone, and tinted. |
-| `AppearanceCCreature.cpp` | 2251 | alone/AppearanceCCreature, client/AppearanceCCreature | A creature's model (alone and client): the skeleton with its animations, scale and pose, the creature-level effects drawn with it, and the per-frame updates. |
+| `AppearanceCCreature.cpp` | 2250 | alone/AppearanceCCreature, client/AppearanceCCreature | A creature's model (alone and client): the skeleton with its animations, scale and pose, the creature-level effects drawn with it, and the per-frame updates. |
 | `AppearanceCNpc.cpp` | 50 | alone/AppearanceCNpc, client/AppearanceCNpc | An NPC's model (alone and client): allocated from a pool of 30 cells, updated together once a frame. |
 | `AppearanceCPlayer.cpp` | 712 | alone/AppearanceCPlayer, client/AppearanceCPlayer | A player's model (alone and client), from a pool of 35 cells (18 in alone). |
 | `Balloon.cpp` | 1497 | alone/Balloon, client/Balloon, server/Balloon | The name and speech balloon over a creature: its text lines and log, typing a pending message out a character at a time (with the message's wait, speed and pause... |
@@ -42,7 +42,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `CCitizen.cpp` | 83 | alone/CCitizen, client/CCitizen | A townsperson (alone and client): an NPC with a name, either picked from the citizen name table or set later, shown over its head. |
 | `CCondition.cpp` | 210 | alone/CCondition, client/CCondition | CCondition, the client's status conditions (client and alone): a creature's conditions, the text that floats up when one starts or ends, and the conditions' names. |
 | `CControllablePlayer.cpp` | 2098 | alone/CControllablePlayer, client/CControllablePlayer | The player controlled from this console (client): input, menus, action states and techniques. |
-| `CCreature.cpp` | 4105 | alone/CCreature, client/CCreature | A creature on the client (alone and client): its construction, stats as shown, model, motions, effects, conditions and the host's messages about it. |
+| `CCreature.cpp` | 4104 | alone/CCreature, client/CCreature | A creature on the client (alone and client): its construction, stats as shown, model, motions, effects, conditions and the host's messages about it. |
 | `CEquipment.cpp` | 62 | alone/CEquipment, client/CEquipment | An item that can be equipped (alone and client): equipping it records its ID in the owner's slot for its subtype and in the equipment slot array. |
 | `CItem.cpp` | 63 | alone/CItem, client/CItem | Pooled items (alone and client). |
 | `CItemManager.cpp` | 80 | alone/CItemManager, client/CItemManager | CItemManager (client and alone): the item pool (gItemPool, 16 cells of 0x20 bytes), making an item of the right class for an item ID, and finding an item by network ID. |
@@ -264,7 +264,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `MotionStateCCFeatExploitToRecoverLifePow.cpp` | 30 | alone/MotionStateCCFeatExploitToRecoverLifePow, client/MotionStateCCFeatExploitToRecoverLifePow | The "exploit to recover life/pow" feat (alone and client): applies to its first three targets at frames 10, 20 and 30. |
 | `MotionStateCCFeatExploitToRevival.cpp` | 37 | alone/MotionStateCCFeatExploitToRevival, client/MotionStateCCFeatExploitToRevival | The "exploit to revival" feat (alone and client): its own motion when the caster targets itself; shows its message when it starts. |
 | `MotionStateCCFeatField.cpp` | 159 | alone/MotionStateCCFeatField, client/MotionStateCCFeatField | Field feats (alone and client): up to three waves of a field effect around the caster, each with a screen shake and sound after the first; a message names the field... |
-| `MotionStateCCFeatHeal.cpp` | 63 | alone/MotionStateCCFeatHeal, client/MotionStateCCFeatHeal | The "heal" feat (alone and client): a healing shot to the single target (its look depends on the technique and the caster's weapon kind); the target is healed when... |
+| `MotionStateCCFeatHeal.cpp` | 60 | alone/MotionStateCCFeatHeal, client/MotionStateCCFeatHeal | The "heal" feat (alone and client): a healing shot to the single target (its look depends on the technique and the caster's weapon kind); the target is healed when... |
 | `MotionStateCCFeatHighJumpKick.cpp` | 220 | alone/MotionStateCCFeatHighJumpKick, client/MotionStateCCFeatHighJumpKick | The high jump kick (alone and client): the creature leaps up (a height table), homes in on the target's joint until the hit frame, then flies in an arc to the landing... |
 | `MotionStateCCFeatMeditate.cpp` | 47 | alone/MotionStateCCFeatMeditate, client/MotionStateCCFeatMeditate | The "meditate" feat (alone and client): holds a pose once the motion has played, and renews a meditation aura every 52 frames. |
 | `MotionStateCCFeatPenetrateGuardAttack.cpp` | 65 | alone/MotionStateCCFeatPenetrateGuardAttack, client/MotionStateCCFeatPenetrateGuardAttack | The "penetrate guard" attack (alone and client): technique 0x18; if the target is guarding, its guard is broken (guard effect replayed) and restored on exit. |
@@ -454,7 +454,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `SBondItem.cpp` | 8 | alone/SBondItem, server/SBondItem | A bond: a zone jump-out tool of kind 3. Placeholder names. |
 | `SCitizen.cpp` | 327 | alone/SCitizen, server/SCitizen | SCitizen (server and alone; type 0x8040): a townsperson with a name, announced with its name (messages 0x180, 0x278). |
 | `SCondition.cpp` | 476 | alone/SCondition, server/SCondition | A host creature's conditions (SCreature+0x16C): Condition plus the frames each slot's condition still lasts, and the messages that show them. |
-| `SCreature.cpp` | 4536 | alone/SCreature, server/SCreature | A creature on the host (alone and server). |
+| `SCreature.cpp` | 4533 | alone/SCreature, server/SCreature | A creature on the host (alone and server). |
 | `SEquipment.cpp` | 73 | alone/SEquipment, server/SEquipment | Equipment: items worn in one of the owner's equipment slots (weapon, shield, necklace; the slot is the item's subtype). |
 | `SEventLink.cpp` | 245 | alone/SEventLink, server/SEventLink | A creature's event link (alone SEventLink, server SEventLink): a script event's text, sent to the clients a page at a time (message 0x1A9 to the player it talks to... |
 | `SItem.cpp` | 229 | alone/SItem, server/SItem | SItem: the base of the items held by host creatures. |
@@ -892,7 +892,7 @@ alone.rel only (offline play; the host runs in the same process).
 | File | Lines | What it is |
 |---|---|---|
 | `AloneMainLoop.cpp` | 109 | alone.rel's main loop (the same shape as the client's, ClientMainLoop.cpp): start the mode manager, run frames until a mode change is requested, then shut down (into... |
-| `CModeGameAccessory.cpp` | 1028 | The accessory screen (alone, mode 14): the figure picked on the shelf (lbl_804D6DD8) turns in a 3D view while accessories are put on it. |
+| `CModeGameAccessory.cpp` | 1029 | The accessory screen (alone, mode 14): the figure picked on the shelf (lbl_804D6DD8) turns in a 3D view while accessories are put on it. |
 | `CModeGameFigure.cpp` | 984 | The figure shelf (alone, mode 13): the 15 figures stand on a shelf in a 3D scene. |
 | `CModeGameInit.cpp` | 173 |  |
 | `CNetStartupTask.cpp` | 121 | The network start-up (alone): no network stack; "starting" opens the local link (game/LocalLink.h) and the task's steps are the link client's calls. |
@@ -957,7 +957,7 @@ client.rel only (online play against a host).
 | `BindPermissionSwitch.cpp` | 77 | The config menu's bind permission switch (client): who may bind with the player (anyone, bond partners, no one), drawn with arrows, moved left and right, and sent to... |
 | `CModeGameInit.cpp` | 231 |  |
 | `CModeStateInputServerIP.cpp` | 159 | CModeStateInputServerIP (client): the server's IP address typed in (IpAddressEntry.cpp's entry); a changed address is stored (and in the link settings), the game ID... |
-| `CModeStateSelectWorld.cpp` | 436 | CModeStateSelectWorld (client): choosing a world. |
+| `CModeStateSelectWorld.cpp` | 426 | CModeStateSelectWorld (client): choosing a world. |
 | `CModeStateWorldIn.cpp` | 470 | CModeStateWorldIn (client): entering the chosen world. |
 | `CNetStartupTask.cpp` | 424 | All functions match.  Client network root: owns the sockets and the startup task, configures the mps layer (buffer sizes, cipher key, message-ID table) and brings the... |
 | `CSocketMS.cpp` | 463 | Client connection to the master server (njzbnpup.chunsoft.co.jp:12417). |
@@ -990,10 +990,10 @@ client.rel only (online play against a host).
 | `WorldChargeSheet.cpp` | 97 | The world charge sheet (client): the lines of the world's notices, up to 500 of 0x3B bytes, each with a tag. |
 | `WorldJoin.cpp` | 58 | Joining a world through the master server (client): runs the MsConnect join sequence and records whether it succeeded. |
 | `WorldNameTable.cpp` | 5992 | The worlds' names (Shift-JIS) and the 49 world groups {name, count} (client). |
-| `mpsClientCipherManager.cpp` | 348 | The client's cipher manager: wraps a session, encrypting what it sends and decrypting what it receives, with a key exchange. |
+| `mpsClientCipherManager.cpp` | 349 | The client's cipher manager: wraps a session, encrypting what it sends and decrypting what it receives, with a key exchange. |
 | `mpsHeap.cpp` | 34 | The library heap of the client's mps layer. |
 | `mpsPingListener.cpp` | 38 | The client's listener for the server's pings (mpsPing.cpp): the port is set first, and the listener opened later. |
-| `mpsSession.cpp` | 624 | The session API over the session table: each handle is an index + 1, and a session may have a cipher manager that takes the calls. |
+| `mpsSession.cpp` | 626 | The session API over the session table: each handle is an index + 1, and a session may have a cipher manager that takes the calls. |
 | `unk_084904.cpp` | 1 | An empty unit: only the shared prefix's statics and their initializer. |
 
 ## src/server (90 files)
@@ -1028,7 +1028,7 @@ server.rel only (the built-in host and the god view).
 | `GodLine.cpp` | 49 | A line between two area tiles on the god's world map (server): its cell in GodLineManager's array, drawing it, and which tiles it joins. |
 | `GodLogSender.cpp` | 134 | Sending the god's message log to a player (server): a snapshot of the log, then its lines a few at a time as the player's socket has room (messages 0x256 start, 0x257... |
 | `GodMapRecords.cpp` | 52 | The god view's map records (server): a map's bounds and size, its value in the same table, and its area tile's record and marker kind. |
-| `GodMapScreen.cpp` | 673 | The god view's map screen (server GodMapScreen): the zone map scaled to the screen and scrolled, the creatures on it (each an icon from its kind, a team badge, and a... |
+| `GodMapScreen.cpp` | 667 | The god view's map screen (server GodMapScreen): the zone map scaled to the screen and scrolled, the creatures on it (each an icon from its kind, a team badge, and a... |
 | `GodMiracleTable.cpp` | 94 | The god's miracles (server GodMiracleTable): each one's name, description, cost in points and what it needs picked (0: a creature, 1: a player, 2: a dead one, 3:... |
 | `GodMiracles.cpp` | 1164 | The god's miracles (server GodMiracles): whether one can be cast (the god's points, what is picked on the detail screen, the zone's event), asking for it (a yes/no... |
 | `GodPanel.cpp` | 23 | The base of what the god view shows on a map (server): its memory comes from a CellArray, and deleting one first takes it off the view. |

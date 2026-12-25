@@ -3,13 +3,7 @@
 // a team badge, and a glow while picked), the cursor, the acting list and
 // the screen effects (GodScreenEffects) drawn over it, and the textures it loads.
 // Names other than the fn_ ones called by address are placeholders.
-// NONMATCHING: GodDrawMarker (99.88): in the level's digits the original computes the
-// indent (level < 10 ? 6 : 0) before it loads pos->x, so three volatile registers differ.
-// 2026-12-25: exact as written with expression propagation off for the function (what
-// mvit/homeland at 7f53389 does); not kept, as a new optimizer pragma. No better without
-// it, about 600 forms: the indent as a const, s16, u8 or u32 local, in an if, in a getter or
-// declared outside the loop; x's terms in other orders, in steps or from an inline; the digit
-// drawn by an inline. digits[4], or h declared before w, is worse.
+// GodDrawMarker is exact with expression propagation off (as in mvit/homeland, CC0, at 7f53389).
 #include "types.h"
 #include "game/common.h"
 

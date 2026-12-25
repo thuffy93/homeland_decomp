@@ -3,18 +3,8 @@
 // name, area, players, time, band and lock, with the cursor row outlined
 // and its comment below. A locked world asks for its password.
 // GetStatus: 1 chosen, 2 back. Placeholder names.
-// NONMATCHING: DrawWorld (six instructions at the start): the original has pos.y
-// in r0 and the cursor and the list's address in r3, ours the other way round.
-// Tried: every order of state, w, x, y and a cursor, frame or test local, the
-// types of x and y, and getters for the cursor, the row, x and y (about 1,100
-// combinations). The outline's fade as one conditional on a named phase fixed the
-// text and icon offsets' registers.
-// Also no change: getters for the row or the cursor test, the list by pointer; the
-// outline in an inline and a MenuPoint copy are worse.
-// 2026-12-25: exact with expression propagation off for the function, a cursor local read
-// between x and y, and the outline's vertices written to the FIFO directly (mvit/homeland
-// at 7f53389 does this); not kept, as a new optimizer pragma. Without the pragma, no
-// better: those two changes, or 450 getters and types for the cursor, x and y.
+// DrawWorld is exact with expression propagation off, a cursor local read between x and y,
+// and the outline's vertices written to the FIFO directly (as in mvit/homeland, CC0, at 7f53389).
 #include "types.h"
 #include "game/ModeState.h"
 #include "game/main/Menu.h"
