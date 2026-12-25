@@ -1103,7 +1103,7 @@ void SPlayer::V154(u8* out) {
     }
 }
 
-void SPlayer::V158(const u8* look) {
+void SPlayer::SetLook(const u8* look) {
 }
 
 bool SPlayer::V10C() const {
@@ -3100,7 +3100,7 @@ void SPlayer::V174(mpsStream* s) {
     s->ReadU32(&mResistFlags);
     u8 look4[4];
     StreamReadU8s(s, look4, 4);
-    V158(look4);
+    SetLook(look4);
     s->ReadS8(&mTeam4C);
     if (V88()) {
         HostBE20((s8*)V88(), s);

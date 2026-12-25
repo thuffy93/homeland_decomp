@@ -1607,7 +1607,7 @@ public:
     virtual u8 V80();
     // Its own virtuals (slots 0x154-0x178; SCreature's end at 0x150).
     virtual void V154(u8* out); // slot 0x154: 4 bytes of the look (placeholder)
-    virtual void V158(const u8* look); // slot 0x158 (empty in SPlayer)
+    virtual void SetLook(const u8* look); // slot 0x158 (empty in SPlayer)
     // Slots 0x15C-0x164: a warp list (List10C, ZoneManager1088DC.cpp) that
     // the player joins, leaves, and enters the zone with.
     virtual void V15C(class List10C* list); // slot 0x15C: joins a warp list
@@ -1838,7 +1838,7 @@ public:
     void ClearSlots();                  // fn_2_BEF04
     u8 HasSlot(u16 id);                 // fn_2_BEF2C
     void SetLookPart(int part, u8 send); // fn_2_BEF64
-    void SetLook(const u8* look);       // fn_2_BF094 (slot 0x158)
+    virtual void SetLook(const u8* look); // fn_2_BF094 (slot 0x158)
     void SetName(const char* name);     // fn_2_BF0F8 (alone only)
     u8 ShowGift();                      // fn_2_BF190
     int SetMoney(int amount, u8 send);  // fn_2_BF244: what did not fit
@@ -1932,7 +1932,9 @@ public:
     void Recv136(const void* msg);
     void Recv137(const void* msg);
 
+#ifndef MODULE_SERVER // (the server keeps SPlayer's)
     virtual const char* GetName();          // slot 0x10 (alone fn_2_BF130)
+#endif
     virtual FlagAndValue* V88();            // slot 0x88
     virtual FlagAndValue* V88() const;      // slot 0x8C
     virtual void V94();                     // slot 0x94

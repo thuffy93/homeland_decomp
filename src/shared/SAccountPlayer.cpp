@@ -1,27 +1,7 @@
 // An account player on the host (alone and server): a player with an
 // account (money), a look, its jump slots, its pending script request and
 // the request replies from the clients. Placeholder names.
-// NONMATCHING: a few functions are not exact yet. The layout is in
-// game/SCreature.h (class SAccountPlayer). Leads, tried but not used:
-// - Recv10F: only the copy of mine's lookup result differs (the original
-//   moves r3 straight to its register, ours goes through r0), and the
-//   server swaps msg's and myKind's registers. A lookup that is only a typed
-//   wrapper (SItem* FindSItem(u16 id)) at all four lookups gives alone 99.81,
-//   server 99.75, and with myKind read through a u16 getter alone 100 but
-//   server 99.38; it came from an identity-wrapper search, so it is not used.
-//   mvit/homeland matches alone with a comma, mine = (0, lookup), which is
-//   only a trick. Declaration order, a typed declaration of ObjArrayFindById and an
-//   int myKind do not help. Round 26, no gain: getters for the message's fields or
-//   mine's id, || guards, one check for a full bag, theirs without its local. myKind
-//   declared where it is set gives server 99.66 but alone 98.89. Round 28, all worse:
-//   an inline that looks up both mine and the creature (99.07 at best), int or const
-//   message locals, s16 kind, the lookup through a second local. Round 29:
-//   mvit/homeland's current form (the comma, a kind getter with a local, all locals
-//   declared first) is exact in alone but 99.23 here in the server without its
-//   per-module declaration order; the optimizer pragmas do not replace the comma.
-// - VAC: the original stores *reason before it tests the state (ours after
-//   the compare). A zero shared through a local (SSubPlayer's VAC), const
-//   getters and the optimizer pragmas do not help.
+// The layout is in game/SCreature.h (class SAccountPlayer).
 #include "game/StateS.h"
 #include "game/HostMsg.h"
 #include "game/Angle.h"
@@ -38,6 +18,9 @@ static u32 sGreen = 0x67CC67FF;
 static u8 sUnkC = 1;
 static f64 sUnk10 = 3.0;
 static f64 sUnk18 = 0.5;
+// 0x200 bytes at the end of the original's .bss that nothing refers to (placeholder; not
+// static, or it would be dropped).
+u8 gAccountPlayerUnused[0x200];
 #include "game/ServerPtmf.h"
 
 extern "C" {
@@ -982,6 +965,19 @@ void SAccountPlayer::WarpHere(int map, int a, int b, u16 point, f32 f) {
     CommitList();
 }
 
+void SAccountPlayer::WarpTo(int map, int a, int b, Vec2* pos, f32* angle) {
+    if (V74()) {
+        Halt(0, 0);
+    }
+    PlayerParty party;
+    CollectParty(&party);
+    StartList4(mZone, map, a, b);
+    for (PartyIter it = PartyIter(&party); it.Valid(); it.Next()) {
+        AddToListAt(*it.mCur, (const f32*)pos, &mFacing);
+    }
+    CommitList();
+}
+
 u8 IsInChainOf(SCreature* a, SCreature* b); // Creature_2.cpp
 
 // The creatures that move along with this player: its leader (or itself),
@@ -1031,19 +1027,6 @@ void SAccountPlayer::CollectParty(PlayerParty* party) {
             party->Add(p);
         }
     }
-}
-
-void SAccountPlayer::WarpTo(int map, int a, int b, Vec2* pos, f32* angle) {
-    if (V74()) {
-        Halt(0, 0);
-    }
-    PlayerParty party;
-    CollectParty(&party);
-    StartList4(mZone, map, a, b);
-    for (PartyIter it = PartyIter(&party); it.Valid(); it.Next()) {
-        AddToListAt(*it.mCur, (const f32*)pos, &mFacing);
-    }
-    CommitList();
 }
 
 // Whether this player's party can move (reason 3: someone is stuck).
@@ -1106,12 +1089,7 @@ struct ModeHeader {
 };
 extern ModeHeader* gCurrentMode;
 
-#ifdef MODULE_SERVER
-#define SetWarpKind fn_4_135A8
-#else
-#define SetWarpKind fn_2_A0594
-#endif
-extern "C" void SetWarpKind(bool on); // (placeholder)
+void HostA0594(bool on); // (placeholder, Host0A00F8.cpp)
 
 static inline bool InMode(ModeHeader* mode, int id) {
     return mode ? mode->mId == id : false;
@@ -1139,7 +1117,7 @@ void SAccountPlayer::V15C(List10C* list) {
         m624 = 1;
     }
     if (lbl_804D6DA4 == 0) {
-        SetWarpKind(list->m18 == 5);
+        HostA0594(list->m18 == 5);
     }
 }
 
@@ -1207,13 +1185,8 @@ void SAccountPlayer::SetHome(int map, u16 point, const char* name, u8 check) {
     }
 }
 
-#ifdef MODULE_SERVER
-#define SetWarpFlag fn_4_13234
-#else
-#define SetWarpFlag fn_2_A01CC
-#endif
+void HostA01CC(u8 flag); // (placeholder, Host0A00F8.cpp)
 extern "C" {
-void SetWarpFlag(int on); // (placeholder)
 #ifdef MODULE_SERVER
 extern const char* const lbl_4_rodata_263A4[]; // the rate-up text (placeholder)
 int ItemFormat(char* buf, int size, const char* fmt, ...); // (placeholder)
@@ -1249,7 +1222,7 @@ void SAccountPlayer::ReturnHome(int how, int b) {
         }
     }
     if (lbl_804D6DA4 == 0) {
-        SetWarpFlag(0);
+        HostA01CC(0);
     }
     WarpHere(mHome.mMap, how, b, PointOf(&mHome), 0.5f);
 }
@@ -1916,13 +1889,13 @@ int SAccountPlayer::FreeAllSlots() {
 
 #ifdef MODULE_SERVER
 extern "C" {
-void fn_4_13540(int account);                  // (Host0A00F8.cpp; placeholder)
 void MpsDisconnectClient(void* net, u16 id);            // drops a connection (StateClientNone.cpp's NetDisconnect)
 void FormatFullWidthLetters(char** out, long value);      // formats a number (main.dol)
 }
 extern void* gClientsActive;                   // the network connection set
 extern const char* const lbl_4_rodata_263B8[]; // "%s (%s) was kicked" (GodTexts.cpp)
 
+void Host13540(int id); // (placeholder, Host0A00F8.cpp)
 static inline u16 ClientId(const SPlayer* c) { return *(const u16*)c->m4EC; }
 // Kicks off the server (MenuGodGame; placeholder name).
 extern "C" u8 KickAccountPlayer(SAccountPlayer* p) {
@@ -1931,7 +1904,7 @@ extern "C" u8 KickAccountPlayer(SAccountPlayer* p) {
     if (!p->m4EC) {
         return 0;
     }
-    fn_4_13540(p->m5B8);
+    Host13540(p->m5B8);
     MpsDisconnectClient(gClientsActive, ClientId(p));
     char* out = id;
     FormatFullWidthLetters(&out, p->m5B8);
@@ -2105,12 +2078,20 @@ static inline void GiveItem(SCreature* to, u16 id) {
 }
 
 // Message 0x10F: trades an item (or money) for what another player shows.
+// A net item by its ID, and an item's kind.
+static inline SItem* FindSItem(u16 id) {
+    return (SItem*)ObjArrayFindById(gIdObjects, id);
+}
+static inline int KindOf(const SItem* item) {
+    return item->mId;
+}
+
+// (myKind is declared where it is set: at the top, the server's registers differ.)
 void SAccountPlayer::Recv10F(const MsgGift* msg) {
     if (msg->mItem == 0xFFFF) {
         HANG();
     }
     if (mHp > 0 && !CanGuard() && ActionId(this) != 2) {
-        u16 myKind;
         SItem* mine;
         u16 kind;
         u16 obj;
@@ -2119,7 +2100,7 @@ void SAccountPlayer::Recv10F(const MsgGift* msg) {
         SItem* theirs;
         u16 to = msg->mTo;
         u16 itemId = msg->mItem;
-        mine = (SItem*)ObjArrayFindById(gIdObjects, itemId);
+        mine = FindSItem(itemId);
         SCreature* c = mZone->Find(to);
         if (!mine) {
             return;
@@ -2137,12 +2118,12 @@ void SAccountPlayer::Recv10F(const MsgGift* msg) {
         StateSCreatureShowGift* st = (StateSCreatureShowGift*)other->mActionStates.Cur();
         kind = st->mKind;
         obj = st->mObj;
-        myKind = mine->mId;
+        u16 myKind = KindOf(mine);
         u16 target = st->mTarget;
         amount = st->mAmount;
         theirs = 0;
         if (obj != 0xFFFF) {
-            SItem* t = (SItem*)ObjArrayFindById(gIdObjects, obj);
+            SItem* t = FindSItem(obj);
             theirs = t;
             if (!t) {
                 return;
@@ -2354,12 +2335,7 @@ void PlayTune(int a, int b, int c);  // (main.dol; placeholder)
 extern "C" void PlayEventTune(int a, int b, int c); // a jingle (placeholder)
 #endif
 
-// The return-home event ended: tells the client and sends the player home.
-void ReturnHomeDone(void* obj, SAccountPlayer* p) {
-    HostSendEscaped(p);
-    SendReturnHome(p->Base()->GetId(), 1);
-    p->ReturnHome(2, 1);
-}
+void ReturnHomeDone(void* obj, SAccountPlayer* p);
 
 // Message 0x114: the player gives up and returns home (a devil retreats).
 void SAccountPlayer::Recv114(const void* msg) {
@@ -2405,6 +2381,12 @@ void SAccountPlayer::Recv114(const void* msg) {
     ReturnHomeDone(0, this);
 }
 
+// The return-home event ended: tells the client and sends the player home.
+void ReturnHomeDone(void* obj, SAccountPlayer* p) {
+    HostSendEscaped(p);
+    SendReturnHome(p->Base()->GetId(), 1);
+    p->ReturnHome(2, 1);
+}
 
 // Message 0x121: lists the players holding this player's jump slots.
 void SAccountPlayer::Recv121(const void* msg) {

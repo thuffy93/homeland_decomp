@@ -291,7 +291,7 @@ void HostA0570() {
 }
 #endif
 
-void HostA0594(u8 flag) {
+void HostA0594(bool flag) {
     if (lbl_804D6DA4 == 0) {
         sFlag302B = flag;
     }
