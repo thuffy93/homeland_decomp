@@ -523,7 +523,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `SToolItem.cpp` | 220 | alone/SToolItem, server/SToolItem | Tools: items used up on the user or another creature (herbs, seeds, wings...). |
 | `SToolZoneJumpOut.cpp` | 118 | alone/SToolZoneJumpOut, server/SToolZoneJumpOut | The zone jump-out tools (wings, bonds...): the user jumps out of the zone when the use finishes. |
 | `SWeapon.cpp` | 212 | alone/SWeapon, server/SWeapon | Weapons: their attacks' damage and side effects, and the charge some swords build up. |
-| `SZone.cpp` | 1775 | alone/SZone, server/SZone | A zone on the host (alone and ->): its creatures, script image and action queue. |
+| `SZone.cpp` | 1779 | alone/SZone, server/SZone | A zone on the host (alone and ->): its creatures, script image and action queue. |
 | `SZoneManager.cpp` | 463 | alone/SZoneManager, server/SZoneManager | The host's zone manager (server SZoneManager, alone SZoneManager; named by its pool's "SZoneManager"): the pool of loaded zones (TObjArray<SZone>), updated a few at a... |
 | `SZonePointLoc.cpp` | 85 | alone/SZonePointLoc, server/SZonePointLoc | SZonePointLoc (alone and server SZonePointLoc.cpp): a map and a position, saved and loaded through its virtual Write/Read; and a zone entry (a map, a point and a name). |
 | `SaveLoad14A8CC.cpp` | 455 | alone/unk_14A8CC, server/unk_0DF17C | Loading a saved game (alone unk_14A8CC, server unk_0DF17C): reads the save's sections (SSystem, SZoneManager, Item, AmeGlobal, BoxStable, Jailbreak, Devil, Podium,... |
@@ -620,7 +620,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `mpsListenModule.cpp` | 264 | server/mpsListenModule | The network library's listen module (server): accepts sessions into a pool of mpsCommunicationModules. |
 | `mpsMessage.cpp` | 212 | client/mpsMessage, server/mpsMessage | The network library's message (server; the client keeps only WriteTo). |
 | `mpsMultiCipherManager.cpp` | 26 | server/mpsMultiCipherManager | The network library's per-session cipher manager table (server). |
-| `mpsNetwork.cpp` | 1842 | client/mpsNetwork, server/mpsNetwork | The network library's bring-up: DHCP or PPPoE over the main.dol stack, reported through the configuration's callback; the socket callback tables. |
+| `mpsNetwork.cpp` | 1835 | client/mpsNetwork, server/mpsNetwork | The network library's bring-up: DHCP or PPPoE over the main.dol stack, reported through the configuration's callback; the socket callback tables. |
 | `mpsPing.cpp` | 187 | client/mpsPing | The network library's ping manager and library-level messages (client). |
 | `mpsReceiveBuffer.cpp` | 183 | client/mpsReceiveBuffer, server/mpsReceiveBuffer | The network library's session receive buffer. |
 | `mpsSendBuffer.cpp` | 186 | client/mpsSendBuffer, server/mpsSendBuffer | The network library's session send buffer. |
@@ -955,9 +955,9 @@ client.rel only (online play against a host).
 |---|---|---|
 | `CModeGameInit.cpp` | 231 |  |
 | `CModeStateInputServerIP.cpp` | 159 | CModeStateInputServerIP (client): the server's IP address typed in (unk_0896BC.cpp's entry); a changed address is stored (and in the link settings), the game ID... |
-| `CModeStateSelectWorld.cpp` | 427 | CModeStateSelectWorld (client): choosing a world. |
+| `CModeStateSelectWorld.cpp` | 431 | CModeStateSelectWorld (client): choosing a world. |
 | `CModeStateWorldIn.cpp` | 470 | CModeStateWorldIn (client): entering the chosen world. |
-| `CNetStartupTask.cpp` | 422 | 27 of 28 functions match (including the compiler-generated destructors of the three global objects); see the NONMATCHING notes below. |
+| `CNetStartupTask.cpp` | 424 | All functions match.  Client network root: owns the sockets and the startup task, configures the mps layer (buffer sizes, cipher key, message-ID table) and brings the... |
 | `CSocketMS.cpp` | 463 | Client connection to the master server (njzbnpup.chunsoft.co.jp:12417). |
 | `CSocketMS_2.cpp` | 114 | The world list query (client; CModeStateSelectWorld): connects to the master server and asks for the worlds matching a filter (0x2002). |
 | `CSocketPS.cpp` | 2899 | The client's connection to the world host (port 9003). |
@@ -967,10 +967,10 @@ client.rel only (online play against a host).
 | `MenuWorldFilterStrategy.cpp` | 421 | The world filter menu (client): the conditions for listing worlds (the region, a range, the name, and four more fixed choices), each row with a help caption. |
 | `NetMessage.cpp` | 131 | The client's messages: a read/write cursor over a buffer (NetMessage.h). |
 | `WorldChargeSheet.cpp` | 97 | The world charge sheet (client): the lines of the world's notices, up to 500 of 0x3B bytes, each with a tag. |
-| `mpsClientCipherManager.cpp` | 345 | The client's cipher manager: wraps a session, encrypting what it sends and decrypting what it receives, with a key exchange. |
+| `mpsClientCipherManager.cpp` | 348 | The client's cipher manager: wraps a session, encrypting what it sends and decrypting what it receives, with a key exchange. |
 | `mpsHeap.cpp` | 34 | The library heap of the client's mps layer. |
 | `mpsPingListener.cpp` | 38 | The client's listener for the server's pings (mpsPing.cpp): the port is set first, and the listener opened later. |
-| `mpsSession.cpp` | 620 | The session API over the session table: each handle is an index + 1, and a session may have a cipher manager that takes the calls. |
+| `mpsSession.cpp` | 624 | The session API over the session table: each handle is an index + 1, and a session may have a cipher manager that takes the calls. |
 | `unk_002484.cpp` | 294 | The item table (client, alone and server): each item's flags and stats, and its list of stat bonuses. |
 | `unk_00C2A0.cpp` | 32 | A flag byte and a 0-100 value (placeholder names). |
 | `unk_00CB2C.cpp` | 25 | Two holders that refresh the creature they point at through its virtual 0x7C (placeholder names). |
@@ -1012,7 +1012,7 @@ server.rel only (the built-in host and the god view).
 | `GodCmiRingChase.cpp` | 453 | The god view's ring menu items (server): chase, talk, god technique, charge sheet, up and down, and the god technique spiral's items. |
 | `GodCreature.cpp` | 180 | A creature on the god view (server): its speech balloon (the server's Balloon, which has no Draw), a map position that follows the creature (at up to its walking... |
 | `GodPanel.cpp` | 23 | The base of what the god view shows on a map (server): its memory comes from a CellArray, and deleting one first takes it off the view. |
-| `GodStateDetailView.cpp` | 640 | The god view's detail screen of a zone (GodState id 3): the zone's map scrolled after the cursor (or a picked creature), the creatures marked on it, a count of the... |
+| `GodStateDetailView.cpp` | 633 | The god view's detail screen of a zone (GodState id 3): the zone's map scrolled after the cursor (or a picked creature), the creatures marked on it, a count of the... |
 | `GodStateDungeonView.cpp` | 96 | The god's map of a dungeon (server, id 2): entering it shows the tiles of the dungeon's floors (the range of the current dungeon map in the dungeons' table) with... |
 | `GodStateHandler.cpp` | 460 | The god system's map tables (server GodStateHandler). |
 | `GodStateWorldView.cpp` | 92 | The god's world map screen (server, id 1): entering it shows the tiles of the areas whose god flags are set and of the live zones, with their lines; it keeps its... |
@@ -1077,11 +1077,11 @@ server.rel only (the built-in host and the god view).
 | `unk_09863C.cpp` | 49 | A line between two area tiles on the god's world map (server): its cell in GodLineManager's array, drawing it, and which tiles it joins. |
 | `unk_098BB0.cpp` | 14 | The god system's screen lookup (server): the current screen if it has the given id. |
 | `unk_09D27C.cpp` | 134 | Sending the god's message log to a player (server): a snapshot of the log, then its lines a few at a time as the player's socket has room (messages 0x256 start, 0x257... |
-| `unk_09D6E8.cpp` | 105 | The god's points meter (server): the points as digits on a label and a bar whose length grows with their square root, drawn with a shadow. |
+| `unk_09D6E8.cpp` | 96 | The god's points meter (server): the points as digits on a label and a bar whose length grows with their square root, drawn with a shadow. |
 | `unk_09DB68.cpp` | 212 | A creature's speech balloon on the god's map (server): the client's Balloon::Draw in 2D. |
 | `unk_09E444.cpp` | 94 | The god's miracles (server unk_09E444): each one's name, description, cost in points and what it needs picked (0: a creature, 1: a player, 2: a dead one, 3: nothing,... |
-| `unk_09E528.cpp` | 1166 | The god's miracles (server unk_09E528): whether one can be cast (the god's points, what is picked on the detail screen, the zone's event), asking for it (a yes/no... |
-| `unk_0A4860.cpp` | 677 | The god view's map screen (server unk_0A4860): the zone map scaled to the screen and scrolled, the creatures on it (each an icon from its kind, a team badge, and a... |
+| `unk_09E528.cpp` | 1167 | The god's miracles (server unk_09E528): whether one can be cast (the god's points, what is picked on the detail screen, the zone's event), asking for it (a yes/no... |
+| `unk_0A4860.cpp` | 670 | The god view's map screen (server unk_0A4860): the zone map scaled to the screen and scrolled, the creatures on it (each an icon from its kind, a team badge, and a... |
 | `unk_0A6020.cpp` | 564 | Screen effects (server unk_0A6020; the god view's icons): ten slots, each playing a sequence of sprite frames at a screen offset from a projected point, in one of... |
 | `unk_0AD988.cpp` | 5 | A server unit with only the common header's statics (its other code was inlined or dropped). |
 | `unk_0D7DF4.cpp` | 9 | Reads a cell of the current grid (CurrentGrid11A3EC.cpp) (alone: unk_1430C4). |
@@ -1130,7 +1130,7 @@ The AVE-TCP network stack in main.dol (C). See docs/avetcp.md.
 | `buffer.c` | 283 |  |
 | `dhcp.c` | 1209 |  |
 | `dix.c` | 795 | AVE-TCP: dix, the Ethernet II layer (m2c draft; see docs/avetcp.md). |
-| `dl.c` | 394 |  |
+| `dl.c` | 397 |  |
 | `dns.c` | 1644 |  |
 | `ethif.c` | 744 |  |
 | `icmp4.c` | 244 | AVE-TCP: ICMP: received messages, and sending errors and replies. |
@@ -1151,7 +1151,7 @@ The AVE-TCP network stack in main.dol (C). See docs/avetcp.md.
 | `ppp_crc.c` | 38 | AVE-TCP: the PPP frame check sequence (FCS-16) lookup table. |
 | `ppp_dial.c` | 683 |  |
 | `ppp_dl.c` | 532 |  |
-| `ppp_fsm.c` | 873 |  |
+| `ppp_fsm.c` | 874 |  |
 | `ppp_ip.c` | 484 | AVE-TCP: ppp_ip, IP headers and checksums for PPP (see docs/avetcp.md). |
 | `ppp_ipcp.c` | 573 | AVE-TCP: ppp (m2c draft; see docs/avetcp.md). |
 | `ppp_ipcp_2.c` | 585 |  |
@@ -1181,7 +1181,7 @@ The AVE-TCP network stack in main.dol (C). See docs/avetcp.md.
 | `tcpsock.c` | 1240 |  |
 | `tcpwin.c` | 611 |  |
 | `tcpwin_2.c` | 126 |  |
-| `tcpwin_3.c` | 885 |  |
+| `tcpwin_3.c` | 889 |  |
 | `udp.c` | 375 |  |
 | `vptr.c` | 372 |  |
 
