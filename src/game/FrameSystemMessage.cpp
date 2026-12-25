@@ -62,6 +62,7 @@ struct MessageLine {
 class FrameSystemMessage : public Frame {
 public:
     FrameSystemMessage(s16 lines, u8 flag);
+    virtual ~FrameSystemMessage();
     virtual void Update();
     virtual void Draw();
 
@@ -153,6 +154,8 @@ FrameSystemMessage::FrameSystemMessage(s16 lines, u8 flag)
     mWaitTimer = 0;
     mInputEnabled = 1;
 }
+
+FrameSystemMessage::~FrameSystemMessage() {}
 
 void FrameSystemMessage::AddLine(s16 len, const char* text, int color) {
     Compact();
