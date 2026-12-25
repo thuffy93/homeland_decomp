@@ -366,6 +366,8 @@ and copies it (`li`, then `mr`), use a small iterator struct with an `int` index
   (PickNext, CastLightning).
 - A struct with a declared default constructor is copied in a different order from a plain one (NetDrawStatus).
 - Function scores ignore jump-table contents: PollPpp scored 100% with five error states sent to the wrong case.
+- One-byte flag constants packed together in `.rodata` are plain `static const u8`s ORed into a `u8`; as
+  one-element arrays they are aligned to four, and with an `int` they fold away (ShowChase).
 - A string compared with `memcmp` may be a `char[4]` constant without a terminator (`CNDY`); the section sizes show it.
 
 ## Gotchas
