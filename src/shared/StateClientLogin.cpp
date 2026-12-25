@@ -4,12 +4,8 @@
 // rejoins the world, waits for the client to load it (message 0x109) and
 // then for a few frames before it becomes playable. Names are
 // placeholders.
-// NONMATCHING: server Start (99.9%): the login result's client and map ids take
-// each other's registers (r28/r30). Reading the client and player ids of the result
-// through getters returning u16 makes it exact there but drops alone (exact now) to
-// 99.8. About 7,000 combinations of getter, parameter, inline and local forms for the
-// result and the 0x1FB block gave no form exact in both; rewriting the server-only
-// parts (error, busy, WorldOpen) doesn't change it.
+// Start: the login result reads the client and player ids through u16 getters taking a
+// const pointer; without them the server swaps the client and map ids' registers.
 // IdOf returns int: the narrowing at each use is what numbers the ids as in the original.
 #include "types.h"
 #include "game/common.h"
@@ -33,11 +29,12 @@ struct GameClock {
 extern GameClock gGameClock;
 
 #ifdef MODULE_SERVER
+bool Host13508(int account); // (Host0A00F8.cpp)
 #define PlayerSetLook fn_4_27040
 #define ZoneSendJoin fn_4_5E8B0
 #define gHostReady lbl_4_bss_54520
 #define LoadAccount fn_4_14A7C
-#define AccountInUse fn_4_13508
+#define AccountInUse Host13508
 #define WorldOpen fn_4_14688
 #define gDirectIp lbl_804D6DCC
 #define gAutoSave lbl_804D6DFD
@@ -57,7 +54,6 @@ extern s8 lbl_804D6DF7;
 extern u8 lbl_804D6DF9;
 #ifdef MODULE_SERVER
 SAccountPlayer* LoadAccount(u32 account, ClientName* name, int* error);
-u8 AccountInUse(u32 account);
 int WorldOpen(void);
 extern u8 gDirectIp;
 extern s8 gAutoSave;
@@ -134,6 +130,9 @@ void StateClientLogin::Update(Client* client) {
 
 void StateClientLogin::Exit(Client* client) {}
 
+static inline u16 NetIdOf(const Client* c) { return c->mId; }
+static inline u16 NetIdOf(const SAccountPlayer* p) { return p->mId; }
+
 static inline void SendResult(u16 client, u32 code, u16 player, u32 map) {
     if (BeginHostMsg(0x170)) {
         HostWriteU16(client);
@@ -187,7 +186,7 @@ void StateClientLogin::Start() {
 #endif
     PlayerSetLook(mPlayer, m2C);
     HostAddressAccount(mClient);
-    SendResult(mClient->mId, 0, mPlayer->mId, mPlayer->mZone->MapId());
+    SendResult(NetIdOf(mClient), 0, NetIdOf(mPlayer), mPlayer->mZone->MapId());
     char buf[0x100];
     sprintf(buf, "%s\x82\xB3\x82\xF1\x82\xAA \x83\x8D\x83\x4F\x83\x43\x83\x93\x82\xB5\x82\xDC\x82\xB5\x82\xBD\x81\x42", &mName);
     HostSay(buf, 0, 0);

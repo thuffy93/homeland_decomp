@@ -2574,7 +2574,7 @@ config.libs += [
             Object(Matching, "server/unk_071734.cpp"),
             Object(Matching, "server/unk_071A74.cpp"),
             Object(Matching, "server/StateClientCreateAccount.cpp"),
-            Object(NonMatching, "server/StateClientLogin.cpp"),
+            Object(Matching, "server/StateClientLogin.cpp"),
             Object(Matching, "server/unk_072EC8.cpp"),
             Object(Matching, "server/SItem.cpp", source="shared/SItem.cpp"),
             Object(Matching, "server/SItemManager.cpp", source="shared/SItemManager.cpp"),
