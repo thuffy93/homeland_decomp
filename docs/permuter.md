@@ -332,6 +332,18 @@ index for `At(int)`'s check but keeps the count, the index member is `s32`, not 
 replaced several `opt_propagation off` pragmas. For a `SCreatureList` walk that zeroes the index
 and copies it (`li`, then `mr`), use a small iterator struct with an `int` index instead.
 
+**Small spellings that move registers** (round 27, 2026-12-24, mostly server menus and tiles):
+
+- A bounds check against an unsigned `sizeof` expression numbers registers differently from one with a `(u32)n` cast.
+- If a caller keeps a value in r3 (or another argument register) for no visible reason, it may be passing a
+  parameter that the callee ignores. Look at the callee's signature before the caller's body.
+- A raw s16 passed with no `extsh` at the call means the parameter itself is s16 (MenuGodTechChase's count,
+  PlaySoundAt's delay).
+- `addi r0` followed by `mr rN,r0` for a global's address: the caller has `X* p = &global;` and passes `p` to an inline.
+- An inline helper's return type (value or reference, s16 or int) and a `const s16` local each change the allocation.
+- A union can't alias other memory. A plain `u32` read through a byte pointer can, so the reload stays.
+- Aggregates passed by value need their copy constructor declared: `Vec2`'s fixed MotionStateCCJumpOut.
+
 ## Gotchas
 
 - Don't run two ninja-based `vrun.py` jobs in the same checkout at once.

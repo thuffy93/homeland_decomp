@@ -21,6 +21,8 @@ nothing is, so on its own it still builds the matching files.)
 
 ## Status (2026-12-03)
 
+**2026-12-24 (round 27):** a fresh worktree at 21d38210 links all five files in 2 regen passes, with the same check.py counts. Not booted.
+
 **2026-12-24 (later):** a fresh worktree at 2f881850 (after the dix.c and ppp_api.c merges) links all five files in 2 regen passes, with the same check.py counts. Not booted.
 
 **2026-12-24 (boot):** the full-source build of 662fe576 boots in Dolphin: opening movie, character creation and the intro story's quiz, with no crash in about 15 minutes of play, and it wrote a save.
