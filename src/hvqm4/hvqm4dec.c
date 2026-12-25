@@ -9,8 +9,7 @@
  * GetAot1 use for the basis range; IntraAotBlock, GetAotSum and the MC
  * sums are separate functions again; the motion compensation copies are
  * word-wise assembly; MCBlockDecMCNest picks the nest window by orientation.
- * Functions still marked NONMATCHING in docs/code_scope.md are equivalent
- * but not byte-identical.
+ * Every function matches.
  */
 #include "hvqm4.h"
 #include <stddef.h>
@@ -204,7 +203,7 @@ static s16 _readTree(Tree* const dst, BitBuffer* const str)
   }
 }
 
-static inline void readTree(BitBufferWithTree* const code, int is_signed, int scale)
+static void readTree(BitBufferWithTree* const code, int is_signed, int scale)
 {
   BitBuffer* str = &code->str;
   Tree* tree     = code->tree;

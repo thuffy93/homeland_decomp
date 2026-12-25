@@ -1039,7 +1039,7 @@ config.libs += [
         "cflags": cflags_hvqm4,
         "progress_category": "sdk",
         "objects": [
-            Object(NonMatching, "hvqm4/hvqm4dec.c"),
+            Object(Matching, "hvqm4/hvqm4dec.c"),
             Object(Matching, "hvqm4/HVQM4Adpcm.c"),
             Object(Matching, "hvqm4/HVQM4Pcm16.c"),
             Object(Matching, "hvqm4/HVQM4Adp8x.c"),
@@ -1088,7 +1088,7 @@ config.libs += [
             Object(Matching, "game/MenuFrameScroll.cpp"),
             Object(Matching, "game/MenuFrameDiscrete.cpp"),
             Object(Matching, "game/MenuFrameWorldCreate.cpp"),
-            Object(NonMatching, "game/MenuFrameRing.cpp"),
+            Object(Matching, "game/MenuFrameRing.cpp"),
             Object(Matching, "game/MenuStrategy.cpp"),
             Object(Matching, "game/MenuStrategyShortcut.cpp"),
             Object(Matching, "game/Menu.cpp"),
