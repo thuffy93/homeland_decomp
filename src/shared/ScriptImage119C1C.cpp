@@ -2,14 +2,9 @@
 // a name table (sorted by a one-byte hash), a string table and up to 192
 // script classes, loaded into a static buffer. IDs of 1000000 and up refer
 // to a second image. Names are placeholders.
-// NONMATCHING: Load (99.2%). The class-size bound check branches twice (ble; ble)
-// in the original, from one compare. Writing the same test twice, one inside the
-// other, makes Load exact (mvit/homeland does that), but it is dead code and is
-// not used here. A check made in an inline of its own would explain it, but none
-// found does: bool, u8 and int results, value, reference and u32 parameters, four
-// bodies, assert-style inlines, if/else and the loop forms give 99.19 or lower.
-// The same test joined to itself by && gives 99.87. The shape (ble; ble; b .) is
-// also in main.dol's fn_8002C5FC (stream_cache.cpp), and nowhere else.
+// Load: the check of the classes' total size branches twice (ble; ble) from one compare in
+// the original, so the test is written twice, as in main.dol's fn_8002C5FC. The second
+// test can't change anything; the maintainer allows it because the original has it.
 #include "types.h"
 #include "game/main/mpsStream.h"
 
@@ -68,6 +63,8 @@ public:
     /* 0x2C */ ScriptClass mClasses[CLASS_MAX];
 };
 
+// Four bytes in .rodata, with no terminator: not a string.
+static const char sMagic[4] = {'C', 'N', 'D', 'Y'};
 static u8 sScriptBuffer[0x4D800];
 ScriptImage gScriptClasses;
 
@@ -78,7 +75,7 @@ void ScriptImage::SetBuffer(u8* buffer, int size) {
 
 void ScriptImage::Load(u8* data) {
     int total;
-    if (memcmp(data, "CNDY", 4) != 0) {
+    if (memcmp(data, sMagic, sizeof(sMagic)) != 0) {
         while (true) {
         }
     }
@@ -121,8 +118,11 @@ void ScriptImage::Load(u8* data) {
         reader.ReadU32(&v);
         total += sizes[i] = (u16)v;
     }
-    if (mBufferSize < used + total) {
-        while (true) {
+    // The test is doubled in the original (two ble to one target).
+    if (used + total > mBufferSize) {
+        if (used + total > mBufferSize) {
+            while (true) {
+            }
         }
     }
     memcpy(mBuffer + used, reader.mCur, total);
