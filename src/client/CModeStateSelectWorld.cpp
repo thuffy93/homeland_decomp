@@ -11,6 +11,10 @@
 // text and icon offsets' registers.
 // Also no change: getters for the row or the cursor test, the list by pointer; the
 // outline in an inline and a MenuPoint copy are worse.
+// 2026-12-25: exact with expression propagation off for the function, a cursor local read
+// between x and y, and the outline's vertices written to the FIFO directly (mvit/homeland
+// at 7f53389 does this); not kept, as a new optimizer pragma. Without the pragma, no
+// better: those two changes, or 450 getters and types for the cursor, x and y.
 #include "types.h"
 #include "game/ModeState.h"
 #include "game/main/Menu.h"

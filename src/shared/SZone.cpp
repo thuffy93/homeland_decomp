@@ -14,6 +14,10 @@
 // (also nested, or joined with the lock test in one return), a result variable, a
 // filter functor. A plain `return 0` body is one instruction short (the loop
 // becomes an if).
+// 2026-12-25: exact under optimization_level 2 with a for loop over the players that reads
+// an unused creature and returns 0 (mvit/homeland at 7f53389). Not kept: the loop always
+// leaves on its first pass. Without the unused read, or without the pragma, 67.6%; a plain
+// `if` 72.4%.
 #include "game/SCreature.h"
 #include "game/main/CellArray.h"
 #include "game/StateS.h"

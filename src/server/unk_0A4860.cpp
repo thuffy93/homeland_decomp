@@ -3,15 +3,13 @@
 // a team badge, and a glow while picked), the cursor, the acting list and
 // the screen effects (unk_0A6020) drawn over it, and the textures it loads.
 // Names other than the fn_ ones called by address are placeholders.
-// NONMATCHING: GodDrawMarker: only the registers of DrawLevel's loop (n, i, the
-// table and 2 - n) differ. expf as an inline gives the original's exp code and the
-// digits in an inline their place in the frame; the loop written in place has the
-// right registers but the digits too high. Tried: declaration orders, x's forms,
-// parameter orders and types; 2 - n in its own local declared last (99.82: i and
-// 2 - n right, n and the table still swapped); the loop in a second inline.
-// 2026-12-24, about 4,500 forms of DrawLevel: nearest is (u32 level, pos by reference),
-// i declared first, `int start = 2 - n` before the loop: only n (r28) and the table (r30)
-// still swap. A named table pointer changes nothing.
+// NONMATCHING: GodDrawMarker (99.88): in the level's digits the original computes the
+// indent (level < 10 ? 6 : 0) before it loads pos->x, so three volatile registers differ.
+// 2026-12-25: exact as written with expression propagation off for the function (what
+// mvit/homeland at 7f53389 does); not kept, as a new optimizer pragma. No better without
+// it, about 600 forms: the indent as a const, s16, u8 or u32 local, in an if, in a getter or
+// declared outside the loop; x's terms in other orders, in steps or from an inline; the digit
+// drawn by an inline. digits[4], or h declared before w, is worse.
 #include "types.h"
 #include "game/common.h"
 
@@ -274,22 +272,6 @@ static inline f32 expf(f32 x) {
     return (f32)exp(x);
 }
 
-// A marker's level, in digits.
-static inline void DrawLevel(const ScreenPos* pos, u32 level) {
-    s8 digits[4];
-    int n = DecimalDigits(level, digits);
-    SetScreenProjection();
-    Setup2DTexturedTinted();
-    GXSetTevOp(0, 3);
-    fn_8002F9C4(n, 3);
-    for (int i = 0; i < n; i++) {
-        int off = (2 - n + i) * 12 - 14 - (level < 10 ? 6 : 0);
-        int x = pos->x + off;
-        EmitTexQuadS16(&lbl_800F4848[digits[i]], x, pos->y - 12, x + 15, pos->y + 8, 0);
-    }
-    EndPrims2D();
-}
-
 // A marker (kind 0: big, 1: small, else medium): fading by its level when
 // fade, glowing when picked, with the level's digits.
 void GodDrawMarker(int kind, ScreenPos* pos, u32 level, u8 picked, u8 fade) {
@@ -307,7 +289,7 @@ void GodDrawMarker(int kind, ScreenPos* pos, u32 level, u8 picked, u8 fade) {
         color.g = 0xA0;
         color.r = 0xA0;
     }
-    int h, w, h2;
+    int w, h, h2;
     TexRect icon, glow, back;
     switch (kind) {
     case 0:
@@ -360,7 +342,18 @@ void GodDrawMarker(int kind, ScreenPos* pos, u32 level, u8 picked, u8 fade) {
     EmitTexQuadS16(&icon, pos->x - w, pos->y - h, pos->x + w, pos->y + h, 900);
     EndPrims2D();
     if (level != 0) {
-        DrawLevel(pos, level);
+        s8 digits[2];
+        int n = DecimalDigits(level, digits);
+        SetScreenProjection();
+        Setup2DTexturedTinted();
+        GXSetTevOp(0, 3);
+        fn_8002F9C4(n, 3);
+        for (int i = 0; i < n; i++) {
+            int indent = level < 10 ? 6 : 0;
+            int x = pos->x + ((2 - n + i) * 12 - 14 - indent);
+            EmitTexQuadS16(&lbl_800F4848[digits[i]], x, pos->y - 12, x + 15, pos->y + 8, 0);
+        }
+        EndPrims2D();
     }
 }
 

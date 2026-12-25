@@ -8,6 +8,10 @@
 // session read again for each size, own filled or compared through pointers, inlines or
 // references, nested tests and other loop shapes; 2026-12-25: own filled in any order
 // with each compare written !=, !(==), either way round or through a bool), .data.
+// 2026-12-25: exact only if the send size is read as volatile when own is filled (as in
+// mvit/homeland at 7f53389), so that the load isn't moved into the compare; not kept, the
+// size isn't hardware or shared. Also no better: typed getters for the size, signed or
+// unsigned int fields, a constructor, a setter, an initializer list, an operator!=.
 // The link and library settings are not const in the original: with a const pointer
 // GC/1.3.2 moves all of the copy's loads above its stores.
 #define MPSCOMM_STOP_DECL_ONLY
