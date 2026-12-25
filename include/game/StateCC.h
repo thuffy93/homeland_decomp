@@ -47,6 +47,7 @@ struct MotionDef {
 class MotionPlayer {
 public:
     MotionPlayer();
+    ~MotionPlayer() {} // (inferred: see MotionStateCCreature.cpp)
     void Start(int motion, CCreature* creature);
     s16 GetFrame(); // the definition's mFrame
     int GetEndFrame(); // its mEnd

@@ -1,28 +1,8 @@
 // The base of a creature's motion states: their allocator (two buffers in
 // the creature's motion machine, used in turn) and the host's motion
 // messages' factory. Placeholder names.
-// NONMATCHING: CreateMotionStateFromHost (CreateMotionStateFromHost in alone) at 99.7%. What is left:
-// - Dodged's and ParamChanged's results get r27/r26 where the original has
-//   r30 (ParamChanged's four saved arguments then r26-r29, not r27-r30).
-//   Tried without effect or worse: member-initialiser lists, the
-//   constructors out of the class, value/reference parameters, int reaction,
-//   char* format, the arguments as named locals (either order), a typed
-//   message struct, other optimizer/scheduling pragmas, the result in a
-//   local of the base or the derived type, a Set() inline in the constructor,
-//   a factory inline for these two or for the two Ph ones (worse), a common
-//   base for the Ph ones, each argument read through a pass-through inline
-//   (moves the argument registers only). So these two "this" pointers are coloured before
-//   their arguments, where PhAddExpMoney's and PhRevealForce's are not.
-//   ParamChanged's arguments read through a by-value inline (99.81%) do put
-//   both results in r30, but then its four arguments come out in reverse
-//   (r26-r29). With that: const parameters, a second inline level, PhAddExpMoney
-//   read the same way, factories: no better.
-//   mvit/homeland gets it exact by declaring a local of an empty class with an
-//   empty destructor in these two constructors and PhAddExpMoney's (it makes MWCC
-//   save the new object in a temporary before the arguments; the two alone give
-//   99.86, and every constructor having one is exact too). Nothing shows such a
-//   class in the original, so it isn't used. Statements that fold away (constant
-//   ifs, empty loops, a label, a nested block, return) don't have that effect.
+// CreateMotionStateFromHost: MotionPlayer's inline destructor (StateCC.h) is what makes the inlined
+// constructors save the new object before their arguments.
 #ifdef MODULE_ALONE
 #include "alone/MotionStateCCreature.h"
 #endif
@@ -182,7 +162,10 @@ struct JumpParams {
 // A motion state the host started on the creature, from its message.
 // The message comes as a plain (non-const) pointer: read through a const one,
 // the argument loads are scheduled differently (90.3% -> 97.8%).
-extern "C" MotionStateCCreature* CreateMotionStateFromHost(CCreature* c, int kind, void* params) {
+extern "C" {
+MotionStateCCreature* CreateMotionStateFromHost(CCreature* c, int kind, void* params);
+}
+MotionStateCCreature* CreateMotionStateFromHost(CCreature* c, int kind, void* params) {
     switch (kind) {
     case 1:
         return new (c) MotionStateCCNormal;

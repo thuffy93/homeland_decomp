@@ -12,13 +12,17 @@ public:
     CCreature* Partner();
 };
 
+// A creature's ID (the local keeps the registers of Enter: see CastLightning).
+static inline u16 IdOf(const CCreature* c) {
+    u16 id = c->mId;
+    return id;
+}
+
 void MotionStateCCFeatDivide::Enter(CCreature* owner) {
     MotionStateCCTechniqueOpMsg::Enter(owner);
     CCreature* partner = Partner();
     if (partner) {
-        MotionStateCCDivideMove* move =
-            new (partner) MotionStateCCDivideMove(mPlayer.GetFrame(), owner->mId, partner->mPos);
-        partner->ChangeMotion(move);
+        partner->ChangeMotion(new (partner) MotionStateCCDivideMove(mPlayer.GetFrame(), IdOf(owner), partner->mPos));
     }
 }
 
