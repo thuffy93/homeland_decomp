@@ -14,20 +14,18 @@
 //   GetWeaponKind and GetJoint) are const members: their loads through
 //   this are scheduled above stack stores, as only a const this allows.
 // Open:
-// - V18: the tint loop reads gConditionTints[i] a second time (the mr r0),
-//   and needs no opt_common_subs pragma. Left: the loop's saved registers
-//   (table, i, n and this are r27/r26/r25/r24, ours r23/r22/r27/r26), which
-//   also moves held and other; and the f registers of d's three
-//   differences (hand is loaded before target). Tried for the loop: every
-//   place for i and n, a Next(i) helper, an inline for the whole loop, a
-//   table pointer, const locals, Has. Tried for d: every order, named and
-//   const values, inlines; two Vec3 copies of the matrix columns load hand
-//   first, but z before y.
-//   Measured in the allocator dump: i has 28 neighbours and the table
-//   address 30; one more on i would colour it with n and this, as in the
-//   original, where the table also ranks above i, like a local declared
-//   before it. A const ConditionTint* local is propagated away. Setter,
-//   next-tint, table and Has inlines in 180 combinations add no neighbour.
+// - V18 (99.84): the loop's saved registers are right since the table pointer,
+//   the ShowsCondition inline and the two-step i++; i %= N came in together
+//   (each alone gains less). Left there: the add goes through r3 in the
+//   original (one statement does that, but then i loses its register), which
+//   needs one more neighbour on i. Left in d: hand is loaded before target.
+//   That part is exact under #pragma opt_dead_assignments off with y and z of
+//   both joints read into locals first, as in EffectCCrWeapon::GetWeaponPos,
+//   and the last shadow clamp written inside the division: V18 is then 99.98,
+//   with only the add left. mvit/homeland reaches 100% with that pragma and
+//   one-member structs around conditions, shown, the local player and the
+//   loop's condition. Inline getters replace three of those structs (99.93);
+//   nothing plain was found for shown. Pragma and structs are not used here.
 // - UpdateIdle (99.83%) and Scale: the gModelInfo address and this +
 //   0x10000 take r3/r4 the other way. Not fixed by else, nested ifs, a
 //   kind/status/info local (const or not), a pointer or reference to the
@@ -36,6 +34,12 @@
 //   or a const Scale. A reference to the entry gives the right r3/r4 but
 //   puts the table address in r0 (so does a non-const table). A pointer stepped by
 //   the kind (as in MotionStateCCPlasmaDash) and a kind getter change nothing.
+//   Scale is exact with a plain int kind = mKind before the last return under
+//   #pragma opt_dead_assignments off (not added: a new pragma). In UpdateIdle an
+//   owner local under that pragma fixes the same registers, but the root
+//   position's copy then changes (98.92).
+//   The whole file under that pragma changes only Position, UpdateIdle, V14, V18
+//   and UpdateBind, so it may have been on for all of it.
 //   mvit/homeland gets both exact with a range check whose body is empty
 //   ("if (!(0 <= mKind && mKind < COUNT)) {}", perhaps an assert compiled
 //   out). That is do-nothing code, so it isn't used here.
@@ -1233,6 +1237,11 @@ void AppearanceCCreature::UpdateAll() {
     AppearanceCNpc::UpdateAll();
 }
 
+// Whether a creature shows a condition.
+static inline bool ShowsCondition(CCondition* conditions, int id) {
+    return conditions->Id(conditions->Find(id)) == id;
+}
+
 void AppearanceCCreature::V18() {
     if (mSkeleton) {
         // the name fades in near the camera
@@ -1331,12 +1340,12 @@ void AppearanceCCreature::V18() {
             m50 = 5;
             mBC54 = 0;
         } else if (mBC54 == 0) {
+            const ConditionTint* table = gConditionTints;
             int i = (m50 + 1) % CONDITION_TINTS;
             u32 n;
             for (n = 0; n < CONDITION_TINTS; n++) {
-                int condition = gConditionTints[i].mCondition;
-                if (conditions->Id(conditions->Find(condition)) == condition) {
-                    if (gConditionTints[i].mCondition != 5) {
+                if (ShowsCondition(conditions, table[i].mCondition)) {
+                    if (table[i].mCondition != 5) {
                         m50 = i;
                         mBC54 = 20;
                     } else {
@@ -1345,14 +1354,15 @@ void AppearanceCCreature::V18() {
                     }
                     break;
                 }
-                i = (i + 1) % CONDITION_TINTS;
+                i++;
+                i %= CONDITION_TINTS;
             }
             if (n >= CONDITION_TINTS) {
                 m50 = -1;
             }
         } else {
             int condition = gConditionTints[m50].mCondition;
-            if (conditions->Id(conditions->Find(condition)) != condition) {
+            if (!ShowsCondition(conditions, condition)) {
                 m50 = -1;
                 mBC54 = 0;
             }
