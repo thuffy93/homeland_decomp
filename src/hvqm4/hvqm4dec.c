@@ -82,12 +82,24 @@ static inline void set_border(_tagHVQData* p)
   p->bnm = 0xFF;
 }
 
-static void setHVQPlaneDesc(SeqObj* obj, int id, u8 h_samp, u8 v_samp)
+// shift that takes a luma size to the plane's size (sampling factor 1 or 2)
+static inline s8 getSampShift(int samp)
+{
+  return samp == 2;
+}
+
+// number of 4x4 blocks across a frame dimension
+static inline int getBlockCount(int size, u8 samp)
+{
+  return size / (samp * 4);
+}
+
+static void setHVQPlaneDesc(SeqObj* obj, int id, int h_samp, int v_samp)
 {
   HVQPlaneDesc* p = &((VideoState*)obj->ws)->pln[id];
-  p->h_shift      = h_samp == 2;
+  p->h_shift      = getSampShift(h_samp);
   p->plane_width  = obj->frame_width >> p->h_shift;
-  p->v_shift      = v_samp == 2;
+  p->v_shift      = getSampShift(v_samp);
   p->plane_height = obj->frame_height >> p->v_shift;
   p->plane_size   = p->plane_width * p->plane_height;
 
@@ -97,8 +109,8 @@ static void setHVQPlaneDesc(SeqObj* obj, int id, u8 h_samp, u8 v_samp)
   p->nblocks_mcb = p->hvqblk_h * p->hvqblk_v; // 1..4
 
   // number of 4x4 blocks
-  p->nblocks_h = obj->frame_width / (h_samp * 4);
-  p->nblocks_v = obj->frame_height / (v_samp * 4);
+  p->nblocks_h = getBlockCount(obj->frame_width, h_samp);
+  p->nblocks_v = getBlockCount(obj->frame_height, v_samp);
 
   // number of 4x4 blocks + border
   p->nblocks_hb = p->nblocks_h + 2;
@@ -953,7 +965,8 @@ static void IpicLineDec(VideoState* ws, u8* block, int blockWidth, StackState* i
 
 // NONMATCHING (99.0%): a (u32) cast on the plane_width in downblock gives 100%, but it
 // changes no value, so it is not kept. Every mix of int, u32 and u16 for the two locals,
-// imgWidth * 4, a u suffix, sizeof and shifts score lower or the same.
+// imgWidth * 4, a u suffix, sizeof, shifts, in-place scaling and imgUscan[1] score lower
+// or the same.
 static void IpicPlaneDec(VideoState* ws, int p, u8* outbuf)
 {
   StackState inter;
@@ -1984,6 +1997,11 @@ static s32 GetMCAot1(VideoState* ws, s32 sum[16], u8* nestTop, int nestWidth, in
 // pointers to the two plane descriptions with every local declared at the top
 // reaches 98.4% after a search over the declaration order; per-plane inlines,
 // indexed arrays, a counted-down loop and pragmas score the same or lower.
+// The original colours i, nestP, hx, hy, t_top, bofsP, iofsP, blocks, then ty and
+// ws, then c and the stepped addresses. Declaring the locals in that order (c last)
+// gives all of it except that ty, ws and the stepped addresses come first. The whole
+// plane loop as an inline leaves only nestP, ty and ws in front (98.1%), but nothing
+// else shows an inline there.
 static void MCBlockDecMCNest(VideoState* ws, MCHandler* mch, int tx, int ty)
 {
   int c, i;
@@ -2259,10 +2277,6 @@ u32 HVQM4BuffSize(SeqObj* obj)
   return sizeof(VideoState) + (y_blocks + unblocks_v * 2) * sizeof(u16);
 }
 
-// NONMATCHING (98.4%): the inlined setHVQPlaneDesc's `samp == 2` shifts are
-// srwi in the original; ours keep a u8 mask (rlwinm). An (s8) result gives the
-// srwi but moves other registers; int parameters, ?1:0, a helper for the test,
-// other field types and pragmas do not help.
 void HVQM4SetBuffer(SeqObj* obj, void* buf)
 {
   VideoState* ws;
