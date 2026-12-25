@@ -8,6 +8,12 @@
 // int/u8/s32 or a count, a goto, the loop in an inline returning bool.
 // Exact with a test the compiler folds late: `found = true; if (found) return 0;`
 // in the loop. Not kept: always true, and what the original tested is unknown.
+// Also exact, and not kept for the same reason: a null test of a pointer to the iterator.
+// Batch 2026-12-24, about 50 forms, none exact: an unused creature local, switch or
+// do/while bodies, the loop condition behind iterator methods, a bool or count helper
+// (also nested, or joined with the lock test in one return), a result variable, a
+// filter functor. A plain `return 0` body is one instruction short (the loop
+// becomes an if).
 #include "game/SCreature.h"
 #include "game/main/CellArray.h"
 #include "game/StateS.h"
