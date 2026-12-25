@@ -1,10 +1,8 @@
 // The camera that follows the local player (client and alone): its model,
 // the eye from the target, distance, pitch and roll, tweens of each, a
 // shake, following a creature and scripted views. Placeholder names.
-// NONMATCHING (server only): SetScriptedView (99.9) reads the unit's constants
-// at other offsets. The original's .rodata has 0, 0.125, 2.5, 100 and a zeroed
-// vector (LoadModel's and Apply's constants) and none of the sRodata words
-// below, so the server also compiled the functions left out here.
+// The server compiles fn_3_17340 and fn_3_176C0 too: its linker drops them, but
+// their constants (0.125, 2.5, 100 and the zeroed point) are in its .rodata.
 #include "game/CCreature.h"
 #include "game/Camera.h"
 #include "game/main/TFHSubstNode.h"
@@ -18,9 +16,11 @@
 
 // Unreferenced in this unit; kept as in the original (see HostRodata.h).
 static const u32 sCameraUnk[8] = {0x6000, 0x6000, 0xC000, 0x4000, 0x10000, 0x4000, 0x14000, 0xC000};
+#ifndef MODULE_SERVER // (the server's .rodata has only the first)
 static const u32 sRodataMask[2] = {0xEBEBEBE6, 0x10101010};
 static const u32 sRodataHead[2] = {0, 0};
 static const u32 sRodataHead6[2] = {6, 0};
+#endif
 
 extern "C" {
 double sin(double x);
@@ -90,7 +90,6 @@ CameraFollow::~CameraFollow() {
 }
 
 // Loads the camera model and resets the view.
-#ifndef MODULE_SERVER
 extern "C" void fn_3_17340(CameraFollow* f) {
     if (!f->mModel) {
         f->mModel = CreateModuleInstance(0x70000007, 0, 0, 4);
@@ -104,7 +103,9 @@ extern "C" void fn_3_17340(CameraFollow* f) {
         }
     }
     f->mOverride = 0;
+#ifndef MODULE_SERVER
     f->mFollowed = 0;
+#endif
     f->mRoll = 0.0f;
     f->mShaking = 0;
     f->mShake = 0.125f;
@@ -117,7 +118,6 @@ extern "C" void fn_3_17340(CameraFollow* f) {
     f->mZoomed = 0;
     f->mZoomDistance = 100.0f;
 }
-#endif
 
 extern "C" void fn_3_17424(CameraFollow* f) {
     if (f->mModel) {
@@ -201,7 +201,6 @@ extern "C" void fn_3_17664(CameraFollow* f, ModelSkeleton* model) {
 }
 
 // Places the camera model: the eye (following or shaken) and the target.
-#ifndef MODULE_SERVER
 // Aims at the followed point, raised by the height.
 static inline void FollowAim(CameraFollow* f) {
     Vec3 at(f->mFollowPos.x, f->mFollowPos.y + HeightOf(f), f->mFollowPos.z);
@@ -248,7 +247,6 @@ extern "C" void fn_3_176C0(CameraFollow* f) {
     lbl_801703DC.y = target.y;
     lbl_801703DC.z = target.z;
 }
-#endif
 
 extern "C" void fn_3_178B4(CameraFollow* f, f32 fov) {
     f->mCur.mFov = fov;

@@ -3,9 +3,6 @@
 // (SCreature.h) through the Bag* functions: adding, taking and removing
 // items (each told to the clients), the money item, and saving/loading the
 // contents with what is equipped. Placeholder names.
-// NONMATCHING: the server's BagAdd (99.45): 0x237's four saved fields get other registers.
-// Plain locals in the sender (state, id, net ID, owner) make it 99.73 there but break the
-// alone copy; by-value, reference and int getters and one more inline level change nothing.
 #include "types.h"
 #include "game/SCreature.h"
 #include "game/SItem.h"
@@ -48,11 +45,17 @@ static inline SPlayer* OwnerOf(SBag* bag) {
     return (SPlayer*)((SBackpack*)bag)->mOwner;
 }
 
-static inline const u16& IdOf(const SPlayer* player) {
+static inline u16 IdOf(const SPlayer* player) {
     return player->mId;
 }
-static inline const u16& NetIdOf(const SItem* item) {
+static inline u16 NetIdOf(const SItem* item) {
     return item->mNetId;
+}
+static inline const u16& KindOf(const SItem* item) { // (by reference, as SMonster.cpp and SAbio.cpp)
+    return item->mId;
+}
+static inline u8 StateOf(const SItem* item) {
+    return item->mState;
 }
 
 SBackpack::SBackpack(SPlayer* owner) : SItem(5, 0x76) {
@@ -87,7 +90,7 @@ u8 BagAdd(SBag* bag, SItem* item, int notify) {
     if (added) {
     if ((u8)notify) {
         HostSendEscaped(OwnerOf(bag));
-        SendBagAdded(OwnerOf(bag)->mId, item->mNetId, item->mId, item->mState);
+        SendBagAdded(IdOf(OwnerOf(bag)), NetIdOf(item), KindOf(item), StateOf(item));
         item->V2C((SBackpack*)bag);
     }
     return 1;

@@ -6,13 +6,6 @@
 // (a loader over a block in memory) is defined inline; the server keeps its
 // weak destructor and Tell here, alone's copies went to
 // AppearanceCCreature. Names are placeholders.
-// NONMATCHING: ZoneLoad (89.8%). The iterator's shape is from mvit/homeland: a
-// long index passed to an int parameter, which is why the original reloads it.
-// Still open: the registers from the index on. Exact only with
-// `s8 id = (u8)sZones.IndexOf(zone)`, a cast that changes nothing (IndexOf
-// returns int: main's CellArray.cpp matches so), so it isn't used. Tried: u8, s8
-// and int for the index, the find's parameter and an inline around IndexOf, and a
-// Push method on the queue.
 #include "types.h"
 #include "game/common.h"
 #include "game/main/CellArray.h"
@@ -163,12 +156,16 @@ static inline int QueueFind(ZoneQueue* q, u8 id) {
     return -1;
 }
 
+static inline bool QueueHas(ZoneQueue* q, const u8& id) {
+    return QueueFind(q, id) != -1;
+}
+
 void ZoneLoad(SZone* zone) {
     if ((u32)sQueue.mCount >= ZONE_QUEUE_MAX) {
         HANG();
     }
-    u8 id = sZones.IndexOf(zone);
-    if (QueueFind(&sQueue, id) != -1) {
+    s8 id = sZones.IndexOf(zone); // (an s8 like the index StartZoneLoad takes from the queue)
+    if (QueueHas(&sQueue, id)) {
         HANG();
     }
     if ((u32)sQueue.mCount < ZONE_QUEUE_MAX) {

@@ -4,11 +4,6 @@
 // it asks the zone script ("checkSpawn"), picks an entry by weight, finds
 // a free point away from the players and spawns the creature there.
 // Names other than ZoneEvent::Init are placeholders.
-// NONMATCHING: EventTrySpawn (99.8%): the loop's hoisted `team + 2` and `p` have
-// each other's registers (r26, r27). Not it: p declared elsewhere, an accessor on
-// ObjectRange for it, the team test or the near test in an inline, the loop in one
-// (which loses the hoisted 50.0f), a named team + 2, continue, two returns. mvit/homeland
-// gets it exact with p wrapped in a one-member struct; not used, there is no reason for one.
 #include "types.h"
 #include "game/common.h"
 #include "game/Angle.h"
@@ -53,9 +48,21 @@ public:
     u8 PickPos(int kind, u16 entry, int flag, Vec2* out);
 };
 
+// A player as far as used here.
+struct SpawnPlayer {
+    /* 0x000 */ u8 unk0[0x28];
+    /* 0x028 */ Vec2 mPos;
+    /* 0x030 */ u8 unk30[0x1C];
+    /* 0x04C */ s8 mTeam;
+    /* 0x04D */ u8 unk4D[0x49F];
+    /* 0x4EC */ void* m4EC; // (0: not counted)
+};
+
+// Walks a zone's objects; this unit only walks the players' part.
 struct ObjectRange {
     ObjectRange(void* table, int from, int count);
     void Next();
+    SpawnPlayer* Get() const { return (SpawnPlayer*)*mCur; }
 
     SCreature** mBegin;
     SCreature** mEnd;
@@ -240,7 +247,6 @@ void EventTrySpawn(ZoneEvent* ev) {
     if (!EventCheckSpawn(ev)) {
         return;
     }
-    u8* p;
     SpawnEntry* e = &ev->mEntries[EventPick(ev)];
     Vec2 pos;
     if (!ev->mZone->PickPos(e->mKind, ev->mId, 0, &pos)) {
@@ -257,9 +263,9 @@ void EventTrySpawn(ZoneEvent* ev) {
 #endif
     ObjectRange r = ObjectRange(ev->mZone, 0, PLAYER_MAX);
     for (; r.mCur < r.mEnd; r.Next()) {
-        p = (u8*)*r.mCur;
-        if (*(void**)(p + 0x4EC) != 0 && Vec2Distance(&pos, (Vec2*)(p + 0x28)) <= 50.0f) {
-            if (team == -1 || team == -2 || team != (s8)p[0x4C]) {
+        SpawnPlayer* p = r.Get();
+        if (p->m4EC != 0 && Vec2Distance(&pos, &p->mPos) <= 50.0f) {
+            if (team == -1 || team == -2 || team != p->mTeam) {
                 return;
             }
         }
@@ -297,7 +303,6 @@ void EventTick(ZoneEvent* ev) {
     }
 }
 
-#ifdef MODULE_SERVER
 struct MonsterStats {
     u8 unk0[4];
     int mLevel;
@@ -305,7 +310,7 @@ struct MonsterStats {
 };
 extern const MonsterStats gMonsterStats[]; // kinds 0x27-0x147
 
-// The entries' average monster level (server only).
+// The entries' average monster level. (Alone's linker drops it, but keeps its constant.)
 int EventAverageLevel(ZoneEvent* ev) {
     int sum = 0;
     for (int i = 0; i < ev->mEntryCount; i++) {
@@ -318,4 +323,3 @@ int EventAverageLevel(ZoneEvent* ev) {
     sum /= ev->mEntryCount;
     return sum;
 }
-#endif
