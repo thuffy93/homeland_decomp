@@ -344,6 +344,20 @@ and copies it (`li`, then `mr`), use a small iterator struct with an `int` index
 - A union can't alias other memory. A plain `u32` read through a byte pointer can, so the reload stays.
 - Aggregates passed by value need their copy constructor declared: `Vec2`'s fixed MotionStateCCJumpOut.
 
+**More of them** (round 28, 2026-12-24):
+
+- A file-level object initialised at startup from a `const` may itself be `const`: MWCC then schedules its stores
+  differently. This fixed two `__sinit`s (MenuFrame, server MenuWorldCreateStrategy) that nothing else moved.
+- MWCC can move a load through a `const` pointer ahead of any store. If the original keeps the load after a store,
+  the pointer is not const (NextGameFontGlyph).
+- `v *= 16` on an s16 parameter gives `slwi; extsh`; `v <<= 4` extends first. Text and quad functions often change
+  their own parameters instead of copying them.
+- The result and the new node swapped in an inlined list insert: put the null check and the linking in a member that
+  takes the new node (TFHList::Link).
+- Fields loaded in the wrong order as call arguments: try accessors on the inner object.
+- `srwi` instead of `rlwinm ...,24,31` after `x == 2`: the comparison's result was never converted to u8.
+- The SDK's GX vertex inlines take `const` parameters, and that changes register numbers.
+
 ## Gotchas
 
 - Don't run two ninja-based `vrun.py` jobs in the same checkout at once.

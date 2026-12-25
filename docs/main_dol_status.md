@@ -11,7 +11,7 @@ This page covers main.dol's game code (0x800056A0–0x8004B0CC): which units don
 - `unk_800210A4`: it holds only orphan `.sdata2` constants.
 
 ### Being polished
-- `unk_80036870`: the 14 KB TFH renderer, 54/59. Its globals (gTFHCamera, gTFHViewMtx, gTFHMaterial and others) and its helper signatures are known. Still open: QueueNodeUpdate, QueueVisibleNodeUpdate and SetRenderFog (about 98%, registers), PrepareFrameDraw and fn_80037E6C (99.8%).
+- `unk_80036870`: the 14 KB TFH renderer, 58/59. Its globals (gTFHCamera, gTFHViewMtx, gTFHMaterial and others) and its helper signatures are known. Still open: PrepareFrameDraw (99.8%, the order of two addresses before a loop).
 - `MenuFrameRing.cpp` (MenuFrameRing): 14/15. DrawRingItem (99.9%): the inner rectangle's offset and width swap f1 and f3.
 
 ### Near-misses
@@ -19,14 +19,10 @@ These differ only in register allocation or scheduling unless noted.
 
 | Unit | What it is | State |
 |---|---|---|
-| `draw_2d.cpp` | 2D drawing on the GX FIFO | 34/35; DrawFilledRectFadeBorder differs only in temporary registers |
 | `FrameSystemMessage.cpp` | FrameSystemMessage | 12/14; AddLine epilogue scheduling (`addi r11,r1,32` placed earlier in ours) |
 | `menu_stack.cpp` | MenuStack | 18/19; prologue order in MenuAtOffset |
-| `MenuFrameScroll.cpp` | MenuFrameScroll | Input: `row` is CSE'd, so `mLines - 1` gets r3 first |
-| `MenuFrame.cpp` | MenuFrame | `__sinit` (96.2%): the original loads `sFocusedColor` one slot later |
 | `TFHFCurveMaterialTexture{Offset,Tiling}{U,V}` | TFH curves | 99.4%: the second virtual call loads `mIndex` after the vtable in ours (a local target pointer, a named Evaluate temporary, `(const u32)mIndex`, autowrap and a 15-minute permuter run didn't help). BlendWeight matched in batch 60 with `(const u8)mIndex` |
 | `comp_decompress.cpp` | COMP decompressor | one `li`/`lwz` pair scheduled differently |
-| `Font.cpp` | Font.cpp | 19/22; PutFontText (99.7%), DrawFullWidthNumber (99.5%), NextGameFontGlyph (94.8%) |
 | `catmull_rom.cpp` | spline point | fn_800091C0 (86%): float register and scheduling differences (sound_3d.cpp matched in batch 60: `dx -= c` in place keeps the offset's FPR) |
 
 ## Lessons
