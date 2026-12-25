@@ -13,6 +13,9 @@
 //   In the allocator dump the table has 30 neighbours, in IsActing 31. Inlines for
 //   the item read, the label and enabled tests and the action add none. The whole
 //   loop as an inline (running the shortcut, or only finding it) is worse (91.9).
+//   mvit/homeland gets it exact with an int read of an f32 local that is never set,
+//   after the loop, under opt_dead_assignments off: it only keeps the stack pointer
+//   live through the loop. An uninitialised read isn't used here.
 #ifdef MODULE_ALONE
 #include "alone/CMyPlayer_2.h"
 #define IsTechniqueFlagged IsPowerAttack // (alone's name, as in CAbio.cpp)

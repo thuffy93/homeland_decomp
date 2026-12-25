@@ -12,7 +12,9 @@
 // comparison or the comparison and store in an inline, and every pairing of
 // int, s32, u32 and unsigned int for the two arrays.
 // Nor do named locals or references for either value, an enum item type, or the arrays
-// in a struct with or without operator[].
+// in a struct with or without operator[]. mvit/homeland still has the cast at 7f53389.
+// A const int* to mWorn read for both gives 99.93; a worn local 98.9, with or without
+// opt_dead_assignments, opt_propagation or opt_common_subs off.
 // Rect's constructor converts y before x, both ahead of its stores.
 #include "types.h"
 

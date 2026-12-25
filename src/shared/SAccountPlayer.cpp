@@ -15,7 +15,10 @@
 //   mine's id, || guards, one check for a full bag, theirs without its local. myKind
 //   declared where it is set gives server 99.66 but alone 98.89. Round 28, all worse:
 //   an inline that looks up both mine and the creature (99.07 at best), int or const
-//   message locals, s16 kind, the lookup through a second local.
+//   message locals, s16 kind, the lookup through a second local. Round 29:
+//   mvit/homeland's current form (the comma, a kind getter with a local, all locals
+//   declared first) is exact in alone but 99.23 here in the server without its
+//   per-module declaration order; the optimizer pragmas do not replace the comma.
 // - VAC: the original stores *reason before it tests the state (ours after
 //   the compare). A zero shared through a local (SSubPlayer's VAC), const
 //   getters and the optimizer pragmas do not help.

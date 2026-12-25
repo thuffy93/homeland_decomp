@@ -17,6 +17,12 @@
 //   both results in r30, but then its four arguments come out in reverse
 //   (r26-r29). With that: const parameters, a second inline level, PhAddExpMoney
 //   read the same way, factories: no better.
+//   mvit/homeland gets it exact by declaring a local of an empty class with an
+//   empty destructor in these two constructors and PhAddExpMoney's (it makes MWCC
+//   save the new object in a temporary before the arguments; the two alone give
+//   99.86, and every constructor having one is exact too). Nothing shows such a
+//   class in the original, so it isn't used. Statements that fold away (constant
+//   ifs, empty loops, a label, a nested block, return) don't have that effect.
 #ifdef MODULE_ALONE
 #include "alone/MotionStateCCreature.h"
 #endif
