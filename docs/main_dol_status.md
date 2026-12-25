@@ -11,7 +11,7 @@ This page covers main.dol's game code (0x800056A0–0x8004B0CC): which units don
 - `NetSettingsConstants`: it holds only orphan `.sdata2` constants.
 
 ### Near-misses
-None: since 2026-12-25 every game-code function in main.dol is exact. The last two were PrepareFrameDraw and FrameSystemMessage::AddLine, both ported from mvit/homeland (CC0). What is still open in main.dol is in AVE-TCP (PP_fsm_send and AT_IP6_Recv, see [avetcp.md](avetcp.md)).
+None: since 2026-12-25 every game-code function in main.dol is exact. The last two were PrepareFrameDraw and FrameSystemMessage::AddLine, both ported from mvit/homeland (CC0). The last two in AVE-TCP (PP_fsm_send and AT_IP6_Recv, see [avetcp.md](avetcp.md)) followed the same day, so every function in main.dol is exact.
 
 ## Lessons
 

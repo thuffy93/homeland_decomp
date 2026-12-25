@@ -1,10 +1,7 @@
 // A creature's model (alone and client): the skeleton with its animations,
 // scale and pose, the creature-level effects drawn with it, and the
 // per-frame updates. Names are placeholders.
-// NONMATCHING: all 71 functions written and in the original order; .data
-// matches. All but two match exactly. Left: UpdateIdle and V18. The original's constant pool also has a 7.0f (.rodata+0x6C) that
-// no function reads: some early function's unused expression.
-// What decided the ones done last, useful elsewhere in this file:
+// What decided the last ones, useful elsewhere in this file:
 // - MWCC only reuses a constant already in a register (li rX,0 becomes
 //   mr rX,rY) when that register holds a compiler temporary, such as an
 //   inline's local, not a named local of the function itself. So StartAnim's
@@ -12,36 +9,9 @@
 // - JointPosition, HeadPosition, ScaledSize and PoseOffset (with KindInfo,
 //   GetWeaponKind and GetJoint) are const members: their loads through
 //   this are scheduled above stack stores, as only a const this allows.
-// Open:
-// - V18 (99.84): the loop's saved registers are right since the table pointer,
-//   the ShowsCondition inline and the two-step i++; i %= N came in together
-//   (each alone gains less). Left there: the add goes through r3 in the
-//   original (one statement does that, but then i loses its register), which
-//   needs one more neighbour on i. Left in d: hand is loaded before target.
-//   That part is exact under #pragma opt_dead_assignments off with y and z of
-//   both joints read into locals first, as in EffectCCrWeapon::GetWeaponPos,
-//   and the last shadow clamp written inside the division: V18 is then 99.98,
-//   with only the add left. mvit/homeland reaches 100% with that pragma and
-//   one-member structs around conditions, shown, the local player and the
-//   loop's condition. Inline getters replace three of those structs (99.93);
-//   nothing plain was found for shown. Pragma and structs are not used here.
-// - UpdateIdle (99.83%) and Scale: the gModelInfo address and this +
-//   0x10000 take r3/r4 the other way. Not fixed by else, nested ifs, a
-//   kind/status/info local (const or not), a pointer or reference to the
-//   entry, gModelInfo + mKind, a ternary, a result variable, a wrapper
-//   struct for the table, inlines taking the kind, the table or the entry,
-//   or a const Scale. A reference to the entry gives the right r3/r4 but
-//   puts the table address in r0 (so does a non-const table). A pointer stepped by
-//   the kind (as in MotionStateCCPlasmaDash) and a kind getter change nothing.
-//   Scale is exact with a plain int kind = mKind before the last return under
-//   #pragma opt_dead_assignments off (not added: a new pragma). In UpdateIdle an
-//   owner local under that pragma fixes the same registers, but the root
-//   position's copy then changes (98.92).
-//   The whole file under that pragma changes only Position, UpdateIdle, V14, V18
-//   and UpdateBind, so it may have been on for all of it.
-//   mvit/homeland gets both exact with a range check whose body is empty
-//   ("if (!(0 <= mKind && mKind < COUNT)) {}", perhaps an assert compiled
-//   out). That is do-nothing code, so it isn't used here.
+// - V18 and UpdateIdle are exact only with forms ported from mvit/homeland
+//   (CC0, at 7f53389) that are probably not the original's text; each is
+//   marked MATCHING FORM. V18 also needs opt_dead_assignments off.
 #ifdef MODULE_ALONE
 #ifdef MODULE_ALONE
 #define gCreatureKindInfo lbl_2_rodata_18258 // link-all: the alone name (tools/linkall/map_nowhere.py)
@@ -459,14 +429,13 @@ static inline f32 WrapAngle(f32 a) {
 
 // A marker placed at a joint (Spot). Placeholder names.
 struct JointMarker {
-    static void* operator new(unsigned long size);
-    JointMarker();
-
     /* 0x00 */ Vec3 mPos;
     /* 0x0C */ u8 unkC[0x10];
 };
 
 extern "C" {
+void* SpotAlloc(u32 size);           // Spot.cpp
+JointMarker* InitSpot(JointMarker* m); // Spot.cpp
 Vec2* Vec3ToVec2XZ(Vec2* out, const Vec3* in);  // (x, z) (main.dol)
 f32 Vec2Distance(const Vec2* a, const Vec2* b); // the distance (main.dol)
 void SubstanceNodeWorldMatrix(ModelSkeleton* model, int index, MtxPtr out); // a node's world matrix (main.dol)
@@ -869,6 +838,11 @@ static inline void LoadAnim(u32 id, void*& buffer) {
     }
 }
 
+// A function that isn't in the binary left its 7.0f in the constant pool here (placeholder).
+static f32 UnusedSeven() {
+    return 7.0f;
+}
+
 void AppearanceCCreature::StartAnim(int anim, int force, int randomize) {
     bool noModel = false;
     if (mMode == 2 && mKind == 0) {
@@ -926,11 +900,6 @@ void AppearanceCCreature::StartAnim(int anim, int force, int randomize) {
 
 static inline f32 CosF(f32 x) {
     return cos(x);
-}
-
-// x rounded to the nearest multiple of step.
-static inline f32 RoundTo(f32 x, f32 step) {
-    return step * (f32)floor((x + 0.5f * step) / step);
 }
 
 void AppearanceCCreature::UpdateIdle() {
@@ -1000,7 +969,13 @@ void AppearanceCCreature::UpdateIdle() {
             } else {
                 v = EffectiveWalkSpeed(mOwner);
             }
-            f32 rate = RoundTo(v / gModelInfo[mOwner->unk2].mWalkSpeed, 0.5f);
+            // MATCHING FORM: an empty check, perhaps an assert compiled out (gModelInfo has 620
+            // rows). It keeps the division apart from the rounding (from mvit/homeland, CC0).
+            if (!(mOwner != 0 && mOwner->unk2 < 620)) {
+            }
+            v /= gModelInfo[mOwner->unk2].mWalkSpeed;
+            v += 0.25f;
+            f32 rate = 0.5f * (f32)floor(v / 0.5f);
             speed = 3.0f;
             if (rate < speed) {
                 speed = rate;
@@ -1223,12 +1198,23 @@ bool AppearanceCCreature::IsState4C(s8 state) {
 }
 #pragma pop
 
+#ifdef MODULE_ALONE
+// (FlagAndValue::IsSet and Get in alone)
+u8 HostBD10(u8* charge);
+u16 HostBD40(void* charge);
+#define FlagIsSet(v) HostBD10((u8*)(v))
+#define FlagGet(v) HostBD40(v)
+#else
+#define FlagIsSet(v) (v)->IsSet()
+#define FlagGet(v) (v)->Get()
+#endif
+
 u8 AppearanceCCreature::IsCharged() {
     if (mOwner->V88()) {
-        if (mOwner->V88()->IsSet()) {
+        if (FlagIsSet(mOwner->V88())) {
             return 1;
         }
-        if (mOwner->V88()->Get() >= 100) {
+        if (FlagGet(mOwner->V88()) >= 100) {
             return 1;
         }
     }
@@ -1245,6 +1231,8 @@ static inline bool ShowsCondition(CCondition* conditions, int id) {
     return conditions->Id(conditions->Find(id)) == id;
 }
 
+#pragma push
+#pragma opt_dead_assignments off
 void AppearanceCCreature::V18() {
     if (mSkeleton) {
         // the name fades in near the camera
@@ -1277,9 +1265,13 @@ void AppearanceCCreature::V18() {
             }
             Vec d;
             Vec pos;
-            d.y = target[1][3] - hand[1][3];
-            d.z = target[2][3] - hand[2][3];
+            f32 hy = hand[1][3];
+            f32 ty = target[1][3];
+            f32 hz = hand[2][3];
+            f32 tz = target[2][3];
             d.x = target[0][3] - hand[0][3];
+            d.y = ty - hy;
+            d.z = tz - hz;
             f32 length = PSVECMag(&d);
             if (reach + size >= length) {
                 f32 c = (length * length + reach * reach - size * size) / (2.0f * length * reach);
@@ -1323,23 +1315,27 @@ void AppearanceCCreature::V18() {
             }
         }
 
-        CCondition* conditions;
-        u8 shown = 0;
-        conditions = &mOwner->mShownCondition;
+        // MATCHING FORM: the one-member structs (conditions, shown, local) only change which
+        // registers the loop below gets (from mvit/homeland, CC0, at 7f53389).
+        struct { CCondition* p; } conditions;
+        conditions.p = &mOwner->mShownCondition;
+        struct { u8 v; } shown;
+        shown.v = 0;
         if (mShadowOn2 && IsDrawn(mOwner)) {
-            shown = 1;
+            shown.v = 1;
         }
-        Root(mSkeleton)->mVisible = shown;
+        Root(mSkeleton)->mVisible = shown.v;
         if (mBC34) {
             Vec3 joint;
             GetJoint(&joint, 8);
             PlaceAt(mBC34, joint);
-            Root((ModelSkeleton*)mBC34)->mVisible = shown;
+            Root((ModelSkeleton*)mBC34)->mVisible = shown.v;
         }
 
         // the tint of the conditions, cycled through
-        CCreature* const local = gLocalPlayer;
-        if (mOwner != local && HiddenFromLocal(mOwner)) {
+        struct { CCreature* p; } local;
+        local.p = gLocalPlayer;
+        if (mOwner != local.p && HiddenFromLocal(mOwner)) {
             m50 = 5;
             mBC54 = 0;
         } else if (mBC54 == 0) {
@@ -1347,7 +1343,7 @@ void AppearanceCCreature::V18() {
             int i = (m50 + 1) % CONDITION_TINTS;
             u32 n;
             for (n = 0; n < CONDITION_TINTS; n++) {
-                if (ShowsCondition(conditions, table[i].mCondition)) {
+                if (ShowsCondition(conditions.p, table[i].mCondition)) {
                     if (table[i].mCondition != 5) {
                         m50 = i;
                         mBC54 = 20;
@@ -1357,15 +1353,14 @@ void AppearanceCCreature::V18() {
                     }
                     break;
                 }
-                i++;
-                i %= CONDITION_TINTS;
+                i = (i + 1) % CONDITION_TINTS;
             }
             if (n >= CONDITION_TINTS) {
                 m50 = -1;
             }
         } else {
             int condition = gConditionTints[m50].mCondition;
-            if (!ShowsCondition(conditions, condition)) {
+            if (!ShowsCondition(conditions.p, condition)) {
                 m50 = -1;
                 mBC54 = 0;
             }
@@ -1388,7 +1383,7 @@ void AppearanceCCreature::V18() {
                     color.a = 200.0f * t;
                 } else {
                     color.a = 0xFF;
-                    if (!CanSeeHidden(local)) {
+                    if (!CanSeeHidden(local.p)) {
                         color.a = 0;
                     }
                     mode = 0;
@@ -1406,7 +1401,7 @@ void AppearanceCCreature::V18() {
             GetJoint(&joint, 5);
             PlaceAt(mEffectModel, joint);
             u8 on = 0;
-            if (shown && mBC5A == 0) {
+            if (shown.v && mBC5A == 0) {
                 on = 1;
             }
             Root((ModelSkeleton*)mEffectModel)->mVisible = on;
@@ -1415,20 +1410,23 @@ void AppearanceCCreature::V18() {
             Vec3 joint;
             GetJoint(&joint, 5);
             PlaceAt(mBC38, joint);
-            Root((ModelSkeleton*)mBC38)->mVisible = shown;
+            Root((ModelSkeleton*)mBC38)->mVisible = shown.v;
         }
         UpdateField();
 
         // the shadow fades with height
         f32 height = mOwner->GroundHeight();
         height = height < 30.0f ? height : 30.0f;
-        height = height > 10.0f ? height : 10.0f;
-        mSkeleton->mShadow = (30.0f - height) / 20.0f;
+        mSkeleton->mShadow = (30.0f - (height > 10.0f ? height : 10.0f)) / 20.0f;
 
         if (!fn_80005C64()) {
             if (gSpotlightsOn && mOwner->unk48 == 0 && !((mOwner->mFlags21 >> 7) & 1) && (mOwner->mFlags22 & 0x40)) {
                 if (!mMarker) {
-                    mMarker = new JointMarker;
+                    JointMarker* m = (JointMarker*)SpotAlloc(sizeof(JointMarker));
+                    if (m) {
+                        m = InitSpot(m);
+                    }
+                    mMarker = m;
                 }
             } else if (mMarker) {
                 StopSpot(mMarker);
@@ -1444,6 +1442,7 @@ void AppearanceCCreature::V18() {
     int left = mBC5A - 1;
     mBC5A = left > 0 ? left : 0;
 }
+#pragma pop
 
 #ifdef MODULE_ALONE
 // In alone these CCreature defaults live here (client: CAbio_3.cpp).
@@ -1952,6 +1951,17 @@ void AppearanceCCreature::UpdateField() {
 void AppearanceCCreature::SetVisible(u8 on) {
     mSkeleton->mShown = on ? 1 : -1;
 }
+
+#ifdef MODULE_ALONE
+// MATCHING FORM: alone has the inline Tell here, so a function that isn't in the binary called
+// it at this place (placeholder; from mvit/homeland, CC0, at 7f53389).
+#pragma push
+#pragma dont_inline on
+static u32 UnusedTell(SerLoaderLinear* loader) {
+    return loader->SerLoaderLinear::Tell();
+}
+#pragma pop
+#endif
 
 void ModelCache::Free(void* p) {
     if (p) {

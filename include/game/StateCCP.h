@@ -426,7 +426,15 @@ public:
     /* 0x7A8 */ class Menu* mBondMenu; // the bond item menu, while open
 
     CMyPlayer(u16 id, int a, int b, int c, int d, s16 e, s16 f, u8 level, int exp, int techs);
-    virtual ~CMyPlayer();
+    // Inline, in their definition order: the compiler generates them (and the vtable) at the
+    // end of CMyPlayer_2.cpp.
+    virtual inline ~CMyPlayer();
+    virtual inline PlayerData* GetData();
+    virtual inline const int* GetCharge() const;
+    virtual inline u16* V48();
+    virtual inline struct CreatureWeapon* GetWeapon();
+    virtual inline bool VD0() const;
+    virtual inline class SlotArray3* VB8();
     virtual const char* GetName();
     virtual int GetHitBonus();
     virtual int GetEvadeBonus();
@@ -437,21 +445,15 @@ public:
     virtual int V34();
     virtual int V38();
     virtual int* GetCharge(); // fn_3_29B18, in CMyPlayer.cpp
-    virtual const int* GetCharge() const;
-    virtual struct CreatureWeapon* GetWeapon();
-    virtual u16* V48();
     virtual void V90();
     virtual void V98(u8 a, u8 b);
     virtual void VA8();
     virtual void VAC(s16 hp, s16 power);
-    virtual class SlotArray3* VB8();
     virtual void VC8(CCreature* other, u8 a);
-    virtual bool VD0() const;
     virtual void VDC();
     virtual void VE8(CCreature* monster);
     virtual void VEC(CCreature* monster);
     virtual void V108();
-    virtual PlayerData* GetData();
     virtual void StartWalk();
     virtual void Walk(const Vec2* from, const Vec2* to, u8 a);
     virtual Menu* V11C();

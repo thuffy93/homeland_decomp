@@ -1,5 +1,5 @@
 /* AVE-TCP: IPv6 input, forwarding and output (see docs/avetcp.md).
- * NONMATCHING: AT_IP6_Recv; see its comment. */
+ * AT_IP6_Recv: see its comment. */
 #include "avetcp/avetcp.h"
 #include "ip6.h"
 #include "ip6route.h"
@@ -54,7 +54,7 @@ s16 AT_API_IERCall();
 
 s32 AT_IP6_Term(void);
 s32 AT_IP6_Init(void);
-s32 AT_IP6_Recv(void *arg0, s16 arg1, s16 arg2);
+s32 AT_IP6_Recv(u8 *arg0, int arg1, s16 arg2);
 s16 AT_IP6_Forward(u8 *h, u8 *pkt, s16 len, s16 arg);
 s16 AT_IP6_ProcOpt(u8 *opt, s16 len, u8 *pkt, s16 plen, s16 ifn);
 s16 AT_IP6_Send(s32 arg0, u8 *dst, u8 *src, u8 *opts, s8 next);
@@ -224,11 +224,25 @@ static inline s16 Ip6InHopOpts(u8 *ext, s16 left, s16 plen, u8 *ip, s16 ifp, u8 
     return 0;
 }
 
-/* Destination options. */
-static inline s16 Ip6InDstOpts(u8 *ext, s16 left, s16 plen, u8 *ip, s16 ifp) {
-    u8 *opt = ext + 2;
-    s16 n = (ext[1] + 1) * 8 - 2;
-    if (n > left) {
+/* IPv6 input: checks the header, walks the extension headers (hop-by-hop,
+ * routing, fragment, destination options), and hands the payload to
+ * ICMPv6, TCP, UDP and the raw sockets; ICMPv6 errors for what it can't
+ * take.
+ * MATCHING FORM, not known to be the original's: the three pragmas, the s32
+ * length in AT_ICMP6_SendError's prototype and dst_cmp (a second pointer to the
+ * destination) are only what makes the registers come out. Ported from
+ * mvit/homeland (CC0) at 7f53389. */
+#pragma push
+#pragma opt_common_subs off
+#pragma opt_loop_invariants off
+#pragma opt_strength_reduction off
+/* Hop-by-hop and destination options. */
+static inline s16 Ip6InOpts(u8 *ext, s16 left, u8 *ip, s16 plen, s16 ifp) {
+    s32 n;
+    u8 *opt;
+    opt = ext + 2;
+    n = ((ext[1] + 1) << 3) - 2;
+    if ((s16)n > left) {
         return -1;
     }
     if (AT_IP6_ProcOpt(opt, n, ip, plen, ifp) < 0) {
@@ -238,204 +252,224 @@ static inline s16 Ip6InDstOpts(u8 *ext, s16 left, s16 plen, u8 *ip, s16 ifp) {
 }
 
 /* A fragment: into reassembly (the whole datagram when it's complete). */
-static inline Ip6InBuf *Ip6InFrag(u8 *ext, s16 left, s16 plen, u8 *ip, s16 ifp, AveAddr *src) {
-    u16 off;
-    Ip6InErr err;
-    u8 more;
-    u16 offset;
-
-    off = *(u16 *)(ext + 2);
+static inline Ip6InBuf *Ip6InFrag(u8 *ip, Frag6Hdr *h, s32 left, s16 plen, s16 ifp, AveAddr *src, Ip6InErr *err) {
+    u32 off;
+    u32 more;
+    u32 offset;
+    off = h->mOff;
     more = off & 1;
     offset = (off >> 3) & 0x1FFF;
-    left -= 8;
-    if (more && (left & 7)) {
+    if (((u8)off & 1) && (((left - sizeof(Frag6Hdr)) & 7) != 0)) {
         if (offset == 0) {
-            err.mType = 4;
-            err.mCode = 0;
-            err.mParam = 4;
-            AT_ICMP6_SendError(&err, ip, plen, ifp);
+            err->mType = 4;
+            err->mCode = 0;
+            err->mParam = 4;
+            AT_ICMP6_SendError(err, ip, plen, ifp);
         }
-        return NULL;
+        return 0;
     }
-    return (Ip6InBuf *)AT_REASM_Reassemble(ip, plen - left, left, 0x3C, *(u32 *)(ext + 4), src, offset, more, ifp);
+    return (Ip6InBuf *)AT_REASM_Reassemble(ip, plen - (left - sizeof(Frag6Hdr)), left - sizeof(Frag6Hdr), 0x3C, h->mId, src, offset, more, ifp);
+}
+
+static inline s32 Ip6InMin(s32 a, s32 b) {
+    if (a < b) {
+        return a;
+    }
+    return b;
 }
 
 /* The datagram as a two-piece list: the headers, then the payload. */
-static inline Ip6InBuf *Ip6InWrap(u8 *ip, u8 *ext, s16 left, s16 plen) {
-    Ip6InBuf *b = (Ip6InBuf *)AT_VP_AllocBuffs();
-    if (b == NULL) {
-        return NULL;
+static inline Ip6InBuf *Ip6InWrap(u8 *ip, s16 plen, u8 *ext, s32 left) {
+    Ip6InBuf *b = AT_VP_AllocBuffs();
+    if (b == 0) {
+        return 0;
     }
     b->mCount = 0;
     b->mLen = plen;
     b->mPieces[b->mCount].mLen = plen - left;
     AT_VP_SetVptrLocal(&b->mPieces[b->mCount].mCur, ip);
-    b->mCount++;
-    b->mPieces[b->mCount].mLen = left;
+    b->mCount += 1;
+    b->mPieces[b->mCount].mLen = (u16)left;
     AT_VP_SetVptrLocal(&b->mPieces[b->mCount].mCur, ext);
-    b->mCount++;
+    b->mCount += 1;
     return b;
 }
 
-
-/* IPv6 input: checks the header, walks the extension headers (hop-by-hop,
- * routing, fragment, destination options), and hands the payload to
- * ICMPv6, TCP, UDP and the raw sockets; ICMPv6 errors for what it can't
- * take.
- * NONMATCHING (99.2%): the instructions are the original's; four registers
- * differ (ifp/plen swapped, src.mAddr's address above left, frag and
- * delivered swapped). In Ip6InFrag, off is declared above the error record to
- * put that where the original has it.
- * Declaration order doesn't move them, nor do named pointers to the two
- * addresses, plen kept in len, or s32/u8 types for left and delivered. Nor do
- * parameter orders of the inlines, the callees' real prototypes, local copies of
- * len and ifp, or annealing over all of these; `delivered = 0;` before
- * `frag = 0;` only trades one register for another.
- * A port of the pso-decomp / mvit version (int len, s32 left, one options
- * inline, the inlines taking s32 lengths) comes to two swapped registers (nxt
- * and delivered), and only with opt_common_subs, opt_loop_invariants and
- * opt_strength_reduction off; declaration orders and types don't swap them. */
-
-s32 AT_IP6_Recv(void *arg0, s16 len, s16 ifp) {
-    AveAddr src;
-    AveAddr dst;
+s32 AT_IP6_Recv(u8 *ip, int len, s16 id) {
+    s16 AT_ICMP6_SendError(void *err, void *pkt, s32 len, s16 ifn); /* its definition takes an s16 len */
+    AveAddr src_addr;
+    AveAddr dst_addr;
     Ip6InErr err;
-    u8 *ip;
-    u8 *ext;
-    u8 nxt;
-    s16 left;
+    Ip6InErr opt_err;
+    Ip6InErr frag_err;
     s16 plen;
+    s16 ifp;
+    u8 nxt;
+    s16 k;
+    s32 left;
+    u8 *ext;
     u8 *nxtp;
-    s16 frag;
+    u8 *src;
+    Ip6InRawTab *tab;
+    u8 *hdr;
+    s16 result;
+    u8 *dst_cmp;
+    s16 rc;
+    u8 *dst;
     s16 delivered;
     Ip6InBuf *m;
-    Ip6InRawTab *tab;
+    s16 frag;
     Ip6InRaw *e;
-    s16 k;
-    s16 rc;
 
-    ip = arg0;
-    if (len < 0x28 || AT_IP6_GetIpEntry(ifp) == NULL) {
-        goto bad;
+    if (((s16)len) < 0x28) {
+        goto ret;
+    }
+    ifp = id;
+    if (AT_IP6_GetIpEntry(ifp) == 0) {
+        goto ret;
     }
     if ((ip[0] & 0xF0) != 0x60) {
         return -1;
     }
-    plen = MIN(*(u16 *)(ip + 4) + 0x28, len);
-    if ((s16)AT_IP6_NeedND(ifp) == 0 && AT_IP6_IsMyAddr((s32)(ip + 0x18)) < 0 && AT_IP6_IsMulticast(ip + 0x18) == 0) {
-        if (AT_IP6_Forward(ip, ip, plen, ifp) == 0) {
-            return 0;
+    plen = Ip6InMin(*(u16 *)(ip + 4) + 0x28u, (s16)len);
+    if (AT_IP6_NeedND(ifp) == 0) {
+        if (AT_IP6_IsMyAddr((s32)(ip + 0x18)) < 0) {
+            if (AT_IP6_IsMulticast(ip + 0x18) == 0) {
+                if (AT_IP6_Forward(ip, ip, plen, ifp) == 0) {
+                    return 0;
+                }
+                return -1;
+            }
         }
-        return -1;
     }
-    src.mFamily = 6;
-    AT_memcpy(src.mAddr, ip + 8, 0x10);
-    dst.mFamily = 6;
-    AT_memcpy(dst.mAddr, ip + 0x18, 0x10);
+    src_addr.mFamily = 6;
+    src = src_addr.mAddr;
+    AT_memcpy(src, ip + 8, 0x10);
+    dst_addr.mFamily = 6;
+    dst = dst_addr.mAddr;
+    AT_memcpy(dst, ip + 0x18, 0x10);
     nxt = ip[6];
-    left = plen - 0x28;
-    ext = ip + 0x28;
-    nxtp = ip + 6;
+    left = plen - 0x28u;
+    hdr = ip;
+    ext = hdr + 0x28u;
+    nxtp = hdr + 6;
     frag = 0;
+    dst_cmp = dst;
     delivered = 0;
     for (;;) {
         if (nxt == 0x3B) {
             return 0;
         }
-        if (left < 8) {
+        if (((s16)left) < 8) {
             err.mType = 4;
             err.mCode = 1;
-            err.mParam = nxtp - ip;
-            AT_ICMP6_SendError(&err, ip, plen, ifp);
-            goto bad;
+            err.mParam = nxtp - hdr;
+            AT_ICMP6_SendError(&err, hdr, plen, ifp);
+            goto ret;
         }
         switch (nxt) {
         case 0:
-            if (Ip6InHopOpts(ext, left, plen, ip, ifp, nxtp) < 0) {
-                goto bad;
+            if (plen != (((s16)left) + 0x28)) {
+                opt_err.mType = 4;
+                opt_err.mCode = 1;
+                opt_err.mParam = nxtp - hdr;
+                AT_ICMP6_SendError(&opt_err, hdr, plen, ifp);
+                rc = -1;
+            } else {
+                rc = Ip6InOpts(ext, left, hdr, plen, ifp);
             }
-            break;
-        case 0x2B:
-            break;
-        case 0x2C:
-            m = Ip6InFrag(ext, left, plen, ip, ifp, &src);
-            if (m == NULL) {
-                return -1;
+            if (rc < 0) {
+                goto ret;
             }
-            nxt = ext[0];
-            frag = 1;
-            goto deliver;
-        case 0x3C:
-            if (Ip6InDstOpts(ext, left, plen, ip, ifp) < 0) {
-                goto bad;
-            }
-            break;
+            goto next;
         case 1:
         case 4:
         case 0x32:
         case 0x33:
-            goto bad;
+            goto ret;
+        case 0x2C:
+            m = Ip6InFrag(hdr, (Frag6Hdr *)ext, left, plen, ifp, &src_addr, &frag_err);
+            if (m == 0) {
+                return -1;
+            }
+            nxt = ext[0];
+            frag = 1;
+            goto payload;
+        case 0x3C:
+            rc = Ip6InOpts(ext, left, hdr, plen, ifp);
+            if (rc < 0) {
+                goto ret;
+            }
+            /* fallthrough */
+        case 0x2B:
+        next:
+            nxtp = ext;
+            nxt = ext[0];
+            left -= (ext[1] + 1) << 3;
+            ext += (ext[1] + 1) << 3;
+            continue;
         case 6:
         case 0x11:
         case 0x3A:
         default:
-            goto deliver;
+            break;
         }
-        nxtp = ext;
-        nxt = ext[0];
-        {
-            s32 n = (ext[1] + 1) * 8;
-            left -= n;
-            ext += n;
-        }
+        break;
     }
 
-deliver:
+payload:
     if (frag == 0) {
-        m = Ip6InWrap(ip, ext, left, plen);
-        if (m == NULL) {
+        m = Ip6InWrap(hdr, plen, ext, left);
+        if (m == 0) {
             return -0x101;
         }
     }
     switch (nxt) {
     case 0x3A:
-        if (AT_ICMP6_Recv(m, src.mAddr, dst.mAddr, ip[7], ifp) < 0) {
+        result = AT_ICMP6_Recv(m, src, dst, hdr[7], id);
+        if (result < 0) {
             goto fail;
         }
         delivered = 1;
         break;
     case 6:
-        if (AT_TCP_Recv(m, &src, &dst) < 0) {
+        result = AT_TCP_Recv(m, &src_addr, &dst_addr);
+        if (result < 0) {
             goto fail;
         }
-        goto done;
+        goto ok;
     case 0x11:
-        rc = AT_UDP_Recv(m, &src, &dst, ifp);
-        if (rc < 0) {
-            switch (rc) {
-            case -2:
-                err.mType = 1;
-                err.mCode = 4;
-                err.mParam = 0;
-                AT_ICMP6_SendError(&err, ip, plen, ifp);
-                break;
-            }
+        result = AT_UDP_Recv(m, &src_addr, &dst_addr, ifp);
+        if (result >= 0) {
+            goto ok;
+        }
+        switch (result) {
+        case -2:
+            err.mType = 1;
+            err.mCode = 4;
+            err.mParam = 0;
+            AT_ICMP6_SendError(&err, hdr, plen, ifp);
+            goto fail;
+        default:
             goto fail;
         }
-        goto done;
+    default:
+        break;
     }
     tab = (Ip6InRawTab *)AT_Ip6Param;
     e = tab->mTable;
     for (k = 0; k < tab->mCount; k++, e++) {
-        if (e->mUsed == 1 && e->mProto == nxt && e->mRecv != 0 &&
-            (AT_IP6_IsUnspecified(e->mLocal) != 0 || AT_IP6_AddrCmp((s32)e->mLocal, (s32)src.mAddr) == 0) &&
-            (AT_IP6_IsUnspecified(e->mRemote) != 0 || AT_IP6_AddrCmp((s32)e->mRemote, (s32)dst.mAddr) == 0)) {
-            AT_API_Ip6Recv(m, src.mAddr, dst.mAddr, e->mRecv, k);
-            delivered = 1;
+        if (((e->mUsed == 1) && (e->mProto == nxt)) && (e->mRecv != 0)) {
+            if ((AT_IP6_IsUnspecified(e->mLocal) != 0) || (AT_IP6_AddrCmp((s32)e->mLocal, (s32)src) == 0)) {
+                if ((AT_IP6_IsUnspecified(e->mRemote) != 0) || (AT_IP6_AddrCmp((s32)e->mRemote, (s32)dst_cmp) == 0)) {
+                    AT_API_Ip6Recv(m, src, dst, e->mRecv, k);
+                    delivered = 1;
+                }
+            }
         }
     }
     if (delivered == 1) {
-    done:
+    ok:
         if (frag == 1) {
             AT_REASM_FreeFragbuff(m);
         }
@@ -445,17 +479,18 @@ deliver:
     if (frag != 1) {
         err.mType = 4;
         err.mCode = 1;
-        err.mParam = nxtp - ip;
-        AT_ICMP6_SendError(&err, ip, plen, ifp);
+        err.mParam = nxtp - hdr;
+        AT_ICMP6_SendError(&err, hdr, plen, ifp);
     }
 fail:
     if (frag == 1) {
         AT_REASM_FreeFragbuff(m);
     }
     AT_VP_FreeBuffs(m);
-bad:
+ret:
     return -1;
 }
+#pragma pop
 
 
 /* An ICMPv6 error to send back (8 bytes): type, code, pointer/MTU. */

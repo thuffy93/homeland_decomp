@@ -68,6 +68,12 @@ Rules the history has settled on:
 - No fake matches: no do-nothing code added only to force a score.
   Three redundant tests are allowed by the maintainer (2026-12-25), because the original's
   extra branches are visible: `StreamReaderOpen`, `ScriptImage::Load` and `PsOn_017E`.
+  For the last 11 functions (2026-12-25) the maintainer also allowed forms that exist only to
+  match. They are probably not the original's text, so each has a `MATCHING FORM` comment (find
+  them with `grep -rn "MATCHING FORM" src`). Replace one if you find a plainer exact form. They are in
+  `mpsClientCipherManager::Receive`, `MpsOpenSession`, `CModeGameAccessory::UpdateView`,
+  `CMyPlayer::OnHPZero`, `AppearanceCCreature::UpdateIdle` and `V18` (and `UnusedTell` in that
+  file), `AT_IP6_Recv` and `PP_fsm_send`. This is not a precedent for other code.
 - Don't add new `.data`/`.rodata` objects that the original doesn't have.
 - Prefer file-local fixes over changes to shared headers. A header change can move code in
   dozens of units. When a header must differ for one unit (a weak copy the original kept

@@ -9204,7 +9204,6 @@ PP_tpp_c = .sbss:0x804D8B70; // type:object size:0x1 scope:local data:byte
 chap_value_len = .sbss:0x804D8B72; // type:object size:0x2 data:2byte
 lbl_804D8B74 = .sbss:0x804D8B74; // type:object size:0x4
 ipcp_configup_flag = .sbss:0x804D8B78; // type:object size:0x4 data:4byte
-lbl_804D8B7C = .sbss:0x804D8B7C; // type:object size:0x4
 PP_tpp_buf = .sbss:0x804D8B80; // type:object size:0x4 scope:local
 PP_tpp_c = .sbss:0x804D8B84; // type:object size:0x1 scope:local data:byte
 PP_tpp_buf = .sbss:0x804D8B88; // type:object size:0x4 scope:local

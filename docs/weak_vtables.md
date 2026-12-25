@@ -146,7 +146,13 @@ copy another object keeps, with the RTTI and strings only it used. The causes we
 - **C functions out of order:** with `extern "C"` on each definition MWCC can emit them in
   another order. Put them in one `extern "C" { }` block.
 - **A constant nothing uses in .rodata:** a function the linker stripped left it behind. A
-  placeholder function with that constant restores it (SCitizen's `CitizenUnused`).
+  placeholder function with that constant restores it (SCitizen's `CitizenUnused`,
+  AppearanceCCreature's `UnusedSeven`).
+- **A class's vtable too early in .data (CMyPlayer_2, 2026-12-25):** its virtuals at the end of the
+  file were inline in the original. Declare them `inline` in the class, in definition order, and
+  define them `inline`. The vtable then moves to the end with them. A call to one through its own
+  class brings it forward; call through the base class instead.
+- **RTTI strings in .data instead of .rodata (mpsClientCipherManager):** `#pragma readonly_strings on`.
 - **Weak copies the link keeps, in another order:** MWCC emits a class's inline virtuals in
   declaration order, not slot order, and a const/non-const overload pair in reverse. So the
   order of the kept copies gives the class's declaration order.

@@ -1,11 +1,5 @@
 /* AVE-TCP: the PPP state machine (RFC 1661; see docs/avetcp.md).
- * NONMATCHING: PP_fsm_send (one instruction). Where bp is NULL, the original
- * copies the empty mbuf's address to bp with `addi r30,r4,0`; here it is
- * `mr r30,r4`, in the same place. Every spelling of those three statements
- * (through bp, gMbufParam.mFsm or a second pointer; the data address or its
- * offset in a local) gives the mr or moves the copy. Inlines for the empty
- * mbuf and a local in place of the bp parameter are worse. The address of its first
- * member, &*, &[0] and a u8 * cast give the mr too. */
+ * PP_fsm_send: see the note at its empty mbuf. */
 #include "avetcp/avetcp.h"
 #include "ppp_api.h"
 #include "ppp_fsm.h"
@@ -778,18 +772,18 @@ static inline s16 FsmOutput(u8 *fsm, u8 *st, Mbuf *bp) {
 
 /* Sends an FSM packet: code, id (the next one for requests, else the
  * one answered) and length before the options in bp (an empty mbuf when
- * none is given).
- * NONMATCHING (99.3%): one instruction, see the top of the file. The mvit /
- * pso-decomp version isn't used: it needs PP_len_p and PP_put16 declared with
- * other types than their definitions, and bp reused to hold the length. */
+ * none is given). */
 s16 PP_fsm_send(u8 *fsm, u8 code, u8 id, Mbuf *bp) {
     u8 *st = FIELD(fsm, u8 **, 0xC);
     PppHdr h;
 
     if (bp == NULL) {
-        bp = gMbufParam.mFsm;
+        /* MATCHING FORM: bp comes back from mLen's address (the original copies it with
+         * `addi r30,r4,0`, where a plain copy gives mr). */
+        u16 *len = &gMbufParam.mFsm->mLen;
         gMbufParam.mFsm->mData = (u8 *)gMbufParam.mFsm + MBUF_DATA_START;
-        bp->mLen = 0;
+        *len = 0;
+        bp = (Mbuf *)((u8 *)len - 4); /* back from mLen to the mbuf */
     }
     switch (code) {
     case 1:

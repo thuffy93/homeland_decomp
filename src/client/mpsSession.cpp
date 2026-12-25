@@ -1,19 +1,6 @@
 // The session API over the session table: each handle is an index + 1, and a
 // session may have a cipher manager that takes the calls. Also the library's
 // setup and the network link. Placeholder names.
-// NONMATCHING: MpsOpenSession (the compare of the two send sizes has its registers
-// swapped; own first in the compare gives the original's loads but not its cmplw;
-// so does buf's size read through an inline; compare helpers and other locals are worse.
-// 2026-12-24, no better: const or non-const parameters, int, long and u32 sizes, the
-// session read again for each size, own filled or compared through pointers, inlines or
-// references, nested tests and other loop shapes; 2026-12-25: own filled in any order
-// with each compare written !=, !(==), either way round or through a bool), .data.
-// 2026-12-25: exact only if the send size is read as volatile when own is filled (as in
-// mvit/homeland at 7f53389), so that the load isn't moved into the compare; not kept, the
-// size isn't hardware or shared. Also no better: typed getters for the size, signed or
-// unsigned int fields, a constructor, a setter, an initializer list, an operator!=.
-// 2026-12-25: one instruction off with opt_propagation off (own's size gets li r31,0 in the original,
-// a shift here), whatever the loop, constructors or an inline destructor on the config; not kept.
 // The link and library settings are not const in the original: with a const pointer
 // GC/1.3.2 moves all of the copy's loads above its stores.
 #define MPSCOMM_STOP_DECL_ONLY
@@ -458,7 +445,9 @@ extern "C" u32 MpsOpenSession(const MpsBufferConfig* buf, const MpsCipherConfig*
         }
         MpsSession* s = sSessions[i];
         MpsBufferConfig own; // the session's own configuration
-        own.mBuffer = s->mOut.mSize;
+        // MATCHING FORM: volatile only keeps the load out of the compare below; the size is not
+        // shared or hardware (from mvit/homeland, CC0, at 7f53389).
+        own.mBuffer = *(volatile u32*)&s->mOut.mSize;
         own.mCipher = s->mIn.mSize;
         own.mPort = s->mPort;
         if (buf->mBuffer != own.mBuffer || buf->mCipher != own.mCipher || buf->mPort != own.mPort) {
@@ -569,17 +558,7 @@ u8 mpsEndSend(u32 session) {
     if (sCiphers && sCiphers[i]) {
         return sCiphers[i]->EndSend();
     }
-    MpsSession* s = sSessions[i];
-    if (s->mOut.Send()) {
-        if (s->mState == &mpsCommunicationModule::Run) {
-            if (!s->mSendIdle || !s->mB4) {
-                return 1;
-            }
-            s->PollSend();
-        }
-        return 1;
-    }
-    return 0;
+    return sSessions[i]->Send();
 }
 
 // The next received message, or null.

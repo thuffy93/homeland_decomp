@@ -4,18 +4,6 @@
 // picking one wears it on that part (picking it again or the clear spot
 // takes it off), "remove all" asks first, and leaving saves the parts
 // worn to gWornAccessories. L and R turn the figure.
-// NONMATCHING: UpdateView (99.98): one pair of loads. The original compares
-// mShown[i] != mWorn[i] and loads mShown first; written that way, the row
-// pointers and this change registers (98.9). mvit/homeland gets 100% with both
-// arrays int and mShown[i] = *(u32*)&mWorn[i], a cast that does nothing, so it
-// is not used here. Getters for either array score 99.7 or less; so do the
-// comparison or the comparison and store in an inline, and every pairing of
-// int, s32, u32 and unsigned int for the two arrays.
-// Nor do named locals or references for either value, an enum item type, or the arrays
-// in a struct with or without operator[]. mvit/homeland still has the cast at 7f53389.
-// A const int* to mWorn read for both gives 99.93; a worn local 98.9, with or without
-// opt_dead_assignments, opt_propagation or opt_common_subs off.
-// Nor the store through an inline (by reference or value) or a local with a destructor.
 // Rect's constructor converts y before x, both ahead of its stores.
 #include "types.h"
 
@@ -225,7 +213,7 @@ public:
     /* 0x494 */ f32 mSlotScale[15];
     /* 0x4D0 */ f32 mTabFade[4];
     /* 0x4E0 */ int mWorn[4];
-    /* 0x4F0 */ s32 mShown[4]; // what mParts shows
+    /* 0x4F0 */ int mShown[4]; // what mParts shows
 };
 
 static inline f32 WrapAngle(f32 a) {
@@ -921,8 +909,10 @@ void CModeGameAccessory::UpdateView(u8 a) {
     }
     if (mFigure) {
         for (u32 i = 0; i < 4; i++) {
-            if (mWorn[i] != mShown[i]) {
-                mShown[i] = mWorn[i];
+            if (mShown[i] != mWorn[i]) {
+                // MATCHING FORM: the cast only makes this a second read, not the compare's value
+                // again (from mvit/homeland, CC0, at 7f53389).
+                mShown[i] = *(u32*)&mWorn[i];
                 if (mParts[i]) {
                     DestroyInstance(mParts[i]);
                     mParts[i] = NULL;

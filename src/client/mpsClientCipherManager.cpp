@@ -1,14 +1,9 @@
 // The client's cipher manager: wraps a session, encrypting what it sends and
 // decrypting what it receives, with a key exchange. Placeholder member names.
-// NONMATCHING: Receive (msg in r30, not r29, in the inlined copy; inlines for its steps and other
-// locals are no better, nor are declaration orders, a const msg, the result or the held
-// message through msg, u32 size, the plain branch inverted, or any mix of these), .data.
-// 2026-12-25: exact only with a comma expression around mSession->Receive() (mvit/homeland at
-// 7f53389), which makes the inlined copy's msg a temporary; not kept. Also no better: msg
-// assigned in the test, const, copied from another local, or the session in a local.
-// Nor a local with a destructor, or mSession->Receive() through an inline that has one.
 #define MPSCOMM_STOP_DECL_ONLY
 #include "game/mpsClientCipherManager.h"
+
+#pragma readonly_strings on
 
 extern "C" {
 void* memcpy(void* dst, const void* src, u32 n);
@@ -302,7 +297,9 @@ u8 mpsClientCipherManager::EndSend() {
 // kept by a caller that is no longer in the game.)
 #pragma auto_inline on
 NetMessage* mpsClientCipherManager::Receive() {
-    NetMessage* msg = mSession->Receive();
+    // MATCHING FORM: the comma does nothing but make the inlined copy's msg a temporary, which
+    // gives it the original's register (from mvit/homeland, CC0, at 7f53389).
+    NetMessage* msg = (0, mSession->Receive());
     if (!msg) {
         return 0;
     }

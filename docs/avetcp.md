@@ -877,8 +877,8 @@ didn't help; `call_count_461` is probably a function-local static in the origina
 
 ## Port from mvit/homeland and pso-decomp (2026-12-25)
 
-dl, ip4, ppp_tcp and tcpwin_3 are Matching, and ip6 Forward is exact. Two functions are left in
-avetcp: ip6 Recv and ppp_fsm PP_fsm_send (see their comments). What worked:
+Every avetcp unit is Matching. The last two functions, ip6 `AT_IP6_Recv` and ppp_fsm `PP_fsm_send`,
+use forms that are probably not the original's (`MATCHING FORM` in their comments). What worked:
 
 - **`#pragma opt_lifetimes off`** on one function (both tcpwin_3 functions): each variable keeps one
   register, so the target shows which variables were separate.
@@ -889,4 +889,5 @@ avetcp: ip6 Recv and ppp_fsm PP_fsm_send (see their comments). What worked:
   (`mr` or `addi`) at the top of the function.
 
 The reference's PP_fsm_send is not used: it needs two callees declared with other types than their
-definitions, and the packet pointer reused to hold a length.
+definitions, and the packet pointer reused to hold a length. Ours gets the mbuf back from the address of
+its length field instead.
