@@ -252,7 +252,7 @@ void CModeStateSelectWorld::OpenFilter() {
 }
 
 // The filter is applied: ask for its worlds.
-extern "C" void OnWorldFilterApplied(void* user, const WorldFilter* filter) {
+void OnWorldFilterApplied(void* user, const WorldFilter* filter) {
     WorldFilter f = *filter;
     lbl_8017CC88 = *filter;
     sCurrent->mQuery.Request(user, (void (*)(void*, WorldList*))OnWorldListArrived, &f);
@@ -260,12 +260,12 @@ extern "C" void OnWorldFilterApplied(void* user, const WorldFilter* filter) {
 }
 
 // The filter is left: back.
-extern "C" void OnWorldFilterLeft(void* user) {
+void OnWorldFilterLeft(void* user) {
     sCurrent->mState = 6;
 }
 
 // The world list arrived.
-extern "C" void OnWorldListArrived(void* ctx, const WorldList* list) {
+void OnWorldListArrived(void* ctx, const WorldList* list) {
     if (list->mResult == 0) {
         if (list->mCount <= 0) {
             fn_8000D6F4(lbl_3_rodata_26ED4, 3, sCurrent, fn_3_5F3B4);
@@ -289,11 +289,11 @@ extern "C" void OnWorldListArrived(void* ctx, const WorldList* list) {
     }
 }
 
-extern "C" void fn_3_5F388() {
+void fn_3_5F388() {
     OpenWorldList(sCurrent);
 }
 
-extern "C" void fn_3_5F3B4() {
+void fn_3_5F3B4() {
     sCurrent->mState = 0;
 }
 
@@ -305,7 +305,7 @@ void CModeStateSelectWorld::UpdatePassword() {
 }
 
 // The password was entered (3: cancelled).
-extern "C" void OnWorldPasswordEntered(int result) {
+void OnWorldPasswordEntered(int result) {
     if (result == 3) {
         sCurrent->mState = 4;
         fn_8001BF98(0);
@@ -327,7 +327,7 @@ extern "C" void OnWorldPasswordEntered(int result) {
 }
 
 // A world is chosen.
-extern "C" void OnWorldChosen(CModeStateSelectWorld* state, int sel) {
+void OnWorldChosen(CModeStateSelectWorld* state, int sel) {
     if (state->mComment) {
         CloseFrame(state->mComment);
         state->mComment = 0;
@@ -340,12 +340,12 @@ WorldListItem* CModeStateSelectWorld::GetSelectedWorld() {
     return &sList.mWorlds[sSelected];
 }
 
-extern "C" void fn_3_5F57C(CModeStateSelectWorld* state) {
+void fn_3_5F57C(CModeStateSelectWorld* state) {
     state->mState = 0;
 }
 
 // Opens the world list.
-extern "C" void OpenWorldList(CModeStateSelectWorld* state) {
+void OpenWorldList(CModeStateSelectWorld* state) {
     sDesc.mGrid.mCount = sList.mCount;
     new MenuSwitchScroll((const MenuPoint&)sListPos, state, MenuStackForPlayer(0), &sDesc, 0, 0, 40.0f);
     state->mComment = new FrameText(sCommentPos.x, sCommentPos.y, 0x26C, 0x3C, sEmpty);
@@ -383,7 +383,7 @@ static int CancelList(MenuSwitch* menu, void* user) {
     return 1;
 }
 
-extern "C" void fn_3_5F810() {
+void fn_3_5F810() {
     sCurrent->mState = 4;
 }
 
