@@ -5,7 +5,9 @@
 // NONMATCHING: Load (99.2%). The class-size bound check branches twice (ble; ble)
 // in the original, from one compare. Writing the same test twice, one inside the
 // other, makes Load exact (mvit/homeland does that), but it is dead code and is
-// not used here. A check made in an inline of its own would explain it.
+// not used here. A check made in an inline of its own would explain it, but none
+// found does: bool, u8 and int results, value, reference and u32 parameters, four
+// bodies, assert-style inlines, if/else and the loop forms give 99.19 or lower.
 #include "types.h"
 #include "game/main/mpsStream.h"
 

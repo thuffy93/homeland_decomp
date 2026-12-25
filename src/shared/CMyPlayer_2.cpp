@@ -11,7 +11,8 @@
 //   Declaration orders, a table pointer, named or unnamed pad, item and mask,
 //   and opt_propagation off tried in every combination (98.9 at best).
 //   In the allocator dump the table has 30 neighbours, in IsActing 31. Inlines for
-//   the item read, the label and enabled tests and the action add none.
+//   the item read, the label and enabled tests and the action add none. The whole
+//   loop as an inline (running the shortcut, or only finding it) is worse (91.9).
 #ifdef MODULE_ALONE
 #include "alone/CMyPlayer_2.h"
 #define IsTechniqueFlagged IsPowerAttack // (alone's name, as in CAbio.cpp)

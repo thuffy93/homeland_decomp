@@ -17,7 +17,8 @@
 // instead); 14 single optimizer pragmas around the handler (none helps;
 // optimization_level 2, peephole and scheduling off are worse). Also not: a switch on
 // the bit (93.7), || or ?: as a statement, the 1 as an inline's value or const
-// reference parameter (90.5 at best). The same beq/b in exact functions is always
+// reference parameter (90.5 at best), && with a true variable (90.1), a bool, u8 or
+// int Has(pos) test inline (no change in the if; 69.3 or lower otherwise). The same beq/b in exact functions is always
 // c ? x : 0 with x a variable already in the result's register.
 #include "game/MaxPlayers.h"
 #ifdef MODULE_ALONE

@@ -5,7 +5,10 @@
 // NONMATCHING: AmiRingStatus::IsEnabled (92.9%) and AmiRingChat::IsEnabled (88.9%) return CanShow's
 // and CanStartTalk's result without narrowing it (no clrlwi), as if the callee returned int. But with
 // CanShow as int its own code and GetLabel stop matching, CanStartTalk as int fails the gate, and
-// IsEnabled as u8 or bool breaks most of the other items (measured over the whole build).
+// IsEnabled alone as u8 or bool breaks most of the other items (measured over the whole build).
+// What does work: MenuItemRing::IsEnabled as bool together with CanGoHome, CanSaveHere, CanStartTalk,
+// CCreature::VD0 and the bodies' result locals. Then every item is exact and both units match; it
+// changes shared headers.
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/AmiRingSingleCS.h"

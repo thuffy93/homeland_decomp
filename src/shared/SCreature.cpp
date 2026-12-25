@@ -1,6 +1,9 @@
 // A creature on the host (alone and server). Placeholder names.
-// NONMATCHING: a draft; most functions are not written yet. The layout is in
-// game/SCreature.h.
+// The layout is in game/SCreature.h.
+// NONMATCHING: every function is exact in both modules; only .data differs, in
+// where AliveStateSCreature's vtable goes. The original's GetId is inline in the
+// class. With it inline in game/SCreature.h (and the server's definition here
+// removed) both units match and link.
 #include "game/MaxPlayers.h"
 #include "game/HostRodata.h"
 #include "game/Condition.h"
@@ -202,9 +205,22 @@ Vec2* EntryPos(int entry); // alone 0x101FD0 (SZone.cpp; placeholder)
 void FindPlace(Vec2* out, struct Camera* area, const Vec2* pos, struct PlaceObject* obj, u8 strict);
 
 #ifdef MODULE_SERVER
-// Adds to a byte, keeping it within 1..max (a weak copy at the end of the server unit;
-// alone's is in CCreature.cpp).
-inline u8 SetBaseValue(void* p, int max, int delta);
+// Adds to a value, keeping it within 1..max. A template: the server's copy is the unit's
+// last function, after the classes' weak ones, where MWCC puts instantiations. (Alone's is in
+// CCreature.cpp.)
+template <class T>
+T SetBaseValue(T* p, int max, int delta) {
+    int v = *p + delta;
+    if (delta < 0) {
+        if (v < 1) {
+            v = 1;
+        }
+    } else if (v > (T)max) {
+        v = (T)max;
+    }
+    *p = v;
+    return *p;
+}
 #else
 void SetBaseValue(void* p, int kind, int value); // alone 0x43DB0 (placeholder)
 #endif
@@ -4530,18 +4546,3 @@ void SCreature::SetScriptClass(const CreatureMsg* msg) {
 
 void SCreature::PsNop(const CreatureMsg* msg) {
 }
-
-#ifdef MODULE_SERVER
-inline u8 SetBaseValue(void* p, int max, int delta) {
-    int v = *(u8*)p + delta;
-    if (delta < 0) {
-        if (v < 1) {
-            v = 1;
-        }
-    } else if (v > (u8)max) {
-        v = (u8)max;
-    }
-    *(u8*)p = v;
-    return *(u8*)p;
-}
-#endif
