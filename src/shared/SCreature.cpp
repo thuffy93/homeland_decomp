@@ -1,9 +1,5 @@
 // A creature on the host (alone and server). Placeholder names.
 // The layout is in game/SCreature.h.
-// NONMATCHING: every function is exact in both modules; only .data differs, in
-// where AliveStateSCreature's vtable goes. The original's GetId is inline in the
-// class. With it inline in game/SCreature.h (and the server's definition here
-// removed) both units match and link.
 #include "game/MaxPlayers.h"
 #include "game/HostRodata.h"
 #include "game/Condition.h"
@@ -856,14 +852,6 @@ int SCreature::Heal(s16 amount, SCreature* by, s16 power) {
     }
     return AddHp(this, amount);
 }
-
-#ifdef MODULE_SERVER
-// AliveStateSCreature's key function: defining it here emits its vtable
-// (alone's copy was folded into StateClientLogin's identical IsBusy).
-int AliveStateSCreature::GetId() {
-    return 0;
-}
-#endif
 
 int SCreature::RestoreHp(SCreature* by, s16 power) {
     if (mHp <= 0) {

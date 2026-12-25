@@ -93,7 +93,7 @@ public:
     // The current state, which must have the given ID.
     static AliveStateSCreature* Expect(AliveStateSCreatureHandler* machine, int id);
 
-    virtual int GetId(); // slot 0x14: 2 = HP zero, 3 = reviving (placeholder)
+    virtual int GetId() { return 0; } // slot 0x14: 2 = HP zero, 3 = reviving (placeholder)
 };
 
 // A host creature's conditions (SCreature+0x16C; SCondition.cpp): how long
