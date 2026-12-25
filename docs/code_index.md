@@ -5,7 +5,7 @@ sentence of its header comment. The overview by game system is
 [code_map.md](code_map.md). Thin wrapper files (a single `#include` of a shared
 source) are not listed; the shared source names the units that build it.
 
-Imported libraries, not listed: `MSL_C` (59), `Runtime.PPCEABI.H` (8), `TRK_MINNOW_DOLPHIN` (28), `dolphin` (90), `linkall` (2), `musyx` (25).
+Imported libraries, not listed: `MSL_C` (59), `Runtime.PPCEABI.H` (8), `TRK_MINNOW_DOLPHIN` (28), `dolphin` (90), `linkall` (1), `musyx` (25).
 
 ## src/shared (679 files)
 
@@ -422,7 +422,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `SMoneyItem.cpp` | 26 | alone/SMoneyItem, server/SMoneyItem | Money: a tool item holding an amount of 0-99999. |
 | `SMonster.cpp` | 1110 | alone/SMonster, server/SMonster | SMonster (server and alone; type 0x8020): a monster. |
 | `SNecklace.cpp` | 20 | alone/SNecklace, server/SNecklace | A necklace: equipment that takes the owner's necklace slot. |
-| `SPlayer.cpp` | 4322 | alone/SPlayer, server/SPlayer_2 | SPlayer (alone SPlayer, server SPlayer_2): the host side of a player creature. |
+| `SPlayer.cpp` | 4335 | alone/SPlayer, server/SPlayer_2 | SPlayer (alone SPlayer, server SPlayer_2): the host side of a player creature. |
 | `SPlayerNetIDArray.cpp` | 33 | alone/SPlayerNetIDArray, server/SPlayerNetIDArray | The host's player network ID array (server and alone): looks a player up by network ID among the network objects (the client's is CPlayerNetIDArray). |
 | `SShield.cpp` | 127 | alone/SShield, server/SShield | Shields: their effects when the owner guards, and their uses. |
 | `SSubPlayer.cpp` | 268 | alone/SSubPlayer, server/SSubPlayer | SSubPlayer (server and alone; type 0x8012): an NPC companion named from gCitizenNames who joins hands with its partner player. |
@@ -708,7 +708,7 @@ main.dol's game code: the engine the RELs run on.
 | `FrameAttachmentCaption.cpp` | 13 | FrameAttachmentCaption, a text frame that shows while the menu it is attached to is active. |
 | `FrameManager.cpp` | 216 | FrameManager (the name its cell pool is given), the heap the frames are allocated from (TCellArray<Frame>, named by its RTTI) and the list of live frames, which it... |
 | `FrameNotice.cpp` | 30 | FrameNotice, a window with one line of text that closes itself after a while. |
-| `FrameSystemMessage.cpp` | 477 | FrameSystemMessage, the message window at the bottom of the screen. |
+| `FrameSystemMessage.cpp` | 481 | FrameSystemMessage, the message window at the bottom of the screen. |
 | `FrameText.cpp` | 148 | FrameText, a window showing a block of text, either of a fixed size or sized to fit its text. |
 | `FrameTextArray.cpp` | 44 | FrameTextArray, a window listing lines of text, sized to fit them. |
 | `KtieEditor.cpp` | 2268 | The phone-keypad text entry (KtieEditor) of main.dol: the editor state (static), the input of text a reel at a time, its drawing, and the quick-chat words. |
@@ -726,11 +726,11 @@ main.dol's game code: the engine the RELs run on.
 | `MemoryCardStateSave.cpp` | 100 | MemoryCardStateSave, writing the save data buffer back to an existing save file (both copies of the slot areas, then the system area if it changed). |
 | `Menu.cpp` | 110 | Menu, the base of the menus: registration with the menu manager and the player's menu stack, and the per-frame pad handling that drives its frame. |
 | `MenuFix.cpp` | 9 | MenuFix, a fixed list of items, each with a handler (TMenuStrategyFix<void, MenuFix>). |
-| `MenuFrame.cpp` | 206 | MenuFrame, the window of a menu: its opening animation, item text setup, caption and auto-close timeout. |
+| `MenuFrame.cpp` | 201 | MenuFrame, the window of a menu: its opening animation, item text setup, caption and auto-close timeout. |
 | `MenuFrameDiscrete.cpp` | 110 | MenuFrameDiscrete, a row/column frame whose cursor skips the empty cells of its shortcut grid and which slides between two positions. |
-| `MenuFrameRing.cpp` | 608 | MenuFrameRing, the window of a ring menu (MenuRing, MenuRing.cpp): up to eight items around a ring, one per direction pair of the stick, with the selection grown and... |
+| `MenuFrameRing.cpp` | 610 | MenuFrameRing, the window of a ring menu (MenuRing, MenuRing.cpp): up to eight items around a ring, one per direction pair of the stick, with the selection grown and... |
 | `MenuFrameRowCol.cpp` | 319 | MenuFrameRowCol, a menu window whose items sit in a grid of rows and columns, with a pad-driven cursor. |
-| `MenuFrameScroll.cpp` | 238 | MenuFrameScroll, a row/column frame that shows mRows of its mLines rows and scrolls (smoothly) to follow the cursor, with a scroll bar. |
+| `MenuFrameScroll.cpp` | 230 | MenuFrameScroll, a row/column frame that shows mRows of its mLines rows and scrolls (smoothly) to follow the cursor, with a scroll bar. |
 | `MenuFrameWorldCreate.cpp` | 326 | MenuFrameWorldCreate, the shortcut frame of the server's world creation menu. |
 | `MenuGray.cpp` | 10 | MenuGray, a fixed list menu whose disabled items are drawn grey and refuse confirm (TMenuStrategyGray). |
 | `MenuManager.cpp` | 119 | MenuManager (the name its cell pool is given), the heap the menus are allocated from (TCellArray<Menu>, named by its RTTI) and the list of live menus, which it... |
@@ -891,7 +891,7 @@ alone.rel only (offline play; the host runs in the same process).
 
 | File | Lines | What it is |
 |---|---|---|
-| `CModeGameAccessory.cpp` | 1022 | The accessory screen (alone, mode 14): the figure picked on the shelf (lbl_804D6DD8) turns in a 3D view while accessories are put on it. |
+| `CModeGameAccessory.cpp` | 1024 | The accessory screen (alone, mode 14): the figure picked on the shelf (lbl_804D6DD8) turns in a 3D view while accessories are put on it. |
 | `CModeGameFigure.cpp` | 984 | The figure shelf (alone, mode 13): the 15 figures stand on a shelf in a 3D scene. |
 | `CModeGameInit.cpp` | 173 |  |
 | `CNetStartupTask.cpp` | 121 | The network start-up (alone): no network stack; "starting" opens the local link (game/LocalLink.h) and the task's steps are the link client's calls. |
@@ -954,8 +954,8 @@ client.rel only (online play against a host).
 | File | Lines | What it is |
 |---|---|---|
 | `CModeGameInit.cpp` | 231 |  |
-| `CModeStateInputServerIP.cpp` | 162 | CModeStateInputServerIP (client): the server's IP address typed in (unk_0896BC.cpp's entry); a changed address is stored (and in the link settings), the game ID... |
-| `CModeStateSelectWorld.cpp` | 426 | CModeStateSelectWorld (client): choosing a world. |
+| `CModeStateInputServerIP.cpp` | 159 | CModeStateInputServerIP (client): the server's IP address typed in (unk_0896BC.cpp's entry); a changed address is stored (and in the link settings), the game ID... |
+| `CModeStateSelectWorld.cpp` | 425 | CModeStateSelectWorld (client): choosing a world. |
 | `CModeStateWorldIn.cpp` | 470 | CModeStateWorldIn (client): entering the chosen world. |
 | `CNetStartupTask.cpp` | 421 | 27 of 28 functions match (including the compiler-generated destructors of the three global objects); see the NONMATCHING notes below. |
 | `CSocketMS.cpp` | 463 | Client connection to the master server (njzbnpup.chunsoft.co.jp:12417). |
@@ -991,7 +991,7 @@ client.rel only (online play against a host).
 | `unk_0849E8.cpp` | 93 | The client's main loop: start the mode manager, run frames until a mode change is requested, then shut down (into a scene, or back to the title). |
 | `unk_087A44.cpp` | 23 | Puts a pointer in the first free slot of a 65-slot table within a range (placeholder names). |
 | `unk_087B7C.cpp` | 28 | A set of up to 35 IDs, rebuilt from a list without duplicates (placeholder names). |
-| `unk_0896BC.cpp` | 201 | The IP address entry (client and alone): " a . |
+| `unk_0896BC.cpp` | 208 | The IP address entry (client and alone): " a . |
 | `unk_08B9D8.cpp` | 22 | Formats a frame count (30 per second) as minutes and seconds into a static buffer, with main.dol's format strings. |
 | `unk_08BC50.cpp` | 31 | Picks one of four main.dol tables by a value's band (<200, <500, <1000, >=1000), using the larger of two values. |
 | `unk_08BDC4.cpp` | 175 | TechniqueArray (client): the player's technique IDs, kept without repeats (at most 0x2E) and sorted, with an observer told of changes; and the techniques a kind... |
@@ -1021,7 +1021,7 @@ server.rel only (the built-in host and the god view).
 | `MenuGodTargetSelectStrategy.cpp` | 100 | Picking a miracle's target on the god's detail screen (server): an empty menu over the screen, which keeps scrolling; confirm casts the miracle and cancel gives it up... |
 | `MenuRing.cpp` | 510 | The god screens' base (server GodState): the name frame of the picked thing, the message and hint frames and the points panel, the fade, the cursor moved with the... |
 | `MenuScroll.cpp` | 126 | The god's kick menu (server MenuScroll unit; RTTI "MenuGodKick"): lists the connected players and calls back with the one chosen; with nobody connected it only logs a... |
-| `MenuWorldCreateStrategy.cpp` | 415 | The world creation menu (server; RTTI "MenuWorldCreate" with its "MenuWorldCreateStrategy"): the new world's location, password, comment (two lines), start delay and... |
+| `MenuWorldCreateStrategy.cpp` | 406 | The world creation menu (server; RTTI "MenuWorldCreate" with its "MenuWorldCreateStrategy"): the new world's location, password, comment (two lines), start delay and... |
 | `SManualMsgRecver.cpp` | 41 | server: fields are read from the incoming server stream through its interface. |
 | `SManualMsgSender.cpp` | 56 | server: ManualMsgSender writing into the server stream object owned by unk_06CE00.cpp. |
 | `SModeGame.cpp` | 263 | The host's game mode (server; RTTI "SModeGame", mode 0x11; see game/SModeGame.h): starts the god system's world view and the network, reports the world to the master... |
@@ -1077,7 +1077,7 @@ server.rel only (the built-in host and the god view).
 | `unk_09863C.cpp` | 49 | A line between two area tiles on the god's world map (server): its cell in GodLineManager's array, drawing it, and which tiles it joins. |
 | `unk_098BB0.cpp` | 14 | The god system's screen lookup (server): the current screen if it has the given id. |
 | `unk_09D27C.cpp` | 134 | Sending the god's message log to a player (server): a snapshot of the log, then its lines a few at a time as the player's socket has room (messages 0x256 start, 0x257... |
-| `unk_09D6E8.cpp` | 101 | The god's points meter (server): the points as digits on a label and a bar whose length grows with their square root, drawn with a shadow. |
+| `unk_09D6E8.cpp` | 103 | The god's points meter (server): the points as digits on a label and a bar whose length grows with their square root, drawn with a shadow. |
 | `unk_09DB68.cpp` | 212 | A creature's speech balloon on the god's map (server): the client's Balloon::Draw in 2D. |
 | `unk_09E444.cpp` | 94 | The god's miracles (server unk_09E444): each one's name, description, cost in points and what it needs picked (0: a creature, 1: a player, 2: a dead one, 3: nothing,... |
 | `unk_09E528.cpp` | 1164 | The god's miracles (server unk_09E528): whether one can be cast (the god's points, what is picked on the detail screen, the zone's event), asking for it (a yes/no... |
