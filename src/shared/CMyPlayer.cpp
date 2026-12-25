@@ -1,13 +1,11 @@
 // The creature manager (client): the object table, creating and finding
 // creatures. RTTI and the table's name call it CCreatureManager; the unit
 // keeps the splitter's name. Placeholder names.
-// NONMATCHING: all functions written; all but the remote player spawn
-// (PsOn_017E, 98.6) match. PsOn_017E: the original tests FindCreature's result
-// with an unreachable hang (cmplwi; beq; bne; b . with both branches to the same
-// place). Any check that can't fail makes it exact (if (old) { if (!old) hang },
-// or mvit/homeland's assert of old == 0 || old != 0); that is do-nothing code, so
-// it is left out. FlagReader::Next needed the position in an s8 (what mPos++
-// gives) and two plain returns (95.2 before; an int position with them, 61.2).
+// PsOn_017E: the original tests FindCreature's result twice, with a hang that can't be
+// reached (cmplwi; beq; bne; b .). The test is written out, though it can't change
+// anything; the maintainer allows it because the original has it.
+// FlagReader::Next needed the position in an s8 (what mPos++ gives) and two plain
+// returns.
 #include "game/MaxPlayers.h"
 #ifdef MODULE_ALONE
 #include "alone/CMyPlayer.h"
@@ -726,8 +724,14 @@ struct FlagReader {
 
 // Creates a remote player from the host's message.
 extern "C" void PsOn_017E(const u8* msg) {
-    // The original tests the result but goes on either way (its hang is unreachable).
-    FindCreature(*(const u16*)msg);
+    // The hang can't be reached; the original has both tests (beq and bne to one place).
+    CCreature* old = FindCreature(*(const u16*)msg);
+    if (old) {
+        if (!old) {
+            while (true) {
+            }
+        }
+    }
     FlagReader flags;
     flags.Clear();
     flags.mBits[0] = msg[0x57];
