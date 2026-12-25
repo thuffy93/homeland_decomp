@@ -6,7 +6,7 @@ extern "C" unsigned long strlen(const char* s);
 
 struct WorldNames13F {
     u8 unk0[0x480];
-    int m480;
+    int mCapture;
 };
 void* CurrentWorld13C();           // see HostCall13C158.cpp
 WorldNames13F* WorldKeyA(void* p); // see HostWrappers1447D4.cpp
@@ -42,5 +42,5 @@ u8 QueryWorldName() {
         while (true) {
         }
     }
-    return w->m480 != -1 ? WorldNamesQuery(w) : 0;
+    return w->mCapture != -1 ? WorldNamesQuery(w) : 0;
 }

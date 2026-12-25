@@ -6,9 +6,9 @@
 struct LevelStats {
     s16 mHp;
     s16 mMp;
-    u8 mA;
-    u8 mB;
-    u8 mC;
+    u8 mForce;
+    u8 mAgility;
+    u8 mMind;
     u8 pad;
 };
 
@@ -1961,7 +1961,7 @@ void GetLevelStats(int cls, u8 level, LevelStats* out) {
     }
     out->mHp = sLevelStats[cls - 1][(u32)(level - 1)].mHp;
     out->mMp = sLevelStats[cls - 1][(u32)(level - 1)].mMp;
-    out->mA = sLevelStats[cls - 1][(u32)(level - 1)].mA;
-    out->mB = sLevelStats[cls - 1][(u32)(level - 1)].mB;
-    out->mC = sLevelStats[cls - 1][(u32)(level - 1)].mC;
+    out->mForce = sLevelStats[cls - 1][(u32)(level - 1)].mForce;
+    out->mAgility = sLevelStats[cls - 1][(u32)(level - 1)].mAgility;
+    out->mMind = sLevelStats[cls - 1][(u32)(level - 1)].mMind;
 }

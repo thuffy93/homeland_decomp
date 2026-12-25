@@ -3,7 +3,7 @@
 #include "types.h"
 
 struct GridData {
-    u16 unk0;
+    u16 mLimit;
     u16 mRows;
     u16 mCols;
     u16 mCellSize;

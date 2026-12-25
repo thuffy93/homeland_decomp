@@ -1040,16 +1040,16 @@ void PsOn_020B(CControllablePlayer* player, const MsgEquip* msg) {
 struct MsgEffect {
     u8 unk0[4];
     int mId;
-    s16 unk4;
-    s16 unk6;
+    s16 mStart;
+    s16 mDuration;
     f32 mScale;
     u8 mBytes[6];
 };
 void PsOn_020D(CCreature* player, const MsgEffect* msg) {
     EffectSpec spec = {0, 0, 0, 0.0f, 0, 0, 0, 0, 0, 0};
     spec.mId = msg->mId;
-    spec.mStart = msg->unk4;
-    spec.mDuration = msg->unk6;
+    spec.mStart = msg->mStart;
+    spec.mDuration = msg->mDuration;
     spec.mScale = msg->mScale;
     spec.mJoint = msg->mBytes[0];
     spec.mFollowMode = msg->mBytes[1];

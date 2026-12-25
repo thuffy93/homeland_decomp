@@ -235,7 +235,7 @@ struct RingPairIter {
     RingPairIter(Ring4* a, Ring4* b);
     SCreature* Get();
     void Next();
-    u8 m0;
+    u8 mInFirst;
     int mIndex;
     SCreatureRing4* mRings;
     SCreatureRing4* mSecond; // RingPairIter0BDFB8.cpp: the iterator is 0x10 bytes
@@ -4067,9 +4067,9 @@ public:
     /* 0x1C */ u16 mSlot;
     /* 0x1E */ u16 mItem;
     /* 0x20 */ int mKind;
-    /* 0x24 */ u16 mA;
-    /* 0x26 */ u16 mB;
-    /* 0x28 */ int mC;
+    /* 0x24 */ u16 mPlace;
+    /* 0x26 */ u16 mPointedId;
+    /* 0x28 */ int mChoice;
 };
 
 struct PsUseItem {
@@ -4077,8 +4077,8 @@ struct PsUseItem {
     /* 0x2 */ u16 mSlot;
     /* 0x4 */ u16 mKind;
     /* 0x6 */ u16 mTarget;
-    /* 0x8 */ u16 mB;
-    /* 0xC */ int mC;
+    /* 0x8 */ u16 mPointedId;
+    /* 0xC */ int mChoice;
 };
 
 // 0x149: it uses an item.
@@ -4087,7 +4087,7 @@ extern "C" void Recv149(SPlayer* p, const PsUseItem* msg) {
         HANG();
     }
     if (ActionId(p) != 2) {
-        p->SetAction(new (p) StateSCreatureUseItem(p, msg->mSlot, msg->mKind, msg->mTarget, msg->mB, msg->mC));
+        p->SetAction(new (p) StateSCreatureUseItem(p, msg->mSlot, msg->mKind, msg->mTarget, msg->mPointedId, msg->mChoice));
     }
 }
 

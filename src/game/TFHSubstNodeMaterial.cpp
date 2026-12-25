@@ -30,10 +30,10 @@ void GXSetNumTevStages(u8 n);
 
 // The renderer's state (Renderer).
 struct TFHDrawEntry {
-    /* 0x0 */ void* m0;
+    /* 0x0 */ void* mMatrices;
     /* 0x4 */ TFHSubstNodeTransform* mTransform;
     /* 0x8 */ TFHSubstNodeObjectPolygon* mMesh;
-    /* 0xC */ u32 mC;
+    /* 0xC */ u32 mDepth;
 };
 extern "C" {
 void SetRenderBlendMode(int mode, int arg, u8 force); // sets the blend mode

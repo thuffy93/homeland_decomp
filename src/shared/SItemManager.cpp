@@ -46,8 +46,8 @@ struct PoolIter {
     PoolIter(void* array, int start, int count, int kind); // CellIters00C77C.cpp
 
     CellArrayView* mArray;
-    int unk4;
-    int unk8;
+    int mKind;
+    int mStart;
     int mEnd;
     int mIndex;
 

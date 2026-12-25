@@ -67,11 +67,11 @@ const u8* BandTableOfMax(u16 a, u16 b);
 
 // The filter's conditions (MenuWorldFilterStrategy.cpp).
 struct WorldFilter {
-    /* 0x00 */ int mA;
-    /* 0x04 */ int mB;
-    /* 0x08 */ int mC;
-    /* 0x0C */ int mD;
-    /* 0x10 */ int mE;
+    /* 0x00 */ int mRange;
+    /* 0x04 */ int mPlayers;
+    /* 0x08 */ int mElapsed;
+    /* 0x0C */ int mPassword;
+    /* 0x10 */ int mPriority;
     /* 0x14 */ int mRegion;
     /* 0x18 */ s16 mWorld;
     /* 0x1A */ char mName[13];
@@ -101,8 +101,8 @@ struct WorldListItem {
     /* 0x31 */ char mComment[0x65];
     /* 0x96 */ s8 mPlayers;
     /* 0x97 */ s8 mMax;
-    /* 0x98 */ int m98;
-    /* 0x9C */ u8 m9C;
+    /* 0x98 */ int mGuidance;
+    /* 0x9C */ u8 mRepeat;
     /* 0x9E */ u16 mBand;
 };
 
@@ -414,12 +414,12 @@ static void DrawWorld(MenuSwitch* menu, void* user, int index, const MenuPoint& 
     } else {
         PrintfFontText(x + 0x8C, bottom, 0, gMsgWorldElapsedTime, time / 60, time % 60);
     }
-    PrintfFontText(x + 0x118, bottom, 0, gMsgWorldGuidanceCount, w->m98);
+    PrintfFontText(x + 0x118, bottom, 0, gMsgWorldGuidanceCount, w->mGuidance);
     static int sOffset = -0x18;
     u8* band = (u8*)BandTableOfMax(sList.mMaxBand, w->mBand);
     menu->mFrame->DrawIcon(band, x + 0x1DA, y + 4, x + 0x1FA, y + 0x24, 0);
     menu->mFrame->DrawIcon(!w->mPassword[0] ? kRectWorldUnlocked : kRectWorldLocked, x + 0x1FA, y - 0xC, x + 0x222, y + 0x24, 0);
-    if (w->m9C) {
+    if (w->mRepeat) {
         menu->mFrame->DrawIcon(kRectWorldRepeat, x + 0x222, y + 0xC, x + 0x23A, y + 0x24, 0);
     }
 }

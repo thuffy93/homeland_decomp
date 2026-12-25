@@ -22,15 +22,15 @@ public:
 
     /* 0x18 */ int mHours;
     /* 0x1C */ int mMins;
-    /* 0x20 */ int m20;
-    /* 0x24 */ u16 m24;
+    /* 0x20 */ int mNotFirstPlay;
+    /* 0x24 */ u16 mPlayerKind;
 };
 
 FramePlayDataInfo::FramePlayDataInfo() {
     Init(0x118, 0x28, 0, 0x12C, 0x24, 0);
     mHours = 0;
     mMins = 0;
-    m20 = 2;
+    mNotFirstPlay = 2;
 }
 
 void FramePlayDataInfo::Update() {}
@@ -51,6 +51,6 @@ void FramePlayDataInfo::Set(int hours, int mins, int a, u16 b) {
         mHours = 999;
         mMins = 59;
     }
-    m20 = a;
-    m24 = b;
+    mNotFirstPlay = a;
+    mPlayerKind = b;
 }

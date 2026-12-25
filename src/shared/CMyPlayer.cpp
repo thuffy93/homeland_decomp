@@ -145,7 +145,7 @@ class CCitizen : public CCreature {
 public:
     CCitizen(u16 id, int name, int a, int b, int c, s16 d, f32 e);
     virtual bool VD0() const;
-    u8 unk3B8[0x3D0 - 0x3B8];
+    u8 mName[0x3D0 - 0x3B8];
 };
 class CThoughtBeing : public CCreature {
 public:
@@ -222,11 +222,11 @@ struct ReflectSlot {
 // The slots, after a word cleared with them (0x164 bytes).
 struct ReflectSlots {
     ReflectSlots() {
-        m0 = 0;
+        mHead = 0;
         memset(mSlots, 0, sizeof(mSlots));
     }
 
-    /* 0x00 */ int m0;
+    /* 0x00 */ int mHead;
     /* 0x04 */ ReflectSlot mSlots[8];
 };
 struct ReflectSet {

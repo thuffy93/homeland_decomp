@@ -11,11 +11,11 @@ extern "C" void* memset(void* dst, int c, u32 n);
 // The filter's conditions (MenuWorldFilterStrategy.cpp; laid out as the
 // master server's MsWorldSearch).
 struct WorldFilter {
-    /* 0x00 */ int mA;
-    /* 0x04 */ int mB;
-    /* 0x08 */ int mC;
-    /* 0x0C */ int mD;
-    /* 0x10 */ int mE;
+    /* 0x00 */ int mRange;
+    /* 0x04 */ int mPlayers;
+    /* 0x08 */ int mElapsed;
+    /* 0x0C */ int mPassword;
+    /* 0x10 */ int mPriority;
     /* 0x14 */ int mRegion;
     /* 0x18 */ s16 mWorld;
     /* 0x1A */ char mName[13];

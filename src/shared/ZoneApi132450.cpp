@@ -258,8 +258,8 @@ struct CellArray {
         void* Get() const;
         void Next();
 
-        int m0;
-        int m4;
+        int mArray;
+        int mIndex;
         int m8;
     };
 };

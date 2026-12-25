@@ -13,7 +13,7 @@ struct SceneModel;
 // A model group: its parts' state at +0x4 (placeholder).
 struct SceneModelGroup {
     /* 0x0 */ u8 unk0[4];
-    /* 0x4 */ u8* m4; // +0x18: shown
+    /* 0x4 */ u8* mAnim; // +0x18: shown
 };
 
 extern "C" {
@@ -55,7 +55,7 @@ struct DriftNode {
     /* 0x000 */ u8 unk0[0x20];
     /* 0x020 */ DriftPos mPos;
     /* 0x02C */ u8 unk2C[0x110 - 0x2C];
-    /* 0x110 */ s8 m110;
+    /* 0x110 */ s8 mVisible;
 };
 
 struct DriftModel {
@@ -115,7 +115,7 @@ Particle* InitParticle(Particle* d, const Vec3* pos, const DriftSpec* spec) {
             return d;
         }
         ModelGroupBind(d->mGroup, (SceneModel*)d->mModel);
-        d->mGroup->m4[0x18] = 1;
+        d->mGroup->mAnim[0x18] = 1;
         StartAnimGroup(d->mGroup);
     }
     d->mKind = SharedMaterialBlendMode((SceneModel*)d->mModel);
@@ -197,7 +197,7 @@ void UpdateParticle(Particle* d) {
 }
 
 void SetParticleShown(Particle* d, s8 on) {
-    NodeOf(d->mModel)->m110 = on;
+    NodeOf(d->mModel)->mVisible = on;
 }
 
 // Its colour: white with its alpha (kinds 2 and 3 fade the colour too).

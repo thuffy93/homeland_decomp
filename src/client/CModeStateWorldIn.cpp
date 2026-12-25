@@ -81,37 +81,37 @@ public:
 
     void Reset() {
         mName[0] = 0;
-        m10 = -1;
+        mWorld = -1;
         mOwner[0] = 0;
-        m24 = 0;
-        m2C = 0;
-        m2E = 0xFF;
-        m2F = 0;
+        mServer = 0;
+        mToken = 0;
+        mFigure = 0xFF;
+        mUnsaved = 0;
     }
     void Set(const char* name, u32 a, const char* owner, u32 server, u32 altServer, u16 token, u8 kind) {
         strcpy(mName, name);
-        m10 = a;
+        mWorld = a;
         strcpy(mOwner, owner);
-        m24 = server;
-        m28 = altServer;
-        m2C = token;
-        m2E = kind;
-        m2F = 0;
+        mServer = server;
+        mServerAlt = altServer;
+        mToken = token;
+        mFigure = kind;
+        mUnsaved = 0;
     }
 
     /* 0x00 */ char mName[0x10];
-    /* 0x10 */ u32 m10;
+    /* 0x10 */ u32 mWorld;
     /* 0x14 */ char mOwner[0x10];
-    /* 0x24 */ u32 m24; // the server
-    /* 0x28 */ u32 m28; // its other address
-    /* 0x2C */ u16 m2C;
-    /* 0x2E */ u8 m2E;
-    /* 0x2F */ u8 m2F;
+    /* 0x24 */ u32 mServer; // the server
+    /* 0x28 */ u32 mServerAlt; // its other address
+    /* 0x2C */ u16 mToken;
+    /* 0x2E */ u8 mFigure;
+    /* 0x2F */ u8 mUnsaved;
 };
 extern WorldEntry gJoinedWorld;
 
 struct NetSettings {
-    u8 unk0[4];
+    u8 mId[4];
     u32 mServer;
 };
 extern NetSettings gDirectIpLogin;
@@ -139,7 +139,7 @@ struct WorldListItem {
 
 struct EnterReply {
     /* 0x00 */ int mError;
-    /* 0x04 */ u32 m4;
+    /* 0x04 */ u32 mWorldId;
     /* 0x08 */ char mOwner[0xD];
     /* 0x15 */ s8 mKnown;
 };
@@ -296,7 +296,7 @@ void CModeStateWorldIn::UpdateJoin() {
     switch (mJoin.mJoinState) {
     case 2:
         mState = 2;
-        mServer = gJoinedWorld.m24;
+        mServer = gJoinedWorld.mServer;
         break;
     case 3:
         mState = 0xC;
@@ -323,7 +323,7 @@ extern "C" void OnWorldConnectResult(void* ctx, int error) {
         gSocketPS.mConnectFlag = 0;
         sCurrent->mState = 4;
     } else if (error != 0 && error >= -0x113 && error <= 0x3ED && sCurrent->mTryAlt > 0) {
-        sCurrent->mServer = gJoinedWorld.m28;
+        sCurrent->mServer = gJoinedWorld.mServerAlt;
         sCurrent->mTryAlt = 0;
         sCurrent->mState = 2;
     } else {
@@ -369,12 +369,12 @@ extern "C" void OnWorldEnterReply(void* ctx, const void* reply) {
         int kind = WorldKind();
         WorldEntry* e = &gJoinedWorld;
         CModeStateWorldIn* st = sCurrent;
-        e->Set(st->mName, r->m4, r->mOwner, st->mServer, st->mTryAlt >= 0 ? e->m28 : st->mServer, st->mToken, kind);
+        e->Set(st->mName, r->mWorldId, r->mOwner, st->mServer, st->mTryAlt >= 0 ? e->mServerAlt : st->mServer, st->mToken, kind);
         if (r->mKnown) {
-            e->m2F = 1;
+            e->mUnsaved = 1;
             sCurrent->mState = 0xB;
         } else {
-            e->m2F = 0;
+            e->mUnsaved = 0;
             StoreSystemSave(OnWorldEntrySaved);
             sCurrent->mState = 0xA;
         }

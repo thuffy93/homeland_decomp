@@ -89,22 +89,22 @@ static f64 sUnk18 = 0.5;
 // The link settings (main.dol; 0x30 bytes).
 struct LinkState {
     /* 0x00 */ char mName[0x10];
-    /* 0x10 */ int m10;
+    /* 0x10 */ int mWorldId;
     /* 0x14 */ char mPassword[0x10];
     /* 0x24 */ u32 mServer;
     /* 0x28 */ u32 mServerAlt;
     /* 0x2C */ u16 mPort;
-    /* 0x2E */ u8 m2E;
+    /* 0x2E */ u8 mFigure;
     /* 0x2F */ u8 mSaved;
 
     LinkState() { Reset(); }
     void Reset() {
         mName[0] = 0;
-        m10 = -1;
+        mWorldId = -1;
         mPassword[0] = 0;
         mServer = 0;
         mPort = 0;
-        m2E = 0xFF;
+        mFigure = 0xFF;
         mSaved = 0;
     }
     void Copy(const LinkState* src) {
@@ -113,18 +113,18 @@ struct LinkState {
         int m;
         u32 server;
         u32 alt;
-        b = src->m2E;
+        b = src->mFigure;
         port = src->mPort;
         alt = src->mServerAlt;
         server = src->mServer;
-        m = src->m10;
+        m = src->mWorldId;
         strcpy(mName, src->mName);
-        m10 = m;
+        mWorldId = m;
         strcpy(mPassword, src->mPassword);
         mServer = server;
         mServerAlt = alt;
         mPort = port;
-        m2E = b;
+        mFigure = b;
         mSaved = 0;
     }
 };

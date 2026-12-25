@@ -109,7 +109,7 @@ public:
     /* 0x000 */ s8 mFlag;
     /* 0x001 */ u8 mR;
     /* 0x002 */ u8 mG;
-    /* 0x003 */ u8 mB;
+    /* 0x003 */ u8 mAccessory;
     /* 0x004 */ TRing<IdEntry, 35> mEntries;
 };
 
@@ -117,7 +117,7 @@ extern "C" void ClearStatLog(StatLog* log) {
     log->mFlag = 0;
     log->mR = 0xFF;
     log->mG = 0xFF;
-    log->mB = 0xFF;
+    log->mAccessory = 0xFF;
     log->mEntries.Clear();
 }
 
@@ -128,7 +128,7 @@ StatLog::StatLog() {
 void StatLog::Set(u8 r, u8 g, u8 b) {
     mR = r;
     mG = g;
-    mB = b;
+    mAccessory = b;
     mEntries.Clear();
 }
 
@@ -146,7 +146,7 @@ void StatLog::Write(mpsStream* stream) {
     stream->WriteS8(mFlag);
     stream->WriteU8(mR);
     stream->WriteU8(mG);
-    stream->WriteU8(mB);
+    stream->WriteU8(mAccessory);
     int i;
     for (i = 0; i < mEntries.Count(); i++) {
         stream->WriteData(&mEntries.At(i), 8);
@@ -161,7 +161,7 @@ void StatLog::Read(mpsStream* stream) {
     stream->ReadS8(&mFlag);
     stream->ReadU8(&mR);
     stream->ReadU8(&mG);
-    stream->ReadU8(&mB);
+    stream->ReadU8(&mAccessory);
     mEntries.Clear();
     IdEntry entry;
     for (u32 i = 0; i < 35; i++) {

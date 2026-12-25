@@ -12,10 +12,10 @@ struct SavedWorld {
     /* 0x10 */ s32 world;
     /* 0x14 */ char name[0x10];
     /* 0x24 */ u32 ip;
-    /* 0x28 */ u32 unk28;
+    /* 0x28 */ u32 altIp;
     /* 0x2C */ u16 token;
-    /* 0x2E */ u8 unk2E;
-    /* 0x2F */ u8 unk2F;
+    /* 0x2E */ u8 figure;
+    /* 0x2F */ u8 unsaved;
 };
 
 // A pending 0x2007 request (main.dol 0x804D6DC4).
@@ -548,7 +548,7 @@ void MsConnect::OnJoin(MsConnect* self, const MsJoinReplyData* reply) {
     case 0:
         self->mJoinResult = 0;
         saved->ip = reply->ip;
-        saved->unk28 = reply->unk8;
+        saved->altIp = reply->unk8;
         self->mState = 14;
         break;
     case 12: // 0x0C: this Homeland is stopped (error 21040)
@@ -563,8 +563,8 @@ void MsConnect::OnJoin(MsConnect* self, const MsJoinReplyData* reply) {
             saved->name[0] = 0;
             saved->ip = 0;
             saved->token = 0;
-            saved->unk2E = 0xFF;
-            saved->unk2F = 0;
+            saved->figure = 0xFF;
+            saved->unsaved = 0;
         }
         self->mSaved = 1;
         self->mMs->Request2012(self, (MsReplyCallback)On2012);

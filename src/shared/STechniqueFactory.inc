@@ -99,7 +99,7 @@ class STechniqueFeatBlowAway : public STechnique {
 public:
     STechniqueFeatBlowAway(int id, int kind, u16 target);
     virtual void Execute(SCreature* owner, s16* time);
-    u8 unk10[0x14 - 0x10];
+    u8 mWait[0x14 - 0x10];
 };
 
 class STechniqueFeatRetreat : public STechnique {
@@ -235,14 +235,14 @@ class STechniqueFeatExploitToRecover : public STechnique {
 public:
     STechniqueFeatExploitToRecover(TechniqueParam& param);
     virtual void Execute(SCreature* owner, s16* time);
-    u8 unk10[0x14 - 0x10];
+    u8 mError[0x14 - 0x10];
 };
 
 class STechniqueFeatExploitToRecoverLifePow : public STechnique {
 public:
     STechniqueFeatExploitToRecoverLifePow(TechniqueParam& param);
     virtual void Execute(SCreature* owner, s16* time);
-    u8 unk10[0x14 - 0x10];
+    u8 mError[0x14 - 0x10];
 };
 
 class STechniqueFeatExploitToRevival : public STechnique {
@@ -332,7 +332,7 @@ class STechniqueFeatRemoteAttack : public STechnique {
 public:
     STechniqueFeatRemoteAttack(TechniqueParam& param);
     virtual void Execute(SCreature* owner, s16* time);
-    u8 unk10[0x14 - 0x10];
+    u8 mError[0x14 - 0x10];
 };
 
 class STechniqueFeatCombo : public STechnique {
@@ -464,7 +464,7 @@ class STechniqueChangeCondition : public STechnique {
 public:
     STechniqueChangeCondition(TechniqueParam& param);
     virtual void Execute(SCreature* owner, s16* time);
-    u8 unk10[0x14 - 0x10];
+    u8 mRated[0x14 - 0x10];
 };
 
 class STechniqueSpellMove : public STechnique {

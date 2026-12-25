@@ -23,9 +23,9 @@ public:
     /* 0x1C */ u16 mSlot;
     /* 0x1E */ u16 mItem;
     /* 0x20 */ int mKind;
-    /* 0x24 */ u16 mA;
-    /* 0x26 */ u16 mB;
-    /* 0x28 */ int mC;
+    /* 0x24 */ u16 mPlace;
+    /* 0x26 */ u16 mPointedId;
+    /* 0x28 */ int mChoice;
 };
 
 StateSCreatureUseItem::StateSCreatureUseItem(SCreature* owner, u16 slot, int kind, u16 target, u16 b, int c) {
@@ -34,9 +34,9 @@ StateSCreatureUseItem::StateSCreatureUseItem(SCreature* owner, u16 slot, int kin
         HANG();
     }
     mKind = kind;
-    mA = 0xFFFF;
-    mB = b;
-    mC = c;
+    mPlace = 0xFFFF;
+    mPointedId = b;
+    mChoice = c;
     if (kind == 2 || kind == 1) {
         target = owner->mId;
     }
@@ -50,8 +50,8 @@ StateSCreatureUseItem::StateSCreatureUseItem(SCreature* owner, u16 slot, int kin
 StateSCreatureUseItem::StateSCreatureUseItem(SCreature* owner, u16 slot, u16 a, u16 b) {
     mSlot = slot;
     mKind = -1;
-    mA = a;
-    mB = b;
+    mPlace = a;
+    mPointedId = b;
     mKey.mActorId = owner->mId;
     mKey.mTargetId = 0xFFFF;
 }
@@ -92,7 +92,7 @@ void StateSCreatureUseItem::Act(SCreature* owner) {
     }
     SPlayer* player = ToPlayer(owner);
     if (item->mFlags & 0x80) {
-        if (item->UseSpecial(player, mA, &mTimer)) {
+        if (item->UseSpecial(player, mPlace, &mTimer)) {
             bag->Discard(mSlot);
         }
     } else {
@@ -108,15 +108,15 @@ void StateSCreatureUseItem::Act(SCreature* owner) {
 }
 
 void StateSCreatureUseItem::Finish(SCreature* owner) {
-    u16 b = mB;
-    u16 a = mA;
+    u16 b = mPointedId;
+    u16 a = mPlace;
     u16 slot = mSlot;
     SBag* bag = owner->GetBag();
     if (!bag) {
         HANG();
     }
     SItem* item = bag->Find(slot);
-    if (item && item->Finish(owner, mC)) {
+    if (item && item->Finish(owner, mChoice)) {
         bag->Discard(slot);
     }
     owner->Act(mKey.mTargetId, &mKey.mKind);

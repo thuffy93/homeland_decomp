@@ -11,74 +11,74 @@
 
 // Saved network settings (main.dol, 0x428 bytes).
 struct NetSettings {
-    /* 0x000 */ u8 unk0[4];
-    /* 0x004 */ int unk4;
-    /* 0x008 */ int unk8;
-    /* 0x00C */ int unkC;
+    /* 0x000 */ u8 type[4];
+    /* 0x004 */ int dns1;
+    /* 0x008 */ int dns2;
+    /* 0x00C */ int mtu;
     /* 0x010 */ char dhcpHostName[0x101];
     /* 0x111 */ char pppUser[0x101];
     /* 0x212 */ char pppPassword[0x206];
     /* 0x418 */ u32 ipAddress;
     /* 0x41C */ u32 netmask;
     /* 0x420 */ u32 gateway;
-    /* 0x424 */ u8 unk424[4];
+    /* 0x424 */ u8 loaded[4];
 };
 
 // Interface configuration handed to the mps library (mpsServerSystem.h's
 // mpsNetStartParams, which clashes with SSocketMS.h).
 struct NetConfig {
-    /* 0x00 */ int unk0;
-    /* 0x04 */ int unk4;
-    /* 0x08 */ u16 unk8;
+    /* 0x00 */ int callback;
+    /* 0x04 */ int context;
+    /* 0x08 */ u16 mtu;
     /* 0x0C */ u8 unkC[0xC];
     /* 0x18 */ const char* pppUser;
     /* 0x1C */ const char* pppPassword;
-    /* 0x20 */ u8 unk20;
-    /* 0x21 */ u8 unk21;
-    /* 0x22 */ u8 unk22;
-    /* 0x24 */ u16 unk24;
+    /* 0x20 */ u8 noAccomp;
+    /* 0x21 */ u8 noPcomp;
+    /* 0x22 */ u8 noMagic;
+    /* 0x24 */ u16 pppMtu;
     /* 0x28 */ const char* dhcpHostName;
     /* 0x2C */ u32 ipAddress;
     /* 0x30 */ u32 netmask;
     /* 0x34 */ u32 broadcast;
     /* 0x38 */ u32 gateway;
-    /* 0x3C */ int unk3C;
-    /* 0x40 */ int unk40;
+    /* 0x3C */ int dns1;
+    /* 0x40 */ int dns2;
 };
 
 // The mps server layer's set-up (placeholder field names).
 struct MpsServerConfig {
     /* 0x00 */ int mode;
-    /* 0x04 */ int unk4;
-    /* 0x08 */ u16 unk8;
+    /* 0x04 */ int tcpWindowSize;
+    /* 0x08 */ u16 etherBufferCount;
     /* 0x0C */ void* gameObject;
-    /* 0x10 */ s16 unk10;
-    /* 0x12 */ s16 unk12;
-    /* 0x14 */ int unk14;
-    /* 0x18 */ int unk18;
-    /* 0x1C */ s16 unk1C;
-    /* 0x1E */ s16 unk1E;
-    /* 0x20 */ int unk20;
-    /* 0x24 */ u8 unk24;
+    /* 0x10 */ s16 tickRate;
+    /* 0x12 */ s16 maxClients;
+    /* 0x14 */ int sendSize;
+    /* 0x18 */ int recvSize;
+    /* 0x1C */ s16 maxMessage;
+    /* 0x1E */ s16 messageCount;
+    /* 0x20 */ int timeout;
+    /* 0x24 */ u8 cipher;
     /* 0x28 */ const char* key;
     /* 0x2C */ s16 keyLength;
-    /* 0x2E */ s16 unk2E;
-    /* 0x30 */ int unk30;
-    /* 0x34 */ s16 unk34;
+    /* 0x2E */ s16 sendKeyLength;
+    /* 0x30 */ int rekey;
+    /* 0x34 */ s16 recvKeyLength;
     /* 0x38 */ const u16* msgIds;
     /* 0x3C */ s16 msgIdCount;
-    /* 0x40 */ int unk40;
-    /* 0x44 */ int unk44;
-    /* 0x48 */ s16 unk48;
-    /* 0x4A */ s16 unk4A;
-    /* 0x4C */ int unk4C;
-    /* 0x50 */ u8 unk50;
+    /* 0x40 */ int linkSendSize;
+    /* 0x44 */ int linkRecvSize;
+    /* 0x48 */ s16 linkMaxMessage;
+    /* 0x4A */ s16 linkMessageCount;
+    /* 0x4C */ int keepAlive;
+    /* 0x50 */ u8 linkCipher;
     /* 0x54 */ const char* key2;
     /* 0x58 */ s16 key2Length;
-    /* 0x5A */ s16 unk5A;
-    /* 0x5C */ s16 unk5C;
-    /* 0x60 */ int unk60;
-    /* 0x64 */ s16 unk64;
+    /* 0x5A */ s16 linkSendKeyLength;
+    /* 0x5C */ s16 linkRecvKeyLength;
+    /* 0x60 */ int linkPlainIds;
+    /* 0x64 */ s16 linkPlainCount;
 };
 
 class SNetStartupTask : public NetStartupTask {
@@ -218,36 +218,36 @@ void NetSetup() {
     memset(&config, 0, sizeof(config));
     MpsServerGetConfig(&config);
     config.mode = NetSettingsMpsMode(&gNetSettings);
-    config.unk4 = kServerTcpWindowSize;
+    config.tcpWindowSize = kServerTcpWindowSize;
     config.gameObject = &gGameObject;
-    config.unk8 = kEtherBufferCount;
-    config.unk10 = 0x1E;
-    config.unk12 = 0x23;
-    config.unk14 = kServerSendBufferSize;
-    config.unk18 = kServerReceiveBufferSize;
-    config.unk1C = 0x200;
-    config.unk1E = kServerMessageCount;
-    config.unk20 = 0;
-    config.unk24 = kPlayerLinkCipherOn;
+    config.etherBufferCount = kEtherBufferCount;
+    config.tickRate = 0x1E;
+    config.maxClients = 0x23;
+    config.sendSize = kServerSendBufferSize;
+    config.recvSize = kServerReceiveBufferSize;
+    config.maxMessage = 0x200;
+    config.messageCount = kServerMessageCount;
+    config.timeout = 0;
+    config.cipher = kPlayerLinkCipherOn;
     config.key = kPlayerLinkCipherKey;
     config.keyLength = strlen(kPlayerLinkCipherKey);
-    config.unk2E = 0x10;
-    config.unk30 = kServerRekeyInterval;
-    config.unk34 = 0x10;
+    config.sendKeyLength = 0x10;
+    config.rekey = kServerRekeyInterval;
+    config.recvKeyLength = 0x10;
     config.msgIds = gPlainMessageIds;
     config.msgIdCount = 0x1E6;
-    config.unk40 = kServerMasterSendBufferSize;
-    config.unk44 = kServerMasterReceiveBufferSize;
-    config.unk48 = 0x400;
-    config.unk4A = kServerMasterMessageCount;
-    config.unk4C = kMasterKeepAliveInterval;
-    config.unk50 = kMasterLinkCipherOn;
+    config.linkSendSize = kServerMasterSendBufferSize;
+    config.linkRecvSize = kServerMasterReceiveBufferSize;
+    config.linkMaxMessage = 0x400;
+    config.linkMessageCount = kServerMasterMessageCount;
+    config.keepAlive = kMasterKeepAliveInterval;
+    config.linkCipher = kMasterLinkCipherOn;
     config.key2 = kMasterLinkCipherKey;
     config.key2Length = strlen(kMasterLinkCipherKey);
-    config.unk5A = 0x10;
-    config.unk5C = 0x10;
-    config.unk60 = 0;
-    config.unk64 = 0;
+    config.linkSendKeyLength = 0x10;
+    config.linkRecvKeyLength = 0x10;
+    config.linkPlainIds = 0;
+    config.linkPlainCount = 0;
     if (!MpsServerConfigure(&config)) {
         HANG();
     }
@@ -307,12 +307,12 @@ static void LoadConfig() {
     MpsServerConfig config;
     MpsServerGetConfig(&config);
     memset(&sNetConfig, 0, sizeof(sNetConfig));
-    sNetConfig.unk0 = 0;
+    sNetConfig.callback = 0;
     NetSettings* settings = &gNetSettings;
-    sNetConfig.unk4 = 0;
-    sNetConfig.unk8 = settings->unkC;
-    sNetConfig.unk3C = settings->unk4;
-    sNetConfig.unk40 = settings->unk8;
+    sNetConfig.context = 0;
+    sNetConfig.mtu = settings->mtu;
+    sNetConfig.dns1 = settings->dns1;
+    sNetConfig.dns2 = settings->dns2;
     switch (config.mode) {
     case 1:
         LoadPPP(settings);
@@ -329,10 +329,10 @@ static void LoadConfig() {
 static void LoadPPP(NetSettings* settings) {
     sNetConfig.pppUser = settings->pppUser;
     sNetConfig.pppPassword = settings->pppPassword;
-    sNetConfig.unk20 = 1;
-    sNetConfig.unk21 = 1;
-    sNetConfig.unk22 = 1;
-    sNetConfig.unk24 = kPppMtu;
+    sNetConfig.noAccomp = 1;
+    sNetConfig.noPcomp = 1;
+    sNetConfig.noMagic = 1;
+    sNetConfig.pppMtu = kPppMtu;
 }
 
 static void LoadDHCP(NetSettings* settings) {

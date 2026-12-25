@@ -67,27 +67,27 @@ void HostA05E8();
 struct LinkState {
     /* 0x00 */ s8 mActive;
     /* 0x01 */ u8 unk1[0xF];
-    /* 0x10 */ int m10;
-    /* 0x14 */ u8 m14;
+    /* 0x10 */ int mWorldId;
+    /* 0x14 */ u8 mOwner;
     /* 0x15 */ u8 unk15[0xF];
-    /* 0x24 */ int m24;
+    /* 0x24 */ int mServer;
     /* 0x28 */ u8 unk28[4];
-    /* 0x2C */ s16 m2C;
-    /* 0x2E */ u8 m2E;
-    /* 0x2F */ s8 m2F;
+    /* 0x2C */ s16 mToken;
+    /* 0x2E */ u8 mFigure;
+    /* 0x2F */ s8 mUnsaved;
 };
 extern LinkState gJoinedWorld;
 
 static inline void ResetLink() {
     LinkState* s = &gJoinedWorld;
-    if (s->mActive && s->m2F) {
+    if (s->mActive && s->mUnsaved) {
         s->mActive = 0;
-        s->m10 = -1;
-        s->m14 = 0;
-        s->m24 = 0;
-        s->m2C = 0;
-        s->m2E = 0xFF;
-        s->m2F = 0;
+        s->mWorldId = -1;
+        s->mOwner = 0;
+        s->mServer = 0;
+        s->mToken = 0;
+        s->mFigure = 0xFF;
+        s->mUnsaved = 0;
     }
 }
 

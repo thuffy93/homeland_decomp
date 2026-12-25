@@ -16,9 +16,9 @@ extern "C" s16 RandomRangeS16(Random* r, s16 lo, s16 hi); // lo..hi
 
 // The net objects, a kind at a time (CellIters00C77C.cpp).
 struct PoolView {
-    u8 unk0[4];
+    u8 mFlags[4];
     u8* mCells;
-    u8 unk8[4];
+    u8 mUsed[4];
     int mCellSize;
 };
 
@@ -28,8 +28,8 @@ struct PoolIter {
     void* Get() { return mArray->mCells + mIndex * mArray->mCellSize; }
 
     PoolView* mArray;
-    int unk4;
-    int unk8;
+    int mKind;
+    int mStart;
     int mEnd;
     int mIndex;
 };

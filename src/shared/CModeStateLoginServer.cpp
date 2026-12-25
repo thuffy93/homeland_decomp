@@ -40,7 +40,7 @@ void UpdateFieldLoad();
 struct LinkState {
     /* 0x00 */ s8 mActive;
     /* 0x01 */ u8 unk1[0xF];
-    /* 0x10 */ int m10;
+    /* 0x10 */ int mWorldId;
     /* 0x14 */ u8 unk14[0x10];
     /* 0x24 */ u32 mServer;
     /* 0x28 */ u32 mServerAlt;
@@ -200,7 +200,7 @@ static void OnLoginConnected(void* ctx, int error) {
 #ifdef MODULE_ALONE
         Socket()->Send105(sCurrent, OnLoggedIn, GetOwnAccountId(), gSavedPlayerName, GetOwnAccountId(), bind);
 #else
-        Socket()->Send105(sCurrent, OnLoggedIn, GetOwnAccountId(), &gJoinedWorld, gJoinedWorld.m10, bind);
+        Socket()->Send105(sCurrent, OnLoggedIn, GetOwnAccountId(), &gJoinedWorld, gJoinedWorld.mWorldId, bind);
 #endif
         AddLoadingProgress(10);
         sCurrent->mState = 4;

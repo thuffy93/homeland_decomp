@@ -22,7 +22,7 @@ public:
 
     MenuScroll(const MenuPoint& pos, void* user, MenuStack* stack, const TMenuFixDesc<void, MenuScroll>* desc);
 
-    /* 0x10 */ u8 unk10[0x28 - 0x10];
+    /* 0x10 */ u8 mStrategy[0x28 - 0x10];
 };
 
 static int OnZone(void* user, MenuScroll* menu, int sel);

@@ -42,7 +42,7 @@ struct ScriptManagerView {
     /* 0x000 */ void* mThreads;
     /* 0x004 */ int mThread;
     /* 0x008 */ u8 unk8[0x244 - 0x8];
-    /* 0x244 */ int m244;
+    /* 0x244 */ int mState;
 };
 extern ScriptManagerView* gScriptManager;
 
@@ -202,7 +202,7 @@ void HostShowScriptMessage(int a, int b) {
     ScriptManagerView* sm = gScriptManager;
     sResumeScriptThreads = sm->mThreads;
     sResumeScriptThread = sm->mThread;
-    sm->m244 = 2;
+    sm->mState = 2;
     SetSystemMessageCallback(gSystemMessageFrame, HostResumeScriptAfterMessage, 0, a, b);
 #endif
 }

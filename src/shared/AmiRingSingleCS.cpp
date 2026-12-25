@@ -54,7 +54,7 @@ public:
                   int (*callback)(void* user, int choice, MenuRingYesNo* menu), u8 flag, u8 swap,
                   const MenuPoint& offset, const char* caption);
 
-    /* 0x10 */ u8 m10[4];
+    /* 0x10 */ u8 mCallback[4];
 };
 
 static char sNone[4] = "";

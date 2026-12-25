@@ -50,9 +50,9 @@ struct CreatureIter {
 };
 
 struct PoolView {
-    u8 unk0[4];
+    u8 mFlags[4];
     u8* mCells;
-    u8 unk8[4];
+    u8 mUsed[4];
     int mCellSize;
 };
 
@@ -62,8 +62,8 @@ struct PoolIter {
     void* Get() { return mArray->mCells + mIndex * mArray->mCellSize; }
 
     PoolView* mArray;
-    int unk4;
-    int unk8;
+    int mKind;
+    int mStart;
     int mEnd;
     int mIndex;
 };
@@ -74,7 +74,7 @@ struct CellIter {
     void* Get() { return mArray->mCells + mIndex * mArray->mCellSize; }
 
     PoolView* mArray;
-    int unk4;
+    int mStart;
     int mEnd;
     int mIndex;
 };
@@ -120,10 +120,10 @@ u8 FieldMark(CameraField* field, u16 node, Vec2* pos); // SerLoader.cpp
 
 // A capture setting (rodata 5F9F0, indexed by gHostValue).
 struct HostEntry {
-    int m0;
-    u16 m4;
+    int mZone;
+    u16 mPoint;
     u8 unk6[2];
-    int m8;
+    int mName;
 };
 
 // A point of a capture target (0x18 bytes).
@@ -342,7 +342,7 @@ void* FindPrisoner(Camera* area, int id) {
 }
 
 static inline void ApplyEntry(void* player, const HostEntry* e) {
-    SBC_C0148((int)player, e->m0, e->m4, e->m8, 1);
+    SBC_C0148((int)player, e->mZone, e->mPoint, e->mName, 1);
 }
 
 void WorldCallH(void* a) {
@@ -489,7 +489,7 @@ void WorldCallG(void* a) {
         for (int i = 0; i < 10; i++) {
             MustAdd(zones, CAPTURE_ZONES[i]);
         }
-        SBC_109580(zones.mItems, CAPTURE_SETTINGS[gHostValue].m0, 0, 0, 1, CAPTURE_SETTINGS[gHostValue].m4, 0);
+        SBC_109580(zones.mItems, CAPTURE_SETTINGS[gHostValue].mZone, 0, 0, 1, CAPTURE_SETTINGS[gHostValue].mPoint, 0);
         ClearDoorFlags();
         ResetCapture();
         for (int j = 0; j < 10; j++) {

@@ -95,7 +95,7 @@ struct mpsNetSettings {
     /* 0x00 */ int mMode;
     /* 0x04 */ u8 (*mCallback)(int status, void* ctx);
     /* 0x08 */ void* mContext;
-    /* 0x0C */ u16 mC;
+    /* 0x0C */ u16 mInterfaceMtu;
     /* 0x10 */ u32 mServiceName;
     /* 0x14 */ u8 mUseAuth;
     /* 0x15 */ u8 mUseChap;
@@ -119,12 +119,12 @@ struct mpsNetSettings {
 struct mpsNetDefaults {
     /* 0x00 */ u8 mOnline;
     /* 0x01 */ u8 mLocal;
-    /* 0x02 */ u16 m2;
+    /* 0x02 */ u16 mUdpSocketMax;
     /* 0x04 */ u16 mSocketMax;
-    /* 0x08 */ u32 m8;
-    /* 0x0C */ u32 mC;
-    /* 0x10 */ u32 m10;
-    /* 0x14 */ u16 m14;
+    /* 0x08 */ u32 mTcpWindowMax;
+    /* 0x0C */ u32 mThreadStackSize;
+    /* 0x10 */ u32 mSerialSendBufferSize;
+    /* 0x14 */ u16 mEtherBufferCount;
     /* 0x18 */ int mTableMode; // 0: by socket, 1: through mSockets
     /* 0x1C */ u16 mTable2Size;
 };
@@ -172,12 +172,12 @@ static s16 sEtherHandle = -1;
 // The PPP state (ppp_stat).
 struct mpsPppState {
     /* 0x00 */ s16 mResult;
-    /* 0x02 */ s16 unk2;
+    /* 0x02 */ s16 mIp6Result;
     /* 0x04 */ s16 mState;
     /* 0x06 */ s16 mError;
     /* 0x08 */ u8 unk8[8];
     /* 0x10 */ u32 mAddress;
-    /* 0x14 */ u32 unk14;
+    /* 0x14 */ u32 mPeerAddress;
     /* 0x18 */ u32 mDns1;
     /* 0x1C */ u32 mDns2;
     /* 0x20 */ u8 unk20[0x18];
@@ -602,32 +602,32 @@ void mpsNetGetDefaults(mpsNetDefaults* out) {
     struct {
         s16 mOnline;
         s16 mLocal;
-        u16 m4;
-        u16 m6;
-        u32 m8;
-        u32 mC;
-        u32 m10;
+        u16 mUdpSocketMax;
+        u16 mSocketMax;
+        u32 mTcpWindowMax;
+        u32 mThreadStackSize;
+        u32 mSerialSendBufferSize;
         u8 unk14[8];
-        u16 m1C;
+        u16 mEtherBufferCount;
         u8 unk1E[2];
     } settings;
     AT_GetInitParam(&settings);
     sDefaults.mOnline = settings.mOnline != 0;
     sDefaults.mLocal = settings.mLocal != 0;
-    sDefaults.m2 = settings.m4;
-    sDefaults.mSocketMax = settings.m6;
-    sDefaults.m8 = settings.m8;
-    sDefaults.mC = settings.mC;
-    sDefaults.m10 = settings.m10;
-    sDefaults.m14 = settings.m1C;
+    sDefaults.mUdpSocketMax = settings.mUdpSocketMax;
+    sDefaults.mSocketMax = settings.mSocketMax;
+    sDefaults.mTcpWindowMax = settings.mTcpWindowMax;
+    sDefaults.mThreadStackSize = settings.mThreadStackSize;
+    sDefaults.mSerialSendBufferSize = settings.mSerialSendBufferSize;
+    sDefaults.mEtherBufferCount = settings.mEtherBufferCount;
     out->mOnline = sDefaults.mOnline;
     out->mLocal = sDefaults.mLocal;
-    out->m2 = sDefaults.m2;
+    out->mUdpSocketMax = sDefaults.mUdpSocketMax;
     out->mSocketMax = sDefaults.mSocketMax;
-    out->m8 = sDefaults.m8;
-    out->mC = sDefaults.mC;
-    out->m10 = sDefaults.m10;
-    out->m14 = sDefaults.m14;
+    out->mTcpWindowMax = sDefaults.mTcpWindowMax;
+    out->mThreadStackSize = sDefaults.mThreadStackSize;
+    out->mSerialSendBufferSize = sDefaults.mSerialSendBufferSize;
+    out->mEtherBufferCount = sDefaults.mEtherBufferCount;
     out->mTableMode = sDefaults.mTableMode;
     out->mTable2Size = sDefaults.mTable2Size;
 }
@@ -636,12 +636,12 @@ void mpsNetGetDefaults(mpsNetDefaults* out) {
 u8 mpsNetConfigure(mpsNetDefaults* d) {
     sDefaults.mOnline = d->mOnline;
     sDefaults.mLocal = d->mLocal;
-    sDefaults.m2 = d->m2;
+    sDefaults.mUdpSocketMax = d->mUdpSocketMax;
     sDefaults.mSocketMax = d->mSocketMax;
-    sDefaults.m8 = d->m8;
-    sDefaults.mC = d->mC;
-    sDefaults.m10 = d->m10;
-    sDefaults.m14 = d->m14;
+    sDefaults.mTcpWindowMax = d->mTcpWindowMax;
+    sDefaults.mThreadStackSize = d->mThreadStackSize;
+    sDefaults.mSerialSendBufferSize = d->mSerialSendBufferSize;
+    sDefaults.mEtherBufferCount = d->mEtherBufferCount;
     sDefaults.mTableMode = d->mTableMode;
     sDefaults.mTable2Size = d->mTable2Size;
     if (sReady) {
@@ -677,39 +677,39 @@ u8 mpsNetConfigure(mpsNetDefaults* d) {
     if (!sDefaults.mOnline && !sDefaults.mLocal) {
         return 0;
     }
-    if (sDefaults.m2 > 0x200) {
+    if (sDefaults.mUdpSocketMax > 0x200) {
         return 0;
     }
     if (sDefaults.mSocketMax > 0x2000) {
         return 0;
     }
-    if ((int)sDefaults.m8 >= 0xFFFF) {
+    if ((int)sDefaults.mTcpWindowMax >= 0xFFFF) {
         return 0;
     }
-    if ((int)sDefaults.mC < 0x1000) {
+    if ((int)sDefaults.mThreadStackSize < 0x1000) {
         return 0;
     }
     struct {
         s16 mOnline;
         s16 mLocal;
-        u16 m4;
-        u16 m6;
-        u32 m8;
-        u32 mC;
-        u32 m10;
+        u16 mUdpSocketMax;
+        u16 mSocketMax;
+        u32 mTcpWindowMax;
+        u32 mThreadStackSize;
+        u32 mSerialSendBufferSize;
         u8 unk14[8];
-        u16 m1C;
+        u16 mEtherBufferCount;
         u8 unk1E[2];
     } settings;
     memset(&settings, 0, 0x20);
     settings.mOnline = sDefaults.mOnline;
     settings.mLocal = sDefaults.mLocal;
-    settings.m4 = sDefaults.m2;
-    settings.m6 = sDefaults.mSocketMax;
-    settings.m8 = sDefaults.m8;
-    settings.mC = sDefaults.mC;
-    settings.m10 = sDefaults.m10;
-    settings.m1C = sDefaults.m14;
+    settings.mUdpSocketMax = sDefaults.mUdpSocketMax;
+    settings.mSocketMax = sDefaults.mSocketMax;
+    settings.mTcpWindowMax = sDefaults.mTcpWindowMax;
+    settings.mThreadStackSize = sDefaults.mThreadStackSize;
+    settings.mSerialSendBufferSize = sDefaults.mSerialSendBufferSize;
+    settings.mEtherBufferCount = sDefaults.mEtherBufferCount;
     int size = AT_SetInitParam(&settings);
     if (size < 0) {
         return 0;
@@ -1030,7 +1030,7 @@ int mpsNetStartBlocking(mpsNetSettings* settings) {
     } else {
         return 0x14;
     }
-    if (settings->mC && if_set_opt(sIfHandle, 1, settings->mC)) {
+    if (settings->mInterfaceMtu && if_set_opt(sIfHandle, 1, settings->mInterfaceMtu)) {
         return 5;
     }
     error = ConfigureInterface();
@@ -1122,47 +1122,47 @@ int mpsConnectPpp(mpsNetSettings* s) {
     }
     sPppHandle = handle;
     struct {
-        s16 m0;
-        s16 m2;
-        s16 m4;
-        s16 m6;
+        s16 mUseModemSetup;
+        s16 mDial;
+        s16 mWaitCarrier;
+        s16 mRunHangupScript;
         u8 unk8[0x40];
-        u32 m48;
-        u32 m4C;
-        u32 m50;
-        u32 m54;
+        u32 mCountryCode;
+        u32 mConnectMode;
+        u32 mErrorCorrectMode;
+        u32 mCompressMode;
         u8 unk58[8];
     } options;
     struct {
         s16 mFlags;
-        s16 m2;
-        s16 m4;
+        s16 mIpType;
+        s16 mWait;
         u32 mUser;
         u32 mPassword;
         u32 mServiceName;
-        u32 m14;
+        u32 mCallback;
         u8 unk18[0xC];
         s16 mNoAuth;
         s16 mChap;
         s16 mMtu;
         u8 unk2A[0xA];
-        s16 m34;
-        s16 m36;
-        u8 unk38[4];
+        s16 mAuthType;
+        s16 mMru;
+        u8 mMagicNumber[4];
         s16 mAccomp;
         s16 mPcomp;
         s16 mMagic;
         u8 unk42[0x2A];
     } config;
     memset(&options, 0, 0x60);
-    options.m0 = 1;
-    options.m2 = 1;
-    options.m4 = 1;
-    options.m6 = 0;
-    options.m48 = 0;
-    options.m4C = 0;
-    options.m50 = 0;
-    options.m54 = 0;
+    options.mUseModemSetup = 1;
+    options.mDial = 1;
+    options.mWaitCarrier = 1;
+    options.mRunHangupScript = 0;
+    options.mCountryCode = 0;
+    options.mConnectMode = 0;
+    options.mErrorCorrectMode = 0;
+    options.mCompressMode = 0;
     AT_ReadDebugBuffer(&options);
     memset(&config, 0, 0x6C);
     u32 device = sDevice;
@@ -1170,9 +1170,9 @@ int mpsConnectPpp(mpsNetSettings* s) {
     if (device - 0x04020000 == 0x200) {
         config.mFlags |= 4;
     }
-    config.m2 = 4;
-    config.m4 = 0;
-    config.m14 = 0;
+    config.mIpType = 4;
+    config.mWait = 0;
+    config.mCallback = 0;
     config.mUser = s->mUser;
     config.mPassword = s->mPassword;
     if (device - 0x02020000 == 0) {
@@ -1181,9 +1181,9 @@ int mpsConnectPpp(mpsNetSettings* s) {
     config.mNoAuth = s->mUseAuth ? 0 : 1;
     config.mChap = s->mUseChap != 0;
     config.mMtu = s->mMtu;
-    config.m34 = 4;
+    config.mAuthType = 4;
     if (device - 0x02020000 == 0) {
-        config.m36 = 0x5DC;
+        config.mMru = 0x5DC;
     }
     config.mAccomp = s->mNoAccomp ? 0 : 1;
     config.mPcomp = s->mNoPcomp ? 0 : 1;
@@ -1645,7 +1645,7 @@ int mpsNetPoll() {
     }
     if (sStatus == 6) {
         mpsNetSettings* s = &sSettings;
-        if (s->mC && if_set_opt(sIfHandle, 1, s->mC)) {
+        if (s->mInterfaceMtu && if_set_opt(sIfHandle, 1, s->mInterfaceMtu)) {
             return 5;
         }
         error = ConfigureInterface();
@@ -1668,47 +1668,47 @@ static int StartPpp() {
     }
     sPppHandle = handle;
     struct {
-        s16 m0;
-        s16 m2;
-        s16 m4;
-        s16 m6;
+        s16 mUseModemSetup;
+        s16 mDial;
+        s16 mWaitCarrier;
+        s16 mRunHangupScript;
         u8 unk8[0x40];
-        u32 m48;
-        u32 m4C;
-        u32 m50;
-        u32 m54;
+        u32 mCountryCode;
+        u32 mConnectMode;
+        u32 mErrorCorrectMode;
+        u32 mCompressMode;
         u8 unk58[8];
     } options;
     struct {
         s16 mFlags;
-        s16 m2;
-        s16 m4;
+        s16 mIpType;
+        s16 mWait;
         u32 mUser;
         u32 mPassword;
         u32 mServiceName;
-        u32 m14;
+        u32 mCallback;
         u8 unk18[0xC];
         s16 mNoAuth;
         s16 mChap;
         s16 mMtu;
         u8 unk2A[0xA];
-        s16 m34;
-        s16 m36;
-        u8 unk38[4];
+        s16 mAuthType;
+        s16 mMru;
+        u8 mMagicNumber[4];
         s16 mAccomp;
         s16 mPcomp;
         s16 mMagic;
         u8 unk42[0x2A];
     } config;
     memset(&options, 0, 0x60);
-    options.m0 = 1;
-    options.m2 = 1;
-    options.m4 = 1;
-    options.m6 = 0;
-    options.m48 = 0;
-    options.m4C = 0;
-    options.m50 = 0;
-    options.m54 = 0;
+    options.mUseModemSetup = 1;
+    options.mDial = 1;
+    options.mWaitCarrier = 1;
+    options.mRunHangupScript = 0;
+    options.mCountryCode = 0;
+    options.mConnectMode = 0;
+    options.mErrorCorrectMode = 0;
+    options.mCompressMode = 0;
     AT_ReadDebugBuffer(&options);
     memset(&config, 0, 0x6C);
     u32 device = sDevice;
@@ -1716,9 +1716,9 @@ static int StartPpp() {
     if (device - 0x04020000 == 0x200) {
         config.mFlags |= 4;
     }
-    config.m2 = 4;
-    config.m4 = 0;
-    config.m14 = 0;
+    config.mIpType = 4;
+    config.mWait = 0;
+    config.mCallback = 0;
     config.mUser = sSettings.mUser;
     config.mPassword = sSettings.mPassword;
     if (device - 0x02020000 == 0) {
@@ -1727,9 +1727,9 @@ static int StartPpp() {
     config.mNoAuth = sSettings.mUseAuth ? 0 : 1;
     config.mChap = sSettings.mUseChap != 0;
     config.mMtu = sSettings.mMtu;
-    config.m34 = 4;
+    config.mAuthType = 4;
     if (device - 0x02020000 == 0) {
-        config.m36 = 0x5DC;
+        config.mMru = 0x5DC;
     }
     config.mAccomp = sSettings.mNoAccomp ? 0 : 1;
     config.mPcomp = sSettings.mNoPcomp ? 0 : 1;

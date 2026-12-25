@@ -183,14 +183,14 @@ public:
     /* 0x08 */ u32 mScriptId;
     /* 0x0C */ void* mScriptTable;
     /* 0x10 */ int mArg;
-    /* 0x14 */ s8 m14;
-    /* 0x15 */ u8 m15;
+    /* 0x14 */ s8 mKeepCamera;
+    /* 0x15 */ u8 mEscaped;
     /* 0x18 */ int mMode; // 1: taking a queue, 2: attached to mPartner
     /* 0x1C */ EventQueue mQ;
     /* 0x4C */ SCreature* mPartner;
     /* 0x50 */ int mTimer;
     /* 0x54 */ SAccountPlayer* mPlayer;
-    /* 0x58 */ u8 m58;
+    /* 0x58 */ u8 mCloseOnLeave;
     /* 0x5A */ u16 mGiftObj;
     /* 0x5C */ int mGiftAmount;
 };
@@ -216,7 +216,7 @@ StateSCreatureEvent::StateSCreatureEvent(SCreature* owner, ScriptRef* ref, int a
         mScriptId = 0xFFFF;
         mScriptTable = 0;
     }
-    m58 = 0;
+    mCloseOnLeave = 0;
     mMode = 0;
     mGiftObj = 0xFFFF;
 }
@@ -253,8 +253,8 @@ void StateSCreatureEvent::Enter(SCreature* owner) {
     owner->mZone->Touch();
     Send1E4(owner);
     CreatureEventBegin(owner, 1);
-    m14 = 0;
-    m15 = 0;
+    mKeepCamera = 0;
+    mEscaped = 0;
     CreatureStopMove(owner);
     owner->SetMove(new (owner) MoveAlgorithmNull(owner));
 }
@@ -278,7 +278,7 @@ void StateSCreatureEvent::Update(SCreature* owner) {
         }
     }
     if (mPlayer && !PartyOf(mPlayer)) {
-        if (m58) {
+        if (mCloseOnLeave) {
             Leave(mPlayer);
         } else {
             EventLink(mOwner)->Finish();
@@ -325,7 +325,7 @@ void StateSCreatureEvent::Exit(SCreature* owner) {
     if (ZoneEventFlag(owner->mZone) == 0) {
         owner->unk21 &= ~0x20;
     }
-    NotifyEnd(owner, &m14);
+    NotifyEnd(owner, &mKeepCamera);
     if (mGiftObj != 0xFFFF) {
         NotifyGift(owner);
     }
@@ -355,7 +355,7 @@ void StateSCreatureEvent::Exit(SCreature* owner) {
     if (owner->V150() || owner->mType == 0x8012) {
         owner->SetMove(new (owner) MoveAlgorithmNull(owner));
     }
-    if ((owner->mType & 0x10) && !m15) {
+    if ((owner->mType & 0x10) && !mEscaped) {
         PlayerEventLeave(ToPlayer(owner));
     }
     mOwner = 0;
@@ -381,7 +381,7 @@ void StateSCreatureEvent::Start(ScriptObj* obj, int a, int c) {
             HANG();
         }
         if (PartyOf(player)) {
-            EventLink(mOwner)->Start(obj, player, a, m58, c);
+            EventLink(mOwner)->Start(obj, player, a, mCloseOnLeave, c);
             return;
         }
     }
@@ -390,7 +390,7 @@ void StateSCreatureEvent::Start(ScriptObj* obj, int a, int c) {
 
 void StateSCreatureEvent::Cancel() {
     if (mMode == 1 && mQ.mCount > 0) {
-        if (m58 && mPlayer) {
+        if (mCloseOnLeave && mPlayer) {
             Leave(mPlayer);
         } else {
             EventLink(mOwner)->Finish();
@@ -402,7 +402,7 @@ void StateSCreatureEvent::Cancel() {
 
 void StateSCreatureEvent::Leave(SCreature* who) {
     if (mPlayer == who) {
-        if (m58) {
+        if (mCloseOnLeave) {
             EventLink(mOwner)->Close();
         }
     } else if (mMode == 1) {

@@ -18,9 +18,9 @@ extern "C" int CreatureKindClass(int kind);
 struct LevelStats {
     s16 mHp;
     s16 mMp;
-    u8 mA;
-    u8 mB;
-    u8 mC;
+    u8 mForce;
+    u8 mAgility;
+    u8 mMind;
     u8 pad;
 };
 void GetLevelStats(int cls, u8 level, LevelStats* out);
@@ -31,9 +31,9 @@ struct CreatureBaseStats {
     /* 0x4 */ f32 mSpeed;
     /* 0x8 */ s16 mHp;
     /* 0xA */ s16 mMp;
-    /* 0xC */ u8 mA;
-    /* 0xD */ u8 mB;
-    /* 0xE */ u8 mC;
+    /* 0xC */ u8 mForce;
+    /* 0xD */ u8 mAgility;
+    /* 0xE */ u8 mMind;
 };
 
 f32 GetModelSize(int kind);
@@ -45,9 +45,9 @@ void GetBaseStats(int kind, CreatureBaseStats* out) {
         GetLevelStats(kind, 1, &stats);
         out->mHp = stats.mHp;
         out->mMp = stats.mMp;
-        out->mA = stats.mA;
-        out->mB = stats.mB;
-        out->mC = stats.mC;
+        out->mForce = stats.mForce;
+        out->mAgility = stats.mAgility;
+        out->mMind = stats.mMind;
         break;
     }
     case 0x20: {
@@ -58,9 +58,9 @@ void GetBaseStats(int kind, CreatureBaseStats* out) {
         MonsterStats stats = gMonsterStats[(u32)(kind - 0x27)];
         out->mHp = stats.mHp;
         out->mMp = stats.mMp;
-        out->mA = stats.mA;
-        out->mB = stats.mB;
-        out->mC = stats.mC;
+        out->mForce = stats.mA;
+        out->mAgility = stats.mB;
+        out->mMind = stats.mC;
         break;
     }
     case 0x12: {
@@ -71,17 +71,17 @@ void GetBaseStats(int kind, CreatureBaseStats* out) {
         NpcStats stats = gNpcStats[(u32)(kind - 0x21)];
         out->mHp = stats.mHp;
         out->mMp = stats.mMp;
-        out->mA = stats.mA;
-        out->mB = stats.mB;
-        out->mC = stats.mC;
+        out->mForce = stats.mA;
+        out->mAgility = stats.mB;
+        out->mMind = stats.mC;
         break;
     }
     default:
         out->mHp = 999;
         out->mMp = 999;
-        out->mA = 0xFF;
-        out->mB = 0xFF;
-        out->mC = 0xFF;
+        out->mForce = 0xFF;
+        out->mAgility = 0xFF;
+        out->mMind = 0xFF;
         break;
     }
     out->mSpeed = gModelInfo[kind].mSpeed;

@@ -14,8 +14,8 @@ extern SSocketMS gSSocketMS; // the master-server socket (SNetStartupTask.cpp)
 struct ClientDelayLog {
     /* 0x00 */ int mAccount;
     /* 0x04 */ u8 unk4[0x18 - 0x4];
-    /* 0x18 */ u8 m18; // 100 at first
-    /* 0x19 */ u8 m19; // 100 at first
+    /* 0x18 */ u8 mRoom; // 100 at first
+    /* 0x19 */ u8 mMinRoom; // 100 at first
     /* 0x1A */ u8 unk1A[0x20 - 0x1A];
 };
 
@@ -48,8 +48,8 @@ ClientDelayLog* ClientDelayLogFor(int account) {
     if (log) {
         memset(log, 0, sizeof(ClientDelayLog));
         log->mAccount = account;
-        log->m18 = 100;
-        log->m19 = 100;
+        log->mRoom = 100;
+        log->mMinRoom = 100;
     }
     return log;
 }

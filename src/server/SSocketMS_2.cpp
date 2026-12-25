@@ -58,7 +58,7 @@ struct MsLoginReply {
     int result;
     s32 account;
     u8 key[16];
-    s8 unk18;
+    s8 reportInterval;
     int status;
     char text1[0x101];
     char text2[0x101];
@@ -73,7 +73,7 @@ struct MsMatchReply {
 struct MsJoinReply {
     int result;
     u32 ip;
-    u32 unk8;
+    u32 altIp;
 };
 
 struct Ms2012Reply {
@@ -715,7 +715,7 @@ void SSocketMS::OnLoginReply(mtNetStreamInputBuffer* r) {
     reply.result = result;
     r->ReadS32(&reply.account);
     mtReadData(r, reply.key, 0x10, 0, 2);
-    r->ReadS8(&reply.unk18);
+    r->ReadS8(&reply.reportInterval);
     r->ReadS8(&status);
     reply.status = status;
     r->ReadS32(&len1);
@@ -730,7 +730,7 @@ void SSocketMS::OnLoginReply(mtNetStreamInputBuffer* r) {
     }
     mtReadData(r, reply.text2, len2, 0, 2);
     reply.text2[len2] = 0;
-    mUnk144 = reply.unk18;
+    mUnk144 = reply.reportInterval;
     if (mLoginCb.fn) {
         mLoginCb.fn(mLoginCb.ctx, &reply);
     }
@@ -775,7 +775,7 @@ void SSocketMS::OnJoinReply(mtNetStreamInputBuffer* r) {
     r->ReadS8(&result);
     reply.result = result;
     r->ReadU32(&reply.ip);
-    r->ReadU32(&reply.unk8);
+    r->ReadU32(&reply.altIp);
     sprintf(ipText, "%d.%d.%d.%d", reply.ip >> 24, (reply.ip >> 16) & 0xFF, (reply.ip >> 8) & 0xFF,
             reply.ip & 0xFF);
     if (mJoinCb.fn) {

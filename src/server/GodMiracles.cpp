@@ -109,9 +109,9 @@ public:
 };
 
 struct PoolView {
-    u8 unk0[4];
+    u8 mFlags[4];
     u8* mCells;
-    u8 unk8[4];
+    u8 mUsed[4];
     int mCellSize;
 };
 struct PoolIter {

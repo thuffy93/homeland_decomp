@@ -42,9 +42,9 @@ struct CreatureBaseStats {
     /* 0x4 */ f32 mSpeed;
     /* 0x8 */ s16 mHp;
     /* 0xA */ s16 mMp;
-    /* 0xC */ u8 mA;
-    /* 0xD */ u8 mB;
-    /* 0xE */ u8 mC;
+    /* 0xC */ u8 mForce;
+    /* 0xD */ u8 mAgility;
+    /* 0xE */ u8 mMind;
 };
 void GetBaseStats(int kind, CreatureBaseStats* out);
 
@@ -101,9 +101,9 @@ void SetupCreatureKind(CCreature* c, int type, int kind, const Vec2* pos, const 
     c->m18 = stats.mMp;
     c->mHp = c->mBaseHp;
     c->mPower = c->m18;
-    c->mBaseParams[0] = stats.mA;
-    c->mBaseParams[1] = stats.mB;
-    c->mBaseParams[2] = stats.mC;
+    c->mBaseParams[0] = stats.mForce;
+    c->mBaseParams[1] = stats.mAgility;
+    c->mBaseParams[2] = stats.mMind;
     c->unk48 = 0;
     c->mBuffs = 0;
     c->m20 = 0;
@@ -464,9 +464,9 @@ u8 LevelForExpChange(CCreature* c, u8 level, int from, int to) {
 struct LevelStats {
     s16 mHp;
     s16 mMp;
-    u8 mA;
-    u8 mB;
-    u8 mC;
+    u8 mForce;
+    u8 mAgility;
+    u8 mMind;
     u8 pad;
 };
 void GetLevelStats(int cls, u8 level, LevelStats* out);
@@ -478,9 +478,9 @@ void CCreature::ApplyStats() {
         GetLevelStats(unk2, mLevel, &stats);
         mBaseHp = stats.mHp;
         m18 = stats.mMp;
-        mBaseParams[0] = stats.mA;
-        mBaseParams[1] = stats.mB;
-        mBaseParams[2] = stats.mC;
+        mBaseParams[0] = stats.mForce;
+        mBaseParams[1] = stats.mAgility;
+        mBaseParams[2] = stats.mMind;
     }
 }
 

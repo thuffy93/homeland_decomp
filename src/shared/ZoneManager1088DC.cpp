@@ -107,18 +107,18 @@ public:
     /* 0x00 */ int mCount;
     /* 0x04 */ void* mHead;
     /* 0x08 */ void* mTail;
-    /* 0x0C */ void* mA;
-    /* 0x10 */ int mB;
-    /* 0x14 */ void* m14;
-    /* 0x18 */ int m18;
-    /* 0x1C */ u8 m1C;
-    /* 0x20 */ int m20;
+    /* 0x0C */ void* mFromMap;
+    /* 0x10 */ int mToMap;
+    /* 0x14 */ void* mRequestedMap;
+    /* 0x18 */ int mKind;
+    /* 0x1C */ u8 mHoldsMap;
+    /* 0x20 */ int mDropKind;
     /* 0x24 */ List10C* mNext;
     /* 0x28 */ int mTimer;
-    /* 0x2C */ s16 m2C;
-    /* 0x2E */ u8 m2E;
-    /* 0x30 */ u16 m30;
-    /* 0x32 */ u8 m32;
+    /* 0x2C */ s16 mSerial;
+    /* 0x2E */ u8 mIsLeader;
+    /* 0x30 */ u16 mOldZoneIndex;
+    /* 0x32 */ u8 mAllowed;
 };
 
 // Walks a list's nodes (ListIter10CC00.cpp).
@@ -166,9 +166,9 @@ struct ObjectRange {
     SCreature** mCur;
 };
 struct PoolView {
-    u8 unk0[4];
+    u8 mFlags[4];
     u8* mCells;
-    u8 unk8[4];
+    u8 mUsed[4];
     int mCellSize;
 };
 // All net objects.
@@ -178,7 +178,7 @@ struct CellIter {
     void* Get() { return mArray->mCells + mIndex * mArray->mCellSize; }
 
     PoolView* mArray;
-    int unk4;
+    int mStart;
     int mEnd;
     int mIndex;
 };
@@ -402,32 +402,32 @@ public:
     SZoneCollectInfo(int map, int a, u8 busy, int b, u16 target, int kind, u16 g, f32 f48,
                      f32 y, f32 x, Angle angle, s16 serial) {
         mMap = map;
-        m30 = a;
+        mKind = a;
         mBusy = busy;
-        m38 = b;
+        mDropKind = b;
         mTarget = target;
-        m40 = kind;
-        m44 = g;
-        m48 = f48;
+        mPlacement = kind;
+        mPoint = g;
+        mAlong = f48;
         mX = x;
         mY = y;
         mAngle = angle.mValue;
-        m58 = serial;
+        mSerial = serial;
     }
 
     SPlayerNetIDArray mPlayers;
     int mMap;
-    int m30;
+    int mKind;
     u8 mBusy;
-    int m38;
+    int mDropKind;
     u16 mTarget;
-    int m40;
-    u16 m44;
-    f32 m48;
+    int mPlacement;
+    u16 mPoint;
+    f32 mAlong;
     f32 mX;
     f32 mY;
     f32 mAngle;
-    s16 m58;
+    s16 mSerial;
 };
 
 // The zone moves (ZoneCollect10CF60.cpp; CollectNode is in
@@ -536,7 +536,7 @@ u8 CanStartList(int id, s16 value) {
     TCellIter it = SZonePassengerGroupIter(&sListPool);
     for (; !it.IsEnd(); it.Next()) {
         List10C* list = (List10C*)it.Get();
-        if (id == list->mB && list->m1C != 0 && value != list->m2C) {
+        if (id == list->mToMap && list->mHoldsMap != 0 && value != list->mSerial) {
             return 0;
         }
     }
@@ -573,7 +573,7 @@ static inline int CountOf(List10C* list) {
     return list->mCount;
 }
 static inline int MapOf(List10C* list) {
-    return list->mB;
+    return list->mToMap;
 }
 static inline void SendListIds(s16 b, u8 kind, int n, u16* ids) {
     if (BeginHostMsg(0x2C5)) {
@@ -604,7 +604,7 @@ void CommitList() {
         sList = 0;
         return;
     }
-    if (sList->m18 == 4) {
+    if (sList->mKind == 4) {
         if (sList->mCount != 1) {
             HANG();
         }
@@ -625,17 +625,17 @@ void CommitList() {
         ListObjects(sList, objects);
         ListObjectIds(sList, ids);
         HostAddressPlayers((SPlayer**)objects, sList->mCount);
-        SendListIds(MapOf(sList), sList->m20, CountOf(sList), ids);
+        SendListIds(MapOf(sList), sList->mDropKind, CountOf(sList), ids);
         CollectPlayers(sList, user, objects, &count);
         HostAddressPlayers((SPlayer**)objects, count);
-        SendListAround(sList->m20, CountOf(sList), ids);
+        SendListAround(sList->mDropKind, CountOf(sList), ids);
     }
     for (it.Reset(); !it.IsDone(); it.Next()) {
         u8* o = (u8*)it.mCur->mObject;
         o[0x48] |= 1;
     }
     SBC_10BA0C(sList);
-    sList->mTimer = DropDelay2(sList->m20);
+    sList->mTimer = DropDelay2(sList->mDropKind);
     sList->SetNext((List10C*)1);
     sList = 0;
 }
@@ -648,7 +648,7 @@ void AddToList(SCreature* c, void* b, u16 v, const f32* pos, const f32* dir, f32
     }
     sList->UseA();
     PoolEntry10C* e = sList->Add();
-    if (sList->m32 != 0) {
+    if (sList->mAllowed != 0) {
         e->Init(c, b, v, f, pos, dir);
     } else {
         e->Init(c, 0, 0xFFFF, 0.0f, (f32*)((u8*)c + 0x28), (f32*)((u8*)c + 0x50));
@@ -682,7 +682,7 @@ int ZoneOf(SCreature* c) {
     }
     List10C* list = (List10C*)sListPool.Find(c);
     if (list != 0) {
-        return list->mB;
+        return list->mToMap;
     }
     u8* zone = *(u8**)((u8*)c + 0x110);
     if (zone != 0) {
@@ -1042,19 +1042,19 @@ void CommitMove(SZoneCollectInfo* move) {
         }
         SZone* zone = (SZone*)it.Get();
         if (IsLoaded(zone)) {
-            StartList(zone, move->mMap, move->m30, move->m38, move->m58, move->mTarget);
+            StartList(zone, move->mMap, move->mKind, move->mDropKind, move->mSerial, move->mTarget);
             CreatureIter ci = CreatureIter(zone, 0, PLAYER_MAX);
             for (; ci.mCur < ci.mEnd; ci.Next()) {
                 SCreature* c = *ci.mCur;
                 u16 id = IdOf(c);
                 if (move->mPlayers.IndexOf(id) >= 0) {
                     move->mPlayers.Remove(id);
-                    switch (move->m40) {
+                    switch (move->mPlacement) {
                     case 1:
                         AddToListAt(c, &move->mX, &move->mAngle);
                         break;
                     case 2:
-                        AddToListHere(c, move->m44, move->m48);
+                        AddToListHere(c, move->mPoint, move->mAlong);
                         break;
                     case 3: {
                         SCreature* who = c;
@@ -1153,7 +1153,7 @@ void ListState1(List10C* list) {
         zone->Touch();
         SendListGone(list->mCount, ids);
     }
-    if (list->m18 == 3) {
+    if (list->mKind == 3) {
         ListIter10C it2 = ListIter10C(list);
         for (; !it2.IsDone(); it2.Next()) {
             SCreature* p = ToAccountPlayer(it2.mCur->mObject);
@@ -1169,17 +1169,17 @@ void ListState1(List10C* list) {
 // State 2: waits while a move into the list's map is pending or another
 // list of the same object runs.
 void ListState2(List10C* list) {
-    if (sMoves.HasMap(list->m2C)) {
+    if (sMoves.HasMap(list->mSerial)) {
         return;
     }
     if (gNotFirstPlay == 0 && ListHasPlayer(list) && sListPool.mCells.CountUsed() >= 2) {
         return;
     }
-    if (list->m1C != 0) {
+    if (list->mHoldsMap != 0) {
         TCellIter it = SZonePassengerGroupIter(&sListPool);
         for (; !it.IsEnd(); it.Next()) {
             List10C* other = (List10C*)it.Get();
-            if (other != list && other->m2C != list->m2C && other->mB == list->mB) {
+            if (other != list && other->mSerial != list->mSerial && other->mToMap == list->mToMap) {
                 return;
             }
         }
@@ -1192,13 +1192,13 @@ static inline u8 IsPlayerWithScript(SCreature* c) {
 }
 
 // State 3: waits while the target zone still has the index the list
-// recorded (m30, when set), until it is loaded (loading it if needed)
+// recorded (mKind, when set), until it is loaded (loading it if needed)
 // and until every player of the list has arrived, then locks the zone.
 void ListState3(List10C* list) {
     u16 want;
     SZone* zone;
     zone = (SZone*)list->UseB();
-    want = list->m30;
+    want = list->mOldZoneIndex;
     if (want != 0xFFFF && zone != 0) {
         u16 now = zone->Update1017BC();
         if (now == want) {
@@ -1206,7 +1206,7 @@ void ListState3(List10C* list) {
         }
     }
     if (zone == 0) {
-        SZone* z = (SZone*)SBC_1018F8(list->mB);
+        SZone* z = (SZone*)SBC_1018F8(list->mToMap);
         if (z == 0) {
             HANG();
         }
@@ -1314,11 +1314,11 @@ void UpdateListsDone() {
     List10C* list;
     for (u32 i = 0; i < PLAYER_MAX; i++) {
         list = (List10C*)GetCellArrayEntry(&sListPool.mCells, i);
-        if (list != 0 && list->m2E != 0 && (int)list->mNext == 6) {
+        if (list != 0 && list->mIsLeader != 0 && (int)list->mNext == 6) {
             u8 all = 1;
             for (u32 j = 0; j < PLAYER_MAX; j++) {
                 List10C* other = (List10C*)GetCellArrayEntry(&sListPool.mCells, j);
-                if (other != 0 && other->m2E == 0 && other->m2C == list->m2C) {
+                if (other != 0 && other->mIsLeader == 0 && other->mSerial == list->mSerial) {
                     if ((int)other->mNext == 6) {
                         list->Merge(other);
                     } else {
@@ -1359,8 +1359,8 @@ void ListState7(List10C* list) {
     for (; !it.IsDone(); it.Next()) {
         it.mCur->mObject->EnterList(list);
     }
-    int kind = list->m20;
-    if (list->m1C != 0) {
+    int kind = list->mDropKind;
+    if (list->mHoldsMap != 0) {
         kind = 0xB;
     }
     ListObjects(list, objects);
@@ -1442,8 +1442,8 @@ void ListState9(List10C* list) {
     for (; !it.IsDone(); it.Next()) {
         it.mCur->mObject->ListDone();
     }
-    const char* event = (int)list->mA == 0x102 ? sOnEnterPlayersFromLobby : sOnEnterPlayers;
-    zone->EnterPlayers((SCreature**)objects, list->mCount, list->m20, list->m1C, event);
+    const char* event = (int)list->mFromMap == 0x102 ? sOnEnterPlayersFromLobby : sOnEnterPlayers;
+    zone->EnterPlayers((SCreature**)objects, list->mCount, list->mDropKind, list->mHoldsMap, event);
     HostAddressPlayers((SPlayer**)objects, list->mCount);
     if (BeginHostMsg(0x2CA)) {
         EndHostMsg();
@@ -1696,11 +1696,11 @@ void RunListNow(List10C* list, ListNode10C* node) {
 // Holds the list's map for a player list in an active zone (not for
 // kinds 1 and 5).
 void HoldListMap(List10C* list) {
-    int map = list->mB;
-    int kind = list->m18;
-    if (SBC_101BE8(map) && list->m2E != 0 && ListHasPlayer(list) && gZonesActive != 0 && kind != 5 &&
+    int map = list->mToMap;
+    int kind = list->mKind;
+    if (SBC_101BE8(map) && list->mIsLeader != 0 && ListHasPlayer(list) && gZonesActive != 0 && kind != 5 &&
         kind != 1) {
-        list->m1C = 1;
+        list->mHoldsMap = 1;
         SBC_101B6C(map, 0);
     }
 }
@@ -1712,8 +1712,8 @@ struct PoolIter {
     void* Get() { return mArray->mCells + mIndex * mArray->mCellSize; }
 
     PoolView* mArray;
-    int unk4;
-    int unk8;
+    int mKind;
+    int mStart;
     int mEnd;
     int mIndex;
 };

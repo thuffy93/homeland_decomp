@@ -276,13 +276,13 @@ void StartZoneLoad() {
 // A zone file's header (only the fields read here).
 struct ZoneHeader {
     u8 mName[0xC];
-    u8 unkC[4];
+    u8 mColor[4];
     Color mColors[4];
     u8 unk20[9];
     u8 mNameKind;
     u8 unk2A[2];
     u8 mNameData[0x38];
-    u32 m64;
+    u32 mModelId;
 };
 
 // The zone fields the header fills.
@@ -315,7 +315,7 @@ void OnZoneHeader(int a, int b, void* data) {
     ZONE_VIEW->mColors[1] = SetColor(ZONE_VIEW->mBaseColors[1], hdr->mColors[1].r, hdr->mColors[1].a, hdr->mColors[1].b, hdr->mColors[1].g);
     ZONE_VIEW->mColors[2] = SetColor(ZONE_VIEW->mBaseColors[2], hdr->mColors[2].r, hdr->mColors[2].a, hdr->mColors[2].b, hdr->mColors[2].g);
     ZONE_VIEW->mColors[3] = SetColor(ZONE_VIEW->mBaseColors[3], hdr->mColors[3].r, hdr->mColors[3].a, hdr->mColors[3].b, hdr->mColors[3].g);
-    if (hdr->m64 != 0xFFFFFFFF) { // -1: none
+    if (hdr->mModelId != 0xFFFFFFFF) { // -1: none
         ZONE_VIEW->mFlag539 = 1;
     }
     GameHeapFree(data);

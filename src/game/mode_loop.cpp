@@ -7,7 +7,7 @@
 #include "game/main/Sheet.h"
 
 struct OSModuleHeader {
-    /* 0x00 */ u8 _00[0x20];
+    /* 0x00 */ u8 info[0x20];
     /* 0x20 */ u32 bssSize;
     /* 0x24 */ u8 _24[0x34 - 0x24];
     /* 0x34 */ void (*prolog)();

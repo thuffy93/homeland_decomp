@@ -33,14 +33,14 @@ f32 PlaneHeight(const Vec3* pos, const Vec3* a, const Vec3* b, const Vec3* c);
 // The particles' settings, as the field file has them (placeholder).
 struct ParticleSettings {
     /* 0x00 */ f32 mRate; // per frame
-    /* 0x04 */ u32 m4;
-    /* 0x08 */ u32 m8;
-    /* 0x0C */ u32 mC;
-    /* 0x10 */ u32 m10;
-    /* 0x14 */ f32 m14;
-    /* 0x18 */ f32 m18;
-    /* 0x1C */ f32 m1C;
-    /* 0x20 */ u32 m20;
+    /* 0x04 */ u32 mModel;
+    /* 0x08 */ u32 mVelocityX;
+    /* 0x0C */ u32 mVelocityY;
+    /* 0x10 */ u32 mVelocityZ;
+    /* 0x14 */ f32 mSway;
+    /* 0x18 */ f32 mSwayStep;
+    /* 0x1C */ f32 mDistance;
+    /* 0x20 */ u32 mFadeFrames;
 };
 
 // A mesh triangle: its vertices and area.
@@ -191,14 +191,14 @@ void UpdateParticleSystem() {
 
 void SetParticleSettings(const ParticleSettings* settings) {
     sSettings.mRate = settings->mRate;
-    sSettings.m4 = settings->m4;
-    sSettings.m8 = settings->m8;
-    sSettings.mC = settings->mC;
-    sSettings.m10 = settings->m10;
-    sSettings.m14 = settings->m14;
-    sSettings.m18 = settings->m18;
-    sSettings.m1C = settings->m1C;
-    sSettings.m20 = settings->m20;
+    sSettings.mModel = settings->mModel;
+    sSettings.mVelocityX = settings->mVelocityX;
+    sSettings.mVelocityY = settings->mVelocityY;
+    sSettings.mVelocityZ = settings->mVelocityZ;
+    sSettings.mSway = settings->mSway;
+    sSettings.mSwayStep = settings->mSwayStep;
+    sSettings.mDistance = settings->mDistance;
+    sSettings.mFadeFrames = settings->mFadeFrames;
 }
 
 void SetParticleMesh(FieldMesh* mesh) {

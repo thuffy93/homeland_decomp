@@ -19,32 +19,32 @@ public:
     static void FormatName(char* dst, const char* name, const char* suffix);
 
     /* 0x00 */ char mName[0x10];
-    /* 0x10 */ u32 m10;
+    /* 0x10 */ u32 mWorld;
     /* 0x14 */ char mOwner[0x10];
-    /* 0x24 */ u32 m24;
+    /* 0x24 */ u32 mServer;
     /* 0x28 */ u8 _28[4];
-    /* 0x2C */ u16 m2C;
-    /* 0x2E */ u8 m2E;
-    /* 0x2F */ u8 m2F;
+    /* 0x2C */ u16 mToken;
+    /* 0x2E */ u8 mFigure;
+    /* 0x2F */ u8 mUnsaved;
 };
 
 void WorldEntry::Write(mpsStream* stream) {
     stream->WriteData(mName, 13);
-    stream->WriteU32(m10);
+    stream->WriteU32(mWorld);
     stream->WriteData(mOwner, 13);
-    stream->WriteU32(m24);
-    stream->WriteS16(m2C);
-    stream->WriteU8(m2E);
+    stream->WriteU32(mServer);
+    stream->WriteS16(mToken);
+    stream->WriteU8(mFigure);
 }
 
 void WorldEntry::Read(mpsStream* stream) {
     StreamReadRaw(stream, mName, 13);
-    stream->ReadU32(&m10);
+    stream->ReadU32(&mWorld);
     StreamReadRaw(stream, mOwner, 13);
-    stream->ReadU32(&m24);
-    stream->ReadU16(&m2C);
-    stream->ReadU8(&m2E);
-    m2F = 0;
+    stream->ReadU32(&mServer);
+    stream->ReadU16(&mToken);
+    stream->ReadU8(&mFigure);
+    mUnsaved = 0;
 }
 
 void WorldEntry::FormatName(char* dst, const char* name, const char* suffix) {

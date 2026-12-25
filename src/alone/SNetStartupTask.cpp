@@ -10,7 +10,7 @@ class LocalLink; // LocalLink.cpp
 
 // The link's start parameters (unused by the local link).
 struct NetConfig {
-    /* 0x0 */ int unk0;
+    /* 0x0 */ int callback;
 };
 
 class SNetStartupTask : public NetStartupTask {

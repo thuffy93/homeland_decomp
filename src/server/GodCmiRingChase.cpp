@@ -142,9 +142,9 @@ static inline GodState* Screen(void* user) { return (GodState*)user; }
 // methods are MenuFrameSpiral's).
 class MenuItemSpiral {
 public:
-    MenuItemSpiral() : m0(0) {}
+    MenuItemSpiral() : mId(0) {}
 
-    /* 0x0 */ int m0;
+    /* 0x0 */ int mId;
 
     virtual const char* GetLabel(void* user) const = 0;
     virtual Color GetColor(void* user) { return COLOR_WHITE; }
@@ -153,7 +153,7 @@ public:
     virtual const char* GetHelp(void* user) { return 0; }
 };
 
-// A god technique in the spiral (m0: the technique).
+// A god technique in the spiral (mId: the technique).
 class GtmiSpiral : public MenuItemSpiral {
 public:
     GtmiSpiral();
@@ -165,7 +165,7 @@ public:
 };
 
 inline const char* GtmiSpiral::GetLabel(void* user) const {
-    return MiracleName(m0);
+    return MiracleName(mId);
 }
 
 inline Color GtmiSpiral::GetColor(void* user) {
@@ -173,17 +173,17 @@ inline Color GtmiSpiral::GetColor(void* user) {
 }
 
 inline int GtmiSpiral::IsEnabled(void* user) const {
-    return CanCast(m0);
+    return CanCast(mId);
 }
 
 inline int GtmiSpiral::Run(void* user, Menu* menu) const {
-    return StartMiracle(m0, (MenuStack*)menu);
+    return StartMiracle(mId, (MenuStack*)menu);
 }
 
 // The technique's description, with its cost.
 inline const char* GtmiSpiral::GetHelp(void* user) {
     static char sHelp[100];
-    int id = m0;
+    int id = mId;
     if (id == 9) {
         sprintf(sHelp, "%s\x81\x69%d-%d\x81\x6A", MiracleDesc(id), 0xC, 0x4268);
     } else if (id == 6) {
@@ -359,7 +359,7 @@ int GodCmiRingGodTechnique::Run(void* user, Menu* menu) const {
     int sel = 0;
     int cur = sMiracle; // a named copy: allocated after the item pointer
     for (int i = 0; i < sDesc.mCount; i++) {
-        sItems[i].m0 = i + 1;
+        sItems[i].mId = i + 1;
         sPtrs[i] = &sItems[i];
         if (i + 1 == cur) {
             sel = i;
@@ -377,7 +377,7 @@ GtmiSpiral::GtmiSpiral() {
 
 static int OnSpiralChosen(void* user, Menu* menu) {
     void* f = menu->mFrame;
-    sMiracle = ((GtmiSpiral**)*(void**)((u8*)f + 0x48))[*(int*)((u8*)f + 0x58)]->m0;
+    sMiracle = ((GtmiSpiral**)*(void**)((u8*)f + 0x48))[*(int*)((u8*)f + 0x58)]->mId;
     return 1;
 }
 

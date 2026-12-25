@@ -59,11 +59,11 @@ static const char* sDontCare = "\x82\xAB\x82\xC9\x82\xB5\x82\xC8\x82\xA2";
 struct WorldFilter {
     void Clear();
 
-    /* 0x00 */ int mA; // a choice per fixed list (placeholder names)
-    /* 0x04 */ int mB;
-    /* 0x08 */ int mC;
-    /* 0x0C */ int mD;
-    /* 0x10 */ int mE;
+    /* 0x00 */ int mRange; // a choice per fixed list (placeholder names)
+    /* 0x04 */ int mPlayers;
+    /* 0x08 */ int mElapsed;
+    /* 0x0C */ int mPassword;
+    /* 0x10 */ int mPriority;
     /* 0x14 */ int mRegion;
     /* 0x18 */ s16 mWorld; // 5000: any
     /* 0x1A */ char mName[13];
@@ -106,7 +106,7 @@ public:
 
     MenuFix(const MenuPoint& pos, void* user, MenuStack* stack, const TMenuFixDesc<void, MenuFix>* desc);
 
-    /* 0x10 */ u8 unk10[0x28 - 0x10];
+    /* 0x10 */ u8 mStrategy[0x28 - 0x10];
 };
 
 class MenuWorldFilter;
@@ -187,11 +187,11 @@ MenuWorldFilter::MenuWorldFilter(void* user, MenuStack* stack, MenuWorldFilterSt
 }
 
 void WorldFilter::Clear() {
-    mA = 0;
-    mB = 0;
-    mC = 0;
-    mD = 0;
-    mE = 0;
+    mRange = 0;
+    mPlayers = 0;
+    mElapsed = 0;
+    mPassword = 0;
+    mPriority = 0;
     mRegion = (s8)LoginVersionByte();
     mWorld = 0;
     mName[0] = 0;
@@ -260,8 +260,8 @@ void MenuWorldFilterStrategy::DrawItem(int index, const MenuPoint& pos, MenuFram
         break;
     }
     case 1:
-        text = kItemsA[mFilter.mA].mLabel;
-        if (mFilter.mA == 0) {
+        text = kItemsA[mFilter.mRange].mLabel;
+        if (mFilter.mRange == 0) {
             color = kGreyColor;
         }
         break;
@@ -282,26 +282,26 @@ void MenuWorldFilterStrategy::DrawItem(int index, const MenuPoint& pos, MenuFram
         }
         break;
     case 3:
-        text = kItemsB[mFilter.mB].mLabel;
-        if (mFilter.mB == 0) {
+        text = kItemsB[mFilter.mPlayers].mLabel;
+        if (mFilter.mPlayers == 0) {
             color = kGreyColor;
         }
         break;
     case 4:
-        text = kItemsC[mFilter.mC].mLabel;
-        if (mFilter.mC == 0) {
+        text = kItemsC[mFilter.mElapsed].mLabel;
+        if (mFilter.mElapsed == 0) {
             color = kGreyColor;
         }
         break;
     case 5:
-        text = kItemsD[mFilter.mD].mLabel;
-        if (mFilter.mD == 0) {
+        text = kItemsD[mFilter.mPassword].mLabel;
+        if (mFilter.mPassword == 0) {
             color = kGreyColor;
         }
         break;
     case 6:
-        text = kItemsE[mFilter.mE].mLabel;
-        if (mFilter.mE == 0) {
+        text = kItemsE[mFilter.mPriority].mLabel;
+        if (mFilter.mPriority == 0) {
             color = kGreyColor;
         }
         break;
@@ -365,7 +365,7 @@ static int SetA(void* user, MenuFix* menu, int sel) {
         while (true) {
         }
     }
-    ((MenuWorldFilterStrategy*)user)->mFilter.mA = sel;
+    ((MenuWorldFilterStrategy*)user)->mFilter.mRange = sel;
     return 1;
 }
 
@@ -374,7 +374,7 @@ static int SetB(void* user, MenuFix* menu, int sel) {
         while (true) {
         }
     }
-    ((MenuWorldFilterStrategy*)user)->mFilter.mB = sel;
+    ((MenuWorldFilterStrategy*)user)->mFilter.mPlayers = sel;
     return 1;
 }
 
@@ -383,7 +383,7 @@ static int SetC(void* user, MenuFix* menu, int sel) {
         while (true) {
         }
     }
-    ((MenuWorldFilterStrategy*)user)->mFilter.mC = sel;
+    ((MenuWorldFilterStrategy*)user)->mFilter.mElapsed = sel;
     return 1;
 }
 
@@ -392,7 +392,7 @@ static int SetD(void* user, MenuFix* menu, int sel) {
         while (true) {
         }
     }
-    ((MenuWorldFilterStrategy*)user)->mFilter.mD = sel;
+    ((MenuWorldFilterStrategy*)user)->mFilter.mPassword = sel;
     return 1;
 }
 
@@ -401,7 +401,7 @@ static int SetE(void* user, MenuFix* menu, int sel) {
         while (true) {
         }
     }
-    ((MenuWorldFilterStrategy*)user)->mFilter.mE = sel;
+    ((MenuWorldFilterStrategy*)user)->mFilter.mPriority = sel;
     return 1;
 }
 

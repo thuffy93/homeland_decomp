@@ -36,11 +36,11 @@ struct mpsStream {
 // The game's mode and flags (main.dol; placeholder).
 struct GameState {
     /* 0x00 */ int mMode;
-    /* 0x04 */ int m4;
+    /* 0x04 */ int mLayer0Group;
     /* 0x08 */ u8 unk8[0x20];
     /* 0x28 */ s8 mBusy;
     /* 0x29 */ u8 unk29[7];
-    /* 0x30 */ int m30;
+    /* 0x30 */ int mLayer1Group;
 };
 
 // A screen fade between two colours.
@@ -596,7 +596,7 @@ void PsOn_02A4(const void* msg) {
         while (true) {
         }
     }
-    gScreenLayers.m4 = v;
+    gScreenLayers.mLayer0Group = v;
 }
 
 void PsOn_029B() {
@@ -698,7 +698,7 @@ void PsOn_02AA(const void* msg) {
         while (true) {
         }
     }
-    gScreenLayers.m30 = layer;
+    gScreenLayers.mLayer1Group = layer;
     // The colour is a temporary passed by reference (the constructor's this).
     ((void (*)(int, const Color&, s16))StartLayerFadeColor)(1, Color(M(u8, 2), M(u8, 3), M(u8, 4), M(u8, 5)), M(s16, 0));
 }
@@ -885,13 +885,13 @@ void PsOn_02BB(const void* msg) {
 
 struct Spec9B8C4 {
     int mId;
-    s16 m4;
-    s16 m6;
-    u8 m8;
+    s16 mDelay;
+    s16 mDuration;
+    u8 mVariant;
 };
 struct Spec94480 {
     int mId;
-    s16 m4;
+    s16 mStart;
 };
 
 static inline void DropDead(Effect* e) {
@@ -903,16 +903,16 @@ static inline void DropDead(Effect* e) {
 void PsOn_02BC(const void* msg) {
     Spec9B8C4 spec = {0};
     spec.mId = M(int, 0);
-    spec.m4 = M(s16, 4);
-    spec.m6 = M(s16, 6);
-    spec.m8 = M(u8, 8);
+    spec.mDelay = M(s16, 4);
+    spec.mDuration = M(s16, 6);
+    spec.mVariant = M(u8, 8);
     DropDead(new (4) EffectScreen((const EffectScreenSpec*)&spec));
 }
 
 void PsOn_02BD(const void* msg) {
     Spec94480 spec = {0};
     spec.mId = M(int, 0);
-    spec.m4 = M(s16, 4);
+    spec.mStart = M(s16, 4);
     DropDead(new (4) EffectCamera((const EffectSpec*)&spec));
 }
 

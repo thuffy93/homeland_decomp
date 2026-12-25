@@ -120,9 +120,9 @@ extern const char* const gMsgWaitItOutLabel; // "wait it out"
 class Menu;
 class MenuItemRing {
 public:
-    MenuItemRing() : m0(0) {}
+    MenuItemRing() : mButtonMask(0) {}
 
-    /* 0x0 */ int m0;
+    /* 0x0 */ int mButtonMask;
     /* 0x4 */ // vtable
 
     virtual const char* GetLabel(void* user) const = 0;

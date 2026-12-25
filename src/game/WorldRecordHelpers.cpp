@@ -4,24 +4,24 @@
 // reads WorldStartDelayFrames on the global copy at 0x8017C690 (SModeGame).
 
 struct UnkSettings800081BC {
-    u16 m00;
-    u8 m02;
+    u16 location;
+    u8 password;
     u8 _03[0x13 - 0x03];
-    u8 m13;
+    u8 comment;
     u8 _14[0x78 - 0x14];
-    s32 m78;
-    u8 m7C;
+    s32 startDelay;
+    u8 repeat;
     u8 _7D[0x80 - 0x7D];
 };
 
 extern "C" void ResetWorldRecord(UnkSettings800081BC* s) {
-    s->m00 = 5000;
-    s->m02 = 0;
-    s->m13 = 0;
-    s->m78 = 0;
-    s->m7C = 0;
+    s->location = 5000;
+    s->password = 0;
+    s->comment = 0;
+    s->startDelay = 0;
+    s->repeat = 0;
 }
 
 extern "C" s32 WorldStartDelayFrames(UnkSettings800081BC* s) {
-    return s->m78 * 18000;
+    return s->startDelay * 18000;
 }

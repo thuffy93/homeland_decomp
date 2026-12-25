@@ -33,7 +33,7 @@ void* CurrentWorld13C();
 // A creature's AI state (CreatureCallC7BAC).
 struct Brain {
     /* 0x000 */ u8 unk0[0x23];
-    /* 0x023 */ u8 m23;
+    /* 0x023 */ u8 mFlags23;
     /* 0x024 */ u8 unk24[4];
     /* 0x028 */ f32 mX;
     /* 0x02C */ f32 mZ;
@@ -52,9 +52,9 @@ struct Brain {
     /* 0x4A8 */ int mOrder;
     /* 0x4AC */ s16 mOrderArg;
     /* 0x4AE */ u8 unk4AE[2];
-    /* 0x4B0 */ u8 m4B0;
+    /* 0x4B0 */ u8 mOccupyOnFall;
     /* 0x4B1 */ u8 unk4B1[3];
-    /* 0x4B4 */ f32 m4B4;
+    /* 0x4B4 */ f32 mCallRange;
 };
 Brain* CreatureCallC7BAC(CCreature* c);
 u8 RelationC6550(void* p, const void* player);
@@ -148,7 +148,7 @@ int BrainAFC80() {
 }
 
 void BrainSetFlag2() {
-    CheckedBrain()->m23 |= 2;
+    CheckedBrain()->mFlags23 |= 2;
 }
 
 bool BrainOrderPending() {
@@ -167,7 +167,7 @@ void BrainClearOrder() {
 }
 
 void BrainSet4B0() {
-    CheckedBrain()->m4B0 = 1;
+    CheckedBrain()->mOccupyOnFall = 1;
 }
 
 void BrainSet4B4(f32 v) {
@@ -175,7 +175,7 @@ void BrainSet4B4(f32 v) {
         while (true) {
         }
     }
-    CheckedBrain()->m4B4 = v;
+    CheckedBrain()->mCallRange = v;
 }
 
 void BrainSetOrder(int order, int arg) {

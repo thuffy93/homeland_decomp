@@ -8,8 +8,8 @@ public:
     virtual void Execute(SCreature* owner, s16* time);
     void SetArgs(int a, int b, SCreature* player);
 
-    /* 0x10 */ int mA;
-    /* 0x14 */ int mB;
+    /* 0x10 */ int mItem;
+    /* 0x14 */ int mAmount;
     /* 0x18 */ SCreature* mPlayer;
 };
 
@@ -24,8 +24,8 @@ void STechniqueFeatTeleTransport::Execute(SCreature* owner, s16* time) {
 void STechniqueFeatTeleTransport::ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg) {
     Phenomenon* phenomenon;
     SAccountPlayer* player = ToAccountPlayer(mPlayer);
-    int a = mA;
-    phenomenon = new PhenomenonTeleTransport(a, mB, player);
+    int a = mItem;
+    phenomenon = new PhenomenonTeleTransport(a, mAmount, player);
     PhenomenonResult result;
     result.mFlags = 0;
     result.mDamageResult = 0;
@@ -39,7 +39,7 @@ void STechniqueFeatTeleTransport::ApplyTo(SCreature* owner, SCreature* target, T
 }
 
 void STechniqueFeatTeleTransport::SetArgs(int a, int b, SCreature* player) {
-    mA = a;
-    mB = b;
+    mItem = a;
+    mAmount = b;
     mPlayer = player;
 }

@@ -34,15 +34,15 @@ struct PlayerBag {
 
 struct BackpackSpec {
     /* 0x0 */ u16 mSlots;
-    /* 0x2 */ u16 unk2;
+    /* 0x2 */ u16 mFontSize;
     /* 0x4 */ u32 unk4;
     /* 0x8 */ u32 unk8;
 };
 
 class MenuMoney;
 struct MoneySpec {
-    /* 0x0 */ u16 unk0;
-    /* 0x2 */ u16 unk2;
+    /* 0x0 */ u16 mDigitSize;
+    /* 0x2 */ u16 mDigitCount;
     /* 0x4 */ int (*mOnOk)(MenuMoney* menu);
     /* 0x8 */ int (*mOnCancel)();
 };
@@ -54,7 +54,7 @@ public:
     static void* operator new(u32 size) { return __nw__4MenuFUl(size); }
     MenuBackpackTeleTransport(const MenuPoint& pos, CMyPlayer* owner, void* system, const BackpackSpec& spec);
 
-    /* 0x00 */ u8 unk0[4];
+    /* 0x00 */ u8 mFlags[4];
     void* System() { return mSystem; }
 
     /* 0x04 */ void* mSystem;

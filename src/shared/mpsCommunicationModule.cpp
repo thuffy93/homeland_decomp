@@ -156,7 +156,7 @@ u8 mpsCommunicationModule::Create(u32 sendSize, u32 recvSize, u16 port) {
 u8 mpsCommunicationModule::Connect(const char* host, u16 port, u8 noDelay, u8 keepAlive) {
     Close();
     struct {
-        u32 unk0;
+        u32 mFamily;
         u32 mAddress;
         u8 unk8[0xC]; // the rest of a 16-byte (IPv6) address
     } address;
@@ -262,7 +262,7 @@ void mpsCommunicationModule::Connecting() {
     switch (state) {
     case 4: {
         struct {
-            u32 unk0;
+            u32 mFamily;
             u32 mAddress;
             u8 unk8[0xC];
         } local, remote;

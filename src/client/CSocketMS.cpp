@@ -36,7 +36,7 @@ struct MsLoginReply {
     int result;
     s32 account;
     u8 key[16];
-    s8 unk18;
+    s8 reportInterval;
     int status;
     char text1[0x101];
     char text2[0x101];
@@ -61,7 +61,7 @@ struct Ms2012Reply {
 struct MsJoinReply {
     int result;
     u32 ip;
-    u32 unk8;
+    u32 altIp;
 };
 
 CSocketMS::CSocketMS() : CSocket(1, gMsgConnectingMatchServer) {}
@@ -308,7 +308,7 @@ void CSocketMS::OnLoginReply(NetMessage* msg) {
     reply.result = result;
     msg->ReadS32(&reply.account);
     msg->ReadData(reply.key, 0x10);
-    msg->ReadS8(&reply.unk18);
+    msg->ReadS8(&reply.reportInterval);
     msg->ReadS8(&status);
     reply.status = status;
     msg->ReadS32(&len1);
@@ -453,7 +453,7 @@ void CSocketMS::OnJoinReply(NetMessage* msg) {
     msg->ReadS8(&result);
     reply.result = result;
     msg->ReadU32(&reply.ip);
-    msg->ReadU32(&reply.unk8);
+    msg->ReadU32(&reply.altIp);
     sprintf(ipText, "%d.%d.%d.%d", reply.ip >> 24, (reply.ip >> 16) & 0xFF, (reply.ip >> 8) & 0xFF,
             reply.ip & 0xFF);
     if (mJoinCb.fn) {

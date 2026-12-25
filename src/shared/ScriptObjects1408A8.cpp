@@ -7,14 +7,14 @@ struct ScriptValue {
 };
 struct ScriptObj {
     u8 unk0[4];
-    int m4;
+    int mId;
     u8 unk8[0x244 - 8];
     int mState;
 };
 struct ScriptManager {
     void* mTable;
-    u8 unk4[4];
-    void* m8;
+    u8 mId[4];
+    void* mStrings;
 };
 extern ScriptManager* gScriptManager;
 
@@ -33,13 +33,13 @@ int ScriptCreateObject(int argc, ScriptValue* argv) {
     ScriptManager* mgr = gScriptManager;
     const char* name = ScriptValueText(&argv[0]);
     char text[0x88];
-    ScriptValueFormat(&argv[1], text, mgr->m8);
+    ScriptValueFormat(&argv[1], text, mgr->mStrings);
     ScriptObj* obj = ScriptCreate(mgr->mTable, name, text, argc - 2, &argv[2]);
     int id;
     if (obj == 0) {
         id = -1;
     } else {
-        id = obj->m4;
+        id = obj->mId;
     }
     return id;
 }

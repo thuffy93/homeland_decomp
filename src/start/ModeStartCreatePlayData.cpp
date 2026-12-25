@@ -95,9 +95,9 @@ struct SceneModel {
     /* 0x0C */ u32 mCount;
     /* 0x10 */ u8 unk10[6];
     /* 0x16 */ u8 mShow;
-    /* 0x18 */ int m18;
+    /* 0x18 */ int mShadowJoint;
     /* 0x1C */ f32 mScale;
-    /* 0x20 */ f32 m20;
+    /* 0x20 */ f32 mShadowAlpha;
 
     void SetShow(u8 show) { mShow = show; }
     SceneInst* Instance() { return mInstance ? *mInstance : 0; }
@@ -623,9 +623,9 @@ void ModeStartCreatePlayData::Setup() {
         inst->mRot.y = WrapAngle(inst->mRot.y);
         inst->mRot.z = WrapAngle(inst->mRot.z);
         f32 scale = gStartModelInfo[sChars[i].mKind].mScale;
-        mChars[i]->m18 = 1;
+        mChars[i]->mShadowJoint = 1;
         mChars[i]->mScale = scale;
-        mChars[i]->m20 = 1.0f;
+        mChars[i]->mShadowAlpha = 1.0f;
         mAnims[i] = 0;
         mStands[i] = CreateModuleInstance(sChars[i].mStand, 0, 0, 5);
         if (!mStands[i]) {

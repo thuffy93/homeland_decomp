@@ -7,13 +7,13 @@
 
 struct HostObj {
     u8 unk0[0x98];
-    void* m98;
+    void* mZone;
 };
 
 struct HostEntry {
-    u32 m0;
-    u16 m4;
-    u32 m8;
+    u32 mZone;
+    u16 mPoint;
+    u32 mName;
 };
 
 struct FlagSet {
@@ -50,7 +50,7 @@ void WrapA(void* a) {
 void WrapNop() {}
 
 void WrapB(HostObj* obj) {
-    void* p = obj->m98;
+    void* p = obj->mZone;
     if (!p) {
         HANG();
     }
@@ -73,7 +73,7 @@ void WrapD(void* a) {
 }
 
 void WrapE(void* a, HostObj* obj) {
-    void* p = obj->m98;
+    void* p = obj->mZone;
     if (!p) {
         HANG();
     }
@@ -102,13 +102,13 @@ u32 GetHostValue() {
 }
 
 u32 GetEntryM0() {
-    return WorldEntry()->m0;
+    return WorldEntry()->mZone;
 }
 
 u16 GetEntryM4() {
-    return WorldEntry()->m4;
+    return WorldEntry()->mPoint;
 }
 
 u32 GetEntryM8() {
-    return WorldEntry()->m8;
+    return WorldEntry()->mName;
 }

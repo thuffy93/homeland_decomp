@@ -75,10 +75,10 @@ public:
     void RunAll();
     void StopAll();
 
-    /* 0x0018 */ u8 unk18[4];
+    /* 0x0018 */ u8 mGenerations[4];
     /* 0x001C */ u8 mCellMemory[0x9224 - 0x1C];
-    /* 0x9224 */ int mB;
-    /* 0x9228 */ int mA;
+    /* 0x9224 */ int mInstances;
+    /* 0x9228 */ int mZone;
 };
 
 // The existing names (ScriptObjects1408A8.cpp): the object is passed as
@@ -87,8 +87,8 @@ ScriptObj* ScriptCreate(void* array, const char* self, char* name, int argc, Scr
 ScriptObj* ScriptFind(void* array, int id);
 
 void AmeThreadArray::Setup(int a, int b) {
-    mB = b;
-    mA = a;
+    mInstances = b;
+    mZone = a;
     Init(mCellMemory, sizeof(ScriptObj), THREAD_MAX, (int)"AmeThreadArray");
 }
 

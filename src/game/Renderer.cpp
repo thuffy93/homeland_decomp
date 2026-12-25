@@ -410,7 +410,7 @@ struct TFHAnimState {
     /* 0x0C */ u8 unkC[4];
     /* 0x10 */ f32 mTime;
     /* 0x14 */ u8 unk14[4];
-    /* 0x18 */ u8 m18; // looping
+    /* 0x18 */ u8 mLooping; // looping
 };
 struct TFHAnimGroup {
     /* 0x00 */ TFHModule* mModule;
@@ -438,7 +438,7 @@ static inline void* TailAlloc(u32 size) {
 
 // A polygon and a light submitted for the frame.
 struct TFHPolyEntry {
-    /* 0x0 */ u32 m0;
+    /* 0x0 */ u32 mViewMtx;
     /* 0x4 */ TFHSubstNodeTransform* mTransform;
     /* 0x8 */ TFHSubstNodeObjectPolygon* mPolygon;
     /* 0xC */ f32 mDepth; // in view space
@@ -1197,7 +1197,7 @@ void UpdateAnimGroups() {
         if (g->mAutoFree) {
             u8 done = 0;
             TFHAnimState* a = g->mState;
-            if (a->m18 == 0 && a->mTime >= a->mAnim->mLength) {
+            if (a->mLooping == 0 && a->mTime >= a->mAnim->mLength) {
                 done = 1;
             }
             if (done) {
@@ -1419,8 +1419,8 @@ void DrawSubmittedPolygons() {
             }
         }
         if (!culled) {
-            e->m0 = (u32)m;
-            e->mDepth = ((MtxPtr)e->m0)[2][3];
+            e->mViewMtx = (u32)m;
+            e->mDepth = ((MtxPtr)e->mViewMtx)[2][3];
             for (pass = 0; pass < 3; pass++) {
                 if (e->mPolygon->IsInPass(pass)) {
                     u32 n = sPassPolygonCounts[pass];
@@ -1458,8 +1458,8 @@ void DrawSubmittedPolygons() {
             TFHPolyEntry* p = ((TFHPolyEntry**)sPassPolygons[pass])[i];
             gDrawPolygonIndex = ((u32)p - (u32)gDrawPolygons) / sizeof(TFHPolyEntry);
             GXSetCurrentMtx(0);
-            GXLoadPosMtxImm((MtxPtr)p->m0, 0);
-            GXLoadNrmMtxImm((MtxPtr)((u8*)p->m0 + 0x60), 0);
+            GXLoadPosMtxImm((MtxPtr)p->mViewMtx, 0);
+            GXLoadNrmMtxImm((MtxPtr)((u8*)p->mViewMtx + 0x60), 0);
             p->mPolygon->Draw(pass);
         }
     }

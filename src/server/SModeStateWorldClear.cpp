@@ -116,10 +116,10 @@ public:
             mRing.mCount++;
         }
     }
-    /* 0x000 */ u8 m0;
+    /* 0x000 */ u8 mEnabled;
     /* 0x001 */ u8 mKind;
-    /* 0x002 */ u8 mA;
-    /* 0x003 */ u8 mB;
+    /* 0x002 */ u8 mFigure;
+    /* 0x003 */ u8 mAccessory;
     /* 0x004 */ StatRing mRing;
 };
 extern "C" StatLog gStatLog;
@@ -129,9 +129,9 @@ extern "C" StatLog gStatLog;
 extern "C" void Set__7StatLogFUcUcUc(StatLog* log, int kind, int a, int b);
 
 struct PoolView {
-    u8 unk0[4];
+    u8 mFlags[4];
     u8* mCells;
-    u8 unk8[4];
+    u8 mUsed[4];
     int mCellSize;
 };
 
@@ -141,8 +141,8 @@ struct PoolIter {
     void* Get() { return mArray->mCells + mIndex * mArray->mCellSize; }
 
     PoolView* mArray;
-    int unk4;
-    int unk8;
+    int mKind;
+    int mStart;
     int mEnd;
     int mIndex;
 };
@@ -309,7 +309,7 @@ void SModeStateWorldClear::Report() {
         for (StatRingIter it(&gStatLog.mRing); it.IsValid(); it.Next()) {
             StatRing::Entry& e = it.Get();
             if (FindPlayerByAccountId(e.mAccount)) {
-                Session(mSocket)->AddResult(e.mAccount, gStatLog.mKind, e.mValue, gStatLog.mA, gStatLog.mB);
+                Session(mSocket)->AddResult(e.mAccount, gStatLog.mKind, e.mValue, gStatLog.mFigure, gStatLog.mAccessory);
             }
         }
         Session(mSocket)->SendResults(this, OnReported, 1);

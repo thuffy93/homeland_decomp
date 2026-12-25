@@ -439,14 +439,14 @@ extern "C" void PlayBalloonTextSoundAt(const Vec3& pos, u8 a) {
 
 struct SoundMsg {
     /* 0x0 */ u16 mId;
-    /* 0x2 */ u8 mA;
-    /* 0x3 */ u8 mB;
-    /* 0x4 */ s16 mD;
-    /* 0x6 */ s8 mE;
+    /* 0x2 */ u8 mVolume;
+    /* 0x3 */ u8 mPan;
+    /* 0x4 */ s16 mDelay;
+    /* 0x6 */ s8 mForce;
 };
 
 extern "C" void PsOn_02DD(const SoundMsg* msg) {
-    PlayGameSound(msg->mId, msg->mA, msg->mB, 0, msg->mD, msg->mE != 0);
+    PlayGameSound(msg->mId, msg->mVolume, msg->mPan, 0, msg->mDelay, msg->mForce != 0);
 }
 
 extern "C" void PsOn_02DE(const u16* msg) {
@@ -459,23 +459,23 @@ extern "C" void PsOn_02DF() {
 
 struct SoundMsg2 {
     /* 0x0 */ u16 mId;
-    /* 0x2 */ u8 mA;
-    /* 0x3 */ u8 mB;
-    /* 0x4 */ u8 mC;
-    /* 0x6 */ s16 mD;
+    /* 0x2 */ u8 mVolume;
+    /* 0x3 */ u8 mPan;
+    /* 0x4 */ u8 mFade;
+    /* 0x6 */ s16 mDelay;
 };
 
 extern "C" void PsOn_02E0(const SoundMsg2* msg) {
-    PlayGameSound(msg->mId, msg->mA, msg->mB, msg->mC, msg->mD, 0);
+    PlayGameSound(msg->mId, msg->mVolume, msg->mPan, msg->mFade, msg->mDelay, 0);
 }
 
 extern "C" void PsOn_02E1(const SoundMsg* msg) {
-    FadeOutSound(msg->mId, msg->mA);
+    FadeOutSound(msg->mId, msg->mVolume);
 }
 
 extern "C" void PsOn_02E2(const SoundMsg* msg) {
-    u8 a = msg->mA;
-    FadeSoundVolume(msg->mId, a, msg->mB);
+    u8 a = msg->mVolume;
+    FadeSoundVolume(msg->mId, a, msg->mPan);
 }
 
 extern "C" void PsOn_02E3(const u8* msg) {

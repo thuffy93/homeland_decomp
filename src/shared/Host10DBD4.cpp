@@ -55,7 +55,7 @@ struct SpawnPlayer {
     /* 0x030 */ u8 unk30[0x1C];
     /* 0x04C */ s8 mTeam;
     /* 0x04D */ u8 unk4D[0x49F];
-    /* 0x4EC */ void* m4EC; // (0: not counted)
+    /* 0x4EC */ void* mClient; // (0: not counted)
 };
 
 // Walks a zone's objects; this unit only walks the players' part.
@@ -73,15 +73,15 @@ struct ObjectRange {
 struct PlaceArgs {
     SZone* mZone;
     Vec2 mPos;
-    f32 m0C;
-    f32 m10;
+    f32 mDistance;
+    f32 mAngle;
     f32 mSize;
     f32 mSpread;
     int mTries;
-    int m20;
-    int m24;
-    u16 m28;
-    s16 m2A;
+    int mStepCount;
+    int mStandMode;
+    u16 mWithinNode;
+    s16 mAvoidCell;
 };
 
 f32 GetModelSize(int kind);
@@ -218,15 +218,15 @@ SCreature* EventSpawnAt(ZoneEvent* ev, const Vec2* pos, int b) {
     args.mZone = ev->mZone;
     args.mPos.x = pos->x;
     args.mPos.y = pos->y;
-    args.m0C = 0.0f;
-    args.m10 = 0.0f;
+    args.mDistance = 0.0f;
+    args.mAngle = 0.0f;
     args.mSize = 2.0f;
     args.mSpread = 0.34906587f;
     args.mTries = 2;
-    args.m20 = 9;
-    args.m24 = 3;
-    args.m28 = 0xFFFF;
-    args.m2A = -1;
+    args.mStepCount = 9;
+    args.mStandMode = 3;
+    args.mWithinNode = 0xFFFF;
+    args.mAvoidCell = -1;
     st.mRestart = 1;
     if (FindSpawnPlace(&args, &st, size) == 0) {
         return 0;
@@ -264,7 +264,7 @@ void EventTrySpawn(ZoneEvent* ev) {
     ObjectRange r = ObjectRange(ev->mZone, 0, PLAYER_MAX);
     for (; r.mCur < r.mEnd; r.Next()) {
         SpawnPlayer* p = r.Get();
-        if (p->m4EC != 0 && Vec2Distance(&pos, &p->mPos) <= 50.0f) {
+        if (p->mClient != 0 && Vec2Distance(&pos, &p->mPos) <= 50.0f) {
             if (team == -1 || team == -2 || team != p->mTeam) {
                 return;
             }

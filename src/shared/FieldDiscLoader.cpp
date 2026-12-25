@@ -45,17 +45,17 @@ struct FileRange {
 struct FieldHeader {
     /* 0x00 */ u8 mName[0xC];
     /* 0x0C */ Color mColor;
-    /* 0x10 */ u8 unk10[0x10];
+    /* 0x10 */ u8 mColors[0x10];
     /* 0x20 */ u8 mFog[4];
     /* 0x24 */ u16 mFogNear;
     /* 0x26 */ u16 mFogFar;
-    /* 0x28 */ u8 m28;
+    /* 0x28 */ u8 mFogType;
     /* 0x29 */ u8 mCameraMode;
     /* 0x2A */ u8 unk2A[2];
     /* 0x2C */ Vec3 mCameraView;
     /* 0x38 */ u8 unk38[4];
-    /* 0x3C */ u8 m3C[0x24];
-    /* 0x60 */ u8 m60;
+    /* 0x3C */ u8 mParticleSettings[0x24];
+    /* 0x60 */ u8 mSpotShadeAlpha;
     /* 0x64 */ u32 mModelId;
     /* 0x68 */ u32 mAnimId;
 };
@@ -214,7 +214,7 @@ void OnHeader(int file, int b, void* data) {
     }
     u32 w = *(u32*)&hdr->mColor;
     *(Color*)&f->mHead.mF8 = *(Color*)&w;
-    int mode = hdr->m28;
+    int mode = hdr->mFogType;
     gZoneFogType = mode;
     SetRenderFogType(mode);
     gFogColor[0] = hdr->mFog[0];
@@ -223,11 +223,11 @@ void OnHeader(int file, int b, void* data) {
     gFogColor[3] = hdr->mFog[3];
     gFogStart = hdr->mFogNear;
     gFogEnd = hdr->mFogFar;
-    SetParticleSettings(hdr->m3C);
+    SetParticleSettings(hdr->mParticleSettings);
     CameraFollow* follow = &f->mHead.mFollow;
     LoadFollowCamera(follow);
     SetScriptedView(follow, hdr->mCameraMode, &hdr->mCameraView);
-    gSpotShadeAlpha = hdr->m60;
+    gSpotShadeAlpha = hdr->mSpotShadeAlpha;
     gAppearanceModelId = hdr->mModelId;
     gAppearanceAnimId = hdr->mAnimId;
     GameHeapFree(data);

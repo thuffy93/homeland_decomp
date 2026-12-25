@@ -71,9 +71,9 @@ struct ThreadClock {
 #endif
     /* 0x4D8 */ int mFrameTicks;
     /* 0x4DC */ u8 unk4DC[4];
-    /* 0x4E0 */ u8 m4E0[0xC];
+    /* 0x4E0 */ u8 mTask[0xC];
     /* 0x4EC */ void* mOwnerThread;
-    /* 0x4F0 */ u8 m4F0;
+    /* 0x4F0 */ u8 mTaskDone;
     /* 0x4F1 */ u8 unk4F1[0x540 - 0x4F1];
     /* 0x540 */ u8 mStrings[1];
 };
@@ -200,8 +200,8 @@ public:
     int IdOf(void* p);
 
     /* 0x0000 */ u8 unk0[0x9224];
-    /* 0x9224 */ void* mB;
-    /* 0x9228 */ ThreadClock* mA;
+    /* 0x9224 */ void* mInstances;
+    /* 0x9228 */ ThreadClock* mZone;
 };
 
 struct ScriptFrame {
@@ -212,8 +212,8 @@ struct ScriptFrame {
 };
 
 struct ScriptWait {
-    void* mA;
-    void* mB;
+    void* mCallback;
+    void* mContext;
 };
 
 class ScriptObj {
@@ -355,7 +355,7 @@ ScriptObj::ScriptObj(AmeThreadArray* array, const char* name, ScriptInstance* se
 void ScriptObj::Init(AmeThreadArray* array, const char* name, ScriptInstance* self, u8* code, ScriptValue* args, int argc) {
     mArray = array;
     mName = name;
-    mStrings = array->mA->mStrings;
+    mStrings = array->mZone->mStrings;
     mId = mArray->IdOf(this);
     mStack.mTop = 0;
     for (int i = 0; i < argc; i++) {
@@ -370,8 +370,8 @@ void ScriptObj::Init(AmeThreadArray* array, const char* name, ScriptInstance* se
     mPending = 1;
     mWait = 0;
     for (int i = 0; i < 4; i++) {
-        mWaits[i].mB = 0;
-        mWaits[i].mA = 0;
+        mWaits[i].mContext = 0;
+        mWaits[i].mCallback = 0;
     }
     mText[0] = 0;
     mTextLength = 0;
@@ -407,7 +407,7 @@ struct ScriptManager {
 };
 
 void* ScriptCall11A8EC(ScriptManager* mgr) {
-    return mgr->mArray->mB;
+    return mgr->mArray->mInstances;
 }
 
 void ScriptObj::AddWait(void* a, void* b) {
@@ -417,9 +417,9 @@ void ScriptObj::AddWait(void* a, void* b) {
     }
     for (int i = 0; i < 4; i++) {
         ScriptWait* w = &mWaits[i];
-        if (w->mA == 0) {
-            w->mA = a;
-            w->mB = b;
+        if (w->mCallback == 0) {
+            w->mCallback = a;
+            w->mContext = b;
             return;
         }
     }
@@ -435,9 +435,9 @@ void ScriptObj::RemoveWait(void* a, void* b) {
     }
     for (int i = 0; i < 4; i++) {
         ScriptWait* w = &mWaits[i];
-        if (w->mA == a && w->mB == b) {
-            w->mA = 0;
-            w->mB = 0;
+        if (w->mCallback == a && w->mContext == b) {
+            w->mCallback = 0;
+            w->mContext = 0;
             return;
         }
     }
@@ -471,7 +471,7 @@ void* HostWorld1426Get() {
 struct SelfKind {
     int mKind;
     u8 unk4[0x98 - 4];
-    void* m98;
+    void* mZone;
 };
 
 void* CurrentWorld13C() {
@@ -489,7 +489,7 @@ void* CurrentSelf98() {
         while (true) {
         }
     }
-    return self->m98;
+    return self->mZone;
 }
 
 ScriptValue ScriptObjValue(ScriptObj* t, int untilReturn) {
@@ -540,7 +540,7 @@ ScriptValue ScriptObjValue(ScriptObj* t, int untilReturn) {
 void ScriptObj::Run() {
     if (mState == 1) {
         if (mWait > 0) {
-            mWait -= mArray->mA->mFrameTicks;
+            mWait -= mArray->mZone->mFrameTicks;
         }
         if (mWait <= 0) {
             mState = 0;
@@ -1352,13 +1352,13 @@ void ScriptObjStop(ScriptObj* t) {
         return;
     }
     t->mState = 5;
-    ThreadClock* clock = t->mArray->mA;
+    ThreadClock* clock = t->mArray->mZone;
     if (clock->mOwnerThread == t) {
         if (state != 3) {
-            clock->m4F0 = 1;
-            ClockCall106E58(clock->m4E0);
+            clock->mTaskDone = 1;
+            ClockCall106E58(clock->mTask);
             ReleasePlayers__5SZoneFii(clock, t, 2);
-            clock->m4F0 = 0;
+            clock->mTaskDone = 0;
         } else {
             ReleasePlayers__5SZoneFii(clock, t, 1);
         }
@@ -1367,14 +1367,14 @@ void ScriptObjStop(ScriptObj* t) {
     }
     for (int i = 0; i < 4; i++) {
         ScriptWait* w = &t->mWaits[i];
-        if (w->mA != 0) {
+        if (w->mCallback != 0) {
             ScriptWait saved = *w;
-            w->mA = 0;
-            w->mB = 0;
-            ((void (*)(ScriptObj*, void*))saved.mA)(t, saved.mB); // with its context, as the original
+            w->mCallback = 0;
+            w->mContext = 0;
+            ((void (*)(ScriptObj*, void*))saved.mCallback)(t, saved.mContext); // with its context, as the original
         }
     }
-    AmeFreeOwned(t->mArray->mB, t);
+    AmeFreeOwned(t->mArray->mInstances, t);
     t->mArray->Remove(t);
 }
 
@@ -1382,7 +1382,7 @@ void ScriptObj::Unwind(u8 a) {
     if ((u32)mId == 0xFFFF) {
         return;
     }
-    ObjectRange range = ObjectRange((struct Camera*)mArray->mA);
+    ObjectRange range = ObjectRange((struct Camera*)mArray->mZone);
     for (; range.mCur < range.mEnd; range.Next()) {
         WorldObjectView* obj = *range.mCur;
         int kind = obj->mSub ? obj->mSub->GetKind() : 0;

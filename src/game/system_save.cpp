@@ -60,24 +60,24 @@ public:
     WorldEntry() { Clear(); }
     void Clear() {
         mName[0] = 0;
-        m10 = -1;
+        mWorld = -1;
         mOwner[0] = 0;
-        m24 = 0;
-        m2C = 0;
-        m2E = 0xFF;
-        m2F = 0;
+        mServer = 0;
+        mToken = 0;
+        mFigure = 0xFF;
+        mUnsaved = 0;
     }
     void Write(mpsStream* stream);
     void Read(mpsStream* stream);
 
     /* 0x00 */ char mName[0x10];
-    /* 0x10 */ s32 m10;
+    /* 0x10 */ s32 mWorld;
     /* 0x14 */ char mOwner[0x10];
-    /* 0x24 */ u32 m24;
+    /* 0x24 */ u32 mServer;
     /* 0x28 */ u8 _28[4];
-    /* 0x2C */ u16 m2C;
-    /* 0x2E */ u8 m2E;
-    /* 0x2F */ s8 m2F;
+    /* 0x2C */ u16 mToken;
+    /* 0x2E */ u8 mFigure;
+    /* 0x2F */ s8 mUnsaved;
 };
 
 // A pending master-server request (ms_pending_request.cpp).
@@ -105,7 +105,7 @@ public:
 
     /* 0x00 */ u8 mBlock[0x80];
     /* 0x80 */ s8 m80;
-    /* 0x81 */ s8 m81;
+    /* 0x81 */ s8 mInProgress;
 };
 
 // stat_log.cpp.
@@ -157,24 +157,24 @@ public:
 // Unknown (0x28 bytes, saved as a block).
 struct SaveBlock28 {
     void Reset() {
-        m00 = 0;
-        m04 = 0;
-        m08 = 0;
-        m0C = 0;
-        m10 = 0;
-        m14 = LoginVersionByte();
-        m18 = 0;
-        m1A = 0;
+        mRange = 0;
+        mPlayers = 0;
+        mElapsed = 0;
+        mPassword = 0;
+        mPriority = 0;
+        mVersion = LoginVersionByte();
+        mLocation = 0;
+        mName = 0;
     }
 
-    /* 0x00 */ u32 m00;
-    /* 0x04 */ u32 m04;
-    /* 0x08 */ u32 m08;
-    /* 0x0C */ u32 m0C;
-    /* 0x10 */ u32 m10;
-    /* 0x14 */ int m14;
-    /* 0x18 */ u16 m18;
-    /* 0x1A */ u8 m1A;
+    /* 0x00 */ u32 mRange;
+    /* 0x04 */ u32 mPlayers;
+    /* 0x08 */ u32 mElapsed;
+    /* 0x0C */ u32 mPassword;
+    /* 0x10 */ u32 mPriority;
+    /* 0x14 */ int mVersion;
+    /* 0x18 */ u16 mLocation;
+    /* 0x1A */ u8 mName;
     /* 0x1B */ u8 _1B[0x28 - 0x1B];
 };
 
@@ -448,7 +448,7 @@ extern "C" void OnSystemSaveLoaded(int result, mpsStream* s) {
 }
 
 extern "C" void StoreSystemSave(CardCallback cb) {
-    if (gJoinedWorld.mName[0] && gJoinedWorld.m2F) {
+    if (gJoinedWorld.mName[0] && gJoinedWorld.mUnsaved) {
         while (true) {}
     }
     MsgWriter w = MemoryCardBeginSave(gSaveFileTitle, gSavedPlayerName);

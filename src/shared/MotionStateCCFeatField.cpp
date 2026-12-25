@@ -11,7 +11,7 @@ extern "C" void PlaySoundAtPosition(int id, const Vec3& pos, int a, int b, int c
 // Per field technique: waves and motion (CAbio.cpp, fn_3_C710). Placeholder.
 struct FieldInfo {
     /* 0x0 */ u8 mTechnique;
-    /* 0x1 */ u8 unk1;
+    /* 0x1 */ u8 mField;
     /* 0x2 */ u8 mWaves;
     /* 0x3 */ u8 unk3;
     /* 0x4 */ int mMotion;

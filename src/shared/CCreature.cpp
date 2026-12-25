@@ -279,9 +279,9 @@ extern "C" void GainLevels(CCreature* c, int levels, s16 frame) {
 struct LevelStats {
     s16 mHp;
     s16 mMp;
-    u8 mA;
-    u8 mB;
-    u8 mC;
+    u8 mForce;
+    u8 mAgility;
+    u8 mMind;
     u8 pad;
 };
 void GetLevelStats(int cls, u8 level, LevelStats* out);
@@ -309,9 +309,9 @@ void CLevelUpCreature::GetLevelUp(LevelUpInfo* out, u8 from, u8 to) {
     GetLevelStats(kind, to, &b);
     out->mLife = b.mHp - a.mHp;
     out->mPower = b.mMp - a.mMp;
-    out->mForce = b.mA - a.mA;
-    out->mAgility = b.mB - a.mB;
-    out->mMind = b.mC - a.mC;
+    out->mForce = b.mForce - a.mForce;
+    out->mAgility = b.mAgility - a.mAgility;
+    out->mMind = b.mMind - a.mMind;
     out->mTechCount = TechniquesLearnedBetween(out->mTechs, kind, from, to);
 }
 
@@ -2553,7 +2553,7 @@ extern "C" u8 CanCreatureWarpOut(CCreature* c) {
 class MotionStateCCFeatMeditate : public MotionStateCCTechnique {
 public:
     MotionStateCCFeatMeditate(int technique, const ActionTargetList* targets);
-    u8 unk3F4[4];
+    u8 mAuraTimer[4];
 };
 
 // Meditates.

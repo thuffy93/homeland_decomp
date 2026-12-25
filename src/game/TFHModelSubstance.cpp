@@ -85,9 +85,9 @@ extern TFHModelList gDrawnModels;
 
 // A three-word argument block for CallQueuedNodes (Renderer).
 struct TFHRenderArgs {
-    u32 m0;
-    u32 m4;
-    u32 m8;
+    u32 mThisDelta;
+    u32 mVtableEntry;
+    u32 mVtableOffset;
 };
 
 static TFHRenderArgs sRenderArgs = {0, 0x20, 0};

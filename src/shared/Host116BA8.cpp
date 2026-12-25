@@ -36,9 +36,9 @@ struct MemberList {
 };
 
 struct PoolView {
-    u8 unk0[4];
+    u8 mFlags[4];
     u8* mCells;
-    u8 unk8[4];
+    u8 mUsed[4];
     int mCellSize;
 };
 
@@ -48,8 +48,8 @@ struct PoolIter {
     void* Get() { return mArray->mCells + mIndex * mArray->mCellSize; }
 
     PoolView* mArray;
-    int unk4;
-    int unk8;
+    int mKind;
+    int mStart;
     int mEnd;
     int mIndex;
 };
@@ -67,7 +67,7 @@ struct TeamPlayer {
     u8 unk4D[0x110 - 0x4D];
     void* mZone;
     u8 unk114[0x4EC - 0x114];
-    void* m4EC;
+    void* mClient;
 };
 
 struct Random;
@@ -199,7 +199,7 @@ void AssignTeams() {
         SBC_B98EC((int)p);
         SBC_BEF04((int)p);
         SBC_BED18((int)p, 0);
-        if (p->m4EC == 0) {
+        if (p->mClient == 0) {
             SBC_B5D0C((int)p, 1);
         }
     }
@@ -489,7 +489,7 @@ struct CellIter {
     void* Get() { return mArray->mCells + mIndex * mArray->mCellSize; }
 
     PoolView* mArray;
-    int unk4;
+    int mStart;
     int mEnd;
     int mIndex;
 };

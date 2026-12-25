@@ -367,9 +367,9 @@ struct SCreature {
     u8 unk4D[0x169 - 0x4D];
     /* 0x169 */ u8 mHitTimer;
     u8 unk16A[5];
-    /* 0x16F */ u8 m16F;
+    /* 0x16F */ u8 mInvisibleCondition;
     u8 unk170[0x492 - 0x170];
-    /* 0x492 */ u8 m492;
+    /* 0x492 */ u8 mState;
 };
 
 void GodDrawCreature(SCreature* c, ScreenPos* at) {
@@ -385,7 +385,7 @@ void GodDrawCreature(SCreature* c, ScreenPos* at) {
         color.g = 0x80;
         color.r = 0x80;
         color.a = 0xFF;
-    } else if (c->m16F == 5) {
+    } else if (c->mInvisibleCondition == 5) {
         color.r = 0x80;
         color.g = 0x70;
         color.b = 0x80;
@@ -413,7 +413,7 @@ void GodDrawCreature(SCreature* c, ScreenPos* at) {
         h = 0x90;
         dy = 0x38;
     }
-    if ((c->mFlags & 0x81) == 0x81 && c->m492 == 0) {
+    if ((c->mFlags & 0x81) == 0x81 && c->mState == 0) {
         tex = 0x3D;
     }
     SetScreenProjection();

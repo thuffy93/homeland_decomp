@@ -66,7 +66,7 @@ public:
     virtual Strategy* GetStrategy2();
     virtual Strategy* GetStrategy();
 
-    /* 0x1C */ u8 unk1C[0x60 - 0x1C];
+    /* 0x1C */ u8 mStrategy[0x60 - 0x1C];
 };
 
 class MotionStateCCVanish : public MotionStateCCreature {

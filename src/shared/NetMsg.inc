@@ -16,7 +16,7 @@ public:
     virtual void ClearDisconnectCallback();
     virtual void Init();
 
-    /* 0x018 */ u8 unk18[4];
+    /* 0x018 */ u8 mState[4];
     /* 0x01C */ u32 mSession; // mps session handle, 0 if none
     /* 0x020 */ u8 unk20[0x106];
     /* 0x126 */ s8 mClosing;

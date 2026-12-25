@@ -14,9 +14,9 @@ struct TalkMessage {
 
 // What the player saves of this state (CControllablePlayer+0x4C4).
 struct WaitTalkSave {
-    /* 0x0 */ u16 mA;
-    /* 0x2 */ u16 mB;
-    /* 0x4 */ int mC;
+    /* 0x0 */ u16 mItem;
+    /* 0x2 */ u16 mTo;
+    /* 0x4 */ int mKind;
     /* 0x8 */ TalkMessage mMessage;
 };
 
@@ -117,17 +117,17 @@ static void OnDone(int result) {
 }
 
 void StateCCPWaitTalk::Save(WaitTalkSave* out) {
-    out->mA = sA;
-    out->mC = sC;
-    out->mB = sB;
+    out->mItem = sA;
+    out->mKind = sC;
+    out->mTo = sB;
     ClearSuspendedKtieEntry(&out->mMessage);
     SuspendKtieEditor(&out->mMessage);
 }
 
 void StateCCPWaitTalk::Load(WaitTalkSave* in) {
-    sA = in->mA;
-    sC = in->mC;
-    sB = in->mB;
+    sA = in->mItem;
+    sC = in->mKind;
+    sB = in->mTo;
     if (in->mMessage.mId != -1) {
         ResumeKtieEditor(&in->mMessage);
     }

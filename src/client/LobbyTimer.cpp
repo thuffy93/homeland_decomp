@@ -23,7 +23,7 @@ extern Mode* gCurrentMode;
 struct LinkState {
     /* 0x00 */ s8 mActive;
     /* 0x01 */ u8 unk1[0x2E];
-    /* 0x2F */ s8 m2F;
+    /* 0x2F */ s8 mUnsaved;
 };
 extern LinkState gJoinedWorld;
 
@@ -115,7 +115,7 @@ extern "C" void StartLobbyTimeUpExit() {
     if ((u8)(mode ? mode->mId == 11 : false)) {
         LinkState* s = &gJoinedWorld;
         if (s->mActive) {
-            s->m2F = 0;
+            s->mUnsaved = 0;
         }
         StoreSystemSave(ConfirmLobbyTimeUp);
         gLobbyTimerState = 3;

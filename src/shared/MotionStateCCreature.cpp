@@ -71,7 +71,7 @@ public:
     MotionStateCCDodged(const f32& angle) : MotionStateCCMES(0xAD) { mAngle = angle; }
     virtual int GetId();
     f32 mAngle;
-    u8 unk9C[4];
+    u8 mStartFacing[4];
 };
 class MotionStateCCParamChanged : public MotionStateCCMES {
 public:
@@ -118,7 +118,7 @@ public:
 class MotionStateCSPReturn : public MotionStateCCreature {
 public:
     virtual int GetId();
-    u8 unk4[4];
+    u8 mAngle[4];
 };
 class MotionStateCCYMove : public MotionStateCCreature {
 public:
@@ -128,12 +128,12 @@ public:
 class MotionStateCCSpellAbsorbReflected : public MotionStateCCreature {
 public:
     MotionStateCCSpellAbsorbReflected(int a, u8 b) {
-        mA = a;
-        mB = b;
+        mAmount = a;
+        mKind = b;
     }
     virtual int GetId();
-    int mA;
-    u8 mB;
+    int mAmount;
+    u8 mKind;
 };
 class MotionStateCCFearsomeBlocked : public MotionStateCCMES {
 public:

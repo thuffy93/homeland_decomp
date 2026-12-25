@@ -66,7 +66,7 @@ static inline s8 NodeState(MemberNode* node) {
 
 struct HostObj {
     u8 unk0[0x98];
-    void* m98;
+    void* mZone;
 };
 
 int TeamNameScript(int team) {
@@ -176,7 +176,7 @@ int TeamScript1173DC(int id) {
 }
 
 int TeamScript117950(HostObj* obj) {
-    TeamCall117950(obj->m98);
+    TeamCall117950(obj->mZone);
 }
 
 int TeamScript117D8C(int team) {

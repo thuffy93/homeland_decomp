@@ -17,7 +17,7 @@ public:
 
     /* 0x00 */ u8 mBlock[0x80];
     /* 0x80 */ s8 m80;
-    /* 0x81 */ s8 m81;
+    /* 0x81 */ s8 mInProgress;
 };
 
 GameSettings::GameSettings() {
@@ -27,17 +27,17 @@ GameSettings::GameSettings() {
 void GameSettings::Clear() {
     ResetWorldRecord(mBlock);
     m80 = 0;
-    m81 = 0;
+    mInProgress = 0;
 }
 
 void GameSettings::Write(mpsStream* stream) {
     stream->WriteS8(m80);
-    stream->WriteS8(m81);
+    stream->WriteS8(mInProgress);
     stream->WriteData(this, 0x80);
 }
 
 void GameSettings::Read(mpsStream* stream) {
     stream->ReadS8(&m80);
-    stream->ReadS8(&m81);
+    stream->ReadS8(&mInProgress);
     StreamReadU8s(stream, this, 0x80);
 }

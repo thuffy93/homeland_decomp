@@ -8,38 +8,38 @@
 
 // Saved network settings (main.dol, 0x428 bytes).
 struct NetSettings {
-    /* 0x000 */ u8 unk0[4];
-    /* 0x004 */ int unk4;
-    /* 0x008 */ int unk8;
-    /* 0x00C */ int unkC;
+    /* 0x000 */ u8 type[4];
+    /* 0x004 */ int dns1;
+    /* 0x008 */ int dns2;
+    /* 0x00C */ int mtu;
     /* 0x010 */ char dhcpHostName[0x101];
     /* 0x111 */ char pppUser[0x101];
     /* 0x212 */ char pppPassword[0x206];
     /* 0x418 */ u32 ipAddress;
     /* 0x41C */ u32 netmask;
     /* 0x420 */ u32 gateway;
-    /* 0x424 */ u8 unk424[4];
+    /* 0x424 */ u8 loaded[4];
 };
 
 // Interface configuration handed to the mps library.
 struct NetConfig {
-    /* 0x00 */ int unk0;
-    /* 0x04 */ int unk4;
-    /* 0x08 */ u16 unk8;
+    /* 0x00 */ int callback;
+    /* 0x04 */ int context;
+    /* 0x08 */ u16 mtu;
     /* 0x0C */ u8 unkC[0xC];
     /* 0x18 */ const char* pppUser;
     /* 0x1C */ const char* pppPassword;
-    /* 0x20 */ u8 unk20;
-    /* 0x21 */ u8 unk21;
-    /* 0x22 */ u8 unk22;
-    /* 0x24 */ u16 unk24;
+    /* 0x20 */ u8 noAccomp;
+    /* 0x21 */ u8 noPcomp;
+    /* 0x22 */ u8 noMagic;
+    /* 0x24 */ u16 pppMtu;
     /* 0x28 */ const char* dhcpHostName;
     /* 0x2C */ u32 ipAddress;
     /* 0x30 */ u32 netmask;
     /* 0x34 */ u32 broadcast;
     /* 0x38 */ u32 gateway;
-    /* 0x3C */ int unk3C;
-    /* 0x40 */ int unk40;
+    /* 0x3C */ int dns1;
+    /* 0x40 */ int dns2;
 };
 
 // A session's buffer sizes (two sessions: the game socket's and the master server's).
@@ -65,11 +65,11 @@ struct MpsCipherConfig {
 
 struct MpsConfig {
     /* 0x00 */ int mode;
-    /* 0x04 */ int unk4;
-    /* 0x08 */ u16 unk8;
+    /* 0x04 */ int tcpWindowSize;
+    /* 0x08 */ u16 etherBufferCount;
     /* 0x0C */ MpsBufferConfig* buffers;
     /* 0x10 */ MpsCipherConfig* cipher;
-    /* 0x14 */ u8 unk14;
+    /* 0x14 */ u8 configCount;
 };
 
 class CNetStartupTask : public NetStartupTask {
@@ -213,11 +213,11 @@ static u8 NetSetup() {
     memset(&sMpsConfig, 0, sizeof(sMpsConfig));
     MpsGetConfig(&sMpsConfig);
     sMpsConfig.mode = NetSettingsMpsMode(&gNetSettings);
-    sMpsConfig.unk4 = kClientTcpWindowSize;
+    sMpsConfig.tcpWindowSize = kClientTcpWindowSize;
     sMpsConfig.buffers = gMpsBufferConfigs;
     sMpsConfig.cipher = gMpsCipherConfigs;
-    sMpsConfig.unk14 = 2;
-    sMpsConfig.unk8 = kEtherBufferCount;
+    sMpsConfig.configCount = 2;
+    sMpsConfig.etherBufferCount = kEtherBufferCount;
     memset(gMpsBufferConfigs, 0, sizeof(gMpsBufferConfigs));
     memset(gMpsCipherConfigs, 0, sizeof(gMpsCipherConfigs));
     MpsBufferConfig* buffer = &gMpsBufferConfigs[0];
@@ -310,12 +310,12 @@ bool NetIsUp() {
 
 static void LoadConfig() {
     memset(&sNetConfig, 0, sizeof(sNetConfig));
-    sNetConfig.unk0 = 0;
+    sNetConfig.callback = 0;
     NetSettings* settings = &gNetSettings;
-    sNetConfig.unk4 = 0;
-    sNetConfig.unk8 = settings->unkC;
-    sNetConfig.unk3C = settings->unk4;
-    sNetConfig.unk40 = settings->unk8;
+    sNetConfig.context = 0;
+    sNetConfig.mtu = settings->mtu;
+    sNetConfig.dns1 = settings->dns1;
+    sNetConfig.dns2 = settings->dns2;
     switch (sMpsConfig.mode) {
     case 1:
         LoadPPP(settings);
@@ -332,10 +332,10 @@ static void LoadConfig() {
 static void LoadPPP(NetSettings* settings) {
     sNetConfig.pppUser = settings->pppUser;
     sNetConfig.pppPassword = settings->pppPassword;
-    sNetConfig.unk20 = 1;
-    sNetConfig.unk21 = 1;
-    sNetConfig.unk22 = 1;
-    sNetConfig.unk24 = kPppMtu;
+    sNetConfig.noAccomp = 1;
+    sNetConfig.noPcomp = 1;
+    sNetConfig.noMagic = 1;
+    sNetConfig.pppMtu = kPppMtu;
 }
 
 static void LoadDHCP(NetSettings* settings) {

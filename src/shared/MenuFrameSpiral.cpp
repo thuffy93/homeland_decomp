@@ -47,7 +47,7 @@ f32 GetDirAngle(s8 dir);
 // A spiral menu's entry, as the frame calls it.
 class SpiralItem {
 public:
-    /* 0x0 */ int m0;
+    /* 0x0 */ int mTechnique;
 
     virtual const char* GetLabel(void* user) const = 0;
     virtual Color GetColor(void* user) = 0;

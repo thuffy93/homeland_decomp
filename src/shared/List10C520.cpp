@@ -79,18 +79,18 @@ public:
     /* 0x00 */ int mCount;
     /* 0x04 */ ListNode10C* mHead;
     /* 0x08 */ ListNode10C* mTail;
-    /* 0x0C */ void* mA;
-    /* 0x10 */ void* mB;
-    /* 0x14 */ void* m14;
-    /* 0x18 */ void* m18;
-    /* 0x1C */ u8 m1C;
-    /* 0x20 */ int m20;
+    /* 0x0C */ void* mFromMap;
+    /* 0x10 */ void* mToMap;
+    /* 0x14 */ void* mRequestedMap;
+    /* 0x18 */ void* mKind;
+    /* 0x1C */ u8 mHoldsMap;
+    /* 0x20 */ int mDropKind;
     /* 0x24 */ List10C* mNext;
     /* 0x28 */ int mTimer;
-    /* 0x2C */ s16 m2C;
-    /* 0x2E */ u8 m2E;
-    /* 0x30 */ u16 m30;
-    /* 0x32 */ u8 m32;
+    /* 0x2C */ s16 mSerial;
+    /* 0x2E */ u8 mIsLeader;
+    /* 0x30 */ u16 mOldZoneIndex;
+    /* 0x32 */ u8 mAllowed;
 };
 
 void* List10C::operator new(unsigned long size) {
@@ -106,20 +106,20 @@ List10C::List10C(void* a, void* b, void* c, int d, bool e, s16 f, u16 g, u8 h) {
     mCount = 0;
     mHead = 0;
     mTail = 0;
-    mA = a;
-    m14 = b;
+    mFromMap = a;
+    mRequestedMap = b;
     if (h) {
-        mB = b;
+        mToMap = b;
     } else {
-        mB = mA;
+        mToMap = mFromMap;
     }
-    m18 = c;
-    m1C = 0;
-    m20 = d;
-    m2E = e;
-    m2C = f;
-    m30 = g;
-    m32 = h;
+    mKind = c;
+    mHoldsMap = 0;
+    mDropKind = d;
+    mIsLeader = e;
+    mSerial = f;
+    mOldZoneIndex = g;
+    mAllowed = h;
     mNext = 0;
     mTimer = 0;
 }
@@ -134,11 +134,11 @@ List10C::~List10C() {
 }
 
 int List10C::UseA() {
-    return SBC_1017EC(mA);
+    return SBC_1017EC(mFromMap);
 }
 
 int List10C::UseB() {
-    return SBC_1017EC(mB);
+    return SBC_1017EC(mToMap);
 }
 
 void List10C::SetNext(List10C* next) {

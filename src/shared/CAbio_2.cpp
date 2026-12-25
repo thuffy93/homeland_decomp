@@ -1146,13 +1146,13 @@ extern "C" void ApplyKind26(ActionTarget* t, CCreature* actor, s16 frame, const 
 // damage it takes. Placeholder names.
 struct KnockEffect {
     /* 0x00 */ int mId;
-    /* 0x04 */ s16 unk4;
+    /* 0x04 */ s16 mDelay;
     /* 0x06 */ u8 unk6[2];
     /* 0x08 */ u8 mMoved;
     /* 0x0C */ f32 mX;
     /* 0x10 */ f32 mY;
     /* 0x14 */ f32 mAngle;
-    /* 0x18 */ s16 m18;
+    /* 0x18 */ s16 mSteps;
     /* 0x1A */ u8 mHurt;
     /* 0x1C */ s16 mDamage;
     /* 0x1E */ u8 mElement;
@@ -1178,12 +1178,12 @@ extern "C" void ApplyKind27(ActionTarget* t, CCreature* actor, s16 frame, const 
     u8 hurt = (flags >> 1) & 1;
     if (moved || hurt) {
         KnockEffect& k = *(KnockEffect*)&e;
-        k.unk4 = 0;
+        k.mDelay = 0;
         k.mId = 0x1D;
         k.mFrame = frame;
         k.mMoved = moved;
         if (moved) {
-            k.m18 = r.mSteps;
+            k.mSteps = r.mSteps;
             k.mX = r.mPos.x;
             k.mY = r.mPos.y;
             u8 motion = r.mId;
@@ -1244,12 +1244,12 @@ extern "C" void ApplyKind28(ActionTarget* t, CCreature* actor, s16 frame, const 
             FaceActor(target, actor);
         }
         KnockEffect& k = (KnockEffect&)e;
-        k.unk4 = 0;
+        k.mDelay = 0;
         k.mId = 0x1D;
         k.mFrame = frame;
         k.mMoved = moved;
         if (moved) {
-            k.m18 = r.mSteps;
+            k.mSteps = r.mSteps;
             k.mX = r.mPos.x;
             k.mY = r.mPos.y;
             f32 angle;
@@ -1284,7 +1284,7 @@ extern "C" void ApplyKind28(ActionTarget* t, CCreature* actor, s16 frame, const 
 // A move to a point's effect (kinds 0x1E, 0x1F). Placeholder names.
 struct MoveEffect {
     /* 0x00 */ int mId;
-    /* 0x04 */ s16 unk4;
+    /* 0x04 */ s16 mDelay;
     /* 0x08 */ f32 mPos[3];
     /* 0x14 */ s16 mFrame;
 };
@@ -1296,7 +1296,7 @@ extern "C" void ApplyKind29(ActionTarget* t, CCreature* actor, s16 frame, const 
     u32 result = r.mReason;
     EffectParam e;
     if (result == 0) {
-        ((MoveEffect*)&e)->unk4 = 0;
+        ((MoveEffect*)&e)->mDelay = 0;
         ((MoveEffect*)&e)->mId = 0x1E;
         ((MoveEffect*)&e)->mPos[0] = r.mPos.x;
         ((MoveEffect*)&e)->mPos[1] = r.mPos.y;
@@ -1326,7 +1326,7 @@ extern "C" void ApplyKind2A(ActionTarget* t, CCreature* actor, s16 frame, const 
     MoveResult& r = *(MoveResult*)t;
     EffectParam e;
     if (r.mFailed == 0) {
-        ((MoveEffect*)&e)->unk4 = 0;
+        ((MoveEffect*)&e)->mDelay = 0;
         ((MoveEffect*)&e)->mId = 0x1F;
         ((MoveEffect*)&e)->mPos[0] = r.mPos.x;
         ((MoveEffect*)&e)->mPos[1] = r.mPos.y;

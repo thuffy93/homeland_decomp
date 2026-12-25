@@ -31,7 +31,7 @@ int SumItemBonus(const u16* items, int kind);
 
 struct FieldInfo {
     /* 0x0 */ u8 mTechnique;
-    /* 0x1 */ u8 unk1;
+    /* 0x1 */ u8 mField;
     /* 0x2 */ u8 mWaves;
     /* 0x3 */ u8 unk3;
     /* 0x4 */ int mMotion;

@@ -14,8 +14,8 @@ int ItemQueryA(int item);
 int ItemQueryB(int item);
 
 struct IdObject {
-    u16 unk0;
-    u16 m2;
+    u16 mNetId;
+    u16 mId;
 };
 extern u8 gIdObjects[];
 extern "C" IdObject* ObjArrayFindById(void* array, u16 id); // cell by ID (main.dol)
@@ -67,5 +67,5 @@ int ItemKindValue(int item) {
 
 int IdObjectField(int id) {
     IdObject* obj = ObjArrayFindById(gIdObjects, id);
-    return obj ? obj->m2 : 0;
+    return obj ? obj->mId : 0;
 }

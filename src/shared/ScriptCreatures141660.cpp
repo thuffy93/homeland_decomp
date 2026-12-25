@@ -24,7 +24,7 @@ public:
 };
 struct ScriptManager {
     AmeThreadArray* mThreads;
-    u8 unk4[4];
+    u8 mId[4];
     void* mStrings;
 };
 extern ScriptManager* gScriptManager;
@@ -286,12 +286,12 @@ void FilterByLevel(int level, int below) {
 }
 
 struct PredArgB0504 {
-    int mA;
-    void* mB;
+    int mSlot;
+    void* mOther;
 };
 
 u8 PredB0504(CCreature* c, PredArgB0504* arg) {
-    return CreatureCallB0504(c, arg->mA, arg->mB) != 0;
+    return CreatureCallB0504(c, arg->mSlot, arg->mOther) != 0;
 }
 
 void FilterB0504(int a, const char* name) {

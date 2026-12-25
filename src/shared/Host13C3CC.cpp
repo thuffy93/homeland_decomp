@@ -39,7 +39,7 @@ struct HostPlayer {
     /* 0x058 */ u8 unk58[0x110 - 0x58];
     /* 0x110 */ int mZone;
     /* 0x114 */ u8 unk114[0x490 - 0x114];
-    /* 0x490 */ u8 m490[0x500 - 0x490];
+    /* 0x490 */ u8 mTechniques[0x500 - 0x490];
     /* 0x500 */ HostPlayer* mPartner;
 };
 
@@ -159,7 +159,7 @@ void Host13C7A8(int list) {
     ScriptObject* obj = (ScriptObject*)SBC_149DB0(list);
     SetSlotRaw(obj, 0, 1);
     u8 ids[0x30];
-    int n = SBC_22884(me->m490, ids);
+    int n = SBC_22884(me->mTechniques, ids);
     if (n > 0x28) HANG();
     for (int i = 0; i < n; i++) {
         ScriptValue v = ScriptValue::Make((ids[i] << 2) | 1);

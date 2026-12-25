@@ -554,7 +554,7 @@ class MoveAlgorithmTowardPoint : public MoveAlgorithm {
 public:
     MoveAlgorithmTowardPoint(SCreature* owner, const Vec2* point);
     virtual int V14();
-    u8 unk18[0x20 - 0x18];
+    u8 mPoint[0x20 - 0x18];
 };
 
 class MoveAlgorithmWandering : public MoveAlgorithm {

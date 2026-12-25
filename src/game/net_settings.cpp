@@ -32,9 +32,9 @@ public:
     int GetMode();
 
     /* 0x000 */ u8 mType; // 0: DHCP, 1: PPPoE, 2: static, 3: none
-    /* 0x004 */ u32 m4;
-    /* 0x008 */ u32 m8;
-    /* 0x00C */ u32 mC;
+    /* 0x004 */ u32 mDns1;
+    /* 0x008 */ u32 mDns2;
+    /* 0x00C */ u32 mMtu;
     /* 0x010 */ char mHostName[0x101];
     /* 0x111 */ char mUser[0x101];
     /* 0x212 */ char mPassword[0x101];
@@ -54,9 +54,9 @@ NetSettings::NetSettings() {
 
 void NetSettings::Clear() {
     mType = 0;
-    m4 = 0;
-    m8 = 0;
-    mC = 0;
+    mDns1 = 0;
+    mDns2 = 0;
+    mMtu = 0;
     mHostName[0] = 0;
     mUser[0] = 0;
     mPassword[0] = 0;
@@ -93,9 +93,9 @@ void NetSettings::Load(int a) {
         return;
     }
     NETCFGGetConnectionType(&mType);
-    NETCFGGetMtu(&mC);
-    NETCFGGetDnsAddress(0, &m4);
-    NETCFGGetDnsAddress(1, &m8);
+    NETCFGGetMtu(&mMtu);
+    NETCFGGetDnsAddress(0, &mDns1);
+    NETCFGGetDnsAddress(1, &mDns2);
     char* str;
     switch (mType) {
     case 0:

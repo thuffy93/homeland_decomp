@@ -23,7 +23,7 @@ extern ScriptValue gScriptEmpty;
 
 struct ScriptManager {
     void* mThreads;
-    u8 unk4[4];
+    u8 mId[4];
     void* mStrings;
 };
 extern ScriptManager* gScriptManager;

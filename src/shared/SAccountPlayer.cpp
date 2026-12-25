@@ -112,9 +112,9 @@ public:
 
 // The net objects, a kind at a time (CellIters00C77C.cpp).
 struct PoolView {
-    u8 unk0[4];
+    u8 mFlags[4];
     u8* mCells;
-    u8 unk8[4];
+    u8 mUsed[4];
     int mCellSize;
 };
 
@@ -124,8 +124,8 @@ struct PoolIter {
     void* Get() { return mArray->mCells + mIndex * mArray->mCellSize; }
 
     PoolView* mArray;
-    int unk4;
-    int unk8;
+    int mKind;
+    int mStart;
     int mEnd;
     int mIndex;
 };
@@ -214,7 +214,7 @@ struct CellIter {
     void* Get() { return mArray->mCells + mIndex * mArray->mCellSize; }
 
     PoolView* mArray;
-    int unk4;
+    int mStart;
     int mEnd;
     int mIndex;
 };
@@ -320,7 +320,7 @@ struct MsgList {
     u8 mCount;
     u8 unk3;
     u16 mIds[10];
-    int m18;
+    int mResult;
 };
 struct MsgTarget {
     u8 unk0[4];
@@ -352,7 +352,7 @@ struct MsgWord {
 struct MsgTele {
     u8 unk0[2];
     u16 mItem;
-    int m4;
+    int mMoney;
     u16 mTo;
 };
 struct MsgDrop {
@@ -1076,12 +1076,12 @@ u8 SAccountPlayer::PartyReady(SAccountPlayer* p) {
 class List10C {
 public:
     /* 0x00 */ u8 unk0[0xC];
-    /* 0x0C */ int mA;   // the map
-    /* 0x10 */ int mB;   // the map it leads to
-    /* 0x14 */ int m14;  // the zone point
-    /* 0x18 */ int m18;  // the kind (5: ...)
+    /* 0x0C */ int mFromMap;   // the map
+    /* 0x10 */ int mToMap;   // the map it leads to
+    /* 0x14 */ int mRequestedMap;  // the zone point
+    /* 0x18 */ int mKind;  // the kind (5: ...)
     /* 0x1C */ u8 unk1C[0x32 - 0x1C];
-    /* 0x32 */ u8 m32;
+    /* 0x32 */ u8 mAllowed;
 };
 
 struct ModeHeader {
@@ -1103,21 +1103,21 @@ void SAccountPlayer::V15C(List10C* list) {
     DropCallbacks();
     ModeHeader* mode = gCurrentMode;
     if (InMode(mode, 11) || InMode(mode, 17)) {
-        if (list->mA != list->mB) {
-            m620 = list->mA;
+        if (list->mFromMap != list->mToMap) {
+            m620 = list->mFromMap;
         }
     }
-    if (list->m32) {
-        if (MapOf(mZone) != list->mB) {
+    if (list->mAllowed) {
+        if (MapOf(mZone) != list->mToMap) {
             m622 = -1;
             m624 = 0;
         }
     } else {
-        m622 = list->m14;
+        m622 = list->mRequestedMap;
         m624 = 1;
     }
     if (gNotFirstPlay == 0) {
-        HostA0594(list->m18 == 5);
+        HostA0594(list->mKind == 5);
     }
 }
 
@@ -1125,7 +1125,7 @@ void SAccountPlayer::V15C(List10C* list) {
 // 2: a jump; placeholders).
 void SAccountPlayer::V164(List10C* list) {
     SPlayer::V164(list);
-    switch (list->m18) {
+    switch (list->mKind) {
     case 1:
         InitAccount();
         CallMethod("_onInitialize", 0, 0);
@@ -1918,7 +1918,7 @@ extern "C" u8 KickAccountPlayer(SAccountPlayer* p) {
 struct MsgRoute {
     u8 unk0[2];
     /* 0x02 */ u16 mNode;
-    /* 0x04 */ f32 mF4;
+    /* 0x04 */ f32 mGatePos;
     /* 0x08 */ s8 mUsed;
     /* 0x0C */ f32 mX;
     /* 0x10 */ f32 mY;
@@ -1970,7 +1970,7 @@ void SAccountPlayer::Recv116(const MsgRoute* msg) {
     if (mHp > 0 && ActionId(this) != 2 && !V74()) {
         if (d.mLinked) {
             if (CanMoveParty(&reason)) {
-                WarpHere(d.mMap, 0, 0, d.mPoint, msg->mF4);
+                WarpHere(d.mMap, 0, 0, d.mPoint, msg->mGatePos);
                 return;
             }
             failed = 1;
@@ -2313,7 +2313,7 @@ void SAccountPlayer::Recv11C(const MsgTele* msg) {
         SAccountPlayer* to = FindPlayer(msg->mTo);
         item = ObjArrayFindById(gIdObjects, msg->mItem);
         if (ActionId(this) == 8) {
-            ((STechniqueFeatTeleTransport*)((u8*)mActionStates.Cur() + 0x1C))->SetArgs((int)item, msg->m4, to);
+            ((STechniqueFeatTeleTransport*)((u8*)mActionStates.Cur() + 0x1C))->SetArgs((int)item, msg->mMoney, to);
         }
     }
 }
@@ -2492,11 +2492,11 @@ void SAccountPlayer::Recv123(const MsgSay* msg) {
 }
 
 void SAccountPlayer::Recv124(const MsgList* msg) {
-    ReplyList(&mRequest, msg->mCount, (u16*)msg->mIds, msg->m18);
+    ReplyList(&mRequest, msg->mCount, (u16*)msg->mIds, msg->mResult);
 }
 
 void SAccountPlayer::Recv125(const MsgList* msg) {
-    ReplyObjects(&mRequest, msg->mCount, (u16*)msg->mIds, msg->m18);
+    ReplyObjects(&mRequest, msg->mCount, (u16*)msg->mIds, msg->mResult);
 }
 
 void SAccountPlayer::Recv126(const MsgByte* msg) {

@@ -22,14 +22,14 @@ void GXSetTevAlphaIn(u32 stage, u32 a, u32 b, u32 c, u32 d);
 // The renderer (Renderer).
 struct TFHDrawMtx {
     /* 0x00 */ Mtx mModel;
-    /* 0x30 */ Mtx m30;
+    /* 0x30 */ Mtx mInvModel;
     /* 0x60 */ Mtx mNormal;
 };
 struct TFHDrawEntry {
-    /* 0x0 */ TFHDrawMtx* m0;
+    /* 0x0 */ TFHDrawMtx* mMatrices;
     /* 0x4 */ TFHSubstNodeTransform* mTransform;
     /* 0x8 */ TFHSubstNodeObjectPolygon* mMesh;
-    /* 0xC */ u32 mC;
+    /* 0xC */ u32 mDepth;
 };
 extern "C" {
 void QueueNodeUpdate(TFHSubstNode* node, int arg);
@@ -269,7 +269,7 @@ void TFHSubstNodeMaterialEx::SetupTev(TFHTevState* state) {
             if (!(gDrawPolygonIndex < gDrawPolygonCount)) {
                 while (true) {}
             }
-            MtxPtr m = gDrawPolygons[gDrawPolygonIndex].m0->mModel;
+            MtxPtr m = gDrawPolygons[gDrawPolygonIndex].mMatrices->mModel;
             Vec pos;
             pos.x = m[0][3];
             pos.y = m[1][3];
@@ -327,7 +327,7 @@ void TFHSubstNodeMaterialEx::SetupTev(TFHTevState* state) {
                 if (!(gDrawPolygonIndex < gDrawPolygonCount)) {
                     while (true) {}
                 }
-                SetEnvTexGen(i, gDrawPolygons[gDrawPolygonIndex].m0->mNormal);
+                SetEnvTexGen(i, gDrawPolygons[gDrawPolygonIndex].mMatrices->mNormal);
                 break;
             case 5:
             case 6:

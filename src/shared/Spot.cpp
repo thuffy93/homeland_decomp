@@ -15,9 +15,9 @@ double sin(double x);
 }
 
 struct Spot {
-    /* 0x00 */ f32 m0;
-    /* 0x04 */ f32 m4;
-    /* 0x08 */ f32 m8;
+    /* 0x00 */ f32 mX;
+    /* 0x04 */ f32 mY;
+    /* 0x08 */ f32 mZ;
     /* 0x0C */ f32 mHeight;
     /* 0x10 */ f32 mPhase;
     /* 0x14 */ int mState; // 0 growing, 1 pulsing, 2 shrinking
@@ -43,7 +43,7 @@ f32 SpotPulseHeight(Spot* m);
 
 Spot* InitSpot(Spot* m) {
     m->mDone = 0;
-    m->mHeight = m->m0 = m->m4 = m->m8 = 0.0f;
+    m->mHeight = m->mX = m->mY = m->mZ = 0.0f;
     m->mState = 0;
     m->mPhase = RandomRangeF32(gRandom, -3.1415927f, 3.1415927f);
     return m;

@@ -64,9 +64,9 @@ struct ModelGroup {
     /* 0x08 */ TFHModelSubstance* mBound[10]; // models bound to the animation
     /* 0x30 */ u32 mCount;
     /* 0x34 */ TFHModelSubstance* mParts[10]; // models loaded for it
-    /* 0x5C */ u8 _5C[0x60 - 0x5C];
-    /* 0x60 */ u8 m60;
-    /* 0x61 */ u8 m61;
+    /* 0x5C */ u8 mSize[0x60 - 0x5C];
+    /* 0x60 */ u8 mOwned;
+    /* 0x61 */ u8 mAutoFree;
 };
 
 // The live models (Renderer).
@@ -150,8 +150,8 @@ extern "C" ModelGroup* ModelGroupInit(ModelGroup* group, TFHAnimData* data, u32*
     group->mData = 0;
     group->mAnim = 0;
     group->mCount = 0;
-    group->m60 = 0;
-    group->m61 = 0;
+    group->mOwned = 0;
+    group->mAutoFree = 0;
     memset(group->mBound, 0, sizeof(group->mBound));
     if (ModelGroupCreateAnim(group, data, heap) < 0) {
         ModelGroupFreeContents(group);

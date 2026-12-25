@@ -378,9 +378,9 @@ static inline void SendCantMove(SAccountPlayer* me, int* reason) {
 }
 
 struct PoolView {
-    u8 unk0[4];
+    u8 mFlags[4];
     u8* mCells;
-    u8 unk8[4];
+    u8 mUsed[4];
     int mCellSize;
 };
 
@@ -391,8 +391,8 @@ struct PoolIter {
     u8* Get() { return mArray->mCells + mIndex * mArray->mCellSize; }
 
     PoolView* mArray;
-    int unk4;
-    int unk8;
+    int mKind;
+    int mStart;
     int mEnd;
     int mIndex;
 };
@@ -403,7 +403,7 @@ struct CellIter {
     u8* Get() { return mArray->mCells + mIndex * mArray->mCellSize; }
 
     PoolView* mArray;
-    int unk4;
+    int mStart;
     int mEnd;
     int mIndex;
 };
@@ -412,7 +412,7 @@ struct CellIter {
 
 struct JumpPoint {
     s16 mPoint;
-    s16 m2;
+    s16 mEntry;
 };
 #define sJumpPoints ((JumpPoint*)&SBD_5EF10)
 
