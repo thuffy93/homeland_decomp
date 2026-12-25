@@ -462,6 +462,9 @@ public:
 
 // The camera the renderer draws with (gTFHCamera; placeholder layout).
 struct TFHCameraLens {
+    f32 Near() const { return mNear; }
+    f32 Far() const { return mFar; }
+
     /* 0x00 */ u8 unk0[0xC];
     /* 0x0C */ f32 mNear;
     /* 0x10 */ f32 mFar;
@@ -528,19 +531,22 @@ struct TFHList {
         }
         return 0;
     }
+    // Puts item in n, a new node, after p (0 when there was none left).
+    TFHList* Link(Node* p, Node* n, T item) {
+        if (n == 0) {
+            return 0;
+        }
+        n->mUsed = 1;
+        n->mItem = item;
+        n->mNext = p->mNext;
+        p->mNext = n;
+        return this;
+    }
     TFHList* Insert(It pos, T item) {
         Node* p = (Node*)pos.mList;
         while (true) {
             if (p->mNext == pos.mNode) {
-                Node* n = NewNode();
-                if (n == 0) {
-                    return 0;
-                }
-                n->mUsed = 1;
-                n->mItem = item;
-                n->mNext = p->mNext;
-                p->mNext = n;
-                return this;
+                return Link(p, NewNode(), item);
             }
             if (p->mNext == 0) {
                 return 0;
@@ -1219,13 +1225,14 @@ void UpdateAnimGroups() {
     }
 }
 // Prepares the frame's drawing: updates the models, then lets them submit
-// their polygons and lights (models added while submitting go round again).
-// Prepares the frame's drawing: updates the models, then lets them submit
 // their polygons and lights (nodes queued while submitting go round again).
-// NONMATCHING (99.8%): before the while loop the addresses of lbl_80467BCC and
-// lbl_8046934C are formed in the other order. A named end iterator gives that
-// order but moves the stack slots (93.9%). Push-back helpers, list references,
-// other loop forms and single pragmas do not help.
+// NONMATCHING (99.8%): before the while loop the original forms lbl_80467BCC's
+// address first and still keeps it in r30 (lbl_8046934C in r29); ours forms
+// lbl_8046934C's first. A named end iterator gives the order but swaps the two
+// registers and the item's load (93.9%). PushBack, PopFront, Front, move and
+// splice helpers (on the list or free, by reference or pointer), list pointers
+// and references, accessors, the whole loop as an inline, other loop forms and
+// single pragmas score the same or lower.
 void PrepareFrameDraw() {
     if (gTFHCamera == 0) {
         return;
@@ -1300,11 +1307,6 @@ void UpdateQueuedNodes() {
     }
 }
 // Queues a node to update (0: first, 1: last).
-// NONMATCHING (98.4%, QueueVisibleNodeUpdate too): the result and the new node
-// swap r6 and r7. The iterators' stack slots need QueueFirst and QueueLast to
-// name theirs; push methods on the list, other result types, a by-reference
-// result, named iterators, a const item and rewritten NewNode loops give the
-// same registers or worse.
 void QueueNodeUpdate(TFHSubstNode* node, int where) {
     if (QueueNode(node, where) == 0) {
         while (true) {
@@ -2128,22 +2130,20 @@ loop_3:
     lbl_804D8238 = arg0;
 }
 // Turns the fog on (with the camera's near and far) or off.
-// NONMATCHING (98.6%): the original keeps the fog type in r4, the camera in r5
-// and loads mFar before mNear. A lens local, near/far locals, the type read
-// first, early returns, const camera pointers, other parameter types, an inline
-// for the call and single pragmas score lower or the same.
 void SetRenderFog(s8 on) {
-    if (lbl_804D8238 != 0 && on != lbl_804D8248) {
-        lbl_804D8248 = on;
-        if (on) {
-            TFHCameraView* cam = (TFHCameraView*)gTFHCamera;
-            int type = lbl_804D8238;
-            if (cam->mOrtho == 1) {
-                type += 8;
+    if (lbl_804D8238 != 0) {
+        int flag = on;
+        if (lbl_804D8248 != flag) {
+            if ((lbl_804D8248 = flag) != 0) {
+                TFHCameraView* cam = (TFHCameraView*)gTFHCamera;
+                int type = lbl_804D8238;
+                if (cam->mOrtho == 1) {
+                    type += 8;
+                }
+                GXSetFog(type, lbl_804D823C, lbl_804D8240, cam->mLens->Near(), cam->mLens->Far(), lbl_804D8244);
+            } else {
+                GXSetFog(0, 0.0f, 1.0f, 0.1f, 1.0f, lbl_804D8244);
             }
-            GXSetFog(type, lbl_804D823C, lbl_804D8240, cam->mLens->mNear, cam->mLens->mFar, lbl_804D8244);
-        } else {
-            GXSetFog(0, 0.0f, 1.0f, 0.1f, 1.0f, lbl_804D8244);
         }
     }
 }
