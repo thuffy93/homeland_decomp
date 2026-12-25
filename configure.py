@@ -2419,7 +2419,7 @@ config.libs += [
             Object(Matching, "server/SAbioBoxStable.cpp", source="shared/SAbioBoxStable.cpp"),
             Object(Matching, "server/SAbioBoxUnstable.cpp", source="shared/SAbioBoxUnstable.cpp"),
             Object(NonMatching, "server/SCreature.cpp", source="shared/SCreature.cpp"),
-            Object(NonMatching, "server/SPlayer_2.cpp"),
+            Object(Matching, "server/SPlayer_2.cpp"),
             Object(Matching, "server/unk_02F50C.cpp"),
             Object(Matching, "server/SPlayerNetIDArray.cpp", source="shared/SPlayerNetIDArray.cpp"),
             Object(Matching, "server/unk_02F6FC.cpp"),

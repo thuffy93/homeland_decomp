@@ -3,7 +3,6 @@
 // players holding its hands lend it), its bag, its followers (two rings of
 // four) and leader, and its turn wait; it announces itself with message
 // 0x17E. Placeholder names.
-// NONMATCHING: server only (V90, below); alone is Matching.
 // Early returns: V134 and Recv138/139/13A/13B test everything in one guard,
 // if (a || b) { return; }; its last test then skips an unconditional branch to
 // the epilogue (bgt .+8; b end), as in SMonster's V134 and FaceTarget.
@@ -14,11 +13,9 @@
 // opt_propagation/optimization_level pragmas used here before imitated.
 // SCreatureList::operator[] returns a reference and ListIter's operator* a value:
 // FaceTarget and CanEscape are both exact only that way.
-// Open: V90 (server
-// 99.97): id and team swap registers in the 0x1F4 message; passing
-// p->mTeam4C with no local makes server exact and alone 99.98 (the team in r25, not
-// r22), and dropping, reordering or retyping SendPlayer's locals or the 0x1FD sender's
-// arguments does not move it.
+// V90's 0x1F4 message differs by module: the server passes the team directly, alone
+// through a local (otherwise the id and team swap registers). By-value getters, an id
+// getter or local, other parameter types and SendPlayer's locals gave no form for both.
 // Data and function order: the sort and filter classes' methods are inline in their
 // classes (each vtable is then followed by its base's), the small getters at the end are
 // inline (emitted with the vtable), and TState<SCreature> and ActionStateSCreature have
@@ -467,8 +464,12 @@ void SPlayer::V90(int noWarp) {
     }
 #endif
     if (WorldQuery1()) {
+#ifdef MODULE_SERVER
+        SendTeam(p->Base()->GetId(), p->mTeam4C);
+#else
         s8 team = p->mTeam4C;
         SendTeam(p->Base()->GetId(), team);
+#endif
     }
     SendEquipCharge(p);
 }
