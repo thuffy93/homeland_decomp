@@ -1385,26 +1385,23 @@ static inline void SendRank(u16 id, s8 rank, s16 hp, s16 power, s8 cause) {
     }
 }
 
+// The first of a creature's chain, and how many of the chain are active.
+static inline SCreature* ChainOf(SCreature* c, int* active) {
+    SCreature* first = ResolveFirst(c);
+    *active = c->CountActiveChain();
+    return first;
+}
+
 // Gives the players of the chain their rank (the leader the highest; a
 // player that is out ranks 0) and tells the clients (placeholder).
-// NONMATCHING (alone 98.7%, server 96.2%): only the start differs. Leads: a
-// file-local inline that just returns ResolveFirst(c), called for `first`,
-// makes alone exact and server 98.5% (server keeps no copy of `first`), so the
-// result probably passes through an inline the file does not have yet. A chain
-// iterator struct built from ResolveFirst(this) removes server's extra copies
-// (99.0%, registers only) but alone then lacks its copy (95.9%). mvit/homeland
-// matches alone with `first = (0, ResolveFirst(this))`, which is only a trick.
-// Dropping the `first` local helps server (98.1%) and hurts alone (96.3%).
-// Round 26, no gain in either module: iterators holding the first and current creature,
-// the count kept as an s8 or an int, `old` as an s8, the rank through an inline, a
-// const `first`, CountActiveChain called on `first`.
 void SCreature::SpreadRank(int cause) {
-    SCreature* first = ResolveFirst(this);
-    int last = CountActiveChain() - 1;
+    int active;
+    SCreature* first = ChainOf(this, &active);
+    int last = active - 1;
     s8 arg = cause;
     for (SCreature* c = first; c; c = c->GetLinked(1)) {
         if (c->mType & 0x10) {
-            int old = RankOf(c);
+            s8 old = RankOf(c);
             s8 rank = last;
             if (c->mActive49) {
                 rank = 0;
