@@ -39,7 +39,7 @@ extern u8 kRectTallSelectBarTopRight[]; // tall bar: right end
 extern u8 kRectTallSelectBarRight[];
 extern u8 kRectTallSelectBarBottomRight[];
 extern u8 kRectNextArrow[]; // the "more" arrow
-extern char gSavedPlayerName[]; // the host's name
+extern char gSavedPlayerName[]; // the player's name in the system save
 }
 
 // The video mode (its frame buffer size).

@@ -30,7 +30,7 @@ extern PlayTime gPlayTime; // the play time
 extern "C" {
 int sprintf(char* out, const char* format, ...);
 extern TextColor gTextColorBlack;
-extern char gSavedPlayerName[];      // the world's name
+extern char gSavedPlayerName[];      // the player's name in the system save
 extern WorldRecord gHostedWorld; // the world's record
 extern int gGuidanceCount;         // the guidance count
 int CountAccountPlayers();

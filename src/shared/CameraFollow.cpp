@@ -33,7 +33,7 @@ Vec2* Vec3ToVec2XZ(Vec2* out, const Vec3* in); // (x, z) (main.dol)
 f32 Vec2Distance(const Vec2* a, const Vec2* b);
 int GetInputMode__19CControllablePlayerCFv(CCreature* player);
 extern void* gTFHCamera;   // the camera node in use (main.dol)
-extern Vec3 gShadowCenter; // the eye (main.dol)
+extern Vec3 gShadowCenter; // the point the shadow view is centred on
 extern u8 gRandom[]; // the random state (main.dol)
 extern s8 gBattleZoomOn;   // zooming allowed (placeholder)
 

@@ -12,7 +12,7 @@
 typedef void (*CardCallback)(int result);
 
 extern "C" {
-extern char gSaveFileName[0x20];             // the save file name (main.dol)
+extern char gSaveFileName[0x20];             // the save file name
 void LoadSystemSave(CardCallback cb);          // loads the save file (main.dol)
 void LoadCardNetConfig(CardCallback cb);          // (main.dol)
 void SetNextScene(int mode, int a);          // starts a main.dol scene

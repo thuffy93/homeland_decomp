@@ -1020,7 +1020,7 @@ void FollowAdd(CameraFollow* f, TFHModelSubstance* model);
 void FollowRemove(CameraFollow* f, TFHModelSubstance* model);
 }
 
-extern s32 gNotFirstPlay; // nonzero: two players
+extern s32 gNotFirstPlay; // 0: the first-play adventure, 1: every other scene
 
 static inline u32 RouteNodeCount(const CameraField* f) {
     return f->mRoute.mPointCount + f->mRoute.mMarkerCount + f->mRoute.mAreaCount + f->mRoute.mSpotCount;

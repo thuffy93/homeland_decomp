@@ -25,16 +25,16 @@ struct ModeHeader {
 class CCreature;
 CCreature* FindCreature(u16 id); // game object by network ID
 extern "C" {
-extern const int gMsgConnectingGameServer;   // socket error code
+extern const int gMsgConnectingGameServer;   // "connecting to the game server"
 extern const int kPlayerKeepAliveInterval;   // keepalive interval, s
 extern const int gClientTimeout;   // reply timeout, s
 extern const int kMaxBlockingReadSeconds;
 extern int gWornAccessories[4];
-extern u8 gDirectIp;          // direct-IP mode
+extern u8 gDirectIp;          // connecting by a typed-in IP, without the master server
 extern void* gSystemMessageFrame;       // message window
 extern const char* PS_SYSTEM_TEXTS[];
 extern const int PS_WAIT_FRAME_TIME;
-extern char gSaveFileName[];      // player name
+extern char gSaveFileName[];      // the save file name
 extern ModeHeader* gCurrentMode;
 s64 OSGetTime();
 int DiscReadElapsedTime();

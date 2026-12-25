@@ -137,7 +137,7 @@ SItem* PlayerEquipped(SAccountPlayer* player, int slot);
 void PlayerCallBBFA0(SAccountPlayer* player, u8 a);
 SCreature* ResolveFirst(SCreature* c);
 u8 FieldSpotFree(CameraField* field, Vec3* at, s16* cells, int flags, f32 radius);
-extern int gNotFirstPlay; // offline flag, an int (system_save.cpp)
+extern int gNotFirstPlay; // 0: the first-play adventure, 1: every other scene
 
 // The host's message sender (as STechnique.cpp declares it).
 class SManualMsgSender : public ManualMsgSender {

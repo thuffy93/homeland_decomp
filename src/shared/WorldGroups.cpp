@@ -22,7 +22,7 @@ struct WorldGroup {
 extern "C" {
 extern const WorldGroup gWorldGroups[0x31]; // the groups
 extern const char* const gWorldNames[0xB7E]; // the worlds' names
-extern const char gWorldNameNationwide[];          // "" (any)
+extern const char gWorldNameNationwide[];          // "nationwide"
 }
 // The "any" world's name (Shift-JIS); the tables are a data-only unit
 // (<module>/<unit>_worlds.cpp).

@@ -114,7 +114,7 @@ void* __nw__4MenuFUl(unsigned long size);        // Menu's operator new (main.do
 int AttackMenuChoseBinder(void* user, MenuTargetSelect* menu, void* target);
 int EscapeMenuChoseDirection(void* user, MenuDirSelect* menu, const Angle* angle);
 extern const char* const gMsgEscapeLabel; // "escape" (placeholder)
-extern const char* const gMsgWaitItOutLabel; // "struggle" (placeholder)
+extern const char* const gMsgWaitItOutLabel; // "wait it out"
 }
 // An entry of a ring menu (as Menu.h's MenuItemRing, which this unit can't include).
 class Menu;
@@ -307,7 +307,7 @@ extern const char* const gMsgCannotUseAtThisSpot;
 extern const char* const gMsgStatusLabel; // "status" (placeholder)
 extern const char* const gMsgTechniquesLabel; // "techniques" (placeholder)
 extern const char* const gProvideExpLabels[5]; // the field menu's labels (CAbio_2.cpp)
-extern const int gProvideExpAmount[5];         // their levels (CAbio_2.cpp)
+extern const int gProvideExpAmount[5];         // the amounts of the give-experience menu
 void ForgetTechniques9DToAF(TechniqueArray* techs);   // clears (placeholder)
 void ClearMyPlayerLevelUpTimer(CMyPlayer* player);       // (CMyPlayer_2.cpp)
 void ClearNetPlayerLevelUpTimer(PartyObject* member);     // (CNetPlayer.cpp)

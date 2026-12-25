@@ -38,9 +38,9 @@ extern "C" {
 extern s8 gHostReady;
 extern u8 gDirectIp;
 extern WorldRecord gHostedWorld; // the world record
-extern char gSavedPlayerName[];       // the host player's name
+extern char gSavedPlayerName[];       // the player's name in the system save
 extern u8 sSaveFlags;
-extern int gWorldEndPhase;       // the game's phase
+extern int gWorldEndPhase;       // the world's end, a step 0-13
 extern int gWorldId;
 s32 GetOwnAccountId(void);
 int CheckAccountCanJoin(u32 account, ClientName* name);

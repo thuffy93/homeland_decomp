@@ -11,7 +11,7 @@ typedef s64 OSTime;
 OSTime OSGetTime(void);
 void* memset(void* dst, int c, unsigned long n);
 extern u8 gSaveBuffer[]; // the save data buffer (save_buffer.cpp)
-extern u8 gCardReportSaved;   // memory_card_driver.cpp
+extern u8 gCardReportSaved;   // a successful save shows "Adventure has been saved"
 void InitMemoryCardDriver(void);
 void FillSaveHeader(int a, int b, u8* save);
 void fn_80028368(int slot);

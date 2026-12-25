@@ -78,7 +78,7 @@ void QueueSound(int sound, int volume, int pan, int a, int b, int c);
 void AddLoadingProgress(int n);
 void ClearScreenLayer(int i);
 extern NetSettings gNetSettings;
-extern s8 gRepeatingWorld;   // already connected
+extern s8 gRepeatingWorld;   // a repeating world restarts
 extern u8 gDirectIp;
 extern int gLoadingDone;
 extern const char* gMsgAskConnectNetwork; // the connect question

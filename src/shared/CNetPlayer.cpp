@@ -86,7 +86,7 @@ extern "C" void NetPlayerUnequip(CNetPlayer* p, int item, s16 frames) {
 }
 
 extern "C" {
-extern int gNotFirstPlay;                // online (main.dol)
+extern int gNotFirstPlay;                // 0: the first-play adventure, 1: every other scene
 void QueueLevelUp(CNetPlayer* p, u8 from, u8 to); // shows its level-up (alone)
 }
 

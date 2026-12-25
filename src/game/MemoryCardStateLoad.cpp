@@ -8,7 +8,7 @@ char* strcpy(char* dst, const char* src);
 int strcmp(const char* a, const char* b);
 // memory_card.cpp: the card driver.
 extern int gCardResult; // the last asynchronous result
-extern const char kSaveVersion[]; // the game name in the system area
+extern const char kSaveVersion[]; // "VER0.65.OO"
 void UnmountMemoryCard(void);
 void BeginSaveFileRead(const char* fileName, int offset, u32 length, void* buffer);
 int ReadSaveFile(void);

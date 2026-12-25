@@ -27,8 +27,8 @@ void PlaceRingCaption(void* frame);
 void MoveRingCaption(void* frame, int x, int y);          // moves a frame
 void CloseAllMenus(MenuStack* stack);
 void StoreSystemSave(void (*done)(int result));
-extern int gNotFirstPlay;     // online
-extern int gScene;     // the mode
+extern int gNotFirstPlay;     // 0: the first-play adventure, 1: every other scene
+extern int gScene;     // the current scene number
 extern void* gSystemMessageFrame;   // the message log
 extern const char* gMsgNoHistory; // the texts (main.dol)
 extern const char* gMsgMenuSave;

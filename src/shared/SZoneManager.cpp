@@ -56,11 +56,11 @@ void* GetCellArrayEntry(CellArray* cells, int index); // ObjArray::Get
 int ObjArrayIdOf(CellArray* cells, void* p);     // ObjArray's id of a cell
 void StreamReadRaw(mpsStream* s, void* data, u32 size); // reads a block
 void TrackJailCells();
-extern s32 gNotFirstPlay; // the number of players
-extern s32 gScene; // the game kind
-extern const ZoneEntrySource gStartEntryFirstPlay; // the start zone: no players
-extern const ZoneEntrySource gStartEntrySubspace; // with players
-extern const ZoneEntrySource gStartEntryRoom; // kind 0xB
+extern s32 gNotFirstPlay; // 0: the first-play adventure, 1: every other scene
+extern s32 gScene; // the current scene number
+extern const ZoneEntrySource gStartEntryFirstPlay; // the start entry of the first-play adventure
+extern const ZoneEntrySource gStartEntrySubspace; // the start entry of all other scenes
+extern const ZoneEntrySource gStartEntryRoom; // the start entry of scene 11, the player's room
 }
 int GetModeFrameCount();
 int FramesSince(int then, int now);

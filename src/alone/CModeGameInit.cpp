@@ -34,7 +34,7 @@ DECLARE_STATE(SModeStateWorldContinue, 0x10)
 class UnkD6FB8;
 
 extern "C" {
-extern int gScene; // boot mode
+extern int gScene; // the current scene number
 extern UnkD6FB8* gSystemMessageFrame;
 void SetNextScene(int, int);
 void ClearSystemMessages(UnkD6FB8*);

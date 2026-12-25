@@ -12,8 +12,8 @@
 extern "C" {
 MenuStack* MenuStackForPlayer(int player);
 void MemoryCardStartRemove(const char* name, CardCallback cb); // removes a save file (main.dol)
-extern const char* gMsgSaveVersionDiffers; // "the save data is damaged" (main.dol)
-extern const char* gMsgSaveDamaged; // "the save data is from another game"
+extern const char* gMsgSaveVersionDiffers; // the data is from another ROM version; erase it?
+extern const char* gMsgSaveDamaged; // the data is damaged; erase it?
 }
 
 static MenuPoint sPos = MenuPoint(80, 120);

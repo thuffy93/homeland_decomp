@@ -3,7 +3,7 @@
 #include "types.h"
 extern "C" int sprintf(char* s, const char* format, ...);
 
-extern "C" const char* const gMsgStartsInFormat; // "%d:%02d..."-style format (main.dol)
+extern "C" const char* const gMsgStartsInFormat; // "starts in %2d min %2d sec, %2d players"
 extern "C" const char* const gMsgEndsInFormat;
 
 static char sText[256];

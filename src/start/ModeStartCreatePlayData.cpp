@@ -213,7 +213,7 @@ extern s32 gMemoryCardChannel;         // the card channel
 extern const char gSaveFilePrefix[0x10]; // "HomeLand"
 extern u16 gSavedPlayerKind;
 extern const char* gMsgMemoryCardProblem;
-extern char gSavedPlayerName[];      // the player's name
+extern char gSavedPlayerName[];      // the player's name in the system save
 extern SerMemSegment lbl_8016EF28[];
 extern s16 gKtieWindowX;         // text entry window position
 extern s16 gKtieWindowY;

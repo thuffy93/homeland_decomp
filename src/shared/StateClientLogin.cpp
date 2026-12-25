@@ -35,8 +35,6 @@ bool Host13508(int account); // (Host0A00F8.cpp)
 #define FindReturningPlayer FindReturningAccountPlayer
 #define AccountInUse Host13508
 #define WorldOpen CountConnectedPlayers
-#define gAutoSave gGodRumbleOn
-#define SaveWorld StartPadRumble
 #else
 #define PlayerSetBindPermission SetPlayerBindPermission
 #define ZoneSendJoin SendZoneToPlayer
@@ -46,15 +44,15 @@ extern "C" {
 int PlayerSetBindPermission(SAccountPlayer* p, u8 look);
 void ZoneSendJoin(SZone* zone, SAccountPlayer* player); // (SerLoader_3)
 extern s8 gHostReady;
-extern int gScene; // the scene
+extern int gScene; // the current scene number
 extern s8 gAloneStartDone;
 extern u8 lbl_804D6DF9;
 #ifdef MODULE_SERVER
 SAccountPlayer* FindReturningPlayer(u32 account, ClientName* name, int* error);
 int WorldOpen(void);
 extern u8 gDirectIp;
-extern s8 gAutoSave;
-void SaveWorld(int a);
+extern s8 gGodRumbleOn;
+void StartPadRumble(int a);
 s32 GetOwnAccountId(void);
 extern int gWorldId;
 #endif
@@ -188,8 +186,8 @@ void StateClientLogin::Start() {
     sprintf(buf, "%s\x82\xB3\x82\xF1\x82\xAA \x83\x8D\x83\x4F\x83\x43\x83\x93\x82\xB5\x82\xDC\x82\xB5\x82\xBD\x81\x42", &mName);
     HostSay(buf, 0, 0);
 #ifdef MODULE_SERVER
-    if (WorldOpen() == 0 && gAutoSave) {
-        SaveWorld(0);
+    if (WorldOpen() == 0 && gGodRumbleOn) {
+        StartPadRumble(0);
     }
 #endif
     mPlayer->Rejoin();

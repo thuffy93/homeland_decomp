@@ -111,7 +111,7 @@ struct ObjectRange {
 };
 
 extern "C" char* strcpy(char* dst, const char* src);
-extern int gNotFirstPlay;                                     // main.dol: a mode flag
+extern int gNotFirstPlay;                                     // 0: the first-play adventure, 1: every other scene
 // Something with a name (its vtable pointer is at 0x54).
 class NamedObject {
 public:

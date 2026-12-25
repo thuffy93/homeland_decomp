@@ -3528,7 +3528,7 @@ extern const char* const gMsgPoisonDamage; // (placeholders)
 extern const char* const gMsgDeadlyPoisonDamage;
 extern const char* const gMsgMagmaDamage;
 extern const char* const gMsgElectricDamage;
-extern const u32 gFloatTextDamageColor; // the healing colour (placeholder)
+extern const u32 gFloatTextDamageColor; // the red of damage numbers
 
 // Healed (0xB: HP, 0xC: power).
 extern "C" void PsOn_01CA(CCreature* c, const u8* msg) {

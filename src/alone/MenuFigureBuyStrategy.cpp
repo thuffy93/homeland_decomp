@@ -24,7 +24,7 @@ extern s16 gFontGlyphSize;      // text layout (main.dol), placeholder
 extern s16 gFontLineSpacing;
 extern TextColor gItemTextColor; // item colour
 extern TextColor gItemTextColorDim; // greyed-out item colour
-extern const char* const gMsgMake; // "buy"
+extern const char* const gMsgMake; // "make"
 }
 
 class BackpackOwner;

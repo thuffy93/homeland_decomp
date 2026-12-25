@@ -37,7 +37,7 @@ struct TFHDrawEntry {
 };
 extern "C" {
 void SetRenderBlendMode(int mode, int arg, u8 force); // sets the blend mode
-extern const f32 gFlipTexMtx[3][4];           // identity
+extern const f32 gFlipTexMtx[3][4];           // turns t into 1 - t
 extern TFHDrawEntry gDrawPolygons[];            // the draw list
 extern u32 gDrawPolygonCount;                       // its length
 extern u32 gDrawPolygonIndex;                       // the entry being drawn

@@ -19,7 +19,7 @@ public:
 };
 
 extern "C" {
-extern int gScene;  // boot mode
+extern int gScene;  // the current scene number
 extern s8 gGodMusicOn;   // (the music is on)
 extern u8 gCardInGameMode;   // the game runs
 void SetNextScene(int, int);
@@ -47,7 +47,7 @@ void HostA05B0();
 void HostA05E8();
 extern SSocketMS gSSocketMS; // the master-server socket (SNetStartupTask.cpp)
 extern u8 gHostReady;        // the world was continued/published
-extern int gWorldEndPhase;       // the god system's state
+extern int gWorldEndPhase;       // the world's end, a step 0-13
 extern s8 gWorldEndFailed;        // it failed
 extern void* gClientsActive;
 extern Mode* gCurrentMode;

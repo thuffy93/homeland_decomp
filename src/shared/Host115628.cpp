@@ -13,9 +13,7 @@ static const u32 sGodUnk[8] = {0x6000, 0x6000, 0xC000, 0x4000, 0x10000, 0x4000, 
 #define HANG() while (true) {}
 
 #ifdef MODULE_SERVER
-#define sPlayDay sSaveId
 #else
-#define sPlayDay sSaveId
 #endif
 
 extern "C" {
@@ -25,9 +23,9 @@ void UnlockFigure(u32 track);  // plays a track
 void SetFigureOwned(u32 track);
 void LearnGodTechnique(u32 sound);  // starts an ambience
 extern u8 gRandom[];
-extern u32 gSaveRandomSeed;      // the play time (placeholder)
-extern u8 gBuildType;       // the field music is fixed (placeholder)
-extern u32 sPlayDay;
+extern u32 gSaveRandomSeed;      // drawn when the save is created; picks its rewards
+extern u8 gBuildType;       // 2 at init; 0 and 1 are tested but never set
+extern u32 sSaveId;
 }
 
 static u32 sVariant; // drawn at start, saved with the game
@@ -133,7 +131,7 @@ u32 RewardAccessoryOf(u32 kind) {
     case 16:
         if (gBuildType == 0) {
             u32 u[11] = {1, 2, 4, 5, 6, 7, 9, 0xA, 0xB, 0xC, 0xE};
-            u32 offset = (sPlayDay % 3) * 15;
+            u32 offset = (sSaveId % 3) * 15;
             u32 i = (offset + gSaveRandomSeed) % 11;
             if (i >= 11) {
                 HANG();
@@ -146,7 +144,7 @@ u32 RewardAccessoryOf(u32 kind) {
                          0x3A, 0x31, 0x32, 0x33, 0x34, 0x36, 0x37, 0x38, 0x39, 0x3B};
             u32 w[3];
             w[0] = 0;
-            u32 n = sPlayDay % 3 + 1;
+            u32 n = sSaveId % 3 + 1;
             for (int i = 0; i < n; i++) {
                 w[i] = (gSaveRandomSeed - i * 200) % 49;
                 if (i == 1 && w[0] == w[1]) {

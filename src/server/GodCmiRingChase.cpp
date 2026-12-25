@@ -69,10 +69,10 @@ char* strcpy(char* dst, const char* src);
 char* strcat(char* dst, const char* src);
 u32 strlen(const char* s);
 int sprintf(char* out, const char* fmt, ...);
-extern int gWorldEndPhase;            // nonzero: the god view is locked (placeholder)
+extern int gWorldEndPhase;            // the world's end, a step 0-13
 extern int gGodDungeonMap[];
 extern s8 gRememberTechniqueCursor;
-extern char gSavedPlayerName[];            // the host player's name
+extern char gSavedPlayerName[];            // the player's name in the system save
 extern const u8 gGodPad[];  // the god's pad
 extern const int gMapAreaTile[]; // each map's world
 extern GodAnnouncer* gHostStream;

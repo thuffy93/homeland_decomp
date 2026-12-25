@@ -20,7 +20,7 @@ void OpenBackpack(void* player);  // opens the backpack (CMyPlayer_2.cpp)
 void OpenConnectRing(void* player);  // joins hands
 void OpenSingleCommandRing(void* player);  // the singles' command
 void RequestReturnHome(void* player);  // goes home
-extern int gNotFirstPlay;        // online
+extern int gNotFirstPlay;        // 0: the first-play adventure, 1: every other scene
 extern s8 gPlayerStatusHidden;
 extern u8 gPlayerGaugesShown;
 extern const char* const gMsgStatusLabel; // the labels

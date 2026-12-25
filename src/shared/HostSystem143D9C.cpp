@@ -86,8 +86,8 @@ void HostA053C(); // Host0A00F8.cpp
 
 extern u8 gNetObjects[];
 extern void* gCurrentMode;
-extern s32 gNotFirstPlay; // nonzero: two players
-extern s32 gPickedFigure; // the mode slot (0-14, or 0xFF)
+extern s32 gNotFirstPlay; // 0: the first-play adventure, 1: every other scene
+extern s32 gPickedFigure; // the mascot figure picked on the shelf, 0xFF none
 extern s8 gOnlineGameInProgress;
 extern s8 gOfflineGameInProgress;
 extern u8 gDirectIp;

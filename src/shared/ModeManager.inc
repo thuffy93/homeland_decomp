@@ -64,7 +64,7 @@ struct UnkD6FB8Inner {
 };
 
 extern "C" {
-extern int gScene;           // boot mode
+extern int gScene;           // the current scene number
 extern UnkD6FB8Inner* gSystemMessageFrame;
 extern u32 gRetraceCount;
 extern s8 gResetPressedInDiscWait;

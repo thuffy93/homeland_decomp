@@ -82,8 +82,8 @@ extern u32 gClientFrame;
 extern TextColor gUnfocusedWindowColor;        // the tint, unfocused (main.dol)
 extern TextColor gFocusedWindowColor;        // the tint, focused (main.dol)
 extern const TexRect kRectDigits[];  // the digits
-extern const TexRect kRectLifeLabel;    // the HP frame
-extern const TexRect kRectPowerLabel;    // the power frame
+extern const TexRect kRectLifeLabel;    // the word LIFE
+extern const TexRect kRectPowerLabel;    // the word POW
 extern const TexRect kRectGaugeFrameLeft;    // a bar's left end
 extern const TexRect kRectGaugeFrameRight;    // a bar's right end
 extern const TexRect kRectGaugeFrameMiddle;    // a bar's middle

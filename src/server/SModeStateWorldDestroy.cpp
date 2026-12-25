@@ -11,7 +11,7 @@ extern "C" {
 void HostNetUpdate(); // the network layer's frame (placeholder)
 void AddLoadingProgress(int a);
 void StoreSystemSave(void (*done)(int result), MsWorldRecord* world); // deletes a saved world (placeholder)
-extern u8 gDirectIp;           // direct-IP mode (no master server)
+extern u8 gDirectIp;           // connecting by a typed-in IP, without the master server
 extern MsWorldRecord gHostedWorld; // the world's record
 }
 extern SSocketMS gSSocketMS; // the master-server socket (SNetStartupTask.cpp)

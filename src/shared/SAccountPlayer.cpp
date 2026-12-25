@@ -950,7 +950,7 @@ void SAccountPlayer::VB0(int side, SCreature* other) {
     GiftPrepare(other);
 }
 
-extern int gNotFirstPlay; // nonzero: two players
+extern int gNotFirstPlay; // 0: the first-play adventure, 1: every other scene
 
 void SAccountPlayer::WarpHere(int map, int a, int b, u16 point, f32 f) {
     if (V74()) {
@@ -1303,7 +1303,7 @@ void GiftStop(SCreature* owner);
 void HostAddressParty(SCreature* c);
 void PlayerStop(SCreature* p, int a); // alone 0xB37A4 (SPlayer.cpp; placeholder)
 #ifdef MODULE_SERVER
-extern int gWorldEndPhase; // the god system's state (placeholder)
+extern int gWorldEndPhase; // the world's end, a step 0-13
 #endif
 
 // The player is in its zone and free: drops its followers, tells the

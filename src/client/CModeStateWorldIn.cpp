@@ -30,14 +30,14 @@ void SetKtiePredictionEnabled(int a);
 const char* GetKtieText();  // the text entered so far
 extern u8 gCSocketMS[]; // the master-server socket, a CSocketMS
 extern int gLoadingScreenKind;
-extern int gPickedFigure;     // the world kind
+extern int gPickedFigure;     // the mascot figure picked on the shelf, 0xFF none
 extern u16 kHostPort;     // the server's port
 extern s16 gKtieWindowX;     // text entry window position
 extern s16 gKtieWindowY;
 extern u8 gKtieWindowMovable;
 extern u8 gKtieLearnsText;
 extern u8 gKtieWindowPlaced;
-extern char gSavedPlayerName[];  // the player's name
+extern char gSavedPlayerName[];  // the player's name in the system save
 extern const char* const gMsgChooseNameLetter;
 extern const char* const gMsgAskUseThisName;
 extern const char* const gMsgAskCancelWorldEntry;

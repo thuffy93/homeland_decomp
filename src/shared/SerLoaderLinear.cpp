@@ -60,7 +60,7 @@ void* GetCellArrayEntry(CellArray* array, int index);               // CellArray
 }
 extern CellArray sZones;
 extern ZoneFiles gZoneFileRanges[];
-extern s32 gNotFirstPlay; // nonzero: two players
+extern s32 gNotFirstPlay; // 0: the first-play adventure, 1: every other scene
 extern s8 gDiscReadsUnthrottled;  // set while nothing is loading
 
 #ifdef MODULE_SERVER

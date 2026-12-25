@@ -21,7 +21,7 @@ void SetSoundEffectsVolume(int volume);               // sets the music volume
 void StopSound(int sound);                // stops a sound
 void QueueSound(int sound, int volume, int pan, int a, int b, int c);
 void FormatFullWidthNumber(int value, char* out);     // a number's text
-extern s32 gSoundEffectsVolume; // the music volume (0..127)
+extern s32 gSoundEffectsVolume; // the sound effects volume, 0-127
 extern s8 gGodMusicOn;  // the host options
 extern s8 gGodVolumeSetting;
 extern s8 gGodRumbleOn;
@@ -102,7 +102,7 @@ static int sVolume; // 0..100
 static s8 sOldMusic;
 static s8 sMusic;
 static s8 sFlag3;
-static s8 sSubtitles;
+static s8 sRememberCursor;
 
 
 // Whether a host option (kept as a signed byte) is on.
@@ -113,7 +113,7 @@ static inline u8 IsOn(s8 setting) {
 void OpenGameSettings(MenuStack* stack) {
     static u8 sSettingsEnabled[4] = {1, 1, 1, 1};
     int volume = (gSoundEffectsVolume * 100 + 99) / 127;
-    sSubtitles = IsOn(gRememberTechniqueCursor);
+    sRememberCursor = IsOn(gRememberTechniqueCursor);
     sMusic = sOldMusic = IsOn(gGodMusicOn);
     sVolume = sOldVolume = volume;
     sFlag3 = IsOn(gGodRumbleOn);
@@ -126,7 +126,7 @@ void DrawSetting(MenuSwitch* menu, void* user, int index, const MenuPoint& pos) 
     switch (index) {
     case 0:
         PrintfFontText(pos.x, pos.y, 0, gMsgTechniqueCursor[0]);
-        PrintfFontText(pos.x + 0x82, pos.y, 0, sSubtitles ? gMsgOptionRemember[0] : gMsgOptionReset[0]);
+        PrintfFontText(pos.x + 0x82, pos.y, 0, sRememberCursor ? gMsgOptionRemember[0] : gMsgOptionReset[0]);
         break;
     case 1:
         PrintfFontText(pos.x, pos.y, 0, gMsgBgm[0]);
@@ -160,15 +160,15 @@ void SwitchSetting(MenuSwitch* menu, void* user, int sel, u32 dir) {
         switch (dir) {
         case 1:
         case 2:
-            if (!sSubtitles) {
-                sSubtitles = 1;
+            if (!sRememberCursor) {
+                sRememberCursor = 1;
                 PlaySystemSound(4);
             }
             break;
         case 3:
         case 4:
-            if (sSubtitles) {
-                sSubtitles = 0;
+            if (sRememberCursor) {
+                sRememberCursor = 0;
                 PlaySystemSound(4);
             }
             break;
@@ -236,7 +236,7 @@ void SwitchSetting(MenuSwitch* menu, void* user, int sel, u32 dir) {
 
 int ConfirmSettings(MenuSwitch* menu, void* user, int sel) {
     sAccount->mFlags |= sFrameHidden[0];
-    gRememberTechniqueCursor = sSubtitles != 0;
+    gRememberTechniqueCursor = sRememberCursor != 0;
     gGodMusicOn = sMusic != 0;
     gGodVolumeSetting = sVolume;
     gGodRumbleOn = sFlag3 != 0;

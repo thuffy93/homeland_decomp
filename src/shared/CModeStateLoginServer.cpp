@@ -29,7 +29,7 @@ extern u16 kHostPort;     // the server's port
 #ifdef MODULE_ALONE
 extern "C" {
 void HostNetUpdate();
-extern u8 gSavedPlayerName[]; // the alone login settings (main.dol)
+extern u8 gSavedPlayerName[]; // the player's name in the system save
 }
 #endif
 void SetFieldLoaded();

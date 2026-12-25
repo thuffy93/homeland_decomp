@@ -161,7 +161,7 @@ void CCondition::PlayEnd(int id) {
 
 // A condition's name (in the action list; a kind-4 action of kind 2 has
 // its own).
-extern "C" const char* ConditionName(int id, const ActionParam* param) {
+extern "C" const char* ConditionResistedText(int id, const ActionParam* param) {
     const char* names[CONDITION_COUNT] = {
         gMsgTremorResisted, gMsgConfusionResisted, gMsgSlowResisted, gMsgBindResisted, gMsgSleepResisted,
         gMsgInvisibleNoEffect, gMsgBlindResisted, gMsgHardOfHearingResisted, gMsgSharpHearingNoEffect, gMsgLetterSealResisted,

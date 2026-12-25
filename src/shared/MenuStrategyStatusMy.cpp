@@ -29,7 +29,7 @@ extern s16 gFontLineSpacing;
 extern TextColor gUnfocusedWindowColor; // mark colour, unfocused
 extern TextColor gFocusedWindowColor; // mark colour, focused
 extern TextColor gTextColorBlack;
-extern int gNotFirstPlay; // the game mode (1: territory battle)
+extern int gNotFirstPlay; // 0: the first-play adventure, 1: every other scene
 extern int gClearPoints; // the clear points
 extern MenuPoint gWindowBorderSize; // the menu padding (main.dol)
 extern u16 gRenderMode[4]; // the screen (x, y, w, h)

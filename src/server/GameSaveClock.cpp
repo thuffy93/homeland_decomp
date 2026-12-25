@@ -15,7 +15,7 @@ void SendPlayerToLobby(SAccountPlayer* player); // sends the player off
 extern int gMemoryCardOp;        // nonzero: a save is running (main.dol)
 }
 extern u8 gNetObjects[];
-extern int gWorldEndPhase;       // nonzero: the god system is busy
+extern int gWorldEndPhase;       // the world's end, a step 0-13
 extern SSocketMS gSSocketMS; // the master-server socket (SNetStartupTask.cpp)
 
 struct PoolView {

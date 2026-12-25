@@ -72,8 +72,8 @@ extern s16 gFontGlyphSize;
 extern s16 gFontLineSpacing;
 extern Color gTextColorBlack;
 extern int gScreenLayers; // the system state
-extern int gSoloWorldFigure; // the figure on display
-extern u32 gPickedFigure; // the figure picked
+extern int gSoloWorldFigure; // the figure away on the solo adventure, 0xFF none
+extern u32 gPickedFigure; // the mascot figure picked on the shelf, 0xFF none
 extern u8 gJoinedWorld[];
 extern u8 gHostedWorld[];
 extern void* gTFHCamera;

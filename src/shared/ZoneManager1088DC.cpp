@@ -233,7 +233,7 @@ struct MapIter {
     int mIndex;
 };
 
-extern s32 gNotFirstPlay; // nonzero: two players
+extern s32 gNotFirstPlay; // 0: the first-play adventure, 1: every other scene
 extern int gWorldId;
 extern "C" void* ObjArrayFindById(void* objects, int id); // a net object by id
 SCreature* WorldKeyB(void* p);

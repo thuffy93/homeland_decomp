@@ -21,13 +21,13 @@
 
 extern "C" {
 extern mpsPlayerServerSystem* gClientsActive;
-extern const int gMsgConnectingMatchServer;   // socket error code
+extern const int gMsgConnectingMatchServer;   // "connecting to the matching server"
 extern const int kMsRequestTimeoutSec;   // request timeout, seconds
 extern const u8 kSocketNoDelay;
 extern const u8 kSocketKeepAlive;
 extern int gMemoryCardOp;
 extern void* gSystemMessageFrame;
-extern char gSavedPlayerName[];      // host player name
+extern char gSavedPlayerName[];      // the player's name in the system save
 extern int gGuidanceCount;         // guidance count
 extern s16 gSocketRetryWait;
 s64 OSGetTime();

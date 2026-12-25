@@ -22,15 +22,15 @@ void fn_4_A1AEC(void* menu, void* ctx, int a, void (*done)(void*, const MsWorldR
                 MsWorldRecord* world); // the world-creation menu (MenuWorldCreateStrategy; placeholder)
 void PrepareWorldEnd(); // starts the god system (placeholder)
 void UpdateWorldEnd(); // its frame
-extern u8 gDirectIp;           // direct-IP mode (no master server)
-extern s8 gRepeatingWorld;           // the world record is set
+extern u8 gDirectIp;           // connecting by a typed-in IP, without the master server
+extern s8 gRepeatingWorld;           // a repeating world restarts
 extern void* gSystemMessageFrame;
 extern MsWorldRecord gHostedWorld; // the world's record
 }
 void StartSave(void (*done)(int result));
 extern SSocketMS gSSocketMS; // the master-server socket (SNetStartupTask.cpp)
 extern u8 gHostReady;        // the world was continued/published
-extern int gWorldEndPhase;       // the god system's state (2: running)
+extern int gWorldEndPhase;       // the world's end, a step 0-13
 
 class SModeStateServerWorldCreate : public ModeState {
 public:

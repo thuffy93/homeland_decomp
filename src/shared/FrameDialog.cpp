@@ -31,12 +31,12 @@ void EmitTexQuadS16(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z);
 void EndPrims2D();
 extern TextColor gTextColorBlack;
 extern const TexRect kRectNextArrow; // the wait mark
-extern const char* gMsgRewardsHeader;   // the guidance texts (main.dol)
+extern const char* gMsgRewardsHeader;   // "[the rewards you got]"
 extern const char* gMsgRewardClearPoints;
 extern const char* gMsgRewardMascotRecipe;
 extern const char* gMsgRewardAccessory;
-extern const char* const gFigureInfo[]; // the error kinds (12 bytes each)
-extern const char* const gAccessoryInfo[]; // the error places (16 bytes each)
+extern const char* const gFigureInfo[]; // 15 figures: name, description, price
+extern const char* const gAccessoryInfo[]; // 60 accessories: name, description, slot, price
 }
 
 typedef void (*DialogCallback)(void* ctx);
@@ -139,26 +139,26 @@ void FrameDialog::SetForm(u8 a, u8 b, const char* c) {
 }
 #endif
 
-// The guidance for an error: its code, kind and place.
-extern "C" void ShowErrorGuidance(int unused, int code, int kind, int place, void* ctx, DialogCallback callback) {
+// The rewards at the end of a game: clear points, a figure and an accessory (0xFF: none).
+extern "C" void ShowRewardDialog(int unused, int points, int figure, int accessory, void* ctx, DialogCallback callback) {
     sprintf(sText, gMsgRewardsHeader);
-    sprintf(sText + strlen(sText), gMsgRewardClearPoints, code);
-    if (kind != 0xFF) {
+    sprintf(sText + strlen(sText), gMsgRewardClearPoints, points);
+    if (figure != 0xFF) {
         strcat(sText, sNewline);
-        if ((u8)kind >= 0xF) {
+        if ((u8)figure >= 0xF) {
             while (true) {
             }
         }
-        const char* s = gFigureInfo[kind * 3];
+        const char* s = gFigureInfo[figure * 3];
         sprintf(sText + strlen(sText), gMsgRewardMascotRecipe, s);
     }
-    if (place != 0xFF) {
+    if (accessory != 0xFF) {
         strcat(sText, sNewline);
-        if ((u32)place >= 0x3C) {
+        if ((u32)accessory >= 0x3C) {
             while (true) {
             }
         }
-        const char* s = gAccessoryInfo[place * 4];
+        const char* s = gAccessoryInfo[accessory * 4];
         sprintf(sText + strlen(sText), gMsgRewardAccessory, s);
     }
     OpenMessageDialog(sText, 0, sDelay[0], ctx, callback);

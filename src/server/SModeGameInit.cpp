@@ -46,8 +46,8 @@ public:
 };
 
 extern "C" {
-extern int gScene; // boot mode
-extern u8 gDirectIp;  // direct-IP mode (no master server)
+extern int gScene; // the current scene number
+extern u8 gDirectIp;  // connecting by a typed-in IP, without the master server
 void SetNextScene(int, int);
 void StartLoadingScreen(int);
 void EndLoadingScreen(void);

@@ -18,7 +18,7 @@ void UpdateSave();
 
 #ifdef MODULE_SERVER
 extern SSocketMS gSSocketMS; // the master-server socket (SNetStartupTask.cpp)
-extern "C" u8 gDirectIp;       // offline
+extern "C" u8 gDirectIp;       // connecting by a typed-in IP, without the master server
 extern "C" MsWorldRecord gHostedWorld; // the world's record
 #endif
 

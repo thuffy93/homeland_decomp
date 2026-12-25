@@ -31,7 +31,7 @@ void* GameHeapAlloc(int heap, u32 size); // allocates from a heap (main.dol)
 static inline void* HeapAlloc(int heap, u32 size) { return GameHeapAlloc(heap, size); }
 extern "C" {
 void GameHeapFree(void* p);             // frees to the game heap (main.dol)
-extern int gScene;               // how the game was booted (main.dol)
+extern int gScene;               // the current scene number
 extern u8 gWatchDriveStatus;
 // The movie player (MoviePlayer.cpp).
 s8 OpenMovie(const char* path, u8 loop); // opens and starts a movie

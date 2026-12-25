@@ -4,7 +4,7 @@
 
 void LeaveShop(BackpackOwner* owner);     // CMyPlayer (placeholder)
 void BackOutOfShop(BackpackOwner* owner); // CMyPlayer (placeholder)
-extern "C" int gNotFirstPlay;              // menus time out (main.dol), placeholder
+extern "C" int gNotFirstPlay;              // 0: the first-play adventure, 1: every other scene
 const char* ItemDescription(int id); // (Item.cpp)
 
 extern const char* const gMsgShopConfirm;

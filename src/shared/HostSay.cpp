@@ -24,7 +24,7 @@ u32 strlen(const char* s);
 int ShowSystemMessageColor(FrameSystemMessage* frame, const char* text, int color, u8 log); // shows a line (main.dol)
 void SetSystemMessageCallback(FrameSystemMessage* frame, void (*onDone)(), int a, int b, int c); // waits for the player (main.dol)
 extern FrameSystemMessage* gSystemMessageFrame; // the message window (main.dol)
-extern int gNotFirstPlay;                 // nonzero: two players (main.dol)
+extern int gNotFirstPlay;                 // 0: the first-play adventure, 1: every other scene
 }
 void HostAddressAll();
 ScriptObj* ScriptFind(void* table, int id);

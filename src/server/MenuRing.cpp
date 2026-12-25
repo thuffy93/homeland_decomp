@@ -29,7 +29,7 @@ GodZone* FindZoneOfMap(int zone);
 int CountAccountPlayers(void);
 void StartWorldEndCountdown(int a);
 void QueueSound(int sound, int volume, int pan, int a, int b, int c);
-extern int gWorldEndPhase; // the game's phase (placeholder)
+extern int gWorldEndPhase; // the world's end, a step 0-13
 extern int gWorldEndKind;
 extern int gWorldId;
 extern int gMemoryCardOp;

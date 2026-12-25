@@ -29,7 +29,7 @@ struct Mode {
 };
 
 extern "C" {
-extern int gNotFirstPlay;  // the save state (main.dol)
+extern int gNotFirstPlay;  // 0: the first-play adventure, 1: every other scene
 extern u8 gOfflineGameInProgress;
 extern int gSoloWorldFigure;
 extern int gMemoryCardOp;  // nonzero: a save is running (main.dol)
@@ -54,7 +54,7 @@ int HostA049C(int music);
 #define sRecent lbl_4_bss_3030
 #define MODE_GAME 0x11
 #define ZONE_TASK_MODE 0x524
-extern int gWorldEndPhase; // nonzero: the god view is locked
+extern int gWorldEndPhase; // the world's end, a step 0-13
 class SModeGame {
 public:
     void ClearWorld(int map);

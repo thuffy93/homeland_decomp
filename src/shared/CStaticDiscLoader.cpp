@@ -18,7 +18,7 @@ void LoadModuleFile(int file, int b, void* data, int heap, int a);
 void LoadRequiredModuleFile(int file, int b, void* data);
 void* LoadModule(u32 key, SerLoader* loader, void* buffer, int size, int align, int flag);
 void UnloadNonFieldModules();
-extern int gNotFirstPlay;         // nonzero: two players
+extern int gNotFirstPlay;         // 0: the first-play adventure, 1: every other scene
 extern SerMemSegment gWeaponTrailModelKind3[]; // main.dol's built-in resource blocks
 extern SerMemSegment gWeaponTrailModelKind2[];
 extern SerMemSegment gWeaponTrailModelKind1[];

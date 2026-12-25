@@ -20,7 +20,7 @@ void BeginDiscReads();
 void QueueDiscReadPartHeap2(int id, void (*done)(int, int, void*), int a, int b, int c); // loads a file by id
 void AddLoadingProgress(int a);
 void GameHeapFree(void* p); // frees a block
-extern s32 gNotFirstPlay;   // nonzero: two players
+extern s32 gNotFirstPlay;   // 0: the first-play adventure, 1: every other scene
 }
 void LoadScriptImage(u8* image);
 void SetCurrentGrid(GridData* grid);

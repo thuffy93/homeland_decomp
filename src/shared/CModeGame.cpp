@@ -51,7 +51,7 @@ void FadeOutMusic(int time);
 void CloseHostWindows(CCreature* player);
 extern int gLobbyTimerState;  // the lobby timer's state (LobbyTimer.cpp)
 extern int gScreenLayers;     // the system state (main.dol)
-extern int gScene;     // the previous mode
+extern int gScene;     // the current scene number
 extern u8 gCardInGameMode;      // in the game
 extern u8 gForceFieldSwitch;
 extern u8* gSystemMessageFrame;     // the message log
@@ -70,7 +70,7 @@ extern u8 gModeUpdateType;
 extern "C" {
 void UpdateLevelUpLog();
 void HostNetUpdate();
-extern int gNotFirstPlay; // online
+extern int gNotFirstPlay; // 0: the first-play adventure, 1: every other scene
 }
 #define CAMERA_FADE 0x1BC
 #else

@@ -71,7 +71,7 @@ extern char lbl_2_data_2C95C[24] = "Fellow_Unicorn_Perserka";
 
 #define HANG() while (true) {}
 
-extern "C" u16 gSavedPlayerKind; // the current map
+extern "C" u16 gSavedPlayerKind; // the player's character kind (15 or 16)
 
 struct MapText {
     int mMap;

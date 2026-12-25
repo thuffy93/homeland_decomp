@@ -29,9 +29,9 @@ extern "C" {
 u8 IsFieldSpotFree(CameraField* field, f32 radius, const Vec3* to, void* at, int flags); // whether the ground is free
 void Vec2ToXZ(Vec3* out, const Vec2* in); // (x, 0, y) (main.dol)
 }
-extern "C" const char* const gMsgHeldOutHand; // the warning text (placeholder)
-extern "C" const char* const gMsgLostConsciousness; // the text shown when the player is freed (placeholder)
-extern "C" const u32 gFloatTextDamageColor;         // its colour (placeholder)
+extern "C" const char* const gMsgHeldOutHand; // "held out a hand"
+extern "C" const char* const gMsgLostConsciousness; // "lost consciousness"
+extern "C" const u32 gFloatTextDamageColor;         // the red of damage numbers
 extern const char* gMsgMonsterEscaped;
 extern "C" {
 void LearnTechniques(CControllablePlayer* player, int a, const void* b, u8 c); // (CControllablePlayer.cpp)

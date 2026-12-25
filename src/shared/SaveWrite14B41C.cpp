@@ -62,7 +62,7 @@ void WriteChargeSheet(void* p, mpsStream* s);
 void MarkGameInProgress(void);
 #endif
 }
-extern s32 gNotFirstPlay; // nonzero: a two-player save
+extern s32 gNotFirstPlay; // 0: the first-play adventure, 1: every other scene
 extern s32 gScene;
 extern u8 gNetObjects[];
 #ifdef MODULE_SERVER

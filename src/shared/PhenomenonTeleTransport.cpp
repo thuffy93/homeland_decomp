@@ -13,10 +13,10 @@ u8 BagAdd(SBag* bag, SItem* item, int a);  // SItemManager.cpp
 u8 BagTake(SBag* bag, SItem* item);        // SItemManager.cpp
 
 extern "C" {
-extern const char* gMsgTeleSendFailed; // "the item vanished"
+extern const char* gMsgTeleSendFailed; // "couldn't send it to the other player"
 extern const char* gMsgCantCarryMore; // "%s's bag is full"
 extern const char* gMsgItemCantBeSent; // "this item cannot be sent"
-extern const char* gMsgCantSendToAbsent; // "%s is offline"
+extern const char* gMsgCantSendToAbsent; // "couldn't send it to someone who is away"
 }
 
 static inline int ActionId(SCreature* c) {

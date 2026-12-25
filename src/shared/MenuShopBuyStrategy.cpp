@@ -18,7 +18,7 @@ void EmitTexQuadCropped(u8* texture, s16 x, s16 y, int w, int h, int flags);
 void EndPrims2D();
 extern s16 gFontGlyphSize;       // text layout (main.dol), placeholder
 extern s16 gFontLineSpacing;
-extern int gNotFirstPlay;       // menus time out (main.dol), placeholder
+extern int gNotFirstPlay;       // 0: the first-play adventure, 1: every other scene
 extern u8 kRectUpMark[];      // the "better" mark
 extern TextColor gItemTextColor; // item colour
 extern TextColor gItemTextColorDim; // greyed-out item colour

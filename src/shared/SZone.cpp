@@ -233,7 +233,7 @@ SAccountPlayer* FirstAccountPlayer(); // alone 0xC9C70 (placeholder)
 u8 IsCaptureZone(int zone);           // Host118864.cpp
 void CallCaptureSub(SZone* zone);     // Host118864.cpp
 extern u8 gCaptureWaiting;            // Host118864.cpp
-extern int gNotFirstPlay;              // online (main.dol)
+extern int gNotFirstPlay;              // 0: the first-play adventure, 1: every other scene
 #ifdef MODULE_SERVER
 #endif
 extern "C" void MarkZoneEntered(SZone* zone);            // SZoneManager.cpp (placeholder)
@@ -407,7 +407,7 @@ extern int gWorldId;
 extern "C" u8 AreAllPlayersUndead();                    // (placeholder)
 extern "C" void WorldCall1__Fv(int a);         // HostWorldState1431C8.cpp
 int HostSay(const char* text, bool a, int b);  // alone 0xA07F0 (placeholder)
-extern const char* const gMsgAllQuestersBecameDorakuro;   // the ending message (placeholder)
+extern const char* const gMsgAllQuestersBecameDorakuro;   // "all questers became Dorakuro!"
 extern "C" void SetZoneVisited(int map, int a);   // SZoneManager.cpp (placeholder)
 void MoveAll(int map, int a, int b, u16 g);    // ZoneManager1088DC.cpp
 

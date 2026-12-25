@@ -56,9 +56,9 @@ public:
 class UnkD6FB8;
 
 extern "C" {
-extern int gScene; // boot mode
+extern int gScene; // the current scene number
 extern UnkD6FB8* gSystemMessageFrame;
-extern u8 gDirectIp; // nonzero: connect by typed-in server IP
+extern u8 gDirectIp; // connecting by a typed-in IP, without the master server
 void SetNextScene(int, int);
 void ClearSystemMessages(UnkD6FB8*);
 void StartLoadingScreen(int);

@@ -59,7 +59,7 @@ extern s16 gFontGlyphSize;
 extern s16 gFontLineSpacing;
 extern u8 gEventSceneOn;
 extern const char* const gMsgDamageNumber; // "%s" with the damage mark
-extern const char* const gMsgVitalSpotHit; // "MISS"
+extern const char* const gMsgVitalSpotHit; // "was hit in a vital spot!"
 extern const char* const gMsgAttackHasNoEffect; // the guard text
 void UpdateFloatText(FloatText* t);
 }

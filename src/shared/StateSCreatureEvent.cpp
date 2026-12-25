@@ -33,7 +33,7 @@ struct ScriptRef {
 extern u8 gIdObjects[];
 extern "C" SItem* ObjArrayFindById(void* objects, u16 id);
 #ifndef MODULE_SERVER
-extern "C" int gNotFirstPlay; // chat allowed (main.dol), placeholder
+extern "C" int gNotFirstPlay; // 0: the first-play adventure, 1: every other scene
 #endif
 
 u8 GiftTransfer(SCreature* from, SCreature* to, SItem* item, int amount); // StateSCreatureShowGift.cpp

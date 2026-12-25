@@ -13,7 +13,7 @@ struct TexRect {
 };
 extern "C" {
 extern const TexRect kRectDigits[]; // the digits
-extern const TexRect kRectPowerLabel;   // the label
+extern const TexRect kRectPowerLabel;   // the word POW
 extern const TexRect kRectGaugeFrameLeft;   // the bar's left end
 extern const TexRect kRectGaugeFrameRight;   // its right end
 extern const TexRect kRectGaugeFrameMiddle;   // its middle

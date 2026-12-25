@@ -37,7 +37,7 @@ extern Mode* gCurrentMode;
 extern CCreature* gLocalPlayer;
 extern int gClientFrame;
 extern "C" s8 gPlayerStatusHidden;
-extern u8 gPlayerGaugesShown; // the gauges are shown
+extern u8 gPlayerGaugesShown; // the players' gauges are shown
 struct SystemMode {
     int mMode;
 };

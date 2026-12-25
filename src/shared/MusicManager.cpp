@@ -37,7 +37,7 @@ extern u8 gDiscWaitAllowed;
 extern "C" CCreature* GetLinkedCreature(CCreature* c, int which); // the next creature bound to it
 extern CCreature* gLocalPlayer;
 #ifdef MODULE_ALONE
-extern "C" int gNotFirstPlay; // online (main.dol)
+extern "C" int gNotFirstPlay; // 0: the first-play adventure, 1: every other scene
 
 // A walk over the creatures in the object table (ObjectIters00B71C.cpp).
 struct ObjectRange {

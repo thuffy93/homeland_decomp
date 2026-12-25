@@ -94,7 +94,7 @@ public:
 
 extern "C" {
 extern s32 gSavedAccountId;          // account ID
-extern u8 gDirectIp;           // direct-IP mode
+extern u8 gDirectIp;           // connecting by a typed-in IP, without the master server
 extern SavedWorld gJoinedWorld;
 extern u8 gSavedAccountKey[16];       // account key
 extern const int gMsgAccessingMatchServer;    // wait frame message
@@ -122,7 +122,7 @@ void ApplyClearRewards(int index, int a, int b, int c, int d); // c, d stored as
 MenuStack* MenuStackForPlayer(int player);
 void StartPadRumble(int);
 void MS_SHOW_MESSAGE(const char* text, int a, const char* title, void* ctx, void (*cb)(MsConnect*));
-void MS_SHOW_GUIDANCE(int a, s32 b, int c, int d, void* ctx, void (*cb)(MsConnect*));
+void MS_SHOW_REWARDS(int a, s32 b, int c, int d, void* ctx, void (*cb)(MsConnect*));
 s64 OSGetTime();
 char* strcpy(char* dst, const char* src); // strcpy
 void* memset(void* p, int c, u32 n);
@@ -856,7 +856,7 @@ void MsConnect::StateGuidance() {
     if (mJoinReply.result != 13 || m2012Reply.result != 0) {
         mState = 14;
     } else {
-        MS_SHOW_GUIDANCE(m2012Reply.b, m2012Reply.c, m2012Reply.d, m2012Reply.e, this, OnGuidanceClosed);
+        MS_SHOW_REWARDS(m2012Reply.b, m2012Reply.c, m2012Reply.d, m2012Reply.e, this, OnGuidanceClosed);
         mState = 39;
     }
 }

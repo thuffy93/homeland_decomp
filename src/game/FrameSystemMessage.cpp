@@ -39,7 +39,7 @@ struct RenderMode {
     u8 _08[0x54 - 0x8];
 };
 extern RenderMode gRenderMode;
-extern volatile int gNotFirstPlay; // offline (system_save.cpp)
+extern volatile int gNotFirstPlay; // 0: the first-play adventure, 1: every other scene
 struct ScreenLayer {
     int mType;
 };

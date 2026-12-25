@@ -8,7 +8,7 @@ extern "C" {
 void HoldPadFocus(PlayerPad* pad); // acquire a pad (main.dol)
 void ReleasePadFocus(PlayerPad* pad); // release a pad (main.dol)
 void ClearPadInput(PlayerPad* pad); // (main.dol)
-extern s8 gMessageBoxShown;           // frames hidden (main.dol), placeholder
+extern s8 gMessageBoxShown;           // a message box is up
 }
 
 typedef void (*FrameCallback)(void* owner);

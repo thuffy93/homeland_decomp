@@ -485,7 +485,7 @@ extern s16 gFontGlyphSize;                // the font size << 4
 extern s16 gFontLineSpacing;
 extern TextColor gTextColorWhite;          // white
 extern TextColor gTextColorCyan;          // cyan
-extern int gNotFirstPlay;                // (placeholder)
+extern int gNotFirstPlay;                // 0: the first-play adventure, 1: every other scene
 }
 u8 IsDrawn(CCreature* creature);
 
@@ -599,9 +599,9 @@ void SetShaking(CCreature* c, u8 a);     // (CCreature.cpp)
 void UpdateShownConditions(CCreature* c, int a);    // (CCreature.cpp)
 void SetDisguise(CCreature* c, int a);    // (CCreature.cpp)
 void SetSunk(CCreature* c, int a, int b); // (CCreature.cpp)
-extern int gScene;                 // the game mode (main.dol)
-extern int gPickedFigure;                 // (main.dol)
-extern int gWornAccessories[4];              // parts (main.dol)
+extern int gScene;                 // the current scene number
+extern int gPickedFigure;                 // the mascot figure picked on the shelf, 0xFF none
+extern int gWornAccessories[4];              // the four worn accessories, 0xFF none
 }
 u8 ApplyTransform(CCreature* c, u8 kind, u16 a); // (placeholder)
 

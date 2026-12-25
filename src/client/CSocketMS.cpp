@@ -17,7 +17,7 @@
 #define HANG() while (true) {}
 
 extern "C" {
-extern const int gMsgConnectingMatchServer;  // socket error code
+extern const int gMsgConnectingMatchServer;  // "connecting to the matching server"
 extern const int kMsRequestTimeoutSec;  // request timeout, seconds
 s64 OSGetTime();
 int LoginVersionByte();              // version/region byte (6 or 2)

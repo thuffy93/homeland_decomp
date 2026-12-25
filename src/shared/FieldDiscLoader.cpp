@@ -81,7 +81,7 @@ void SetParticleMeshSize(u32 size);
 void LoadFollowCamera(CameraFollow* f);
 void SetScriptedView(CameraFollow* f, u8 mode, const Vec3* view);
 extern FileRange gZoneFileRanges[];
-extern s32 gNotFirstPlay; // nonzero: two players
+extern s32 gNotFirstPlay; // 0: the first-play adventure, 1: every other scene
 extern s8 gDiscReadsUnthrottled;  // set while nothing is loading
 extern u32 gFinishedDiscReads;
 extern u8 gHeapAllocFromTail; // allocate from the tail of the heap

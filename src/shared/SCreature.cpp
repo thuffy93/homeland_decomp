@@ -382,7 +382,7 @@ u8 CanWalkTo(SCreature* c, SZone* zone, const Vec2* to, int a);          // alon
 u8 WalkTo(SCreature* c, int a, const Vec2* from, const Vec2* to, int b);       // alone 0x1FC54 (Creature_2.cpp; placeholder)
 
 
-extern int gNotFirstPlay; // online (main.dol)
+extern int gNotFirstPlay; // 0: the first-play adventure, 1: every other scene
 
 void GiftPrepare(SCreature* owner); // alone 0xF526C (placeholder)
 

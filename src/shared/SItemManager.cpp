@@ -33,7 +33,7 @@ int HostSay(const char* text, bool a, int b); // alone 0xA07F0 (placeholder)
 u8 ListHas(void* list, void* p);              // alone 0x20C0 (placeholder)
 void BagRemove(SBag* bag, SItem* item);       // alone 0x110798
 
-extern "C" int gNotFirstPlay; // chat allowed (main.dol), placeholder
+extern "C" int gNotFirstPlay; // 0: the first-play adventure, 1: every other scene
 
 // A cell pool walk (as in HostWorldState1431C8.cpp).
 struct CellArrayView {

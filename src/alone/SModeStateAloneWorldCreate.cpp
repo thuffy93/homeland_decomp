@@ -23,12 +23,12 @@ SZone* RequestZoneOfMap(s16 map);                     // the zone of a map (plac
 void GetWorldStartEntry(ZoneEntry* entry);              // the start zone (placeholder)
 SCreature* CreateFellowAt(int index, int name);      // makes a creature at an object index (placeholder)
 void CreateAccountPlayerAt(int a, int map, const u8* looks, int b, void* c); // creates the players (placeholder)
-extern s32 gNotFirstPlay; // the number of players
-extern s32 gScene; // the game kind (0xC: story)
-extern s32 gPickedFigure; // the story chapter
-extern s32 gSoloWorldFigure; // (the chapter played)
-extern u16 gSavedPlayerKind; // the chosen map
-extern s32 gWornAccessories[4]; // the players' looks
+extern s32 gNotFirstPlay; // 0: the first-play adventure, 1: every other scene
+extern s32 gScene; // the current scene number
+extern s32 gPickedFigure; // the mascot figure picked on the shelf, 0xFF none
+extern s32 gSoloWorldFigure; // the figure away on the solo adventure, 0xFF none
+extern u16 gSavedPlayerKind; // the player's character kind (15 or 16)
+extern s32 gWornAccessories[4]; // the four worn accessories, 0xFF none
 extern u8 gSavedPlayerName[];
 }
 

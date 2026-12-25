@@ -820,7 +820,7 @@ extern int sFogType;
 extern f32 gFogStart;
 extern f32 gFogEnd;
 extern f32 sScreenFade;
-extern Vec gShadowCenter; // the shadow light's position (defined below)
+extern Vec gShadowCenter; // the point the shadow view is centred on
 extern u8 sBlobShadowDisplayList[0x20]; // a 0x20-byte display list (defined below)
 // The axes' starting values (zero; after VEC3_ZERO in .bss, in reverse).
 static Vec sZeroAz;

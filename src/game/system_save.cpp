@@ -51,7 +51,7 @@ u8 LoadSectionEnd(mpsStream* s);
 
 extern const char gSaveFileTitle[]; // the save file's title
 extern u8 gRandom[];         // the game's random generator
-extern s8 gCardReportSaved;           // memory card busy
+extern s8 gCardReportSaved;           // a successful save shows "Adventure has been saved"
 }
 
 // A world entry (world_entry.cpp).

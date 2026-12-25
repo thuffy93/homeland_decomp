@@ -104,7 +104,7 @@ void Send27F__5SZoneFf(Camera* zone, f32 value); // SZone::Send27F
 #endif
 }
 
-extern s32 gNotFirstPlay; // nonzero: two players
+extern s32 gNotFirstPlay; // 0: the first-play adventure, 1: every other scene
 extern u16 gSavedPlayerKind;
 #ifdef MODULE_SERVER
 extern s8 gLastWarpWasLoad;

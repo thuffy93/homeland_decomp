@@ -297,7 +297,7 @@ extern const MonsterStats gMonsterStats[289] = {
 };
 
 #if defined(MODULE_ALONE) || defined(MODULE_SERVER)
-extern volatile int gNotFirstPlay; // a mode flag (main.dol)
+extern volatile int gNotFirstPlay; // 0: the first-play adventure, 1: every other scene
 
 u8 MonsterStat29(int kind) {
     if (kind < 0x27 || kind > 0x147) {

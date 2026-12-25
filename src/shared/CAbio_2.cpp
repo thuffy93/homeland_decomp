@@ -1540,7 +1540,7 @@ extern const int gMsgBecameVisible;
 extern const int gMsgBarrierWeakened;
 extern const char* const gMsgFieldReflectEnd;
 extern "C" {
-int ConditionName(u8 condition, const ActionParam* param);     // (placeholder)
+int ConditionResistedText(u8 condition, const ActionParam* param);     // (placeholder)
 void ShowFieldReflectRaised(ActionTarget* t, CCreature* actor, s16 frame, int b);
 }
 
@@ -1670,7 +1670,7 @@ extern "C" void ApplyKind24(ActionTarget* t, CCreature* actor, s16 frame, const 
             break;
         case 1:
             e.mId = 0x64;
-            e.unk8 = ConditionName(TD(t, u8, 0x8), param);
+            e.unk8 = ConditionResistedText(TD(t, u8, 0x8), param);
             target->StartEffect(&e);
             break;
         case 2:

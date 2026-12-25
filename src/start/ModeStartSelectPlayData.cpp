@@ -37,7 +37,7 @@ extern int gScreenLayers;             // the fade state
 extern s8 gMemoryCardEnabled;              // a card is in use
 extern s32 gMemoryCardChannel;             // the card channel
 extern const char gSaveFilePrefix[0x10]; // "HomeLand"
-extern s8 gCardReportSaved;              // memory card busy
+extern s8 gCardReportSaved;              // a successful save shows "Adventure has been saved"
 extern volatile int gNotFirstPlay;
 extern u16 gSavedPlayerKind;
 extern u8 gStoryProgress;
@@ -46,8 +46,8 @@ extern const char* gMsgNoMemoryCardWarning;     // "no memory card"
 extern const char* gMsgMemoryCardFull;     // "not enough room (%d blocks)"
 extern const char* gMsgMemoryCardBroken;
 extern const char* gMsgPlayingWithoutSave;
-extern const char* gMsgSaveVersionDiffers;     // "the save data is damaged"
-extern const char* gMsgSaveDamaged;     // "the save data is from another game"
+extern const char* gMsgSaveVersionDiffers;     // the data is from another ROM version; erase it?
+extern const char* gMsgSaveDamaged;     // the data is damaged; erase it?
 // The title menu's texts (TitleMenuTexts.cpp).
 extern const char* const gMsgTitleNewGame[1]; // "New Game"
 extern const char* const gMsgTitleNetwork[1];

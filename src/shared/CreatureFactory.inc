@@ -75,8 +75,8 @@ int strcmp(const char* a, const char* b);
 void* GetCellArrayEntry(void* array, int index);        // CellArray::Get (main.dol)
 void* ObjArrayFindById(void* objects, u16 id);         // a net object by ID (main.dol)
 s32 GetOwnAccountId(void);                            // the host's own account
-extern char gSavedPlayerName[];                       // the host player's name
-extern int gNotFirstPlay;                          // nonzero: two players
+extern char gSavedPlayerName[];                       // the player's name in the system save
+extern int gNotFirstPlay;                          // 0: the first-play adventure, 1: every other scene
 extern u8 gBoxStates[];                           // SAbioBoxStable.cpp
 u8 FindSummonSpot(Vec2* out, SZone* zone, const Vec2* center, const f32* angle, u32 tries, f32 size, f32 dist, f32 step);
 void SubPlayerJoined(SSubPlayer* p);

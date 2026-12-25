@@ -5,7 +5,7 @@
 #include "game/StateCCP.h"
 #include "game/NetMsg.h"
 
-extern "C" int gNotFirstPlay;                       // chat allowed (main.dol), placeholder
+extern "C" int gNotFirstPlay;                       // 0: the first-play adventure, 1: every other scene
 extern const char* const gMsgGiftWait; // message table entry (placeholder name)
 
 // Taking the pad through a call (not &owner->mPad) keeps it in a register
