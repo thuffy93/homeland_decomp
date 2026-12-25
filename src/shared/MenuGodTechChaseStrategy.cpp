@@ -2,9 +2,6 @@
 // passes (name, ID, an icon kind and flags), each with a bonded mark and
 // either a second mark or its kind's icon. Confirm, cancel and close all
 // report to the caller's handler.
-// NONMATCHING: DrawItem (96.4%: the right edge is a CSE'd value in the
-// original, coloured after frame and pos; as a named local it takes r31,
-// and without one it is reloaded after the calls).
 #ifdef MODULE_SERVER
 // The server's copy defines the citizens' names first (the client's has
 // them in a unit of their own, unk_087960).
@@ -46,6 +43,10 @@ extern TexDesc lbl_800F4768;
 
 static inline void SetColor(const TextColor& color) {
     GXSetChanMatColor(4, color);
+}
+
+static inline int FrameRight(const MenuFrame* frame) {
+    return frame->mRight;
 }
 
 // An entry the caller passes.
@@ -117,7 +118,7 @@ void MenuGodTechChaseStrategy::DrawItem(int index, const MenuPoint& pos, MenuFra
     u8 bonded = flags & 1;
     Setup2DTexturedTinted();
     fn_8002FAA4(1, 3, (frame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4);
-    int right = frame->mRight;
+    int right = FrameRight(frame);
     EmitTexQuadS16(bonded ? &lbl_800F47E8 : &lbl_800F47F8, right - 0x48, pos.y - 2, right - 0x34, pos.y + 0x16, 0);
     EndPrims2D();
     if (second) {
@@ -126,14 +127,13 @@ void MenuGodTechChaseStrategy::DrawItem(int index, const MenuPoint& pos, MenuFra
         EndPrims2D();
         return;
     }
-    const s8* kind = &mEntries[index].mKind;
-    if (*kind == -1) {
+    if (mEntries[index].mKind == -1) {
         return;
     }
     TexDesc icons[5] = {lbl_800F4738, lbl_800F4768, lbl_800F4758, lbl_800F4748, lbl_800F4728};
-    if (*kind < 5 && *kind >= 0) {
+    if (mEntries[index].mKind < 5 && mEntries[index].mKind >= 0) {
         fn_8002FAA4(1, 3, (frame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4);
-        EmitTexQuadS16(&icons[*kind], right - 0x30, pos.y, right - 0x18, pos.y + 0x18, 0);
+        EmitTexQuadS16(&icons[mEntries[index].mKind], right - 0x30, pos.y, right - 0x18, pos.y + 0x18, 0);
         EndPrims2D();
     }
 }

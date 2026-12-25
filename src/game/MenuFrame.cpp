@@ -1,10 +1,5 @@
 // main.dol 0x8000DAF0-0x8000E38C: MenuFrame, the window of a menu: its
 // opening animation, item text setup, caption and auto-close timeout.
-// NONMATCHING: only __sinit (96.2%): the original loads sFocusedColor one slot
-// later, after VEC2_ZERO's address. Tried without effect (2026-12-23): the
-// colour as a u32, a Color, a GXColor, an array, a struct member or through an
-// inline, the copy moved around the other constants, a literal initializer,
-// and every optimizer pragma. With GC/2.0 to 2.7 it still differs.
 #include "game/main/Menu.h"
 
 extern "C" {
@@ -28,9 +23,9 @@ static const TextColor sFocusedColor = {0xEB, 0xEB, 0xEB, 0xE6};
 extern const TextColor lbl_804D919C = {0x00, 0x00, 0x00, 0xFF}; // lit item
 extern const TextColor lbl_804D91A0 = {0x40, 0x40, 0x64, 0xFF}; // unlit item
 extern const TextColor lbl_804D91A4 = {0xBF, 0xBF, 0xBF, 0x99}; // unfocused window
-static const MenuPoint sMargin = {8, 8}; // unused (Draw adds 8)
+extern const MenuPoint lbl_804D91A8 = {8, 8}; // a window border's size (the RELs read it; Draw's 8s are constants)
 
-TextColor lbl_804D5400 = sFocusedColor; // focused window
+extern const TextColor lbl_804D5400 = sFocusedColor; // focused window
 
 // The window color: lighter when focused.
 static inline const TextColor& WindowColor(const MenuFrame* frame) {

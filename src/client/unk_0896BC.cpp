@@ -1,11 +1,6 @@
 // The IP address entry (client and alone): " a . b . c . d  OK" with the
 // field under the cursor bracketed; a byte is typed with a MenuNumber.
 // Calls back with the address, or on cancel. Placeholder names.
-// NONMATCHING: the static initializer (99.4%): the first two points' x values
-// (10 and 0x41) swap r4 and r5. Tried: MenuPoint's constructor and copy written
-// in other ways, points made by an inline or a derived type, s16/u16/int
-// arguments, a struct of four points, static/const/global, every GC compiler
-// from 2.0 to 2.7.
 #include "types.h"
 
 #include "game/RelFrame.h"
@@ -54,8 +49,20 @@ static char sFormat[] = " %3d . %3d . %3d . %3d  \x8c\x88\x92\xe8 ";
 static NumberSpec sByte = {0x14, 3, 0, 0xFF, 0, 3, (int (*)(MenuNumber*, CMyPlayer*))fn_3_89B94,
                            (int (*)(Menu*, CMyPlayer*))fn_3_89BB4};
 
-static MenuPoint sBytePos[4] = {MenuPoint(10, 0xA0), MenuPoint(0x41, 0xA0), MenuPoint(0x76, 0xA0),
-                                MenuPoint(0xAD, 0xA0)};
+// A MenuPoint copied as a plain struct (RelMenu.h's has a copy constructor).
+struct PlainPoint {
+    u16 x;
+    u16 y;
+};
+struct BytePoint : PlainPoint {
+    BytePoint(u16 ax, u16 ay) {
+        x = ax;
+        y = ay;
+    }
+};
+// Where each byte's number menu opens.
+static BytePoint sBytePos[4] = {BytePoint(10, 0xA0), BytePoint(0x41, 0xA0), BytePoint(0x76, 0xA0),
+                                BytePoint(0xAD, 0xA0)};
 
 static inline u8 PadHeld(PlayerPad* pad, int bit) {
     return fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mButtons >> bit) & 1 : 0;
@@ -161,7 +168,7 @@ extern "C" void fn_3_89AE8(IpInput* in) {
     }
     sByte.mValue = in->mAddress[in->mCursor];
     MenuStack* stack = MenuStackForPlayer(0);
-    new MenuNumber(sBytePos[in->mCursor], in, stack, &sByte);
+    new MenuNumber((const MenuPoint&)sBytePos[in->mCursor], in, stack, &sByte);
     in->mState = 4;
 }
 

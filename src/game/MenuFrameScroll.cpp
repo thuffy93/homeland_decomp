@@ -1,15 +1,6 @@
 // main.dol 0x8000F21C-0x8000FBE4: MenuFrameScroll, a row/column frame that
 // shows mRows of its mLines rows and scrolls (smoothly) to follow the cursor,
 // with a scroll bar.
-// NONMATCHING: Input (99.9%): in the "down" branch the original gives the
-// cursor row r3 and mLines - 1 r4; ours swaps them (register allocation only).
-// mwcc_debug: mLines - 1 is a backend temp (r117) coloured before the CSE'd
-// row (r53). Batch 60 tried: the operands swapped, `(int)` casts, a
-// `last`/`lastLine` local (with -- or -= 1; copy-propagated into the temp),
-// `int r = mTop + row`, `row & 0xFFFFFFFF`, and autowrap --pairs: no change.
-// Nor did inlines for the current and last line, row and col in a struct, or
-// a search over the declaration order of all the locals, or inlines taking the
-// row by reference. With GC/2.0 to 2.7 it still differs.
 #include "game/main/Menu.h"
 
 extern "C" {
@@ -117,14 +108,15 @@ int MenuFrameScroll::Input(PlayerPad* pad) {
         }
         moved = true;
     } else if (PadRepeat(pad, 26)) {
-        if (mLines - 1 == mTop + row) {
+        int& cur = row; // an alias of the cursor's row (read in the original as a value of its own)
+        if (mLines - 1 == mTop + cur) {
             if (mWrap && PadHeld(pad, 26)) {
                 mTop = 0;
                 row = 0;
                 mScrollY = 0.0f;
             }
-        } else if (row < mRows - 1) {
-            row++;
+        } else if (cur < mRows - 1) {
+            cur++;
         } else if (mTop + mRows < mLines) {
             mTop++;
             scrolled = true;

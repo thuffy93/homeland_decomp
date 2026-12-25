@@ -5,15 +5,6 @@
 // fixed list); "OK" asks to confirm and calls back with the record, "back"
 // asks to quit. The rows edit a static copy of the record (the server
 // counterpart of the client's MenuWorldFilterStrategy). Placeholder names.
-// NONMATCHING: the static initializer (81%): same instructions, other
-// schedule (the original stores VEC2_ZERO.x between the delay labels' loads
-// and sPlace before sDelayItems' stores). Tried: sPlace (and sWorld) or the
-// desc tables moved so sPlace is built first (61%), sDelayItems global,
-// sPlace static, MenuPlace's stores swapped or built through Point (no change).
-// Also without effect or worse: the labels non-const, through an inline or by
-// address; sWorld and sPlace as members of one state object; every GC compiler
-// from 2.0 to 2.7 and the common optimizer options (the other 18 functions
-// are exact with the current ones).
 #include "types.h"
 #include "game/common.h"
 #include "game/main/Menu.h"
@@ -176,7 +167,7 @@ struct ShortcutDesc {
 
 // Which cells of the 9 rows hold an item.
 static const s8 sCells[9] = {1, 1, 1, 0, 1, 1, 0, 1, 1};
-static MenuFix::Strategy::Item sDelayItems[7] = {
+static const MenuFix::Strategy::Item sDelayItems[7] = {
     {lbl_4_rodata_262C8, MenuWorldCreateStrategy::OnDelay}, {lbl_4_rodata_262CC, MenuWorldCreateStrategy::OnDelay},
     {lbl_4_rodata_262D0, MenuWorldCreateStrategy::OnDelay}, {lbl_4_rodata_262D4, MenuWorldCreateStrategy::OnDelay},
     {lbl_4_rodata_262D8, MenuWorldCreateStrategy::OnDelay}, {lbl_4_rodata_262DC, MenuWorldCreateStrategy::OnDelay},
