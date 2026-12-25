@@ -312,13 +312,27 @@ s32 AT_IP4_Recv(void *arg0, s16 len, s16 ifno) {
  * don't-fragment bit goes into a u8 (so it always reads 0), the fragment
  * offset starts from the field's low 8 bits only, and a failed send frees
  * the buffer list twice.
- * NONMATCHING (98.3%): the instructions are the original's; the saved
- * registers are numbered differently and the original's frame is 16 bytes
- * bigger (frag at 0x2E, csum 0x2C, w 0x24, tot 0x22). dst, src, pkt and
- * len take r20..r17 there, below the other locals. Annealing over the
- * declaration order and the block each local sits in stops here; a checksum
- * inline adds 8 bytes to the frame and changes nothing else. */
+ * NONMATCHING: the instructions, frame and stack slots are the original's;
+ * the saved registers are numbered differently. The original colours pkt and
+ * len after every local (dst, src, pkt, len: r20..r17), here pkt comes first
+ * (r30). Annealing over the declaration order and the block each local sits
+ * in stops here. A parameter copied to an IpHdr *pkt local gives r18 to the
+ * parameter and gets 230 of the instructions, but keeps the copy as an extra
+ * instruction (tried as void * and IpHdr *); a u8 * parameter forms the field
+ * addresses separately. Also tried: other widths for size, df, off, ttl,
+ * units and tail, n * 8 in a local, a second result local, and a checksum
+ * inline. */
 s16 AT_IP4_Forward(u32 dst, u32 src, IpHdr *pkt, s16 len, s16 ifin) {
+    u16 frag;
+    u16 csum;
+    /* unused0..4 size the original frame: two gaps, below csum and below tot */
+    s32 unused0;
+    s16 unused1;
+    s16 w;
+    u16 tot;
+    s16 unused2;
+    s32 unused3;
+    s32 unused4;
     s16 mtu;
     s16 ifno;
     u32 hop;
@@ -330,12 +344,8 @@ s16 AT_IP4_Forward(u32 dst, u32 src, IpHdr *pkt, s16 len, s16 ifin) {
     s16 n;
     IpRoute *route;
     s16 rem;
-    u16 tot;
     u8 hlen;
-    s16 w;
-    u16 frag;
     u16 flags;
-    u16 csum;
     s32 size;
     u8 df;
     u8 ttl;
