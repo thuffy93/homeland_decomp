@@ -11,19 +11,17 @@ This page covers main.dol's game code (0x800056A0–0x8004B0CC): which units don
 - `unk_800210A4`: it holds only orphan `.sdata2` constants.
 
 ### Being polished
-- `unk_80036870`: the 14 KB TFH renderer, 58/59. Its globals (gTFHCamera, gTFHViewMtx, gTFHMaterial and others) and its helper signatures are known. Still open: PrepareFrameDraw (99.8%, the order of two addresses before a loop).
-- `MenuFrameRing.cpp` (MenuFrameRing): 14/15. DrawRingItem (99.9%): the inner rectangle's offset and width swap f1 and f3.
+- `unk_80036870`: the 14 KB TFH renderer, 59/59. Its globals (gTFHCamera, gTFHViewMtx, gTFHMaterial and others) and its helper signatures are known. PrepareFrameDraw came last (2026-12-25, from mvit/homeland, CC0). To flip it, `lbl_800F4E50` has to move to TFHNodeMaterialStandard in splits.txt and `lbl_804D6238`/`lbl_804D623C` have to be defined here instead of in src/linkall.
 
 ### Near-misses
 These differ only in register allocation or scheduling unless noted.
 
 | Unit | What it is | State |
 |---|---|---|
-| `FrameSystemMessage.cpp` | FrameSystemMessage | 12/14; AddLine epilogue scheduling (`addi r11,r1,32` placed earlier in ours) |
+| `FrameSystemMessage.cpp` | FrameSystemMessage | AddLine only (96.2%): its color is a u16, which needs Sheet.h and symbol changes (2026-12-25) |
 | `menu_stack.cpp` | MenuStack | 18/19; prologue order in MenuAtOffset |
 | `TFHFCurveMaterialTexture{Offset,Tiling}{U,V}` | TFH curves | 99.4%: the second virtual call loads `mIndex` after the vtable in ours (a local target pointer, a named Evaluate temporary, `(const u32)mIndex`, autowrap and a 15-minute permuter run didn't help). BlendWeight matched in batch 60 with `(const u8)mIndex` |
 | `comp_decompress.cpp` | COMP decompressor | one `li`/`lwz` pair scheduled differently |
-| `catmull_rom.cpp` | spline point | fn_800091C0 (86%): float register and scheduling differences (sound_3d.cpp matched in batch 60: `dx -= c` in place keeps the offset's FPR) |
 
 ## Lessons
 

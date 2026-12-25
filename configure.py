@@ -1073,7 +1073,7 @@ config.libs += [
             Object(Matching, "game/angle.cpp"),
             Object(Matching, "game/vec2.cpp"),
             Object(Matching, "game/vec_helpers.cpp"),
-            Object(NonMatching, "game/catmull_rom.cpp"),
+            Object(Matching, "game/catmull_rom.cpp"),
             Object(Matching, "game/MenuManager.cpp"),
             Object(Matching, "game/FrameManager.cpp"),
             Object(Matching, "game/Frame.cpp"),
