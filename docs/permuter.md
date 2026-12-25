@@ -358,6 +358,16 @@ and copies it (`li`, then `mr`), use a small iterator struct with an `int` index
 - `srwi` instead of `rlwinm ...,24,31` after `x == 2`: the comparison's result was never converted to u8.
 - The SDK's GX vertex inlines take `const` parameters, and that changes register numbers.
 
+**From porting mvit/homeland's forms** (round 29, 2026-12-25):
+
+- Check callees' parameter types first (`int` against `u32`, `u16` against `int`): AddLine's colour is a `u16`.
+- A constant offset can belong in the variable: `x = ... + 2 + base` and then `x`, `x + 0xF` (DrawGodPoints).
+- An id read into a named `int`, or a getter that holds a `u16` and returns `int`, moves the saved registers
+  (PickNext, CastLightning).
+- A struct with a declared default constructor is copied in a different order from a plain one (NetDrawStatus).
+- Function scores ignore jump-table contents: PollPpp scored 100% with five error states sent to the wrong case.
+- A string compared with `memcmp` may be a `char[4]` constant without a terminator (`CNDY`); the section sizes show it.
+
 ## Gotchas
 
 - Don't run two ninja-based `vrun.py` jobs in the same checkout at once.

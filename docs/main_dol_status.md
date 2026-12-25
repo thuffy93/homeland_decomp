@@ -1,8 +1,8 @@
 # main.dol game code: status and open problems
 
-This page covers main.dol's game code (0x800056A0–0x8004B0CC): which units don't match yet, and why. The units below are as of 2026-12-24. The AVE-TCP network stack is covered in [avetcp.md](avetcp.md), and the off-the-shelf libraries are imported and nearly all matching; see [sdk.md](sdk.md), [musyx.md](musyx.md), [runtime.md](runtime.md) and [code_scope.md](code_scope.md). Each unit's `NONMATCHING` comment has the latest notes on what was tried; where it and this page differ, trust the comment.
+This page covers main.dol's game code (0x800056A0–0x8004B0CC): which units don't match yet, and why. The units below are as of 2026-12-25. The AVE-TCP network stack is covered in [avetcp.md](avetcp.md), and the off-the-shelf libraries are imported and nearly all matching; see [sdk.md](sdk.md), [musyx.md](musyx.md), [runtime.md](runtime.md) and [code_scope.md](code_scope.md). Each unit's `NONMATCHING` comment has the latest notes on what was tried; where it and this page differ, trust the comment.
 
-## Units still NonMatching (2026-12-24)
+## Units still NonMatching (2026-12-25)
 
 ### Can never match on this disc
 - `MenuRingYesNo.cpp` (MenuRingYesNo) and `ktie_editor_digits.cpp`: the r3 translation patch overwrote bytes inside their compiler-generated RTTI. MenuRingYesNo is already 100% in code and data. Both would match against a retail GHEJ91 disc.
@@ -10,18 +10,8 @@ This page covers main.dol's game code (0x800056A0–0x8004B0CC): which units don
 ### Data only
 - `unk_800210A4`: it holds only orphan `.sdata2` constants.
 
-### Being polished
-- `unk_80036870`: the 14 KB TFH renderer, 59/59. Its globals (gTFHCamera, gTFHViewMtx, gTFHMaterial and others) and its helper signatures are known. PrepareFrameDraw came last (2026-12-25, from mvit/homeland, CC0). The unit is Matching.
-
 ### Near-misses
-These differ only in register allocation or scheduling unless noted.
-
-| Unit | What it is | State |
-|---|---|---|
-| `FrameSystemMessage.cpp` | FrameSystemMessage | AddLine only (96.2%): its color is a u16, which needs Sheet.h and symbol changes (2026-12-25) |
-| `menu_stack.cpp` | MenuStack | 18/19; prologue order in MenuAtOffset |
-| `TFHFCurveMaterialTexture{Offset,Tiling}{U,V}` | TFH curves | 99.4%: the second virtual call loads `mIndex` after the vtable in ours (a local target pointer, a named Evaluate temporary, `(const u32)mIndex`, autowrap and a 15-minute permuter run didn't help). BlendWeight matched in batch 60 with `(const u8)mIndex` |
-| `comp_decompress.cpp` | COMP decompressor | one `li`/`lwz` pair scheduled differently |
+None: since 2026-12-25 every game-code function in main.dol is exact. The last two were PrepareFrameDraw and FrameSystemMessage::AddLine, both ported from mvit/homeland (CC0). What is still open in main.dol is in AVE-TCP (PP_fsm_send and AT_IP6_Recv, see [avetcp.md](avetcp.md)).
 
 ## Lessons
 

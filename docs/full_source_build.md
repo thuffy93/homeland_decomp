@@ -21,6 +21,8 @@ nothing is, so on its own it still builds the matching files.)
 
 ## Status (2026-12-03)
 
+**2026-12-25 (round 29):** a fresh worktree at f46ac29f links all five files in 2 regen passes; check.py: 0 referenced traps, 0 overruns, 0 misaligned and 0 duplicated objects. Not booted.
+
 **2026-12-25 (round 28):** a fresh worktree at 7949dc4a links all five files in 2 regen passes; check.py: 0 referenced traps, 0 overruns, 0 misaligned and 0 duplicated objects (the last six went when SCreature.h got its inline `GetId`). Not booted.
 
 **2026-12-24 (round 27):** a fresh worktree at 21d38210 links all five files in 2 regen passes, with the same check.py counts. Not booted.
