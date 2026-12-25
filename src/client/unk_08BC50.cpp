@@ -26,6 +26,6 @@ const u8* BandTable(u16 value) {
     return lbl_800F4B48;
 }
 
-int IsBelow500(u16 value) {
+u8 IsBelow500(u16 value) {
     return value < 500;
 }
