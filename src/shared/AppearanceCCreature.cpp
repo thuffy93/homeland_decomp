@@ -750,15 +750,19 @@ Vec3 AppearanceCCreature::Position() {
     return pos;
 }
 
+#pragma push
+#pragma opt_dead_assignments off
 f32 AppearanceCCreature::Scale() {
     if (mKind != 0) {
         if (((CreatureStatus*)mOwner->GetStatus())->mState == 0x11 && (mOwner->mType & 0x10)) {
             return GetMassRatio(mOwner->unk2, mKind);
         }
-        return gModelInfo[mKind].mScale;
+        int kind = mKind;
+        return gModelInfo[kind].mScale;
     }
     return 1.0f;
 }
+#pragma pop
 
 void AppearanceCCreature::SetScale(f32 scale) {
     f32 s = scale * Scale();
