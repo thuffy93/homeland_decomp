@@ -542,7 +542,7 @@ struct TFHList {
         p->mNext = n;
         return this;
     }
-    TFHList* Insert(It pos, T item) {
+    TFHList* Insert(It pos, const T item) {
         Node* p = (Node*)pos.mList;
         while (true) {
             if (p->mNext == pos.mNode) {
@@ -694,7 +694,6 @@ int fn_8003870C(TFHSubstNodeTransform* transform, TFHSubstNodeObjectPolygon* pol
 extern u32 lbl_804D821C; // how many
 extern u32 lbl_804D8218; // the GX lights it loaded
 extern u8 lbl_804D8214; // the light mask loaded
-extern GXColor lbl_804D81F4; // (no ambient)
 extern u32 lbl_804D8208; // their count
 extern TFHLightEntry lbl_80486698[8]; // the lights submitted this frame
 extern u32 lbl_804D81FC; // their count
@@ -879,7 +878,6 @@ void qsort(void* base, u32 count, u32 size, int (*cmp)(const void*, const void*)
 double tan(double x);
 double fabs(double x);
 void PSMTXConcat(const Mtx a, const Mtx b, Mtx ab);
-s32 LoadSpecular__23TFHSubstNodeObjectLightFP21TFHSubstNodeTransformfUlPC3Vec(void);
 void fn_800389A0(s32 arg0, s8 arg1, u8 arg2);
 void fn_800397FC(int arg0);
 void SetScreenFade(f32 farg0);
@@ -1226,13 +1224,8 @@ void UpdateAnimGroups() {
 }
 // Prepares the frame's drawing: updates the models, then lets them submit
 // their polygons and lights (nodes queued while submitting go round again).
-// NONMATCHING (99.8%): before the while loop the original forms lbl_80467BCC's
-// address first and still keeps it in r30 (lbl_8046934C in r29); ours forms
-// lbl_8046934C's first. A named end iterator gives the order but swaps the two
-// registers and the item's load (93.9%). PushBack, PopFront, Front, move and
-// splice helpers (on the list or free, by reference or pointer), list pointers
-// and references, accessors, the whole loop as an inline, other loop forms and
-// single pragmas score the same or lower.
+// The reference is made inside the while loop: that sets the order in which the two
+// lists' addresses are formed. Only the Begin calls go through it (with Erase, 98.4%).
 void PrepareFrameDraw() {
     if (gTFHCamera == 0) {
         return;
@@ -1254,9 +1247,10 @@ void PrepareFrameDraw() {
     }
     u32 n;
     while ((n = lbl_8046934C.Count()) != 0) {
+        TFHNodeList& again = lbl_8046934C;
         for (u32 i = 0; i < n; i++) {
-            lbl_80467BCC.Insert(lbl_80467BCC.End(), *lbl_8046934C.Begin());
-            lbl_8046934C.Erase(lbl_8046934C.Begin());
+            lbl_80467BCC.Insert(lbl_80467BCC.End(), *again.Begin());
+            lbl_8046934C.Erase(again.Begin());
         }
         UpdateQueuedNodes();
     }
@@ -1511,7 +1505,7 @@ GXColor* MaskAmbient(u8 mask) {
         return &lbl_804D820C;
     }
     if (!(mask & 2)) {
-        return &lbl_804D81F4;
+        return (GXColor*)&COLOR_WHITE;
     }
     return &lbl_804D8210;
 }
@@ -1564,9 +1558,6 @@ u32 LoadMaskSpecularLights(u8 mask, const Vec* eye, f32 shininess) {
         }
     }
     return used;
-}
-s32 LoadSpecular__23TFHSubstNodeObjectLightFP21TFHSubstNodeTransformfUlPC3Vec(void) {
-    return -1;
 }
 void fn_800389A0(s32 arg0, s8 arg1, u8 arg2) {
     s8 var_r31;
@@ -1775,7 +1766,8 @@ void fn_800390B0() {
     FIFO_F32 = 0.0f;
     FIFO_F32 = 360.0f;
     GXSetScissor(4, 4, 352, 352);
-    depth = 2.0f * (f32)__fabs(-1000.0);
+    f64 far = __fabs(-1000.0);
+    depth = 2.0f * (f32)far;
     Mtx light;
     PSMTXRotRad(light, 'x', 1.5707964f);
     light[0][3] = -lbl_801703DC.x;
@@ -2282,7 +2274,6 @@ Point3d lbl_80486990;
 Point3d lbl_8048699C;
 GXTexObj gTFHEnvTexObj;
 GXTexObj lbl_804869C8;
-GXColor lbl_804D81F4;
 void* lbl_804D81F8;
 u32 lbl_804D81FC;
 u32 lbl_804D8200;
