@@ -296,7 +296,7 @@ public:
 };
 class StateCCPMenuJintoriStatus : public ActionStateCCP {
 public:
-    void OpenWindow(CControllablePlayer* owner, int count, int pairs);
+    void OpenWindow(CControllablePlayer* owner, s8 count, int pairs);
 };
 extern const char* const gMsgNoWindDestination;
 extern "C" {
@@ -1978,7 +1978,7 @@ void PsOn_0263(CControllablePlayer* player, const u8* msg) {
     }
     ActionStateCCP* state = (ActionStateCCP*)player->mStates.Get();
     if (state->GetId() == 14) {
-        ((StateCCPMenuJintoriStatus*)player->mStates.Get())->OpenWindow(player, (s8)msg[2], (int)pairs[0]);
+        ((StateCCPMenuJintoriStatus*)player->mStates.Get())->OpenWindow(player, msg[2], (int)pairs[0]);
     }
 }
 

@@ -14,7 +14,7 @@ class MenuJintoriStatus {
 public:
     static void* operator new(u32 size) { return __nw__4MenuFUl(size); }
     MenuJintoriStatus(void* user, void* menu, MenuCallback onClose, MenuCallback onCancel);
-    void Open(int a, int b); // fn_3_7160C
+    void Open(s8 a, int b); // fn_3_7160C
 
     /* 0x00 */ u8 unk0[0x1C];
 };
@@ -25,7 +25,7 @@ public:
     virtual void Enter(CControllablePlayer* owner);
     virtual void Exit(CControllablePlayer* owner);
     virtual int GetId();
-    void OpenWindow(CControllablePlayer* owner, int a, int b);
+    void OpenWindow(CControllablePlayer* owner, s8 a, int b);
     static void OnClose(void* user);
     static void OnCancel(void* user);
 
@@ -47,7 +47,7 @@ void StateCCPMenuJintoriStatus::Exit(CControllablePlayer* owner) {
     CloseAllMenus(owner->mMenu);
 }
 
-void StateCCPMenuJintoriStatus::OpenWindow(CControllablePlayer* owner, int a, int b) {
+void StateCCPMenuJintoriStatus::OpenWindow(CControllablePlayer* owner, s8 a, int b) {
     MenuJintoriStatus* window = new MenuJintoriStatus(this, owner->mMenu, OnClose, OnCancel);
     window->Open(a, b);
 }

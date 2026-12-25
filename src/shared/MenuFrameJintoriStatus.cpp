@@ -1,16 +1,6 @@
 // The territory battle's standings window (client and alone): the groups
 // sorted by rank, seven rows shown, scrolled with the d-pad. Placeholder
 // names.
-// NONMATCHING: Open only.
-// - Open: register-only now: the first loop's (s8)count lands in r6, the original's
-//   in r0 (its loop temps take r6). Reading src as JintoriEntry* raised it; tried a
-//   named s8 bound (before or after mCount), a while loop, rank-first stores, a
-//   struct copy, an entry pointer, i declared once for both loops, k declared first.
-//   Cause (MWCC debugger dump): the backend CSEs the first loop's (s8)count with the
-//   (s8) conversion of `mCount = count`, so the bound is an early vreg; in the original
-//   it is a hoisted loop invariant like the second loop's. `mCount = (u8)count` makes
-//   Open exact but is a do-nothing cast, so it is not used; u8 mCount breaks Input,
-//   Draw and CanScrollDown. Also tried `i < mCount` (worse).
 #include "game/RelMenu.h"
 #include "game/main/Pad.h"
 #include "game/common.h"
@@ -79,7 +69,7 @@ struct JintoriEntry {
 class MenuFrameJintoriStatus : public MenuFrame {
 public:
     MenuFrameJintoriStatus(const MenuPoint& pos, Menu* menu);
-    void Open(int count, int entries);
+    void Open(s8 count, int entries);
     virtual void Draw();
     virtual int Input(PlayerPad* pad);
 
@@ -122,16 +112,16 @@ MenuFrameJintoriStatus::MenuFrameJintoriStatus(const MenuPoint& pos, Menu* menu)
 
 // The standings: each group's {group, rank}; the order is by rank, best
 // (10) first.
-void MenuFrameJintoriStatus::Open(int count, int entries) {
+void MenuFrameJintoriStatus::Open(s8 count, int entries) {
     const JintoriEntry* src = (const JintoriEntry*)entries;
     mCount = count;
-    for (s8 i = 0; i < (s8)count; i++) {
+    for (s8 i = 0; i < count; i++) {
         mEntries[i].mGroup = src[i].mGroup;
         mEntries[i].mRank = src[i].mRank;
     }
     s8 k = 0;
     for (s8 rank = 10; rank >= 1; rank--) {
-        for (s8 i = 0; i < (s8)count; i++) {
+        for (s8 i = 0; i < count; i++) {
             if (rank == mEntries[i].mRank) {
                 mOrder[k++] = i;
             }

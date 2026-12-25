@@ -8,7 +8,7 @@ typedef void (*MenuCallback)(void* user);
 class MenuFrameJintoriStatus : public MenuFrame {
 public:
     MenuFrameJintoriStatus(const MenuPoint& pos, Menu* menu);
-    void Open(int a, int b);
+    void Open(s8 a, int b);
 
     /* 0x44 */ u8 unk44[0x38];
 };
@@ -16,7 +16,7 @@ public:
 class MenuJintoriStatus : public Menu {
 public:
     MenuJintoriStatus(void* user, void* stack, MenuCallback onClose, MenuCallback onCancel);
-    void Open(int a, int b);
+    void Open(s8 a, int b);
     virtual ~MenuJintoriStatus();
 
     /* 0x10 */ MenuCallback mOnClose;
@@ -34,7 +34,7 @@ MenuJintoriStatus::MenuJintoriStatus(void* user, void* stack, MenuCallback onClo
     mFrame->mOpenTimer = 4;
 }
 
-void MenuJintoriStatus::Open(int a, int b) {
+void MenuJintoriStatus::Open(s8 a, int b) {
     ((MenuFrameJintoriStatus*)mFrame)->Open(a, b);
 }
 
