@@ -4,18 +4,10 @@
 // waited mDelay frames; -1 waits for a button). A line that times out
 // scrolls up out of the window. A callback can wait for a button press.
 // Names are guesses; the functions the RELs call keep their fn_ names.
-// NONMATCHING: AddLine (epilogue scheduling only: the original keeps
-// `addi r11,r1,32` right before _restgpr_28). Draw (99.8%): the original
-// keeps the copy `k = index` (mr r26,r31 after li r31,0); ours folds it to
-// li. Batch 60 tried k = 0, k = index = 0, k = row, k as int/u16/s8, index
-// as int, other declaration orders, and autowrap --pairs; an iterator struct
-// and a chained assignment do no better. AddLine: return forms, inlines and
-// optimizer pragmas leave the epilogue as it is, as do const locals;
-// line references score 92%. With GC/2.0 to 2.7 both functions still differ.
-// Round 28: Draw: index read through a reference or pointer, index and row or
-// index and k in a struct, k = index +/- row, a while loop, 30 pragmas: no change
-// or worse. AddLine: a block, loop or switch around the last store, a non-void
-// result, the last four stores in an inline: no change.
+// NONMATCHING: AddLine (96.2%, epilogue scheduling only: the original keeps
+// `addi r11,r1,32` right before _restgpr_28). Its color is really a u16, which gives
+// 100%, but the change goes through Sheet.h's Load and SetTag and fn_8000C7D8, and
+// renames symbols (as in mvit/homeland, 2026-12-25). The body itself is right.
 #include "game/main/Frame.h"
 #include "game/main/Pad.h"
 #include "game/main/Sheet.h"
@@ -427,16 +419,16 @@ void FrameSystemMessage::Draw() {
             TextColor color = fn_8002E7E0(mScrollColor);
             DrawText(16, mScroll - 16, mScrollText, color, 20);
         }
-        s16 k;
-        s16 index = 0;
+        // From here shown is the line's index and bottom counts the passes.
         s16 row = 0;
-        for (k = index; k < 5; k++, index++) {
-            if (index < 0) {
-                index = 4;
+        shown = 0;
+        for (bottom = 0; bottom < 5; bottom++, shown++) {
+            if (shown < 0) {
+                shown = 4;
             }
-            if (mLines[index].mTimer != 0) {
-                TextColor color = fn_8002E7E0(mLines[index].mColor);
-                DrawText(16, mScroll + 8 + row * 24, mLines[index].mText, color, 20);
+            if (mLines[shown].mTimer != 0) {
+                TextColor color = fn_8002E7E0(mLines[shown].mColor);
+                DrawText(16, mScroll + 8 + row * 24, mLines[shown].mText, color, 20);
                 row++;
             }
             if (row >= mMaxLines) {

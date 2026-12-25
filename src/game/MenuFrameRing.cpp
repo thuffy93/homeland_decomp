@@ -3,18 +3,9 @@
 // direction pair of the stick, with the selection grown and turned to the
 // top, a caption and the selected item's help box. Item buttons choose
 // their item directly. Names are placeholders.
-// NONMATCHING: DrawRingItem (99.9%).
-// - Only the inner rectangle's offset and width still swap registers (f1 and
-//   f3, five instructions). Statement orders, commuted operands, a fill
-//   helper, and naming the widths, right edges or bottoms in about 500
-//   combinations leave it or lose. Nor do the rectangles built by a constructor
-//   or an inline (values, const values, references), or the offsets added in
-//   place (round 28).
-//   Nor do about 1,900 more orders of these statements, with the spans, edges or
-//   lengths named (2026-12-24).
-// - The label's position is passed as floats (converted to s16 by the call),
-//   so Menu.h's PrintfFontText prototype fits this caller as it stands.
-// - MenuItemRing::IsEnabled's result is tested as a byte, as in the RELs.
+// The label's position is passed as floats (converted to s16 by the call),
+// so Menu.h's PrintfFontText prototype fits this caller as it stands.
+// MenuItemRing::IsEnabled's result is tested as a byte, as in the RELs.
 #include "game/common.h"
 #include "game/main/Menu.h"
 #include "game/main/Pad.h"
@@ -99,10 +90,6 @@ volatile PPCWGPipe GXWGFifo : 0xCC008000;
 f32 GetDirAngle(s8 dir);
 f32 NormalizeAngle(f32 angle);
 
-// The window's hide flag (Frame::mFlags).
-static const u8 sHidden = 2;
-// The items next to a direction (the search for a filled slot).
-static const int sNeighbours[2] = {1, 7};
 // The help and caption boxes' color.
 static const TextColor sBoxColor = {0xEB, 0xEB, 0xEB, 0xE6};
 
@@ -167,6 +154,12 @@ static inline void CheckItemButton(MenuFrameRing* f, PlayerPad* pad, u32 i) {
         }
     }
 }
+
+// The items next to a direction (the search for a filled slot). Defined here, not
+// with the other constants: this is their place in the original's .sdata2.
+static const int sNeighbours[2] = {1, 7};
+// The window's hide flag (Frame::mFlags).
+static const u8 sHidden = 2;
 
 int MenuFrameRing::Input(PlayerPad* pad) {
     s8 dir = fn_80022A9C(mStickDir);
@@ -491,6 +484,14 @@ struct RingColor : TextColor {
     RingColor(const Color& c) : TextColor(*(const TextColor*)&c) {}
 };
 
+// Sets a rectangle from its corner and size.
+static inline void SetTexRect(TexRect* r, f32 x, f32 y, f32 w, f32 h) {
+    r->u0 = x;
+    r->v0 = y;
+    r->u1 = x + w;
+    r->v1 = y + h;
+}
+
 // Draws item index: a pill in the item's color with a smaller white one
 // on it and the label, swinging out from the centre while the ring opens.
 extern "C" void DrawRingItem(MenuFrameRing* frame, u32 index) {
@@ -561,23 +562,14 @@ extern "C" void DrawRingItem(MenuFrameRing* frame, u32 index) {
     f32 y = frame->mY + out * (44.0f * c);
     f32 half = 0.5f * scale;
     f32 innerHalf = 0.5f * inner;
-    f32 radius = frame->mRadius;
-    f32 left = x - radius * half;
+    f32 left = x - frame->mRadius * half;
     f32 top = y - 32.0f * half;
     f32 innerTop = y - 32.0f * innerHalf;
-    f32 innerLeft = x - radius * innerHalf;
-    f32 bodyLeft = left + 16.0f * scale;
-    f32 innerBodyLeft = innerLeft + 16.0f * inner;
+    f32 innerLeft = x - frame->mRadius * innerHalf;
     TexRect body;
-    body.u0 = bodyLeft;
-    body.v0 = top;
-    body.u1 = bodyLeft + scale * (radius - 32.0f);
-    body.v1 = top + 32.0f * scale;
     TexRect innerBody;
-    innerBody.u0 = innerBodyLeft;
-    innerBody.v0 = innerTop;
-    innerBody.u1 = innerBodyLeft + inner * (radius - 32.0f);
-    innerBody.v1 = innerTop + 32.0f * inner;
+    SetTexRect(&body, left + 16.0f * scale, top, scale * (frame->mRadius - 32.0f), 32.0f * scale);
+    SetTexRect(&innerBody, innerLeft + 16.0f * inner, innerTop, inner * (frame->mRadius - 32.0f), 32.0f * inner);
     Setup2DTexturedTinted();
     GXSetBlendMode(1, 4, 5, 0);
     GXSetTevColorIn(0, 0xF, 0xF, 0xF, 0xA);

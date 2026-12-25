@@ -912,7 +912,7 @@ static s32 GetAot1(VideoState* ws, long sum[16], int p)
   return total >> 4;
 }
 
-static void IpicBlockDec(VideoState* ws, u8* block, int blockWidth, StackState* inter)
+static void IpicBlockDec(VideoState* ws, u8* block, u32 blockWidth, StackState* inter)
 {
   if (inter->curr.bnm == 0) {
     int c_dc = inter->curr.dcv;
@@ -936,7 +936,7 @@ static void IpicBlockDec(VideoState* ws, u8* block, int blockWidth, StackState* 
   inter->low++;
 }
 
-static void IpicLineDec(VideoState* ws, u8* block, int blockWidth, StackState* inter, int lineWidth)
+static void IpicLineDec(VideoState* ws, u8* block, u32 blockWidth, StackState* inter, int lineWidth)
 {
   int i;
 
@@ -957,17 +957,13 @@ static void IpicLineDec(VideoState* ws, u8* block, int blockWidth, StackState* i
   inter->low += 2;
 }
 
-// NONMATCHING (99.0%): a (u32) cast on the plane_width in downblock gives 100%, but it
-// changes no value, so it is not kept. Every mix of int, u32 and u16 for the two locals,
-// imgWidth * 4, a u suffix, sizeof, shifts, in-place scaling and imgUscan[1] score lower
-// or the same.
 static void IpicPlaneDec(VideoState* ws, int p, u8* outbuf)
 {
   StackState inter;
   int nblocks_hb;
   int downblock;
   int j;
-  u32 imgWidth;
+  int imgWidth;
   u16 h_block;
 
   imgWidth = ws->pln[p].plane_width;
@@ -1545,7 +1541,7 @@ static void decode_PB_cc(VideoState* ws, MCHandler* mc, int proctype, int mcbtyp
 
 #pragma push
 #pragma opt_dead_assignments off
-static void PrediAotBlock(VideoState* ws, u8* blk, u8* mblk, int blkWidth, u8 nbasis, u8* nestPtr, int nestWidth, int p, int mx, int my)
+static void PrediAotBlock(VideoState* ws, u8* blk, u8* mblk, int blkWidth, u8 nbasis, u8* nestPtr, int nestWidth, s32 p, int mx, int my)
 {
   s32 sum[16];
   u8 mvc[16];
@@ -1987,25 +1983,15 @@ static s32 GetMCAot1(VideoState* ws, s32 sum[16], u8* nestTop, int nestWidth, in
   return (sum[0] + sum[1] + sum[2] + sum[3] + sum[4] + sum[5] + sum[6] + sum[7] + sum[8] + sum[9] + sum[10] + sum[11] + sum[12] + sum[13] + sum[14] + sum[15]) >> 4;
 }
 
-// NONMATCHING (97.3%): the callee-saved registers are permuted. Stepping
-// pointers to the two plane descriptions with every local declared at the top
-// reaches 98.4% after a search over the declaration order; per-plane inlines,
-// indexed arrays, a counted-down loop and pragmas score the same or lower.
-// The original colours i, nestP, hx, hy, t_top, bofsP, iofsP, blocks, then ty and
-// ws, then c and the stepped addresses. Declaring the locals in that order (c last)
-// gives all of it except that ty, ws and the stepped addresses come first. The whole
-// plane loop as an inline leaves only nestP, ty and ws in front (98.1%), but nothing
-// else shows an inline there.
-// 900 more mixes of fewer locals, stepped pointers and declaration orders: none exact.
 static void MCBlockDecMCNest(VideoState* ws, MCHandler* mch, int tx, int ty)
 {
   int c, i;
+  u8* nestP;
   int hx, hy;
   u8* t_top;
   u16* bofsP;
   u32* iofsP;
   int blocks;
-  u8* nestP;
 
   // HVQM4 1.5 (Homeland): the nest window follows the orientation
   if (ws->landscape) {
