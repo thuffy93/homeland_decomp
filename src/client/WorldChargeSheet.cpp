@@ -15,7 +15,7 @@ public:
     virtual u16 GetLine2(int i);
     virtual char* GetEntry(int i);
     virtual int GetCapacity();
-    virtual void SetTag(int i, int tag);
+    virtual void SetTag(int i, u16 tag);
     virtual u16 GetTag(int i);
 
     void AddLine(int len, const char* text);
@@ -88,7 +88,7 @@ u16 WorldChargeSheet::GetLine2(int i) {
     return ChargeSheet::GetLine2(i);
 }
 
-void WorldChargeSheet::SetTag(int i, int tag) {
+void WorldChargeSheet::SetTag(int i, u16 tag) {
     mTags[i] = tag;
 }
 

@@ -17,7 +17,7 @@ class WorldChargeSheet : public ChargeSheet {
 public:
     virtual char* GetEntry(int i);
     virtual int GetCapacity();
-    virtual void SetTag(int i, int tag);
+    virtual void SetTag(int i, u16 tag);
     virtual u16 GetTag(int i);
     void Reset();
     u8 IsDone();

@@ -4,7 +4,7 @@
 
 SysMsgSheet gSysMsgSheet;
 
-void SysMsgSheet::Load(u16 len, const char* text, int arg) {
+void SysMsgSheet::Load(u16 len, const char* text, u16 arg) {
     ChargeSheet::Load(len, text, arg);
 }
 
@@ -24,7 +24,7 @@ int SysMsgSheet::GetCapacity() {
     return 100;
 }
 
-void SysMsgSheet::SetTag(int i, int tag) {
+void SysMsgSheet::SetTag(int i, u16 tag) {
     mTags[i] = tag;
 }
 

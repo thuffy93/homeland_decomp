@@ -1080,7 +1080,7 @@ config.libs += [
             Object(Matching, "game/FrameText.cpp"),
             Object(Matching, "game/FrameAttachmentCaption.cpp"),
             Object(Matching, "game/FrameTextArray.cpp"),
-            Object(NonMatching, "game/FrameSystemMessage.cpp"),
+            Object(Matching, "game/FrameSystemMessage.cpp"),
             Object(Matching, "game/FrameNotice.cpp"),
             Object(Matching, "game/system_message_box.cpp"),
             Object(Matching, "game/MenuFrame.cpp"),

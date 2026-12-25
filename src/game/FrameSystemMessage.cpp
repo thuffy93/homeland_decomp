@@ -4,10 +4,6 @@
 // waited mDelay frames; -1 waits for a button). A line that times out
 // scrolls up out of the window. A callback can wait for a button press.
 // Names are guesses; the functions the RELs call keep their fn_ names.
-// NONMATCHING: AddLine (96.2%, epilogue scheduling only: the original keeps
-// `addi r11,r1,32` right before _restgpr_28). Its color is really a u16, which gives
-// 100%, but the change goes through Sheet.h's Load and SetTag and fn_8000C7D8, and
-// renames symbols (as in mvit/homeland, 2026-12-25). The body itself is right.
 #include "game/main/Frame.h"
 #include "game/main/Pad.h"
 #include "game/main/Sheet.h"
@@ -66,7 +62,7 @@ public:
     virtual void Update();
     virtual void Draw();
 
-    void AddLine(s16 len, const char* text, int color);
+    void AddLine(s16 len, const char* text, u16 color);
     void Compact();
     s16 CountShown();
     s16 CountQueued();
@@ -103,7 +99,7 @@ public:
 extern "C" {
 void fn_8000C728(FrameSystemMessage* frame, const char* text, u8 log);
 void fn_8000C750(FrameSystemMessage* frame, const char* text, u8 log);
-int fn_8000C7D8(FrameSystemMessage* frame, const char* text, int color, u8 log);
+int fn_8000C7D8(FrameSystemMessage* frame, const char* text, u16 color, u8 log);
 void fn_8000C980(FrameSystemMessage* frame);
 void fn_8000C9AC(FrameSystemMessage* frame, MessageCallback cb, void* arg, int type, s16 timer);
 }
@@ -157,7 +153,7 @@ FrameSystemMessage::FrameSystemMessage(s16 lines, u8 flag)
 
 FrameSystemMessage::~FrameSystemMessage() {}
 
-void FrameSystemMessage::AddLine(s16 len, const char* text, int color) {
+void FrameSystemMessage::AddLine(s16 len, const char* text, u16 color) {
     Compact();
     if (mCount > 99) {
         mLines[0].mTimer = 0;
@@ -211,7 +207,7 @@ extern "C" void fn_8000C750(FrameSystemMessage* frame, const char* text, u8 log)
     fn_8000C7D8(frame, text, 0, log);
 }
 
-extern "C" int fn_8000C7D8(FrameSystemMessage* frame, const char* text, int color, u8 log) {
+extern "C" int fn_8000C7D8(FrameSystemMessage* frame, const char* text, u16 color, u8 log) {
     s16 i;
     u16 len = strlen(text);
     if (log) {

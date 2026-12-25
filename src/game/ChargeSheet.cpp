@@ -22,7 +22,7 @@ const char* ChargeSheetLine(ChargeSheet* sheet, const char* text, int line, int*
 void AppendChargeText(ChargeSheet* sheet, u16 len, const char* text, PlayTime* time);
 void fn_8001709C(ChargeSheet* sheet, int len, const char* line, PlayTime* time);
 void AppendChargeContinuation(ChargeSheet* sheet, int len, const char* line);
-void fn_80017314(ChargeSheet* sheet, int len, const char* line, int tag);
+void fn_80017314(ChargeSheet* sheet, int len, const char* line, u16 tag);
 void fn_80017490(ChargeSheet* sheet, mpsStream* stream);
 void fn_8001751C(ChargeSheet* sheet, mpsStream* stream);
 }
@@ -159,7 +159,7 @@ extern "C" void AppendChargeContinuation(ChargeSheet* sheet, int len, const char
     }
 }
 
-void ChargeSheet::Load(u16 len, const char* text, int tag) {
+void ChargeSheet::Load(u16 len, const char* text, u16 tag) {
     for (int n = 0; n < MAX_LINES; n++) {
         int lineLen = 0;
         const char* line = ChargeSheetLine(this, text, n, &lineLen);
@@ -170,7 +170,7 @@ void ChargeSheet::Load(u16 len, const char* text, int tag) {
     }
 }
 
-extern "C" void fn_80017314(ChargeSheet* sheet, int len, const char* line, int tag) {
+extern "C" void fn_80017314(ChargeSheet* sheet, int len, const char* line, u16 tag) {
     char* entry = sheet->GetEntry(sheet->mCount);
     if (len <= LINE_WIDTH) {
         sheet->SetTag(sheet->mCount, tag);

@@ -16,11 +16,11 @@ public:
     virtual u16 GetLine2(int i); // the tag of line i
     virtual char* GetEntry(int i) = 0;
     virtual int GetCapacity() = 0;
-    virtual void SetTag(int i, int tag) = 0;
+    virtual void SetTag(int i, u16 tag) = 0;
     virtual u16 GetTag(int i) = 0;
 
     // Appends text (len bytes), wrapping it into lines.
-    void Load(u16 len, const char* text, int arg);
+    void Load(u16 len, const char* text, u16 arg);
 };
 
 class SysMsgSheet : public ChargeSheet {
@@ -30,10 +30,10 @@ public:
     virtual u16 GetLine2(int i); // the tag of line i
     virtual char* GetEntry(int i);
     virtual int GetCapacity();
-    virtual void SetTag(int i, int tag);
+    virtual void SetTag(int i, u16 tag);
     virtual u16 GetTag(int i);
 
-    void Load(u16 len, const char* text, int arg);
+    void Load(u16 len, const char* text, u16 arg);
 
     /* 0x0008 */ char mEntries[100][0x3B];
     /* 0x1714 */ u16 mTags[100];

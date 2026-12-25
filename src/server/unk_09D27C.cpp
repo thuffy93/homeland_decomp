@@ -21,7 +21,7 @@ public:
     virtual const char* GetLine(int i);
     virtual char* GetEntry(int i);
     virtual int GetCapacity();
-    virtual void SetTag(int i, int tag);
+    virtual void SetTag(int i, u16 tag);
     virtual u16 GetTag(int i);
 
     /* 0x0008 */ char mEntries[500][0x3B];
