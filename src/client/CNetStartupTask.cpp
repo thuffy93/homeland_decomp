@@ -1,5 +1,4 @@
-// 27 of 28 functions match (including the compiler-generated destructors of
-// the three global objects); see the NONMATCHING notes below.
+// All functions match.
 //
 // Client network root: owns the sockets and the startup task, configures the
 // mps layer (buffer sizes, cipher key, message-ID table) and brings the
@@ -106,8 +105,8 @@ extern int lbl_804D958C;
 extern int lbl_804D9590;
 extern int lbl_804D9594;
 extern int lbl_804D9598;
-extern const Color lbl_804D9948;
-extern const Color lbl_804D994C;
+extern const ColorBytes lbl_804D9948;
+extern const ColorBytes lbl_804D994C;
 extern const char lbl_800E2E10[]; // "abcdefgh"
 extern const char lbl_800E2E1C[]; // "abcdefgh"
 extern u8 lbl_800F4BE8[];
@@ -121,7 +120,7 @@ void fn_80018378(void* p);
 void OSYieldThread(void);
 void fn_8002D210(int);
 void Setup2DTexturedTinted(void);
-void fn_8002FAA4(int, int, Color);
+void fn_8002FAA4(int, int, ColorBytes);
 void EndPrims2D(void);
 void EmitTexQuadS16(u8* p, s16 x, s16 y, s16 w, s16 h, int);
 u8 fn_3_8BCD0(u16);
@@ -374,13 +373,10 @@ void NetUpdate() {
     lbl_3_bss_55E28.Update();
 }
 
-// NONMATCHING: one load (lbl_3_bss_54BE0.mState) is scheduled before the color copy
-// in ours, after its first byte in the original. No effect (2026-12-24): the state or
-// the whole test in an inline, a socket pointer or reference, the color built by
-// initialiser, copy function, bytes, ?: or if/else, non-const color externs; nor
-// (2026-12-25) nested ifs, a switch, a bool local or the casts of mState and mRtt.
+// The colours are the plain struct: with Color (a declared default constructor) the
+// socket state is loaded before the copy.
 void NetDrawStatus() {
-    Color color;
+    ColorBytes color;
     color = lbl_804D994C;
     if (lbl_3_bss_54BE0.mState == 5 && fn_3_8BCD0((u32)lbl_3_bss_54BE0.mRtt)) {
         color = lbl_804D9948;
