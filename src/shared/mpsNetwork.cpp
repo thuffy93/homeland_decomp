@@ -1,6 +1,5 @@
 // The network library's bring-up: DHCP or PPPoE over the main.dol stack,
 // reported through the configuration's callback; the socket callback tables.
-// NONMATCHING: mpsNetPoll only (see its note).
 #define MPSCOMM_STATES_DECL_ONLY
 #include "types.h"
 #include "game/mtStream.h"
@@ -303,8 +302,7 @@ static inline int WaitDhcp() {
         printf("DHCP_request_nb wait failed. error state (state:%d)\n\n", state);
         return 0x13;
     }
-    mpsNetSettings* s = &sSettings;
-    if (s->mCallback && !s->mCallback(sStatus, s->mContext)) {
+    if (sSettings.mCallback && !sSettings.mCallback(sStatus, sSettings.mContext)) {
         ReleaseDhcp();
         return 4;
     }
@@ -1256,12 +1254,13 @@ int mpsConnectPpp(mpsNetSettings* s) {
             case 17:
             case 18:
                 return 0x12;
-            default:
-                return 0x14;
             }
+        case 0:
+        case 6:
+        case 7:
         case 9:
         case 10:
-            break;
+            return 0x14;
         }
         if (s->mCallback && !s->mCallback(status, s->mContext)) {
             StopPpp();
@@ -1628,13 +1627,6 @@ int mpsNetStart(mpsNetSettings* settings) {
 }
 
 // Polls the link coming up (0 fine so far, else the error).
-// NONMATCHING (99.37%): only the string base and jump-table base registers
-// are swapped (r30/r29). tricks.py and rsearch.py found nothing. 2026-12-24, no
-// effect either: about 1,000 combinations of locals, small inlines and switch
-// shapes in WaitDhcp, ReleaseDhcp and this function. PollDhcp and mpsReleaseDhcp with
-// their bodies written once and inlined from here by `#pragma auto_inline on`
-// (as mpsClientCipherManager::Receive) score the same as the wrappers, so the
-// original may have had no wrappers.
 int mpsNetPoll() {
     int error = 0;
     switch (sSettings.mMode) {
@@ -1816,12 +1808,13 @@ static int PollPpp() {
         case 17:
         case 18:
             return 0x12;
-        default:
-            return 0x14;
         }
+    case 0:
+    case 6:
+    case 7:
     case 9:
     case 10:
-        break;
+        return 0x14;
     }
     mpsNetSettings* s = &sSettings;
     if (s->mCallback && !s->mCallback(sStatus, s->mContext)) {
