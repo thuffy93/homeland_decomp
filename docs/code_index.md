@@ -24,7 +24,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `AmeInstanceArray.cpp` | 110 | alone/AmeInstance_3, server/AmeInstance_3 | The script object pool (server and alone AmeInstance_3; RTTI "AmeInstanceArray"): 32 cells of 0xBC bytes (TObjArray<AmeInstance>) and each cell's owning script... |
 | `AmeWord.cpp` | 65 | alone/AmeWord, server/AmeWord | A word script object (server and alone AmeWord; RTTI "AmeWord"): an AmeInstance of owner kind 2 and class "Word" with one slot and its text (up to 0x28 characters). |
 | `AmeZone.cpp` | 29 | alone/AmeInstance_2, server/AmeInstance_2 | A zone's script object (server and alone AmeInstance_2; RTTI "AmeZone"): an AmeInstance of owner kind 5 with 32 slots and its zone. |
-| `AmiRingSingleCS.cpp` | 443 | alone/AmiRingRetreat, client/AmiRingSingleCS | The player's command ring items (client and alone; CMyPlayer_2's rings use them): status, techniques, items, joining hands, chat, asking (the creature or place the... |
+| `AmiRingSingleCS.cpp` | 436 | alone/AmiRingRetreat, client/AmiRingSingleCS | The player's command ring items (client and alone; CMyPlayer_2's rings use them): status, techniques, items, joining hands, chat, asking (the creature or place the... |
 | `Appearance.cpp` | 66 | alone/Appearance, client/Appearance | A creature's appearance (alone and client): its model skeleton, placed and turned through the root bone, and tinted. |
 | `AppearanceCCreature.cpp` | 2237 | alone/AppearanceCCreature, client/AppearanceCCreature | A creature's model (alone and client): the skeleton with its animations, scale and pose, the creature-level effects drawn with it, and the per-frame updates. |
 | `AppearanceCNpc.cpp` | 50 | alone/AppearanceCNpc, client/AppearanceCNpc | An NPC's model (alone and client): allocated from a pool of 30 cells, updated together once a frame. |
@@ -38,7 +38,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `CBackpack.cpp` | 120 | alone/CBackpack, client/CBackpack | CBackpack (client and alone): the bag item, holding up to 14 items in a list over its slot block; deleting it deletes its contents. |
 | `CCitizen.cpp` | 83 | alone/CCitizen, client/CCitizen | A townsperson (alone and client): an NPC with a name, either picked from the citizen name table or set later, shown over its head. |
 | `CCondition.cpp` | 210 | alone/CCondition, client/CCondition | CCondition, the client's status conditions (client and alone): a creature's conditions, the text that floats up when one starts or ends, and the conditions' names. |
-| `CControllablePlayer.cpp` | 2100 | alone/CControllablePlayer, client/CControllablePlayer | The player controlled from this console (client): input, menus, action states and techniques. |
+| `CControllablePlayer.cpp` | 2098 | alone/CControllablePlayer, client/CControllablePlayer | The player controlled from this console (client): input, menus, action states and techniques. |
 | `CCreature.cpp` | 4105 | alone/CCreature, client/CCreature | A creature on the client (alone and client): its construction, stats as shown, model, motions, effects, conditions and the host's messages about it. |
 | `CEquipment.cpp` | 62 | alone/CEquipment, client/CEquipment | An item that can be equipped (alone and client): equipping it records its ID in the owner's slot for its subtype and in the equipment slot array. |
 | `CItem.cpp` | 63 | alone/CItem, client/CItem | Pooled items (alone and client). |
@@ -173,7 +173,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `MenuDirSelect_Strategy.cpp` | 171 | alone/MenuDirSelect_Strategy, client/MenuDirSelect_Strategy | The direction picker (client and alone): an arrow model under the player, turned with the stick; confirm calls back with the angle. |
 | `MenuFrameChargeSheet.cpp` | 9 | alone/MenuFrameChargeSheet, client/MenuFrameChargeSheet, server/MenuFrameChargeSheet | The REL's copies of two inline frame functions, which the other frame classes share (alone, client and server). |
 | `MenuFrameChargeSheet_2.cpp` | 87 | alone/MenuFrameChargeSheet_2, client/MenuFrameChargeSheet_2, server/MenuFrameChargeSheet_2 | The charge sheet's frame (alone, client and server): a scrolling list without a cursor; the shoulder buttons scroll a line (easing the text into place) and, when... |
-| `MenuFrameJintoriStatus.cpp` | 369 | alone/MenuFrameJintoriStatus, client/MenuFrameJintoriStatus | The territory battle's standings window (client and alone): the groups sorted by rank, seven rows shown, scrolled with the d-pad. |
+| `MenuFrameJintoriStatus.cpp` | 359 | alone/MenuFrameJintoriStatus, client/MenuFrameJintoriStatus | The territory battle's standings window (client and alone): the groups sorted by rank, seven rows shown, scrolled with the d-pad. |
 | `MenuFrameScrollView.cpp` | 93 | alone/MenuFrameScrollView, client/MenuFrameScrollView | A scrolling frame without a cursor column (alone and client): the shoulder buttons scroll a line and, when paging is on, the triggers move between columns and then... |
 | `MenuFrameSpiral.cpp` | 670 | alone/MenuFrameSpiral, client/MenuFrameSpiral, server/MenuFrameSpiral | The spiral menu's window (client and alone): its items on a spiral that turns to the selection (stick directions pick the item that way), fading in and out, with the... |
 | `MenuGodTechChaseStrategy.cpp` | 169 | client/MenuGodTechChaseStrategy, server/MenuGodTechChaseStrategy | The god technique chase menu (client and server): the entries the caller passes (name, ID, an icon kind and flags), each with a bonded mark and either a second mark... |
@@ -412,7 +412,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `SBondItem.cpp` | 8 | alone/SBondItem, server/SBondItem | A bond: a zone jump-out tool of kind 3. Placeholder names. |
 | `SCitizen.cpp` | 327 | alone/SCitizen, server/SCitizen | SCitizen (server and alone; type 0x8040): a townsperson with a name, announced with its name (messages 0x180, 0x278). |
 | `SCondition.cpp` | 476 | alone/SCondition, server/SCondition | A host creature's conditions (SCreature+0x16C): Condition plus the frames each slot's condition still lasts, and the messages that show them. |
-| `SCreature.cpp` | 4548 | alone/SCreature, server/SCreature | A creature on the host (alone and server). |
+| `SCreature.cpp` | 4536 | alone/SCreature, server/SCreature | A creature on the host (alone and server). |
 | `SEquipment.cpp` | 73 | alone/SEquipment, server/SEquipment | Equipment: items worn in one of the owner's equipment slots (weapon, shield, necklace; the slot is the item's subtype). |
 | `SEventLink.cpp` | 245 | alone/unk_0CA990, server/unk_03BC38 | A creature's event link (alone unk_0CA990, server unk_03BC38): a script event's text, sent to the clients a page at a time (message 0x1A9 to the player it talks to... |
 | `SItem.cpp` | 229 | alone/SItem, server/SItem | SItem: the base of the items held by host creatures. |
@@ -1009,7 +1009,7 @@ server.rel only (the built-in host and the god view).
 | `GameObject.cpp` | 511 | The host's game socket (server.rel; the class is GameObject, an mpsGameObject of the server's mps session). |
 | `GodAreaTile.cpp` | 114 | An area's or a dungeon's mark on the god's world map (server): its map record (the areas' and the dungeons' tables), hit testing within 16 pixels, and drawing it with... |
 | `GodChargeSheet.cpp` | 50 | The god's message log (server): a 500-line ChargeSheet read from the newest line back, and adding a line to a sheet with the play time (and a sound). |
-| `GodCmiRingChase.cpp` | 448 | The god view's ring menu items (server): chase, talk, god technique, charge sheet, up and down, and the god technique spiral's items. |
+| `GodCmiRingChase.cpp` | 453 | The god view's ring menu items (server): chase, talk, god technique, charge sheet, up and down, and the god technique spiral's items. |
 | `GodCreature.cpp` | 180 | A creature on the god view (server): its speech balloon (the server's Balloon, which has no Draw), a map position that follows the creature (at up to its walking... |
 | `GodPanel.cpp` | 23 | The base of what the god view shows on a map (server): its memory comes from a CellArray, and deleting one first takes it off the view. |
 | `GodStateDetailView.cpp` | 640 | The god view's detail screen of a zone (GodState id 3): the zone's map scrolled after the cursor (or a picked creature), the creatures marked on it, a count of the... |
