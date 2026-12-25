@@ -26,7 +26,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `AmeZone.cpp` | 29 | alone/AmeInstance_2, server/AmeInstance_2 | A zone's script object (server and alone AmeInstance_2; RTTI "AmeZone"): an AmeInstance of owner kind 5 with 32 slots and its zone. |
 | `AmiRingSingleCS.cpp` | 436 | alone/AmiRingRetreat, client/AmiRingSingleCS | The player's command ring items (client and alone; CMyPlayer_2's rings use them): status, techniques, items, joining hands, chat, asking (the creature or place the... |
 | `Appearance.cpp` | 66 | alone/Appearance, client/Appearance | A creature's appearance (alone and client): its model skeleton, placed and turned through the root bone, and tinted. |
-| `AppearanceCCreature.cpp` | 2247 | alone/AppearanceCCreature, client/AppearanceCCreature | A creature's model (alone and client): the skeleton with its animations, scale and pose, the creature-level effects drawn with it, and the per-frame updates. |
+| `AppearanceCCreature.cpp` | 2251 | alone/AppearanceCCreature, client/AppearanceCCreature | A creature's model (alone and client): the skeleton with its animations, scale and pose, the creature-level effects drawn with it, and the per-frame updates. |
 | `AppearanceCNpc.cpp` | 50 | alone/AppearanceCNpc, client/AppearanceCNpc | An NPC's model (alone and client): allocated from a pool of 30 cells, updated together once a frame. |
 | `AppearanceCPlayer.cpp` | 712 | alone/AppearanceCPlayer, client/AppearanceCPlayer | A player's model (alone and client), from a pool of 35 cells (18 in alone). |
 | `Balloon.cpp` | 1497 | alone/Balloon, client/Balloon, server/Balloon | The name and speech balloon over a creature: its text lines and log, typing a pending message out a character at a time (with the message's wait, speed and pause... |
@@ -50,7 +50,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `CModeStateLoginServer.cpp` | 259 | alone/CModeStateLoginServer, client/CModeStateLoginServer | CModeStateLoginServer (client and alone): loads the static disc pack, connects to the server (trying the other address once if the first fails), logs in, loads the... |
 | `CMoneyItem.cpp` | 50 | alone/CMoneyItem, client/CMoneyItem | Money (alone and client). |
 | `CMonster.cpp` | 423 | alone/CMonster, client/CMonster | A monster on the client (alone and client): its action states (moving, about to bind, binding, escaping), the players binding it, and the host messages about it. |
-| `CMyPlayer.cpp` | 946 | alone/CMyPlayer, client/CMyPlayer | The creature manager (client): the object table, creating and finding creatures. |
+| `CMyPlayer.cpp` | 950 | alone/CMyPlayer, client/CMyPlayer | The creature manager (client): the object table, creating and finding creatures. |
 | `CMyPlayer_2.cpp` | 3918 | alone/CMyPlayer_2, client/CMyPlayer_2 | CMyPlayer: the local player (client). Placeholder names: the plain ones (OpenBackpack, PutOnItem, ...) describe what the function does and are not original. |
 | `CNetPlayer.cpp` | 249 | alone/CNetPlayer, client/CNetPlayer | CNetPlayer: a remote player (client). Placeholder names. |
 | `CPlayer.cpp` | 1215 | alone/CPlayer, client/CPlayer | A player (client): the common base of the local and remote players, with the creatures binding it. |
@@ -708,7 +708,7 @@ main.dol's game code: the engine the RELs run on.
 | `FrameAttachmentCaption.cpp` | 13 | FrameAttachmentCaption, a text frame that shows while the menu it is attached to is active. |
 | `FrameManager.cpp` | 216 | FrameManager (the name its cell pool is given), the heap the frames are allocated from (TCellArray<Frame>, named by its RTTI) and the list of live frames, which it... |
 | `FrameNotice.cpp` | 30 | FrameNotice, a window with one line of text that closes itself after a while. |
-| `FrameSystemMessage.cpp` | 476 | FrameSystemMessage, the message window at the bottom of the screen. |
+| `FrameSystemMessage.cpp` | 472 | FrameSystemMessage, the message window at the bottom of the screen. |
 | `FrameText.cpp` | 148 | FrameText, a window showing a block of text, either of a fixed size or sized to fit its text. |
 | `FrameTextArray.cpp` | 44 | FrameTextArray, a window listing lines of text, sized to fit them. |
 | `KtieEditor.cpp` | 2268 | The phone-keypad text entry (KtieEditor) of main.dol: the editor state (static), the input of text a reel at a time, its drawing, and the quick-chat words. |
@@ -955,7 +955,7 @@ client.rel only (online play against a host).
 |---|---|---|
 | `CModeGameInit.cpp` | 231 |  |
 | `CModeStateInputServerIP.cpp` | 159 | CModeStateInputServerIP (client): the server's IP address typed in (unk_0896BC.cpp's entry); a changed address is stored (and in the link settings), the game ID... |
-| `CModeStateSelectWorld.cpp` | 431 | CModeStateSelectWorld (client): choosing a world. |
+| `CModeStateSelectWorld.cpp` | 436 | CModeStateSelectWorld (client): choosing a world. |
 | `CModeStateWorldIn.cpp` | 470 | CModeStateWorldIn (client): entering the chosen world. |
 | `CNetStartupTask.cpp` | 424 | All functions match.  Client network root: owns the sockets and the startup task, configures the mps layer (buffer sizes, cipher key, message-ID table) and brings the... |
 | `CSocketMS.cpp` | 463 | Client connection to the master server (njzbnpup.chunsoft.co.jp:12417). |
@@ -1081,7 +1081,7 @@ server.rel only (the built-in host and the god view).
 | `unk_09DB68.cpp` | 212 | A creature's speech balloon on the god's map (server): the client's Balloon::Draw in 2D. |
 | `unk_09E444.cpp` | 94 | The god's miracles (server unk_09E444): each one's name, description, cost in points and what it needs picked (0: a creature, 1: a player, 2: a dead one, 3: nothing,... |
 | `unk_09E528.cpp` | 1167 | The god's miracles (server unk_09E528): whether one can be cast (the god's points, what is picked on the detail screen, the zone's event), asking for it (a yes/no... |
-| `unk_0A4860.cpp` | 670 | The god view's map screen (server unk_0A4860): the zone map scaled to the screen and scrolled, the creatures on it (each an icon from its kind, a team badge, and a... |
+| `unk_0A4860.cpp` | 673 | The god view's map screen (server unk_0A4860): the zone map scaled to the screen and scrolled, the creatures on it (each an icon from its kind, a team badge, and a... |
 | `unk_0A6020.cpp` | 564 | Screen effects (server unk_0A6020; the god view's icons): ten slots, each playing a sequence of sprite frames at a screen offset from a projected point, in one of... |
 | `unk_0AD988.cpp` | 5 | A server unit with only the common header's statics (its other code was inlined or dropped). |
 | `unk_0D7DF4.cpp` | 9 | Reads a cell of the current grid (CurrentGrid11A3EC.cpp) (alone: unk_1430C4). |

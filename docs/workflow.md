@@ -66,6 +66,8 @@ Rules the history has settled on:
 - Land only with every checksum OK and no function dropped.
 - Never commit game data (the ISO, `.dol`, `.rel`, anything under `orig/`).
 - No fake matches: no do-nothing code added only to force a score.
+  Three redundant tests are allowed by the maintainer (2026-12-25), because the original's
+  extra branches are visible: `fn_8002C5FC`, `ScriptImage::Load` and `PsOn_017E`.
 - Don't add new `.data`/`.rodata` objects that the original doesn't have.
 - Prefer file-local fixes over changes to shared headers. A header change can move code in
   dozens of units. When a header must differ for one unit (a weak copy the original kept
