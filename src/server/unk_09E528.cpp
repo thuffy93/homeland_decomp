@@ -15,6 +15,8 @@
 // at first use, types and const of effect/amount/kind/k, the kinds table as a class,
 // getters for its fields and the kind, helpers for the amount, the power, the
 // result, the receive, the send and the effect.
+// 2026-12-24: 500 more mixes of those with the index, the attack and the technique id
+// named: none better.
 #include "types.h"
 #define HOSTRODATA_TABLE_ONLY
 static const u32 sRodataMask[2] = {0xEBEBEBE6, 0x10101010};

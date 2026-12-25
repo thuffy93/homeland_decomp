@@ -10,6 +10,8 @@
 //   combinations leave it or lose. Nor do the rectangles built by a constructor
 //   or an inline (values, const values, references), or the offsets added in
 //   place (round 28).
+//   Nor do about 1,900 more orders of these statements, with the spans, edges or
+//   lengths named (2026-12-24).
 // - The label's position is passed as floats (converted to s16 by the call),
 //   so Menu.h's PrintfFontText prototype fits this caller as it stands.
 // - MenuItemRing::IsEnabled's result is tested as a byte, as in the RELs.

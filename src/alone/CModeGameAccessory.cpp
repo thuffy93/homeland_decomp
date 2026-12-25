@@ -11,6 +11,8 @@
 // is not used here. Getters for either array score 99.7 or less; so do the
 // comparison or the comparison and store in an inline, and every pairing of
 // int, s32, u32 and unsigned int for the two arrays.
+// Nor do named locals or references for either value, an enum item type, or the arrays
+// in a struct with or without operator[].
 // Rect's constructor converts y before x, both ahead of its stores.
 #include "types.h"
 

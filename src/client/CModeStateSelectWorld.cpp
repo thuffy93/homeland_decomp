@@ -9,6 +9,8 @@
 // types of x and y, and getters for the cursor, the row, x and y (about 1,100
 // combinations). The outline's fade as one conditional on a named phase fixed the
 // text and icon offsets' registers.
+// Also no change: getters for the row or the cursor test, the list by pointer; the
+// outline in an inline and a MenuPoint copy are worse.
 #include "types.h"
 #include "game/ModeState.h"
 #include "game/main/Menu.h"

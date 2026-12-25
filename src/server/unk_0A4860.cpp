@@ -9,6 +9,9 @@
 // right registers but the digits too high. Tried: declaration orders, x's forms,
 // parameter orders and types; 2 - n in its own local declared last (99.82: i and
 // 2 - n right, n and the table still swapped); the loop in a second inline.
+// 2026-12-24, about 4,500 forms of DrawLevel: nearest is (u32 level, pos by reference),
+// i declared first, `int start = 2 - n` before the loop: only n (r28) and the table (r30)
+// still swap. A named table pointer changes nothing.
 #include "types.h"
 #include "game/common.h"
 

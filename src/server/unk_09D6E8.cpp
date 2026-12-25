@@ -8,6 +8,8 @@
 // gives the loop but moves the saved registers of the whole function; the same form
 // in the second loop, or a digit inline for both, doesn't move them back (1,400
 // combinations in round 28).
+// 2026-12-24: 800 more pairs of forms for the two loops (a right edge, a ScreenPos copy,
+// digit inlines taking x and y): none better.
 #include "types.h"
 static const u32 sRodataMask[2] = {0xEBEBEBE6, 0x10101010};
 #include "game/common.h"
