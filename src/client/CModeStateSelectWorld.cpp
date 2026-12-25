@@ -391,12 +391,15 @@ static inline u32 Rgba(u8 r, u8 g, u8 b, u8 a) {
     return (r << 24) | (g << 16) | (b << 8) | a;
 }
 
+#pragma push
+#pragma opt_propagation off
 static void DrawWorld(MenuSwitch* menu, void* user, int index, const MenuPoint& pos) {
     CModeStateSelectWorld* state = (CModeStateSelectWorld*)user;
     WorldListItem* w = &sList.mWorlds[index];
     s16 x = pos.x;
+    int cursor = menu->mFrame->mCursor;
     s16 y = pos.y;
-    if (index == menu->mFrame->mCursor) {
+    if (index == cursor) {
         u32 phase = gClientFrame & 0x1F;
         u32 t = gClientFrame & 0x10 ? 0x1F - phase : phase;
         SetScreenProjection();
@@ -404,7 +407,8 @@ static void DrawWorld(MenuSwitch* menu, void* user, int index, const MenuPoint& 
         GXBegin(0xB0, 0, 13);
         u32 color = Rgba(0xFF - t * 8, 0x80 - t * 4, 0x20 - t * 2, 0xFF);
         for (int i = 0; i < 13; i++) {
-            GXPosition2s16(x + sOutline[i][0], y + sOutline[i][1]);
+            GXWGFifo.s16 = x + sOutline[i][0];
+            GXWGFifo.s16 = y + sOutline[i][1];
             GXColor1u32(color);
         }
         state->mComment->SetWrappedText(w->mComment, 0x33);
@@ -429,3 +433,4 @@ static void DrawWorld(MenuSwitch* menu, void* user, int index, const MenuPoint& 
         menu->mFrame->DrawIcon(lbl_800F4B88, x + 0x222, y + 0xC, x + 0x23A, y + 0x24, 0);
     }
 }
+#pragma pop

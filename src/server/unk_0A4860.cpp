@@ -274,6 +274,8 @@ static inline f32 expf(f32 x) {
 
 // A marker (kind 0: big, 1: small, else medium): fading by its level when
 // fade, glowing when picked, with the level's digits.
+#pragma push
+#pragma opt_propagation off
 void GodDrawMarker(int kind, ScreenPos* pos, u32 level, u8 picked, u8 fade) {
     if (level > 0x23) {
         HANG();
@@ -356,6 +358,7 @@ void GodDrawMarker(int kind, ScreenPos* pos, u32 level, u8 picked, u8 fade) {
         EndPrims2D();
     }
 }
+#pragma pop
 
 // The map's creature at pos (its icon, team badge and undead mark). Only
 // these SCreature fields (SCreature.h is not included here).
