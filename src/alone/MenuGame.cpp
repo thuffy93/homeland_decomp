@@ -18,7 +18,7 @@ struct Camera;
 u8 HostA0280(); // saving is possible (Host0A00F8.cpp)
 extern "C" {
 void fn_2_1BF14(MenuStack* stack);                   // the config menu (unk_072470's alone copy)
-u8 CanGoHome();                                     // whether the player may go home (AmiRingSingleCS.cpp)
+bool CanGoHome();                                     // whether the player may go home (AmiRingSingleCS.cpp)
 int fn_2_54894(void* player, Menu* menu, u8 retreat); // goes home (AmiRingSingleCS.cpp)
 u8 fn_2_74B84(int map);                              // the map forbids saving
 void GameModeQuit();
@@ -107,7 +107,7 @@ public:
 
 extern "C" {
 u8 IsSafeToSave(u8 report);
-u8 CanSaveHere(CControllablePlayer* p);
+bool CanSaveHere(CControllablePlayer* p);
 int fn_2_80D98(void* user, int choice, MenuRingYesNo* menu);
 void fn_2_80DF8(Menu* menu, void (*done)(int result));
 void fn_2_80E38(int result);
@@ -131,7 +131,7 @@ static inline u8 TwoPlayers() {
 
 // Whether saving is safe now (and allowed here).
 static inline u8 SaveOk(u8 report) {
-    u8 ok = 0;
+    bool ok = 0;
     if (IsSafeToSave(report) && CanSaveHere(0)) {
         ok = 1;
     }
@@ -170,7 +170,7 @@ public:
             mRetreat = 0;
             return;
         }
-        int enabled;
+        bool enabled;
         if (mRetreat) {
             enabled = IsEnabled(user);
         } else {
@@ -178,7 +178,7 @@ public:
             enabled = IsEnabled(user);
             mRetreat = 0;
         }
-        if (enabled & 0xFF) {
+        if (enabled) {
             PlayerPad pad = *(PlayerPad*)((u8*)StackOf(user) + 0x7C);
             u8 pressed = fn_80022DE0(&pad) ? (lbl_8030A138[pad.mPort].mButtons >> 6) & 1 : 0;
             if (pressed) {
@@ -194,11 +194,11 @@ public:
 class MIRingGameReturnHome : public MIRingGameRetreat {
 public:
     virtual const char* GetLabel(void* user) const { return mRetreat ? lbl_2_rodata_3A958 : lbl_804D96B0; }
-    virtual int IsEnabled(void* user) {
+    virtual bool IsEnabled(void* user) {
         if (mRetreat) {
             return 1;
         }
-        return ((int (*)(CControllablePlayer*))CanSaveHere)((CControllablePlayer*)user); // (read as an int)
+        return CanSaveHere((CControllablePlayer*)user);
     }
     virtual int Run(void* user, Menu* menu) const {
         if (mRetreat) {
@@ -222,11 +222,11 @@ public:
 class MIRingGameSaveAndExit : public MIRingGameRetreat {
 public:
     virtual const char* GetLabel(void* user) const { return mRetreat ? lbl_2_rodata_3A958 : lbl_804D96B0; }
-    virtual int IsEnabled(void* user) {
+    virtual bool IsEnabled(void* user) {
         if (mRetreat) {
             return 1;
         }
-        return ((int (*)(CControllablePlayer*))CanSaveHere)((CControllablePlayer*)user); // (read as an int)
+        return CanSaveHere((CControllablePlayer*)user);
     }
     virtual int Run(void* user, Menu* menu) const {
         if (mRetreat) {
@@ -250,7 +250,7 @@ public:
 class MIRingGameSave : public MenuItemRing {
 public:
     virtual const char* GetLabel(void* user) const { return lbl_804D96AC; }
-    virtual int IsEnabled(void* user) { return ((int (*)(CControllablePlayer*))CanSaveHere)((CControllablePlayer*)user); }
+    virtual bool IsEnabled(void* user) { return CanSaveHere((CControllablePlayer*)user); }
     virtual int Run(void* user, Menu* menu) const {
         if (SaveOk(1)) {
             u8 two = TwoPlayers();
@@ -361,7 +361,7 @@ u8 IsSafeToSave(u8 report) {
 }
 
 // Whether saving is allowed here.
-u8 CanSaveHere(CControllablePlayer* p) {
+bool CanSaveHere(CControllablePlayer* p) {
     if (p && ((u8*)ToMyPlayer(p))[0x5A] == 4) {
         return 0;
     }

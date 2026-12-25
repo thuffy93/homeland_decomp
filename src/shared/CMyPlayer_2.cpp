@@ -1039,8 +1039,8 @@ void CMyPlayer::VC8(CCreature* other, u8 a) {
     PlaySituationTune();
 }
 
-u8 CControllablePlayer::CanStartTalk() {
-    u8 can = 0;
+bool CControllablePlayer::CanStartTalk() {
+    bool can = 0;
     if (lbl_804D6DA4 && mCondition.mSlots[2] != 4 && mCondition.mSlots[6] != 10) {
         can = 1;
     }
@@ -1315,7 +1315,7 @@ class CControllablePlayer::BmiRingAttack : public MenuItemRing {
 public:
     BmiRingAttack();
     virtual const char* GetLabel(void* user) const;
-    virtual int IsEnabled(void* user);
+    virtual bool IsEnabled(void* user);
     virtual int Run(void* user, Menu* menu) const;
     virtual const char* GetHelp(void* user);
 };
@@ -1323,14 +1323,14 @@ class CControllablePlayer::BmiRingDefense : public MenuItemRing {
 public:
     BmiRingDefense();
     virtual const char* GetLabel(void* user) const;
-    virtual int IsEnabled(void* user);
+    virtual bool IsEnabled(void* user);
     virtual int Run(void* user, Menu* menu) const;
 };
 class CControllablePlayer::BmiRingEscape : public MenuItemRing {
 public:
     BmiRingEscape();
     virtual const char* GetLabel(void* user) const;
-    virtual int IsEnabled(void* user);
+    virtual bool IsEnabled(void* user);
     virtual int Run(void* user, Menu* menu) const;
 };
 
@@ -1400,8 +1400,8 @@ public:
         return lbl_3_rodata_26E94;
     }
     // While holding hands (and not leading).
-    virtual int IsEnabled(void* user) {
-        int enabled = 0;
+    virtual bool IsEnabled(void* user) {
+        bool enabled = 0;
         CControllablePlayer* p = (CControllablePlayer*)user;
         if (!p->CanGuard() && !p->V74() && p->V78()) {
             enabled = 1;
@@ -1424,8 +1424,8 @@ public:
     virtual const char* GetLabel(void* user) const {
         return lbl_3_rodata_26E90;
     }
-    virtual int IsEnabled(void* user) {
-        int enabled = 0;
+    virtual bool IsEnabled(void* user) {
+        bool enabled = 0;
         CControllablePlayer* p = (CControllablePlayer*)user;
         if (p->V74() || p->V78()) {
             enabled = 1;
@@ -1448,8 +1448,8 @@ public:
     virtual const char* GetLabel(void* user) const {
         return lbl_3_rodata_26E8C;
     }
-    virtual int IsEnabled(void* user) {
-        int enabled = 0;
+    virtual bool IsEnabled(void* user) {
+        bool enabled = 0;
         CControllablePlayer* p = (CControllablePlayer*)user;
         if (!p->CanGuard() && !p->V74()) {
             enabled = 1;
@@ -3906,7 +3906,7 @@ CreatureWeapon* CMyPlayer::GetWeapon() {
     return (CreatureWeapon*)m7A0;
 }
 
-int CMyPlayer::VD0() const {
+bool CMyPlayer::VD0() const {
     return 0;
 }
 

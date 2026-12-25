@@ -104,7 +104,7 @@ public:
     virtual const char* GetLabel(void* user) const {
         return lbl_4_rodata_26314[0];
     }
-    virtual int IsEnabled(void* user) {
+    virtual bool IsEnabled(void* user) {
         SSocketMS* s = &lbl_4_bss_54548;
         if (s != 0 && s->IsConnected() && s->Unk10()) {
             return 1;
@@ -219,7 +219,7 @@ public:
     virtual const char* GetLabel(void* user) const {
         return lbl_804D96AC[0];
     }
-    virtual int IsEnabled(void* user) {
+    virtual bool IsEnabled(void* user) {
         return 1;
     }
     virtual int Run(void* user, Menu* menu) const {

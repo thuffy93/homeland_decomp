@@ -15,7 +15,7 @@ void* CurrentGameMode();               // the play mode (placeholder)
 void GameModeQuit(void* mode);      // leaves it
 void fn_3_72D60(MenuStack* stack, void* user, int (*done)(int result)); // saves
 void fn_3_72470(MenuStack* stack); // the config menu (unk_072470.cpp)
-u8 CanGoHome();                   // whether the player may go home (AmiRingSingleCS.cpp)
+bool CanGoHome();                   // whether the player may go home (AmiRingSingleCS.cpp)
 int fn_3_39544(void* player, Menu* menu, u8 retreat); // goes home (AmiRingSingleCS.cpp)
 void fn_8000C728(void* log, const char* text, int a); // adds a line to the message log (main.dol)
 void PlaceRingCaption(void* frame);
@@ -78,7 +78,7 @@ public:
             mRetreat = 0;
             return;
         }
-        int enabled;
+        bool enabled;
         if (mRetreat) {
             enabled = IsEnabled(user);
         } else {
@@ -86,7 +86,7 @@ public:
             enabled = IsEnabled(user);
             mRetreat = 0;
         }
-        if (enabled & 0xFF) {
+        if (enabled) {
             PlayerPad pad = *(PlayerPad*)((u8*)StackOf(user) + 0x7C);
             u8 pressed = fn_80022DE0(&pad) ? (lbl_8030A138[pad.mPort].mButtons >> 6) & 1 : 0;
             if (pressed) {
@@ -108,7 +108,7 @@ int OnReturnAsked(void* user, int choice, MenuRingYesNo* menu);
 class MIRingGameReturnHome : public MIRingGameRetreat {
 public:
     virtual const char* GetLabel(void* user) const { return mRetreat ? lbl_3_rodata_26E24 : lbl_804D96BC; }
-    virtual int IsEnabled(void* user) {
+    virtual bool IsEnabled(void* user) {
         if (mRetreat) {
             return 1;
         }

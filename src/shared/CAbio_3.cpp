@@ -17,7 +17,7 @@ class CAbio : public CCreature {
 public:
     CAbio(u16 id, int a, int b, int c, int d, u16 flags);
     virtual ~CAbio();
-    virtual int VD0() const;
+    virtual bool VD0() const;
     virtual void VDC();
 
     /* 0x3B8 */ s8 mCharges; // hits left before it breaks (placeholder)
@@ -274,7 +274,7 @@ void PsOn_0277(CAbio* c, const u8* msg) {
 CAbio::~CAbio() {
 }
 
-int CAbio::VD0() const {
+bool CAbio::VD0() const {
     return 1;
 }
 

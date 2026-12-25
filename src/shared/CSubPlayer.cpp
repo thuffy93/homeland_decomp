@@ -87,7 +87,7 @@ public:
     virtual FlagAndValue* V88();
     virtual FlagAndValue* V88() const;
     virtual void V90();
-    virtual int VD0() const;
+    virtual bool VD0() const;
     virtual void VDC();
     virtual PlayerData* GetData();
     virtual void StartWalk();
@@ -206,7 +206,7 @@ PlayerData* CSubPlayer::GetData() {
     return (PlayerData*)PlayerDataOf(1);
 }
 
-int CSubPlayer::VD0() const {
+bool CSubPlayer::VD0() const {
     return 0;
 }
 

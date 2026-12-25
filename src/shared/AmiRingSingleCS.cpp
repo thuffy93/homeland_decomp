@@ -2,13 +2,6 @@
 // status, techniques, items, joining hands, chat, asking (the creature or
 // place the HUD points at), going home or retreating, and the singles'
 // command. Placeholder names.
-// NONMATCHING: AmiRingStatus::IsEnabled (92.9%) and AmiRingChat::IsEnabled (88.9%) return CanShow's
-// and CanStartTalk's result without narrowing it (no clrlwi), as if the callee returned int. But with
-// CanShow as int its own code and GetLabel stop matching, CanStartTalk as int fails the gate, and
-// IsEnabled alone as u8 or bool breaks most of the other items (measured over the whole build).
-// What does work: MenuItemRing::IsEnabled as bool together with CanGoHome, CanSaveHere, CanStartTalk,
-// CCreature::VD0 and the bodies' result locals. Then every item is exact and both units match; it
-// changes shared headers.
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/AmiRingSingleCS.h"
@@ -73,9 +66,9 @@ static inline u8 F8(void* user, int offset) {
     return ((u8*)user)[offset];
 }
 // The player's state allows a plain command (not down, not bound).
-static inline int CanAct(void* user) {
+static inline bool CanAct(void* user) {
     Condition* c = &P(user)->mCondition;
-    int ok = 0;
+    bool ok = 0;
     if (!((s8*)user)[0x49] && c->mSlots[2] != 3 && c->mSlots[0xB] == 0x21 && !c->IsActionLocked()) {
         ok = 1;
     }
@@ -86,7 +79,7 @@ class AmiRingStatus : public MenuItemRing {
 public:
     AmiRingStatus();
     virtual const char* GetLabel(void* user) const;
-    virtual int IsEnabled(void* user);
+    virtual bool IsEnabled(void* user);
     virtual int Run(void* user, Menu* menu) const;
     bool CanShow(void* user) const;
 };
@@ -103,7 +96,7 @@ const char* AmiRingStatus::GetLabel(void* user) const {
     return lbl_3_rodata_26DFC;
 }
 
-int AmiRingStatus::IsEnabled(void* user) {
+bool AmiRingStatus::IsEnabled(void* user) {
     return !lbl_804D6DA4 ? CanShow(user) : true;
 }
 
@@ -121,7 +114,7 @@ class AmiRingTechnique : public MenuItemRing {
 public:
     AmiRingTechnique();
     virtual const char* GetLabel(void* user) const;
-    virtual int IsEnabled(void* user);
+    virtual bool IsEnabled(void* user);
     virtual int Run(void* user, Menu* menu) const;
 };
 
@@ -134,7 +127,7 @@ const char* AmiRingTechnique::GetLabel(void* user) const {
     return lbl_3_rodata_26E04;
 }
 
-int AmiRingTechnique::IsEnabled(void* user) {
+bool AmiRingTechnique::IsEnabled(void* user) {
     if (F8(user, 0x63) == 0x10) {
         return 1;
     }
@@ -153,7 +146,7 @@ class AmiRingItemInventory : public MenuItemRing {
 public:
     AmiRingItemInventory();
     virtual const char* GetLabel(void* user) const;
-    virtual int IsEnabled(void* user);
+    virtual bool IsEnabled(void* user);
     virtual int Run(void* user, Menu* menu) const;
 };
 
@@ -163,9 +156,9 @@ const char* AmiRingItemInventory::GetLabel(void* user) const {
     return lbl_3_rodata_26E00;
 }
 
-int AmiRingItemInventory::IsEnabled(void* user) {
+bool AmiRingItemInventory::IsEnabled(void* user) {
     Condition* c = &P(user)->mCondition;
-    int ok = 0;
+    bool ok = 0;
     if (c->mSlots[2] != 3 && c->mSlots[0xB] == 0x21 && !c->IsActionLocked()) {
         ok = 1;
     }
@@ -181,7 +174,7 @@ class AmiRingConnectHands : public MenuItemRing {
 public:
     AmiRingConnectHands();
     virtual const char* GetLabel(void* user) const;
-    virtual int IsEnabled(void* user);
+    virtual bool IsEnabled(void* user);
     virtual int Run(void* user, Menu* menu) const;
 };
 
@@ -191,7 +184,7 @@ const char* AmiRingConnectHands::GetLabel(void* user) const {
     return lbl_3_rodata_26E1C;
 }
 
-int AmiRingConnectHands::IsEnabled(void* user) {
+bool AmiRingConnectHands::IsEnabled(void* user) {
     return CanAct(user);
 }
 
@@ -204,7 +197,7 @@ class AmiRingChat : public MenuItemRing {
 public:
     AmiRingChat();
     virtual const char* GetLabel(void* user) const;
-    virtual int IsEnabled(void* user);
+    virtual bool IsEnabled(void* user);
     virtual int Run(void* user, Menu* menu) const;
 };
 
@@ -214,7 +207,7 @@ const char* AmiRingChat::GetLabel(void* user) const {
     return !lbl_804D6DA4 ? sNone : lbl_3_rodata_26E18;
 }
 
-int AmiRingChat::IsEnabled(void* user) {
+bool AmiRingChat::IsEnabled(void* user) {
     return P(user)->CanStartTalk();
 }
 
@@ -227,7 +220,7 @@ class AmiRingAsk : public MenuItemRing {
 public:
     AmiRingAsk();
     virtual const char* GetLabel(void* user) const;
-    virtual int IsEnabled(void* user);
+    virtual bool IsEnabled(void* user);
     virtual int Run(void* user, Menu* menu) const;
 };
 
@@ -257,7 +250,7 @@ const char* AmiRingAsk::GetLabel(void* user) const {
     return lbl_3_rodata_26E08;
 }
 
-int AmiRingAsk::IsEnabled(void* user) {
+bool AmiRingAsk::IsEnabled(void* user) {
     Condition* c = (Condition*)P(user)->GetStatus();
     if (((s8*)user)[0x49] || c->IsActionLocked() || c->mSlots[2] == 3 || P(user)->V74()) {
         return 0;
@@ -269,7 +262,7 @@ int AmiRingAsk::IsEnabled(void* user) {
         }
         return t->VD0();
     }
-    return *(int*)((u8*)HudOf(user) + 0x10) != 0;
+    return *(void**)((u8*)HudOf(user) + 0x10);
 }
 
 static inline void WaitMessage(CControllablePlayer* p) {
@@ -324,14 +317,14 @@ int AmiRingAsk::Run(void* user, Menu* menu) const {
     return 0;
 }
 
-extern "C" int CanGoHome();
+extern "C" bool CanGoHome();
 extern "C" int fn_3_39544(void* user, Menu* menu, u8 retreat);
 
 class AmiRingRetreat : public MenuItemRing {
 public:
     AmiRingRetreat();
     virtual const char* GetLabel(void* user) const;
-    virtual int IsEnabled(void* user);
+    virtual bool IsEnabled(void* user);
     virtual int Run(void* user, Menu* menu) const;
 };
 
@@ -344,7 +337,7 @@ const char* AmiRingRetreat::GetLabel(void* user) const {
     return sNone;
 }
 
-int AmiRingRetreat::IsEnabled(void* user) {
+bool AmiRingRetreat::IsEnabled(void* user) {
     return CanGoHome();
 }
 
@@ -353,7 +346,7 @@ int AmiRingRetreat::Run(void* user, Menu* menu) const {
 }
 
 // Whether the player may go home from here.
-extern "C" int CanGoHome() {
+extern "C" bool CanGoHome() {
     if (!lbl_3_data_1452C || *(int*)((u8*)&gCamera + CAM_OFS(0x104)) == 0x102) {
         return 0;
     }
@@ -411,7 +404,7 @@ class AmiRingSingleCS : public MenuItemRing {
 public:
     AmiRingSingleCS();
     virtual const char* GetLabel(void* user) const;
-    virtual int IsEnabled(void* user);
+    virtual bool IsEnabled(void* user);
     virtual int Run(void* user, Menu* menu) const;
 };
 
@@ -421,7 +414,7 @@ const char* AmiRingSingleCS::GetLabel(void* user) const {
     return lbl_3_rodata_26E20;
 }
 
-int AmiRingSingleCS::IsEnabled(void* user) {
+bool AmiRingSingleCS::IsEnabled(void* user) {
     return CanAct(user);
 }
 

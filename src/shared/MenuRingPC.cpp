@@ -57,11 +57,11 @@ public:
         const int& kind = use.mKind;
         return kind < 7 ? lbl_3_data_14804[kind] : sRingPCNone;
     }
-    virtual int IsEnabled(void* user) {
+    virtual bool IsEnabled(void* user) {
         CMyPlayer* p = (CMyPlayer*)user;
         CItem* item = PickedItem(p);
         RingUse use = GetUse(p);
-        int ok = 0;
+        bool ok = 0;
         if (fn_3_2C5B0(p, (const ItemUse*)&use, item)) {
             ok = 1;
         }

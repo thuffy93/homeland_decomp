@@ -313,7 +313,7 @@ public:
     virtual void V10C();                             // fn_3_1E6A4
 
     void ReturnToNormal(); // back to StateCCPNormal (fn_3_1C1EC)
-    u8 CanStartTalk();     // CMyPlayer_2 fn_3_2D4D8
+    bool CanStartTalk();     // CMyPlayer_2 fn_3_2D4D8
     void StartTalk();      // opens the keyboard for a chat line (fn_3_2D510)
     void CancelInput();    // fn_3_33EA4, in CPlayer.cpp (placeholder)
     u8 IsBusy();           // fn_3_33F18, in CPlayer.cpp (placeholder)
@@ -446,7 +446,7 @@ public:
     virtual void VAC(s16 hp, s16 power);
     virtual class SlotArray3* VB8();
     virtual void VC8(CCreature* other, u8 a);
-    virtual int VD0() const;
+    virtual bool VD0() const;
     virtual void VDC();
     virtual void VE8(CCreature* monster);
     virtual void VEC(CCreature* monster);
@@ -476,7 +476,7 @@ public:
     virtual const int* GetCharge() const;
     virtual u16* V48();
     virtual void V98(u8 a, u8 b);
-    virtual int VD0() const;
+    virtual bool VD0() const;
     virtual void VDC();
 
     /* 0x404 */ char mName[0xD];

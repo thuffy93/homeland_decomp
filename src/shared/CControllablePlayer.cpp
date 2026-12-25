@@ -128,7 +128,7 @@ public:
 
     virtual const char* GetLabel(void* user) const = 0;
     virtual void Update(void* user, Menu* menu) {}
-    virtual int IsEnabled(void* user) { return 1; }
+    virtual bool IsEnabled(void* user) { return 1; }
     virtual int Run(void* user, Menu* menu) const = 0;
     virtual const char* GetHelp(void* user) { return 0; }
 };
@@ -136,7 +136,7 @@ class CControllablePlayer::BmiRingAttack : public MenuItemRing {
 public:
     BmiRingAttack();
     virtual const char* GetLabel(void* user) const;
-    virtual int IsEnabled(void* user);
+    virtual bool IsEnabled(void* user);
     virtual int Run(void* user, Menu* menu) const;
     virtual const char* GetHelp(void* user);
 };
@@ -144,14 +144,14 @@ class CControllablePlayer::BmiRingDefense : public MenuItemRing {
 public:
     BmiRingDefense();
     virtual const char* GetLabel(void* user) const;
-    virtual int IsEnabled(void* user);
+    virtual bool IsEnabled(void* user);
     virtual int Run(void* user, Menu* menu) const;
 };
 class CControllablePlayer::BmiRingEscape : public MenuItemRing {
 public:
     BmiRingEscape();
     virtual const char* GetLabel(void* user) const;
-    virtual int IsEnabled(void* user);
+    virtual bool IsEnabled(void* user);
     virtual int Run(void* user, Menu* menu) const;
 };
 extern "C" {
@@ -1151,11 +1151,9 @@ int CControllablePlayer::BindMenuItemEscape::Run(void* user) {
 }
 
 // Whether the player can break free: not linked to another creature and
-// not locked by a condition. The shortcut menu's entry answers a bool, the
-// ring menu's an int.
-template <class T>
-static inline T CanStruggle(CControllablePlayer* player) {
-    T usable = 0;
+// not locked by a condition.
+static inline bool CanStruggle(CControllablePlayer* player) {
+    bool usable = 0;
     bool held = false;
     if (player->V74() || player->V78()) {
         held = true;
@@ -1173,7 +1171,7 @@ bool CControllablePlayer::BindMenuItemEscape::IsUsable(void* user) {
         return 1;
     }
     mLabel = lbl_3_rodata_26E3C;
-    return CanStruggle<bool>(player);
+    return CanStruggle(player);
 }
 
 CControllablePlayer::BmiRingAttack::BmiRingAttack() {
@@ -1183,9 +1181,9 @@ const char* CControllablePlayer::BmiRingAttack::GetLabel(void* user) const {
     return lbl_3_rodata_26E34;
 }
 
-int CControllablePlayer::BmiRingAttack::IsEnabled(void* user) {
+bool CControllablePlayer::BmiRingAttack::IsEnabled(void* user) {
     CControllablePlayer* player = (CControllablePlayer*)user;
-    int usable = 0;
+    bool usable = 0;
     Condition* cond = &player->mCondition;
     if (!cond->IsActionLocked() && cond->mSlots[2] != 3) {
         usable = 1;
@@ -1246,8 +1244,8 @@ const char* CControllablePlayer::BmiRingDefense::GetLabel(void* user) const {
     return lbl_3_rodata_26E38;
 }
 
-int CControllablePlayer::BmiRingDefense::IsEnabled(void* user) {
-    int enabled;
+bool CControllablePlayer::BmiRingDefense::IsEnabled(void* user) {
+    bool enabled;
     CControllablePlayer* player = (CControllablePlayer*)user;
     Condition* cond = &player->mCondition;
     if (cond->IsActionLocked() || cond->mSlots[2] == 3) {
@@ -1275,12 +1273,12 @@ const char* CControllablePlayer::BmiRingEscape::GetLabel(void* user) const {
     return lbl_3_rodata_26E3C;
 }
 
-int CControllablePlayer::BmiRingEscape::IsEnabled(void* user) {
+bool CControllablePlayer::BmiRingEscape::IsEnabled(void* user) {
     CControllablePlayer* player = (CControllablePlayer*)user;
     if (((u8*)&player->mCondition)[2] == 3) {
         return 1;
     }
-    return CanStruggle<int>(player);
+    return CanStruggle(player);
 }
 
 int CControllablePlayer::BmiRingEscape::Run(void* user, Menu* menu) const {

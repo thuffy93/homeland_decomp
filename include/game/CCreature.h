@@ -792,7 +792,7 @@ public:
     virtual void VC4(int which, u16 id); // sets who it holds (1) or is held by (0), placeholder
     virtual void VC8(CCreature* other, u8 a); // links it to another creature (placeholder)
     virtual int VCC(); // how far it is from the camera's view (0-3, placeholder)
-    virtual int VD0() const = 0;
+    virtual bool VD0() const = 0;
     virtual void VD4();
     virtual void VD8();
     virtual void VDC();

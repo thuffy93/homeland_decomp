@@ -16,7 +16,7 @@ public:
     virtual const char* GetName();
     virtual u8 V80();
     virtual void VBC();
-    virtual int VD0() const;
+    virtual bool VD0() const;
     virtual void VDC();
     virtual void VE0() = 0;
 
@@ -74,7 +74,7 @@ const char* CCitizen::GetName() {
     return mName;
 }
 
-int CCitizen::VD0() const {
+bool CCitizen::VD0() const {
     return 1;
 }
 

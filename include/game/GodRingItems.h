@@ -27,7 +27,7 @@ class GodCmiRingDown : public MenuItemRing {
 public:
     GodCmiRingDown();
     virtual const char* GetLabel(void* user) const { return Label26304(); }
-    virtual int IsEnabled(void* user);
+    virtual bool IsEnabled(void* user);
     virtual int Run(void* user, Menu* menu) const;
 };
 
@@ -36,7 +36,7 @@ class GodCmiRingUp : public MenuItemRing {
 public:
     GodCmiRingUp();
     virtual const char* GetLabel(void* user) const { return Label26308(); }
-    virtual int IsEnabled(void* user);
+    virtual bool IsEnabled(void* user);
     virtual int Run(void* user, Menu* menu) const;
 };
 
@@ -53,7 +53,7 @@ class GodCmiRingGodTechnique : public MenuItemRing {
 public:
     GodCmiRingGodTechnique();
     virtual const char* GetLabel(void* user) const { return Label26300(); }
-    virtual int IsEnabled(void* user);
+    virtual bool IsEnabled(void* user);
     virtual int Run(void* user, Menu* menu) const;
 };
 
@@ -70,7 +70,7 @@ class GodCmiRingChase : public MenuItemRing {
 public:
     GodCmiRingChase();
     virtual const char* GetLabel(void* user) const { return Label2630C(); }
-    virtual int IsEnabled(void* user);
+    virtual bool IsEnabled(void* user);
     virtual int Run(void* user, Menu* menu) const;
 };
 

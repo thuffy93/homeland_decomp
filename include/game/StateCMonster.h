@@ -68,7 +68,7 @@ public:
     void EndBind(CCreature* binder); // (the binder is unused)
     virtual u8 CanGuard() const;
     bool IsBoundBy(CCreature* other);
-    virtual int VD0() const;
+    virtual bool VD0() const;
     virtual void VDC();
     virtual BinderList VA4(int flags) const;
     virtual void VA8();

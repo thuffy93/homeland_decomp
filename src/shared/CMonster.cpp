@@ -271,7 +271,7 @@ bool CMonster::IsBoundBy(CCreature* other) {
     return 0;
 }
 
-int CMonster::VD0() const {
+bool CMonster::VD0() const {
     return 0;
 }
 

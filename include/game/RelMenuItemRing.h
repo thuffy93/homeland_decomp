@@ -21,7 +21,7 @@ public:
 
     virtual const char* GetLabel(void* user) const = 0;
     virtual void Update(void* user, Menu* menu) {}
-    virtual int IsEnabled(void* user) { return 1; }
+    virtual bool IsEnabled(void* user) { return 1; }
     // Runs the item (menu is the ring menu); returns the menu code.
     virtual int Run(void* user, Menu* menu) const = 0;
     virtual const char* GetHelp(void* user) { return 0; }

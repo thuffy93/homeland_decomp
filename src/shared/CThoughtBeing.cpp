@@ -28,7 +28,7 @@ public:
     CThoughtBeing(u16 id, int a, int b, int c, int d);
     virtual ~CThoughtBeing();
     virtual bool V60();
-    virtual int VD0() const;
+    virtual bool VD0() const;
     virtual void VDC();
 
     /* 0x3B8 */ s8 mNear[2];     // each player within reach
@@ -69,7 +69,7 @@ void CThoughtBeing::VDC() {
 
 CThoughtBeing::~CThoughtBeing() {}
 
-int CThoughtBeing::VD0() const {
+bool CThoughtBeing::VD0() const {
     return 0;
 }
 

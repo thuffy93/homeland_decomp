@@ -217,11 +217,11 @@ struct SpiralDesc {
 GodCmiRingDown::GodCmiRingDown() {
 }
 
-int GodCmiRingDown::IsEnabled(void* user) {
+bool GodCmiRingDown::IsEnabled(void* user) {
     if (Screen(user)->GetId() == 3) {
         return 0;
     }
-    return (bool)(*(void**)((u8*)user + 0x18) != 0);
+    return *(void**)((u8*)user + 0x18);
 }
 
 static void OnDownFaded(int a, int b, void* data);
@@ -303,8 +303,8 @@ static void OnDownFaded(int a, int b, void* data) {
 GodCmiRingUp::GodCmiRingUp() {
 }
 
-int GodCmiRingUp::IsEnabled(void* user) {
-    return Screen(user)->GetId() != 1 ? 1 : 0;
+bool GodCmiRingUp::IsEnabled(void* user) {
+    return Screen(user)->GetId() != 1;
 }
 
 int GodCmiRingUp::Run(void* user, Menu* menu) const {
@@ -330,11 +330,16 @@ int GodCmiRingChargeSheet::Run(void* user, Menu* menu) const {
     return 0;
 }
 
+// Whether the god may act.
+static inline u8 GodFree() {
+    return lbl_4_bss_53FAC == 0;
+}
+
 GodCmiRingGodTechnique::GodCmiRingGodTechnique() : MenuItemRing(0xF00000) {
 }
 
-int GodCmiRingGodTechnique::IsEnabled(void* user) {
-    if (lbl_4_bss_53FAC == 0 && MiracleCount() > 0) {
+bool GodCmiRingGodTechnique::IsEnabled(void* user) {
+    if (GodFree() && MiracleCount() > 0) {
         return 1;
     }
     return 0;
@@ -442,7 +447,7 @@ int GodCmiRingChase::Run(void* user, Menu* menu) const {
     return 0;
 }
 
-int GodCmiRingChase::IsEnabled(void* user) {
-    return lbl_4_bss_53FAC == 0;
+bool GodCmiRingChase::IsEnabled(void* user) {
+    return GodFree();
 }
 
