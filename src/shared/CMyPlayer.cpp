@@ -2,24 +2,12 @@
 // creatures. RTTI and the table's name call it CCreatureManager; the unit
 // keeps the splitter's name. Placeholder names.
 // NONMATCHING: all functions written; all but the remote player spawn
-// (PsOn_017E) match. PsOn_017E: the original tests FindCreature's result
-// with an unreachable hang (if (old) { if (!old) hang }: beq and bne to the
-// same place), left out here as do-nothing code (it gives 95.19 -> 96.60);
-// and each FlagReader::Next branches with beq/b
-// where ours has bne (and the first one schedules its lbzx one earlier). Tried
-// for the branch: == 0, an empty then (alone or with else r = false), a mask
-// or bit variable, r = false first, an int result, a ternary (also ? r : false
-// and ? true : false), if/else assigning both values, an early return true /
-// return r, != 0, the bit test on either side of the &, the test in a nested
-// inline Test(pos), a bool& out parameter (93.4%), an int or u8 local, == 0
-// with if/else returns; the ternary forms under opt_propagation,
-// opt_common_subs or opt_dead_assignments off (constant-propagates mPos
-// instead); 14 single optimizer pragmas around the handler (none helps;
-// optimization_level 2, peephole and scheduling off are worse). Also not: a switch on
-// the bit (93.7), || or ?: as a statement, the 1 as an inline's value or const
-// reference parameter (90.5 at best), && with a true variable (90.1), a bool, u8 or
-// int Has(pos) test inline (no change in the if; 69.3 or lower otherwise). The same beq/b in exact functions is always
-// c ? x : 0 with x a variable already in the result's register.
+// (PsOn_017E, 98.6) match. PsOn_017E: the original tests FindCreature's result
+// with an unreachable hang (cmplwi; beq; bne; b . with both branches to the same
+// place). Any check that can't fail makes it exact (if (old) { if (!old) hang },
+// or mvit/homeland's assert of old == 0 || old != 0); that is do-nothing code, so
+// it is left out. FlagReader::Next needed the position in an s8 (what mPos++
+// gives) and two plain returns (95.2 before; an int position with them, 61.2).
 #include "game/MaxPlayers.h"
 #ifdef MODULE_ALONE
 #include "alone/CMyPlayer.h"
@@ -712,17 +700,24 @@ extern "C" void PsOn_017D(const u8* msg) {
 
 // Reads flags from a byte, one after another (7 at most).
 struct FlagReader {
+    FlagReader() {
+        mBits[0] = 0;
+        mPos = 0;
+    }
+    void Clear() {
+        mBits[0] = 0;
+        mPos = 0;
+    }
     bool Next() {
         if ((u32)mPos >= 7) {
             while (true) {
             }
         }
-        int pos = mPos++;
-        bool r = true;
-        if (!((1 << (pos % 8)) & mBits[pos / 8])) {
-            r = false;
+        s8 i = mPos++;
+        if (mBits[i / 8] & (1 << (i % 8))) {
+            return true;
         }
-        return r;
+        return false;
     }
 
     s8 mBits[1];
@@ -734,14 +729,10 @@ extern "C" void PsOn_017E(const u8* msg) {
     // The original tests the result but goes on either way (its hang is unreachable).
     FindCreature(*(const u16*)msg);
     FlagReader flags;
-    flags.mBits[0] = 0;
-    flags.mPos = 0;
-    flags.mBits[0] = 0;
-    flags.mPos = 0;
+    flags.Clear();
     flags.mBits[0] = msg[0x57];
-    bool f1;
     bool f0 = flags.Next();
-    f1 = flags.Next();
+    bool f1 = flags.Next();
     bool hold = flags.Next();
     bool f3 = flags.Next();
     bool f4 = flags.Next();
