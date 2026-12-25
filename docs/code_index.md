@@ -50,7 +50,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `CModeStateLoginServer.cpp` | 259 | alone/CModeStateLoginServer, client/CModeStateLoginServer | CModeStateLoginServer (client and alone): loads the static disc pack, connects to the server (trying the other address once if the first fails), logs in, loads the... |
 | `CMoneyItem.cpp` | 50 | alone/CMoneyItem, client/CMoneyItem | Money (alone and client). |
 | `CMonster.cpp` | 423 | alone/CMonster, client/CMonster | A monster on the client (alone and client): its action states (moving, about to bind, binding, escaping), the players binding it, and the host messages about it. |
-| `CMyPlayer.cpp` | 950 | alone/CMyPlayer, client/CMyPlayer | The creature manager (client): the object table, creating and finding creatures. |
+| `CMyPlayer.cpp` | 966 | alone/CMyPlayer, client/CMyPlayer | The creature manager (client): the object table, creating and finding creatures. |
 | `CMyPlayer_2.cpp` | 3918 | alone/CMyPlayer_2, client/CMyPlayer_2 | CMyPlayer: the local player (client). Placeholder names: the plain ones (OpenBackpack, PutOnItem, ...) describe what the function does and are not original. |
 | `CNetPlayer.cpp` | 249 | alone/CNetPlayer, client/CNetPlayer | CNetPlayer: a remote player (client). Placeholder names. |
 | `CPlayer.cpp` | 1215 | alone/CPlayer, client/CPlayer | A player (client): the common base of the local and remote players, with the creatures binding it. |
@@ -1080,7 +1080,7 @@ server.rel only (the built-in host and the god view).
 | `unk_09D6E8.cpp` | 96 | The god's points meter (server): the points as digits on a label and a bar whose length grows with their square root, drawn with a shadow. |
 | `unk_09DB68.cpp` | 212 | A creature's speech balloon on the god's map (server): the client's Balloon::Draw in 2D. |
 | `unk_09E444.cpp` | 94 | The god's miracles (server unk_09E444): each one's name, description, cost in points and what it needs picked (0: a creature, 1: a player, 2: a dead one, 3: nothing,... |
-| `unk_09E528.cpp` | 1167 | The god's miracles (server unk_09E528): whether one can be cast (the god's points, what is picked on the detail screen, the zone's event), asking for it (a yes/no... |
+| `unk_09E528.cpp` | 1164 | The god's miracles (server unk_09E528): whether one can be cast (the god's points, what is picked on the detail screen, the zone's event), asking for it (a yes/no... |
 | `unk_0A4860.cpp` | 673 | The god view's map screen (server unk_0A4860): the zone map scaled to the screen and scrolled, the creatures on it (each an icon from its kind, a team badge, and a... |
 | `unk_0A6020.cpp` | 564 | Screen effects (server unk_0A6020; the god view's icons): ten slots, each playing a sequence of sprite frames at a screen offset from a projected point, in one of... |
 | `unk_0AD988.cpp` | 5 | A server unit with only the common header's statics (its other code was inlined or dropped). |
