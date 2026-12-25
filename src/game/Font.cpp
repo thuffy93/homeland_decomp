@@ -351,31 +351,25 @@ extern "C" int TextPixelHeight(const char* text) {
 extern "C" void SetFontColor(u16 color);
 
 // Draws text; returns its width in pixels.
-// NONMATCHING (99.7%): only narrow (original r27) and py (r24) are swapped.
-// Climbing over the locals' declaration order from three seeds, a local text
-// pointer, narrow as bool or u8, and the centring as an inline gain nothing.
-extern "C" int PutFontText(s16 x, int y, s16 z, const char* text) {
+extern "C" int PutFontText(s16 x, s16 y, s16 z, const char* text) {
     s32 width;
     void* image;
     s32 fx;
     s32 fy;
-    s16 pz;
     int advance;
-    int space;
-    s16 py;
-    s16 px;
-    u16 code;
-    int narrow;
     int offset;
+    int space;
+    int narrow;
+    u16 code;
 
     if (lbl_804D7CD8 == 0) {
         return 0;
     }
     SetFontVtxFmt();
     advance = 0;
-    py = y << 4;
-    pz = z << 4;
-    px = x << 4;
+    x *= 16;
+    y *= 16;
+    z *= 16;
     while (*text != 0) {
         if ((u8)*text >= 0xB0 && (u8)*text <= 0xBF) {
             SetFontColor((u8)*text - 0xB0);
@@ -396,7 +390,7 @@ extern "C" int PutFontText(s16 x, int y, s16 z, const char* text) {
         if (*text == '\n') {
             advance = 0;
             text++;
-            py += lbl_804D7CDC + lbl_804D7CE6;
+            y += lbl_804D7CDC + lbl_804D7CE6;
             continue;
         }
         space = lbl_804D7CE4;
@@ -435,7 +429,7 @@ extern "C" int PutFontText(s16 x, int y, s16 z, const char* text) {
         } else {
             offset = 0;
         }
-        DrawFontChar(px + offset + advance, py, pz, fx, fy);
+        DrawFontChar(x + offset + advance, y, z, fx, fy);
         if (narrow == 1) {
             advance += (lbl_804D7CDC / 16 / 2 - space / 2) << 4;
         } else {
@@ -481,7 +475,7 @@ extern "C" const char* NextRomFontGlyph(const char* text, void** image, s32* x, 
 }
 
 // DEMOPrintf
-extern "C" int PrintfFontText(s16 x, int y, s16 z, const char* format, ...) {
+extern "C" int PrintfFontText(s16 x, s16 y, s16 z, const char* format, ...) {
     va_list args;
     char buf[256];
 
@@ -493,24 +487,19 @@ extern "C" int PrintfFontText(s16 x, int y, s16 z, const char* format, ...) {
 }
 
 // Draws a number in full-width digits, right-aligned at x. Returns its width.
-// NONMATCHING (99.5%): the original keeps the sign-extended x in r0 and the
-// glyph size in r6; ours swaps the scratch registers at the start. The
-// operand order of right, a named pad (s16 or int), an inline for it, and
-// the order of the declarations score the same or lower. Every other mix of
-// s16 and int parameters here and in PutFontText scores lower.
-extern "C" int DrawFullWidthNumber(s16 x, int y, int value) {
-    bool negative = value < 0;
-    int right = (s16)(-lbl_804D7CDC / 16 + 5) + x;
+extern "C" int DrawFullWidthNumber(s16 x, s16 y, int value) {
+    bool negative = value < 0 ? true : false;
+    s16 pad = -lbl_804D7CDC / 16 + 5;
     char digit[3] = "\x82\x4F";
     s16 offset = 0;
 
     do {
         digit[1] = value % 10 + 0x4F;
-        offset -= PrintfFontText(offset + right, y, 0, digit);
+        offset -= PrintfFontText(x + pad + offset, y, 0, digit);
         value /= 10;
     } while (value != 0);
     if (negative) {
-        offset -= PrintfFontText(offset + right, y, 0, "\x81\x7C");
+        offset -= PrintfFontText(x + pad + offset, y, 0, "\x81\x7C");
     }
     return -offset;
 }
@@ -546,9 +535,9 @@ extern "C" void InitFontCaption(int mode, int width, int height) {
     GXSetChanMatColor(4, lbl_804D5C88);
 }
 
-extern "C" int DrawGameFontText(s16 x, int y, s16 z, const char* text);
+extern "C" int DrawGameFontText(s16 x, s16 y, s16 z, char* text);
 
-extern "C" int fn_8002E214(s16 x, int y, s16 z, const char* format, ...) {
+extern "C" int fn_8002E214(s16 x, s16 y, s16 z, const char* format, ...) {
     va_list args;
     char buf[256];
 
@@ -559,46 +548,41 @@ extern "C" int fn_8002E214(s16 x, int y, s16 z, const char* format, ...) {
     return DrawGameFontText(x, y, z, buf);
 }
 
-extern "C" const char* NextGameFontGlyph(const char* text, void** image, s32* x, s32* y, s32* width);
+extern "C" char* NextGameFontGlyph(char* text, void** image, s32* x, s32* y, s32* width);
 extern "C" void DrawGameFontChar(int x, int y, int z, int xChar, int yChar);
 
 // Draws text in the game's own font; returns its width in pixels.
-extern "C" int DrawGameFontText(s16 x, int y, s16 z, const char* text) {
+extern "C" int DrawGameFontText(s16 x, s16 y, s16 z, char* text) {
     int advance;
     s32 width;
-    const char* p;
     void* image;
-    s16 px;
     s32 fx;
     s32 fy;
-    s16 py;
-    s16 pz;
     int narrow;
-    p = text;
 
     if (lbl_804D7CD8 == 0) {
         return 0;
     }
     SetFontVtxFmt();
     advance = 0;
-    py = y << 4;
-    pz = z << 4;
-    px = x << 4;
-    while (*p != 0) {
-        if (*p == '\n') {
+    x *= 16;
+    y *= 16;
+    z *= 16;
+    while (*text != 0) {
+        if (*text == '\n') {
             advance = 0;
-            p++;
-            py += lbl_804D7CDC + lbl_804D7CE6;
+            text++;
+            y += lbl_804D7CDC + lbl_804D7CE6;
             continue;
         }
-        if (IsLeadByte((u8)*p)) {
+        if (IsLeadByte((u8)*text)) {
             narrow = 0;
         } else {
             narrow = 1;
         }
-        p = NextGameFontGlyph(p, &image, &fx, &fy, &width);
+        text = NextGameFontGlyph(text, &image, &fx, &fy, &width);
         LoadSheet(image, 0, 2);
-        DrawGameFontChar(px + advance, py, pz, fx, fy);
+        DrawGameFontChar(x + advance, y, z, fx, fy);
         if (narrow == 1) {
             advance += (lbl_804D7CDC / 16 / 2) << 4;
         } else {
@@ -626,15 +610,9 @@ extern "C" void DrawGameFontChar(int x, int y, int z, int xChar, int yChar) {
 }
 
 // The glyph of the next character in the game's font (texture 12).
-// NONMATCHING (94.8%): the original finishes copying the table before it loads
-// *text, then keeps the raw char (r5) beside its (u8) copy (r31), building the
-// code from the raw one; ours loads *text between the copy's last stores. A
-// u32 c gives 96.0 (the order is right) but folds the two registers into one.
-// Not fixed by: a named raw char beside c, every |/+ and operand order of the
-// code, const or pointer forms of the table, the declaration order, reading
-// through a u8 pointer, other helpers for the lead byte, or single pragmas.
-// NextRomFontGlyph's table copy has no tail words, so it does not show this.
-extern "C" const char* NextGameFontGlyph(const char* text, void** image, s32* x, s32* y, s32* width) {
+// text is not const: MWCC may move a load through a const pointer ahead of a
+// store, and the original loads *text only once the table's copy is finished.
+extern "C" char* NextGameFontGlyph(char* text, void** image, s32* x, s32* y, s32* width) {
     GlyphRange ranges[9] = {
         {0x8140, 0x817E, 0x000}, {0x8180, 0x81AC, 0x03F}, {0x824F, 0x8258, 0x06C},
         {0x8260, 0x8279, 0x076}, {0x8281, 0x829A, 0x090}, {0x829F, 0x82F1, 0x0AA},
