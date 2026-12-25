@@ -123,7 +123,6 @@ void Setup2DTexturedTinted(void);
 void fn_8002FAA4(int, int, ColorBytes);
 void EndPrims2D(void);
 void EmitTexQuadS16(u8* p, s16 x, s16 y, s16 w, s16 h, int);
-u8 fn_3_8BCD0(u16);
 
 void MpsGetConfig(MpsConfig* config);
 u8 MpsSetupLibrary(MpsConfig* config);
@@ -140,7 +139,14 @@ void MpsStopLink(void);
 void fn_3_9FD34(void);
 int MpsPollLinkStart(void);
 int fn_3_9FD14(void);
+
+// The link-up helper (NetLinkTask, unk_088DC8.cpp; by address name).
+void fn_3_88E10(NetLinkTask* task, void* ctx, void (*callback)(void* ctx, bool ok));
+void fn_3_88DF8(NetLinkTask* task);
+void fn_3_88E5C(NetLinkTask* task);
 }
+
+u8 IsBelow500(u16 value); // the round trip is under 500 ms
 
 // (Other units call these by their address names.)
 #define NetInit fn_3_74310
@@ -348,11 +354,11 @@ static void LoadStatic(NetSettings* settings) {
 void NetLinkStart(void* ctx, void (*callback)(void* ctx, bool ok)) {
     sCallback.ctx = ctx;
     sCallback.fn = callback;
-    sNetLinkTask.Start(ctx, OnLinkDone);
+    fn_3_88E10(&sNetLinkTask, ctx, OnLinkDone);
 }
 
 void NetLinkStop() {
-    sNetLinkTask.Stop();
+    fn_3_88DF8(&sNetLinkTask);
     sCallback.ctx = NULL;
     sCallback.fn = NULL;
 }
@@ -367,7 +373,7 @@ static void OnLinkDone(void* ctx, bool ok) {
 }
 
 void NetUpdate() {
-    sNetLinkTask.Update();
+    fn_3_88E5C(&sNetLinkTask);
     sNetStartupTask.Update();
     lbl_3_bss_54BE0.Update();
     lbl_3_bss_55E28.Update();
@@ -378,7 +384,7 @@ void NetUpdate() {
 void NetDrawStatus() {
     ColorBytes color;
     color = lbl_804D994C;
-    if (lbl_3_bss_54BE0.mState == 5 && fn_3_8BCD0((u32)lbl_3_bss_54BE0.mRtt)) {
+    if (lbl_3_bss_54BE0.mState == 5 && IsBelow500((u32)lbl_3_bss_54BE0.mRtt)) {
         color = lbl_804D9948;
     }
     Setup2DTexturedTinted();
