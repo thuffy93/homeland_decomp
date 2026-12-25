@@ -1,5 +1,4 @@
-/* AVE-TCP: ppp_pap, PAP (RFC 1334; see docs/avetcp.md).
- * NONMATCHING: pap_request and pap_check (noted there). */
+/* AVE-TCP: ppp_pap, PAP (RFC 1334; see docs/avetcp.md). */
 #include "avetcp/avetcp.h"
 #include "ppp_api.h"
 #include "ppp_task.h"
@@ -50,11 +49,11 @@ s16 PP_doipcp_open();
 s16 PP_lcp_monitor();
 s16 PP_dolcp_open();
 s32 ppp_ready();
-s16 PP_dqdata();
-s8 ** PP_qdata();
-s16 PP_pullup();
+s16 PP_dqdata(void *bp, u8 *dst, u16 len);
+s8 **PP_qdata(u8 *buf, u16 len);
+s16 PP_pullup(void *bpp, u8 *dst, u16 len);
 s32 PP_trim_mbuf();
-s16 PP_len_p();
+u16 PP_len_p(void *bp);
 void * PP_alloc_mbuf_work();
 s16 PP_TimerDriverInitialize();
 s32 PP_timerproc();
@@ -416,11 +415,6 @@ void pap_timeout(u8 *arg0) {
 
 
 
-/* The next byte of a frame, or -1. */
-static inline s16 PapGet8(PapFrame **bpp) {
-    return PAP_GET8(bpp);
-}
-
 /* 0 when the name and password check out (or nothing is checked). */
 static inline s16 PapVerify(u8 *user, u8 *pass) {
     u8 *expect;
@@ -438,18 +432,15 @@ static inline s16 PapVerify(u8 *user, u8 *pass) {
 
 /* An Authenticate-Request: read the peer's name and password, check them
  * and answer with an Ack (2, " Welcome") or a Nak (3); the message's
- * first byte is overwritten with its length. Returns nonzero on a Nak.
- * NONMATCHING (99.8%): two registers. The original has code in r28 and the
- * answer's length in r30, here swapped. Declaration orders, a separate
- * variable for the length, a type for it, and the answer in an inline (all
- * parameter orders) don't change it. */
+ * first byte is overwritten with its length. Returns nonzero on a Nak. */
 s16 pap_request(PapFsm *fsm, u8 *arg1, PapFrame *bp) {
     u8 *user = NULL;
     u8 *pass = NULL;
+    s16 code;
     u8 *msg;
     s8 **mb;
     s16 len;
-    s16 code;
+    s16 msgLen;
 
     if ((len = PAP_GET8(&bp)) != -1) {
         s16 i;
@@ -479,9 +470,9 @@ s16 pap_request(PapFsm *fsm, u8 *arg1, PapFrame *bp) {
         msg = (u8 *)" Invalid username or password";
         code = 3;
     }
-    len = AT_strlen(msg);
-    mb = PP_qdata(msg, len);
-    **mb = len - 1;
+    msgLen = AT_strlen(msg);
+    mb = PP_qdata(msg, msgLen);
+    **mb = msgLen - 1;
     PP_fsm_send(fsm, code, arg1[1], mb);
     if (code == 3) {
         if (fsm->mRetry != 0) {
@@ -495,10 +486,7 @@ s16 pap_request(PapFsm *fsm, u8 *arg1, PapFrame *bp) {
 
 
 
-/* An Ack or Nak: keeps its text. Returns 0 when it could be read in full.
- * NONMATCHING (99.0%): register numbering only (the original: total r31, the
- * message's address r30, pdv r29, len r28). Declaration orders, inlines for
- * the text and early returns don't give it. */
+/* An Ack or Nak: keeps its text. Returns 0 when it could be read in full. */
 s16 pap_check(PapFsm *fsm, u8 *hdr, PapFrame *bp) {
     PapPdv *pdv;
     s16 len;
@@ -509,7 +497,7 @@ s16 pap_check(PapFsm *fsm, u8 *hdr, PapFrame *bp) {
     if (hdr[1] != fsm->mId) {
         return -1;
     }
-    if ((len = PapGet8(&bp)) != -1) {
+    if ((len = PAP_GET8(&bp)) != -1) {
         if (len != 0) {
             total = PP_len_p(bp);
             n = PP_dqdata(bp, AT_PppPapParam.mMsg, len);
