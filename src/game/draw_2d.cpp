@@ -112,33 +112,29 @@ volatile PPCWGPipe GXWGFifo : 0xCC008000;
 #define GX_FIFO_U32 GXWGFifo.u32
 #define GX_FIFO_F32 GXWGFifo.f32
 
-static inline void Pos3s16(s16 x, s16 y, s16 z) {
+// const parameters, as in the SDK's GXVert.h inlines: the original's register numbers need them.
+static inline void Pos3s16(const s16 x, const s16 y, const s16 z) {
     GX_FIFO_S16 = x;
     GX_FIFO_S16 = y;
     GX_FIFO_S16 = z;
 }
 
-static inline void Pos3f32(f32 x, f32 y, f32 z) {
+static inline void Pos3f32(const f32 x, const f32 y, const f32 z) {
     GX_FIFO_F32 = x;
     GX_FIFO_F32 = y;
     GX_FIFO_F32 = z;
 }
 
-static inline void Color1u32(u32 c) {
+static inline void Color1u32(const u32 c) {
     GX_FIFO_U32 = c;
 }
 
-static inline void TexCoord2f32(f32 s, f32 t) {
+static inline void TexCoord2f32(const f32 s, const f32 t) {
     GX_FIFO_F32 = s;
     GX_FIFO_F32 = t;
 }
 
-static inline void VertexT(s16 x, s16 y, s16 z, f32 s, f32 t) {
-    Pos3s16(x, y, z);
-    TexCoord2f32(s, t);
-}
-
-static inline void VertexTI(int x, int y, int z, f32 s, f32 t) {
+static inline void VertexT(const s16 x, const s16 y, const s16 z, const f32 s, const f32 t) {
     Pos3s16(x, y, z);
     TexCoord2f32(s, t);
 }
@@ -147,16 +143,10 @@ static inline f32 Crop(f32 u0, f32 du, int w, int tw) {
     return u0 + w * du / tw;
 }
 
-static inline void VertexC(s16 x, s16 y, s16 z, u32 c) {
+static inline void VertexC(const s16 x, const s16 y, const s16 z, const u32 c) {
     Pos3s16(x, y, z);
     Color1u32(c);
 }
-
-static inline void VertexCI(int x, int y, int z, u32 c) {
-    Pos3s16(x, y, z);
-    Color1u32(c);
-}
-
 
 // Unused here; the REL code reads them by address.
 extern const GXColor lbl_804D9948 = {0xF0, 0xEB, 0x0F, 0xFF};
@@ -297,18 +287,13 @@ extern "C" void DrawFilledRect(s16 x, s16 y, s16 z, u16 w, u16 h, const GXColor*
     u32 c = (color->r << 24) | ((color->g << 16) & 0xFF0000) | ((color->b << 8) & 0xFF00) |
             (color->a & 0xFF);
     GXBegin(0x80, 0, 4);
-    VertexCI(x, y, z, c);
-    VertexCI(x + w, y, z, c);
-    VertexCI(x + w, y + h, z, c);
-    VertexCI(x, y + h, z, c);
+    VertexC(x, y, z, c);
+    VertexC(x + w, y, z, c);
+    VertexC(x + w, y + h, z, c);
+    VertexC(x, y + h, z, c);
 }
 
 // A filled rectangle with a border of the given width fading out.
-// NONMATCHING (98.7%): register numbers only; the original gives y r26, z r25,
-// x + w r24 and x r23, ours starts with x. Vertex and quad helpers with s16 or
-// int parameters, named x + w and y + h, and named int copies in every order
-// score the same or lower. s32 (long) parameters in VertexCI give 98.9 but
-// permute more registers; single pragmas and commuted sums do not help.
 extern "C" void DrawFilledRectFadeBorder(s16 x, s16 y, s16 z, u16 w, u16 h, u16 border,
                             const GXColor* color) {
     u32 c = (color->r << 24) | ((color->g << 16) & 0xFF0000) | ((color->b << 8) & 0xFF00) |
@@ -316,47 +301,47 @@ extern "C" void DrawFilledRectFadeBorder(s16 x, s16 y, s16 z, u16 w, u16 h, u16 
     u32 clear = (color->r << 24) | ((color->g << 16) & 0xFF0000) | ((color->b << 8) & 0xFF00);
 
     GXBegin(0x80, 0, 20);
-    VertexCI(x, y, z, c);
-    VertexCI(x + w, y, z, c);
-    VertexCI(x + w, y + h, z, c);
-    VertexCI(x, y + h, z, c);
+    VertexC(x, y, z, c);
+    VertexC(x + w, y, z, c);
+    VertexC(x + w, y + h, z, c);
+    VertexC(x, y + h, z, c);
 
-    VertexCI(x, y - border, z, clear);
-    VertexCI(x + w, y - border, z, clear);
-    VertexCI(x + w, y, z, c);
-    VertexCI(x, y, z, c);
+    VertexC(x, y - border, z, clear);
+    VertexC(x + w, y - border, z, clear);
+    VertexC(x + w, y, z, c);
+    VertexC(x, y, z, c);
 
-    VertexCI(x, y + h, z, c);
-    VertexCI(x + w, y + h, z, c);
-    VertexCI(x + w, y + h + border, z, clear);
-    VertexCI(x, y + h + border, z, clear);
+    VertexC(x, y + h, z, c);
+    VertexC(x + w, y + h, z, c);
+    VertexC(x + w, y + h + border, z, clear);
+    VertexC(x, y + h + border, z, clear);
 
-    VertexCI(x - border, y, z, clear);
-    VertexCI(x, y, z, c);
-    VertexCI(x, y + h, z, c);
-    VertexCI(x - border, y + h, z, clear);
+    VertexC(x - border, y, z, clear);
+    VertexC(x, y, z, c);
+    VertexC(x, y + h, z, c);
+    VertexC(x - border, y + h, z, clear);
 
-    VertexCI(x + w, y, z, c);
-    VertexCI(x + w + border, y, z, clear);
-    VertexCI(x + w + border, y + h, z, clear);
-    VertexCI(x + w, y + h, z, c);
+    VertexC(x + w, y, z, c);
+    VertexC(x + w + border, y, z, clear);
+    VertexC(x + w + border, y + h, z, clear);
+    VertexC(x + w, y + h, z, c);
 
     GXBegin(0x90, 0, 12);
-    VertexCI(x, y - border, z, clear);
-    VertexCI(x, y, z, c);
-    VertexCI(x - border, y, z, clear);
+    VertexC(x, y - border, z, clear);
+    VertexC(x, y, z, c);
+    VertexC(x - border, y, z, clear);
 
-    VertexCI(x + w, y - border, z, clear);
-    VertexCI(x + w + border, y, z, clear);
-    VertexCI(x + w, y, z, c);
+    VertexC(x + w, y - border, z, clear);
+    VertexC(x + w + border, y, z, clear);
+    VertexC(x + w, y, z, c);
 
-    VertexCI(x + w, y + h, z, c);
-    VertexCI(x + w + border, y + h, z, clear);
-    VertexCI(x + w, y + h + border, z, clear);
+    VertexC(x + w, y + h, z, c);
+    VertexC(x + w + border, y + h, z, clear);
+    VertexC(x + w, y + h + border, z, clear);
 
-    VertexCI(x - border, y + h, z, clear);
-    VertexCI(x, y + h, z, c);
-    VertexCI(x, y + h + border, z, clear);
+    VertexC(x - border, y + h, z, clear);
+    VertexC(x, y + h, z, c);
+    VertexC(x, y + h + border, z, clear);
 }
 
 extern "C" void fn_8002F9C4(int n, int texture);
@@ -468,10 +453,10 @@ extern "C" void EmitScreenMappedQuad(const TexRect* uv, s16 x0, s16 y0, s16 x1, 
                             f32 scale) {
     f32 sw = 640.0f / scale;
     f32 sh = 480.0f / scale;
-    VertexTI(x0, y0, z, x0 / sw, y0 / sh);
-    VertexTI(x1, y0, z, x1 / sw, y0 / sh);
-    VertexTI(x1, y1, z, x1 / sw, y1 / sh);
-    VertexTI(x0, y1, z, x0 / sw, y1 / sh);
+    VertexT(x0, y0, z, x0 / sw, y0 / sh);
+    VertexT(x1, y0, z, x1 / sw, y0 / sh);
+    VertexT(x1, y1, z, x1 / sw, y1 / sh);
+    VertexT(x0, y1, z, x0 / sw, y1 / sh);
 }
 
 // Switches to the screen projection.
@@ -502,8 +487,8 @@ extern "C" void EmitLine2D(s16 x0, s16 y0, s16 z0, s16 x1, s16 y1, s16 z1,
                             const GXColor* color) {
     u32 c = (color->r << 24) | ((color->g << 16) & 0xFF0000) | ((color->b << 8) & 0xFF00) |
             (color->a & 0xFF);
-    VertexCI(x0, y0, z0, c);
-    VertexCI(x1, y1, z1, c);
+    VertexC(x0, y0, z0, c);
+    VertexC(x1, y1, z1, c);
 }
 
 // Fills the depth buffer with the far plane, leaving the colours alone.
