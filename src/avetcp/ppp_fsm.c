@@ -4,7 +4,8 @@
  * `mr r30,r4`, in the same place. Every spelling of those three statements
  * (through bp, gMbufParam.mFsm or a second pointer; the data address or its
  * offset in a local) gives the mr or moves the copy. Inlines for the empty
- * mbuf and a local in place of the bp parameter are worse. */
+ * mbuf and a local in place of the bp parameter are worse. The address of its first
+ * member, &*, &[0] and a u8 * cast give the mr too. */
 #include "avetcp/avetcp.h"
 #include "ppp_api.h"
 #include "ppp_fsm.h"

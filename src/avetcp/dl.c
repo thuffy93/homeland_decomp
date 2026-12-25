@@ -57,7 +57,10 @@ void dl_receiver(void* pkt, s16 len, s16 n, s16 h, u16 type) {
  * extsh of n. `if (total == stored) { total = stored; }` in the caller gives
  * the right registers, but bne in place of beq; b. An inline with an int n and
  * an s32 total, `if ((s16)n != stored) return n; n = stored; return n;`, leaves
- * one instruction: extsh r3,r4 where the original has mr r3,r4. */
+ * one instruction: extsh r3,r4 where the original has mr r3,r4.
+ * In the caller, a goto, do/while (0) with a break, an empty branch, && or ||, a void
+ * ternary and an inline taking &total all give the right registers with the bne; about
+ * 190 type mixes of eight inline bodies give nothing nearer. */
 static inline s32 PktTotal(u8* list, s16 n) {
     if (n != (s16)*(s32*)(list + 8)) {
         return n;
