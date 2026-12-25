@@ -1,23 +1,9 @@
 // A zone on the host (alone and ->): its creatures, script image and
 // action queue. Placeholder names.
-// NONMATCHING: a draft; most functions are not written yet. The layout is in
-// game/SCreature.h (class SZone).
-// Server CanSleep (87.5%): the original keeps the players loop's shape (b to
-// the test, body `li r3,0; b end`) with no found flag or Next call left.
-// Batch 59 tried: `return 0` in a for/while body (becomes an if), the flag as
-// int/u8/s32 or a count, a goto, the loop in an inline returning bool.
-// Exact with a test the compiler folds late: `found = true; if (found) return 0;`
-// in the loop. Not kept: always true, and what the original tested is unknown.
-// Also exact, and not kept for the same reason: a null test of a pointer to the iterator.
-// Batch 2026-12-24, about 50 forms, none exact: an unused creature local, switch or
-// do/while bodies, the loop condition behind iterator methods, a bool or count helper
-// (also nested, or joined with the lock test in one return), a result variable, a
-// filter functor. A plain `return 0` body is one instruction short (the loop
-// becomes an if).
-// 2026-12-25: exact under optimization_level 2 with a for loop over the players that reads
-// an unused creature and returns 0 (mvit/homeland at 7f53389). Not kept: the loop always
-// leaves on its first pass. Without the unused read, or without the pragma, 67.6%; a plain
-// `if` 72.4%.
+// The layout is in game/SCreature.h (class SZone).
+// Server CanSleep: the original keeps the players loop, which returns at the first one
+// (b to the test; the body li r3,0; b end). It takes the loop's creature local and
+// opt_dead_assignments off; without either the loop becomes an if.
 #include "game/SCreature.h"
 #include "game/main/CellArray.h"
 #include "game/StateS.h"
@@ -1012,6 +998,8 @@ void SZone::Deactivate() {
     gActingList.mHandler.RemoveZone(this);
 #endif
 }
+#pragma push
+#pragma opt_dead_assignments off
 bool SZone::CanSleep() {
 #ifndef MODULE_SERVER
     if (lbl_804D6DA4 == 0 && MapId() == 0x12B) {
@@ -1023,12 +1011,8 @@ bool SZone::CanSleep() {
     }
 #ifdef MODULE_SERVER
     KindRange it = ZonePlayers(this);
-    bool found = false;
     for (; it.mCur < it.mEnd; it.Next()) {
-        found = true;
-        break;
-    }
-    if (found) {
+        SCreature* player = *it.mCur;
         return 0;
     }
 #else
@@ -1038,6 +1022,7 @@ bool SZone::CanSleep() {
 #endif
     return mLocks <= 0;
 }
+#pragma pop
 void SZone::Sleep() {
     if (mState != kStateSleeping) {
         if (!CanSleep()) {
