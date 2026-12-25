@@ -40,26 +40,28 @@ shared sources and the landing gate (`python3 tools/gate.py`) work, and which to
 
 ## Status
 
-As of 2026-12-25 (`df7c0230`), counting only byte-exact functions and fully matching units (data: 98.2% matched):
+As of 2026-12-25 (`f6f054c5`), counting only byte-exact functions and fully matching units (data: 98.3% matched):
 
 | Module | Code matched | Functions | Units complete |
 |--------|-------------:|----------:|---------------:|
-| `main.dol` | 99.80% | 3,974 / 3,976 | 458 / 467 |
+| `main.dol` | 100.00% | 3,976 / 3,976 | 460 / 467 |
 | `start.rel` | 100.00% | 280 / 280 | 33 / 33 |
-| `alone.rel` | 99.61% | 9,195 / 9,199 | 676 / 679 |
-| `client.rel` | 99.29% | 4,356 / 4,361 | 376 / 380 |
+| `alone.rel` | 100.00% | 9,199 / 9,199 | 679 / 679 |
+| `client.rel` | 100.00% | 4,361 / 4,361 | 380 / 380 |
 | `server.rel` | 100.00% | 6,760 / 6,760 | 477 / 477 |
-| **Total** | **99.70%** | **24,565 / 24,576** | **2,020 / 2,036** |
+| **Total** | **100.00%** | **24,576 / 24,576** | **2,029 / 2,036** |
 
 - The matching build reproduces all five binaries byte for byte.
 - **Full-source build:** `python3 configure.py --non-matching --link-all && ninja` links every
-  object from C/C++, including the units that don't match yet. The result boots in Dolphin to the
+  object from C/C++, including the seven units that aren't Matching. The result boots in Dolphin to the
   title screen. See `docs/full_source_build.md`.
-- The Dolphin SDK, MSL/runtime and MusyX libraries are mostly matched (see `docs/sdk.md`,
-  `docs/runtime.md`, `docs/musyx.md`). Every unit of the AVE-TCP network stack has source and is
-  being polished toward a match (`docs/avetcp.md`).
-- Open near-misses and what has been tried on them are kept in `NONMATCHING` comments in the
-  source and in `docs/main_dol_status.md`. Techniques that closed functions are in `docs/permuter.md`.
+- The Dolphin SDK, MSL/runtime and MusyX libraries are matched (see `docs/sdk.md`,
+  `docs/runtime.md`, `docs/musyx.md`), and so is all of the AVE-TCP network stack (`docs/avetcp.md`).
+- **Not Matching, and staying so:** two units whose bytes the translation patch overwrote
+  (`docs/main_dol_status.md`) and five data blocks without code.
+- Eight functions match only with forms that are probably not the original's text. They are marked
+  `MATCHING FORM` in the source and listed in `docs/workflow.md`.
+- Techniques that closed functions are in `docs/permuter.md`.
 
 ## How this decompilation is made
 
