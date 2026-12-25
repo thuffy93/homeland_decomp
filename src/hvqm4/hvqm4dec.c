@@ -335,10 +335,6 @@ static inline int getDeltaDC(VideoState* ws, BitBufferWithTree* dcval, BitBuffer
   }
 }
 
-// NONMATCHING (99.8%): the original loads nblocks_hb into r0 (ours r4), and
-// nblocks_h before nblocks_v (ours the other way). Every order of the setup
-// statements and declarations, the types of the locals, a plane pointer, and
-// optimization levels 2 and 4 score the same or lower.
 #pragma push
 #pragma optimization_level 3
 #pragma opt_dead_assignments off
@@ -350,17 +346,15 @@ static void IpicDcvDec(VideoState* ws)
   int run;
   int pred;
   int h_block;
-  int v_block;
   int nblocks_hb;
   int i, j;
 
   for (c = 0; c < HVQM_PLANE_COUNT; c++) {
-    curr       = ws->pln[c].blockInfoTop;
     h_block    = ws->pln[c].nblocks_h;
-    v_block    = ws->pln[c].nblocks_v;
+    curr       = ws->pln[c].blockInfoTop;
     nblocks_hb = ws->pln[c].nblocks_hb;
     run        = 0;
-    for (j = v_block; j > 0; j--) {
+    for (j = ws->pln[c].nblocks_v; j > 0; j--) {
       // pointer to previous line
       prev = curr - nblocks_hb;
       // first prediction on a line is only the previous line's value
@@ -2002,6 +1996,7 @@ static s32 GetMCAot1(VideoState* ws, s32 sum[16], u8* nestTop, int nestWidth, in
 // gives all of it except that ty, ws and the stepped addresses come first. The whole
 // plane loop as an inline leaves only nestP, ty and ws in front (98.1%), but nothing
 // else shows an inline there.
+// 900 more mixes of fewer locals, stepped pointers and declaration orders: none exact.
 static void MCBlockDecMCNest(VideoState* ws, MCHandler* mch, int tx, int ty)
 {
   int c, i;
