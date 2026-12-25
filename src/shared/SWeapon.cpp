@@ -15,11 +15,11 @@ bool SWeapon::Use(SCreature* user, int* arg, u16 target, s16* time) {
     if (mId == 0x33) {
         DrainPlayers(user, 1, 1);
         if (*arg == 4) {
-            m10 = 1;
-            *time = VariantB(0x98, user->unk2);
+            mDevilForm = 1;
+            *time = VariantB(0x98, user->mModelId);
         } else {
-            m10 = 0;
-            *time = VariantB(0x97, user->unk2);
+            mDevilForm = 0;
+            *time = VariantB(0x97, user->mModelId);
         }
         UseAndSend(user, arg, target, 0);
     } else {
@@ -151,14 +151,14 @@ Phenomenon* SWeapon::MakePhenomenon(SCreature* user, SCreature* target) {
     Phenomenon* p = 0;
     switch (mId) {
     case 0x17:
-        p = new PhenomenonHealHp(100, VariantB(0x9A, user->unk2));
+        p = new PhenomenonHealHp(100, VariantB(0x9A, user->mModelId));
         break;
     case 0x21:
-        p = new PhenomenonHealHp(150, VariantB(0x9A, user->unk2));
+        p = new PhenomenonHealHp(150, VariantB(0x9A, user->mModelId));
         break;
     case 0x30:
         if (*user->GetCharge() != 0) {
-            p = new PhenomenonHealHp(*user->GetCharge(), VariantB(0x9A, user->unk2));
+            p = new PhenomenonHealHp(*user->GetCharge(), VariantB(0x9A, user->mModelId));
         }
         break;
     case 0x31:
@@ -167,10 +167,10 @@ Phenomenon* SWeapon::MakePhenomenon(SCreature* user, SCreature* target) {
         }
         break;
     case 0x33:
-        if (m10) {
+        if (mDevilForm) {
             p = new PhenomenonDevilVeil((s8)DrainPlayers(user, 0, 0), 0);
         } else {
-            p = new PhenomenonDeath(100000, VariantB(0x97, user->unk2));
+            p = new PhenomenonDeath(100000, VariantB(0x97, user->mModelId));
         }
         break;
     }

@@ -60,7 +60,7 @@ MoveAlgorithmTowardCreature::MoveAlgorithmTowardCreature(SCreature* owner, SCrea
 }
 
 void MoveAlgorithmTowardCreature::Enter() {
-    m8 = 0;
+    mBlockedFrames = 0;
     mA = 0;
     mTimer = 600;
     SCreature* target = mOwner->mZone->Find(mTargetId);

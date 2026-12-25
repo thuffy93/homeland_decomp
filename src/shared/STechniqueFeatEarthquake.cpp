@@ -20,7 +20,7 @@ STechniqueFeatEarthquake::STechniqueFeatEarthquake(TechniqueParam& param) : STec
 
 void STechniqueFeatEarthquake::Execute(SCreature* owner, s16* time) {
     Broadcast(owner);
-    *time = VariantB(0x6C, owner->unk2);
+    *time = VariantB(0x6C, owner->mModelId);
 }
 
 void STechniqueFeatEarthquake::ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg) {
@@ -40,7 +40,7 @@ Phenomenon* STechniqueFeatEarthquake::MakePhenomenon(SCreature* owner, SCreature
     int damage = 180.0f + -4.8f * (dist - 5.0f);
     int capped = damage < 180 ? damage : 180;
     int amount = capped > 60 ? capped : 60;
-    s16 power = VariantB(0x6C, owner->unk2);
+    s16 power = VariantB(0x6C, owner->mModelId);
     return new PhenomenonDamageNormal(0, amount, power);
 }
 

@@ -11,7 +11,7 @@ extern u8 gObjectTable[];
 static const u8 sUnused[8] = {0xEB, 0xEB, 0xEB, 0xE6, 0x10, 0x10, 0x10, 0x10};
 
 static inline bool IsSentinel(CCreature* c) {
-    return c->unk2 == 0x10E || c->unk2 == 0x10F;
+    return c->mModelId == 0x10E || c->mModelId == 0x10F;
 }
 
 EffectCCrSentinelBeam::EffectCCrSentinelBeam(const EffectSpec* spec, CCreature* from, u16 target, int joint)

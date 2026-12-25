@@ -21,8 +21,8 @@ public:
     /* 0x00 */ int mState;
     /* 0x04 */ void* mCtx;
     /* 0x08 */ Callback mCallback;
-    /* 0x0C */ int mC;
-    /* 0x10 */ u8 m10; // look up only (no log-on)
+    /* 0x0C */ int mHostLink;
+    /* 0x10 */ u8 mLookUpOnly; // look up only (no log-on)
     /* 0x14 */ u32 mPassword[6]; // the password entry (client PasswordEntry)
     /* 0x2C */ s8 mRetry;          // the password was entered: retry it on error 15
     /* 0x30 */ MsConnect mConnect;
@@ -31,8 +31,8 @@ public:
     /* 0x00 */ int mState;
     /* 0x04 */ void* mCtx;
     /* 0x08 */ Callback mCallback;
-    /* 0x0C */ int mC; // 0: the local link, else the other look-up
-    /* 0x10 */ u8 m10;
+    /* 0x0C */ int mHostLink; // 0: the local link, else the other look-up
+    /* 0x10 */ u8 mLookUpOnly;
 #endif
 };
 

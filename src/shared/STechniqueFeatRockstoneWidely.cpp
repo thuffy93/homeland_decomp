@@ -56,7 +56,7 @@ void STechniqueFeatRockstoneWidely::Execute(SCreature* owner, s16* time) {
     TechniqueMsg msg;
     ApplyAll(owner, &msg, 0x1E);
     Send(owner, &msg);
-    *time = VariantB(Variant(), owner->unk2);
+    *time = VariantB(Variant(), owner->mModelId);
 }
 
 void STechniqueFeatRockstoneWidely::ApplyAll(SCreature* owner, TechniqueMsg* msg, u8 max) {
@@ -107,7 +107,7 @@ void STechniqueFeatRockstoneWidely::ApplyTo(SCreature* owner, SCreature* target,
 }
 
 Phenomenon* STechniqueFeatRockstoneWidely::MakePhenomenon(SCreature* owner, int id) {
-    s16 time = VariantB(Variant(), owner->unk2);
+    s16 time = VariantB(Variant(), owner->mModelId);
     Phenomenon* phenomenon = 0;
     switch (id) {
     case 0x8C:

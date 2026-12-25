@@ -371,7 +371,7 @@ void StartWorldClearEnd() {
         p->SetHome(0x102, 0, "\x82\xCD\x82\xB1\x82\xD4\x82\xCB", 0);
         BagCall110B48(p->GetBag(), 1);
         BagDuplicate(p->GetBag(), 0x91);
-        ForgetTechniquesBut3And4(p->m490, p);
+        ForgetTechniquesBut3And4(p->mTechniques, p);
     }
     gWorldEndPhase = 9;
 }

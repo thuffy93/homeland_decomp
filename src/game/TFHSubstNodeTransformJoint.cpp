@@ -11,7 +11,7 @@ extern Mtx gTFHViewMtx;
 
 void TFHSubstNodeTransformJoint::CalcSkinMatrix() {
     Mtx m;
-    PSMTXConcat(mMtx, GetNode()->m54, m);
+    PSMTXConcat(mMtx, GetNode()->mInvBindMtx, m);
     PSMTXConcat(gTFHViewMtx, m, mSkinMtx);
 }
 

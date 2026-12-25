@@ -17,7 +17,7 @@ STechniqueSpellAbsorbPow::STechniqueSpellAbsorbPow(TechniqueParam& param) : STec
 
 void STechniqueSpellAbsorbPow::Execute(SCreature* owner, s16* time) {
     Broadcast(owner);
-    *time = VariantB(0x89, owner->unk2);
+    *time = VariantB(0x89, owner->mModelId);
 }
 
 Phenomenon* MakeAbsorbPow(SCreature* owner, SCreature* target, int id, int middle);

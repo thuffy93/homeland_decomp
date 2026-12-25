@@ -43,8 +43,8 @@ void NetConnectTask::Start(void* ctx, Callback callback, int a, int b) {
     sTask = this;
     mCtx = ctx;
     mCallback = callback;
-    mC = a;
-    m10 = b;
+    mHostLink = a;
+    mLookUpOnly = b;
     ClearScreenLayer(0);
     mState = 5;
 }
@@ -52,7 +52,7 @@ void NetConnectTask::Start(void* ctx, Callback callback, int a, int b) {
 void NetConnectTask::Update() {
     switch (mState) {
     case 5:
-        if (mC == 0) {
+        if (mHostLink == 0) {
             AloneNetStart(this, OnFound, 0);
         } else {
             AloneHostNetStart(this, OnFound, 0);

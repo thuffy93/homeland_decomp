@@ -125,7 +125,7 @@ void SCondition::TickLasting(void* p) {
     damage = RoundF(damage * mOwner->GetResistRate(0xB));
     u8 result = 0;
     if (damage > 0) {
-        *out = VariantB(0xA9, mOwner->unk2) + 10;
+        *out = VariantB(0xA9, mOwner->mModelId) + 10;
         mOwner->Damage(0, damage, *out, &result, 1);
     } else {
         *out = 0;

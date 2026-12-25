@@ -17,7 +17,7 @@ STechniqueFeatSealLetters::STechniqueFeatSealLetters(int id, int kind, u16 targe
 
 void STechniqueFeatSealLetters::Execute(SCreature* owner, s16* time) {
     Broadcast(owner);
-    *time = VariantB(0x34, owner->unk2);
+    *time = VariantB(0x34, owner->mModelId);
 }
 
 void STechniqueFeatSealLetters::ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg) {

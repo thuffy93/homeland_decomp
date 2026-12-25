@@ -36,20 +36,20 @@ PhenomenonDamage* STechniqueFeatAttackTwice::MakeAttack(SCreature* owner, int hi
 }
 
 s16 STechniqueFeatAttackTwice::Power(SCreature* owner) {
-    return VariantB(0x1B, owner->unk2);
+    return VariantB(0x1B, owner->mModelId);
 }
 
 s16 STechniqueFeatAttackTwice::Motion(SCreature* owner, int hit) {
     switch (hit) {
     case 0: {
-        int kind = gCreatureKindTable[owner->unk2];
+        int kind = gCreatureKindTable[owner->mModelId];
         if (kind == 0x73 || kind == 0x74) {
             return 0x14;
         }
         return 5;
     }
     case 1:
-        return VariantA(0x1B, owner->unk2);
+        return VariantA(0x1B, owner->mModelId);
     default:
         return -1;
     }

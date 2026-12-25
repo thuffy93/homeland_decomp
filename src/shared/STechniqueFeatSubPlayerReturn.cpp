@@ -28,7 +28,7 @@ void STechniqueFeatSubPlayerReturn::V18(SCreature* owner) {
 }
 
 void STechniqueFeatSubPlayerReturn::Cancel(SCreature* owner) {
-    if (!(owner->mFlags48 & 8)) {
+    if (!(owner->mAbsentFlags & 8)) {
         owner->SetDisplace(0, 0, 0, 0.0f, 0.0f, 0.0f);
         owner->mZone->Touch();
         u16 id = owner->mId;

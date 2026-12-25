@@ -53,7 +53,7 @@ void STechniqueFeatSpotRadiation::Execute(SCreature* owner, s16* time) {
     TechniqueMsg msg;
     ApplyAround(owner, &msg, 0x1E);
     Send(owner, &msg);
-    *time = VariantB(0x7C, owner->unk2);
+    *time = VariantB(0x7C, owner->mModelId);
 }
 
 void STechniqueFeatSpotRadiation::ApplyAround(SCreature* owner, TechniqueMsg* msg, u8 max) {
@@ -95,7 +95,7 @@ void STechniqueFeatSpotRadiation::ApplyTo(SCreature* owner, SCreature* target, T
 }
 
 Phenomenon* STechniqueFeatSpotRadiation::MakeDamage(SCreature* owner, int id) {
-    s16 time = VariantB(Variant(), owner->unk2);
+    s16 time = VariantB(Variant(), owner->mModelId);
     return new PhenomenonDamageNormal(0, 0.9f * (s16)owner->Base()->GetAttack(1), time);
 }
 

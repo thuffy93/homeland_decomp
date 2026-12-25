@@ -384,7 +384,7 @@ void CSocketMS::OnWorldListReply(NetMessage* msg) {
     msg->ReadS8(&result);
     mList.result = result;
     msg->ReadS8(&mList.count);
-    msg->ReadS32(&mList.unk8);
+    msg->ReadS32(&mList.total);
     mList.received = 0;
     if (mList.count == 0) {
         mListCb.fn(mListCb.ctx, &mList);

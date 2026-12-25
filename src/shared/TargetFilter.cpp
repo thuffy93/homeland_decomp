@@ -205,7 +205,7 @@ u8 TargetFilter::Accept(CCreature* c) {
     if ((mFlags & 8) && ((c->mType & 0x40) || (c->mType & 0x80))) {
         return 1;
     }
-    if ((mFlags & 0x10) && ((int)c->unk2 == 0x257 || (int)c->unk2 == 0x258 || (int)c->unk2 == 0x259)) {
+    if ((mFlags & 0x10) && ((int)c->mModelId == 0x257 || (int)c->mModelId == 0x258 || (int)c->mModelId == 0x259)) {
         return 1;
     }
     return 0;

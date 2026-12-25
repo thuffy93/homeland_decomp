@@ -108,7 +108,7 @@ void GameLeaverSendOff(GameLeaver* l) {
     for (PoolIter it = PoolIter(gNetObjects, 0, 0x23, 0x8011); it.mIndex < it.mEnd; it.Next()) {
         SAccountPlayer* p = (SAccountPlayer*)it.Get();
         if (p->CanLeave()) {
-            l->mIds.Push(p->m5B8);
+            l->mIds.Push(p->mAccountId);
             SendPlayerToLobby(p);
             l->mState = 1;
         }

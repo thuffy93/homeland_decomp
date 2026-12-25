@@ -30,7 +30,7 @@ void STechniqueFeatCountdown::Execute(SCreature* owner, s16* time) {
     *((u8*)brain + 0x4A8) = 1;
 #endif
     Broadcast(owner);
-    *time = VariantB(0x28, owner->unk2);
+    *time = VariantB(0x28, owner->mModelId);
 }
 
 void STechniqueFeatCountdown::ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg) {
@@ -45,7 +45,7 @@ void STechniqueFeatCountdown::ApplyTo(SCreature* owner, SCreature* target, Techn
 }
 
 Phenomenon* STechniqueFeatCountdown::MakePhenomenon(SCreature* owner) {
-    return new PhenomenonDamageNormal(0, (int)(0.5f * (s16)owner->Base()->GetAttack(1)), VariantB(0x28, owner->unk2));
+    return new PhenomenonDamageNormal(0, (int)(0.5f * (s16)owner->Base()->GetAttack(1)), VariantB(0x28, owner->mModelId));
 }
 
 int STechniqueFeatCountdown::V20(SCreature* owner, SCreature* target, bool flag) {

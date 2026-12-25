@@ -90,7 +90,7 @@ public:
     /* 0x1B0 */ int mPhase;
     /* 0x1B4 */ int mAutoSave;     // frames to the next autosave (-1: off)
     /* 0x1B8 */ int mPoints;       // 0..100000
-    /* 0x1BC */ int m1BC;
+    /* 0x1BC */ int mMenuStack;
 };
 // The god system. The handler is its first member: the original's implicit
 // destructor tests for null once for each of the two.
@@ -148,7 +148,7 @@ public:
     /* 0x08 */ class FrameText* mMessage;
     /* 0x0C */ class FrameText* mHint;
     /* 0x10 */ Frame* mPanel;
-    /* 0x14 */ s16 m14;         // frames the message stays
+    /* 0x14 */ s16 mMessageTimer;         // frames the message stays
     /* 0x16 */ u8 unk16[0x18 - 0x16];
     /* 0x18 */ class GodPanel* mPicked;
     /* 0x1C */ s8 mNext;        // the fade's frames left (placeholder name)
@@ -328,7 +328,7 @@ struct GodZone {
     u8 unk108[0x510 - 0x108];
     /* 0x510 */ int mState; // 3: active
     u8 unk514[0x524 - 0x514];
-    /* 0x524 */ int m524; // an event goes on
+    /* 0x524 */ int mEventOn; // an event goes on
 };
 
 // A zone's detail screen (GodStateDetailView.cpp; id 3).

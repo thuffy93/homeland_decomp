@@ -11,7 +11,7 @@ double cos(double x);
 void TFHNodeTransformJoint::Load(DataStream* stream, u32* heap) {
     TFHVec3 angles;
     stream->Read(&angles, sizeof(TFHVec3));
-    stream->Read(m54, sizeof(m54));
+    stream->Read(mInvBindMtx, sizeof(mInvBindMtx));
     TFHNodeTransform::Load(stream, heap);
     f32 sx = sin(angles.x);
     f32 cx = cos(angles.x);

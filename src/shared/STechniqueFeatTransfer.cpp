@@ -12,7 +12,7 @@ STechniqueFeatTransfer::STechniqueFeatTransfer(int id, int kind, u16 target) : S
 
 void STechniqueFeatTransfer::Execute(SCreature* owner, s16* time) {
     Broadcast(owner);
-    *time = VariantB(0x13, owner->unk2);
+    *time = VariantB(0x13, owner->mModelId);
 }
 
 void STechniqueFeatTransfer::ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg) {
@@ -43,7 +43,7 @@ void STechniqueFeatTransfer::ApplyTo(SCreature* owner, SCreature* target, Techni
         }
         // (an int copy of the s16 result: the original keeps the copy (mr)
         // and extends it again)
-        s16 frames = VariantA(0x13, owner->unk2);
+        s16 frames = VariantA(0x13, owner->mModelId);
         int wait = frames;
         target->SetNoWarp((s16)wait + 0x14, 0);
     }

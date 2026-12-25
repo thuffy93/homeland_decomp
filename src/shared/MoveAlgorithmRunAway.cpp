@@ -68,13 +68,13 @@ MoveAlgorithmRunAway::MoveAlgorithmRunAway(SCreature* owner, s16 range) : MoveAl
 void MoveAlgorithmRunAway::Enter() {
     m1C = 0;
     mTimer = 0x5A;
-    if ((int)mOwner->unk2 == 0x249) {
+    if ((int)mOwner->mModelId == 0x249) {
         CitizenReset(WorldKeyA(mOwner));
     }
 }
 
 void MoveAlgorithmRunAway::Exit() {
-    if ((int)mOwner->unk2 == 0x249) {
+    if ((int)mOwner->mModelId == 0x249) {
         CitizenReset(WorldKeyA(mOwner));
     }
 }
@@ -111,7 +111,7 @@ void MoveAlgorithmRunAway::Update() {
         }
         it.Next();
     }
-    if ((int)mOwner->unk2 == 0x249) {
+    if ((int)mOwner->mModelId == 0x249) {
         void* player = CitizenNearPlayer(WorldKeyA(mOwner));
         if (player) {
             arg = ScriptValue::Make(ScriptRawOf(SelfOf((SCreature*)player)));

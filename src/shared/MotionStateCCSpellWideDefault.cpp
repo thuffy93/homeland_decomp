@@ -18,7 +18,7 @@ void MotionStateCCSpellWideDefault::Enter(CCreature* owner) {
 }
 
 s16 MotionStateCCSpellWideDefault::GetHitFrame(CCreature* owner, CCreature* target) {
-    s16 length = MotionLength(0x88, owner->unk2);
+    s16 length = MotionLength(0x88, owner->mModelId);
     return length + CreatureDistance(owner, target) / 1.5f;
 }
 

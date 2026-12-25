@@ -44,7 +44,7 @@ TFHSubstNodeObjectPolygon::TFHSubstNodeObjectPolygon(TFHNodeObjectPolygon* node,
             mMorphWeights[i] = mNode->mMorphs[i].mWeight;
         }
     }
-    if (mNode->m54) {
+    if (mNode->mDeformable) {
         mPositions = (TFHVec3*)heap[1];
         heap[1] += (mNode->mPosCount * sizeof(TFHVec3) + 0x1F) & ~0x1F;
         if (mNode->mNrmCount != 0) {
@@ -94,7 +94,7 @@ TFHSubstNodeObjectPolygon::~TFHSubstNodeObjectPolygon() {
 }
 
 bool TFHSubstNodeObjectPolygon::IsInPass(int pass) {
-    if (mOwner->m15) {
+    if (mOwner->mForceTranslucent) {
         if (pass == 2) {
             return true;
         }
@@ -109,7 +109,7 @@ bool TFHSubstNodeObjectPolygon::IsInPass(int pass) {
 }
 
 void TFHSubstNodeObjectPolygon::Draw(int pass) {
-    GXSetCullMode(mNode->m34);
+    GXSetCullMode(mNode->mCullMode);
     TFHVec3* positions = mPositions != 0 ? mPositions : mNode->mPositions;
     TFHVec3* normals = mNormals != 0 ? mNormals : mNode->mNormals;
     GXSetVtxAttrFmt(0, GX_VA_POS, 1, 4, 0);
@@ -309,7 +309,7 @@ void TFHSubstNodeObjectPolygon::CalcSize(u32* size, TFHNodeObjectPolygon* node) 
     if (node->mMorphCount != 0) {
         size[0] += (node->mMorphCount * 4 + 3) & ~3;
     }
-    if (node->m54) {
+    if (node->mDeformable) {
         size[1] += (node->mPosCount * sizeof(TFHVec3) + 0x1F) & ~0x1F;
         if (node->mNrmCount != 0) {
             size[1] += (node->mNrmCount * sizeof(TFHVec3) + 0x1F) & ~0x1F;

@@ -42,7 +42,7 @@ void mpsPSCipherManager::Rekey() {
         sys->mMessages->Release(msg);
     }
     mSendKey->SetKey(mKeyData, mKeyLength);
-    m4 = 1;
+    mSendSeq = 1;
     Reset();
 }
 

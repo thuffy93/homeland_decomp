@@ -46,9 +46,9 @@ public:
     // Draws text at (x, y) inside the window.
     void DrawText(int x, int y, const char* text, TextColor color, int size);
 
-    /* 0x00 */ s16 m0;
+    /* 0x00 */ s16 mTextZ;
     /* 0x02 */ u8 mFlags; // 0x20: hidden
-    /* 0x03 */ u8 _03;
+    /* 0x03 */ u8 mFrameId;
     /* 0x04 */ int mX;
     /* 0x08 */ int mY;
     /* 0x0C */ int mRight;

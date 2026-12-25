@@ -12,10 +12,10 @@ void TFHNodeMaterialEx::Load(DataStream* stream, u32* heap) {
     stream->Read(&mTexCount, 4);
     stream->Read(&mTevColor0, 4);
     stream->Read(&mTevColor1, 4);
-    mA = (TFHMatExA*)*heap;
+    mChannels = (TFHMatExA*)*heap;
     *heap += (mCountA * sizeof(TFHMatExA) + 3) & ~3;
     for (u32 i = 0; i < mCountA; i++) {
-        TFHMatExA* a = &mA[i];
+        TFHMatExA* a = &mChannels[i];
         stream->Read(&a->mLighting, 4);
         stream->Read(&a->mMatColor, 4);
         stream->Read(&a->mAmbCount, 4);
@@ -29,30 +29,30 @@ void TFHNodeMaterialEx::Load(DataStream* stream, u32* heap) {
             stream->Read(&a->mAmbColors[j], 4);
         }
     }
-    mB = (TFHMatExB*)*heap;
+    mTevStages = (TFHMatExB*)*heap;
     *heap += (mCountB * sizeof(TFHMatExB) + 3) & ~3;
     for (u32 i = 0; i < mCountB; i++) {
-        TFHMatExB* b = &mB[i];
-        stream->Read(&b->m00, 4);
-        stream->Read(&b->m04, 4);
-        stream->Read(&b->m08, 4);
-        stream->Read(&b->m0C, 4);
-        stream->Read(&b->m10, 4);
-        stream->Read(&b->m14, 4);
-        stream->Read(&b->m18, 4);
-        stream->Read(&b->m1C, 1);
-        stream->Read(&b->m20, 4);
-        stream->Read(&b->m24, 4);
-        stream->Read(&b->m28, 4);
-        stream->Read(&b->m2C, 4);
-        stream->Read(&b->m30, 4);
-        stream->Read(&b->m34, 4);
-        stream->Read(&b->m38, 4);
-        stream->Read(&b->m3C, 4);
-        stream->Read(&b->m40, 1);
-        stream->Read(&b->m44, 4);
-        stream->Read(&b->m48, 4);
-        stream->Read(&b->m4C, 4);
+        TFHMatExB* b = &mTevStages[i];
+        stream->Read(&b->mColorA, 4);
+        stream->Read(&b->mColorB, 4);
+        stream->Read(&b->mColorC, 4);
+        stream->Read(&b->mColorD, 4);
+        stream->Read(&b->mColorOp, 4);
+        stream->Read(&b->mColorBias, 4);
+        stream->Read(&b->mColorScale, 4);
+        stream->Read(&b->mColorClamp, 1);
+        stream->Read(&b->mColorOutReg, 4);
+        stream->Read(&b->mAlphaA, 4);
+        stream->Read(&b->mAlphaB, 4);
+        stream->Read(&b->mAlphaC, 4);
+        stream->Read(&b->mAlphaD, 4);
+        stream->Read(&b->mAlphaOp, 4);
+        stream->Read(&b->mAlphaBias, 4);
+        stream->Read(&b->mAlphaScale, 4);
+        stream->Read(&b->mAlphaClamp, 1);
+        stream->Read(&b->mAlphaOutReg, 4);
+        stream->Read(&b->mChannel, 4);
+        stream->Read(&b->mTexMap, 4);
     }
     mTexs = (TFHMatExTex*)*heap;
     *heap += (mTexCount * sizeof(TFHMatExTex) + 3) & ~3;

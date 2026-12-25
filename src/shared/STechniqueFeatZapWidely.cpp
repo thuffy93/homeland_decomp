@@ -16,7 +16,7 @@ STechniqueFeatZapWidely::STechniqueFeatZapWidely(TechniqueParam& param) : STechn
 
 void STechniqueFeatZapWidely::Execute(SCreature* owner, s16* time) {
     Broadcast(owner);
-    *time = VariantB(0x5C, owner->unk2);
+    *time = VariantB(0x5C, owner->mModelId);
 }
 
 void STechniqueFeatZapWidely::ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg) {
@@ -31,7 +31,7 @@ void STechniqueFeatZapWidely::ApplyTo(SCreature* owner, SCreature* target, Techn
 }
 
 Phenomenon* STechniqueFeatZapWidely::MakePhenomenon(SCreature* owner) {
-    s16 power = VariantB(0x5C, owner->unk2);
+    s16 power = VariantB(0x5C, owner->mModelId);
     return new PhenomenonLightning(0, 0.8 * (s16)owner->Base()->GetAttack(1), power,
                                    (u8)owner->Base()->GetAgility(), AttackInfo(0xF0, 3, 0x14A, 4, 0x1A4, 1));
 }

@@ -76,10 +76,10 @@ void StateSCreatureDoAction::Start(SCreature* owner) {
     if (IsBlocked(owner)) {
         mPhase = 5;
         Fail(owner);
-    } else if (queue->IsTurn(&mKey) && owner->mNoWarp <= 0 && owner->m45A <= 0) {
+    } else if (queue->IsTurn(&mKey) && owner->mNoWarp <= 0 && owner->mActionDelay <= 0) {
         mPhase = 2;
         owner->mActing = 1;
-        if (owner->unk4A) {
+        if (owner->mGuarding) {
             owner->StopGuard(0);
         }
         if (owner->mState40) {

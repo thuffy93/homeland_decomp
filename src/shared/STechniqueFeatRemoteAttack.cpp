@@ -40,7 +40,7 @@ void STechniqueFeatRemoteAttack::Execute(SCreature* owner, s16* time) {
     TechniqueMsg msg;
     SCreature* target = owner->mZone->Find(mTarget);
     owner->OnTechniqueTarget(target);
-    *time = VariantB(0x1C, owner->unk2);
+    *time = VariantB(0x1C, owner->mModelId);
     PhenomenonDamage* phenomenon = new PhenomenonWind(1, (s16)owner->Base()->GetAttack(0), *(u16*)time, 1,
                                                       (u8)owner->Base()->GetAgility(),
                                                       AttackInfo(0x14A, 3, 0x1A4, 2, 0x1FE, 1));
@@ -51,8 +51,8 @@ void STechniqueFeatRemoteAttack::Execute(SCreature* owner, s16* time) {
     target->Receive(phenomenon, &result, owner);
     msg.Add(&result);
     delete phenomenon;
-    if (owner->Base()->mPower >= (s16)AttackCost(owner->mSkill20, (u8)owner->unk14)) {
-        ((CCreature*)owner)->AddPower(-(s16)AttackCost(owner->mSkill20, (u8)owner->unk14));
+    if (owner->Base()->mPower >= (s16)AttackCost(owner->mRank, (u8)owner->mLevel)) {
+        ((CCreature*)owner)->AddPower(-(s16)AttackCost(owner->mRank, (u8)owner->mLevel));
     }
     Send(owner, &msg);
 }

@@ -92,7 +92,7 @@ Client::Client() {
         return;
     }
 #ifdef MODULE_SERVER
-    NetAddress(gClientsActive, mId, &mAC, &mB0);
+    NetAddress(gClientsActive, mId, &mAddress, &mPort);
     mStats = 0;
 #endif
 }
@@ -184,7 +184,7 @@ u8 Client::CheckGone() {
 static void ClientRefused(Client* client, int id);
 
 u8 ClientMaySend(Client* client, int id) {
-    if (client->mPlayer && (client->mPlayer->mFlags48 & 1)) {
+    if (client->mPlayer && (client->mPlayer->mAbsentFlags & 1)) {
         for (int i = 0; i < 8; i++) {
             if ((u16)id == sAllowed[i]) {
                 return 1;

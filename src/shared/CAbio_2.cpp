@@ -132,19 +132,19 @@ static inline void InitCondition(EffectParam& e) {
     e.unk8 = 0xAE;
     e.unkC = 0;
     e.unk10 = 0;
-    e.unk14 = 0x21;
-    e.unk18 = 0;
+    e.mReaction = 0x21;
+    e.mReactionFlag = 0;
 }
 
 // The same two, with the frame set right after the kind.
 static inline void InitCondition(EffectParam& e, s16 frame) {
     e.mId = 0x63;
-    e.unk4 = frame;
+    e.mDelay = frame;
     e.unk8 = 0xAE;
     e.unkC = 0;
     e.unk10 = 0;
-    e.unk14 = 0x21;
-    e.unk18 = 0;
+    e.mReaction = 0x21;
+    e.mReactionFlag = 0;
 }
 
 void ActionTarget::Apply(CCreature* actor, s16 frame, const ActionParam* param) {
@@ -161,7 +161,7 @@ void ActionTarget::Apply(CCreature* actor, s16 frame, const ActionParam* param) 
     }
     if (mFlags & 1) {
         EffectParam e;
-        e.unk4 = frame;
+        e.mDelay = frame;
         e.mId = 0x64;
         e.unk8 = gMsgNoEffect;
         target->StartEffect(&e);
@@ -329,7 +329,7 @@ void ActionTarget::Apply(CCreature* actor, s16 frame, const ActionParam* param) 
 }
 
 u8 ActionTarget::IsHit() {
-    if ((unkA.unkD & 4) || (unkA.unkD & 0x10)) {
+    if ((unkA.mDamageFlags & 4) || (unkA.mDamageFlags & 0x10)) {
         return 1;
     }
     return 0;
@@ -337,7 +337,7 @@ u8 ActionTarget::IsHit() {
 
 // A boomerang that missed: says so and plays its sound.
 void ActionTarget::Trigger(CCreature* actor) const {
-    if (unkA.unkD & 4) {
+    if (unkA.mDamageFlags & 4) {
         FloatText* ft = &actor->mFloatText;
         ft->ShowDefault(gMsgBoomerangMissed);
         PlaySoundAt(0x66, actor->GetPosition(), 100, 0);
@@ -354,7 +354,7 @@ void TakeElement(CCreature* c, int element, s16 frame);                     // t
 // by the caller.
 static inline void InitDamage(EffectParam& e, s16 frame) {
     e.mId = 0x61;
-    e.unk4 = frame;
+    e.mDelay = frame;
     e.unk8 = 0x9E;
     e.unkC = 0;
     e.unk10 = 0x21;
@@ -369,16 +369,16 @@ static inline void InitDamage(EffectParam& e) {
 
 // The damage taken: the creature takes it, and its element shows.
 static inline void TakeDamage(ActionTarget* t, CCreature* target, CCreature* actor, s16 frame) {
-    TakeHp(target, actor, t->unkA.unk8, (s16)t->unkA.unk4, frame, 1);
-    if (t->unkA.unkC != 0x21) {
-        TakeElement(target, t->unkA.unkC, frame);
+    TakeHp(target, actor, t->unkA.mDamage, (s16)t->unkA.mHp, frame, 1);
+    if (t->unkA.mCondition != 0x21) {
+        TakeElement(target, t->unkA.mCondition, frame);
     }
 }
 
 // Kind 1: a creature knocked down (the 0x33 technique also shows its effect).
 static inline void StartBound(CCreature* target, s16 frame) {
     EffectParam e;
-    e.unk4 = frame;
+    e.mDelay = frame;
     InitCondition(e);
     e.unk8 = 0xD8;
     target->StartEffect(&e);
@@ -387,7 +387,7 @@ static inline void StartBound(CCreature* target, s16 frame) {
 
 static inline void StartUnbound(CCreature* target, s16 frame) {
     EffectParam e;
-    e.unk4 = frame;
+    e.mDelay = frame;
     e.mId = 0x64;
     e.unk8 = gMsgNoEffect;
     target->StartEffect(&e);
@@ -423,8 +423,8 @@ static inline void FaceActor(CCreature* target, CCreature* actor) {
 // The damage shown for a hit (or a miss, a dodge or a guard).
 extern "C" void AbioDamageShown(ActionTarget* t, CCreature* actor, s16 frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
-    u8 flags = t->unkA.unkD;
-    int shown = t->unkA.unk8;
+    u8 flags = t->unkA.mDamageFlags;
+    int shown = t->unkA.mDamage;
     u32 missed = (flags >> 4) & 1;
     if (missed) {
         shown = -1;
@@ -437,18 +437,18 @@ extern "C" void AbioDamageShown(ActionTarget* t, CCreature* actor, s16 frame, co
         InitDamage(e);
         e.unk8 = 0xAB;
         e.unkC = shown;
-        e.unk10 = t->unkA.unkC;
-        e.unk4 = frame;
+        e.unk10 = t->unkA.mCondition;
+        e.mDelay = frame;
     } else if (t->mFlags & 2) {
         InitDamage(e);
         e.unk8 = 0x9F;
         e.unkC = shown;
-        e.unk10 = t->unkA.unkC;
+        e.unk10 = t->unkA.mCondition;
     } else if (flags & 2) {
         InitDamage(e);
         e.unkC = shown;
-        e.unk10 = t->unkA.unkC;
-        if (t->unkA.unkD & 8) {
+        e.unk10 = t->unkA.mCondition;
+        if (t->unkA.mDamageFlags & 8) {
             if (actor) {
                 FaceActor(target, actor);
             }
@@ -479,10 +479,10 @@ extern "C" void AbioDamageShown(ActionTarget* t, CCreature* actor, s16 frame, co
         e.mId = 0x62;
         f32 angle;
         AngleBetween(&angle, target, actor);
-        e.unk4 = frame;
+        e.mDelay = frame;
         *(f32*)&e.unk8 = angle;
     }
-    e.unk4 = frame;
+    e.mDelay = frame;
     target->StartEffect(&e);
     TakeDamage(t, target, actor, frame);
 }
@@ -490,12 +490,12 @@ extern "C" void AbioDamageShown(ActionTarget* t, CCreature* actor, s16 frame, co
 // Kind 2: a plain hit.
 extern "C" void ApplyKind02(ActionTarget* t, CCreature* actor, s16 frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
-    if (t->unkA.unk0 == 1) {
+    if (t->unkA.mType == 1) {
         AbioDamageShown(t, actor, frame, param);
         return;
     }
-    int shown = t->unkA.unk8;
-    u32 hidden = t->unkA.unkD & 1;
+    int shown = t->unkA.mDamage;
+    u32 hidden = t->unkA.mDamageFlags & 1;
     if (hidden) {
         shown = -2;
     }
@@ -508,8 +508,8 @@ extern "C" void ApplyKind02(ActionTarget* t, CCreature* actor, s16 frame, const 
         InitDamage(e);
         e.unk8 = 0x9E; // set again (the original stores it twice)
         e.unkC = shown;
-        e.unk10 = t->unkA.unkC;
-        e.unk4 = frame;
+        e.unk10 = t->unkA.mCondition;
+        e.mDelay = frame;
         target->StartEffect(&e);
     }
     TakeDamage(t, target, actor, frame);
@@ -517,12 +517,12 @@ extern "C" void ApplyKind02(ActionTarget* t, CCreature* actor, s16 frame, const 
 
 // Kind 5: a technique's hit, shown by the technique.
 extern "C" void ApplyKind05(ActionTarget* t, CCreature* actor, s16 frame, const ActionParam* param) {
-    if (t->unkA.unk0 == 1) {
+    if (t->unkA.mType == 1) {
         AbioDamageShown(t, actor, frame, param);
         return;
     }
-    int shown = t->unkA.unk8;
-    if (t->unkA.unkD & 1) {
+    int shown = t->unkA.mDamage;
+    if (t->unkA.mDamageFlags & 1) {
         shown = -2;
     }
     int type = 0;
@@ -553,22 +553,22 @@ extern "C" void ApplyKind05(ActionTarget* t, CCreature* actor, s16 frame, const 
     CCreature* target = FindCreature(t->mId);
     EffectParam e;
     if (type == 4) {
-        e.unk4 = frame;
+        e.mDelay = frame;
         e.mId = 0x69;
         e.unk8 = 0x9E;
         e.unkC = 0;
         e.unk10 = 0x21;
         e.unkC = shown;
-        e.unk10 = t->unkA.unkC;
+        e.unk10 = t->unkA.mCondition;
         e.unk8 = 0xA0;
         *(f32*)((u8*)&e + 0x14) = 2.0f;
         *(f32*)((u8*)&e + 0x18) = 0.2f;
         *(s16*)((u8*)&e + 0x1C) = 30;
     } else {
-        e.unk4 = frame;
+        e.mDelay = frame;
         InitDamage(e);
         e.unkC = shown;
-        e.unk10 = t->unkA.unkC;
+        e.unk10 = t->unkA.mCondition;
         switch (type) {
         case 0:
             e.unk8 = 0xA4;
@@ -599,22 +599,22 @@ extern const int gMsgLifeDecreased; // (placeholder)
 
 // Kinds 4 and 6: hits shown as 0xA6 and 0xA5.
 static inline void ShowHit(ActionTarget* t, CCreature* target, CCreature* actor, s16 frame, int kind) {
-    int shown = t->unkA.unk8;
-    if (t->unkA.unkD & 1) {
+    int shown = t->unkA.mDamage;
+    if (t->unkA.mDamageFlags & 1) {
         shown = -2;
     }
     EffectParam e;
     InitDamage(e, frame);
     e.unk8 = kind;
     e.unkC = shown;
-    e.unk10 = t->unkA.unkC;
+    e.unk10 = t->unkA.mCondition;
     target->StartEffect(&e);
     TakeDamage(t, target, actor, frame);
 }
 
 extern "C" void ApplyKind04(ActionTarget* t, CCreature* actor, s16 frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
-    if (t->unkA.unk0 == 1) {
+    if (t->unkA.mType == 1) {
         AbioDamageShown(t, actor, frame, param);
         return;
     }
@@ -623,7 +623,7 @@ extern "C" void ApplyKind04(ActionTarget* t, CCreature* actor, s16 frame, const 
 
 extern "C" void ApplyKind06(ActionTarget* t, CCreature* actor, s16 frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
-    if (t->unkA.unk0 == 1) {
+    if (t->unkA.mType == 1) {
         AbioDamageShown(t, actor, frame, param);
         return;
     }
@@ -633,18 +633,18 @@ extern "C" void ApplyKind06(ActionTarget* t, CCreature* actor, s16 frame, const 
 // Kind 3: a hit (0xA8 for techniques 0xB5-0xB9).
 extern "C" void ApplyKind03(ActionTarget* t, CCreature* actor, s16 frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
-    if (t->unkA.unk0 == 1) {
+    if (t->unkA.mType == 1) {
         AbioDamageShown(t, actor, frame, param);
         return;
     }
-    int shown = t->unkA.unk8;
-    if (t->unkA.unkD & 1) {
+    int shown = t->unkA.mDamage;
+    if (t->unkA.mDamageFlags & 1) {
         shown = -2;
     }
     EffectParam e;
     InitDamage(e, frame);
     e.unkC = shown;
-    e.unk10 = t->unkA.unkC;
+    e.unk10 = t->unkA.mCondition;
     e.unk8 = 0xA7;
     switch (param->a) {
     case 1:
@@ -675,7 +675,7 @@ extern "C" void ApplyKind08(ActionTarget* t, CCreature* actor, s16 frame, const 
     } else {
         e.unkC = gMsgNoEffect;
     }
-    e.unk4 = frame;
+    e.mDelay = frame;
     e.unk8 = 0xC4;
     target->StartEffect(&e);
 }
@@ -695,7 +695,7 @@ extern "C" void ApplyKind0A(ActionTarget* t, CCreature* actor, s16 frame, const 
         e.unk8 = 0xDF;
         e.unkC = gMsgNoEffect;
     }
-    e.unk4 = frame;
+    e.mDelay = frame;
     target->StartEffect(&e);
 }
 
@@ -716,7 +716,7 @@ extern "C" void ApplyKind0B(ActionTarget* t, CCreature* actor, s16 frame, const 
     ExchangeLifeResult& r = *(ExchangeLifeResult*)t;
     EffectParam e(0x63, 0x21);
     SetCompareKind(e, r.mTargetHp, r.mOldTargetHp);
-    e.unk4 = frame;
+    e.mDelay = frame;
     e.unkC = (int)"\x83\x89\x83\x43\x83\x74\x82\xaa \x82\xa2\x82\xea\x82\xa9\x82\xed\x82\xc1\x82\xbd\x81\x49";
     target->StartEffect(&e);
     SetHpShown(target, r.mTargetHp, frame);
@@ -751,7 +751,7 @@ extern "C" void ApplyKind0C(ActionTarget* t, CCreature* actor, s16 frame, const 
     } else {
         e.unkC = gMsgNoEffect;
     }
-    e.unk4 = frame;
+    e.mDelay = frame;
     target->StartEffect(&e);
 }
 
@@ -778,7 +778,7 @@ extern "C" void ApplyKind0D(ActionTarget* t, CCreature* actor, s16 frame, const 
     } else {
         e.unk8 = 0xB9;
     }
-    e.unk4 = frame;
+    e.mDelay = frame;
     target->StartEffect(&e);
 }
 
@@ -793,7 +793,7 @@ extern "C" void ApplyKind0E(ActionTarget* t, CCreature* actor, s16 frame, const 
     } else {
         e.unk8 = 0xBB;
     }
-    e.unk4 = frame;
+    e.mDelay = frame;
     target->StartEffect(&e);
 }
 
@@ -830,7 +830,7 @@ extern "C" void ApplyKind0F(ActionTarget* t, CCreature* actor, s16 frame, const 
         e.unkC = (int)"";
         e.unk8 = 0xBD;
     }
-    e.unk4 = frame;
+    e.mDelay = frame;
     target->StartEffect(&e);
 }
 
@@ -847,7 +847,7 @@ extern "C" void ApplyKind10(ActionTarget* t, CCreature* actor, s16 frame, const 
     EffectParam e;
     if (value >= 0) {
         InitCondition(e);
-        e.unk4 = frame;
+        e.mDelay = frame;
         e.unk8 = 0xC1;
         if (param->a == 1 && param->b == 0x33) {
             e.unk8 = 0xC2;
@@ -860,7 +860,7 @@ extern "C" void ApplyKind10(ActionTarget* t, CCreature* actor, s16 frame, const 
         InitDamage(e);
         e.unk8 = 0xAA;
         e.unkC = -value;
-        e.unk4 = frame;
+        e.mDelay = frame;
         target->StartEffect(&e);
         TakeHp(target, actor, -r.mAmount, (s16)r.mTotal, frame, 1);
     }
@@ -871,7 +871,7 @@ extern "C" void ApplyKind11(ActionTarget* t, CCreature* actor, s16 frame, const 
     CCreature* target = FindCreature(t->mId);
     HealCompleteResult& r = *(HealCompleteResult*)t;
     EffectParam e(0x63, 0x21);
-    e.unk4 = frame;
+    e.mDelay = frame;
     e.unk8 = 0xC3;
     e.unkC = gMsgFullyRecovered;
     target->StartEffect(&e);
@@ -895,7 +895,7 @@ extern "C" void ApplyKind12(ActionTarget* t, CCreature* actor, s16 frame, const 
     CCreature* target = FindCreature(t->mId);
     HealCompleteResult& r = *(HealCompleteResult*)t;
     EffectParam e(0x63, 0x21);
-    e.unk4 = frame;
+    e.mDelay = frame;
     e.unk8 = 0xC3;
     e.unkC = gMsgBurstingWithHealth;
     target->StartEffect(&e);
@@ -908,7 +908,7 @@ extern "C" void ApplyKind13(ActionTarget* t, CCreature* actor, s16 frame, const 
     CCreature* target = FindCreature(t->mId);
     AddExpResult& r = *(AddExpResult*)t;
     EffectParam e(0x63, 0x21);
-    e.unk4 = frame;
+    e.mDelay = frame;
     int value = r.mExp;
     if (value > 0) {
         if (param->a == 1 && param->b == 0x11) {
@@ -950,7 +950,7 @@ extern "C" void ApplyKind14(ActionTarget* t, CCreature* actor, s16 frame, const 
     AddExpResult& r = *(AddExpResult*)t;
     EffectParam e;
     e.mId = 0x66;
-    e.unk4 = frame;
+    e.mDelay = frame;
     e.unk8 = r.mExp;
     e.unkC = r.mMoney;
     target->StartEffect(&e);
@@ -968,13 +968,13 @@ extern "C" void ApplyKind19(ActionTarget* t, CCreature* actor, s16 frame, const 
     SuccessResult& r = *(SuccessResult*)t;
     EffectParam e;
     if (t->mKind == 0x1A || r.mSuccess) {
-        e.unk4 = frame;
+        e.mDelay = frame;
         e.mId = 0x6B;
     } else {
         e.Set(0x63, 0x21);
         e.unkC = gMsgReviveFailed;
         e.unk8 = 0xDF;
-        e.unk4 = frame;
+        e.mDelay = frame;
     }
     target->StartEffect(&e);
 }
@@ -984,7 +984,7 @@ extern "C" void ApplyKind15(ActionTarget* t, CCreature* actor, s16 frame, const 
     CCreature* target = FindCreature(t->mId);
     HealResult& r = *(HealResult*)t;
     EffectParam e(0x63, 0x21);
-    e.unk4 = frame;
+    e.mDelay = frame;
     e.unk8 = 0xBE;
     if (param->a == 1 && param->b == 0x33) {
         e.unk8 = 0xBF;
@@ -1000,7 +1000,7 @@ extern "C" void ApplyKind16(ActionTarget* t, CCreature* actor, s16 frame, const 
     CCreature* target = FindCreature(t->mId);
     HealCompleteResult& r = *(HealCompleteResult*)t;
     EffectParam e(0x63, 0x21);
-    e.unk4 = frame;
+    e.mDelay = frame;
     e.unk8 = 0xBE;
     e.unkC = gMsgFullyRecovered;
     target->StartEffect(&e);
@@ -1012,7 +1012,7 @@ extern "C" void ApplyKind17(ActionTarget* t, CCreature* actor, s16 frame, const 
     CCreature* target = FindCreature(t->mId);
     HealResult& r = *(HealResult*)t;
     EffectParam e(0x63, 0x21);
-    e.unk4 = frame;
+    e.mDelay = frame;
     e.unk8 = 0xC0;
     if (param->a == 1 && param->b == 0x10) {
         e.unk8 = 0xDF;
@@ -1049,14 +1049,14 @@ extern "C" void ApplyKind1B(ActionTarget* t, CCreature* actor, s16 frame, const 
     const u8* info;
     FindAddedCondition(t, t->mKind, &condition, &effect, &info);
     EffectParam e(0x63, 0x21);
-    e.unk4 = frame;
+    e.mDelay = frame;
     if (actor == target && param->a == 1 && (param->b == 0xD || param->b == 0xE || param->b == 0xF)) {
         e.unk8 = 0xDF;
     } else {
         e.unk8 = effect;
     }
-    e.unk14 = condition;
-    e.unk18 = (s8)info[1];
+    e.mReaction = condition;
+    e.mReactionFlag = (s8)info[1];
     e.unkC = 0;
     target->StartEffect(&e);
     CCondition* r = &target->mCondition;
@@ -1095,10 +1095,10 @@ extern "C" void ApplyKind1E(ActionTarget* t, CCreature* actor, s16 frame, const 
         int effect;
         FindAddedCondition(t, kind, &condition, &effect, 0);
         EffectParam e(0x63, 0x21);
-        e.unk4 = first + i;
+        e.mDelay = first + i;
         e.unk8 = effect;
-        e.unk14 = condition;
-        e.unk18 = r.mArgs[i];
+        e.mReaction = condition;
+        e.mReactionFlag = r.mArgs[i];
         target->StartEffect(&e);
         conditions->Add(condition);
         SetConditionValue(conditions, condition, r.mValues[i]);
@@ -1115,7 +1115,7 @@ extern "C" void ApplyKind23(ActionTarget* t, CCreature* actor, s16 frame, const 
     }
     EffectParam e;
     e.mId = 0x68;
-    e.unk4 = frame;
+    e.mDelay = frame;
     e.unk8 = 0xD2;
     target->StartEffect(&e);
 }
@@ -1132,11 +1132,11 @@ extern "C" void ApplyKind25(ActionTarget* t, CCreature* actor, s16 frame, const 
         InitCondition(e);
         e.unk8 = 0xAE;
         e.unkC = 0;
-        e.unk14 = 9;
+        e.mReaction = 9;
         TakeElement(target, 9, frame);
         target->mCondition.Seal(r.mSealed);
     }
-    e.unk4 = frame;
+    e.mDelay = frame;
     target->StartEffect(&e);
 }
 
@@ -1166,11 +1166,11 @@ extern "C" void ApplyKind27(ActionTarget* t, CCreature* actor, s16 frame, const 
     u8 flags = r.mFlags;
     EffectParam e;
     if (flags & 4) {
-        e.unk4 = frame;
+        e.mDelay = frame;
         InitDamage(e);
         e.unk8 = 0x9E;
         e.unkC = -2;
-        e.unk4 = frame;
+        e.mDelay = frame;
         target->StartEffect(&e);
         return;
     }
@@ -1203,7 +1203,7 @@ extern "C" void ApplyKind27(ActionTarget* t, CCreature* actor, s16 frame, const 
         target->StartEffect(&e);
     } else if (r.mMoves) {
         e.mId = 0x64;
-        e.unk4 = frame;
+        e.mDelay = frame;
         if (r.mSteps == 0) {
             e.unk8 = gMsgNoEffect;
         } else {
@@ -1228,11 +1228,11 @@ extern "C" void ApplyKind28(ActionTarget* t, CCreature* actor, s16 frame, const 
     u8 flags = r.mDamageFlags;
     EffectParam e; // one block for every kind of effect
     if (flags & 1) {
-        e.unk4 = frame;
+        e.mDelay = frame;
         InitDamage(e);
         e.unk8 = 0x9E;
         e.unkC = -2;
-        e.unk4 = frame;
+        e.mDelay = frame;
         target->StartEffect(&e);
         return;
     }
@@ -1269,7 +1269,7 @@ extern "C" void ApplyKind28(ActionTarget* t, CCreature* actor, s16 frame, const 
         e.mId = 0x62;
         f32 angle;
         AngleBetween(&angle, target, actor);
-        e.unk4 = frame;
+        e.mDelay = frame;
         *(f32*)&e.unk8 = angle;
         target->StartEffect(&e);
     }
@@ -1303,7 +1303,7 @@ extern "C" void ApplyKind29(ActionTarget* t, CCreature* actor, s16 frame, const 
         ((MoveEffect*)&e)->mPos[2] = r.mFacing;
         ((MoveEffect*)&e)->mFrame = frame;
     } else {
-        e.unk4 = frame;
+        e.mDelay = frame;
         e.mId = 0x64;
         switch (result) {
         default:
@@ -1345,7 +1345,7 @@ extern "C" void ApplyKind2E(ActionTarget* t, CCreature* actor, s16 frame, const 
     EffectParam e;
     e.mId = 0x67;
     *(u16*)&e.unk8 = r.mItem;
-    e.unk4 = frame;
+    e.mDelay = frame;
     target->StartEffect(&e);
 }
 
@@ -1355,7 +1355,7 @@ extern "C" void ApplyKind30(ActionTarget* t, CCreature* actor, s16 frame, const 
     if (r.mFailed) {
         CCreature* target = FindCreature(t->mId);
         EffectParam e;
-        e.unk4 = frame;
+        e.mDelay = frame;
         e.mId = 0x64;
         e.unk8 = gMsgTransformFailedHere;
         target->StartEffect(&e);
@@ -1434,7 +1434,7 @@ extern "C" void ApplyKind34(ActionTarget* t, CCreature* actor, s16 frame, const 
         *(f32*)&e.unkC = r.mFacing;
         *(f32*)&e.unk10 = r.mPos.x;
         *(f32*)((u8*)&e + 0x14) = r.mPos.y;
-        e.unk4 = frame;
+        e.mDelay = frame;
         target->StartEffect(&e);
     }
 }
@@ -1451,12 +1451,12 @@ extern "C" void ApplyKind36(ActionTarget* t, CCreature* actor, s16 frame, const 
     if (result != 0) {
         EffectParam e;
         e.mId = 0x63;
-        e.unk4 = frame;
+        e.mDelay = frame;
         e.unk8 = 0xAE;
         e.unkC = 0;
         e.unk10 = 0;
-        e.unk14 = 0x21;
-        e.unk18 = 0;
+        e.mReaction = 0x21;
+        e.mReactionFlag = 0;
         switch (result) {
         case 1:
             e.unkC = gMsgGolemNotHere;
@@ -1575,12 +1575,12 @@ extern "C" void ApplyKind3D(ActionTarget* t, CCreature* actor, s16 frame, const 
     u8 show = 0;
     EffectParam e;
     e.mId = 0x63;
-    e.unk4 = frame;
+    e.mDelay = frame;
     e.unk8 = 0xAE;
     e.unkC = 0;
     e.unk10 = 0;
-    e.unk14 = 0x21;
-    e.unk18 = 0;
+    e.mReaction = 0x21;
+    e.mReactionFlag = 0;
     e.unk8 = 0xDF;
     switch (TD(t, u8, 0x8)) {
     case 0:
@@ -1625,7 +1625,7 @@ extern "C" void ApplyKind3E(ActionTarget* t, CCreature* target, s16 frame, const
         }
     }
     EffectParam e;
-    e.unk4 = frame;
+    e.mDelay = frame;
     e.mId = 4;
     s8 on = r.mSuccess;
     *(s8*)&e.unk8 = on;
@@ -1649,19 +1649,19 @@ extern "C" void ApplyKind24(ActionTarget* t, CCreature* actor, s16 frame, const 
         }
     }
     EffectParam e;
-    e.unk4 = frame;
+    e.mDelay = frame;
     e.mId = 0x63;
     e.unk8 = 0xAE;
     e.unkC = 0;
     e.unk10 = 0;
-    e.unk14 = 0x21;
-    e.unk18 = 0;
+    e.mReaction = 0x21;
+    e.mReactionFlag = 0;
     e.unk8 = 0xAE;
     u8 mode = TD(t, u8, 0x9);
     if (mode == 0 || mode == 1) {
         switch (TD(t, s8, 0xA)) {
         case 0:
-            e.unk14 = TD(t, u8, 0x8);
+            e.mReaction = TD(t, u8, 0x8);
             if (TD(t, u8, 0x8) == 5) {
                 e.unk8 = 0xCC;
             }
@@ -1790,7 +1790,7 @@ extern "C" void ShowFieldReflectRaised(ActionTarget* t, CCreature* actor, s16 fr
         e.unkC = 0x21;
         e.unk8 = 0xD1;
         e.unkC = TD(t, u8, 0x8);
-        e.unk4 = frame;
+        e.mDelay = frame;
         target->StartEffect(&e);
         TakeElement(target, TD(t, u8, 0x8), frame);
         break;
@@ -1801,7 +1801,7 @@ extern "C" void ShowFieldReflectRaised(ActionTarget* t, CCreature* actor, s16 fr
 // After any target: a field reflect broken (1) and one ending (2, 4: shown).
 static inline void StartReflect(CCreature* c, s16 frame) {
     EffectParam e;
-    e.unk4 = frame;
+    e.mDelay = frame;
     InitCondition(e);
     e.unkC = gMsgInvisibleEnd;
     e.unk8 = 0xDF;
@@ -1810,7 +1810,7 @@ static inline void StartReflect(CCreature* c, s16 frame) {
 }
 static inline void StartFieldReflect(CCreature* c, s16 frame, u8 flags) {
     EffectParam e;
-    e.unk4 = frame;
+    e.mDelay = frame;
     InitCondition(e);
     int end = flags & 4;
     if (end) {

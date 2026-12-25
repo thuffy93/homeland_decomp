@@ -96,11 +96,11 @@ struct mpsNetSettings {
     /* 0x04 */ u8 (*mCallback)(int status, void* ctx);
     /* 0x08 */ void* mContext;
     /* 0x0C */ u16 mInterfaceMtu;
-    /* 0x10 */ u32 mServiceName;
-    /* 0x14 */ u8 mUseAuth;
-    /* 0x15 */ u8 mUseChap;
+    /* 0x10 */ u32 mPhoneNumber;
+    /* 0x14 */ u8 mToneDial;
+    /* 0x15 */ u8 mWaitDialTone;
     /* 0x18 */ u32 m18;
-    /* 0x1C */ u16 mMtu;
+    /* 0x1C */ u16 mConnectTimeout;
     /* 0x20 */ u32 mUser;
     /* 0x24 */ u32 mPassword;
     /* 0x28 */ u8 mNoAccomp;
@@ -117,8 +117,8 @@ struct mpsNetSettings {
 
 // The stack's settings (AT_GetInitParam's).
 struct mpsNetDefaults {
-    /* 0x00 */ u8 mOnline;
-    /* 0x01 */ u8 mLocal;
+    /* 0x00 */ u8 mUseEthernet;
+    /* 0x01 */ u8 mUsePpp;
     /* 0x02 */ u16 mUdpSocketMax;
     /* 0x04 */ u16 mSocketMax;
     /* 0x08 */ u32 mTcpWindowMax;
@@ -600,8 +600,8 @@ void mpsNetGetDefaults(mpsNetDefaults* out) {
         sDefaults.mTable2Size = 0;
     }
     struct {
-        s16 mOnline;
-        s16 mLocal;
+        s16 mUseEthernet;
+        s16 mUsePpp;
         u16 mUdpSocketMax;
         u16 mSocketMax;
         u32 mTcpWindowMax;
@@ -612,16 +612,16 @@ void mpsNetGetDefaults(mpsNetDefaults* out) {
         u8 unk1E[2];
     } settings;
     AT_GetInitParam(&settings);
-    sDefaults.mOnline = settings.mOnline != 0;
-    sDefaults.mLocal = settings.mLocal != 0;
+    sDefaults.mUseEthernet = settings.mUseEthernet != 0;
+    sDefaults.mUsePpp = settings.mUsePpp != 0;
     sDefaults.mUdpSocketMax = settings.mUdpSocketMax;
     sDefaults.mSocketMax = settings.mSocketMax;
     sDefaults.mTcpWindowMax = settings.mTcpWindowMax;
     sDefaults.mThreadStackSize = settings.mThreadStackSize;
     sDefaults.mSerialSendBufferSize = settings.mSerialSendBufferSize;
     sDefaults.mEtherBufferCount = settings.mEtherBufferCount;
-    out->mOnline = sDefaults.mOnline;
-    out->mLocal = sDefaults.mLocal;
+    out->mUseEthernet = sDefaults.mUseEthernet;
+    out->mUsePpp = sDefaults.mUsePpp;
     out->mUdpSocketMax = sDefaults.mUdpSocketMax;
     out->mSocketMax = sDefaults.mSocketMax;
     out->mTcpWindowMax = sDefaults.mTcpWindowMax;
@@ -634,8 +634,8 @@ void mpsNetGetDefaults(mpsNetDefaults* out) {
 
 // Sets the stack's settings (counting the heap they need).
 u8 mpsNetConfigure(mpsNetDefaults* d) {
-    sDefaults.mOnline = d->mOnline;
-    sDefaults.mLocal = d->mLocal;
+    sDefaults.mUseEthernet = d->mUseEthernet;
+    sDefaults.mUsePpp = d->mUsePpp;
     sDefaults.mUdpSocketMax = d->mUdpSocketMax;
     sDefaults.mSocketMax = d->mSocketMax;
     sDefaults.mTcpWindowMax = d->mTcpWindowMax;
@@ -674,7 +674,7 @@ u8 mpsNetConfigure(mpsNetDefaults* d) {
             mtHeapUnreserve(count2 * 4);
         }
     }
-    if (!sDefaults.mOnline && !sDefaults.mLocal) {
+    if (!sDefaults.mUseEthernet && !sDefaults.mUsePpp) {
         return 0;
     }
     if (sDefaults.mUdpSocketMax > 0x200) {
@@ -690,8 +690,8 @@ u8 mpsNetConfigure(mpsNetDefaults* d) {
         return 0;
     }
     struct {
-        s16 mOnline;
-        s16 mLocal;
+        s16 mUseEthernet;
+        s16 mUsePpp;
         u16 mUdpSocketMax;
         u16 mSocketMax;
         u32 mTcpWindowMax;
@@ -702,8 +702,8 @@ u8 mpsNetConfigure(mpsNetDefaults* d) {
         u8 unk1E[2];
     } settings;
     memset(&settings, 0, 0x20);
-    settings.mOnline = sDefaults.mOnline;
-    settings.mLocal = sDefaults.mLocal;
+    settings.mUseEthernet = sDefaults.mUseEthernet;
+    settings.mUsePpp = sDefaults.mUsePpp;
     settings.mUdpSocketMax = sDefaults.mUdpSocketMax;
     settings.mSocketMax = sDefaults.mSocketMax;
     settings.mTcpWindowMax = sDefaults.mTcpWindowMax;
@@ -1139,12 +1139,12 @@ int mpsConnectPpp(mpsNetSettings* s) {
         s16 mWait;
         u32 mUser;
         u32 mPassword;
-        u32 mServiceName;
+        u32 mPhoneNumber;
         u32 mCallback;
         u8 unk18[0xC];
-        s16 mNoAuth;
-        s16 mChap;
-        s16 mMtu;
+        s16 mPulseDial;
+        s16 mWaitDialTone;
+        s16 mConnectTimeout;
         u8 unk2A[0xA];
         s16 mAuthType;
         s16 mMru;
@@ -1176,11 +1176,11 @@ int mpsConnectPpp(mpsNetSettings* s) {
     config.mUser = s->mUser;
     config.mPassword = s->mPassword;
     if (device - 0x02020000 == 0) {
-        config.mServiceName = s->mServiceName;
+        config.mPhoneNumber = s->mPhoneNumber;
     }
-    config.mNoAuth = s->mUseAuth ? 0 : 1;
-    config.mChap = s->mUseChap != 0;
-    config.mMtu = s->mMtu;
+    config.mPulseDial = s->mToneDial ? 0 : 1;
+    config.mWaitDialTone = s->mWaitDialTone != 0;
+    config.mConnectTimeout = s->mConnectTimeout;
     config.mAuthType = 4;
     if (device - 0x02020000 == 0) {
         config.mMru = 0x5DC;
@@ -1685,12 +1685,12 @@ static int StartPpp() {
         s16 mWait;
         u32 mUser;
         u32 mPassword;
-        u32 mServiceName;
+        u32 mPhoneNumber;
         u32 mCallback;
         u8 unk18[0xC];
-        s16 mNoAuth;
-        s16 mChap;
-        s16 mMtu;
+        s16 mPulseDial;
+        s16 mWaitDialTone;
+        s16 mConnectTimeout;
         u8 unk2A[0xA];
         s16 mAuthType;
         s16 mMru;
@@ -1722,11 +1722,11 @@ static int StartPpp() {
     config.mUser = sSettings.mUser;
     config.mPassword = sSettings.mPassword;
     if (device - 0x02020000 == 0) {
-        config.mServiceName = sSettings.mServiceName;
+        config.mPhoneNumber = sSettings.mPhoneNumber;
     }
-    config.mNoAuth = sSettings.mUseAuth ? 0 : 1;
-    config.mChap = sSettings.mUseChap != 0;
-    config.mMtu = sSettings.mMtu;
+    config.mPulseDial = sSettings.mToneDial ? 0 : 1;
+    config.mWaitDialTone = sSettings.mWaitDialTone != 0;
+    config.mConnectTimeout = sSettings.mConnectTimeout;
     config.mAuthType = 4;
     if (device - 0x02020000 == 0) {
         config.mMru = 0x5DC;

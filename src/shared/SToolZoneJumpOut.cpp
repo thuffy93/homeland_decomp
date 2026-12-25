@@ -12,7 +12,7 @@ bool SToolZoneJumpOut::Use(SCreature* user, int* arg, u16 target, s16* time) {
     mTarget = target;
     SCreature* to = user->mZone->Find(target);
     UseAndSend(user, arg, target, 0);
-    *time = VariantB(UseMotion(user == to), user->unk2);
+    *time = VariantB(UseMotion(user == to), user->mModelId);
     return 0;
 }
 

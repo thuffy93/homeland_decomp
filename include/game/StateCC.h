@@ -27,15 +27,15 @@ struct MotionDef {
     /* 0x00 */ u8 mKind;   // the creature kind code it is for (0xFF: any)
     /* 0x02 */ s16 mFrame; // the action's frame
     /* 0x04 */ s16 mLength;
-    /* 0x06 */ s16 m6;
-    /* 0x08 */ int m8;
-    /* 0x0C */ int mC;
-    /* 0x10 */ int m10;
+    /* 0x06 */ s16 mCameraFrames;
+    /* 0x08 */ int mBandTopColor;
+    /* 0x0C */ int mBandMiddleColor;
+    /* 0x10 */ int mBandBottomColor;
     /* 0x14 */ u8 mShow; // bits 0-1: the weapon shown, 2-3: the shield
-    /* 0x15 */ u8 m15;
+    /* 0x15 */ u8 mEffectMode;
     /* 0x16 */ u8 mEffect; // a creature effect at mEnd (0: none)
     /* 0x18 */ s16 mEnd;
-    /* 0x1A */ s16 m1A;
+    /* 0x1A */ s16 mEffectFrames;
     /* 0x1C */ u8 mEffects[2][0x14]; // EffectSpecs (Effect.h); mId -1: none
     /* 0x44 */ MotionSound mSounds[2];
     /* 0x54 */ int mColorSlot;
@@ -153,59 +153,59 @@ public:
     /* 0x08 */ union {
         ActionMove mMove; // kind 0x2B
         struct : ActionTargetData {
-            u8 unk0;
-            int unk4;
-            int unk8;
-            u8 unkC;
-            u8 unkD;
+            u8 mType;
+            int mHp;
+            int mDamage;
+            u8 mCondition;
+            u8 mDamageFlags;
         } unkA, unkB, unkC, unkD, unkE;
         struct : ActionTargetData {
-            int unk0;
-            int unk4;
-            s16 unk8;
-            s16 unkA;
-            int unkC;
-            int unk10;
+            int mExp;
+            int mTotalExp;
+            s16 mHp;
+            s16 mPower;
+            int mMoney;
+            int mTotalMoney;
         } unkF;
         struct : ActionTargetData {
-            u8 unk0;
-            u8 unk1;
+            u8 mValue;
+            u8 mDelta;
         } unkG, unkH, unkI, unkJ, unkK, unkL;
         struct : ActionTargetDataC {
-            f32 unk0;
-            f32 unk4;
-            s16 unk8;
-            s16 unkA;
-            s16 unkC;
-            u8 unkE;
-            u8 unkF;
+            f32 mPosX;
+            f32 mPosY;
+            s16 mDamage;
+            s16 mHp;
+            s16 mSteps;
+            u8 mId;
+            u8 mCondition;
             u8 unk10;
-            u8 unk11;
-            u8 unk12;
+            u8 mFlags;
+            u8 mMoves;
         } unkM;
         struct : ActionTargetDataC {
-            f32 unk0;
-            f32 unk4;
-            s16 unk8;
-            s16 unkA;
-            s16 unkC;
-            u8 unkE;
-            u8 unkF;
-            u8 unk10;
+            f32 mPosX;
+            f32 mPosY;
+            s16 mDamage;
+            s16 mHp;
+            s16 mSteps;
+            u8 mDamageFlags;
+            u8 mFlags;
+            u8 mCondition;
             u8 unk11;
         } unkN;
         struct : ActionTargetDataC {
-            f32 unk0;
-            f32 unk4;
-            ActionTargetFloat unk8;
-            u8 unkC;
-            u8 unkD;
+            f32 mPosX;
+            f32 mPosY;
+            ActionTargetFloat mFacing;
+            u8 mFailed;
+            u8 mReason;
         } unkO;
         struct : ActionTargetDataC {
-            f32 unk0;
-            f32 unk4;
-            ActionTargetFloat unk8;
-            u8 unkC;
+            f32 mPosX;
+            f32 mPosY;
+            ActionTargetFloat mFacing;
+            u8 mFailed;
         } unkP, unkQ, unkR;
         struct : ActionTargetDataC {
             f32 unk0;
@@ -213,10 +213,10 @@ public:
             u8 unk8;
         } unkS;
         struct : ActionTargetDataC {
-            u8 unk0;
-            ActionTargetFloat unk4;
-            f32 unk8;
-            f32 unkC;
+            u8 mSuccess;
+            ActionTargetFloat mFacing;
+            f32 mPosX;
+            f32 mPosY;
         } unkT;
         struct : ActionTargetDataC {
             s8 mHasFacing;
@@ -224,9 +224,9 @@ public:
             f32 unk8;
         } mFace;
         struct : ActionTargetDataC {
-            f32 unk0;
-            f32 unk4;
-            ActionTargetFloat unk8;
+            f32 mPosX;
+            f32 mPosY;
+            ActionTargetFloat mDir;
             u16 mIds[3]; // 0xFFFF: none
         } mClones; // doppelganger
         struct : ActionTargetDataC {
@@ -316,7 +316,7 @@ extern TechniqueClass gTechniqueClass[];
 
 // Per-item kind data (6 bytes per item ID). Placeholder names.
 struct ItemKind {
-    /* 0x0 */ u8 unk0[2];
+    /* 0x0 */ u8 mValue[2];
     /* 0x2 */ u8 mTechniqueClass;
     /* 0x3 */ u8 unk3;
     /* 0x4 */ u16 mFlags;
@@ -387,7 +387,7 @@ public:
     virtual int GetId();
     void ShowOpMessage(CCreature* owner); // fn_3_48078: shows mMessage if any
 
-    /* 0x3F4 */ u8 unk3F4[0x3E];
+    /* 0x3F4 */ u8 mHitMessage[0x3E];
     /* 0x432 */ char mMessage[0x3E];
 };
 

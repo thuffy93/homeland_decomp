@@ -42,9 +42,9 @@ const Variant* GetVariant(int i) {
 }
 
 s16 VariantA(int id, int kind) {
-    return GetVariant(PickVariant(id, kind))->mA;
+    return GetVariant(PickVariant(id, kind))->mFrame;
 }
 
 s16 VariantB(int id, int kind) {
-    return GetVariant(PickVariant(id, kind))->mB;
+    return GetVariant(PickVariant(id, kind))->mLength;
 }

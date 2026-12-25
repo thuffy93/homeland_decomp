@@ -139,7 +139,7 @@ static inline f32 MaxOf(f32 a, f32 b) {
 // Chooses item i if one of its own buttons is held.
 static inline void CheckItemButton(MenuFrameRing* f, PlayerPad* pad, u32 i) {
     if (f->ItemShown(i)) {
-        if (PadButtonsHeld(pad, f->mItems[i]->m0)) {
+        if (PadButtonsHeld(pad, f->mItems[i]->mButtonMask)) {
             f->mSel = i;
             if ((u8)f->mItems[i]->IsEnabled(f->mUser)) {
                 PlaySystemSound(0x10);

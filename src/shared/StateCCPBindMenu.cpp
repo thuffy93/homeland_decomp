@@ -81,7 +81,7 @@ void StateCCPBindMenu::Update(CControllablePlayer* owner) {
         if (mode != mCameraMode && mode != 0 && owner->mType == 0x4011 && CanControlCamera(owner)) {
             CMyPlayer* local = (CMyPlayer*)gLocalPlayer;
             bool busy = false;
-            if (local->unk72D != 0 && local->unk730 >= 4) {
+            if (local->mBindViewActive != 0 && local->mBindViewFrame >= 4) {
                 busy = true;
             }
             if (!busy) {

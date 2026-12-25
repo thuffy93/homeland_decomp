@@ -160,7 +160,7 @@ void SpellAbsorbEffect(CCreature* creature, int kind, int amount) {
     char text[0x40];
     ItemFormat(text, 0x40, format, amount);
     FloatText* ft = &creature->mFloatText;
-    ft->unk90 = 0;
+    ft->mNextDelay = 0;
     u32 color = gFloatTextColor;
     ft->Show(text, &color);
 }

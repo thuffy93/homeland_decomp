@@ -14,7 +14,7 @@ STechniqueFeatDevilForceVeil::STechniqueFeatDevilForceVeil(TechniqueParam& param
 
 void STechniqueFeatDevilForceVeil::Execute(SCreature* owner, s16* time) {
     Broadcast(owner);
-    *time = VariantB(0x6F, owner->unk2);
+    *time = VariantB(0x6F, owner->mModelId);
 }
 
 void STechniqueFeatDevilForceVeil::ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg) {

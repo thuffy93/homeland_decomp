@@ -97,8 +97,8 @@ public:
 
     /* 0x0000 */ TObjArray<AmeThread> mPool;
     /* 0x001C */ u8 mCellMemory[0x9224 - 0x1C];
-    /* 0x9224 */ int mB;
-    /* 0x9228 */ int mA;
+    /* 0x9224 */ int mInstances;
+    /* 0x9228 */ int mZone;
 };
 
 #endif

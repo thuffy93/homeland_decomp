@@ -33,18 +33,18 @@ void STechniqueSpellTemporaryParam::Execute(SCreature* owner, s16* time) {
     Broadcast(owner);
     switch (mId) {
     case 0x81:
-        *time = VariantB(0x5A, owner->unk2);
+        *time = VariantB(0x5A, owner->mModelId);
         break;
     case 0x19:
     case 0xA8:
-        *time = VariantB(0x64, owner->unk2);
+        *time = VariantB(0x64, owner->mModelId);
         break;
     case 0x1A:
     case 0xA9:
-        *time = VariantB(0x65, owner->unk2);
+        *time = VariantB(0x65, owner->mModelId);
         break;
     default:
-        *time = VariantB(0x89, owner->unk2);
+        *time = VariantB(0x89, owner->mModelId);
         break;
     }
 }

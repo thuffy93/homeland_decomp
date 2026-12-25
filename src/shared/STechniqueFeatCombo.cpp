@@ -57,7 +57,7 @@ PhenomenonDamage* STechniqueFeatCombo::MakeAttack(SCreature* owner, int hit) {
 }
 
 s16 STechniqueFeatCombo::Power(SCreature* owner) {
-    return VariantB(0x1E, owner->unk2);
+    return VariantB(0x1E, owner->mModelId);
 }
 
 s16 STechniqueFeatCombo::Motion(SCreature* owner, int hit) {
@@ -67,7 +67,7 @@ s16 STechniqueFeatCombo::Motion(SCreature* owner, int hit) {
     case 1:
         return 0x16;
     case 2:
-        return VariantA(0x1E, owner->unk2);
+        return VariantA(0x1E, owner->mModelId);
     default:
         return -1;
     }

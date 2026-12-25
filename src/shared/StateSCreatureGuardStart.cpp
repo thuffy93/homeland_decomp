@@ -15,14 +15,14 @@ bool StateSCreatureGuardStart::IsBlocked(SCreature* owner) {
 }
 
 void StateSCreatureGuardStart::Act(SCreature* owner) {
-    owner->unk4A = 1;
+    owner->mGuarding = 1;
     owner->mZone->Touch();
     u16 id = owner->mId;
     if (BeginHostMsg(0x1B5)) {
         HostWriteU16(id);
         EndHostMsg();
     }
-    mTimer = VariantB(0x9D, owner->unk2);
+    mTimer = VariantB(0x9D, owner->mModelId);
 }
 
 int StateSCreatureGuardStart::GetId() {

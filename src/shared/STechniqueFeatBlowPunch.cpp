@@ -21,7 +21,7 @@ static inline u8 ResultHit(PhenomenonResult* r) {
     }
     switch (r->mType) {
     case 0x28:
-        return (r->unk16[0] >> 1) & 1;
+        return (r->mBlowDamageFlags[0] >> 1) & 1;
     case 2:
     case 3:
     case 4:
@@ -93,8 +93,8 @@ void STechniqueFeatBlowPunch::Execute(SCreature* owner, s16* time) {
 }
 
 Phenomenon* STechniqueFeatBlowPunch::MakeAttack(SCreature* owner, s16* motion, s16* time) {
-    *motion = VariantA(0x3B, owner->unk2);
-    *time = VariantB(0x3B, owner->unk2);
+    *motion = VariantA(0x3B, owner->mModelId);
+    *time = VariantB(0x3B, owner->mModelId);
     int attack = owner->Base()->GetAttack(1);
     PhenomenonStrokeBlow* phenomenon = new PhenomenonStrokeBlow(attack, *time, 20.0f);
     phenomenon->mCritical = CriticalChance(owner->Base());
@@ -109,7 +109,7 @@ void STechniqueFeatBlowPunch::OnBlow(SCreature* owner, SCreature* target, Phenom
         moved = true;
     }
     if (moved) {
-        int frames = VariantA(0x3B, owner->unk2);
+        int frames = VariantA(0x3B, owner->mModelId);
         int wait = frames + ((BlowResult*)result)->mSteps;
         if (target->mHp > 0) {
             SMonster* monster = AsMonster(target);

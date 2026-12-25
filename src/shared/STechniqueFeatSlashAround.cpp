@@ -75,7 +75,7 @@ u8 STechniqueFeatSlashAround::CanUse(SCreature* owner, int arg) {
 
 // Monsters of kinds 1-0x20 (but 0xF and 0x10) can always.
 u8 CanSlashAround(SCreature* owner) {
-    int kind = owner->unk2;
+    int kind = owner->mModelId;
     if (kind < 1 || kind > 0x20) {
         return 1;
     }
@@ -93,12 +93,12 @@ void STechniqueFeatSlashAround::Execute(SCreature* owner, s16* time) {
     TechniqueMsg msg;
     Slash(owner, &msg, time, 2, 0);
     if (IsPowerAttack(mId)) {
-        if (owner->Base()->mPower >= (s16)AttackCost(owner->mSkill20, (u8)owner->unk14)) {
-            ((CCreature*)owner)->AddPower(-(s16)AttackCost(owner->mSkill20, (u8)owner->unk14));
+        if (owner->Base()->mPower >= (s16)AttackCost(owner->mRank, (u8)owner->mLevel)) {
+            ((CCreature*)owner)->AddPower(-(s16)AttackCost(owner->mRank, (u8)owner->mLevel));
         }
     }
     Send(owner, &msg);
-    *time = VariantB(0x6A, owner->unk2);
+    *time = VariantB(0x6A, owner->mModelId);
 }
 
 void STechniqueFeatSlashAround::Slash(SCreature* owner, TechniqueMsg* msg, s16* time, int mode, int* total) {
@@ -180,7 +180,7 @@ void STechniqueFeatSlashAround::Hit(SCreature* owner, SCreature* target, int ind
     target->ReceiveTechnique(owner, mId, phenomenon, &result);
     delete phenomenon;
     msg->Add(&result);
-    s16 motion = VariantA(0x6A, owner->unk2);
+    s16 motion = VariantA(0x6A, owner->mModelId);
     if (ResultHit(&result)) {
         s16 stun;
         target->OnAttacked(owner, motion, &stun, ResultDamage(&result));
@@ -191,7 +191,7 @@ void STechniqueFeatSlashAround::Hit(SCreature* owner, SCreature* target, int ind
 }
 
 PhenomenonDamage* STechniqueFeatSlashAround::MakeDamage(SCreature* owner, int id, int index) {
-    PhenomenonDamage* phenomenon = owner->MakeAttack(VariantB(0x6A, owner->unk2), 1, 0, 0);
+    PhenomenonDamage* phenomenon = owner->MakeAttack(VariantB(0x6A, owner->mModelId), 1, 0, 0);
     phenomenon->mAmount = ClampDamage(0.9f * phenomenon->mAmount);
     return phenomenon;
 }

@@ -30,7 +30,7 @@ MoveAlgorithmTowardPoint::MoveAlgorithmTowardPoint(SCreature* owner, const Vec2*
 }
 
 void MoveAlgorithmTowardPoint::Enter() {
-    m8 = 0;
+    mBlockedFrames = 0;
     mA = 0;
     SCreature* owner = mOwner;
     if (owner->mPos != mPoint) {

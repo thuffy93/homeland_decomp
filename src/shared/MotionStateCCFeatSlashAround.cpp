@@ -60,7 +60,7 @@ static inline ActionTarget& TargetAt(ActionTargetArray& a, int i, int count) {
 
 s16 MotionStateCCFeatSlashAround::GetHitFrame(CCreature* owner, CCreature* target) {
     int count;
-    s16 frame = MotionLength(0x6A, owner->unk2);
+    s16 frame = MotionLength(0x6A, owner->mModelId);
     count = mTargets.mCount;
     for (u32 i = 0; i < count; i++) {
         if (FindCreature(TargetAt(mTargets, i, count).GetId()) == target) {

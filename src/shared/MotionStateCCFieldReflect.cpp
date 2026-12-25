@@ -78,7 +78,7 @@ MotionStateCCFieldReflect::MotionStateCCFieldReflect(CCreature* owner, int kind,
         mAbsorbed = TotalAbsorbed(targets);
         CCreature* caster = ObjArrayFindById(&gObjectTable, mCaster);
         EffectParam param;
-        param.unk4 = mHitFrame + 0x32;
+        param.mDelay = mHitFrame + 0x32;
         param.mId = 0x6A;
         param.unk8 = mAbsorbed;
         param.mTechnique = mTechnique;

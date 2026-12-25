@@ -77,7 +77,7 @@ Creature::Creature(int type, int kind) {
 extern "C" {
 void SetupCreatureKind(CCreature* c, int type, int kind, const Vec2* pos, const f32* facing) {
     c->mType = type;
-    c->unk2 = kind;
+    c->mModelId = kind;
     c->mPos = *pos;
     if (!(c->mFlags23 & 0x10)) {
         c->mFacing = *facing;
@@ -86,33 +86,33 @@ void SetupCreatureKind(CCreature* c, int type, int kind, const Vec2* pos, const 
     c->mLevel = 1;
     c->mExp = 0;
     c->mActive49 = 0;
-    c->m4B = 0;
-    c->unk4A = 0;
+    c->mVanished = 0;
+    c->mGuarding = 0;
     CreatureBaseStats stats;
     GetBaseStats(kind, &stats);
-    c->m30 = stats.mSpeed;
-    if (0.0f == c->m30) {
-        c->m30 = 0.0001f;
+    c->mBaseSpeed = stats.mSpeed;
+    if (0.0f == c->mBaseSpeed) {
+        c->mBaseSpeed = 0.0001f;
         while (true) {
         }
     }
     c->mRadius = stats.mSize;
     c->mBaseHp = stats.mHp;
-    c->m18 = stats.mMp;
+    c->mBaseMaxPower = stats.mMp;
     c->mHp = c->mBaseHp;
-    c->mPower = c->m18;
+    c->mPower = c->mBaseMaxPower;
     c->mBaseParams[0] = stats.mForce;
     c->mBaseParams[1] = stats.mAgility;
     c->mBaseParams[2] = stats.mMind;
-    c->unk48 = 0;
+    c->mAbsentFlags = 0;
     c->mBuffs = 0;
-    c->m20 = 0;
+    c->mRank = 0;
     for (int i = 0; i < 4; i++) {
         c->mCells[i] = -1;
     }
     c->mWarpCount = 0;
-    c->m3EU = 0xFFFF;
-    c->m4C = -1;
+    c->mRouteNodeU = 0xFFFF;
+    c->mTeam = -1;
 }
 }
 
@@ -158,8 +158,8 @@ u8 SameSide(const CCreature* a, const CCreature* b) {
 // Whether two creatures are on the same team.
 extern "C" {
 u8 OnSameTeam(CCreature* a, CCreature* b) {
-    int team = a->m4C;
-    if (team != -1 && team != -2 && team == b->m4C) {
+    int team = a->mTeam;
+    if (team != -1 && team != -2 && team == b->mTeam) {
         return 1;
     }
     return 0;
@@ -170,7 +170,7 @@ u8 OnSameTeam(CCreature* a, CCreature* b) {
 s16 CCreature::GetMaxHp() const {
     s16 hp = mBaseHp;
     if (!(mType & 0x20)) {
-        f32 level = m20;
+        f32 level = mRank;
         f32 scale = pow(level, 0.6f);
         AddClamp1To999(&hp, (int)(hp * (0.3f * scale)));
     }
@@ -294,9 +294,9 @@ static inline const MonsterStats& MonsterStatsOf(int kind) {
 #pragma push
 #pragma opt_common_subs off
 u8 CCreature::GetBaseForce() const {
-    if (unk2 == 8 && m24 != 0 && CreatureKindClass(m24) == 0x20) {
-        int kind = m24;
-        u8 force = MonsterStatsOf(kind).mA;
+    if (mModelId == 8 && mForm != 0 && CreatureKindClass(mForm) == 0x20) {
+        int kind = mForm;
+        u8 force = MonsterStatsOf(kind).mForce;
         AddClamp1To255(&force, PF(&MonsterStatsOf(kind), s16, 0x14) / 3);
         return force;
     }
@@ -305,15 +305,15 @@ u8 CCreature::GetBaseForce() const {
 #pragma pop
 
 u8 CCreature::GetBaseAgility() const {
-    if (unk2 == 8 && m24 != 0 && CreatureKindClass(m24) == 0x20) {
-        return MonsterStatsOf(m24).mB;
+    if (mModelId == 8 && mForm != 0 && CreatureKindClass(mForm) == 0x20) {
+        return MonsterStatsOf(mForm).mAgility;
     }
     return mBaseParams[1];
 }
 
 u8 CCreature::GetBaseMind() const {
-    if (unk2 == 8 && m24 != 0 && CreatureKindClass(m24) == 0x20) {
-        return MonsterStatsOf(m24).mC;
+    if (mModelId == 8 && mForm != 0 && CreatureKindClass(mForm) == 0x20) {
+        return MonsterStatsOf(mForm).mMind;
     }
     return mBaseParams[2];
 }
@@ -350,12 +350,12 @@ static inline int LevelOf(CCreature* c) {
 // The attack: the force, raised by a charge the creature has the power for.
 s16 CCreature::GetAttack(int hand) {
     s16 attack = (u8)GetForce();
-    if (hand == 0 && IsHandChainLeader(this) && m20 > 0) {
-        int skill = m20;
+    if (hand == 0 && IsHandChainLeader(this) && mRank > 0) {
+        int skill = mRank;
         u8 level = LevelOf(this);
         s16 cost = ChargeCost(skill, level);
         if (mPower >= cost) {
-            int charge = m20;
+            int charge = mRank;
             if (charge <= 0) {
                 while (true) {
                 }
@@ -407,7 +407,7 @@ extern "C" u8 AddClampPercent(u8* value, int delta); // within 0..100
 
 // The chance of a critical hit: the kind's, equipment, and a buff.
 u8 CriticalChance(CCreature* c) {
-    u8 chance = GetKindBase(c->unk2);
+    u8 chance = GetKindBase(c->mModelId);
     AddClampPercent(&chance, c->V38());
     if (c->mBuffs & 0x4000) {
         chance += 100;
@@ -446,13 +446,13 @@ u8 LevelForExpChange(CCreature* c, u8 level, int from, int to) {
     }
     if (to > from) {
         for (; level < 50; level++) {
-            if (to < (int)LevelExp(c->unk2, level + 1)) {
+            if (to < (int)LevelExp(c->mModelId, level + 1)) {
                 break;
             }
         }
     } else {
         for (; level > 1; level--) {
-            if (to >= (int)LevelExp(c->unk2, level)) {
+            if (to >= (int)LevelExp(c->mModelId, level)) {
                 break;
             }
         }
@@ -475,9 +475,9 @@ void GetLevelStats(int cls, u8 level, LevelStats* out);
 void CCreature::ApplyStats() {
     if (mType & 0x10) {
         LevelStats stats;
-        GetLevelStats(unk2, mLevel, &stats);
+        GetLevelStats(mModelId, mLevel, &stats);
         mBaseHp = stats.mHp;
-        m18 = stats.mMp;
+        mBaseMaxPower = stats.mMp;
         mBaseParams[0] = stats.mForce;
         mBaseParams[1] = stats.mAgility;
         mBaseParams[2] = stats.mMind;
@@ -494,8 +494,8 @@ void SetPower__9CCreatureFs(CCreature* c, s16 power) {
 }
 
 s16 CCreature::GetMaxPower() const {
-    s16 power = m18;
-    AddClamp0To999(&power, (int)(power * (m20 / 12.0f)));
+    s16 power = mBaseMaxPower;
+    AddClamp0To999(&power, (int)(power * (mRank / 12.0f)));
     return power;
 }
 
@@ -554,7 +554,7 @@ void GroundType__FP9CCreature(CCreature* c) {
 
 extern "C" {
 f32 CreatureBaseSpeed(CCreature* c) {
-    return c->m30;
+    return c->mBaseSpeed;
 }
 }
 
@@ -573,7 +573,7 @@ f32 CreatureMoveSpeed(CCreature* c) {
 // The kind's speed.
 extern "C" {
 void ResetKindSpeed(CCreature* c) {
-    c->m30 = gModelInfo[c->unk2].mSpeed;
+    c->mBaseSpeed = gModelInfo[c->mModelId].mSpeed;
 }
 }
 #endif
@@ -1043,7 +1043,7 @@ u8 FindSpot(SCreature* creature, const SpotSearch* search, Vec2* out) {
     u8 found = 0;
     for (; st->mRing <= (u32)search->mTries; st->mRing++) {
         f32 range = search->mDistance + search->mSpread * st->mRing;
-        for (; st->mStep <= (u32)search->m20; st->mStep++) {
+        for (; st->mStep <= (u32)search->mSteps; st->mStep++) {
         again:
             if (found) {
                 return 1;
@@ -1053,17 +1053,17 @@ u8 FindSpot(SCreature* creature, const SpotSearch* search, Vec2* out) {
             a += st->mStep * (search->mStep * (st->mOtherSide ? -1.0f : 1.0f));
             Vec2 p = search->mPos;
             StepAlongAnglePtr(&p, &a.value, range);
-            if (search->m2A >= 0) {
-                SpotCellAt(search->mZone, search->m2A).mFlags |= sCellSearched;
+            if (search->mAvoidCell >= 0) {
+                SpotCellAt(search->mZone, search->mAvoidCell).mFlags |= sCellSearched;
             }
             if (!((Camera*)search->mZone)->GetField()->IsBlocked(&search->mPos, &p)) {
-                if (search->m2A >= 0) {
-                    ClearCell(search->mZone, search->m2A);
+                if (search->mAvoidCell >= 0) {
+                    ClearCell(search->mZone, search->mAvoidCell);
                 }
-                u16 within = search->m28;
-                int r = CheckStepTarget((CCreature*)creature, (Camera*)search->mZone, &p, search->m24, within);
-                if (search->m2A >= 0) {
-                    RestoreCell(search->mZone, search->m2A);
+                u16 within = search->mCell;
+                int r = CheckStepTarget((CCreature*)creature, (Camera*)search->mZone, &p, search->mMode, within);
+                if (search->mAvoidCell >= 0) {
+                    RestoreCell(search->mZone, search->mAvoidCell);
                 }
                 switch (r) {
                 case 2:
@@ -1088,8 +1088,8 @@ u8 FindSpot(SCreature* creature, const SpotSearch* search, Vec2* out) {
     if (found) {
         return 1;
     }
-    if (search->m2A >= 0) {
-        LeaveCell(search->mZone, search->m2A);
+    if (search->mAvoidCell >= 0) {
+        LeaveCell(search->mZone, search->mAvoidCell);
     }
     return 0;
 }
@@ -1104,7 +1104,7 @@ u8 FindFreeSpotInZone(const SpotSearch* search, SpotState* st, f32 size) {
         st->mOtherSide = 0;
     }
     int free = 0;
-    switch (search->m24) {
+    switch (search->mMode) {
     case 3:
         free = 1;
         break;
@@ -1116,7 +1116,7 @@ u8 FindFreeSpotInZone(const SpotSearch* search, SpotState* st, f32 size) {
     st->mOutside = 0;
     for (; st->mRing <= (u32)search->mTries; st->mRing++) {
         f32 range = search->mDistance + search->mSpread * st->mRing;
-        for (; st->mStep <= (u32)search->m20; st->mStep++) {
+        for (; st->mStep <= (u32)search->mSteps; st->mStep++) {
         again:
             if (found) {
                 return 1;
@@ -1500,7 +1500,7 @@ Creature::~Creature() {}
 
 #ifndef MODULE_SERVER // (not in the server's copy)
 void Creature::SetRank(s8 value) {
-    m20 = value;
+    mRank = value;
 }
 #endif
 
@@ -1525,7 +1525,7 @@ static inline const char* CitizenName(int kind) {
 #pragma push
 #pragma optimization_level 0
 const char* Creature::GetName() {
-    return CitizenName(unk2);
+    return CitizenName(mModelId);
 }
 #pragma pop
 #pragma pop

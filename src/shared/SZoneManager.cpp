@@ -250,7 +250,7 @@ u8 FreeOldestZone(int* map) {
 #else
         if (zone != NULL && zone->CanSleep()) {
 #endif
-            int idle = FramesSince(zone->unk4D4, now);
+            int idle = FramesSince(zone->mInitFrame, now);
             if (most < idle) {
                 most = idle;
                 oldest = zone;
@@ -283,7 +283,7 @@ void SleepZones() {
     for (int i = 0; i < sZones.mCount; i++) {
         zone = (SZone*)GetCellArrayEntry(&sZones, i);
         if (zone != NULL) {
-            if (zone->mState != SZone::kStateSleeping && *(s8*)&zone->m538 && zone->CanSleep()) {
+            if (zone->mState != SZone::kStateSleeping && *(s8*)&zone->mSleepWhenEmpty && zone->CanSleep()) {
                 zone->Sleep();
             }
             if (zone->mState == SZone::kStateSleeping) {

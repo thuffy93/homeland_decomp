@@ -37,6 +37,6 @@ void STechniqueFeatFakeAffect::Execute(SCreature* owner, s16* time) {
             owner->SetNoWarp(*(u16*)time, 0);
         }
     } else {
-        *time = VariantB(2, owner->unk2);
+        *time = VariantB(2, owner->mModelId);
     }
 }

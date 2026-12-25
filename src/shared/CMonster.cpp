@@ -113,9 +113,9 @@ void* ActionStateCMonster::operator new(unsigned long size, CMonster* owner) {
 }
 
 CMonster::CMonster(u16 id, int a, int b, int c, int d, s16 e, f32 f) : CCreature(id, 0x4020, a, b, c, d, e, 0) {
-    m30 = f;
+    mBaseSpeed = f;
     mModel = new AppearanceCNpc(this);
-    InitModel(unk2, 0);
+    InitModel(mModelId, 0);
     mStates.mOwner = this;
     mStates.mState = 0;
     mStates.Change(new (this) StateCMonsterMove);
@@ -136,10 +136,10 @@ static inline const char* CitizenName(int index) {
 }
 
 const char* CMonster::GetName() {
-    if (((CreatureStatus*)V4C())->mState == 0x11 && m24 != 0) {
-        return CitizenName(m24);
+    if (((CreatureStatus*)V4C())->mState == 0x11 && mForm != 0) {
+        return CitizenName(mForm);
     }
-    return CitizenName(unk2);
+    return CitizenName(mModelId);
 }
 
 template <>
@@ -409,7 +409,7 @@ void OnMonsterHit(CMonster* monster, mpsStream* stream) {
 
 void OnMonsterVanish(CMonster* monster, const MonsterMsg* msg) {
     monster->mActive49 = 0;
-    monster->m4B = 1;
+    monster->mVanished = 1;
     monster->ChangeMotion(new (monster) MotionStateCCVanish);
 }
 

@@ -200,7 +200,7 @@ SMonster::SMonster(int kind) : SCreature(0x8020, kind) {
     ChangeMove(new (this) MoveAlgorithmNull(this));
     mActionStates.Change(0);
     mAliveStates.Change(0);
-    unk14 = Stats(kind).unk10;
+    mLevel = Stats(kind).mLevel;
     mPair = gNoIdPair;
     mLastId = 0xFFFF;
     mTarget = 0xFFFF;
@@ -227,7 +227,7 @@ SMonster::SMonster(int kind) : SCreature(0x8020, kind) {
         break;
     }
     mLastAttacker = 0xFFFF;
-    m4B0 = 0;
+    mOccupyOnFall = 0;
     mCallRange = 12.0f;
 }
 
@@ -251,7 +251,7 @@ void SMonster::ClearEvent() {
 static inline Vec2 PosOf(const SCreature* c) { return c->mPos; }
 static inline Angle FacingOf(const SCreature* c) { return *(const Angle*)&c->mFacing; }
 static inline s16 HpOf(const SCreature* c) { return c->mHp; }
-static inline const u16& KindOf(const SCreature* c) { return c->unk2; }
+static inline const u16& KindOf(const SCreature* c) { return c->mModelId; }
 
 // Message 0x17F: a monster appears.
 static inline void SendMonster(u16 id, const Vec2& pos, const Angle& facing, f32 speed, u16 kind, u32 look, u8 m44,
@@ -322,28 +322,28 @@ static inline void SendLeft(u16 id, u16 who) {
 void SMonster::V90(int noWarp) {
     u32 look = 0;
     memcpy(&look, &unk21, 3);
-    SendMonster(Base()->GetId(), PosOf(this), FacingOf(this), CreatureSpeed(this), KindOf(this), look, m44, m161,
-                m162, m58, m5C, noWarp, HpOf(this), mParams.GetMask(), unk4A, m165, mState40, m24, m160,
+    SendMonster(Base()->GetId(), PosOf(this), FacingOf(this), CreatureSpeed(this), KindOf(this), look, mAnimOverride, mExpression,
+                mKnockback, mKnockbackDistance, mKnockbackPower, noWarp, HpOf(this), mParams.GetMask(), mGuarding, mMeditating, mState40, mForm, mTransformKind,
                 mActive49);
     if (WorldQuery1()) {
-        SendTeam(Base()->GetId(), mTeam4C);
+        SendTeam(Base()->GetId(), mTeam);
     }
 }
 
 int SMonster::GetHitBonus() {
-    return *(const s8*)&Stats(unk2).unk14[4];
+    return *(const s8*)&Stats(mModelId).unk14[4];
 }
 
 int SMonster::GetEvadeBonus() {
-    return *(const s8*)&Stats(unk2).unk14[5];
+    return *(const s8*)&Stats(mModelId).unk14[5];
 }
 
 int SMonster::V30() {
-    return MonsterStat14(Stats(unk2));
+    return MonsterStat14(Stats(mModelId));
 }
 
 int SMonster::V34() {
-    return MonsterStat16(Stats(unk2));
+    return MonsterStat16(Stats(mModelId));
 }
 
 u8 SMonster::CanEscape(Angle* dir) {
@@ -401,7 +401,7 @@ static inline bool CanMove(SCreature* c) {
         ok = !busy;
     }
     if (ok) {
-        u16 kind = c->unk2;
+        u16 kind = c->mModelId;
         bool big = kind == 0x10E;
         if (!big) {
             big = kind == 0x10F;
@@ -541,13 +541,13 @@ void SMonster::Escape() {
 void SMonster::EnterZone(SZone* zone, const Vec2& pos) {
     SCreature::EnterZone(zone, pos);
     if (WorldQuery1()) {
-        mTeam4C = TeamCall1173DC(zone->MapId());
+        mTeam = TeamCall1173DC(zone->MapId());
     }
 }
 
 // It can be acted on (placeholder).
 bool SMonster::V10C() const {
-    if (mFlags48 != 0 || mHp <= 0 || m3C != 0 || mNoWarp > 0 || ActionId(this) == 2 || ActionId(this) == 9) {
+    if (mAbsentFlags != 0 || mHp <= 0 || mWarpCount != 0 || mNoWarp > 0 || ActionId(this) == 2 || ActionId(this) == 9) {
         return 0;
     }
     return 1;
@@ -601,7 +601,7 @@ void SMonster::TakeTurn(SCreature* player) {
     }
     if ((u8)V114() == 1) {
         SetSlot(6, 0);
-        if (m165) {
+        if (mMeditating) {
             EndActing(true);
         }
         if (!V4C()->IsActionBlocked()) {
@@ -618,7 +618,7 @@ void SMonster::TakeTurn(SCreature* player) {
                         }
                     }
                 }
-                m48E = 1;
+                mMovesFirst = 1;
                 f32 chance = EscapeChance(player);
                 if (RandomChanceF32(&gRandom, chance)) {
                     OnActionTurn(player);
@@ -626,7 +626,7 @@ void SMonster::TakeTurn(SCreature* player) {
                 return;
             }
         }
-        m48E = 0;
+        mMovesFirst = 0;
     }
 }
 
@@ -641,7 +641,7 @@ void SMonster::Leave(SCreature* player, int cause) {
             MonsterStop(this, 5);
         }
         ClearSlot(6);
-        if (unk4A) {
+        if (mGuarding) {
             StopGuard(0);
         }
         if (!HasQueuedAction() && !V70()) {
@@ -784,7 +784,7 @@ SCreatureList SMonster::GetWatchers(int flags) const {
 }
 
 bool SMonster::V128() const {
-    if (mFlags48 != 0 || mHp <= 0 || mNoWarp > 0 || ActionId(this) == 2 || ActionId(this) == 9) {
+    if (mAbsentFlags != 0 || mHp <= 0 || mNoWarp > 0 || ActionId(this) == 2 || ActionId(this) == 9) {
         return 0;
     }
     return 1;
@@ -938,11 +938,11 @@ bool SMonster::VB8() {
 void SMonster::OnHpZero() {
     OnEscaped();
     ShareExp();
-    if (m4B0) {
+    if (mOccupyOnFall) {
         SPlayer* by = LastAttacker();
         int team = -1;
         if (by) {
-            team = by->mTeam4C;
+            team = by->mTeam;
             if (team == -1) {
                 HANG();
             }
@@ -954,10 +954,10 @@ void SMonster::OnHpZero() {
         }
     }
     if (!mDropped) {
-        if (mStolenItem != 0 || RandomPercent(&gRandom, (u8)MonsterStat29(unk2))) {
+        if (mStolenItem != 0 || RandomPercent(&gRandom, (u8)MonsterStat29(mModelId))) {
             int dir = (int)(0.19634955f + (mFacing * 16.0f) / 6.2831855f) % 16;
             SZone* zone = mZone;
-            SAbioBoxUnstable* box = (SAbioBoxUnstable*)zone->CreateBox(dir, &mPos, MonsterStat28(unk2));
+            SAbioBoxUnstable* box = (SAbioBoxUnstable*)zone->CreateBox(dir, &mPos, MonsterStat28(mModelId));
             if (box) {
                 mDropped = 1;
                 u16 stolen = mStolenItem;
@@ -1007,7 +1007,7 @@ void SMonster::ShareExp() {
     int exp = 0;
     int money = 0;
     if (count) {
-        int base = (f32)MonsterExp(Stats(unk2));
+        int base = (f32)MonsterExp(Stats(mModelId));
 #ifdef MODULE_SERVER
         gActingList.mHandler.AddPoints(base / 3 + 1);
 #endif
@@ -1018,8 +1018,8 @@ void SMonster::ShareExp() {
                 exp = 1;
             }
         }
-        if (MoneyOf(unk2) > 0.0f) {
-            money = RoundF(MoneyOf(unk2));
+        if (MoneyOf(mModelId) > 0.0f) {
+            money = RoundF(MoneyOf(mModelId));
         }
     }
     if (mZone->PlayerAverage() >= 0x400) {
@@ -1082,7 +1082,7 @@ bool SMonster::CanBeVeiled() {
 #pragma pop
 
 int BrainKind(void* brain) {
-    return MonsterBrain(Stats(((SMonster*)brain)->unk2));
+    return MonsterBrain(Stats(((SMonster*)brain)->mModelId));
 }
 
 SMonster* CreatureCallC7BAC(CCreature* c) {

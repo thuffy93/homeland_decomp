@@ -14,7 +14,7 @@ STechniqueFeatExchange::STechniqueFeatExchange(int id, int kind, u16 target) : S
 
 void STechniqueFeatExchange::Execute(SCreature* owner, s16* time) {
     Broadcast(owner);
-    *time = VariantB(0x13, owner->unk2);
+    *time = VariantB(0x13, owner->mModelId);
 }
 
 static void OnExchangeEnd(SCreature* creature);
@@ -27,7 +27,7 @@ void STechniqueFeatExchange::ApplyTo(SCreature* owner, SCreature* target, Techni
     if (mId != 0x46) {
         HANG();
     }
-    int frames = VariantA(0x13, owner->unk2);
+    int frames = VariantA(0x13, owner->mModelId);
     s16 wait = frames + 0x14;
     PhenomenonResult result;
     result.mFlags = 0;

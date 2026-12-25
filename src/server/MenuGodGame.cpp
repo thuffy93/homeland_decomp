@@ -130,7 +130,7 @@ public:
     MIRingGameKick() : mOn(0) {}
     virtual void Update(void* user, Menu* menu) {
         if ((u8)IsEnabled(user)) {
-            PlayerPad pad = *(PlayerPad*)((u8*)gActingList.mHandler.m1BC + 0x7C);
+            PlayerPad pad = *(PlayerPad*)((u8*)gActingList.mHandler.mMenuStack + 0x7C);
             if ((u8)(IsPadUsable(&pad) ? (gPads[pad.mPort].mButtons >> 6) & 1 : 0)) {
                 PlaySystemSound(4);
                 mOn = !mOn;
@@ -170,7 +170,7 @@ public:
             GodShowMessage(Screen(), gMsgNoCaseBookYet[0]);
             return 3;
         }
-        OpenChargeSheetLeft(sheet->mHead, (MenuStack*)gActingList.mHandler.m1BC, sheet);
+        OpenChargeSheetLeft(sheet->mHead, (MenuStack*)gActingList.mHandler.mMenuStack, sheet);
         return 0;
     }
 };
@@ -270,7 +270,7 @@ MenuGodGame* OpenGodGameMenu(int mode) {
     sLayout.mItems[1] = &gGameComment;
     gGameConfig.mOn = 0;
     PlaySystemSound(0x14);
-    MenuGodGame* m = new MenuGodGame(Pt(0x140, 0xF0), (MenuStack*)gActingList.mHandler.m1BC, &sLayout, 4, 1, Pt(0, 0), "");
+    MenuGodGame* m = new MenuGodGame(Pt(0x140, 0xF0), (MenuStack*)gActingList.mHandler.mMenuStack, &sLayout, 4, 1, Pt(0, 0), "");
     gGodGameMenu = m;
     m->mKick = 0;
     return m;
@@ -368,7 +368,7 @@ int OnKick(void* user, int choice, MenuRingYesNo* menu) {
     case 1: {
         SCreature* c = gGodGameMenu->mKick;
         if (c != 0) {
-            if (c->mZone != 0 && !c->mFlags48 && ((SAccountPlayer*)c)->m4EC != 0) {
+            if (c->mZone != 0 && !c->mAbsentFlags && ((SAccountPlayer*)c)->mClient != 0) {
                 if (c->mType == 0x8011) {
                     if (!KickAccountPlayer(c)) {
                         GodShowMessage((GodState*)gActingList.mHandler.mState, gMsgCantKickNow[0]);

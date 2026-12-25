@@ -13,7 +13,7 @@ STechniqueFeatExchangeLife::STechniqueFeatExchangeLife(TechniqueParam& param) : 
 
 void STechniqueFeatExchangeLife::Execute(SCreature* owner, s16* time) {
     Broadcast(owner);
-    *time = VariantB(0x6E, owner->unk2);
+    *time = VariantB(0x6E, owner->mModelId);
 }
 
 void STechniqueFeatExchangeLife::ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg) {

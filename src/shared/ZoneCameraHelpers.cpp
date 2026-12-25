@@ -46,11 +46,11 @@ CameraField* Camera::GetField() {
 extern "C" {
 u8 AddZoneTargetPoint(Camera* camera, const Vec3* pos, u16 id, f32 value) {
     Zone* zone = ZoneOf(camera);
-    if (zone->m4CC < 0x20) {
-        *(Vec3*)&zone->mCells[zone->m4CC].m0 = *pos;
-        zone->mCells[zone->m4CC].mC = id;
-        zone->mCells[zone->m4CC].m10 = value;
-        zone->m4CC++;
+    if (zone->mCellCount < 0x20) {
+        *(Vec3*)&zone->mCells[zone->mCellCount].m0 = *pos;
+        zone->mCells[zone->mCellCount].mC = id;
+        zone->mCells[zone->mCellCount].m10 = value;
+        zone->mCellCount++;
         return 1;
     }
     return 0;
@@ -58,16 +58,16 @@ u8 AddZoneTargetPoint(Camera* camera, const Vec3* pos, u16 id, f32 value) {
 
 u8 RemoveZoneTargetPoint(Camera* camera, u16 id) {
     Zone* zone = ZoneOf(camera);
-    for (int i = 0; i < zone->m4CC; i++) {
+    for (int i = 0; i < zone->mCellCount; i++) {
         if (zone->mCells[i].mC == id) {
-            for (i++; i < zone->m4CC; i++) {
+            for (i++; i < zone->mCellCount; i++) {
                 zone->mCells[i - 1].m0 = zone->mCells[i].m0;
                 zone->mCells[i - 1].m4 = zone->mCells[i].m4;
                 zone->mCells[i - 1].m8 = zone->mCells[i].m8;
                 zone->mCells[i - 1].mC = zone->mCells[i].mC;
                 zone->mCells[i - 1].m10 = zone->mCells[i].m10;
             }
-            zone->m4CC--;
+            zone->mCellCount--;
             return 1;
         }
     }

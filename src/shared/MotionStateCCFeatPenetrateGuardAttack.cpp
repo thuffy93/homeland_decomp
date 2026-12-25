@@ -30,7 +30,7 @@ void MotionStateCCFeatPenetrateGuardAttack::Enter(CCreature* owner) {
     if (!target) {
         HANG();
     }
-    if (target->unk4A) {
+    if (target->mGuarding) {
         target->StopMotionEffect();
         CreatureEffect(target, 4, 1, 1, 0, 0, 1);
     }
@@ -51,7 +51,7 @@ void MotionStateCCFeatPenetrateGuardAttack::Update(CCreature* owner) {
 void MotionStateCCFeatPenetrateGuardAttack::Exit(CCreature* owner) {
     MotionStateCCMES::Exit(owner);
     CCreature* target = FindCreature(mTargets[0].mId);
-    if (target && target->unk4A) {
+    if (target && target->mGuarding) {
         CreatureEffect(target, 4, 2, 1, 0, 0, 1);
     }
     if (owner->mType & 0x10) {

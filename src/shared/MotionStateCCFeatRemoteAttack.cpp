@@ -29,11 +29,11 @@ void MotionStateCCFeatRemoteAttack::Enter(CCreature* owner) {
     mMode = 2;
     Prepare(owner);
     EffectSpec spec = sRemoteAttackSpec;
-    spec.mStart = MotionLength(1, owner->unk2);
+    spec.mStart = MotionLength(1, owner->mModelId);
     spec.mVariant = 0;
     EffectPtr<EffectCCrShotRemoteAttack> shot;
     shot.Set(new (4) EffectCCrShotRemoteAttack(&spec, owner, target, 0));
-    int kind = owner->unk2;
+    int kind = owner->mModelId;
     int travel = EffectCCrShotRemoteAttack::TravelFrames(owner, target);
     s16 len = MotionLength(1, kind);
     int frame = len + travel;

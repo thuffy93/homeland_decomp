@@ -12,7 +12,7 @@ STechniqueFeatSmallJump::STechniqueFeatSmallJump(int id, int kind, u16 target) :
 
 void STechniqueFeatSmallJump::Execute(SCreature* owner, s16* time) {
     Broadcast(owner);
-    *time = VariantB(0x13, owner->unk2);
+    *time = VariantB(0x13, owner->mModelId);
 }
 
 static void OnJumpEnd(SCreature* creature);
@@ -40,7 +40,7 @@ void STechniqueFeatSmallJump::ApplyTo(SCreature* owner, SCreature* target, Techn
             HANG();
         }
         // (an int copy of the s16 result, extended again)
-        s16 frames = VariantA(0x13, owner->unk2);
+        s16 frames = VariantA(0x13, owner->mModelId);
         int wait = frames;
         target->SetNoWarp((s16)wait + 0x14, OnJumpEnd);
     }

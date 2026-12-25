@@ -24,7 +24,7 @@ u8 STechniqueSpellDoppelganger::CanUse(SCreature* owner, int arg) {
 
 void STechniqueSpellDoppelganger::Execute(SCreature* owner, s16* time) {
     Broadcast(owner);
-    *time = VariantB(0x87, owner->unk2);
+    *time = VariantB(0x87, owner->mModelId);
     owner->SetNoWarp(*(u16*)time, DoppelgangerDone);
 }
 
@@ -56,5 +56,5 @@ Phenomenon* STechniqueSpellDoppelganger::MakePhenomenon(SCreature* owner, int id
         kind = 3;
         break;
     }
-    return new PhenomenonDoppelganger(kind, VariantB(0x87, owner->unk2));
+    return new PhenomenonDoppelganger(kind, VariantB(0x87, owner->mModelId));
 }

@@ -39,5 +39,5 @@ void STechniqueFeatProvideExp::Execute(SCreature* owner, s16* time) {
     msg.Add(&takeResult);
     msg.Add(&giveResult);
     Send(owner, &msg);
-    *time = VariantB(8, owner->unk2);
+    *time = VariantB(8, owner->mModelId);
 }

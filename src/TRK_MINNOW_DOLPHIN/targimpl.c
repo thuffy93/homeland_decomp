@@ -505,12 +505,12 @@ DSError TRKTargetAddStopInfo(MessageBuffer* b)
 	int t;
 
 	memset(&reply, 0, 0x40);
-	reply._00          = 0x40;
+	reply.length          = 0x40;
 	reply.commandID.b  = 0x90;
 	reply.replyError.r = gTRKCPUState.Default.PC;
 	TRKTargetReadInstruction(&t, gTRKCPUState.Default.PC);
 
-	reply._0C        = t;
+	reply.instruction        = t;
 	*(u32*)reply._10 = gTRKCPUState.Extended1.exceptionID & 0xFFFF;
 	error            = TRKAppendBuffer_ui8(b, (u8*)&reply, 0x40);
 	return error;
@@ -528,13 +528,13 @@ void TRKTargetAddExceptionInfo(MessageBuffer* b)
 
 	memset(&reply, 0, 0x40);
 
-	reply._00          = 0x40;
+	reply.length          = 0x40;
 	reply.commandID.b  = 0x91;
 	reply.replyError.r = gTRKExceptionStatus.exceptionInfo.PC;
 
 	TRKTargetReadInstruction(&local_54, gTRKExceptionStatus.exceptionInfo.PC);
 
-	reply._0C        = local_54;
+	reply.instruction        = local_54;
 	*(u32*)reply._10 = gTRKExceptionStatus.exceptionInfo.exceptionID;
 
 	TRKAppendBuffer_ui8(b, (u8*)&reply, 0x40);

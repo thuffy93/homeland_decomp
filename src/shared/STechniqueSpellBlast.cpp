@@ -76,7 +76,7 @@ void STechniqueSpellBlast::Execute(SCreature* owner, s16* time) {
     TechniqueMsg msg;
     Blast(owner, &msg, 2, 0);
     Send(owner, &msg);
-    *time = VariantB(0x79, owner->unk2);
+    *time = VariantB(0x79, owner->mModelId);
 }
 
 void STechniqueSpellBlast::Blast(SCreature* owner, TechniqueMsg* msg, int mode, int* total) {
@@ -162,7 +162,7 @@ void STechniqueSpellBlast::Hit(SCreature* owner, SCreature* target, u32 index, T
 
 // (SpellDamage ends the same way.)
 static inline int AtLeast0(int v) { return v & ~(v >> 31); }
-static inline int KindOf(const SCreature* c) { return c->unk2; }
+static inline int KindOf(const SCreature* c) { return c->mModelId; }
 
 PhenomenonDamage* STechniqueSpellBlast::MakeWind(SCreature* owner, int id, u32 index, u8 middle) {
     AttackInfo info;

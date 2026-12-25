@@ -272,7 +272,7 @@ void SModeStateWorldClear::LogScores() {
     for (PoolIter it = PoolIter(gNetObjects, 0, 0x23, 0x8011); it.mIndex < it.mEnd; it.Next()) {
         SAccountPlayer* p = (SAccountPlayer*)it.Get();
         int score = p->Score();
-        log->Push(p->m5B8, score);
+        log->Push(p->mAccountId, score);
         HostSendEscaped(p);
         int kind = mKind;
         if (BeginHostMsg(0x178)) {
@@ -354,7 +354,7 @@ void SModeStateWorldClear::OnDeleted(int result) {
 void SModeStateWorldClear::WaitClients() {
     for (PoolIter it = PoolIter(gNetObjects, 0, 0x23, 0x8011); it.mIndex < it.mEnd; it.Next()) {
         SAccountPlayer* p = (SAccountPlayer*)it.Get();
-        Client* c = (Client*)p->m4EC;
+        Client* c = (Client*)p->mClient;
         if (c) {
             if (!mDone.Get(c->mId)) {
                 return;

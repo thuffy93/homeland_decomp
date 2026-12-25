@@ -85,7 +85,7 @@ static inline SZone* ZoneOf(SAccountPlayer* p) {
 
 StateClientLogin::StateClientLogin(Client* client, const LoginInfo* info)
     : mPhase(0), mClient(client), mPlayer(0), mVersion(info->mVersion), mAccount(info->mAccount),
-      mName(info->mName), m28(info->m18), m2C(info->m1C), mTimer(0), mBusySent(0) {
+      mName(info->mName), mHostAccount(info->mHostAccount), mBindPermission(info->mBindPermission), mTimer(0), mBusySent(0) {
 #ifndef MODULE_SERVER
     switch (gScene) {
     case 9:
@@ -148,7 +148,7 @@ void StateClientLogin::Start() {
         Fail(0x3F1);
         return;
     }
-    if (m28 != GetOwnAccountId()) {
+    if (mHostAccount != GetOwnAccountId()) {
         Fail(0x3F3);
         return;
     }
@@ -179,7 +179,7 @@ void StateClientLogin::Start() {
 #else
     mPlayer = FirstAccountPlayer();
 #endif
-    PlayerSetBindPermission(mPlayer, m2C);
+    PlayerSetBindPermission(mPlayer, mBindPermission);
     HostAddressAccount(mClient);
     SendResult(NetIdOf(mClient), 0, NetIdOf(mPlayer), mPlayer->mZone->MapId());
     char buf[0x100];
@@ -191,7 +191,7 @@ void StateClientLogin::Start() {
     }
 #endif
     mPlayer->Rejoin();
-    mPlayer->mFlags48 |= 2;
+    mPlayer->mAbsentFlags |= 2;
     HostAddressParty(mPlayer);
     {
         u16 id = IdOf(mPlayer);
@@ -253,7 +253,7 @@ void StateClientLogin::Join() {
 void StateClientLogin::Wait() {
     mTimer -= gGameClock.mTicks;
     if (mTimer <= 0) {
-        mPlayer->mFlags48 &= ~2;
+        mPlayer->mAbsentFlags &= ~2;
         HostAddressAccount(mClient);
         if (BeginHostMsg(0x2C4)) {
             EndHostMsg();
@@ -281,8 +281,8 @@ void StateClientLogin::Wait() {
 }
 
 void StateClientLogin::OnClose(Client* client) {
-    if (mPlayer && (mPlayer->mFlags48 & 2)) {
-        *(volatile u8*)&mPlayer->mFlags48 &= ~2;
+    if (mPlayer && (mPlayer->mAbsentFlags & 2)) {
+        *(volatile u8*)&mPlayer->mAbsentFlags &= ~2;
         mPlayer->CallEscape();
         HostAddressParty(mPlayer);
         u16 id = mPlayer->mId;
@@ -314,7 +314,7 @@ u8 StateClientLogin::IsBusy() {
     if (!InMode(mode, 0x11)) {
         return 1;
     }
-    if (mPlayer->mFlags48 != 0 || ActionId(mPlayer) == 2 ||
+    if (mPlayer->mAbsentFlags != 0 || ActionId(mPlayer) == 2 ||
         !(mPlayer->mHp > 0 || mPlayer->mActive49) || mPlayer->AliveStateId() == 3) {
         return 1;
     }

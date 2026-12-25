@@ -18,7 +18,7 @@ STechniqueFeatTeleTransport::STechniqueFeatTeleTransport(TechniqueParam& param)
 
 void STechniqueFeatTeleTransport::Execute(SCreature* owner, s16* time) {
     Broadcast(owner);
-    *time = VariantB(0x1A, owner->unk2);
+    *time = VariantB(0x1A, owner->mModelId);
 }
 
 void STechniqueFeatTeleTransport::ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg) {

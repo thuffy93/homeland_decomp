@@ -8,7 +8,7 @@ void PhenomenonWarp::Apply(PhenomenonResult* out) {
     out->mFailed = 1;
     if (mTarget->mNoWarp <= 0) {
         Vec2 pos;
-        mTarget->mZone->GetWarpPos(mTarget->unk2, &pos);
+        mTarget->mZone->GetWarpPos(mTarget->mModelId, &pos);
         mTarget->mPos = pos;
         out->mFailed = 0;
         out->mX = pos.x;

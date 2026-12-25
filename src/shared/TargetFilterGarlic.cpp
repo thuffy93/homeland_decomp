@@ -25,7 +25,7 @@ static inline void Consider(TargetFilterGarlic* f, CCreature** out, TargetPredic
     if (f->mOwner->GetCamera()->GetField()->IsBlocked(&PosOf(f->mOwner), &PosOf(c))) {
         return;
     }
-    if (!f->mOwner->IsFriendOf(c) && (int)c->unk2 != 0x242) {
+    if (!f->mOwner->IsFriendOf(c) && (int)c->mModelId != 0x242) {
         return;
     }
     TargetFilter::Add(out, c);

@@ -13,7 +13,7 @@ public:
     /* 0x0 */ u8 unk0[2];
     /* 0x2 */ u8 mFlags; // 0x20: error shown, 0x40: closed
     /* 0x003 */ u8 unk3[0x126];
-    /* 0x129 */ u8 unk129;
+    /* 0x129 */ u8 mCanClose;
     /* 0x12A */ s16 mTimer; // frames since it was shown
 };
 

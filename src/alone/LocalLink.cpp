@@ -72,7 +72,7 @@ void UpdateLocalLink(LocalLink* link) {
     }
     sFrame = frame;
     Countdowns* c = &gLocalLinkCountdowns;
-    if (c->mA <= 0) {
+    if (c->mHostDelay <= 0) {
         MsgQueue* q = &gLocalToHostQueue;
         MemReader* reader;
         u32 size;
@@ -81,7 +81,7 @@ void UpdateLocalLink(LocalLink* link) {
             sHost.OnReceive(&msg);
             q->EndRead();
         }
-        c->mA = gLocalLinkCountdowns.mStartA;
+        c->mHostDelay = gLocalLinkCountdowns.mStartA;
     }
     int state = gLocalSessionState;
     if (state == 1) {

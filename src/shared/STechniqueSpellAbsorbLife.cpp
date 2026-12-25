@@ -23,7 +23,7 @@ void STechniqueSpellAbsorbLife::Execute(SCreature* owner, s16* time) {
         HANG();
     }
     Send(owner, &msg);
-    *time = VariantB(0x89, owner->unk2);
+    *time = VariantB(0x89, owner->mModelId);
 }
 
 void STechniqueSpellAbsorbLife::Apply(SCreature* owner, SCreature* target, TechniqueMsg* msg) {

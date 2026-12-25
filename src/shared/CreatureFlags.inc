@@ -47,5 +47,5 @@ static inline bool IsLinked(Creature* c) {
 #define CREATURE_V5C_BODY return NotFlag22(this, 4) && NotFlag21(this, 0x20) && NotFlag21(this, 0x40);
 // Can be targeted: present, alive (or a corpse that can be, or bound), and free.
 #define CREATURE_V60_BODY                                                                                 \
-    return !(s8)m4B && (IsAliveOrKept(this) || IsLinked(this)) && NotFlag22(this, 4) &&                   \
+    return !(s8)mVanished && (IsAliveOrKept(this) || IsLinked(this)) && NotFlag22(this, 4) &&                   \
            NotFlag21(this, 0x20) && NotFlag21(this, 0x40);

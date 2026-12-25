@@ -37,12 +37,12 @@ void STechniqueSpellMove::Execute(SCreature* owner, s16* time) {
     int id = mId;
     switch (id) {
     case 0x96:
-        *time = VariantB(0x70, owner->unk2);
+        *time = VariantB(0x70, owner->mModelId);
         break;
     case 0xAE:
     case 0xE0:
     case 0xE1:
-        *time = VariantB(0x84, owner->unk2);
+        *time = VariantB(0x84, owner->mModelId);
         break;
     }
     SendTechniqueAs(owner, id, &msg);
@@ -79,7 +79,7 @@ void STechniqueSpellMove::ApplyTo(SCreature* owner, SCreature* target, Technique
     PhenomenonResult result;
     result.mFlags = 0;
     result.mDamageResult = 0;
-    if (target && StateIdOf(target) != 2 && !target->mFlags48) {
+    if (target && StateIdOf(target) != 2 && !target->mAbsentFlags) {
         owner->OnTechniqueTarget(target);
         Phenomenon* phenomenon = MakeJump(mId, owner, target);
         if (phenomenon) {

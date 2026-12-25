@@ -54,7 +54,7 @@ static inline mpsCommunicationModule* Accept(mpsListenModule* listener) {
 
 mpsPlayerServerSystem::mpsPlayerServerSystem()
     : mNetUp(0), mGame(0), mTimers(0), mTickTimer(0xFFFF), mKeepAliveTimer(0xFFFF), mMaxClients(0), mPort(0),
-      mPending(0), mClients(0), mClientStates(0), mMessages(0), mA0(0), mTimeout(0), mMessage(0), mBuffer(0),
+      mPending(0), mClients(0), mClientStates(0), mMessages(0), mMessagesShared(0), mTimeout(0), mMessage(0), mBuffer(0),
       mBufferSize(0), mCiphers(0), mCipherBuffer(0), mCipherBufferSize(0), mHellos(0), mHelloSizes(0),
       mRekeyTimer(0xFFFF), mRekeyIdle(1), mRekeying(0), mRekeyWait(0), mF8(0), mFC(0), mKeepAlive(0), mState(0),
       mLinkKey(0), mLinkSendKey(0), mLinkRecvKey(0), mLinkKeyData(0), mLinkKeyLength(0), mLinkCipher(0),
@@ -69,8 +69,8 @@ extern "C" void MpsServerGetConfig(mpsServerConfig* out) {
         memset(&gServerConfig, 0, sizeof(gServerConfig));
         mpsNetDefaults net;
         mpsNetGetDefaults(&net);
-        if (net.mOnline) {
-            if (net.mLocal) {
+        if (net.mUseEthernet) {
+            if (net.mUsePpp) {
                 gServerConfig.mNetMode = 1;
             } else {
                 gServerConfig.mNetMode = 3;
@@ -78,8 +78,8 @@ extern "C" void MpsServerGetConfig(mpsServerConfig* out) {
         } else {
             gServerConfig.mNetMode = 0;
         }
-        gServerConfig.mNet4 = net.m8;
-        gServerConfig.mNet8 = net.m14;
+        gServerConfig.mNet4 = net.mTcpWindowMax;
+        gServerConfig.mNet8 = net.mEtherBufferCount;
         gServerConfig.mMessageCount = 4;
         gServerConfig.mLinkMessageCount = 2;
         gServerConfigSet = 1;
@@ -97,12 +97,12 @@ extern "C" u8 MpsServerConfigure(mpsServerConfig* config) {
     }
     mpsNetDefaults net;
     mpsNetGetDefaults(&net);
-    net.mOnline = gServerConfig.mNetMode != 0;
-    net.mLocal = gServerConfig.mNetMode == 0 || gServerConfig.mNetMode == 1;
-    net.m2 = 1;
+    net.mUseEthernet = gServerConfig.mNetMode != 0;
+    net.mUsePpp = gServerConfig.mNetMode == 0 || gServerConfig.mNetMode == 1;
+    net.mUdpSocketMax = 1;
     net.mSocketMax = gServerConfig.mMaxClients + 3;
-    net.m8 = gServerConfig.mNet4;
-    net.m14 = gServerConfig.mNet8;
+    net.mTcpWindowMax = gServerConfig.mNet4;
+    net.mEtherBufferCount = gServerConfig.mNet8;
     net.mTableMode = 0;
     net.mTable2Size = 1;
     if (!mpsNetConfigure(&net)) {
@@ -395,7 +395,7 @@ u8 mpsPlayerServerSystem::Init() {
     if (!((mpsUniMessageFactory<mpsGameMessage>*)mMessages)->Make(gServerConfig.mMessageCount, gServerConfig.mMaxMessage)) {
         return 0;
     }
-    mA0 = 0;
+    mMessagesShared = 0;
     mTimeout = gServerConfig.mTimeout * 1000;
     mMessage = (mpsGameMessage*)mMessages->Create(0);
     if (!mMessage) {
@@ -600,7 +600,7 @@ void mpsPlayerServerSystem::Term() {
         mMessages->Release(mMessage);
         mMessage = 0;
     }
-    if (!mA0) {
+    if (!mMessagesShared) {
         delete mMessages;
         mMessages = 0;
     }
@@ -662,7 +662,7 @@ void mpsPlayerServerSystem::Update() {
             u16 id = mFree.Pop();
             mClients[id] = session;
             session->SetCallback(0, (void*)ClientCallback, (void*)(u32)id);
-            session->mB4 = 0;
+            session->mSendAtOnce = 0;
             if (mTimeout) {
                 mTimer.Set(id, mTimeout, 0);
             }

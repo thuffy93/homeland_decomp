@@ -14,7 +14,7 @@ void PhenomenonTransfer::Apply(PhenomenonResult* out) {
     Phenomenon::Apply(out);
     MoveResult* result = (MoveResult*)out;
     result->mReason = 1;
-    bool fixed = mTarget->unk2 == 0x10E || mTarget->unk2 == 0x10F;
+    bool fixed = mTarget->mModelId == 0x10E || mTarget->mModelId == 0x10F;
     if (fixed) {
         mValid = 0;
         result->mReason = 2;
@@ -36,7 +36,7 @@ void PhenomenonTransfer::Apply(PhenomenonResult* out) {
     }
     result->mPos = mTo;
     result->mFacing = mFacing;
-    result->mFailed = mTarget->unk4A != 0;
+    result->mFailed = mTarget->mGuarding != 0;
 }
 
 PHENOMENON_DEFINE_CG(PhenomenonTransfer, 0x29)

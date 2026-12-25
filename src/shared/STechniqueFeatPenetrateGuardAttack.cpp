@@ -17,8 +17,8 @@ PhenomenonDamage* STechniqueFeatPenetrateGuardAttack::MakeAttack(SCreature* owne
     if (alt) {
         id = 0x62;
     }
-    *motion = VariantA(id, owner->unk2);
-    *time = VariantB(id, owner->unk2);
+    *motion = VariantA(id, owner->mModelId);
+    *time = VariantB(id, owner->mModelId);
     PhenomenonDamage* phenomenon = owner->MakeAttack(*time, 1, 1, 0);
     phenomenon->mAmount = ClampDamage(1.5f * phenomenon->mAmount);
     return phenomenon;

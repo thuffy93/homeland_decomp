@@ -361,7 +361,7 @@ public:
     /* 0x0C */ TFHNodeMaterial* mNode;
     /* 0x10 */ int mColorMode; // how mColor applies: 0 modulate, 1 blend
     /* 0x14 */ TFHColor mColor;
-    /* 0x18 */ u32 m18;
+    /* 0x18 */ u32 mVariant;
     /* 0x1C */ int mPass; // 4: not computed yet
     /* 0x20 */ s8 mEnvMap;
     /* 0x21 */ u8 m21;

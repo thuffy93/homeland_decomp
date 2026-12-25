@@ -58,15 +58,15 @@ void STechniqueFeatHighJumpKick::ApplyTo(SCreature* owner, SCreature* target, Te
     search.mSpread = 2.0f;
     search.mStep = 0.34906587f;
     search.mTries = 2;
-    search.m20 = 9;
-    search.m24 = 0;
-    search.m28 = 0xFFFF;
-    search.m2A = -1;
+    search.mSteps = 9;
+    search.mMode = 0;
+    search.mCell = 0xFFFF;
+    search.mAvoidCell = -1;
     KickSpot st;
     st.mRestart = 1;
     u8 found = FindSpot(owner, &search, &st.mPos);
     if (!found) {
-        search.m24 = 3;
+        search.mMode = 3;
         st.mRestart = 1;
         found = FindSpot(owner, &search, &st.mPos);
     }

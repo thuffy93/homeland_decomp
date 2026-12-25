@@ -32,19 +32,19 @@ SEventLink::SEventLink(SCreature* owner) {
     mOwner = owner;
     mPlayer = 0;
     mScript = 0;
-    m7C = 0;
+    mSkippable = 0;
 }
 
 void SEventLink::Start(ScriptObj* obj, SAccountPlayer* player, int text, u8 b, int c) {
-    if (player && player->m4EC) {
+    if (player && player->mClient) {
         mPlayer = player;
     } else {
         mPlayer = 0;
     }
     mScript = obj;
     mText.Set((const char*)text, mOwner->Base()->mId == gFocusedCreatureId);
-    m7C = b;
-    m7D = c;
+    mSkippable = b;
+    mKeepText = c;
     if (!(u8)c) {
         mSpeed = 1;
     }
@@ -100,19 +100,19 @@ void SEventLink::SendPage() {
     mText.GetPage(&text, &len);
     mText.NextPage();
 #ifdef MODULE_SERVER
-    gActingList.mHandler.CreatureCall3((int)text, (s16)len, (s8)m7D, mOwner->Base()->GetId());
+    gActingList.mHandler.CreatureCall3((int)text, (s16)len, (s8)mKeepText, mOwner->Base()->GetId());
 #endif
     if (mPlayer) {
         HostSendEscaped(mPlayer);
-        SendPageToPlayer(mOwner->Base()->GetId(), len, text, mPlayer->Base()->GetId(), m7C, m7D);
+        SendPageToPlayer(mOwner->Base()->GetId(), len, text, mPlayer->Base()->GetId(), mSkippable, mKeepText);
         HostAddressParty(mPlayer);
-        SendPageToAll(mOwner->Base()->GetId(), len, text, m7D);
+        SendPageToAll(mOwner->Base()->GetId(), len, text, mKeepText);
     } else {
         mOwner->mZone->Touch();
-        SendPageToAll(mOwner->Base()->GetId(), len, text, m7D);
+        SendPageToAll(mOwner->Base()->GetId(), len, text, mKeepText);
         mTimer = PageTime(text, len);
     }
-    m7D = 1;
+    mKeepText = 1;
 }
 
 // How long a page stays up: each character takes mSpeed frames, a page
@@ -195,7 +195,7 @@ void SEventLink::Update() {
             if (mTimer <= 0) {
                 Cancel();
             }
-        } else if (!mPlayer->m4EC) {
+        } else if (!mPlayer->mClient) {
             Finish();
         }
     }

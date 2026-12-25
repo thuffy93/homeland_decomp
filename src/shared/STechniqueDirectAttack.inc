@@ -52,7 +52,7 @@ inline u8 ResultHit(PhenomenonResult* r) {
     }
     switch (r->mType) {
     case 0x28:
-        return (r->unk16[0] >> 1) & 1;
+        return (r->mBlowDamageFlags[0] >> 1) & 1;
     case 2:
     case 3:
     case 4:

@@ -36,7 +36,7 @@ void TFHNodeObjectPolygon::Load(DataStream* stream, u32* heap) {
     TFHNode::Load(stream, heap);
     u8 b;
     stream->Read(&b, 1);
-    m34 = b;
+    mCullMode = b;
     stream->Read(&mRefCountA, 1);
     stream->Read(&mRefCountB, 1);
     stream->Read(&mMorphCount, 1);
@@ -46,7 +46,7 @@ void TFHNodeObjectPolygon::Load(DataStream* stream, u32* heap) {
     stream->Read(&mColorCount, 2);
     stream->Read(&mGroupCount, 2);
     stream->Read(&mPrimCount, 2);
-    stream->Read(&m54, 1);
+    stream->Read(&mDeformable, 1);
     stream->Read(&mRadius, 4);
     if (mRefCountA != 0) {
         mRefsA = (TFHReference*)*heap;
@@ -108,7 +108,7 @@ void TFHNodeObjectPolygon::Load(DataStream* stream, u32* heap) {
                 stream->Read(mMorphs[i].mNormals, mNrmCount * sizeof(TFHVec3));
             }
         }
-        if (m54 == 0) {
+        if (mDeformable == 0) {
             while (true) {}
         }
     }

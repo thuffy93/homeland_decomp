@@ -242,7 +242,7 @@ void AppearanceCPlayer::V18() {
     if (mMode != 2) {
         bool shown;
         bool hidden = false;
-        if (m50 == 5 && !CanSeeHidden(gLocalPlayer)) {
+        if (mConditionTint == 5 && !CanSeeHidden(gLocalPlayer)) {
             hidden = true;
         }
         shown = false;
@@ -695,7 +695,7 @@ void AppearanceCPlayer::UpdateFlash() {
         }
     }
     mKind = 0x11;
-    int model = mOwner->unk2;
+    int model = mOwner->mModelId;
     if (model == 0x12) {
         if (kFlashPattern[mFlashFrame]) {
             mKind = 0x12;

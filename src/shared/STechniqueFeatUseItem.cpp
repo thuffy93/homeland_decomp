@@ -73,7 +73,7 @@ void STechniqueFeatUseItem::Execute(SCreature* owner, s16* time) {
     }
     TechniqueMsg msg;
     SendItemResult(owner, result, owner->mId, 0xFFFF, item, &msg);
-    *time = VariantB(0x14, owner->unk2);
+    *time = VariantB(0x14, owner->mModelId);
 }
 
 // Whether a monster can use an item.

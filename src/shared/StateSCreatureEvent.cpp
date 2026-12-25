@@ -306,7 +306,7 @@ static inline void Send1DE(SCreature* o) {
 }
 
 static inline void NotifyEnd(SCreature* o, s8* p) {
-    if ((o->mType == 0x8011 || o->mType == 0x8012) && !(o->mFlags48 & 8)) {
+    if ((o->mType == 0x8011 || o->mType == 0x8012) && !(o->mAbsentFlags & 8)) {
         HostSendEscaped(ToPlayer(o));
         char v = *p;
         Send266(o, v);

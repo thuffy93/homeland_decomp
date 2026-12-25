@@ -13,7 +13,7 @@ SShield::SShield(int id) : SEquipment(id) {}
 bool SShield::Use(SCreature* user, int* arg, u16 target, s16* time) {
     if (mId == 0x55) {
         DrainPlayers(user, 1, 0);
-        *time = VariantB(0x99, user->unk2);
+        *time = VariantB(0x99, user->mModelId);
         UseAndSend(user, arg, target, 0);
     } else {
         SEquipment::Use(user, arg, target, time);
@@ -98,7 +98,7 @@ Phenomenon* SShield::MakePhenomenon(SCreature* user, SCreature* target) {
         int amount = mind * 180 / 255 + RandomRangeOrMiddle(&gRandom, -30, 30, 0);
         amount += 75;
         amount = amount < 0 ? 0 : amount;
-        p = new PhenomenonHealHp(amount, VariantB(0x9B, user->unk2));
+        p = new PhenomenonHealHp(amount, VariantB(0x9B, user->mModelId));
         break;
     }
     case 0x40:
@@ -115,9 +115,9 @@ Phenomenon* SShield::MakePhenomenon(SCreature* user, SCreature* target) {
         break;
     case 0x55:
         if (target->mActive49) {
-            p = new PhenomenonRevivalAbsolute(VariantB(0x99, user->unk2));
+            p = new PhenomenonRevivalAbsolute(VariantB(0x99, user->mModelId));
         } else {
-            p = new PhenomenonHealHpComplete(VariantB(0x99, user->unk2));
+            p = new PhenomenonHealHpComplete(VariantB(0x99, user->mModelId));
         }
         break;
     }

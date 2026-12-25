@@ -62,7 +62,7 @@ CAbio::CAbio(u16 id, int a, int b, int c, int d, u16 flags) : CCreature(id, 0x40
         mType = 0x4081;
     }
     mModel = new AppearanceCNpc(this);
-    InitModel(unk2, 0);
+    InitModel(mModelId, 0);
     if (mType == 0x4081) {
         mFlash = 0;
         mCharges = f & 0xF;
@@ -70,7 +70,7 @@ CAbio::CAbio(u16 id, int a, int b, int c, int d, u16 flags) : CCreature(id, 0x40
             mCondition.Add(5);
         }
     }
-    m30 = 1.0f;
+    mBaseSpeed = 1.0f;
 }
 
 // The look of a hit (3) or of its end (4).
@@ -118,7 +118,7 @@ public:
 
 // Broken: it vanishes.
 extern "C" void PsOn_0270(CAbio* c) {
-    c->m4B = 1;
+    c->mVanished = 1;
     c->mFlags22 |= 1;
     c->ChangeMotion(new (c) MotionStateCCVanish);
 }
@@ -342,7 +342,7 @@ static inline const char* CitizenName(int kind) {
 #pragma push
 #pragma optimization_level 0
 const char* Creature::GetName() {
-    return CitizenName(unk2);
+    return CitizenName(mModelId);
 }
 #pragma pop
 #pragma pop

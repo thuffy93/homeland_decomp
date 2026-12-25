@@ -830,7 +830,7 @@ extern "C" void StatusMyDrawLevelPage(const MenuStrategyStatusMy* s, const MenuP
     int left = 0;
     if (p->mLevel < 50) {
         u32 exp = p->mExp;
-        left = NextLevelExp(p->unk2, p->mLevel) - exp;
+        left = NextLevelExp(p->mModelId, p->mLevel) - exp;
     }
     FormatNumberRight(left, text, 8);
     PrintfFontText(pos.x + 0x118 - TextPixelWidth(text), pos.y + 0x1E, 0, text);
@@ -897,7 +897,7 @@ extern "C" void StatusMyDrawConditions(const MenuStrategyStatusMy* s, const Menu
         CCreature* p = s->mPlayer;
         if (!p->mActive49) {
             text = gMsgStatusNormal;
-            int kind = p->unk2;
+            int kind = p->mModelId;
             if (kind == 1 && (p->mBuffs & 0x3F)) {
                 static const char* sBuffs[6] = {gMsgStatusResistFire, gMsgStatusResistCold, gMsgStatusResistWind,
                                                 gMsgStatusResistLightning, gMsgStatusNoSleep, gMsgStatusNoPoison};

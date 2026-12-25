@@ -76,7 +76,7 @@ TFHSubstNodeMaterialStandard::TFHSubstNodeMaterialStandard(TFHNodeMaterialStanda
             mSlots = (TFHExTexture*)mBlock;
             for (u32 i = 0; i < GetNode()->mSlotCount; i++) {
                 mSlots[i].mTex = 0;
-                mSlots[i].mImage = GetNode()->mSlots[i].mTex.m4;
+                mSlots[i].mImage = GetNode()->mSlots[i].mTex.mImage;
                 mSlots[i].mUV.mTiling = GetNode()->mSlots[i].mXform.mTiling;
                 mSlots[i].mUV.mOffset = GetNode()->mSlots[i].mXform.mOffset;
                 mSlots[i].mUV.mRotation = GetNode()->mSlots[i].mXform.mRotation;
@@ -85,7 +85,7 @@ TFHSubstNodeMaterialStandard::TFHSubstNodeMaterialStandard(TFHNodeMaterialStanda
         if (GetNode()->mLayerA != 0) {
             mLayerA = (TFHExTexture*)(mBlock + offA);
             mLayerA->mTex = 0;
-            mLayerA->mImage = GetNode()->mLayerA->mTex.m4;
+            mLayerA->mImage = GetNode()->mLayerA->mTex.mImage;
             mLayerA->mUV.mTiling = GetNode()->mLayerA->mXform.mTiling;
             mLayerA->mUV.mOffset = GetNode()->mLayerA->mXform.mOffset;
             mLayerA->mUV.mRotation = GetNode()->mLayerA->mXform.mRotation;
@@ -93,12 +93,12 @@ TFHSubstNodeMaterialStandard::TFHSubstNodeMaterialStandard(TFHNodeMaterialStanda
         if (GetNode()->mTexB != 0) {
             mTexB = (TFHTexBinding*)(mBlock + offB);
             mTexB->mTex = 0;
-            mTexB->mImage = GetNode()->mTexB->m4;
+            mTexB->mImage = GetNode()->mTexB->mImage;
         }
         if (GetNode()->mLayerC != 0) {
             mLayerC = (TFHExTexture*)(mBlock + offC);
             mLayerC->mTex = 0;
-            mLayerC->mImage = GetNode()->mLayerC->mTex.m4;
+            mLayerC->mImage = GetNode()->mLayerC->mTex.mImage;
             mLayerC->mUV.mTiling = GetNode()->mLayerC->mXform.mTiling;
             mLayerC->mUV.mOffset = GetNode()->mLayerC->mXform.mOffset;
             mLayerC->mUV.mRotation = GetNode()->mLayerC->mXform.mRotation;
@@ -303,8 +303,8 @@ void TFHSubstNodeMaterialStandard::SetupTev(TFHTevState* state) {
     }
     lights = mOwner->mLightMask;
     Color* amb;
-    if (m18 < GetNode()->mAmbCount) {
-        amb = &GetNode()->mAmbColors[m18];
+    if (mVariant < GetNode()->mAmbCount) {
+        amb = &GetNode()->mAmbColors[mVariant];
     } else {
         amb = GetNode()->mAmbColors;
     }
@@ -328,7 +328,7 @@ void TFHSubstNodeMaterialStandard::SetupTev(TFHTevState* state) {
     for (u32 i = 0; i < GetNode()->mSlotCount; i++) {
         TFHExTexture* slot = &mSlots[i];
         if (slot->mTex != 0) {
-            slot->mTex->Load(texgen, slot->mImage, m18);
+            slot->mTex->Load(texgen, slot->mImage, mVariant);
             SetUVTexGen(texgen, GetNode()->mSlots[i].mXform.mTexCoord, &mSlots[i].mUV);
             GXSetTevOrder(stage, texgen, texgen, 0xFF);
             SetTevStage(stage, gTevModeByBlendMode[GetNode()->mSlots[i].mBlend], prev, 8, 0);
@@ -341,7 +341,7 @@ void TFHSubstNodeMaterialStandard::SetupTev(TFHTevState* state) {
     SetTevStage(stage, 0, prev, 10, 0);
     stage++;
     if (GetNode()->mHasTexB && mTexB->mTex != 0) {
-        mTexB->mTex->Load(texgen, mTexB->mImage, m18);
+        mTexB->mTex->Load(texgen, mTexB->mImage, mVariant);
         if (!(gDrawPolygonIndex < gDrawPolygonCount)) {
             while (true) {}
         }
@@ -376,7 +376,7 @@ void TFHSubstNodeMaterialStandard::SetupTev(TFHTevState* state) {
             if (mLayerA != 0 && mLayerA->mTex != 0) {
                 static const TFHColor sWhite = {0xFF, 0xFF, 0xFF, 0xFF};
                 GXSetChanMatColor(5, sWhite);
-                mLayerA->mTex->Load(texgen, mLayerA->mImage, m18);
+                mLayerA->mTex->Load(texgen, mLayerA->mImage, mVariant);
                 SetUVTexGen(texgen, GetNode()->mLayerA->mXform.mTexCoord, &mLayerA->mUV);
                 GXSetTevOrder(stage, texgen, texgen, 5);
                 GXSetTevColorOp(stage, 0, 0, 0, 1, 0);

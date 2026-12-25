@@ -68,7 +68,7 @@ static inline Vec2 PosOf(const SCreature* c) { return c->mPos; }
 static inline Angle FacingOf(const SCreature* c) { return *(const Angle*)&c->mFacing; }
 static inline s16 HpOf(const SCreature* c) { return c->mHp; }
 static inline s16 PowerOf(const SCreature* c) { return c->mPower; }
-static inline s8 RankOf(const SCreature* c) { return c->mSkill20; }
+static inline s8 RankOf(const SCreature* c) { return c->mRank; }
 static inline u32 ExpOf(const SCreature* c) { return c->mExp; }
 
 class StateSCreatureAttack : public StateSCreatureDoAction {
@@ -694,20 +694,20 @@ SCreature::SCreature(int type, int a) : Creature(type, a), mParams(this), mEvent
     mActionPending = 0;
     mZone = 0;
     mActing = 0;
-    m165 = 0;
-    m169 = 0;
-    m168 = 1;
+    mMeditating = 0;
+    mHitTimer = 0;
+    mCanStepAside = 1;
     m16A = 0;
     mState40 = 0;
     mMarkTime = 0;
-    m15C = 0;
-    m15E = 0;
+    mPoisonTimer = 0;
+    mGroundTimer = 0;
     mNoWarp = 0;
-    m45A = 0;
+    mActionDelay = 0;
     mNoWarpDone = 0;
-    m161 = -1;
-    m162 = 0;
-    m114 = -1;
+    mExpression = -1;
+    mKnockback = 0;
+    mTrackedEntry = -1;
     mPhenomenonBy = 0;
     mPhenomenon = 0;
     ClearB101C();
@@ -716,19 +716,19 @@ SCreature::SCreature(int type, int a) : Creature(type, a), mParams(this), mEvent
     mMove = 0;
     ChangeMove(new (this) MoveAlgorithmNull(this));
     for (u8 i = 0; i < 2; i++) {
-        m158[i] = 0xFFFF;
+        mLinkIds[i] = 0xFFFF;
     }
     InitActionStates();
     InitAliveStates();
     void* cls = FindScriptClass(&gScriptClasses, "Creature");
     ScriptInit(ScriptSelf(), cls, this);
-    m24 = 0;
-    m160 = 0x3F;
+    mForm = 0;
+    mTransformKind = 0x3F;
     for (int j = 0; j < 7; j++) {
-        m3FC[j] = 0;
+        mSlotTimes[j] = 0;
     }
-    mMemos.m30 = m418;
-    mMemos.m2C = 4;
+    mMemos.mObjects = mMemoBuffer;
+    mMemos.mObjectSize = 4;
     ResetTrail();
     ClearZoneJump();
     ClearM474();
@@ -758,14 +758,14 @@ void SCreature::EndHpZero() {
     if (mType == 0x8011 || mType == 0x8014) {
         HANG();
     }
-    mFlags48 |= 8;
+    mAbsentFlags |= 8;
 }
 
 void SCreature::V98() {
     if (ActionId(this) != 2) {
         V144(0, 1);
     }
-    mFlags48 |= 8;
+    mAbsentFlags |= 8;
     V148();
 }
 
@@ -774,11 +774,11 @@ void SCreature::Tick() {
     if (mMarkTime > 0) {
         mMarkTime -= mZone->mFrames;
     }
-    if (mFlags48 == 0 && ActionId(this) != 2) {
+    if (mAbsentFlags == 0 && ActionId(this) != 2) {
         mParams.Update();
     }
     mEventLink.Update();
-    if (m165) {
+    if (mMeditating) {
         TickPower();
     }
     mMemos.Tick(this);
@@ -790,8 +790,8 @@ void EventSCreature::V0C() {
 }
 
 void SCreature::TickTimers() {
-    if (m114 != -1) {
-        EntryTrack(m114, &mPos);
+    if (mTrackedEntry != -1) {
+        EntryTrack(mTrackedEntry, &mPos);
     }
     if (mNoWarp > 0) {
         if (mZone) {
@@ -803,8 +803,8 @@ void SCreature::TickTimers() {
             CreatureEventBegin(this, 0);
         }
     }
-    if (m45A > 0 && mZone) {
-        m45A -= mZone->mFrames;
+    if (mActionDelay > 0 && mZone) {
+        mActionDelay -= mZone->mFrames;
     }
 }
 
@@ -865,14 +865,14 @@ int SCreature::RestoreHp(SCreature* by, s16 power) {
 }
 
 f32 SCreature::GetResistRate(int kind) {
-    f32 rate = GetKindRate(unk2, kind) / 100.0f;
+    f32 rate = GetKindRate(mModelId, kind) / 100.0f;
     if (V48()) {
         rate *= ItemBonusRateProduct(V48(), kind);
     }
     if (kind == 11 && ((mResistFlags & 0x40) || (mResistFlags & 0x40000))) {
         rate *= 0.3f;
     }
-    if ((int)unk2 == 0x68 && (mFlags23 & 0x40)) {
+    if ((int)mModelId == 0x68 && (mFlags23 & 0x40)) {
         rate = 0.0f;
     }
     return rate;
@@ -1360,14 +1360,14 @@ void SCreature::SetM3E(u16 value, u8 flag) {
     if (!(mType & 0x40) && !(mType & 0x80)) {
         HANG();
     }
-    m3EU = value;
+    mRouteNodeU = value;
     if (flag) {
         unk21 |= 1;
     } else {
         *(s8*)&unk21 &= ~1;
     }
     mZone->Touch();
-    SendM3E(Base()->GetId(), m3EU, M3EFlagOf(this));
+    SendM3E(Base()->GetId(), mRouteNodeU, M3EFlagOf(this));
 }
 
 void SCreature::TellLeader(int a) {
@@ -1458,7 +1458,7 @@ u8 SCreature::IsFriendOf(Creature* other_) {
 
 // The rank by reference: RescaleStats loads the byte and extends it into
 // another register (lbz, extsb).
-static inline const s8& RankRef(const SCreature* c) { return c->mSkill20; }
+static inline const s8& RankRef(const SCreature* c) { return c->mRank; }
 
 // The HP and power a creature keeps when its rank changes from `from` to
 // `to`, in proportion to the maximums (placeholder).
@@ -1542,7 +1542,7 @@ bool SCreature::IsEnemyOf(SCreature* other) {
     if (theirs[0xB] == 0x10) {
         return 0;
     }
-    if ((int)unk2 == 0x249 && gWorldFlagA) {
+    if ((int)mModelId == 0x249 && gWorldFlagA) {
         return (other->mType & 0x10) != 0;
     }
     if (mType & 0x20) {
@@ -1800,7 +1800,7 @@ u8 SCreature::ActConfused() {
 }
 
 void SCreature::StopGuard(u8 a) {
-    unk4A = 0;
+    mGuarding = 0;
     mZone->Touch();
     u16 id = mId;
     if (BeginHostMsg(0x1B6)) {
@@ -1898,7 +1898,7 @@ void SCreature::OnDamaged(SCreature* by, s16 amount, s16 power, u8* result, u8 s
         mZone->Touch();
         SendDamageResult(Base()->GetId(), msg.mWriter.Size(), msg.mWriter.Begin());
     }
-    if (m165) {
+    if (mMeditating) {
         EndActing(true);
     }
     u8 flags = 0;
@@ -1918,16 +1918,16 @@ void SCreature::OnDamaged(SCreature* by, s16 amount, s16 power, u8* result, u8 s
         mZone->Touch();
         SendHurt(Base()->GetId(), flags);
     }
-    m169 = 3;
+    mHitTimer = 3;
 }
 
 void SCreature::AttackTimes(s16* motion, s16* time) {
     int alt = Base()->UseAltSwing() ? 1 : 0;
     if (motion) {
-        *motion = VariantA(alt, unk2);
+        *motion = VariantA(alt, mModelId);
     }
     if (time) {
-        *time = VariantB(alt, unk2);
+        *time = VariantB(alt, mModelId);
     }
 }
 
@@ -1970,7 +1970,7 @@ void SCreature::OnHpZero() {
     TellLeader(0);
     ClearSlot(1);
     SetSlot(0, 0);
-    if (m165) {
+    if (mMeditating) {
         EndActing(true);
     }
     mZone->PlayerAverage();
@@ -2075,7 +2075,7 @@ void SCreature::Receive(Phenomenon* p, PhenomenonResult* out, SCreature* by) {
     } else {
         p->ApplyAgain(out);
     }
-    if (p->GetId() != 0x14 && m165) {
+    if (p->GetId() != 0x14 && mMeditating) {
         EndActing(true);
     }
 }
@@ -2241,7 +2241,7 @@ void EndTechnique(SCreature* creature) {
         SCreature* target = creature->mZone->Find(creature->mZoneJump.mId);
         entry = creature->mZoneJump.mEntry;
         kind = creature->mZoneJump.mKind;
-        a = creature->mZoneJump.m8;
+        a = creature->mZoneJump.mEnterKind;
         map = creature->mZoneJump.mMap;
         SAccountPlayer* player = ToAccountPlayer(target);
         player->WarpHere(map, a, kind, entry, 0.5f);
@@ -2277,29 +2277,29 @@ void SCreature::ClearZoneJump() {
 #pragma push
 #pragma opt_propagation off // (power stays an int copy of the s16)
 void SCreature::TickPower() {
-    m166 += mZone->mFrames;
+    mPowerTimer += mZone->mFrames;
     s16 max = mPower; // (one variable holds the power, then the maximum)
     int power = max;
     if ((s16)power == (max = Base()->GetMaxPower())) {
-        if (m166 >= 0) {
+        if (mPowerTimer >= 0) {
             EndActing(true);
         }
     } else {
-        s16 step = 1800 / m18;
+        s16 step = 1800 / mBaseMaxPower;
         if (step < 1) {
             HANG();
         }
-        if (m166 > step) {
-            int n = m166 / step;
+        if (mPowerTimer > step) {
+            int n = mPowerTimer / step;
             GainPower(n < 999 ? n : 999);
-            m166 %= step;
+            mPowerTimer %= step;
         }
     }
 }
 #pragma pop
 
 void SCreature::EndActing(bool notify) {
-    m165 = 0;
+    mMeditating = 0;
     if (notify) {
         mZone->Touch();
         u16 id = mId;
@@ -2324,14 +2324,14 @@ void SCreature::VEC(u32 kind) {
     case 3:
     case 4:
         SetSlot(4, 0);
-        unk4A = 0;
+        mGuarding = 0;
         break;
     case 11:
     case 12:
         SetSlot(5, 0);
         break;
     case 25:
-        m3C++;
+        mWarpCount++;
         break;
     }
 }
@@ -2354,7 +2354,7 @@ void SCreature::VF0(u32 kind) {
         ClearSlot(5);
         break;
     case 25:
-        m3C--;
+        mWarpCount--;
         break;
     }
 }
@@ -2577,7 +2577,7 @@ static inline bool CanWander(SCreature* c) {
         ok = c->mNoWarp <= 0;
     }
     if (ok) {
-        ok = c->m45A <= 0;
+        ok = c->mActionDelay <= 0;
     }
     if (ok) {
         ActionStateSCreature* state = c->mActionStates.Cur();
@@ -2653,25 +2653,25 @@ void SCreature::TickGround() {
     }
     SCondition* cond = &mParams;
     if (cond->mSlots[7] != 0x21) {
-        m15C += mZone->mFrames;
-        if (m15C >= 75) {
+        mPoisonTimer += mZone->mFrames;
+        if (mPoisonTimer >= 75) {
             u8 buf[0x10];
             cond->TickLasting(buf);
-            m15C = 0;
+            mPoisonTimer = 0;
         }
     } else {
-        m15C = 0;
+        mPoisonTimer = 0;
     }
     u8 ground = GroundType(Base());
     if ((ground == 11 && !(mResistFlags & 0x10000)) || (ground == 10 && !(mResistFlags & 0x1020)) ||
         (ground == 12 && !(mResistFlags & 0x20000))) {
-        m15E += mZone->mFrames;
-        if (m15E >= 30) {
+        mGroundTimer += mZone->mFrames;
+        if (mGroundTimer >= 30) {
             HurtByGround();
-            m15E = 0;
+            mGroundTimer = 0;
         }
     } else {
-        m15E = 30;
+        mGroundTimer = 30;
     }
 }
 
@@ -2960,7 +2960,7 @@ static inline void PlaceAt(SCreature* c, Vec2* spot) {
 // Steps aside for other: to a free spot to the side, or trading places, or
 // ahead along angle (placeholder).
 u8 StepAside(SCreature* c, SCreature* other, f32* angle) {
-    if (c->V4C()->IsActionBlocked() || c->CanGuard() || c->mFlags48 != 0 || c->mNoWarp > 0 || ActionId(c) == 2) {
+    if (c->V4C()->IsActionBlocked() || c->CanGuard() || c->mAbsentFlags != 0 || c->mNoWarp > 0 || ActionId(c) == 2) {
         return 0;
     }
     if (CreatureLinked(c)) {
@@ -2969,7 +2969,7 @@ u8 StepAside(SCreature* c, SCreature* other, f32* angle) {
         }
         return 0;
     }
-    if (!*(s8*)&c->m168 || (c->mFlags22 & 0x10)) {
+    if (!*(s8*)&c->mCanStepAside || (c->mFlags22 & 0x10)) {
         return 0;
     }
     Vec2 spot;
@@ -3124,10 +3124,10 @@ void SCreature::TurnTo(u16 region) {
     search.mSpread = 4.0f;
     search.mStep = 0.17453294f;
     search.mTries = 2;
-    search.m20 = 0x12;
-    search.m24 = 3;
-    search.m28 = 0xFFFF;
-    search.m2A = region;
+    search.mSteps = 0x12;
+    search.mMode = 3;
+    search.mCell = 0xFFFF;
+    search.mAvoidCell = region;
     st.mRestart = 1;
     if (FindSpot(this, &search, &st.mPos)) {
         Halt(1, 0);
@@ -3141,7 +3141,7 @@ void SCreature::TurnTo(u16 region) {
 
 void SCreature::SetHeadingTo(int a) {
     SetHeading(EntryPos(a), (int)&mFacing);
-    m114 = a;
+    mTrackedEntry = a;
 }
 
 static inline void SendHeading(u16 id, const Vec2& pos, const Angle& angle) {
@@ -3249,14 +3249,14 @@ static inline void SendM30(u16 id, f32 v) {
 
 void SCreature::SetM30(f32 value) {
     if (value != 0.0f) {
-        m30 = value;
+        mBaseSpeed = value;
         mZone->Touch();
-        SendM30(Base()->GetId(), m30);
+        SendM30(Base()->GetId(), mBaseSpeed);
     }
 }
 
 void SCreature::SetM30Scaled(f32 value) {
-    SetM30(value * gModelInfo[unk2].mSpeed);
+    SetM30(value * gModelInfo[mModelId].mSpeed);
 }
 
 f32 SlideStep(SCreature* creature, f32 distance) {
@@ -3334,9 +3334,9 @@ void SCreature::AddExp(int exp) {
             lim = v;
         }
         mExp = lim > 0 ? lim : 0;
-        u8 level = LevelForExp(this, unk14, old, mExp);
-        if (level != unk14) {
-            SetBase14(level - unk14);
+        u8 level = LevelForExp(this, mLevel, old, mExp);
+        if (level != mLevel) {
+            SetBase14(level - mLevel);
         }
     }
 }
@@ -3401,10 +3401,10 @@ static inline void SendLevel(u16 id, u32 exp, s16 hp, s16 power) {
 // Sets the level (1-50) by giving the experience it needs (placeholder).
 void SCreature::SetLevel(u8 level, u8 quiet) {
     u8 l = MaxU8(MinU8(level, 50), 1);
-    if (unk14 == l) {
+    if (mLevel == l) {
         return;
     }
-    u32 need = LevelExp(unk2, l);
+    u32 need = LevelExp(mModelId, l);
     if (quiet) {
         AddExpInfo(need - mExp, (ExpInfo*)sRodataHead6);
         return;
@@ -3415,7 +3415,7 @@ void SCreature::SetLevel(u8 level, u8 quiet) {
 }
 
 void SCreature::SetBase14(int a) {
-    SetBaseValue(&unk14, 0x32, a);
+    SetBaseValue(&mLevel, 0x32, a);
     VA0();
 }
 
@@ -3606,7 +3606,7 @@ u8 SCreature::IsSpotClear(SCreature* group, Vec2* pos) {
 // register (`mr`), which a loop written in V68 itself does not give.
 static inline u8 HasModel(const SCreatureList& list, int model) {
     for (int i = 0; i < list.mCount; i++) {
-        if (model == ((SCreatureList&)list)[i]->unk2) {
+        if (model == ((SCreatureList&)list)[i]->mModelId) {
             return 1;
         }
     }
@@ -3622,11 +3622,11 @@ int AgilityDelay(SCreature* creature) {
 }
 
 u8 SCreature::SlotElapsed(int i, int extra) {
-    if (m3FC[i] != 0) {
+    if (mSlotTimes[i] != 0) {
         if (i == 5 && GroundType(Base()) == 10) {
             return 0;
         }
-        if (GetModeFrameCount() >= m3FC[i] + (s16)extra) {
+        if (GetModeFrameCount() >= mSlotTimes[i] + (s16)extra) {
             return 1;
         }
     }
@@ -3662,13 +3662,13 @@ void SCreature::UpdateB062C() {
 
 void SCreature::SetSlot(int i, int extra) {
     static s16 sSlotTime[8] = {150, 0, 60, 60, 60, 60, 0, 0};
-    if (m3FC[i] == 0) {
-        m3FC[i] = sSlotTime[i] + GetModeFrameCount() + (s16)extra;
+    if (mSlotTimes[i] == 0) {
+        mSlotTimes[i] = sSlotTime[i] + GetModeFrameCount() + (s16)extra;
     }
 }
 
 void SCreature::ClearSlot(int i) {
-    m3FC[i] = 0;
+    mSlotTimes[i] = 0;
 }
 
 // Remembers who helped it (healing or curing spells and items; for the
@@ -3752,25 +3752,25 @@ void SCreature::NoticeAction(SCreature* by, ActionKind* kind) {
         break;
     }
     if (notice) {
-        m474 = by->mId;
-        m476 = time;
+        mHelperId = by->mId;
+        mHelpTimer = time;
     }
 }
 
 void SCreature::ClearM474() {
-    m474 = 0xFFFF;
+    mHelperId = 0xFFFF;
 }
 
 // Tells the script whom it was helped by, once the timer runs out.
 void SCreature::TickB08A8() {
-    if (m474 == 0xFFFF) {
+    if (mHelperId == 0xFFFF) {
         return;
     }
     if (V150() || mType == 0x8012) {
         ClearM474();
         return;
     }
-    if (!mZone || mFlags48) {
+    if (!mZone || mAbsentFlags) {
         ClearM474();
         return;
     }
@@ -3779,9 +3779,9 @@ void SCreature::TickB08A8() {
         ClearM474();
         return;
     }
-    m476 -= mZone->mFrames;
-    if (!dying && m476 <= 0) {
-        SCreature* helper = mZone->Find(m474);
+    mHelpTimer -= mZone->mFrames;
+    if (!dying && mHelpTimer <= 0) {
+        SCreature* helper = mZone->Find(mHelperId);
         if (helper) {
             void* self = helper->ScriptSelf();
             ScriptArgs2 args;
@@ -3796,23 +3796,23 @@ void SCreature::TickB08A8() {
 }
 
 void SCreature::ClearM478() {
-    m478 = 0;
+    mDangerLevel = 0;
 }
 
 void SCreature::UpdateB0A80(int a) {
     int kind = HurtLevel(this);
-    if (kind != m478) {
+    if (kind != mDangerLevel) {
         switch (kind) {
         case 1:
-            m478 = 1;
+            mDangerLevel = 1;
             mDangerTimer = (s16)a + 150;
             break;
         case 2:
-            m478 = 2;
+            mDangerLevel = 2;
             mDangerTimer = (s16)a + 150;
             break;
         default:
-            m478 = 0;
+            mDangerLevel = 0;
             break;
         }
     }
@@ -3820,14 +3820,14 @@ void SCreature::UpdateB0A80(int a) {
 
 // Tells the script its HP is low, every 180 frames while it stays low.
 void SCreature::TickB0B14() {
-    if (m478 == 0) {
+    if (mDangerLevel == 0) {
         return;
     }
     if (V150() || mType == 0x8012) {
         ClearM478();
         return;
     }
-    if (!mZone || mFlags48) {
+    if (!mZone || mAbsentFlags) {
         return;
     }
     if (HasQueuedAction()) {
@@ -3851,7 +3851,7 @@ void SCreature::TickB0B14() {
             time = 180;
             break;
         default:
-            m478 = 0;
+            mDangerLevel = 0;
             break;
         }
     }
@@ -4123,7 +4123,7 @@ u8 SCreature::V144(void* thread, int priority) {
             ScriptObjStop(cur);
         }
     }
-    if (m165) {
+    if (mMeditating) {
         EndActing(true);
     }
     CreatureEventBegin(this, 1);

@@ -46,7 +46,7 @@ extern SManualMsgSender gSManualMsgSender;
 // value, as in SCreature.cpp (placeholder names).
 static inline Vec2 PosOf(const SCreature* c) { return c->mPos; }
 static inline Angle FacingOf(const SCreature* c) { return *(const Angle*)&c->mFacing; }
-static inline int KindOf(const SCreature* c) { return c->unk2; }
+static inline int KindOf(const SCreature* c) { return c->mModelId; }
 static inline int FramesOf(const SCreature* c) { return c->mZone->mFrames; }
 
 static f32 sRunAngles[5] = {0.0f, 0.39269909f, -0.39269909f, 0.78539819f, -0.78539819f};
@@ -87,7 +87,7 @@ void SAbioBox::V90(int noWarp) {
     }
     u32 look = 0;
     memcpy(&look, &unk21, 3);
-    SendState(Base()->GetId(), PosOf(this), FacingOf(this), KindOf(this), look, m44, m161, m162, m58, m5C, noWarp, m3EU, state);
+    SendState(Base()->GetId(), PosOf(this), FacingOf(this), KindOf(this), look, mAnimOverride, mExpression, mKnockback, mKnockbackDistance, mKnockbackPower, noWarp, mRouteNodeU, state);
 }
 
 // A new game: no stable box is open.
@@ -98,8 +98,8 @@ extern "C" void AbioBoxNewGame() {
 void SAbioBox::Init() {
     mActionStates.Change(0);
     mState = 0;
-    m44 = 2;
-    m30 = 1.0f;
+    mAnimOverride = 2;
+    mBaseSpeed = 1.0f;
 }
 
 void SAbioBox::Setup(int kind, u16 count) {
@@ -334,7 +334,7 @@ extern "C" bool AbioBoxGiveItem(SAbioBox* box, SCreature* by, int item) {
 
 // The player's bag (SPlayer's override; the original defines it here).
 SBag* SPlayer::GetBag() {
-    return (SBag*)m4C8;
+    return (SBag*)mBag;
 }
 
 static inline void SendSpawned(u16 id, u16 who, s8 spawned) {
@@ -366,7 +366,7 @@ static inline void SendScore(u16 id, u16 who, u16 score) {
 
 // Adds to the opener's score (0x274).
 extern "C" void AbioBoxAddScore(SAbioBox* box, SAccountPlayer* by, u16 score) {
-    by->SetScore(by->m5C0 + score, by->m5C4);
+    by->SetScore(by->mScore + score, by->mScoreRate);
     box->mZone->Touch();
     SendScore(box->Base()->GetId(), by->Base()->GetId(), score);
     box->OnScore(by, score);
@@ -374,7 +374,7 @@ extern "C" void AbioBoxAddScore(SAbioBox* box, SAccountPlayer* by, u16 score) {
 
 extern "C" {
 u8 AbioBoxHealHp(SAbioBox* box, SCreature* by, u16 amount) {
-    Phenomenon* p = new PhenomenonHealHp(amount, VariantB(0xC1, by->unk2));
+    Phenomenon* p = new PhenomenonHealHp(amount, VariantB(0xC1, by->mModelId));
     u8 done = AbioBoxApplyPhenomenon(box, by, p, 3);
     if (p) {
         delete p;

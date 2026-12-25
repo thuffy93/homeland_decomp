@@ -7,7 +7,7 @@ STechniqueSpellRevealForce::STechniqueSpellRevealForce(int id, int kind, u16 tar
 
 void STechniqueSpellRevealForce::Execute(SCreature* owner, s16* time) {
     Broadcast(owner);
-    *time = VariantB(0x83, owner->unk2);
+    *time = VariantB(0x83, owner->mModelId);
 }
 
 void STechniqueSpellRevealForce::ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg) {

@@ -37,7 +37,7 @@ u8 STechniqueFeatTransform::CanUse(SCreature* owner, int arg) {
 
 void STechniqueFeatTransform::Execute(SCreature* owner, s16* time) {
     Broadcast(owner);
-    *time = VariantB(0x21, owner->unk2);
+    *time = VariantB(0x21, owner->mModelId);
 }
 
 void STechniqueFeatTransform::ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg) {
@@ -49,7 +49,7 @@ void STechniqueFeatTransform::ApplyTo(SCreature* owner, SCreature* target, Techn
         break;
     case 0x37:
     case 0x38:
-        phenomenon = new PhenomenonTransform(id, owner, target, target->unk2);
+        phenomenon = new PhenomenonTransform(id, owner, target, target->mModelId);
         break;
     case 0x3A:
         mFlag = 1;

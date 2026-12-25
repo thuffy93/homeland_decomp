@@ -67,7 +67,7 @@ void FrameGodNameText::Draw() {
     if (c != 0) {
         Setup2DTexturedTinted();
         BeginTexQuadsColored(1, 3, *(const TextColor*)sRodataMask);
-        const TexRect* uv = ((SAccountPlayer*)c)->m4EC != 0 ? &kRectFaceSmiling : &kRectFaceSleeping;
+        const TexRect* uv = ((SAccountPlayer*)c)->mClient != 0 ? &kRectFaceSmiling : &kRectFaceSleeping;
         EmitTexQuadS16(uv, mRight - 0x20, mY + 4, mRight - 8, mY + 0x1C, 0);
         EndPrims2D();
     }

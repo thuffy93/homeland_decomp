@@ -19,7 +19,7 @@ void MotionStateCCFeatConceal::Enter(CCreature* owner) {
     CCreature* target = FindCreature(mTargets[0].mId);
     EffectParam param(0x63, 0x21);
     param.unk8 = 0x49;
-    param.unk4 = 0;
+    param.mDelay = 0;
     target->StartEffect(&param);
 }
 

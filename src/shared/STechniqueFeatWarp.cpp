@@ -14,7 +14,7 @@ STechniqueFeatWarp::STechniqueFeatWarp(TechniqueParam& param) : STechnique(param
 
 void STechniqueFeatWarp::Execute(SCreature* owner, s16* time) {
     Broadcast(owner);
-    *time = VariantB(0x74, owner->unk2);
+    *time = VariantB(0x74, owner->mModelId);
 }
 
 void STechniqueFeatWarp::ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg) {
@@ -26,7 +26,7 @@ void STechniqueFeatWarp::ApplyTo(SCreature* owner, SCreature* target, TechniqueM
     if (phenomenon) {
         target->Receive(phenomenon, &result, owner);
         if (!result.mCondition) {
-            s16 t = VariantB(0x74, owner->unk2);
+            s16 t = VariantB(0x74, owner->mModelId);
             target->SetNoWarp(t, OnWarpEnd);
         }
         msg->Add(&result);

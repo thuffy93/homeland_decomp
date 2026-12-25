@@ -10,8 +10,8 @@ struct VariantList {
 struct Variant {
     u8 mClass; // 0xFF: any class
     u8 unk1;
-    s16 mA;
-    s16 mB;
+    s16 mFrame;
+    s16 mLength;
 };
 
 extern const VariantList gVariantLists[0xE0]; // VariantTables.cpp

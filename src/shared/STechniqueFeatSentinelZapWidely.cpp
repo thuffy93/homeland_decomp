@@ -15,12 +15,12 @@ STechniqueFeatSentinelZapWidely::STechniqueFeatSentinelZapWidely(TechniqueParam&
 
 void STechniqueFeatSentinelZapWidely::Execute(SCreature* owner, s16* time) {
     Broadcast(owner);
-    *time = VariantB(0x5F, owner->unk2);
+    *time = VariantB(0x5F, owner->mModelId);
 }
 
 void STechniqueFeatSentinelZapWidely::ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg) {
     owner->OnTechniqueTarget(target);
-    s16 power = VariantB(0x5F, owner->unk2);
+    s16 power = VariantB(0x5F, owner->mModelId);
     PhenomenonFire damage(0, 0xCD, power);
     PhenomenonResult result;
     result.mFlags = 0;

@@ -30,7 +30,7 @@ SAbioBoxStable::SAbioBoxStable(int a, u8 box, int kind, u16 count) : SAbioBox(a)
     switch (gBoxStates[box]) {
     case 0:
         mState = 1;
-        m44 = 0xFF;
+        mAnimOverride = 0xFF;
         break;
     case 1:
         break;
@@ -97,7 +97,7 @@ void SAbioBoxStable::Close() {
     }
     gBoxStates[mBox] = 1;
     mState = 0;
-    m44 = 2;
+    mAnimOverride = 2;
 }
 
 // The table, loaded and saved with the game.

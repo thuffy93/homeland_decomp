@@ -22,7 +22,7 @@ extern CCreature* gLocalPlayer;
 CNetPlayer::CNetPlayer(u16 id, int kind, int b, int c, int d, s16 e, s16 f, u8 level, int exp, int name,
                        u8 showName, u8 named, int equips)
     : CPlayer(id, 0x4013, kind, b, c, d, e, f) {
-    m414 = 0;
+    mCharge = 0;
     for (int i = 0; i < 3; i++) {
         mEquips[i] = 0;
     }
@@ -114,7 +114,7 @@ extern "C" void UpdateNetPlayerLevelUp(CNetPlayer* p) {
         ClearNetPlayerLevelUpTimer(p);
     }
     CCreature* me = gLocalPlayer;
-    if (p->mLevelUpTimer >= 1 && !me->unk48) {
+    if (p->mLevelUpTimer >= 1 && !me->mAbsentFlags) {
         p->mLevelUpTimer--;
 #ifdef MODULE_ALONE
         if (p->mLevelUpTimer == 0) {
@@ -140,9 +140,9 @@ extern "C" void PsOn_01FA(CNetPlayer* p, const u8* msg) {
 
 extern "C" void PsOn_01FB(CNetPlayer* p, const u8* msg) {
     if (((const s8*)msg)[2]) {
-        p->unk48 |= 2;
+        p->mAbsentFlags |= 2;
     } else {
-        p->unk48 &= ~2;
+        p->mAbsentFlags &= ~2;
     }
 }
 
@@ -168,10 +168,10 @@ extern "C" void PsOn_01FD(CNetPlayer* p, const u8* msg) {
 // The player opened the keyboard.
 extern "C" void PsOn_01FE(CNetPlayer* p) {
     Balloon* b = &p->mLabel;
-    b->unk104 = 1;
-    b->unk100 = 0;
+    b->mShown = 1;
+    b->mShowTimer = 0;
     b->Set("");
-    b->unk100 = 0;
+    b->mShowTimer = 0;
 }
 
 extern "C" {
@@ -192,8 +192,8 @@ extern "C" void PsOn_0200(CNetPlayer* p, const u8* msg) {
 extern "C" void PsOn_0201(CNetPlayer* p, const u8* msg) {
     Balloon* b = &p->mLabel;
     b->Clear();
-    b->unk104 = 1;
-    b->unk100 = 0;
+    b->mShown = 1;
+    b->mShowTimer = 0;
     ShowPlayerIcons(p, (const u16*)(msg + 4));
 }
 
@@ -217,7 +217,7 @@ extern const char* gCitizenNames[]; // (CCitizen.cpp)
 
 const char* CNetPlayer::GetName() {
     if (!mName[0]) {
-        int kind = unk2;
+        int kind = mModelId;
         if (kind == 0) {
             while (true) {
             }
@@ -232,7 +232,7 @@ const char* CNetPlayer::GetName() {
 }
 
 const int* CNetPlayer::GetCharge() const {
-    return &m414;
+    return &mCharge;
 }
 
 u16* CNetPlayer::V48() {

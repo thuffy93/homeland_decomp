@@ -27,7 +27,7 @@ void PhenomenonStealMoney::Apply(PhenomenonResult* out) {
     f32 rate = PhenomenonInterp(sChanceDiff, sRate, mChance - (u8)mTarget->Base()->GetAgility());
     if (RandomChanceF32(&gRandom, rate)) {
         SAccountPlayer* player = ToAccountPlayer(mTarget);
-        int kind = mSource->unk2;
+        int kind = mSource->mModelId;
         if (kind < 0x27 || kind > 0x147) {
             HANG();
         }

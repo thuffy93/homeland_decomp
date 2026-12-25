@@ -37,9 +37,9 @@ void ZoneSound::Init(SZone* zone) {
     mMusic[2].mTrack = 0xFF;
     mAmbience = 0xFF;
     mJingle.mTrack = 0xFF;
-    m3C = 0;
+    mDanger = 0;
     mPaused = 0;
-    m3E = 0;
+    mQuiet = 0;
     mVolume = 0x32;
 }
 
@@ -114,7 +114,7 @@ void ZoneSound::StopJingle(u32 time) {
 }
 
 void ZoneSound::SetFlag3C(int value) {
-    m3C = value;
+    mDanger = value;
     mZone->Touch();
     if (BeginHostMsg(0x2D7)) {
         HostWriteS8(value);
@@ -140,7 +140,7 @@ void ZoneSound::Resume() {
 }
 
 void ZoneSound::SetFlag3E(int value) {
-    m3E = value;
+    mQuiet = value;
     mZone->Touch();
     if (BeginHostMsg(0x2DA)) {
         HostWriteS8(value);
@@ -306,5 +306,5 @@ void ZoneSound::SendAll() {
     SendSoundState(mMusic[0].mTrack, mMusic[0].mMode, mMusic[0].mTime, mMusic[1].mTrack,
                    mMusic[1].mMode, mMusic[1].mTime, mMusic[2].mTrack, mMusic[2].mMode,
                    mMusic[2].mTime, mAmbience, mJingle.mTrack, mJingle.mMode, mJingle.mTime,
-                   mVolume, m3C, mPaused, m3E);
+                   mVolume, mDanger, mPaused, mQuiet);
 }

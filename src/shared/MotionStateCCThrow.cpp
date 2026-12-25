@@ -32,7 +32,7 @@ MotionStateCCThrow::MotionStateCCThrow(CCreature* thrower, int object, const Vec
 
 void MotionStateCCThrow::Enter(CCreature* owner) {
     MotionStateCCMES::Enter(owner);
-    s16 start = MotionLength(0, owner->unk2);
+    s16 start = MotionLength(0, owner->mModelId);
     Vec3 to;
     Vec2ToXZ(&to, &mTo);
     if (gCamera.GetField()->HasGround(&to)) {

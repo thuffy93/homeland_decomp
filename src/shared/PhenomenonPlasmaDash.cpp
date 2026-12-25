@@ -87,7 +87,7 @@ void PhenomenonPlasmaDash::Apply(PhenomenonResult* out) {
             out->mSuccess = 1;
             out->mY = mTarget->mFacing;
             *(Vec2*)&out->mSpotY = mTarget->mPos;
-            mTarget->SetNoWarp(VariantB(0x82, mTarget->unk2), 0);
+            mTarget->SetNoWarp(VariantB(0x82, mTarget->mModelId), 0);
             mTarget->ResetTrail();
             return;
         }

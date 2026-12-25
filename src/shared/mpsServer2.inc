@@ -56,5 +56,5 @@ void mpsMultiCipherManager_Table::Reset() {
             m->mRekeyPending = 0;
         }
     }
-    m8 = 0;
+    mRekeyPending = 0;
 }

@@ -42,10 +42,10 @@ void STechniqueSpellRevival::Execute(SCreature* owner, s16* time) {
     Send(owner, &msg);
     switch (mId) {
     case 10:
-        *time = VariantB(0x3F, owner->unk2);
+        *time = VariantB(0x3F, owner->mModelId);
         break;
     default:
-        *time = VariantB(0x89, owner->unk2);
+        *time = VariantB(0x89, owner->mModelId);
         break;
     }
 }
@@ -55,7 +55,7 @@ static inline int SumPower(s16 a, s16 b) { return a + b; }
 // The revival's power: the spell's bonus plus the target's (inlines; they
 // fix the evaluation order).
 static inline s16 RevivalPower(int motion, SCreature* target, u16 kind) {
-    return SumPower(VariantA(motion, kind), VariantB(0xCE, target->unk2));
+    return SumPower(VariantA(motion, kind), VariantB(0xCE, target->mModelId));
 }
 
 Phenomenon* MakeRevival(int id, SCreature* owner, SCreature* target) {
@@ -63,15 +63,15 @@ Phenomenon* MakeRevival(int id, SCreature* owner, SCreature* target) {
     switch (id) {
     case 0xBF:
     case 0xC0:
-        power = RevivalPower(0x89, target, owner->unk2);
+        power = RevivalPower(0x89, target, owner->mModelId);
         break;
     case 10:
-        power = RevivalPower(0x3F, target, owner->unk2);
+        power = RevivalPower(0x3F, target, owner->mModelId);
         break;
     }
     switch (id) {
     case 0xBF:
-        return new PhenomenonRevival(power, RevivalChance(target->unk14));
+        return new PhenomenonRevival(power, RevivalChance(target->mLevel));
     case 10:
     case 0xC0:
         return new PhenomenonRevivalAbsolute(power);

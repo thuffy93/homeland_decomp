@@ -73,7 +73,7 @@ MotionStateCCFeatSentinelBeam::MotionStateCCFeatSentinelBeam(int technique, cons
 }
 
 void MotionStateCCFeatSentinelBeam::Enter(CCreature* owner) {
-    bool sentinel = owner->unk2 == 0x10E || owner->unk2 == 0x10F;
+    bool sentinel = owner->mModelId == 0x10E || owner->mModelId == 0x10F;
     if (!sentinel) {
         HANG();
     }

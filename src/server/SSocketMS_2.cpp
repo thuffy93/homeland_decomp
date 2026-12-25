@@ -236,7 +236,7 @@ void SSocketMS::HandshakeDone() {
         HANG();
     }
     if (mErrorFrame) {
-        mErrorFrame->unk129 = 0;
+        mErrorFrame->mCanClose = 0;
     }
     mState = 4;
 }

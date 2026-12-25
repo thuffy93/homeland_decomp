@@ -12,8 +12,8 @@ public:
 STechniqueFeatUnfailingAttack::STechniqueFeatUnfailingAttack(TechniqueParam& param) : STechniqueFeatDirectAttack(param) {}
 
 PhenomenonDamage* STechniqueFeatUnfailingAttack::MakeAttack(SCreature* owner, s16* motion, s16* time) {
-    *motion = VariantA(0x1D, owner->unk2);
-    *time = VariantB(0x1D, owner->unk2);
+    *motion = VariantA(0x1D, owner->mModelId);
+    *time = VariantB(0x1D, owner->mModelId);
     PhenomenonDamage* phenomenon = owner->MakeAttack(*time, 1, 2, 0);
     phenomenon->mAmount = ClampDamage(1.5f * phenomenon->mAmount);
     return phenomenon;

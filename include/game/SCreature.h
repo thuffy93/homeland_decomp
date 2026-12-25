@@ -223,7 +223,7 @@ struct ZonePoint {
 struct ZoneJump {
     /* 0x00 */ u16 mId;
     /* 0x04 */ int mMap;
-    /* 0x08 */ int m8;
+    /* 0x08 */ int mEnterKind;
     /* 0x0C */ int mKind; // 2, 3
     /* 0x10 */ u16 mEntry;
 };
@@ -273,7 +273,7 @@ struct ZoneSlot {
 struct ZoneEvent {
     ZoneEvent() { Init(0); }
     void Init(SZone* zone); // fn_2_10DBD4
-    /* 0x00 */ u8 unk0[4];
+    /* 0x00 */ u8 mZone[4];
     /* 0x04 */ u16 mId; // 0xFFFF: free
     /* 0x06 */ u8 unk6[0x50 - 0x6];
 };
@@ -326,7 +326,7 @@ public:
     // The creatures here that pass test, sorted by order (either may be 0).
     ZoneTable Collect(struct CreaturePredicate* test, struct CreatureOrder* order);
     void Update();                        // each frame
-    void OnTimer(u16 id);                 // the m534 timer ran out (placeholder)
+    void OnTimer(u16 id);                 // the mTimerId timer ran out
     u8 CheckEnding();                     // the end of Update: the game ended (placeholder)
     struct ZoneEntry GetEnding();        // the ScenarioDevil script ending zone
     void Update1017BC();
@@ -461,7 +461,7 @@ public:
     static void operator delete(void* p) { ((SZone*)p)->Free(); }
 
     /* 0x4D0 / 0x510 */ int mState; // kState* (placeholder names)
-    /* 0x4D4 / 0x514 */ int unk4D4; // GetModeFrameCount at Init
+    /* 0x4D4 / 0x514 */ int mInitFrame; // GetModeFrameCount at Init
     /* 0x4D8 / 0x518 */ int mFrames; // frames this tick (placeholder)
     /* 0x4DC / 0x51C */ u32 mFrameStart; // GetModeFrameCount at ResetFrames
     /* 0x4E0 / 0x520 */ ZoneTask mTask;
@@ -476,13 +476,13 @@ public:
     /* 0x52A / 0x56A */ ZoneColor mColor7;
     /* 0x52E / 0x56E */ ZoneColor mColor8;
     /* 0x532 / 0x572 */ s16 mLocks; // Lock/Unlock (placeholder)
-    /* 0x534 / 0x574 */ u16 m534;
-    /* 0x536 / 0x576 */ s16 m536; // the m534 timer (frames left)
-    /* 0x538 / 0x578 */ u8 m538;
+    /* 0x534 / 0x574 */ u16 mTimerId;
+    /* 0x536 / 0x576 */ s16 mTimerFrames; // that timer, frames left
+    /* 0x538 / 0x578 */ u8 mSleepWhenEmpty;
     /* 0x539 / 0x579 */ u8 m539;
-    /* 0x53A / 0x57A */ u8 m53A;
-    /* 0x53B / 0x57B */ u8 m53B;
-    /* 0x53C / 0x57C */ u8 m53C;
+    /* 0x53A / 0x57A */ u8 mPlayerStatusHidden;
+    /* 0x53B / 0x57B */ u8 mBackpackMoneyHidden;
+    /* 0x53C / 0x57C */ u8 mFadeGroup;
     /* 0x540 / 0x580 */ class ScriptImage mImage;
     /* 0x266C / 0x26AC */ u8 mScriptBuffer[0x20000];
     /* 0x2266C / 0x226AC */ AmeZone mScript;
@@ -536,7 +536,7 @@ public:
     u8 HitWall(f32 distance);          // "onStopByWall" / "onHitByWall"
     u8 StopByCreature(int flag, Angle* dir); // "onStopByCreature"
 
-    /* 0x08 */ s16 m8; // frames blocked (MoveToward)
+    /* 0x08 */ s16 mBlockedFrames; // frames blocked (MoveToward)
     /* 0x0A */ s16 mA;
     /* 0x0C */ s16 mWalked; // Walk's distance since the last turn
     /* 0x0E */ s16 mStopped; // frames stopped by a creature
@@ -620,8 +620,8 @@ struct SEventLink {
     /* 0x08 */ ScriptObj* mScript; // the event's script (0: none running)
     /* 0x0C */ EventText mText;
     /* 0x78 */ int mTimer;  // frames the page stays up (no player)
-    /* 0x7C */ u8 m7C;      // sent with message 0x1A9 (placeholder)
-    /* 0x7D */ u8 m7D;      // sent with messages 0x1A8/0x1A9 (placeholder)
+    /* 0x7C */ u8 mSkippable;      // sent with message 0x1A9 (placeholder)
+    /* 0x7D */ u8 mKeepText;      // sent with messages 0x1A8/0x1A9 (placeholder)
     /* 0x80 */ int mSpeed;  // frames per character (text code 0xFD sets it)
 };
 
@@ -690,24 +690,24 @@ public:
 };
 
 // An entry of the creature's memo (SCreature+0x424; a node of a pool list:
-// m0 the next node, m4 used, m8 the object, mC a FrameTimer). Placeholder
+// mNext, mUsed, mObject, and a FrameTimer at mTimerStart). Placeholder
 // names.
 struct SCreatureMemo {
-    FrameTimer& Timer() { return *(FrameTimer*)&mC; }
+    FrameTimer& Timer() { return *(FrameTimer*)&mTimerStart; }
     SCreatureMemo() {
-        mC = -1;
-        m4 = 0;
+        mTimerStart = -1;
+        mUsed = 0;
     }
     ~SCreatureMemo() {
-        m4 = 0;
-        m0 = 0;
+        mUsed = 0;
+        mNext = 0;
     }
-    /* 0x00 */ SCreatureMemo* m0;
-    /* 0x04 */ u8 m4;
+    /* 0x00 */ SCreatureMemo* mNext;
+    /* 0x04 */ u8 mUsed;
     /* 0x05 */ u8 unk5[0x8 - 0x5];
-    /* 0x08 */ SCreatureTimed* m8;
-    /* 0x0C */ int mC;
-    /* 0x10 */ int m10;
+    /* 0x08 */ SCreatureTimed* mObject;
+    /* 0x0C */ int mTimerStart;
+    /* 0x10 */ int mTimerFrames;
 };
 
 extern "C" void* memset(void* dst, int c, unsigned long n);
@@ -735,7 +735,7 @@ struct SCreatureMemoArray {
         }
         void operator++() {
             if (mNode) {
-                mNode = mNode->m0;
+                mNode = mNode->mNext;
             }
         }
         bool IsEnd() const { return mNode == 0; }
@@ -764,14 +764,14 @@ struct SCreatureMemoArray {
         SCreatureMemo** p = &mCount;
         while (*p) {
             if (*p == it.mNode) {
-                *p = it.mNode->m0;
+                *p = it.mNode->mNext;
                 if (it.mNode) {
-                    it.mNode->m4 = 0;
-                    it.mNode->m0 = 0;
+                    it.mNode->mUsed = 0;
+                    it.mNode->mNext = 0;
                 }
                 return true;
             }
-            p = &(*p)->m0;
+            p = &(*p)->mNext;
         }
         return false;
     }
@@ -781,13 +781,13 @@ struct SCreatureMemoArray {
 };
 struct SCreatureMemos : public SCreatureMemoArray {
     SCreatureMemos() {
-        m34 = 0;
+        mUsedBits = 0;
         Reset();
     }
     ~SCreatureMemos() {}
     void Reset() {
-        m30 = 0;
-        m34 = 0;
+        mObjects = 0;
+        mUsedBits = 0;
     }
     void Tick(SCreature* c) {
         Iterator it(this, mCount);
@@ -796,9 +796,9 @@ struct SCreatureMemos : public SCreatureMemoArray {
             ++it;
             SCreatureMemo& memo = *cur;
             if (memo.Timer().IsDone()) {
-                memo.m8->V10(c);
-                memo.m8->V0C();
-                Free(memo.m8);
+                memo.mObject->V10(c);
+                memo.mObject->V0C();
+                Free(memo.mObject);
                 Erase(cur);
             }
         }
@@ -806,17 +806,17 @@ struct SCreatureMemos : public SCreatureMemoArray {
 
     // Frees an object of the pool.
     void Free(void* p) {
-        u32 i = (u32)((u8*)p - m30) / m2C;
+        u32 i = (u32)((u8*)p - mObjects) / mObjectSize;
         if (i >= 2) {
             while (true) {
             }
         }
-        (&m34)[i >> 3] &= ~(1 << (i & 7));
+        (&mUsedBits)[i >> 3] &= ~(1 << (i & 7));
     }
 
-    /* 0x2C */ u32 m2C;  // 4 (set by SCreature): the object size
-    /* 0x30 */ u8* m30;  // SCreature+0x418 (set by SCreature)
-    /* 0x34 */ u8 m34;
+    /* 0x2C */ u32 mObjectSize;  // 4 (set by SCreature): the object size
+    /* 0x30 */ u8* mObjects;  // SCreature+0x418 (set by SCreature)
+    /* 0x34 */ u8 mUsedBits;
 };
 
 class SCreature : public Creature {
@@ -1093,8 +1093,8 @@ public:
     virtual void SetPowerTo(s16 power); // slot 0x9C
     virtual void VA0() {} // slot 0xA0 (inline)
     virtual bool V78() const { return LinkId(1) != 0xFFFF; } // slot 0x78 (inline): linked on side 1
-    virtual u16 LinkId(int a) const { return m158[(u8)a]; } // slot 0xA4 (inline): the ID of a linked creature
-    virtual void SetLink(int side, u16 id) { m158[(u8)side] = id; } // slot 0xA8 (inline): 0xFFFF unlinks
+    virtual u16 LinkId(int a) const { return mLinkIds[(u8)a]; } // slot 0xA4 (inline): the ID of a linked creature
+    virtual void SetLink(int side, u16 id) { mLinkIds[(u8)side] = id; } // slot 0xA8 (inline): 0xFFFF unlinks
     virtual u8 VAC(int* reason) const { // slot 0xAC (placeholder)
         *reason = 0;
         return 0;
@@ -1164,28 +1164,28 @@ public:
     // is the same in alone and the server. The constructor stops at 0x47C;
     // the low-HP timer at 0x47C is set by UpdateB0A80 before it is read, and the
     // subclasses' fields start at 0x480.
-    /* 0x058 */ f32 m58; // sent with message 0x17C (placeholder)
-    /* 0x05C */ f32 m5C;
+    /* 0x058 */ f32 mKnockbackDistance; // sent with message 0x17C (placeholder)
+    /* 0x05C */ f32 mKnockbackPower;
     /* 0x060 */ AmeCreature mScriptObj; // the script instance (ScriptSelf)
     /* 0x0FC */ Vec2 mLastPos; // placeholder
     /* 0x104 */ Vec2 mMark; // SetMark/GetMark (placeholder)
     /* 0x10C */ s16 mMarkTime; // 300 when set (placeholder)
     /* 0x10E */ u8 unk10E[2];
     /* 0x110 */ SZone* mZone;
-    /* 0x114 */ int m114; // -1 at first
+    /* 0x114 */ int mTrackedEntry; // -1 at first
     /* 0x118 */ SCreatureIdList mTargeted; // the creatures its techniques were aimed at this turn
-    /* 0x158 */ u16 m158[2]; // 0xFFFF at first
-    /* 0x15C */ s16 m15C; // frames of a lasting condition (TickGround)
-    /* 0x15E */ s16 m15E; // frames on a harmful ground (TickGround)
-    /* 0x160 */ u8 m160;  // 0x3F at first
-    /* 0x161 */ s8 m161;  // -1 at first
-    /* 0x162 */ s8 m162;
+    /* 0x158 */ u16 mLinkIds[2]; // 0xFFFF at first
+    /* 0x15C */ s16 mPoisonTimer; // frames of a lasting condition (TickGround)
+    /* 0x15E */ s16 mGroundTimer; // frames on a harmful ground (TickGround)
+    /* 0x160 */ u8 mTransformKind;  // 0x3F at first
+    /* 0x161 */ s8 mExpression;  // -1 at first
+    /* 0x162 */ s8 mKnockback;
     /* 0x163 */ s8 mActionPending; // StartAction tells the clients (placeholder)
     /* 0x164 */ u8 mActing; // placeholder
-    /* 0x165 */ s8 m165;
-    /* 0x166 */ s16 m166; // set to -60 by meditation (placeholder)
-    /* 0x168 */ u8 m168;  // 1 at first
-    /* 0x169 */ u8 m169;
+    /* 0x165 */ s8 mMeditating;
+    /* 0x166 */ s16 mPowerTimer; // set to -60 by meditation (placeholder)
+    /* 0x168 */ u8 mCanStepAside;  // 1 at first
+    /* 0x169 */ u8 mHitTimer;
     /* 0x16A */ u8 m16A;
     /* 0x16B */ u8 unk16B;
     /* 0x16C */ SCondition mParams; // built by fn_2_CB340(this+0x16C, owner)
@@ -1205,16 +1205,16 @@ public:
     /* 0x3B8 */ s8 mPending1[0x21]; // Pending1/Run1 (placeholder)
     /* 0x3D9 */ s8 mPending2[0x21]; // Pending2/Run2 (placeholder)
     /* 0x3FA */ u8 unk3FA[2];
-    /* 0x3FC */ u32 m3FC[7]; // slot timers: frame counts (SetSlot, SlotElapsed)
-    /* 0x418 */ u8 m418[8];
+    /* 0x3FC */ u32 mSlotTimes[7]; // slot timers: frame counts (SetSlot, SlotElapsed)
+    /* 0x418 */ u8 mMemoBuffer[8];
     /* 0x420 */ SCreatureMemos mMemos;
     /* 0x458 */ s16 mNoWarp; // > 0: cannot warp (placeholder)
-    /* 0x45A */ s16 m45A;
+    /* 0x45A */ s16 mActionDelay;
     /* 0x45C */ void (*mNoWarpDone)(SCreature*); // SetNoWarp
     /* 0x460 */ ZoneJump mZoneJump; // GetZoneJump; mId 0xFFFF: none
-    /* 0x474 */ u16 m474; // 0xFFFF at first
-    /* 0x476 */ s16 m476; // frames until onHelped (placeholder)
-    /* 0x478 */ int m478; // the low-HP state UpdateB0A80 last saw (HurtLevel: 1, 2; 0 none)
+    /* 0x474 */ u16 mHelperId; // 0xFFFF at first
+    /* 0x476 */ s16 mHelpTimer; // frames until onHelped (placeholder)
+    /* 0x478 */ int mDangerLevel; // the low-HP state UpdateB0A80 last saw (HurtLevel: 1, 2; 0 none)
     /* 0x47C */ s16 mDangerTimer; // frames until the next onDangerHP call (TickB0B14)
 };
 
@@ -1235,7 +1235,7 @@ inline bool Creature::V60() {
 }
 extern const char* gCitizenNames[];
 inline const char* Creature::GetName() { // slot 0x10: the citizen name of its kind
-    int kind = unk2;
+    int kind = mModelId;
     if (kind == 0) {
         HANG();
     }
@@ -1500,7 +1500,7 @@ public:
     /* 0x486 / 0x48A */ IdPair mPair;
     /* 0x48A / 0x48E */ u16 mLastId;
     /* 0x48C / 0x490 */ u16 mTarget; // the player it fights, 0xFFFF for none
-    /* 0x48E / 0x492 */ u8 m48E;
+    /* 0x48E / 0x492 */ u8 mMovesFirst;
     /* 0x48F / 0x493 */ s8 mStayHome; // walks back past mWatchRange from home (placeholder)
     /* 0x490 / 0x494 */ s8 mDropped;  // it has dropped its box
     /* 0x491 / 0x495 */ s8 mHasStolen;  // mStolenItem is set (placeholder)
@@ -1512,7 +1512,7 @@ public:
     /* 0x4A8 / 0x4AC */ int mCopyClass; // the script class its copies are spawned from (PhenomenonDoppelganger)
     /* 0x4AC / 0x4B0 */ u16 mCopyKind;
     /* 0x4AE / 0x4B2 */ u8 unk4AE[2];
-    /* 0x4B0 / 0x4B4 */ s8 m4B0;
+    /* 0x4B0 / 0x4B4 */ s8 mOccupyOnFall;
     /* 0x4B4 / 0x4B8 */ f32 mCallRange; // its allies within it join its fights
 };
 
@@ -1626,7 +1626,7 @@ public:
     void RemoveFollower(SCreature* c); // (placeholder)
     void MoveGroup();                       // the group walks after its head
     SCreature* MoveFollowers(SCreature* ahead); // its followers walk after ahead
-    int CollectFollowers();                 // the followers that can walk (m534)
+    int CollectFollowers();                 // the followers that can walk (into mWalkOrder)
     void ResetFollowers();
     void TouchFollowers();
     int SumEquipped(int (*stat)(int id)) const;
@@ -1682,47 +1682,47 @@ public:
     u8 AnyChainBound();
 
     /* 0x480 */ char mName[0xD]; // GetName (placeholder)
-    /* 0x48D */ u8 m48D;
+    /* 0x48D */ u8 mBindPermission;
     /* 0x48E */ u8 unk48E[0x490 - 0x48E];
     // The techniques it knows (ids[0x30] and a count at +0x30; ForgetTechniques9DToAF
     // clears it, AddTechniques sets it; STechniqueList in STechniqueFeatAbsorb).
-    /* 0x490 */ u8 m490[0x4C4 - 0x490];
+    /* 0x490 */ u8 mTechniques[0x4C4 - 0x490];
     /* 0x4C4 */ int m4C4;
-    /* 0x4C8 */ class SItem* m4C8;       // its bag (an SBackpack; placeholder)
-    /* 0x4CC */ int m4CC;
-    /* 0x4D0 */ int m4D0;
-    /* 0x4D4 */ int m4D4;
-    /* 0x4D8 */ u16 m4D8[3];
+    /* 0x4C8 */ class SItem* mBag;       // its bag (an SBackpack; placeholder)
+    /* 0x4CC */ int mWeapon;
+    /* 0x4D0 */ int mShield;
+    /* 0x4D4 */ int mNecklace;
+    /* 0x4D8 */ u16 mEquips[3];
     /* 0x4DE */ u8 unk4DE[2];
-    /* 0x4E0 */ int m4E0; // the weapon charge (GetCharge)
+    /* 0x4E0 */ int mCharge; // the weapon charge (GetCharge)
     /* 0x4E4 */ s8 mHandsReady; // set by a hands request (placeholder)
     /* 0x4E5 */ s8 mWaitingTurn;
     /* 0x4E6 */ u8 unk4E6[2];
     /* 0x4E8 */ int mPlayerIndex; // its slot in the zone (monsters' marks; placeholder)
-    /* 0x4EC */ void* m4EC; // placeholder (SItem::FinishSpecial needs it set)
-    /* 0x4F0 */ Vec2 m4F0;
-    /* 0x4F8 */ f32 m4F8;
-    /* 0x4FC */ u8 m4FC;
+    /* 0x4EC */ void* mClient; // placeholder (SItem::FinishSpecial needs it set)
+    /* 0x4F0 */ Vec2 mEntryPos;
+    /* 0x4F8 */ f32 mEntryFacing;
+    /* 0x4FC */ u8 mInWarpList;
     /* 0x4FD */ u8 unk4FD[3];
     /* 0x500 */ SCreature* mLeader; // placeholder
     /* 0x504 */ SCreatureRing4 mFollowers; // (mFollowers.mCount was m518)
     /* 0x51C */ SCreatureRing4 mFollowers2;
-    /* 0x534 */ SCreature* m534[8]; // the followers walking after it (CollectFollowers)
-    /* 0x554 */ int m554;
+    /* 0x534 */ SCreature* mWalkOrder[8]; // the followers walking after it (CollectFollowers)
+    /* 0x554 */ int mWalkOrderState;
     /* 0x558 */ BindList mBinders; // the monsters it binds (kind 1) or pre-binds (4), as CPlayer's
-    /* 0x59C */ s16 m59C;
-    /* 0x59E */ u16 m59E;
-    /* 0x5A0 */ u8 m5A0;
+    /* 0x59C */ s16 mPreBinderTimer;
+    /* 0x59E */ u16 mTarget;
+    /* 0x5A0 */ u8 mFacedEncounter;
     /* 0x5A1 */ u8 unk5A1;
     /* 0x5A2 */ s16 mIdleTime; // placeholder
-    /* 0x5A4 */ s16 m5A4;
+    /* 0x5A4 */ s16 mFollowerTurnTime;
     /* 0x5A6 */ u8 unk5A6[2];
     /* 0x5A8 */ SCreature* mTurnFollower; // the follower whose turn it is
     /* 0x5AC */ s8 mTurnFlag; // placeholder
-    /* 0x5AD */ s8 m5AD;
+    /* 0x5AD */ s8 mWaitFollowerTurns;
     /* 0x5AE */ s16 mTroubleTime;
     /* 0x5B0 */ SCreature* mTroubled; // the follower last told of trouble
-    /* 0x5B4 */ u8 m5B4[4]; // (FlagAndValue; returned by a virtual; placeholder)
+    /* 0x5B4 */ u8 mDevilCurse[4]; // (FlagAndValue; returned by a virtual; placeholder)
 };
 
 // A fellow (SFellow.cpp; alone only; type 0x8014): an NPC who travels
@@ -1953,26 +1953,26 @@ public:
     virtual void V174(class mpsStream* stream); // slot 0x174: reads the saved state
     virtual void V178(class mpsStream* stream); // slot 0x178: writes the saved state
 
-    /* 0x5B8 */ int m5B8;
+    /* 0x5B8 */ int mAccountId;
     /* 0x5BC */ struct SMoneyItem* mAccount; // the money (placeholder)
-    /* 0x5C0 */ int m5C0;
-    /* 0x5C4 */ s16 m5C4;
-    /* 0x5C6 */ u8 m5C6;
+    /* 0x5C0 */ int mScore;
+    /* 0x5C4 */ s16 mScoreRate;
+    /* 0x5C6 */ u8 mFalls;
     /* 0x5C8 */ ZoneEntry mHome; // where a return jump leads (placeholder)
-    /* 0x610 */ SZonePointLoc m610;
-    /* 0x620 */ s16 m620;
-    /* 0x622 */ s16 m622;
-    /* 0x624 */ s8 m624;
+    /* 0x610 */ SZonePointLoc mEntryPoint;
+    /* 0x620 */ s16 mPrevMap;
+    /* 0x622 */ s16 mPendingMap;
+    /* 0x624 */ s8 mJumpRefused;
     /* 0x626 */ s16 mJumpCost; // placeholder
     /* 0x628 */ u16 mJumpItem; // placeholder
-    /* 0x62C */ SCreature* m62C;
+    /* 0x62C */ SCreature* mPartner;
     /* 0x630 */ u8 mLook[4];
-    /* 0x634 */ int m634;
+    /* 0x634 */ int mActiveFlags;
     /* 0x638 */ u16 mSlots[ACCOUNT_SLOTS]; // 0xFFFF: free (placeholder)
-    /* 0x65C / 0x67E */ s8 m65C; // set: arrive on entering a zone
-    /* 0x65D / 0x67F */ s8 m65D;
+    /* 0x65C / 0x67E */ s8 mArrivePending; // set: arrive on entering a zone
+    /* 0x65D / 0x67F */ s8 mLeaving;
     /* 0x65E / 0x680 */ s16 mBusy; // >= 0: busy (placeholder)
-    /* 0x660 / 0x682 */ u16 m660;
+    /* 0x660 / 0x682 */ u16 mBusyById;
     /* 0x664 / 0x684 */ AccountCallback mCallbacks[3];
     /* 0x688 / 0x6A8 */ Request mRequest;
 };
@@ -1995,10 +1995,10 @@ struct SpotSearch {
     /* 0x14 */ f32 mSpread;
     /* 0x18 */ f32 mStep;
     /* 0x1C */ int mTries;
-    /* 0x20 */ int m20;
-    /* 0x24 */ int m24;
-    /* 0x28 */ u16 m28;
-    /* 0x2A */ s16 m2A;
+    /* 0x20 */ int mSteps;
+    /* 0x24 */ int mMode;
+    /* 0x28 */ u16 mCell;
+    /* 0x2A */ s16 mAvoidCell;
 };
 u8 FindSpot(SCreature* creature, const SpotSearch* search, Vec2* out); // alone 0x1F604 (Creature_2.cpp; placeholder)
 // `out` is really the first member of a search state the callers keep on the

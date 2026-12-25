@@ -29,7 +29,7 @@ void PhenomenonDivide::Apply(PhenomenonResult* out) {
         ScriptClass* cls = *(ScriptClass**)((u8*)src + 0x68);
         SZone* zone = src->mZone;
         if (cls) {
-            copy = zone->Spawn(cls, src->unk2, (int)(0.19634955f + 16.0f * src->mFacing / 6.2831855f) % 16, 0,
+            copy = zone->Spawn(cls, src->mModelId, (int)(0.19634955f + 16.0f * src->mFacing / 6.2831855f) % 16, 0,
                                      pos.x, pos.y);
             copy->SetHp(src->mHp);
             copy->mZone->Touch();

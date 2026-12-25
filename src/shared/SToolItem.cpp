@@ -80,7 +80,7 @@ bool SToolItem::Use(SCreature* user, int* arg, u16 target, s16* time) {
         break;
     }
     }
-    *time = VariantB(UseMotion(user == to), user->unk2);
+    *time = VariantB(UseMotion(user == to), user->mModelId);
     return !(mFlags & 2);
 }
 
@@ -104,22 +104,22 @@ Phenomenon* SToolItem::MakePhenomenon(SCreature* user, SCreature* target) {
     Phenomenon* p = 0;
     switch (mId) {
     case 0x7A:
-        p = new PhenomenonHealHp(0x46, VariantB(UseMotion(user == target), user->unk2));
+        p = new PhenomenonHealHp(0x46, VariantB(UseMotion(user == target), user->mModelId));
         break;
     case 0x7B:
-        p = new PhenomenonHealHp(0x96, VariantB(UseMotion(user == target), user->unk2));
+        p = new PhenomenonHealHp(0x96, VariantB(UseMotion(user == target), user->mModelId));
         break;
     case 0x7C:
-        p = new PhenomenonHealHp(0x12C, VariantB(UseMotion(user == target), user->unk2));
+        p = new PhenomenonHealHp(0x12C, VariantB(UseMotion(user == target), user->mModelId));
         break;
     case 0x7D:
-        p = new PhenomenonHealHpComplete(VariantB(UseMotion(user == target), user->unk2));
+        p = new PhenomenonHealHpComplete(VariantB(UseMotion(user == target), user->mModelId));
         break;
     case 0x7E:
-        p = new PhenomenonHealHp(0x96, VariantB(UseMotion(user == target), user->unk2));
+        p = new PhenomenonHealHp(0x96, VariantB(UseMotion(user == target), user->mModelId));
         break;
     case 0x83:
-        p = new PhenomenonHealHpPowComplete(VariantB(UseMotion(user == target), user->unk2));
+        p = new PhenomenonHealHpPowComplete(VariantB(UseMotion(user == target), user->mModelId));
         break;
     case 0x80:
         p = new PhenomenonHealPow(0x32);
@@ -132,9 +132,9 @@ Phenomenon* SToolItem::MakePhenomenon(SCreature* user, SCreature* target) {
         break;
     case 0x79:
         if (user != target) {
-            p = new PhenomenonRevivalAbsolute(RevivalPower(user->unk2, target->unk2));
+            p = new PhenomenonRevivalAbsolute(RevivalPower(user->mModelId, target->mModelId));
         } else {
-            p = new PhenomenonRevivalAbsolute(VariantB(0xCE, target->unk2));
+            p = new PhenomenonRevivalAbsolute(VariantB(0xCE, target->mModelId));
         }
         break;
     case 0x8B:
@@ -145,18 +145,18 @@ Phenomenon* SToolItem::MakePhenomenon(SCreature* user, SCreature* target) {
         break;
     case 0x98:
         if (target->Base()->IsUndead()) {
-            p = new PhenomenonHealHp(999, VariantB(UseMotion(user == target), user->unk2));
+            p = new PhenomenonHealHp(999, VariantB(UseMotion(user == target), user->mModelId));
         } else {
-            p = new PhenomenonHealHp(100, VariantB(UseMotion(user == target), user->unk2));
+            p = new PhenomenonHealHp(100, VariantB(UseMotion(user == target), user->mModelId));
         }
         break;
     case 0x7F:
         if (target->Base()->IsUndead()) {
-            PhenomenonHealHp* heal = new PhenomenonHealHp(0x32, VariantB(UseMotion(user == target), user->unk2));
+            PhenomenonHealHp* heal = new PhenomenonHealHp(0x32, VariantB(UseMotion(user == target), user->mModelId));
             heal->mNoHarm = 1;
             p = heal;
         } else {
-            p = new PhenomenonHealHp(0x32, VariantB(UseMotion(user == target), user->unk2));
+            p = new PhenomenonHealHp(0x32, VariantB(UseMotion(user == target), user->mModelId));
         }
         break;
     case 0x92: {

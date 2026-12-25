@@ -445,8 +445,8 @@ CControllablePlayer::CControllablePlayer(u16 id, int type, int a, int b, int c, 
                                          const u8* techs)
     : CPlayer(id, type, a, b, c, d, e, f) {
     mMenu = 0;
-    m420 = 0.0f;
-    m442 = 0;
+    mStickAngle = 0.0f;
+    mBindDelay = 0;
     mConfusedTimer = 0;
     mControlDelay = 8;
     mWarping = 0;
@@ -455,12 +455,12 @@ CControllablePlayer::CControllablePlayer(u16 id, int type, int a, int b, int c, 
     mTarget42E = 0xFFFF;
     mPowerStep = 0;
     mHpStep = 0;
-    m434 = mFacing;
-    m444 = 0;
+    mAimFacing = mFacing;
+    mWaitAfterBind = 0;
     mTechs.Add(TechniqueArray::CountIds(techs), techs);
     mTechsShown = mTechs;
-    m4B8 = 0;
-    m4BC = 0;
+    mTechsShownDelay = 0;
+    mChosenTechnique = 0;
     m430 = 0;
     mTalkSaved = 0;
     AttachStateBuffers(this);
@@ -547,7 +547,7 @@ void CControllablePlayer::SetStats(u8 a, u8 b, s16 c) {
         mTechs.Remove(info.mTechCount, info.mTechs);
     }
     if (c != -1) {
-        m4B8 = c;
+        mTechsShownDelay = c;
     } else {
         mTechsShown = mTechs;
     }
@@ -605,9 +605,9 @@ u8 CControllablePlayer::CanWalk() {
                                                 ((s8*)&gPads[pad->mPort])[3])
                                  : -1;
     if (mMover.mActive || mDelayedHp <= 0 || V74()) {
-        m434 = mFacing;
+        mAimFacing = mFacing;
     } else if (!mTurning && !mWarping) {
-        s8 dir = TrackPadStickDir16(&m420, &mPad);
+        s8 dir = TrackPadStickDir16(&mStickAngle, &mPad);
         if (mWalkMode == 0) {
             PlayerPad* p = &mPad;
             u8 run = PadPressed(p, 9);
@@ -648,7 +648,7 @@ u8 CControllablePlayer::CanWalk() {
         } else {
             Angle facing;
             facing.value = DirAngle(dir);
-            m434 = facing.value;
+            mAimFacing = facing.value;
             if (!(mFlags23 & 0x10)) {
                 mFacing = facing.value;
             }
@@ -785,8 +785,8 @@ void CControllablePlayer::VE4(CCreature* monster) {
 
 // Starts binding the nearest monster that can be reached.
 void CControllablePlayer::SeekBinder() {
-    if (m442) {
-        m442--;
+    if (mBindDelay) {
+        mBindDelay--;
         return;
     }
     if ((u8)VA0() == 8) {
@@ -820,7 +820,7 @@ void CControllablePlayer::SeekBinder() {
         }
     }
     if (V78()) {
-        SetControl((bool)m386, 0, 0, 0);
+        SetControl((bool)mSentControl, 0, 0, 0);
     }
     Vec2 pos = mPos;
     u16 monsterId = best->mId;
@@ -831,7 +831,7 @@ void CControllablePlayer::SeekBinder() {
         NetMsgWriteVec2(&pos);
         NetMsgEnd();
     }
-    m442 = 30;
+    mBindDelay = 30;
 }
 
 // The steps of whether a creature can be bound (as SPlayer.cpp's CanEncounter).
@@ -866,7 +866,7 @@ static inline bool CanBind(CCreature* c) {
     }
     if (loose) {
         bool giant = false;
-        if (c->unk2 == 0x10E || c->unk2 == 0x10F) {
+        if (c->mModelId == 0x10E || c->mModelId == 0x10F) {
             giant = true;
         }
         if (!giant) {
@@ -917,7 +917,7 @@ void CControllablePlayer::VF0(CCreature* monster) {
     case 11:
         break;
     default:
-        if (m444) {
+        if (mWaitAfterBind) {
             ChangeState(this, new (this) StateCCPWaitMessage);
         } else {
             ReturnToNormal();
@@ -932,7 +932,7 @@ void CControllablePlayer::VF0(CCreature* monster) {
                 zoom = 0;
             }
         }
-        if (IsGolemAce(monster->unk2)) {
+        if (IsGolemAce(monster->mModelId)) {
             zoom = 0;
         }
         if (zoom && CanControlCamera(this)) {
@@ -950,7 +950,7 @@ void CControllablePlayer::VF8() {
     if (mType == 0x4011 && CanControlCamera(this)) {
         CMyPlayer* me = (CMyPlayer*)gLocalPlayer;
         bool menu = false;
-        if (me->unk72D && me->unk730 >= 4) {
+        if (me->mBindViewActive && me->mBindViewFrame >= 4) {
             menu = true;
         }
         if (!menu) {
@@ -1223,7 +1223,7 @@ const char* CControllablePlayer::BmiRingAttack::GetHelp(void* user) {
     static char sHelp[0x80];
     static char sCost[0x20];
     const CCreature* player = (const CCreature*)user;
-    int skill = player->m20;
+    int skill = player->mRank;
     u8 level = player->mLevel;
     s16 cost = AttackCost(skill, level);
     if (cost > 0 && player->mPower >= cost) {
@@ -1330,7 +1330,7 @@ extern "C" int EscapeMenuChoseDirection(void* user, MenuDirSelect* menu, const A
 // A technique chosen in the technique menu.
 extern "C" int TechniqueMenuChose(CControllablePlayer* player, MenuTechnique* menu, u8 tech) {
     int id = tech;
-    player->m4BC = id;
+    player->mChosenTechnique = id;
     TechniqueClassId cls = TechniqueClassOf(id);
     f32 facing;
     switch (id) {
@@ -1415,13 +1415,13 @@ extern "C" int TechniqueMenuChose(CControllablePlayer* player, MenuTechnique* me
         return 0;
     }
     CCreature* target = UnpickedClassTarget(cls, player);
-    player->UseTechnique(player->m4BC, cls, target, 0);
+    player->UseTechnique(player->mChosenTechnique, cls, target, 0);
     return 3;
 }
 
 // The ID of the technique chosen.
 static inline int ChosenTechnique(const CControllablePlayer* player) {
-    return player->m4BC;
+    return player->mChosenTechnique;
 }
 // Asks the host to use a technique (message 0x14B).
 static inline void SendUseTechnique(u16 id, u8 technique, u16 cls, u16 target, u32 arg) {
@@ -1467,7 +1467,7 @@ extern "C" int TechniqueYesNoChose(void* user, int choice, MenuRingYesNo* menu) 
     switch (choice) {
     case 1: { // yes
         CControllablePlayer* player = (CControllablePlayer*)user;
-        const int id = player->m4BC;
+        const int id = player->mChosenTechnique;
         TechniqueClassId cls = TechniqueClassOf(id);
         CCreature* target = UnpickedClassTarget(cls, player);
         player->UseTechnique(id, cls, target, 0);
@@ -1482,12 +1482,12 @@ extern "C" int TechniqueYesNoChose(void* user, int choice, MenuRingYesNo* menu) 
 
 // Copies the techniques to the menus once the countdown ends.
 extern "C" void UpdateShownTechniques(CControllablePlayer* player) {
-    if (player->m4B8 == 0) {
+    if (player->mTechsShownDelay == 0) {
         player->mTechsShown = player->mTechs;
-        player->m4B8 = -1;
+        player->mTechsShownDelay = -1;
     }
-    if (player->m4B8 > 0) {
-        player->m4B8--;
+    if (player->mTechsShownDelay > 0) {
+        player->mTechsShownDelay--;
     }
 }
 
@@ -1860,11 +1860,11 @@ void StartPlayerEvent(CControllablePlayer* player, u32 message) {
     if (player->mType == 0x4011) {
         CMyPlayer* me = ToMyPlayer(player);
         u8 menu = 0;
-        if (me->unk72D && me->unk730 >= 4) {
+        if (me->mBindViewActive && me->mBindViewFrame >= 4) {
             menu = 1;
         }
         if (menu) {
-            CancelBindView(&me->unk72C);
+            CancelBindView(&me->mBindViewEnabled);
         }
     }
 }
@@ -1912,7 +1912,7 @@ void PsOn_025E(CCreature* player, const u8* msg) {
 }
 
 void PsOn_025F(CControllablePlayer* player) {
-    player->m444 = 0;
+    player->mWaitAfterBind = 0;
     if (player->GetInputMode() != 13) {
         if (player->VC0()) {
             ChangeState(player, new (player) StateCCPWaitConnectHands);
@@ -1923,7 +1923,7 @@ void PsOn_025F(CControllablePlayer* player) {
 }
 
 void PsOn_0260(CControllablePlayer* player, const u8* msg) {
-    player->m444 = msg[2];
+    player->mWaitAfterBind = msg[2];
 }
 
 // A message about the party (0x10-0x12) for the log.

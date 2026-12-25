@@ -29,7 +29,7 @@ static inline f32 CeilF(f32 x) {
 
 static s8 Evasion(SCreature* source, SCreature* target);
 static inline u8 IsGuarding(SCreature* c) {
-    return c->unk4A != 0;
+    return c->mGuarding != 0;
 }
 
 PhenomenonDamage::PhenomenonDamage(int type, int element, int amount, s16 power)
@@ -97,7 +97,7 @@ void PhenomenonDamage::Apply(PhenomenonResult* out) {
     if (critical) {
         SetFlag(out->mDamageFlags, kCritical);
     }
-    if (mTarget->unk4A) {
+    if (mTarget->mGuarding) {
         SetFlag(out->mDamageFlags, kGuarded);
     }
     if (effective) {
@@ -304,7 +304,7 @@ int PhenomenonDamage::CalcDamage(int mode, u8 critical) {
             break;
         }
     }
-    if (mode == 2 && (int)mTarget->unk2 == 0x68 && (mTarget->mFlags23 & 0x40)) {
+    if (mode == 2 && (int)mTarget->mModelId == 0x68 && (mTarget->mFlags23 & 0x40)) {
         value = 0.0f;
         if (mDamageFlags & 4) {
             value = fn_8001A938(&gRandom, 0, 5);

@@ -7,7 +7,7 @@ STechniqueFeatRevealInvisible::STechniqueFeatRevealInvisible(int id, int kind, u
 
 void STechniqueFeatRevealInvisible::Execute(SCreature* owner, s16* time) {
     Broadcast(owner);
-    *time = VariantB(0x2F, owner->unk2);
+    *time = VariantB(0x2F, owner->mModelId);
 }
 
 void STechniqueFeatRevealInvisible::ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg) {

@@ -72,7 +72,7 @@ void STechniqueFeatDuplicateItem::Execute(SCreature* owner, s16* time) {
     msg.Add(&result);
     delete phenomenon;
     Send(owner, &msg);
-    *time = VariantB(0xB, owner->unk2);
+    *time = VariantB(0xB, owner->mModelId);
 }
 
 static Phenomenon* MakeDuplicate(SCreature* owner, u16 item) {

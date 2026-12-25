@@ -7,7 +7,7 @@ STechniqueFeatNormalizeBeam::STechniqueFeatNormalizeBeam(int id, int kind, u16 t
 
 void STechniqueFeatNormalizeBeam::Execute(SCreature* owner, s16* time) {
     Broadcast(owner);
-    *time = VariantB(0x33, owner->unk2);
+    *time = VariantB(0x33, owner->mModelId);
 }
 
 void STechniqueFeatNormalizeBeam::ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg) {

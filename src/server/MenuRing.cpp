@@ -79,7 +79,7 @@ void GodState::Enter(GodSystem* owner) {
     mPanel = new FrameJintoriPoint(0x14, 0x88, sEmpty);
     mPanel->mFlags |= sFrameHide[0];
     mMessage = 0;
-    m14 = 0;
+    mMessageTimer = 0;
     mHint = 0;
     mMenusOn = 1;
 }
@@ -102,8 +102,8 @@ void GodState::Tick() {
     if (sCooldown) {
         sCooldown--;
     }
-    if (m14 >= 0) {
-        m14--;
+    if (mMessageTimer >= 0) {
+        mMessageTimer--;
     } else if (mMessage != 0) {
         mMessage->mFlags |= sFrameClose[0];
         mMessage = 0;
@@ -132,7 +132,7 @@ void GodState::Update(GodSystem* owner) {
     if (TickFade()) {
         return;
     }
-    if (OpenMenuCount((MenuStack*)((GodStateHandler*)owner)->m1BC) != 0) {
+    if (OpenMenuCount((MenuStack*)((GodStateHandler*)owner)->mMenuStack) != 0) {
         return;
     }
     SetPadMode(1, &gGodPad);
@@ -303,7 +303,7 @@ int GodState::MenuKind() {
 }
 
 void GodState::OpenMenuIfIdle(GodSystem* owner) {
-    if (OpenMenuCount((MenuStack*)((GodStateHandler*)owner)->m1BC) == 0 && gMemoryCardOp == 0) {
+    if (OpenMenuCount((MenuStack*)((GodStateHandler*)owner)->mMenuStack) == 0 && gMemoryCardOp == 0) {
         OpenMenu();
     }
 }
@@ -327,7 +327,7 @@ void GodState::CloseMenus() {
         sCountdownTitle->mFlags |= sFrameClose[0];
         sCountdownTitle = 0;
     }
-    CloseAllMenus((MenuStack*)gActingList.mHandler.m1BC);
+    CloseAllMenus((MenuStack*)gActingList.mHandler.mMenuStack);
 }
 
 // GodState::ShowMessage; the other units call it by this name.
@@ -336,7 +336,7 @@ extern "C" void GodShowMessage(GodState* s, const char* text) {
         s->mMessage = new FrameText(0x140, 0x12C, text, 1);
     }
     s->mMessage->SetCode((int)text);
-    s->m14 = 0x46;
+    s->mMessageTimer = 0x46;
 }
 
 void GodState::ShowHint(const char* text) {
@@ -438,7 +438,7 @@ public:
 
 void GodState::OpenCommandMenu() {
     QueueSound(0x14, 0x64, 0x40, 0, 0, 0);
-    new GodCommandMenu(RingCenter(this), this, (MenuStack*)gActingList.mHandler.m1BC);
+    new GodCommandMenu(RingCenter(this), this, (MenuStack*)gActingList.mHandler.mMenuStack);
 }
 
 void GodState::OnCommandMenuClosed() {}
@@ -452,7 +452,7 @@ void GodState::HandleShortcuts() {
     if (MenuKind() == 1) {
         for (u32 i = 0; i < 5; i++) {
             MenuItemRing* item = sShortcuts[i];
-            u32 mask = item->m0;
+            u32 mask = item->mButtonMask;
             if (PadButtonsHeld((PlayerPad*)&gGodPad, mask) && strlen(item->GetLabel(this)) != 0 &&
                 (u8)item->IsEnabled(this)) {
                 QueueSound(0x14, 0x64, 0x40, 0, 0, 0);
@@ -489,7 +489,7 @@ void GodState::OpenCountdownMenu() {
     MenuPoint p;
     *(u32*)&p = *(u32*)&sCountdownPos;
     p.y += 0x24;
-    new MenuFix(p, this, (MenuStack*)gActingList.mHandler.m1BC, (const MenuFix::Desc*)&sCountdownDesc);
+    new MenuFix(p, this, (MenuStack*)gActingList.mHandler.mMenuStack, (const MenuFix::Desc*)&sCountdownDesc);
     QueueSound(0x14, 0x64, 0x40, 0, 0, 0);
 }
 

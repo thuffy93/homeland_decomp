@@ -140,7 +140,7 @@ extern "C" void DrawTakeBackBalloon(TakeBackBalloon* b) {
             boxW = nameW + 8;
         }
     }
-    if (b->unk104 || logs) {
+    if (b->mShown || logs) {
         DrawBalloonFrame(left, top, boxW, height, 0, &sBoxColor, nameW, nameH, 0x10);
     }
     SetupScreenFont();
@@ -161,14 +161,14 @@ extern "C" void DrawTakeBackBalloon(TakeBackBalloon* b) {
         }
         k = (k + 1) % 3;
     }
-    if (b->mName[0] && (b->unk104 || logs + lines != 0)) {
+    if (b->mName[0] && (b->mShown || logs + lines != 0)) {
         SetupScreenFont();
         SetColor(gTextColorBlue);
         gFontGlyphSize = 0x100;
         gFontLineSpacing = 2;
         PrintfFontText(textX, nameY, 0, b->mName);
     }
-    if (b->unk104 && (b->mFlags & 1) && b->mMode == 0) {
+    if (b->mShown && (b->mFlags & 1) && b->mMode == 0) {
         f32 bx = left + boxW / 2.0f;
         f32 by = top + ((lines + logs) * 0x16 + 0x10);
         SetScreenProjection();

@@ -46,9 +46,9 @@ public:
     /* 0x28 */ SoundTrack mJingle;
     /* 0x34 */ u8 mVolume;
     /* 0x38 */ SZone* mZone;
-    /* 0x3C */ u8 m3C;
+    /* 0x3C */ u8 mDanger;
     /* 0x3D */ u8 mPaused;
-    /* 0x3E */ u8 m3E;
+    /* 0x3E */ u8 mQuiet;
 };
 
 #endif

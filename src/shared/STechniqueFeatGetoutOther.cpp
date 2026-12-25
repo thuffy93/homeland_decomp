@@ -104,7 +104,7 @@ void STechniqueFeatGetoutOther::Execute(SCreature* owner, s16* time) {
     int id = mId;
     switch (id) {
     case 0x8A:
-        *time = VariantB(0x71, owner->unk2);
+        *time = VariantB(0x71, owner->mModelId);
         break;
     }
     SendTechniqueAs(owner, id, &msg);
@@ -133,7 +133,7 @@ void STechniqueFeatGetoutOther::V18(SCreature* owner) {
             }
             SCreature* c = (SCreature*)*it.mCur;
             SAccountPlayer* player = c->mType == 0x8011 ? (SAccountPlayer*)c : 0;
-            if (sent.IndexOf(player) < 0 && player && !player->mFlags48 && StateIdOf(player) != 2) {
+            if (sent.IndexOf(player) < 0 && player && !player->mAbsentFlags && StateIdOf(player) != 2) {
                 PlayerParty party;
                 player->CollectParty(&party);
                 for (PartyIter i(&party); i.Valid(); i.Next()) {

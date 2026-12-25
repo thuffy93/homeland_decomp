@@ -36,7 +36,7 @@ static inline int ActionId(SCreature* c) {
     } while (0)
 
 PhenomenonTeleTransport::PhenomenonTeleTransport(int a, int b, SAccountPlayer* player)
-    : Phenomenon(0x5A, 0x21), mA(a), mB(b), mPlayer(player) {}
+    : Phenomenon(0x5A, 0x21), mItem(a), mAmount(b), mPlayer(player) {}
 
 void PhenomenonTeleTransport::Apply(PhenomenonResult* out) {
     Send(out);
@@ -77,7 +77,7 @@ void PhenomenonTeleTransport::Send(PhenomenonResult* out) {
     SAccountPlayer* from = ToAccountPlayer(mTarget);
     Phenomenon::Apply(out);
     out->mSuccess = 0;
-    SItem* item = (SItem*)mA;
+    SItem* item = (SItem*)mItem;
     if (!item) {
         return;
     }
@@ -88,17 +88,17 @@ void PhenomenonTeleTransport::Send(PhenomenonResult* out) {
     if (ActionId(to) == 2) {
         return;
     }
-    if (to->m4EC == 0) {
+    if (to->mClient == 0) {
         out->mSuccess = 4;
         return;
     }
     char buf[0x78];
     if (item->mKind == 1) {
-        if (to->GetMoney() >= 99999 || from->GetMoney() < mB) {
+        if (to->GetMoney() >= 99999 || from->GetMoney() < mAmount) {
             goto fail;
         }
-        int left = to->AddMoney(mB, 1);
-        from->AddMoney(left - mB, 1);
+        int left = to->AddMoney(mAmount, 1);
+        from->AddMoney(left - mAmount, 1);
         sprintf(buf, "%s\x82\xB3\x82\xF1\x82\xA9\x82\xE7\x83{\x83\x8B\x82\xAA \x82\xA8\x82\xAD\x82\xE7\x82\xEA\x82\xDC\x82\xB5\x82\xBD\x81\x42", from->GetName());
         if (strlen(buf) >= 0x78) {
             HANG();

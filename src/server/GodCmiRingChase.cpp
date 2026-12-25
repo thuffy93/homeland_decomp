@@ -322,7 +322,7 @@ int GodCmiRingChargeSheet::Run(void* user, Menu* menu) const {
         GodShowMessage(gActingList.mHandler.mState, LabelD96A4());
         return 1;
     }
-    MenuStack* stack = (MenuStack*)gActingList.mHandler.m1BC;
+    MenuStack* stack = (MenuStack*)gActingList.mHandler.mMenuStack;
     if (menu) {
         stack = menu->mStack;
     }
@@ -368,7 +368,7 @@ int GodCmiRingGodTechnique::Run(void* user, Menu* menu) const {
     if (!gRememberTechniqueCursor) {
         sel = 0;
     }
-    new MenuSpiral(&MenuPoint(0x140, 0x130), user, (MenuStack*)gActingList.mHandler.m1BC, &sDesc, sel, (int)&MenuPoint(0x96, 0x186));
+    new MenuSpiral(&MenuPoint(0x140, 0x130), user, (MenuStack*)gActingList.mHandler.mMenuStack, &sDesc, sel, (int)&MenuPoint(0x96, 0x186));
     return 0;
 }
 

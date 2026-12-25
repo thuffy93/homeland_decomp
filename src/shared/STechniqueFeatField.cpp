@@ -50,7 +50,7 @@ void STechniqueFeatField::Execute(SCreature* owner, s16* time) {
     owner->Receive(&field, &result, owner);
     msg.Add(&result);
     Send(owner, &msg);
-    *time = VariantB(info->mMotion, owner->unk2);
+    *time = VariantB(info->mMotion, owner->mModelId);
 }
 
 int TargetFlags(int id);

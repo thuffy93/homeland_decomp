@@ -49,7 +49,7 @@ SFellow::SFellow(int name) : SPlayer(0x8014, name, CitizenName(name)) {
     if (gNotFirstPlay != 0) {
         HANG();
     }
-    SyncTechniquesToLevel(m490, this, 0);
+    SyncTechniquesToLevel(mTechniques, this, 0);
 }
 
 SFellow::~SFellow() {
@@ -73,7 +73,7 @@ void SFellow::V98() {
     if ((mActionStates.Cur() ? mActionStates.Cur()->GetId() : 0) != 2) {
         V144(0, 1);
     }
-    m44 = 0xFF;
+    mAnimOverride = 0xFF;
     StopFollowingLeader(this);
     StartList4(mZone, 0x12B, 0, 0);
     f32 facing = GetDirAngle(0);
@@ -159,7 +159,7 @@ void SFellow::V164(List10C* list) {
 
 // Puts it in a zone at a point, or just turns it there if it is already in it.
 extern "C" void PlaceFellowInZone(SFellow* f, SZone* zone, const f32* dir, const f32* pos) {
-    if (!f->mZone || (f->mFlags48 & 1)) {
+    if (!f->mZone || (f->mAbsentFlags & 1)) {
         HANG();
     }
     if (f->mZone != zone) {

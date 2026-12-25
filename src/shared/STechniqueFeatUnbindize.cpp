@@ -7,7 +7,7 @@ STechniqueFeatUnbindize::STechniqueFeatUnbindize(int id, int kind, u16 target) :
 
 void STechniqueFeatUnbindize::Execute(SCreature* owner, s16* time) {
     Broadcast(owner);
-    *time = VariantB(0x2d, owner->unk2);
+    *time = VariantB(0x2d, owner->mModelId);
 }
 
 void STechniqueFeatUnbindize::ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg) {

@@ -35,7 +35,7 @@ struct PhenomenonResult {
     };
     /* 0x14 */ u8 mCondition;   // PhenomenonDamage: the condition caused (0x21: none)
     /* 0x15 */ u8 mDamageFlags; // PhenomenonDamage: 1 immune, 2 hit, 4 critical, 8 guarded, 0x10 killed
-    /* 0x16 */ u8 unk16[6];
+    /* 0x16 */ u8 mBlowDamageFlags[6];
 
     void Write(class MsgWriter* writer); // fn_2_D62C (placeholder)
 };
@@ -329,9 +329,9 @@ public:
     u8 ClearTemporary();          // 0x1D: the ones that aren't permanent
     void ClearFirst();            // 0x1E: the first three slots
     /* 0x10 */ int mKind10;
-    /* 0x14 */ int mB;
+    /* 0x14 */ int mStrength;
     /* 0x18 */ AttackInfo mInfo;
-    /* 0x24 */ int mA;
+    /* 0x24 */ int mMode;
 };
 
 // Damage of a kind (0-3: ?, physical, magic, fixed) and an element (0-4:
@@ -491,8 +491,8 @@ public:
     PhenomenonTeleTransport(int a, int b, SAccountPlayer* player);
     PHENOMENON_DECLARE();
     void Send(PhenomenonResult* out);
-    /* 0x10 */ int mA;
-    /* 0x14 */ int mB;
+    /* 0x10 */ int mItem;
+    /* 0x14 */ int mAmount;
     /* 0x18 */ SAccountPlayer* mPlayer;
 };
 

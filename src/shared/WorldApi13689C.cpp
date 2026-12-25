@@ -496,7 +496,7 @@ inline void WWriteS16(s16 value) {
 
 // The zone the running script belongs to.
 static inline SZone* ScriptZone() {
-    return (SZone*)(*(AmeThreadArray**)SBD_A8FBC)->mA;
+    return (SZone*)(*(AmeThreadArray**)SBD_A8FBC)->mZone;
 }
 
 static char sCitizenName[0x24];
@@ -741,7 +741,7 @@ int World136A28() {
 }
 
 char* World136A4C() {
-    int model = CurrentWorld13C()->unk2;
+    int model = CurrentWorld13C()->mModelId;
     if (model == 0) {
         HANG();
     }
@@ -861,11 +861,11 @@ int World136E4C(f32 fp0) {
 }
 
 void World136E80(f32 scale) {
-    World136E4C(scale * MODEL_INFO[CurrentWorld13C()->unk2].mSpeed);
+    World136E4C(scale * MODEL_INFO[CurrentWorld13C()->mModelId].mSpeed);
 }
 
 void World136ED0(f32 size) {
-    int radius = MODEL_INFO[CurrentWorld13C()->unk2].mSpeed;
+    int radius = MODEL_INFO[CurrentWorld13C()->mModelId].mSpeed;
     if (radius < size) {
         World136E4C(size);
     } else {
@@ -874,7 +874,7 @@ void World136ED0(f32 size) {
 }
 
 void World136F6C() {
-    World136E4C(MODEL_INFO[CurrentWorld13C()->unk2].mSpeed);
+    World136E4C(MODEL_INFO[CurrentWorld13C()->mModelId].mSpeed);
 }
 
 int World136FA4() {
@@ -991,7 +991,7 @@ int World1373F0() {
 
 bool World137418() {
     SCreature* c = CurrentWorld13C();
-    if (c->unk4A) {
+    if (c->mGuarding) {
         return 1;
     }
     return c->mBlockLevel != 0;
@@ -1121,7 +1121,7 @@ int World13793C() {
 void World137964(int point) {
     SCreature* c = CurrentWorld13C();
     Vec2 pos;
-    c->mZone->PickPos(c->unk2, point, 1, &pos);
+    c->mZone->PickPos(c->mModelId, point, 1, &pos);
     c->SetHeading(&pos, (int)&c->mFacing);
 }
 
@@ -1136,7 +1136,7 @@ void World1379BC(f32 x, f32 y) {
 void World137A08(int point) {
     SCreature* c = CurrentWorld13C();
     Vec2 pos;
-    c->mZone->PickPos(c->unk2, point, 1, &pos);
+    c->mZone->PickPos(c->mModelId, point, 1, &pos);
     c->PlaceAt(&pos, (int)&c->mFacing);
 }
 
@@ -2501,7 +2501,7 @@ void World13B048() {
 
 void World13B078(int on) {
     SCreature* c = CurrentWorld13C();
-    c->m168 = on != 0;
+    c->mCanStepAside = on != 0;
 }
 
 bool World13B0B0() {
@@ -2831,7 +2831,7 @@ int World13BD14() {
     if (!c) {
         HANG();
     }
-    return c->m4C;
+    return c->mTeam;
 }
 
 bool World13BD48(void* obj, f32 degrees, f32 near, f32 reach) {

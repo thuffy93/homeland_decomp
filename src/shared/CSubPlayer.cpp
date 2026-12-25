@@ -191,7 +191,7 @@ u8 CSubPlayer::IsActing() {
 #endif
 extern "C" void SubPlayerVanish(CSubPlayer* player) {
     player->mActive49 = 0;
-    player->m4B = 1;
+    player->mVanished = 1;
     player->ChangeMotion(new ((CCreature*)player) MotionStateCCVanish);
 }
 

@@ -19,26 +19,26 @@ static inline void RunModule(mpsCommunicationModule* m) {
 static inline void MakeSettings(mpsNetSettings* s, mpsNetStartParams* p) {
     memset(s, 0, sizeof(*s));
     s->mMode = gServerConfig.mNetMode;
-    s->m4 = p->m0;
-    s->m8 = p->m4;
-    s->mC = p->m8;
-    s->m10 = p->mC;
-    s->m14 = p->m10;
-    s->m15 = p->m11;
+    s->mCallback = p->mCallback;
+    s->mContext = p->mContext;
+    s->mInterfaceMtu = p->mMtu;
+    s->mPhoneNumber = p->mPhoneNumber;
+    s->mToneDial = p->mToneDial;
+    s->mWaitDialTone = p->mWaitDialTone;
     s->m18 = p->m14;
-    s->m1C = p->m24;
-    s->m20 = p->m18;
-    s->m24 = p->m1C;
-    s->m28 = p->m20;
-    s->m29 = p->m21;
-    s->m2A = p->m22;
-    s->m2C = p->m28;
-    s->m30 = p->m2C;
-    s->m34 = p->m30;
-    s->m38 = p->m34;
-    s->m3C = p->m38;
-    s->m40 = p->m3C;
-    s->m44 = p->m40;
+    s->mConnectTimeout = p->mConnectTimeout;
+    s->mUser = p->mUser;
+    s->mPassword = p->mPassword;
+    s->mNoAccomp = p->mNoAccomp;
+    s->mNoPcomp = p->mNoPcomp;
+    s->mNoMagic = p->mNoMagic;
+    s->mHostName = p->mHostName;
+    s->mAddress = p->mAddress;
+    s->mNetmask = p->mNetmask;
+    s->mBroadcast = p->mBroadcast;
+    s->mGateway = p->mGateway;
+    s->mDns1 = p->mDns1;
+    s->mDns2 = p->mDns2;
 }
 
 int mpsPlayerServerSystem::NetStartBlocking(mpsNetStartParams* p) {

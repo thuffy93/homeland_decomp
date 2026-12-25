@@ -372,7 +372,7 @@ int CountConnected() {
     int n = 0;
     PoolIter it = PoolIter(&gNetObjects, 0, PLAYER_MAX, 0x8011);
     for (; it.mIndex < it.mEnd; it.Next()) {
-        if (it.Get()->m4EC) {
+        if (it.Get()->mClient) {
             n++;
         }
     }
@@ -417,7 +417,7 @@ SAccountPlayer* FindPlayerByAccount(int account) {
     PoolIter it = PoolIter(&gNetObjects, 0, PLAYER_MAX, 0x8011);
     for (; it.mIndex < it.mEnd; it.Next()) {
         SAccountPlayer* p = it.Get();
-        if (account == p->m5B8) {
+        if (account == p->mAccountId) {
             return p;
         }
     }
@@ -438,7 +438,7 @@ int CheckNewAccount(int account, const char* name) {
     for (; it.mIndex < it.mEnd; it.Next()) {
         SAccountPlayer* p = AsAccountPlayer(it.Get());
         if (p) {
-            bool sameAccount = account == p->m5B8;
+            bool sameAccount = account == p->mAccountId;
             bool sameName = strcmp(p->GetName(), name) == 0;
             if (sameAccount && sameName) {
                 return 0x3F5;
@@ -468,8 +468,8 @@ SAccountPlayer* FindReturningPlayer(int account, const char* name, int* error) {
     PoolIter it = PoolIter(&gNetObjects, 0, PLAYER_MAX, 0x8011);
     for (; it.mIndex < it.mEnd; it.Next()) {
         SAccountPlayer* p = it.Get();
-        if (strcmp(p->GetName(), name) == 0 && account == p->m5B8) {
-            if (p->m4EC || (p->mFlags48 & 2)) {
+        if (strcmp(p->GetName(), name) == 0 && account == p->mAccountId) {
+            if (p->mClient || (p->mAbsentFlags & 2)) {
                 *error = 0x3FC;
                 return 0;
             }
@@ -487,7 +487,7 @@ SFellow* FellowById(int id) {
     while (it.mIndex < it.mEnd) {
         SFellow* f = FellowOf(it.Get());
         it.Next();
-        if (f && id == ((SCreature*)f)->unk2) {
+        if (f && id == ((SCreature*)f)->mModelId) {
             return f;
         }
     }
@@ -565,7 +565,7 @@ bool AllPlayersDead() {
         if (!it.Get()->Base()->IsUndead()) {
             return 0;
         }
-        if (!it.Get()->m65D) {
+        if (!it.Get()->mLeaving) {
             all = 0;
         }
     }

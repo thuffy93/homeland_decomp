@@ -149,8 +149,8 @@ public:
     virtual void V104() {}
     // Overrides (slot 0x88), declared here: CControllablePlayer keeps the inline
     // copies in the order V80, V104, V88.
-    virtual FlagAndValue* V88() { return (FlagAndValue*)&m400; }
-    virtual FlagAndValue* V88() const { return (FlagAndValue*)&m400; }
+    virtual FlagAndValue* V88() { return (FlagAndValue*)&mDevilized; }
+    virtual FlagAndValue* V88() const { return (FlagAndValue*)&mDevilized; }
     virtual void V108();                // fn_3_35A74
     virtual void V10C();                // fn_3_35A78
 
@@ -158,9 +158,9 @@ public:
     /* 0x3FC */ s16 mWarnTimer; // placeholder
     /* 0x3FE */ s8 mWarn;       // placeholder
     /* 0x3FF */ u8 unk3FF;
-    /* 0x400 */ u8 m400;        // placeholder
+    /* 0x400 */ u8 mDevilized;        // placeholder
     /* 0x401 */ u8 unk401;
-    /* 0x402 */ s16 m402;       // placeholder
+    /* 0x402 */ s16 mCurse;       // placeholder
 };
 
 class TechniqueArray;
@@ -341,7 +341,7 @@ public:
 
     /* 0x404 */ ActionStateCCPHandler mStates;
     /* 0x418 */ PlayerPad mPad;
-    /* 0x420 */ f32 m420;          // placeholder
+    /* 0x420 */ f32 mStickAngle;          // placeholder
     /* 0x424 */ s16 mShownHp;      // eases toward the HP
     /* 0x426 */ s16 mHpStep;
     /* 0x428 */ s16 mShownPower;   // eases toward the power
@@ -351,7 +351,7 @@ public:
     /* 0x42E */ u16 mTarget42E; // 0xFFFF: none
     /* 0x430 */ u8 m430;           // placeholder
     /* 0x431 */ u8 unk431[3];
-    /* 0x434 */ f32 m434;          // placeholder
+    /* 0x434 */ f32 mAimFacing;          // placeholder
     /* 0x438 */ f32 mBlockedFacing; // placeholder
     /* 0x43C */ s8 mBlocked;         // frames blocked (placeholder)
     /* 0x43D */ s8 mConfusedTimer;   // placeholder
@@ -359,15 +359,15 @@ public:
     /* 0x43F */ u8 mPushTimer;       // placeholder
     /* 0x440 */ u8 mBumps;           // placeholder
     /* 0x441 */ u8 mControlDelay;  // placeholder
-    /* 0x442 */ u8 m442;           // placeholder
+    /* 0x442 */ u8 mBindDelay;           // placeholder
     /* 0x443 */ s8 mWarping;
-    /* 0x444 */ s8 m444;           // placeholder
+    /* 0x444 */ s8 mWaitAfterBind;           // placeholder
     /* 0x445 */ u8 unk445[3];
     /* 0x448 */ TechniqueArray mTechs;      // the techniques known
     /* 0x480 */ TechniqueArray mTechsShown; // a copy for the menus
-    /* 0x4B8 */ s16 m4B8;          // placeholder
+    /* 0x4B8 */ s16 mTechsShownDelay;          // placeholder
     /* 0x4BA */ u8 unk4BA[2];
-    /* 0x4BC */ int m4BC;          // placeholder
+    /* 0x4BC */ int mChosenTechnique;          // placeholder
     /* 0x4C0 */ s8 mTalkSaved;     // a talk was put aside for an event
     /* 0x4C1 */ u8 unk4C1[3];
     /* 0x4C4 */ u8 mTalkSave[0x6E8 - 0x4C4]; // the WaitTalkSave of that talk
@@ -388,12 +388,12 @@ public:
     /* 0x6F4 */ class CMoneyItem* mMoney;
     /* 0x6F8 */ u16 mDuplicated; // the item to duplicate
     /* 0x6FA */ s8 mBindersDown; // the bind ring was closed: it reopens on a button
-    /* 0x6FB */ u8 m6FB;
+    /* 0x6FB */ u8 mTypingTimer;
     /* 0x6FC */ s8 mTimeoutShown; // the time-out message is open
     /* 0x6FD */ s8 mTimeoutClosed;
     /* 0x6FE */ u8 unk6FE[0x12];
     /* 0x710 */ int m710;
-    /* 0x714 */ u16 m714; // the picked item's index
+    /* 0x714 */ u16 mPickedItem; // the picked item's index
     /* 0x716 */ u8 unk716[2];
     /* 0x718 */ class MyBackpackObserver* mBagObserver; // told when the backpack changes
     /* 0x71C */ s16 mLevelUpTimer; // frames until the level-up window opens
@@ -401,26 +401,26 @@ public:
     /* 0x71F */ u8 mLevelTo;
     /* 0x720 */ class MenuLevelUp* mLevelUp; // the open level-up window
     /* 0x724 */ void* mMenu724;
-    /* 0x728 */ u16 m728;
+    /* 0x728 */ u16 mShownCharge;
     /* 0x72A */ u8 unk72A[2];
-    /* 0x72C */ u8 unk72C; // an object of its own (placeholder)
-    /* 0x72D */ u8 unk72D;
+    /* 0x72C */ u8 mBindViewEnabled; // an object of its own (placeholder)
+    /* 0x72D */ u8 mBindViewActive;
     /* 0x72E */ u8 unk72E[2];
-    /* 0x730 */ u32 unk730;
+    /* 0x730 */ u32 mBindViewFrame;
     /* 0x734 */ u8 unk734[0x30];
-    /* 0x764 */ int m764;
-    /* 0x768 */ int m768;
+    /* 0x764 */ int mBindViewModel;
+    /* 0x768 */ int mBindViewGroup;
     /* 0x76C */ u8 unk76C[0x10];
-    /* 0x77C */ int m77C;
-    /* 0x780 */ s16 m780;
-    /* 0x782 */ u8 m782;
+    /* 0x77C */ int mScore;
+    /* 0x780 */ s16 mScoreRate;
+    /* 0x782 */ u8 mFallCount;
     /* 0x783 */ u8 unk783;
     /* 0x784 */ void* mRemoteMenu; // menu system used for another player's request
-    /* 0x788 */ void* m788;
+    /* 0x788 */ void* mTalkWindow;
     /* 0x78C */ void* m78C;
     /* 0x790 */ u8 mSlots[0xC]; // a SlotArray3: the equipped items
-    /* 0x79C */ int m79C;
-    /* 0x7A0 */ u16 m7A0[3];
+    /* 0x79C */ int mCharge;
+    /* 0x7A0 */ u16 mEquips[3];
     /* 0x7A6 */ u8 m7A6;
     /* 0x7A7 */ u8 unk7A7;
     /* 0x7A8 */ class Menu* mBondMenu; // the bond item menu, while open
@@ -485,7 +485,7 @@ public:
     /* 0x411 */ s8 mNamed;    // has a name of its own (else a citizen name by kind)
     /* 0x412 */ s8 mShowName; // its name label is shown
     /* 0x413 */ s8 mShowLevelUp; // set by the host (alone: its level-ups are shown)
-    /* 0x414 */ int m414;
+    /* 0x414 */ int mCharge;
     /* 0x418 */ u16 mEquips[3]; // by slot
     /* 0x41E */ s16 mLevelUpTimer; // frames until a level-up is shown
     /* 0x420 */ u8 mLevelFrom;

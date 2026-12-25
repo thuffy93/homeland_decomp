@@ -45,7 +45,7 @@ STechniqueFeatBlowAway::STechniqueFeatBlowAway(int id, int kind, u16 target) : S
 
 void STechniqueFeatBlowAway::Execute(SCreature* owner, s16* time) {
     Broadcast(owner);
-    *time = VariantB(Variant(owner), owner->unk2);
+    *time = VariantB(Variant(owner), owner->mModelId);
 }
 
 static void OnBlowEnd(SCreature* creature);
@@ -84,13 +84,13 @@ void STechniqueFeatBlowAway::ApplyTo(SCreature* owner, SCreature* target, Techni
     case 0x1C:
     case 0x1D:
     case 0xA4:
-        if (owner->Base()->mPower >= (s16)AttackCost(owner->mSkill20, (u8)owner->unk14)) {
-            ((CCreature*)owner)->AddPower(-(s16)AttackCost(owner->mSkill20, (u8)owner->unk14));
+        if (owner->Base()->mPower >= (s16)AttackCost(owner->mRank, (u8)owner->mLevel)) {
+            ((CCreature*)owner)->AddPower(-(s16)AttackCost(owner->mRank, (u8)owner->mLevel));
         }
         break;
     }
     int variant = Variant(owner);
-    s16 frames = VariantA(variant, owner->unk2);
+    s16 frames = VariantA(variant, owner->mModelId);
     bool moved;
     if (mId != 0x70) {
         moved = BlowMoved(&result);
@@ -104,7 +104,7 @@ void STechniqueFeatBlowAway::ApplyTo(SCreature* owner, SCreature* target, Techni
             if (monster) {
                 ((MonsterList480*)((u8*)monster + 0x480))->Clear();
             }
-            mWait = MaxInt(mWait, VariantB(variant, owner->unk2));
+            mWait = MaxInt(mWait, VariantB(variant, owner->mModelId));
             target->SetNoWarp(mWait, OnBlowEnd);
         }
     }
@@ -125,19 +125,19 @@ Phenomenon* STechniqueFeatBlowAway::MakePhenomenon(SCreature* owner, int id, SCr
     case 0x1D:
         return new PhenomenonBlow(mId, 20.0f, 0.45f * (s16)owner->Base()->GetAttack(0), 0, 2);
     case 0xAD:
-        if ((int)target->unk2 != 0x258) {
+        if ((int)target->mModelId != 0x258) {
             distance = -20.0f;
         }
         return new PhenomenonBlow(mId, distance, -1, 0, 2);
     case 0xAC:
-        if ((int)target->unk2 == 0x258) {
+        if ((int)target->mModelId == 0x258) {
             return new PhenomenonBlow(mId, distance, -1, 0, 2);
         }
     case 0xAB:
         return new PhenomenonBlow(mId, 20.0f, -1, 0, 2);
     case 0x70: {
         int variant = Variant(owner);
-        return new PhenomenonStrokeBlow(0.75f * (s16)owner->Base()->GetAttack(1), VariantB(variant, owner->unk2), 20.0f);
+        return new PhenomenonStrokeBlow(0.75f * (s16)owner->Base()->GetAttack(1), VariantB(variant, owner->mModelId), 20.0f);
     }
     default:
         HANG();

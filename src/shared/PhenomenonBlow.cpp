@@ -17,7 +17,7 @@ u8 CanWalkTo(SCreature* c, SZone* zone, const Vec2* to, int a);                 
 // Whether the creature can't be moved (placeholder).
 static inline bool Busy(SCreature* c) { return c->V74() || c->V78(); }
 
-static inline bool Fixed(SCreature* c) { return c->unk2 == 0x10E || c->unk2 == 0x10F; }
+static inline bool Fixed(SCreature* c) { return c->mModelId == 0x10E || c->mModelId == 0x10F; }
 
 static inline bool Immune(const PhenomenonBlow* b, SCreature* c) { return c->mParams.mSlots[0xE] == 0x18 && b->mType == 0; }
 
@@ -62,7 +62,7 @@ void PhenomenonBlow::Apply(PhenomenonResult* out) {
     f32 angle;
     fn_800087E0(&angle, &mSource->mPos, &pos);
     *(Angle*)&dir = *(Angle*)&angle; // copied as an Angle (kept in memory)
-    if ((int)mTarget->unk2 == 0x257 || (int)mTarget->unk2 == 0x258 || (int)mTarget->unk2 == 0x259) {
+    if ((int)mTarget->mModelId == 0x257 || (int)mTarget->mModelId == 0x258 || (int)mTarget->mModelId == 0x259) {
         dir = NormalizeAngle(6.2831855f * ((s16)(0.63661975f * (0.7853982f + dir)) / 4.0f));
     }
     int steps = mDistance / 1.5f;
@@ -75,7 +75,7 @@ void PhenomenonBlow::Apply(PhenomenonResult* out) {
             mTarget->mFacing = facing;
         }
     }
-    if ((int)mTarget->unk2 == 0x259) {
+    if ((int)mTarget->mModelId == 0x259) {
         result->mMoves = 0;
         steps = 0;
     }

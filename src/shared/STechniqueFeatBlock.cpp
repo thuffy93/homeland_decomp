@@ -28,7 +28,7 @@ void STechniqueFeatBlock::Execute(SCreature* owner, s16* time) {
     owner->mState40 = BlockKind(mId);
     TechniqueMsg msg;
     Send(owner, &msg);
-    *time = VariantB(0xA, owner->unk2);
+    *time = VariantB(0xA, owner->mModelId);
 }
 
 // The stance a block technique takes (SCreature::mState40; placeholder).
@@ -91,7 +91,7 @@ void StateHit(SCreature* c, SCreature* by, s16 motion, s16* time) {
         u8* data = msg.mWriter.mBegin;
         Send1BB(c, kind, motion, data, msg.mWriter.mCur - data);
         int variants[5] = {0xB0, 0xB1, 0xB2, 0xB3, 0xB4};
-        VariantB(variants[kind - 2], c->unk2);
+        VariantB(variants[kind - 2], c->mModelId);
     }
 }
 

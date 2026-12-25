@@ -146,7 +146,7 @@ void STechniqueSpellLightning::Execute(SCreature* owner, s16* time) {
         ApplyRandom(owner, list, rest, &msg);
     }
     Send(owner, &msg);
-    *time = VariantB(0x78, owner->unk2);
+    *time = VariantB(0x78, owner->mModelId);
 }
 
 void STechniqueSpellLightning::ApplyRandom(SCreature* owner, CreatureList list, int count, TechniqueMsg* msg) {
@@ -161,7 +161,7 @@ void STechniqueSpellLightning::ApplyRandom(SCreature* owner, CreatureList list, 
 void STechniqueSpellLightning::ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg) {
     owner->OnTechniqueTarget(target);
     const LightningInfo* info = GetLightningInfo(mId);
-    u16 netId = owner->unk2;
+    u16 netId = owner->mModelId;
     PhenomenonLightning phenomenon(2, mAmount, VariantB(0x78, netId), info->mCondition * (u8)owner->Base()->GetAgility(), info->mInfo);
     PhenomenonResult result;
     result.mFlags = 0;
@@ -198,7 +198,7 @@ int STechniqueSpellLightning::Rate(SCreature* owner, bool flag) {
 int STechniqueSpellLightning::V20(SCreature* owner, SCreature* target, bool flag) {
     mRated++;
     const LightningInfo* info = GetLightningInfo(mId);
-    u16 netId = owner->unk2;
+    u16 netId = owner->mModelId;
     PhenomenonLightning phenomenon(2, mAmount, VariantB(0x78, netId), (u8)owner->Base()->GetAgility(), info->mInfo);
     return target->WouldReceive(owner, mId, &phenomenon, flag ? 1 : 0);
 }

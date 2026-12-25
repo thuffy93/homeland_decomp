@@ -45,7 +45,7 @@ MotionStateCCUseToolBoomerang::MotionStateCCUseToolBoomerang(int tool, const Act
 void MotionStateCCUseToolBoomerang::Enter(CCreature* owner) {
     CCreature* target = FindCreature(mTargets[0].GetId());
     FaceTarget(owner);
-    s16 start = MotionLength(0, owner->unk2);
+    s16 start = MotionLength(0, owner->mModelId);
     s16 travel = EffectCCrShotBoomerang::TravelFrames(owner, target);
     if (mTargets.mCount != 1) {
         HANG();
@@ -100,7 +100,7 @@ void MotionStateCCUseToolBoomerang::Update(CCreature* owner) {
         char text[0x40];
         ItemFormat(text, 0x40, gMsgAbsorbLife, mDrained);
         FloatText* ft = &owner->mFloatText;
-        ft->unk90 = 0;
+        ft->mNextDelay = 0;
         u32 color = gFloatTextColor;
         ft->Show(text, &color);
     }

@@ -58,7 +58,7 @@ void PhenomenonZoneJumpOut::Apply(PhenomenonResult* out) {
         ZoneJump* jump = mSource->GetZoneJump();
         jump->mId = player->mId;
         jump->mMap = pt.mMap;
-        jump->m8 = 0;
+        jump->mEnterKind = 0;
         if (mJumpKind == 3) {
             jump->mKind = 3;
         } else {
@@ -72,7 +72,7 @@ void PhenomenonZoneJumpOut::Apply(PhenomenonResult* out) {
         ZoneJump* jump = mSource->GetZoneJump();
         jump->mId = player->mId;
         jump->mMap = pt.mMap;
-        jump->m8 = 0;
+        jump->mEnterKind = 0;
         jump->mKind = 2;
         jump->mEntry = pt.mEntry;
         break;
@@ -82,7 +82,7 @@ void PhenomenonZoneJumpOut::Apply(PhenomenonResult* out) {
         ZoneJump* jump = mSource->GetZoneJump();
         jump->mId = player->mId;
         jump->mMap = player->mHome.mMap;
-        jump->m8 = 0;
+        jump->mEnterKind = 0;
         jump->mKind = 2;
         jump->mEntry = player->mHome.mPoint;
         break;
@@ -195,10 +195,10 @@ u8 PhenomenonZoneJumpOut::FindJumpSpot(SCreature* creature, Vec2* out) {
     q.mSpread = 4.0f;
     q.mStep = 0.17453294f;
     q.mTries = 2;
-    q.m20 = 0x12;
-    q.m24 = 0;
-    q.m28 = 0xFFFF;
-    q.m2A = -1;
+    q.mSteps = 0x12;
+    q.mMode = 0;
+    q.mCell = 0xFFFF;
+    q.mAvoidCell = -1;
     st.mRestart = 1;
     if (!FindSpot(creature, &q, &st.mPos)) {
         return 0;

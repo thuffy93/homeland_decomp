@@ -94,7 +94,7 @@ void GodLogSender::Tick() {
     socket = 0;
     player = FindPlayer(mTo);
     if (player != 0) {
-        socket = player->m4EC;
+        socket = player->mClient;
     }
     if (socket == 0 || player == 0) {
         mTo = 0xFFFF;

@@ -15,7 +15,7 @@ STechniqueFeatRedirectCreature::STechniqueFeatRedirectCreature(int id, int kind,
 
 void STechniqueFeatRedirectCreature::Execute(SCreature* owner, s16* time) {
     Broadcast(owner);
-    *time = VariantB(0x72, owner->unk2);
+    *time = VariantB(0x72, owner->mModelId);
 }
 
 static void OnRedirectEnd(SCreature* creature);
@@ -35,7 +35,7 @@ void STechniqueFeatRedirectCreature::ApplyTo(SCreature* owner, SCreature* target
     if (phenomenon) {
         owner->Receive(phenomenon, &result, owner);
         if (result.mCondition == 0) {
-            s16 time = VariantB(0x72, owner->unk2);
+            s16 time = VariantB(0x72, owner->mModelId);
             owner->SetNoWarp(time, OnRedirectEnd);
             owner->OnEscaped();
             owner->StartMove(new (owner) MoveAlgorithmTowardCreature(owner, target, 100000.0f, 0.5f));
@@ -75,10 +75,10 @@ static u8 FindRedirectSpot(SCreature* owner, SCreature* target, Vec2* out) {
     search.mSpread = 7.5 * owner->Base()->WalkSpeed(0);
     search.mStep = 0.017453292f;
     search.mTries = 3;
-    search.m20 = 1;
-    search.m24 = 0;
-    search.m28 = 0xFFFF;
-    search.m2A = -1;
+    search.mSteps = 1;
+    search.mMode = 0;
+    search.mCell = 0xFFFF;
+    search.mAvoidCell = -1;
     st.mRestart = 1;
     if (FindSpot(owner, &search, &st.mPos)) {
         *out = st.mPos;

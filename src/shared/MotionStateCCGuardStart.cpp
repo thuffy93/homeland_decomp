@@ -19,7 +19,7 @@ void MotionStateCCGuardStart::Enter(CCreature* owner) {
 void MotionStateCCGuardStart::Exit(CCreature* owner) {
     FloatText* text = &owner->mFloatText;
     text->ShowColored(gMsgGuardStart, gFloatTextColor);
-    if (owner->unk4A) {
+    if (owner->mGuarding) {
         CreatureEffect(owner, 4, 2, 1, 0, 0, 1);
     }
     MotionStateCCMES::Exit(owner);

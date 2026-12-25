@@ -18,8 +18,8 @@ struct MpsSessionConfig {
 };
 struct MpsConfig {
     /* 0x00 */ u32 mMode;
-    /* 0x04 */ u32 mHeapSize;
-    /* 0x08 */ u16 m8;
+    /* 0x04 */ u32 mTcpWindowMax;
+    /* 0x08 */ u16 mEtherBufferCount;
     /* 0x0C */ MpsSessionConfig* mConfigs;
     /* 0x10 */ MpsCipherConfig* mCipherConfigs;
     /* 0x14 */ u8 mConfigCount;
@@ -48,65 +48,65 @@ struct MpsBufferConfig {
 
 // The caller's network settings (CNetStartupTask.cpp's NetConfig).
 struct NetConfig {
-    /* 0x00 */ u32 m0;
-    /* 0x04 */ u32 m4;
-    /* 0x08 */ u16 m8;
-    /* 0x0C */ u32 mC;
-    /* 0x10 */ u8 m10;
-    /* 0x11 */ u8 m11;
+    /* 0x00 */ u32 mCallback;
+    /* 0x04 */ u32 mContext;
+    /* 0x08 */ u16 mMtu;
+    /* 0x0C */ u32 mPhoneNumber;
+    /* 0x10 */ u8 mToneDial;
+    /* 0x11 */ u8 mWaitDialTone;
     /* 0x14 */ u32 m14;
-    /* 0x18 */ u32 m18;
-    /* 0x1C */ u32 m1C;
-    /* 0x20 */ u8 m20;
-    /* 0x21 */ u8 m21;
-    /* 0x22 */ u8 m22;
-    /* 0x24 */ u16 m24;
-    /* 0x28 */ u32 m28[7];
+    /* 0x18 */ u32 mPppUser;
+    /* 0x1C */ u32 mPppPassword;
+    /* 0x20 */ u8 mNoAccomp;
+    /* 0x21 */ u8 mNoPcomp;
+    /* 0x22 */ u8 mNoMagic;
+    /* 0x24 */ u16 mConnectTimeout;
+    /* 0x28 */ u32 mIpSettings[7];
 };
 
 // The same, as the network library wants it.
 struct MpsNetSettings {
     /* 0x00 */ u32 mMode;
-    /* 0x04 */ u32 m4;
-    /* 0x08 */ u32 m8;
-    /* 0x0C */ u16 mC;
-    /* 0x10 */ u32 m10;
-    /* 0x14 */ u8 m14;
-    /* 0x15 */ u8 m15;
+    /* 0x04 */ u32 mCallback;
+    /* 0x08 */ u32 mContext;
+    /* 0x0C */ u16 mInterfaceMtu;
+    /* 0x10 */ u32 mPhoneNumber;
+    /* 0x14 */ u8 mToneDial;
+    /* 0x15 */ u8 mWaitDialTone;
     /* 0x18 */ u32 m18;
-    /* 0x1C */ u16 m1C;
-    /* 0x20 */ u32 m20;
-    /* 0x24 */ u32 m24;
-    /* 0x28 */ u8 m28;
-    /* 0x29 */ u8 m29;
-    /* 0x2A */ u8 m2A;
-    /* 0x2C */ u32 m2C[7];
+    /* 0x1C */ u16 mConnectTimeout;
+    /* 0x20 */ u32 mUser;
+    /* 0x24 */ u32 mPassword;
+    /* 0x28 */ u8 mNoAccomp;
+    /* 0x29 */ u8 mNoPcomp;
+    /* 0x2A */ u8 mNoMagic;
+    /* 0x2C */ u32 mIpSettings[7];
 };
 
 #define CONVERT(dst, src) \
     do { \
     memset(dst, 0, sizeof(*dst)); \
     dst->mMode = sMgr.mMode; \
-    dst->m4 = src->m0; \
-    dst->m8 = src->m4; \
-    dst->mC = src->m8; \
-    dst->m10 = src->mC; \
-    dst->m14 = src->m10; \
-    dst->m15 = src->m11; \
+    dst->mCallback = src->mCallback; \
+    dst->mContext = src->mContext; \
+    dst->mInterfaceMtu = src->mMtu; \
+    dst->mPhoneNumber = src->mPhoneNumber; \
+    dst->mToneDial = src->mToneDial; \
+    dst->mWaitDialTone = src->mWaitDialTone; \
     dst->m18 = src->m14; \
-    dst->m1C = src->m24; \
-    dst->m20 = src->m18; \
-    dst->m24 = src->m1C; \
-    dst->m28 = src->m20; \
-    dst->m29 = src->m21; \
-    dst->m2A = src->m22; \
-    dst->m2C[0] = src->m28[0]; \
-    dst->m2C[1] = src->m28[1]; \
-    dst->m2C[2] = src->m28[2]; \
-    dst->m2C[3] = src->m28[3]; \
-    dst->m2C[4] = src->m28[4]; \
-    dst->m2C[5] = src->m28[5]; \
-    dst->m2C[6] = src->m28[6]; \
+    dst->mConnectTimeout = src->mConnectTimeout; \
+    dst->mUser = src->mPppUser; \
+    dst->mPassword = src->mPppPassword; \
+    dst->mNoAccomp = src->mNoAccomp; \
+    dst->mNoPcomp = src->mNoPcomp; \
+    dst->mNoMagic = src->mNoMagic; \
+    dst->mIpSettings[0] = src->mIpSettings[0]; \
+    dst->mIpSettings[1] = src->mIpSettings[1]; \
+    dst->mIpSettings[2] = src->mIpSettings[2]; \
+    dst->mIpSettings[3] = src->mIpSettings[3]; \
+    dst->mIpSettings[4] = src->mIpSettings[4]; \
+    dst->mIpSettings[5] = src->mIpSettings[5]; \
+    dst->mIpSettings[6] = src->mIpSettings[6]; \
 } while (0)
 
 int mpsNetPoll();
@@ -129,15 +129,15 @@ u32 MpsHeapSize();
 
 // The network library's defaults.
 struct MpsNetDefaults {
-    /* 0x00 */ u8 mOnline;
-    /* 0x01 */ u8 mLocal;
-    /* 0x02 */ u16 m2;
-    /* 0x04 */ u16 mSessions;
-    /* 0x08 */ u32 mHeapSize;
+    /* 0x00 */ u8 mUseEthernet;
+    /* 0x01 */ u8 mUsePpp;
+    /* 0x02 */ u16 mUdpSocketMax;
+    /* 0x04 */ u16 mSocketMax;
+    /* 0x08 */ u32 mTcpWindowMax;
     /* 0x0C */ u8 unkC[8];
-    /* 0x14 */ u16 m14;
-    /* 0x18 */ int m18;
-    /* 0x1C */ u8 unk1C[4];
+    /* 0x14 */ u16 mEtherBufferCount;
+    /* 0x18 */ int mTableMode;
+    /* 0x1C */ u8 mTable2Size[4];
 };
 
 // The sessions' empty state.
@@ -152,8 +152,8 @@ extern "C" void MpsGetConfig(MpsConfig* out) {
         memset(&sMgr, 0, sizeof(sMgr));
         MpsNetDefaults d;
         mpsNetGetDefaults((mpsNetDefaults*)&d);
-        if (d.mOnline) {
-            if (d.mLocal) {
+        if (d.mUseEthernet) {
+            if (d.mUsePpp) {
                 sMgr.mMode = 1;
             } else {
                 sMgr.mMode = 3;
@@ -161,16 +161,16 @@ extern "C" void MpsGetConfig(MpsConfig* out) {
         } else {
             sMgr.mMode = 0;
         }
-        sMgr.mHeapSize = d.mHeapSize;
-        sMgr.m8 = d.m14;
+        sMgr.mTcpWindowMax = d.mTcpWindowMax;
+        sMgr.mEtherBufferCount = d.mEtherBufferCount;
         sMgr.mConfigs = 0;
         sMgr.mCipherConfigs = 0;
         sMgr.mConfigCount = 0;
         sConfigSet = 1;
     }
     out->mMode = sMgr.mMode;
-    out->mHeapSize = sMgr.mHeapSize;
-    out->m8 = sMgr.m8;
+    out->mTcpWindowMax = sMgr.mTcpWindowMax;
+    out->mEtherBufferCount = sMgr.mEtherBufferCount;
     out->mConfigs = sMgr.mConfigs;
     out->mCipherConfigs = sMgr.mCipherConfigs;
     out->mConfigCount = sMgr.mConfigCount;
@@ -205,13 +205,13 @@ extern "C" u8 MpsSetupLibrary(MpsConfig* config) {
     }
     MpsNetDefaults d;
     mpsNetGetDefaults((mpsNetDefaults*)&d);
-    d.mOnline = sMgr.mMode != 0;
-    d.mLocal = sMgr.mMode == 0 || sMgr.mMode == 1;
-    d.m2 = 1;
-    d.mSessions = sCount >= 2 ? sCount : 2;
-    d.mHeapSize = c->mHeapSize;
-    d.m14 = c->m8;
-    d.m18 = 1;
+    d.mUseEthernet = sMgr.mMode != 0;
+    d.mUsePpp = sMgr.mMode == 0 || sMgr.mMode == 1;
+    d.mUdpSocketMax = 1;
+    d.mSocketMax = sCount >= 2 ? sCount : 2;
+    d.mTcpWindowMax = c->mTcpWindowMax;
+    d.mEtherBufferCount = c->mEtherBufferCount;
+    d.mTableMode = 1;
     if (!mpsNetConfigure((mpsNetDefaults*)&d)) {
         return 0;
     }

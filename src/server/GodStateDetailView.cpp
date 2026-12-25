@@ -429,7 +429,7 @@ void GodStateDetailView::UpdateTexts() {
             mCountText = 0;
         }
     }
-    if (zone->m524 != 0) {
+    if (zone->mEventOn != 0) {
         if (mWarnText != 0) {
             mWarnText->SetCode((int)sTextWarn);
             return;

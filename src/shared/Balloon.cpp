@@ -122,7 +122,7 @@ Balloon::Balloon() {
 
 extern "C" void ResetBalloon(Balloon* b) {
     b->mLogPos = 0;
-    b->unk104 = 0;
+    b->mShown = 0;
     b->mName[0] = 0;
     ClearBalloonLines(b);
     ClearBalloonLog(b);
@@ -131,10 +131,10 @@ extern "C" void ResetBalloon(Balloon* b) {
     b->mPending = 0;
     b->mMode = 2;
     b->mFlags = 0;
-    b->m198 = 0;
-    b->m19A = 0;
-    b->mF8 = 0;
-    b->unk100 = 0;
+    b->mInputDelay = 0;
+    b->mPageTimer = 0;
+    b->mShownHeight = 0;
+    b->mShowTimer = 0;
     b->mWidth = b->Width();
 }
 
@@ -148,7 +148,7 @@ char* Balloon::Buffer() {
 
 void Balloon::Clear() {
     mLogPos = 0;
-    unk104 = 0;
+    mShown = 0;
     ClearBalloonLines(this);
     ClearBalloonLog(this);
     char* buf = Buffer();
@@ -156,9 +156,9 @@ void Balloon::Clear() {
     mPending = 0;
     mMode = 2;
     mFlags = 0;
-    m198 = 0;
-    m19A = 0;
-    unk100 = 0;
+    mInputDelay = 0;
+    mPageTimer = 0;
+    mShowTimer = 0;
 }
 
 // Empties the lines.
@@ -268,19 +268,19 @@ void Balloon::Draw(CCreature* owner, int height) {
     }
     int h;
     if (logs + lines != 0) {
-        if (mF8 != 0) {
-            if (mF8 / 4 == height / 4) {
-                mF8 = height;
+        if (mShownHeight != 0) {
+            if (mShownHeight / 4 == height / 4) {
+                mShownHeight = height;
             } else {
-                mF8 = height > mF8 ? mF8 + 2 : mF8 - 2;
+                mShownHeight = height > mShownHeight ? mShownHeight + 2 : mShownHeight - 2;
             }
         } else {
-            mF8 = height;
+            mShownHeight = height;
         }
-        h = mF8;
+        h = mShownHeight;
     } else {
         h = height;
-        mF8 = 0;
+        mShownHeight = 0;
     }
     rows = (h - 32) / 16;
     int nameSize = (0.5f + 0.8f * (h - 32)) / 16.0f;
@@ -391,12 +391,12 @@ void Balloon::Draw(CCreature* owner, int height) {
         left = 16.0f + (624.0f - boxWidth);
     }
     top = by;
-    if (unk104 || logCount != 0) {
+    if (mShown || logCount != 0) {
         TextColor other = sColorEnemy;
         TextColor color;
-        if ((int)owner->unk2 == 0x249) {
+        if ((int)owner->mModelId == 0x249) {
             color = sColorAlly;
-        } else if ((int)owner->unk2 == 8 && WearsAreaCostume(owner)) {
+        } else if ((int)owner->mModelId == 8 && WearsAreaCostume(owner)) {
             color = sColorAlly;
         } else {
             switch (HurtLook(owner)) {
@@ -425,7 +425,7 @@ void Balloon::Draw(CCreature* owner, int height) {
                          visible && !offScreen && line < 3, &color, tabW, tabH, tailX);
     }
     SetupScreenFont();
-    if ((int)owner->unk2 == 8 && WearsAreaCostume(owner)) {
+    if ((int)owner->mModelId == 8 && WearsAreaCostume(owner)) {
         SetColor(gTextColorTeal);
     } else {
         SetColor(gTextColorBlack);
@@ -443,13 +443,13 @@ void Balloon::Draw(CCreature* owner, int height) {
         }
         k = (k + 1) % 3;
     }
-    if (mName[0] && (unk104 || logCount + line != 0) && !mHideName && !offScreen) {
+    if (mName[0] && (mShown || logCount + line != 0) && !mHideName && !offScreen) {
         SetupScreenFont();
         SetColor(gTextColorBlue);
         gFontGlyphSize = nameSize * 16;
         PrintfFontText(left, top - nameSize - 2.0f, 0, mName);
     }
-    if (unk104 && (mFlags & 1) && mMode == 0) {
+    if (mShown && (mFlags & 1) && mMode == 0) {
         bx = (left - 8.0f) + boxWidth / 2.0f;
         by = (top - 8.0f) + textH;
         SetScreenProjection();
@@ -531,7 +531,7 @@ extern "C" void DrawBalloonFrame(int x, int y, int w, int h, bool tail, const Te
 // Counts down the shown time and the log's, blinks the wait mark, and
 // types on.
 extern "C" void UpdateBalloonTimers(Balloon* b, CCreature* owner) {
-    if (b->unk104 && !b->mPending && b->unk100 > 0 && --b->unk100 <= 0) {
+    if (b->mShown && !b->mPending && b->mShowTimer > 0 && --b->mShowTimer <= 0) {
         ClearBalloonLines(b);
         b->mLogPos = 0;
         ClearBalloonLog(b);
@@ -541,7 +541,7 @@ extern "C" void UpdateBalloonTimers(Balloon* b, CCreature* owner) {
         DropOldestBalloonLogLine(b);
         b->mLogTimer = 300;
     }
-    if (b->unk104 && (b->mFlags & 1)) {
+    if (b->mShown && (b->mFlags & 1)) {
         if (--b->mBlink < 0) {
             b->mBlink = 6;
             if (++b->mBlinkFrame > 2) {
@@ -655,7 +655,7 @@ extern "C" void DrawBalloonsAround(f32 x, f32 z, f32 range, f32 nearHeight, f32 
         e->mBalloon->mHideName = e->mDistance > range ? 1 : 0;
         e->mOwner = c;
         if (e->mBalloon->mHideName) {
-            e->mHeight = e->mBalloon->mF8 = gBalloonDistanceScaling ? 128.0f : nearHeight;
+            e->mHeight = e->mBalloon->mShownHeight = gBalloonDistanceScaling ? 128.0f : nearHeight;
         } else {
             f32 t = Max(0.0f, Min(1.0f, (e->mDistance - 10.0f) / range));
             f32 h = nearHeight + t * (farHeight - nearHeight);
@@ -829,9 +829,9 @@ extern "C" void ShowBalloonMessageNow(Balloon* b, const char* message) {
         c = NextMessageChar(next, &next);
     }
     if (mark == 0x819A) {
-        b->unk100 = 0;
+        b->mShowTimer = 0;
     } else {
-        b->unk100 = 90;
+        b->mShowTimer = 90;
     }
 }
 
@@ -849,7 +849,7 @@ void Balloon::AddIcon(u16 c) {
     int width;
     int line;
     int col;
-    unk100 = 0;
+    mShowTimer = 0;
     if (mRestart) {
         ClearBalloonLines(this);
         mLogPos = 0;
@@ -938,7 +938,7 @@ void Balloon::AddIcon(u16 c) {
             at++;
         }
         *at = 0;
-        unk104 = 1;
+        mShown = 1;
     }
 }
 #pragma pop
@@ -946,7 +946,7 @@ void Balloon::AddIcon(u16 c) {
 // Takes the last character back off.
 void Balloon::ClearIcon() {
     int line;
-    unk100 = 0;
+    mShowTimer = 0;
     for (line = 0; line < 2; line++) {
         if (!Line(line + 1)[0]) {
             break;
@@ -1056,7 +1056,7 @@ extern "C" void DropOldestBalloonLogLine(Balloon* b) {
 
 extern "C" void FinishBalloonMessage(Balloon* b) {
     FinishBalloonTyping(b);
-    b->unk100 = 90;
+    b->mShowTimer = 90;
 }
 
 // Shows the rest of the pending message at once.
@@ -1066,7 +1066,7 @@ extern "C" void FinishBalloonTyping(Balloon* b) {
         b->mPending = 0;
     }
     SetBalloonWaiting(b, 0);
-    b->m198 = 0;
+    b->mInputDelay = 0;
 }
 
 // The lines joined.
@@ -1110,7 +1110,7 @@ extern "C" void StartBalloonMessage(Balloon* b, int length, const char* text, in
     SetBalloonSkippable(b, flag2);
     b->mPending = buffer;
     b->mWait = 0;
-    b->m198 = 0;
+    b->mInputDelay = 0;
     b->mBlink = 6;
     b->mBlinkFrame = 0;
 }
@@ -1122,7 +1122,7 @@ s16 Balloon::BufferSize() {
 extern "C" void ClearBalloonMessage(Balloon* b) {
     b->mPending = 0;
     b->Set("");
-    b->unk104 = 0;
+    b->mShown = 0;
 }
 
 // Types the pending message on: control codes, then one character.
@@ -1169,23 +1169,23 @@ extern "C" void TypeBalloonMessage(Balloon* b, CCreature* owner) {
             }
 #endif
             if (quiet) {
-                b->unk100 = 0;
+                b->mShowTimer = 0;
             } else {
-                b->unk100 = 90;
+                b->mShowTimer = 90;
             }
             b->mPending = 0;
             return;
         }
         b->mPending = next;
         SetBalloonWaiting(b, 0);
-        b->m19A = 0;
+        b->mPageTimer = 0;
         switch (c) {
         case 0x81A1:
             ClearBalloonLines(b);
             b->mLogPos = 0;
             ClearBalloonLog(b);
             quiet = 0;
-            b->unk104 = 0;
+            b->mShown = 0;
             continue;
         case 0x819A:
             quiet = 1;
@@ -1197,19 +1197,19 @@ extern "C" void TypeBalloonMessage(Balloon* b, CCreature* owner) {
                 SetBalloonWaiting(b, 1);
                 b->mBlink = 6;
                 b->mBlinkFrame = 0;
-                b->m198 = 0;
+                b->mInputDelay = 0;
                 b->mWait = 1;
 #ifdef MODULE_SERVER
-                b->m19A = 90;
+                b->mPageTimer = 90;
 #else
                 if (IsEventTalkFast(me)) {
-                    b->m19A = 90;
+                    b->mPageTimer = 90;
                 } else {
-                    b->m19A = 900;
+                    b->mPageTimer = 900;
                 }
 #endif
             }
-            b->unk100 = 0;
+            b->mShowTimer = 0;
             return;
         }
         switch (c >> 8) {
@@ -1247,10 +1247,10 @@ extern "C" void UpdateBalloonTalkInput(Balloon* b, CCreature* owner) {
     if (!(b->mFlags & 1) || b->mMode != 0) {
         return;
     }
-    if (b->m198 > 0) {
-        b->m198--;
+    if (b->mInputDelay > 0) {
+        b->mInputDelay--;
     }
-    if (b->m198 > 0) {
+    if (b->mInputDelay > 0) {
         return;
     }
     CCreature* me = gLocalPlayer;
@@ -1265,7 +1265,7 @@ extern "C" void UpdateBalloonTalkInput(Balloon* b, CCreature* owner) {
                 NetMsgWriteU16(myId);
                 NetMsgEnd();
             }
-            b->m198 = 30;
+            b->mInputDelay = 30;
             return;
         }
     }
@@ -1275,10 +1275,10 @@ extern "C" void UpdateBalloonTalkInput(Balloon* b, CCreature* owner) {
     if (fast)
 #endif
     {
-        if (b->m19A > 0) {
-            b->m19A--;
+        if (b->mPageTimer > 0) {
+            b->mPageTimer--;
         }
-        if (b->m19A <= 0) {
+        if (b->mPageTimer <= 0) {
             timeout = 1;
         }
     }
@@ -1290,7 +1290,7 @@ extern "C" void UpdateBalloonTalkInput(Balloon* b, CCreature* owner) {
             NetMsgWriteU16(myId);
             NetMsgEnd();
         }
-        b->m198 = 30;
+        b->mInputDelay = 30;
     }
 }
 #endif
@@ -1490,8 +1490,8 @@ extern "C" int BalloonLineLength(Balloon* b, int line) {
 // Hides an empty balloon.
 extern "C" void HideEmptyBalloon(Balloon* b) {
     if (BalloonLinesInUse(b) == 0) {
-        b->unk104 = 0;
-        b->unk100 = 0;
+        b->mShown = 0;
+        b->mShowTimer = 0;
     }
 }
 

@@ -69,8 +69,8 @@ static inline void SendResult(int code, s8 god) {
 StateClientCreateAccount::StateClientCreateAccount(Client* client, const CreateAccountInfo* info)
     : mPhase(0), mClient(client), mPlayer(0), mVersion(info->mVersion),
       mAccount(info->mAccount), mName(info->mName),
-      m26(info->m16), m28(info->m18),
-      m2C(info->m1C), mPassword(info->mPassword) {}
+      mKind(info->mKind), mLook(info->mLook),
+      mHostAccount(info->mHostAccount), mPassword(info->mPassword) {}
 
 void StateClientCreateAccount::Enter(Client* client) {}
 
@@ -102,7 +102,7 @@ void StateClientCreateAccount::Start() {
         Fail(0x3FE);
         return;
     }
-    if ((int)gDirectIp == 0 && m2C != GetOwnAccountId()) {
+    if ((int)gDirectIp == 0 && mHostAccount != GetOwnAccountId()) {
         Fail(0x3F3);
         return;
     }
@@ -135,7 +135,7 @@ void StateClientCreateAccount::Start() {
     if (IsBusy(map)) {
         return;
     }
-    mPlayer = CreateAccountPlayer(m26, &m28, mAccount, &mName);
+    mPlayer = CreateAccountPlayer(mKind, &mLook, mAccount, &mName);
     if (gWorldEndPhase == 0) {
         ZoneEntry exit;
         GetWorldStartEntry(&exit);

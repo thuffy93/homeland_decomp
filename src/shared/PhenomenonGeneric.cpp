@@ -49,7 +49,7 @@ void STechniqueFeatSearchTreasure::Execute(SCreature* owner, s16* time) {
         }
     }
     Send(owner, &msg);
-    *time = VariantB(0x15, owner->unk2);
+    *time = VariantB(0x15, owner->mModelId);
 }
 
 void STechniqueFeatSearchTreasure::ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg) {

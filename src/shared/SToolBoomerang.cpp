@@ -24,7 +24,7 @@ bool SToolBoomerang::Use(SCreature* user, int* arg, u16 target, s16* time) {
         HANG();
     }
     user->Base()->AddPower(-(s16)V20());
-    s16 power = VariantB(0x96, user->unk2);
+    s16 power = VariantB(0x96, user->mModelId);
     Phenomenon* p;
     switch (mId) {
     case 0x93: {

@@ -100,7 +100,7 @@ void MenuFrameRowCol::Init(const MenuPoint& pos, const MenuGrid* grid, Menu* men
     mItemHeight = (grid->mHeight - 16) / mRows;
     mBarInset = 0;
     mMoveTimer = 0;
-    m56 = 0;
+    mSmoothScroll = 0;
     mScrollY = 0.0f;
 }
 

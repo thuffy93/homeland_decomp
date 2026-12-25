@@ -13,8 +13,8 @@ STechniqueFeatGolemPunch::STechniqueFeatGolemPunch(TechniqueParam& param) : STec
 
 PhenomenonDamage* STechniqueFeatGolemPunch::MakeAttack(SCreature* owner, s16* motion, s16* time) {
     PhenomenonDamage* phenomenon;
-    *motion = VariantA(0x37, owner->unk2);
-    *time = VariantB(0x37, owner->unk2);
+    *motion = VariantA(0x37, owner->mModelId);
+    *time = VariantB(0x37, owner->mModelId);
     int attack = owner->Base()->GetAttack(1);
     switch (mId) {
     case 0x69: {

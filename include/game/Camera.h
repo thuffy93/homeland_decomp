@@ -89,7 +89,7 @@ struct FieldObject {
     /* 0x08 */ class TFHModelSubstance* mModel;
     /* 0x0C */ void* mAnim;
     /* 0x10 */ u32 mFlags; // 0x10: no walls
-    /* 0x14 */ f32 m14;
+    /* 0x14 */ f32 mAnimTime;
 
     u8 HasWalls() const {
         return ((mFlags >> 4) & 1) ^ 1;
@@ -128,11 +128,11 @@ struct FieldWall {
 // The route data (file 6): points, markers, areas and positions, and the
 // links between them. Placeholder names.
 struct RouteMarker {
-    /* 0x00 */ f32 m00;
-    /* 0x04 */ f32 m04;
-    /* 0x08 */ f32 m08;
-    /* 0x0C */ f32 m0C;
-    /* 0x10 */ s8 m10;
+    /* 0x00 */ f32 mFromX;
+    /* 0x04 */ f32 mFromY;
+    /* 0x08 */ f32 mToX;
+    /* 0x0C */ f32 mToY;
+    /* 0x10 */ s8 mTwoWay;
 };
 
 struct RouteArea {

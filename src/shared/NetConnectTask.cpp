@@ -114,8 +114,8 @@ void NetConnectTask::Start(void* ctx, Callback callback, int a, int b) {
     sTask = this;
     mCtx = ctx;
     mCallback = callback;
-    mC = a;
-    m10 = b;
+    mHostLink = a;
+    mLookUpOnly = b;
     ClearScreenLayer(0);
     mState = 0;
     mRetry = 0;
@@ -149,7 +149,7 @@ void NetConnectTask::Update() {
         break;
     case 5:
 #ifdef MODULE_SERVER
-        FindConnection(this, OnFound, m10);
+        FindConnection(this, OnFound, mLookUpOnly);
 #else
         FindConnection(this, OnFound, 0);
 #endif
@@ -214,7 +214,7 @@ void OnFound(NetConnectTask* task, int result) {
         }
     }
     if (result == 0) {
-        if (sTask->m10) {
+        if (sTask->mLookUpOnly) {
             Finish(sTask, 1);
         } else if ((int)gDirectIp == 0) {
             sTask->mState = 7;

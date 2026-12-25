@@ -288,7 +288,7 @@ void UpdateCreatures() {
         CCreature* c = *range.mCur;
         range.Next();
         c->VDC();
-        if (c->m369) {
+        if (c->mDeletePending) {
             DeleteCreature(c);
         }
         OSYieldThread();
@@ -428,8 +428,8 @@ void AttachMotionBuffers(CCreature* c) {
     u8* buf = sMotionBuffers[gObjectTable.IndexOf(c)];
     c->mMotions.mOwner = c;
     c->mMotions.mCurrent = 0;
-    *(u8**)&c->mMotions.unk8[0] = buf;
-    *(u8**)&c->mMotions.unk8[4] = buf + 0x488;
+    *(u8**)&c->mMotions.mBuffers[0] = buf;
+    *(u8**)&c->mMotions.mBuffers[4] = buf + 0x488;
 }
 
 void ExitCreatureMotion(CCreature* c) {
@@ -442,13 +442,13 @@ void ExitCreatureMotion(CCreature* c) {
 // Gives a creature its reflect set.
 void CreateReflectSet(CCreature* c) {
     int i = gObjectTable.IndexOf(c);
-    c->m3AC = new (sReflectBuffers[i], 0x168) ReflectSet(c);
+    c->mMotionQueue = new (sReflectBuffers[i], 0x168) ReflectSet(c);
 }
 
 // Destroys a creature's reflect slots (the member's destructor tests its
 // own address, m3AC + 4, as the original does).
 void DestroyReflectSlots(CCreature* c) {
-    ReflectSet* set = (ReflectSet*)c->m3AC;
+    ReflectSet* set = (ReflectSet*)c->mMotionQueue;
     if (set) {
         set->mSlots.~ReflectSlots();
     }
@@ -517,7 +517,7 @@ void DrawNames() {
     while (range.mCur < range.mEnd) {
         c = *range.mCur;
         if (IsDrawn(c)) {
-            const u8 alpha = c->m36C;
+            const u8 alpha = c->mNameAlpha;
             if (alpha) {
                 const Vec3& p = c->mModel->Position();
                 ScreenPos pos = {0.0f, 0.0f, 0.0f};
@@ -681,7 +681,7 @@ void PsOn_017C(const u8* msg) {
         }
     }
     p->mModel->SetScale(1.0f);
-    p->unk48 |= 2;
+    p->mAbsentFlags |= 2;
     if (((const s8*)msg)[0x8D]) {
         SetSunk(p, 1, 0);
     }
@@ -766,7 +766,7 @@ void PsOn_017E(const u8* msg) {
         while (true) {
         }
     }
-    p->unk48 = msg[0x56];
+    p->mAbsentFlags = msg[0x56];
     ApplyNewCreatureHostState(p, msg[0x18], ((const s8*)msg)[0x19], ((const s8*)msg)[0x1A], *(const f32*)(msg + 0x1C), *(const f32*)(msg + 0x20), msg[0x24]);
     if (hold) {
         p->VFC((const f32*)(msg + 0xC));
@@ -792,14 +792,14 @@ void PsOn_017E(const u8* msg) {
     if (f5) {
         SetSunk(p, 1, 0);
     }
-    if (p->unk48 & 1) {
+    if (p->mAbsentFlags & 1) {
         p->mFlags36D |= 1;
     }
 }
 
 // A remote player's weapon charge (CNetPlayer's override, defined here).
 int* CNetPlayer::GetCharge() {
-    return &m414;
+    return &mCharge;
 }
 
 // Creates a monster from the host's message.
@@ -833,7 +833,7 @@ void PsOn_0180(const u8* msg) {
         }
     }
     ApplyNewCreatureHostState(c, msg[0x1C], ((const s8*)msg)[0x1D], ((const s8*)msg)[0x1E], *(const f32*)(msg + 0x20), *(const f32*)(msg + 0x24), msg[0x28]);
-    c->m3E = *(const u16*)(msg + 0x2C);
+    c->mRouteNode = *(const u16*)(msg + 0x2C);
     if (((const s8*)msg)[0x37]) {
         SetSunk(c, 1, 0);
     }
@@ -865,7 +865,7 @@ void PsOn_0182(const u8* msg) {
         }
     }
     ApplyNewCreatureHostState(a, msg[0x18], ((const s8*)msg)[0x19], ((const s8*)msg)[0x1A], *(const f32*)(msg + 0x1C), *(const f32*)(msg + 0x20), msg[0x24]);
-    a->m3E = *(const u16*)(msg + 0x26);
+    a->mRouteNode = *(const u16*)(msg + 0x26);
 }
 
 // Links pairs of creatures, up to an 0xFFFF.

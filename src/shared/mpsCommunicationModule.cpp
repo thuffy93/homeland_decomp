@@ -94,7 +94,7 @@ mpsCommunicationModule::mpsCommunicationModule() : mSocket(-1) {
     mSendIdle = 1;
     mSendResult = 0;
     mSending = 0;
-    mB4 = 1;
+    mSendAtOnce = 1;
     mReceiveIdle = 1;
     mReceiveResult = 0;
     mSendCallback = 0;

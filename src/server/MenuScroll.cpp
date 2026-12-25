@@ -100,7 +100,7 @@ MenuGodKick* MenuGodKick::Open(s16 x, s16 y, void* ctx, KickCallback cb) {
     }
     sDesc.mGrid.Set(count, 10, 1, 0xD, 0x14);
     MenuGodKick* menu = new
-        MenuGodKick(Point(x, y), NULL, (MenuStack*)gActingList.mHandler.m1BC, (const Desc*)&sDesc);
+        MenuGodKick(Point(x, y), NULL, (MenuStack*)gActingList.mHandler.mMenuStack, (const Desc*)&sDesc);
     menu->mCtx = ctx;
     menu->mCb = cb;
     for (int i = 0; i < count; i++) {

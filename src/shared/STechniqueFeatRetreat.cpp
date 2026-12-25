@@ -31,7 +31,7 @@ STechniqueFeatRetreat::STechniqueFeatRetreat(int id, int kind, u16 target) : STe
 
 void STechniqueFeatRetreat::Execute(SCreature* owner, s16* time) {
     Broadcast(owner);
-    *time = VariantB(0x73, owner->unk2);
+    *time = VariantB(0x73, owner->mModelId);
 }
 
 static void OnRetreatEnd(SCreature* creature);
@@ -52,10 +52,10 @@ void STechniqueFeatRetreat::ApplyTo(SCreature* owner, SCreature* target, Techniq
     search.mSpread = 10.0f;
     search.mStep = 0.17453294f;
     search.mTries = 5;
-    search.m20 = 0x12;
-    search.m24 = 0;
-    search.m28 = 0xFFFF;
-    search.m2A = -1;
+    search.mSteps = 0x12;
+    search.mMode = 0;
+    search.mCell = 0xFFFF;
+    search.mAvoidCell = -1;
     RetreatSpot st;
     st.mRestart = 1;
     Vec2 spots[10];
@@ -80,7 +80,7 @@ void STechniqueFeatRetreat::ApplyTo(SCreature* owner, SCreature* target, Techniq
         }
     }
     if (n == 0) {
-        search.m24 = 3;
+        search.mMode = 3;
         st.mRestart = 1;
         for (n = 0; n < 10; n++) {
             if (!FindSpot(target, &search, &st.mPos)) {
@@ -98,7 +98,7 @@ void STechniqueFeatRetreat::ApplyTo(SCreature* owner, SCreature* target, Techniq
     if (phenomenon) {
         target->Receive(phenomenon, &result, owner);
         if (result.mCondition == 0) {
-            frames = VariantA(0x73, owner->unk2);
+            frames = VariantA(0x73, owner->mModelId);
             wait = frames;
             frames = (s16)wait + 0xF;
             target->SetNoWarp(frames, OnRetreatEnd);

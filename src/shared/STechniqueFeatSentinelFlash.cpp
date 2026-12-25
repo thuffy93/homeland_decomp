@@ -21,15 +21,15 @@ void STechniqueFeatSentinelFlash::Execute(SCreature* owner, s16* time) {
     result.mDamageResult = 0;
     ApplyToTargets(owner, &msg, 0x1C);
     ApplyTo(owner, owner, &msg);
-    FlashHeal(this, owner, owner->unk2, &result);
+    FlashHeal(this, owner, owner->mModelId, &result);
     msg.Add(&result);
     Send(owner, &msg);
-    *time = VariantB(0x60, owner->unk2);
+    *time = VariantB(0x60, owner->mModelId);
 }
 
 void STechniqueFeatSentinelFlash::ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg) {
     owner->OnTechniqueTarget(target);
-    VariantB(0x60, owner->unk2);
+    VariantB(0x60, owner->mModelId);
     PhenomenonCondition condition(0x1C, 3);
     PhenomenonResult result;
     result.mFlags = 0;

@@ -8,7 +8,7 @@ STechniqueFeatYell::STechniqueFeatYell(int id, int kind, u16 target) : STechniqu
 
 void STechniqueFeatYell::Execute(SCreature* owner, s16* time) {
     Broadcast(owner);
-    *time = VariantB(0x30, owner->unk2);
+    *time = VariantB(0x30, owner->mModelId);
 }
 
 void STechniqueFeatYell::ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg) {

@@ -21,7 +21,7 @@ static inline u8 ResultHit(PhenomenonResult* r) {
     }
     switch (r->mType) {
     case 0x28:
-        return (r->unk16[0] >> 1) & 1;
+        return (r->mBlowDamageFlags[0] >> 1) & 1;
     case 2:
     case 3:
     case 4:
@@ -63,7 +63,7 @@ void PhenomenonStrokeBlow::Apply(PhenomenonResult* out) {
     }
     if (hit) {
         SCreature* target = mTarget;
-        bool fixed = target->unk2 == 0x10E || target->unk2 == 0x10F;
+        bool fixed = target->mModelId == 0x10E || target->mModelId == 0x10F;
         if (!fixed && target->mNoWarp <= 0) {
             Vec2 pos = target->mPos;
             f32 dir;

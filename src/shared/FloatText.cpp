@@ -98,14 +98,14 @@ void FloatText::Clear() {
         mLines[i].mText[0] = 0;
         mLines[i].mTime = 0;
     }
-    unk90 = 0;
+    mNextDelay = 0;
     mRise = 0;
 }
 
 // A frame: the delays count down and the lines fade.
 extern "C" void UpdateFloatText(FloatText* t) {
-    if (t->unk90) {
-        t->unk90--;
+    if (t->mNextDelay) {
+        t->mNextDelay--;
     }
     if (t->mRise != 0) {
         t->mRise -= 2;
@@ -178,7 +178,7 @@ void FloatText::Show(const char* text, const u32* color) {
     mLines[0].mColor[1] = ((const u8*)color)[1];
     mLines[0].mColor[2] = ((const u8*)color)[2];
     mLines[0].mColor[3] = ((const u8*)color)[3];
-    mLines[0].mDelay = unk90;
+    mLines[0].mDelay = mNextDelay;
     int shown = 0;
     for (int i = 0; i < 3; i++) {
         if (mLines[i].mText[0]) {
@@ -199,7 +199,7 @@ static inline void ShowIn(FloatText* t, const char* text, const u32& color) {
 
 void FloatText::ShowNumber(int value, int kind) {
     if (value == -1) {
-        unk90 = 8;
+        mNextDelay = 8;
         ShowIn(this, gMsgVitalSpotHit, gFloatTextDamageColor);
         return;
     }
@@ -207,7 +207,7 @@ void FloatText::ShowNumber(int value, int kind) {
         ShowDefault(gMsgAttackHasNoEffect);
         return;
     }
-    unk90 = 8;
+    mNextDelay = 8;
     char number[0xC];
     FormatFullWidthNumber(value, number);
     char text[0x40];

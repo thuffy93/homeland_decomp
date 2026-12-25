@@ -205,14 +205,14 @@ static inline Vec2 PosOf(const SCreature* c) { return c->mPos; }
 static inline Angle FacingOf(const SCreature* c) { return *(const Angle*)&c->mFacing; }
 static inline s16 HpOf(const SCreature* c) { return c->mHp; }
 static inline u32 ExpOf(const SCreature* c) { return c->mExp; }
-static inline u8 LevelOf(const SCreature* c) { return c->unk14; }
-static inline u16 ModelOf(const SCreature* c) { return c->unk2; }
+static inline u8 LevelOf(const SCreature* c) { return c->mLevel; }
+static inline u16 ModelOf(const SCreature* c) { return c->mModelId; }
 static inline s16 PowerOf(const SCreature* c) { return c->mPower; }
 // The kind and the type as ints: OnBound and TellPlayer compare the kind signed
 // (cmpwi), and V90 tests the type with no clrlwi.
 static inline int TypeOf(const SCreature* c) { return c->mType; }
-static inline int KindOf(const SCreature* c) { return c->unk2; }
-static inline f32 SpeedOf(const SCreature* c) { return c->m30; }
+static inline int KindOf(const SCreature* c) { return c->mModelId; }
+static inline f32 SpeedOf(const SCreature* c) { return c->mBaseSpeed; }
 
 static inline int ActionId(const SCreature* c) {
     return c->mActionStates.Cur() ? c->mActionStates.Cur()->GetId() : 0;
@@ -275,29 +275,29 @@ static int CompareAgility(const void* a, const void* b) {
 
 SPlayer::SPlayer(int type, int a, const char* name) : SCreature(type, a) {
     f32 unused;
-    *(int*)(m490 + 0x30) = 0; // the technique count (TechniqueArray::mCount at +0x30)
+    *(int*)(mTechniques + 0x30) = 0; // the technique count (TechniqueArray::mCount at +0x30)
     m4C4 = 0;
-    m4CC = 0;
-    m4D0 = 0;
-    m4D4 = 0;
+    mWeapon = 0;
+    mShield = 0;
+    mNecklace = 0;
     for (int i = 0; i < 3; i++) {
-        m4D8[i] = 0;
+        mEquips[i] = 0;
     }
-    m4E0 = 0;
+    mCharge = 0;
     mFollowers.mHead = 0;
     mFollowers.mCount = 0;
     mFollowers2.mHead = 0;
     mFollowers2.mCount = 0;
     mBinders.mCount = 0;
-    m5B4[0] = 0;
-    *(u16*)&m5B4[2] = 0;
-    m4C8 = new SBackpack(this);
-    if (!m4C8) {
+    mDevilCurse[0] = 0;
+    *(u16*)&mDevilCurse[2] = 0;
+    mBag = new SBackpack(this);
+    if (!mBag) {
         HANG();
     }
     mPlayerIndex = NetObjectIndexOf(this);
     CopyStringBounded(mName, name, 0xD);
-    m4EC = 0;
+    mClient = 0;
     mLeader = 0;
     SetAction(0);
     SetAliveState(0);
@@ -307,19 +307,19 @@ SPlayer::SPlayer(int type, int a, const char* name) : SCreature(type, a) {
     }
     mHandsReady = 0;
     mWaitingTurn = 0;
-    m4F0.x = VEC2_ZERO.x;
-    m4F0.y = VEC2_ZERO.y;
-    m4F8 = unused;
-    m4FC = 0;
-    m59C = 0;
-    m59E = 0xFFFF;
+    mEntryPos.x = VEC2_ZERO.x;
+    mEntryPos.y = VEC2_ZERO.y;
+    mEntryFacing = unused;
+    mInWarpList = 0;
+    mPreBinderTimer = 0;
+    mTarget = 0xFFFF;
     mIdleTime = 0;
-    m5A4 = 0;
+    mFollowerTurnTime = 0;
     mTurnFollower = 0;
     mTurnFlag = 0;
     mTroubled = 0;
-    m48D = 0;
-    SetChecked__12FlagAndValueFUs(m5B4, 0);
+    mBindPermission = 0;
+    SetChecked__12FlagAndValueFUs(mDevilCurse, 0);
 }
 
 SPlayer::~SPlayer() {
@@ -332,9 +332,9 @@ SPlayer::~SPlayer() {
         StopFollowingLeader(this);
     }
     StopSecondRingFollowers(this);
-    if (m4C8) {
-        delete m4C8;
-        m4C8 = 0;
+    if (mBag) {
+        delete mBag;
+        mBag = 0;
     }
 }
 
@@ -415,17 +415,17 @@ void SPlayer::V90(int noWarp) {
     p->V154(look4);
     PackedFlags7 flags;
     flags.Clear();
-    flags.Push(p->m4EC == 0);
+    flags.Push(p->mClient == 0);
     flags.Push(TypeOf(p) == 0x8014);
     flags.Push(p->mHandsReady);
-    flags.Push(p->unk4A);
-    flags.Push(p->m165);
+    flags.Push(p->mGuarding);
+    flags.Push(p->mMeditating);
     flags.Push(ActionId(p) == 3);
     flags.Push(p->mActive49);
 #ifdef MODULE_SERVER
-    SendPlayer(p->Base()->GetId(), PosOf(p), FacingOf(p), KindOf(p), look, p->m44, p->m161, p->m162, p->m58, p->m5C, noWarp,
+    SendPlayer(p->Base()->GetId(), PosOf(p), FacingOf(p), KindOf(p), look, p->mAnimOverride, p->mExpression, p->mKnockback, p->mKnockbackDistance, p->mKnockbackPower, noWarp,
                HpOf(p), PowerOf(p), LevelOf(p), ExpOf(p), p->GetName(), items, *p->GetCharge(), look4,
-               p->mParams.GetMask(), p->mState40, p->m24, p->m160, p->mSkill20, p->mFlags48, flags.Bits());
+               p->mParams.GetMask(), p->mState40, p->mForm, p->mTransformKind, p->mRank, p->mAbsentFlags, flags.Bits());
 #else
     u16 id = p->Base()->GetId();
     Vec2 pos = p->mPos;
@@ -438,8 +438,8 @@ void SPlayer::V90(int noWarp) {
     u32 mask = p->mParams.GetMask();
     int* charge = p->GetCharge();
     const char* name = p->GetName();
-    SendPlayer(id, pos, facing, kind, look, p->m44, p->m161, p->m162, p->m58, p->m5C, noWarp, hp, power, level, exp,
-               name, items, *charge, look4, mask, p->mState40, p->m24, p->m160, p->mSkill20, p->mFlags48,
+    SendPlayer(id, pos, facing, kind, look, p->mAnimOverride, p->mExpression, p->mKnockback, p->mKnockbackDistance, p->mKnockbackPower, noWarp, hp, power, level, exp,
+               name, items, *charge, look4, mask, p->mState40, p->mForm, p->mTransformKind, p->mRank, p->mAbsentFlags,
                flags.Bits());
 #endif
 #ifndef MODULE_SERVER
@@ -449,9 +449,9 @@ void SPlayer::V90(int noWarp) {
 #endif
     if (WorldQuery1()) {
 #ifdef MODULE_SERVER
-        SendTeam(p->Base()->GetId(), p->mTeam4C);
+        SendTeam(p->Base()->GetId(), p->mTeam);
 #else
-        s8 team = p->mTeam4C;
+        s8 team = p->mTeam;
         SendTeam(p->Base()->GetId(), team);
 #endif
     }
@@ -497,7 +497,7 @@ static void SendPlayer(u16 id, const Vec2& pos, const Angle& facing, u16 kind, u
 #endif
 
 int* SPlayer::GetCharge() {
-    return &m4E0;
+    return &mCharge;
 }
 
 #ifndef MODULE_SERVER // (the server's is in its SPlayer.cpp)
@@ -644,7 +644,7 @@ void TellPlayer(SCreature* c, int cause) {
             m = m->GetLinked(1);
             continue;
         }
-        switch (m->unk2) {
+        switch (m->mModelId) {
         case 0x10: // (listed, does nothing)
             break;
         case 0x1:
@@ -680,12 +680,12 @@ void TellPlayer(SCreature* c, int cause) {
     for (m = c->GetLinked(1); m; m = m->GetLinked(1)) {
         if (!m->mActive49 && (m->mType & 0x10)) {
             for (int j = 0; j < 2; j++) {
-                GrantedTechnique* g = &gGrantedTechniques[m->unk2 - 1][j];
+                GrantedTechnique* g = &gGrantedTechniques[m->mModelId - 1][j];
                 int slot = g->mSlot;
                 if (slot) {
                     int tech = g->mTechnique;
-                    if (FindTechnique(((SPlayer*)c)->m490, tech) < 0) {
-                        if (FindTechnique(WorldKeyB(m)->m490, tech) >= 0) {
+                    if (FindTechnique(((SPlayer*)c)->mTechniques, tech) < 0) {
+                        if (FindTechnique(WorldKeyB(m)->mTechniques, tech) >= 0) {
                             granted[slot - 0x9D] = 1;
                         } else if (KindOf(m) == 0x11 && j == 0) {
                             granted[slot - 0x9D] = 1;
@@ -706,9 +706,9 @@ void TellPlayer(SCreature* c, int cause) {
     for (m = c; m; m = m->GetLinked(1)) {
         SPlayer* p = (m->mType & 0x10) ? (SPlayer*)m : 0;
         if (p) {
-            ForgetTechniques9DToAF(p->m490);
+            ForgetTechniques9DToAF(p->mTechniques);
             if (c == p) {
-                Add__14TechniqueArrayFUlPCUc(p->m490, n, ids);
+                Add__14TechniqueArrayFUlPCUc(p->mTechniques, n, ids);
             }
             u32 flags = all;
             if (m == c) {
@@ -760,7 +760,7 @@ void SPlayer::Escape() {
 
 void SPlayer::UpdateMove() {
     u8 moved = 0;
-    if (!m4EC || ActionId(this) == 2) {
+    if (!mClient || ActionId(this) == 2) {
         SCreature::UpdateMove();
         moved = 1;
     }
@@ -819,14 +819,14 @@ SCreature* SPlayer::MoveFollowers(SCreature* ahead) {
     SCreature* last = ahead;
     int n = CollectFollowers();
     for (int i = 0; i < n; i++) {
-        m534[i]->RedirectMove(i, (int)last);
-        if (m534[i]->mActionPending) {
+        mWalkOrder[i]->RedirectMove(i, (int)last);
+        if (mWalkOrder[i]->mActionPending) {
             still = 0;
         }
-        last = m534[i];
+        last = mWalkOrder[i];
     }
     if (still) {
-        m554 = 1;
+        mWalkOrderState = 1;
     }
     return last;
 }
@@ -871,7 +871,7 @@ static inline bool CanWalkAfter(SCreature* c) {
         ok = !busy;
     }
     if (ok) {
-        u16 kind = c->unk2;
+        u16 kind = c->mModelId;
         bool statue = kind == 0x10E;
         if (!statue) {
             statue = kind == 0x10F;
@@ -896,20 +896,20 @@ int SPlayer::CollectFollowers() {
     }
     if (n == 0) {
         for (i = 0; i < 8; i++) {
-            m534[i] = 0;
+            mWalkOrder[i] = 0;
         }
         return 0;
     }
-    if (m554 == 1) {
+    if (mWalkOrderState == 1) {
         for (i = 0; i < 8; i++) {
-            m534[i] = 0;
+            mWalkOrder[i] = 0;
         }
-        m554 = 2;
+        mWalkOrderState = 2;
     }
     int changed = n;
     for (i = 0; i < n; i++) {
         for (int j = 0; j < n; j++) {
-            if (found[i] == m534[j]) {
+            if (found[i] == mWalkOrder[j]) {
                 changed--;
                 break;
             }
@@ -917,15 +917,15 @@ int SPlayer::CollectFollowers() {
     }
     if (changed) {
         for (i = 0; i < n; i++) {
-            m534[i] = found[i];
+            mWalkOrder[i] = found[i];
         }
         for (i = 0; i < n; i++) {
             for (int j = i; j < n; j++) {
-                f32 d = CreatureDistance(m534[j]->Base(), Base());
-                if (CreatureDistance(m534[i]->Base(), Base()) > d) {
-                    SCreature* t = m534[i];
-                    m534[i] = m534[j];
-                    m534[j] = t;
+                f32 d = CreatureDistance(mWalkOrder[j]->Base(), Base());
+                if (CreatureDistance(mWalkOrder[i]->Base(), Base()) > d) {
+                    SCreature* t = mWalkOrder[i];
+                    mWalkOrder[i] = mWalkOrder[j];
+                    mWalkOrder[j] = t;
                 }
             }
         }
@@ -934,12 +934,12 @@ int SPlayer::CollectFollowers() {
 }
 
 void SPlayer::ResetFollowers() {
-    m554 = 0;
+    mWalkOrderState = 0;
 }
 
 void SPlayer::TouchFollowers() {
-    if (m554 == 0) {
-        m554 = 1;
+    if (mWalkOrderState == 0) {
+        mWalkOrderState = 1;
     }
 }
 
@@ -1107,7 +1107,7 @@ void SPlayer::SetLook(const u8* look) {
 }
 
 bool SPlayer::V10C() const {
-    if (mFlags48 != 0 || mHp <= 0 || V74() || m3C != 0 || mNoWarp > 0 || ActionId(this) == 2 || ActionId(this) == 9) {
+    if (mAbsentFlags != 0 || mHp <= 0 || V74() || mWarpCount != 0 || mNoWarp > 0 || ActionId(this) == 2 || ActionId(this) == 9) {
         return 0;
     }
     return V114() != 8;
@@ -1278,7 +1278,7 @@ void SPlayer::OnBound(SCreature* monster) {
     }
     if ((u8)V114() == 1) {
         SetSlot(6, 0);
-        if (m165) {
+        if (mMeditating) {
             EndActing(true);
         }
         if (!gNotFirstPlay && mType == 0x8011 && KindOf(monster) == 0x68) {
@@ -1301,7 +1301,7 @@ void SPlayer::OnBound(SCreature* monster) {
         if (!V4C()->IsActionBlocked()) {
             ActionStateSCreature* state = mActionStates.Cur();
             if (!(state ? state->V18() : false)) {
-                m59E = monster->mId;
+                mTarget = monster->mId;
                 if (monster) {
                     const Vec2* to = &monster->mPos;
                     bool moved = 0;
@@ -1316,11 +1316,11 @@ void SPlayer::OnBound(SCreature* monster) {
                         }
                     }
                 }
-                m5A0 = 1;
+                mFacedEncounter = 1;
                 return;
             }
         }
-        m5A0 = 0;
+        mFacedEncounter = 0;
     }
 }
 
@@ -1373,7 +1373,7 @@ void SPlayer::V11C(int cause) {
 // Its battle is over.
 void SPlayer::EndBattle(int cause) {
     ClearSlot(6);
-    if (unk4A) {
+    if (mGuarding) {
         StopGuard(0);
     }
     if (mState40) {
@@ -1382,8 +1382,8 @@ void SPlayer::EndBattle(int cause) {
     if (mWaitingTurn) {
         mWaitingTurn = 0;
     }
-    if (m5AD) {
-        m5AD = 0;
+    if (mWaitFollowerTurns) {
+        mWaitFollowerTurns = 0;
     }
     if (ActionId(this) == 0xB) {
         HostSendEscaped(this);
@@ -1394,7 +1394,7 @@ void SPlayer::EndBattle(int cause) {
         }
         Escape();
     }
-    if (!m4EC && !HasQueuedAction()) {
+    if (!mClient && !HasQueuedAction()) {
         Behave();
     }
     if (ActionId(this) == 1) {
@@ -1406,7 +1406,7 @@ void SPlayer::EndBattle(int cause) {
 }
 
 SCreature* SPlayer::V120() const {
-    SCreature* c = mZone->Find(m59E);
+    SCreature* c = mZone->Find(mTarget);
     if (c && c->mHp > 0 && IsPlayerBoundBy(this, c)) {
         return c;
     }
@@ -1414,12 +1414,12 @@ SCreature* SPlayer::V120() const {
 }
 
 u8 SPlayer::GetBindPermission() {
-    return m48D;
+    return mBindPermission;
 }
 
 extern "C" void SetPlayerBindPermission(SPlayer* p, u8 kind) {
     if (kind <= 2) {
-        p->m48D = kind;
+        p->mBindPermission = kind;
     }
 }
 
@@ -1496,7 +1496,7 @@ static inline bool IsBusy(SCreature* c) {
 }
 static inline bool IsStatue(SCreature* c) {
     bool statue = false;
-    if (c->unk2 == 0x10E || c->unk2 == 0x10F) {
+    if (c->mModelId == 0x10E || c->mModelId == 0x10F) {
         statue = true;
     }
     return statue;
@@ -1797,7 +1797,7 @@ static int MeetAlly(SCreature* c, SCreature* other, u8 free) {
 }
 
 bool SPlayer::V128() const {
-    if (mFlags48 != 0 || mHp <= 0 || mNoWarp > 0 || ActionId(this) == 2 || ActionId(this) == 9) {
+    if (mAbsentFlags != 0 || mHp <= 0 || mNoWarp > 0 || ActionId(this) == 2 || ActionId(this) == 9) {
         return 0;
     }
     return 1;
@@ -1828,7 +1828,7 @@ void SPlayer::SetTarget(u16 id) {
         if (zone) {
             SCreature* c = zone->Find(id);
             if (c && (c->mType & 0x20) && c->mHp > 0 && IsPlayerBoundBy(this, c)) {
-                m59E = id;
+                mTarget = id;
             }
         }
     }
@@ -1837,19 +1837,19 @@ void SPlayer::SetTarget(u16 id) {
 // Faces the monster it fights, choosing another when that one is gone.
 void SPlayer::FaceTarget() {
     if (CanGuard() && !V4C()->IsActionBlocked()) {
-        SCreature* c = mZone->Find(m59E);
+        SCreature* c = mZone->Find(mTarget);
         if (!c || c->mHp <= 0 || !IsPlayerBoundBy(this, c)) {
-            m59E = 0xFFFF;
+            mTarget = 0xFFFF;
             SCreatureList list(0);
             list = GetWatchers(1);
             for (ListIter it(list); !it.IsEnd(); ++it) {
                 if ((*it)->mHp > 0) {
-                    m59E = (*it)->mId;
+                    mTarget = (*it)->mId;
                     break;
                 }
             }
         }
-        SCreature* target = mZone->Find(m59E);
+        SCreature* target = mZone->Find(mTarget);
         if (target) {
             Face(target);
         }
@@ -1858,7 +1858,7 @@ void SPlayer::FaceTarget() {
 
 u8 SPlayer::CanMeetNow() const {
     u8 ok = 0;
-    if (!m4EC && !V74() && !V78() && V10C()) {
+    if (!mClient && !V74() && !V78() && V10C()) {
         ok = 1;
     }
     return ok;
@@ -1885,13 +1885,13 @@ struct KindIter {
 
 // Meets a monster that is near enough (within 3).
 void SPlayer::FindEncounter() {
-    if (m4EC) {
+    if (mClient) {
         HANG();
     }
     if (!V10C()) {
         HANG();
     }
-    if (mFlags48 == 0) {
+    if (mAbsentFlags == 0) {
         SCreature* m;
         SCreature* found = 0;
         KindIter it = KindIter(mZone, MONSTER_FROM, MONSTER_COUNT, 0x8020);
@@ -1999,7 +1999,7 @@ struct ScriptValue {
 
 // A remote action reaches it (onHaveRemoteAction).
 void SPlayer::V134(SCreature* helper) {
-    if (m4EC || ActionId(this) == 2 || mHp <= 0) {
+    if (mClient || ActionId(this) == 2 || mHp <= 0) {
         return;
     }
     if (VB8() && mParams.mSlots[2] != 4 && !ActConfused()) {
@@ -2040,11 +2040,11 @@ void SPlayer::Act(u16 target, int* kind) {
     }
     OnIdle();
     NotifyAllies(count, allies, (ActionKind*)kind);
-    m5AD = 0;
+    mWaitFollowerTurns = 0;
     if (mFollowers.mCount > 0 && NoFollowerTurn()) {
         BA1E8();
         if (CanGuard()) {
-            m5AD = 1;
+            mWaitFollowerTurns = 1;
         }
     }
     if (IsTurnWaitDone()) {
@@ -2079,7 +2079,7 @@ struct FollowerRingIter {
 
 // Whether its turn must still wait (a follower or the queue holds one).
 u8 SPlayer::IsTurnWaitDone() const {
-    if (mFollowers.mCount > 0 && m5AD) {
+    if (mFollowers.mCount > 0 && mWaitFollowerTurns) {
         if (!NoFollowerTurn()) {
             return 1;
         }
@@ -2106,10 +2106,10 @@ void SPlayer::EndTurnWait() {
     } else {
         Escape();
     }
-    if (!m4EC && !CanGuard()) {
+    if (!mClient && !CanGuard()) {
         Behave();
     }
-    if (m4EC) {
+    if (mClient) {
         HostSendEscaped(this);
         u16 id = mId;
         if (BeginHostMsg(0x25F)) {
@@ -2156,11 +2156,11 @@ void SPlayer::OnIdle() {
 
 void SPlayer::TickPreBinders() {
     if (!V70()) {
-        m59C = 0;
+        mPreBinderTimer = 0;
     } else {
-        m59C += mZone->mFrames;
-        if (m59C >= 0x1E) {
-            m59C = 0;
+        mPreBinderTimer += mZone->mFrames;
+        if (mPreBinderTimer >= 0x1E) {
+            mPreBinderTimer = 0;
             OnIdle();
         }
     }
@@ -2168,7 +2168,7 @@ void SPlayer::TickPreBinders() {
 
 void SPlayer::ActFailed(u16 target) {
     Escape();
-    if (m4EC) {
+    if (mClient) {
         HostSendEscaped(this);
         u16 id = mId;
         if (BeginHostMsg(0x25F)) {
@@ -2181,7 +2181,7 @@ void SPlayer::ActFailed(u16 target) {
 void SPlayer::OnDamaged(SCreature* by, s16 amount, s16 power, u8* result, u8 show) {
     SCreature::OnDamaged(by, amount, power, result, show);
     PlayerStop(this, 0);
-    if (unk2 == 0x11 && IsLowHp()) {
+    if (mModelId == 0x11 && IsLowHp()) {
         WarnLowHp(power);
     }
 }
@@ -2243,7 +2243,7 @@ u8 SPlayer::CanEscape(Angle* dir) {
     for (ListIter it(list); !it.IsEnd(); ++it) {
         SCreature* m = *it;
         if (m) {
-            if ((m->mType & 0x20) && ((const s8*)&StatsDirect(m->unk2))[1]) {
+            if ((m->mType & 0x20) && ((const s8*)&StatsDirect(m->mModelId))[1]) {
                 return 0;
             }
             if (m->mParams.mSlots[2] != 4 && m->mParams.mSlots[2] != 3) {
@@ -2274,7 +2274,7 @@ u8 SPlayer::CanEscape(Angle* dir) {
 }
 
 u16* SPlayer::V48() {
-    return (u16*)m4D8;
+    return (u16*)mEquips;
 }
 
 // Walks to a point unless that leaves its hands' leader too far behind.
@@ -2334,7 +2334,7 @@ static inline void SendPower(u16 id, s16 power) {
 
 void SPlayer::SetPowerTo(s16 power) {
     SCreature::SetPowerTo(power);
-    if (m4EC) {
+    if (mClient) {
         HostSendEscaped(this);
         SendPower(Base()->GetId(), PowerOf(this));
     }
@@ -2357,9 +2357,9 @@ void SPlayer::VA0() {
     } else if (mPower > Base()->GetMaxPower()) {
         mPower = Base()->GetMaxPower();
     }
-    PlayerInit490(m490, this, 0);
+    PlayerInit490(mTechniques, this, 0);
     u8 tell = 0;
-    if (KindOf(this) == 1 && unk14 >= 10 && !(mResistFlags & 0x3F)) {
+    if (KindOf(this) == 1 && mLevel >= 10 && !(mResistFlags & 0x3F)) {
         u8 bit = RandomRangeU8(&gRandom, 0, 5);
         mResistFlags = (1 << bit) | mResistFlags;
         tell = 1;
@@ -2381,8 +2381,8 @@ u8 SPlayer::V144(void* thread, int priority) {
 }
 
 void SPlayer::OnAsk(SCreature* asker) {
-    if ((mType == 0x8011 && !m4EC) || mType == 0x8014) {
-        if (m165) {
+    if ((mType == 0x8011 && !mClient) || mType == 0x8014) {
+        if (mMeditating) {
             EndActing(true);
         }
         SCreature::OnAsk(asker);
@@ -2399,7 +2399,7 @@ static inline void SendSpeed(u16 id, const f32& speed) {
 }
 
 void PlayerEventLeave(SPlayer* p) {
-    if ((p->mType != 0x8014 || p->mLeader) && !(p->mFlags48 & 8)) {
+    if ((p->mType != 0x8014 || p->mLeader) && !(p->mAbsentFlags & 8)) {
         SZone* zone = p->mZone;
         if (!zone) {
             HANG();
@@ -2417,8 +2417,8 @@ void PlayerEventLeave(SPlayer* p) {
         p->mFlags22 &= ~4;
         p->mFlags21 &= ~0x80;
         ResetKindSpeed(p->Base());
-        p->m44 = 0xFF;
-        p->m161 = -1;
+        p->mAnimOverride = 0xFF;
+        p->mExpression = -1;
         SendSpeed(p->Base()->GetId(), SpeedOf(p));
     }
 }
@@ -2468,7 +2468,7 @@ public:
 // follows that stay behind let go.
 void SPlayer::V15C(List10C* list) {
     int kind = *(int*)((u8*)list + 0x18);
-    m4FC = 1;
+    mInWarpList = 1;
     SCreature* leader = mLeader;
     if (leader && !RangeFilterRejects(list, leader)) {
         StopFollowingLeader(this);
@@ -2498,7 +2498,7 @@ void SPlayer::V15C(List10C* list) {
             V14C();
         }
     }
-    if (m165) {
+    if (mMeditating) {
         EndActing(true);
     }
     PlayerStop(this, 0);
@@ -2516,13 +2516,13 @@ void SPlayer::V160(List10C* list) {
     unk21 &= ~0x10;
     mFlags22 &= ~4;
     unk21 &= ~0x20;
-    m4FC = 0;
+    mInWarpList = 0;
     mActionPending = 0;
 }
 
 void SPlayer::V164(List10C* list) {
-    m4F0 = mPos;
-    m4F8 = mFacing;
+    mEntryPos = mPos;
+    mEntryFacing = mFacing;
     if (*(int*)((u8*)list + 0x18) == 2) {
         SCondition* c = &mParams;
         c->ClearAll();
@@ -2651,7 +2651,7 @@ u8 CanFollowAlone(SPlayer* p, SCreature* leader);
 
 // It starts following leader.
 u8 SPlayer::V170(SCreature* leader) {
-    if (m48D == 1 && !CanFollowAlone(this, leader)) {
+    if (mBindPermission == 1 && !CanFollowAlone(this, leader)) {
         return 0;
     }
     if (!mLeader) {
@@ -2797,7 +2797,7 @@ void SPlayer::BA1E8() {
     if (NoFollowerTurn()) {
         SortedFollowers sorted(this);
         mTurnFollower = sorted.Get();
-        m5A4 = 0xF;
+        mFollowerTurnTime = 0xF;
     }
 }
 
@@ -2810,7 +2810,7 @@ u8 SPlayer::NoFollowerTurn() const {
 
 // Passes the follower turn on to the next follower when this one's time is up.
 void SPlayer::NextFollowerTurn() {
-    if (!NoFollowerTurn() && (m5A4 < 0 || (m5A4 -= mZone->mFrames, m5A4 <= 0))) {
+    if (!NoFollowerTurn() && (mFollowerTurnTime < 0 || (mFollowerTurnTime -= mZone->mFrames, mFollowerTurnTime <= 0))) {
         SCreature* next = 0;
         SortedFollowers sorted(this);
         while (sorted.mIndex < sorted.mRingPtr->mCount) {
@@ -2840,7 +2840,7 @@ void SPlayer::NextFollowerTurn() {
         }
         // the last follower's turn ends the round: none is pending
         mTurnFollower = next;
-        m5A4 = 0xF;
+        mFollowerTurnTime = 0xF;
     }
 }
 
@@ -2986,7 +2986,7 @@ static inline int ScriptCountOf(ScriptObject* list) {
 }
 
 u8 SPlayer::TellTrouble() {
-    if (m4EC) {
+    if (mClient) {
         HANG();
     }
     if (!mLeader) {
@@ -3080,28 +3080,28 @@ void SPlayer::V174(mpsStream* s) {
     s->ReadU16((u16*)&unk6[6]);
     s->ReadU16((u16*)&mHp);
     s->ReadU32((u32*)&mExp);
-    s->ReadU8(&unk14);
+    s->ReadU8(&mLevel);
     s->ReadU8(&mBaseParams[0]);
     s->ReadU8(&mBaseParams[1]);
     s->ReadU8(&mBaseParams[2]);
-    s->ReadU16((u16*)&m18);
+    s->ReadU16((u16*)&mBaseMaxPower);
     s->ReadU16((u16*)&mPower);
-    s->ReadU8(&m48D);
+    s->ReadU8(&mBindPermission);
     u32 look;
     s->ReadU32(&look);
     memcpy(&unk21, &look, 3);
     mParams.Load(s);
-    s->ReadU16((u16*)&m24);
-    s->ReadU8(&m160);
+    s->ReadU16((u16*)&mForm);
+    s->ReadU8(&mTransformKind);
     u8 techniques[0x2E];
     StreamReadU8s(s, techniques, 0x2E);
-    Add__14TechniqueArrayFUlPCUc(m490, CountIds__14TechniqueArrayFPCUc(techniques), techniques);
-    ForgetTechniques9DToAF(m490);
+    Add__14TechniqueArrayFUlPCUc(mTechniques, CountIds__14TechniqueArrayFPCUc(techniques), techniques);
+    ForgetTechniques9DToAF(mTechniques);
     s->ReadU32(&mResistFlags);
     u8 look4[4];
     StreamReadU8s(s, look4, 4);
     SetLook(look4);
-    s->ReadS8(&mTeam4C);
+    s->ReadS8(&mTeam);
     if (V88()) {
         HostBE20((s8*)V88(), s);
     }
@@ -3118,32 +3118,32 @@ void SPlayer::V174(mpsStream* s) {
 void SPlayer::V178(mpsStream* s) {
     s16 hp;
     s16 power;
-    RescaleStats(&hp, &power, this, (u8)mSkill20, 0);
+    RescaleStats(&hp, &power, this, (u8)mRank, 0);
     s->WriteData(mName, 0xD);
     s->WriteS16(*(s16*)&unk6[6]);
     s->WriteS16(hp);
     s->WriteU32(mExp);
-    s->WriteU8(unk14);
+    s->WriteU8(mLevel);
     s->WriteU8(mBaseParams[0]);
     s->WriteU8(mBaseParams[1]);
     s->WriteU8(mBaseParams[2]);
-    s->WriteS16(m18);
+    s->WriteS16(mBaseMaxPower);
     s->WriteS16(power);
-    s->WriteU8(m48D);
+    s->WriteU8(mBindPermission);
     u32 look = 0;
     memcpy(&look, &unk21, 3);
     s->WriteU32(look);
     mParams.Save(s);
-    s->WriteS16(m24);
-    s->WriteU8(m160);
+    s->WriteS16(mForm);
+    s->WriteU8(mTransformKind);
     u8 techniques[0x2E];
-    SaveTechniqueList(m490, techniques);
+    SaveTechniqueList(mTechniques, techniques);
     s->WriteData(techniques, 0x2E);
     s->WriteU32(mResistFlags & 0x3F);
     u8 look4[4];
     V154(look4);
     s->WriteData(look4, 4);
-    s->WriteS8(mTeam4C);
+    s->WriteS8(mTeam);
     if (V88()) {
         WriteFlagAndValue(V88(), s);
     }
@@ -3170,11 +3170,11 @@ void SPlayer::V94() {
     if (mAliveStates.mCurrent) {
         mAliveStates.mCurrent->Update(mAliveStates.mOwner);
     }
-    if (mFlags48 == 0) {
+    if (mAbsentFlags == 0) {
         MoveGroup();
     }
     TickTimers();
-    if (!m4EC && mActive49) {
+    if (!mClient && mActive49) {
         DeleteUsedSpecialItems(GetBag());
     }
     if (Base()->IsUndead() && ActionId(this) != 2) {
@@ -3208,7 +3208,7 @@ void SPlayer::SortByKind(int n, NearEntry* e) {
         int min = i;
         for (int j = i + 1; j < n; j++) {
             c = e[j].mCreature;
-            if ((int)e[min].mCreature->unk2 > (int)c->unk2) {
+            if ((int)e[min].mCreature->mModelId > (int)c->mModelId) {
                 min = j;
             }
         }
@@ -3440,7 +3440,7 @@ struct MemoValue {
 static inline SCreatureMemo* MemoNewNode(SCreatureMemos* memos) {
     SCreatureMemo* node = memos->mItems;
     for (int k = 0; k < 2; k++, node++) {
-        if (!*(s8*)&node->m4) {
+        if (!*(s8*)&node->mUsed) {
             return node;
         }
     }
@@ -3453,9 +3453,9 @@ static inline void MemoInsert(SCreatureMemos* memos, MemoIter pos, const MemoVal
         if (n == pos.mNode) {
             SCreatureMemo* node = MemoNewNode(memos);
             if (node) {
-                node->m4 = 1;
-                *(MemoValue*)&node->m8 = v;
-                node->m0 = *p;
+                node->mUsed = 1;
+                *(MemoValue*)&node->mObject = v;
+                node->mNext = *p;
                 *p = node;
             }
             return;
@@ -3463,7 +3463,7 @@ static inline void MemoInsert(SCreatureMemos* memos, MemoIter pos, const MemoVal
         if (!n) {
             return;
         }
-        p = &n->m0;
+        p = &n->mNext;
     }
 }
 
@@ -3476,9 +3476,9 @@ static inline bool FindMemoSlot(SCreatureMemos* memos, void** buf, u32* size) {
         if (i >= 2) {
             HANG();
         }
-        if (!((1 << (i & 7)) & (s8)(&memos->m34)[i >> 3])) {
-            *buf = memos->m30 + memos->m2C * i;
-            *size = memos->m2C;
+        if (!((1 << (i & 7)) & (s8)(&memos->mUsedBits)[i >> 3])) {
+            *buf = memos->mObjects + memos->mObjectSize * i;
+            *size = memos->mObjectSize;
             return true;
         }
     }
@@ -3494,17 +3494,17 @@ static inline bool FindMemoSlotOf(SPlayer* c, void** buf, u32* size) {
 // Marks the pool slot an object was made in as used.
 static inline void MarkMemoSlot(SCreatureMemos* memos, void* p) {
     u8* obj = (u8*)p;
-    if (memos->m30 > obj) {
+    if (memos->mObjects > obj) {
         HANG();
     }
-    if (obj > memos->m30 + memos->m2C) {
+    if (obj > memos->mObjects + memos->mObjectSize) {
         HANG();
     }
-    u32 slot = (u32)(obj - memos->m30) / memos->m2C;
+    u32 slot = (u32)(obj - memos->mObjects) / memos->mObjectSize;
     if (slot >= 2) {
         HANG();
     }
-    (&memos->m34)[slot >> 3] |= 1 << (slot & 7);
+    (&memos->mUsedBits)[slot >> 3] |= 1 << (slot & 7);
 }
 
 static inline void AddMemo(SCreature* c, EventSCreature* e, int time) {
@@ -3538,7 +3538,7 @@ void SPlayer::ResetLowHp() {
 
 u8 SPlayer::IsLukiKind() {
     u8 r = 0;
-    if (unk2 == 0x11 || unk2 == 0x12) {
+    if (mModelId == 0x11 || mModelId == 0x12) {
         r = 1;
     }
     return r;
@@ -3570,7 +3570,7 @@ void PlayerCallBBE94(SAccountPlayer* player, u8 cause) {
     } else {
         gLukiCause = cause;
         SetLukiActive(1);
-        player->unk2 = 0x12;
+        player->mModelId = 0x12;
         player->Base()->ApplyStats();
         player->SetHp(player->Base()->GetMaxHp());
         player->mZone->Touch();
@@ -3589,7 +3589,7 @@ void PlayerCallBBFA0(SAccountPlayer* player, u8 cause) {
     }
     if (WorldQuery2() && cause >= gLukiCause) {
         SetLukiActive(0);
-        player->unk2 = 0x11;
+        player->mModelId = 0x11;
         player->Base()->ApplyStats();
         player->SetHp(Min16(player->mHp, player->Base()->GetMaxHp()));
         player->mZone->Touch();
@@ -3985,10 +3985,10 @@ extern "C" void SendEncounter(SPlayer* p, SMonster* m) {
         HANG();
     }
     u8 flags = 0;
-    if (*(s8*)&p->m5A0) {
+    if (*(s8*)&p->mFacedEncounter) {
         flags |= sEncounterBound;
     }
-    if (*(s8*)&m->m48E) {
+    if (*(s8*)&m->mMovesFirst) {
         flags |= sEncounterMonsterFirst;
     }
     p->mZone->Touch();
@@ -4083,7 +4083,7 @@ struct PsUseItem {
 
 // 0x149: it uses an item.
 extern "C" void Recv149(SPlayer* p, const PsUseItem* msg) {
-    if (p->mFlags48) {
+    if (p->mAbsentFlags) {
         HANG();
     }
     if (ActionId(p) != 2) {
@@ -4093,7 +4093,7 @@ extern "C" void Recv149(SPlayer* p, const PsUseItem* msg) {
 
 // 0x14A: it uses an item on a target.
 extern "C" void Recv14A(SPlayer* p, const PsUseItem* msg) {
-    if (p->mFlags48) {
+    if (p->mAbsentFlags) {
         HANG();
     }
     if (ActionId(p) != 2 && p->mHp > 0) {
@@ -4133,7 +4133,7 @@ struct PsTechnique {
 extern "C" void Recv14B(SPlayer* p, const PsTechnique* msg) {
     if (ActionId(p) != 2) {
         if (p->mHp <= 0 && msg->mTechnique != 0x34) {
-            if (p->m4EC) {
+            if (p->mClient) {
                 HostSendEscaped(p);
                 u16 id = p->mId;
                 if (BeginHostMsg(0x25F)) {
@@ -4180,7 +4180,7 @@ extern "C" void Recv152(SPlayer* p) {
 
 // A player id and a byte.
 extern "C" void Recv153(SPlayer* p, const PsU8* msg) {
-    p->m48D = msg->mValue;
+    p->mBindPermission = msg->mValue;
 }
 
 struct PsCheat {
@@ -4294,19 +4294,19 @@ SPlayer* WorldKeyB(void* creature) {
 
 
 inline const SEquipSlots* SPlayer::GetEquipSlots() const {
-    return (const SEquipSlots*)&m4CC;
+    return (const SEquipSlots*)&mWeapon;
 }
 
 inline SEquipSlots* SPlayer::GetEquipSlots() {
-    return (SEquipSlots*)&m4CC;
+    return (SEquipSlots*)&mWeapon;
 }
 
 inline const int* SPlayer::GetCharge() const {
-    return &m4E0;
+    return &mCharge;
 }
 
 inline CreatureWeapon* SPlayer::GetWeapon() {
-    return (CreatureWeapon*)m4D8;
+    return (CreatureWeapon*)mEquips;
 }
 
 inline bool SPlayer::V64(Creature* target_) {

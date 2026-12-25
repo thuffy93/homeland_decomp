@@ -9,13 +9,13 @@ f32 ReachDistance(CCreature* a, CCreature* b); // fn_3_86090 (placeholder)
 static inline const Vec2& PosOf(CCreature* c) { return c->mPos; }
 
 static inline u8 IsSentinel(CCreature* c) {
-    return c->unk2 == 0x10E || c->unk2 == 0x10F;
+    return c->mModelId == 0x10E || c->mModelId == 0x10F;
 }
 
 void TargetFilterView::Collect(CCreature** out, TargetPredicate* predicate) {
     Clear(out);
     bool sentinel = false;
-    if (mOwner->unk2 == 0x10E || mOwner->unk2 == 0x10F) {
+    if (mOwner->mModelId == 0x10E || mOwner->mModelId == 0x10F) {
         sentinel = true;
     }
     CreatureIter it = AreaCreatures(mOwner->GetCamera());

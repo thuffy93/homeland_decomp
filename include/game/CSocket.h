@@ -109,7 +109,7 @@ struct MsWorldEntry {
 struct MsWorldList {
     /* 0x00 */ int result;
     /* 0x04 */ s8 count;
-    /* 0x08 */ s32 unk8;
+    /* 0x08 */ s32 total;
     /* 0x0C */ MsWorldEntry worlds[50];
     /* 0x1F4C */ u16 latency; // ms from request to reply
     /* 0x1F50 */ int received;
@@ -123,7 +123,7 @@ struct MsWorldSearch {
     /* 0x08 */ int elapsed;
     /* 0x0C */ int password;
     /* 0x10 */ int priority;
-    /* 0x14 */ int unk14;
+    /* 0x14 */ int region;
     /* 0x18 */ s16 location;
     /* 0x1A */ char name[1];
 };

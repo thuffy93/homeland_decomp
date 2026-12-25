@@ -158,7 +158,7 @@ extern "C" void DeleteClosedFrames() {
 
 extern "C" Frame* FindFrameById(int id) {
     for (FrameList::Iterator it = FirstUserFrame(); !it.IsEnd(); ++it) {
-        if (id == (*it)->_03) {
+        if (id == (*it)->mFrameId) {
             return *it;
         }
     }

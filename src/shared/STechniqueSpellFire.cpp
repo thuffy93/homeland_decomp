@@ -40,7 +40,7 @@ STechniqueSpellFire::STechniqueSpellFire(TechniqueParam& param) : STechnique(par
 
 void STechniqueSpellFire::Execute(SCreature* owner, s16* time) {
     Broadcast(owner);
-    *time = VariantB(0x77, owner->unk2);
+    *time = VariantB(0x77, owner->mModelId);
 }
 
 void STechniqueSpellFire::ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg) {
@@ -56,7 +56,7 @@ void STechniqueSpellFire::ApplyTo(SCreature* owner, SCreature* target, Technique
 
 Phenomenon* STechniqueSpellFire::MakePhenomenon(SCreature* owner, u8 middle) {
     u16 amount = Power(owner, middle);
-    return new PhenomenonFire(2, amount, VariantB(0x77, owner->unk2));
+    return new PhenomenonFire(2, amount, VariantB(0x77, owner->mModelId));
 }
 
 u16 STechniqueSpellFire::Power(SCreature* owner, u8 middle) {

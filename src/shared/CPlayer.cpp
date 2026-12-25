@@ -222,15 +222,15 @@ static inline const char* PlayerKindName(int kind) {
 CPlayer::CPlayer(u16 id, int type, int a, int b, int c, int d, s16 e, s16 f)
     : CCreature(id, type, a, b, c, d, e, f) {
     mBinders.mCount = 0;
-    m400 = 0;
-    m402 = 0;
+    mDevilized = 0;
+    mCurse = 0;
     mModel = new AppearanceCPlayer(this);
     if (!mModel) {
         while (true) {
         }
     }
-    InitModel(unk2, 0);
-    mLabel.SetText(PlayerKindName(unk2));
+    InitModel(mModelId, 0);
+    mLabel.SetText(PlayerKindName(mModelId));
     mWarn = 0;
 }
 
@@ -532,9 +532,9 @@ extern "C" void DropIdlePreBinders(CPlayer* player) {
 }
 
 void CPlayer::VA8() {
-    if (!(unk48 & 2)) {
+    if (!(mAbsentFlags & 2)) {
         FloatText* t = &mFloatText;
-        t->unk90 = 7;
+        t->mNextDelay = 7;
         u32 color = gFloatTextDamageColor;
         t->Show(gMsgLostConsciousness, &color);
         PlaySoundAtPosition(0x9D, GetPosition(), 100, 0, 1);
@@ -702,7 +702,7 @@ void CPlayer::V108() {
 }
 
 void CPlayer::V10C() {
-    ClearCreatureMotionQueue(m3AC);
+    ClearCreatureMotionQueue(mMotionQueue);
     mFlags21 &= ~0x10;
     mFlags22 &= ~0x4;
     mFlags21 &= ~0x20;
@@ -785,7 +785,7 @@ void PsOn_0204(CPlayer* player, const MsgTechnique* msg) {
         char buf[0x100];
         sprintf(buf, gMsgLearnedTechnique, AbioName(msg->mId));
         FloatText* t = &player->mFloatText;
-        t->unk90 = 0;
+        t->mNextDelay = 0;
         u32 color = gFloatTextColor;
         t->Show(buf, &color);
     }
@@ -1105,7 +1105,7 @@ void PsOn_0216(CCreature* player, const u8* msg) {
 // Flashes (message 0x218).
 void PsOn_0218(CCreature* player, const u8* msg) {
     if (((const s8*)msg)[2]) {
-        player->unk2 = 0x12;
+        player->mModelId = 0x12;
         ((AppearanceCPlayer*)player->mModel)->StartFlash(1);
         EffectSpec spec = {0x628, 0, 0, 1.0f, 0, 0, 1, 0, 1, 1};
         EffectPtr<EffectCCr> effect;
@@ -1116,7 +1116,7 @@ void PsOn_0218(CCreature* player, const u8* msg) {
         e->mColor.b = 0xFF;
         e->mColor.a = 0xFF;
     } else {
-        player->unk2 = 0x11;
+        player->mModelId = 0x11;
         ((AppearanceCPlayer*)player->mModel)->StartFlash(0);
         EffectSpec spec = {0x628, 0, 0, 1.0f, 0, 0, 1, 0, 1, 1};
         EffectPtr<EffectCCr> effect;

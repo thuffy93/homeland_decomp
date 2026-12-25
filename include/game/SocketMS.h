@@ -22,7 +22,7 @@ struct MsLoginReplyData { // 0x2000
     int result;
     s32 account;
     u8 key[16];
-    s8 unk18;
+    s8 reportInterval;
     int status; // 1/3: show text1/text2 as an announcement
     char text1[0x101];
     char text2[0x101];
@@ -35,7 +35,7 @@ struct MsMatchReplyData { // 0x2009: the matching server
 struct MsJoinReplyData { // 0x2006: the world host
     int result;
     u32 ip;
-    u32 unk8;
+    u32 altIp;
 };
 struct Ms2012ReplyData {
     int result;

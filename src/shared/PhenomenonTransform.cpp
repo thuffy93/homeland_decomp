@@ -70,7 +70,7 @@ PhenomenonTransform::PhenomenonTransform(u8 kind, SCreature* source, SCreature* 
 #pragma opt_propagation off // without it one compare in the 0x3D loop has its operands swapped
 void PhenomenonTransform::Apply(PhenomenonResult* out) {
     ZoneTable list;
-    u16 model = mSource->unk2;
+    u16 model = mSource->mModelId;
     Phenomenon::Apply(out);
     TransformResult* result = (TransformResult*)out;
     result->mFailed = 0;
@@ -117,7 +117,7 @@ void PhenomenonTransform::Apply(PhenomenonResult* out) {
                     SCreature* c = (SCreature*)it.Get();
                     if (i == pick) {
                         mSource->mParams.Add12(0x7FFF);
-                        model = c->unk2;
+                        model = c->mModelId;
                         break;
                     }
                     i++;
@@ -141,12 +141,12 @@ void PhenomenonTransform::Apply(PhenomenonResult* out) {
                         HANG();
                     }
                     c = (SCreature*)list.mSlots[idx];
-                    int mine = mSource->unk2;
-                    if (c->unk2 != mine) {
+                    int mine = mSource->mModelId;
+                    if (c->mModelId != mine) {
                         break;
                     }
                 }
-                model = c->unk2;
+                model = c->mModelId;
             } else {
                 out->mFlags |= 1;
                 mKind14 = 0x3F;
@@ -160,15 +160,15 @@ void PhenomenonTransform::Apply(PhenomenonResult* out) {
         }
     }
     mTarget = mSource;
-    mTarget->m24 = model;
-    mTarget->m160 = mKind14;
+    mTarget->mForm = model;
+    mTarget->mTransformKind = mKind14;
     out->mItem = model; // unsigned: a sign extension here moves the epilogue
     result->mKind = mKind14;
 }
 #pragma pop
 
 u8 FriendKindFilterObj::Test(SCreature* creature) const {
-    if ((int)mOwner->unk2 == (int)creature->unk2) {
+    if ((int)mOwner->mModelId == (int)creature->mModelId) {
         return 0;
     }
     return mOwner->IsFriendOf(creature);

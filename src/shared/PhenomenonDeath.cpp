@@ -16,7 +16,7 @@ void PhenomenonDeath::Apply(PhenomenonResult* out) {
     f32 rate;
     if (mResist == 100000) {
         rate = 1.0f;
-        switch (mTarget->unk2) {
+        switch (mTarget->mModelId) {
         case 0x67:
         case 0x68:
         case 0x135:

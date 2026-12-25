@@ -19,7 +19,7 @@ PhenomenonDoppelganger::PhenomenonDoppelganger(s16 kind, s16 power) : Phenomenon
 static inline SZone* ZoneOf(const SCreature* c) { return c->mZone; }
 static inline s16 HpOf(const SCreature* c) { return c->mHp; }
 static inline s16 PowerOf(const SCreature* c) { return c->mPower; }
-static inline s8 SkillOf(const SCreature* c) { return c->mSkill20; }
+static inline s8 SkillOf(const SCreature* c) { return c->mRank; }
 
 // Message 0x1DC: a creature's skill, HP and power.
 static inline void SendPoints(u16 id, s8 skill, s16 hp, s16 power, s8 flag) {

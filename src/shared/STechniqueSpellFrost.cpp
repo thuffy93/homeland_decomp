@@ -19,7 +19,7 @@ STechniqueSpellFrost::STechniqueSpellFrost(int id, int kind, u16 target) : STech
 
 void STechniqueSpellFrost::Execute(SCreature* owner, s16* time) {
     Broadcast(owner);
-    *time = VariantB(0x7C, owner->unk2);
+    *time = VariantB(0x7C, owner->mModelId);
 }
 
 void STechniqueSpellFrost::ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg) {
@@ -33,7 +33,7 @@ void STechniqueSpellFrost::ApplyTo(SCreature* owner, SCreature* target, Techniqu
     msg->Add(&result);
 }
 
-static inline int KindOf(const SCreature* c) { return c->unk2; }
+static inline int KindOf(const SCreature* c) { return c->mModelId; }
 
 Phenomenon* STechniqueSpellFrost::MakePhenomenon(SCreature* owner, int id, u8 middle) {
     u16 range;

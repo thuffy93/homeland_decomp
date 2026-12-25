@@ -154,7 +154,7 @@ static SItem* StealFromMonster(SMonster* monster) {
         id = monster->mStolenItem;
         monster->mStolenItem = 0;
     } else {
-        id = MonsterItem(monster->unk2);
+        id = MonsterItem(monster->mModelId);
     }
     if (id) {
         item = MakeItem(id);

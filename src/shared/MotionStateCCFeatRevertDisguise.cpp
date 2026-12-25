@@ -74,7 +74,7 @@ void MotionStateCCFeatRevertDisguise::Revert(CCreature* owner) {
         mReverted = 1;
         owner->ResetModel();
         if (mTargets[0].mDisguise.mRevert) {
-            switch (owner->unk2) {
+            switch (owner->mModelId) {
             case 0x6B:
             case 0x6C:
             case 0x6D:

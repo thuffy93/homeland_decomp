@@ -54,13 +54,13 @@ public:
     /* 0x04 */ TFHModule* mModule;
     /* 0x08 */ TFHSubstNode** mNodes;
     /* 0x0C */ u32 mCount; // the module's nodes but the type-7 ones
-    /* 0x10 */ u8 _10[4];
-    /* 0x14 */ u8 m14;
-    /* 0x15 */ s8 m15; // drawn in the translucent pass only
+    /* 0x10 */ u8 mBlockSize[4];
+    /* 0x14 */ u8 mOwnsBlock;
+    /* 0x15 */ s8 mForceTranslucent; // drawn in the translucent pass only
     /* 0x16 */ u8 mLightMask;
-    /* 0x18 */ int m18;
-    /* 0x1C */ f32 m1C;
-    /* 0x20 */ f32 m20;
+    /* 0x18 */ int mShadowJoint;
+    /* 0x1C */ f32 mShadowSize;
+    /* 0x20 */ f32 mShadowAlpha;
 };
 
 // Reference to another TFH object by (id, index); see TFHReference.cpp.

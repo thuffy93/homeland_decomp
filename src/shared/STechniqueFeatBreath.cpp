@@ -17,7 +17,7 @@ STechniqueFeatBreath::STechniqueFeatBreath(TechniqueParam& param) : STechnique(p
 
 void STechniqueFeatBreath::Execute(SCreature* owner, s16* time) {
     Broadcast(owner);
-    *time = VariantB(0x29, owner->unk2);
+    *time = VariantB(0x29, owner->mModelId);
 }
 
 void STechniqueFeatBreath::ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg) {
@@ -32,7 +32,7 @@ void STechniqueFeatBreath::ApplyTo(SCreature* owner, SCreature* target, Techniqu
 }
 
 Phenomenon* STechniqueFeatBreath::MakePhenomenon(SCreature* owner, u8 middle) {
-    u16 power = VariantB(0x29, owner->unk2);
+    u16 power = VariantB(0x29, owner->mModelId);
     int amount;
     switch (mId) {
     case 0x56:

@@ -76,8 +76,8 @@ void Frame::Init(s16 x, s16 y, s16 id, u16 width, u16 height, int centered) {
     mBottom = mY + height;
     mFlags = 0x80;
     RegisterFrame(this);
-    m0 = id;
-    _03 = 0;
+    mTextZ = id;
+    mFrameId = 0;
 }
 
 // Centered on the screen.
@@ -131,7 +131,7 @@ void Frame::BeginDraw() {
 }
 
 void Frame::DrawText(int x, int y, const char* text, TextColor color, int size) {
-    DrawTextAtScreenPos(mX + x, mY + y, m0, text, color, size);
+    DrawTextAtScreenPos(mX + x, mY + y, mTextZ, text, color, size);
 }
 
 extern "C" void DrawTextAtScreenPos(int x, int y, int z, const char* text, TextColor color, int size) {

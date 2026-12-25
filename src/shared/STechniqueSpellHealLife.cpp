@@ -43,20 +43,20 @@ Phenomenon* STechniqueSpellHealLife::MakePhenomenon(SCreature* owner, int id) {
 s16 STechniqueSpellHealLife::Time(SCreature* owner) {
     switch (mId) {
     case 0x82:
-        return VariantB(0x5B, owner->unk2);
+        return VariantB(0x5B, owner->mModelId);
     case 5:
     case 6:
     case 7:
     case 0xA1:
-        return VariantB(0x3D, owner->unk2);
+        return VariantB(0x3D, owner->mModelId);
     case 8:
     case 9:
-        return VariantB(0x3E, owner->unk2);
+        return VariantB(0x3E, owner->mModelId);
     case 0xB3:
     case 0xB4:
-        return VariantB(0x81, owner->unk2);
+        return VariantB(0x81, owner->mModelId);
     default:
-        return VariantB(0x89, owner->unk2);
+        return VariantB(0x89, owner->mModelId);
     }
 }
 

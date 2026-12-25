@@ -36,8 +36,8 @@ struct MemoryCardFile;
 struct PlayDataSlot {
     /* 0x0 */ int mHours;
     /* 0x4 */ int mMins;
-    /* 0x8 */ int m8;
-    /* 0xC */ u16 mC;
+    /* 0x8 */ int mNotFirstPlay;
+    /* 0xC */ u16 mPlayerKind;
 };
 
 class ModeStartSelectPlayData : public Mode {
@@ -76,8 +76,8 @@ public:
     /* 0x41C */ int mSel;
     /* 0x420 */ int mPrevSel;
     /* 0x424 */ int mLoaded; // summaries read so far
-    /* 0x428 */ u8 m428;
-    /* 0x429 */ u8 m429;
+    /* 0x428 */ u8 mAnyNotFirstPlay;
+    /* 0x429 */ u8 mAnyStoryDone;
     /* 0x42A */ s8 mCreate;
     /* 0x42C */ PlayDataSlot mSlots[10];
     /* 0x4CC */ Menu* mMenu;

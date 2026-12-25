@@ -58,9 +58,9 @@ void GetBaseStats(int kind, CreatureBaseStats* out) {
         MonsterStats stats = gMonsterStats[(u32)(kind - 0x27)];
         out->mHp = stats.mHp;
         out->mMp = stats.mMp;
-        out->mForce = stats.mA;
-        out->mAgility = stats.mB;
-        out->mMind = stats.mC;
+        out->mForce = stats.mForce;
+        out->mAgility = stats.mAgility;
+        out->mMind = stats.mMind;
         break;
     }
     case 0x12: {
@@ -71,9 +71,9 @@ void GetBaseStats(int kind, CreatureBaseStats* out) {
         NpcStats stats = gNpcStats[(u32)(kind - 0x21)];
         out->mHp = stats.mHp;
         out->mMp = stats.mMp;
-        out->mForce = stats.mA;
-        out->mAgility = stats.mB;
-        out->mMind = stats.mC;
+        out->mForce = stats.mForce;
+        out->mAgility = stats.mAgility;
+        out->mMind = stats.mMind;
         break;
     }
     default:

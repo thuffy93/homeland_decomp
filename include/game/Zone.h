@@ -42,15 +42,15 @@ struct ZoneCell {
 
 class Zone {
 public:
-    Zone() : mMap(-1), m23C(0), m4CC(0) {}
+    Zone() : mMap(-1), m23C(0), mCellCount(0) {}
 
     /* 0x000 */ ZoneTable mTable;
     /* 0x0C0 / 0x104 */ int mMap; // -1: none
     /* 0x0C4 / 0x108 */ CameraField mLoader; // the zone map (Camera.h)
     /* 0x23C / 0x27C */ u8 m23C;
-    /* 0x23D / 0x27D */ u8 unk23D[0xC]; // (the cells are 4-aligned)
+    /* 0x23D / 0x27D */ u8 mMapName[0xC]; // (the cells are 4-aligned)
     /* 0x24C / 0x28C */ ZoneCell mCells[0x20];
-    /* 0x4CC / 0x50C */ int m4CC;
+    /* 0x4CC / 0x50C */ int mCellCount;
 };
 
 #endif

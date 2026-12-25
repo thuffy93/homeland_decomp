@@ -15,7 +15,7 @@ bool SToolGolemEggAce::Use(SCreature* user, int* arg, u16 target, s16* time) {
     to->Receive(&phenomenon, &result, user);
     msg.Add(&result);
     SendResult(user, target, &msg, 0);
-    *time = VariantB(UseMotion(user == to), user->unk2);
+    *time = VariantB(UseMotion(user == to), user->mModelId);
     bool ok = result.mSuccess == 0;
     return ok;
 }

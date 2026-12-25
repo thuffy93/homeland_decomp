@@ -13,7 +13,7 @@ void StateSCreatureNormal::Enter(SCreature* owner) {
 
 void StateSCreatureNormal::Update(SCreature* owner) {
     if (owner->mType & 0x10) {
-        if ((owner->GetStatus()->mKind == 4 || owner->m165) && owner->V70() && !owner->CanGuard()) {
+        if ((owner->GetStatus()->mKind == 4 || owner->mMeditating) && owner->V70() && !owner->CanGuard()) {
             mTimer += owner->mZone->mFrames;
             if (mTimer >= 150) {
                 ToPlayer(owner)->OnIdle();

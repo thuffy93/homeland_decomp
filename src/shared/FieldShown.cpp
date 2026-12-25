@@ -51,7 +51,7 @@ static inline u8 FieldVisible(u8 inMenu, CMyPlayer* pl) {
     u8 shown = 0;
     if (!inMenu) {
         u8 busy = 0;
-        if (pl->unk72D && pl->unk730 >= 4) {
+        if (pl->mBindViewActive && pl->mBindViewFrame >= 4) {
             busy = 1;
         }
         if (!busy) {

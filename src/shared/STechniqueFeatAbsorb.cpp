@@ -71,7 +71,7 @@ STechniqueFeatAbsorb::STechniqueFeatAbsorb(int id, int kind, u16 target) : STech
 }
 
 void STechniqueFeatAbsorb::Execute(SCreature* owner, s16* time) {
-    *time = VariantB(0x32, owner->unk2);
+    *time = VariantB(0x32, owner->mModelId);
     if (mId == 0x80) {
         ActionStateSCreature* state = (ActionStateSCreature*)owner->mActionStates.mCurrent;
         if ((state ? state->GetId() : 0) != 8) {
@@ -139,14 +139,14 @@ void STechniqueFeatAbsorb::Absorb(SCreature* owner) {
     SPlayer* player = WorldKeyB(PickOne(watchers));
     u8 spells[0x30];
     int count = 0;
-    for (TechniqueIter it((STechniqueList*)player->m490); !it.IsEnd(); ++it) {
+    for (TechniqueIter it((STechniqueList*)player->mTechniques); !it.IsEnd(); ++it) {
         if (IsSpell(*it) && InfoFlag(*it) == 0) {
             spells[count++] = *it;
         }
     }
     StateSCreatureUseTechnique* state = (StateSCreatureUseTechnique*)owner->mActionStates.mCurrent;
     state->mPhase = 0;
-    state->mWait = VariantB(0x32, owner->unk2);
+    state->mWait = VariantB(0x32, owner->mModelId);
     owner->mZone->Touch();
     SendAbsorbed(owner->Base()->GetId(), player->Base()->GetId(), 1);
     if (count > 0) {

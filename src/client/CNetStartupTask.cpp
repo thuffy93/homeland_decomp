@@ -32,7 +32,7 @@ struct NetConfig {
     /* 0x20 */ u8 noAccomp;
     /* 0x21 */ u8 noPcomp;
     /* 0x22 */ u8 noMagic;
-    /* 0x24 */ u16 pppMtu;
+    /* 0x24 */ u16 connectTimeout;
     /* 0x28 */ const char* dhcpHostName;
     /* 0x2C */ u32 ipAddress;
     /* 0x30 */ u32 netmask;
@@ -100,7 +100,7 @@ extern int kClientMasterReceiveBufferSize;
 extern u8 kPlayerLinkCipherOn;
 extern u8 kMasterLinkCipherOn;
 extern u16 kEtherBufferCount;
-extern int kPppMtu;
+extern int kPppConnectTimeout;
 extern int kOnlineLabelLeft;
 extern int kOnlineLabelTop;
 extern int kOnlineLabelRight;
@@ -335,7 +335,7 @@ static void LoadPPP(NetSettings* settings) {
     sNetConfig.noAccomp = 1;
     sNetConfig.noPcomp = 1;
     sNetConfig.noMagic = 1;
-    sNetConfig.pppMtu = kPppMtu;
+    sNetConfig.connectTimeout = kPppConnectTimeout;
 }
 
 static void LoadDHCP(NetSettings* settings) {

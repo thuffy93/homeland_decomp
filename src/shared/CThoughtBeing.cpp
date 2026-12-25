@@ -37,7 +37,7 @@ public:
 
 CThoughtBeing::CThoughtBeing(u16 id, int a, int b, int c, int d) : CCreature(id, 0x4100, a, b, c, d, 999, 0) {
     mModel = new AppearanceCNpc(this);
-    InitModel(unk2, 0);
+    InitModel(mModelId, 0);
     for (int i = 0; i < 2; i++) {
         mNear[i] = 0;
         mCooldown[i] = 0;

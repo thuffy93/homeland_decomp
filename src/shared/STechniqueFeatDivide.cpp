@@ -20,13 +20,13 @@ u8 STechniqueFeatDivide::CanUse(SCreature* owner, int arg) {
 
 void STechniqueFeatDivide::Execute(SCreature* owner, s16* time) {
     Broadcast(owner);
-    *time = VariantB(0x69, owner->unk2);
+    *time = VariantB(0x69, owner->mModelId);
     owner->SetNoWarp(*(u16*)time, 0); // reloaded unsigned, then extended
 }
 
 void STechniqueFeatDivide::ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg) {
     owner->OnTechniqueTarget(target);
-    PhenomenonDivide phenomenon(VariantB(0x69, owner->unk2));
+    PhenomenonDivide phenomenon(VariantB(0x69, owner->mModelId));
     PhenomenonResult result;
     result.mFlags = 0;
     result.mDamageResult = 0;

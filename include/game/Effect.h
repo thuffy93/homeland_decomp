@@ -95,9 +95,9 @@ struct EffectModel {
 };
 // An animated group of effect models (main.dol). Placeholder.
 struct EffectModelGroup {
-    /* 0x00 */ u8 unk0[4];
+    /* 0x00 */ u8 mData[4];
     /* 0x04 */ class TFHSubstNodeAnimation* mAnim;
-    /* 0x08 */ u8 unk8[0x28];
+    /* 0x08 */ u8 mBound[0x28];
     /* 0x30 */ u32 mCount;
     /* 0x34 */ EffectModel* mParts[1];
 

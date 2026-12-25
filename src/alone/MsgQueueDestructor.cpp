@@ -7,23 +7,23 @@ MsgQueue::~MsgQueue() {}
 
 void Countdowns::Clear() {
     mStartA = 0;
-    mA = 0;
+    mHostDelay = 0;
     mStartB = 0;
-    mB = 0;
+    mClientDelay = 0;
 }
 
 void Countdowns::Set(s16 a, s16 b) {
     mStartA = a;
-    mA = a;
+    mHostDelay = a;
     mStartB = b;
-    mB = b;
+    mClientDelay = b;
 }
 
 void Countdowns::Tick() {
-    if (mA > 0) {
-        mA--;
+    if (mHostDelay > 0) {
+        mHostDelay--;
     }
-    if (mB > 0) {
-        mB--;
+    if (mClientDelay > 0) {
+        mClientDelay--;
     }
 }

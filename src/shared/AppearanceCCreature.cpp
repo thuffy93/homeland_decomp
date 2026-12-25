@@ -482,29 +482,29 @@ void* LoadModule(u32 key, int arg, void* buffer, int size, int align, int flag);
 }
 
 AppearanceCCreature::AppearanceCCreature(CCreature* owner) {
-    mBC24 = 0;
+    mAnimBlock = 0;
     mAnim = 0;
     mEffectModel = 0;
     mEffectAnim = 0;
-    mBC34 = 0;
+    mShadowModel = 0;
     mBC38 = 0;
     mBC3C = 0;
     mOwner = owner;
     mKind = 0;
-    m50 = -1;
-    mBC54 = 0;
-    mBC56 = 0;
-    mBC5A = 0;
-    mBC5C = 0;
-    mBC5E = 0;
-    mBC60 = -1;
-    mBC61 = -1;
-    mBC62 = -1;
-    mBC6E = 1;
-    mBC6F = 1;
-    mBC78 = 0;
+    mConditionTint = -1;
+    mTintTimer = 0;
+    mTestEffectTimer = 0;
+    mEffectHideTimer = 0;
+    mHumTimer = 0;
+    mBlinkTimer = 0;
+    mTestEffect = -1;
+    mTimedEffect = -1;
+    mShownEffect = -1;
+    mEyesClosed = 1;
+    mDoubleBlinked = 1;
+    mHandAnchor = 0;
     mShadowOn = 1;
-    mBC7E = 0;
+    mFieldTimer = 0;
     mMarker = 0;
     mBC90 = 0;
 }
@@ -514,9 +514,9 @@ AppearanceCCreature::~AppearanceCCreature() {
         while (true) {
         }
     }
-    if (mBC78) {
-        DestroyInstance(mBC78);
-        mBC78 = 0;
+    if (mHandAnchor) {
+        DestroyInstance(mHandAnchor);
+        mHandAnchor = 0;
     }
     if (mSkeleton) {
         DestroyInstance((TFHModelSubstance*)mSkeleton);
@@ -526,9 +526,9 @@ AppearanceCCreature::~AppearanceCCreature() {
         DestroyAnimGroup(mAnim);
         mAnim = 0;
     }
-    if (mBC24) {
-        gModelCache->Free(mBC24);
-        mBC24 = 0;
+    if (mAnimBlock) {
+        gModelCache->Free(mAnimBlock);
+        mAnimBlock = 0;
     }
     if (mEffectModel) {
         DestroyInstance(mEffectModel);
@@ -538,9 +538,9 @@ AppearanceCCreature::~AppearanceCCreature() {
         DestroyAnimGroup(mEffectAnim);
         mEffectAnim = 0;
     }
-    if (mBC34) {
-        DestroyInstance((TFHModelSubstance*)mBC34);
-        mBC34 = 0;
+    if (mShadowModel) {
+        DestroyInstance((TFHModelSubstance*)mShadowModel);
+        mShadowModel = 0;
     }
     if (mMarker) {
         StopSpot(mMarker);
@@ -561,11 +561,11 @@ u8 AppearanceCCreature::Setup(int kind, const Vec3* pos, int mode, f32 angle) {
     mMode = mode;
     mShadowOn2 = 1;
     *(u8*)&mPose48 = 0xFF;
-    mBC64 = 0;
-    mBC69 = 0;
-    mBC6A[0] = 0;
-    mBC6A[1] = 0;
-    mBC6A[2] = 0;
+    mAnimTimer = 0;
+    mAnimPriority = 0;
+    mWalkAnim[0] = 0;
+    mWalkAnim[1] = 0;
+    mWalkAnim[2] = 0;
     mShieldTurn = 0.017453292f;
     mShieldGlow = 0.0f;
     if (kind) {
@@ -723,7 +723,7 @@ Vec3 AppearanceCCreature::Position() {
 f32 AppearanceCCreature::Scale() {
     if (mKind != 0) {
         if (((CreatureStatus*)mOwner->GetStatus())->mState == 0x11 && (mOwner->mType & 0x10)) {
-            return GetMassRatio(mOwner->unk2, mKind);
+            return GetMassRatio(mOwner->mModelId, mKind);
         }
         int kind = mKind;
         return gModelInfo[kind].mScale;
@@ -749,13 +749,13 @@ void AppearanceCCreature::SetScale3(f32 x, f32 y, f32 z) {
 }
 
 void AppearanceCCreature::PlayAnim(int mode, int anim, u8 priority, bool hold, int arg, int speed) {
-    if (priority < mBC69) {
+    if (priority < mAnimPriority) {
         return;
     }
     StartAnim(anim, speed, 0);
-    mBC69 = priority;
-    mBC68 = hold;
-    mBC64 = arg;
+    mAnimPriority = priority;
+    mPlayOnce = hold;
+    mAnimTimer = arg;
     if (hold && mAnim) {
         *(s8*)&mAnim->mNode->mLoop = 0;
     }
@@ -777,7 +777,7 @@ void AppearanceCCreature::PlayAnim(int mode, int anim, u8 priority, bool hold, i
 }
 
 void AppearanceCCreature::ClearFlag69() {
-    mBC69 = 0;
+    mAnimPriority = 0;
     mOwner->SetFlagPair(0, 0);
 }
 
@@ -858,9 +858,9 @@ void AppearanceCCreature::StartAnim(int anim, int force, int randomize) {
         DestroyAnimGroup(mAnim);
         mAnim = 0;
     }
-    if (mBC24) {
-        gModelCache->Free(mBC24);
-        mBC24 = 0;
+    if (mAnimBlock) {
+        gModelCache->Free(mAnimBlock);
+        mAnimBlock = 0;
     }
     *(u8*)&mPose48 = anim;
     mHeight = PoseOffset();
@@ -869,7 +869,7 @@ void AppearanceCCreature::StartAnim(int anim, int force, int randomize) {
         return;
     }
     if (anim < 16) {
-        LoadAnim(id, mBC24);
+        LoadAnim(id, mAnimBlock);
     }
     mAnim = (ModelAnimSlot*)CreateAnimGroup(id, mAnimBuffer, 0x2800, 4);
     if (!mAnim) {
@@ -892,9 +892,9 @@ void AppearanceCCreature::StartAnim(int anim, int force, int randomize) {
         *(s8*)&mAnim->mNode->mLoop = FindAnimOverride(mKind, anim)->mLoop != 0;
     }
     if (anim == 0 || anim == 1) {
-        mBC5E = 0;
-        mBC6E = 1;
-        mBC6F = 1;
+        mBlinkTimer = 0;
+        mEyesClosed = 1;
+        mDoubleBlinked = 1;
     }
 }
 
@@ -929,13 +929,13 @@ void AppearanceCCreature::UpdateIdle() {
         Vec3 pos = RootPosition(mSkeleton);
         pos.x += 0.05f * CosF(mBobPhase);
         SetRootPosition(mSkeleton, pos);
-    } else if (mOwner->m385) {
+    } else if (mOwner->mWasTurning) {
         speed = 0.0f;
         anim = 1;
-    } else if (mBC6A[0]) {
+    } else if (mWalkAnim[0]) {
         anim = 1;
         moveMode = 2;
-        reverse = mBC6A[1];
+        reverse = mWalkAnim[1];
     } else if (mOwner->CanGuard() || ((mOwner->mType & 0x20) && mOwner->V70())) {
         anim = 2;
         moveMode = 1;
@@ -971,9 +971,9 @@ void AppearanceCCreature::UpdateIdle() {
             }
             // MATCHING FORM: an empty check, perhaps an assert compiled out (gModelInfo has 620
             // rows). It keeps the division apart from the rounding (from mvit/homeland, CC0).
-            if (!(mOwner != 0 && mOwner->unk2 < 620)) {
+            if (!(mOwner != 0 && mOwner->mModelId < 620)) {
             }
-            v /= gModelInfo[mOwner->unk2].mWalkSpeed;
+            v /= gModelInfo[mOwner->mModelId].mWalkSpeed;
             v += 0.25f;
             f32 rate = 0.5f * (f32)floor(v / 0.5f);
             speed = 3.0f;
@@ -989,7 +989,7 @@ void AppearanceCCreature::UpdateIdle() {
         }
         SetGlow(speed);
     }
-    mBC69 = 0;
+    mAnimPriority = 0;
 }
 
 // Opens or closes a model's eyes (its three eye materials).
@@ -1015,8 +1015,8 @@ void AppearanceCCreature::V14() {
     if (conditions.mSlots[2] != 3) {
         mBobPhase = 0.0f;
     }
-    if (mBC69) {
-        if (mBC68) {
+    if (mAnimPriority) {
+        if (mPlayOnce) {
             if (mAnim) {
                 bool done = false;
                 TFHSubstNodeAnimation* node = mAnim->mNode;
@@ -1029,48 +1029,48 @@ void AppearanceCCreature::V14() {
             } else {
                 ClearFlag69();
             }
-        } else if (mBC64 > 0 && --mBC64 <= 0) {
+        } else if (mAnimTimer > 0 && --mAnimTimer <= 0) {
             ClearFlag69();
         }
     }
-    if (!mBC69) {
+    if (!mAnimPriority) {
         UpdateIdle();
     }
 
     // a hum for three kinds while they stand
     if (*(u8*)&mPose48 == 1) {
         if (mKind == 0x25E || mKind == 0x25F || mKind == 0x260) {
-            if (--mBC5C <= 0) {
+            if (--mHumTimer <= 0) {
                 PlaySoundAtPosition(0x120, mOwner->GetPosition(), 100, 0, 1);
-                mBC5C = 40;
+                mHumTimer = 40;
             }
         }
     } else {
-        mBC5C = 0;
+        mHumTimer = 0;
     }
 
     // blinking
     if (*(u8*)&mPose48 == 0 || *(u8*)&mPose48 == 1) {
         if (mOwner->mFlags23 & 4) {
-            mBC6E = 1;
-            mBC5E = 0;
-            mBC6F = 1;
-        } else if (--mBC5E <= 0) {
-            if (mBC6E) {
-                mBC6E = 0;
-                if (!mBC6F && !RandomRangeU8(gRandom, 0, 9)) {
-                    mBC5E = 2;
-                    mBC6F = 1;
+            mEyesClosed = 1;
+            mBlinkTimer = 0;
+            mDoubleBlinked = 1;
+        } else if (--mBlinkTimer <= 0) {
+            if (mEyesClosed) {
+                mEyesClosed = 0;
+                if (!mDoubleBlinked && !RandomRangeU8(gRandom, 0, 9)) {
+                    mBlinkTimer = 2;
+                    mDoubleBlinked = 1;
                 } else {
-                    mBC5E = RandomRangeS16(gRandom, 30, 150);
-                    mBC6F = 0;
+                    mBlinkTimer = RandomRangeS16(gRandom, 30, 150);
+                    mDoubleBlinked = 0;
                 }
             } else {
-                mBC6E = 1;
-                mBC5E = 3;
+                mEyesClosed = 1;
+                mBlinkTimer = 3;
             }
         }
-        int closed = mBC6E ? 1 : 0;
+        int closed = mEyesClosed ? 1 : 0;
         if ((mKind >= 1 && mKind <= 0x20) || (mKind >= 0x148 && mKind <= 0x24B)) {
             SetEyes(mSkeleton, closed);
         }
@@ -1112,45 +1112,45 @@ void AppearanceCCreature::V14() {
     }
 
     // the effect overlay: a timed one, else the next test that holds
-    if (mBC61 != -1 && mBC58 >= 0) {
-        if (mBC58-- <= 0) {
-            mBC61 = -1;
+    if (mTimedEffect != -1 && mTimedEffectTimer >= 0) {
+        if (mTimedEffectTimer-- <= 0) {
+            mTimedEffect = -1;
         }
     }
-    if (mBC61 == -1) {
-        if (mBC60 != -1 && mBC56 > 0) {
-            EffectOverlay* effect = &gEffectOverlays[mBC60];
+    if (mTimedEffect == -1) {
+        if (mTestEffect != -1 && mTestEffectTimer > 0) {
+            EffectOverlay* effect = &gEffectOverlays[mTestEffect];
             if (!effect->mTest || !(this->*effect->mTest)(effect->mArg)) {
-                mBC60 = -1;
-                mBC56 = 0;
+                mTestEffect = -1;
+                mTestEffectTimer = 0;
             }
         }
-        if (mBC56 <= 0) {
-            int i = (mBC60 + 1) % EFFECT_TESTS;
+        if (mTestEffectTimer <= 0) {
+            int i = (mTestEffect + 1) % EFFECT_TESTS;
             u32 n;
             for (n = 0; n < EFFECT_TESTS; n++) {
                 EffectOverlay* effect = &gEffectOverlays[i];
                 if (effect->mTest && (this->*effect->mTest)(effect->mArg)) {
-                    mBC60 = i;
-                    mBC56 = 20;
+                    mTestEffect = i;
+                    mTestEffectTimer = 20;
                     break;
                 }
                 i = (i + 1) % EFFECT_TESTS;
             }
             if (n >= EFFECT_TESTS) {
-                mBC60 = -1;
-                mBC56 = 0;
+                mTestEffect = -1;
+                mTestEffectTimer = 0;
             }
         }
-        if (mBC56 > 0) {
-            mBC56--;
+        if (mTestEffectTimer > 0) {
+            mTestEffectTimer--;
         }
     }
-    s8 shown = mBC61 != -1 ? mBC61 : mBC60;
-    if (mBC62 == shown) {
+    s8 shown = mTimedEffect != -1 ? mTimedEffect : mTestEffect;
+    if (mShownEffect == shown) {
         return;
     }
-    mBC62 = shown;
+    mShownEffect = shown;
     if (mEffectModel) {
         DestroyInstance(mEffectModel);
         mEffectModel = 0;
@@ -1159,10 +1159,10 @@ void AppearanceCCreature::V14() {
         DestroyAnimGroup(mEffectAnim);
         mEffectAnim = 0;
     }
-    if (mBC62 == -1) {
+    if (mShownEffect == -1) {
         return;
     }
-    EffectOverlay* effect = &gEffectOverlays[mBC62];
+    EffectOverlay* effect = &gEffectOverlays[mShownEffect];
     if (effect->mModel == 0xFFFFFFFF) {
         return;
     }
@@ -1193,7 +1193,7 @@ bool AppearanceCCreature::HasCondition(int id) {
 #pragma push
 #pragma opt_propagation off
 bool AppearanceCCreature::IsState4C(s8 state) {
-    int m = mOwner->m4C;
+    int m = mOwner->mTeam;
     return state == m;
 }
 #pragma pop
@@ -1240,12 +1240,12 @@ void AppearanceCCreature::V18() {
         Vec3ToVec2XZ(&camera, &gCamera.mFollow.mCur.mTarget);
         f32 distance = Vec2Distance(&mOwner->mPos, &camera) - mOwner->mRadius;
         CCreature* owner = mOwner;
-        if (owner->m36B && distance <= 30.0f) {
-            int alpha = owner->m36C + 0x40;
-            owner->m36C = alpha < 0xFF ? alpha : 0xFF;
+        if (owner->mNameShowCount && distance <= 30.0f) {
+            int alpha = owner->mNameAlpha + 0x40;
+            owner->mNameAlpha = alpha < 0xFF ? alpha : 0xFF;
         } else {
-            int alpha = owner->m36C - 0x40;
-            owner->m36C = alpha > 0 ? alpha : 0;
+            int alpha = owner->mNameAlpha - 0x40;
+            owner->mNameAlpha = alpha > 0 ? alpha : 0;
         }
 
         // the arm reaches for the creature it holds
@@ -1311,7 +1311,7 @@ void AppearanceCCreature::V18() {
                 pos.z = 0.5f * (hand[2][3] + target[2][3]);
             }
             if (!IsBadFloat(pos.x) && !IsBadFloat(pos.y) && !IsBadFloat(pos.z)) {
-                PlaceAt(mBC78, *(Vec3*)&pos);
+                PlaceAt(mHandAnchor, *(Vec3*)&pos);
             }
         }
 
@@ -1325,60 +1325,60 @@ void AppearanceCCreature::V18() {
             shown.v = 1;
         }
         Root(mSkeleton)->mVisible = shown.v;
-        if (mBC34) {
+        if (mShadowModel) {
             Vec3 joint;
             GetJoint(&joint, 8);
-            PlaceAt(mBC34, joint);
-            Root((ModelSkeleton*)mBC34)->mVisible = shown.v;
+            PlaceAt(mShadowModel, joint);
+            Root((ModelSkeleton*)mShadowModel)->mVisible = shown.v;
         }
 
         // the tint of the conditions, cycled through
         struct { CCreature* p; } local;
         local.p = gLocalPlayer;
         if (mOwner != local.p && HiddenFromLocal(mOwner)) {
-            m50 = 5;
-            mBC54 = 0;
-        } else if (mBC54 == 0) {
+            mConditionTint = 5;
+            mTintTimer = 0;
+        } else if (mTintTimer == 0) {
             const ConditionTint* table = gConditionTints;
-            int i = (m50 + 1) % CONDITION_TINTS;
+            int i = (mConditionTint + 1) % CONDITION_TINTS;
             u32 n;
             for (n = 0; n < CONDITION_TINTS; n++) {
                 if (ShowsCondition(conditions.p, table[i].mCondition)) {
                     if (table[i].mCondition != 5) {
-                        m50 = i;
-                        mBC54 = 20;
+                        mConditionTint = i;
+                        mTintTimer = 20;
                     } else {
-                        m50 = i;
-                        mBC54 = 20;
+                        mConditionTint = i;
+                        mTintTimer = 20;
                     }
                     break;
                 }
                 i = (i + 1) % CONDITION_TINTS;
             }
             if (n >= CONDITION_TINTS) {
-                m50 = -1;
+                mConditionTint = -1;
             }
         } else {
-            int condition = gConditionTints[m50].mCondition;
+            int condition = gConditionTints[mConditionTint].mCondition;
             if (!ShowsCondition(conditions.p, condition)) {
-                m50 = -1;
-                mBC54 = 0;
+                mConditionTint = -1;
+                mTintTimer = 0;
             }
         }
-        if (m50 == -1 && mBC54 != 0) {
+        if (mConditionTint == -1 && mTintTimer != 0) {
             while (true) {
             }
         }
         if (mKind != 0x12 && !mTinted) {
             TFHColor color = {0xFF, 0xFF, 0xFF, 0xFF};
             int mode = 0;
-            if (m50 != -1) {
-                f32 t = 1.0f - (f32)abs(mBC54 - 10) / 10.0f;
-                const u8* rgb = gConditionTints[m50].mColor;
+            if (mConditionTint != -1) {
+                f32 t = 1.0f - (f32)abs(mTintTimer - 10) / 10.0f;
+                const u8* rgb = gConditionTints[mConditionTint].mColor;
                 color.r = rgb[0];
                 color.g = rgb[1];
                 color.b = rgb[2];
-                if (m50 != 5) {
+                if (mConditionTint != 5) {
                     mode = 1;
                     color.a = 200.0f * t;
                 } else {
@@ -1389,8 +1389,8 @@ void AppearanceCCreature::V18() {
                     mode = 0;
                 }
             }
-            if (mBC54) {
-                mBC54--;
+            if (mTintTimer) {
+                mTintTimer--;
             }
             SetSubstanceColorMode(mSkeleton, mode);
             TintSubstanceMaterials(mSkeleton, color);
@@ -1401,7 +1401,7 @@ void AppearanceCCreature::V18() {
             GetJoint(&joint, 5);
             PlaceAt(mEffectModel, joint);
             u8 on = 0;
-            if (shown.v && mBC5A == 0) {
+            if (shown.v && mEffectHideTimer == 0) {
                 on = 1;
             }
             Root((ModelSkeleton*)mEffectModel)->mVisible = on;
@@ -1420,7 +1420,7 @@ void AppearanceCCreature::V18() {
         mSkeleton->mShadow = (30.0f - (height > 10.0f ? height : 10.0f)) / 20.0f;
 
         if (!fn_80005C64()) {
-            if (gSpotlightsOn && mOwner->unk48 == 0 && !((mOwner->mFlags21 >> 7) & 1) && (mOwner->mFlags22 & 0x40)) {
+            if (gSpotlightsOn && mOwner->mAbsentFlags == 0 && !((mOwner->mFlags21 >> 7) & 1) && (mOwner->mFlags22 & 0x40)) {
                 if (!mMarker) {
                     JointMarker* m = (JointMarker*)SpotAlloc(sizeof(JointMarker));
                     if (m) {
@@ -1439,8 +1439,8 @@ void AppearanceCCreature::V18() {
             mMarker->mPos = joint;
         }
     }
-    int left = mBC5A - 1;
-    mBC5A = left > 0 ? left : 0;
+    int left = mEffectHideTimer - 1;
+    mEffectHideTimer = left > 0 ? left : 0;
 }
 #pragma pop
 
@@ -1482,9 +1482,9 @@ void AppearanceCCreature::Hold(u16 target, u8 effect) {
     if (other->mType & 0x10) {
         ((AppearanceCPlayer*)other->mModel)->Release();
     }
-    mBC78 = CreateModuleInstance(0x70000009, mHeldBuffer, 0x400, 4);
-    AddToDrawList(mBC78);
-    Root((ModelSkeleton*)mBC78)->mVisible = 0;
+    mHandAnchor = CreateModuleInstance(0x70000009, mHeldBuffer, 0x400, 4);
+    AddToDrawList(mHandAnchor);
+    Root((ModelSkeleton*)mHandAnchor)->mVisible = 0;
     if (mOwner->mType & 0x80) {
         while (true) {
         }
@@ -1522,9 +1522,9 @@ void AppearanceCCreature::Detach(u16 held) {
         BindSubstanceNodes(theirs, 0x80000000, 5, 0);
         ((TFHSubstNodeTransform*)theirs->Bone(8))->SetAnimated(1);
     }
-    if (mBC78) {
-        DestroyInstance(mBC78);
-        mBC78 = 0;
+    if (mHandAnchor) {
+        DestroyInstance(mHandAnchor);
+        mHandAnchor = 0;
     }
 }
 
@@ -1545,21 +1545,21 @@ void AppearanceCCreature::UpdateBind(u8 force) {
         TFHSubstNodeTransform* hand;
         if (mOwner->V74()) {
             AppearanceCCreature* holder = GetLinkedCreature(mOwner, 0)->mModel;
-            if (!holder->mBC78) {
+            if (!holder->mHandAnchor) {
                 while (true) {
                 }
             }
-            BindSubstanceNodes(mSkeleton, 0x80000000, 5, Root((ModelSkeleton*)holder->mBC78));
+            BindSubstanceNodes(mSkeleton, 0x80000000, 5, Root((ModelSkeleton*)holder->mHandAnchor));
             hand = (TFHSubstNodeTransform*)mSkeleton->Bone(8);
             hand->SetAnimated(0);
             hand->ResetPose();
         }
         if (mOwner->V78()) {
-            if (!mBC78) {
+            if (!mHandAnchor) {
                 while (true) {
                 }
             }
-            BindSubstanceNodes(mSkeleton, 0x80000000, 4, Root((ModelSkeleton*)mBC78));
+            BindSubstanceNodes(mSkeleton, 0x80000000, 4, Root((ModelSkeleton*)mHandAnchor));
             hand = (TFHSubstNodeTransform*)mSkeleton->Bone(7);
             hand->SetAnimated(0);
             hand->ResetPose();
@@ -1588,16 +1588,16 @@ void AppearanceCCreature::SetEffect(u32 effect, int frames) {
         }
     }
     if (effect < 0x15) {
-        mBC61 = effect;
-        mBC58 = frames;
-        mBC56 = 0;
+        mTimedEffect = effect;
+        mTimedEffectTimer = frames;
+        mTestEffectTimer = 0;
     }
 }
 
 void AppearanceCCreature::ClearEffect() {
-    mBC61 = -1;
-    mBC58 = 0;
-    mBC56 = 0;
+    mTimedEffect = -1;
+    mTimedEffectTimer = 0;
+    mTestEffectTimer = 0;
 }
 
 // Loads a model into one of the key heaps.
@@ -1922,29 +1922,29 @@ f32 AppearanceCCreature::MassRatio() {
 
 void AppearanceCCreature::SetShadow(u8 on) {
     if (on) {
-        if (!mBC34) {
-            mBC34 = CreateModuleInstance(0xF6, 0, 0, 4);
-            if (mBC34) {
-                AddToDrawList((TFHModelSubstance*)mBC34);
+        if (!mShadowModel) {
+            mShadowModel = CreateModuleInstance(0xF6, 0, 0, 4);
+            if (mShadowModel) {
+                AddToDrawList((TFHModelSubstance*)mShadowModel);
             }
         }
-    } else if (mBC34) {
-        DestroyInstance((TFHModelSubstance*)mBC34);
-        mBC34 = 0;
+    } else if (mShadowModel) {
+        DestroyInstance((TFHModelSubstance*)mShadowModel);
+        mShadowModel = 0;
     }
 }
 
 void AppearanceCCreature::UpdateField() {
     int field = mOwner->mShownCondition.mSlots[0xC];
     if (field != 0x21 && mShadowOn) {
-        if (mBC7E-- > 0) {
+        if (mFieldTimer-- > 0) {
             return;
         }
         EffectPtr<EffectCCrField> effect;
         effect.Set(new (4) EffectCCrField(mOwner, field, 1, 0, 0));
-        mBC7E = 120;
+        mFieldTimer = 120;
     } else {
-        mBC7E = 120;
+        mFieldTimer = 120;
     }
 }
 

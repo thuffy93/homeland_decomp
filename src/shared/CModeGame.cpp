@@ -90,22 +90,22 @@ static f64 sUnk18 = 0.5;
 struct LinkState {
     /* 0x00 */ char mName[0x10];
     /* 0x10 */ int mWorldId;
-    /* 0x14 */ char mPassword[0x10];
+    /* 0x14 */ char mOwner[0x10];
     /* 0x24 */ u32 mServer;
     /* 0x28 */ u32 mServerAlt;
-    /* 0x2C */ u16 mPort;
+    /* 0x2C */ u16 mToken;
     /* 0x2E */ u8 mFigure;
-    /* 0x2F */ u8 mSaved;
+    /* 0x2F */ u8 mUnsaved;
 
     LinkState() { Reset(); }
     void Reset() {
         mName[0] = 0;
         mWorldId = -1;
-        mPassword[0] = 0;
+        mOwner[0] = 0;
         mServer = 0;
-        mPort = 0;
+        mToken = 0;
         mFigure = 0xFF;
-        mSaved = 0;
+        mUnsaved = 0;
     }
     void Copy(const LinkState* src) {
         u8 b;
@@ -114,18 +114,18 @@ struct LinkState {
         u32 server;
         u32 alt;
         b = src->mFigure;
-        port = src->mPort;
+        port = src->mToken;
         alt = src->mServerAlt;
         server = src->mServer;
         m = src->mWorldId;
         strcpy(mName, src->mName);
         mWorldId = m;
-        strcpy(mPassword, src->mPassword);
+        strcpy(mOwner, src->mOwner);
         mServer = server;
         mServerAlt = alt;
-        mPort = port;
+        mToken = port;
         mFigure = b;
-        mSaved = 0;
+        mUnsaved = 0;
     }
 };
 extern LinkState gJoinedWorld;
@@ -535,7 +535,7 @@ extern "C" void GameModeOnSettingsSaved(int result) {
 #else
     if (result == 0) {
         gJoinedWorld.Copy(&sSaved);
-        gJoinedWorld.mSaved = 1;
+        gJoinedWorld.mUnsaved = 1;
         if (NetMsgBegin(0x10C)) {
             NetMsgEnd();
         }

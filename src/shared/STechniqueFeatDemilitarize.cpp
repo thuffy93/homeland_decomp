@@ -17,5 +17,5 @@ void STechniqueFeatDemilitarize::Execute(SCreature* owner, s16* time) {
     target->Receive(&phenomenon, &result, owner);
     msg.Add(&result);
     Send(owner, &msg);
-    *time = VariantB(0x12, owner->unk2);
+    *time = VariantB(0x12, owner->mModelId);
 }

@@ -308,7 +308,7 @@ static inline Color& SetColor(Color& dst, u8 r, u8 a, u8 b, u8 g) {
 void OnZoneHeader(int a, int b, void* data) {
     ZoneHeader* hdr = (ZoneHeader*)data;
     for (int i = 0; i < 0xC; i++) {
-        sZone->unk23D[i] = hdr->mName[i];
+        sZone->mMapName[i] = hdr->mName[i];
     }
     ZoneReadName((u8*)sZone + 0xCC + ZONE_MAP_DELTA, hdr->mNameKind, hdr->mNameData);
     ZONE_VIEW->mColors[0] = SetColor(ZONE_VIEW->mBaseColors[0], hdr->mColors[0].r, hdr->mColors[0].a, hdr->mColors[0].b, hdr->mColors[0].g);

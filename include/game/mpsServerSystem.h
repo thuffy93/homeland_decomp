@@ -55,62 +55,62 @@ public:
 
 // (mtStreamOutputBuffer.cpp's mpsNetwork.inc)
 struct mpsNetDefaults {
-    /* 0x00 */ u8 mOnline;
-    /* 0x01 */ u8 mLocal;
-    /* 0x02 */ u16 m2;
+    /* 0x00 */ u8 mUseEthernet;
+    /* 0x01 */ u8 mUsePpp;
+    /* 0x02 */ u16 mUdpSocketMax;
     /* 0x04 */ u16 mSocketMax;
-    /* 0x08 */ u32 m8;
-    /* 0x0C */ u32 mC;
-    /* 0x10 */ u32 m10;
-    /* 0x14 */ u16 m14;
+    /* 0x08 */ u32 mTcpWindowMax;
+    /* 0x0C */ u32 mThreadStackSize;
+    /* 0x10 */ u32 mSerialSendBufferSize;
+    /* 0x14 */ u16 mEtherBufferCount;
     /* 0x18 */ int mTableMode;
     /* 0x1C */ u16 mTable2Size;
 };
 struct mpsNetSettings {
     /* 0x00 */ u32 mMode;
-    /* 0x04 */ u32 m4;
-    /* 0x08 */ u32 m8;
-    /* 0x0C */ u16 mC;
-    /* 0x10 */ u32 m10;
-    /* 0x14 */ u8 m14;
-    /* 0x15 */ u8 m15;
+    /* 0x04 */ u32 mCallback;
+    /* 0x08 */ u32 mContext;
+    /* 0x0C */ u16 mInterfaceMtu;
+    /* 0x10 */ u32 mPhoneNumber;
+    /* 0x14 */ u8 mToneDial;
+    /* 0x15 */ u8 mWaitDialTone;
     /* 0x18 */ u32 m18;
-    /* 0x1C */ u16 m1C;
-    /* 0x20 */ u32 m20;
-    /* 0x24 */ u32 m24;
-    /* 0x28 */ u8 m28;
-    /* 0x29 */ u8 m29;
-    /* 0x2A */ u8 m2A;
-    /* 0x2C */ u32 m2C;
-    /* 0x30 */ u32 m30;
-    /* 0x34 */ u32 m34;
-    /* 0x38 */ u32 m38;
-    /* 0x3C */ u32 m3C;
-    /* 0x40 */ u32 m40;
-    /* 0x44 */ u32 m44;
+    /* 0x1C */ u16 mConnectTimeout;
+    /* 0x20 */ u32 mUser;
+    /* 0x24 */ u32 mPassword;
+    /* 0x28 */ u8 mNoAccomp;
+    /* 0x29 */ u8 mNoPcomp;
+    /* 0x2A */ u8 mNoMagic;
+    /* 0x2C */ u32 mHostName;
+    /* 0x30 */ u32 mAddress;
+    /* 0x34 */ u32 mNetmask;
+    /* 0x38 */ u32 mBroadcast;
+    /* 0x3C */ u32 mGateway;
+    /* 0x40 */ u32 mDns1;
+    /* 0x44 */ u32 mDns2;
 };
 // What the game passes to start the network (mpsNetSettings without the mode).
 struct mpsNetStartParams {
-    /* 0x00 */ u32 m0;
-    /* 0x04 */ u32 m4;
-    /* 0x08 */ u16 m8;
-    /* 0x0C */ u32 mC;
-    /* 0x10 */ u8 m10;
-    /* 0x11 */ u8 m11;
+    /* 0x00 */ u32 mCallback;
+    /* 0x04 */ u32 mContext;
+    /* 0x08 */ u16 mMtu;
+    /* 0x0C */ u32 mPhoneNumber;
+    /* 0x10 */ u8 mToneDial;
+    /* 0x11 */ u8 mWaitDialTone;
     /* 0x14 */ u32 m14;
-    /* 0x18 */ u32 m18;
-    /* 0x1C */ u32 m1C;
-    /* 0x20 */ u8 m20;
-    /* 0x21 */ u8 m21;
-    /* 0x22 */ u8 m22;
-    /* 0x24 */ u16 m24;
-    /* 0x28 */ u32 m28;
-    /* 0x2C */ u32 m2C;
-    /* 0x30 */ u32 m30;
-    /* 0x34 */ u32 m34;
-    /* 0x38 */ u32 m38;
-    /* 0x3C */ u32 m3C;
-    /* 0x40 */ u32 m40;
+    /* 0x18 */ u32 mUser;
+    /* 0x1C */ u32 mPassword;
+    /* 0x20 */ u8 mNoAccomp;
+    /* 0x21 */ u8 mNoPcomp;
+    /* 0x22 */ u8 mNoMagic;
+    /* 0x24 */ u16 mConnectTimeout;
+    /* 0x28 */ u32 mHostName;
+    /* 0x2C */ u32 mAddress;
+    /* 0x30 */ u32 mNetmask;
+    /* 0x34 */ u32 mBroadcast;
+    /* 0x38 */ u32 mGateway;
+    /* 0x3C */ u32 mDns1;
+    /* 0x40 */ u32 mDns2;
 };
 int mpsNetPoll();
 u8 mpsNetTerm();
@@ -329,7 +329,7 @@ void mpsUniMessageFactory<T>::Release(mpsMessage* msg) {
 // ---- the server's settings ---------------------------------------------------
 
 struct mpsServerConfig {
-    /* 0x00 */ u32 mNetMode; // 0: offline, 1: online with mLocal set, 3: online without (see MpsServerGetConfig)
+    /* 0x00 */ u32 mNetMode; // 0: offline, 1: online with mUsePpp set, 3: online without (see MpsServerGetConfig)
     /* 0x04 */ u32 mNet4;
     /* 0x08 */ u16 mNet8;
     /* 0x0C */ mpsGameObject* mGame;
@@ -419,10 +419,10 @@ public:
     u8 Encrypt(u32 id, const u8* in, u32 size, u8* out, u32* outSize) {
         mpsCipherManager* m = Get(id);
         if (m) {
-            m->mSendSeq = m4;
+            m->mSendSeq = mSendSeq;
             u8 ok = m->Encrypt(in, size, out, outSize);
-            m4 = m->mSendSeq;
-            m8 = m->mRekeyPending;
+            mSendSeq = m->mSendSeq;
+            mRekeyPending = m->mRekeyPending;
             return ok;
         }
         return 0;
@@ -451,7 +451,7 @@ public:
     u8 Accept(u32 id, const u8* in, u32 size, u8* out, u32* outSize) {
         mpsCipherManager* m = Get(id);
         if (m) {
-            m->mSendSeq = m4;
+            m->mSendSeq = mSendSeq;
             return m->Accept(in, size, out, outSize);
         }
         return 0;
@@ -598,7 +598,7 @@ public:
     /* 0x094 */ mpsCommunicationModule** mClients;
     /* 0x098 */ ClientState* mClientStates;
     /* 0x09C */ mpsMessageFactory* mMessages; // (an mpsUniMessageFactory<mpsGameMessage>)
-    /* 0x0A0 */ u8 mA0;
+    /* 0x0A0 */ u8 mMessagesShared;
     /* 0x0A4 */ u32 mTimeout; // (ms)
     /* 0x0A8 */ mtNetStreamInputBuffer mReader;
     /* 0x0B8 */ mpsGameMessage* mMessage;

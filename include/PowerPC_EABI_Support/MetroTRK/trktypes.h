@@ -76,7 +76,7 @@ typedef struct TRKFramingState {
 
 // Command reply information (size 0x40).
 typedef struct CommandReply {
-	u32 _00; // _00
+	u32 length; // _00
 	union {
 		u8 b;
 		MessageCommandID m;
@@ -85,7 +85,7 @@ typedef struct CommandReply {
 		u8 b;
 		DSReplyError r;
 	} replyError; // _08, use DSReplyError enum - should be enum type? check size.
-	u32 _0C;      // _0C
+	u32 instruction;      // _0C
 	u8 _10[0x30]; // _10, unknown
 } CommandReply;
 

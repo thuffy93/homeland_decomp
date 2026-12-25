@@ -27,10 +27,10 @@ static inline void SetSearch(SpotSearch* s, SZone* zone, const Vec2& pos, f32 di
     s->mSpread = spread;
     s->mStep = step;
     s->mTries = tries;
-    s->m20 = a;
-    s->m24 = b;
-    s->m28 = c;
-    s->m2A = d;
+    s->mSteps = a;
+    s->mMode = b;
+    s->mCell = c;
+    s->mAvoidCell = d;
 }
 
 // Throws the target off in one direction (per technique).
@@ -43,7 +43,7 @@ STechniqueFeatRelocatorThrow::STechniqueFeatRelocatorThrow(int id, int kind, u16
 
 void STechniqueFeatRelocatorThrow::Execute(SCreature* owner, s16* time) {
     Broadcast(owner);
-    *time = VariantB(0x13, owner->unk2);
+    *time = VariantB(0x13, owner->mModelId);
 }
 
 static void OnThrowEnd(SCreature* creature);
@@ -68,7 +68,7 @@ void STechniqueFeatRelocatorThrow::ApplyTo(SCreature* owner, SCreature* target, 
     }
     if (result.mDamageFlags == 0) {
         // (an int copy of the s16 result, extended again)
-        s16 frames = VariantA(0x13, owner->unk2);
+        s16 frames = VariantA(0x13, owner->mModelId);
         int wait = frames;
         target->SetNoWarp((s16)wait + 0x14, OnThrowEnd);
     }
@@ -113,7 +113,7 @@ u8 FindThrowSpot(Vec2* out, f32* facing, const SCreature* owner, SCreature* targ
 
 // Whether the target can be thrown (the script builtins).
 u8 CanRelocatorThrow(SCreature* owner, SCreature* target, int id) {
-    bool fixed = target->unk2 == 0x10E || target->unk2 == 0x10F;
+    bool fixed = target->mModelId == 0x10E || target->mModelId == 0x10F;
     if (fixed || target->mNoWarp > 0) {
         return 0;
     }

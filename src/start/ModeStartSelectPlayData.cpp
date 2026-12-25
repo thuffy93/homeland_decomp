@@ -175,8 +175,8 @@ void ModeStartSelectPlayData::Enter() {
     gTaskDrawManager.SetupGameTasks();
     gTaskDrawManager.SetState(0, 1);
     mStep = 0;
-    m428 = 0;
-    m429 = 0;
+    mAnyNotFirstPlay = 0;
+    mAnyStoryDone = 0;
     mCreate = 1;
     ResetSystemSaveAndKeyboard();
     Reset();
@@ -304,7 +304,7 @@ void ModeStartSelectPlayData::Update() {
                 if (!mInfo) {
                     mInfo = new FramePlayDataInfo();
                 }
-                mInfo->Set(mSlots[mSel].mHours, mSlots[mSel].mMins, mSlots[mSel].m8, mSlots[mSel].mC);
+                mInfo->Set(mSlots[mSel].mHours, mSlots[mSel].mMins, mSlots[mSel].mNotFirstPlay, mSlots[mSel].mPlayerKind);
             } else {
                 CloseInfo();
             }
@@ -419,8 +419,8 @@ void ModeStartSelectPlayData::OnLoad(int result, mpsStream* s) {
         strcpy(sNames[self->mLoaded], SaveGetName());
         self->mSlots[self->mLoaded].mHours = gSavePlayTime.GetHours();
         self->mSlots[self->mLoaded].mMins = gSavePlayTime.GetMinutes() % 60;
-        self->mSlots[self->mLoaded].m8 = gNotFirstPlay;
-        self->mSlots[self->mLoaded].mC = gSavedPlayerKind;
+        self->mSlots[self->mLoaded].mNotFirstPlay = gNotFirstPlay;
+        self->mSlots[self->mLoaded].mPlayerKind = gSavedPlayerKind;
         s64 t = sFiles[self->mLoaded].mTime;
         if (sLatest < t) {
             sLatest = t;
@@ -428,10 +428,10 @@ void ModeStartSelectPlayData::OnLoad(int result, mpsStream* s) {
         }
         self->mLoaded++;
         if (gNotFirstPlay) {
-            self->m428 = 1;
+            self->mAnyNotFirstPlay = 1;
         }
         if (gStoryProgress >= 100) {
-            self->m429 = 1;
+            self->mAnyStoryDone = 1;
         }
         ResetSystemSave();
         if (self->mLoaded < self->mCount) {

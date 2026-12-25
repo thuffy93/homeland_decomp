@@ -19,13 +19,13 @@ u8 STechniqueFeatMeditate::CanUse(SCreature* owner, int arg) {
 }
 
 void STechniqueFeatMeditate::Execute(SCreature* owner, s16* time) {
-    owner->m165 = 1;
-    owner->m166 = -0x3C;
+    owner->mMeditating = 1;
+    owner->mPowerTimer = -0x3C;
     owner->mZone->Touch();
     u16 id = owner->mId;
     if (BeginHostMsg(0x1C2)) {
         HostWriteU16(id);
         EndHostMsg();
     }
-    *time = VariantB(9, owner->unk2);
+    *time = VariantB(9, owner->mModelId);
 }

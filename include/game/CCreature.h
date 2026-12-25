@@ -41,7 +41,7 @@ struct ItemInfo {
 };
 extern ItemInfo gItemTable[];
 
-// Model dimensions by model ID (CCreature::unk2), 0x18 bytes each.
+// Model dimensions by model ID (Creature::mModelId), 0x18 bytes each.
 // Placeholder names.
 struct CreatureModelInfo {
     /* 0x00 */ f32 mSpeed;
@@ -53,7 +53,7 @@ struct CreatureModelInfo {
 };
 extern const CreatureModelInfo gModelInfo[];
 
-// Creature kind by model ID (CCreature::unk2). Placeholder name.
+// Creature kind by model ID (Creature::mModelId). Placeholder name.
 extern const u8 gCreatureKindTable[];
 
 // A model bone (main.dol). Placeholder.
@@ -69,7 +69,7 @@ struct ModelBone {
 
 // An animation slot of a model: its animation node (main.dol).
 struct ModelAnimSlot {
-    /* 0x0 */ u8 unk0[4];
+    /* 0x0 */ u8 mData[4];
     /* 0x4 */ class TFHSubstNodeAnimation* mNode;
 };
 
@@ -143,7 +143,7 @@ public:
             while (true) {
             }
         }
-        mBC5A = frames;
+        mEffectHideTimer = frames;
     }
     const struct CreatureKindInfo* KindInfo() const;
     f32 ScaledSize() const;
@@ -182,42 +182,42 @@ public:
     /* 0xA420 */ u8 mEffectAnimBuffer[0x400]; // and its animation
     /* 0xA820 */ u8 mHeldBuffer[0x400];
     /* 0xAC20 */ u8 unkAC20[0xBC24 - 0xAC20];
-    /* 0xBC24 */ void* mBC24;
+    /* 0xBC24 */ void* mAnimBlock;
     /* 0xBC28 */ struct ModelAnimSlot* mAnim; // the playing animation
     /* 0xBC2C */ class TFHModelSubstance* mEffectModel;
     /* 0xBC30 */ struct ModelAnimSlot* mEffectAnim;
-    /* 0xBC34 */ class TFHModelSubstance* mBC34; // follows joint 8
+    /* 0xBC34 */ class TFHModelSubstance* mShadowModel; // follows joint 8
     /* 0xBC38 */ class TFHModelSubstance* mBC38; // follows joint 5
     /* 0xBC3C */ void* mBC3C;
     /* 0xBC40 */ CCreature* mOwner;
-    /* 0xBC44 */ int mKind; // model ID (CCreature::unk2), 0x11/0x12 while flashing
+    /* 0xBC44 */ int mKind; // model ID (Creature::mModelId), 0x11/0x12 while flashing
     /* 0xBC48 */ s8 mPose48; // 4 while the shield is raised (placeholder)
     /* 0xBC49 */ u8 unkBC49[3];
     /* 0xBC4C */ f32 mHeight; // added to the head offset
-    /* 0xBC50 */ int m50; // 5: shown only to some (placeholder)
-    /* 0xBC54 */ s16 mBC54;
-    /* 0xBC56 */ s16 mBC56;
-    /* 0xBC58 */ s16 mBC58;
-    /* 0xBC5A */ s16 mBC5A; // frames the effect model stays hidden
-    /* 0xBC5C */ s16 mBC5C;
-    /* 0xBC5E */ s16 mBC5E;
-    /* 0xBC60 */ s8 mBC60;
-    /* 0xBC61 */ s8 mBC61;
-    /* 0xBC62 */ s8 mBC62;
+    /* 0xBC50 */ int mConditionTint; // 5: shown only to some (placeholder)
+    /* 0xBC54 */ s16 mTintTimer;
+    /* 0xBC56 */ s16 mTestEffectTimer;
+    /* 0xBC58 */ s16 mTimedEffectTimer;
+    /* 0xBC5A */ s16 mEffectHideTimer; // frames the effect model stays hidden
+    /* 0xBC5C */ s16 mHumTimer;
+    /* 0xBC5E */ s16 mBlinkTimer;
+    /* 0xBC60 */ s8 mTestEffect;
+    /* 0xBC61 */ s8 mTimedEffect;
+    /* 0xBC62 */ s8 mShownEffect;
     /* 0xBC63 */ u8 unkBC63[1];
-    /* 0xBC64 */ int mBC64;
-    /* 0xBC68 */ s8 mBC68;
-    /* 0xBC69 */ u8 mBC69; // the playing animation's priority
-    /* 0xBC6A */ s8 mBC6A[3];
+    /* 0xBC64 */ int mAnimTimer;
+    /* 0xBC68 */ s8 mPlayOnce;
+    /* 0xBC69 */ u8 mAnimPriority; // the playing animation's priority
+    /* 0xBC6A */ s8 mWalkAnim[3];
     /* 0xBC6D */ s8 mShadowOn2; // cleared while hidden by a doppelganger (placeholder)
-    /* 0xBC6E */ s8 mBC6E; // the eyes are closed
-    /* 0xBC6F */ s8 mBC6F; // the last blink was a double
+    /* 0xBC6E */ s8 mEyesClosed; // the eyes are closed
+    /* 0xBC6F */ s8 mDoubleBlinked; // the last blink was a double
     /* 0xBC70 */ int mMode; // 2: no attached models
     /* 0xBC74 */ f32 mBobPhase; // placeholder
-    /* 0xBC78 */ class TFHModelSubstance* mBC78;
+    /* 0xBC78 */ class TFHModelSubstance* mHandAnchor;
     /* 0xBC7C */ s8 mBound; // the hands hold the bound creature
     /* 0xBC7D */ s8 mShadowOn; // cleared while a field feat plays (placeholder)
-    /* 0xBC7E */ s16 mBC7E;
+    /* 0xBC7E */ s16 mFieldTimer;
     /* 0xBC80 */ struct JointMarker* mMarker; // follows joint 6 (placeholder)
     /* 0xBC84 */ f32 mShieldTurn;  // placeholder
     /* 0xBC88 */ f32 mShieldGlow;  // placeholder
@@ -299,15 +299,15 @@ public:
 // Placeholder names.
 struct EffectParam {
     /* 0x00 */ int mId;
-    /* 0x04 */ s16 unk4;
+    /* 0x04 */ s16 mDelay;
     /* 0x08 */ int unk8;
     /* 0x0C */ union {
         int unkC;
         u8 mTechnique;
     };
     /* 0x10 */ int unk10;
-    /* 0x14 */ s8 unk14;
-    /* 0x18 */ int unk18;
+    /* 0x14 */ s8 mReaction;
+    /* 0x18 */ int mReactionFlag;
     /* 0x1C */ u8 unk1C[0x8]; // size: two records sit 0x24 apart (ApplyKind01)
 
     EffectParam() {}
@@ -316,8 +316,8 @@ struct EffectParam {
         unk8 = 0xAE;
         unkC = 0;
         unk10 = 0;
-        unk14 = b;
-        unk18 = 0;
+        mReaction = b;
+        mReactionFlag = 0;
     }
     // The same setup on an existing parameter block.
     void Set(int id, s8 b) {
@@ -325,8 +325,8 @@ struct EffectParam {
         unk8 = 0xAE;
         unkC = 0;
         unk10 = 0;
-        unk14 = b;
-        unk18 = 0;
+        mReaction = b;
+        mReactionFlag = 0;
     }
 };
 
@@ -354,10 +354,10 @@ public:
     /* 0x039 */ char mLines[3][31];
     /* 0x096 */ char mLog[3][31];
     /* 0x0F4 */ int mLogPos;
-    /* 0x0F8 */ s16 mF8;
+    /* 0x0F8 */ s16 mShownHeight;
     /* 0x0FC */ int mLogTimer;
-    /* 0x100 */ int unk100; // frames left shown
-    /* 0x104 */ u8 unk104;  // shown
+    /* 0x100 */ int mShowTimer; // frames left shown
+    /* 0x104 */ u8 mShown;  // shown
     /* 0x106 */ s16 mWait;
     /* 0x108 */ s16 mSpeed;
     /* 0x10A */ u16 mFlags; // 1 typing, 2 (placeholder)
@@ -367,8 +367,8 @@ public:
     /* 0x114 */ const char* mPending;
     /* 0x118 */ char mBuffer[0x7C];
     /* 0x194 */ int mMode;
-    /* 0x198 */ s16 m198;
-    /* 0x19A */ s16 m19A;
+    /* 0x198 */ s16 mInputDelay;
+    /* 0x19A */ s16 mPageTimer;
     /* 0x19C */ u8 mHideName;
     /* 0x19D */ u8 unk19D[3];
 
@@ -404,19 +404,19 @@ public:
     void ShowParam(const char* text, const u32* color); // fn_3_73860 (placeholder)
     void Clear();                                       // fn_3_73730 (placeholder)
     void ShowParamColored(const char* const& text, const u32& color) {
-        unk90 = 0;
+        mNextDelay = 0;
         u32 c = color;
         ShowParam(text, &c);
     }
     // Callers take the FloatText pointer into a local first (see
     // MotionStateCCGuardStart.cpp); text and colour go by reference.
     void ShowDefault(const char* text) {
-        unk90 = 0;
+        mNextDelay = 0;
         u32 c = gFloatTextColor;
         Show(text, &c);
     }
     void ShowColored(const char* const& text, const u32& color) {
-        unk90 = 0;
+        mNextDelay = 0;
         u32 c = color;
         Show(text, &c);
     }
@@ -431,7 +431,7 @@ public:
         /* 0x28 */ u32 mDelay;
     };
     /* 0x0C */ Line mLines[3];
-    /* 0x90 */ u32 unk90;  // the delay the next line gets
+    /* 0x90 */ u32 mNextDelay;  // the delay the next line gets
     /* 0x94 */ int mRise;  // the older lines' rise when one is added
 };
 
@@ -461,7 +461,7 @@ public:
 
     /* 0x00 */ TState<CCreature>* mCurrent;
     /* 0x04 */ CCreature* mOwner;
-    /* 0x08 */ u8 unk8[8];
+    /* 0x08 */ u8 mBuffers[8];
     /* 0x10 */ // vtable
     TStateHandlerExtBuf() : mCurrent(0), mOwner(0) {}
     ~TStateHandlerExtBuf() {}
@@ -515,9 +515,9 @@ inline bool operator!=(const Vec2& a, const Vec2& b) {
 struct NpcStats {
     /* 0x00 */ s16 mHp;
     /* 0x02 */ s16 mMp;
-    /* 0x04 */ u8 mA;
-    /* 0x05 */ u8 mB;
-    /* 0x06 */ u8 mC;
+    /* 0x04 */ u8 mForce;
+    /* 0x05 */ u8 mAgility;
+    /* 0x06 */ u8 mMind;
     /* 0x07 */ u8 unk7[0xE - 7];
     /* 0x0E */ u8 mBase;
     /* 0x0F */ u8 mRates[13];
@@ -530,10 +530,10 @@ struct MonsterStats {
     /* 0x08 */ int mMoney; // the money it carries
     /* 0x0C */ s16 mHp;
     /* 0x0E */ s16 mMp;
-    /* 0x10 */ u8 unk10;
-    /* 0x11 */ u8 mA;
-    /* 0x12 */ u8 mB;
-    /* 0x13 */ u8 mC;
+    /* 0x10 */ u8 mLevel;
+    /* 0x11 */ u8 mForce;
+    /* 0x12 */ u8 mAgility;
+    /* 0x13 */ u8 mMind;
     // 0x14/0x16: s16s (SMonster::V30/V34); 0x18/0x19: the hit and evade bonuses.
     /* 0x14 */ u8 unk14[0x1A - 0x14];
     /* 0x1A */ u8 mBase;
@@ -587,37 +587,37 @@ public:
     // differently, an anonymous union keeps both names, each with the type
     // its code was matched with (placeholders; unify when one wins).
     /* 0x000 */ u16 mId;   // network object ID
-    /* 0x002 */ u16 unk2;  // model/kind (passed to motion lookups)
+    /* 0x002 */ u16 mModelId;  // model/kind (passed to motion lookups)
     /* 0x004 */ u16 mType; // e.g. 0x4011 for the local player kind
     /* 0x006 */ u8 unk6[2];
     /* 0x008 */ f32 mRadius; // placeholder
     /* 0x00C */ s16 mBaseHp; // max HP before the level scaling (set from the kind/level stats; GetMaxHp)
     /* 0x00E */ s16 mHp;
     /* 0x010 */ int mExp;
-    /* 0x014 */ union { u8 mLevel; u8 unk14; };
+    /* 0x014 */ u8 mLevel;
     /* 0x015 */ u8 mBaseParams[3]; // STR, AGI, INT (placeholder)
-    /* 0x018 */ s16 m18; // power regeneration divisor (placeholder)
+    /* 0x018 */ s16 mBaseMaxPower; // max power before the level scaling (GetMaxPower)
     /* 0x01A */ s16 mPower;
     /* 0x01C */ union { u32 mBuffs; u32 mResistFlags; }; // element guards (placeholder)
-    /* 0x020 */ union { s8 m20; s8 mSkill20; }; // the direct attacks' power cost (placeholder)
+    /* 0x020 */ s8 mRank; // its place in the hand-holding chain
     /* 0x021 */ union { s8 mFlags21; u8 unk21; }; // 0x10: cleared while warping in (placeholder)
     /* 0x022 */ u8 mFlags22; // 0x04: cleared while warping in; 0x80: cannot be revived (placeholder)
     /* 0x023 */ union { s8 mFlags23; u8 mFlags23U; }; // 0x10: facing locked
-    /* 0x024 */ union { u16 m24; s16 m24S; }; // a monster's name index while it is in state 0x11 (placeholder)
+    /* 0x024 */ union { u16 mForm; s16 mFormS; }; // the model it is transformed into
     /* 0x026 */ u8 unk26[2];
     /* 0x028 */ Vec2 mPos;
-    /* 0x030 */ f32 m30; // set by the constructor; sent with message 0x199 (placeholder)
+    /* 0x030 */ f32 mBaseSpeed; // CreatureBaseSpeed; sent with message 0x199
     /* 0x034 */ union { s16 mCells[4]; s16 mArea; }; // the field cells it stands in (-1: none)
-    /* 0x03C */ union { s16 mWarpCount; s16 m3C; }; // non-zero while warping (placeholder)
-    /* 0x03E */ union { s16 m3E; u16 m3EU; }; // placeholder
+    /* 0x03C */ s16 mWarpCount; // non-zero during warp, jump, blown and retreat motions
+    /* 0x03E */ union { s16 mRouteNode; u16 mRouteNodeU; }; // the route node it must stay in, 0xFFFF for any (FindFreePos)
     /* 0x040 */ union { u8 mBlockLevel; u8 mState40; }; // set by MotionStateCCFeatBlock (1-6)
     /* 0x041 */ u8 unk41[3];
-    /* 0x044 */ union { int mAnimOverride; int m44; }; // 0xFF: none; sent as a byte with message 0x17C (placeholder)
-    /* 0x048 */ union { u8 unk48; u8 mFlags48; }; // 0x8: (placeholder; STechniqueFeatSubPlayerReturn)
+    /* 0x044 */ int mAnimOverride; // 0xFF: none; sent as a byte with message 0x17C (placeholder)
+    /* 0x048 */ u8 mAbsentFlags; // why it is out of play: 1 kept, 2 logging in, 8 returned
     /* 0x049 */ s8 mActive49; // placeholder
-    /* 0x04A */ s8 unk4A;
-    /* 0x04B */ union { u8 m4B; u8 unk4B[1]; }; // placeholder
-    /* 0x04C */ union { s8 m4C; s8 mTeam4C; }; // placeholder
+    /* 0x04A */ s8 mGuarding;
+    /* 0x04B */ union { u8 mVanished; u8 unk4B[1]; }; // hidden, broken or gone; no longer a target
+    /* 0x04C */ s8 mTeam; // placeholder
     /* 0x04D */ u8 unk4D[3];
     /* 0x050 */ f32 mFacing;
     /* 0x054 */ // vtable
@@ -637,7 +637,7 @@ public:
     // function.
     virtual inline ~Creature();
 #endif
-    CREATURE_SLOT(void SetRank(s8 rank), { m20 = rank; }) // slot 0x0C
+    CREATURE_SLOT(void SetRank(s8 rank), { mRank = rank; }) // slot 0x0C
 #ifdef MODULE_SERVER
     // Declared inline (defined below SCreature) so that SetHp is the key
     // function: the vtable is emitted only in Creature.cpp, as the original.
@@ -710,7 +710,7 @@ public:
     void ToIdleMotion();         // back to the idle motion (fn_3_22E50)
     Balloon* GetBalloon();       // fn_3_1F8FC
     u16 GetId() const { return mId; }
-    int Kind() const { return gCreatureKindTable[unk2]; }
+    int Kind() const { return gCreatureKindTable[mModelId]; }
     // The shown HP, power and maximum power (placeholder names; the gauge
     // function DrawPlayerGauges only matches reading them through const calls).
     s16 GetDelayedHp() const { return mDelayedHp; }
@@ -833,11 +833,11 @@ public:
     /* 0x365 */ s8 mSunk;  // sunk into the ground (SetSunk)
     /* 0x366 */ s8 mDodgeFree; // cleared while dodging (placeholder)
     /* 0x367 */ s8 mTurnFree; // cleared while a feat spins the model (placeholder)
-    /* 0x368 */ s8 unk368;
-    /* 0x369 */ s8 m369; // delete at the end of the frame (placeholder)
-    /* 0x36A */ u8 unk36A;
-    /* 0x36B */ u8 m36B; // the name may show (placeholder)
-    /* 0x36C */ u8 m36C; // the name's alpha (placeholder)
+    /* 0x368 */ s8 mMovingToHold;
+    /* 0x369 */ s8 mDeletePending; // delete at the end of the frame (placeholder)
+    /* 0x36A */ u8 mPullBlocked;
+    /* 0x36B */ u8 mNameShowCount; // the name may show (placeholder)
+    /* 0x36C */ u8 mNameAlpha; // the name's alpha (placeholder)
     /* 0x36D */ s8 mFlags36D; // bit 0: hidden (blinks while vanishing)
     /* 0x36E */ u8 unk36E[2];
     /* 0x370 */ Vec2 mSentPos;   // the control last sent to the host
@@ -845,8 +845,8 @@ public:
     /* 0x37C */ f32 mHeight; // vertical offset (warp rise/fall)
     /* 0x380 */ int mWalkMode; // 3: running (placeholder)
     /* 0x384 */ s8 mTurning;  // placeholder
-    /* 0x385 */ s8 m385; // placeholder
-    /* 0x386 */ s8 m386; // placeholder
+    /* 0x385 */ s8 mWasTurning; // placeholder
+    /* 0x386 */ s8 mSentControl; // placeholder
     /* 0x387 */ u8 mBlink;       // blinks while it turns invisible
     /* 0x388 */ f32 mFade;       // the local player's fade (condition 0x17)
     /* 0x38C */ f32 mFadeStep;
@@ -854,9 +854,9 @@ public:
     /* 0x394 */ s16 mTurnFrames;
     /* 0x396 */ u8 unk396[2];
     /* 0x398 */ CreatureMotionMachine mMotions;
-    /* 0x3AC */ void* m3AC; // placeholder
+    /* 0x3AC */ void* mMotionQueue; // placeholder
     /* 0x3B0 */ MotionStateCCreature* mReflect; // field reflect running beside the motions (placeholder)
-    /* 0x3B4 */ u8 m3B4;
+    /* 0x3B4 */ u8 mReleased;
     /* 0x3B5 */ u8 unk3B5[3];
 };
 

@@ -46,7 +46,7 @@ void StateSMonsterMissSwing::Act(SCreature* owner) {
             EndHostMsg();
         }
     }
-    mTimer = VariantB(0, owner->unk2);
+    mTimer = VariantB(0, owner->mModelId);
 }
 
 int StateSMonsterMissSwing::GetId() {

@@ -47,7 +47,7 @@ extern GXTexObj gTFHEnvTexObj;
 extern Mtx gTFHEnvTexMtx;
 
 TFHSubstNodeMaterial::TFHSubstNodeMaterial(TFHNodeMaterial* node, u32* heap, TFHModelSubstance* owner)
-    : TFHSubstNodeModel(owner), mNode(node), m18(0), mPass(4), mEnvMap(0), m21(0) {
+    : TFHSubstNodeModel(owner), mNode(node), mVariant(0), mPass(4), mEnvMap(0), m21(0) {
     mColorMode = 0;
     mColor.r = mColor.g = mColor.b = mColor.a = 0xFF;
 }

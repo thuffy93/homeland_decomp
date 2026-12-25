@@ -96,7 +96,7 @@ void StateSCreatureUseTechnique::Act(SCreature* owner) {
     int id = Technique()->mId;
     ((CCreature*)owner)->AddPower(-(s16)Technique()->V1C(owner));
     if (owner->mParams.mSlots[6] == 0xA && IsSpell(id)) {
-        mTimer = VariantB(0x89, owner->unk2);
+        mTimer = VariantB(0x89, owner->mModelId);
         SendSpellBlocked(owner, id, 4);
         return;
     }
@@ -104,7 +104,7 @@ void StateSCreatureUseTechnique::Act(SCreature* owner) {
         owner->Run1(SpellSlot(owner, id));
     }
     if (owner->mParams.mSlots[6] == 9 && IsSpell(id) && owner->mParams.IsTextSealed((const char*)gTechniqueMasks[id])) {
-        mTimer = VariantB(0x89, owner->unk2);
+        mTimer = VariantB(0x89, owner->mModelId);
         SendSpellBlocked2(owner, id, 5);
         return;
     }

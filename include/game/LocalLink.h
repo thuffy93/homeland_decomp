@@ -51,9 +51,9 @@ struct Countdowns {
     void Tick();
 
     /* 0x0 */ s16 mStartA;
-    /* 0x2 */ s16 mA;
+    /* 0x2 */ s16 mHostDelay;
     /* 0x4 */ s16 mStartB;
-    /* 0x6 */ s16 mB;
+    /* 0x6 */ s16 mClientDelay;
 };
 
 extern "C" {

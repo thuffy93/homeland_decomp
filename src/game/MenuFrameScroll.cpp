@@ -45,7 +45,7 @@ void MenuFrameScroll::Init(const MenuPoint& pos, const MenuGrid* grid, Menu* men
     mPaging = 1;
     mWrap = 0;
     mBarInset = 16;
-    m56 = 1;
+    mSmoothScroll = 1;
     mScrollStep = mFontSize / 3;
 }
 
@@ -183,7 +183,7 @@ int MenuFrameScroll::Input(PlayerPad* pad) {
 }
 
 void UpdateMenuScroll(MenuFrameScroll* frame) {
-    if (!frame->m56) {
+    if (!frame->mSmoothScroll) {
         return;
     }
     if (0.0f == frame->mScrollY) {

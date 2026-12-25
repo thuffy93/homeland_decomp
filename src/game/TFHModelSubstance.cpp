@@ -108,7 +108,7 @@ void DestroySubstanceNodes(TFHModelSubstance* m);
 #define FLUSH_INLINES(n) static inline void FlushInlines##n() {}
 
 TFHModelSubstance::TFHModelSubstance(TFHModule* module, u32* heap)
-    : mModule(0), mNodes(0), m14(0), m15(0), mLightMask(1), m18(-1), m1C(0.0f), m20(1.0f) {
+    : mModule(0), mNodes(0), mOwnsBlock(0), mForceTranslucent(0), mLightMask(1), mShadowJoint(-1), mShadowSize(0.0f), mShadowAlpha(1.0f) {
     if (InitModelSubstance(this, module, heap) < 0) {
         DestroySubstanceNodes(this);
     }
@@ -142,7 +142,7 @@ extern "C" void SetSubstanceVariant(TFHModelSubstance* m, u32 variant) {
     for (u32 i = 0; i < m->mModule->mCount; i++) {
         TFHSubstNode* node = m->mNodes[i];
         if (node->mType == 5) {
-            ((TFHSubstNodeMaterial*)node)->m18 = variant;
+            ((TFHSubstNodeMaterial*)node)->mVariant = variant;
         }
     }
 }

@@ -38,7 +38,7 @@ void STechniqueFeatCancel::ApplyTo(SCreature* owner, SCreature* target, Techniqu
     mApplied = 1;
     StateSCreatureDoAction* state = (StateSCreatureDoAction*)owner->mActionStates.Cur();
     state->mPhase = 0;
-    state->mWait = VariantB(0x33, owner->unk2);
+    state->mWait = VariantB(0x33, owner->mModelId);
     PhenomenonDummy phenomenon;
     PhenomenonResult result;
     result.mFlags = 0;
@@ -57,7 +57,7 @@ void STechniqueFeatCancel::Cancel(SCreature* owner) {
         target->StopSpell(1);
         break;
     case 0x67:
-        if (target->unk4A) {
+        if (target->mGuarding) {
             target->StopGuard(1);
         } else if ((int)target->mState40 != 0) {
             target->StopState40(1);

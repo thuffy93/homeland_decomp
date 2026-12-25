@@ -39,7 +39,7 @@ void STechniqueFeatRevertDisguise::Execute(SCreature* owner, s16* time) {
         motion = 0x24;
         break;
     }
-    *time = VariantB(motion, owner->unk2);
+    *time = VariantB(motion, owner->mModelId);
 }
 
 void STechniqueFeatRevertDisguise::ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg) {

@@ -293,7 +293,7 @@ extern "C" void SocketStateShowError(CSocket* s) {
 extern "C" void SocketEnterConnected(CSocket* s) {
     FrameNetWait* f = s->mErrorFrame;
     if (f) {
-        f->unk129 = 0;
+        f->mCanClose = 0;
     }
     s->mState = 4;
 }
@@ -310,10 +310,10 @@ extern "C" void SocketRaiseError(CSocket* s, int code) {
 extern "C" void SocketReceiveMessages(CSocket* s) {
 #ifdef MODULE_ALONE
     Countdowns* c = &gLocalLinkCountdowns;
-    if (c->mB > 0) {
+    if (c->mClientDelay > 0) {
         return;
     }
-    c->mB = c->mStartB;
+    c->mClientDelay = c->mStartB;
 #endif
     s->Unk30();
     while (true) {

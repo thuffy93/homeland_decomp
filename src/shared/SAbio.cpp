@@ -49,7 +49,7 @@ extern const Jail sJail604CC[22];
 // (as in SSubPlayer.cpp): by value the server's V90 is 99.64. Placeholder names.
 static inline Vec2 PosOf(const SCreature* c) { return c->mPos; }
 static inline Angle FacingOf(const SCreature* c) { return *(const Angle*)&c->mFacing; }
-static inline const u16& KindOf(const SCreature* c) { return c->unk2; }
+static inline const u16& KindOf(const SCreature* c) { return c->mModelId; }
 
 // The zone's map id.
 static inline int ZoneId(SZone* zone) {
@@ -120,8 +120,8 @@ static inline void SendAbio(u16 id, const Vec2& pos, const Angle& facing, u16 ki
 void SAbio::V90(int noWarp) {
     u32 look = 0;
     memcpy(&look, &unk21, 3);
-    SendAbio(Base()->GetId(), PosOf(this), FacingOf(this), KindOf(this), look, m44, m161, m162, m58, m5C,
-             noWarp, m3EU, 0);
+    SendAbio(Base()->GetId(), PosOf(this), FacingOf(this), KindOf(this), look, mAnimOverride, mExpression, mKnockback, mKnockbackDistance, mKnockbackPower,
+             noWarp, mRouteNodeU, 0);
 }
 
 void SAbio::Escape() {
@@ -208,7 +208,7 @@ void WorldObjectUse13C(void* obj, void* cell) {
     f32 facing = GetDirAngle(0);
     a->LockFacing(&facing);
     a->mFlags23 |= 8;
-    a->m168 = 0;
+    a->mCanStepAside = 0;
     a->mFlags22 |= 4;
     zone->Touch();
     SendLocked(a->Base()->GetId(), PosOf(a), FacingOf(a));

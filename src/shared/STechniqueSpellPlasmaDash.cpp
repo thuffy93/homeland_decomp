@@ -75,7 +75,7 @@ void STechniqueSpellPlasmaDash::Execute(SCreature* owner, s16* time) {
         }
     }
     Send(owner, &msg);
-    *time = VariantB(0x82, owner->unk2);
+    *time = VariantB(0x82, owner->mModelId);
 }
 
 void STechniqueSpellPlasmaDash::ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg) {

@@ -117,7 +117,7 @@ public:
 // A texture reference with one word (8 bytes).
 struct TFHTexRef {
     /* 0x0 */ TFHReference* mRef;
-    /* 0x4 */ u32 m4;
+    /* 0x4 */ u32 mImage;
 };
 
 // A texture's UV transform (0x18 bytes; 0x15 bytes in the file).
@@ -180,26 +180,26 @@ struct TFHMatExA {
 };
 
 struct TFHMatExB {
-    /* 0x00 */ u32 m00;
-    /* 0x04 */ u32 m04;
-    /* 0x08 */ u32 m08;
-    /* 0x0C */ u32 m0C;
-    /* 0x10 */ u32 m10;
-    /* 0x14 */ u32 m14;
-    /* 0x18 */ u32 m18;
-    /* 0x1C */ s8 m1C;
-    /* 0x20 */ u32 m20;
-    /* 0x24 */ u32 m24;
-    /* 0x28 */ u32 m28;
-    /* 0x2C */ u32 m2C;
-    /* 0x30 */ u32 m30;
-    /* 0x34 */ u32 m34;
-    /* 0x38 */ u32 m38;
-    /* 0x3C */ u32 m3C;
-    /* 0x40 */ s8 m40;
-    /* 0x44 */ u32 m44;
-    /* 0x48 */ u32 m48;
-    /* 0x4C */ int m4C;
+    /* 0x00 */ u32 mColorA;
+    /* 0x04 */ u32 mColorB;
+    /* 0x08 */ u32 mColorC;
+    /* 0x0C */ u32 mColorD;
+    /* 0x10 */ u32 mColorOp;
+    /* 0x14 */ u32 mColorBias;
+    /* 0x18 */ u32 mColorScale;
+    /* 0x1C */ s8 mColorClamp;
+    /* 0x20 */ u32 mColorOutReg;
+    /* 0x24 */ u32 mAlphaA;
+    /* 0x28 */ u32 mAlphaB;
+    /* 0x2C */ u32 mAlphaC;
+    /* 0x30 */ u32 mAlphaD;
+    /* 0x34 */ u32 mAlphaOp;
+    /* 0x38 */ u32 mAlphaBias;
+    /* 0x3C */ u32 mAlphaScale;
+    /* 0x40 */ s8 mAlphaClamp;
+    /* 0x44 */ u32 mAlphaOutReg;
+    /* 0x48 */ u32 mChannel;
+    /* 0x4C */ int mTexMap;
 }; // 0x4A bytes in the file
 
 // A texture reference with its parameters.
@@ -217,11 +217,11 @@ public:
     TFH_NODE_METHODS
 
     /* 0x14 */ u32 mCountA;
-    /* 0x18 */ TFHMatExA* mA;
+    /* 0x18 */ TFHMatExA* mChannels;
     /* 0x1C */ u32 mCountB;
     /* 0x20 */ Color mTevColor0;
     /* 0x24 */ Color mTevColor1;
-    /* 0x28 */ TFHMatExB* mB;
+    /* 0x28 */ TFHMatExB* mTevStages;
     /* 0x2C */ u32 mTexCount;
     /* 0x30 */ TFHMatExTex* mTexs;
 };
@@ -343,7 +343,7 @@ public:
     /* 0x28 */ TFHVtxDescEntry* mVtxDescs; // one per primitive at most
     /* 0x2C */ u32 mVtxDescCount;
     /* 0x30 */ TFHMorph* mMorphs;
-    /* 0x34 */ u32 m34;
+    /* 0x34 */ u32 mCullMode;
     /* 0x38 */ u8 mRefCountA;
     /* 0x39 */ u8 mRefCountB;
     /* 0x3A */ u8 mMorphCount;
@@ -358,7 +358,7 @@ public:
     /* 0x4D */ u8 mMaxTexCoords;
     /* 0x4E */ u8 mMaxColors;
     /* 0x50 */ f32 mRadius; // computed from the positions if 0
-    /* 0x54 */ s8 m54;
+    /* 0x54 */ s8 mDeformable;
 };
 
 class TFHNodeTexture : public TFHNode {
@@ -410,7 +410,7 @@ class TFHNodeTransformJoint : public TFHNodeTransform {
 public:
     TFH_NODE_METHODS
 
-    /* 0x54 */ f32 m54[3][4];
+    /* 0x54 */ f32 mInvBindMtx[3][4];
     /* 0x84 */ f32 mJointRot[3][4]; // from the joint angles (x, y, z)
 };
 

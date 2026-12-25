@@ -28,10 +28,10 @@ bool SEquipment::Use(SCreature* user, int* arg, u16 target, s16* time) {
         UseAndSend(user, arg, target, 0);
         switch (ItemSubtype(mId)) {
         case 0:
-            *time = VariantB(0x9A, user->unk2);
+            *time = VariantB(0x9A, user->mModelId);
             break;
         case 1:
-            *time = VariantB(0x9B, user->unk2);
+            *time = VariantB(0x9B, user->mModelId);
             break;
         case 2:
             *time = 0x1E;

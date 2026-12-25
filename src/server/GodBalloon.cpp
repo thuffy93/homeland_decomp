@@ -80,14 +80,14 @@ void DrawMapBalloon(Balloon* b, const Vec2* pos, SCreature* owner) {
     f32 t = Max(0.0f, Min(1.0f, (dist - 100.0f) / 250.0f));
     f32 size = nearH + t * (farH - nearH);
     SZone* zone = owner->mZone;
-    if (zone != 0 && ((GodZone*)zone)->m524 != 0) {
+    if (zone != 0 && ((GodZone*)zone)->mEventOn != 0) {
         size = nearH;
     }
     if (size < 128.0f) {
         size = 128.0f;
     }
     int height = size;
-    b->mF8 = height;
+    b->mShownHeight = height;
     gFontGlyphSize = height;
     SetScreenProjection();
     Setup2DColoredDepth();
@@ -104,19 +104,19 @@ void DrawMapBalloon(Balloon* b, const Vec2* pos, SCreature* owner) {
     }
     int h;
     if (logs + lines != 0) {
-        if (b->mF8 != 0) {
-            if (b->mF8 / 4 == height / 4) {
-                b->mF8 = height;
+        if (b->mShownHeight != 0) {
+            if (b->mShownHeight / 4 == height / 4) {
+                b->mShownHeight = height;
             } else {
-                b->mF8 = height > b->mF8 ? b->mF8 + 2 : b->mF8 - 2;
+                b->mShownHeight = height > b->mShownHeight ? b->mShownHeight + 2 : b->mShownHeight - 2;
             }
         } else {
-            b->mF8 = height;
+            b->mShownHeight = height;
         }
-        h = b->mF8;
+        h = b->mShownHeight;
     } else {
         h = height;
-        b->mF8 = 0;
+        b->mShownHeight = 0;
     }
     gFontGlyphSize = h - 32;
     int rows = (h - 32) / 16;
@@ -158,13 +158,13 @@ void DrawMapBalloon(Balloon* b, const Vec2* pos, SCreature* owner) {
     u16 edges = ClampBalloonToScreen(&bx, &by, &visible);
     f32 left = bx;
     f32 top = by;
-    if (b->unk104 || logCount != 0) {
+    if (b->mShown || logCount != 0) {
         static const TextColor grey = {0xB4, 0xB4, 0xB4, 0x5A};
         TextColor other = {0xB4, 0xB4, 0x6E, 0x5A};
         static const TextColor red = {0xB4, 0x5A, 0x5A, 0x5A};
         static const TextColor green = {0x64, 0xB4, 0x64, 0x5A};
         TextColor color;
-        if ((int)owner->unk2 == 0x249) {
+        if ((int)owner->mModelId == 0x249) {
             color = green;
         } else {
             switch (HurtLevel(owner)) {

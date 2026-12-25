@@ -43,7 +43,7 @@ void MotionStateCCFeatEarthquake::Enter(CCreature* owner) {
 
 void MotionStateCCFeatEarthquake::Update(CCreature* owner) {
     int cur = mPlayer.mCurFrame;
-    s16 frame = cur - MotionLength(0x6C, owner->unk2);
+    s16 frame = cur - MotionLength(0x6C, owner->mModelId);
     Camera* camera = &gCamera;
     if (frame >= 0) {
         if (frame < 20) {
@@ -73,7 +73,7 @@ void MotionStateCCFeatEarthquake::Exit(CCreature* owner) {
 s16 MotionStateCCFeatEarthquake::GetHitFrame(CCreature* owner, CCreature* target) {
     s16 delay = (Gap(owner, target) - 5.0f) * (1.0f / 3.0f);
     delay = MaxS16(MinS16(delay, 10), 0);
-    delay += MotionLength(0x6C, owner->unk2);
+    delay += MotionLength(0x6C, owner->mModelId);
     return delay;
 }
 

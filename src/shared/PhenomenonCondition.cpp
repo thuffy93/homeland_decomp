@@ -41,17 +41,17 @@ s16 AttackInfo::Choose() {
 }
 
 PhenomenonCondition::PhenomenonCondition(int kind, int a) : Phenomenon(0x5A, 0x21), mKind10(kind) {
-    mA = a;
+    mMode = a;
 }
 
 PhenomenonCondition::PhenomenonCondition(int kind, int a, const AttackInfo& info)
     : Phenomenon(0x5A, 0x21), mKind10(kind), mInfo(info) {
-    mA = a;
+    mMode = a;
 }
 
 PhenomenonCondition::PhenomenonCondition(int kind, int a, int b, const AttackInfo& info)
-    : Phenomenon(0x5A, 0x21), mKind10(kind), mB(b), mInfo(info) {
-    mA = a;
+    : Phenomenon(0x5A, 0x21), mKind10(kind), mStrength(b), mInfo(info) {
+    mMode = a;
 }
 
 // A piecewise-linear curve through four points.
@@ -84,12 +84,12 @@ static inline void CheckKind(int kind) {
 void PhenomenonCondition::Apply(PhenomenonResult* out) {
     Phenomenon::Apply(out);
     SCondition* cond = &mTarget->mParams;
-    if (mKind10 == 0xB && (mA == 2 || mA == 3) && cond->mSlots[7] == 0xC) {
+    if (mKind10 == 0xB && (mMode == 2 || mMode == 3) && cond->mSlots[7] == 0xC) {
         mKind10 = 0xC;
     }
     out->mBytes[0] = mKind10;
-    out->mBytes[1] = mA;
-    switch (mA) {
+    out->mBytes[1] = mMode;
+    switch (mMode) {
     case 0:
     case 1:
         out->mBytes[2] = 1;
@@ -99,7 +99,7 @@ void PhenomenonCondition::Apply(PhenomenonResult* out) {
         out->mBytes[2] = 1;
         break;
     }
-    switch (mA) {
+    switch (mMode) {
     case 0:
         CheckKind(mKind10);
         if (!RandomChanceF32(&gRandom, Chance(2))) {
@@ -166,77 +166,77 @@ f32 PhenomenonCondition::Chance(int resist) const {
     case 0: {
         static const f32 xs[4] = {-45.0f, -20.0f, 24.0f, 60.0f};
         static const f32 ys[4] = {0.2f, 0.35f, 0.5f, 0.7f};
-        chance = Interp(mB - (u8)mTarget->Base()->GetAgility(), xs, ys);
+        chance = Interp(mStrength - (u8)mTarget->Base()->GetAgility(), xs, ys);
         kind = 5;
         break;
     }
     case 1: {
         static const f32 xs[4] = {-40.0f, -16.0f, 24.0f, 60.0f};
         static const f32 ys[4] = {0.15f, 0.3f, 0.45f, 0.7f};
-        chance = Interp(mB - (u8)mTarget->Base()->GetMind(), xs, ys);
+        chance = Interp(mStrength - (u8)mTarget->Base()->GetMind(), xs, ys);
         kind = 6;
         break;
     }
     case 2: {
         static const f32 xs[4] = {-50.0f, -20.0f, 24.0f, 60.0f};
         static const f32 ys[4] = {0.25f, 0.5f, 0.6f, 0.8f};
-        chance = Interp(mB - (u8)mTarget->Base()->GetAgility(), xs, ys);
+        chance = Interp(mStrength - (u8)mTarget->Base()->GetAgility(), xs, ys);
         kind = 7;
         break;
     }
     case 3: {
         static const f32 xs[4] = {-40.0f, -16.0f, 24.0f, 60.0f};
         static const f32 ys[4] = {0.1f, 0.3f, 0.4f, 0.6f};
-        chance = Interp(mB - (u8)mTarget->Base()->GetAgility(), xs, ys);
+        chance = Interp(mStrength - (u8)mTarget->Base()->GetAgility(), xs, ys);
         kind = 7;
         break;
     }
     case 4: {
         static const f32 xs[4] = {-40.0f, -16.0f, 24.0f, 60.0f};
         static const f32 ys[4] = {0.1f, 0.25f, 0.45f, 0.6f};
-        chance = Interp(mB - (u8)mTarget->Base()->GetMind(), xs, ys);
+        chance = Interp(mStrength - (u8)mTarget->Base()->GetMind(), xs, ys);
         kind = 7;
         break;
     }
     case 6: {
         static const f32 xs[4] = {-40.0f, -16.0f, 16.0f, 60.0f};
         static const f32 ys[4] = {0.1f, 0.2f, 0.3f, 0.55f};
-        chance = Interp(mB - (u8)mTarget->Base()->GetAgility(), xs, ys);
+        chance = Interp(mStrength - (u8)mTarget->Base()->GetAgility(), xs, ys);
         kind = 8;
         break;
     }
     case 7: {
         static const f32 xs[4] = {-40.0f, -20.0f, 24.0f, 60.0f};
         static const f32 ys[4] = {0.25f, 0.5f, 0.7f, 0.8f};
-        chance = Interp(mB - (u8)mTarget->Base()->GetForce(), xs, ys);
+        chance = Interp(mStrength - (u8)mTarget->Base()->GetForce(), xs, ys);
         kind = 9;
         break;
     }
     case 10: {
         static const f32 xs[4] = {-45.0f, -20.0f, 24.0f, 60.0f};
         static const f32 ys[4] = {0.15f, 0.4f, 0.5f, 0.75f};
-        chance = Interp(mB - (u8)mTarget->Base()->GetMind(), xs, ys);
+        chance = Interp(mStrength - (u8)mTarget->Base()->GetMind(), xs, ys);
         kind = 0xA;
         break;
     }
     case 9: {
         static const f32 xs[4] = {-45.0f, -16.0f, 20.0f, 60.0f};
         static const f32 ys[4] = {0.9f, 0.92f, 0.96f, 1.0f};
-        chance = Interp(mB - (u8)mTarget->Base()->GetMind(), xs, ys);
+        chance = Interp(mStrength - (u8)mTarget->Base()->GetMind(), xs, ys);
         kind = 0xA;
         break;
     }
     case 11: {
         static const f32 xs[4] = {-45.0f, -16.0f, 24.0f, 60.0f};
         static const f32 ys[4] = {0.15f, 0.45f, 0.55f, 0.95f};
-        chance = Interp(mB - (u8)mTarget->Base()->GetAgility(), xs, ys);
+        chance = Interp(mStrength - (u8)mTarget->Base()->GetAgility(), xs, ys);
         kind = 0xB;
         break;
     }
     case 12: {
         static const f32 xs[4] = {-45.0f, -16.0f, 24.0f, 60.0f};
         static const f32 ys[4] = {0.25f, 0.4f, 0.5f, 0.95f};
-        chance = Interp(mB - (u8)mTarget->Base()->GetAgility(), xs, ys);
+        chance = Interp(mStrength - (u8)mTarget->Base()->GetAgility(), xs, ys);
         kind = 0xB;
         break;
     }
@@ -330,7 +330,7 @@ void PhenomenonCondition::ClearFirst() {
 }
 
 int PhenomenonCondition::GetAmount(u8 clamp) const {
-    switch (mA) {
+    switch (mMode) {
     case 0:
         CheckKind(mKind10);
         return 100.0f * Chance(clamp ? 1 : 0);

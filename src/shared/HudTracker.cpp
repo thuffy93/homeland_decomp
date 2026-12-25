@@ -80,7 +80,7 @@ static inline CCreature* GetObject(u16 id) {
 
 // Whether the player is on its way out (asked to leave, four frames on).
 static inline u8 Leaving(CMyPlayer* p) {
-    return p->unk72D && p->unk730 >= 4;
+    return p->mBindViewActive && p->mBindViewFrame >= 4;
 }
 // The creature as the local player (0 if it isn't).
 static inline CMyPlayer* AsMyPlayer(CCreature* c) {
@@ -128,8 +128,8 @@ void PlayerHud::Update() {
         if (mTarget.mMode != 1 || mTarget.mId != c->mBeamNode) {
             HudClearNamedCreature(this);
             if (HudCreatureShowsName(this, c)) {
-                if (c->m36B < 0xFF) {
-                    c->m36B++;
+                if (c->mNameShowCount < 0xFF) {
+                    c->mNameShowCount++;
                 }
                 mNamed = c->mBeamNode;
             }
@@ -166,7 +166,7 @@ void HudScanFrontCreatures(PlayerHud* hud, HudCandidate* best) {
         if (c->mFlags22 & 1) {
             continue;
         }
-        if (c->unk48) {
+        if (c->mAbsentFlags) {
             continue;
         }
         if (c->mType & 0x100) {
@@ -186,7 +186,7 @@ void HudScanFrontCreatures(PlayerHud* hud, HudCandidate* best) {
         AngleBetween(&a, hud->mOwner, c);
         angle = a;
         f32 limit = hud->mTarget.mMode == 1 && hud->mTarget.mId != c->mBeamNode ? 0.7853982f : 1.5707964f;
-        f32 off = Distance__5AngleCFRC5Angle(&hud->mOwner->m434, &angle);
+        f32 off = Distance__5AngleCFRC5Angle(&hud->mOwner->mAimFacing, &angle);
         if (!(off < limit)) {
             continue;
         }
@@ -226,7 +226,7 @@ void HudFindPlaces(PlayerHud* hud, HudCandidate* best) {
             f32 a;
             fn_800087E0(&a, &pos, &at);
             angle = a;
-            f32 off = Distance__5AngleCFRC5Angle(&hud->mOwner->m434, &angle);
+            f32 off = Distance__5AngleCFRC5Angle(&hud->mOwner->mAimFacing, &angle);
             if (off < limit) {
                 HudTarget t;
                 t.mMode = 2;
@@ -262,8 +262,8 @@ void HudKeepBetterTarget(PlayerHud* hud, const HudTarget* target, HudCandidate* 
 void HudClearNamedCreature(PlayerHud* hud) {
     if (hud->mTarget.mMode == 1) {
         CCreature* c = GetObject(hud->mNamed);
-        if (c && c->m36B) {
-            c->m36B--;
+        if (c && c->mNameShowCount) {
+            c->mNameShowCount--;
         }
         hud->mNamed = 0xFFFF;
         hud->mTarget.mMode = 0;

@@ -99,7 +99,7 @@ void PhenomenonDevilCurse::Curse(PhenomenonResult* out) {
 }
 
 void PhenomenonDevilCurse::Cure(PhenomenonResult* out) {
-    s16 power = VariantB(0x86, mTarget->unk2);
+    s16 power = VariantB(0x86, mTarget->mModelId);
     PhenomenonHealHp* heal = new PhenomenonHealHp(100, power);
     heal->mNoHarm = 1;
     mTarget->Receive(heal, out, mSource);

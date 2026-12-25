@@ -98,7 +98,7 @@ void STechniqueFeatImbibeItem::Execute(SCreature* owner, s16* time) {
     delete phenomenon;
     bag->Discard(mSlot);
     Send(owner, &msg);
-    *time = VariantB(0xB, owner->unk2);
+    *time = VariantB(0xB, owner->mModelId);
 }
 
 Phenomenon* MakeImbibe(SCreature* owner, int item) {
@@ -107,7 +107,7 @@ Phenomenon* MakeImbibe(SCreature* owner, int item) {
     if (category == 2) {
         s16 hp = ItemHealAmount(item);
         if (hp >= 0) {
-            return new PhenomenonHealHp(hp, VariantB(0xB, owner->unk2));
+            return new PhenomenonHealHp(hp, VariantB(0xB, owner->mModelId));
         }
     } else if (category == 4) {
         switch (ItemSubtype(item)) {

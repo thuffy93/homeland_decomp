@@ -900,7 +900,7 @@ void CameraField::LoadObjects(SerLoader* loader, int heap) {
             flags |= sObjDrawn[0];
         }
         o->mFlags = flags;
-        o->m14 = time;
+        o->mAnimTime = time;
         if (model == 0xFFFFFFFF) {
             HANG();
         }
@@ -1114,18 +1114,18 @@ void CameraField::LoadFile6(SerLoader* loader, int heap) {
     for (int j = 0; j < 3; j++) {
         for (int i = 0; i < counts[1][j]; i++) {
             if (mask[j]) {
-                loader->Read(&mRoute.mMarkers[k].m00, 4);
-                loader->Read(&mRoute.mMarkers[k].m04, 4);
-                loader->Read(&mRoute.mMarkers[k].m08, 4);
-                loader->Read(&mRoute.mMarkers[k].m0C, 4);
-                loader->Read(&mRoute.mMarkers[k].m10, 1);
+                loader->Read(&mRoute.mMarkers[k].mFromX, 4);
+                loader->Read(&mRoute.mMarkers[k].mFromY, 4);
+                loader->Read(&mRoute.mMarkers[k].mToX, 4);
+                loader->Read(&mRoute.mMarkers[k].mToY, 4);
+                loader->Read(&mRoute.mMarkers[k].mTwoWay, 1);
                 k++;
             } else {
-                loader->Read(&skip.m00, 4);
-                loader->Read(&skip.m04, 4);
-                loader->Read(&skip.m08, 4);
-                loader->Read(&skip.m0C, 4);
-                loader->Read(&skip.m10, 1);
+                loader->Read(&skip.mFromX, 4);
+                loader->Read(&skip.mFromY, 4);
+                loader->Read(&skip.mToX, 4);
+                loader->Read(&skip.mToY, 4);
+                loader->Read(&skip.mTwoWay, 1);
             }
         }
     }
@@ -1329,7 +1329,7 @@ void FieldShowObject(CameraField* f, u16 i, u8 setTime, int time) {
             n->WrapTime();
         } else {
             TFHSubstNodeAnimation* n = ((FieldAnim*)o->mAnim)->mNode;
-            n->mTime = o->m14;
+            n->mTime = o->mAnimTime;
             n->WrapTime();
         }
         if (setTime) {
@@ -1542,10 +1542,10 @@ u8 RouteMarkerLine(const CameraField* f, u16 node, Vec2* from, Vec2* to) {
         return 0;
     }
     const RouteMarker* m = f->mRoute.mMarkers;
-    from->x = m[i].m00;
-    from->y = m[i].m04;
-    to->x = m[i].m08;
-    to->y = m[i].m0C;
+    from->x = m[i].mFromX;
+    from->y = m[i].mFromY;
+    to->x = m[i].mToX;
+    to->y = m[i].mToY;
     return 1;
 }
 
@@ -1654,7 +1654,7 @@ u16 RouteNextGate(const CameraField* f, u16 node, const Vec2* from, const Vec2* 
                     if (index >= f->mRoute.mMarkerCount) {
                         HANG();
                     }
-                    if (f->mRoute.mMarkers[index].m10) {
+                    if (f->mRoute.mMarkers[index].mTwoWay) {
                         tol = 3.1415927f;
                     } else {
                         tol = 0.5235988f;
@@ -1815,10 +1815,10 @@ u8 RouteAtSpot(const CameraField* f, u16 spot, const Vec2* pos) {
 u8 RouteCrossesMarker(const CameraField* f, u16 marker, const Vec2* from, const Vec2* to, Vec2* hit) {
     const RouteMarker* m = &f->mRoute.mMarkers[marker];
     Vec2 a, b;
-    a.x = m->m00;
-    a.y = m->m04;
-    b.x = m->m08;
-    b.y = m->m0C;
+    a.x = m->mFromX;
+    a.y = m->mFromY;
+    b.x = m->mToX;
+    b.y = m->mToY;
     return SegmentIntersection(from, to, &a, &b, hit) != 0;
 }
 
@@ -1950,8 +1950,8 @@ u8 RouteRandomPoint(const CameraField* f, u16 node, Vec2* out) {
         return 1;
     }
     case 1:
-        out->x = RandomRangeF32(&gRandom, f->mRoute.mMarkers[i].m00, f->mRoute.mMarkers[i].m08);
-        out->y = RandomRangeF32(&gRandom, f->mRoute.mMarkers[i].m04, f->mRoute.mMarkers[i].m0C);
+        out->x = RandomRangeF32(&gRandom, f->mRoute.mMarkers[i].mFromX, f->mRoute.mMarkers[i].mToX);
+        out->y = RandomRangeF32(&gRandom, f->mRoute.mMarkers[i].mFromY, f->mRoute.mMarkers[i].mToY);
         return 1;
     case 2:
         RouteAreaRandomPoint(&f->mRoute.mAreas[i], out);

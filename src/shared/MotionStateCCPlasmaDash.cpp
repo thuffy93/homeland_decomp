@@ -116,7 +116,7 @@ void MotionStateCCPlasmaDash::Update(CCreature* owner) {
     owner->mPos.y = pos.y;
     f32 stretch = t <= 0.5f ? moved : dist * (1.0f - t);
     const CreatureModelInfo* info = gModelInfo;
-    info += owner->unk2;
+    info += owner->mModelId;
     f32 length = info->mLength * info->mScale;
     stretch += length;
     owner->mModel->SetScale3(1.0f, 1.0f, stretch / length);

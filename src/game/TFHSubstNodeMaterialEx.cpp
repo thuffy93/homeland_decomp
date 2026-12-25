@@ -48,7 +48,7 @@ TFHSubstNodeMaterialEx::TFHSubstNodeMaterialEx(TFHNodeMaterialEx* node, u32* hea
     mMatColors = (Color*)heap[0];
     heap[0] += (GetNode()->mCountA * sizeof(Color) + 3) & ~3;
     for (u32 i = 0; i < GetNode()->mCountA; i++) {
-        mMatColors[i] = GetNode()->mA[i].mMatColor;
+        mMatColors[i] = GetNode()->mChannels[i].mMatColor;
     }
     mTextures = (TFHExTexture*)heap[0];
     heap[0] += (GetNode()->mTexCount * sizeof(TFHExTexture) + 3) & ~3;
@@ -245,8 +245,8 @@ static const Vec sOrigin = {0.0f, 0.0f, 0.0f};
 // The texture coordinates a stage samples with: none without a texture.
 static inline u32 TexCoordOf(const TFHMatExB* stage) {
     u32 coord = 0xFF;
-    if (stage->m4C != 0xFF) {
-        coord = stage->m4C;
+    if (stage->mTexMap != 0xFF) {
+        coord = stage->mTexMap;
     }
     return coord;
 }
@@ -257,7 +257,7 @@ void TFHSubstNodeMaterialEx::SetupTev(TFHTevState* state) {
     u8 lights = owner->mLightMask;
     GXSetNumChans(GetNode()->mCountA);
     for (u32 i = 0; i < GetNode()->mCountA; i++) {
-        TFHMatExA* chan = &GetNode()->mA[i];
+        TFHMatExA* chan = &GetNode()->mChannels[i];
         const Color& mat = mMatColors[i];
         switch (chan->mLighting) {
         case 0: {
@@ -294,8 +294,8 @@ void TFHSubstNodeMaterialEx::SetupTev(TFHTevState* state) {
         }
         GXSetChanMatColor(sChannels[i], mat);
         Color* amb;
-        if (m18 < chan->mAmbCount) {
-            amb = &chan->mAmbColors[m18];
+        if (mVariant < chan->mAmbCount) {
+            amb = &chan->mAmbColors[mVariant];
         } else {
             amb = chan->mAmbColors;
         }
@@ -315,7 +315,7 @@ void TFHSubstNodeMaterialEx::SetupTev(TFHTevState* state) {
         TFHMatExTex* src = &GetNode()->mTexs[i];
         TFHExTexture* tex = &mTextures[i];
         if (tex->mTex != 0) {
-            tex->mTex->Load(i, tex->mImage, m18);
+            tex->mTex->Load(i, tex->mImage, mVariant);
             switch (src->mTexGen) {
             case 0:
             case 1:
@@ -339,12 +339,12 @@ void TFHSubstNodeMaterialEx::SetupTev(TFHTevState* state) {
     GXSetTevColor(1, mTevColor0);
     GXSetTevColor(2, mTevColor1);
     for (u32 i = 0; i < GetNode()->mCountB; i++) {
-        TFHMatExB* stage = &GetNode()->mB[i];
-        GXSetTevOrder(i, TexCoordOf(stage), stage->m4C, stage->m48);
-        GXSetTevColorOp(i, stage->m10, stage->m14, stage->m18, stage->m1C ? 1 : 0, stage->m20);
-        GXSetTevColorIn(i, stage->m00, stage->m04, stage->m08, stage->m0C);
-        GXSetTevAlphaOp(i, stage->m34, stage->m38, stage->m3C, stage->m40 ? 1 : 0, stage->m44);
-        GXSetTevAlphaIn(i, stage->m24, stage->m28, stage->m2C, stage->m30);
+        TFHMatExB* stage = &GetNode()->mTevStages[i];
+        GXSetTevOrder(i, TexCoordOf(stage), stage->mTexMap, stage->mChannel);
+        GXSetTevColorOp(i, stage->mColorOp, stage->mColorBias, stage->mColorScale, stage->mColorClamp ? 1 : 0, stage->mColorOutReg);
+        GXSetTevColorIn(i, stage->mColorA, stage->mColorB, stage->mColorC, stage->mColorD);
+        GXSetTevAlphaOp(i, stage->mAlphaOp, stage->mAlphaBias, stage->mAlphaScale, stage->mAlphaClamp ? 1 : 0, stage->mAlphaOutReg);
+        GXSetTevAlphaIn(i, stage->mAlphaA, stage->mAlphaB, stage->mAlphaC, stage->mAlphaD);
     }
     state->mTexGen = GetNode()->mTexCount;
     state->mStage = GetNode()->mCountB;

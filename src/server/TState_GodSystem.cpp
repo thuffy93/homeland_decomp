@@ -90,7 +90,7 @@ extern const char* const gMsgCantSuspendDuringEvent;
 extern CellArray sZones;
 
 void InitGodSystem(GodStateHandler* h) {
-    gActingList.mHandler.m1BC = MenuStackForPlayer(0);
+    gActingList.mHandler.mMenuStack = MenuStackForPlayer(0);
     int i = 10;
     while (i-- > 0) {
         h->mGodFlags[i] = 0;
@@ -412,7 +412,7 @@ void GodStateHandler::ResetShutdown() {
 // Whether a zone has an event going on.
 s8 GodStateHandler::AnyEventZone() {
     for (CellArrayIterator3 it = CellArrayIterator3(&sZones); !it.IsEnd(); it.Next()) {
-        if (((GodZone*)it.Get())->m524 != 0) {
+        if (((GodZone*)it.Get())->mEventOn != 0) {
             return 1;
         }
     }

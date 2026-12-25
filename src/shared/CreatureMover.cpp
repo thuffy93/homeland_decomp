@@ -179,7 +179,7 @@ void CreatureMover::Finish(CCreature* creature) {
         }
         if (controllable) {
             CControllablePlayer* p = ToControllablePlayer(creature);
-            p->m434 = mAngle;
+            p->mAimFacing = mAngle;
         }
         if (!IsAngleNear(creature->mFacing, creature->mFacing2E8, 1.2217306f)) {
             creature->mTurning = 1;

@@ -168,7 +168,7 @@ void ZoneSendTo(SZone* zone, SAccountPlayer* player, void* filter) {
     if (zone == NULL) {
         HANG();
     }
-    if (player->m4EC) {
+    if (player->mClient) {
         HostSendEscaped(player);
         ZoneSendState(zone);
         ZoneSendCreatures(zone, player, filter);
@@ -257,7 +257,7 @@ void ZoneSendState(SZone* zone) {
             EndHostMsg();
         }
     }
-    for (int i = 0; i < zone->m4CC; i++) {
+    for (int i = 0; i < zone->mCellCount; i++) {
         SendCell(zone->mCells[i].mC, zone->mCells[i].m4, zone->mCells[i].m10);
     }
     CameraField* field = ((Camera*)zone)->GetField();
@@ -267,12 +267,12 @@ void ZoneSendState(SZone* zone) {
     }
     SendColors(0x2B8, zone->mColor0.r, zone->mColor0.g, zone->mColor0.b, zone->mColor1.r, zone->mColor1.g, zone->mColor1.b, 0);
     SendColors(0x2B9, zone->mColor2.r, zone->mColor2.g, zone->mColor2.b, zone->mColor3.r, zone->mColor3.g, zone->mColor3.b, 0);
-    SendFog(0, zone->mColor8.r, zone->mColor8.g, zone->mColor8.b, zone->mColor8.a, zone->m53C);
+    SendFog(0, zone->mColor8.r, zone->mColor8.g, zone->mColor8.b, zone->mColor8.a, zone->mFadeGroup);
     SendFlag(0x279, MapJumpKind(zone->MapId()));
     SendFlag(0x2B6, zone->m2D190);
     SendFlag(0x2B7, zone->m2D191);
-    SendFlag(0x2B1, *(s8*)&zone->m53A);
-    SendFlag(0x2B2, *(s8*)&zone->m53B);
+    SendFlag(0x2B1, *(s8*)&zone->mPlayerStatusHidden);
+    SendFlag(0x2B2, *(s8*)&zone->mBackpackMoneyHidden);
     zone->SendSlots();
 }
 

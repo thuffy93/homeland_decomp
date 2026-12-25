@@ -13,10 +13,10 @@ class Menu;
 // An entry of a ring menu.
 class MenuItemRing {
 public:
-    MenuItemRing() : m0(0) {}
-    MenuItemRing(int mask) : m0(mask) {} // a shortcut item with its button mask
+    MenuItemRing() : mButtonMask(0) {}
+    MenuItemRing(int mask) : mButtonMask(mask) {} // a shortcut item with its button mask
 
-    /* 0x0 */ int m0; // shortcuts: the button mask
+    /* 0x0 */ int mButtonMask; // shortcuts: the button mask
     /* 0x4 */ // vtable (data members are declared first)
 
     virtual const char* GetLabel(void* user) const = 0;

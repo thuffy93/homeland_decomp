@@ -404,7 +404,7 @@ struct mpsTraffic {
 #define MPSCOMM_SEND_BODY \
     if (mOut.Send()) { \
         if (mState == &mpsCommunicationModule::Run) { \
-            if (!mSendIdle || !mB4) { \
+            if (!mSendIdle || !mSendAtOnce) { \
                 return 1; \
             } \
             PollSend(); \
@@ -479,7 +479,7 @@ public:
     /* 0xAA */ u8 mSendIdle;
     /* 0xAC */ s16 mSendResult;
     /* 0xB0 */ u32 mSending;
-    /* 0xB4 */ u8 mB4;
+    /* 0xB4 */ u8 mSendAtOnce;
     /* 0xB5 */ u8 mReceiveIdle;
     /* 0xB6 */ s16 mReceiveResult;
     /* 0xB8 */ void* mSendCallback;
@@ -679,8 +679,8 @@ public:
 class mpsMultiCipherManager : public mtObject_static {
 public:
     mpsMultiCipherManager() {
-        m4 = 1;
-        m8 = 0;
+        mSendSeq = 1;
+        mRekeyPending = 0;
     }
     virtual ~mpsMultiCipherManager() {}
     virtual u8 Register(u32 id, mpsCipherManager* manager) = 0;
@@ -688,8 +688,8 @@ public:
     virtual mpsCipherManager* Get(u32 id) = 0;
     virtual void Reset() = 0;
 
-    /* 0x4 */ int m4;
-    /* 0x8 */ u8 m8;
+    /* 0x4 */ int mSendSeq;
+    /* 0x8 */ u8 mRekeyPending;
 };
 
 class mpsMultiCipherManager_Table : public mpsMultiCipherManager {

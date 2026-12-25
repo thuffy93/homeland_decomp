@@ -70,7 +70,7 @@ void MotionStateCCFeatSearchTreasure::Update(CCreature* owner) {
                 FormatFullWidthNumber(mFound, count);
                 sprintf(text, gMsgTreasureFound, count);
                 FloatText* ft = &owner->mFloatText;
-                ft->unk90 = 0;
+                ft->mNextDelay = 0;
                 u32 color = gFloatTextColor;
                 ft->Show(text, &color);
             } else {

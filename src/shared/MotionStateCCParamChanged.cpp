@@ -56,7 +56,7 @@ void MotionStateCCParamChanged::ShowChange(CCreature* owner) {
         char text[0x40];
         ItemFormat(text, 0x40, mFormat, mValue);
         FloatText* ft = &owner->mFloatText;
-        ft->unk90 = 0;
+        ft->mNextDelay = 0;
         u32 color = gFloatTextColor;
         ft->ShowParam(text, &color);
     }

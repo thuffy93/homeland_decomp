@@ -34,11 +34,11 @@ void MotionStateCCThrowItem::Enter(CCreature* owner) {
         HANG();
     }
     if (owner == target) {
-        u16 kind = owner->unk2;
+        u16 kind = owner->mModelId;
         mTargets[0].Apply(owner, MotionLength(mMotion, kind), &mParam);
         return;
     }
-    s16 start = MotionLength(0, owner->unk2);
+    s16 start = MotionLength(0, owner->mModelId);
     s16 travel = EffectCCrShotThrow::TravelFrames(owner, target);
     EffectSpec spec = sThrowItemSpec;
     spec.mStart = start;

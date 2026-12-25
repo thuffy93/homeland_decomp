@@ -30,7 +30,7 @@ SThoughtBeing::~SThoughtBeing() {
 // SSubPlayer.cpp. Placeholder names.
 static inline Vec2 PosOf(const SCreature* c) { return c->mPos; }
 static inline Angle FacingOf(const SCreature* c) { return *(const Angle*)&c->mFacing; }
-static inline const u16& KindOf(const SCreature* c) { return c->unk2; }
+static inline const u16& KindOf(const SCreature* c) { return c->mModelId; }
 
 // Message 0x181: a thought being appears.
 static inline void SendThoughtBeing(u16 id, const Vec2& pos, const Angle& facing, u16 kind, u32 look, u8 m44, s8 m161,
@@ -56,8 +56,8 @@ static inline void SendThoughtBeing(u16 id, const Vec2& pos, const Angle& facing
 void SThoughtBeing::V90(int noWarp) {
     u32 look = 0;
     memcpy(&look, &unk21, 3);
-    SendThoughtBeing(Base()->GetId(), PosOf(this), FacingOf(this), KindOf(this), look, m44, m161, m162, m58,
-                     m5C, noWarp);
+    SendThoughtBeing(Base()->GetId(), PosOf(this), FacingOf(this), KindOf(this), look, mAnimOverride, mExpression, mKnockback, mKnockbackDistance,
+                     mKnockbackPower, noWarp);
 }
 
 // A frame.

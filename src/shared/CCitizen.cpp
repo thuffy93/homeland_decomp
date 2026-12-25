@@ -27,9 +27,9 @@ public:
 };
 
 CCitizen::CCitizen(u16 id, int name, int a, int b, int c, s16 d, f32 e) : CCreature(id, 0x4040, name, a, b, c, d, 0) {
-    m30 = e;
+    mBaseSpeed = e;
     mModel = new AppearanceCNpc(this);
-    InitModel(unk2, 0);
+    InitModel(mModelId, 0);
     if (name == 0) {
         while (true) {
         }

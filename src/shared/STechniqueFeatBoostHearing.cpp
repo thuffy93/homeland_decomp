@@ -8,7 +8,7 @@ STechniqueFeatBoostHearing::STechniqueFeatBoostHearing(TechniqueParam& param)
 
 void STechniqueFeatBoostHearing::Execute(SCreature* owner, s16* time) {
     Broadcast(owner);
-    *time = VariantB(0x16, owner->unk2);
+    *time = VariantB(0x16, owner->mModelId);
 }
 
 void STechniqueFeatBoostHearing::ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg) {

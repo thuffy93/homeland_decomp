@@ -147,7 +147,7 @@ void mpsPlayerServerSystem::ClientCallback(NetMessage* msg, u32 id, int kind) {
 }
 
 void mpsPlayerServerSystem::UpdateRekey() {
-    if (mCiphers->m8) {
+    if (mCiphers->mRekeyPending) {
         if (mRekeying) {
             mRekeyIdle = 0;
             return;

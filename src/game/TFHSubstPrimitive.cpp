@@ -19,7 +19,7 @@ TFHSubstPrimitive::TFHSubstPrimitive(TFHPrimitive* prim, u32* heap) : mPrim(prim
 }
 
 bool TFHSubstPrimitive::IsInPass(int pass, TFHSubstNodeObjectPolygon* mesh) {
-    if (mesh->mOwner->m15) {
+    if (mesh->mOwner->mForceTranslucent) {
         if (pass == 2) {
             return true;
         }

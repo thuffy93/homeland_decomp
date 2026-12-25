@@ -68,15 +68,15 @@ SSubPlayer::SSubPlayer(int name, SAccountPlayer* partner)
     }
     mPartner = partner;
     mPartner->SetHandsLeader(this);
-    m4EC = partner->m4EC;
+    mClient = partner->mClient;
     mApartTime = 0;
     ScriptInit((u8*)this + 0x60, FindScriptClass(gScriptClasses, "SubPlayer"), this);
-    Player490Init(m490, this, 0);
+    Player490Init(mTechniques, this, 0);
     u8 ids[0x2E];
     ids[0] = 2;
-    Player490SetA(m490, 1, ids);
+    Player490SetA(mTechniques, 1, ids);
     ids[0] = 3;
-    Player490SetB(m490, 1, ids);
+    Player490SetB(mTechniques, 1, ids);
 }
 
 SSubPlayer::~SSubPlayer() {
@@ -91,7 +91,7 @@ static inline Vec2 PosOf(const SCreature* c) { return c->mPos; }
 static inline Angle FacingOf(const SCreature* c) { return *(const Angle*)&c->mFacing; }
 static inline s16 HpOf(const SCreature* c) { return c->mHp; }
 static inline s16 PowerOf(const SCreature* c) { return c->mPower; }
-static inline const u16& KindOf(const SCreature* c) { return c->unk2; }
+static inline const u16& KindOf(const SCreature* c) { return c->mModelId; }
 
 // Message 0x17D: a sub player appears. The GetMask and GetBaseMind results
 // go straight into saved registers (no copy through r0), so they are passed
@@ -135,16 +135,16 @@ extern "C" void SendSubPlayerInfo(SSubPlayer* p) {
     u32 look = 0;
     memcpy(&look, &p->unk21, 3);
     u8 state[0x2E];
-    Player490Save(p->m490, state);
+    Player490Save(p->mTechniques, state);
     SCreature* leader = p->GetHandsLeader();
     if (!leader) {
         HANG();
     }
-    HostSendSubPlayer(p->Base()->GetId(), PosOf(p), FacingOf(p), KindOf(p), look, p->m44, p->m161, p->m162,
-                      p->m58, p->m5C, HpOf(p), PowerOf(p), leader->Base()->GetBaseMind(), state,
+    HostSendSubPlayer(p->Base()->GetId(), PosOf(p), FacingOf(p), KindOf(p), look, p->mAnimOverride, p->mExpression, p->mKnockback,
+                      p->mKnockbackDistance, p->mKnockbackPower, HpOf(p), PowerOf(p), leader->Base()->GetBaseMind(), state,
                       p->mParams.GetMask(), p->mActive49);
     if (WorldQuery1()) {
-        SendTeam(p->Base()->GetId(), p->mTeam4C);
+        SendTeam(p->Base()->GetId(), p->mTeam);
     }
 }
 
@@ -157,11 +157,11 @@ static inline const NpcStats& Bonus(int kind) {
 }
 
 int SSubPlayer::GetHitBonus() {
-    return *(const s8*)&Bonus(unk2).unk7[0xC - 7];
+    return *(const s8*)&Bonus(mModelId).unk7[0xC - 7];
 }
 
 int SSubPlayer::GetEvadeBonus() {
-    return *(const s8*)&Bonus(unk2).unk7[0xD - 7];
+    return *(const s8*)&Bonus(mModelId).unk7[0xD - 7];
 }
 
 u8 SSubPlayer::VAC(int* reason) const {

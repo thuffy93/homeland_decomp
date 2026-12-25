@@ -208,7 +208,7 @@ void PsOn_02C4() {
         }
     }
     p = (CControllablePlayer*)gLocalPlayer;
-    p->unk48 &= ~2;
+    p->mAbsentFlags &= ~2;
     if (p->GetInputMode() == 8) {
         p->ReturnToNormal();
     }
@@ -231,7 +231,7 @@ void PsOn_02C5(const KeepMsg* msg) {
         }
         CPlayer* p = (CPlayer*)c;
         p->V108();
-        p->unk48 |= 1;
+        p->mAbsentFlags |= 1;
         LeaveByExit(p, msg->mKind);
     }
     IdSetAssign(&gKeptPlayers, msg->mIds, n);
@@ -330,7 +330,7 @@ void PsOn_02C9() {
     }
     for (IdSet::Iter it(&gKeptPlayers); !it.IsEnd(); ++it) {
         CCreature* c = FindCreature(*it);
-        c->unk48 &= ~1;
+        c->mAbsentFlags &= ~1;
         c->mFlags36D &= ~1;
         if (!c) {
             while (true) {
@@ -371,7 +371,7 @@ void PsOn_02CB(const KindMsg* msg) {
     for (int i = 0; i < msg->mCount; i++) {
         CCreature* c = FindNpc(msg->mIds[i]);
         LeaveByExit(c, msg->mKind);
-        c->unk48 |= 1;
+        c->mAbsentFlags |= 1;
     }
 }
 
@@ -394,7 +394,7 @@ void PsOn_02CE(const IdsMsg* msg) {
     for (int i = 0; i < n; i++) {
         CCreature* c = FindNpc(msg->mIds[i]);
         c->mFlags36D &= ~1;
-        c->unk48 &= ~1;
+        c->mAbsentFlags &= ~1;
     }
 }
 }

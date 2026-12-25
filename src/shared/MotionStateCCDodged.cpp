@@ -35,7 +35,7 @@ static inline s16 FrameOf(const MotionPlayer& player) {
 }
 
 void MotionStateCCDodged::Update(CCreature* owner) {
-    bool skip = owner->unk2 == 0x10E || owner->unk2 == 0x10F;
+    bool skip = owner->mModelId == 0x10E || owner->mModelId == 0x10F;
     if (!skip) {
         int frame = FrameOf(mPlayer);
         if ((s16)frame >= 0 && (s16)frame < 5) {

@@ -31,18 +31,18 @@ void MotionStateCCTechniqueOpMsg::Enter(CCreature* owner) {
 
 // The hit message shows on the hit frame (one later for technique 0x60).
 void MotionStateCCTechniqueOpMsg::Update(CCreature* owner) {
-    if (*(const s8*)unk3F4) {
+    if (*(const s8*)mHitMessage) {
         if (mTechnique == 0x60) {
             s16 frame = mPlayer.CurFrame();
             if (frame + 1 == mPlayer.GetFrame()) {
                 FloatText* text = &owner->mFloatText;
-                text->ShowParamColored((const char*)unk3F4, gFloatTextColor);
+                text->ShowParamColored((const char*)mHitMessage, gFloatTextColor);
             }
         } else {
             s16 frame = mPlayer.CurFrame();
             if (frame == mPlayer.GetFrame()) {
                 FloatText* text = &owner->mFloatText;
-                text->ShowParamColored((const char*)unk3F4, gFloatTextColor);
+                text->ShowParamColored((const char*)mHitMessage, gFloatTextColor);
             }
         }
     }
@@ -50,7 +50,7 @@ void MotionStateCCTechniqueOpMsg::Update(CCreature* owner) {
 }
 
 extern "C" void SetTechniqueHitMessage(MotionStateCCTechniqueOpMsg* state, const char* message) {
-    CopyStringBounded((char*)state->unk3F4, message, 0x3E);
+    CopyStringBounded((char*)state->mHitMessage, message, 0x3E);
 }
 
 extern "C" void SetTechniqueOpMessage(MotionStateCCTechniqueOpMsg* state, const char* message) {

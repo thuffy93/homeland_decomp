@@ -242,7 +242,7 @@ extern "C" void DrawPlayerGauges(CControllablePlayer* p) {
     if (gChargeMeterShown && !IsCreatureUndead(p)) {
         FlagAndValue* charge = p->V88();
         if (charge && Get__12FlagAndValueFv(charge)) {
-            int value = ((CMyPlayer*)gLocalPlayer)->m728;
+            int value = ((CMyPlayer*)gLocalPlayer)->mShownCharge;
             s8 digits[4];
             int count = DecimalDigits(value, digits);
             BeginTexQuadsColored(1, 3, white);

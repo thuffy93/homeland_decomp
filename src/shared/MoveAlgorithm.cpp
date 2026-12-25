@@ -336,7 +336,7 @@ SCreature* MoveAlgorithm::FindWatched(SCreature* owner, f32 range) {
         if (ActionId(c) == 2) {
             continue;
         }
-        if (c->mHp <= 0 && (int)owner->unk2 != 0x249) {
+        if (c->mHp <= 0 && (int)owner->mModelId != 0x249) {
             continue;
         }
         if (!owner->IsEnemyOf(c)) {
@@ -442,7 +442,7 @@ void MoveAlgorithm::MoveToward(const Vec2* to, f32 margin, int flag) {
     }
     u16 type = mOwner->mType;
     if (type == 0x8014 || type == 0x8011) {
-        if ((u32)m8 > 60) {
+        if ((u32)mBlockedFrames > 60) {
             flag = 1;
         }
         if ((u32)mStopped > 60) {
@@ -460,8 +460,8 @@ void MoveAlgorithm::MoveToward(const Vec2* to, f32 margin, int flag) {
             return;
         }
     }
-    m8 += zone->mFrames;
-    if ((u32)m8 >= 120) {
+    mBlockedFrames += zone->mFrames;
+    if ((u32)mBlockedFrames >= 120) {
         mOwner->CallMethod("onStopByCreature", 0, 0);
     }
 }
@@ -481,7 +481,7 @@ u8 MoveAlgorithm::Steer(Angle dir, int flag, Vec2* to, f32 step, f32 distance) {
         if (Vec2Distance(&p, to) < now) {
             if ((distance > 1.0 && mode == 0) || mode == 2) {
                 MoveBy(&dir.value, distance);
-                m8 = 0;
+                mBlockedFrames = 0;
                 mA = 0;
                 return 1;
             }
@@ -499,7 +499,7 @@ u8 MoveAlgorithm::Steer(Angle dir, int flag, Vec2* to, f32 step, f32 distance) {
     zone = mOwner->mZone;
     if (mOwner->V54(zone, step, &dir.value, &dir.value, &distance, 2, 1)) {
         MoveBy(&dir.value, distance);
-        m8 = 0;
+        mBlockedFrames = 0;
         mA = 0;
         return 1;
     }
@@ -512,7 +512,7 @@ u8 MoveAlgorithm::Steer(Angle dir, int flag, Vec2* to, f32 step, f32 distance) {
     zone = mOwner->mZone;
     if (mOwner->V54(zone, step, &dir.value, &dir.value, &distance, 2, 1)) {
         MoveBy(&dir.value, distance);
-        m8 = 0;
+        mBlockedFrames = 0;
         mA = 0;
         return 1;
     }
@@ -526,7 +526,7 @@ u8 MoveAlgorithm::Straight(Angle dir, int flag, Vec2* to, f32 step, f32 distance
         f32 now = Vec2Distance(&mOwner->mPos, to);
         if (Vec2Distance(&p, to) < now) {
             MoveBy(&dir.value, distance);
-            m8 = 0;
+            mBlockedFrames = 0;
             mA = 0;
             return 1;
         }

@@ -118,7 +118,7 @@ static inline bool CanMove(SCreature* c) {
         ok = !busy;
     }
     if (ok) {
-        u16 kind = c->unk2;
+        u16 kind = c->mModelId;
         bool big = kind == 0x10E;
         if (!big) big = kind == 0x10F;
         ok = !big;
@@ -222,7 +222,7 @@ void MoveAlgorithmFollow::Exit() {
         HANG();
     }
     if (ActionId(mOwner) != 2) {
-        mOwner->SetM30(gModelInfo[mOwner->unk2].mSpeed);
+        mOwner->SetM30(gModelInfo[mOwner->mModelId].mSpeed);
     }
     if (!mIsFellow) {
         EraseFollower(leader, mOwner);

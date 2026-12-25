@@ -152,7 +152,7 @@ u8 SItem::CanUseImpl(SCreature* user, u16 target, int* msg) {
         if (!t) {
             return 0;
         }
-        if ((int)t->unk2 == 0x242) {
+        if ((int)t->mModelId == 0x242) {
             return 1;
         }
         if (StateIdOf(t) == 2) {
@@ -199,7 +199,7 @@ bool SItem::FinishSpecial(SCreature* user, u16 a, u16 b) {
     if (!player) {
         return false;
     }
-    if (!player->m4EC || player->mHp <= 0) {
+    if (!player->mClient || player->mHp <= 0) {
         return false;
     }
     if (a != 0xFFFF) {

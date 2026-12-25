@@ -172,7 +172,7 @@ public:
     /* 0x50 */ s16 mMoveTimer;
     /* 0x52 */ s16 mMoveDY;
     /* 0x54 */ s16 mMoveDX;
-    /* 0x56 */ u8 m56;
+    /* 0x56 */ u8 mSmoothScroll;
     /* 0x58 */ f32 mScrollY;
 };
 
@@ -242,9 +242,9 @@ public:
 // MenuFrameRing.cpp (after its first virtual calls), the vtable in MenuRingYesNo.cpp.
 class MenuItemRing {
 public:
-    MenuItemRing() : m0(0) {}
+    MenuItemRing() : mButtonMask(0) {}
 
-    /* 0x0 */ int m0;
+    /* 0x0 */ int mButtonMask;
     /* 0x4 */ // vtable (data members are declared first)
 
     virtual const char* GetLabel(void* user) const = 0;

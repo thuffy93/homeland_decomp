@@ -26,7 +26,7 @@ STechniqueChangeCondition::STechniqueChangeCondition(TechniqueParam& param) : ST
 
 void STechniqueChangeCondition::Execute(SCreature* owner, s16* time) {
     Broadcast(owner);
-    *time = VariantB(ConditionVariant(mId), owner->unk2);
+    *time = VariantB(ConditionVariant(mId), owner->mModelId);
 }
 
 void STechniqueChangeCondition::ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg) {
@@ -59,7 +59,7 @@ void STechniqueChangeCondition::ApplyTo(SCreature* owner, SCreature* target, Tec
         }
     }
     if (caught) {
-        target->m45A = VariantA(ConditionVariant(mId), owner->unk2);
+        target->mActionDelay = VariantA(ConditionVariant(mId), owner->mModelId);
     }
 }
 

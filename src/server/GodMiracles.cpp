@@ -397,7 +397,7 @@ int AskMiracle(u32 i, MenuStack* stack) {
 }
 
 void CancelMiracle(Menu* menu) {
-    ((GodState*)gActingList.mHandler.mState)->m14 = 0;
+    ((GodState*)gActingList.mHandler.mState)->mMessageTimer = 0;
 }
 
 int CastMiracle();
@@ -407,7 +407,7 @@ int ConfirmMiracle(Menu* menu) {
     int r = CastMiracle();
     if (r == 1) {
         PayMiracle();
-        ((GodState*)gActingList.mHandler.mState)->m14 = 0;
+        ((GodState*)gActingList.mHandler.mState)->mMessageTimer = 0;
         return 0;
     }
     const char* text;
@@ -609,7 +609,7 @@ int CastSummon(int kind) {
     if (!zone->HasEvent()) {
         return 9;
     }
-    if (((GodZone*)zone)->m524 != 0) {
+    if (((GodZone*)zone)->mEventOn != 0) {
         return 0x12;
     }
     if (gActingList.mHandler.CurrentPicked() != 0) {
@@ -654,7 +654,7 @@ int CastMonster() {
     if (!zone->HasEvent()) {
         return 9;
     }
-    if (((GodZone*)zone)->m524 != 0) {
+    if (((GodZone*)zone)->mEventOn != 0) {
         return 0x12;
     }
     if (gActingList.mHandler.CurrentPicked() != 0) {
@@ -695,7 +695,7 @@ int CastBox(s16 kind) {
     if (zone == 0) {
         return 2;
     }
-    if (((GodZone*)zone)->m524 != 0) {
+    if (((GodZone*)zone)->mEventOn != 0) {
         return 2;
     }
     if (zone->IsFull()) {
@@ -752,7 +752,7 @@ struct LightningKind {
 
 // The creature's model id (for the technique variants).
 static inline int KindOf(const SCreature* c) {
-    u16 model = c->unk2;
+    u16 model = c->mModelId;
     return model;
 }
 
@@ -843,7 +843,7 @@ int CastHeal() {
     if (!CanTarget(sMiracle)) {
         return 2;
     }
-    Phenomenon* p = new PhenomenonHealHp(0x64, VariantB(0xCE, c->unk2));
+    Phenomenon* p = new PhenomenonHealHp(0x64, VariantB(0xCE, c->mModelId));
     TechniqueMsg msg;
     PhenomenonResult result;
     result.mFlags = 0;
@@ -920,14 +920,14 @@ int CastRevive() {
     if (!CanTarget(sMiracle)) {
         return 2;
     }
-    int level = c->unk14;
+    int level = c->mLevel;
     f32 price = 16988.0f;
     price *= (f32)pow((f32)(level - 1) / 49.0f, 2.3f);
     s16 cost = price + 12.0f;
     if (gActingList.mHandler.mPoints < cost) {
         return 0xE;
     }
-    Phenomenon* p = new PhenomenonRevivalAbsolute(VariantB(0xCE, c->unk2));
+    Phenomenon* p = new PhenomenonRevivalAbsolute(VariantB(0xCE, c->mModelId));
     TechniqueMsg msg;
     PhenomenonResult result;
     result.mFlags = 0;
@@ -1072,7 +1072,7 @@ void ShowChase(u8 send, SPlayer* to) {
         }
     }
     if (send == 0) {
-        new MenuGodTechChase(ScreenPoint(0x50, 0x50), 0, (MenuStack*)gActingList.mHandler.m1BC, entries, n, OnChase);
+        new MenuGodTechChase(ScreenPoint(0x50, 0x50), 0, (MenuStack*)gActingList.mHandler.mMenuStack, entries, n, OnChase);
     } else {
         mpsStream* s = BeginChase(to);
         s->WriteS16(n);
@@ -1100,7 +1100,7 @@ int OnChase(void* user, MenuGodTechChase* menu) {
         GodShowMessage((GodState*)gActingList.mHandler.mState, gMsgCantDescendNobody);
         return 1;
     }
-    if (c->mFlags48 != 0) {
+    if (c->mAbsentFlags != 0) {
         GodShowMessage((GodState*)gActingList.mHandler.mState, gMsgChaseFailedMoving);
         return 0;
     }

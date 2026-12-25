@@ -145,7 +145,7 @@ FrameSystemMessage::FrameSystemMessage(s16 lines, u8 flag)
     mArrowFrame = 0;
     _1D = 0;
     mDuration = 120;
-    _03 = 1;
+    mFrameId = 1;
     mDelay = 0;
     mWaitTimer = 0;
     mInputEnabled = 1;

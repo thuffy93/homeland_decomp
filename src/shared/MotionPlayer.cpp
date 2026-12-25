@@ -67,7 +67,7 @@ extern "C" int MotionDefForKind(int motion, int kind) {
 
 static inline int KindOf(CCreature* c) {
     int kind = c->mModel->mKind;
-    return kind ? kind : c->unk2;
+    return kind ? kind : c->mModelId;
 }
 
 extern "C" u8 MotionAnimPriority(MotionPlayer* p) {
@@ -170,8 +170,8 @@ extern "C" void PlayMotionDefEffect(MotionPlayer* p, MotionDef* def) {
         if (((CreatureStatus*)p->mCreature->GetStatus())->unk2[0] == 3 && p->mMotion >= 0x77 && p->mMotion <= 0x89) {
             return;
         }
-        s16 a = def->m1A;
-        CreatureEffect(p->mCreature, def->mEffect, MotionAnimPriority(p), def->m15, a == 0, a, 1);
+        s16 a = def->mEffectFrames;
+        CreatureEffect(p->mCreature, def->mEffect, MotionAnimPriority(p), def->mEffectMode, a == 0, a, 1);
     }
 }
 
@@ -206,17 +206,17 @@ s16 MotionLength(int motion, int kind) {
 }
 
 int MotionParam6(int motion, int kind) {
-    return MotionDefAt(MotionDefForKind(motion, kind))->m6;
+    return MotionDefAt(MotionDefForKind(motion, kind))->mCameraFrames;
 }
 
 int MotionParam8(int motion, int kind) {
-    return MotionDefAt(MotionDefForKind(motion, kind))->m8;
+    return MotionDefAt(MotionDefForKind(motion, kind))->mBandTopColor;
 }
 
 int MotionParamC(int motion, int kind) {
-    return MotionDefAt(MotionDefForKind(motion, kind))->mC;
+    return MotionDefAt(MotionDefForKind(motion, kind))->mBandMiddleColor;
 }
 
 int MotionParam10(int motion, int kind) {
-    return MotionDefAt(MotionDefForKind(motion, kind))->m10;
+    return MotionDefAt(MotionDefForKind(motion, kind))->mBandBottomColor;
 }

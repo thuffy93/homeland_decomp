@@ -56,7 +56,7 @@ void SAbioBoxUnstable::SetKind(int kind) {
     BoxKind k = sBoxTable[kind];
     mState = RandomRangeU8(&gRandom, k.mUsesLo, k.mUsesHi);
     if (mState) {
-        m44 = 0xFF;
+        mAnimOverride = 0xFF;
     }
     Configure(k.mOpenKind, k.mOpenLo, k.mOpenHi);
 }
@@ -138,7 +138,7 @@ void SAbioBoxUnstable::OnPhenomenon(SCreature* by, int code, u8 done) {
 // One use spent: it vanishes after the last.
 void SAbioBoxUnstable::Use() {
     if (--mState == 0) {
-        m44 = 2;
+        mAnimOverride = 2;
         Vanish();
     }
 }

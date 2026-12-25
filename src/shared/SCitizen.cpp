@@ -87,7 +87,7 @@ static inline Angle FacingOf(const SCreature* c) { return *(const Angle*)&c->mFa
 static inline s16 HpOf(const SCreature* c) { return c->mHp; }
 // An int: other units compare the kind signed (cmpwi on the lhz in
 // TargetFilter, MoveAlgorithmRunAway, GodCreature).
-static inline int KindOf(const SCreature* c) { return c->unk2; }
+static inline int KindOf(const SCreature* c) { return c->mModelId; }
 
 static inline void SendCitizen(u16 id, const Vec2& pos, const Angle& facing, f32 speed, u16 kind, u32 look, u8 m44, s8 m161, s8 m162, f32 m58, f32 m5C, u8 noWarp, s16 hp, u16 m3E, u32 mask, u16 m24, u8 m160, s8 dying, s8 active) {
     if (BeginHostMsg(0x180)) {
@@ -166,7 +166,7 @@ void SCitizen::V90(int noWarp) {
     if ((mActionStates.Cur() ? mActionStates.Cur()->GetId() : 0) == 3) {
         dying = 1;
     }
-    SendCitizen(Base()->GetId(), PosOf(this), FacingOf(this), CreatureBaseSpeed(this), KindOf(this), look, m44, m161, m162, m58, m5C, noWarp, HpOf(this), m3EU, mParams.GetMask(), m24, m160, dying, mActive49);
+    SendCitizen(Base()->GetId(), PosOf(this), FacingOf(this), CreatureBaseSpeed(this), KindOf(this), look, mAnimOverride, mExpression, mKnockback, mKnockbackDistance, mKnockbackPower, noWarp, HpOf(this), mRouteNodeU, mParams.GetMask(), mForm, mTransformKind, dying, mActive49);
     SendName(Base()->GetId(), mName);
 }
 
@@ -230,8 +230,8 @@ extern "C" void FreeCitizenIfTaken(WorldNames13F* w) {
 extern "C" void FreeCitizen(WorldNames13F* w) {
     SCitizen* c = (SCitizen*)w;
     c->mZone->Touch();
-    c->m44 = 0x6D;
-    SendState(c->Base()->GetId(), c->m44);
+    c->mAnimOverride = 0x6D;
+    SendState(c->Base()->GetId(), c->mAnimOverride);
     SendEffect(c->Base()->GetId(), 0x6A3);
 }
 

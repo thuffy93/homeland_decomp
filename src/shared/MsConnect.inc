@@ -548,7 +548,7 @@ void MsConnect::OnJoin(MsConnect* self, const MsJoinReplyData* reply) {
     case 0:
         self->mJoinResult = 0;
         saved->ip = reply->ip;
-        saved->altIp = reply->unk8;
+        saved->altIp = reply->altIp;
         self->mState = 14;
         break;
     case 12: // 0x0C: this Homeland is stopped (error 21040)

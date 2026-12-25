@@ -45,7 +45,7 @@ void StateCCPEvent::Enter(CControllablePlayer* owner) {
             SuspendKtieEditor(&sMessage);
             Balloon* balloon = owner->GetBalloon();
             balloon->Set("");
-            balloon->unk104 = 0;
+            balloon->mShown = 0;
             u16 id = owner->mId;
             if (NetMsgBegin(0x142)) {
                 NetMsgWriteU16(id);
@@ -90,8 +90,8 @@ void StateCCPEvent::Exit(CControllablePlayer* owner) {
         ResumeKtieEditor(&sMessage);
         Balloon* balloon = owner->GetBalloon();
         balloon->Set(GetKtieText());
-        balloon->unk104 = 1;
-        balloon->unk100 = 0;
+        balloon->mShown = 1;
+        balloon->mShowTimer = 0;
     }
 }
 

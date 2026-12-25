@@ -433,15 +433,15 @@ void SZone::Init(int map) {
     m23C = 0;
     Host106AE8(&mTask);
     m50C = 0xFFFF;
-    m538 = 0;
+    mSleepWhenEmpty = 0;
     mLocks = 0;
     m539 = 0;
-    m53A = 0;
-    m53B = 0;
+    mPlayerStatusHidden = 0;
+    mBackpackMoneyHidden = 0;
     m2D190 = 1;
     m2D191 = 1;
     *(Color*)&mColor8 = COLOR_CLEAR;
-    m53C = 0;
+    mFadeGroup = 0;
     for (int i = 0; i < 0x10; i++) {
         mEvents[i].Init(this);
     }
@@ -450,9 +450,9 @@ void SZone::Init(int map) {
     mInstances.Setup();
     mThreads.Setup((int)this, (int)&mInstances);
     mScript.Init(FindScriptClass(&gScriptClasses, "Zone"), this);
-    m534 = 0xFFFF;
-    m536 = 0;
-    unk4D4 = GetModeFrameCount();
+    mTimerId = 0xFFFF;
+    mTimerFrames = 0;
+    mInitFrame = GetModeFrameCount();
     ResetFrames();
 }
 void SZone::ResetFrames() {
@@ -551,11 +551,11 @@ void SZone::Update() {
     u32 now = GetModeFrameCount();
     mFrames = UnkModeFrameFunc(mFrameStart);
     mFrameStart = now;
-    if (m534 != 0xFFFF) {
-        m536 -= mFrames;
-        if (m536 <= 0) {
-            OnTimer(m534);
-            m534 = 0xFFFF;
+    if (mTimerId != 0xFFFF) {
+        mTimerFrames -= mFrames;
+        if (mTimerFrames <= 0) {
+            OnTimer(mTimerId);
+            mTimerId = 0xFFFF;
         }
     }
     stop = 0;
@@ -566,10 +566,10 @@ void SZone::Update() {
         Host106F04(&mTask);
         for (ObjectRange it = ObjectRange((Camera*)this); it.mCur < it.mEnd; it.Next()) {
             c = *it.mCur;
-            if (!(c->mFlags48 & 8) && !c->mFlags48) {
+            if (!(c->mAbsentFlags & 8) && !c->mAbsentFlags) {
                 c->V94();
             }
-            if (c->mFlags48 & 8) {
+            if (c->mAbsentFlags & 8) {
                 Touch();
 #ifdef MODULE_SERVER
                 id = c->mId;
@@ -914,7 +914,7 @@ u8 SZone::HasEvent() {
 // A creature of this zone by net ID (not one being removed).
 SCreature* SZone::Find(u16 id) {
     SCreature* c = (SCreature*)ObjArrayFindById(&gNetObjects, id);
-    if (c && c->mZone == this && !c->mFlags48) {
+    if (c && c->mZone == this && !c->mAbsentFlags) {
         return c;
     }
     return 0;
@@ -930,14 +930,14 @@ SCreature* SZone::FindCreature(u16 id) {
 // A living creature of this zone by net ID.
 void* SZone::FindObject(u16 id) {
     SCreature* c = (SCreature*)ObjArrayFindById(&gNetObjects, id);
-    if (c && c->mHp > 0 && c->mZone == this && !c->mFlags48) {
+    if (c && c->mHp > 0 && c->mZone == this && !c->mAbsentFlags) {
         return c;
     }
     return 0;
 }
 SAccountPlayer* SZone::FindPlayerIdle(u16 id) {
     SAccountPlayer* p = FindPlayer(id);
-    if (p && p->mZone == this && p->mFlags48 == 0) {
+    if (p && p->mZone == this && p->mAbsentFlags == 0) {
         return p;
     }
     return 0;
@@ -1047,7 +1047,7 @@ void SZone::Unlock() {
     }
 }
 void SZone::SetFlag538() {
-    m538 = 1;
+    mSleepWhenEmpty = 1;
 }
 void SZone::PlacePlayers(SCreature** creatures, int count) {
     if (creatures[0]->mType == 0x8011) {
@@ -1162,7 +1162,7 @@ void SZone::PlacePlayersAt(u16 entry) {
         SCreature* c = *it.mCur;
         if (c->mType & 0x10) {
             Vec2 pos;
-            PickPos(c->unk2, entry, 1, &pos);
+            PickPos(c->mModelId, entry, 1, &pos);
             c->SetHeading(&pos, (int)((u8*)c + 0x50));
         }
     }
@@ -1414,7 +1414,7 @@ u32 SZone::PlayerAverage() {
     u32 sum = 0;
     u32 n = 0;
     for (KindRange it = KindRange(this, 0, ZONE_PLAYER_MAX, 0x8011); it.mCur < it.mEnd; it.Next()) {
-        void* account = ((SAccountPlayer*)*it.mCur)->m4EC;
+        void* account = ((SAccountPlayer*)*it.mCur)->mClient;
         if (account) {
             sum += ClientSendRoom(account);
             n++;
@@ -1502,7 +1502,7 @@ void SZone::RestoreColors23(int time) {
 }
 void SZone::SetFog(s16 time, const ZoneColor* color, u8 x) {
     mColor8 = *color;
-    m53C = x;
+    mFadeGroup = x;
     Touch();
     SendFog(time, color->r, color->g, color->b, color->a, x);
 }
@@ -1587,11 +1587,11 @@ u8 SZone::SetTimer(u16 id, s16 frames) {
         OnTimer(id);
         return 1;
     }
-    if (m534 != 0xFFFF) {
+    if (mTimerId != 0xFFFF) {
         return 0;
     }
-    m534 = id;
-    m536 = frames;
+    mTimerId = id;
+    mTimerFrames = frames;
     return 1;
 }
 void SZone::OnTimer(u16 id) {

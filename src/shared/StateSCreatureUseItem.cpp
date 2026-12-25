@@ -83,7 +83,7 @@ void StateSCreatureUseItem::Act(SCreature* owner) {
     mItem = item->mId;
     if (mItem == 0x98) {
         SCreature* target = owner->mZone->Find(mKey.mTargetId);
-        if (target && (int)target->unk2 == 0x242) {
+        if (target && (int)target->mModelId == 0x242) {
             ScriptValue args[1];
             args[0] = ScriptValue::Make(ScriptRawOf((u8*)owner + 0x60));
             owner->mZone->CallScript("onPlayerUseGarlicToDrakuro", 1, args, 1);

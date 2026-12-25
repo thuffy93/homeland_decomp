@@ -15,12 +15,12 @@ STechniqueFeatSentinelBeam::STechniqueFeatSentinelBeam(TechniqueParam& param) : 
 
 void STechniqueFeatSentinelBeam::Execute(SCreature* owner, s16* time) {
     Broadcast(owner);
-    *time = VariantB(0x5E, owner->unk2);
+    *time = VariantB(0x5E, owner->mModelId);
 }
 
 void STechniqueFeatSentinelBeam::ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg) {
     owner->OnTechniqueTarget(target);
-    s16 power = VariantB(0x5E, owner->unk2);
+    s16 power = VariantB(0x5E, owner->mModelId);
     PhenomenonDamageNormal damage(0, 0xEB, power);
     PhenomenonResult result;
     result.mFlags = 0;

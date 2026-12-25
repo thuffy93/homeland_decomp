@@ -23,7 +23,7 @@ STechniqueSpellSummonGolem::STechniqueSpellSummonGolem(int id, int kind, u16 tar
 
 void STechniqueSpellSummonGolem::Execute(SCreature* owner, s16* time) {
     Broadcast(owner);
-    *time = VariantB(0x89, owner->unk2);
+    *time = VariantB(0x89, owner->mModelId);
 }
 
 void STechniqueSpellSummonGolem::ApplyTo(SCreature* owner, SCreature* target, TechniqueMsg* msg) {

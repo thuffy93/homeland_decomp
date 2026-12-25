@@ -232,16 +232,16 @@ static inline SlotArray3* SlotsOf(const CMyPlayer* p) {
 CMyPlayer::CMyPlayer(u16 id, int a, int b, int c, int d, s16 e, s16 f, u8 level, int exp, int techs)
     : CControllablePlayer(id, 0x4011, a, b, c, d, e, f, (const u8*)techs) {
     m710 = 0;
-    unk72C = 1;
-    unk72D = 0;
-    m764 = 0;
-    m768 = 0;
-    m788 = sPool.mBuf;
+    mBindViewEnabled = 1;
+    mBindViewActive = 0;
+    mBindViewModel = 0;
+    mBindViewGroup = 0;
+    mTalkWindow = sPool.mBuf;
     m78C = sPoolEnd;
     SlotsOf(this)->Clear();
-    m79C = 0;
+    mCharge = 0;
     for (int i = 0; i < 3; i++) {
-        m7A0[i] = 0;
+        mEquips[i] = 0;
     }
     mIdleTimer = 300;
     mExp = exp;
@@ -261,7 +261,7 @@ CMyPlayer::CMyPlayer(u16 id, int a, int b, int c, int d, s16 e, s16 f, u8 level,
         }
     }
     mMoney = 0;
-    m6FB = 90;
+    mTypingTimer = 90;
     mLabel.SetText(GetName());
     *(int*)&mLabel = 20;
     AimCameraAtPlayer(this);
@@ -271,18 +271,18 @@ CMyPlayer::CMyPlayer(u16 id, int a, int b, int c, int d, s16 e, s16 f, u8 level,
     mLevelUpTimer = 0;
     mLevelUp = 0;
     mBagObserver = 0;
-    m77C = 0;
-    m780 = 0;
-    m782 = 0;
-    m728 = 0;
+    mScore = 0;
+    mScoreRate = 0;
+    mFallCount = 0;
+    mShownCharge = 0;
     mTimeoutShown = 0;
     mTimeoutClosed = 0;
 }
 
 void CMyPlayer::V90() {
     CloseAllMenus(mMenu724);
-    if (unk72D) {
-        CancelBindView(&unk72C);
+    if (mBindViewActive) {
+        CancelBindView(&mBindViewEnabled);
     }
     if (mBag) {
         delete (CItem*)mBag;
@@ -461,7 +461,7 @@ void QueueLevelUp(CCreature* c, u8 from, u8 to);  // shows a level-up (offline)
 // Opens the level-up window once the delay runs out.
 extern "C" void UpdateLevelUpWindow(CMyPlayer* p);
 void UpdateLevelUpWindow(CMyPlayer* p) {
-    if (p->mLevelUpTimer >= 1 && !p->unk48) {
+    if (p->mLevelUpTimer >= 1 && !p->mAbsentFlags) {
         p->mLevelUpTimer--;
         if (p->mLevelUpTimer == 0) {
             u8 from = p->mLevelFrom;
@@ -527,10 +527,10 @@ void UpdateShownCharge(CMyPlayer* p) {
         } else if (p->V88()) {
             target = FlagGet(p->V88());
         }
-        if (target > p->m728) {
-            p->m728++;
-        } else if (target < p->m728) {
-            p->m728 = target;
+        if (target > p->mShownCharge) {
+            p->mShownCharge++;
+        } else if (target < p->mShownCharge) {
+            p->mShownCharge = target;
         }
     }
 }
@@ -765,24 +765,24 @@ struct CameraMoveMsg {
     /* 0x00 */ u8 unk0[4];
     /* 0x04 */ Vec3 mPos;
     /* 0x10 */ int mFrames;
-    /* 0x14 */ int mA;
+    /* 0x14 */ int mEase;
 };
 struct CameraFollowMsg {
     /* 0x00 */ u8 unk0[2];
     /* 0x02 */ u16 mTarget;
     /* 0x04 */ int mFrames;
-    /* 0x08 */ int mA;
+    /* 0x08 */ int mEase;
 };
 struct CameraValueMsg {
     /* 0x00 */ u8 unk0[4];
     /* 0x04 */ f32 mValue;
     /* 0x08 */ int mFrames;
-    /* 0x0C */ int mA;
+    /* 0x0C */ int mEase;
 };
 struct CameraResetMsg {
     /* 0x00 */ u8 unk0[4];
     /* 0x04 */ int mFrames;
-    /* 0x08 */ int mA;
+    /* 0x08 */ int mEase;
 };
 
 static inline CameraFollow* Follow() {
@@ -791,14 +791,14 @@ static inline CameraFollow* Follow() {
 
 extern "C" void PsOn_024C(CMyPlayer* p, const CameraMoveMsg* msg);
 void PsOn_024C(CMyPlayer* p, const CameraMoveMsg* msg) {
-    Follow()->MoveTo(&msg->mPos, msg->mFrames, msg->mA);
+    Follow()->MoveTo(&msg->mPos, msg->mFrames, msg->mEase);
 }
 
 extern "C" void PsOn_024D(CMyPlayer* p, const CameraMoveMsg* msg);
 void PsOn_024D(CMyPlayer* p, const CameraMoveMsg* msg) {
     CameraFollow* f = Follow();
     Vec3 to(f->mCur.mTarget.x + msg->mPos.x, f->mCur.mTarget.y + msg->mPos.y, f->mCur.mTarget.z + msg->mPos.z);
-    f->MoveTo(&to, msg->mFrames, msg->mA);
+    f->MoveTo(&to, msg->mFrames, msg->mEase);
 }
 
 #pragma push
@@ -811,40 +811,40 @@ void PsOn_024E(CMyPlayer* p, const CameraFollowMsg* msg) {
     f32 height = f->mHeight;
     Vec3 root = c->mModel->Position();
     Vec3 focus(c->mPos.x, root.y + height, z);
-    f->Follow(FindCreature(msg->mTarget), &focus, msg->mFrames, msg->mA);
+    f->Follow(FindCreature(msg->mTarget), &focus, msg->mFrames, msg->mEase);
 }
 #pragma pop
 
 extern "C" void PsOn_024F(CMyPlayer* p, const CameraValueMsg* msg);
 void PsOn_024F(CMyPlayer* p, const CameraValueMsg* msg) {
-    Follow()->SetDistance(msg->mValue, msg->mFrames, msg->mA);
+    Follow()->SetDistance(msg->mValue, msg->mFrames, msg->mEase);
 }
 
 extern "C" void PsOn_0250(CMyPlayer* p, const CameraResetMsg* msg);
 void PsOn_0250(CMyPlayer* p, const CameraResetMsg* msg) {
     CameraFollow* f = Follow();
-    f->SetDistance(f->mSaved.mDistance, msg->mFrames, msg->mA);
+    f->SetDistance(f->mSaved.mDistance, msg->mFrames, msg->mEase);
 }
 
 extern "C" void PsOn_0251(CMyPlayer* p, const CameraValueMsg* msg);
 void PsOn_0251(CMyPlayer* p, const CameraValueMsg* msg) {
-    Follow()->SetPitch(msg->mValue, msg->mFrames, msg->mA);
+    Follow()->SetPitch(msg->mValue, msg->mFrames, msg->mEase);
 }
 
 extern "C" void PsOn_0252(CMyPlayer* p, const CameraResetMsg* msg);
 void PsOn_0252(CMyPlayer* p, const CameraResetMsg* msg) {
     CameraFollow* f = Follow();
-    f->SetPitch(f->mSaved.mPitch, msg->mFrames, msg->mA);
+    f->SetPitch(f->mSaved.mPitch, msg->mFrames, msg->mEase);
 }
 
 extern "C" void PsOn_0253(CMyPlayer* p, const CameraValueMsg* msg);
 void PsOn_0253(CMyPlayer* p, const CameraValueMsg* msg) {
-    Follow()->SetRoll(msg->mValue, msg->mFrames, msg->mA);
+    Follow()->SetRoll(msg->mValue, msg->mFrames, msg->mEase);
 }
 
 extern "C" void PsOn_0254(CMyPlayer* p, const CameraResetMsg* msg);
 void PsOn_0254(CMyPlayer* p, const CameraResetMsg* msg) {
-    Follow()->SetRoll(0.0f, msg->mFrames, msg->mA);
+    Follow()->SetRoll(0.0f, msg->mFrames, msg->mEase);
 }
 
 extern "C" void SetFollowCameraFov(CameraFollow* follow, f32 value); // (placeholder)
@@ -1099,8 +1099,8 @@ void CControllablePlayer::StartTalk() {
     Balloon* b = GetBalloon();
     ((NameLabel*)b)->SetText(GetName());
     b->Set("");
-    b->unk104 = 1;
-    b->unk100 = 0;
+    b->mShown = 1;
+    b->mShowTimer = 0;
     u16 id = mId;
     if (NetMsgBegin(0x13D)) {
         NetMsgWriteU16(id);
@@ -1229,8 +1229,8 @@ u8 IsEventTalkFast(CMyPlayer* p) {
 
 void CMyPlayer::V108() {
     CControllablePlayer::V108();
-    if (unk72D) {
-        CancelBindView(&unk72C);
+    if (mBindViewActive) {
+        CancelBindView(&mBindViewEnabled);
     }
 }
 
@@ -1322,7 +1322,7 @@ void CMyPlayer::VE8(CCreature* monster) {
     CameraFollow* f = &gCamera.mFollow;
     if (f->mZoomed && CreatureDistance(this, monster) >= 8.0f) {
         u8 keep = 0;
-        if (unk72D && unk730 >= 4) {
+        if (mBindViewActive && mBindViewFrame >= 4) {
             keep = 1;
         }
         if (!keep) {
@@ -1340,7 +1340,7 @@ extern const char* const gMsgPlayerRanOutOfStrength; // "%s was defeated" (place
 
 // Defeated: says so (unless hidden) before the base class handles it.
 void CMyPlayer::VA8() {
-    if (!(unk48 & 2)) {
+    if (!(mAbsentFlags & 2)) {
         char text[0x80];
         sprintf(text, gMsgPlayerRanOutOfStrength, GetName());
         ShowSystemMessage(gSystemMessageFrame, text, 1);
@@ -1661,9 +1661,9 @@ Menu* CMyPlayer::V11C() {
 // An entry of a spiral menu (main.dol; its weak functions are kept elsewhere).
 class MenuItemSpiral {
 public:
-    MenuItemSpiral() : m0(0) {}
+    MenuItemSpiral() : mId(0) {}
 
-    /* 0x0 */ int m0;
+    /* 0x0 */ int mId;
 
     virtual const char* GetLabel(void* user) const = 0;
     virtual Color GetColor(void* user) { return COLOR_WHITE; }
@@ -1672,7 +1672,7 @@ public:
     virtual const char* GetHelp(void* user) { return 0; }
 };
 
-// An entry of the technique spiral: a technique (m0).
+// An entry of the technique spiral: a technique (mId).
 class TmiSpiral : public MenuItemSpiral {
 public:
     TmiSpiral() {}
@@ -1711,7 +1711,7 @@ Menu* CMyPlayer::V120() {
         while (true) {
         }
     }
-    int cur = m4BC;
+    int cur = mChosenTechnique;
     int sel = 0;
     for (int i = 0; i < sSpiral.mCount; i++) {
         if (i < 0 || i >= techs->mCount) {
@@ -1719,7 +1719,7 @@ Menu* CMyPlayer::V120() {
             }
         }
         int id = techs->mIds[i];
-        sItems[i].m0 = id;
+        sItems[i].mId = id;
         sTechPtrs[i] = &sItems[i];
         if (id == cur) {
             sel = i;
@@ -1738,7 +1738,7 @@ Menu* CMyPlayer::V120() {
 extern "C" int OnSpiralChoice(CMyPlayer* p, Menu* menu);
 int OnSpiralChoice(CMyPlayer* p, Menu* menu) {
     MenuFrame* f = menu->mFrame;
-    p->m4BC = ((TmiSpiral**)*(void**)((u8*)f + 0x48))[*(int*)((u8*)f + 0x58)]->m0;
+    p->mChosenTechnique = ((TmiSpiral**)*(void**)((u8*)f + 0x48))[*(int*)((u8*)f + 0x58)]->mId;
     return 1;
 }
 
@@ -1827,7 +1827,7 @@ static inline int TechniqueClassOf(int id) {
 u8 CMyPlayer::IsActing() {
     for (u32 i = 0; i < SHORTCUT_COUNT; i++) {
         MenuItemRing* item = sShortcuts[i];
-        u32 mask = item->m0;
+        u32 mask = item->mButtonMask;
         if (PadButtonsHeld(PadOf(this), mask) && strlen(item->GetLabel(this)) && (u8)item->IsEnabled(this)) {
             CancelInput();
             SetControl(0, 0, 0, 0);
@@ -1872,7 +1872,7 @@ public:
 // The item menu for a picked item (kind 2 for unusable equipment).
 extern "C" void OpenItemMenu(CMyPlayer* p, int choice, CItem* item);
 void OpenItemMenu(CMyPlayer* p, int choice, CItem* item) {
-    p->m714 = item->mIndex;
+    p->mPickedItem = item->mIndex;
     int kind = 4;
     if (item->mKind == 4 && !item->IsFlag0()) {
         kind = 2;
@@ -1887,7 +1887,7 @@ extern ItemPool gItemPool;
 // The picked item, which must exist.
 extern "C" CItem* PickedItem(const CMyPlayer* p);
 CItem* PickedItem(const CMyPlayer* p) {
-    CItem* item = (CItem*)ObjArrayFindById(&gItemPool, (u16)(int)p->m714);
+    CItem* item = (CItem*)ObjArrayFindById(&gItemPool, (u16)(int)p->mPickedItem);
     if (!item) {
         while (true) {
         }
@@ -1898,7 +1898,7 @@ CItem* PickedItem(const CMyPlayer* p) {
 // The picked item, if it still exists.
 extern "C" CItem* PickedItemIfAny(const CMyPlayer* p);
 CItem* PickedItemIfAny(const CMyPlayer* p) {
-    return (CItem*)ObjArrayFindById(&gItemPool, (u16)(int)p->m714);
+    return (CItem*)ObjArrayFindById(&gItemPool, (u16)(int)p->mPickedItem);
 }
 
 class StateCCPWindMigration : public ActionStateCCP {
@@ -2658,7 +2658,7 @@ u8 CMyPlayer::OnHPZero() {
     PlayerPad* pad = &mPad;
     for (u32 i = 0; i < 7; i++) {
         MenuItemRing* item = items[i];
-        u32 mask = item->m0;
+        u32 mask = item->mButtonMask;
         if (PadButtonsHeld(pad, mask) && strlen(item->GetLabel(this)) && (u8)item->IsEnabled(this)) {
             CancelInput();
             SetControl(0, 0, 0, 0);
@@ -2774,7 +2774,7 @@ void UpdatePlayerCamera(CMyPlayer* p) {
         f32 h = y - p->GroundHeight();
         AimAt(f, x, h, z);
     }
-    UpdateBindView(&p->unk72C);
+    UpdateBindView(&p->mBindViewEnabled);
     UpdateFollowCamera(f);
     if (!f->mOverride) {
         f32 height = f->mRoll;
@@ -2829,11 +2829,11 @@ void SendTypingState(CMyPlayer* p) {
     if (!gNotFirstPlay) {
         return;
     }
-    if (--p->m6FB != 0) {
+    if (--p->mTypingTimer != 0) {
         return;
     }
     const u16* text = GetKtieText();
-    if (text && p->GetBalloon()->unk104) {
+    if (text && p->GetBalloon()->mShown) {
         u16 buf[0x15];
         int n = 0;
         int i;
@@ -2849,10 +2849,10 @@ void SendTypingState(CMyPlayer* p) {
         buf[i] = 0;
         n++;
         SendChatLine(p, n, buf);
-    } else if (p->GetBalloon()->unk104) {
+    } else if (p->GetBalloon()->mShown) {
         Balloon* b = p->GetBalloon();
         u8 open = 0;
-        if (b->unk104 && BalloonLinesInUse(b) == 0) {
+        if (b->mShown && BalloonLinesInUse(b) == 0) {
             open = 1;
         }
         if (open) {
@@ -2861,7 +2861,7 @@ void SendTypingState(CMyPlayer* p) {
     } else {
         SendPlayerMsg(p, 0x142);
     }
-    p->m6FB = 90;
+    p->mTypingTimer = 90;
 }
 #pragma pop
 
@@ -2996,14 +2996,14 @@ void PsOn_0222(CMyPlayer* p, mpsStream* s) {
     MenuPoint pos;
     pos.x = x;
     pos.y = y;
-    OpenTalkWindow(p->m788, &pos, p, stack, a, length, sTalkText, b);
+    OpenTalkWindow(p->mTalkWindow, &pos, p, stack, a, length, sTalkText, b);
     if (captionLength) {
-        SetTalkWindowCaption(p->m788, c, d, sTalkCaption);
+        SetTalkWindowCaption(p->mTalkWindow, c, d, sTalkCaption);
     }
     if (timeout > 0.0f) {
-        SetTalkWindowTimeout(p->m788, (int)(30.0f * timeout), 1);
+        SetTalkWindowTimeout(p->mTalkWindow, (int)(30.0f * timeout), 1);
     } else if (gNotFirstPlay) {
-        SetTalkWindowTimeout(p->m788, 300, 0);
+        SetTalkWindowTimeout(p->mTalkWindow, 300, 0);
     }
 }
 
@@ -3290,7 +3290,7 @@ struct EntryMsg {
     /* 0x10 */ u8 unk10[4];
     /* 0x14 */ char mCaption[0x80];
     /* 0x94 */ char mText[0x3D];
-    /* 0xD1 */ u8 mA;
+    /* 0xD1 */ u8 mKana;
 };
 
 extern "C" void PsOn_022B(CMyPlayer* p, const EntryMsg* msg);
@@ -3298,7 +3298,7 @@ void PsOn_022B(CMyPlayer* p, const EntryMsg* msg) {
     MenuPoint pos(msg->mX, msg->mY);
     PlayerPad pad = *(PlayerPad*)((u8*)p->mRemoteMenu + 0x7C);
     TextEntryOpen(&pos, (const u8*)&pad, (TextEntryCallback)SendEnteredText, p, msg->mCaption, sEntered, msg->mMaxLength,
-                  msg->mText, msg->mA);
+                  msg->mText, msg->mKana);
     if (msg->mTimeout > 0.0f) {
         TextEntrySetCancel((int)(30.0f * msg->mTimeout), 1);
     } else if (gNotFirstPlay) {
@@ -3308,12 +3308,12 @@ void PsOn_022B(CMyPlayer* p, const EntryMsg* msg) {
 
 extern "C" void PsOn_022D(CMyPlayer* p, const PosMsg* msg);
 void PsOn_022D(CMyPlayer* p, const PosMsg* msg) {
-    ShowTalkWindowText(p->m788, msg->mX, msg->mY, (const u8*)msg + 0xC);
+    ShowTalkWindowText(p->mTalkWindow, msg->mX, msg->mY, (const u8*)msg + 0xC);
 }
 
 extern "C" void PsOn_022E(CMyPlayer* p);
 void PsOn_022E(CMyPlayer* p) {
-    HideTalkWindowText(p->m788);
+    HideTalkWindowText(p->mTalkWindow);
 }
 
 // The host's message window.
@@ -3574,19 +3574,19 @@ void PsOn_0243(CMyPlayer* p, const u8* msg) {
 
 struct VoiceMsg {
     /* 0x0 */ u8 unk0[4];
-    /* 0x4 */ int m4;
-    /* 0x8 */ s16 m8;
+    /* 0x4 */ int mScore;
+    /* 0x8 */ s16 mScoreRate;
 };
 
 extern "C" void PsOn_023B(CMyPlayer* p, const VoiceMsg* msg);
 void PsOn_023B(CMyPlayer* p, const VoiceMsg* msg) {
-    p->m77C = msg->m4;
-    p->m780 = msg->m8;
+    p->mScore = msg->mScore;
+    p->mScoreRate = msg->mScoreRate;
 }
 
 extern "C" void PsOn_023C(CMyPlayer* p, const u8* msg);
 void PsOn_023C(CMyPlayer* p, const u8* msg) {
-    p->m782 = msg[2];
+    p->mFallCount = msg[2];
 }
 
 class StateCCPWaitTeleTransport : public ActionStateCCP {
@@ -3613,14 +3613,14 @@ class MenuBackpackValuables : public Menu {
 public:
     MenuBackpackValuables(const MenuPoint& pos, BackpackOwner* owner, MenuStack* stack, const MenuGrid* grid);
 
-    /* 0x10 */ u8 unk10[0x34 - 0x10]; // the strategy (see its unit)
+    /* 0x10 */ u8 mStrategy[0x34 - 0x10]; // the strategy (see its unit)
 };
 class MenuItemKeeperValuables : public Menu {
 public:
     MenuItemKeeperValuables(const MenuPoint& pos, BackpackOwner* owner, MenuStack* stack, const MenuGrid* grid,
                             const u8* kept);
 
-    /* 0x10 */ u8 unk10[0x128 - 0x10]; // the strategy (see its unit)
+    /* 0x10 */ u8 mStrategy[0x128 - 0x10]; // the strategy (see its unit)
 };
 class MenuBackpackDrop : public Menu {
 public:
@@ -3838,7 +3838,7 @@ extern const char* const gMsgExamineAgain; // (placeholder)
 struct SheetStateMsg {
     /* 0x0 */ u8 unk0[2];
     /* 0x2 */ s8 mState;
-    /* 0x4 */ s16 m4;
+    /* 0x4 */ s16 mCount;
 };
 
 extern "C" void PsOn_0258(CMyPlayer* p, const SheetStateMsg* msg);
@@ -3848,7 +3848,7 @@ void PsOn_0258(CMyPlayer* p, const SheetStateMsg* msg) {
         ShowSystemMessage(gSystemMessageFrame, gMsgCaseBookFailed, 1);
         ShowSystemMessage(gSystemMessageFrame, gMsgExamineAgain, 1);
     }
-    gWorldChargeSheet.SetState(msg->mState, msg->m4);
+    gWorldChargeSheet.SetState(msg->mState, msg->mCount);
 #endif
 }
 
@@ -3861,7 +3861,7 @@ extern "C" void PsOn_0259(CMyPlayer* p);
 void PsOn_0259(CMyPlayer* p) {
 #ifndef MODULE_ALONE
     u8 send = 0;
-    if (!p->unk48) {
+    if (!p->mAbsentFlags) {
         ModeHeader* mode = gCurrentMode->mId == 11 ? gCurrentMode : 0;
         if (mode) {
             ShowSystemMessage(gSystemMessageFrame, gMsgKickedOut, 0);
@@ -3896,8 +3896,8 @@ extern "C" void CloseTalkWindow(void* window); // (placeholder)
 // Closes the host's windows.
 extern "C" void CloseHostWindows(CMyPlayer* p);
 void CloseHostWindows(CMyPlayer* p) {
-    HideTalkWindowText(p->m788);
-    CloseTalkWindow(p->m788);
+    HideTalkWindowText(p->mTalkWindow);
+    CloseTalkWindow(p->mTalkWindow);
     CloseAllMenus(p->mRemoteMenu);
     TextEntryClose();
 }
@@ -3931,12 +3931,12 @@ inline int MIRingAme::Run(void* user, Menu* menu) const {
 const char* AbioName(int id); // a technique's name (CAbio.cpp)
 
 inline const char* TmiSpiral::GetLabel(void* user) const {
-    return AbioName(m0);
+    return AbioName(mId);
 }
 
 // The technique's color, or by kind when it has none of its own.
 inline Color TmiSpiral::GetColor(void* user) {
-    int id = m0;
+    int id = mId;
     const TechniqueInfo& info = GetTechnique(id);
     Color own;
     Color c; // the technique's own color (info+0xA)
@@ -3972,13 +3972,13 @@ inline Color TmiSpiral::GetColor(void* user) {
 }
 
 inline u8 TmiSpiral::IsEnabled(void* user) const {
-    return ((CTechniqueUser*)user)->CanUseTechnique(m0);
+    return ((CTechniqueUser*)user)->CanUseTechnique(mId);
 }
 
 extern "C" int TechniqueMenuChose(CControllablePlayer* player, Menu* menu, u8 id); // (CControllablePlayer.cpp)
 
 inline int TmiSpiral::Run(void* user, Menu* menu) const {
-    return TechniqueMenuChose((CControllablePlayer*)user, menu, m0);
+    return TechniqueMenuChose((CControllablePlayer*)user, menu, mId);
 }
 
 int TechniqueCost(CCreature* creature, int technique); // (CAbio.cpp; s16 there, as in STechnique.cpp)
@@ -4010,7 +4010,7 @@ static inline int AttackCost(int lvl, int skill) {
 
 // The extra power a flagged technique costs at the player's level and m20.
 static inline int ExtraCost(CMyPlayer* p) {
-    return AttackCost(p->mLevel, p->m20);
+    return AttackCost(p->mLevel, p->mRank);
 }
 
 
@@ -4019,7 +4019,7 @@ inline const char* TmiSpiral::GetHelp(void* user) {
     static char sHelp[0x80];
     static char sCost[0x20];
     static char sExtra[0x24];
-    int id = m0;
+    int id = mId;
     CMyPlayer* p = (CMyPlayer*)user;
     int cost = TechniqueCost(gLocalPlayer, id);
     if (IsTechniqueFlagged(id) && (s16)ExtraCost(p) > 0 && p->mPower >= (s16)(cost + (s16)ExtraCost(p))) {
@@ -4045,15 +4045,15 @@ inline PlayerData* CMyPlayer::GetData() {
 }
 
 inline const int* CMyPlayer::GetCharge() const {
-    return &m79C;
+    return &mCharge;
 }
 
 inline u16* CMyPlayer::V48() {
-    return m7A0;
+    return mEquips;
 }
 
 inline CreatureWeapon* CMyPlayer::GetWeapon() {
-    return (CreatureWeapon*)m7A0;
+    return (CreatureWeapon*)mEquips;
 }
 
 inline bool CMyPlayer::VD0() const {

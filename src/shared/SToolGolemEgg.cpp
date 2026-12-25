@@ -16,7 +16,7 @@ bool SToolGolemEgg::Use(SCreature* user, int* arg, u16 target, s16* time) {
     msg.Add(&result);
     delete phenomenon;
     SendResult(user, target, &msg, 0);
-    *time = VariantB(UseMotion(user == to), user->unk2);
+    *time = VariantB(UseMotion(user == to), user->mModelId);
     bool ok = result.mSuccess == 1;
     return ok;
 }

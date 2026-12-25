@@ -21,7 +21,7 @@ PhenomenonDamage* STechniqueFeatBarrage::MakeAttack(SCreature* owner, int hit) {
 }
 
 s16 STechniqueFeatBarrage::Power(SCreature* owner) {
-    return VariantB(0x5D, owner->unk2);
+    return VariantB(0x5D, owner->mModelId);
 }
 
 s16 STechniqueFeatBarrage::Motion(SCreature* owner, int hit) {
@@ -33,7 +33,7 @@ s16 STechniqueFeatBarrage::Motion(SCreature* owner, int hit) {
     case 2:
         return 0x1F;
     case 3:
-        return VariantA(0x5D, owner->unk2);
+        return VariantA(0x5D, owner->mModelId);
     default:
         return -1;
     }

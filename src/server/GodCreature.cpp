@@ -33,13 +33,13 @@ void DrawMapBalloon(Balloon* b, const Vec2* pos, SCreature* owner); // GodBalloo
 GodCreature::GodCreature(SCreature* creature) {
     mCreature = creature;
     mId = creature->mId;
-    creature->m169 = 0;
+    creature->mHitTimer = 0;
     mPos = mCreature->mPos;
 }
 
 const char* GodCreature::Label() {
     SCreature* c = mCreature;
-    if ((int)c->unk2 != 0x248) {
+    if ((int)c->mModelId != 0x248) {
         if (IS_HIDDEN(c->mFlags21)) {
             return 0;
         }
@@ -69,7 +69,7 @@ void GodCreature::Draw() {
 
 void GodCreature::DrawBalloon() {
     SCreature* c = mCreature;
-    if ((int)c->unk2 != 0x248) {
+    if ((int)c->mModelId != 0x248) {
         if (IS_HIDDEN(c->mFlags21)) {
             return;
         }
@@ -116,7 +116,7 @@ void GodCreature::Update() {
     mDelta = Vec2(mPos.x - x0, mPos.y - y0);
     SAccountPlayer* p = AsAccountPlayer(mCreature);
     if (p != 0) {
-        mBalloon.mWidth = p->m4EC != 0 ? 0x14 : mBalloon.Width();
+        mBalloon.mWidth = p->mClient != 0 ? 0x14 : mBalloon.Width();
     }
     UpdateBalloonTimers(&mBalloon, mCreature);
 }
@@ -146,10 +146,10 @@ void GodCreature::Show(const void* msg, int a, int b) {
 }
 
 void GodCreature::Open() {
-    mBalloon.unk104 = 1;
-    mBalloon.unk100 = 0;
+    mBalloon.mShown = 1;
+    mBalloon.mShowTimer = 0;
     mBalloon.Set("");
-    mBalloon.unk100 = 0;
+    mBalloon.mShowTimer = 0;
 }
 
 void GodCreature::Balloon923C() {
@@ -165,12 +165,12 @@ void GodCreature::Balloon93F4() {
 }
 
 void GodCreature::ClearTimer() {
-    mBalloon.unk100 = 0;
+    mBalloon.mShowTimer = 0;
 }
 
 void GodCreature::Close() {
     mBalloon.Set("");
-    mBalloon.unk104 = 0;
+    mBalloon.mShown = 0;
 }
 
 void GodCreature::Clear() {

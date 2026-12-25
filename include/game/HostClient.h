@@ -55,8 +55,8 @@ struct LoginInfo {
     /* 0x00 */ u8 mVersion;
     /* 0x04 */ u32 mAccount;
     /* 0x08 */ ClientName mName;
-    /* 0x18 */ int m18;
-    /* 0x1C */ u8 m1C;
+    /* 0x18 */ int mHostAccount;
+    /* 0x1C */ u8 mBindPermission;
 };
 
 // Per-connection statistics (server only; placeholders).
@@ -119,8 +119,8 @@ public:
     /* 0x08 */ s8 mGone;
     /* 0x10 */ s64 mTime; // OSGetTime of the last message
     /* 0x18 */ StateClientHandler mHandler;
-    /* 0xAC */ u32 mAC;
-    /* 0xB0 */ u32 mB0;
+    /* 0xAC */ u32 mAddress;
+    /* 0xB0 */ u32 mPort;
     /* 0xB4 */ ClientStats* mStats;
 };
 
@@ -150,8 +150,8 @@ public:
     /* 0x10 */ u8 mVersion;
     /* 0x14 */ u32 mAccount;
     /* 0x18 */ ClientName mName;
-    /* 0x28 */ int m28; // must match the host's (GetOwnAccountId)
-    /* 0x2C */ u8 m2C;  // the player's look
+    /* 0x28 */ int mHostAccount; // must match the host's (GetOwnAccountId)
+    /* 0x2C */ u8 mBindPermission;  // the player's look
     /* 0x2D */ u8 unk2D[3];
     /* 0x30 */ s16 mTimer;
     /* 0x32 */ s8 mBusySent;
@@ -170,9 +170,9 @@ struct CreateAccountInfo {
     /* 0x00 */ u8 mVersion;
     /* 0x04 */ u32 mAccount;
     /* 0x08 */ ClientName mName;
-    /* 0x16 */ u16 m16;
-    /* 0x18 */ int m18;
-    /* 0x1C */ int m1C; // must match the host's (GetOwnAccountId)
+    /* 0x16 */ u16 mKind;
+    /* 0x18 */ int mLook;
+    /* 0x1C */ int mHostAccount; // must match the host's (GetOwnAccountId)
     /* 0x20 */ ClientPassword mPassword;
 };
 
@@ -198,9 +198,9 @@ public:
     /* 0x10 */ u8 mVersion;
     /* 0x14 */ u32 mAccount;
     /* 0x18 */ ClientName mName;
-    /* 0x26 */ u16 m26;
-    /* 0x28 */ int m28;
-    /* 0x2C */ int m2C;
+    /* 0x26 */ u16 mKind;
+    /* 0x28 */ int mLook;
+    /* 0x2C */ int mHostAccount;
     /* 0x30 */ ClientPassword mPassword;
 };
 #endif

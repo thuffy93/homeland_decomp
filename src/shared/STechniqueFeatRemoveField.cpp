@@ -14,5 +14,5 @@ void STechniqueFeatRemoveField::Execute(SCreature* owner, s16* time) {
     owner->Receive(&condition, &result, owner);
     msg.Add(&result);
     Send(owner, &msg);
-    *time = VariantB(0x46, owner->unk2);
+    *time = VariantB(0x46, owner->mModelId);
 }

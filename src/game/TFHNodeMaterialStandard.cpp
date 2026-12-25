@@ -69,23 +69,23 @@ void TFHNodeMaterialStandard::Load(DataStream* stream, u32* heap) {
         if (mSlotCount != 0) {
             mSlots = (TFHTexSlot*)mBlock;
             for (u8 i = 0; i < mSlotCount; i++) {
-                LoadTexRef(stream, heap, &mSlots[i].mTex.mRef, &mSlots[i].mTex.m4);
+                LoadTexRef(stream, heap, &mSlots[i].mTex.mRef, &mSlots[i].mTex.mImage);
                 stream->Read(&mSlots[i].mBlend, 4);
                 LoadTexXform(stream, heap, &mSlots[i].mXform);
             }
         }
         if (mHasLayerA) {
             mLayerA = (TFHTexLayer*)(mBlock + offA);
-            LoadTexRef(stream, heap, &mLayerA->mTex.mRef, &mLayerA->mTex.m4);
+            LoadTexRef(stream, heap, &mLayerA->mTex.mRef, &mLayerA->mTex.mImage);
             LoadTexXform(stream, heap, &mLayerA->mXform);
         }
         if (mHasTexB) {
             mTexB = (TFHTexRef*)(mBlock + offB);
-            LoadTexRef(stream, heap, &mTexB->mRef, &mTexB->m4);
+            LoadTexRef(stream, heap, &mTexB->mRef, &mTexB->mImage);
         }
         if (mHasLayerC) {
             mLayerC = (TFHTexLayer*)(mBlock + offC);
-            LoadTexRef(stream, heap, &mLayerC->mTex.mRef, &mLayerC->mTex.m4);
+            LoadTexRef(stream, heap, &mLayerC->mTex.mRef, &mLayerC->mTex.mImage);
             LoadTexXform(stream, heap, &mLayerC->mXform);
         }
     }

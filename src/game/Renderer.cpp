@@ -1065,11 +1065,11 @@ TFHModelSubstance* CreateModuleInstance(u32 id, void* buffer, u32 size, int heap
     if (mem[0] != 0) {
         s = new (mem) TFHModelSubstance(m, mem);
         if (s != 0) {
-            *(u32*)s->_10 = total;
+            *(u32*)s->mBlockSize = total;
             if (buffer == 0) {
-                s->m14 = 1;
+                s->mOwnsBlock = 1;
             } else {
-                s->m14 = 0;
+                s->mOwnsBlock = 0;
             }
             if (s->mModule == 0) {
                 DestroyInstance(s);
@@ -1083,7 +1083,7 @@ TFHModelSubstance* CreateModuleInstance(u32 id, void* buffer, u32 size, int heap
 }
 // Destroys an instance (freeing its block if it owns it).
 void DestroyInstance(TFHModelSubstance* s) {
-    u8 owned = (s8)s->m14 != 0;
+    u8 owned = (s8)s->mOwnsBlock != 0;
     s->~TFHModelSubstance();
     if (owned) {
         GameHeapFree(s);
@@ -1792,9 +1792,9 @@ void RenderShadowTexture() {
     TFHIter<TFHModelList> it(gDrawnModels.mHead);
     while (!it.IsEnd()) {
         s = it.Get()->mItem;
-        joint = s->m18;
-        size = s->m1C;
-        f32 alpha = s->m20;
+        joint = s->mShadowJoint;
+        size = s->mShadowSize;
+        f32 alpha = s->mShadowAlpha;
         if (joint != 0xFFFFFFFF && alpha > 0.0f && size > 0.0f) {
             TFHSubstNode* root = s->mNodes != 0 ? s->mNodes[0] : 0;
             if (((u8*)root)[0x110]) {

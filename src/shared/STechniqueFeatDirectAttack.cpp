@@ -20,8 +20,8 @@ void STechniqueFeatDirectAttack::Execute(SCreature* owner, s16* time) {
     msg.Add(&result);
     delete phenomenon;
     if (IsPowerAttack(mId)) {
-        if (owner->Base()->mPower >= (s16)AttackCost(owner->mSkill20, (u8)owner->unk14)) {
-            ((CCreature*)owner)->AddPower(-(s16)AttackCost(owner->mSkill20, (u8)owner->unk14));
+        if (owner->Base()->mPower >= (s16)AttackCost(owner->mRank, (u8)owner->mLevel)) {
+            ((CCreature*)owner)->AddPower(-(s16)AttackCost(owner->mRank, (u8)owner->mLevel));
         }
     }
     Send(owner, &msg);

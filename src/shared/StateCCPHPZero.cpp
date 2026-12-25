@@ -57,7 +57,7 @@ void StateCCPHPZero::Update(CControllablePlayer* owner) {
         return;
     }
     CMyPlayer* me = ToMyPlayer(owner);
-    if (me->unk48 || OpenMenuCount(me->mMenu)) {
+    if (me->mAbsentFlags || OpenMenuCount(me->mMenu)) {
         return;
     }
     SetPadMode(1, &owner->mPad);

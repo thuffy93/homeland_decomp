@@ -33,7 +33,7 @@ extern "C" {
 // each one if send is set. Whether anything changed.
 u8 SyncTechniquesToLevel(TechniqueArray* a, SPlayer* owner, u8 send) {
     CCreature* c = owner->Base();
-    int kind = c->unk2;
+    int kind = c->mModelId;
     int lv = c->mLevel;
     if (kind < 1 || kind > 0x26) {
         while (true) {

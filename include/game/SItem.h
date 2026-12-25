@@ -187,7 +187,7 @@ struct SWeapon : public SEquipment {
     // Sends the owner's charge to the clients (placeholder).
     void SendCharge(SCreature* owner);
 
-    /* 0x10 */ s8 m10; // the devil sword is in its devil form
+    /* 0x10 */ s8 mDevilForm; // the devil sword is in its devil form
 };
 
 // Shields (SShield.cpp).
