@@ -2,7 +2,7 @@
 // decrypting what it receives, with a key exchange. Placeholder member names.
 // NONMATCHING: Receive (msg in r30, not r29, in the inlined copy; inlines for its steps and other
 // locals are no better, nor are declaration orders, a const msg, the result or the held
-// message through msg, u32 size, or the plain branch inverted), .data.
+// message through msg, u32 size, the plain branch inverted, or any mix of these), .data.
 #define MPSCOMM_STOP_DECL_ONLY
 #include "game/mpsClientCipherManager.h"
 

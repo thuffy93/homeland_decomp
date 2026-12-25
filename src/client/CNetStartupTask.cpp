@@ -377,7 +377,8 @@ void NetUpdate() {
 // NONMATCHING: one load (lbl_3_bss_54BE0.mState) is scheduled before the color copy
 // in ours, after its first byte in the original. No effect (2026-12-24): the state or
 // the whole test in an inline, a socket pointer or reference, the color built by
-// initialiser, copy function, bytes, ?: or if/else, non-const color externs.
+// initialiser, copy function, bytes, ?: or if/else, non-const color externs; nor
+// (2026-12-25) nested ifs, a switch, a bool local or the casts of mState and mRtt.
 void NetDrawStatus() {
     Color color;
     color = lbl_804D994C;

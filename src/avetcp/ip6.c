@@ -287,7 +287,10 @@ static inline Ip6InBuf *Ip6InWrap(u8 *ip, u8 *ext, s16 left, s16 plen) {
  * delivered swapped). In Ip6InFrag, off is declared above the error record to
  * put that where the original has it.
  * Declaration order doesn't move them, nor do named pointers to the two
- * addresses, plen kept in len, or s32/u8 types for left and delivered. */
+ * addresses, plen kept in len, or s32/u8 types for left and delivered. Nor do
+ * parameter orders of the inlines, the callees' real prototypes, local copies of
+ * len and ifp, or annealing over all of these; `delivered = 0;` before
+ * `frag = 0;` only trades one register for another. */
 s32 AT_IP6_Recv(void *arg0, s16 len, s16 ifp) {
     AveAddr src;
     AveAddr dst;
@@ -488,7 +491,10 @@ typedef struct Ip6SendOpt {
  * NONMATCHING (99.7%): one instruction. The original copies arg to its
  * saved register with mr, this with addi. Taking pkt as a void * gives the
  * mr but then rotates the registers of pkt, len and arg; no declaration
- * order changes that. */
+ * order changes that. Reading both o.mNxt and nxt from the header gives the mr
+ * too, but two later loads then use r21, not r3. Typed Ip6Hdr pointers, an int
+ * or s32 arg, statement orders and the callees' real prototypes change
+ * nothing. */
 s16 AT_IP6_Forward(u8 *h, u8 *pkt, s16 len, s16 arg) {
     IoList *io;
     u8 nxt;

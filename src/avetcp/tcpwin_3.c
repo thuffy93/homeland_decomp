@@ -42,7 +42,8 @@ static inline void TcpUserClosing(Tcb *t, s16 id) {
  * to r3 and mUserLen to r4 and subtracts straight into n (r30); `n -=` loads
  * mUserLen into r30 first. `n = t->mUserLen - t->mUserGot` (as a statement, in
  * the condition, through a room local or an inline) lets the compiler merge len
- * with n or adds a copy, and moves the saved registers. */
+ * with n or adds a copy, and moves the saved registers, whatever the types and
+ * the declaration order. */
 s32 AT_TCP_PutRecvWindow(IoList *list, u16 off, Tcb *t) {
     BufCursor dst;
     BufCursor src;
@@ -604,7 +605,11 @@ typedef struct SendRec {
  * then get other registers; declaration orders and shared locals searched.
  * With two indices in the shift loop (`for (j = m = k - first, m--; j > 0;
  * j--, m--)`) 8 instructions differ apart from register numbers; k++ for
- * k = 1 and other types for k and room change nothing. */
+ * k = 1 and other types for k and room change nothing. `k = out->mCount` there
+ * drops the shared 1 but reloads the count. mVecs[1].mLen through a u16, or as
+ * the expression without a local, still extends or adds loads. Reusing one local
+ * for two of p, v, q or of first, n2, j, i, or pos for pos2, doesn't place the
+ * registers either (annealed with the forms above). */
 s32 AT_TCP_GetSendWindow(u32 off, u32 len, IoList* out, Tcb* t) {
     SendRec rec;
     BufCursor c30;

@@ -55,7 +55,9 @@ void dl_receiver(void* pkt, s16 len, s16 n, s16 h, u16 type) {
  * and u16 results, parameters and totals, assigning to total or to n.
  * An s16 inline taking an s32 n gives all of getrevbufflen plus one extra
  * extsh of n. `if (total == stored) { total = stored; }` in the caller gives
- * the right registers, but bne in place of beq; b. */
+ * the right registers, but bne in place of beq; b. An inline with an int n and
+ * an s32 total, `if ((s16)n != stored) return n; n = stored; return n;`, leaves
+ * one instruction: extsh r3,r4 where the original has mr r3,r4. */
 static inline s32 PktTotal(u8* list, s16 n) {
     if (n != (s16)*(s32*)(list + 8)) {
         return n;
