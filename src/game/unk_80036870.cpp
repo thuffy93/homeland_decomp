@@ -2253,9 +2253,7 @@ TFHAnimList lbl_80464CDC;
 TFHNodeList lbl_80467BCC;
 TFHNodeList lbl_8046934C;
 
-// Link-all (docs/full_source_build.md): the unit's zero-initialized objects,
-// defined after the functions so the code is unchanged; the initialized ones
-// not defined above are in src/linkall/unk_80036870_data.c.
+// The unit's remaining objects, defined after the functions so the code is unchanged.
 #ifdef LINK_ALL
 TFHPolyEntry lbl_8046AAC0[7100] __attribute__((aligned(32))); // 32-aligned in the original, by placement
 #else
@@ -2274,6 +2272,8 @@ Point3d lbl_80486990;
 Point3d lbl_8048699C;
 GXTexObj gTFHEnvTexObj;
 GXTexObj lbl_804869C8;
+GXColor lbl_804D6238 = {0xFF, 0xFF, 0xFF, 0xFF};
+GXColor lbl_804D623C = {0xFF, 0xFF, 0xFF, 0x00};
 void* lbl_804D81F8;
 u32 lbl_804D81FC;
 u32 lbl_804D8200;

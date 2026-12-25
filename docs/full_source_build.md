@@ -41,7 +41,7 @@ Later the same day, a fresh worktree at ae9fb8e8 also linked all five files. che
 
 - **main.dol:**
   - KtieEditor defines all its own data. The bit table before it (`lbl_800E2808`), which SAccountPlayer reads, is no source's yet, so its split object links from the original.
-  - The TFH renderer's zero-initialized objects are defined at the end of `src/game/unk_80036870.cpp`. Its initialized data is in `src/linkall/unk_80036870_data.c`, which also defines `M2C_STRUCT_COPY`, an m2c leftover used in `src/avetcp/ppp_*.c` that still needs replacing with the real struct copy.
+  - The TFH renderer defines all its objects at the end of `src/game/unk_80036870.cpp` (the unit is Matching since 2026-12-25); `src/linkall/unk_80036870_data.c` is gone.
 - **RELs:** linked with generated and hand-written link-all files (below).
 - **Linker warnings:** "FORCEACTIVE symbol … is not a global symbol" for static functions and static initializers are harmless.
 

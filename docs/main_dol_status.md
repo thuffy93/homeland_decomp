@@ -11,7 +11,7 @@ This page covers main.dol's game code (0x800056A0–0x8004B0CC): which units don
 - `unk_800210A4`: it holds only orphan `.sdata2` constants.
 
 ### Being polished
-- `unk_80036870`: the 14 KB TFH renderer, 59/59. Its globals (gTFHCamera, gTFHViewMtx, gTFHMaterial and others) and its helper signatures are known. PrepareFrameDraw came last (2026-12-25, from mvit/homeland, CC0). To flip it, `lbl_800F4E50` has to move to TFHNodeMaterialStandard in splits.txt and `lbl_804D6238`/`lbl_804D623C` have to be defined here instead of in src/linkall.
+- `unk_80036870`: the 14 KB TFH renderer, 59/59. Its globals (gTFHCamera, gTFHViewMtx, gTFHMaterial and others) and its helper signatures are known. PrepareFrameDraw came last (2026-12-25, from mvit/homeland, CC0). The unit is Matching.
 
 ### Near-misses
 These differ only in register allocation or scheduling unless noted.
