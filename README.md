@@ -107,3 +107,7 @@ module (`--units` lists the complete units). To log a commit, build it and run
 
 - [mvit/homeland](https://github.com/mvit/homeland) (CC0): a decompilation of the Japanese version
   (GHEJ91). Commits that port work from it say which functions.
+- [zeroz41/pso-decomp](https://github.com/zeroz41/pso-decomp) (MIT, copyright (c) 2026 zeroz41 and
+  all pso-decomp contributors): Phantasy Star Online uses the same network library. Some functions in
+  `src/avetcp` are based on its `middleware/avetcp`, partly by way of mvit/homeland; the licence is in
+  [`docs/licenses/pso-decomp-MIT.txt`](docs/licenses/pso-decomp-MIT.txt).

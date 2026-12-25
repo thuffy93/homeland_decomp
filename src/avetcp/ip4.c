@@ -1,5 +1,4 @@
-/* AVE-TCP: IPv4 input, forwarding, output and raw sockets (see docs/avetcp.md).
- * NONMATCHING: AT_IP4_Forward; see its comment. */
+/* AVE-TCP: IPv4 input, forwarding, output and raw sockets (see docs/avetcp.md). */
 #include "avetcp/avetcp.h"
 
 /* still largely m2c output: fields are reached by offset */
@@ -307,52 +306,51 @@ s32 AT_IP4_Recv(void *arg0, s16 len, s16 ifno) {
 
 
 
+/* The header checksum of n halfwords. */
+static inline u16 IpSum(void *p, s16 n) {
+    u32 sum;
+
+    sum = AT_sum(p, n);
+    sum = (sum >> 16) + (sum & 0xFFFF);
+    sum += sum >> 16;
+    return ~sum;
+}
+
 /* Forwards a datagram that isn't ours, fragmenting it when it doesn't fit
  * the outgoing link. Three quirks of the original are kept: the
  * don't-fragment bit goes into a u8 (so it always reads 0), the fragment
  * offset starts from the field's low 8 bits only, and a failed send frees
- * the buffer list twice.
- * NONMATCHING: the instructions, frame and stack slots are the original's;
- * the saved registers are numbered differently. The original colours pkt and
- * len after every local (dst, src, pkt, len: r20..r17), here pkt comes first
- * (r30). Annealing over the declaration order and the block each local sits
- * in stops here. A parameter copied to an IpHdr *pkt local gives r18 to the
- * parameter and gets 230 of the instructions, but keeps the copy as an extra
- * instruction (tried as void * and IpHdr *); a u8 * parameter forms the field
- * addresses separately. Also tried: other widths for size, df, off, ttl,
- * units and tail, n * 8 in a local, a second result local, and a checksum
- * inline. */
+ * the buffer list twice. */
 s16 AT_IP4_Forward(u32 dst, u32 src, IpHdr *pkt, s16 len, s16 ifin) {
     u16 frag;
+    u8 df;
+    u8 ttl;
     u16 csum;
-    /* unused0..4 size the original frame: two gaps, below csum and below tot */
-    s32 unused0;
+    s32 unused0; /* these two size the original frame */
     s16 unused1;
-    s16 w;
-    u16 tot;
-    s16 unused2;
-    s32 unused3;
-    s32 unused4;
+    IpRoute *route;
+    u8 hlen;
+    s16 off;
     s16 mtu;
     s16 ifno;
     u32 hop;
-    s16 rc;
     IoList *list;
-    s16 off;
-    u32 sum;
-    u8 *data;
-    s16 n;
-    IpRoute *route;
-    s16 rem;
-    u8 hlen;
     u16 flags;
-    s32 size;
-    u8 df;
-    u8 ttl;
+    s16 units;
+    s16 n;
+    s16 rem;
+    u8 *ip;
+    s16 tail;
+    u8 *data;
+    s16 rc;
+    s16 w;
+    s16 tot;
+    s16 first;
 
-    hlen = (pkt->mVhl & 0xF) << 2;
-    if (hlen == 0x14) {
-        len -= 0x14;
+    hlen = pkt->mVhl;
+    hlen = (hlen & 0xF) * 4;
+    if (hlen == 20) {
+        len -= 20;
     } else {
         len -= hlen;
     }
@@ -360,17 +358,17 @@ s16 AT_IP4_Forward(u32 dst, u32 src, IpHdr *pkt, s16 len, s16 ifin) {
         return -1;
     }
     AT_memcpy(&frag, &pkt->mFrag, 2);
-    flags = frag; /* the whole field, then only its flags */
-    frag = flags & ~0x1FFF;
-    df = flags & 0x4000;
-    off = flags & 0xFF;
-    flags &= ~0x1FFF;
-    if ((ttl = pkt->mTtl - 1) < 1) {
+    flags = frag & ~0x1FFF;
+    df = frag & 0x4000;
+    off = (u8)(frag & 0x1FFF);
+    frag &= ~0x1FFF;
+    ttl = pkt->mTtl;
+    ttl -= 1;
+    if (ttl < 1) {
         return -1;
     }
     pkt->mTtl = ttl;
-    route = (IpRoute *)AT_IP4_RouteSearch(dst, src);
-    if (route == NULL) {
+    if ((route = (IpRoute *)AT_IP4_RouteSearch(dst, src)) == 0) {
         return -6;
     }
     ifno = route->mIf;
@@ -384,87 +382,80 @@ s16 AT_IP4_Forward(u32 dst, u32 src, IpHdr *pkt, s16 len, s16 ifin) {
         return mtu;
     }
     if (mtu < hlen + len) {
-        s16 units;
-
         if (df) {
             return -1;
         }
         list = (IoList *)AT_VP_AllocBuffs();
-        if (list == NULL) {
+        if (list == 0) {
             return -0x101;
         }
+        ip = (u8 *)pkt;
+        data = ip + hlen;
+        first = 1;
         rem = len;
-        data = (u8 *)pkt + hlen;
         units = (mtu - hlen) / 8;
         do {
-            s16 tail;
-
             if (mtu > rem + hlen) {
-                frag = flags;
                 mtu = rem;
-                tail = rem % 8;
+                tail = mtu % 8;
+                frag = flags;
                 n = rem / 8;
             } else {
-                n = units;
                 tail = 0;
+                n = units;
                 frag |= 0x2000;
             }
             w = off;
             w |= frag;
-            AT_memcpy(&pkt->mFrag, &w, 2);
-            size = tail + n * 8;
-            tot = hlen + size;
-            AT_memcpy(&pkt->mLen, &tot, 2);
-            AT_memset(&pkt->mSum, 0, 2);
-            sum = AT_sum(pkt, (s16)(hlen / 2));
-            sum = (sum >> 16) + (sum & 0xFFFF);
-            sum += sum >> 16;
-            csum = ~sum;
-            AT_memcpy(&pkt->mSum, &csum, 2);
+            AT_memcpy(ip + 6, &w, 2);
+            tot = tail + n * 8 + hlen;
+            AT_memcpy(ip + 2, &tot, 2);
+            AT_memset(ip + 10, 0, 2);
+            csum = IpSum(ip, hlen / 2);
+            AT_memcpy(ip + 10, &csum, 2);
             list->mCount = 0;
-            list->unk8 = (u16)size;
-            list->mVecs[list->mCount].mLen = size;
+            list->unk8 = (u16)(tail + n * 8);
+            list->mVecs[list->mCount].mLen = tail + n * 8;
             AT_VP_SetVptrLocal(&list->mVecs[list->mCount].mCur, data);
-            list->mCount++;
+            list->mCount += 1;
             list->unk8 += hlen;
             list->mVecs[list->mCount].mLen = hlen;
-            AT_VP_SetVptrLocal(&list->mVecs[list->mCount].mCur, pkt);
-            list->mCount++;
+            AT_VP_SetVptrLocal(&list->mVecs[list->mCount].mCur, ip);
+            list->mCount += 1;
             rc = AT_IP4_PktSend(list, hop, ifno);
             if (rc < 0) {
                 AT_VP_FreeBuffs(list);
                 break;
             }
+            if (first) {
+                hlen = 20;
+            }
             off += n;
-            data += n * 8;
-            hlen = 0x14;
+            data += n << 3;
             if (mtu == rem) {
                 rem = 0;
             } else {
-                rem -= size;
+                rem -= tail + n * 8;
             }
         } while (rem > 0);
         AT_VP_FreeBuffs(list);
     } else {
         AT_memset(&pkt->mSum, 0, 2);
-        sum = AT_sum(pkt, (s16)(hlen / 2));
-        sum = (sum >> 16) + (sum & 0xFFFF);
-        sum += sum >> 16;
-        csum = ~sum;
+        csum = IpSum(pkt, hlen / 2);
         AT_memcpy(&pkt->mSum, &csum, 2);
         list = (IoList *)AT_VP_AllocBuffs();
-        if (list == NULL) {
+        if (list == 0) {
             return -0x101;
         }
         list->mCount = 0;
         list->unk8 = len;
         list->mVecs[list->mCount].mLen = len;
         AT_VP_SetVptrLocal(&list->mVecs[list->mCount].mCur, (u8 *)pkt + hlen);
-        list->mCount++;
+        list->mCount += 1;
         list->unk8 += hlen;
         list->mVecs[list->mCount].mLen = hlen;
         AT_VP_SetVptrLocal(&list->mVecs[list->mCount].mCur, pkt);
-        list->mCount++;
+        list->mCount += 1;
         rc = AT_IP4_PktSend(list, hop, ifno);
         AT_VP_FreeBuffs(list);
     }

@@ -779,8 +779,8 @@ worked, mostly on functions that differed only in registers or stack slots:
 
 reasm.c, tcprecv.c, tcpsack.c, pppoe.c, ppp_chap.c and ppp_dial.c are Matching. ppp_dial_2.c was
 the second half of ppp_dial.c (one pooled `.rodata`, adjacent `.text`) and is merged into it.
-Still open: ip4 Forward, ip4route SrcAddrSel, ip6 Recv and Forward, tcpwin_3 PutRecvWindow and
-GetSendWindow, ppp DlRecv; their NONMATCHING comments say what was tried. What worked:
+Left open by that pass: ip4 Forward, ip4route SrcAddrSel, ip6 Recv and Forward, tcpwin_3
+PutRecvWindow and GetSendWindow, ppp DlRecv; their NONMATCHING comments say what was tried. What worked:
 
 - **A callee's real prototype** removes stray `extsh`/`clrlwi` and hoisted copies in the caller
   (the notify callbacks, PP_qdata, AT_REASM_Reassemble). An untyped one can also hide missing
@@ -874,3 +874,19 @@ original objects. The code is ours, renamed. Merging it into main needed:
 Left over: `avetcp_init` (96.9% -> 94.6%: `cmplwi` for the build-string test and a changed
 `extsh` of `AT_TASK_Init`'s result) is slightly lower than before the merge. Moving the build string and `call_count_461` below `avetcp_init`
 didn't help; `call_count_461` is probably a function-local static in the original.
+
+## Port from mvit/homeland and pso-decomp (2026-12-25)
+
+dl, ip4, ppp_tcp and tcpwin_3 are Matching, and ip6 Forward is exact. Two functions are left in
+avetcp: ip6 Recv and ppp_fsm PP_fsm_send (see their comments). What worked:
+
+- **`#pragma opt_lifetimes off`** on one function (both tcpwin_3 functions): each variable keeps one
+  register, so the target shows which variables were separate.
+- **`#pragma global_optimizer off`** on one function (dl) for a `beq; b` pair that no source form gives.
+- **A length held in a variable that starts at 0** (PP_htontcp): `if (n > len)` compares unsigned with
+  0 (`cmplwi; ble`), where `n > 0` becomes `beq`.
+- **A pointer to a struct field that the code reads through** (ip6 Forward) can fix a parameter copy
+  (`mr` or `addi`) at the top of the function.
+
+The reference's PP_fsm_send is not used: it needs two callees declared with other types than their
+definitions, and the packet pointer reused to hold a length.

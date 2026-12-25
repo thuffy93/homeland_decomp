@@ -1,6 +1,5 @@
 /* AVE-TCP: ppp_tcp, TCP headers for the VJ compression (see
- * docs/avetcp.md).
- * NONMATCHING: PP_htontcp (noted there). */
+ * docs/avetcp.md). */
 #include "avetcp/avetcp.h"
 
 /* The saved TCP/IP headers (0x84 bytes), copied as one struct. */
@@ -180,16 +179,7 @@ u16 PP_ntohtcp(u8 *arg0, u8 *arg1) {
 
 
 /* Writes the TCP header in front of arg1 (checksummed when the pseudo
- * header arg2 is given).
- * NONMATCHING (98.4%): one compare. The original tests the option length
- * against 0 with `clrlwi r0; cmplwi r0, 0; ble`, where this gives `clrlwi.;
- * beq`. MWCC only emits that when the 0 reaches the compare as an inline's
- * argument: `static inline s32 f(u16 n, u16 m) { return n > m; }` called as
- * f(olen, 0) is 100%, but nothing says what that inline was, so it's left
- * out. >= 1, a named zero and the other casts don't give it. A pointer
- * compare folds to the same code (`hp + (u16)olen > hp` is 100%), so the
- * original may test a cursor against its start; with the cursor or the end in
- * a local, or hp + 0x14 in place of hp, MWCC keeps the adds. Left out too. */
+ * header arg2 is given). */
 u16 **PP_htontcp(u8 *arg0, s32 arg1, u8 *arg2) {
     struct {
         u16 mSport;
@@ -204,6 +194,7 @@ u16 **PP_htontcp(u8 *arg0, s32 arg1, u8 *arg2) {
         u8 mOpt[0x28];
     } h;
     u32 olen;
+    u32 len;
     u16 **pkt;
     u8 *hp;
     u8 *data;
@@ -255,13 +246,15 @@ u16 **PP_htontcp(u8 *arg0, s32 arg1, u8 *arg2) {
         h.mSum = 0;
     }
     h.mUrg = *(u16 *)(arg0 + 0x10);
-    if ((u16)olen > 0) {
+    len = 0;
+    if ((u16)olen > len) {
         AT_memcpy(hp + 0x14, arg0 + 0x1C, arg0[0x1B]);
     }
-    AT_memcpy(data, hp, (u16)(olen + 0x14));
+    len = (u16)(olen + 0x14);
+    AT_memcpy(data, hp, len);
     if (arg2 != NULL) {
         h.mSum = PP_cksum(arg2, pkt, *(u16 *)(arg2 + 0xA));
     }
-    AT_memcpy(data, hp, (u16)(olen + 0x14));
+    AT_memcpy(data, hp, len);
     return pkt;
 }

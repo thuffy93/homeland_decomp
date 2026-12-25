@@ -1,5 +1,5 @@
 /* AVE-TCP: IPv6 input, forwarding and output (see docs/avetcp.md).
- * NONMATCHING: AT_IP6_Recv and AT_IP6_Forward; see their comments. */
+ * NONMATCHING: AT_IP6_Recv; see its comment. */
 #include "avetcp/avetcp.h"
 #include "ip6.h"
 #include "ip6route.h"
@@ -290,7 +290,12 @@ static inline Ip6InBuf *Ip6InWrap(u8 *ip, u8 *ext, s16 left, s16 plen) {
  * addresses, plen kept in len, or s32/u8 types for left and delivered. Nor do
  * parameter orders of the inlines, the callees' real prototypes, local copies of
  * len and ifp, or annealing over all of these; `delivered = 0;` before
- * `frag = 0;` only trades one register for another. */
+ * `frag = 0;` only trades one register for another.
+ * A port of the pso-decomp / mvit version (int len, s32 left, one options
+ * inline, the inlines taking s32 lengths) comes to two swapped registers (nxt
+ * and delivered), and only with opt_common_subs, opt_loop_invariants and
+ * opt_strength_reduction off; declaration orders and types don't swap them. */
+
 s32 AT_IP6_Recv(void *arg0, s16 len, s16 ifp) {
     AveAddr src;
     AveAddr dst;
@@ -487,14 +492,7 @@ typedef struct Ip6SendOpt {
 /* Forwards the IPv6 packet h (len bytes with its 0x28-byte header): runs
  * its hop-by-hop options, checks the hop limit, the route and the MTU
  * (answering with ICMPv6 errors unless it is a later fragment), then sends
- * the payload on.
- * NONMATCHING (99.7%): one instruction. The original copies arg to its
- * saved register with mr, this with addi. Taking pkt as a void * gives the
- * mr but then rotates the registers of pkt, len and arg; no declaration
- * order changes that. Reading both o.mNxt and nxt from the header gives the mr
- * too, but two later loads then use r21, not r3. Typed Ip6Hdr pointers, an int
- * or s32 arg, statement orders and the callees' real prototypes change
- * nothing. */
+ * the payload on. */
 s16 AT_IP6_Forward(u8 *h, u8 *pkt, s16 len, s16 arg) {
     IoList *io;
     u8 nxt;
@@ -506,10 +504,12 @@ s16 AT_IP6_Forward(u8 *h, u8 *pkt, s16 len, s16 arg) {
     u8 *prev;
     u32 fragoff;
     s32 plen;
+    u8 *hlim;
     s16 r;
     u8 *rt;
     u8 *hop;
 
+    hlim = &o.mHlim;
     plen = len - 0x28;
     rem = plen;
     ext = pkt + 0x28;
@@ -518,7 +518,7 @@ s16 AT_IP6_Forward(u8 *h, u8 *pkt, s16 len, s16 arg) {
     o.mFlow = *(u32 *)h;
     o.mTc = *(u16 *)h;
     o.mNxt = h[6];
-    o.mHlim = h[7];
+    *hlim = h[7];
     nxt = ((Ip6Hdr *)h)->mNxt;
     while (rem >= 8) {
         switch (nxt) {
@@ -538,7 +538,7 @@ s16 AT_IP6_Forward(u8 *h, u8 *pkt, s16 len, s16 arg) {
         }
         rem = 0;
     }
-    if (o.mHlim == 0 || --o.mHlim == 0) {
+    if (*hlim == 0 || --*hlim == 0) {
         if (frag == 0 || fragoff == 0) {
             err.mType = 3;
             err.mCode = 0;

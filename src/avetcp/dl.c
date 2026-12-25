@@ -47,29 +47,12 @@ void dl_receiver(void* pkt, s16 len, s16 n, s16 h, u16 type) {
 
 
 
-/* The stored total of list if it is n (as an s16), else n.
- * In getrevbufflen and copyrevbufftoflat the original assigns the result to
- * total and returns that (mr r4,r0; mr r3,r4); here it goes to r3 with an
- * extsh. The inline's early return with an s32 result is what gives the
- * original's beq; b. Tried: ternaries and if/else in the callers, s16, s32
- * and u16 results, parameters and totals, assigning to total or to n.
- * An s16 inline taking an s32 n gives all of getrevbufflen plus one extra
- * extsh of n. `if (total == stored) { total = stored; }` in the caller gives
- * the right registers, but bne in place of beq; b. An inline with an int n and
- * an s32 total, `if ((s16)n != stored) return n; n = stored; return n;`, leaves
- * one instruction: extsh r3,r4 where the original has mr r3,r4.
- * In the caller, a goto, do/while (0) with a break, an empty branch, && or ||, a void
- * ternary and an inline taking &total all give the right registers with the bne; about
- * 190 type mixes of eight inline bodies give nothing nearer. */
-static inline s32 PktTotal(u8* list, s16 n) {
-    if (n != (s16)*(s32*)(list + 8)) {
-        return n;
-    }
-    return (s16)*(s32*)(list + 8);
-}
-
 /* A piece list's total length (its stored total if it matches).
- * NONMATCHING (97%): see PktTotal. */
+ * With the optimizer on, the assignment of a value to itself goes away and
+ * the branch pair the original has becomes one bne; so the original was
+ * compiled without it here. */
+#pragma push
+#pragma global_optimizer off
 s16 getrevbufflen(u8* list) {
     s16 total;
     s16 i;
@@ -84,15 +67,19 @@ s16 getrevbufflen(u8* list) {
         len -= 6;
         i--;
     }
-    return PktTotal(list, total);
+    total = total != (s16)*(s32*)(list + 8) ? total : (s16)*(s32*)(list + 8);
+    return total;
 }
+#pragma pop
 
 
 void AT_VP_SetVptrLocal(BufCursor* c, u32 addr);
 
 
-/* Copies a piece list into a flat buffer; returns the length.
- * NONMATCHING: see PktTotal. */
+/* Copies a piece list into a flat buffer; returns the length. The
+ * optimizer is off as in getrevbufflen. */
+#pragma push
+#pragma global_optimizer off
 s16 copyrevbufftoflat(u32 dst, u8* list) {
     s32 unused0; /* sizes the original frame */
     BufCursor c;
@@ -114,8 +101,10 @@ s16 copyrevbufftoflat(u32 dst, u8* list) {
         len -= 6;
         i--;
     }
-    return PktTotal(list, total);
+    total = total != (s16)*(s32*)(list + 8) ? total : (s16)*(s32*)(list + 8);
+    return total;
 }
+#pragma pop
 
 
 

@@ -778,7 +778,13 @@ static inline s16 FsmOutput(u8 *fsm, u8 *st, Mbuf *bp) {
 
 /* Sends an FSM packet: code, id (the next one for requests, else the
  * one answered) and length before the options in bp (an empty mbuf when
- * none is given). */
+ * none is given).
+ * NONMATCHING (99.3%): one instruction. The original copies code to its saved
+ * register with addi, this with mr. int or s32 code and id, a separate local
+ * for the switch, the lifetimes, propagation and common_subs pragmas and a copy
+ * of fsm change nothing. The mvit / pso-decomp version isn't used: it needs
+ * PP_len_p and PP_put16 declared with other types than their definitions, and
+ * bp reused to hold the length. */
 s16 PP_fsm_send(u8 *fsm, u8 code, u8 id, Mbuf *bp) {
     u8 *st = FIELD(fsm, u8 **, 0xC);
     PppHdr h;
