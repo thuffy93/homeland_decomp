@@ -27,7 +27,7 @@ members as <id>/NNN.<ext> instead.
 repack / build-iso rebuild all.bin with entries replaced by files in
 REPLACE_DIR named <id>.<ext> (decimal id, e.g. 00086.cndy from cndy.py
 insert). Each file is the entry exactly as stored: a COMP entry must be
-replaced by COMP data (no compressor exists yet). The all.bin offset table in
+replaced by COMP data (tools/comp.py -c). The all.bin offset table in
 main.dol is rewritten to match. build-iso copies the disc image, writes the
 new all.bin in place if it fits (else into the free space before the first
 file, or after the last one; a file may also grow into the padding before

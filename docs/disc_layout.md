@@ -65,12 +65,12 @@ tools/allbin.py --iso ISO build-iso repl/ out.iso
 
 | Kind | Entries | Stored size |
 |---|---|---|
-| Unidentified raw data | 11,389 | 338.6 MiB |
+| Raw data: 7,662 are TFH modules (below), the rest unidentified | 11,389 | 338.6 MiB |
 | `COMP` compressed | 2,319 | 124.8 MiB (255.4 MiB unpacked) |
 | GX TPL textures (magic `0x0020AF30`) | 993 | 40.2 MiB |
 | `CNDY` scripts | 654 | 6.4 MiB |
 
-- Many raw entries begin with `{id, count, 0, 0}` or `{id, 1, 0xE, 0}`. They may be model/animation data (**unconfirmed**).
+- The raw entries that begin with `{id, count, 0, 0}` or `{id, 1, 0xE, 0}` are models and animations: see [TFH modules](#tfh-modules).
 - Sound effects are probably somewhere in `all.bin`, because `sound/` holds only BGM (**unconfirmed**).
 
 ### COMP compression
@@ -93,7 +93,39 @@ u32 count
 u32 offsets[count + 1]   // offsets[0] = header size, offsets[count] = payload size
 ```
 
-`tools/allbin.py extract --split` writes the members as `<id>/NNN.<ext>`. The members have no common magic; their first word looks like an id.
+`tools/allbin.py extract --split` writes the members as `<id>/NNN.<ext>`. The members have no common magic; their first word is an id. All 19,040 members are TFH modules.
+
+### TFH modules
+
+Models, their textures and their animations are "TFH" modules, which `TFHModule::Load` (src/game/TFHModule.cpp) reads: 26,702 of them, 7,662 raw entries and every member of every COMP sub-archive. Everything is big-endian and unaligned.
+
+```
+u32 id, u32 node_count
+node: u32 type, then the fields that type's Load reads
+```
+
+| Type | Node | Source (src/game) |
+|---|---|---|
+| 0, 1 | transform, joint | `TFHNodeTransform.cpp`, `TFHNodeTransformJoint.cpp` |
+| 2-6 | aim, orient, point, scale and child constraints | `TFHNodeConstraint*.cpp` |
+| 7-9 | camera, ambient light, point light | `TFHNodeObject*.cpp` |
+| 10 | polygon mesh: vertex arrays, skinning groups, GX display lists | `TFHNodeObjectPolygon.cpp`, `TFHPrimitive.cpp` |
+| 11, 12 | standard and extended material | `TFHNodeMaterialStandard.cpp`, `TFHNodeMaterialEx.cpp` |
+| 13 | texture: images and palettes in GX formats | `TFHNodeTexture.cpp` |
+| 14 | animation curves | `TFHNodeAnimation.cpp`, `TFHFCurve*.cpp` |
+
+`tools/tfh.py` reads and writes them. `tools/tfh.py check` rewrites all 26,702 byte for byte.
+
+**Creature packs:** member 0 of a creature's sub-archive is its model and the others are its animations. `LoadModelPack` loads the model into a heap and the animations into ARAM. A model is stored again in the pack of each zone that uses it, up to 48 times, so a replacement has to go into every copy (`tools/tfh.py find ID`).
+
+**Replacing a model** was confirmed in Dolphin on 2026-12-29, by play-testing a disc with a new mesh and textures in the slime (module 0x58). What to watch for:
+
+- Keep the nodes and their order. Animations and some game code address nodes by index.
+- The game hangs when a limit is passed. The creature heaps are 0x1A4000 bytes for up to 16 models and 0x13B000 for up to 12, and an instance gets 0x7000 bytes. Staying within the original's loaded size (`tfh_mesh.memory`) is safe.
+- A primitive can use at most 10 matrices.
+- Give all of a mesh's primitives the same vertex attributes. `TFHNodeObjectPolygon::Load` sets a primitive's descriptor index only when its descriptor is new.
+
+`tools/tfh_mesh.py` builds the vertex arrays, skinning groups, display lists and 8-bit palettized textures.
 
 ### CNDY scripts
 
@@ -164,7 +196,8 @@ No public HVQM4 encoder exists, so re-subtitling the movies is hard.
 | Need | Status |
 |---|---|
 | COMP decompressor | `tools/comp.py` |
-| COMP compressor | Not written. Output that uses only literals should be accepted. |
+| COMP compressor | `tools/comp.py -c` |
+| Models, textures and animations (TFH) | `tools/tfh.py`, `tools/tfh_mesh.py` |
 | all.bin extractor | `tools/allbin.py` |
 | all.bin repacker (with main.dol offset rewrite) | `tools/allbin.py repack` / `build-iso` |
 | COMP sub-archive splitter | `tools/allbin.py extract --split` |
