@@ -35,3 +35,6 @@ src/linkall/*_auto.s
 src/linkall/*_alias.s
 # mwcc dependency output left behind by manual compiles
 /*.d
+
+# Custom models and other mods
+/mods/
