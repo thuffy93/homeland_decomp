@@ -125,7 +125,15 @@ node: u32 type, then the fields that type's Load reads
 - A primitive can use at most 10 matrices.
 - Give all of a mesh's primitives the same vertex attributes. `TFHNodeObjectPolygon::Load` sets a primitive's descriptor index only when its descriptor is new.
 
-`tools/tfh_mesh.py` builds the vertex arrays, skinning groups, display lists and 8-bit palettized textures.
+`tools/tfh_mesh.py` builds the vertex arrays, skinning groups, display lists and 8-bit palettized textures. `tools/tfh_gltf.py` and `tools/mods.py` do the rest:
+
+1. `tools/tfh_gltf.py export 0xbec cake.glb` writes a creature with its skeleton, textures and animations. Open it in Blender.
+2. Replace the mesh, keeping the names `joint_N` and `material_K`, and export as glTF Binary. A mesh follows its skin weights, or the `joint_N` it is a child of, or else the original's nearest vertices.
+3. Put the file in `mods/NAME/` with a `mod.json` such as `{"replaces": "0xbec", "model": "new.glb"}`. For a face with several expressions, edit the sheet that `tools/tfh_gltf.py pictures 0xbec 3 eyes.png` writes and add `"pictures": {"3": "eyes.png"}`.
+4. `tools/mods.py preview NAME out.png` draws the original and the mod in every animation, and stops if the mod is larger than the original.
+5. `tools/mods.py --iso BASE.iso build OUT.iso` puts every mod in `mods/` on a disc.
+
+Only models with one skinned mesh and plain textured materials are supported. `mods/` is git-ignored.
 
 ### CNDY scripts
 
@@ -197,7 +205,8 @@ No public HVQM4 encoder exists, so re-subtitling the movies is hard.
 |---|---|
 | COMP decompressor | `tools/comp.py` |
 | COMP compressor | `tools/comp.py -c` |
-| Models, textures and animations (TFH) | `tools/tfh.py`, `tools/tfh_mesh.py` |
+| Models, textures and animations (TFH) | `tools/tfh.py`, `tools/tfh_mesh.py`, `tools/tfh_gltf.py` |
+| Discs with custom models | `tools/mods.py` |
 | all.bin extractor | `tools/allbin.py` |
 | all.bin repacker (with main.dol offset rewrite) | `tools/allbin.py repack` / `build-iso` |
 | COMP sub-archive splitter | `tools/allbin.py extract --split` |
