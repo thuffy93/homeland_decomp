@@ -24,6 +24,8 @@ Each mod.json has:
              {"money": amount}, {"heal": true}
              whose lists have the same form; nothing can follow one that has any
 
+A .json without a pack changes items, monsters and shops: see tools/gamedata.py.
+
 Every creature gets a body of its own, from number 229 on: the body tables are copied
 to the end of each .rel with rows added, and the .rel's references are pointed there.
 
@@ -44,6 +46,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import allbin  # noqa: E402
 import cndy  # noqa: E402
+import gamedata  # noqa: E402
 import rel  # noqa: E402
 import script  # noqa: E402
 import tfh  # noqa: E402
@@ -79,6 +82,7 @@ class Module:
         self.sections = rel.Rel(bytes(self.data)).sections
         self.added = bytearray()
         self.symbols = {}
+        self.names = {}
         for line in open(os.path.join(CONFIG, name, "symbols.txt")):
             m = re.match(r"(\w+) = \.(\w+):0x(\w+);.*size:0x(\w+)", line)
             if m and m[2] in SECTION:
@@ -124,14 +128,18 @@ class Module:
         self.data = bytearray(longer)
         self.added = bytearray()
 
-    def name_at(self, i):
-        """The .rel's contents, and its reference to a creature's name."""
-        sec, off, _ = self.symbols["gCitizenNames"]
+    def name_at(self, i, table="gCitizenNames"):
+        """The .rel's contents, and its reference to a creature's name, or an item's."""
+        sec, off, _ = self.symbols[table]
         r = rel.Rel(bytes(self.data))
         return r, next(x for x in r.relocs if x.type == rel.R_PPC_ADDR32 and (x.src_sec, x.src_off) == (sec, off + 4 * i))
 
-    def name(self, i):
-        _, x = self.name_at(i)
+    def name(self, i, table="gCitizenNames"):
+        if table not in self.names:
+            sec, off, size = self.symbols[table]
+            self.names[table] = {(x.src_off - off) // 4: x for x in rel.Rel(bytes(self.data)).relocs
+                                 if x.type == rel.R_PPC_ADDR32 and x.src_sec == sec and off <= x.src_off < off + size}
+        x = self.names[table][i]
         o = self.sections[x.target_sec][0] + x.addend
         return self.data[o:self.data.index(0, o)].decode("cp932")
 
@@ -442,9 +450,14 @@ def zone_scripts(disc, group, zone):
     return [e for e in range(first, first + count) if disc.entry(e)[:4] == b"CNDY"]
 
 
+def read(mod):
+    with open(mod) as f:
+        return json.load(f)
+
+
 def load(disc, mod):
     """A mod.json with its numbers, its pack with the new module ids, and the ids."""
-    spec = json.load(open(mod))
+    spec = read(mod)
     new, like, first = (int(str(spec[k]), 0) for k in ("id", "like", "module"))
     pack = open(os.path.join(os.path.dirname(mod), spec["pack"]), "rb").read()
     members, ids = renumber(tfh.split(decompress(pack)), first)
@@ -461,7 +474,8 @@ def load(disc, mod):
 
 
 def make(disc, mod_files):
-    jobs = [load(disc, mod) for mod in mod_files]
+    data = [spec for spec in map(read, mod_files) if gamedata.is_data(spec)]
+    jobs = [load(disc, mod) for mod in mod_files if not gamedata.is_data(read(mod))]
     raw = bytearray(disc.src.dol_bytes(allbin.GROUP_TABLE, 4 * allbin.GROUP_COUNT))
     original = bytes(raw)
     group = lambda g: struct.unpack_from(">HH", original, 4 * g)  # noqa: E731
@@ -512,6 +526,7 @@ def make(disc, mod_files):
             print(f"zone {z}: {job['spec']['name']} in spawn lists by script {done}")
             if not any(done.values()):
                 raise SystemExit(f"{job['like']:#x} is in none of the zone's spawn lists")
+    for job in jobs:  # after all the spawn lists, which are looked for in the original's form
         for z, spot in job["people"].items():
             done = {}
             for e in zone_scripts(disc, group, z):
@@ -525,10 +540,17 @@ def make(disc, mod_files):
             if not any(done.values()):
                 raise SystemExit("none of the zone's scripts can place people")
 
+    names = None
     for name in ("alone", "client", "server"):
         m = Module(disc, name)
+        if data:
+            names = names or gamedata.Names(m)
+            gamedata.patch_tables(m, data, names)
         patch_tables(m, jobs)
         files[m.path] = bytes(m.data)
+    if data:
+        count = gamedata.patch_scripts(disc, worlds, entries, data, names)
+        print(f"data: {', '.join(spec.get('name', 'unnamed') for spec in data)}; shops changed in {count} scripts")
     dol = bytearray(disc.src.dol)
     at = disc.src.dol_offset(allbin.GROUP_TABLE, len(raw))
     dol[at:at + len(raw)] = raw

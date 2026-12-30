@@ -284,7 +284,7 @@ def main():
     with contextlib.redirect_stdout(said):
         entries, _ = newcreature.make(disc, args.mods)
     limits = [x for x in said.getvalue().split("\n") if " models, " in x]
-    jobs = [newcreature.load(disc, m) for m in args.mods]
+    jobs = [newcreature.load(disc, m) for m in args.mods if "pack" in newcreature.read(m)]
     worlds = script.worlds(disc)
     raw = disc.src.dol_bytes(allbin.GROUP_TABLE, 4 * allbin.GROUP_COUNT)
     group = lambda g: struct.unpack_from(">HH", raw, 4 * g)  # noqa: E731

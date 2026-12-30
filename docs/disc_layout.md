@@ -226,6 +226,13 @@ The tool writes such a class after the script's last one, so the others keep the
 
 **Placing people.** `tools/place.py` reads the player's spot from the running game: `gLocalPlayer`'s position (0x28, x and z) and facing (0x50, radians, 0 towards +z and growing towards +x), and the area's number in `gCamera`. It finds the loaded .rel through the module list at 0x800030C8. Scripts place people in 16 directions. Only tried in `alone.rel`. A person can be added to 646 of the 652 zone scripts; the other six have no `onInitPlaceCreatures`.
 
+**Items, monsters and shops.** `tools/gamedata.py list` writes them to three tables that a spreadsheet can open, and a mod without a `pack` changes them; the top of the tool shows how. A monster's money and drops and a shop's new item were tried in the game, in a mode other than the solo story; so was paying in a conversation.
+
+- Items (`gItemKind`, `gItemTable`) and monsters (`gMonsterStats`) are in all three game modules, and all three are changed.
+- Drops are rows of `gMonsterDropTable` (`alone.rel` and `server.rel`), which many monsters and the chests share. The last four bytes of a monster's stats are a row and a chance in percent, first for the solo story and then for the other modes. A mod's drops go in a new row, so nothing else changes with them.
+- What shops sell is in the scripts: `CitizenShop.createSellArray` has every list, each for the solo story and for the other modes, and 40 scripts have the same copy of it. A shop picks a list with `getAssortmentID`. A list has 15 goods at most (`MenuShopBuy`).
+- What an item does when used is in the code (`SToolItem::MakePhenomenon`), not in a table. The amounts in `gItemBonusTable` are for the technique of eating items.
+
 **Testing without a disc.** `tools/playtest.py` has Dolphin lay the changed files over the base disc as Riivolution patches. `main.dol` has to be named without a slash there; as `/main.dol` it is silently left out. An entry's size on the disc is the distance to the next one, so the changed entries get some zeros behind them to grow into.
 
 A creature is drawn at its id's `gModelInfo` scale (`mScale`); a new one gets its model's unless the mod sets `scale`. Materials keep the shadow color (`ambient`) of the model they came from, which can tint new textures.
@@ -264,6 +271,7 @@ No public HVQM4 encoder exists, so re-subtitling the movies is hard.
 | CNDY disassembler | `tools/cndy.py dis FILE` |
 | Scripts to text, back, and a checker | `tools/script.py dis ENTRY`, `asm IN.txt OUT.cndy`, `check`, `test` |
 | A person placed where the player stands | `tools/place.py MOD.json` |
+| Lists of items, monsters and shops, and what a mod changes in them | `tools/gamedata.py list`, `tools/gamedata.py show MOD.json` |
 | New creatures beside an area's own, as a picture | `tools/precheck.py MOD.json...` |
 | Mods in Dolphin without a new disc | `tools/playtest.py MOD.json...` |
 | TPL, DSP-ADPCM, HVQM4 decode | Existing third-party tools |
