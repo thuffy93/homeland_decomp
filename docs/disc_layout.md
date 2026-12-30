@@ -224,6 +224,8 @@ The tool writes such a class after the script's last one, so the others keep the
 
 **Before playing,** `tools/precheck.py` draws a new creature beside those of its area at their in-game sizes, with a map of where people stand, and remarks on size, colors, place and missing scripts. A person's place is `createCitizen`'s last argument, an index into the points at the start of the area's route data (the seventh file of its first group: twelve `u16` counts, then the points as `f32` x, z).
 
+**Placing people.** `tools/place.py` reads the player's spot from the running game: `gLocalPlayer`'s position (0x28, x and z) and facing (0x50, radians, 0 towards +z and growing towards +x), and the area's number in `gCamera`. It finds the loaded .rel through the module list at 0x800030C8. Scripts place people in 16 directions. Only tried in `alone.rel`. A person can be added to 646 of the 652 zone scripts; the other six have no `onInitPlaceCreatures`.
+
 **Testing without a disc.** `tools/playtest.py` has Dolphin lay the changed files over the base disc as Riivolution patches. `main.dol` has to be named without a slash there; as `/main.dol` it is silently left out. An entry's size on the disc is the distance to the next one, so the changed entries get some zeros behind them to grow into.
 
 A creature is drawn at its id's `gModelInfo` scale (`mScale`); a new one gets its model's unless the mod sets `scale`. Materials keep the shadow color (`ambient`) of the model they came from, which can tint new textures.
@@ -261,6 +263,7 @@ No public HVQM4 encoder exists, so re-subtitling the movies is hard.
 | CNDY text reinsertion (any length) | `tools/cndy.py insert TSV OUTDIR` |
 | CNDY disassembler | `tools/cndy.py dis FILE` |
 | Scripts to text, back, and a checker | `tools/script.py dis ENTRY`, `asm IN.txt OUT.cndy`, `check`, `test` |
+| A person placed where the player stands | `tools/place.py MOD.json` |
 | New creatures beside an area's own, as a picture | `tools/precheck.py MOD.json...` |
 | Mods in Dolphin without a new disc | `tools/playtest.py MOD.json...` |
 | TPL, DSP-ADPCM, HVQM4 decode | Existing third-party tools |

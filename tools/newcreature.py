@@ -60,6 +60,7 @@ MODEL_HEAP, MODELS, ARAM, ANIMATIONS = 0x13B000, 12, 0x24C000, 192  # Appearance
 # The two global scripts: a zone has a script for each, the solo story's and the other
 # modes', which name the global's functions by their offsets in its names.
 GLOBALS = script.GLOBALS
+CITIZEN = "6 642"  # the inherited slots and first method number of every class of townspeople
 LINE = 36  # letters; few of the English texts have longer lines
 # The steps of a conversation, and the ways it can go on after them.
 STEPS = {"ask": ("yes", "no"), "pay": ("then", "else"), "item": ("then", "full"), "heal": (), "money": ()}
@@ -386,33 +387,37 @@ def talk_code(talk):
 def add_person(worlds, data, new, name, spot, talk):
     """A zone script with a class for a person, who is put in the area with its other people.
 
-    Returns None for a script that places nobody. The new class goes last, so that the
-    others keep their numbers.
+    Returns None for a script whose zone has no method for that. The new class goes last,
+    so that the others keep their numbers.
     """
     s = cndy.Cndy(data)
     text = script.to_text(s, worlds)
     known = script.check(data, worlds)
     if re.search(rf"^name {name}$", text, re.M) or any(name in w.names for w in worlds):
         raise SystemExit(f"the script already has the name {name}")
-    like = re.search(r"^class \S+ : Citizen (\d+) (\d+)\n  static arrange/1 \S+\n  method", text, re.M)
-    if not like:
-        return None
     zone = text.index("\nclass MyZone : ")
     place = re.search(r"^  method onInitPlaceCreatures/0 (\w+)$", text[zone:], re.M)
-    if not place or "\nclass " in text[zone + 1:]:
-        raise SystemExit("the script's last class is not a zone that places people")
+    if "\nclass " in text[zone + 1:]:
+        raise SystemExit("the zone's class is not the script's last")
+    if not place:
+        return None
 
-    # The call goes to the end of the method that places the area's people.
+    # The call goes to the end of the method that places the area's people, or if that
+    # returns in several places, to its start.
     code = text.index(f"\n{place[1]}:\n", zone)
     starts = {m[1] for m in re.finditer(r"^  (?:static|method) \S+ (\w+)$", text[zone:], re.M)}
     after = re.compile(rf"^(?:{'|'.join(starts)}):$", re.M).search(text, code + len(place[1]) + 3)
     body = text[code:after.start() if after else len(text)]
     end = "    return_empty\n"
-    if body.count(end) != 1 or set(body[body.index(end) + len(end):].split()) - {"nop"}:
-        raise SystemExit("the method that places people has an unexpected form")
-    at = code + body.index(end)
+    if body.count(" return") == 1 and end in body and not set(body[body.index(end) + len(end):].split()) - {"nop"}:
+        at = code + body.index(end)
+    else:
+        begin = re.match(r"\n\w+:\n    reserve \d+\n", body)
+        if not begin:
+            raise SystemExit("the method that places people has an unexpected form")
+        at = code + begin.end()
     x, z = spot["at"]
-    lines = [f"class {name} : Citizen {like[1]} {like[2]}", "static arrange/1 create", "method onInitialize/0 begin",
+    lines = [f"class {name} : Citizen {CITIZEN}", "static arrange/1 create", "method onInitialize/0 begin",
              "method onAsk/1 ask", "create:", "reserve 0", f"push {new}", f"push {float(spot.get('facing', 0))}f",
              f"push {float(x)}f", f"push {float(z)}f", "arg 0", "callobj createCitizenXZ 5", "return", "return_empty",
              "begin:", "reserve 0", "push " + script.quote(spot["name"]), "call setName 1", "drop", "return_empty",
@@ -422,7 +427,9 @@ def add_person(worlds, data, new, name, spot, talk):
     lines.insert(lines.index(f"push {new}"), f"push {count}")
     text = (text[:at] + f"    self\n    callstatic {name} arrange 1\n    drop\n" + text[at:] + "\n".join(lines) + "\n")
     names = [m.end() for m in re.finditer(r"^name .*\n", text, re.M)]
-    text = text[:names[-1]] + f"name {name}\n" + text[names[-1]:]
+    added = [n for n in ("arrange", name) if not re.search(rf"^name {n}$", text, re.M)
+             and n not in script.world_of(s, worlds).names]
+    text = text[:names[-1]] + "".join(f"name {n}\n" for n in added) + text[names[-1]:]
     try:
         return script.build(text, worlds, known)
     except script.ScriptError as e:
@@ -516,7 +523,7 @@ def make(disc, mod_files):
                     entries[e] = added
             print(f"zone {z}: {job['spec']['name']} placed by script {done}")
             if not any(done.values()):
-                raise SystemExit("none of the zone's scripts places people")
+                raise SystemExit("none of the zone's scripts can place people")
 
     for name in ("alone", "client", "server"):
         m = Module(disc, name)

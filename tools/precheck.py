@@ -97,7 +97,7 @@ class Area:
                     continue
                 pushes = pushes[:-1] if ops[k - 1] in ("arg 0", "self") else pushes  # the zone
                 wanted = pushes[-4:-2] + [tuple(pushes[-2:])] if m[1] == "createCitizenXZ" else pushes[-3:]
-                if wanted[0] is None:
+                if not isinstance(wanted[0], int):  # worked out by the script
                     continue
                 person = self.people.setdefault((wanted[0], name), set())
                 person.add(wanted[2])
@@ -248,15 +248,17 @@ def remarks(job, area, cast, person):
         heights = area.height(x, z)
         out.append((not heights, f"ground: {'none there' if not heights else 'height ' + ', '.join(f'{h:.1f}' for h in heights)}"))
         places = {who: area.places(who) for who in area.people if who[0] != job["new"]}
-        gaps = sorted((min(math.dist(p, (x, z)) for p in ps), who[1]) for who, ps in places.items() if ps)
+        places = {who: ps for who, ps in places.items() if ps}
+        gaps = sorted((min(math.dist(p, (x, z)) for p in ps), who[1]) for who, ps in places.items())
         if gaps:
             apart = [min(math.dist(p, q) for w, qs in places.items() if w != who for q in qs)
                      for who, ps in places.items() for p in ps if len(places) > 1]
             far = max(apart, default=0)
-            close = gaps[0][0] < 2.5
+            close, nearest = gaps[0][0] < 2.5, gaps[0][1].replace("_", " ")
             word = "too close to" if close else "far from everybody; nearest is" if apart and gaps[0][0] > max(
                 2 * statistics.median(apart), 12) else "near"
-            out.append((word != "near", f"place: {word} {gaps[0][1].replace("_", " ")}, {gaps[0][0]:.1f} away (the loneliest there: {far:.1f})"))
+            out.append((word != "near", f"place: {word} {nearest}, {gaps[0][0]:.1f} away"
+                        + (f" (the loneliest there: {far:.1f})" if apart else "")))
     for mode, found in area.modes.items():
         here = job["new"] in found
         kinds = {who[0] for who in area.people} if person else area.monsters
