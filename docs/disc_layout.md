@@ -133,7 +133,11 @@ node: u32 type, then the fields that type's Load reads
 4. `tools/mods.py preview NAME out.png` draws the original and the mod in every animation, and stops if the mod is larger than the original.
 5. `tools/mods.py --iso BASE.iso build OUT.iso` puts every mod in `mods/` on a disc.
 
-Only models with one skinned mesh and plain textured materials are supported. `mods/` is git-ignored.
+Export and import cover all 208 skinned creature models; `tools/mods.py selftest` puts each through both and compares pictures. Blender 4.0 may show a creature turned or moved, because it loads the first animation's pose; the import undoes that. New meshes can have transparency (glTF alpha modes Mask and Blend), up to 8 joints a vertex and, where the original shows them, vertex colors.
+
+`tools/mods.py build OUT.iso NAME@0x58` puts a mod in another creature's place, body and animations together. `gCreatureAnims` says which animation serves which use. The marker nodes 2 to 6 are the same in every creature, but head height, name and stats stay those of the creature replaced. This was confirmed in Dolphin with the slime.
+
+Not covered: unskinned meshes, second texture layers and recolored palettes. `mods/` is git-ignored.
 
 ### CNDY scripts
 

@@ -46,16 +46,19 @@ def index(table, key):
     return table.setdefault(key, len(table))
 
 
-def fill(mesh, tris):
+def fill(mesh, tris, uv_sets=1, colors=False):
     """Replaces a polygon node's geometry.
 
     tris: (material, corners) with three corners (position, normal, uv, weights),
-    weights being a sorted tuple of (joint, weight); wound clockwise.
+    weights being a sorted tuple of (joint, weight); wound clockwise. With colors,
+    a corner has a fifth part, its (r, g, b, a). The UVs are repeated uv_sets times,
+    for materials with several textures.
     """
-    pos, nrm, uvs, groups = {}, {}, {}, {}
+    pos, nrm, uvs, groups, cols = {}, {}, {}, {}, {}
     parts = []  # (material, groups, triangles)
     for mat, corners in tris:
-        t = tuple((index(groups, w), index(pos, p), index(nrm, n), index(uvs, u)) for p, n, u, w in corners)
+        t = tuple((index(groups, w), index(pos, p), index(nrm, n), index(uvs, u),
+                   index(cols, c[0]) if colors else 0) for p, n, u, w, *c in corners)
         need = {v[0] for v in t}
         room = [q for q in parts if q[0] == mat and len(q[1] | need) <= MAX_MATRICES]
         if room:
@@ -75,7 +78,8 @@ def fill(mesh, tris):
 
         def pack(v):
             if v not in vert:
-                vert[v] = bytes([slot[v[0]] * 3]) + ix(pos, v[1]) + ix(nrm, v[2]) + ix(uvs, v[3])
+                vert[v] = (bytes([slot[v[0]] * 3]) + ix(pos, v[1]) + ix(nrm, v[2])
+                           + (ix(cols, v[4]) if colors else b"") + ix(uvs, v[3]) * uv_sets)
             return vert[v]
 
         dl = bytearray()
@@ -88,30 +92,48 @@ def fill(mesh, tris):
         if loose:
             dl += struct.pack(">BH", 0x90, len(loose)) + b"".join(map(pack, loose))
         dl += bytes(-len(dl) % 32)
-        prims.append({"material": mat, "hasNormals": 1, "nTex": 1, "nCol": 0, "nMtx": len(slot), "size": len(dl),
-                      "copy": 0, "mtx": [{"group": g} for g in slot], "dl": bytes(dl)})
+        prims.append({"material": mat, "hasNormals": 1, "nTex": uv_sets, "nCol": int(colors),
+                      "nMtx": len(slot), "size": len(dl), "copy": 0, "mtx": [{"group": g} for g in slot], "dl": bytes(dl)})
 
     def floats(table, n):
         return np.array(list(table), dtype=">f4").reshape(-1, n).tobytes()
 
-    mesh.update(nPos=len(pos), nNrm=len(nrm), nTex=len(uvs), nCol=0, nMorphs=0, nGroups=len(groups),
-                nPrims=len(prims), pos=floats(pos, 3), nrm=floats(nrm, 3), tex=floats(uvs, 2), col=b"", morphs=b"",
+    mesh.update(nPos=len(pos), nNrm=len(nrm), nTex=len(uvs), nCol=len(cols), nMorphs=0, nGroups=len(groups),
+                nPrims=len(prims), pos=floats(pos, 3), nrm=floats(nrm, 3), tex=floats(uvs, 2),
+                col=b"".join(bytes(c) for c in cols), morphs=b"",
                 groups=[{"n": len(w), "entries": [{"e": e} for e in w]} for w in groups], prims=prims)
 
 
 def set_texture(node, pictures, colors=256):
-    """Puts same-sized RGB pictures into a texture node as 8-bit palettized images."""
+    """Puts same-sized RGB or RGBA pictures into a texture node as 8-bit palettized images."""
     from PIL import Image
     h, w = pictures[0].shape[:2]
     if w % 8 or h % 4:
         raise ValueError("a palettized picture's sides must be multiples of 8 and 4")
-    sheet = Image.fromarray(np.concatenate(pictures).astype(np.uint8)).quantize(colors, dither=Image.Dither.NONE)
-    pal = np.array(sheet.getpalette()[:colors * 3] + [0] * (colors * 3))[:colors * 3].reshape(-1, 3)
-    idx = np.array(sheet).reshape(len(pictures), h, w)
-    images = b"".join(i.reshape(h // 4, 4, w // 8, 8).transpose(0, 2, 1, 3).tobytes() for i in idx)
-    r, g, b = (pal[:, k].astype(int) for k in range(3))
+    sheet = np.concatenate(pictures).astype(np.uint8)
+    alpha = sheet[..., 3] if sheet.shape[2] == 4 and sheet[..., 3].min() < 250 else None
+    soft = alpha is not None and ((alpha > 16) & (alpha < 239)).any()
+    if soft:
+        im = Image.fromarray(sheet).quantize(colors, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
+    else:
+        # A cutout's hole is the last color.
+        im = Image.fromarray(sheet[..., :3]).quantize(colors - (alpha is not None), dither=Image.Dither.NONE)
+    pal = np.array(im.getpalette("RGBA"), int).reshape(-1, 4)[:colors]
+    pal = np.vstack([pal, np.tile([0, 0, 0, 255], (colors - len(pal), 1))])
+    idx = np.array(im)
+    if alpha is not None and not soft:
+        pal[-1] = 0
+        idx[alpha < 128] = colors - 1
+    images = b"".join(i.reshape(h // 4, 4, w // 8, 8).transpose(0, 2, 1, 3).tobytes()
+                      for i in idx.reshape(len(pictures), h, w))
+    r, g, b, a = pal.T
+    if alpha is None:
+        words = (r >> 3) << 11 | (g >> 2) << 5 | b >> 3
+    else:
+        words = np.where(a >= 239, 0x8000 | (r >> 3) << 10 | (g >> 3) << 5 | b >> 3,
+                         (a >> 5) << 12 | (r >> 4) << 8 | (g >> 4) << 4 | b >> 4)
     node.update(width=w, height=h, format=9, nImages=len(pictures), imageSize=w * h, images=images, nPalettes=1,
-                tlutFormat=1, nColors=colors, palettes=((r >> 3) << 11 | (g >> 2) << 5 | b >> 3).astype(">u2").tobytes())
+                tlutFormat=1 if alpha is None else 2, nColors=colors, palettes=words.astype(">u2").tobytes())
     if node["imageSize"] % 32:
         raise ValueError("an image must fill whole 32-byte blocks")
 
@@ -124,13 +146,14 @@ def memory(module):
     size = {0: 0x54, 1: 0xB4, 2: 0x20, 10: 0x58, 11: 0x48, 13: 0x4C}
     for n in module["nodes"]:
         t = n["type"]
-        lo += size[t]
+        lo += size.get(t, 0)  # a new mesh or texture doesn't change the others
         if t < 2:
             lo += 12 * (n["nChildren"] + n["nConstraints"])
         elif t == 10:
             lo += 12 * (n["nMaterials"] + n["nJoints"]) + sum(8 + 8 * g["n"] for g in n["groups"])
             lo += sum(0x1C + 0x6C + (p["nMtx"] * 2 + 3 & ~3) for p in n["prims"])
-            hi += up(len(n["pos"])) + up(len(n["nrm"])) + up(len(n["tex"])) + sum(p["size"] for p in n["prims"])
+            hi += up(len(n["pos"])) + up(len(n["nrm"])) + up(len(n["tex"])) + up(len(n["col"]))
+            hi += len(n["morphs"]) + sum(p["size"] for p in n["prims"])
             mats += up(n["nGroups"] * 96)
         elif t == 11:
             lo += len(n["ambient"]) + 0x30 * len(n["slots"])
