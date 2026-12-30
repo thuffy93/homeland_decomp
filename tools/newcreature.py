@@ -17,7 +17,12 @@ Each mod.json has:
              is; weight null means `like`'s own weight
     people   {zone: {"at": [x, z], "facing": radians}}: in these areas it stands
              there and can be talked to
-    says     what it says when talked to, a list of pages of up to three lines
+    says     what it says when talked to: a list of pages of up to three lines, and of
+             {"ask": page, "yes": [..], "no": [..]}         a yes or no question
+             {"pay": price, "then": [..], "else": [..]}     "else" if one can't
+             {"item": number, "then": [..], "full": [..]}   "full" if the bag is
+             {"money": amount}, {"heal": true}
+             whose lists have the same form; nothing can follow one that has any
 
 Every creature gets a body of its own, from number 229 on: the body tables are copied
 to the end of each .rel with rows added, and the .rel's references are pointed there.
@@ -40,6 +45,7 @@ sys.path.insert(0, HERE)
 import allbin  # noqa: E402
 import cndy  # noqa: E402
 import rel  # noqa: E402
+import script  # noqa: E402
 import tfh  # noqa: E402
 import tfh_mesh  # noqa: E402
 from comp import compress, decompress  # noqa: E402
@@ -53,7 +59,10 @@ MONSTERS = range(0x27, 0x148)  # the creature ids with a row in gMonsterStats
 MODEL_HEAP, MODELS, ARAM, ANIMATIONS = 0x13B000, 12, 0x24C000, 192  # AppearanceCCreature.cpp
 # The two global scripts: a zone has a script for each, the solo story's and the other
 # modes', which name the global's functions by their offsets in its names.
-GLOBALS = 14753, 14754
+GLOBALS = script.GLOBALS
+LINE = 36  # letters; few of the English texts have longer lines
+# The steps of a conversation, and the ways it can go on after them.
+STEPS = {"ask": ("yes", "no"), "pay": ("then", "else"), "item": ("then", "full"), "heal": (), "money": ()}
 STATS = {"exp": (4, "i"), "money": (8, "i"), "hp": (12, "h"), "mp": (14, "h"), "level": (16, "B"),
          "force": (17, "B"), "agility": (18, "B"), "mind": (19, "B")}
 
@@ -114,11 +123,19 @@ class Module:
         self.data = bytearray(longer)
         self.added = bytearray()
 
-    def set_name(self, i, name):
+    def name_at(self, i):
+        """The .rel's contents, and its reference to a creature's name."""
         sec, off, _ = self.symbols["gCitizenNames"]
         r = rel.Rel(bytes(self.data))
-        mine = [x for x in r.relocs if x.type == rel.R_PPC_ADDR32 and (x.src_sec, x.src_off) == (sec, off + 4 * i)]
-        x = mine[0]
+        return r, next(x for x in r.relocs if x.type == rel.R_PPC_ADDR32 and (x.src_sec, x.src_off) == (sec, off + 4 * i))
+
+    def name(self, i):
+        _, x = self.name_at(i)
+        o = self.sections[x.target_sec][0] + x.addend
+        return self.data[o:self.data.index(0, o)].decode("cp932")
+
+    def set_name(self, i, name):
+        r, x = self.name_at(i)
         if x.module != r.id or sum((y.module, y.target_sec, y.addend) == (x.module, x.target_sec, x.addend)
                                    for y in r.relocs) != 1:
             raise SystemExit(f"the name of {i:#x} is shared")
@@ -296,118 +313,120 @@ def add_spawns(disc, data, like, new, weight):
     return result, len(inserts)
 
 
-def add_person(disc, data, new, name, spot, pages):
+def talk_code(talk):
+    """The operations of a conversation, a list of steps as in the text at the top.
+
+    They are written like the original townspeople's: the balloon stops at the mark at
+    the end of each page, and closes at the last one's. A question stays open for the menu.
+    """
+    out, count = [], 0
+
+    def page(text, mark, more):
+        lines = text.split("\n")
+        if len(lines) > 3 or any(len(x.encode("cp932")) > LINE for x in lines):
+            raise SystemExit(f"a page has at most 3 lines of {LINE} letters: {text!r}")
+        out.extend(["text_clear", "push " + script.quote(("\n" if more else "") + text + mark), "text_add", "text_push",
+                    f"call {'say_continue' if more else 'say'} 1", "drop"])
+
+    def steps(talk):
+        nonlocal count
+        opened = False
+
+        def close():
+            nonlocal opened
+            if opened:
+                out.extend(["text_clear", 'push "■"', "text_add", "text_push", "call say_continue 1", "drop"])
+            opened = False
+
+        for k, step in enumerate(talk):
+            if isinstance(step, str):
+                page(step, "▼", opened)
+                opened = True
+                continue
+            kind = [key for key in step if key in STEPS]
+            if len(kind) != 1 or set(step) - {kind[0], *STEPS[kind[0]]}:
+                raise SystemExit(f"a step of a conversation has an unknown form: {step}")
+            kind, ways = kind[0], [step.get(key, []) for key in STEPS[kind[0]]]
+            if ways and k != len(talk) - 1:
+                raise SystemExit(f"nothing can follow {kind!r}; put it into its {' and '.join(STEPS[kind])}")
+            if kind != "item" and any(not w or not (isinstance(w[0], str) or "pay" in w[0]) for w in ways):
+                raise SystemExit(f"{' and '.join(STEPS[kind])} of {kind!r} must begin with something to say")
+            if kind in ("pay", "money", "item") and not (isinstance(step[kind], int) and 0 < step[kind] < 1 << 20):
+                raise SystemExit(f"{kind!r} needs a number")
+            if kind == "ask":
+                page(step[kind], "{FE:07}★", opened)
+                opened = False
+                out.extend(["push1", "arg 0", "callobj menuCommonYesNoBool 1"])
+            else:
+                close()
+            if kind == "heal":  # like a night at an inn, with its sound
+                out.extend(["push1", "arg 0", "callobj recoverByYadoya 1", "drop"])
+            elif kind == "money":
+                out.extend(["arg 0", f"push {step[kind]}", "call scrAddMoneyIM 2", "drop"])
+            elif kind == "item":  # false if the bag is full
+                out.extend(["arg 0", f"push {step[kind]}", "call scrAddItemIM 2"])
+            elif kind == "pay":
+                out.extend([f"push {step[kind]}", "arg 0", "callobj getMoney 0", "le"])
+            if ways:
+                count += 1
+                other, end = f"other{count}", f"end{count}"
+                out.append(f"jumpf {other}")
+                if kind == "pay":
+                    out.extend([f"push {step[kind]}", "neg", "arg 0", "callobj addMoney 1", "drop"])
+                steps(ways[0])
+                out.extend([f"jump {end}", f"{other}:"])
+                steps(ways[1])
+                out.append(f"{end}:")
+        close()
+
+    steps(talk)
+    return out
+
+
+def add_person(worlds, data, new, name, spot, talk):
     """A zone script with a class for a person, who is put in the area with its other people.
 
     Returns None for a script that places nobody. The new class goes last, so that the
-    others keep their numbers; it is written like the original townspeople's.
+    others keep their numbers.
     """
     s = cndy.Cndy(data)
-    g = global_of(disc, s)
-    own = dict((g_name(s, o), cndy.LOCAL + o) for o in s.sym_offset)
-
-    def sym(n):
-        at = number_of(g, n)
-        if at is None and n not in own:
-            raise SystemExit(f"the script has no name {n}")
-        return struct.pack(">I", own[n] if at is None else at)
-
-    arrange = own.get("arrange", number_of(g, "arrange"))
-    zone = [c for c in s.chunks if s.symname(c["name"]) == "MyZone" or g_name_or_none(g, c["name"]) == "MyZone"]
-    citizen = number_of(g, "Citizen")
-    like = [c for c in s.chunks if c["parent"] == citizen and [x[0] for x in c["B"]] == [arrange]]
-    if len(zone) != 1:
-        raise SystemExit("the script has no zone class")
+    text = script.to_text(s, worlds)
+    known = script.check(data, worlds)
+    if re.search(rf"^name {name}$", text, re.M) or any(name in w.names for w in worlds):
+        raise SystemExit(f"the script already has the name {name}")
+    like = re.search(r"^class \S+ : Citizen (\d+) (\d+)\n  static arrange/1 \S+\n  method", text, re.M)
     if not like:
         return None
-    zone, like = zone[0], like[0]
-    if s.chunks[-1] is not zone:
-        raise SystemExit("the zone's class is not the script's last")
-
-    # The new name, in the list sorted by hash.
-    names = s.sym_blob.rstrip(b"\0") + b"\0"
-    if name in own or number_of(g, name) is not None:
-        raise SystemExit(f"the script already has the name {name}")
-    mine = len(names)
-    names += name.encode("ascii") + b"\0"
-    names += bytes(-len(names) % 4)
-    hashes, offsets = bytearray(s.sym_hash), list(s.sym_offset)
-    h = cndy.symhash(name.encode("ascii"))
-    at = sum(x <= h for x in hashes)
-    hashes.insert(at, h)
-    offsets.insert(at, mine)
-    count = len(offsets)
-    hashes += bytes(-count % 4)
-
-    # Its lines. The balloon stops at each mark, and the last one closes it.
-    strings = bytearray(s.str_blob)
-    texts = 0
-
-    def text(b):
-        nonlocal texts
-        texts += 1
-        strings.extend(b + b"\0")
-        return b"\x01" + struct.pack(">I", (cndy.LOCAL + len(strings) - len(b) - 1) << 2 | 3)
-
-    flt = lambda v: b"\x01" + bytes(struct.pack(">I", struct.unpack(">I", struct.pack(">f", v))[0] & ~3 | 2))  # noqa: E731
-    num = lambda v: b"\x01" + struct.pack(">I", v << 2 | 1)  # noqa: E731
-    call = lambda n, argc: b"\x28" + sym(n) + bytes([argc]) + b"\x16"  # noqa: E731
-    index = len(g.chunks) + len(s.chunks)
-    x, z = spot["at"]
-    create = (b"\x05\x00" + num(index) + num(new) + flt(spot.get("facing", 0)) + flt(x) + flt(z)
-              + b"\x09\x00\x2b" + sym("createCitizenXZ") + b"\x05\x2f\x30")
-    begin = b"\x05\x00" + text(spot["name"].encode("cp932")) + call("setName", 1) + b"\x30"
-    ask = b"\x05\x00\x09\x00" + call("scrFaceAndZoom", 1)
-    for k, page in enumerate(pages):
-        line = cndy.encode(("\n" if k else "") + page + "▼")
-        ask += b"\x36" + text(line) + b"\x37\x3b" + call("say_continue" if k else "say", 1)
-    ask += b"\x36" + text(cndy.encode("■")) + b"\x37\x3b" + call("say_continue", 1) + b"\x30"
-    code = create + begin + ask
-    code += bytes(-len(code) % 4)
-    strings += bytes(-len(strings) % 4)
-    cls = struct.pack(">3I", cndy.LOCAL + mine, citizen, like["f0c"]) + struct.pack(">I", 0)
-    cls += struct.pack(">4I", 1, arrange, 1, 0) + struct.pack(">2I", like["mbase"], 2)
-    cls += sym("onInitialize") + struct.pack(">2I", 0, len(create))
-    cls += sym("onAsk") + struct.pack(">2I", 1, len(create + begin)) + struct.pack(">I", len(code)) + code
+    zone = text.index("\nclass MyZone : ")
+    place = re.search(r"^  method onInitPlaceCreatures/0 (\w+)$", text[zone:], re.M)
+    if not place or "\nclass " in text[zone + 1:]:
+        raise SystemExit("the script's last class is not a zone that places people")
 
     # The call goes to the end of the method that places the area's people.
-    starts = sorted(o for _, _, o in zone["B"] + zone["M"]) + [zone["code_size"]]
-    place = [o for n, _, o in zone["M"] if n in (own.get("onInitPlaceCreatures"), number_of(g, "onInitPlaceCreatures"))]
-    if not place:
-        raise SystemExit("the zone's class places nobody")
-    ops = [o for o in s.walk(zone) if place[0] <= o[0] < starts[starts.index(place[0]) + 1]]
-    while ops[-1][1] == 0:  # padding
-        ops.pop()
-    end = ops[-1][0]
-    if ops[-1][1] != 0x30 or any(o[1] == 0x30 for o in ops[:-1]):
+    code = text.index(f"\n{place[1]}:\n", zone)
+    starts = {m[1] for m in re.finditer(r"^  (?:static|method) \S+ (\w+)$", text[zone:], re.M)}
+    after = re.compile(rf"^(?:{'|'.join(starts)}):$", re.M).search(text, code + len(place[1]) + 3)
+    body = text[code:after.start() if after else len(text)]
+    end = "    return_empty\n"
+    if body.count(end) != 1 or set(body[body.index(end) + len(end):].split()) - {"nop"}:
         raise SystemExit("the method that places people has an unexpected form")
-    added = b"\x0e\x2a" + struct.pack(">I", index) + struct.pack(">I", arrange) + b"\x01\x16"
-    old = data[zone["code"]:zone["code"] + zone["code_size"]]
-    out = old[:end] + added + old[end:]
-    out += bytes(-len(out) % 4)
-    move = lambda l: struct.pack(">I", len(l)) + b"".join(  # noqa: E731
-        struct.pack(">3I", n, argc, o + (len(added) if o > end else 0)) for n, argc, o in l)
-    new_zone = struct.pack(f">4I{len(zone['A'])}I", zone["name"], zone["parent"], zone["f0c"], len(zone["A"]), *zone["A"])
-    new_zone += move(zone["B"]) + struct.pack(">I", zone["mbase"]) + move(zone["M"]) + struct.pack(">I", len(out)) + out
-
-    sizes_at = s.str_start + len(s.str_blob) + 4
-    sizes = list(struct.unpack_from(f">{len(s.chunks)}I", data, sizes_at))
-    first = sizes_at + 4 * len(sizes)
-    kept = data[first:first + sum(sizes[:-1])]
-    if max(sizes) > 0xFFFF or max(len(new_zone), len(cls)) > 0xFFFF or len(sizes) >= 0xC0:
-        raise SystemExit("unexpected class sizes")
-    sizes = sizes[:-1] + [len(new_zone), len(cls)]
-    result = (b"CNDY" + struct.pack(">2I", count, len(names)) + names + hashes + struct.pack(f">{count}I", *offsets)
-              + struct.pack(">2I", s.str_count + texts, len(strings)) + strings
-              + struct.pack(f">{len(sizes) + 1}I", len(sizes), *sizes) + kept + new_zone + cls)
-    if len(result) > cndy.LARGEST_LOCAL:
-        raise SystemExit("the script is too long")
-    cndy.Cndy(result)  # reads back
-    return result
-
-
-def g_name_or_none(g, at):
-    return g_name(g, at) if at < len(g.sym_blob) else None
+    at = code + body.index(end)
+    x, z = spot["at"]
+    lines = [f"class {name} : Citizen {like[1]} {like[2]}", "static arrange/1 create", "method onInitialize/0 begin",
+             "method onAsk/1 ask", "create:", "reserve 0", f"push {new}", f"push {float(spot.get('facing', 0))}f",
+             f"push {float(x)}f", f"push {float(z)}f", "arg 0", "callobj createCitizenXZ 5", "return", "return_empty",
+             "begin:", "reserve 0", "push " + script.quote(spot["name"]), "call setName 1", "drop", "return_empty",
+             "ask:", "reserve 0", "arg 0", "call scrFaceAndZoom 1", "drop", *talk_code(talk), "return_empty"]
+    # createCitizenXZ's first argument is the number of the class.
+    count = len(script.world_of(s, worlds).classes) + len(s.chunks)
+    lines.insert(lines.index(f"push {new}"), f"push {count}")
+    text = (text[:at] + f"    self\n    callstatic {name} arrange 1\n    drop\n" + text[at:] + "\n".join(lines) + "\n")
+    names = [m.end() for m in re.finditer(r"^name .*\n", text, re.M)]
+    text = text[:names[-1]] + f"name {name}\n" + text[names[-1]:]
+    try:
+        return script.build(text, worlds, known)
+    except script.ScriptError as e:
+        raise SystemExit(f"{name}: {e}")
 
 
 def zone_scripts(disc, group, zone):
@@ -440,6 +459,7 @@ def make(disc, mod_files):
     original = bytes(raw)
     group = lambda g: struct.unpack_from(">HH", original, 4 * g)  # noqa: E731
     entries, files = {}, {}
+    worlds = script.worlds(disc)
 
     used = [i for job in jobs for i in job["ids"].values()]
     if len({job["new"] for job in jobs}) != len(jobs) or len(set(used)) != len(used):
@@ -479,21 +499,21 @@ def make(disc, mod_files):
         for z, weight in job["zones"].items():
             done = {}
             for e in zone_scripts(disc, group, z):
-                script, done[e] = add_spawns(disc, entries.get(e) or disc.entry(e), job["like"], job["new"], weight)
+                added, done[e] = add_spawns(disc, entries.get(e) or disc.entry(e), job["like"], job["new"], weight)
                 if done[e]:
-                    entries[e] = script
+                    entries[e] = added
             print(f"zone {z}: {job['spec']['name']} in spawn lists by script {done}")
             if not any(done.values()):
                 raise SystemExit(f"{job['like']:#x} is in none of the zone's spawn lists")
         for z, spot in job["people"].items():
             done = {}
             for e in zone_scripts(disc, group, z):
-                script = add_person(disc, entries.get(e) or disc.entry(e), job["new"],
-                                    re.sub(r"\W", "", job["spec"]["name"]), {"name": job["spec"]["name"], **spot},
-                                    job["spec"]["says"])
-                done[e] = bool(script)
-                if script:
-                    entries[e] = script
+                added = add_person(worlds, entries.get(e) or disc.entry(e), job["new"],
+                                   re.sub(r"\W", "", job["spec"]["name"]), {"name": job["spec"]["name"], **spot},
+                                   job["spec"]["says"])
+                done[e] = bool(added)
+                if added:
+                    entries[e] = added
             print(f"zone {z}: {job['spec']['name']} placed by script {done}")
             if not any(done.values()):
                 raise SystemExit("none of the zone's scripts places people")

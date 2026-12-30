@@ -154,18 +154,20 @@ def replace_files(iso, folder, out):
 
 # ---- preview
 
-def draw(nodes, yaw, size, box, pitch=0.2):
-    """A picture of a posed model; box is (center, extent) of the view."""
+def draw(nodes, yaw, size, box, pitch=0.2, lit=False):
+    """A picture of a posed model; box is (center, extent) of the view.
+
+    lit shades it with the materials' own shadow colors, about as the game does."""
     world = G.worlds(nodes)
     cy, sy, cp, sp = math.cos(yaw), math.sin(yaw), math.cos(pitch), math.sin(pitch)
     view = np.array([[1, 0, 0], [0, cp, -sp], [0, sp, cp]]) @ np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]])
     out, depth = np.full((size, size, 3), 40.0), np.full((size, size), -1e9)
     for i in G.skinned_meshes(nodes):
-        draw_mesh(nodes, nodes[i], world, view, size, box, out, depth)
+        draw_mesh(nodes, nodes[i], world, view, size, box, out, depth, lit)
     return out.clip(0, 255).astype(np.uint8)
 
 
-def draw_mesh(nodes, mesh, world, view, size, box, out, depth):
+def draw_mesh(nodes, mesh, world, view, size, box, out, depth, lit=False):
     pos = np.frombuffer(mesh["pos"], ">f4").reshape(-1, 3).astype(float)
     bones = np.array([world[r["ref"][1]] @ np.vstack([np.reshape(nodes[r["ref"][1]]["invBind"], (3, 4)), [0, 0, 0, 1]])
                       for r in mesh["joints"]])
@@ -185,6 +187,8 @@ def draw_mesh(nodes, mesh, world, view, size, box, out, depth):
         if G.layers(material) and p["nTex"]:
             x = G.layers(material)[0]["xform"]
             UV = tex[v["t0"]] * x[:2] + x[2:4]
+        ambient = material.get("ambient") if lit and material.get("lit", 1) else None
+        ambient = np.frombuffer(ambient[:3], np.uint8) / 255 if ambient else None
         for f in faces:
             a, b, d = S[f]
             area = (b[0] - a[0]) * (d[1] - a[1]) - (b[1] - a[1]) * (d[0] - a[0])
@@ -203,6 +207,9 @@ def draw_mesh(nodes, mesh, world, view, size, box, out, depth):
             ok = (w >= -1e-6).all(-1) & (z > depth[y0:y1, x0:x1])
             n = np.cross(V[f[1]] - V[f[0]], V[f[2]] - V[f[0]])
             light = 0.55 + 0.45 * abs(n @ [0.4, 0.5, 0.77]) / (np.linalg.norm(n) + 1e-12)
+            if ambient is not None:
+                n = n if area > 0 else -n  # the front, for either winding
+                light = np.minimum(1, ambient + 0.6 * max(0, -(n @ [0.4, 0.5, 0.77]) / (np.linalg.norm(n) + 1e-12)))
             t = np.floor(w @ UV[f] * [img.shape[1], img.shape[0]]).astype(int)
             c = img[t[..., 1] % img.shape[0], t[..., 0] % img.shape[1]]
             ok &= (c[..., 3] > 100) | (material["blend"] == 0)

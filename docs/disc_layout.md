@@ -218,6 +218,14 @@ An area holds at most 12 creature models (`LoadIntoHeap`), and Clotz Plains has 
 
 The tool writes such a class after the script's last one, so the others keep their numbers. People have no rows in the timing and stats tables. Creature id 0x199 is a test entry that no script names. Four pairs of zones have equal lists of 12 creature packs (`SPARES`), so four different lists can be added.
 
+**Conversations.** A mod's `says` can ask, heal, take or give money and give an item; `tools/newcreature.py` lists the steps. They are written the way the original's scripts do it: a question's page ends in `{FE:07}★` and is followed by `player.menuCommonYesNoBool(1)`, a balloon is closed with a `■` page before anything else happens, and healing is the inns' `recoverByYadoya(1)`.
+
+**Script mistakes** mostly end in an endless loop with no message, so `tools/script.py` checks what it assembles: stack heights, code that runs out, missing methods, arguments and locals, and texts over 255 bytes. All 654 scripts come back byte for byte. On them the checker only remarks on calls to methods that don't exist, which the game would stop at if it got there. A method called through a class number (`calllocal`) isn't checked.
+
+**Before playing,** `tools/precheck.py` draws a new creature beside those of its area at their in-game sizes, with a map of where people stand, and remarks on size, colors, place and missing scripts. A person's place is `createCitizen`'s last argument, an index into the points at the start of the area's route data (the seventh file of its first group: twelve `u16` counts, then the points as `f32` x, z).
+
+**Testing without a disc.** `tools/playtest.py` has Dolphin lay the changed files over the base disc as Riivolution patches. `main.dol` has to be named without a slash there; as `/main.dol` it is silently left out. An entry's size on the disc is the distance to the next one, so the changed entries get some zeros behind them to grow into.
+
 A creature is drawn at its id's `gModelInfo` scale (`mScale`); a new one gets its model's unless the mod sets `scale`. Materials keep the shadow color (`ambient`) of the model they came from, which can tint new textures.
 
 ## Media
@@ -252,4 +260,7 @@ No public HVQM4 encoder exists, so re-subtitling the movies is hard.
 | CNDY text dumper | `tools/cndy.py dump OUTDIR` (per-script `.txt` plus `strings.tsv`) |
 | CNDY text reinsertion (any length) | `tools/cndy.py insert TSV OUTDIR` |
 | CNDY disassembler | `tools/cndy.py dis FILE` |
+| Scripts to text, back, and a checker | `tools/script.py dis ENTRY`, `asm IN.txt OUT.cndy`, `check`, `test` |
+| New creatures beside an area's own, as a picture | `tools/precheck.py MOD.json...` |
+| Mods in Dolphin without a new disc | `tools/playtest.py MOD.json...` |
 | TPL, DSP-ADPCM, HVQM4 decode | Existing third-party tools |
