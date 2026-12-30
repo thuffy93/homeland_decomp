@@ -204,7 +204,7 @@ Text uses two control codes outside Shift-JIS, each followed by one argument byt
 |---|---|
 | Creature id | One that no script places. The slime's body has four: 0x27, 0x28, 0x35 and 0x36. Only ids written directly in the scripts were searched |
 | Stats and name | The id's rows of `gMonsterStats`, `gModelInfo` and `gCitizenNames`, in all three modules |
-| Body row | All 229 rows of `gCreatureAnims` and `gCreatureKindInfo` are in use, so one is borrowed, and **the creature it belongs to is broken**. `gMotionDefs` and `gVariants` also have entries by body |
+| Body row | All 229 rows are in use, so one is added. The tables `gCreatureAnims` and `gCreatureKindInfo` are copied to the end of `.data` in alone and client with a row more, and the relocations that name them are pointed there. The timing tables `gMotionDefs` and `gVariants` get their row just before the table (number -1, which the code's signed checks allow), where `gMotionDefRanges` and `gVariantLists` ended; those two move to the end as well. alone.rel grows by 0x10600 bytes |
 | Model and animations | Module ids from 0x2300, which no file uses. Animations name their model, so they are copied |
 | File slots | The number of files is fixed. Zones 12 and 221 have the same 12 creature packs, so one list can serve both and the other's slots are free |
 

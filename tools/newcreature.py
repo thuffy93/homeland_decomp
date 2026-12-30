@@ -4,19 +4,19 @@
     tools/newcreature.py [--iso ISO] build MOD.json OUT.iso
     tools/newcreature.py [--iso ISO] verify MOD.json OUT.iso    compare OUT.iso with ISO
 
-No table grows, so the new creature takes over things the game hardly uses:
+The mod.json has:
 
     id       a creature id no script places; its name and stats are replaced
     like     the creature it is made from: body, animations, behaviour, stats
-    body     the row of the body tables it borrows (CreatureAnims.cpp,
-             CreatureKindInfoTable.cpp): EVERY creature with that body changes
-             too, and is broken where the new model isn't loaded
     module   the first of the unused module ids for its model and animations
     pack     ENTRY.comp, `like`'s pack with the new model (mods/gloop/build.py)
     name     at most as long as the name of `id` on the disc
     stats    hp, mp, level, exp, money, force, agility, mind; the rest are `like`'s
     zones    {zone: weight}: in these areas' spawn lists it is added wherever `like`
              is; weight null means `like`'s own weight
+
+The creature gets a body of its own, number 229: the body tables are copied to the
+end of each .rel with a row added, and the .rel's references are pointed there.
 
 All the zones must have the same creature packs. They get one list with the new
 pack added, in the place of a list that the disc holds twice (SPARE).
@@ -43,6 +43,7 @@ from comp import compress, decompress  # noqa: E402
 CONFIG = os.path.join(HERE, "..", "config", "GHEE91")
 SECTION = {"rodata": 4, "data": 5}
 SPARE = 12, 221  # zones whose 12 creature packs are the same; the second's become free
+BODIES = 229  # rows of the body tables; the new one's number
 MODEL_HEAP, MODELS, ARAM, ANIMATIONS = 0x13B000, 12, 0x24C000, 192  # AppearanceCCreature.cpp
 # The two global scripts: a zone has a script for each, the solo story's and the other
 # modes', which name the global's functions by their offsets in its names.
@@ -60,6 +61,7 @@ class Module:
         _, off, size = files[self.path]
         self.data = bytearray(disc.src._read(off, size))
         self.sections = rel.Rel(bytes(self.data)).sections
+        self.added = bytearray()
         self.symbols = {}
         for line in open(os.path.join(CONFIG, name, "symbols.txt")):
             m = re.match(r"(\w+) = \.(\w+):0x(\w+);.*size:0x(\w+)", line)
@@ -85,6 +87,27 @@ class Module:
         o = self.row(table, size, i)
         self.data[o:o + size] = row
 
+    def move(self, table, data):
+        """Puts new contents of a table at the end of the module, and points its users there."""
+        sec, off, total = self.symbols[table]
+        r = rel.Rel(bytes(self.data))
+        mine = [x for x in r.relocs if x.module == r.id and x.target_sec == sec and off <= x.addend < off + total]
+        if not mine or any(x.addend != off for x in mine):
+            raise SystemExit(f"{table} is not only used by its start")
+        if any(x.src_sec == sec and off <= x.src_off < off + total for x in r.relocs):
+            raise SystemExit(f"{table} holds pointers")
+        self.added += bytes(-len(self.added) % 32)
+        for x in mine:
+            struct.pack_into(">BI", self.data, x.pos + 3, SECTION["data"], self.sections[SECTION["data"]][1]
+                             + len(self.added))
+        self.added += data
+
+    def finish(self):
+        """Adds what was moved to the last section, .data."""
+        longer, _, _ = rel.Rel(bytes(self.data)).append_to_section(SECTION["data"], bytes(self.added))
+        self.data = bytearray(longer)
+        self.added = bytearray()
+
     def set_name(self, i, name):
         sec, off, _ = self.symbols["gCitizenNames"]
         r = rel.Rel(bytes(self.data))
@@ -100,38 +123,49 @@ class Module:
         self.data[o:o + room] = name.ljust(room, b"\0")
 
 
-def variants(m, lists, table, size, body):
-    """{action: row} of the actions that have an entry for one body only."""
-    out = {}
+def add_variant(m, lists, table, size, like):
+    """Gives the new body `like`'s entry of each action, in a row put before the table.
+
+    Actions list their rows as first and count; the code finds a row by its body and
+    checks numbers only against the table's end (MotionPlayer.cpp, Variants114DA4.cpp).
+    """
+    new_lists = bytearray(m.get(lists, 0x700, 0))
+    found = []
     for action in range(0xE0):
-        first, count = struct.unpack(">ih2x", m.get(lists, 8, action))
+        first, count = struct.unpack_from(">ih", new_lists, 8 * action)
         for k in range(first, first + count):
-            if m.get(table, size, k)[0] == body:
-                out[action] = k
-    return out
+            if m.get(table, size, k)[0] == like:
+                found.append((action, first, count, m.get(table, size, k)))
+    if len(found) != 1 or found[0][:2] != (0, 0):
+        raise SystemExit(f"{table}: only a body with one entry, in the first action, can be copied")
+    _, _, count, row = found[0]
+    # The lists end where the table starts, so moving them makes room for the row.
+    (sec, at, total), (tsec, tat, _) = m.symbols[lists], m.symbols[table]
+    if (sec, at + total) != (tsec, tat):
+        raise SystemExit(f"{lists} is not right before {table}")
+    struct.pack_into(">ih", new_lists, 0, -1, count + 1)
+    m.move(lists, bytes(new_lists))
+    o = m.sections[tsec][0] + tat - size
+    m.data[o:o + size] = bytes([BODIES]) + row[1:]
 
 
-def copy_variants(m, lists, table, size, like, body):
-    theirs, mine = variants(m, lists, table, size, like), variants(m, lists, table, size, body)
-    if set(theirs) != set(mine):
-        raise SystemExit(f"{table}: body {body} has entries for other actions than body {like}")
-    for action, k in theirs.items():
-        m.put(table, size, mine[action], bytes([body]) + m.get(table, size, k)[1:])
-
-
-def patch_tables(m, spec, like, new, body, ids):
-    """Gives `new` the body `body`, made of `like`'s with modules renumbered by ids."""
+def patch_tables(m, spec, like, new, ids):
+    """Gives `new` a body made of `like`'s with modules renumbered by ids."""
     t = m.symbols
     old = m.get("gCreatureKindTable", 1, like)[0]
+    if BODIES in m.get("gCreatureKindTable", 620, 0):
+        raise SystemExit("this disc already has an added body")
     if "gCreatureAnims" in t:
         anims = struct.unpack(">17i", m.get("gCreatureAnims", 68, old))
-        m.put("gCreatureAnims", 68, body, struct.pack(">17i", *(ids[a] if a != -1 else -1 for a in anims)))
-        m.put("gCreatureKindInfo", 0xD0, body, m.get("gCreatureKindInfo", 0xD0, old))
+        row = struct.pack(">17i", *(ids[a] if a != -1 else -1 for a in anims))
+        info = m.get("gCreatureKindInfo", 0xD0, old)
         m.put("gModelVariants", 1, new, m.get("gModelVariants", 1, like))
-        copy_variants(m, "gMotionDefRanges", "gMotionDefs", 128, old, body)
+        add_variant(m, "gMotionDefRanges", "gMotionDefs", 128, old)
+        m.move("gCreatureAnims", m.get("gCreatureAnims", 68 * BODIES, 0) + row)
+        m.move("gCreatureKindInfo", m.get("gCreatureKindInfo", 0xD0 * BODIES, 0) + info)
     if "gVariants" in t:
-        copy_variants(m, "gVariantLists", "gVariants", 6, old, body)
-    m.put("gCreatureKindTable", 1, new, bytes([body]))
+        add_variant(m, "gVariantLists", "gVariants", 6, old)
+    m.put("gCreatureKindTable", 1, new, bytes([BODIES]))
     m.put("gModelInfo", 24, new, m.get("gModelInfo", 24, like))
     stats = bytearray(m.get("gMonsterStats", 44, like - 0x27))
     for key, value in spec["stats"].items():
@@ -139,6 +173,7 @@ def patch_tables(m, spec, like, new, body, ids):
         struct.pack_into(">" + kind, stats, at, value)
     m.put("gMonsterStats", 44, new - 0x27, bytes(stats))
     m.set_name(new, spec["name"].encode("cp932"))
+    m.finish()
 
 
 def renumber(members, first):
@@ -235,7 +270,7 @@ def zone_scripts(disc, group, zone):
 
 def make(disc, mod):
     spec = json.load(open(mod))
-    new, like, body, first = (int(str(spec[k]), 0) for k in ("id", "like", "body", "module"))
+    new, like, first = (int(str(spec[k]), 0) for k in ("id", "like", "module"))
     zones = {int(k): v for k, v in spec["zones"].items()}
     raw = bytearray(disc.src.dol_bytes(allbin.GROUP_TABLE, 4 * allbin.GROUP_COUNT))
     group = lambda g: struct.unpack_from(">HH", raw, 4 * g)  # noqa: E731
@@ -244,7 +279,7 @@ def make(disc, mod):
     pack = open(os.path.join(os.path.dirname(mod), spec["pack"]), "rb").read()
     members, ids = renumber(tfh.split(decompress(pack)), first)
     for i in range(allbin.ENTRY_COUNT):  # raw modules start with their id
-        if struct.unpack(">I", disc.entry(i)[:4].ljust(4, b"\0"))[0] in ids.values():
+        if struct.unpack(">I", disc.src.entry(disc.offsets[i], 4))[0] in ids.values():
             raise SystemExit(f"entry {i} already uses one of the new module ids")
     offsets = [4 + 4 * (len(members) + 1)]
     for m in members:
@@ -291,7 +326,7 @@ def make(disc, mod):
 
     for name in ("alone", "client", "server"):
         m = Module(disc, name)
-        patch_tables(m, spec, like, new, body, ids)
+        patch_tables(m, spec, like, new, ids)
         files[m.path] = bytes(m.data)
     dol = bytearray(disc.src.dol)
     at = disc.src.dol_offset(allbin.GROUP_TABLE, len(raw))

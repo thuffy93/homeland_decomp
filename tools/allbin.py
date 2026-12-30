@@ -381,6 +381,7 @@ def cmd_build_iso(src, offsets, _group_of, args):
         new, size = write_allbin(src, offsets, repl, fh)
     jobs = [("all.bin", tmp, size)] + [(n, p, os.path.getsize(p)) for n, p in extra]
 
+    sizes = {n: s for n, _, s in jobs}
     # Grown files go into the free space between the FST and the first file.
     cursor = (src.fst_off + src.fst_size + 0x7FFF) & ~0x7FFF
     dol_bytes = patched_dol(src, new, new_dol)
@@ -392,6 +393,19 @@ def cmd_build_iso(src, offsets, _group_of, args):
     # the last file, up to the end of the image.
     tail = (max(o + s for _, o, s in files.values()) + 0x7FFF) & ~0x7FFF
     disc_end = os.path.getsize(src.f.name)
+    # Then any room between two files, counting every file's old place as taken.
+    taken = [(o, o + max(s, sizes.get(n, 0))) for n, (_, o, s) in files.items()]
+
+    def gap(size):
+        ends = sorted(taken)
+        reach = 0
+        for (_, end), (start, _) in zip(ends, ends[1:]):
+            reach = max(reach, end)
+            at = (reach + 0x7FFF) & ~0x7FFF
+            if at + size <= start:
+                return at
+        return None
+
     plan = []
     for name, path, nsize in jobs:
         entry, off, osize = files[name]
@@ -404,6 +418,9 @@ def cmd_build_iso(src, offsets, _group_of, args):
         elif tail + nsize <= disc_end:
             where = tail
             tail = (tail + nsize + 0x7FFF) & ~0x7FFF
+        elif gap(nsize):
+            where = gap(nsize)
+            taken.append((where, where + nsize))
         else:
             raise SystemExit(f"{name} ({nsize:#x} bytes) doesn't fit in the disc's free space")
         plan.append((name, path, nsize, entry, off, osize, where))
