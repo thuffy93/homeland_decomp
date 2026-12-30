@@ -105,7 +105,7 @@ def fill(mesh, tris, uv_sets=1, colors=False):
 
 
 def set_texture(node, pictures, colors=256):
-    """Puts same-sized RGB or RGBA pictures into a texture node as 8-bit palettized images."""
+    """Puts same-sized RGB or RGBA pictures into a texture node as palettized images, 4-bit ones for up to 16 colors."""
     from PIL import Image
     h, w = pictures[0].shape[:2]
     if w % 8 or h % 4:
@@ -124,15 +124,21 @@ def set_texture(node, pictures, colors=256):
     if alpha is not None and not soft:
         pal[-1] = 0
         idx[alpha < 128] = colors - 1
-    images = b"".join(i.reshape(h // 4, 4, w // 8, 8).transpose(0, 2, 1, 3).tobytes()
+    small = colors <= 16 and h % 8 == 0  # the 4-bit format has blocks of 8 by 8
+    rows = 8 if small else 4
+    images = b"".join(i.reshape(h // rows, rows, w // 8, 8).transpose(0, 2, 1, 3).tobytes()
                       for i in idx.reshape(len(pictures), h, w))
+    if small:
+        two = np.frombuffer(images, np.uint8).reshape(-1, 2)
+        images = (two[:, 0] << 4 | two[:, 1]).astype(np.uint8).tobytes()
     r, g, b, a = pal.T
     if alpha is None:
         words = (r >> 3) << 11 | (g >> 2) << 5 | b >> 3
     else:
         words = np.where(a >= 239, 0x8000 | (r >> 3) << 10 | (g >> 3) << 5 | b >> 3,
                          (a >> 5) << 12 | (r >> 4) << 8 | (g >> 4) << 4 | b >> 4)
-    node.update(width=w, height=h, format=9, nImages=len(pictures), imageSize=w * h, images=images, nPalettes=1,
+    node.update(width=w, height=h, format=8 if small else 9, nImages=len(pictures),
+                imageSize=len(images) // len(pictures), images=images, nPalettes=1,
                 tlutFormat=1 if alpha is None else 2, nColors=colors, palettes=words.astype(">u2").tobytes())
     if node["imageSize"] % 32:
         raise ValueError("an image must fill whole 32-byte blocks")

@@ -288,6 +288,15 @@ def split(payload):
     return [payload[off[i]:off[i + 1]] for i in range(n)]
 
 
+def is_pack(d):
+    """Whether an entry is a creature pack that isn't compressed, as the players' are."""
+    n = struct.unpack(">I", d[:4])[0] if len(d) >= 12 else 0
+    if not 2 <= n <= 64 or len(d) < 8 + 4 * n:
+        return False
+    off = struct.unpack(f">{n + 1}I", d[4:8 + 4 * n])
+    return off[0] == 8 + 4 * n and all(a < b for a, b in zip(off, off[1:])) and off[-1] <= len(d)
+
+
 class Disc:
     def __init__(self, iso):
         self.src = allbin.Source(iso=iso)
@@ -299,7 +308,7 @@ class Disc:
     def members(self, i):
         d = self.entry(i)
         kind = allbin.kind_of(d)
-        return split(decompress(d)) if kind == "comp" else [d] if kind == "bin" else []
+        return split(decompress(d)) if kind == "comp" else split(d) if is_pack(d) else [d] if kind == "bin" else []
 
     def module(self, name):
         e, _, m = name.partition("/")
@@ -353,6 +362,8 @@ def find(disc, module_id):
         kind = allbin.kind_of(d)
         if kind == "bin" and d[:4] == key and is_module(d):
             out.append((i, 0))
+        elif is_pack(d):
+            out += [(i, j) for j, x in enumerate(split(d)) if x[:4] == key and is_module(x)]
         elif kind == "comp":
             # Only the head is needed for member 0, which is the model.
             if decompress_head(d, 0x800, key):

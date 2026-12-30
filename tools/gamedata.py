@@ -4,7 +4,7 @@
     tools/gamedata.py [--iso ISO] list [DIR]        items.csv, monsters.csv and shops.csv
     tools/gamedata.py [--iso ISO] show MOD.json...  what a mod changes, before and after
 
-A mod for data is a .json without a "pack". It goes to tools/playtest.py and
+A mod for data is a .json without a "pack" or "replaces". It goes to tools/playtest.py and
 tools/newcreature.py like the ones with creatures, alone or together with them:
 
     {
@@ -72,7 +72,7 @@ SHOP_LIST = re.compile(r"    push(?:8 )?(\d+)\n    over\n    eq\n    jumpt (\w+)
 
 
 def is_data(spec):
-    return "pack" not in spec
+    return "pack" not in spec and "replaces" not in spec
 
 
 class Data:

@@ -125,7 +125,7 @@ node: u32 type, then the fields that type's Load reads
 - A primitive can use at most 10 matrices.
 - Give all of a mesh's primitives the same vertex attributes. `TFHNodeObjectPolygon::Load` sets a primitive's descriptor index only when its descriptor is new.
 
-`tools/tfh_mesh.py` builds the vertex arrays, skinning groups, display lists and 8-bit palettized textures. `tools/tfh_gltf.py` and `tools/mods.py` do the rest:
+`tools/tfh_mesh.py` builds the vertex arrays, skinning groups, display lists and palettized textures (4-bit ones for up to 16 colors). `tools/tfh_gltf.py` and `tools/mods.py` do the rest:
 
 1. `tools/tfh_gltf.py export 0xbec cake.glb` writes a creature with its skeleton, textures and animations. Open it in Blender.
 2. Replace the mesh, keeping the names `joint_N` and `material_K`, and export as glTF Binary. A mesh follows its skin weights, or the `joint_N` it is a child of, or else the original's nearest vertices.
@@ -136,6 +136,16 @@ node: u32 type, then the fields that type's Load reads
 Export and import cover all 208 skinned creature models; `tools/mods.py selftest` puts each through both and compares pictures. Blender 4.0 may show a creature turned or moved, because it loads the first animation's pose; the import undoes that. New meshes can have transparency (glTF alpha modes Mask and Blend), up to 8 joints a vertex and, where the original shows them, vertex colors.
 
 `tools/mods.py build OUT.iso NAME@0x58` puts a mod in another creature's place, body and animations together. `gCreatureAnims` says which animation serves which use. The marker nodes 2 to 6 are the same in every creature, but head height, name and stats stay those of the creature replaced. This was confirmed in Dolphin with the slime.
+
+**Pictures are upside down in the modules.** The game turns them over when it draws (`gFlipTexMtx`), so v = 0 is a picture's lower edge there and its upper edge in glTF. The tools convert between the two; before 2026-12-30 they didn't, and models made with them had their pictures the wrong way up.
+
+**Player characters** can be replaced in the same way, and `tools/playtest.py` takes such a `mod.json` too. This was confirmed in Dolphin with Hal (module 0x1123, the boy in the bedroom) and Gant (0x164).
+
+- `CStaticDiscLoader` keeps their packs loaded all the time: file group 2287 for the solo story, 2288 for the other modes (entries 14840 to 14853), 2289 for both. Unlike the areas' packs they aren't compressed. Either set fills all 16 places of its heap, so a new character has to replace one.
+- Townspeople of the same kind have the same model, in the areas' packs, and change with it.
+- Weapons and shields are placed relative to the hands (`gItemPoses`), so a new model's hands have to be where the original's are.
+- The camera looks down from behind: the back and the top of the head are what one sees most.
+- `"shadow": "d2bcb8"` in the `mod.json` sets the light on the side away from the sun. The original's can be too dark for new colors.
 
 Not covered: unskinned meshes, second texture layers and recolored palettes. `mods/` is git-ignored.
 

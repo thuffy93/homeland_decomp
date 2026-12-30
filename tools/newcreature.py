@@ -24,7 +24,8 @@ Each mod.json has:
              {"money": amount}, {"heal": true}
              whose lists have the same form; nothing can follow one that has any
 
-A .json without a pack changes items, monsters and shops: see tools/gamedata.py.
+A .json with "replaces" puts a model in the place of an original one (tools/mods.py).
+A .json without either changes items, monsters and shops: see tools/gamedata.py.
 
 Every creature gets a body of its own, from number 229 on: the body tables are copied
 to the end of each .rel with rows added, and the .rel's references are pointed there.
@@ -47,6 +48,7 @@ sys.path.insert(0, HERE)
 import allbin  # noqa: E402
 import cndy  # noqa: E402
 import gamedata  # noqa: E402
+import mods  # noqa: E402
 import rel  # noqa: E402
 import script  # noqa: E402
 import tfh  # noqa: E402
@@ -475,11 +477,17 @@ def load(disc, mod):
 
 def make(disc, mod_files):
     data = [spec for spec in map(read, mod_files) if gamedata.is_data(spec)]
-    jobs = [load(disc, mod) for mod in mod_files if not gamedata.is_data(read(mod))]
+    jobs = [load(disc, mod) for mod in mod_files if "pack" in read(mod)]
     raw = bytearray(disc.src.dol_bytes(allbin.GROUP_TABLE, 4 * allbin.GROUP_COUNT))
     original = bytes(raw)
     group = lambda g: struct.unpack_from(">HH", original, 4 * g)  # noqa: E731
     entries, files = {}, {}
+    for mod in mod_files:
+        if "replaces" in read(mod):
+            new = mods.replacements(disc, os.path.dirname(os.path.abspath(mod)))
+            if set(new) & set(entries):
+                raise SystemExit(f"{mod} replaces the same model as another mod")
+            entries.update(new)
     worlds = script.worlds(disc)
 
     used = [i for job in jobs for i in job["ids"].values()]
@@ -491,7 +499,7 @@ def make(disc, mod_files):
 
     # The areas' creature packs, and the new ones, in the place of duplicate lists.
     span = lambda z: range(group(z * 7 + 4)[0], sum(group(z * 7 + 4)))  # noqa: E731
-    content = lambda z: [disc.entry(e) for e in span(z)]  # noqa: E731
+    content = lambda z: [entries.get(e) or disc.entry(e) for e in span(z)]  # noqa: E731
     lists = {}
     for z in sorted({z for job in jobs for z in (*job["zones"], *job["people"])}):
         packs = content(z) + [job["pack"] for job in jobs if z in job["zones"] or z in job["people"]]

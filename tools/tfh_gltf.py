@@ -241,7 +241,7 @@ def pack_of(disc, name):
         entries = [e for e, m in tfh.find(disc, int(name, 16)) if m == 0]
         if not entries:
             raise SystemExit(f"no module {name}")
-        if len({disc.entry(e) for e in entries}) != 1:
+        if len({tuple(disc.members(e)) for e in entries}) != 1:
             raise SystemExit(f"module {name} is in different packs: {entries}")
     else:
         entries = [int(name)]
@@ -374,6 +374,7 @@ def export(members, path):
             if layers(node):
                 x = layers(node)[0]
                 uv = np.where(T[:, None] >= 0, tex[T], 0) * x["xform"][:2] + x["xform"][2:4]
+                uv = uv * [1, -1] + [0, 1]  # the game turns pictures over (gFlipTexMtx), glTF does not
                 wrap = nodes[x["ref"][1]]["wrapS"], nodes[x["ref"][1]]["wrapT"]
             alpha = {0: "OPAQUE", 4: "MASK"}.get(node["blend"], "BLEND")
             mat = g.material(f"material_{materials[at, k]}", surface(nodes, node), alpha, wrap)
@@ -631,7 +632,7 @@ def fill_from_glb(model, path, sheets=None):
             mesh = nodes[at]
             if layers(nodes[material]):  # the game applies the material's tiling and offset
                 f = np.array(layers(nodes[material])[0]["xform"][:4])
-                uv = (uv - f[2:]) / np.where(f[:2] == 0, 1, f[:2])
+                uv = (uv * [1, -1] + [0, 1] - f[2:]) / np.where(f[:2] == 0, 1, f[:2])
             joints = [q["ref"][1] for q in mesh["joints"]]
             for j in sorted({j for q in groups for j, _ in q} - set(joints)):
                 joints.append(j)
@@ -703,7 +704,8 @@ def paint(nodes, slots, sources, sheets, path):
             if at in written:
                 raise SystemExit(f"materials share texture node {at}; give its pictures to the first of them")
             written[at] = sheet.tobytes()
-            replace(tex, np.split(sheet, tex["nImages"]), 32)
+            shades = len(np.unique(sheet.reshape(-1, 4), axis=0))
+            replace(tex, np.split(sheet, tex["nImages"]), 16 if shades <= 15 else 32)
             continue
         if at not in written:
             old = surface(nodes, mat).astype(int)

@@ -12,8 +12,13 @@ A mod is a folder with a mod.json:
 
 where "replaces" is the module id of a creature's model and the .glb was made for
 its skeleton (tools/tfh_gltf.py export). "pictures" is optional: sheets for the
-materials whose pictures the animations change, such as eyes. A folder with a build.py instead is run as
+materials whose pictures the animations change, such as eyes. "shadow", a color such as
+"d2bcb8", is the light on the side away from the sun; without it the original's stays,
+which can be too dark or tinted for new colors. A folder with a build.py instead is run as
 "build.py REPLACE_DIR --iso ISO" and writes ENTRY.comp files itself.
+
+A player character's model works the same way. Townspeople of its kind share the model and
+change with it. tools/playtest.py takes these mod.json files too.
 
 MOD@0xMODULE puts a mod.json mod in another creature's place, with the body and the
 animations it was made for: grumbun@0x58 is the cake monster's Grumbun as the first
@@ -63,6 +68,11 @@ def make(disc, folder):
     before = tfh_mesh.memory(model)
     text = G.fill_from_glb(model, os.path.join(folder, spec["model"]),
                            {k: os.path.join(folder, v) for k, v in spec.get("pictures", {}).items()})
+    if "shadow" in spec:
+        color = bytes.fromhex(spec["shadow"]) + b"\xff"
+        for _, _, at in G.material_slots(model["nodes"]):
+            if "ambient" in model["nodes"][at]:
+                model["nodes"][at]["ambient"] = color * model["nodes"][at]["nAmbient"]
     after = tfh_mesh.memory(model)
     data = tfh.build(model)
     data += bytes(-len(data) % 4)
@@ -138,7 +148,13 @@ def replace_files(iso, folder, out):
             raise SystemExit(f"{folder} has its own build.py and can't be put in another creature's place")
         subprocess.run([sys.executable, script, out, "--iso", iso], check=True)
         return
-    disc = tfh.Disc(iso)
+    for e, data in replacements(tfh.Disc(iso), folder, target).items():
+        with open(os.path.join(out, f"{e:05}.bin"), "wb") as f:
+            f.write(data)
+
+
+def replacements(disc, folder, target=""):
+    """{entry: new contents} of a mod.json mod."""
     old, new, entries = make(disc, folder)
     if target:
         new, entries = recast(disc, new, int(target, 16))
@@ -146,10 +162,10 @@ def replace_files(iso, folder, out):
     pack = compress(payload)
     if decompress(pack) != payload:
         raise SystemExit("the compressed pack does not read back")
-    print(f"  compressed {len(disc.entry(entries[0]))} -> {len(pack)} bytes")
-    for e in entries:
-        with open(os.path.join(out, f"{e:05}.comp"), "wb") as f:
-            f.write(pack)
+    # A player's model is also in a pack that is always loaded, which isn't compressed.
+    out = {e: payload if tfh.is_pack(disc.entry(e)) else pack for e in entries}
+    print(f"  compressed to {len(pack)} bytes; {sum(d is payload for d in out.values())} copies aren't compressed")
+    return out
 
 
 # ---- preview
@@ -165,6 +181,16 @@ def draw(nodes, yaw, size, box, pitch=0.2, lit=False):
     for i in G.skinned_meshes(nodes):
         draw_mesh(nodes, nodes[i], world, view, size, box, out, depth, lit)
     return out.clip(0, 255).astype(np.uint8)
+
+
+def wrapped(t, size, mode):
+    """Pixel numbers inside of a picture: 0 keeps to its edge, 1 repeats it, 2 mirrors it."""
+    if mode == 0:
+        return t.clip(0, size - 1)
+    if mode == 2:
+        t = t % (2 * size)
+        return np.where(t < size, t, 2 * size - 1 - t)
+    return t % size
 
 
 def draw_mesh(nodes, mesh, world, view, size, box, out, depth, lit=False):
@@ -186,7 +212,10 @@ def draw_mesh(nodes, mesh, world, view, size, box, out, depth, lit=False):
         UV = np.zeros((len(v), 2))
         if G.layers(material) and p["nTex"]:
             x = G.layers(material)[0]["xform"]
-            UV = tex[v["t0"]] * x[:2] + x[2:4]
+            UV = (tex[v["t0"]] * x[:2] + x[2:4]) * [1, -1] + [0, 1]  # turned over, as in gFlipTexMtx
+        wrap = 1, 1
+        if G.layers(material):
+            wrap = [nodes[G.layers(material)[0]["ref"][1]][k] for k in ("wrapS", "wrapT")]
         ambient = material.get("ambient") if lit and material.get("lit", 1) else None
         ambient = np.frombuffer(ambient[:3], np.uint8) / 255 if ambient else None
         for f in faces:
@@ -211,7 +240,7 @@ def draw_mesh(nodes, mesh, world, view, size, box, out, depth, lit=False):
                 n = n if area > 0 else -n  # the front, for either winding
                 light = np.minimum(1, ambient + 0.6 * max(0, -(n @ [0.4, 0.5, 0.77]) / (np.linalg.norm(n) + 1e-12)))
             t = np.floor(w @ UV[f] * [img.shape[1], img.shape[0]]).astype(int)
-            c = img[t[..., 1] % img.shape[0], t[..., 0] % img.shape[1]]
+            c = img[wrapped(t[..., 1], img.shape[0], wrap[1]), wrapped(t[..., 0], img.shape[1], wrap[0])]
             ok &= (c[..., 3] > 100) | (material["blend"] == 0)
             depth[y0:y1, x0:x1][ok] = z[ok]
             out[y0:y1, x0:x1][ok] = c[ok, :3] * light
