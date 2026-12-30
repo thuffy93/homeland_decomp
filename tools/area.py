@@ -1,0 +1,540 @@
+#!/usr/bin/env python3
+"""Reads and writes the files that make up an area (a "zone").
+
+    tools/area.py [--iso ISO] test             every area read and written again
+    tools/area.py [--iso ISO] show ZONE...     what is in an area, and where its exits lead
+    tools/area.py [--iso ISO] links            the areas that no other one leads to
+
+An area has seven groups of files (gZoneFileRanges in main.dol, 7 per area):
+
+    0  header, two scripts, layout, ground, walls, route: what the host half of the game reads
+    1  the header again
+    2  models of the scenery, 3 their animations, 4 the creatures
+    5  layout, ground, walls and route again, for the client half, a file that isn't known,
+       and the two pictures of the map
+    6  more pictures; many areas have none
+
+The readers are in src/shared/SerLoader.cpp (CameraField::LoadFile3 to LoadFile6):
+
+    layout  the pieces of scenery: model, animation, its start, place, turn, size, layer, flags
+    ground  corners (x, y, z), the outer edges, and cells with bounds, triangles and a kind each
+    walls   for a piece of the layout, triangles on x and z that can't be walked into
+    route   points, gates (lines), regions and spots, each for all modes, for the solo story
+            only and for the others only; then links: (which of those, the area it leads to,
+            and which of that one's you arrive at)
+
+A mod.json with "area" (built by tools/playtest.py or tools/newcreature.py) puts an area of
+our own in the place of one the game has no way into:
+
+    area     the area whose place it takes (one that `links` lists)
+    name     what it is called; not shown in the game yet
+    model    a .glb: what is seen, and what isn't: meshes named walk... are the ground one can
+             walk on, meshes named wall... what is in the way there
+    module   an unused module id for the model
+    music    the name of a tune in the game's scripts (class BgmManager)
+    exits    [{"gate": [x, z, x, z],        the line one leaves by, seen from inside from left to right
+               "to": an area,
+               "there": {"at": [x, z], "radius": how near one must come to be taken here,
+                         "arrive": [x, z],  where one comes back to
+                         "pieces": [..]}}]  scenery put there, of models that area has: "model", "at"
+                                            [x, y, z] and, if wanted, "turn", "size" and "wall" (the
+                                            half width of what is in the way)
+
+One arrives in an area 4 units inside the middle of the gate. In the other area the way in and
+the place one comes back to are spots, which are the last of the nodes: so the numbers that
+area's scripts use stay the same.
+"""
+
+import argparse
+import copy
+import json
+import math
+import os
+import struct
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import numpy as np  # noqa: E402
+
+import accessories  # noqa: E402
+import allbin  # noqa: E402
+import cndy  # noqa: E402
+import mods  # noqa: E402
+import script  # noqa: E402
+import tfh  # noqa: E402
+import tfh_gltf as G  # noqa: E402
+import tfh_mesh  # noqa: E402
+
+GROUPS = 7
+COUNT = 326  # the groups after these areas' are something else
+NONE = 0xFFFFFFFF
+MODES = ("all", "story", "other")
+# Developers' test areas that no exit and no other area's script leads to. (Area 156's script leads to 296.)
+UNUSED = range(300, 323)
+EMPTY_SCRIPTS = (13759, 13760)  # area 302's, for the solo story and for the other modes
+PLAIN_MODEL = 14468  # area 320's: a model whose kinds of parts ours are copied from
+BODY = 3.0  # what the largest playable characters need on each side (GetModelSize); most need 2
+
+
+class Reader:
+    def __init__(self, data):
+        self.d, self.at = data, 0
+
+    def __call__(self, form):
+        v = struct.unpack_from(">" + form, self.d, self.at)
+        self.at += struct.calcsize(">" + form)
+        return v if len(v) > 1 else v[0]
+
+    def many(self, n, form):
+        return [self(form) for _ in range(n)]
+
+
+def read_layout(r):
+    return [dict(zip(("model", "anim", "start", "pos", "rot", "scale", "layer", "flags"),
+                     (v[0], v[1], v[2], v[3:6], v[6:9], v[9:12], v[12], v[13])))
+            for v in r.many(r("I"), "IIf3f3f3fII")]
+
+
+def write_layout(pieces):
+    return struct.pack(">I", len(pieces)) + b"".join(
+        struct.pack(">IIf3f3f3fII", p["model"], p["anim"], p["start"], *p["pos"], *p["rot"], *p["scale"],
+                    p["layer"], p["flags"]) for p in pieces)
+
+
+def read_ground(r):
+    g = {"corners": r.many(r("H"), "3f"), "edges": r.many(r("H"), "2H"), "cells": []}
+    for _ in range(r("H")):
+        n = r("H")
+        g["cells"].append({"bounds": r("4f"), "tris": r.many(n, "3H"), "kinds": r.many(n, "B")})
+    return g
+
+
+def write_ground(g):
+    out = struct.pack(">H", len(g["corners"])) + b"".join(struct.pack(">3f", *c) for c in g["corners"])
+    out += struct.pack(">H", len(g["edges"])) + b"".join(struct.pack(">2H", *e) for e in g["edges"])
+    out += struct.pack(">H", len(g["cells"]))
+    for c in g["cells"]:
+        out += struct.pack(">H4f", len(c["tris"]), *c["bounds"]) + b"".join(struct.pack(">3H", *t) for t in c["tris"])
+        out += bytes(c["kinds"])
+    return out
+
+
+def read_walls(r):
+    out = []
+    for _ in range(r("I")):
+        piece, tris, corners = r("3H")
+        out.append({"piece": piece, "corners": r.many(corners, "2f"), "tris": r.many(tris, "3H")})
+    return out
+
+
+def write_walls(walls):
+    return struct.pack(">I", len(walls)) + b"".join(
+        struct.pack(">3H", w["piece"], len(w["tris"]), len(w["corners"])) +
+        b"".join(struct.pack(">2f", *c) for c in w["corners"]) +
+        b"".join(struct.pack(">3H", *t) for t in w["tris"]) for w in walls)
+
+
+def read_route(r):
+    counts = [r("3H") for _ in range(4)]
+    route = {"points": [r.many(n, "2f") for n in counts[0]], "gates": [r.many(n, "4fB") for n in counts[1]]}
+    route["regions"] = []
+    for n in counts[2]:
+        route["regions"].append([])
+        for _ in range(n):
+            corners, tris = r("2H")
+            route["regions"][-1].append({"corners": r.many(corners, "2f"), "tris": r.many(tris, "3H")})
+    route["spots"] = [r.many(n, "3f") for n in counts[3]]
+    n = r("3H")
+    # What is for all modes is there twice: once for the others and once for the solo story.
+    route["links"] = [[r("3H") for _ in range(k * (2 if j == 0 else 1))] for j, k in enumerate(n)]
+    return route
+
+
+def write_route(t):
+    out = b"".join(struct.pack(">3H", *map(len, t[k])) for k in ("points", "gates", "regions", "spots"))
+    out += b"".join(struct.pack(">2f", *p) for m in t["points"] for p in m)
+    out += b"".join(struct.pack(">4fB", *g) for m in t["gates"] for g in m)
+    for m in t["regions"]:
+        for a in m:
+            out += struct.pack(">2H", len(a["corners"]), len(a["tris"]))
+            out += b"".join(struct.pack(">2f", *c) for c in a["corners"])
+            out += b"".join(struct.pack(">3H", *c) for c in a["tris"])
+    out += b"".join(struct.pack(">3f", *s) for m in t["spots"] for s in m)
+    links = t["links"]
+    out += struct.pack(">3H", len(links[0]) // 2, len(links[1]), len(links[2]))
+    return out + b"".join(struct.pack(">3H", *v) for m in links for v in m)
+
+
+PARTS = {"layout": (3, read_layout, write_layout), "ground": (4, read_ground, write_ground),
+         "walls": (5, read_walls, write_walls), "route": (6, read_route, write_route)}
+
+
+class Areas:
+    def __init__(self, disc):
+        self.disc = disc
+        raw = disc.src.dol_bytes(allbin.GROUP_TABLE, 4 * allbin.GROUP_COUNT)
+        self.groups = list(struct.iter_unpack(">HH", raw))
+        self.count = COUNT
+
+    def entries(self, zone, group):
+        first, count = self.groups[GROUPS * zone + group]
+        return range(first, first + count) if first != 0xFFFF else range(0)
+
+    def models(self, zone):
+        return {struct.unpack(">I", self.disc.members(e)[0][:4])[0] for e in self.entries(zone, 2)}
+
+    def read(self, zone, part):
+        r = Reader(self.disc.entry(self.entries(zone, 0)[PARTS[part][0]]))
+        return PARTS[part][1](r), r
+
+
+def links_of(route):
+    """[(modes, node, area, node there)]"""
+    n = len(route["links"][0]) // 2
+    out = []
+    for k in range(n):  # pairs, first the others', then the solo story's
+        other, story = route["links"][0][2 * k:2 * k + 2]
+        out += [("all", *other)] if other == story else [("other", *other), ("story", *story)]
+    return out + [("story", *v) for v in route["links"][1]] + [("other", *v) for v in route["links"][2]]
+
+
+def corners_of(g, start):
+    """The triangles of a .glb's meshes whose names start so, in x, y and z."""
+    out = []
+    for i, x in enumerate(g.nodes):
+        if "mesh" in x and x.get("name", "").startswith(start):
+            for p in g.j["meshes"][x["mesh"]]["primitives"]:
+                pos = g.array(p["attributes"]["POSITION"])
+                pos = pos @ g.world(i)[:3, :3].T + g.world(i)[:3, 3]
+                faces = g.array(p["indices"]).astype(int).reshape(-1, 3) if "indices" in p else \
+                    np.arange(len(pos)).reshape(-1, 3)
+                out.append((x["name"], pos[faces]))
+    return out
+
+
+def flat(t):
+    """Twice a triangle's size on x and z; above 0 in the direction the game's have."""
+    return (t[1][0] - t[0][0]) * (t[2][2] - t[0][2]) - (t[1][2] - t[0][2]) * (t[2][0] - t[0][0])
+
+
+def make_ground(tris, cell=40.0):
+    corners, faces = {}, []
+    for t in tris:
+        t = [tuple(round(float(v), 4) for v in c) for c in t]
+        if abs(flat(t)) > 1e-3:
+            faces.append(tuple(corners.setdefault(c, len(corners)) for c in (t if flat(t) > 0 else t[::-1])))
+    if not faces:
+        raise SystemExit("the model has no ground: a mesh whose name starts with walk")
+    count = {}
+    for f in faces:
+        for a, b in zip(f, f[1:] + f[:1]):
+            count.setdefault(tuple(sorted((a, b))), []).append((a, b))
+    if max(map(len, count.values())) > 2:
+        raise SystemExit("more than two triangles of the ground share an edge")
+    pos = list(corners)
+    xz = np.array(pos)[:, [0, 2]]
+    low, high = xz.min(0) - 0.1, xz.max(0) + 0.1
+    n = np.maximum(1, np.ceil((high - low) / cell)).astype(int)
+    step = (high - low) / n
+    boxes = [(xz[list(f)].min(0), xz[list(f)].max(0)) for f in faces]
+    cells = []
+    for j in range(n[1]):
+        for i in range(n[0]):
+            a, b = low + step * (i, j), low + step * (i + 1, j + 1)
+            inside = [f for f, (c, d) in zip(faces, boxes) if (c <= b).all() and (d >= a).all()]
+            cells.append({"bounds": (*a, *b), "tris": inside, "kinds": [0] * len(inside)})
+    return {"corners": pos, "edges": [e[0] for e in count.values() if len(e) == 1], "cells": cells}
+
+
+def make_wall(piece, tris):
+    corners, faces = {}, []
+    for t in tris:
+        if abs(flat(t)) > 1e-3:
+            t = t if flat(t) > 0 else t[::-1]
+            faces.append(tuple(corners.setdefault((round(float(c[0]), 4), round(float(c[2]), 4)), len(corners))
+                               for c in t))
+    return {"piece": piece, "corners": list(corners), "tris": faces}
+
+
+def within(points, tris):
+    """Which points (n, 2) are in any of the triangles (m, 3, 2)."""
+    out = np.zeros(len(points), bool)
+    for t in np.asarray(tris, float).reshape(-1, 3, 2):
+        near = np.flatnonzero(((points >= t.min(0)) & (points <= t.max(0))).all(1) & ~out)
+        a, b = t, np.roll(t, -1, 0)
+        d = (b[:, 0] - a[:, 0]) * (points[near, 1:] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (points[near, :1] - a[:, 0])
+        out[near] |= (d >= 0).all(1) | (d <= 0).all(1)
+    return out
+
+
+def all_free(parts, places, radius):
+    """At which places somebody can stand (FieldSpotFree in SerLoader.cpp)."""
+    pos = np.array(parts["ground"]["corners"])[:, [0, 2]]
+    ground = [pos[list(t)] for t in {t for c in parts["ground"]["cells"] for t, k in zip(c["tris"], c["kinds"])
+                                     if k != 0x10}]
+    walls = [[w["corners"][i] for i in t] for w in parts["walls"] if not parts["layout"][w["piece"]]["flags"] & 4
+             for t in w["tris"]]
+    ring = np.array([(0, 0)] + [(radius * math.sin(a * math.pi / 16), radius * math.cos(a * math.pi / 16))
+                                for a in range(32)])
+    points = (np.asarray(places, float)[:, None] + ring).reshape(-1, 2)
+    return (within(points, ground) & ~within(points, walls)).reshape(-1, len(ring)).all(1)
+
+
+def free(parts, at, radius):
+    return bool(all_free(parts, [at], radius)[0])
+
+
+def roam(parts, start, step=1.0):
+    """The places on a grid that one can walk to from start, and how many places there are to stand."""
+    pos = np.array(parts["ground"]["corners"])[:, [0, 2]]
+    low, high = np.floor((pos.min(0) - start) / step).astype(int), np.ceil((pos.max(0) - start) / step).astype(int)
+    grid = [(i, j) for i in range(low[0], high[0] + 1) for j in range(low[1], high[1] + 1)]
+    ok = all_free(parts, np.array(grid) * step + start, BODY)
+    stand = {n for n, k in zip(grid, ok) if k}
+    seen, todo = {(0, 0)}, [(0, 0)]
+    while todo:
+        i, j = todo.pop()
+        for n in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):
+            if n in stand and n not in seen:
+                seen.add(n)
+                todo.append(n)
+    return {(start[0] + i * step, start[1] + j * step) for i, j in seen}, len(stand)
+
+
+def make_model(disc, path, module):
+    """The seen part of a .glb as a module like those of the game's scenery."""
+    old = tfh.parse(disc.members(PLAIN_MODEL)[0])["nodes"]
+    root, mesh, material, texture = (copy.deepcopy(next(n for n in old if n["type"] == t)) for t in (0, 10, 11, 13))
+    g, tris, chosen, far = accessories.read_meshes(
+        path, lambda x: not x.get("name", "").startswith(("walk", "wall")))
+    root.update(nChildren=0, children=[], object=(tfh.LOCAL, 1))
+    out = [root, mesh]
+    for k, slot in chosen.items():
+        m, t = copy.deepcopy(material), copy.deepcopy(texture)
+        m["id"], t["id"] = 2 + 2 * slot, 3 + 2 * slot
+        # As the game's: the light comes painted on the corners.
+        m.update(vertexColor=1, ambient=b"\xff" * 4, blend={"OPAQUE": 0, "MASK": 4, "BLEND": 1}[g.alpha(k)])
+        m["slots"][0].update(ref=(tfh.LOCAL, t["id"]), image=0, xform=(1.0, 1.0, 0.0, 0.0, 0.0))
+        t["wrapS"], t["wrapT"] = g.wrap(k)
+        tfh_mesh.set_texture(t, [G.fitted(g.picture(k), t)])
+        out += [m, t]
+    mesh.update(id=1, cull=0, nMaterials=len(chosen), nJoints=0, joints=[], radius=far,
+                materials=[{"ref": (tfh.LOCAL, 2 + 2 * k)} for k in range(len(chosen))])
+    tfh_mesh.fill(mesh, tris, colors=True, rigid=True)
+    return {"id": module, "count": len(out), "nodes": out, "tail": b""}
+
+
+def piece(p):
+    size = p.get("size", 1)
+    return {"model": int(str(p["model"]), 0), "anim": NONE, "start": 0.0, "pos": tuple(p["at"]),
+            "rot": tuple(math.radians(a) for a in p.get("turn", (0, 0, 0))),
+            "scale": tuple(size) if isinstance(size, list) else (size,) * 3, "layer": 0, "flags": p.get("flags", 0)}
+
+
+def first_free(route, kind, mode):
+    """The number that the next node of a kind, for all modes, would have in one of them."""
+    n = 0
+    for k in ("points", "gates", "regions", "spots"):
+        if k == kind:
+            return n + len(route[k][0])
+        n += len(route[k][0]) + len(route[k][mode])
+
+
+def link(route, nodes, to, there):
+    """nodes, there: the numbers in the other modes and in the solo story."""
+    route["links"][0] += [(n, to, t) for n, t in zip(nodes, there)]
+
+
+def patch(disc, worlds, mod_files, entries):
+    areas = Areas(disc)
+    changed, taken = {}, {}
+
+    def parts(z):
+        if z not in changed:
+            changed[z] = {k: areas.read(z, k)[0] for k in PARTS}
+        return changed[z]
+
+    todo = []
+    for mod in mod_files:
+        with open(mod) as f:
+            spec = json.load(f)
+        z, module = spec["area"], int(str(spec["module"]), 0)
+        if z not in UNUSED or z in changed:
+            raise SystemExit(f"{mod}: area {z} is in use")
+        if module < accessories.FIRST_MODULE or module in taken.values():
+            raise SystemExit(f"{mod}: use a module id from {accessories.FIRST_MODULE:#x} on that no other mod has")
+        path = os.path.join(os.path.dirname(os.path.abspath(mod)), spec["model"])
+        g = G.Gltf(path)
+        changed[z] = {"layout": [piece({"model": module, "at": (0, 0, 0)})],
+                      "ground": make_ground([t for _, m in corners_of(g, "walk") for t in m]),
+                      "walls": [make_wall(0, m) for _, m in corners_of(g, "wall")],
+                      "route": {**{k: [[], [], []] for k in ("points", "gates", "regions", "spots", "links")}}}
+        taken[z] = module
+        model = tfh.build(make_model(disc, path, module))
+        entry, = areas.entries(z, 2)
+        entries[entry] = model
+        for e, empty in zip(areas.entries(z, 0)[1:3], EMPTY_SCRIPTS):
+            text = script.to_text(cndy.Cndy(disc.entry(empty)), worlds)
+            text = text.replace("BgmManager default", f"BgmManager {spec.get('music', 'default')}")
+            entries[e] = script.build(text, worlds)
+        todo.append((mod, z, spec))
+        print(f"area {z}: {spec['name']}, {len(changed[z]['ground']['corners'])} corners of ground, "
+              f"{len(changed[z]['walls'])} walls, a model of {len(model)} bytes")
+    for mod, z, spec in todo:
+        here = parts(z)
+        for x in spec["exits"]:
+            route, there, s = here["route"], parts(x["to"]), x["there"]
+            far = there["route"]
+            a, b = np.array(x["gate"][:2], float), np.array(x["gate"][2:], float)
+            inward = np.array([a[1] - b[1], b[0] - a[0]]) / np.linalg.norm(b - a)
+            if not free(here, (a + b) / 2 + 4 * inward, BODY) or free(here, (a + b) / 2 - 1.5 * inward, BODY):
+                raise SystemExit(f"{mod}: the gate {x['gate']} must be at the ground's edge, and its left end first")
+            seen, places = roam(here, tuple((a + b) / 2 + 4 * inward))
+            print(f"area {z}: from its gate one can walk to {len(seen)} of {places} places")
+            # One is taken away when the gate is within a step of one's side.
+            if len(seen) < 0.95 * places or not any(
+                    (np.array(p) - a) @ inward < BODY + 1 and 0 < (np.array(p) - a) @ (b - a) < (b - a) @ (b - a)
+                    for p in seen):
+                raise SystemExit(f"{mod}: the way in is too narrow; characters need {BODY} on each side")
+            gates = [first_free(route, "gates", m) for m in (2, 1)]
+            route["gates"][0].append((*a, *b, 1))
+            way = [first_free(far, "spots", m) for m in (2, 1)]
+            if far["spots"][1] or far["spots"][2]:
+                raise SystemExit(f"{mod}: area {x['to']} has spots of its own")
+            far["spots"][0] += [(*s["at"], s["radius"]), (*s["arrive"], 0.5)]
+            link(far, way, z, gates)
+            link(route, gates, x["to"], [n + 1 for n in way])
+            for p in s.get("pieces", ()):
+                p = {**p, "at": [float(v) for v in p["at"]]}
+                if int(str(p["model"]), 0) not in areas.models(x["to"]):
+                    raise SystemExit(f"{mod}: area {x['to']} has no model {p['model']}")
+                there["layout"].append(piece(p))
+                if "wall" in p:
+                    r, (cx, _, cz) = p["wall"], p["at"]
+                    c = [(cx - r, 0, cz - r), (cx + r, 0, cz - r), (cx + r, 0, cz + r), (cx - r, 0, cz + r)]
+                    there["walls"].append(make_wall(len(there["layout"]) - 1, [(c[0], c[1], c[2]), (c[0], c[2], c[3])]))
+            for what in ("at", "arrive"):
+                if not free(there, s[what], BODY):
+                    raise SystemExit(f"{mod}: nobody can stand at {s[what]} in area {x['to']}")
+            if math.dist(s["at"], s["arrive"]) < s["radius"] + 1:
+                raise SystemExit(f"{mod}: one would arrive on the way back")
+            print(f"area {x['to']}: a way to area {z} at {s['at']}, nodes {way}")
+    for z, p in changed.items():
+        for k, (at, read, write) in PARTS.items():
+            data = write(p[k])
+            again = read(Reader(data))
+            if write(again) != data:
+                raise SystemExit(f"area {z}: {k} does not read back")
+            for e in (areas.entries(z, 0)[at], areas.entries(z, 5)[at - 3]):
+                if data != disc.entry(e)[:len(data)]:
+                    entries[e] = data
+
+
+def cmd_picture(areas, args):
+    """What an area looks like from above and the south, or a part of it."""
+    from PIL import Image
+    entries = {}
+    if args.mod:
+        patch(areas.disc, script.worlds(areas.disc), args.mod, entries)
+    get = lambda e: entries.get(e) or areas.disc.entry(e)  # noqa: E731
+    layout = read_layout(Reader(get(areas.entries(args.zone, 0)[3])))
+    models = {}
+    for e in areas.entries(args.zone, 2):
+        m = tfh.parse(tfh.split(get(e))[0] if tfh.is_pack(get(e)) else get(e))
+        models[m["id"]] = m["nodes"]
+    x, y, z, width = args.at
+    size, up, side = 900, math.radians(args.up), math.radians(args.side)
+    c, s, cp, sp = math.cos(side), math.sin(side), math.cos(up), math.sin(up)
+    view = np.array([[1, 0, 0], [0, cp, -sp], [0, sp, cp]]) @ np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
+    out, depth = np.full((size, size, 3), 40.0), np.full((size, size), -1e9)
+    seen = 0
+    for p in layout:
+        nodes = models.get(p["model"])
+        if p["flags"] & 4 or not nodes:
+            continue
+        at = np.eye(4)
+        at[:3, :3], at[:3, 3] = G.rotation(p["rot"]) * p["scale"], p["pos"]
+        # The placement goes in the place of the root's own.
+        world = G.worlds([{**nodes[0], "pos": (0, 0, 0), "rot": (0, 0, 0), "scale": (1, 1, 1)}, *nodes[1:]])
+        for i, n in enumerate(nodes):
+            k = n["object"][1] if n["type"] < 2 and n["object"][0] == tfh.LOCAL else len(nodes)
+            if k < len(nodes) and nodes[k]["type"] == 10 and i in world:
+                m = at @ world[i]
+                pos = np.frombuffer(nodes[k]["pos"], ">f4").reshape(-1, 3) @ m[:3, :3].T + m[:3, 3] - (x, y, z)
+                on = pos @ view.T
+                if (on[:, :2].min(0) < width / 2).all() and (on[:, :2].max(0) > -width / 2).all():
+                    mods.draw_mesh(nodes, nodes[k], world, view, size, (np.array([x, y, z]), width), out, depth, at=m)
+                    seen += 1
+    Image.fromarray(out.clip(0, 255).astype(np.uint8)).save(args.out)
+    print(f"{seen} meshes drawn")
+
+
+def cmd_test(areas, args):
+    bad = 0
+    for z in range(areas.count):
+        for part, (at, _, write) in PARTS.items():
+            data = areas.disc.entry(areas.entries(z, 0)[at])
+            try:
+                v, r = areas.read(z, part)
+                again, rest = write(v), data[r.at:]
+            except (struct.error, IndexError) as e:
+                again, rest = None, repr(e).encode()
+            twin = areas.disc.entry(areas.entries(z, 5)[at - 3]) if len(areas.entries(z, 5)) > 3 else None
+            if again is None or again != data[:len(again)] or len(rest) > 3 or any(rest) or twin != data:
+                bad += 1
+                print(z, part, len(data), "rest", rest[:16], "client's differs" if twin != data else "")
+    print(f"{areas.count} areas, {bad} parts not the same")
+
+
+def cmd_show(areas, args):
+    for z in args.zones:
+        layout, ground, walls, route = (areas.read(z, p)[0] for p in PARTS)
+        kinds = sorted({k for c in ground["cells"] for k in c["kinds"]})
+        xs, ys, zs = zip(*ground["corners"])
+        print(f"zone {z}: {len(layout)} pieces of {len({p['model'] for p in layout})} models, "
+              f"flags {sorted({p['flags'] for p in layout})}, layers {sorted({p['layer'] for p in layout})}")
+        print(f"  ground {len(ground['corners'])} corners, {sum(len(c['tris']) for c in ground['cells'])} triangles in "
+              f"{len(ground['cells'])} cells, kinds {kinds}, x {min(xs):.1f} to {max(xs):.1f}, y {min(ys):.1f} to "
+              f"{max(ys):.1f}, z {min(zs):.1f} to {max(zs):.1f}; {len(ground['edges'])} edges; {len(walls)} walls")
+        for k in ("points", "gates", "regions", "spots"):
+            print(f"  {k}: {[len(m) for m in route[k]]}", *(f"{m}: {v}" for m, v in zip(MODES, route[k]) if v and k in
+                                                            ("gates", "spots")))
+        for v in links_of(route):
+            print("  link", *v)
+
+
+def cmd_links(areas, args):
+    reached = {}
+    for z in range(areas.count):
+        for mode, _, to, _ in links_of(areas.read(z, "route")[0]):
+            reached.setdefault(to, set()).add(z)
+    print("no exits lead to:", *(z for z in range(areas.count) if not reached.get(z, set()) - {z}))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--iso", help="the disc; mods/playtest.json's if left out")
+    sub = ap.add_subparsers(required=True)
+    sub.add_parser("test").set_defaults(func=cmd_test)
+    p = sub.add_parser("show")
+    p.add_argument("zones", type=int, nargs="+")
+    p.set_defaults(func=cmd_show)
+    sub.add_parser("links").set_defaults(func=cmd_links)
+    p = sub.add_parser("picture", help=cmd_picture.__doc__)
+    p.add_argument("zone", type=int)
+    p.add_argument("out")
+    p.add_argument("--at", type=float, nargs=4, default=(0, 0, 0, 100), metavar=("X", "Y", "Z", "WIDTH"))
+    p.add_argument("--up", type=float, default=35, help="how far from above, in degrees")
+    p.add_argument("--side", type=float, default=0, help="turned by so much, in degrees")
+    p.add_argument("--mod", nargs="+", help="mod.json files with areas")
+    p.set_defaults(func=cmd_picture)
+    args = ap.parse_args()
+    if not args.iso:
+        with open(os.path.join(HERE, "..", "mods", "playtest.json")) as f:
+            args.iso = json.load(f)["iso"]
+    args.func(Areas(tfh.Disc(args.iso)), args)
+
+
+if __name__ == "__main__":
+    main()

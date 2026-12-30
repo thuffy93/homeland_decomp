@@ -24,6 +24,7 @@ Each mod.json has:
              {"money": amount}, {"heal": true}
              whose lists have the same form; nothing can follow one that has any
 
+A .json with "area" makes an area of our own (tools/area.py).
 A .json with "replaces" puts a model in the place of an original one (tools/mods.py).
 A .json without either changes items, monsters and shops (tools/gamedata.py), and can
 give accessories a model that shows on who wears them and add some to the dresser
@@ -49,6 +50,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import accessories  # noqa: E402
 import allbin  # noqa: E402
+import area  # noqa: E402
 import cndy  # noqa: E402
 import gamedata  # noqa: E402
 import mods  # noqa: E402
@@ -492,6 +494,7 @@ def make(disc, mod_files):
                 raise SystemExit(f"{mod} replaces the same model as another mod")
             entries.update(new)
     worlds = script.worlds(disc)
+    area.patch(disc, worlds, [mod for mod in mod_files if "area" in read(mod)], entries)
 
     used = [i for job in jobs for i in job["ids"].values()]
     if len({job["new"] for job in jobs}) != len(jobs) or len(set(used)) != len(used):

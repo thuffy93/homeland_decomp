@@ -105,6 +105,39 @@ CALLS = [
 DEFAULTS = {"on": "head", "toward": [0, 1, 0], "sink": 0.0, "size": 0.3, "turn": [0, 0, 0]}
 
 
+def read_meshes(path, chosen=lambda node: True):
+    """A .glb's triangles as tfh_mesh.fill takes them, {its material: that in the triangles}, how far they reach."""
+    g = G.Gltf(path)
+    r = lambda v, d: tuple(round(float(x), d) + 0.0 for x in v)  # noqa: E731
+    tris, slots, far = [], {}, 0.0
+    for i, x in enumerate(g.nodes):
+        for p in g.j["meshes"][x["mesh"]]["primitives"] if "mesh" in x and chosen(x) else ():
+            a = p["attributes"]
+            if p.get("mode", 4) != 4 or not {"NORMAL", "TEXCOORD_0"} <= set(a) or p.get("material") is None:
+                raise SystemExit(f"{path}: {x.get('name')} must be triangles with normals, UVs and a material")
+            m = g.world(i)
+            pos = g.array(a["POSITION"]) @ m[:3, :3].T + m[:3, 3]
+            nrm = g.array(a["NORMAL"]) @ np.linalg.inv(m[:3, :3])
+            nrm /= np.linalg.norm(nrm, axis=1)[:, None] + 1e-9
+            uv = g.array(a["TEXCOORD_0"]) * [1, -1] + [0, 1]  # the game turns pictures over
+            slot = slots.setdefault(p["material"], len(slots))
+            far = max(far, np.linalg.norm(pos, axis=1).max())
+            colors = np.full((len(pos), 4), 255)
+            if "COLOR_0" in a:
+                c = g.array(a["COLOR_0"])
+                colors[:, :c.shape[1]] = np.round(c.clip(0, 1) * 255)
+            c = [(r(P, 5), r(N, 2), r(U, 4), ((0, 1.0),), tuple(map(int, C)))
+                 for P, N, U, C in zip(pos, nrm, uv, colors)]
+            faces = g.array(p["indices"]).astype(int).reshape(-1) if "indices" in p else np.arange(len(pos))
+            for f in faces.reshape(-1, 3):
+                t = tuple(c[v] for v in (f if np.linalg.det(m[:3, :3]) < 0 else f[::-1]))  # the game's are clockwise
+                if len({v[0] for v in t}) == 3:
+                    tris.append((slot, t))
+    if not tris:
+        raise SystemExit(f"{path}: nothing to draw")
+    return g, tris, slots, float(far)
+
+
 def convert(disc, path, module, part, rigid=True):
     """A .glb as a module like a weapon's: 0 follows a node of the character, 1 has the pose and the mesh."""
     nodes = tfh.parse(disc.members(KNIFE)[0])["nodes"]
@@ -114,29 +147,7 @@ def convert(disc, path, module, part, rigid=True):
     follow["id"], mesh["id"] = 2, 3
     follow["target"] = follow["target"][0], part
     out = [root, holder, follow, mesh]
-    g = G.Gltf(path)
-    r = lambda v, d: tuple(round(float(x), d) + 0.0 for x in v)  # noqa: E731
-    tris, chosen, far = [], {}, 0.0
-    for i, x in enumerate(g.nodes):
-        for p in g.j["meshes"][x["mesh"]]["primitives"] if "mesh" in x else ():
-            a = p["attributes"]
-            if p.get("mode", 4) != 4 or not {"NORMAL", "TEXCOORD_0"} <= set(a) or p.get("material") is None:
-                raise SystemExit(f"{path}: {x.get('name')} must be triangles with normals, UVs and a material")
-            m = g.world(i)
-            pos = g.array(a["POSITION"]) @ m[:3, :3].T + m[:3, 3]
-            nrm = g.array(a["NORMAL"]) @ np.linalg.inv(m[:3, :3])
-            nrm /= np.linalg.norm(nrm, axis=1)[:, None] + 1e-9
-            uv = g.array(a["TEXCOORD_0"]) * [1, -1] + [0, 1]  # the game turns pictures over
-            slot = chosen.setdefault(p["material"], len(chosen))
-            far = max(far, np.linalg.norm(pos, axis=1).max())
-            c = [(r(P, 5), r(N, 2), r(U, 4), ((0, 1.0),), (255,) * 4) for P, N, U in zip(pos, nrm, uv)]
-            faces = g.array(p["indices"]).astype(int).reshape(-1) if "indices" in p else np.arange(len(pos))
-            for f in faces.reshape(-1, 3):
-                t = tuple(c[v] for v in (f if np.linalg.det(m[:3, :3]) < 0 else f[::-1]))  # the game's are clockwise
-                if len({v[0] for v in t}) == 3:
-                    tris.append((slot, t))
-    if not tris:
-        raise SystemExit(f"{path}: nothing to draw")
+    g, tris, chosen, far = read_meshes(path)
     for k in chosen:
         if g.alpha(k) != "OPAQUE":
             raise SystemExit(f"{path}: see-through materials are not supported")
@@ -149,7 +160,7 @@ def convert(disc, path, module, part, rigid=True):
         shades = len(np.unique(picture.reshape(-1, 4), axis=0))
         tfh_mesh.set_texture(t, [G.fitted(picture, t)], 16 if shades <= 16 else 256)
         out += [m, t]
-    mesh.update(cull=0, nMaterials=len(chosen), nJoints=0, joints=[], radius=float(far),
+    mesh.update(cull=0, nMaterials=len(chosen), nJoints=0, joints=[], radius=far,
                 materials=[{"ref": (tfh.LOCAL, 4 + 2 * k)} for k in range(len(chosen))])
     tfh_mesh.fill(mesh, tris, colors=True, rigid=rigid)
     return {"id": module, "count": len(out), "nodes": out, "tail": b""}

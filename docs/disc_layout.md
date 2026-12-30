@@ -258,6 +258,18 @@ Drawing on a 2D screen: text sets the font's vertex format, and windows (`DrawWi
 
 A creature is drawn at its id's `gModelInfo` scale (`mScale`); a new one gets its model's unless the mod sets `scale`. Materials keep the shadow color (`ambient`) of the model they came from, which can tint new textures.
 
+### Areas
+
+The game has 326 areas (zones), numbered as in `src/client/MenuDebugZoneWarp.cpp`. Each has seven groups of files in `gZoneFileRanges`, and `tools/area.py` reads and writes the four that make up the place. Its description has their formats; `tools/area.py test` writes all of them again byte for byte.
+
+**What is seen and what is solid are separate.** The layout lists scenery models with their places. The ground is a mesh of its own: one can only walk on it, and its edge stops everybody. Walls are triangles that belong to a piece of scenery. A placement replaces the position, turn and size of the model's own root. The host and the client each have a copy of these files, and both must be changed.
+
+**Exits** are links in the route data, from one of its nodes to a node of another area. Nodes are numbered in the order points, gates (lines), regions and spots (circles), and scripts use these numbers. To add an exit to an original area without renumbering, add a spot, which comes last. Who arrives at a gate stands 4 units inside its middle.
+
+**Room to walk.** The game tests a circle around a character: 3 units for the largest playable ones and about 2 for the others (`GetModelSize`). A path narrower than that lets nobody through, though one can still be put on it by arriving there.
+
+**An area of our own** takes the place of one of the developers' test areas 300 to 322, which no exit and no other area's script leads to. (Not all of those from 270 on are free: area 156's script leads to 296.) A mod.json with `"area"` gives it a model, ground, walls, music and exits both ways. Confirmed in the game with area 320 and Clotz Plains, in solo play. It has no name banner or map picture of its own yet, and a game saved there needs the mod to be loaded again.
+
 ## Media
 
 **movie/:** six HVQM4 1.5 files at 640×448. Playback is in `start.rel` (`HVQM4PlayerEx.c`).
@@ -294,6 +306,7 @@ No public HVQM4 encoder exists, so re-subtitling the movies is hard.
 | A person placed where the player stands | `tools/place.py MOD.json` |
 | Lists of items, monsters and shops, and what a mod changes in them | `tools/gamedata.py list`, `tools/gamedata.py show MOD.json` |
 | Models for accessories, and more of them in the dresser | `tools/accessories.py preview MOD.json OUT.png` |
+| Areas: what is in them, pictures of them, and new ones | `tools/area.py show ZONE`, `picture ZONE OUT.png` |
 | C++ added to a .rel | `tools/modcode.py` (used by the other tools) |
 | New creatures beside an area's own, as a picture | `tools/precheck.py MOD.json...` |
 | Mods in Dolphin without a new disc | `tools/playtest.py MOD.json...` |

@@ -72,7 +72,7 @@ SHOP_LIST = re.compile(r"    push(?:8 )?(\d+)\n    over\n    eq\n    jumpt (\w+)
 
 
 def is_data(spec):
-    return "pack" not in spec and "replaces" not in spec
+    return not {"pack", "replaces", "area"} & set(spec)
 
 
 class Data:

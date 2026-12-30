@@ -193,7 +193,8 @@ def wrapped(t, size, mode):
     return t % size
 
 
-def draw_mesh(nodes, mesh, world, view, size, box, out, depth, lit=False):
+def draw_mesh(nodes, mesh, world, view, size, box, out, depth, lit=False, at=None):
+    """at: the matrix of a mesh without joints."""
     pos = np.frombuffer(mesh["pos"], ">f4").reshape(-1, 3).astype(float)
     bones = np.array([world[r["ref"][1]] @ np.vstack([np.reshape(nodes[r["ref"][1]]["invBind"], (3, 4)), [0, 0, 0, 1]])
                       for r in mesh["joints"]])
@@ -205,8 +206,11 @@ def draw_mesh(nodes, mesh, world, view, size, box, out, depth, lit=False):
         if p["material"] not in pictures:
             pictures[p["material"]] = G.surface(nodes, material)
         img = pictures[p["material"]]
-        m = groups[[p["mtx"][k // 3]["group"] for k in v["m"]]]
-        P = np.einsum("nij,nj->ni", m[:, :3, :3], pos[v["p"]]) + m[:, :3, 3]
+        if at is None:
+            m = groups[[p["mtx"][k // 3]["group"] for k in v["m"]]]
+            P = np.einsum("nij,nj->ni", m[:, :3, :3], pos[v["p"]]) + m[:, :3, 3]
+        else:
+            P = pos[v["p"]] @ at[:3, :3].T + at[:3, 3]
         V = (P - box[0]) @ view.T
         S = V[:, :2] * [size / box[1], -size / box[1]] + size / 2
         UV = np.zeros((len(v), 2))

@@ -472,6 +472,13 @@ class Gltf:
     def alpha(self, material):
         return self.j["materials"][material].get("alphaMode", "OPAQUE")
 
+    def wrap(self, material):
+        """How a material's picture goes on beyond its sides, across and up: 0 not, 1 repeated, 2 mirrored."""
+        t = self.j["materials"][material].get("pbrMetallicRoughness", {}).get("baseColorTexture")
+        n = self.j["textures"][t["index"]].get("sampler") if t else None
+        x = self.j["samplers"][n] if n is not None else {}
+        return [{33071: 0, 10497: 1, 33648: 2}[x.get(k, 10497)] for k in ("wrapS", "wrapT")]
+
     def picture(self, material):
         """A material's color as an RGBA picture."""
         m = self.j["materials"][material].get("pbrMetallicRoughness", {})
