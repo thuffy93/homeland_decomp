@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Adds a creature to Homeland beside the original ones, as a patch to a disc.
+"""Adds creatures to Homeland beside the original ones, as a patch to a disc.
 
-    tools/newcreature.py [--iso ISO] build MOD.json OUT.iso
-    tools/newcreature.py [--iso ISO] verify MOD.json OUT.iso    compare OUT.iso with ISO
+    tools/newcreature.py [--iso ISO] build MOD.json... OUT.iso
+    tools/newcreature.py [--iso ISO] verify MOD.json... OUT.iso    compare OUT.iso with ISO
 
-The mod.json has:
+Each mod.json has:
 
     id       a creature id no script places; its name and stats are replaced
     like     the creature it is made from: body, animations, behaviour, stats
@@ -12,14 +12,18 @@ The mod.json has:
     pack     ENTRY.comp, `like`'s pack with the new model (mods/gloop/build.py)
     name     at most as long as the name of `id` on the disc
     stats    hp, mp, level, exp, money, force, agility, mind; the rest are `like`'s
+    scale    the size it is drawn at, times its model's; `like`'s if left out
     zones    {zone: weight}: in these areas' spawn lists it is added wherever `like`
              is; weight null means `like`'s own weight
+    people   {zone: {"at": [x, z], "facing": radians}}: in these areas it stands
+             there and can be talked to
+    says     what it says when talked to, a list of pages of up to three lines
 
-The creature gets a body of its own, number 229: the body tables are copied to the
-end of each .rel with a row added, and the .rel's references are pointed there.
+Every creature gets a body of its own, from number 229 on: the body tables are copied
+to the end of each .rel with rows added, and the .rel's references are pointed there.
 
-All the zones must have the same creature packs. They get one list with the new
-pack added, in the place of a list that the disc holds twice (SPARE).
+Areas with the same creature packs and the same additions share one new list, in the
+place of a list that the disc holds twice (SPARES).
 """
 
 import argparse
@@ -42,8 +46,10 @@ from comp import compress, decompress  # noqa: E402
 
 CONFIG = os.path.join(HERE, "..", "config", "GHEE91")
 SECTION = {"rodata": 4, "data": 5}
-SPARE = 12, 221  # zones whose 12 creature packs are the same; the second's become free
-BODIES = 229  # rows of the body tables; the new one's number
+# Pairs of zones whose 12 creature packs are the same; the second's become free.
+SPARES = (12, 221), (242, 243), (124, 125), (111, 115)
+BODIES = 229  # rows of the body tables; the first new one's number
+MONSTERS = range(0x27, 0x148)  # the creature ids with a row in gMonsterStats
 MODEL_HEAP, MODELS, ARAM, ANIMATIONS = 0x13B000, 12, 0x24C000, 192  # AppearanceCCreature.cpp
 # The two global scripts: a zone has a script for each, the solo story's and the other
 # modes', which name the global's functions by their offsets in its names.
@@ -123,56 +129,74 @@ class Module:
         self.data[o:o + room] = name.ljust(room, b"\0")
 
 
-def add_variant(m, lists, table, size, like):
-    """Gives the new body `like`'s entry of each action, in a row put before the table.
+def add_variants(m, lists, table, size, bodies):
+    """Gives new bodies ({number: the one it is like}) their model's entry of each action, in rows put before the table.
 
     Actions list their rows as first and count; the code finds a row by its body and
     checks numbers only against the table's end (MotionPlayer.cpp, Variants114DA4.cpp).
+    People have no entries.
     """
     new_lists = bytearray(m.get(lists, 0x700, 0))
-    found = []
-    for action in range(0xE0):
-        first, count = struct.unpack_from(">ih", new_lists, 8 * action)
-        for k in range(first, first + count):
-            if m.get(table, size, k)[0] == like:
-                found.append((action, first, count, m.get(table, size, k)))
-    if len(found) != 1 or found[0][:2] != (0, 0):
-        raise SystemExit(f"{table}: only a body with one entry, in the first action, can be copied")
-    _, _, count, row = found[0]
-    # The lists end where the table starts, so moving them makes room for the row.
+    rows = []
+    for new, like in bodies.items():
+        found = []
+        for action in range(0xE0):
+            first, count = struct.unpack_from(">ih", m.get(lists, 0x700, 0), 8 * action)
+            for k in range(first, first + count):
+                if m.get(table, size, k)[0] == like:
+                    found.append((action, first, m.get(table, size, k)))
+        if not found:
+            continue
+        if len(found) != 1 or found[0][:2] != (0, 0):
+            raise SystemExit(f"{table}: only a body with one entry, in the first action, can be copied")
+        rows.insert(0, bytes([new]) + found[0][2][1:])
+    if not rows:
+        return
+    # The lists end where the table starts, so moving them makes room for the rows.
     (sec, at, total), (tsec, tat, _) = m.symbols[lists], m.symbols[table]
-    if (sec, at + total) != (tsec, tat):
-        raise SystemExit(f"{lists} is not right before {table}")
-    struct.pack_into(">ih", new_lists, 0, -1, count + 1)
+    if (sec, at + total) != (tsec, tat) or len(rows) * size > total:
+        raise SystemExit(f"{lists} is not right before {table}, or is too small")
+    first, count = struct.unpack_from(">ih", new_lists, 0)
+    struct.pack_into(">ih", new_lists, 0, first - len(rows), count + len(rows))
     m.move(lists, bytes(new_lists))
-    o = m.sections[tsec][0] + tat - size
-    m.data[o:o + size] = bytes([BODIES]) + row[1:]
+    o = m.sections[tsec][0] + tat
+    m.data[o - len(rows) * size:o] = b"".join(rows)
 
 
-def patch_tables(m, spec, like, new, ids):
-    """Gives `new` a body made of `like`'s with modules renumbered by ids."""
+def patch_tables(m, jobs):
+    """Gives each job's new creature a body made of its model's with modules renumbered by ids."""
     t = m.symbols
-    old = m.get("gCreatureKindTable", 1, like)[0]
-    if BODIES in m.get("gCreatureKindTable", 620, 0):
+    kinds = m.get("gCreatureKindTable", 620, 0)
+    if BODIES in kinds:
         raise SystemExit("this disc already has an added body")
+    body = {BODIES + k: kinds[job["like"]] for k, job in enumerate(jobs)}
     if "gCreatureAnims" in t:
-        anims = struct.unpack(">17i", m.get("gCreatureAnims", 68, old))
-        row = struct.pack(">17i", *(ids[a] if a != -1 else -1 for a in anims))
-        info = m.get("gCreatureKindInfo", 0xD0, old)
-        m.put("gModelVariants", 1, new, m.get("gModelVariants", 1, like))
-        add_variant(m, "gMotionDefRanges", "gMotionDefs", 128, old)
-        m.move("gCreatureAnims", m.get("gCreatureAnims", 68 * BODIES, 0) + row)
-        m.move("gCreatureKindInfo", m.get("gCreatureKindInfo", 0xD0 * BODIES, 0) + info)
+        anims, infos = m.get("gCreatureAnims", 68 * BODIES, 0), m.get("gCreatureKindInfo", 0xD0 * BODIES, 0)
+        for job, old in zip(jobs, body.values()):
+            row = struct.unpack(">17i", m.get("gCreatureAnims", 68, old))
+            anims += struct.pack(">17i", *(job["ids"][a] if a != -1 else -1 for a in row))
+            infos += m.get("gCreatureKindInfo", 0xD0, old)
+            m.put("gModelVariants", 1, job["new"], m.get("gModelVariants", 1, job["like"]))
+        add_variants(m, "gMotionDefRanges", "gMotionDefs", 128, body)
+        m.move("gCreatureAnims", anims)
+        m.move("gCreatureKindInfo", infos)
     if "gVariants" in t:
-        add_variant(m, "gVariantLists", "gVariants", 6, old)
-    m.put("gCreatureKindTable", 1, new, bytes([BODIES]))
-    m.put("gModelInfo", 24, new, m.get("gModelInfo", 24, like))
-    stats = bytearray(m.get("gMonsterStats", 44, like - 0x27))
-    for key, value in spec["stats"].items():
-        at, kind = STATS[key]
-        struct.pack_into(">" + kind, stats, at, value)
-    m.put("gMonsterStats", 44, new - 0x27, bytes(stats))
-    m.set_name(new, spec["name"].encode("cp932"))
+        add_variants(m, "gVariantLists", "gVariants", 6, body)
+    for number, job in zip(body, jobs):
+        spec, like, new = job["spec"], job["like"], job["new"]
+        m.put("gCreatureKindTable", 1, new, bytes([number]))
+        info = list(struct.unpack(">6f", m.get("gModelInfo", 24, like)))
+        info[4] = spec.get("scale", info[4])  # CreatureModelInfo::mScale
+        m.put("gModelInfo", 24, new, struct.pack(">6f", *info))
+        if new in MONSTERS and like in MONSTERS:
+            stats = bytearray(m.get("gMonsterStats", 44, like - MONSTERS.start))
+            for key, value in spec.get("stats", {}).items():
+                at, kind = STATS[key]
+                struct.pack_into(">" + kind, stats, at, value)
+            m.put("gMonsterStats", 44, new - MONSTERS.start, bytes(stats))
+        elif spec.get("stats") or spec.get("zones"):
+            raise SystemExit(f"{new:#x} or {like:#x} is not a monster's id")
+        m.set_name(new, spec["name"].encode("cp932"))
     m.finish()
 
 
@@ -191,24 +215,34 @@ def renumber(members, first):
     return out, ids
 
 
-def add_spawn_name(disc, script):
-    """The number a zone's script calls addSpawn(event, class, creature, weight) by."""
+def global_of(disc, script):
+    """The global script that a zone's script belongs to."""
     found = []
     for e in GLOBALS:
-        names = cndy.Cndy(disc.entry(e)).sym_blob
-        at = script.chunks[-1]["parent"]
-        if at < len(names) and names[at - 1:at + 5] == b"\0Zone\0":
-            found.append(names.index(b"\0addSpawn\0") + 1)
+        g = cndy.Cndy(disc.entry(e))
+        parents = {c["parent"] for c in script.chunks if c["parent"] < cndy.LOCAL}
+        if parents and parents <= {c["name"] for c in g.chunks} and any(g_name(g, p) == "Zone" for p in parents):
+            found.append(g)
     if len(found) != 1:
         raise SystemExit("can't tell which global script a zone's script belongs to")
     return found[0]
+
+
+def g_name(script, at):
+    return script.sym_blob[at:script.sym_blob.index(b"\0", at)].decode("latin1")
+
+
+def number_of(script, name):
+    """The number of a name in a script's own names, or None."""
+    at = [o for o in script.sym_offset if g_name(script, o) == name]
+    return at[0] if at else None
 
 
 def add_spawns(disc, data, like, new, weight):
     """A zone script whose spawn lists have `new` wherever they have `like`, and how many do."""
     s = cndy.Cndy(data)
     chunk = s.chunks[-1]
-    name = add_spawn_name(disc, s)
+    name = number_of(global_of(disc, s), "addSpawn")
     ops = list(s.walk(chunk))
     code = data[chunk["code"]:chunk["code"] + chunk["code_size"]]
     push = {0x3C: 0, 0x3D: 1}
@@ -262,25 +296,132 @@ def add_spawns(disc, data, like, new, weight):
     return result, len(inserts)
 
 
+def add_person(disc, data, new, name, spot, pages):
+    """A zone script with a class for a person, who is put in the area with its other people.
+
+    Returns None for a script that places nobody. The new class goes last, so that the
+    others keep their numbers; it is written like the original townspeople's.
+    """
+    s = cndy.Cndy(data)
+    g = global_of(disc, s)
+    own = dict((g_name(s, o), cndy.LOCAL + o) for o in s.sym_offset)
+
+    def sym(n):
+        at = number_of(g, n)
+        if at is None and n not in own:
+            raise SystemExit(f"the script has no name {n}")
+        return struct.pack(">I", own[n] if at is None else at)
+
+    arrange = own.get("arrange", number_of(g, "arrange"))
+    zone = [c for c in s.chunks if s.symname(c["name"]) == "MyZone" or g_name_or_none(g, c["name"]) == "MyZone"]
+    citizen = number_of(g, "Citizen")
+    like = [c for c in s.chunks if c["parent"] == citizen and [x[0] for x in c["B"]] == [arrange]]
+    if len(zone) != 1:
+        raise SystemExit("the script has no zone class")
+    if not like:
+        return None
+    zone, like = zone[0], like[0]
+    if s.chunks[-1] is not zone:
+        raise SystemExit("the zone's class is not the script's last")
+
+    # The new name, in the list sorted by hash.
+    names = s.sym_blob.rstrip(b"\0") + b"\0"
+    if name in own or number_of(g, name) is not None:
+        raise SystemExit(f"the script already has the name {name}")
+    mine = len(names)
+    names += name.encode("ascii") + b"\0"
+    names += bytes(-len(names) % 4)
+    hashes, offsets = bytearray(s.sym_hash), list(s.sym_offset)
+    h = cndy.symhash(name.encode("ascii"))
+    at = sum(x <= h for x in hashes)
+    hashes.insert(at, h)
+    offsets.insert(at, mine)
+    count = len(offsets)
+    hashes += bytes(-count % 4)
+
+    # Its lines. The balloon stops at each mark, and the last one closes it.
+    strings = bytearray(s.str_blob)
+    texts = 0
+
+    def text(b):
+        nonlocal texts
+        texts += 1
+        strings.extend(b + b"\0")
+        return b"\x01" + struct.pack(">I", (cndy.LOCAL + len(strings) - len(b) - 1) << 2 | 3)
+
+    flt = lambda v: b"\x01" + bytes(struct.pack(">I", struct.unpack(">I", struct.pack(">f", v))[0] & ~3 | 2))  # noqa: E731
+    num = lambda v: b"\x01" + struct.pack(">I", v << 2 | 1)  # noqa: E731
+    call = lambda n, argc: b"\x28" + sym(n) + bytes([argc]) + b"\x16"  # noqa: E731
+    index = len(g.chunks) + len(s.chunks)
+    x, z = spot["at"]
+    create = (b"\x05\x00" + num(index) + num(new) + flt(spot.get("facing", 0)) + flt(x) + flt(z)
+              + b"\x09\x00\x2b" + sym("createCitizenXZ") + b"\x05\x2f\x30")
+    begin = b"\x05\x00" + text(spot["name"].encode("cp932")) + call("setName", 1) + b"\x30"
+    ask = b"\x05\x00\x09\x00" + call("scrFaceAndZoom", 1)
+    for k, page in enumerate(pages):
+        line = cndy.encode(("\n" if k else "") + page + "▼")
+        ask += b"\x36" + text(line) + b"\x37\x3b" + call("say_continue" if k else "say", 1)
+    ask += b"\x36" + text(cndy.encode("■")) + b"\x37\x3b" + call("say_continue", 1) + b"\x30"
+    code = create + begin + ask
+    code += bytes(-len(code) % 4)
+    strings += bytes(-len(strings) % 4)
+    cls = struct.pack(">3I", cndy.LOCAL + mine, citizen, like["f0c"]) + struct.pack(">I", 0)
+    cls += struct.pack(">4I", 1, arrange, 1, 0) + struct.pack(">2I", like["mbase"], 2)
+    cls += sym("onInitialize") + struct.pack(">2I", 0, len(create))
+    cls += sym("onAsk") + struct.pack(">2I", 1, len(create + begin)) + struct.pack(">I", len(code)) + code
+
+    # The call goes to the end of the method that places the area's people.
+    starts = sorted(o for _, _, o in zone["B"] + zone["M"]) + [zone["code_size"]]
+    place = [o for n, _, o in zone["M"] if n in (own.get("onInitPlaceCreatures"), number_of(g, "onInitPlaceCreatures"))]
+    if not place:
+        raise SystemExit("the zone's class places nobody")
+    ops = [o for o in s.walk(zone) if place[0] <= o[0] < starts[starts.index(place[0]) + 1]]
+    while ops[-1][1] == 0:  # padding
+        ops.pop()
+    end = ops[-1][0]
+    if ops[-1][1] != 0x30 or any(o[1] == 0x30 for o in ops[:-1]):
+        raise SystemExit("the method that places people has an unexpected form")
+    added = b"\x0e\x2a" + struct.pack(">I", index) + struct.pack(">I", arrange) + b"\x01\x16"
+    old = data[zone["code"]:zone["code"] + zone["code_size"]]
+    out = old[:end] + added + old[end:]
+    out += bytes(-len(out) % 4)
+    move = lambda l: struct.pack(">I", len(l)) + b"".join(  # noqa: E731
+        struct.pack(">3I", n, argc, o + (len(added) if o > end else 0)) for n, argc, o in l)
+    new_zone = struct.pack(f">4I{len(zone['A'])}I", zone["name"], zone["parent"], zone["f0c"], len(zone["A"]), *zone["A"])
+    new_zone += move(zone["B"]) + struct.pack(">I", zone["mbase"]) + move(zone["M"]) + struct.pack(">I", len(out)) + out
+
+    sizes_at = s.str_start + len(s.str_blob) + 4
+    sizes = list(struct.unpack_from(f">{len(s.chunks)}I", data, sizes_at))
+    first = sizes_at + 4 * len(sizes)
+    kept = data[first:first + sum(sizes[:-1])]
+    if max(sizes) > 0xFFFF or max(len(new_zone), len(cls)) > 0xFFFF or len(sizes) >= 0xC0:
+        raise SystemExit("unexpected class sizes")
+    sizes = sizes[:-1] + [len(new_zone), len(cls)]
+    result = (b"CNDY" + struct.pack(">2I", count, len(names)) + names + hashes + struct.pack(f">{count}I", *offsets)
+              + struct.pack(">2I", s.str_count + texts, len(strings)) + strings
+              + struct.pack(f">{len(sizes) + 1}I", len(sizes), *sizes) + kept + new_zone + cls)
+    if len(result) > cndy.LARGEST_LOCAL:
+        raise SystemExit("the script is too long")
+    cndy.Cndy(result)  # reads back
+    return result
+
+
+def g_name_or_none(g, at):
+    return g_name(g, at) if at < len(g.sym_blob) else None
+
+
 def zone_scripts(disc, group, zone):
     """The entries of a zone's scripts, first group of its seven."""
     first, count = group(zone * 7)
     return [e for e in range(first, first + count) if disc.entry(e)[:4] == b"CNDY"]
 
 
-def make(disc, mod):
+def load(disc, mod):
+    """A mod.json with its numbers, its pack with the new module ids, and the ids."""
     spec = json.load(open(mod))
     new, like, first = (int(str(spec[k]), 0) for k in ("id", "like", "module"))
-    zones = {int(k): v for k, v in spec["zones"].items()}
-    raw = bytearray(disc.src.dol_bytes(allbin.GROUP_TABLE, 4 * allbin.GROUP_COUNT))
-    group = lambda g: struct.unpack_from(">HH", raw, 4 * g)  # noqa: E731
-    entries, files = {}, {}
-
     pack = open(os.path.join(os.path.dirname(mod), spec["pack"]), "rb").read()
     members, ids = renumber(tfh.split(decompress(pack)), first)
-    for i in range(allbin.ENTRY_COUNT):  # raw modules start with their id
-        if struct.unpack(">I", disc.src.entry(disc.offsets[i], 4))[0] in ids.values():
-            raise SystemExit(f"entry {i} already uses one of the new module ids")
     offsets = [4 + 4 * (len(members) + 1)]
     for m in members:
         offsets.append(offsets[-1] + len(m))
@@ -288,45 +429,78 @@ def make(disc, mod):
     packed = compress(payload)
     if decompress(packed) != payload:
         raise SystemExit("the compressed pack does not read back")
+    return {"spec": spec, "new": new, "like": like, "ids": ids, "pack": packed,
+            "zones": {int(k): v for k, v in spec.get("zones", {}).items()},
+            "people": {int(k): v for k, v in spec.get("people", {}).items()}}
 
-    # The areas' creature packs, and the new one, in the place of a duplicate list.
+
+def make(disc, mod_files):
+    jobs = [load(disc, mod) for mod in mod_files]
+    raw = bytearray(disc.src.dol_bytes(allbin.GROUP_TABLE, 4 * allbin.GROUP_COUNT))
+    original = bytes(raw)
+    group = lambda g: struct.unpack_from(">HH", original, 4 * g)  # noqa: E731
+    entries, files = {}, {}
+
+    used = [i for job in jobs for i in job["ids"].values()]
+    if len({job["new"] for job in jobs}) != len(jobs) or len(set(used)) != len(used):
+        raise SystemExit("two mods use the same creature or module id")
+    for i in range(allbin.ENTRY_COUNT):  # raw modules start with their id
+        if struct.unpack(">I", disc.src.entry(disc.offsets[i], 4))[0] in used:
+            raise SystemExit(f"entry {i} already uses one of the new module ids")
+
+    # The areas' creature packs, and the new ones, in the place of duplicate lists.
     span = lambda z: range(group(z * 7 + 4)[0], sum(group(z * 7 + 4)))  # noqa: E731
     content = lambda z: [disc.entry(e) for e in span(z)]  # noqa: E731
-    lists = [content(z) for z in zones]
-    if any(x != lists[0] for x in lists):
-        raise SystemExit("the zones have different creature packs")
-    keep, spare = SPARE
-    room = span(spare)
-    users = [g for g in range(allbin.GROUP_COUNT) if group(g)[0] != 0xFFFF and group(g)[1]
-             and group(g)[0] < room.stop and sum(group(g)) > room.start]
-    if content(keep) != content(spare) or users != [spare * 7 + 4]:
-        raise SystemExit("the spare list is in use")
-    packs = lists[0] + [packed]
-    models = [tfh.split(decompress(p)) for p in packs]
-    loaded = sum((tfh_mesh.memory(tfh.parse(m[0]))[0] + 31) & ~31 for m in models)
-    anims = [len(x) + 31 & ~31 for m in models for x in m[1:]]
-    print(f"{len(packs)} of {MODELS} models, {loaded} of {MODEL_HEAP} bytes; {len(anims)} of {ANIMATIONS} animations, "
-          f"{sum(anims)} of {ARAM} bytes")
-    if len(packs) > min(MODELS, len(room)) or loaded > MODEL_HEAP or len(anims) > ANIMATIONS or sum(anims) > ARAM:
-        raise SystemExit("the area is full")
-    entries.update(zip(room, packs))
-    struct.pack_into(">HH", raw, 4 * (spare * 7 + 4), *group(keep * 7 + 4))
-    for z in zones:
-        struct.pack_into(">HH", raw, 4 * (z * 7 + 4), room.start, len(packs))
+    lists = {}
+    for z in sorted({z for job in jobs for z in (*job["zones"], *job["people"])}):
+        packs = content(z) + [job["pack"] for job in jobs if z in job["zones"] or z in job["people"]]
+        lists.setdefault(tuple(packs), []).append(z)
+    if len(lists) > len(SPARES):
+        raise SystemExit("too many different areas")
+    for (keep, spare), (packs, zones) in zip(SPARES, lists.items()):
+        room = span(spare)
+        users = [g for g in range(allbin.GROUP_COUNT) if group(g)[0] != 0xFFFF and group(g)[1]
+                 and group(g)[0] < room.stop and sum(group(g)) > room.start]
+        if content(keep) != content(spare) or users != [spare * 7 + 4] or {keep, spare} & {z for v in lists.values() for z in v}:
+            raise SystemExit("the spare list is in use")
+        models = [tfh.split(decompress(p)) for p in packs]
+        loaded = sum((tfh_mesh.memory(tfh.parse(m[0]))[0] + 31) & ~31 for m in models)
+        anims = [len(x) + 31 & ~31 for m in models for x in m[1:]]
+        print(f"zones {zones}: {len(packs)} of {MODELS} models, {loaded} of {MODEL_HEAP} bytes; {len(anims)} of "
+              f"{ANIMATIONS} animations, {sum(anims)} of {ARAM} bytes")
+        if len(packs) > min(MODELS, len(room)) or loaded > MODEL_HEAP or len(anims) > ANIMATIONS or sum(anims) > ARAM:
+            raise SystemExit("the area is full")
+        entries.update(zip(room, packs))
+        struct.pack_into(">HH", raw, 4 * (spare * 7 + 4), *group(keep * 7 + 4))
+        for z in zones:
+            struct.pack_into(">HH", raw, 4 * (z * 7 + 4), room.start, len(packs))
 
-    for z, weight in zones.items():
-        done = {}
-        for e in zone_scripts(disc, group, z):
-            new_script, done[e] = add_spawns(disc, disc.entry(e), like, new, weight)
-            if done[e]:
-                entries[e] = new_script
-        print(f"zone {z}: spawn lists by script {done}")
-        if not any(done.values()):
-            raise SystemExit(f"{like:#x} is in none of the zone's spawn lists")
+    for job in jobs:
+        for z, weight in job["zones"].items():
+            done = {}
+            for e in zone_scripts(disc, group, z):
+                script, done[e] = add_spawns(disc, entries.get(e) or disc.entry(e), job["like"], job["new"], weight)
+                if done[e]:
+                    entries[e] = script
+            print(f"zone {z}: {job['spec']['name']} in spawn lists by script {done}")
+            if not any(done.values()):
+                raise SystemExit(f"{job['like']:#x} is in none of the zone's spawn lists")
+        for z, spot in job["people"].items():
+            done = {}
+            for e in zone_scripts(disc, group, z):
+                script = add_person(disc, entries.get(e) or disc.entry(e), job["new"],
+                                    re.sub(r"\W", "", job["spec"]["name"]), {"name": job["spec"]["name"], **spot},
+                                    job["spec"]["says"])
+                done[e] = bool(script)
+                if script:
+                    entries[e] = script
+            print(f"zone {z}: {job['spec']['name']} placed by script {done}")
+            if not any(done.values()):
+                raise SystemExit("none of the zone's scripts places people")
 
     for name in ("alone", "client", "server"):
         m = Module(disc, name)
-        patch_tables(m, spec, like, new, ids)
+        patch_tables(m, jobs)
         files[m.path] = bytes(m.data)
     dol = bytearray(disc.src.dol)
     at = disc.src.dol_offset(allbin.GROUP_TABLE, len(raw))
@@ -338,7 +512,7 @@ def make(disc, mod):
 def cmd_build(args):
     if os.path.exists(args.disc) and os.path.samefile(args.disc, args.iso):
         raise SystemExit("the new disc can't replace the one it is made from")
-    entries, files = make(tfh.Disc(args.iso), args.mod)
+    entries, files = make(tfh.Disc(args.iso), args.mods)
     with tempfile.TemporaryDirectory() as tmp:
         repl = os.path.join(tmp, "entries")
         os.mkdir(repl)
@@ -357,7 +531,7 @@ def cmd_build(args):
 def cmd_verify(args):
     """Every entry and file of the new disc is either as before or as intended."""
     a, b = tfh.Disc(args.iso), tfh.Disc(args.disc)
-    entries, files = make(a, args.mod)
+    entries, files = make(a, args.mods)
     wrong = [e for e in range(allbin.ENTRY_COUNT)
              if b.entry(e) != (lambda d: d + bytes(-len(d) % 4))(entries.get(e, a.entry(e)))]
     fa, fb = a.src.fst_files(), b.src.fst_files()
@@ -386,7 +560,7 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name in ("build", "verify"):
         p = sub.add_parser(name)
-        p.add_argument("mod")
+        p.add_argument("mods", nargs="+", metavar="mod")
         p.add_argument("disc")
     args = ap.parse_args()
     {"build": cmd_build, "verify": cmd_verify}[args.cmd](args)

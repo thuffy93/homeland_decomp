@@ -188,7 +188,7 @@ Text uses two control codes outside Shift-JIS, each followed by one argument byt
 
 ### Adding a creature
 
-`tools/newcreature.py` puts a new creature beside the original ones. It was tried in the game with one creature in Clotz Plains, in a mode other than the solo story.
+`tools/newcreature.py` puts a new creature beside the original ones. It was tried in the game with a monster in Clotz Plains and a talking townsperson in Clotz Village, in a mode other than the solo story.
 
 **How areas place monsters.** The zone's script fills up to 16 spawn lists (`ZoneEvent`, `src/shared/Host10DBD4.cpp`), each with at most five kinds of creature:
 
@@ -209,6 +209,16 @@ Text uses two control codes outside Shift-JIS, each followed by one argument byt
 | File slots | The number of files is fixed. Zones 12 and 221 have the same 12 creature packs, so one list can serve both and the other's slots are free |
 
 An area holds at most 12 creature models (`LoadIntoHeap`), and Clotz Plains has 10. Online, everyone would need the same tables.
+
+**Townspeople** are script classes whose parent is `Citizen`. Each has:
+
+- `arrange(zone)`, which creates the person with `createCitizen(class, creature id, facing, point)` or `createCitizenXZ(class, creature id, facing, x, z)`. The zone class calls it for each person at the end of `onInitPlaceCreatures`. Facing 0 is towards +z.
+- `onInitialize`, which calls `setName`.
+- `onAsk(player)`, which answers when talked to: `say`, then `say_continue` for further pages.
+
+The tool writes such a class after the script's last one, so the others keep their numbers. People have no rows in the timing and stats tables. Creature id 0x199 is a test entry that no script names. Four pairs of zones have equal lists of 12 creature packs (`SPARES`), so four different lists can be added.
+
+A creature is drawn at its id's `gModelInfo` scale (`mScale`); a new one gets its model's unless the mod sets `scale`. Materials keep the shadow color (`ambient`) of the model they came from, which can tint new textures.
 
 ## Media
 
