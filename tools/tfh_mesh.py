@@ -46,13 +46,14 @@ def index(table, key):
     return table.setdefault(key, len(table))
 
 
-def fill(mesh, tris, uv_sets=1, colors=False):
+def fill(mesh, tris, uv_sets=1, colors=False, rigid=False):
     """Replaces a polygon node's geometry.
 
     tris: (material, corners) with three corners (position, normal, uv, weights),
     weights being a sorted tuple of (joint, weight); wound clockwise. With colors,
     a corner has a fifth part, its (r, g, b, a). The UVs are repeated uv_sets times,
-    for materials with several textures.
+    for materials with several textures. A rigid mesh follows its transform node and has
+    no joints; the weights don't matter then.
     """
     pos, nrm, uvs, groups, cols = {}, {}, {}, {}, {}
     parts = []  # (material, groups, triangles)
@@ -78,7 +79,7 @@ def fill(mesh, tris, uv_sets=1, colors=False):
 
         def pack(v):
             if v not in vert:
-                vert[v] = (bytes([slot[v[0]] * 3]) + ix(pos, v[1]) + ix(nrm, v[2])
+                vert[v] = ((b"" if rigid else bytes([slot[v[0]] * 3])) + ix(pos, v[1]) + ix(nrm, v[2])
                            + (ix(cols, v[4]) if colors else b"") + ix(uvs, v[3]) * uv_sets)
             return vert[v]
 
@@ -92,12 +93,16 @@ def fill(mesh, tris, uv_sets=1, colors=False):
         if loose:
             dl += struct.pack(">BH", 0x90, len(loose)) + b"".join(map(pack, loose))
         dl += bytes(-len(dl) % 32)
+        if rigid:
+            slot = {}
         prims.append({"material": mat, "hasNormals": 1, "nTex": uv_sets, "nCol": int(colors),
                       "nMtx": len(slot), "size": len(dl), "copy": 0, "mtx": [{"group": g} for g in slot], "dl": bytes(dl)})
 
     def floats(table, n):
         return np.array(list(table), dtype=">f4").reshape(-1, n).tobytes()
 
+    if rigid:
+        groups = {}
     mesh.update(nPos=len(pos), nNrm=len(nrm), nTex=len(uvs), nCol=len(cols), nMorphs=0, nGroups=len(groups),
                 nPrims=len(prims), pos=floats(pos, 3), nrm=floats(nrm, 3), tex=floats(uvs, 2),
                 col=b"".join(bytes(c) for c in cols), morphs=b"",

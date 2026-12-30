@@ -243,6 +243,17 @@ The tool writes such a class after the script's last one, so the others keep the
 - What shops sell is in the scripts: `CitizenShop.createSellArray` has every list, each for the solo story and for the other modes, and 40 scripts have the same copy of it. A shop picks a list with `getAssortmentID`. A list has 15 goods at most (`MenuShopBuy`).
 - What an item does when used is in the code (`SToolItem::MakePhenomenon`), not in a table. The amounts in `gItemBonusTable` are for the technique of eating items.
 
+**New code.** `tools/modcode.py` compiles C++ with the flags of a module's own sources and adds it to the .rel as a section of its own, in an unused slot of the section table and behind `.data`, with relocations for OSLink. Nothing of the original moves. The code is reached by pointing vtable entries (`redirect`) or single calls (`recall`) at it; a call within the module has no relocation, so it gets one. Only tried in `alone.rel`.
+
+**Accessories.** There are two kinds, and `tools/accessories.py` handles both, for play without a network:
+
+- *Equipped for their effect* (items 0x56 to 0x75, the third slot). The original has no model for any of them: `gItemModels` holds -1. `tools/modcode/accessories.cpp` draws one.
+- *Worn for looks*, chosen at the dresser in the bedroom (`CModeGameAccessory`). There are 60, 15 each for head, face, chest and back, worn by the 14 mascots. `gWornAccessories` in the save has the number on each part, 0xFF for none. They are drawn by `AppearanceCPlayer::SetMotionModel`: what the source calls player motions are these accessories. Twelve modules (17 to 28) have five each, as pictures of one mesh, and `gPlayerMotionPoses` places every one on every mascot.
+
+`tools/modcode/dresser.cpp` adds pages to the dresser: number 60 * page + 15 * part + place, up to 239, which fits the byte that the save's numbers are sent in. Tried in the game with four accessories on Pinock. The original stops at a number it doesn't know, or reads past its tables, so they have to be taken off before playing without the mod.
+
+Drawing on a 2D screen: text sets the font's vertex format, and windows (`DrawWindowBack`) are drawn with whichever is set. A window after text needs `Setup2DTexturedWhite` or `Setup2DTexturedTinted` first, or the graphics chip loses its place.
+
 **Testing without a disc.** `tools/playtest.py` has Dolphin lay the changed files over the base disc as Riivolution patches. `main.dol` has to be named without a slash there; as `/main.dol` it is silently left out. An entry's size on the disc is the distance to the next one, so the changed entries get some zeros behind them to grow into.
 
 A creature is drawn at its id's `gModelInfo` scale (`mScale`); a new one gets its model's unless the mod sets `scale`. Materials keep the shadow color (`ambient`) of the model they came from, which can tint new textures.
@@ -282,6 +293,8 @@ No public HVQM4 encoder exists, so re-subtitling the movies is hard.
 | Scripts to text, back, and a checker | `tools/script.py dis ENTRY`, `asm IN.txt OUT.cndy`, `check`, `test` |
 | A person placed where the player stands | `tools/place.py MOD.json` |
 | Lists of items, monsters and shops, and what a mod changes in them | `tools/gamedata.py list`, `tools/gamedata.py show MOD.json` |
+| Models for accessories, and more of them in the dresser | `tools/accessories.py preview MOD.json OUT.png` |
+| C++ added to a .rel | `tools/modcode.py` (used by the other tools) |
 | New creatures beside an area's own, as a picture | `tools/precheck.py MOD.json...` |
 | Mods in Dolphin without a new disc | `tools/playtest.py MOD.json...` |
 | TPL, DSP-ADPCM, HVQM4 decode | Existing third-party tools |

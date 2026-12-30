@@ -25,7 +25,9 @@ Each mod.json has:
              whose lists have the same form; nothing can follow one that has any
 
 A .json with "replaces" puts a model in the place of an original one (tools/mods.py).
-A .json without either changes items, monsters and shops: see tools/gamedata.py.
+A .json without either changes items, monsters and shops (tools/gamedata.py), and can
+give accessories a model that shows on who wears them and add some to the dresser
+(tools/accessories.py).
 
 Every creature gets a body of its own, from number 229 on: the body tables are copied
 to the end of each .rel with rows added, and the .rel's references are pointed there.
@@ -45,6 +47,7 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import accessories  # noqa: E402
 import allbin  # noqa: E402
 import cndy  # noqa: E402
 import gamedata  # noqa: E402
@@ -555,6 +558,10 @@ def make(disc, mod_files):
             names = names or gamedata.Names(m)
             gamedata.patch_tables(m, data, names)
         patch_tables(m, jobs)
+        if name == accessories.MODULE and any("accessories" in spec for spec in data):
+            accessories.patch(disc, m, mod_files, entries, names)
+        if name == accessories.MODULE and any("dresser" in spec for spec in data):
+            accessories.patch_dresser(disc, m, mod_files, entries)
         files[m.path] = bytes(m.data)
     if data:
         count = gamedata.patch_scripts(disc, worlds, entries, data, names)
