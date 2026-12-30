@@ -186,6 +186,30 @@ Text uses two control codes outside Shift-JIS, each followed by one argument byt
 
 `▼`, `▽`, `★` and `■` are ordinary Shift-JIS characters, probably page and end markers.
 
+### Adding a creature
+
+`tools/newcreature.py` puts a new creature beside the original ones. It was tried in the game with one creature in Clotz Plains, in a mode other than the solo story.
+
+**How areas place monsters.** The zone's script fills up to 16 spawn lists (`ZoneEvent`, `src/shared/Host10DBD4.cpp`), each with at most five kinds of creature:
+
+- `setSpawn(event, seconds, most)`
+- `addSpawn(event, script class, creature id, weight)`
+- `spawn_noMaxCheck(event, count)`
+
+**A zone can have two scripts.** One is for the solo story and one for the other modes. They belong to different global scripts (entries 14753 and 14754), and name the same function by different numbers: `addSpawn` is 0x5522 in the first and 0x524B in the second. A change has to be made in both.
+
+**What a new creature takes:**
+
+| Need | Where it comes from |
+|---|---|
+| Creature id | One that no script places. The slime's body has four: 0x27, 0x28, 0x35 and 0x36. Only ids written directly in the scripts were searched |
+| Stats and name | The id's rows of `gMonsterStats`, `gModelInfo` and `gCitizenNames`, in all three modules |
+| Body row | All 229 rows of `gCreatureAnims` and `gCreatureKindInfo` are in use, so one is borrowed, and **the creature it belongs to is broken**. `gMotionDefs` and `gVariants` also have entries by body |
+| Model and animations | Module ids from 0x2300, which no file uses. Animations name their model, so they are copied |
+| File slots | The number of files is fixed. Zones 12 and 221 have the same 12 creature packs, so one list can serve both and the other's slots are free |
+
+An area holds at most 12 creature models (`LoadIntoHeap`), and Clotz Plains has 10. Online, everyone would need the same tables.
+
 ## Media
 
 **movie/:** six HVQM4 1.5 files at 640×448. Playback is in `start.rel` (`HVQM4PlayerEx.c`).
@@ -211,6 +235,7 @@ No public HVQM4 encoder exists, so re-subtitling the movies is hard.
 | COMP compressor | `tools/comp.py -c` |
 | Models, textures and animations (TFH) | `tools/tfh.py`, `tools/tfh_mesh.py`, `tools/tfh_gltf.py` |
 | Discs with custom models | `tools/mods.py` |
+| Discs with an added creature | `tools/newcreature.py` |
 | all.bin extractor | `tools/allbin.py` |
 | all.bin repacker (with main.dol offset rewrite) | `tools/allbin.py repack` / `build-iso` |
 | COMP sub-archive splitter | `tools/allbin.py extract --split` |
