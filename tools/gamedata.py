@@ -280,7 +280,7 @@ def patch_scripts(disc, worlds, entries, specs, names):
         if e in script.GLOBALS or disc.src.entry(disc.offsets[e], 4) != b"CNDY":
             continue
         data = entries.get(e) or disc.entry(e)
-        if b"createSellArray\0" not in data or b"CitizenShop\0" not in data:
+        if b"createSellArray\0" not in data or b"CitizenShop\0" not in data or b"AreaShop\0" in data:  # area.py's
             continue
         old = script.to_text(cndy.Cndy(data), worlds)
         new = patch_shops(old, specs, names) if shop_part(old) else old

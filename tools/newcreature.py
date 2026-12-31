@@ -13,6 +13,10 @@ Each mod.json has:
     name     at most as long as the name of `id` on the disc
     stats    hp, mp, level, exp, money, force, agility, mind; the rest are `like`'s
     scale    the size it is drawn at, times its model's; `like`'s if left out
+    body     for a model unlike `like`'s: radius and width for touching others, top (where its
+             name is) and front (how far it reaches) in its model's units; mass, length and
+             size (what it needs to stand) as in gModelInfo. Its joints are numbered as in
+             tools/rig.py, and its pack's modules as `like`'s
     zones    {zone: weight}: in these areas' spawn lists it is added wherever `like`
              is; weight null means `like`'s own weight
     people   {zone: {"at": [x, z], "facing": radians}}: in these areas it stands
@@ -22,6 +26,8 @@ Each mod.json has:
              {"pay": price, "then": [..], "else": [..]}     "else" if one can't
              {"item": number, "then": [..], "full": [..]}   "full" if the bag is
              {"money": amount}, {"heal": true}
+             {"if": flag, "then": [..], "else": [..]}       a saved flag, such as a boss's
+             {"set": flag}                                  to remember something (331 to 439 are free)
              whose lists have the same form; nothing can follow one that has any
 
 A .json with "area" makes an area of our own (tools/area.py).
@@ -72,9 +78,9 @@ MODEL_HEAP, MODELS, ARAM, ANIMATIONS = 0x13B000, 12, 0x24C000, 192  # Appearance
 # modes', which name the global's functions by their offsets in its names.
 GLOBALS = script.GLOBALS
 CITIZEN = "6 642"  # the inherited slots and first method number of every class of townspeople
-LINE = 36  # letters; few of the English texts have longer lines
+LINE = 30  # letters; a balloon breaks longer lines
 # The steps of a conversation, and the ways it can go on after them.
-STEPS = {"ask": ("yes", "no"), "pay": ("then", "else"), "item": ("then", "full"), "heal": (), "money": ()}
+STEPS = {"ask": ("yes", "no"), "pay": ("then", "else"), "item": ("then", "full"), "heal": (), "if": ("then", "else"), "money": (), "set": ()}
 STATS = {"exp": (4, "i"), "money": (8, "i"), "hp": (12, "h"), "mp": (14, "h"), "level": (16, "B"),
          "force": (17, "B"), "agility": (18, "B"), "mind": (19, "B")}
 
@@ -213,7 +219,13 @@ def patch_tables(m, jobs):
         for job, old in zip(jobs, body.values()):
             row = struct.unpack(">17i", m.get("gCreatureAnims", 68, old))
             anims += struct.pack(">17i", *(job["ids"][a] if a != -1 else -1 for a in row))
-            infos += m.get("gCreatureKindInfo", 0xD0, old)
+            info, own = bytearray(m.get("gCreatureKindInfo", 0xD0, old)), job["spec"].get("body")
+            if own:
+                struct.pack_into(">2f", info, 0, own["radius"], own["width"])
+                for k, y, z in ((5, own["top"], 0), (6, own["top"] / 2, 0), (8, own["top"] / 2, own["front"]),
+                                (9, own["top"] / 2, own["front"])):
+                    struct.pack_into(">3f", info, 8 + 20 * k + 8, 0, y, z)
+            infos += info
             m.put("gModelVariants", 1, job["new"], m.get("gModelVariants", 1, job["like"]))
         add_variants(m, "gMotionDefRanges", "gMotionDefs", 128, body)
         m.move("gCreatureAnims", anims)
@@ -225,6 +237,8 @@ def patch_tables(m, jobs):
         m.put("gCreatureKindTable", 1, new, bytes([number]))
         info = list(struct.unpack(">6f", m.get("gModelInfo", 24, like)))
         info[4] = spec.get("scale", info[4])  # CreatureModelInfo::mScale
+        for k, name in (2, "mass"), (3, "length"), (5, "size"):
+            info[k] = spec.get("body", {}).get(name, info[k])
         m.put("gModelInfo", 24, new, struct.pack(">6f", *info))
         if new in MONSTERS and like in MONSTERS:
             stats = bytearray(m.get("gMonsterStats", 44, like - MONSTERS.start))
@@ -370,7 +384,7 @@ def talk_code(talk):
             kind, ways = kind[0], [step.get(key, []) for key in STEPS[kind[0]]]
             if ways and k != len(talk) - 1:
                 raise SystemExit(f"nothing can follow {kind!r}; put it into its {' and '.join(STEPS[kind])}")
-            if kind != "item" and any(not w or not (isinstance(w[0], str) or "pay" in w[0]) for w in ways):
+            if kind not in ("item", "if") and any(not w or not (isinstance(w[0], str) or "pay" in w[0]) for w in ways):
                 raise SystemExit(f"{' and '.join(STEPS[kind])} of {kind!r} must begin with something to say")
             if kind in ("pay", "money", "item") and not (isinstance(step[kind], int) and 0 < step[kind] < 1 << 20):
                 raise SystemExit(f"{kind!r} needs a number")
@@ -380,7 +394,11 @@ def talk_code(talk):
                 out.extend(["push1", "arg 0", "callobj menuCommonYesNoBool 1"])
             else:
                 close()
-            if kind == "heal":  # like a night at an inn, with its sound
+            if kind == "if":
+                out.append(f"var 1 {int(step[kind])}")
+            elif kind == "set":
+                out.extend(["push1", f"setvar 1 {int(step[kind])}"])
+            elif kind == "heal":  # like a night at an inn, with its sound
                 out.extend(["push1", "arg 0", "callobj recoverByYadoya 1", "drop"])
             elif kind == "money":
                 out.extend(["arg 0", f"push {step[kind]}", "call scrAddMoneyIM 2", "drop"])
@@ -499,7 +517,7 @@ def make(disc, mod_files):
                 raise SystemExit(f"{mod} replaces the same model as another mod")
             entries.update(new)
     worlds = script.worlds(disc)
-    area.patch(disc, worlds, [mod for mod in mod_files if "area" in read(mod)], entries, raw)
+    extra = area.patch(disc, worlds, [mod for mod in mod_files if "area" in read(mod)], entries, raw)
 
     used = [i for job in jobs for i in job["ids"].values()]
     if len({job["new"] for job in jobs}) != len(jobs) or len(set(used)) != len(used):
@@ -512,8 +530,9 @@ def make(disc, mod_files):
     span = lambda z: range(group(z * 7 + 4)[0], sum(group(z * 7 + 4)))  # noqa: E731
     content = lambda z: [entries.get(e) or disc.entry(e) for e in span(z)]  # noqa: E731
     lists = {}
-    for z in sorted({z for job in jobs for z in (*job["zones"], *job["people"])}):
-        packs = content(z) + [job["pack"] for job in jobs if z in job["zones"] or z in job["people"]]
+    for z in sorted({z for job in jobs for z in (*job["zones"], *job["people"])} | {z for z, v in extra.items() if any(v)}):
+        own, kinds = extra.get(z, ([], ()))
+        packs = content(z) + own + [job["pack"] for job in jobs if z in job["zones"] or z in job["people"] or job["new"] in kinds]
         lists.setdefault(tuple(packs), []).append(z)
     if len(lists) > len(SPARES):
         raise SystemExit("too many different areas")

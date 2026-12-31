@@ -35,6 +35,15 @@ our own in the place of one the game has no way into:
     music    the name of a tune in the game's scripts (class BgmManager)
     map      a picture of 320 by 200 for the map, put on the wooden board that the area has as its map
     signs    [{"at": [x, z], "map": [x, y]}]  where one can read the map, and the place on it that is marked
+    monsters [{"region": [[x, z], ..], "kinds": {creature id: weight}, "first": how many there are
+               at first, "most": how many there can be}]  the region is convex; the ids are those of
+             the slimes of area 16 or of creatures like them, whose class they get
+    boss     {"class": a name, "kind": creature id, "at": [x, z], "facing": radians, "techs": [number,
+             ..], "says": {"finds", "loses", "acts": a page}, "flag": N}  one that is there until it
+             is beaten, which saved flag N remembers (the original's scripts use 0 to 330 of 440)
+    shop     {"name": "Shopkeep", "kind": creature id, "at": [x, z], "facing": radians,
+              "greeting": page, "goods": {item number: price}}  at most 15 goods
+    packs    [entry, ..]  original packs of the creatures that are there, such as the shopkeeper's
     exits    [{"gate": [x, z, x, z],        the line one leaves by, seen from inside from left to right
                "to": an area,
                "there": {"at": [x, z], "radius": how near one must come to be taken here,
@@ -53,6 +62,7 @@ import copy
 import json
 import math
 import os
+import re
 import struct
 import sys
 
@@ -78,6 +88,8 @@ MODES = ("all", "story", "other")
 # Developers' test areas that no exit and no other area's script leads to. (Area 156's script leads to 296.)
 UNUSED = range(300, 323)
 EMPTY_SCRIPTS = (13759, 13760)  # area 302's, for the solo story and for the other modes
+SHOP_AREA, SLIME_AREA = 41, 16  # whose scripts have the classes for shops and slimes
+SHOP_HEAD = {1: "CitizenShop 6 663", 2: "CitizenShop 7 664"}  # the shopkeepers' slots and first method there
 PLAIN_MODEL = 14468  # area 320's: a model whose kinds of parts ours are copied from
 BODY = 3.0  # what the largest playable characters need on each side (GetModelSize); most need 2
 
@@ -417,15 +429,128 @@ def sign_script(text, signs):
     return "\n".join(lines[:last + 1] + ["  method onSearch/2 Lsigns"] + lines[last + 1:] + code + ["    return_empty", ""])
 
 
+def classes_of(disc, worlds, entry, wanted):
+    """Classes of an original script as text, with those of their ancestors that are in it, and its names."""
+    text = script.to_text(cndy.Cndy(disc.entry(entry)), worlds)
+    blocks = {b.split(" ")[0]: "class " + b.rstrip("\n") for b in re.split(r"^class ", text, flags=re.M)[1:]}
+    need = {wanted}
+    while True:
+        more = need | {blocks[n].split(" ")[3] for n in need} & set(blocks)
+        if more == need:
+            return [blocks[n] for n in blocks if n in need], set(re.findall(r"^name (.*)$", text, re.M))
+        need = more
+
+
+def shop_class(shop, blocks, seller="AreaShop"):
+    """The original shops' class with the goods of ours, and a shopkeeper's."""
+    keeper, = blocks
+    goods = shop["goods"]
+    if not 0 < len(goods) <= 15:
+        raise SystemExit("a shop has 1 to 15 goods")
+    first, after = re.search(r"createSellArray/0 (\w+)\n  method \S+ (\w+)$", keeper, re.M).groups()
+    a, b = keeper.index(f"\n{first}:\n"), keeper.index(f"\n{after}:\n")
+    pairs = " ".join(f"{int(k)} {v}" for k, v in goods.items())
+    keeper = keeper[:a] + f"""
+{first}:
+    reserve 1
+    callstatic Array create 0
+    setlocal 0
+    fillarg 0 {pairs}
+    local 0
+    return
+    return_empty""" + keeper[b:]
+    # Like the original shopkeepers' classes, which have one slot and 22 methods more than people.
+    mine = "\n".join([f"class {seller} : CitizenShop 7 664", "  static arrange/1 L0", "  method onInitialize/0 L1",
+                      "  method greeting/1 L2", "L0:", "    reserve 0", "    push {number}", f"    push {int(str(shop['kind']), 0)}",
+                      f"    push {float(shop.get('facing', 0))}f", *(f"    push {float(v)}f" for v in shop["at"]), "    arg 0",
+                      "    callobj createCitizenXZ 5", "    return", "    return_empty", "L1:", "    reserve 0",
+                      "    push " + script.quote(shop.get("name", "Shopkeep")), "    call setName 1", "    drop",
+                      "    return_empty", "L2:", "    reserve 0", "    text_clear",
+                      "    push " + script.quote(shop["greeting"] + "★"), "    text_add", "    text_push", "    call say 1",
+                      "    drop", "    return_empty"])
+    return [keeper, mine]
+
+
+def boss_class(boss):
+    """A boss's class, after BigAmeba in area 24. {number} is to be the class's."""
+    say = lambda text, how: ["    reserve 0", "    text_clear", "    push " + script.quote(text), "    text_add",  # noqa: E731
+                             "    text_push", f"    call {how} 1", "    drop", "    return_empty"]
+    says = boss["says"]
+    return "\n".join([
+        f"class {boss['class']} : MonsterBoss 5 674", "  static arrange/1 L0", "  method onInitialize/0 L1",
+        "  method onRetire/0 L2", "  method setTechsTo/1 L3", "  method speakOnFindEnemy/0 L4",
+        "  method speakOnLostTargetAction/0 L5", "  method onDecideAction/1 L6",
+        "L0:", "    reserve 0", "    push {number}", f"    push {int(str(boss['kind']), 0)}",
+        f"    push {float(boss.get('facing', 0))}f", *(f"    push {float(v)}f" for v in boss["at"]), "    arg 0",
+        "    callobj createMonsterXZ 5", "    return", "    return_empty",
+        "L1:", "    reserve 0", "    call setNotLiedownHPZero 0", "    drop", "    call setOnRetire 0", "    drop", "    return_empty",
+        "L2:", "    reserve 0", "    push1", f"    setvar 1 {boss['flag']}", "    call performRetire 0", "    drop", "    return_empty",
+        "L3:", "    reserve 0", "    filllocal 0 " + " ".join(str(int(t)) for t in boss["techs"]), "    return_empty",
+        "L4:", *say(says["finds"], "sayFast"), "L5:", *say(says["loses"], "sayAction"), "L6:", *say(says["acts"], "sayAction")])
+
+
+def people_script(disc, worlds, areas, text, spec, k, regions):
+    """Adds the shop and the monsters to an area's script; k: 1 for the solo story, 2 for the others."""
+    world = worlds[k - 1]
+    blocks, names, start = [], set(), []
+    if "shop" in spec:
+        old, more = classes_of(disc, worlds, areas.entries(SHOP_AREA, 0)[k], "CitizenShop")
+        head = re.search(r"^class CitizenShop : Citizen (\d+) (\d+)$", old[0], re.M)
+        blocks += shop_class(spec["shop"], old)
+        blocks[1] = blocks[1].replace("CitizenShop 7 664", SHOP_HEAD[k]).replace("{number}", str(len(world.classes) + 1))
+        assert head
+        names |= more | {"AreaShop"}
+        start += ["    self", "    callstatic AreaShop arrange 1", "    drop"]
+    if spec.get("monsters"):
+        old, more = classes_of(disc, worlds, areas.entries(SLIME_AREA, 0)[k], "Ameba")
+        blocks += old
+        names |= more
+        number = len(world.classes) + len(blocks) - 1
+        for node, m in zip(regions, spec["monsters"]):
+            start += [f"    push8 {node}", "    push8 45", f"    push8 {m['most']}", "    call setSpawn 3", "    drop"]
+            for kind, weight in m["kinds"].items():
+                start += [f"    push8 {node}", f"    push8 {number}", f"    push {int(str(kind), 0)}", f"    push8 {weight}",
+                          "    call addSpawn 4", "    drop"]
+            start += [f"    push8 {node}", f"    push8 {m['first']}", "    call spawn_noMaxCheck 2", "    drop"]
+    if "boss" in spec:
+        boss = spec["boss"]
+        blocks.append(boss_class(boss).replace("{number}", str(len(world.classes) + len(blocks))))
+        names |= {boss["class"], "arrange"}
+        start += [f"    var 1 {boss['flag']}", "    jumpt beaten", "    self", f"    callstatic {boss['class']} arrange 1", "    drop",
+                  "beaten:"]
+    if not blocks:
+        return text
+    lines = text.rstrip().split("\n")
+    first = next(line.split()[-1] for line in lines if line.startswith("  method onInitPlaceCreatures/0 "))
+    at = lines.index(f"{first}:") + 2
+    text = "\n".join(lines[:at] + start + lines[at:]) + "\n"
+    zone = text.index("class MyZone : ")
+    if spec.get("monsters"):  # asked before each one appears; without it the game stops
+        names.add("checkSpawn")
+        m = re.compile(r"^  method onInitPlaceCreatures/0 .*\n", re.M).search(text, zone)
+        text = text[:m.end()] + "  method checkSpawn/1 maySpawn\n" + text[m.end():].rstrip() + """
+maySpawn:
+    reserve 0
+    push1
+    return
+    return_empty
+"""
+    text = text[:zone] + "\n\n".join(blocks) + "\n\n" + text[zone:]
+    known = set(world.names) | set(re.findall(r"^name (.*)$", text, re.M))
+    used = [n for n in sorted(names - known) if re.search(rf'(?<![\w@]){re.escape(n)}(?!\w)', text)]
+    at = text.index("name MyZone\n")
+    return text[:at] + "".join(f"name {n}\n" for n in used) + text[at:]
+
+
 def patch(disc, worlds, mod_files, entries, groups=None):
-    """groups: the table of the areas' groups of files, to be changed."""
+    """groups: the table of the areas' groups of files, to be changed. Returns {area: (creature packs, monsters' ids)}."""
     areas = Areas(disc)
     groups = groups if groups is not None else bytearray(4 * allbin.GROUP_COUNT)
     used = []
     for mod in mod_files:
         with open(mod) as f:
             used.append(json.load(f)["area"])
-    changed, taken = {}, {}
+    changed, taken, packs = {}, {}, {}
 
     def parts(z):
         if z not in changed:
@@ -459,10 +584,20 @@ def patch(disc, worlds, mod_files, entries, groups=None):
         else:
             entry, = areas.entries(z, 2)
             entries[entry] = models[0]
-        for e, empty in zip(areas.entries(z, 0)[1:3], EMPTY_SCRIPTS):
+        for k, (e, empty) in enumerate(zip(areas.entries(z, 0)[1:3], EMPTY_SCRIPTS), 1):
             text = script.to_text(cndy.Cndy(disc.entry(empty)), worlds)
             text = text.replace("BgmManager default", f"BgmManager {spec.get('music', 'default')}")
+            # The nodes of the regions come after the points and the gates.
+            regions = range(len(signs) + len(spec["exits"]), 256)
+            text = people_script(disc, worlds, areas, text, spec, k, regions)
             entries[e] = script.build(sign_script(text, signs), worlds)
+        for m in spec.get("monsters", []):
+            c = [(float(x), 0.0, float(y)) for x, y in m["region"]]
+            w = make_wall(0, [(c[0], c[i], c[i + 1]) for i in range(1, len(c) - 1)])
+            changed[z]["route"]["regions"][0].append({"corners": w["corners"], "tris": w["tris"]})
+        packs[z] = [disc.entry(e) for e in spec.get("packs", [])], {
+            int(str(kind), 0) for m in spec.get("monsters", []) for kind in m["kinds"]} | (
+            {int(str(spec["boss"]["kind"]), 0)} if "boss" in spec else set())
         if len(areas.entries(z, 6)):
             raise SystemExit(f"area {z} has a banner already")
         add_files(areas, z, 6, [banner_file(spec["name"])], used, entries, groups)
@@ -520,6 +655,7 @@ def patch(disc, worlds, mod_files, entries, groups=None):
             for e in (areas.entries(z, 0)[at], areas.entries(z, 5)[at - 3]):
                 if data != disc.entry(e)[:len(data)]:
                     entries[e] = data
+    return packs
 
 
 def picture(areas, entries, zone, at, tilt=35, turn=0, size=900, groups=None):

@@ -276,6 +276,22 @@ The game has 326 areas (zones), numbered as in `src/client/MenuDebugZoneWarp.cpp
 
 **Shadows** only fall on scenery whose flag 2 is set, so an area's ground is a model of its own (meshes named `ground...` for `tools/area.py`).
 
+**Monsters and a shop in an area of our own.** An area's script has to bring everything that isn't in the global script, so `tools/area.py` copies classes from original areas into it, for the solo story and the other modes each from the script of that kind:
+
+- Monsters: `MonsterAmeba` and `Ameba` from area 16, for slimes and creatures like them. `setSpawn`'s first number is the node of a region (points, gates, regions and spots are numbered in that order). The area's class also needs `checkSpawn(event)`, which is asked before each one appears; without it the game stops while loading, in `ScriptCreate` called from `EventCheckSpawn`.
+- A shop: `CitizenShop` from area 41 with only our goods, and a shopkeeper's class. In the solo story `CitizenShop` has 6 slots and its first own method is 663; in the other modes 7 and 664.
+- The creatures' packs, of which a test area has none.
+
+Monsters follow the player well out of their region: one came some 15 units off a beach into a village.
+
+**A boss of our own** (`boss` in area.py) is a class made like `BigAmeba` of area 24, a child of the global `MonsterBoss`. It isn't in a spawn list: the area's class places it once with `createMonsterXZ`. `onInitialize` calls `setNotLiedownHPZero` and `setOnRetire`, and then `onRetire` runs when it is beaten; it must end with `performRetire`, or the creature stays. `techs` are technique numbers (245 is the plain attack).
+
+**Remembering something.** Scripts read and write saved variables with `var KIND N` and `setvar KIND N`: kind 0 is 170 bytes, kind 1 is 440 flags, kind 2 is 80 words (`Host147250`). The original's scripts use flags 0 to 330 only, so ours start at the other end: the harbor's boss has 431. People's `says` can test one with `if` and set one with `set`; Doctor Quill gives the reward and remembers it with 432. A reward for a boss shouldn't be a drop: the chest disappears after a while, even during another fight.
+
+**Open question: the wrong arrival.** Twice in about 30 crossings, both after a long stay and a fight, leaving the harbor put the player in Clotz Plains at the harbor's coordinates (about -77, 3) and not at the link's point (-42, -51). 18 short crossings in a row were right. `AddToList` in `ZoneManager1088DC.cpp` places a player at their own position when `CanStartList` refuses a move, but a refused move also stays in the old area, so that alone doesn't explain it. `mEntryPos` (+0x4F0) held about (-42.1, -50.5) at the time; it may be from an earlier arrival.
+
+**Finding where the game stopped.** The interrupted code's registers are saved in the context that 0x800000D4 points to: pc at +0x198, lr at +0x84, and r1 at +4 leads through the callers.
+
 **The name banner** is the area's file in group 6 (texture 15: 24 high, 4 bits of gray and 4 of opacity). The test areas have none, and the disc's number of files is fixed, so an area of our own gets the place of another test area's animation, by changing `gZoneFileRanges`.
 
 **The map** is the 320 by 200 picture in group 5 (twice: for the solo story and for the other modes). It is shown when the area's script calls `keyWaitBoardMap` with the marker's place on the screen, whose map starts at (165, 136). A sign is a point of the route: the script makes it searchable with `addTargetablePointDist(point, distance, 4)`, and gets `onSearch(player, point)`.
