@@ -272,7 +272,15 @@ The game has 326 areas (zones), numbered as in `src/client/MenuDebugZoneWarp.cpp
 
 **Room to walk.** The game tests a circle around a character: 3 units for the largest playable ones and about 2 for the others (`GetModelSize`). A path narrower than that lets nobody through, though one can still be put on it by arriving there.
 
-**An area of our own** takes the place of one of the developers' test areas 300 to 322, which no exit and no other area's script leads to. (Not all of those from 270 on are free: area 156's script leads to 296.) A mod.json with `"area"` gives it a model, ground, walls, music and exits both ways. Confirmed in the game with area 320 and Clotz Plains, in solo play. It has no name banner or map picture of its own yet, and a game saved there needs the mod to be loaded again.
+**An area of our own** takes the place of one of the developers' test areas 300 to 322, which no exit and no other area's script leads to. (Not all of those from 270 on are free: area 156's script leads to 296.) A mod.json with `"area"` gives it a model, ground, walls, music and exits both ways. Confirmed in the game with area 320 and Clotz Plains, in solo play. A game saved there needs the mod to be loaded again.
+
+**Shadows** only fall on scenery whose flag 2 is set, so an area's ground is a model of its own (meshes named `ground...` for `tools/area.py`).
+
+**The name banner** is the area's file in group 6 (texture 15: 24 high, 4 bits of gray and 4 of opacity). The test areas have none, and the disc's number of files is fixed, so an area of our own gets the place of another test area's animation, by changing `gZoneFileRanges`.
+
+**The map** is the 320 by 200 picture in group 5 (twice: for the solo story and for the other modes). It is shown when the area's script calls `keyWaitBoardMap` with the marker's place on the screen, whose map starts at (165, 136). A sign is a point of the route: the script makes it searchable with `addTargetablePointDist(point, distance, 4)`, and gets `onSearch(player, point)`.
+
+**Soft edges:** palettes with colors have only 8 degrees of opacity, which shows as rings in a shadow. Gray ones (IA8) have 256; the color can come from the corners.
 
 ## Media
 

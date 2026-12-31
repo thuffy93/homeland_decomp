@@ -118,13 +118,17 @@ def set_texture(node, pictures, colors=256):
     sheet = np.concatenate(pictures).astype(np.uint8)
     alpha = sheet[..., 3] if sheet.shape[2] == 4 and sheet[..., 3].min() < 250 else None
     soft = alpha is not None and ((alpha > 16) & (alpha < 239)).any()
-    if soft:
+    flat, back = np.unique(sheet.reshape(-1, sheet.shape[2]), axis=0, return_inverse=True)
+    if soft and len(flat) <= colors:  # few enough to keep them all
+        im = Image.fromarray(back.reshape(sheet.shape[:2]).astype(np.uint8), "P")
+        im.putpalette(flat.tobytes(), "RGBA")
+    elif soft:
         im = Image.fromarray(sheet).quantize(colors, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
     else:
         # A cutout's hole is the last color.
         im = Image.fromarray(sheet[..., :3]).quantize(colors - (alpha is not None), dither=Image.Dither.NONE)
     pal = np.array(im.getpalette("RGBA"), int).reshape(-1, 4)[:colors]
-    pal = np.vstack([pal, np.tile([0, 0, 0, 255], (colors - len(pal), 1))])
+    pal = np.vstack([pal, np.tile([0, 0, 0, 255], (colors - len(pal), 1))]).astype(int)
     idx = np.array(im)
     if alpha is not None and not soft:
         pal[-1] = 0
@@ -137,14 +141,17 @@ def set_texture(node, pictures, colors=256):
         two = np.frombuffer(images, np.uint8).reshape(-1, 2)
         images = (two[:, 0] << 4 | two[:, 1]).astype(np.uint8).tobytes()
     r, g, b, a = pal.T
-    if alpha is None:
+    gray = soft and (r == g).all() and (g == b).all()
+    if gray:  # the only palette with more than 8 degrees of opacity
+        words = a << 8 | r
+    elif alpha is None:
         words = (r >> 3) << 11 | (g >> 2) << 5 | b >> 3
     else:
         words = np.where(a >= 239, 0x8000 | (r >> 3) << 10 | (g >> 3) << 5 | b >> 3,
                          (a >> 5) << 12 | (r >> 4) << 8 | (g >> 4) << 4 | b >> 4)
     node.update(width=w, height=h, format=8 if small else 9, nImages=len(pictures),
                 imageSize=len(images) // len(pictures), images=images, nPalettes=1,
-                tlutFormat=1 if alpha is None else 2, nColors=colors, palettes=words.astype(">u2").tobytes())
+                tlutFormat=0 if gray else 1 if alpha is None else 2, nColors=colors, palettes=words.astype(">u2").tobytes())
     if node["imageSize"] % 32:
         raise ValueError("an image must fill whole 32-byte blocks")
 

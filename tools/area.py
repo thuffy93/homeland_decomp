@@ -27,11 +27,14 @@ A mod.json with "area" (built by tools/playtest.py or tools/newcreature.py) puts
 our own in the place of one the game has no way into:
 
     area     the area whose place it takes (one that `links` lists)
-    name     what it is called; not shown in the game yet
+    name     what it is called: the banner shown to those who arrive (at most 40 or so letters)
     model    a .glb: what is seen, and what isn't: meshes named walk... are the ground one can
              walk on, meshes named wall... what is in the way there
-    module   an unused module id for the model
+             Characters' shadows fall on meshes named ground..., which become a model of their own
+    module   an unused module id for the model; the next one is for the ground
     music    the name of a tune in the game's scripts (class BgmManager)
+    map      a picture of 320 by 200 for the map, put on the wooden board that the area has as its map
+    signs    [{"at": [x, z], "map": [x, y]}]  where one can read the map, and the place on it that is marked
     exits    [{"gate": [x, z, x, z],        the line one leaves by, seen from inside from left to right
                "to": an area,
                "there": {"at": [x, z], "radius": how near one must come to be taken here,
@@ -42,7 +45,7 @@ our own in the place of one the game has no way into:
 
 One arrives in an area 4 units inside the middle of the gate. In the other area the way in and
 the place one comes back to are spots, which are the last of the nodes: so the numbers that
-area's scripts use stay the same.
+area's scripts use stay the same. The banner and a second model take the places of files of other unused areas.
 """
 
 import argparse
@@ -59,12 +62,14 @@ import numpy as np  # noqa: E402
 
 import accessories  # noqa: E402
 import allbin  # noqa: E402
+import banner  # noqa: E402
 import cndy  # noqa: E402
 import mods  # noqa: E402
 import script  # noqa: E402
 import tfh  # noqa: E402
 import tfh_gltf as G  # noqa: E402
 import tfh_mesh  # noqa: E402
+import tpl  # noqa: E402
 
 GROUPS = 7
 COUNT = 326  # the groups after these areas' are something else
@@ -259,13 +264,17 @@ def make_wall(piece, tris):
 
 def within(points, tris):
     """Which points (n, 2) are in any of the triangles (m, 3, 2)."""
+    order = np.argsort(points[:, 0])
+    points = points[order]
     out = np.zeros(len(points), bool)
     for t in np.asarray(tris, float).reshape(-1, 3, 2):
-        near = np.flatnonzero(((points >= t.min(0)) & (points <= t.max(0))).all(1) & ~out)
-        a, b = t, np.roll(t, -1, 0)
-        d = (b[:, 0] - a[:, 0]) * (points[near, 1:] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (points[near, :1] - a[:, 0])
-        out[near] |= (d >= 0).all(1) | (d <= 0).all(1)
-    return out
+        near = slice(*np.searchsorted(points[:, 0], (t[:, 0].min(), t[:, 0].max() + 1e-9)))
+        x, z = points[near, 0], points[near, 1]
+        d = [(b[0] - a[0]) * (z - a[1]) - (b[1] - a[1]) * (x - a[0]) for a, b in zip(t, np.roll(t, -1, 0))]
+        out[near] |= (np.minimum(np.minimum(*d[:2]), d[2]) >= 0) | (np.maximum(np.maximum(*d[:2]), d[2]) <= 0)
+    back = np.empty_like(out)
+    back[order] = out
+    return back
 
 
 def all_free(parts, places, radius):
@@ -302,12 +311,16 @@ def roam(parts, start, step=1.0):
     return {(start[0] + i * step, start[1] + j * step) for i, j in seen}, len(stand)
 
 
-def make_model(disc, path, module):
-    """The seen part of a .glb as a module like those of the game's scenery."""
+def is_ground(node):
+    return node.get("name", "").startswith("ground")
+
+
+def make_model(disc, path, module, ground=False):
+    """The seen part of a .glb, its ground or the rest, as a module like those of the game's scenery."""
     old = tfh.parse(disc.members(PLAIN_MODEL)[0])["nodes"]
     root, mesh, material, texture = (copy.deepcopy(next(n for n in old if n["type"] == t)) for t in (0, 10, 11, 13))
     g, tris, chosen, far = accessories.read_meshes(
-        path, lambda x: not x.get("name", "").startswith(("walk", "wall")))
+        path, lambda x: not x.get("name", "").startswith(("walk", "wall")) and is_ground(x) == ground)
     root.update(nChildren=0, children=[], object=(tfh.LOCAL, 1))
     out = [root, mesh]
     for k, slot in chosen.items():
@@ -346,8 +359,72 @@ def link(route, nodes, to, there):
     route["links"][0] += [(n, to, t) for n, t in zip(nodes, there)]
 
 
-def patch(disc, worlds, mod_files, entries):
+def banner_file(name):
+    """A name's picture as the game's are: 24 high, with 4 bits of gray and 4 of opacity."""
+    width = banner.layout(name.split(), 15)[2] + 2
+    if width > 320:
+        raise SystemExit(f"{name} is too long for a banner")
+    data = tpl.encode_image(np.array(banner.render(name, width, 24)), width, 24, 2)
+    head = struct.pack(">6I", tpl.MAGIC, 1, 12, 20, 0, 24 << 16 | width) + struct.pack(">7I", 2, 64, 0, 0, 1, 1, 0)
+    return head.ljust(64, b"\0") + data
+
+
+def add_files(areas, zone, group, files, used, entries, groups):
+    """Gives an area files for one of its groups, in the places of an unused area's."""
+    of = lambda e: [i for i, (a, n) in enumerate(areas.groups) if a != 0xFFFF and a <= e < a + n]  # noqa: E731
+    for z in reversed(UNUSED):
+        room = areas.entries(z, 3)[:len(files)]
+        if z not in used and len(room) == len(files) and all(of(e) == [GROUPS * z + 3] and e not in entries for e in room):
+            entries.update(zip(room, files))
+            struct.pack_into(">HH", groups, 4 * (GROUPS * zone + group), room.start, len(files))
+            return
+    raise SystemExit("no unused area has files left")
+
+
+def map_file(data, path):
+    """An area's map with a picture on top."""
+    from PIL import Image
+    (_, w, h, fmt, at, image, palette), = tpl.images(data)
+    new = Image.open(path).convert("RGBA")
+    if new.size != (w, h):
+        raise SystemExit(f"{path} must be {w} by {h}")
+    under = Image.fromarray(tpl.decode_image(data, image, palette)).convert("RGBA")
+    new = tpl.encode_image(np.array(Image.alpha_composite(under, new)), w, h, fmt)
+    return data[:at] + new + data[at + len(new):]
+
+
+MAP_AT = 0xA5, 0x88  # where the screen shows the map (MenuMap)
+
+
+def sign_script(text, signs):
+    """Lets the area's class show the map to who searches at one of its first points."""
+    if not signs:
+        return text
+    code = ["Lsigns:", "    reserve 0"]
+    for i, s in enumerate(signs):
+        x, y = (int(a + b) for a, b in zip(s["map"], MAP_AT))
+        code += ["    arg 1", f"    push8 {i}", "    eq", f"    jumpf Lsign{i}", f"    push {x}", f"    push {y}", "    arg 0",
+                 "    callobj keyWaitBoardMap 2", "    drop", "    push nil", "    return", f"Lsign{i}:"]
+    lines = text.rstrip().split("\n")
+    # A point can't be searched before the script says from how far.
+    start = next(line.split()[-1] for line in lines if line.startswith("  method onInitPlaceCreatures/0 "))
+    at = lines.index(f"{start}:") + 2  # after its reserve
+    lines[at:at] = [x for i in range(len(signs)) for x in (f"    push8 {i}", "    push 6.0f", "    push8 4",
+                                                          "    call addTargetablePointDist 3", "    drop")]
+    last = max(i for i, line in enumerate(lines) if line.startswith("  method "))
+    if any(" onSearch/" in line for line in lines):
+        raise SystemExit("the script has signs already")
+    return "\n".join(lines[:last + 1] + ["  method onSearch/2 Lsigns"] + lines[last + 1:] + code + ["    return_empty", ""])
+
+
+def patch(disc, worlds, mod_files, entries, groups=None):
+    """groups: the table of the areas' groups of files, to be changed."""
     areas = Areas(disc)
+    groups = groups if groups is not None else bytearray(4 * allbin.GROUP_COUNT)
+    used = []
+    for mod in mod_files:
+        with open(mod) as f:
+            used.append(json.load(f)["area"])
     changed, taken = {}, {}
 
     def parts(z):
@@ -362,25 +439,39 @@ def patch(disc, worlds, mod_files, entries):
         z, module = spec["area"], int(str(spec["module"]), 0)
         if z not in UNUSED or z in changed:
             raise SystemExit(f"{mod}: area {z} is in use")
-        if module < accessories.FIRST_MODULE or module in taken.values():
+        if module < accessories.FIRST_MODULE or {module, module + 1} & {m + i for m in taken.values() for i in (0, 1)}:
             raise SystemExit(f"{mod}: use a module id from {accessories.FIRST_MODULE:#x} on that no other mod has")
         path = os.path.join(os.path.dirname(os.path.abspath(mod)), spec["model"])
         g = G.Gltf(path)
-        changed[z] = {"layout": [piece({"model": module, "at": (0, 0, 0)})],
+        ground = any(map(is_ground, g.nodes))
+        # What has the flag 2 is what shadows fall on.
+        changed[z] = {"layout": [piece({"model": module + i, "at": (0, 0, 0), "flags": 2 * i})
+                                 for i in reversed(range(1 + ground))],
                       "ground": make_ground([t for _, m in corners_of(g, "walk") for t in m]),
                       "walls": [make_wall(0, m) for _, m in corners_of(g, "wall")],
                       "route": {**{k: [[], [], []] for k in ("points", "gates", "regions", "spots", "links")}}}
         taken[z] = module
-        model = tfh.build(make_model(disc, path, module))
-        entry, = areas.entries(z, 2)
-        entries[entry] = model
+        signs = spec.get("signs", [])
+        changed[z]["route"]["points"][0] += [tuple(map(float, s["at"])) for s in signs]
+        models = [tfh.build(make_model(disc, path, module + i, bool(i))) for i in range(1 + ground)]
+        if ground:
+            add_files(areas, z, 2, models, used, entries, groups)
+        else:
+            entry, = areas.entries(z, 2)
+            entries[entry] = models[0]
         for e, empty in zip(areas.entries(z, 0)[1:3], EMPTY_SCRIPTS):
             text = script.to_text(cndy.Cndy(disc.entry(empty)), worlds)
             text = text.replace("BgmManager default", f"BgmManager {spec.get('music', 'default')}")
-            entries[e] = script.build(text, worlds)
+            entries[e] = script.build(sign_script(text, signs), worlds)
+        if len(areas.entries(z, 6)):
+            raise SystemExit(f"area {z} has a banner already")
+        add_files(areas, z, 6, [banner_file(spec["name"])], used, entries, groups)
+        if "map" in spec:
+            for e in areas.entries(z, 5)[5:7]:
+                entries[e] = map_file(disc.entry(e), os.path.join(os.path.dirname(os.path.abspath(mod)), spec["map"]))
         todo.append((mod, z, spec))
         print(f"area {z}: {spec['name']}, {len(changed[z]['ground']['corners'])} corners of ground, "
-              f"{len(changed[z]['walls'])} walls, a model of {len(model)} bytes")
+              f"{len(changed[z]['walls'])} walls, models of {' and '.join(str(len(m)) for m in models)} bytes")
     for mod, z, spec in todo:
         here = parts(z)
         for x in spec["exits"]:
@@ -431,43 +522,50 @@ def patch(disc, worlds, mod_files, entries):
                     entries[e] = data
 
 
-def cmd_picture(areas, args):
-    """What an area looks like from above and the south, or a part of it."""
-    from PIL import Image
-    entries = {}
-    if args.mod:
-        patch(areas.disc, script.worlds(areas.disc), args.mod, entries)
+def picture(areas, entries, zone, at, tilt=35, turn=0, size=900, groups=None):
+    """An area as seen from above and the south; entries, groups: those that mods change."""
     get = lambda e: entries.get(e) or areas.disc.entry(e)  # noqa: E731
-    layout = read_layout(Reader(get(areas.entries(args.zone, 0)[3])))
+    layout = read_layout(Reader(get(areas.entries(zone, 0)[3])))
     models = {}
-    for e in areas.entries(args.zone, 2):
-        m = tfh.parse(tfh.split(get(e))[0] if tfh.is_pack(get(e)) else get(e))
+    first, count = struct.unpack_from(">HH", groups, 4 * (GROUPS * zone + 2)) if groups else (0, 0)
+    for e in range(first, first + count) if count else areas.entries(zone, 2):
+        try:
+            m = tfh.parse(tfh.split(get(e))[0] if tfh.is_pack(get(e)) else get(e))
+        except tfh.FormatError as x:
+            print(f"entry {e} left out: {x}")
+            continue
         models[m["id"]] = m["nodes"]
-    x, y, z, width = args.at
-    size, up, side = 900, math.radians(args.up), math.radians(args.side)
+    x, y, z, width = at
+    up, side = math.radians(tilt), math.radians(turn)
     c, s, cp, sp = math.cos(side), math.sin(side), math.cos(up), math.sin(up)
     view = np.array([[1, 0, 0], [0, cp, -sp], [0, sp, cp]]) @ np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
     out, depth = np.full((size, size, 3), 40.0), np.full((size, size), -1e9)
-    seen = 0
     for p in layout:
         nodes = models.get(p["model"])
         if p["flags"] & 4 or not nodes:
             continue
-        at = np.eye(4)
-        at[:3, :3], at[:3, 3] = G.rotation(p["rot"]) * p["scale"], p["pos"]
+        put = np.eye(4)
+        put[:3, :3], put[:3, 3] = G.rotation(p["rot"]) * p["scale"], p["pos"]
         # The placement goes in the place of the root's own.
         world = G.worlds([{**nodes[0], "pos": (0, 0, 0), "rot": (0, 0, 0), "scale": (1, 1, 1)}, *nodes[1:]])
         for i, n in enumerate(nodes):
             k = n["object"][1] if n["type"] < 2 and n["object"][0] == tfh.LOCAL else len(nodes)
             if k < len(nodes) and nodes[k]["type"] == 10 and i in world:
-                m = at @ world[i]
+                m = put @ world[i]
                 pos = np.frombuffer(nodes[k]["pos"], ">f4").reshape(-1, 3) @ m[:3, :3].T + m[:3, 3] - (x, y, z)
                 on = pos @ view.T
                 if (on[:, :2].min(0) < width / 2).all() and (on[:, :2].max(0) > -width / 2).all():
                     mods.draw_mesh(nodes, nodes[k], world, view, size, (np.array([x, y, z]), width), out, depth, at=m)
-                    seen += 1
-    Image.fromarray(out.clip(0, 255).astype(np.uint8)).save(args.out)
-    print(f"{seen} meshes drawn")
+    return out.clip(0, 255).astype(np.uint8)
+
+
+def cmd_picture(areas, args):
+    """What an area looks like from above and the south, or a part of it."""
+    from PIL import Image
+    entries, groups = {}, bytearray(4 * allbin.GROUP_COUNT)
+    if args.mod:
+        patch(areas.disc, script.worlds(areas.disc), args.mod, entries, groups)
+    Image.fromarray(picture(areas, entries, args.zone, args.at, args.up, args.side, groups=groups)).save(args.out)
 
 
 def cmd_test(areas, args):

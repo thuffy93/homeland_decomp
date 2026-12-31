@@ -499,7 +499,7 @@ def make(disc, mod_files):
                 raise SystemExit(f"{mod} replaces the same model as another mod")
             entries.update(new)
     worlds = script.worlds(disc)
-    area.patch(disc, worlds, [mod for mod in mod_files if "area" in read(mod)], entries)
+    area.patch(disc, worlds, [mod for mod in mod_files if "area" in read(mod)], entries, raw)
 
     used = [i for job in jobs for i in job["ids"].values()]
     if len({job["new"] for job in jobs}) != len(jobs) or len(set(used)) != len(used):

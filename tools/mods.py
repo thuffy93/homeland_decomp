@@ -222,6 +222,10 @@ def draw_mesh(nodes, mesh, world, view, size, box, out, depth, lit=False, at=Non
             wrap = [nodes[G.layers(material)[0]["ref"][1]][k] for k in ("wrapS", "wrapT")]
         ambient = material.get("ambient") if lit and material.get("lit", 1) else None
         ambient = np.frombuffer(ambient[:3], np.uint8) / 255 if ambient else None
+        # Scenery has its light painted on the corners.
+        painted = None
+        if material.get("vertexColor") and p["nCol"] and at is not None:
+            painted = np.frombuffer(mesh["col"], np.uint8).reshape(-1, 4)[v["c0"]] / 255
         for f in faces:
             a, b, d = S[f]
             area = (b[0] - a[0]) * (d[1] - a[1]) - (b[1] - a[1]) * (d[0] - a[0])
@@ -245,6 +249,13 @@ def draw_mesh(nodes, mesh, world, view, size, box, out, depth, lit=False, at=Non
                 light = np.minimum(1, ambient + 0.6 * max(0, -(n @ [0.4, 0.5, 0.77]) / (np.linalg.norm(n) + 1e-12)))
             t = np.floor(w @ UV[f] * [img.shape[1], img.shape[0]]).astype(int)
             c = img[wrapped(t[..., 1], img.shape[0], wrap[1]), wrapped(t[..., 0], img.shape[1], wrap[0])]
+            if painted is not None:
+                tint = w @ painted[f]
+                c, light = c * tint, 1
+                if material["blend"] == 1:
+                    part = c[ok, 3:] / 255
+                    out[y0:y1, x0:x1][ok] = out[y0:y1, x0:x1][ok] * (1 - part) + c[ok, :3] * part
+                    continue
             ok &= (c[..., 3] > 100) | (material["blend"] == 0)
             depth[y0:y1, x0:x1][ok] = z[ok]
             out[y0:y1, x0:x1][ok] = c[ok, :3] * light
