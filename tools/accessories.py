@@ -414,8 +414,11 @@ def dresser_fits(disc, module, spec, entries):
     return game, screen
 
 
-def patch_dresser(disc, module, mod_files, entries):
-    """Adds to the dresser what some mods have for it, and the code for more pages, to alone.rel."""
+def patch_dresser(disc, module, mod_files, entries, kinds):
+    """Adds to the dresser what some mods have for it, and the code for more pages, to alone.rel.
+
+    kinds: {a new creature kind that is worn on: the one whose poses it has}.
+    """
     found = read_dresser(mod_files)
     table, models, icons = bytearray(), bytearray(), []
     for number, name, spec, path in found:
@@ -436,6 +439,7 @@ def patch_dresser(disc, module, mod_files, entries):
     data, new = modcode.add(module.data, MODULE, modcode.compile_source(DRESSER_SOURCE, MODULE), {
         "gDresserItems": bytes(table), "gDresserItemCount": struct.pack(">i", len(found)),
         "gDresserPages": struct.pack(">i", found[-1][0] // PAGE_PLACES + 1), "gDresserModels": bytes(models),
+        "gDresserKinds": bytes(kinds.get(k, k) for k in range(0x21)),
         "gDresserIcons": sheet, "gDresserIconsSize": struct.pack(">I", len(sheet))},
         {"NextLoad": (before.target_sec, before.addend)})
     data = modcode.recall(data, MODULE, [(a, b, new[c]) for a, b, c in CALLS])

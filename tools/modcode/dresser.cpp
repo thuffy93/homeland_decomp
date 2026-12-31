@@ -71,6 +71,7 @@ extern const DresserItem gDresserItems[];
 extern const int gDresserItemCount;
 extern const int gDresserPages; // with the original's
 extern u8 gDresserModels[];
+extern const u8 gDresserKinds[0x21]; // the creature kind whose poses each player kind has
 extern const u8 gDresserIcons[]; // a .tpl
 extern const u32 gDresserIconsSize;
 
@@ -144,6 +145,7 @@ extern "C" const PlayerMotionInfo* DresserModel(int i) {
 }
 
 static const PlayerMotionPose* PoseOf(int i, int kind, u8 onScreen) {
+    kind = gDresserKinds[kind];
     const DresserItem* item = i < PAGE_SIZE ? 0 : FindItem(i);
     if (!item) {
         return GetPlayerMotionPose__Fii(i < PAGE_SIZE ? i : 0, kind);

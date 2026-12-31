@@ -245,6 +245,8 @@ The tool writes such a class after the script's last one, so the others keep the
 
 **New code.** `tools/modcode.py` compiles C++ with the flags of a module's own sources and adds it to the .rel as a section of its own, in an unused slot of the section table and behind `.data`, with relocations for OSLink. Nothing of the original moves. The code is reached by pointing vtable entries (`redirect`) or single calls (`recall`) at it; a call within the module has no relocation, so it gets one. Only tried in `alone.rel`.
 
+**A new mascot.** `tools/mascot.py` puts one on the bedroom's shelf, for play without a network. Every creature kind is used by the original, so it takes the rows of a story companion (kind 29, body 20) while the story isn't played; `tools/modcode/mascot.cpp` exchanges them when the models load that stay in memory. That store (`LoadIntoHeap`) stops the game at a 17th model; the original has exactly 16, but its array has 22 places, so the limit is raised. Its adventure is saved like any other, with figure 15 and kind 29: such a save needs the mod.
+
 **Accessories.** There are two kinds, and `tools/accessories.py` handles both, for play without a network:
 
 - *Equipped for their effect* (items 0x56 to 0x75, the third slot). The original has no model for any of them: `gItemModels` holds -1. `tools/modcode/accessories.cpp` draws one.
@@ -308,6 +310,7 @@ No public HVQM4 encoder exists, so re-subtitling the movies is hard.
 | Models for accessories, and more of them in the dresser | `tools/accessories.py preview MOD.json OUT.png` |
 | Areas: what is in them, pictures of them, and new ones | `tools/area.py show ZONE`, `picture ZONE OUT.png` |
 | C++ added to a .rel | `tools/modcode.py` (used by the other tools) |
+| A mascot beside the original 14 | `tools/mascot.py` (its description has the mod.json) |
 | New creatures beside an area's own, as a picture | `tools/precheck.py MOD.json...` |
 | Mods in Dolphin without a new disc | `tools/playtest.py MOD.json...` |
 | TPL, DSP-ADPCM, HVQM4 decode | Existing third-party tools |

@@ -53,6 +53,7 @@ import allbin  # noqa: E402
 import area  # noqa: E402
 import cndy  # noqa: E402
 import gamedata  # noqa: E402
+import mascot  # noqa: E402
 import mods  # noqa: E402
 import rel  # noqa: E402
 import script  # noqa: E402
@@ -88,7 +89,7 @@ class Module:
         self.data = bytearray(disc.src._read(off, size))
         self.sections = rel.Rel(bytes(self.data)).sections
         self.added = bytearray()
-        self.symbols = {}
+        self.symbols, self.moved = {}, {}
         self.names = {}
         for line in open(os.path.join(CONFIG, name, "symbols.txt")):
             m = re.match(r"(\w+) = \.(\w+):0x(\w+);.*size:0x(\w+)", line)
@@ -127,6 +128,7 @@ class Module:
         for x in mine:
             struct.pack_into(">BI", self.data, x.pos + 3, SECTION["data"], self.sections[SECTION["data"]][1]
                              + len(self.added))
+        self.moved[table] = SECTION["data"], self.sections[SECTION["data"]][1] + len(self.added), len(data)
         self.added += data
 
     def finish(self):
@@ -134,6 +136,9 @@ class Module:
         longer, _, _ = rel.Rel(bytes(self.data)).append_to_section(SECTION["data"], bytes(self.added))
         self.data = bytearray(longer)
         self.added = bytearray()
+        self.sections = rel.Rel(bytes(self.data)).sections
+        self.symbols.update(self.moved)
+        self.moved = {}
 
     def name_at(self, i, table="gCitizenNames"):
         """The .rel's contents, and its reference to a creature's name, or an item's."""
@@ -564,7 +569,9 @@ def make(disc, mod_files):
         if name == accessories.MODULE and any("accessories" in spec for spec in data):
             accessories.patch(disc, m, mod_files, entries, names)
         if name == accessories.MODULE and any("dresser" in spec for spec in data):
-            accessories.patch_dresser(disc, m, mod_files, entries)
+            accessories.patch_dresser(disc, m, mod_files, entries, mascot.dresser_kinds(mascot.read(mod_files)))
+        if name == mascot.MODULE:  # last, as it adds to files whose models the dresser looks at
+            mascot.patch(disc, m, mod_files, entries)
         files[m.path] = bytes(m.data)
     if data:
         count = gamedata.patch_scripts(disc, worlds, entries, data, names)

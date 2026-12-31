@@ -192,12 +192,13 @@ def recall(data, module, changes):
     return with_lists(r, out, {r.id: new})
 
 
-def add(data, module, code, blobs, others=()):
+def add(data, module, code, blobs, others=(), pointers=()):
     """The .rel with an object file's code and some data added.
 
     blobs: {name: bytes} the code refers to as extern; others: {name: (section, offset)}
-    of functions in the module that the code has its own names for. Returns the .rel, and
-    {name: (section, offset)} of what was added.
+    of what the module has that symbols.txt has no name for, or only a local one; pointers:
+    {(blob, offset): a blob's name, or (that or a section, offset)} for addresses in the blobs.
+    Returns the .rel, and {name: (section, offset)} of what was added.
     """
     r = rel.Rel(bytes(data))
     if any(o >= r.imp_off for o, _, _ in r.sections) or not r.imp_off < r.rel_off:
@@ -223,6 +224,10 @@ def add(data, module, code, blobs, others=()):
         else:
             raise SystemExit(f"the code uses {name}, which symbols.txt doesn't have")
         new.setdefault(target[0], []).append((section, where, kind, target[1], target[2]))
+    for (blob, at), to in dict(pointers).items():
+        to = (to, 0) if isinstance(to, str) else to
+        to = (section, here[to[0]] + to[1]) if isinstance(to[0], str) else to
+        new.setdefault(r.id, []).append((section, here[blob] + at, ADDR32, *to))
 
     # The new section goes behind the others, and behind it the import and relocation tables.
     start = max(o + s for o, s, _ in r.sections if o)
@@ -246,3 +251,16 @@ def entry(data, table, offset):
 def redirect(data, table, offset, new):
     """Changes an entry of a vtable; new is (section, offset)."""
     struct.pack_into(">BI", data, entry(data, table, offset).pos + 3, *new)
+
+
+def repoint(data, module, name, new):
+    """Makes all tables of the module that have the address of a function have another's, and returns how many."""
+    _, section, offset = addresses(module)[name]
+    r = rel.Rel(bytes(data))
+    found = [x for x in r.self_relocs() if x.type == ADDR32 and x.src_sec != SECTIONS["text"]
+             and (x.target_sec, x.addend) == (section, offset)]
+    if not found:
+        raise SystemExit(f"no table has {name}")
+    for x in found:
+        struct.pack_into(">BI", data, x.pos + 3, *new)
+    return len(found)
