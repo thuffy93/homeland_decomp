@@ -11,12 +11,29 @@ tools/playtest.py and tools/newcreature.py take its mod.json like any other mod:
       }
     }
 
-    like     the original mascot whose skeleton, animations, poses, stats and abilities it has
-    model    a folder with a mod.json that replaces that mascot's model (tools/mods.py)
+    like     the original mascot whose stats and abilities it has
+    model    a folder with a mod.json that replaces that mascot's model (tools/mods.py); the
+             skeleton, animations, size and poses are that one's too
+    body     instead of model: a file for a skeleton, animations and size of its own, see below
     stand    a .glb that it stands on, beside the shelf; its origin is on the floor, its top
              STAND_HEIGHT above
     module   the first of the module ids for its models; it uses 0x40
     comment  up to three lines for the shelf
+
+A body's file, which a script of the mod makes with tools/rig.py:
+
+    pack     the file with the model's module and the animations', next to it
+    slots    for the game's 16 animations: which of the pack's it is, from 0, or null
+    scale    the model's size in the world, and figure, on the shelf and in the dresser
+    radius   of the body, and width, for touching others (gCreatureKindInfo); joints, the
+             ten points there: joint or 0, mode, x, y, z. 5 is the head's top, where the
+             name is, 6 the middle, 7 a hand, 8 and 9 points in front
+    mass, length, size   as in gModelInfo; the small mascots have about 4, 2 and 2.2
+    hold     where the hands hold things (gItemPoses), each x, y, z, three angles, size:
+             with a handle, claws, gloves, shields (in the left hand), fans
+    wear     the same for the dresser's 60 accessories
+    hits     the frame of the hit in animation 9, for bare hands, claws and gloves, and in
+             animation 3, for all other weapons. Both have to work with a weapon in the hand
 
 It is always owned and can be picked for a solo adventure and dressed. The original's
 mascots, saves and story stay as they are; but a save with an adventure of the new one's
@@ -34,6 +51,7 @@ The new models are put behind the contents of files that the original loads anyw
 the disc can't have more files.
 """
 
+import json
 import os
 import struct
 
@@ -109,9 +127,35 @@ def read(mod_files):
     return spec, os.path.dirname(os.path.abspath(mod)), body
 
 
+def own_body(found):
+    """What a mascot's body file says, and its pack's modules, or None."""
+    spec, folder, _ = found
+    if "body" not in spec:
+        return None
+    path = os.path.join(folder, spec["body"])
+    with open(path) as f:
+        own = json.load(f)
+    with open(os.path.join(os.path.dirname(path), own["pack"]), "rb") as f:
+        pack = tfh.split(f.read())
+    sizes = {"slots": 16, "joints": 10, "hold": 5, "wear": 60, "hits": 2}
+    if any(len(own[k]) != n for k, n in sizes.items()):
+        raise SystemExit(f"{path}: there must be " + ", ".join(f"{n} {k}" for k, n in sizes.items()))
+    if any(k is not None and not 0 <= k < len(pack) - 1 for k in own["slots"]) or None in own["slots"][:2]:
+        raise SystemExit(f"{path}: the pack doesn't have an animation of the slots")
+    return own, pack
+
+
 def dresser_kinds(found):
     """{creature kind: the one whose poses of accessories it has}."""
     return {STORY_KIND: found[2] + 1} if found else {}
+
+
+def dresser_own(found):
+    """For the dresser's own code: a mascot with a body of its own, as (kind, its figure's module, places, nodes)."""
+    own = own_body(found) if found else None
+    if not own:
+        return None
+    return STORY_KIND, int(found[0]["module"], 16) + 0x20, own[0]["wear"], tfh.parse(own[1][0])["nodes"]
 
 
 def add_tail(disc, entries, entry, data):
@@ -138,11 +182,17 @@ def patch(disc, m, mod_files, entries):
     kind, first = body + 1, int(spec["module"], 16)
 
     # The models: those for the world, then the shelf's, the dresser's and the stand.
-    _, pack, _ = mods.make(disc, os.path.join(folder, spec["model"]))
-    if struct.unpack(">I", pack[0][:4])[0] != struct.unpack(">I", disc.members(accessories.CHARACTERS[spec["like"]][1])[0][:4])[0]:
-        raise SystemExit(f"{spec['model']} is not a model for {spec['like']}")
+    own = own_body(found)
+    if own:
+        own, pack = own
+        number = lambda k: struct.unpack(">I", pack[k][:4])[0]  # noqa: E731
+        row = (number(0), *(-1 if k is None else number(k + 1) for k in own["slots"]))
+    else:
+        _, pack, _ = mods.make(disc, os.path.join(folder, spec["model"]))
+        if struct.unpack(">I", pack[0][:4])[0] != struct.unpack(">I", disc.members(accessories.CHARACTERS[spec["like"]][1])[0][:4])[0]:
+            raise SystemExit(f"{spec['model']} is not a model for {spec['like']}")
+        row = struct.unpack(">17i", m.get("gCreatureAnims", 68, body))
     world, ids = newcreature.renumber(pack, first)
-    row = struct.unpack(">17i", m.get("gCreatureAnims", 68, body))
     still = next(x for x in pack if struct.unpack(">I", x[:4])[0] == row[1])
     figure, _ = newcreature.renumber([pack[0], still], first + 0x20)
     stand = tfh.build(area.make_model(disc, os.path.join(folder, spec["stand"]), first + 0x22))
@@ -168,11 +218,30 @@ def patch(disc, m, mod_files, entries):
         for lists, table, size in (("gMotionDefRanges", "gMotionDefs", 128), ("gVariantLists", "gVariants", 6)):
             to, like = (tagged(m, lists, table, size, action, b) for b in (STORY_BODY, body))
             if to is not None and like is not None:
-                rows.append((table, size, to, bytes([STORY_BODY]) + m.get(table, size, like)[1:]))
+                new = bytearray(bytes([STORY_BODY]) + m.get(table, size, like)[1:])
+                if own and table == "gMotionDefs" and action < 2:
+                    old, = struct.unpack_from(">h", new, 2)
+                    for k in range(3):  # the hit, and two times after it
+                        at, = struct.unpack_from(">h", new, 2 + 2 * k)
+                        struct.pack_into(">h", new, 2 + 2 * k, at - old + own["hits"][action])
+                rows.append((table, size, to, bytes(new)))
             elif to is not None:
                 raise SystemExit(f"{table}: the companion has a row of its own for action {action:#x}")
             elif like is not None and table == "gMotionDefs":
                 print(f"  action {action:#x} is everyone's, not {spec['like']}'s own")
+    if own:
+        info = bytearray(m.get("gCreatureKindInfo", 0xD0, body))
+        struct.pack_into(">2f", info, 0, own["radius"], own["width"])
+        for k, point in enumerate(own["joints"]):
+            struct.pack_into(">2i3f", info, 8 + 20 * k, *point)
+        model = m.get("gModelInfo", 24, kind)[:8] + struct.pack(">4f", *(own[k] for k in ("mass", "length", "scale", "size")))
+        hold = b"".join(struct.pack(">7f", *pose) for pose in own["hold"])
+        mine = {"gCreatureKindInfo": bytes(info), "gModelInfo": model, "gItemPoses": hold}
+        rows = [(*x[:3], mine.get(x[0], x[3])) for x in rows]
+        # When a swing is heard: a few frames before it hits.
+        delays = [struct.unpack(">i2h", m.get("sSwingDelays", 8, k)) for k in range(27)]
+        at = next(k for k, x in enumerate(delays) if x[0] == STORY_BODY)
+        rows.append(("sSwingDelays", 8, at, struct.pack(">i2h", STORY_BODY, *(x - 4 for x in own["hits"]))))
     if m.get("gCreatureKindTable", 1, STORY_KIND)[0] != STORY_BODY:
         raise SystemExit("the companion has another body")
     relocs = rel.Rel(bytes(m.data)).relocs
@@ -203,7 +272,7 @@ def patch(disc, m, mod_files, entries):
     for i in range(15):
         spot = list(struct.unpack(SPOT, m.get("sFigures", size, i)))
         if i == body:
-            scale = spot[9]
+            scale = own["figure"] if own else spot[9]
         spot[10] = round(320 + (spot[10] - 320) * CLOSER - RIGHT)
         spot[11] = round(240 + (spot[11] - 240) * CLOSER)
         o = m.row("sFigures", size, i)
@@ -220,10 +289,13 @@ def patch(disc, m, mod_files, entries):
         "gMascotTails": b"".join(struct.pack(">3I", *t) for t in tails), "gMascotSpot": spot,
         "gMascotStand": struct.pack(">I", first + 0x22), "gMascotScreen": struct.pack(">2If", first + 0x20, first + 0x21, scale),
         "gMascotName": text(spec["name"]), "gMascotComment": text("\n ".join(spec["comment"])),
+        "gMascotWears": struct.pack(">i", bool(own)),
+        "gMascotWear": b"".join(struct.pack(">7f", *pose) for pose in (own["wear"] if own else [[0] * 7])),
         "gMascotAway": text("I'm already on an adventure")}, local, pointers)
     calls = list(CALLS)
     if not accessories.read_dresser(mod_files):  # its code knows the mascot
-        calls.append(("SetMotionModel__17AppearanceCPlayerFii", "GetPlayerMotionPose__Fii", "MascotPose"))
+        calls += [(name, "GetPlayerMotionPose__Fii", "MascotPose") for name in
+                  ("SetMotionModel__17AppearanceCPlayerFii", "UpdateView__18CModeGameAccessoryFUc")]
     data = modcode.recall(data, MODULE, [(a, b, new[c]) for a, b, c in calls])
     for name, to in TABLED:
         modcode.repoint(data, MODULE, name, new[to])

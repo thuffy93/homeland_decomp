@@ -569,7 +569,8 @@ def make(disc, mod_files):
         if name == accessories.MODULE and any("accessories" in spec for spec in data):
             accessories.patch(disc, m, mod_files, entries, names)
         if name == accessories.MODULE and any("dresser" in spec for spec in data):
-            accessories.patch_dresser(disc, m, mod_files, entries, mascot.dresser_kinds(mascot.read(mod_files)))
+            who = mascot.read(mod_files)
+            accessories.patch_dresser(disc, m, mod_files, entries, mascot.dresser_kinds(who), mascot.dresser_own(who))
         if name == mascot.MODULE:  # last, as it adds to files whose models the dresser looks at
             mascot.patch(disc, m, mod_files, entries)
         files[m.path] = bytes(m.data)

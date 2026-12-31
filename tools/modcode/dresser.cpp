@@ -34,6 +34,7 @@ struct DresserItem {
     char mName[32];
     PlayerMotionPose mPoses[14];       // in the game, by gCreatureKindTable
     PlayerMotionPose mFigurePoses[14]; // on the screen
+    PlayerMotionPose mOwnPose;         // on a mascot with a body of its own (tools/mascot.py)
 };
 
 // CModeGameAccessory, as far as it is used here.
@@ -66,12 +67,22 @@ struct TextRGBA {
     u8 r, g, b, a;
 };
 
+struct ScreenFigure {
+    u32 mModel;
+    u32 mAnim;
+    f32 mScale;
+};
+
 extern "C" {
 extern const DresserItem gDresserItems[];
 extern const int gDresserItemCount;
 extern const int gDresserPages; // with the original's
 extern u8 gDresserModels[];
 extern const u8 gDresserKinds[0x21]; // the creature kind whose poses each player kind has
+extern const int gDresserOwnKind;     // that mascot's kind, or -1
+extern const u32 gDresserOwnFigure;   // its model on the screen
+extern const PlayerMotionPose gDresserOwnPoses[60]; // the original accessories on it
+extern ScreenFigure sFigureModels[14]; // by body; the mascot's is in the place of another's
 extern const u8 gDresserIcons[]; // a .tpl
 extern const u32 gDresserIconsSize;
 
@@ -145,8 +156,15 @@ extern "C" const PlayerMotionInfo* DresserModel(int i) {
 }
 
 static const PlayerMotionPose* PoseOf(int i, int kind, u8 onScreen) {
-    kind = gDresserKinds[kind];
     const DresserItem* item = i < PAGE_SIZE ? 0 : FindItem(i);
+    bool own = kind == gDresserOwnKind;
+    kind = gDresserKinds[kind];
+    if (onScreen && gCreatureKindTable[kind] < 14) {
+        own = sFigureModels[gCreatureKindTable[kind]].mModel == gDresserOwnFigure;
+    }
+    if (own) {
+        return item ? &item->mOwnPose : &gDresserOwnPoses[i < PAGE_SIZE ? i : 0];
+    }
     if (!item) {
         return GetPlayerMotionPose__Fii(i < PAGE_SIZE ? i : 0, kind);
     }

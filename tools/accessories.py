@@ -414,10 +414,11 @@ def dresser_fits(disc, module, spec, entries):
     return game, screen
 
 
-def patch_dresser(disc, module, mod_files, entries, kinds):
+def patch_dresser(disc, module, mod_files, entries, kinds, own=None):
     """Adds to the dresser what some mods have for it, and the code for more pages, to alone.rel.
 
-    kinds: {a new creature kind that is worn on: the one whose poses it has}.
+    kinds: {a new creature kind that is worn on: the one whose poses it has}. own: a mascot
+    with a body of its own, as mascot.dresser_own has it.
     """
     found = read_dresser(mod_files)
     table, models, icons = bytearray(), bytearray(), []
@@ -432,6 +433,11 @@ def patch_dresser(disc, module, mod_files, entries, kinds):
         for poses in dresser_fits(disc, module, spec, entries):
             for body in range(14):
                 table += struct.pack(">7f", *(poses[body] or [0] * 7))
+        place = None
+        if own:
+            _, _, wear, nodes = own
+            place = fit_like(spec, "", wear[spec["like"]], nodes) if "like" in spec else fit(spec, "", nodes)
+        table += struct.pack(">7f", *(place or [0] * 7))
         models += model
         icons.append(icon(disc, spec, path))
     vtable, sheet = module.symbols["__vt__17CStaticDiscLoader"][:2], icon_sheet(icons)
@@ -439,9 +445,12 @@ def patch_dresser(disc, module, mod_files, entries, kinds):
     data, new = modcode.add(module.data, MODULE, modcode.compile_source(DRESSER_SOURCE, MODULE), {
         "gDresserItems": bytes(table), "gDresserItemCount": struct.pack(">i", len(found)),
         "gDresserPages": struct.pack(">i", found[-1][0] // PAGE_PLACES + 1), "gDresserModels": bytes(models),
+        "gDresserOwnKind": struct.pack(">i", own[0] if own else -1),
+        "gDresserOwnFigure": struct.pack(">I", own[1] if own else 0),
+        "gDresserOwnPoses": b"".join(struct.pack(">7f", *pose) for pose in (own[2] if own else [[0] * 7])),
         "gDresserKinds": bytes(kinds.get(k, k) for k in range(0x21)),
         "gDresserIcons": sheet, "gDresserIconsSize": struct.pack(">I", len(sheet))},
-        {"NextLoad": (before.target_sec, before.addend)})
+        {"NextLoad": (before.target_sec, before.addend), "sFigureModels": module.symbols["sFigureModels"][:2]})
     data = modcode.recall(data, MODULE, [(a, b, new[c]) for a, b, c in CALLS])
     modcode.redirect(data, vtable, 0x1C, new["DresserLoad"])
     grown = len(data) - len(module.data)

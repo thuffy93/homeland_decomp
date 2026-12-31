@@ -144,6 +144,8 @@ Export and import cover all 208 skinned creature models; `tools/mods.py selftest
 - `CStaticDiscLoader` keeps their packs loaded all the time: file group 2287 for the solo story, 2288 for the other modes (entries 14840 to 14853), 2289 for both. Unlike the areas' packs they aren't compressed. Either set fills all 16 places of its heap, so a new character has to replace one.
 - Townspeople of the same kind have the same model, in the areas' packs, and change with it.
 - Weapons and shields are placed relative to the hands (`gItemPoses`), so a new model's hands have to be where the original's are.
+- A skeleton can be made from nothing, with `tools/rig.py`: only the first twelve nodes have fixed roles (listed there), and a body made that way walks, fights, holds weapons and wears things like an original one.
+- The basic attack has two animations. Slot 9 is for bare hands, claws and boxing gloves (weapon kinds 5 and 16), slot 3 for every other weapon (`CCreature::UseAltSwing`). Both have to be led by the right hand, or an equipped weapon hangs beside the attack. The frame of the hit is in `gMotionDefs`, by body, for actions 0 and 1.
 - The camera looks down from behind: the back and the top of the head are what one sees most.
 - `"shadow": "d2bcb8"` in the `mod.json` sets the light on the side away from the sun. The original's can be too dark for new colors.
 

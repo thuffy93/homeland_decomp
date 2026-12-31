@@ -89,6 +89,8 @@ extern const Tail gMascotTails[]; // the pack that stays loaded, then the shelf'
 extern Spot gMascotSpot;
 extern const u32 gMascotStand;
 extern ScreenFigure gMascotScreen;
+extern const int gMascotWears; // whether it has places of its own for the dresser's accessories
+extern const PlayerMotionPose gMascotWear[60];
 extern const char gMascotName[];
 extern const char gMascotAway[];
 extern Spot sFigures[15];
@@ -448,7 +450,12 @@ extern "C" void* MascotCreatePlayer(int a, int kind, const u8* looks, int b, con
     return CreateAccountPlayerAt(a, kind, looks, b, name);
 }
 
+// The place of an accessory, in the world and on the dresser's screen (tools/modcode/dresser.cpp
+// has this if the dresser has more).
 extern "C" const PlayerMotionPose* MascotPose(int i, int kind) {
+    if (gMascotWears && (kind == gMascotKind || (sLent && kind == gMascotLike + 1))) {
+        return &gMascotWear[i];
+    }
     return GetPlayerMotionPose__Fii(i, kind == gMascotKind ? gMascotLike + 1 : kind);
 }
 
