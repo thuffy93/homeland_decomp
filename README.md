@@ -124,8 +124,7 @@ numpy and Pillow, and some need scipy.
   place (`tfh_gltf.py`, `mods.py`).
 - **Items, monsters and shops:** list them as tables and change them (`gamedata.py`).
 - **New things beside the original ones:** creatures and talking townspeople (`newcreature.py`), areas
-  (`area.py`), and a mascot and accessories (`mascot.py`, `accessories.py`; these two are for play without a
-  network only). `modcode.py` adds compiled C++ to a module for the mods that need it.
+  (`area.py`), and a mascot and accessories (`mascot.py`, `accessories.py`). `modcode.py` adds compiled C++ to a module for the mods that need it.
 - **Trying a mod:** `playtest.py` starts it in Dolphin without writing a disc; it was made for Dolphin on
   Windows with the repository in WSL.
 
@@ -134,7 +133,7 @@ which git ignores, so the repository has no example mods. [`docs/disc_layout.md`
 what each tool does to the game, what was tried in the game and what is still open.
 
 Online, everybody in a world needs the same build, and the host turns others away. This was tried with one
-host and one player on one PC.
+host and two players on one PC.
 
 `msserver.py` and `psserver.py` are test servers for checking our reading of the protocol, not servers for
 play; for one, see the server described in [`docs/game/network.md`](docs/game/network.md#history-of-online-play).

@@ -6,6 +6,7 @@
 //
 // The screen's own code stays and works with 0 to 59. tools/accessories.py makes some calls
 // go to the functions here, which add the page: see CALLS there. X turns the page.
+// In client.rel, which has no screen, it only shows what players wear.
 // The tool also adds gDresserItems, gDresserItemCount, gDresserModels and gDresserIcons.
 #include "game/CCreature.h"
 #include "game/PlayerMotionPose.h"
@@ -119,10 +120,6 @@ extern s16 gFontGlyphSize;
 extern s16 gFontLineSpacing;
 }
 
-static int sPage;
-static Screen* sScreen;
-static u8 sHasIcons;
-
 static const DresserItem* FindItem(int id) {
     for (int i = 0; i < gDresserItemCount; i++) {
         if (gDresserItems[i].mId == id) {
@@ -159,9 +156,11 @@ static const PlayerMotionPose* PoseOf(int i, int kind, u8 onScreen) {
     const DresserItem* item = i < PAGE_SIZE ? 0 : FindItem(i);
     bool own = kind == gDresserOwnKind;
     kind = gDresserKinds[kind];
+#ifdef MODULE_ALONE
     if (onScreen && gCreatureKindTable[kind] < 14) {
         own = sFigureModels[gCreatureKindTable[kind]].mModel == gDresserOwnFigure;
     }
+#endif
     if (own) {
         return item ? &item->mOwnPose : &gDresserOwnPoses[i < PAGE_SIZE ? i : 0];
     }
@@ -178,6 +177,11 @@ static const PlayerMotionPose* PoseOf(int i, int kind, u8 onScreen) {
 extern "C" const PlayerMotionPose* DresserPose(int i, int kind) {
     return PoseOf(i, kind, 0);
 }
+
+#ifdef MODULE_ALONE
+static int sPage;
+static Screen* sScreen;
+static u8 sHasIcons;
 
 extern "C" const PlayerMotionPose* DresserFigurePose(int i, int kind) {
     return PoseOf(i, kind, 1);
@@ -314,3 +318,4 @@ extern "C" void DresserInput(Screen* self) {
         gWornAccessories[part] = now;
     }
 }
+#endif

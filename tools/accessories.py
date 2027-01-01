@@ -63,7 +63,7 @@ import tfh  # noqa: E402
 import tfh_gltf as G  # noqa: E402
 import tfh_mesh  # noqa: E402
 
-MODULE = "alone"
+MODULES = "alone", "client"  # those that draw players: solo play, and play over a network
 SOURCE = os.path.join(HERE, "modcode", "accessories.cpp")
 ACCESSORIES = range(0x56, 0x76)
 FIRST_MODULE = 0x70001000  # ids of modules the disc doesn't have
@@ -84,9 +84,9 @@ FIRST_FIGURE = 14761  # the dresser has models of its own of the 14 mascots, two
 PAGES, PART_PLACES, PAGE_PLACES = 4, 15, 60
 WORN_SIZE = 0x1400  # an instance's memory in AppearanceCPlayer; the game stops if it needs more
 ICON, ICON_COLUMNS, SHEET_WIDTH = 48, 10, 512
-# Calls in alone.rel that go to tools/modcode/dresser.cpp: (function, what it calls, what instead).
+# Calls that go to tools/modcode/dresser.cpp: (function, what it calls, what instead).
 SCREEN = "18CModeGameAccessoryF"
-CALLS = [
+SCREEN_CALLS = [  # only alone.rel has the bedroom
     (f"Step__{SCREEN}v", f"Setup__{SCREEN}v", "DresserSetup"),
     (f"Step__{SCREEN}v", f"Teardown__{SCREEN}v", "DresserTeardown"),
     (f"Step__{SCREEN}v", f"Input__{SCREEN}v", "DresserInput"),
@@ -99,6 +99,8 @@ CALLS = [
     (f"UpdateView__{SCREEN}Uc", "IsAccessoryOwned", "DresserOwned"),
     (f"UpdateView__{SCREEN}Uc", "GetPlayerMotion__Fi", "DresserModel"),
     (f"UpdateView__{SCREEN}Uc", "GetPlayerMotionPose__Fii", "DresserFigurePose"),
+]
+CALLS = [
     ("SetMotionModel__17AppearanceCPlayerFii", "GetPlayerMotion__Fi", "DresserModel"),
     ("SetMotionModel__17AppearanceCPlayerFii", "GetPlayerMotionPose__Fii", "DresserPose"),
 ]
@@ -288,8 +290,12 @@ def read_all(mod_files):
             yield key, values, os.path.join(os.path.dirname(os.path.abspath(mod)), values["model"])
 
 
-def patch(disc, module, mod_files, entries, names):
-    """Adds the accessories of some mods, and the code that shows them, to alone.rel."""
+def patch(disc, module, name, mod_files, entries, names, mascot=None):
+    """Adds the accessories of some mods, and the code that shows them, to a module.
+
+    mascot: a new one's body, and the original's that it has or its own model's nodes, as
+    mascot.worn_body has them.
+    """
     found = list(read_all(mod_files))
     table, models, seen = bytearray(), bytearray(), set()
     players = list(characters(disc, entries))
@@ -300,16 +306,19 @@ def patch(disc, module, mod_files, entries, names):
         seen.add(item)
         model = tfh.build(convert(disc, path, FIRST_MODULE + item, PARTS[spec.get("on", "head")]))
         models += bytes(-len(models) % 32)
-        poses = {body: fit(spec, name, tfh.parse(m[0])["nodes"]) for name, body, m in players}
+        poses = {body: fit(spec, who, tfh.parse(m[0])["nodes"]) for who, body, m in players}
         for k in (15, 16):  # Bibi and Luki, who only the story plays, are built like Hal
             poses[k] = poses[14]
+        if mascot:
+            body, like, nodes = mascot
+            poses[body] = fit(spec, "", nodes) if nodes else poses[like]
         table += struct.pack(">iIII", item, FIRST_MODULE + item, len(models), len(model))
         for body in range(BODIES):
             table += struct.pack(">7f", *(poses.get(body) or [0] * 7))
         models += model
     old = {k: module.symbols[k][:2] for k in ("__vt__17AppearanceCPlayer", "__vt__17CStaticDiscLoader")}
-    known = modcode.addresses(MODULE)
-    data, new = modcode.add(module.data, MODULE, modcode.compile_source(SOURCE, MODULE), {
+    known = modcode.addresses(name)
+    data, new = modcode.add(module.data, name, modcode.compile_source(SOURCE, name), {
         "gAccessories": bytes(table), "gAccessoryCount": struct.pack(">i", len(found)), "gAccessoryData": bytes(models)})
     for vtable, at, before, after in (
             ("__vt__17AppearanceCPlayer", 0x08, "__dt__17AppearanceCPlayerFv", "AccessoryDestroy"),
@@ -320,7 +329,7 @@ def patch(disc, module, mod_files, entries, names):
         modcode.redirect(data, old[vtable], at, new[after])
     grown = len(data) - len(module.data)
     module.data = data
-    print(f"accessories: {', '.join(k for k, _, _ in found)}; {MODULE}.rel is {grown} bytes longer")
+    print(f"accessories: {', '.join(k for k, _, _ in found)}; {name}.rel is {grown} bytes longer")
 
 
 def read_dresser(mod_files):
@@ -414,14 +423,14 @@ def dresser_fits(disc, module, spec, entries):
     return game, screen
 
 
-def patch_dresser(disc, module, mod_files, entries, kinds, own=None):
-    """Adds to the dresser what some mods have for it, and the code for more pages, to alone.rel.
+def patch_dresser(disc, module, where, mod_files, entries, kinds, own=None):
+    """Adds to the dresser what some mods have for it, and the code for more pages, to a module.
 
     kinds: {a new creature kind that is worn on: the one whose poses it has}. own: a mascot
     with a body of its own, as mascot.dresser_own has it.
     """
     found = read_dresser(mod_files)
-    table, models, icons = bytearray(), bytearray(), []
+    table, models, icons, screen = bytearray(), bytearray(), [], where == "alone"
     for number, name, spec, path in found:
         made = convert(disc, path, FIRST_DRESSER_MODULE + number, PARTS[spec["on"]])
         if instance_size(made["nodes"]) > WORN_SIZE:
@@ -439,23 +448,30 @@ def patch_dresser(disc, module, mod_files, entries, kinds, own=None):
             place = fit_like(spec, "", wear[spec["like"]], nodes) if "like" in spec else fit(spec, "", nodes)
         table += struct.pack(">7f", *(place or [0] * 7))
         models += model
-        icons.append(icon(disc, spec, path))
-    vtable, sheet = module.symbols["__vt__17CStaticDiscLoader"][:2], icon_sheet(icons)
+        if screen:
+            icons.append(icon(disc, spec, path))
+    vtable = module.symbols["__vt__17CStaticDiscLoader"][:2]
     before = modcode.entry(module.data, vtable, 0x1C)
-    data, new = modcode.add(module.data, MODULE, modcode.compile_source(DRESSER_SOURCE, MODULE), {
+    others = {"NextLoad": (before.target_sec, before.addend)}
+    blobs = {
         "gDresserItems": bytes(table), "gDresserItemCount": struct.pack(">i", len(found)),
-        "gDresserPages": struct.pack(">i", found[-1][0] // PAGE_PLACES + 1), "gDresserModels": bytes(models),
+        "gDresserModels": bytes(models),
         "gDresserOwnKind": struct.pack(">i", own[0] if own else -1),
-        "gDresserOwnFigure": struct.pack(">I", own[1] if own else 0),
         "gDresserOwnPoses": b"".join(struct.pack(">7f", *pose) for pose in (own[2] if own else [[0] * 7])),
-        "gDresserKinds": bytes(kinds.get(k, k) for k in range(0x21)),
-        "gDresserIcons": sheet, "gDresserIconsSize": struct.pack(">I", len(sheet))},
-        {"NextLoad": (before.target_sec, before.addend), "sFigureModels": module.symbols["sFigureModels"][:2]})
-    data = modcode.recall(data, MODULE, [(a, b, new[c]) for a, b, c in CALLS])
+        "gDresserKinds": bytes(kinds.get(k, k) for k in range(0x21))}
+    if screen:
+        sheet = icon_sheet(icons)
+        others["sFigureModels"] = module.symbols["sFigureModels"][:2]
+        blobs.update({
+            "gDresserPages": struct.pack(">i", found[-1][0] // PAGE_PLACES + 1),
+            "gDresserOwnFigure": struct.pack(">I", own[1] if own else 0),
+            "gDresserIcons": sheet, "gDresserIconsSize": struct.pack(">I", len(sheet))})
+    data, new = modcode.add(module.data, where, modcode.compile_source(DRESSER_SOURCE, where), blobs, others)
+    data = modcode.recall(data, where, [(a, b, new[c]) for a, b, c in CALLS + (SCREEN_CALLS if screen else [])])
     modcode.redirect(data, vtable, 0x1C, new["DresserLoad"])
     grown = len(data) - len(module.data)
     module.data = data
-    print(f"dresser: {', '.join(name for _, name, _, _ in found)}; {MODULE}.rel is {grown} bytes longer")
+    print(f"dresser: {', '.join(name for _, name, _, _ in found)}; {where}.rel is {grown} bytes longer")
 
 
 def cmd_preview(args):
@@ -463,7 +479,7 @@ def cmd_preview(args):
     import mods
     import newcreature
     disc, entries = tfh.Disc(args.iso), {}
-    module = newcreature.Module(disc, MODULE)
+    module = newcreature.Module(disc, "alone")
     for mod in args.with_ or ():
         entries.update(mods.replacements(disc, os.path.dirname(os.path.abspath(mod))))
     size, rows = 230, []

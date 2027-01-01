@@ -588,20 +588,22 @@ def make(disc, mod_files):
             if not any(done.values()):
                 raise SystemExit("none of the zone's scripts can place people")
 
-    names = None
+    names = own = None
     for name in ("alone", "client", "server"):
         m = Module(disc, name)
         if data:
             names = names or gamedata.Names(m)
             gamedata.patch_tables(m, data, names)
         patch_tables(m, jobs)
-        if name == accessories.MODULE and any("accessories" in spec for spec in data):
-            accessories.patch(disc, m, mod_files, entries, names)
-        if name == accessories.MODULE and any("dresser" in spec for spec in data):
+        if name in accessories.MODULES and any("accessories" in spec for spec in data):
+            accessories.patch(disc, m, name, mod_files, entries, names, mascot.worn_body(mascot.read(mod_files)))
+        if name in accessories.MODULES and any("dresser" in spec for spec in data):
             who = mascot.read(mod_files)
-            accessories.patch_dresser(disc, m, mod_files, entries, mascot.dresser_kinds(who), mascot.dresser_own(who))
+            accessories.patch_dresser(disc, m, name, mod_files, entries, mascot.dresser_kinds(who), mascot.dresser_own(who))
         if name == mascot.MODULE:  # last, as it adds to files whose models the dresser looks at
-            mascot.patch(disc, m, mod_files, entries)
+            own = mascot.patch(disc, m, mod_files, entries)
+        elif own:
+            mascot.patch_online(m, name, mod_files, own)
         files[m.path] = bytes(m.data)
         if name in marks.MODULES and any(marks.used(read(mod)) for mod in mod_files):
             files[m.path] = bytes(marks.patch(files[m.path], name))

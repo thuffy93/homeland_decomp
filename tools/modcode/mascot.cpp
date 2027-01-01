@@ -1,4 +1,5 @@
-// A mascot of our own beside the original 14, in all play without a network.
+// A mascot of our own beside the original 14: the bedroom, and all play without a network.
+// mascot_online.cpp has what play over a network needs.
 //
 // The original has 15 figures (0 to 13 the mascots, 14 the god), and most of its code stops
 // at another number. So the new one, NEW_FIGURE, is known only here: where the original's
@@ -253,16 +254,38 @@ extern "C" u8 MascotOwned(int figure) {
     return sOnMascot || IsFigureOwned(figure);
 }
 
+// While it lasts, the original's code doesn't know that the mascot is away, alone or in
+// somebody's world.
+class Hidden {
+public:
+    Hidden() : mSolo(gSoloWorldFigure == NEW_FIGURE), mJoined(gJoinedWorld[0x2E] == NEW_FIGURE) {
+        if (mSolo) {
+            gSoloWorldFigure = NONE;
+        }
+        if (mJoined) {
+            gJoinedWorld[0x2E] = NONE;
+        }
+    }
+    ~Hidden() {
+        if (mSolo) {
+            gSoloWorldFigure = NEW_FIGURE;
+        }
+        if (mJoined) {
+            gJoinedWorld[0x2E] = NEW_FIGURE;
+        }
+    }
+    u8 Any() { return mSolo || mJoined; }
+
+private:
+    u8 mSolo;
+    u8 mJoined;
+};
+
 extern "C" void MascotEnter(Shelf* self) {
     sOnMascot = 0;
-    sAway = gSoloWorldFigure == NEW_FIGURE;
-    if (sAway) {
-        gSoloWorldFigure = NONE;
-    }
+    Hidden hidden;
+    sAway = hidden.Any();
     Enter__15CModeGameFigureFv(self);
-    if (sAway) {
-        gSoloWorldFigure = NEW_FIGURE;
-    }
 }
 
 static void Place(EffectModel* model, const f32* pos, f32 scale) {
@@ -277,12 +300,9 @@ static void Place(EffectModel* model, const f32* pos, f32 scale) {
 }
 
 extern "C" void MascotSetup(Shelf* self) {
-    if (sAway) {
-        gSoloWorldFigure = NONE;
-    }
-    Setup__15CModeGameFigureFv(self);
-    if (sAway) {
-        gSoloWorldFigure = NEW_FIGURE;
+    {
+        Hidden hidden;
+        Setup__15CModeGameFigureFv(self);
     }
 
     sFigure = CreateModuleInstance(gMascotSpot.mModel, 0, 0, 5);
@@ -528,10 +548,12 @@ extern "C" void MascotOpenAdventure() {
     gPickedFigure = NEW_FIGURE;
 }
 
-// Play over a network has only the original's figures.
 extern "C" void MascotOpenNetwork() {
-    if (gPickedFigure == NEW_FIGURE) {
-        gPickedFigure = gMascotLike;
+    if (gPickedFigure != NEW_FIGURE) {
+        OpenMenuE__Fv();
+        return;
     }
+    gPickedFigure = gMascotLike;
     OpenMenuE__Fv();
+    gPickedFigure = NEW_FIGURE;
 }

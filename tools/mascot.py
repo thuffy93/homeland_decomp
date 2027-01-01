@@ -42,15 +42,16 @@ A body's file, which a script of the mod makes with tools/rig.py:
 
 It is always owned and can be picked for a solo adventure and dressed. The original's
 mascots, saves and story stay as they are; but a save with an adventure of the new one's
-must not be continued without the mod. It is only for alone.rel, which has all play
-without a network: over a network the picked mascot is the one it is like.
+must not be continued without the mod, nor one in which it is away in somebody's world.
+In play over a network the host's game needs the mod too (tools/packcheck.py sees to it).
 
 A creature kind is needed for it, with a row in every table that has one for each kind
 or body. All that the original has are used, but the story's companions are only in the
 story. So the mascot takes the place of one of them (STORY_KIND) while the story isn't
 played: tools/modcode/mascot.cpp exchanges the rows when the models are loaded that stay
 in memory, which are different ones for the two. No script of the other modes uses that
-companion, nor a townsperson with its body.
+companion, nor a townsperson with its body. Play over a network has no story, so in
+client.rel and server.rel the rows are written over: patch_online.
 
 The new models are put behind the contents of files that the original loads anyway, as
 the disc can't have more files.
@@ -70,6 +71,7 @@ import tfh
 
 MODULE = "alone"
 SOURCE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "modcode", "mascot.cpp")
+ONLINE_SOURCE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "modcode", "mascot_online.cpp")
 STORY_KIND, STORY_BODY = 29, 20  # Nel
 MODULES = 0x40
 LINE = 60  # letters
@@ -106,6 +108,16 @@ CALLS = [
     ("Builtin1311B8__FiP11ScriptValue", "OpenMenuC__Fv", "MascotOpenAdventure"),
     ("Builtin131310__FiP11ScriptValue", "OpenMenuE__Fv", "MascotOpenNetwork"),
 ]
+# The same for client.rel and server.rel, with mascot_online.cpp.
+WORLD_IN = "17CModeStateWorldInFv"
+ONLINE_CALLS = {"client": [
+    (f"Update__{WORLD_IN}", f"EnterWorld__{WORLD_IN}", "MascotEnterWorld"),
+    (f"EnterWorld__{WORLD_IN}", "EnterWorld__9CSocketPSFPvPFPvPv_vlPvilPv", "MascotSendEnter"),
+    ("OnWorldEnterReply", "StoreSystemSave", "MascotStoreSave"),
+    ("StartAnim__19AppearanceCCreatureFiii", "PoseOffset__19AppearanceCCreatureCFv", "MascotPoseOffset"),
+], "server": [
+    ("ReadSave__FP9mpsStream", "ReadAccountPlayer__FP9SaveEntryP9mpsStream", "MascotRead"),
+]}
 # Functions whose address is in tables, and what is there instead.
 TABLED = [
     (f"Enter__{FIGURE}v", "MascotEnter"),
@@ -205,6 +217,14 @@ def dresser_kinds(found):
     return {STORY_KIND: found[2] + 1} if found else {}
 
 
+def worn_body(found):
+    """For the accessories equipped for their effect: a mascot's body, the one it is like, and its own model's nodes."""
+    if not found:
+        return None
+    own = own_body(found)
+    return STORY_BODY, found[2], tfh.parse(own[1][0])["nodes"] if own else None
+
+
 def dresser_own(found):
     """For the dresser's own code: a mascot with a body of its own, as (kind, its figure's module, places, nodes)."""
     own = own_body(found) if found else None
@@ -228,11 +248,79 @@ def tagged(m, lists, table, size, action, body):
     return next((k for k in range(max(first, 0), first + count) if m.get(table, size, k)[0] == body), None)
 
 
+def rows_of(m, spec, own, row, body):
+    """What the companion's rows get in the tables a module has: [(table, size of a row, its number, contents)]."""
+    kind, rows = body + 1, []
+    for table, size, to, like in (
+            ("gCreatureAnims", 68, STORY_BODY, body), ("gCreatureKindInfo", 0xD0, STORY_BODY, body),
+            ("gItemPoses", 140, STORY_BODY, body), ("gModelInfo", 24, STORY_KIND, kind),
+            ("gModelVariants", 1, STORY_KIND, kind), ("sLevelStats", 400, STORY_KIND - 1, kind - 1),
+            ("gLevelExp", 200, STORY_KIND - 1, kind - 1)):
+        if table in m.symbols:
+            rows.append((table, size, to, row if table == "gCreatureAnims" else m.get(table, size, like)))
+    for action in range(ACTIONS):
+        for lists, table, size in (("gMotionDefRanges", "gMotionDefs", 128), ("gVariantLists", "gVariants", 6)):
+            if table not in m.symbols:
+                continue
+            to, like = (tagged(m, lists, table, size, action, b) for b in (STORY_BODY, body))
+            if to is not None and like is not None:
+                new = bytearray(bytes([STORY_BODY]) + m.get(table, size, like)[1:])
+                if own and table == "gMotionDefs" and action < 2:
+                    old, = struct.unpack_from(">h", new, 2)
+                    for k in range(3):  # the hit, and two times after it
+                        at, = struct.unpack_from(">h", new, 2 + 2 * k)
+                        struct.pack_into(">h", new, 2 + 2 * k, at - old + own["hits"][action])
+                rows.append((table, size, to, bytes(new)))
+            elif to is not None:
+                raise SystemExit(f"{table}: the companion has a row of its own for action {action:#x}")
+            elif like is not None and table == "gMotionDefs":
+                print(f"  action {action:#x} is everyone's, not {spec['like']}'s own")
+    if own:
+        info = bytearray(next((x[3] for x in rows if x[0] == "gCreatureKindInfo"), bytes(0xD0)))
+        struct.pack_into(">2f", info, 0, own["radius"], own["width"])
+        for k, point in enumerate(own["joints"]):
+            struct.pack_into(">2i3f", info, 8 + 20 * k, *point)
+        model = m.get("gModelInfo", 24, kind)[:8] + struct.pack(">4f", *(own[k] for k in ("mass", "length", "scale", "size")))
+        hold = b"".join(struct.pack(">7f", *pose) for pose in own["hold"])
+        mine = {"gCreatureKindInfo": bytes(info), "gModelInfo": model, "gItemPoses": hold}
+        rows = [(*x[:3], mine.get(x[0], x[3])) for x in rows]
+        # When a swing is heard: a few frames before it hits.
+        if "sSwingDelays" in m.symbols:
+            delays = [struct.unpack(">i2h", m.get("sSwingDelays", 8, k)) for k in range(27)]
+            at = next(k for k, x in enumerate(delays) if x[0] == STORY_BODY)
+            rows.append(("sSwingDelays", 8, at, struct.pack(">i2h", STORY_BODY, *(x - 4 for x in own["hits"]))))
+    if "levels" in spec:
+        rows = [(*x[:3], growth(spec["levels"]) if x[0] == "sLevelStats" else x[3]) for x in rows]
+    return rows
+
+
+def skills_row(m, spec, kind):
+    """The mascot's list of skills for gTechniqueLearnTable: a blob's name or a place in the module, and the blobs."""
+    if "learns" in spec:
+        return "gMascotLearns", {"gMascotLearns": spec["learns"]}
+    learned = next(x for x in rel.Rel(bytes(m.data)).relocs if (x.src_sec, x.src_off) == (
+        m.symbols["gTechniqueLearnTable"][0], m.symbols["gTechniqueLearnTable"][1] + 4 * (kind - 1)))
+    return (learned.target_sec, learned.addend), {}
+
+
+def more_models(data, m, module):
+    """Lets the store for the models that stay loaded take more."""
+    name, at, old, instead = MORE_MODELS
+    _, section, start = modcode.addresses(module)[name]
+    at += m.sections[section][0] + start
+    if struct.unpack_from(">I", data, at)[0] != old:
+        raise SystemExit(f"{name} is not as expected")
+    struct.pack_into(">I", data, at, instead)
+
+
 def patch(disc, m, mod_files, entries):
-    """Adds the mods' mascot, if there is one, to alone.rel and to the files with models."""
+    """Adds the mods' mascot, if there is one, to alone.rel and to the files with models.
+
+    Returns what patch_online needs for the other modules.
+    """
     found = read(mod_files)
     if not found:
-        return
+        return None
     spec, folder, body = found
     kind, first = body + 1, int(spec["module"], 16)
 
@@ -263,42 +351,11 @@ def patch(disc, m, mod_files, entries):
         data = mods.join(modules)
         tails.append((entry, add_tail(disc, entries, entry, data), len(data)))
 
-    # What is exchanged: (table, size of a row, the companion's row, the new contents).
-    copy = lambda table, size, to, like: (table, size, to, m.get(table, size, like))  # noqa: E731
-    rows = [("gCreatureAnims", 68, STORY_BODY, struct.pack(">17i", *(ids[a] if a != -1 else -1 for a in row))),
-            copy("gCreatureKindInfo", 0xD0, STORY_BODY, body), copy("gItemPoses", 140, STORY_BODY, body),
-            copy("gModelInfo", 24, STORY_KIND, kind), copy("gModelVariants", 1, STORY_KIND, kind),
-            copy("sLevelStats", 400, STORY_KIND - 1, kind - 1), copy("gLevelExp", 200, STORY_KIND - 1, kind - 1)]
-    for action in range(ACTIONS):
-        for lists, table, size in (("gMotionDefRanges", "gMotionDefs", 128), ("gVariantLists", "gVariants", 6)):
-            to, like = (tagged(m, lists, table, size, action, b) for b in (STORY_BODY, body))
-            if to is not None and like is not None:
-                new = bytearray(bytes([STORY_BODY]) + m.get(table, size, like)[1:])
-                if own and table == "gMotionDefs" and action < 2:
-                    old, = struct.unpack_from(">h", new, 2)
-                    for k in range(3):  # the hit, and two times after it
-                        at, = struct.unpack_from(">h", new, 2 + 2 * k)
-                        struct.pack_into(">h", new, 2 + 2 * k, at - old + own["hits"][action])
-                rows.append((table, size, to, bytes(new)))
-            elif to is not None:
-                raise SystemExit(f"{table}: the companion has a row of its own for action {action:#x}")
-            elif like is not None and table == "gMotionDefs":
-                print(f"  action {action:#x} is everyone's, not {spec['like']}'s own")
-    if own:
-        info = bytearray(m.get("gCreatureKindInfo", 0xD0, body))
-        struct.pack_into(">2f", info, 0, own["radius"], own["width"])
-        for k, point in enumerate(own["joints"]):
-            struct.pack_into(">2i3f", info, 8 + 20 * k, *point)
-        model = m.get("gModelInfo", 24, kind)[:8] + struct.pack(">4f", *(own[k] for k in ("mass", "length", "scale", "size")))
-        hold = b"".join(struct.pack(">7f", *pose) for pose in own["hold"])
-        mine = {"gCreatureKindInfo": bytes(info), "gModelInfo": model, "gItemPoses": hold}
-        rows = [(*x[:3], mine.get(x[0], x[3])) for x in rows]
-        # When a swing is heard: a few frames before it hits.
-        delays = [struct.unpack(">i2h", m.get("sSwingDelays", 8, k)) for k in range(27)]
-        at = next(k for k, x in enumerate(delays) if x[0] == STORY_BODY)
-        rows.append(("sSwingDelays", 8, at, struct.pack(">i2h", STORY_BODY, *(x - 4 for x in own["hits"]))))
-    if "levels" in spec:
-        rows = [(*x[:3], growth(spec["levels"]) if x[0] == "sLevelStats" else x[3]) for x in rows]
+    # What is exchanged.
+    if "learns" in spec:
+        spec["learns"] = skills(m, spec["learns"])
+    row = struct.pack(">17i", *(ids[a] if a != -1 else -1 for a in row))
+    rows = rows_of(m, spec, own, row, body)
     if m.get("gCreatureKindTable", 1, STORY_KIND)[0] != STORY_BODY:
         raise SystemExit("the companion has another body")
     relocs = rel.Rel(bytes(m.data)).relocs
@@ -313,10 +370,7 @@ def patch(disc, m, mod_files, entries):
         table += struct.pack(">3I", 0, 0, size)
         mine += data + bytes(-len(data) % 4)
     # Two tables have pointers.
-    learned = next(x for x in relocs if (x.src_sec, x.src_off) == (
-        m.symbols["gTechniqueLearnTable"][0], m.symbols["gTechniqueLearnTable"][1] + 4 * (kind - 1)))
-    own_skills = {"gMascotLearns": skills(m, spec["learns"])} if "learns" in spec else {}
-    learned = "gMascotLearns" if own_skills else (learned.target_sec, learned.addend)
+    learned, own_skills = skills_row(m, spec, kind)
     for name, to, value in (("gTechniqueLearnTable", STORY_KIND - 1, learned),
                             ("gCitizenNames", STORY_KIND, "gMascotName")):
         section, at, _ = m.symbols[name]
@@ -358,15 +412,44 @@ def patch(disc, m, mod_files, entries):
     data = modcode.recall(data, MODULE, [(a, b, new[c]) for a, b, c in calls])
     for name, to in TABLED:
         modcode.repoint(data, MODULE, name, new[to])
-    name, at, old, instead = MORE_MODELS
-    _, section, start = modcode.addresses(MODULE)[name]
-    at += m.sections[section][0] + start
-    if struct.unpack_from(">I", data, at)[0] != old:
-        raise SystemExit(f"{name} is not as expected")
-    struct.pack_into(">I", data, at, instead)
+    more_models(data, m, MODULE)
     packs = m.symbols["sParams"][:2]
     modcode.redirect(data, packs, 0, new["MascotStoryPack"])
     modcode.redirect(data, packs, 8, new["MascotPack"])
     print(f"mascot: {spec['name']}, {len(rows) + 2} rows exchanged, {sum(t[2] for t in tails)} bytes of models; "
           f"{MODULE}.rel is {len(data) - len(m.data)} bytes longer")
+    m.data = data
+    return spec, own, row, body, tails[0]
+
+
+def patch_online(m, module, mod_files, made):
+    """Adds the mascot that patch made to client.rel or server.rel."""
+    spec, own, row, body, tail = made
+    kind, rows = body + 1, rows_of(m, spec, own, row, body)
+    if m.get("gCreatureKindTable", 1, STORY_KIND)[0] != STORY_BODY:
+        raise SystemExit("the companion has another body")
+    relocs = rel.Rel(bytes(m.data)).relocs
+    for name, size, to, data in rows:
+        section, at, _ = m.symbols[name]
+        at += size * to
+        if any(x.src_sec == section and at <= x.src_off < at + size for x in relocs):
+            raise SystemExit(f"{name}: a row can't be written over")
+        m.put(name, size, to, data)
+    learned, blobs = skills_row(m, spec, kind)
+    blobs.update({"gMascotKind": struct.pack(">i", STORY_KIND), "gMascotLike": struct.pack(">i", body),
+                  "gMascotName": spec["name"].encode() + b"\0"})
+    if module == "client":
+        blobs.update({"gMascotTail": struct.pack(">3I", *tail), "gMascotWears": struct.pack(">i", bool(own)),
+                      "gMascotWear": b"".join(struct.pack(">7f", *pose) for pose in (own["wear"] if own else [[0] * 7]))})
+    data, new = modcode.add(m.data, module, modcode.compile_source(ONLINE_SOURCE, module), blobs)
+    calls = list(ONLINE_CALLS[module])
+    if module == "client" and not accessories.read_dresser(mod_files):  # its code knows the mascot
+        calls.append(("SetMotionModel__17AppearanceCPlayerFii", "GetPlayerMotionPose__Fii", "MascotPose"))
+    data = modcode.recall(data, module, [(a, b, new[c]) for a, b, c in calls])
+    for name, to, value in (("gTechniqueLearnTable", STORY_KIND - 1, learned), ("gCitizenNames", STORY_KIND, "gMascotName")):
+        modcode.redirect(data, m.symbols[name][:2], 4 * to, new[value] if isinstance(value, str) else value)
+    if module == "client":
+        more_models(data, m, module)
+        modcode.redirect(data, m.symbols["sParams"][:2], 8, new["MascotPack"])
+    print(f"mascot: {len(rows) + 2} rows written in {module}.rel, which is {len(data) - len(m.data)} bytes longer")
     m.data = data

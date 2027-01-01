@@ -1,7 +1,7 @@
 // Shows the accessory a player wears. The original only has models for weapons and
 // shields: gItemModels holds -1 for every accessory, and AppearanceCPlayer has two slots.
 //
-// tools/accessories.py compiles this, adds it to alone.rel as a section of its own, and
+// tools/accessories.py compiles this, adds it to alone.rel and client.rel as a section of its own, and
 // points three vtable entries at the functions below, each of which calls the original:
 //   AppearanceCPlayer::V18, its destructor, and CStaticDiscLoader::OnFinished.
 // It also adds gAccessories, gAccessoryCount and gAccessoryData, made from the mods.
@@ -46,7 +46,12 @@ u8 CanSeeHidden(CCreature* player);
 u8 IsDrawn(CCreature* creature);
 extern CCreature* gLocalPlayer;
 
-// What each player wears. AppearanceCPlayer's pool has 18 cells in alone.
+// What each player wears. There are as many as AppearanceCPlayer's pool has cells.
+#ifdef MODULE_ALONE
+#define PLAYERS 18
+#else
+#define PLAYERS 35
+#endif
 struct Worn {
     AppearanceCPlayer* mPlayer;
     ModelSkeleton* mSkeleton; // that it was put on
@@ -54,10 +59,10 @@ struct Worn {
     const Accessory* mAccessory;
     int mKind;
 };
-static Worn sWorn[18];
+static Worn sWorn[PLAYERS];
 
 static Worn* FindWorn(AppearanceCPlayer* player) {
-    for (int i = 0; i < 18; i++) {
+    for (int i = 0; i < PLAYERS; i++) {
         if (sWorn[i].mPlayer == player) {
             return &sWorn[i];
         }
