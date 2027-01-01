@@ -60,7 +60,7 @@ The order matches Pokémon XD. The reverb, chorus and delay FX units were dead-s
 | hw_dolphin | 800CCD94 | 800CD2E4 |
 | hw_memory | 800CD2E4 | 800CD370 |
 
-The data-section ranges still have to be worked out by following references. Pokémon XD's `config/GXXE01/splits.txt` (lines ~2562–3016) gives each unit's expected section sizes, e.g. `synthmacros` `.data` 0x448.
+The data-section ranges are under [Data layout](#data-layout). Pokémon XD's `config/GXXE01/splits.txt` (lines ~2562–3016) gives each unit's expected section sizes, e.g. `synthmacros` `.data` 0x448.
 
 ## Sources
 
@@ -109,7 +109,7 @@ Notes on the layout:
 - **A false pointer:** the 4 bytes at `.data` 0x800F8680, inside the game's `lbl_800F8650`, read as 0x804D204F. That value looks like a pointer into `hw_dolphin.c`'s `.bss`, but it is text. `config.yml` now blocks that relocation; without the block, the link fails on `lbl_804D204F`.
 - **`sqrtConsts`:** this symbol (0x800F5980, in `snd_service`) is declared explicitly. Code only references `sqrtConsts+8`, so without the declaration dtk would stretch `inpWarmMIDIDefaults` over the `.rodata` split boundary.
 
-## Import plan (original)
+## Import plan (original, done)
 
 1. Rename the 348 functions in `config/GHEE91/symbols.txt` from `musyx_map.tsv`, after resolving the seven ambiguous rows. Name `dspSlave` (0x80179C80) and find `dspSlaveLength`.
 2. Add splits `musyx/runtime/<unit>.c` with the ranges above, plus `dsp_import.c` (the ucode in `.data`) and `synth_dbtab.c` (data only). Work out each unit's data ranges.

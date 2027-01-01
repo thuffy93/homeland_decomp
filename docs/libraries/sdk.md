@@ -3,7 +3,7 @@
 This covers `.text` 0x8004B0CC–0x800AC970: the Dolphin SDK, followed by the network libraries. It was mapped on 2026-11-17 by comparing it with 12 public dtk decomps.
 
 - **Dolphin SDK core:** every function has a name, and every SDK unit is now compiled from source (see [Imported (matching)](#imported-matching)).
-- **Network code:** the network-settings library (NETCFG), the AVE-TCP stack and the modem driver (MDM) have no public source. The broadband-adapter driver (ETH) has a partial reference in Mario Kart: Double Dash.
+- **Network code:** all of it is compiled from source and matches too. The network-settings library (NETCFG), the AVE-TCP stack and the modem driver (MDM) had no public source when they were written. The broadband-adapter driver (ETH) has a partial reference in Mario Kart: Double Dash.
 
 ## Files
 
@@ -32,6 +32,8 @@ For AVE-TCP, Nintendont's function-signature table (`PSO_SOPatterns`) was re-imp
 
 ## Libraries
 
+"Named" counts the functions the survey could name. Every function in the range has source now, and a name.
+
 | Library | Start | End | Named | Best reference |
 |---|---|---|---|---|
 | base | 8004B0CC | 8004B1E0 | 22/22 | TTYD 100% |
@@ -49,12 +51,12 @@ For AVE-TCP, Nintendont's function-signature table (`PSO_SOPatterns`) was re-imp
 | gx | 80065584 | 8006CBDC | 164/164 | TTYD (rev 2) 100% |
 | texPalette | 8006CBDC | 8006CDC8 | 3/3 | TTYD 100% |
 | amcstubs | 8006CDC8 | 8006CDF8 | 8/8 | TTYD 100% |
-| **netcfg** | 8006CDF8 | 8006D98C | 15/15 (14 exact) | written from asm (`src/dolphin/netcfg/`, 3 units, GC/1.2.5n + `cflags_dolphin`) |
+| **netcfg** | 8006CDF8 | 8006D98C | 15/15 | written from asm (`src/dolphin/netcfg/`, 3 units, GC/1.2.5n + `cflags_dolphin`) |
 | odenotstub | 8006D98C | 8006D994 | 1/1 | |
 | dvd | 8006D994 | 80071F20 | 89/89 | TP / MP6 86/89 |
-| **AVE-TCP 1.27** | 80071F20 | 800A5970 | 39/768 | Nintendont signatures only |
-| **mdm** | 800A5970 | 800A8364 | 22/24 (the other two at 99.9%) | written from asm (`src/dolphin/mdm/mdm.c`, GC/1.2.5n + `-char signed`) |
-| eth | 800A8364 | 800AC970 | 14/20, plus 4 guesses | mkdd `eth.c` |
+| **AVE-TCP 1.27** | 80071F20 | 800A5970 | 39/768 | Nintendont signatures only; finished since, see [avetcp.md](avetcp.md) |
+| **mdm** | 800A5970 | 800A8364 | 24/24 | written from asm (`src/dolphin/mdm/mdm.c`, GC/1.2.5n + `-char signed`) |
+| eth | 800A8364 | 800AC970 | 14/20, plus 4 guesses | mkdd `eth.c` (`src/dolphin/eth/eth.c`, 20/20 matching) |
 
 - **AVE-TCP:** the signature matches name `avetcp_init` (8009CE74, the function that references the version string), `avetcp_term`, and the `ppp_*`, `dix_*`, `dns_*`, `tcp_*`, `udp_*`, `if_*`, `DHCP_*` and `route4_add` APIs. They mark the layer boundaries but leave the internals unnamed. Two pairs come out ambiguous: `tcp_setsockopt`/`getsockopt` and `tcp_stat`/`getaddr`.
 - **ETH:** 11 of our 20 functions match mkdd's by size and 4 more by position (`ETHInit`, `exiinthandler`, `recvsub1`, `readbuffer1`). Two of ours aren't in mkdd at all: 0x19E4 bytes at 800A83F0 and 0xD4 at 800ABE90. mkdd's `ethsec.c`, `md5.c` and `base64.c` were not linked into ours.
@@ -173,7 +175,7 @@ The library has no public header. The function names were descriptive until PR #
 |---|---|---|---|
 | `dolphin/netcfg/NETCFG.c` | `NETCFGInit`, `NETCFGSetConfigData` | version string, state (`.bss`/`.sbss`), the join strings (`.sdata`) | Matching |
 | `dolphin/netcfg/NETCFGBba.c` | the 10 `NETCFGGet*` getters | none | Matching |
-| `dolphin/netcfg/NETCFGEtc.c` | `NETCFGDecode`, `NETCFGCheckData`, `NETCFGIsConfigFile` | the four 0x100-byte password orders (`.rodata`), `"__NETCONFIG.INF"` | 2/3; `NETCFGDecode` is at 98% (register swap in its second loop) |
+| `dolphin/netcfg/NETCFGEtc.c` | `NETCFGDecode`, `NETCFGCheckData`, `NETCFGIsConfigFile` | the four 0x100-byte password orders (`.rodata`), `"__NETCONFIG.INF"` | Matching |
 
 Matching notes:
 - **Loop counters:** an `s32` (long) loop counter makes mwcc emit a zero-trip guard (`cmpwi` and `bge`) even when the bounds are constant. An `int` counter doesn't.
@@ -189,4 +191,4 @@ Matching notes:
 2. Apply names from `sdk_map.tsv` and split the units from `sdk_units.txt`. Done for every Dolphin SDK library, plus `AXComp.c`.
 3. Build OS and GX with `SDK_REVISION=2`. Done.
 4. Port ETH from doldecomp/mkdd `libs/dolphin/eth/eth.c` and adapt it to the Aug 2004 version. Done 2026-11-27: `src/dolphin/eth/eth.c` is Matching, 20/20.
-5. MDM is written from asm (99.8%), and so is NETCFG (see [NETCFG](#netcfg)). Cuyler36/dolnetbp has MDM/ETH/NETCFG sources, but no licence, so this repo does not import them (the user's decision, 2026-11-27). Use the Nintendont names only as anchors.
+5. MDM is written from asm and matches, and so is NETCFG (see [NETCFG](#netcfg)). Cuyler36/dolnetbp has MDM/ETH/NETCFG sources, but no licence, so this repo does not import them (the user's decision, 2026-11-27). Use the Nintendont names only as anchors.

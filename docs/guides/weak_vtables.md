@@ -5,6 +5,9 @@ cause was the duplicate weak vtables (and RTTI) our objects emit. This page reco
 what mwld and MWCC actually do with them (batch 50, 2026-12-03), so nobody has to
 test it again.
 
+Every unit named here has been Matching since 2026-12-25 at the latest; "still NonMatching" below
+describes the date of the section. The test scripts under `build/scratch/` were never checked in.
+
 ## How mwld treats weak data
 
 mwld **does** drop a duplicate weak data object, as long as both of these hold:

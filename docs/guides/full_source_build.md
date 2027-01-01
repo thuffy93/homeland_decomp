@@ -11,7 +11,8 @@ used past their size. A crash at `0xDEAD00NN` means trap NN in
 `src/linkall/*_manual.s` was reached.
 
 `python3 configure.py --non-matching --link-all && ninja` links every
-**NonMatching** source object too, instead of its asm. The result won't match
+**NonMatching** source object too, instead of its asm. Since 2026-12-25 only two are left
+([main_dol_status.md](main_dol_status.md)). The result won't match
 the retail files (the checksum step fails by design). It tests that our C/C++
 links as a whole program, the first step toward a shiftable/moddable build.
 Go back to the normal build with plain `python3 configure.py`.
@@ -19,7 +20,7 @@ Go back to the normal build with plain `python3 configure.py`.
 (The template's own `--non-matching` only links objects marked `Equivalent`;
 nothing is, so on its own it still builds the matching files.)
 
-## Status (2026-12-03)
+## Status (2026-12-25)
 
 **2026-12-25 (round 30):** a fresh worktree of the commits landed as df7c0230 links all five files in 2 regen passes, with the same check.py counts. Not booted.
 
@@ -111,8 +112,8 @@ The link-all build fails when code reaches a large object through small-data (sd
 
 ## Next
 
-1. Boot the link-all build in Dolphin. A unit that crashes or misbehaves there
-   has a real logic bug; a NonMatching score alone doesn't show that.
+1. Boot the build again. The last boot recorded above is 662fe576 (2026-12-24); the
+   commits after it link, but haven't been booted.
 2. Shiftability: add padding to one function and check the game still runs.
 
 ## Booting it
@@ -124,7 +125,7 @@ Make a test disc from your r3 image with every module replaced:
         --file alone.rel=build/GHEE91/alone/alone.rel --file client.rel=build/GHEE91/client/client.rel \
         --file server.rel=build/GHEE91/server/server.rel <empty dir> out.iso
 
-As of 2026-12-03 it reaches the title screen in Dolphin. (`build-iso` rewrites
+It reached the title screen in Dolphin on 2026-12-03, and the opening story on 2026-12-24 (see Status). (`build-iso` rewrites
 the all.bin offset table inside main.dol; it now finds the table by its
 contents. Before, it wrote at the original's address, which in a rebuilt DOL
 is other data, and the boot hung loading the sound table.)

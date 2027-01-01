@@ -1,5 +1,8 @@
 # Getting Started
 
+A page from the dtk-template, about setting up a **new** decompilation project. To build this one, see the
+[README](../../README.md#building).
+
 See [Dependencies](dependencies.md) first.
 
 1. [Create a new repository from this template](https://github.com/new?template_name=dtk-template&template_owner=encounter), then clone it.

@@ -1,11 +1,18 @@
 # AVE-TCP 1.27 in main.dol
 
+**Finished:** every AVE-TCP function and unit has matched since 2026-12-25. The sources are in
+`src/avetcp/`. Most of this page is the log of getting there, batch by batch, kept for the compiler
+behaviour it records. The log uses the names of its time: `unk_<address>.c` units and many `fn_` names
+were replaced by the original ones when PR #1 was merged (see
+[Original names and file layout](#original-names-and-file-layout-pr-1)). Files it
+names under `build/` were never checked in.
+
 ACCESS's AVE-TCP/IP stack from Nintendo's GameCube Network SDK
 (`"<< Network SDK - avetcp.a  Ver.1.27 build:May 18 2004 15:21:00>>"`),
 0x80071F20–0x800A5970 (211 KB, 768 functions). It has TCP/UDP, PPP, DNS,
-DHCP, a dial-script interpreter ("dix") and IPv6. There is no public
-source. The SDK MDM and ETH code that follows it (0x800A5970–0x800AC970) is not
-covered here: it is src/dolphin/eth/eth.c (Matching) and src/dolphin/mdm/mdm.c (99.8%), with
+DHCP, a dial-script interpreter ("dix") and IPv6. There was no public
+source when this work began. The SDK MDM and ETH code that follows it (0x800A5970–0x800AC970) is not
+covered here: it is src/dolphin/eth/eth.c (Matching) and src/dolphin/mdm/mdm.c (Matching), with
 include/dolphin/eth/eth.h (host lane, 9aea23ae). ether.c calls ETH by its SDK names
 (ETHInit, ETHSetMACAddr, ETHSendAsync, ...) with eth.h's signatures.
 
@@ -77,7 +84,7 @@ Splitting a unit further, or moving a boundary, costs nothing while the unit is 
 | dix | 0x10DC | unk_800A3F0C | 0x894 |
 | | | unk_800A47A0 | 0x11D0 |
 
-## Done so far
+## Done so far (the log of the first batches)
 
 - **`avetcp/unk_80071F20.c`:** a name-to-value table lookup and three stubs. 4 of 4, **Matching**.
 - **`avetcp/unk_80071F9C.c`:** the default configuration tables (buffer pools carved out of one static area, `lbl_80488848`), small accessors and the timer task start/stop. 16 of 17, 95.9%.
@@ -128,7 +135,7 @@ Splitting a unit further, or moving a boundary, costs nothing while the unit is 
 - **Sign of a halfword load follows the destination:** to get `lha` from a `u16` global, store it into an `s16` field (`*(s16*)(p + 4) = (s16)g`).
 - **Pool addresses past 64 KB:** one `u8* hi = pool + 0x10000` and offsets from it reproduce the single `addis`.
 
-## How to continue
+## How to continue (the method of the time)
 
 **Whole-unit pipeline (batch 8):**
 1. `tools/avetcp/m2cconv.py <unit>`: runs `m2cunit.sh <unit> --valid-syntax` if `build/avetcp_m2c/<unit>.vs.m2c.c` is missing, then writes `src/avetcp/<unit>.c` (unknown data `extern u8 x[]`, the unit's functions forward-declared with their signatures and pointer parameters as `u8 *`, other externs K&R, `FIELD(expr, type*, off)` for fields, `saved_reg_rN` as 0). `--force` overwrites.

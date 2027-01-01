@@ -1,6 +1,6 @@
 # Combat feel: timing measured from the decomp
 
-These are plain-language notes on how Homeland's combat is *timed*, taken from the client's combat code that has been decompiled so far (the motion states and effects in `src/shared`). They describe behaviour and numbers only, and they are meant as research input for design specs. They contain no code.
+These are plain-language notes on how Homeland's combat is *timed*, taken from the client's decompiled combat code (the motion states and effects in `src/shared`). They describe behaviour and numbers only, and they are meant as research input for design specs. They contain no code.
 
 ## Frame rate
 
@@ -71,10 +71,10 @@ Distances are in world units. Their scale against a character's size isn't measu
 5. **Sound is offset to the visual, not to the input** (100–500 ms by creature size).
 6. **Reactions are small and quick:** a 167 ms dodge sway and a 333 ms transform pop. The world stays readable with many creatures on screen.
 
-## Gaps (needs Dolphin measurement or more decomp)
+## Gaps (not studied here)
 
 - **Animation key frames and motion lengths** come from motion data in all.bin, not from code. Measure them frame by frame in Dolphin.
-- **Projectile speeds for Fire, Ice and Remote Attack** are in units not yet decompiled.
+- **Projectile speeds for Fire, Ice and Remote Attack** weren't in the units read for this page. The code is decompiled now: see `EffectCCr*.cpp` and `MotionStateCCSpell*.cpp`.
 - **World-unit scale:** measure a character's height in units.
-- **Camera behaviour in combat:** zoom and shake are in main.dol code that isn't studied yet.
+- **Camera behaviour in combat:** zoom and shake aren't studied yet.
 - **The delay between command and result** is a network round trip plus host processing; measure it in alone (offline).

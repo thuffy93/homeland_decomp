@@ -4,6 +4,10 @@ A guide for anyone (human or agent) picking up the decompilation. `README.md` co
 building; this page covers the day-to-day loop: what the pieces are, how to make a
 function match, how to land it, and which tools exist. Details live in the linked pages.
 
+**Every function has matched since 2026-12-25** (`f6f054c5`). The matching steps below still apply
+when you clean up a source file, replace a `MATCHING FORM` or rename something: the result has to
+keep every function exact. Two units stay NonMatching for good ([main_dol_status.md](main_dol_status.md)).
+
 ## The pieces
 
 - **Five binaries:** `main.dol` (game core, SDK, runtime, MusyX, network stack), `start.rel`
@@ -30,10 +34,9 @@ function match, how to land it, and which tools exist. Details live in the linke
 
 ## Making a function match
 
-1. Pick work: `python3 tools/progress.py --units` for module totals, or read
-   `report.json` for non-exact functions. Near-misses (98%+) in units that are one function
-   short of complete are the best value.
-2. Read the unit's `NONMATCHING` comment first: it records what was tried.
+1. Find what isn't exact: `report.json` lists every function's score. After a source change
+   that should be none; `tools/gate.py` names the functions that got worse.
+2. Read the unit's header comment first. A `NONMATCHING` or `MATCHING FORM` comment records what was tried.
 3. Compare with `python3 tools/permuter/fs.py <module> <Unit> [function]` (left: original,
    right: ours).
    `python3 tools/permuter/regdiag.py <module> <Unit> <function>` says what kind of miss it
@@ -107,10 +110,11 @@ The main ones. [`tools/README.md`](../tools/README.md) lists every script.
 
 ## Further reading
 
+- `docs/README.md`: the index of all pages.
 - `docs/game/code_map.md`: where each game system lives; `docs/game/code_index.md` (from
   `tools/codemap.py`): every source file in one line.
 - `docs/guides/permuter.md`: register allocation, stack slots, tricks, decomp-permuter.
 - `docs/guides/weak_vtables.md`: link-level mismatches when every function is at 100%.
-- `docs/guides/main_dol_status.md`: open main.dol near-misses.
+- `docs/guides/main_dol_status.md`: the two units that can't match, and lessons from main.dol.
 - `docs/dtk/splits.md`, `docs/dtk/symbols.md`: the config files.
 - `docs/game/network.md`, `docs/game/protocol_ps.md`: the online protocol.

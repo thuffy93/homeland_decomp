@@ -1,6 +1,8 @@
 decomp-toolkit Project Template
 ===============================
 
+*This is the README of the dtk-template, which this project started from. "This repository" below means the template.*
+
 If starting a new GameCube / Wii decompilation project, this repository can be used as a scaffold.
 
 See [decomp-toolkit](https://github.com/encounter/decomp-toolkit) for background on the concept and more information on the tooling used.

@@ -1,8 +1,10 @@
 # Network layer notes
 
 What the decompilation has established so far about Homeland's networking.
-Each claim cites the source that shows it; anything not yet decompiled is
-marked as such. Names in *italics* are placeholders (no RTTI).
+Each claim cites the source that shows it. Names in *italics* are
+placeholders (no RTTI). Much of the page was written from the assembly,
+before the code was decompiled; all of it has source now, and where a
+`fn_3_` name below no longer exists, the function has since been named.
 
 ## Modules
 
@@ -14,17 +16,16 @@ marked as such. Names in *italics* are placeholders (no RTTI).
 
 ## Layers (bottom to top)
 
-1. **Middleware library ("mt"/"mps").** In client it is one unsplit 42 KB
-   block (`client/mtStreamOutputBuffer.cpp`, 0xA1D68-0xAC32C), with no static
-   initializers to split on. Its RTTI names the classes:
+1. **Middleware library ("mt"/"mps").** In client it is 0xA1D68-0xAC32C
+   (42 KB), now the `mt*.cpp` and `mps*.cpp` files. Its RTTI names the
+   classes:
    `mtDynamicMemoryManager`, `mtStaticMemoryManager`, `mtStreamInputBuffer`,
    `mtStreamOutputBuffer`, `mtNetStreamInputBuffer`,
    `mtNetStreamOutputBuffer`, `mtCipherModule`, `mtBlowfishCipherModule`,
    `mpsCipherManager`, `mpsCommunicationModule`, `mpsSendBuffer`,
    `mpsReceiveBuffer` and `mpsPingManager`, plus a DHCP client and MSL
    `basic_string`. The game-side wrapper is `mpsClientCipherManager`
-   (`client/mpsClientCipherManager.cpp`). *Neither is decompiled yet; the
-   facts below come from reading the assembly.*
+   (`client/mpsClientCipherManager.cpp`).
 2. **Messages (`NetMessage`, placeholder name).** A byte buffer with a
    cursor. Values are big-endian (client writes native order; main.dol's
    `mpsStream` writes byte by byte, high byte first). Strings are
@@ -37,9 +38,9 @@ marked as such. Names in *italics* are placeholders (no RTTI).
    optional delay (`gSocketErrorDelay` = 60 frames; `gSocketRetryWait` = 30
    frames is used by the subclasses), and manages the "please wait" frame. When
    the error dialog is dismissed, the socket's `OnError(0x3EE)` runs.
-4. **Client socket `CSocketPS`** and **server sockets `SSocketMS*`.** *Not
-   decompiled yet*; `CSocketPS.cpp` is about 32 KB and is expected to hold the
-   per-message handlers.
+4. **Client socket `CSocketPS`** and **server sockets `SSocketMS*`.**
+   `client/CSocketPS.cpp` holds the table of per-message readers and
+   handlers; see [protocol_ps.md](protocol_ps.md).
 5. **Outgoing message API, *`NetMsg`*** (`src/shared/net/NetMsg.inc`, alone and
    client):
 
@@ -52,8 +53,8 @@ marked as such. Names in *italics* are placeholders (no RTTI).
 
    `NetMsgBegin` writes the 16-bit message ID as the first field. Raw data
    lengths are 16-bit (`NetMsgWriteData` truncates the size to `u16`).
-6. **Large messages, `ManualMsgSender`** (`src/alone/ManualMsgSender.cpp`,
-   draft; `src/shared/net/CManualMsgSender.inc`; `src/{alone,server}/SManualMsgSender.cpp`).
+6. **Large messages, `ManualMsgSender`** (`src/alone/ManualMsgSender.cpp`;
+   `src/shared/net/CManualMsgSender.inc`; `src/{alone,server}/SManualMsgSender.cpp`).
    A message is built in a 4 KiB buffer and then sent:
    - if `size + 4 <= 0x1EC`: one message with the real ID, holding `u32 size` then the data;
    - otherwise: a **head** message containing `u16 realId`, then **chunk**
@@ -650,9 +651,11 @@ From the official site and player sources:
 
 ## Open questions
 
-- The world-host connection (port 9003) between two instances: blocked by
-  Dolphin's built-in adapter not accepting incoming connections (see
-  "Tested against the real client").
+- The world-host connection (port 9003) between two instances, joined through
+  a master server: blocked in 2026-11 by Dolphin's built-in adapter not
+  accepting incoming connections (see "Tested against the real client").
+  With a direct connection, two copies of Dolphin on one PC did play together
+  on 2026-12-31 ([disc_layout.md](../disc_layout.md), "Mods in online play").
 - Login reply semantics (the meaning of the s32, the 16-byte block and the
   two strings), and the result codes the client accepts.
 - 0x2012 and 0x2016 (unknown to HomeLandServer too), and the 0x2006
@@ -664,5 +667,5 @@ From the official site and player sources:
   0x2006 reply.
 - Whether the comm-level keepalive (`u16 2`) must be answered.
 - The world-host session (port 9003): the 2-byte per-frame header. The
-  message tables (formats and handler classes) are in `protocol_ps.md`;
+  message tables (formats and handler classes) are in [protocol_ps.md](protocol_ps.md);
   their meanings are mostly open.

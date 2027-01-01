@@ -2,15 +2,17 @@
 
 What makes up the code in `main.dol` and the RELs, and how the English patch affects matching. This was surveyed on 2026-11-16. Byte counts come from `splits.txt` and `symbols.txt`. Library boundaries and dedup figures are **estimates**.
 
+The decompilation has been finished since then: every function matches, every region below has source, and nearly every function has a name. The tables of names, difficulty and order are kept as the plan the work started from.
+
 ## The translation patch only changes data
 
 The target is the English fan translation, r3 ([DOL-Translations/homeland](https://github.com/DOL-Translations/homeland/releases/tag/r3), originally by krom). It is applied by a `bass` script that overwrites bytes at fixed ISO offsets in the Japanese **Rev 1** image:
 
 - It only rewrites text in place, writing strings and padding the rest with zeros. There are no code hooks, branches, appended code or relocation edits.
 - It writes one extra byte, the `E` of `GHEE91`, at disc offset 3.
-- None of the 637 patch writes touch `.text`. **Every function should be matchable.**
+- None of the 637 patch writes touch `.text`, so **every function can match**, and since 2026-12-25 every one does.
 
-The units below contain patched strings. Their code can match, but their data sections will differ from retail. The original Japanese bytes were zero-filled, so they can't be recovered from this disc. Counts are patch writes per unit.
+The units below contain patched strings. Their code matches, but their data sections differ from retail. The original Japanese bytes were zero-filled, so they can't be recovered from this disc. Counts are patch writes per unit.
 
 | Module | Units (writes) |
 |---|---|
@@ -28,17 +30,17 @@ Later translation builds (r19+, Discord only) rely on Gecko codes at runtime. Th
 
 | Region | Bytes | Notes |
 |---|---|---|
-| Homeland game/engine code, 0x800056A0–0x8004B0CC | 285 KB | The only split part (183 units, nearly all `unk_`). Contains Color, Angle, Frame, mpsCipher, MsgWriter and the Menu/Frame UI framework. |
+| Homeland game/engine code, 0x800056A0–0x8004B0CC | 285 KB | Contains Color, Angle, Frame, mpsCipher, MsgWriter and the Menu/Frame UI framework. |
 | Dolphin SDK, 0x8004B0CC–0x80071F20 | 159 KB | The "4-20-2004" SDK (doldecomp/dolsdk2004, matching in TTYD), with OS/GX rebuilt Nov 2004. 96% named; see [sdk.md](../libraries/sdk.md). |
-| ACCESS AVE-TCP 1.27 (May 18 2004), 0x80071F20–0x800A5970 | 214 KB | TCP/IP stack with PPP, IPv6, DNS and modem dial scripts. No public source; 39 API functions named from Nintendont signatures. |
-| SDK MDM (modem) + ETH (broadband adapter), 0x800A5970–0x800AC970 | 44 KB | ETH matches (ported from mkdd's `eth.c`). MDM is written from asm, at 99.8%. |
+| ACCESS AVE-TCP 1.27 (May 18 2004), 0x80071F20–0x800A5970 | 214 KB | TCP/IP stack with PPP, IPv6, DNS and modem dial scripts. No public source when surveyed. All of it matches now; see [avetcp.md](../libraries/avetcp.md). |
+| SDK MDM (modem) + ETH (broadband adapter), 0x800A5970–0x800AC970 | 44 KB | ETH matches (ported from mkdd's `eth.c`). MDM is written from asm and matches too. |
 | MusyX 2.0.3 (Factor 5 sound library), 0x800AC970–0x800CD370 | 130 KB | 348 functions in 23 units. Matching sources exist (Pokémon XD / AxioDL musyx); see [musyx.md](../libraries/musyx.md). |
 | Runtime / MSL_C / OdemuExi2 | 63 KB | Identified; matching sources exist (pikmin2, mkgp2). See [runtime.md](../libraries/runtime.md). |
 | MetroTRK | 23 KB | Identified; see [runtime.md](../libraries/runtime.md). |
 
 **Library names applied (2026-11-17):** 1,088 library functions in `config/GHEE91/symbols.txt` were renamed from `sdk_map.tsv`, `runtime_map.tsv` and `musyx_map.tsv`. Guesses, ambiguous rows and duplicate static names (e.g. `AlarmHandler`) were left as `fn_`. The build still matches.
 
-**Reuse outlook:**
+**Reuse outlook (2026-11-16):**
 - MSL, Runtime and TRK should come from existing dtk projects.
 - The SDK should mostly come from a 2004-era SDK decomp. Expect minor revision diffs.
 - AVE-TCP, MDM and ETH (~256 KB) have no public matching source.
@@ -105,7 +107,7 @@ These counts are as of 2026-11-16.
 | `State*`, `mps*`, `Effect*`, Ser loaders | 31–43 KB each | |
 | `ScriptBuiltins120990` (alone) / `ScriptBuiltins120990` (server) | 70 KB | Probably hard |
 
-## Suggested order
+## Suggested order (2026-11-16, done)
 
 1. Import MSL, Runtime and TRK, then the SDK, from existing decomps. Import MusyX following [musyx.md](../libraries/musyx.md).
 2. The main game framework, starting with its small units.

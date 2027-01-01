@@ -1,5 +1,7 @@
 # GitHub Actions
 
+A page from the dtk-template. This repository has the example workflow but no CI of its own.
+
 This repository includes [.github.example/workflows/build.yml](/.github.example/workflows/build.yml) as an example CI workflow. To use it for your project, follow the setup instructions below.
 
 - [Build Repository](#build-repository)

@@ -8,6 +8,10 @@ on standalone copies of such functions (and, from batch 58, searched the real
 source with autowrap.py) and flipped 29 module-units in three batches. This
 page is the recipe, plus the source tricks it keeps finding.
 
+Every function has matched since 2026-12-25, so the scores, counts and "still open" notes below are a
+record of how things stood on the dates given. The recipe is still useful when a cleanup costs a match.
+Files under `build/` that the page names were never checked in.
+
 ## Setup (once)
 
 ```sh
