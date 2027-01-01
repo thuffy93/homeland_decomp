@@ -1,9 +1,10 @@
 # twinport.py <client unit> <shared source basename> <module> <target unit>:
-# builds <module>/<target unit> from src/shared/<basename>.cpp. Writes the
+# builds <module>/<target unit> from src/shared/<folder>/<basename>.cpp. Writes the
 # wrapper, include/<module>/<basename>.h (the client fn_3_/lbl_3_ names the
 # source uses, paired operand by operand), and renames the target's symbols
 # to the client's names by position (C++ names; address names stay).
 import re, sys
+from pathlib import Path
 from alone_pairs import functions
 args = [a for a in sys.argv[1:] if not a.startswith('--from=')]
 srcmod = next((a[7:] for a in sys.argv[1:] if a.startswith('--from=')), 'client')
@@ -29,14 +30,15 @@ for (cn, _, ci), (tn, _, ti) in pairs:
             if len(xs) == len(ys):
                 for p, q in zip(xs, ys):
                     m.setdefault(p, q)
-src = open('src/shared/%s.cpp' % base).read()
+path = next(Path('src/shared').rglob(base + '.cpp')).as_posix()  # src/shared/<folder>/<base>.cpp
+src = open(path).read()
 used = sorted(set(re.findall(r'\b((?:fn|lbl)_%s_[0-9A-F_]+)\b' % sd, src)))
-out = ['// The %s names of the %s names src/shared/%s.cpp uses' % (mod, srcmod, base),
+out = ['// The %s names of the %s names %s uses' % (mod, srcmod, path),
        '// (tools/units/twinport.py). Include under MODULE_%s.' % mod.upper()]
 for u in used:
     out.append('#define %s %s' % (u, m[u]) if u in m else '// unmapped: %s' % u)
 open('include/%s/%s.h' % (mod, base), 'w').write('\n'.join(out) + '\n')
-open('src/%s/%s.cpp' % (mod, tu), 'w').write('// See src/shared/%s.cpp.\n#include "shared/%s.cpp"\n' % (base, base))
+open('src/%s/%s.cpp' % (mod, tu), 'w').write('// See %s.\n#include "%s"\n' % (path, path[4:]))
 # rename: target symbol -> client name when the client name is not an address name
 p = 'config/GHEE91/%s/symbols.txt' % mod
 s = open(p).read()

@@ -7,7 +7,8 @@ Run after wrapdrive.py (rerun.sh) for the same unit pair. For every alone
 function still named fn_2_*, m2c (--valid-syntax) drafts it and its server
 twin; calls go through SBC_<alone address> with arguments cast to the callee
 table's types (new callees get rows from m2c's prototypes), globals through
-SBD_<alone address>. The drafts go to src/shared/<source>.m2c.inc, which the
+SBD_<alone address>. <source> is
+folder/Name under src/shared. The drafts go to src/shared/<source>.m2c.inc, which the
 generated source includes. Functions that fail to compile are dropped; after
 a build, only functions matching 100% in at least one module are kept, and
 they are renamed in both symbols.txt files.
@@ -473,7 +474,7 @@ def compile_errors(mod, unit):
         for m in re.finditer(r'#\s+\d+: ([^\n]*)\n#\s+Error:[^\n]*\n#\s+([^\n]*)', out):
             lg.write(f'{m.group(2)} || {m.group(1).strip()[:160]}\n')
     bad = set()
-    for m in re.finditer(r'In: src\\shared\\%s\.m2c\.inc[^\n]*\n(?:#[^\n]*\n){0,3}?#\s+(\d+):' % re.escape(srcname), out):
+    for m in re.finditer(r'In: src\\shared\\%s\.m2c\.inc[^\n]*\n(?:#[^\n]*\n){0,3}?#\s+(\d+):' % re.escape(srcname.replace('/', '\\')), out):
         bad.add(int(m.group(1)))
     if r.returncode != 0 and not bad:
         return None
@@ -568,7 +569,7 @@ def rename(drafts):
     # names other sources use directly must stay (renaming breaks their link)
     used = subprocess.run(['grep', '-rhowE', r'fn_[24]_[0-9A-F]+', f'{W}/src', f'{W}/include'],
                           capture_output=True, text=True).stdout.split()
-    own = {f'{srcname}.m2c.inc', f'{srcname}.cpp', 'ScriptBuiltinCallees.h'}  # the header follows renames
+    own = {f'{Path(srcname).name}.m2c.inc', f'{Path(srcname).name}.cpp', 'ScriptBuiltinCallees.h'}  # the header follows renames
     for mod in ('alone', 'server'):
         path = f'{W}/config/GHEE91/{mod}/symbols.txt'
         t = open(path).read()

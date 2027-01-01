@@ -2,9 +2,9 @@
 # Build one source file into several modules and name its symbols.
 #
 # For units that are the same code in more than one REL (most state classes
-# are in both alone and client), the source lives once in src/shared/<unit>.cpp
+# are in both alone and client), the source lives once in src/shared/<folder>/<unit>.cpp
 # and each module's Object() points at it with source=. This script:
-#   1. sets source="shared/<unit>.cpp" on the unit's Object() in configure.py
+#   1. sets source="shared/<folder>/<unit>.cpp" on the unit's Object() in configure.py
 #      for each module (and Matching/NonMatching with --status);
 #   2. builds the unit's objects;
 #   3. renames the original symbols in config/GHEE91/<module>/symbols.txt by
@@ -97,6 +97,12 @@ def extern_renames(orig, new, ren):
     return out
 
 
+def shared_source(unit):
+    """src/shared/<folder>/<unit>.cpp as configure.py names it, or None."""
+    p = next((ROOT / 'src/shared').rglob(f'{unit}.cpp'), None)
+    return p and p.relative_to(ROOT / 'src').as_posix()
+
+
 def set_config(unit, modules, status, local=False):
     p = ROOT / 'configure.py'
     s = p.read_text()
@@ -106,7 +112,7 @@ def set_config(unit, modules, status, local=False):
         if not m:
             sys.exit(f'{mod}/{unit}.cpp not in configure.py')
         st = status or m.group(1)
-        src = '' if local else f', source="shared/{unit}.cpp"'
+        src = '' if local else f', source="{shared_source(unit)}"'
         s = s[:m.start()] + f'Object({st}, "{mod}/{unit}.cpp"{src})' + s[m.end():]
     p.write_text(s)
 
@@ -194,8 +200,8 @@ def main():
             a.modules = ['client']
         if not (ROOT / f'src/{a.modules[0]}/{a.unit}.cpp').exists():
             sys.exit(f'write src/{a.modules[0]}/{a.unit}.cpp first')
-    elif not (ROOT / f'src/shared/{a.unit}.cpp').exists():
-        sys.exit(f'write src/shared/{a.unit}.cpp first')
+    elif not shared_source(a.unit):
+        sys.exit(f'write src/shared/<folder>/{a.unit}.cpp first')
     set_config(a.unit, a.modules, a.status, a.local)
     run(['python3', 'configure.py'])
     r = run(['ninja'] + [f'build/GHEE91/src/{m}/{a.unit}.o' for m in a.modules])

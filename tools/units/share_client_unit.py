@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-# Point a unit already moved to src/shared/<Unit>.cpp at both modules.
+# Point a unit already moved to src/shared/<folder>/<Unit>.cpp at both modules.
 #
 # Adds `#include "alone/<Unit>.h"` under MODULE_ALONE before the source's
 # first #include (the alias header from tools/units/alone_aliases.py), and sets
-# source="shared/<Unit>.cpp" on the alone and client Object() lines of
+# source="shared/<folder>/<Unit>.cpp" on the alone and client Object() lines of
 # configure.py.
 #
 # usage: tools/units/share_client_unit.py CMyPlayer
@@ -12,7 +12,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 unit = sys.argv[1]
-src = ROOT / f'src/shared/{unit}.cpp'
+src = next((ROOT / 'src/shared').rglob(f'{unit}.cpp'), None)
+if src is None:
+    sys.exit(f'no {unit}.cpp under src/shared')
+shared = src.relative_to(ROOT / 'src').as_posix()
 s = src.read_text().replace('\r\n', '\n')
 guard = f'#ifdef MODULE_ALONE\n#include "alone/{unit}.h"\n#endif\n'
 if guard not in s:
@@ -25,6 +28,6 @@ for mod in ('alone', 'client'):
     for status in ('NonMatching', 'Matching'):
         old = f'Object({status}, "{mod}/{unit}.cpp"),'
         if old in c:
-            c = c.replace(old, f'Object({status}, "{mod}/{unit}.cpp", source="shared/{unit}.cpp"),', 1)
+            c = c.replace(old, f'Object({status}, "{mod}/{unit}.cpp", source="{shared}"),', 1)
 cfg.write_text(c)
 print(f'{unit}: shared')

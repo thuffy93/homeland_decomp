@@ -75,7 +75,7 @@ def rename(old_unit, new_name, dry):
     changed += sub_file(os.path.join(mcfg, "symbols.txt"),
                         [(rf"\b(__sinit|__sterm)_{re.escape(old_base)}_cpp\b", rf"\1_{new_base}_cpp")], dry)
     refs = [(rf"\b{re.escape(old_base)}\.cpp\b", f"{new_base}.cpp"),
-            (rf"(?<![A-Za-z0-9_]){re.escape(old_base)}(?![A-Za-z0-9_])", f"{new_base}.cpp")]
+            (rf"(?<![A-Za-z0-9_]){re.escape(old_base)}(?![A-Za-z0-9_])", new_base)]
     changed += sub_file(os.path.join(CFG, "config.yml"), refs, dry)
     for top in TEXT_DIRS:
         for r, ds, fs in os.walk(os.path.join(ROOT, top)):

@@ -32,7 +32,7 @@ elif SERVER:
     TABLE, KINDS, FIRST = 'sPsMessages', 'sPsKindReaders', 0x100
 else:
     ASM = f'{ROOT}/build/GHEE91/client/asm/client/CSocketPS.s'
-    TABLE, KINDS, FIRST = 'lbl_3_data_19C38', 'lbl_3_data_19BF8', 0x16B
+    TABLE, KINDS, FIRST = 'sPsMessages', 'sPsKindReaders', 0x16B
 # mtNetStreamInputBuffer vtable slots
 SLOTS = {0x0C: ('ReadU8', 'u8', 1), 0x10: ('ReadU16', 'u16', 2), 0x14: ('ReadU32', 'u32', 4),
          0x18: ('ReadS8', 's8', 1), 0x1C: ('ReadS16', 's16', 2), 0x20: ('ReadS32', 's32', 4),

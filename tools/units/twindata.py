@@ -2,6 +2,7 @@
 # include/<module>/<basename>.h the client lbl_3_ names still unmapped,
 # by their offset in the unit's section (the twin's layout must match).
 import re, sys
+from pathlib import Path
 cu, base, mod, tu = sys.argv[1:5]
 d = {'alone': '2', 'server': '4'}[mod]
 def ranges(m, unit):
@@ -19,7 +20,7 @@ def syms(m):
 cs, ts = syms('client'), syms(mod)
 h = 'include/%s/%s.h' % (mod, base)
 txt = open(h).read()
-src = open('src/shared/%s.cpp' % base).read()
+src = open(next(Path('src/shared').rglob(base + '.cpp')).as_posix()).read()
 used = sorted(set(re.findall(r'\b(lbl_3_[0-9A-Za-z_]+)\b', src)))
 add = []
 for u in used:

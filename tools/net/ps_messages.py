@@ -2,7 +2,7 @@
 # Extract the in-game (port 9003) message table from client CSocketPS.cpp.
 #
 # The client dispatches incoming messages 0x16B-0x2EA through a 384-entry
-# table at .data lbl_3_data_19C38: {u8 kind, reader, handler} per ID
+# table at .data sPsMessages: {u8 kind, reader, handler} per ID
 # (index = id - 0x16B). Each reader copies the message's fields from the
 # current NetMessage into a struct with Read* calls, so its call sequence is
 # the wire layout. This prints one line per ID with a real reader or
@@ -357,10 +357,10 @@ def main():
     text = open(ASM).read()
     find = unit_of()
     fns = functions(text)
-    m = re.search(r'\.obj lbl_3_data_19C38, \w+\n(.*?)\.endobj', text, re.S)
+    m = re.search(r'\.obj sPsMessages, \w+\n(.*?)\.endobj', text, re.S)
     words = re.findall(r'\.4byte (\S+)', m.group(1))
     md = '--md' in sys.argv
-    km = re.search(r'\.obj lbl_3_data_19BF8, \w+\n(.*?)\.endobj', text, re.S)
+    km = re.search(r'\.obj sPsKindReaders, \w+\n(.*?)\.endobj', text, re.S)
     kinds = re.findall(r'\.4byte (\S+)', km.group(1))
     kdesc = {k: ', '.join(decode_reader(fns[f][1], fns)) or '-' for k, f in enumerate(kinds) if f in fns}
     if md:
