@@ -1,2 +1,2 @@
-// See src/shared/SEventLink.cpp.
-#include "shared/SEventLink.cpp"
+// See src/shared/script/SEventLink.cpp.
+#include "shared/script/SEventLink.cpp"

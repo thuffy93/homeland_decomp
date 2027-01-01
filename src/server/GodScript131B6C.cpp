@@ -1,2 +1,2 @@
-// See src/shared/GodScript131B6C.cpp.
-#include "shared/GodScript131B6C.cpp"
+// See src/shared/script/GodScript131B6C.cpp.
+#include "shared/script/GodScript131B6C.cpp"

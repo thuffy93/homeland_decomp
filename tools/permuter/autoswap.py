@@ -39,7 +39,7 @@ def score(mod,unit,fn,umod=None):
 done=set()
 import glob
 ALIAS={}
-for h in glob.glob('include/alone/*.h')+glob.glob('include/server/*.h')+glob.glob('src/shared/*.cpp'):
+for h in glob.glob('include/alone/*.h')+glob.glob('include/server/*.h')+glob.glob('src/shared/**/*.cpp', recursive=True):
     for a,b in re.findall(r'#define (\w+) (\w+)',open(h,encoding='latin-1').read()):
         ALIAS.setdefault(b,set()).add(a)
 def names(fn):

@@ -1,2 +1,2 @@
-// See src/shared/UiScript14280C.cpp.
-#include "shared/UiScript14280C.cpp"
+// See src/shared/script/UiScript14280C.cpp.
+#include "shared/script/UiScript14280C.cpp"

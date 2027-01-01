@@ -1,2 +1,2 @@
-// See src/shared/Pool10C0D4.cpp.
-#include "shared/Pool10C0D4.cpp"
+// See src/shared/zone/Pool10C0D4.cpp.
+#include "shared/zone/Pool10C0D4.cpp"

@@ -1,2 +1,2 @@
-// alone/AmeWord is src/shared/AmeWord.cpp.
-#include "shared/AmeWord.cpp"
+// alone/AmeWord is src/shared/script/AmeWord.cpp.
+#include "shared/script/AmeWord.cpp"

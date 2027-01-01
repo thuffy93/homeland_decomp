@@ -1,2 +1,2 @@
-// See src/shared/ScriptCreatures141660.cpp.
-#include "shared/ScriptCreatures141660.cpp"
+// See src/shared/script/ScriptCreatures141660.cpp.
+#include "shared/script/ScriptCreatures141660.cpp"

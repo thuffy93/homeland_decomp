@@ -1,2 +1,2 @@
-// See src/shared/CreatureArray14A140.cpp.
-#include "shared/CreatureArray14A140.cpp"
+// See src/shared/script/CreatureArray14A140.cpp.
+#include "shared/script/CreatureArray14A140.cpp"

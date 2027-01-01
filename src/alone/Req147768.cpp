@@ -1,2 +1,2 @@
-// See src/shared/Req147768.cpp.
-#include "shared/Req147768.cpp"
+// See src/shared/script/Req147768.cpp.
+#include "shared/script/Req147768.cpp"

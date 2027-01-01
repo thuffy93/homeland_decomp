@@ -1,2 +1,2 @@
 // The double buffer helper (shared with server DoubleBuffer).
-#include "shared/DoubleBuffer.cpp"
+#include "shared/net/DoubleBuffer.cpp"

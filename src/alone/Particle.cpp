@@ -1,2 +1,2 @@
-// alone/Particle is src/shared/Particle.cpp (named after its own file).
-#include "shared/Particle.cpp"
+// alone/Particle is src/shared/effect/Particle.cpp (named after its own file).
+#include "shared/effect/Particle.cpp"

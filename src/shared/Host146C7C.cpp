@@ -1,9 +1,0 @@
-// alone Host146C7C, server Host146C7C: functions drafted with m2c (see
-// tools/codegen/README.md); the callees are reached through
-// game/ScriptBuiltinCallees.h by their alone address. Function names
-// are placeholders (their alone address).
-#include "types.h"
-#define SBD_DECLARE
-#include "game/ScriptBuiltinCallees.h"
-
-#include "shared/Host146C7C.m2c.inc"

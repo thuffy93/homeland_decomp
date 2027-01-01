@@ -1,1 +1,1 @@
-#include "shared/NetMsg.inc"
+#include "shared/net/NetMsg.inc"

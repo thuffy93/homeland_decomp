@@ -1,2 +1,2 @@
-// See src/shared/WorldApi13689C.cpp.
-#include "shared/WorldApi13689C.cpp"
+// See src/shared/script/WorldApi13689C.cpp.
+#include "shared/script/WorldApi13689C.cpp"

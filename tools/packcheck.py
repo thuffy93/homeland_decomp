@@ -24,7 +24,7 @@ import rel
 
 SOURCE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "modcode", "packcheck.cpp")
 SEND = ("EnterWorld__9CSocketPSFPvPFPvPv_vlPvilPv", "Send105__9CSocketPSFPvPFPvPv_vlPvlUc")
-TEXTS, TEXT_SIZE, MISMATCH = "gNetworkErrorTexts", 0x80, 0x3F1 - 1000  # src/shared/ErrorTexts.cpp
+TEXTS, TEXT_SIZE, MISMATCH = "gNetworkErrorTexts", 0x80, 0x3F1 - 1000  # src/shared/system/ErrorTexts.cpp
 MESSAGE = b"*This world uses different mods\nor another connection method.\nEveryone needs the same modpack."
 
 

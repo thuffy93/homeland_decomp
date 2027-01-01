@@ -1,2 +1,2 @@
-// See src/shared/RandomScript145948.cpp.
-#include "shared/RandomScript145948.cpp"
+// See src/shared/script/RandomScript145948.cpp.
+#include "shared/script/RandomScript145948.cpp"

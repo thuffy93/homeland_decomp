@@ -1,0 +1,2737 @@
+// An account player on the host (alone and server): a player with an
+// account (money), a look, its jump slots, its pending script request and
+// the request replies from the clients. Placeholder names.
+// The layout is in game/SCreature.h (class SAccountPlayer).
+#include "game/StateS.h"
+#include "game/HostMsg.h"
+#include "game/Angle.h"
+#include "game/main/mpsStream.h"
+#include "game/SItem.h"
+#include "game/StateCC.h"
+#include "game/Phenomenon.h"
+#include "game/STechnique.h"
+
+// Unreferenced file statics (as in AppearanceCCreature).
+static u32 sRed = 0xA40025FF;
+static u32 sYellow = 0xFFD63FFF;
+static u32 sGreen = 0x67CC67FF;
+static u8 sUnkC = 1;
+static f64 sUnk10 = 3.0;
+static f64 sUnk18 = 0.5;
+// 0x200 bytes at the end of the original's .bss that nothing refers to (placeholder; not
+// static, or it would be dropped).
+u8 gAccountPlayerUnused[0x200];
+#include "game/ServerPtmf.h"
+
+extern "C" {
+void* memcpy(void* dst, const void* src, u32 n);
+char* strcpy(char* dst, const char* src);
+}
+
+void* FindScriptClass(void* table, const char* name);
+void ScriptInit(void* self, void* cls, SCreature* owner);
+extern void* gScriptClasses;
+
+// Request replies (Req147768.cpp).
+void AskRecord(Request* r, void* record);
+void ReplyInt149110(Request* r, int value);
+void ReplyText(Request* r, int id, const char* text);
+void ReplyList(Request* r, u8 count, u16* ids, int a);
+void ReplyObjects(Request* r, u8 count, u16* ids, int a);
+void ReplyU814937C(Request* r, int value);
+void ReplyU81493C8(Request* r, int value);
+void ReplyInt149414(Request* r, int value);
+void ReplyInt149610(Request* r, int value);
+void ReplyObject(Request* r, int id);
+// (ReplyOne takes only the request; the caller passes the player's ID too.)
+extern "C" void ReplyOne__FP7Request(Request* r, u16 id);
+
+void GiftPrepare(SCreature* owner); // alone 0xF526C (placeholder)
+
+// Other lanes' functions, by address name.
+#ifdef MODULE_SERVER
+#define PlayerInit490 SyncTechniquesToLevel
+#define AccountOf BagMoneyItem
+#else
+#define PlayerInit490 SyncTechniquesToLevel
+#define AccountOf BagMoneyItem
+#endif
+extern "C" {
+void PlayerInit490(void* p, SCreature* owner, int a); // the object at SPlayer+0x490 (placeholder)
+SMoneyItem* AccountOf(SItem* item);                   // the player's money (placeholder)
+}
+
+// The look parts (16 bytes each; the look slot at +8; HostSystem143D9C.cpp).
+struct LookPart {
+    u8 unk0[8];
+    int mSlot;
+    u8 unkC[4];
+};
+
+#ifdef MODULE_SERVER
+#define sLookParts gAccessoryInfo
+#define PLAYER_MAX 0x23
+#define kSlotFreedText lbl_4_rodata_26408
+#define SayTo HostSayToPlayer
+#else
+#define sLookParts gAccessoryInfo
+#define PLAYER_MAX 0x12
+#define kSlotFreedText lbl_2_rodata_5EE18
+#define SayTo HostSayToPlayer
+#endif
+extern "C" {
+extern const LookPart sLookParts[];
+extern const char* const kSlotFreedText; // "%s ..." (a message text; placeholder)
+void SayTo(SCreature* c, const char* text, int a, int b); // a speech balloon (placeholder)
+int sprintf(char* buf, const char* fmt, ...);
+u32 strlen(const char* s);
+u8 IsUndead__9CCreatureFv(SCreature* c);
+}
+
+u32 BagHasRoom(SBag* bag); // alone 0x110CE0 (placeholder)
+void StartList4(SZone* zone, int obj, int kind, int d); // ZoneManager1088DC.cpp
+void AddToListHere(SCreature* c, u16 v, f32 f);
+void AddToListAt(SCreature* c, const f32* pos, const f32* dir);
+void CommitList();
+u8 CanStartList(int id, s16 value);
+
+static inline int ActionId(SCreature* c) {
+    return c->mActionStates.Cur() ? c->mActionStates.Cur()->GetId() : 0;
+}
+
+class StateSCreatureShowGift : public ActionStateSCreature {
+public:
+    StateSCreatureShowGift(u16 obj, int a, u16 b, s8 c);
+    StateSCreatureShowGift(int refused);
+    /* 0x04 */ u16 mObj;    // the item's object ID (0xFFFF: none)
+    /* 0x06 */ u16 mKind;   // the item ID (0x77: money)
+    /* 0x08 */ int mAmount;
+    /* 0x0C */ u16 mTarget; // 0xFFFF: anyone
+    u8 unkE[0x1C - 0xE];
+};
+
+// The net objects, a kind at a time (CellIters00C77C.cpp).
+struct PoolView {
+    u8 mFlags[4];
+    u8* mCells;
+    u8 mUsed[4];
+    int mCellSize;
+};
+
+struct PoolIter {
+    PoolIter(void* array, int start, int count, int kind);
+    void Next();
+    void* Get() { return mArray->mCells + mIndex * mArray->mCellSize; }
+
+    PoolView* mArray;
+    int mKind;
+    int mStart;
+    int mEnd;
+    int mIndex;
+};
+
+extern CellArray gNetObjects;
+
+// The members of a party (null entries skipped; placeholder names).
+struct PlayerParty {
+    PlayerParty() {
+        int i = PLAYER_MAX;
+        while (i--) {
+            mMembers[i] = 0;
+        }
+    }
+    void Add(SCreature* c) {
+        for (int i = 0; i < PLAYER_MAX; i++) {
+            if (!mMembers[i]) {
+                mMembers[i] = c;
+                return;
+            }
+        }
+    }
+    u16 Count() {
+        u16 n = 0;
+        for (int i = 0; i < PLAYER_MAX; i++) {
+            if (mMembers[i]) {
+                n++;
+            }
+        }
+        return n;
+    }
+    SCreature* mMembers[PLAYER_MAX];
+};
+
+struct PartyIter {
+    PartyIter(PlayerParty* party) {
+        mParty = party;
+        mCur = party->mMembers;
+        if (!*mCur) {
+            Next();
+        }
+    }
+    bool Valid() { return mCur < mParty->mMembers + PLAYER_MAX; }
+    void Next() {
+        while (!*++mCur && Valid()) {
+        }
+    }
+    SCreature** mCur;
+    PlayerParty* mParty;
+};
+
+
+// A walk over a player's followers (placeholder names).
+struct FollowerIter {
+    FollowerIter(SCreatureRing4* q) : mQueue(q), mIndex(0) {}
+    ~FollowerIter() {}
+    bool Valid() { return mIndex < mQueue->mCount; }
+    void Next() {
+        if (mIndex < mQueue->mCount) {
+            mIndex++;
+        }
+    }
+    // (read as a u32, as STechniqueSpellPlasmaDash.cpp's PartyIter: the original
+    // reloads the index here but reuses the count the loop condition loaded. The
+    // lookup is written out, not mQueue->At(i), so that the count is numbered
+    // before the ring.)
+    SCreature* Get() {
+        int i = *(u32*)&mIndex;
+        if (i >= mQueue->mCount) {
+            HANG();
+        }
+        u32 k = mQueue->mHead + i;
+        if (k >= 4) {
+            k -= 4;
+        }
+        return mQueue->mItems[k];
+    }
+    SCreatureRing4* mQueue;
+    int mIndex;
+};
+
+// All net objects (CellIters00C77C.cpp).
+struct CellIter {
+    CellIter(void* array, int start, int count);
+    void Next();
+    void* Get() { return mArray->mCells + mIndex * mArray->mCellSize; }
+
+    PoolView* mArray;
+    int mStart;
+    int mEnd;
+    int mIndex;
+};
+
+SCreature* ResolveFirst(SCreature* c); // Creature_2.cpp (placeholder)
+u8 WorldQuery1();
+int CreatureEventId(SCreature* creature); // SCreature.cpp
+class StateSCreatureEvent {
+public:
+    void Answer(SPlayer* player, int ok);
+};
+StateSCreatureEvent* CreatureEvent(SCreature* creature); // StateSCreatureEvent.cpp
+extern "C" const u32 gPlayerActiveBits[5]; // the active flags' bits (main.dol)
+int CountActive(int i);
+
+// A running script object (ScriptThread11A5D0.cpp; placeholder layout).
+struct ScriptObj {
+    /* 0x000 */ void* mTable;
+    /* 0x004 */ int mId;
+    /* 0x008 */ u8 unk8[0x244 - 0x8];
+    /* 0x244 */ int mState; // 2: waiting for a player
+
+    void AddWait(void* func, void* arg); // calls func(this, arg) when it ends
+};
+void ScriptObjStart(ScriptObj* obj);
+
+// A script value: an integer tagged as (n << 2) | 1.
+struct ScriptValue {
+    ScriptValue() {}
+    static ScriptValue Make(int raw);
+    int mRaw;
+    int ToInt() const;
+};
+struct ScriptObject;
+ScriptValue GetScriptSlot(ScriptObject* obj, int index);
+ScriptValue GetScriptElement(ScriptObject* obj, int index);
+
+void EndTechnique(SCreature* creature);
+void BagDuplicate(SBag* bag, int item);
+void BagRemove(SBag* bag, SItem* item);
+struct ItemList;
+void SortItems(ItemList* list); // (Item.cpp)
+void ReplyU16149460(Request* r, int value);
+extern "C" SItem* ValuableAt(const ItemList* list, int index); // valuable by position (main.dol Item.cpp)
+
+// A request's item list (Request+0x10; placeholder names).
+struct RequestItems {
+    /* 0x00 */ u8 mCount;
+    /* 0x02 */ u16 mIds[11];
+    /* 0x18 */ int mMoney;
+};
+// What V88 returns for a player (placeholder).
+struct BusyCharge {
+    u8 mFlag;
+    s16 mValue;
+};
+extern u8 gIdObjects[];
+extern int gWorldId;
+extern "C" void* ObjArrayFindById(void* objects, u16 id); // a net object by ID (main.dol)
+void HostAddressZone(SCreature* c);
+class STechniqueFeatTeleTransport {
+public:
+    void SetArgs(int a, int b, SCreature* player);
+};
+#ifdef MODULE_SERVER
+#define PlayerSendState SendEquipCharge
+#define PlayerSet490 RemoveTechniquesAndSend
+#define kSlotGivenText lbl_4_rodata_26404
+#else
+#define PlayerSendState SendEquipCharge
+#define PlayerSet490 RemoveTechniquesAndSend
+#define kSlotGivenText lbl_2_rodata_5EE14
+#endif
+extern "C" {
+void PlayerSendState(SAccountPlayer* p);                      // (placeholder)
+void PlayerSet490(void* obj, SCreature* owner, int a, u8* state); // the object at SPlayer+0x490 (placeholder)
+extern const char* const kSlotGivenText; // "%s ..." (a message text; placeholder)
+}
+SItem* MakeItem(int id);                    // SItemManager.cpp
+u8 BagAdd(SBag* bag, SItem* item, int a);   // SItemManager.cpp
+void ReplyU161494AC(Request* r, int value);
+void ReplyInt1495C4(Request* r, int value);
+// Incoming request replies (message layouts; placeholder names).
+struct MsgByte {
+    u8 unk0[2];
+    u8 mValue;
+};
+struct MsgU16 {
+    u8 unk0[2];
+    u16 mValue;
+};
+struct MsgInt {
+    u8 unk0[4];
+    int mValue;
+};
+struct MsgText {
+    u8 unk0[4];
+    int mId;
+    char mText[1];
+};
+struct MsgList {
+    u8 unk0[2];
+    u8 mCount;
+    u8 unk3;
+    u16 mIds[10];
+    int mResult;
+};
+struct MsgTarget {
+    u8 unk0[4];
+    int mId;
+    u8 unk8[4];
+    u8 mData[1];
+};
+
+struct MsgEquip {
+    u8 unk0[2];
+    u16 mSlot;
+    s8 mEquip;
+};
+struct MsgInt16 {
+    u8 unk0[4];
+    u16 mId;
+};
+struct MsgDup {
+    u8 unk0[2];
+    u16 mItem;
+    u32 mCount;
+};
+struct MsgWord {
+    u8 unk0[2];
+    u16 mId;
+    u8 unk4[4];
+    char mWord[1];
+};
+struct MsgTele {
+    u8 unk0[2];
+    u16 mItem;
+    int mMoney;
+    u16 mTo;
+};
+struct MsgDrop {
+    u8 unk0[4];
+    int mValue;
+    u16 mItem;
+};
+SAccountPlayer::SAccountPlayer(int a, const u8* look, int b, const char* name)
+    : SPlayer(0x8011, a, name), mRequest(this) {
+    mAccountId = b;
+    if (!mBag) {
+        HANG();
+    }
+    mAccount = AccountOf(mBag);
+    mScore = 0;
+    mScoreRate = 0;
+    mFalls = 0;
+    mPrevMap = -1;
+    mPendingMap = -1;
+    mJumpRefused = 0;
+    mJumpCost = 0;
+    mJumpItem = 0xFFFF;
+    mPartner = 0;
+    if (look) {
+        for (int i = 0; i < 4; i++) {
+            mLook[i] = look[i];
+        }
+    } else {
+        for (int i = 0; i < 4; i++) {
+            mLook[i] = 0xFF;
+        }
+    }
+    mActiveFlags = 0;
+    PlayerInit490(mTechniques, this, 0);
+    ScriptInit(&mScriptObj, FindScriptClass(&gScriptClasses, "Player"), this);
+    for (int i = 0; i < 3; i++) {
+        mCallbacks[i].mObj = 0;
+        mCallbacks[i].mFunc = 0;
+    }
+    mArrivePending = 0;
+    mLeaving = 0;
+    ClearSlots();
+    ClearBusy();
+}
+
+SAccountPlayer::~SAccountPlayer() {
+    mActionStates.Change(0);
+}
+
+// Walks an item array (CBackpack.cpp in alone; out of line at the end of
+// the server's SAccountPlayer.cpp; placeholder names).
+struct ItemArrayIter {
+    ItemArrayIter(SItem** items, int count, int reverse);
+    void Reset();
+    u8 IsEnd();
+    void Next();
+
+    SItem** mBegin;
+    SItem** mEnd;
+    int mCount;
+    int mReverse;
+    SItem** mCur;
+};
+
+struct Item;
+Item* ItemIterGet(ItemArrayIter* it); // ItemList.cpp
+
+#ifdef MODULE_SERVER
+#define Player490Save SaveTechniqueList
+#else
+#define Player490Save SaveTechniqueList
+#endif
+extern "C" {
+void Player490Save(void* obj, void* out);       // the object at SPlayer+0x490 (placeholder)
+}
+
+// What the senders are given (as in SCreature.cpp): by-value getters give both
+// modules' load order from one source. Placeholder names.
+static inline Vec2 PosOf(const SCreature* c) { return c->mPos; }
+static inline Angle FacingOf(const SCreature* c) { return *(const Angle*)&c->mFacing; }
+static inline s16 HpOf(const SCreature* c) { return c->mHp; }
+static inline s16 PowerOf(const SCreature* c) { return c->mPower; }
+static inline int KindOf(const SCreature* c) { return c->mModelId; }
+static inline u32 ExpOf(const SCreature* c) { return c->mExp; }
+static inline u8 LevelOf(const SCreature* c) { return c->mLevel; }
+static inline u32 ResistOf(const SCreature* c) { return c->mResistFlags; }
+
+// Message 0x1F4: a creature's team.
+static inline void SendTeam(u16 id, s8 team) {
+    if (BeginHostMsg(0x1F4)) {
+        HostWriteU16(id);
+        HostWriteS8(team);
+        EndHostMsg();
+    }
+}
+
+// Message 0x265: the event a creature is in.
+static inline void SendEvent(u16 id, int event) {
+    if (BeginHostMsg(0x265)) {
+        HostWriteU16(id);
+        HostWriteSize(event);
+        EndHostMsg();
+    }
+}
+
+// Message 0x236: how a player escaped.
+static inline void SendEscapedHow(u16 id, s8 how) {
+    if (BeginHostMsg(0x236)) {
+        HostWriteU16(id);
+        HostWriteS8(how);
+        EndHostMsg();
+    }
+}
+
+// Message 0x217: a player's look parts.
+static inline void SendLook(u16 id, u8* look) {
+    if (BeginHostMsg(0x217)) {
+        HostWriteU16(id);
+        HostWriteData(look, 4);
+        EndHostMsg();
+    }
+}
+
+// Message 0x23A: a player's money.
+static inline void SendMoney(u16 id, int money) {
+    if (BeginHostMsg(0x23A)) {
+        HostWriteU16(id);
+        HostWriteSize(money);
+        EndHostMsg();
+    }
+}
+
+// Message 0x23B: a player's score and its rate.
+static inline void SendScore(u16 id, int score, s16 rate) {
+    if (BeginHostMsg(0x23B)) {
+        HostWriteU16(id);
+        HostWriteSize(score);
+        HostWriteS16(rate);
+        EndHostMsg();
+    }
+}
+
+// Message 0x23C: m5C6 (it rises each time the player falls).
+static inline void SendFalls(u16 id, u8 count) {
+    if (BeginHostMsg(0x23C)) {
+        HostWriteU16(id);
+        HostWriteU8(count);
+        EndHostMsg();
+    }
+}
+
+// Message 0x172: a notice for the player (why it cannot move).
+static inline void SendNotice(int reason) {
+    if (BeginHostMsg(0x172)) {
+        HostWriteSize(reason);
+        EndHostMsg();
+    }
+}
+
+// Message 0x21C: whether a route node is used.
+static inline void SendNodeUsed(u16 id, s8 used) {
+    if (BeginHostMsg(0x21C)) {
+        HostWriteU16(id);
+        HostWriteS8(used);
+        EndHostMsg();
+    }
+}
+
+// Message 0x21D: the route step is over.
+static inline void SendRouteDone(u16 id) {
+    if (BeginHostMsg(0x21D)) {
+        HostWriteU16(id);
+        EndHostMsg();
+    }
+}
+
+// Message 0x268: the player can go on.
+static inline void SendTurn(u16 id) {
+    if (BeginHostMsg(0x268)) {
+        HostWriteU16(id);
+        EndHostMsg();
+    }
+}
+
+// Message 0x249: a shown item was refused.
+static inline void SendGiftRefused(u16 id) {
+    if (BeginHostMsg(0x249)) {
+        HostWriteU16(id);
+        EndHostMsg();
+    }
+}
+
+// Message 0x1DF: a player got an item of this kind.
+static inline void SendGiven(u16 id, u16 kind) {
+    if (BeginHostMsg(0x1DF)) {
+        HostWriteU16(id);
+        HostWriteU16(kind);
+        EndHostMsg();
+    }
+}
+
+// Message 0x21E: whether the player returns home.
+static inline void SendReturnHome(u16 id, u8 ok) {
+    if (BeginHostMsg(0x21E)) {
+        HostWriteU16(id);
+        HostWriteU8(ok);
+        EndHostMsg();
+    }
+}
+
+// Message 0x21A: the busy time ran out.
+static inline void SendDevilized(u16 id, s8 a, s8 freed) {
+    if (BeginHostMsg(0x21A)) {
+        HostWriteU16(id);
+        HostWriteS8(a);
+        HostWriteS8(freed);
+        EndHostMsg();
+    }
+}
+
+// Message 0x1FC: the player is in its zone and free.
+static inline void SendArrived(u16 id, s8 a) {
+    if (BeginHostMsg(0x1FC)) {
+        HostWriteU16(id);
+        HostWriteS8(a);
+        EndHostMsg();
+    }
+}
+
+// Message 0x220: the player's bag was sorted.
+static inline void SendBagSorted(u16 id) {
+    if (BeginHostMsg(0x220)) {
+        HostWriteU16(id);
+        EndHostMsg();
+    }
+}
+
+// Message 0x238: an item was not thrown away.
+static inline void SendDiscarded(u16 id, u16 slot, s8 ok) {
+    if (BeginHostMsg(0x238)) {
+        HostWriteU16(id);
+        HostWriteU16(slot);
+        HostWriteS8(ok);
+        EndHostMsg();
+    }
+}
+
+// Message 0x1F3: a creature plays a motion (as in SCitizen.cpp).
+static inline void SendMotion(u16 id, u32 motion) {
+    if (BeginHostMsg(0x1F3)) {
+        HostWriteU16(id);
+        HostWriteSize(motion);
+        HostWriteU8(100);
+        HostWriteS16(0);
+        EndHostMsg();
+    }
+}
+
+// Message 0x1F5: experience gained (as in SCreature.cpp).
+static inline void SendExp(u16 id, u8 kind, int text, u32 size, u8* data) {
+    if (BeginHostMsg(0x1F5)) {
+        HostWriteU16(id);
+        HostWriteU8(kind);
+        HostWriteU32(text);
+        HostWriteSize(size);
+        HostWriteData(data, size);
+        EndHostMsg();
+    }
+}
+
+#ifdef MODULE_SERVER
+#define APPEAR_INLINE inline
+#include "shared/creature/SAccountPlayerAppear.inc"
+#else
+#define APPEAR_INLINE
+void HostSendAppear(u16 id, const Vec2& pos, const Angle& facing, u16 kind, u32 look3, u8 b44, s8 b161,
+                    s8 b162, f32 f58, f32 f5C, s16 hp, s16 power, u8 level, u32 exp, u32 resist,
+                    void* state, void* look, u32 mask, void* letters, void* params, s8 b4A, u8 b40,
+                    u32 w5C0, s16 h5C4, u16 h24, u8 b160, s8 busy, s8 b49, u8 b5C6, s8 skill,
+                    u32 charge);
+#endif
+
+static inline u16 PointOf(const ZoneEntry* e) { return e->mPoint; }
+static inline u16 BagIdOf(const SBag* bag) { return *(const u16*)bag; }
+
+static inline void WriteItemArrays(u16* ids, u16* kinds, u8* flags, u32 n) {
+    HostWriteData(ids, n * 2);
+    HostWriteData(kinds, n * 2);
+    HostWriteData(flags, n);
+}
+
+// Message 0x21F: the items in a player's bag.
+static inline void HostSendBag(u16 id, u16 bag, int money, u8 n, u16* ids, u16* kinds, u8* flags) {
+    if (BeginHostMsg(0x21F)) {
+        HostWriteU16(id);
+        HostWriteU16(bag);
+        HostWriteSize(money);
+        HostWriteU8(n);
+        WriteItemArrays(ids, kinds, flags, n);
+        EndHostMsg();
+    }
+}
+
+// Tells the clients about this player: its appearance (0x17C), its bag
+// (0x21F) and its state.
+void SAccountPlayer::SendAppear() {
+    u8 state[0x2E];
+    u16 ids[14];
+    u16 kinds[14];
+    u16 letters[8];
+    u8 flags[14];
+    u32 look3;
+    u8 look[4];
+    s8 params[3];
+    look3 = 0;
+    memcpy(&look3, &unk21, 3);
+    Player490Save(mTechniques, state);
+    V154(look);
+    u8 busy = 0;
+    if (ActionId(this) == 3) {
+        busy = 1;
+    }
+    mParams.GetLetters(letters, params);
+    HostSendAppear(Base()->GetId(), PosOf(this), FacingOf(this), KindOf(this), look3, mAnimOverride, mExpression, mKnockback,
+                   mKnockbackDistance, mKnockbackPower, HpOf(this), PowerOf(this), LevelOf(this), ExpOf(this), ResistOf(this), state,
+                   look, mParams.GetMask(), letters, params, mGuarding, mState40, mScore, mScoreRate, mForm, mTransformKind, busy,
+                   mActive49, mFalls, mRank, *GetCharge());
+    SBag* bag = (SBag*)mBag;
+    if (bag) {
+        s32 n = bag->mCount;
+        if (n > 0) {
+            ItemArrayIter it = ItemArrayIter(bag->mItems, bag->mCount, 0);
+            int i = 0;
+            for (; !it.IsEnd(); it.Next(), i++) {
+                SItem* item = (SItem*)ItemIterGet(&it);
+                ids[i] = item->mNetId;
+                kinds[i] = item->mId;
+                flags[i] = item->mState;
+            }
+            HostSendBag(Base()->GetId(), BagIdOf((SBag*)mBag), GetMoney(), n, ids, kinds, flags);
+        }
+    }
+    if (ActionId(this) == 2) {
+        SendEvent(Base()->GetId(), CreatureEventId(this));
+    }
+    if (WorldQuery1()) {
+        SendTeam(Base()->GetId(), mTeam);
+    }
+    PlayerSendState(this);
+}
+
+#ifndef MODULE_SERVER
+#include "shared/creature/SAccountPlayerAppear.inc"
+#endif
+
+void SAccountPlayer::SendEscaped(int how) {
+    HostSendEscaped(this);
+    SendEscapedHow(Base()->GetId(), how);
+}
+
+void SAccountPlayer::SetJumpCost(int cost) {
+    mJumpCost = cost;
+}
+
+void SAccountPlayer::SetJumpItem(u16 netId) {
+    mJumpItem = netId;
+}
+
+u8 SAccountPlayer::CanJumpTo(SCreature* other) {
+    return HasSlot(other->mId);
+}
+
+// Gives another player a jump slot (show: say so).
+u8 SAccountPlayer::SetHandsPartner(SAccountPlayer* other, int show) {
+    u16 id = other->Base()->GetId();
+    if (id == mId) {
+        return 0;
+    }
+    if (HasSlot(id)) {
+        return 0;
+    }
+    for (int i = 0; i < ACCOUNT_SLOTS; i++) {
+        if (mSlots[i] == 0xFFFF) {
+            mSlots[i] = id;
+            if ((u8)show) {
+                char buf[0x194];
+                sprintf(buf, kSlotGivenText, other->GetName());
+                if (strlen(buf) >= 0x191) {
+                    HANG();
+                }
+                SayTo(this, buf, 0, 0);
+            }
+            return 1;
+        }
+    }
+    HANG();
+}
+void SAccountPlayer::SetHandsAll(u8 both) {
+    PoolIter it = PoolIter(&gNetObjects, 0, PLAYER_MAX, 0x8011);
+    for (; it.mIndex < it.mEnd; it.Next()) {
+        SAccountPlayer* p = (SAccountPlayer*)it.Get();
+        if (p->mTeam == mTeam) {
+            SetHandsPartner(p, 0);
+            if (both) {
+                p->SetHandsPartner(this, 0);
+            }
+        }
+    }
+}
+
+u8 SAccountPlayer::FreeSlotOf(SCreature* other, u8 show) {
+    return FreeSlot(other->mId, show);
+}
+
+u8 SAccountPlayer::FreeSlot(u16 id, u8 show) {
+    for (int i = 0; i < ACCOUNT_SLOTS; i++) {
+        if (mSlots[i] == id) {
+            mSlots[i] = 0xFFFF;
+            if (show) {
+                SAccountPlayer* p = FindPlayer(id);
+                if (p) {
+                    char buf[0x194];
+                    sprintf(buf, kSlotFreedText, p->GetName());
+                    if (strlen(buf) >= 0x191) {
+                        HANG();
+                    }
+                    SayTo(this, buf, 0, 0);
+                }
+            }
+            return 1;
+        }
+    }
+    return 0;
+}
+
+void SAccountPlayer::ClearSlots() {
+    for (int i = 0; i < ACCOUNT_SLOTS; i++) {
+        mSlots[i] = 0xFFFF;
+    }
+}
+
+u8 SAccountPlayer::HasSlot(u16 id) {
+    for (int i = 0; i < ACCOUNT_SLOTS; i++) {
+        if (mSlots[i] == id) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+void SAccountPlayer::SetLookPart(int part, u8 send) {
+    if (part != 0xFF) {
+        if ((u32)part >= 0x3C) {
+            HANG();
+        }
+        int slot = sLookParts[part].mSlot;
+        if (mLook[slot] != part) {
+            mLook[slot] = part;
+        } else {
+            mLook[slot] = 0xFF;
+        }
+    } else {
+        for (int i = 0; i < 4; i++) {
+            mLook[i] = 0xFF;
+        }
+    }
+    if (send) {
+        u8 look[4];
+        V154(look);
+        mZone->Touch();
+        SendLook(Base()->GetId(), look);
+    }
+}
+
+void SAccountPlayer::V154(u8* out) {
+    memcpy(out, mLook, 4);
+}
+
+void SAccountPlayer::SetLook(const u8* look) {
+    memcpy(mLook, look, 4);
+}
+
+void SAccountPlayer::V94() {
+    SPlayer::V94();
+    UpdateBusy();
+    UpdateHome();
+}
+
+#ifndef MODULE_SERVER
+extern "C" void ChangeSavedPlayerName(const char* name); // (main.dol; placeholder)
+
+void SAccountPlayer::SetName(const char* name) {
+    strcpy(mName, name);
+    ChangeSavedPlayerName(name);
+}
+
+extern int gNotFirstPlay;
+extern char gSavedPlayerName[];
+
+const char* SAccountPlayer::GetName() {
+    if (gNotFirstPlay == 0) {
+        return gSavedPlayerName;
+    }
+    return mName;
+}
+#endif
+
+void SAccountPlayer::Escape() {
+    if (!ShowGift()) {
+        SPlayer::Escape();
+    }
+}
+
+static inline u16 NetIdOf(const SItem* item) { return item->mNetId; }
+
+u8 SAccountPlayer::ShowGift() {
+    SItem* gift = (SItem*)BagHasRoom(GetBag());
+    if (gift && !mClient && mHp > 0) {
+        SetAction(new (this) StateSCreatureShowGift(NetIdOf(gift), 0, 0xFFFF, 0));
+        return 1;
+    }
+    return 0;
+}
+
+int SAccountPlayer::GetMoney() {
+    return mAccount->mAmount;
+}
+
+int SAccountPlayer::SetMoney(int amount, u8 send) {
+    int rest = mAccount->SetAmount(amount);
+    if (send) {
+        HostSendEscaped(this);
+        SendMoney(Base()->GetId(), mAccount->mAmount);
+    }
+    return rest;
+}
+
+int SAccountPlayer::AddMoney(int amount, int send) {
+    int rest = mAccount->AddAmount(amount);
+    if ((u8)send) {
+        HostSendEscaped(this);
+        SendMoney(Base()->GetId(), mAccount->mAmount);
+    }
+    return rest;
+}
+
+void SAccountPlayer::SetScore(int score, s16 rate) {
+    mScore = score;
+    if (mScore < 0) {
+        mScore = 0;
+    } else if (mScore > 999999) {
+        mScore = 999999;
+    }
+    mScoreRate = rate;
+    if (mScoreRate < 0) {
+        mScoreRate = 0;
+    }
+    if (mScoreRate > 100) {
+        mScoreRate = 100;
+    }
+    HostSendEscaped(this);
+    SendScore(Base()->GetId(), mScore, mScoreRate);
+}
+
+int SAccountPlayer::Score() {
+    return 0.5f + mScore * ((100 - mScoreRate) / 100.0f);
+}
+
+void SAccountPlayer::OnHpZero() {
+    SPlayer::OnHpZero();
+}
+
+void SAccountPlayer::OnDying() {
+    HANG();
+}
+
+u8 SAccountPlayer::VAC(int* reason) const {
+    ActionStateSCreature* s = mActionStates.Cur();
+    *reason = 0;
+    if ((s ? s->GetId() : 0) == 3) {
+        return 0;
+    }
+    u8 busy = 0;
+    if (V74() && V78()) {
+        busy = 1;
+    }
+    if (busy) {
+        *reason = 2;
+        return 0;
+    }
+    return 1;
+}
+
+void SAccountPlayer::VB0(int side, SCreature* other) {
+    GiftPrepare(other);
+}
+
+extern int gNotFirstPlay; // 0: the first-play adventure, 1: every other scene
+
+void SAccountPlayer::WarpHere(int map, int a, int b, u16 point, f32 f) {
+    if (V74()) {
+        Halt(0, 0);
+    }
+    PlayerParty party;
+    CollectParty(&party);
+    StartList4(mZone, map, a, b);
+    for (PartyIter it = PartyIter(&party); it.Valid(); it.Next()) {
+        AddToListHere(*it.mCur, point, f);
+    }
+    CommitList();
+}
+
+void SAccountPlayer::WarpTo(int map, int a, int b, Vec2* pos, f32* angle) {
+    if (V74()) {
+        Halt(0, 0);
+    }
+    PlayerParty party;
+    CollectParty(&party);
+    StartList4(mZone, map, a, b);
+    for (PartyIter it = PartyIter(&party); it.Valid(); it.Next()) {
+        AddToListAt(*it.mCur, (const f32*)pos, &mFacing);
+    }
+    CommitList();
+}
+
+u8 IsInChainOf(SCreature* a, SCreature* b); // Creature_2.cpp
+
+// The creatures that move along with this player: its leader (or itself),
+// the partner and followers, and in a two-player game the linked players
+// with their followers (those not near the leader).
+void SAccountPlayer::CollectParty(PlayerParty* party) {
+    SCreature* l = mLeader;
+    SCreature* head = l;
+    if (!l) {
+        head = this;
+    }
+    party->Add(head);
+    SAccountPlayer* leader = AsAccountPlayer(head);
+    if (!leader) {
+        if (((SPlayer*)head)->mType != 0x8014 || ((SPlayer*)head)->mLeader) {
+            HANG();
+        }
+        return;
+    }
+    SCreature* partner = leader->Partner();
+    if (partner) {
+        party->Add(partner);
+    }
+    for (FollowerIter it(&leader->mFollowers); it.Valid(); it.Next()) {
+        party->Add(it.Get());
+    }
+    if (!gNotFirstPlay) {
+        return;
+    }
+    if (leader->V74()) {
+        HANG();
+    }
+    SCreature* c = leader;
+    while ((c = c->GetLinked(1)) != 0) {
+        SAccountPlayer* p = AsAccountPlayer(c);
+        if (!p) {
+            return;
+        }
+        if (p->mClient) {
+            party->Add(p);
+            for (FollowerIter it(&p->mFollowers); it.Valid(); it.Next()) {
+                if (!IsInChainOf(leader, it.Get())) {
+                    party->Add(it.Get());
+                }
+            }
+        } else if (p->mLeader != leader) {
+            party->Add(p);
+        }
+    }
+}
+
+// Whether this player's party can move (reason 3: someone is stuck).
+u8 SAccountPlayer::CanMoveParty(int* reason) {
+    if (!mZone) {
+        return 0;
+    }
+    *reason = -1;
+    SCreature* partner = Partner();
+    if (partner && partner->CanGuard()) {
+        *reason = 3;
+        return 0;
+    }
+    if (!PartyReady(this)) {
+        *reason = 3;
+        return 0;
+    }
+    SCreature* c = this;
+    while ((c = c->GetLinked(1)) != 0) {
+        SAccountPlayer* p = AsAccountPlayer(c);
+        if (p) {
+            if (p->CanGuard() || (p->mHp <= 0 && ResolveFirst(p) != this)) {
+                *reason = 3;
+                return 0;
+            }
+            if (p->mClient && !PartyReady(p)) {
+                *reason = 3;
+                return 0;
+            }
+        }
+    }
+    return 1;
+}
+
+// Whether all of p's followers can move along with this player.
+u8 SAccountPlayer::PartyReady(SAccountPlayer* p) {
+    for (FollowerIter it(&p->mFollowers); it.Valid(); it.Next()) {
+        SCreature* c = it.Get();
+        if (c->CanGuard() || (c->mHp <= 0 && ResolveFirst(c) != this)) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+// A warp list (ZoneManager1088DC.cpp; the fields read here).
+class List10C {
+public:
+    /* 0x00 */ u8 unk0[0xC];
+    /* 0x0C */ int mFromMap;   // the map
+    /* 0x10 */ int mToMap;   // the map it leads to
+    /* 0x14 */ int mRequestedMap;  // the zone point
+    /* 0x18 */ int mKind;  // the kind (5: ...)
+    /* 0x1C */ u8 unk1C[0x32 - 0x1C];
+    /* 0x32 */ u8 mAllowed;
+};
+
+struct ModeHeader {
+    /* 0x0 */ int mId;
+};
+extern ModeHeader* gCurrentMode;
+
+void HostA0594(bool on); // (placeholder, Host0A00F8.cpp)
+
+static inline bool InMode(ModeHeader* mode, int id) {
+    return mode ? mode->mId == id : false;
+}
+
+static inline s32 MapOf(const SZone* zone) { return zone->mMap; }
+
+// Joins a warp list.
+void SAccountPlayer::V15C(List10C* list) {
+    SPlayer::V15C(list);
+    DropCallbacks();
+    ModeHeader* mode = gCurrentMode;
+    if (InMode(mode, 11) || InMode(mode, 17)) {
+        if (list->mFromMap != list->mToMap) {
+            mPrevMap = list->mFromMap;
+        }
+    }
+    if (list->mAllowed) {
+        if (MapOf(mZone) != list->mToMap) {
+            mPendingMap = -1;
+            mJumpRefused = 0;
+        }
+    } else {
+        mPendingMap = list->mRequestedMap;
+        mJumpRefused = 1;
+    }
+    if (gNotFirstPlay == 0) {
+        HostA0594(list->mKind == 5);
+    }
+}
+
+// Enters the zone with a warp list (kind 1: a new player, 5: a loaded one,
+// 2: a jump; placeholders).
+void SAccountPlayer::V164(List10C* list) {
+    SPlayer::V164(list);
+    switch (list->mKind) {
+    case 1:
+        InitAccount();
+        CallMethod("_onInitialize", 0, 0);
+        CallMethod("onInitialize", 0, 0);
+        break;
+    case 5:
+        CallMethod("_onInitialize", 0, 0);
+        CallMethod("onInitialize", 0, 0);
+        break;
+    case 2:
+        if (mClient && mHp <= 0) {
+            OnRevive(1);
+        }
+        break;
+    }
+    if (mArrivePending) {
+        mArrivePending = 0;
+        Arrive();
+    }
+    if (mPendingMap == -1) {
+        if (mJumpCost > 0) {
+            LosePower(mJumpCost);
+        }
+        u16 item = mJumpItem;
+        if (item != 0xFFFF) {
+            GetBag()->Discard(item);
+        }
+    } else if (mJumpCost > 0) {
+        LosePower(0);
+    }
+    mJumpCost = 0;
+    mJumpItem = 0xFFFF;
+    SetHomePoint();
+}
+
+void SAccountPlayer::V168() {
+    SPlayer::V168();
+    if (mJumpRefused) {
+        HostSendEscaped(this);
+        SendNotice(1);
+        mJumpRefused = 0;
+    }
+}
+
+void SAccountPlayer::UpdateHome() {
+    if (mPendingMap != -1 && CanStartList(mPendingMap, -1)) {
+        HostSendEscaped(this);
+        SendNotice(2);
+        mPendingMap = -1;
+        mJumpRefused = 0;
+    }
+}
+
+void SAccountPlayer::SetHome(int map, u16 point, const char* name, u8 check) {
+    if (!check || !IsUndead__9CCreatureFv(this)) {
+        mHome.Set(map, point, name);
+    }
+}
+
+void HostA01CC(u8 flag); // (placeholder, Host0A00F8.cpp)
+extern "C" {
+#ifdef MODULE_SERVER
+extern const char* const gMsgDeductionRate[]; // the rate-up text (placeholder)
+int ItemFormat(char* buf, int size, const char* fmt, ...); // (placeholder)
+#endif
+}
+#ifdef MODULE_SERVER
+static inline const char* RateUpText() { return gMsgDeductionRate[0]; }
+#endif
+
+// Sends the player home (how 2: it fell, losing half its money; in a
+// two-player game its rate rises; placeholder names).
+void SAccountPlayer::ReturnHome(int how, int b) {
+    if (how == 2) {
+        Halt(1, 0);
+        SetMoney(GetMoney() / 2, 1);
+        if (gNotFirstPlay != 0 && mClient && !IsUndead__9CCreatureFv(this)) {
+            s16 rate = mScoreRate;
+            if (rate < 50) {
+                SetScore(mScore, rate + 5);
+            }
+#ifdef MODULE_SERVER
+            if (rate != mScoreRate) {
+                char buf[0x100];
+                ItemFormat(buf, 0xFF, RateUpText(), mScoreRate);
+                SayTo(this, buf, 0, 0);
+            }
+#endif
+            if (mFalls < 99) {
+                mFalls++;
+                HostSendEscaped(this);
+                SendFalls(Base()->GetId(), mFalls);
+            }
+        }
+    }
+    if (gNotFirstPlay == 0) {
+        HostA01CC(0);
+    }
+    WarpHere(mHome.mMap, how, b, PointOf(&mHome), 0.5f);
+}
+
+void SAccountPlayer::SetHomePoint() {
+    mEntryPoint.Set(mZone->MapId(), &mPos);
+}
+
+#ifdef MODULE_SERVER
+extern "C" {
+extern const char* const gMsgLoggedInRevived[]; // (placeholder)
+void StopFollowingLeader(SAccountPlayer* p);            // (SPlayer.cpp; placeholder)
+}
+static inline const char* Label263FC() { return gMsgLoggedInRevived[0]; }
+
+// Message 0x1B0: the rejoin text, for a player.
+static inline void SendRejoinText(u16 id, int len) {
+    if (BeginHostMsg(0x1B0)) {
+        HostWriteU16(id);
+        HostWriteSize(len);
+        HostWriteData((void*)Label263FC(), len);
+        EndHostMsg();
+    }
+}
+#endif
+
+// A player logging in again takes its place next to its leader
+// (StateClientLogin; placeholder name).
+void SAccountPlayer::Rejoin() {
+    if (mClient) {
+        HANG();
+    }
+#ifdef MODULE_SERVER
+    SCreature* leader = mLeader;
+    if (AliveStateId() == 2 && mLeader) {
+        OnRevive(2);
+        mZone->Touch();
+        SendRejoinText(Base()->GetId(), strlen(Label263FC()) + 1);
+    }
+    StopFollowingLeader(this);
+    Halt(1, 0);
+    if (mMeditating) {
+        EndActing(1);
+    }
+    PlaceNear(leader);
+#else
+    PlaceNear(mLeader);
+#endif
+    if (ActionId(this) == 3) {
+        SetAction(new (this) StateSCreatureNormal());
+    }
+}
+
+void SAccountPlayer::SetPending(void* p) {
+    if (mClient) {
+        HANG();
+    }
+    mClient = p;
+}
+
+void SAccountPlayer::CallEscape() {
+    Escape();
+}
+
+void SAccountPlayer::Nop41C() {
+}
+
+void SAccountPlayer::ClearPending() {
+    mClient = 0;
+    if (mZone) {
+        Arrive();
+    } else {
+        mArrivePending = 1;
+    }
+}
+
+void GiftStop(SCreature* owner);
+void HostAddressParty(SCreature* c);
+void PlayerStop(SCreature* p, int a); // alone 0xB37A4 (SPlayer.cpp; placeholder)
+#ifdef MODULE_SERVER
+extern int gWorldEndPhase; // the world's end, a step 0-13
+#endif
+
+// The player is in its zone and free: drops its followers, tells the
+// clients, runs the waiting callbacks and stops.
+void SAccountPlayer::Arrive() {
+    GiftPrepare(this);
+    GiftStop(this);
+    Halt(1, 0);
+    while (mFollowers.mCount > 0) {
+        RemoveFollower(mFollowers.mItems[mFollowers.mHead]);
+    }
+    HostAddressParty(this);
+    SendArrived(Base()->GetId(), 0);
+#ifdef MODULE_SERVER
+    gActingList.mHandler.CreatureCall10(mId);
+#endif
+    RunCallbacks();
+    if (mMeditating) {
+        EndActing(1);
+    }
+    PlayerStop(this, 0);
+    if (ActionId(this) != 2) {
+        Escape();
+    }
+#ifdef MODULE_SERVER
+    if (gWorldEndPhase == 3 || gWorldEndPhase == 10) {
+        SetLeft();
+    }
+#endif
+}
+
+#ifdef MODULE_SERVER
+#define ZoneEntryInit GetWorldStartEntry
+#else
+#define ZoneEntryInit GetWorldStartEntry
+#endif
+extern "C" void ZoneEntryInit(ZoneEntry* e); // (placeholder)
+int PickSmallestTeam(); // Host116BA8.cpp
+#ifdef MODULE_SERVER
+// (SSocketMS.h; its HostStreamWriteData declaration clashes with HostMsg.h)
+class SSocketMS {
+public:
+    void Request2015(int count, s32* values);
+};
+extern SSocketMS gSSocketMS; // the master-server socket (SNetStartupTask.cpp)
+extern "C" {
+void HostLogLine(const char* text, int a, int b, int c); // a log line (placeholder)
+}
+#endif
+
+// A new player's first zone: home, money, team.
+void SAccountPlayer::InitAccount() {
+    ZoneEntryInit(&mHome);
+#ifdef MODULE_SERVER
+    gSSocketMS.Request2015(1, (s32*)&mAccountId);
+    char buf[0x100];
+    sprintf(buf, "%s\x82\xB3\x82\xF1\x82\xAA \x82\xB9\x82\xA9\x82\xA2\x82\xC9 \x82\xC9\x82\xE3\x82\xA4\x82\xB6\x82\xE5\x82\xA4\x82\xB5\x82\xDC\x82\xB5\x82\xBD\x81\x42", GetName()); // "%s joined the world."
+    HostLogLine(buf, 1, 0, 1);
+    SItem* item = MakeItem(0x91);
+    if (item) {
+        BagAdd((SBag*)mBag, item, 0);
+    }
+    gActingList.mHandler.Forward0(this);
+#endif
+    if (gNotFirstPlay != 0) {
+        SetMoney(30, 1);
+    }
+    if (WorldQuery1() && mTeam == -1) {
+        mTeam = PickSmallestTeam();
+        mZone->Touch();
+        SendTeam(Base()->GetId(), mTeam);
+        SetHandsAll(1);
+    }
+}
+
+void SAccountPlayer::SetLeft() {
+    mLeaving = 1;
+}
+
+int HostSay(const char* text, bool a, int b); // alone 0xA07F0 (placeholder)
+#ifdef MODULE_SERVER
+extern s8 gItemNotice; // SItemManager.cpp
+int BagCall110B48(SBag* bag, int a);
+
+// Whether the player can leave the world now (server; placeholder).
+u8 SAccountPlayer::CanLeave() {
+    if (!mLeaving) {
+        return 0;
+    }
+    if (mAbsentFlags || (mZone && ((int*)&mZone->mTask)[1]) || ActionId(this) == 2) {
+        return 0;
+    }
+    if (gWorldId != -1 && mZone->mMap != 0x102) {
+        return 0;
+    }
+    return 1;
+}
+#endif
+
+// The player leaves the world: frees its jump slots everywhere.
+void SAccountPlayer::LeaveWorld() {
+    if (mZone) {
+        HANG();
+    }
+    PoolIter it = PoolIter(&gNetObjects, 0, PLAYER_MAX, 0x8011);
+    for (; it.mIndex < it.mEnd; it.Next()) {
+        ((SAccountPlayer*)it.Get())->FreeSlotOf(this, 0);
+    }
+#ifdef MODULE_SERVER
+    gItemNotice = 1;
+    BagCall110B48(GetBag(), 0);
+    gItemNotice = 0;
+    char buf[0x100];
+    sprintf(buf, "%s\x82\xB3\x82\xF1\x82\xAA \x82\xB9\x82\xA9\x82\xA2\x82\xA9\x82\xE7 \x82\xBD\x82\xA2\x82\xB6\x82\xE5\x82\xA4\x82\xB5\x82\xDC\x82\xB5\x82\xBD\x81\x42", GetName()); // "%s left the world."
+    HostSay(buf, 1, 0);
+    gActingList.mHandler.Forward1(this);
+#endif
+}
+
+// Moves the player next to other (or to its entry point) if it stands
+// where it cannot.
+void SAccountPlayer::PlaceNear(SCreature* other) {
+    if (!V58((void*)V84(), &mPos) && ActionId(this) != 2) {
+        if (other && V58((void*)V84(), &other->mPos)) {
+            SetHeading(&other->mPos, (int)&mFacing);
+            return;
+        }
+        Vec2 pos;
+        mZone->PickPos(mModelId, 0, 1, &pos);
+        SetHeading(&pos, (int)&mFacing);
+    }
+}
+
+void SAccountPlayer::DropCallbacks() {
+    for (int i = 0; i < 3; i++) {
+        mCallbacks[i].mObj = 0;
+        mCallbacks[i].mFunc = 0;
+    }
+    RequestDropped(&mRequest);
+}
+
+void SAccountPlayer::V14C() {
+    DropCallbacks();
+    SCreature::V14C();
+}
+
+void* ScriptWordNew(void* instances, int word); // alone 0x11EF74 (AmeInstance_2.cpp; placeholder)
+int ScriptRawOf(void* p);
+class ScriptManager;
+void ScriptCall11E7A0(void* p, ScriptManager* mgr);
+void ScriptCall11E770(ScriptObject* obj);
+#ifdef MODULE_SERVER
+#define ZONE_INSTANCES 0x22748
+#else
+#define ZONE_INSTANCES 0x22708
+#endif
+
+// Three script arguments, nil at first.
+struct ScriptArgs3 {
+    ScriptArgs3() {
+        r0 = -1;
+        r1 = -1;
+        r2 = -1;
+    }
+    ScriptValue* V() { return (ScriptValue*)this; }
+    int r0;
+    int r1;
+    int r2;
+};
+
+// The zone's onListenWord(player, target, word) for a word said to a
+// creature (0xFFFF: to nobody).
+void SAccountPlayer::Target(u16 id, const u8* data) {
+    void* str = ScriptWordNew((u8*)mZone + ZONE_INSTANCES, (int)data);
+    ScriptArgs3 args;
+    args.V()[0] = ScriptValue::Make(ScriptRawOf(ScriptSelf()));
+    if (id == 0xFFFF) {
+        args.V()[1] = ScriptValue::Make(-3);
+    } else {
+        args.V()[1] = ScriptValue::Make((id << 2) | 1);
+    }
+    args.V()[2] = ScriptValue::Make(ScriptRawOf(str));
+    void* thread = mZone->StartScript("onListenWord", 3, args.V());
+    if (thread) {
+        ScriptCall11E7A0(str, (ScriptManager*)thread);
+    } else {
+        ScriptCall11E770((ScriptObject*)str);
+        HANG();
+    }
+}
+
+// Jumps the creature out of its zone (a zone jump-out of kind 3); 0 when
+// it could not (its technique ends then).
+u8 JumpOutNow(SCreature* c, int arg) {
+    PhenomenonZoneJumpOut jump(3, 0, arg);
+    PhenomenonResult result;
+    jump.mTarget = c;
+    jump.mSource = c;
+    result.mFlags = 0;
+    result.mDamageResult = 0;
+    jump.Apply(&result);
+    u8 ok = result.mSuccess;
+    if (!ok) {
+        EndTechnique(c);
+    }
+    return ok;
+}
+
+void PlayerEventTurn(SAccountPlayer* player, int more) {
+    if (ActionId(player) == 2) {
+        CreatureEvent(player)->Answer(player, more);
+    }
+}
+
+// Waits for a script object: func(arg) runs when the player answers.
+void SAccountPlayer::AddCallback(ScriptObj* obj, void (*func)(void* arg)) {
+    int i;
+    for (i = 0; i < 3; i++) {
+        if (!mCallbacks[i].mObj) {
+            break;
+        }
+    }
+    if (i >= 3) {
+        HANG();
+    }
+    mCallbacks[i].mFunc = func;
+    mCallbacks[i].mArg = &mRequest;
+    mCallbacks[i].mObj = obj;
+    obj->mState = 2;
+}
+
+// Lets a waiting script object go on.
+void SAccountPlayer::RemoveCallback(ScriptObj* obj) {
+    if (obj) {
+        if (obj->mState != 2) {
+            HANG();
+        }
+        int i;
+        for (i = 0; i < 3; i++) {
+            if (mCallbacks[i].mObj == obj) {
+                break;
+            }
+        }
+        if (i >= 3) {
+            HANG();
+        }
+        ScriptObjStart(obj);
+        mCallbacks[i].mObj = 0;
+    }
+}
+
+void SAccountPlayer::RunCallbacks() {
+    for (int i = 0; i < 3; i++) {
+        if (mCallbacks[i].mObj && mCallbacks[i].mFunc) {
+            mCallbacks[i].mFunc(mCallbacks[i].mArg);
+        }
+    }
+}
+
+// Buys the script's items (an array of item kinds) for cost.
+void SAccountPlayer::BuyItems(ScriptObject* items, int cost) {
+    if (GetMoney() - cost >= 0) {
+        SetMoney(GetMoney() - cost, 1);
+        for (int i = 0; i < GetScriptSlot(items, 0).ToInt(); i++) {
+            int kind = GetScriptElement(items, i).ToInt();
+            BagDuplicate((SBag*)mBag, kind);
+        }
+    }
+}
+
+static inline const u16& IdAt(const RequestItems* r, int i) { return r->mIds[i]; }
+
+// Pays for a request's items (the request's money and item list).
+void SAccountPlayer::PayRequest() {
+    RequestItems* data = (RequestItems*)&mRequest.unk8[8];
+    AddMoney(data->mMoney, 1);
+    for (int i = 0; i < data->mCount; i++) {
+        u16 id = IdAt(data, i);
+        ObjArrayFindById(gIdObjects, id);
+        ((SBag*)mBag)->Discard(id);
+    }
+}
+
+void SAccountPlayer::Ask(void* record) {
+    AskRecord(&mRequest, record);
+}
+
+void PlayerSetActive(void* player, int i, u8 on) {
+    if (i < 0 || i >= 5) {
+        HANG();
+    }
+    if (on) {
+        ((SAccountPlayer*)player)->mActiveFlags |= gPlayerActiveBits[i];
+    } else {
+        ((SAccountPlayer*)player)->mActiveFlags &= ~gPlayerActiveBits[i];
+    }
+    CountActive(i);
+}
+
+int PlayerIsActive(void* player, int i) {
+    if (i < 0 || i >= 5) {
+        HANG();
+    }
+    return (((SAccountPlayer*)player)->mActiveFlags & gPlayerActiveBits[i]) ? 1 : 0;
+}
+
+// The account players with active flag i.
+int CountActive(int i) {
+    if (i < 0 || i >= 5) {
+        HANG();
+    }
+    u32 bit = gPlayerActiveBits[i];
+    int n = 0;
+    CellIter it = CellIter(&gNetObjects, 0, PLAYER_MAX);
+    for (; it.mIndex < it.mEnd; it.Next()) {
+        SAccountPlayer* p = AsAccountPlayer((SCreature*)it.Get());
+        if (p && (p->mActiveFlags & bit)) {
+            n++;
+        }
+    }
+    return n;
+}
+
+extern "C" void StreamReadU8s(mpsStream* stream, void* data, u32 size); // reads raw data
+
+// Reads the saved state.
+void SAccountPlayer::V174(mpsStream* s) {
+    SPlayer::V174(s);
+    s->ReadU32((u32*)&mAccountId);
+    StreamReadU8s(s, &mHome, sizeof(mHome));
+    StreamReadU8s(s, &mEntryPoint, sizeof(mEntryPoint));
+    s->ReadU16((u16*)&mPrevMap);
+    StreamReadU8s(s, &mActiveFlags, sizeof(mActiveFlags));
+    s->ReadU32((u32*)&mScore);
+    s->ReadU16((u16*)&mScoreRate);
+    s->ReadU8(&mFalls);
+    StreamReadU8s(s, mSlots, sizeof(mSlots));
+    s->ReadU16((u16*)&mBusy);
+    s->ReadU16(&mBusyById);
+}
+
+// Writes the saved state.
+void SAccountPlayer::V178(mpsStream* s) {
+    SPlayer::V178(s);
+    s->WriteU32(mAccountId);
+    s->WriteData(&mHome, sizeof(mHome));
+    s->WriteData(&mEntryPoint, sizeof(mEntryPoint));
+    s->WriteS16(mPrevMap);
+    s->WriteData(&mActiveFlags, sizeof(mActiveFlags));
+    s->WriteU32(mScore);
+    s->WriteS16(mScoreRate);
+    s->WriteU8(mFalls);
+    s->WriteData(mSlots, sizeof(mSlots));
+    s->WriteS16(mBusy);
+    s->WriteS16(mBusyById);
+}
+
+SCreature* SAccountPlayer::GetHandsLeader() {
+    return mPartner;
+}
+
+SCreature* SAccountPlayer::Partner() {
+    SCreature* c = mPartner;
+    if (!c) {
+        return 0;
+    }
+    if (c->mAbsentFlags & 8) {
+        return 0;
+    }
+    return c;
+}
+
+#pragma push
+#pragma opt_propagation off
+void SAccountPlayer::SetHandsLeader(SCreature* leader) {
+    if (mPartner) {
+        HANG();
+    }
+    mPartner = leader;
+    if (WorldQuery1()) {
+        int team = mTeam;
+        leader->mTeam = team;
+    }
+}
+#pragma pop
+
+void SAccountPlayer::ClearPartner(SCreature* leader) {
+    if (!mPartner) {
+        HANG();
+    }
+    mPartner = 0;
+}
+
+void PlayerRefresh(void* player) {
+    if (!((SAccountPlayer*)player)->V88()) {
+        HANG();
+    }
+    ((SAccountPlayer*)player)->SetBusy(0, 0);
+}
+
+FlagAndValue* SAccountPlayer::V88() {
+    return (FlagAndValue*)mDevilCurse;
+}
+
+void SAccountPlayer::SetBusy(SCreature* by, s16 busy) {
+    if (by) {
+        mBusyById = by->mId;
+    } else {
+        mBusyById = 0xFFFF;
+    }
+    mBusy = busy;
+}
+
+void SAccountPlayer::ClearBusy() {
+    mBusy = -1;
+    mBusyById = 0xFFFF;
+}
+
+// Counts the busy time down; when it runs out the business ends (by the
+// player that made it, if any).
+void SAccountPlayer::UpdateBusy() {
+    if (mBusy == -1) {
+        return;
+    }
+    if (mBusy == -2) {
+        if (mAbsentFlags != 0 || !mZone) {
+            return;
+        }
+        EndBusy();
+        return;
+    }
+    u8 nobody = 0;
+    if (mBusyById == 0xFFFF) {
+        nobody = 1;
+    }
+    if (gWorldId != -1) {
+        ClearBusy();
+        return;
+    }
+    if (mAbsentFlags != 0 || !mZone) {
+        return;
+    }
+    if (!nobody && ActionId(this) == 2) {
+        return;
+    }
+    mBusy -= mZone->mFrames;
+    if (mBusy <= 0) {
+        SAccountPlayer* by = 0;
+        if (mBusyById != 0xFFFF) {
+            SCreature* c = (SCreature*)ObjArrayFindById(&gNetObjects, mBusyById);
+            if (c) {
+                by = AsAccountPlayer(c);
+            }
+        }
+        FinishBusy(by, nobody);
+        ClearBusy();
+    }
+}
+
+#ifdef MODULE_SERVER
+#define PlayerSet490Ex AddTechniquesAndSend
+#define PlayerDropFollowers DropPlayerFollowers
+#else
+#define PlayerSet490Ex AddTechniquesAndSend
+#define PlayerDropFollowers DropPlayerFollowers
+#endif
+extern "C" {
+void PlayerSet490Ex(void* obj, SCreature* owner, int a, u8* state, int b); // (placeholder)
+void PlayerDropFollowers(SPlayer* p);                                     // (placeholder)
+}
+
+// Four script arguments, nil at first.
+struct ScriptArgs4 {
+    ScriptArgs4() {
+        r0 = -1;
+        r1 = -1;
+        r2 = -1;
+        r3 = -1;
+    }
+    ScriptValue* V() { return (ScriptValue*)this; }
+    int r0;
+    int r1;
+    int r2;
+    int r3;
+};
+
+// The busy time ran out (by: the player that made it; nobody: no one did):
+// the player is devilized and sent home.
+void SAccountPlayer::FinishBusy(SAccountPlayer* by, u8 nobody) {
+    if (!V88()) {
+        HANG();
+    }
+    BusyCharge* f = (BusyCharge*)V88();
+    f->mFlag = 1;
+    f->mValue = 0;
+    u8 freed = 0;
+    if (FreeAllSlots() > 0) {
+        freed = 1;
+    }
+    mZone->Touch();
+    SendDevilized(Base()->GetId(), 0, freed);
+    SCondition* cond = &mParams;
+    if ((int)cond->mSlots[cond->Find(5)] == 5) {
+        cond->Clear(5);
+        cond->ShowEnd(5);
+    }
+    static const u8 kDevil[1] = {0xF0};
+    u8 state = kDevil[0];
+    PlayerSet490Ex(mTechniques, this, 1, &state, 0);
+    SetDevilHome();
+    ScriptArgs4 args;
+    args.V()[0] = ScriptValue::Make(ScriptRawOf(ScriptSelf()));
+    if (by) {
+        args.V()[1] = ScriptValue::Make(ScriptRawOf(by->ScriptSelf()));
+    } else {
+        args.V()[1].mRaw = -1;
+    }
+    args.V()[2] = ScriptValue::Make(((nobody ? 1 : 0) << 2) | 1);
+    args.V()[3] = ScriptValue::Make(((freed ? 1 : 0) << 2) | 1);
+    mZone->CallClassMethod("ScenarioDevil", "onDevilizedMsg", 4, args.V());
+    if (!nobody && !mZone->CheckEnding() && mZone->mMap != mHome.mMap) {
+        Halt(1, 0);
+        if (mFollowers.mCount > 0) {
+            PlayerDropFollowers(this);
+        }
+        WarpHere(mHome.mMap, 0, 1, PointOf(&mHome), 0.5f);
+    }
+}
+
+void SAccountPlayer::SetBusyDone() {
+    ClearBusy();
+    mBusy = -2;
+    mBusyById = 0xFFFF;
+}
+
+// Back to idle: drops the busy state and tells the zone.
+void SAccountPlayer::EndBusy() {
+    if (mZone) {
+        ClearBusy();
+        BusyCharge* f = (BusyCharge*)V88();
+        f->mFlag = 0;
+        f->mValue = 0;
+        HostAddressZone(this);
+        PlayerSendState(this);
+        static const u8 kIdle[1] = {0xF0};
+        u8 state = kIdle[0];
+        PlayerSet490(mTechniques, this, 1, &state);
+    }
+}
+
+const char* ScriptValueString(const ScriptValue* v, void* image);
+
+// Sets the home to the devil scenario's home point (placeholder).
+void SAccountPlayer::SetDevilHome() {
+    if (!mZone) {
+        HANG();
+    }
+    AmeThreadArray* threads = &mZone->mThreads;
+    ScriptClass* cls = (ScriptClass*)FindScriptClass(&gScriptClasses, "ScenarioDevil");
+    ScriptValue zone = threads->CallMethod(cls, "getDevilHomePointZone", 0);
+    ScriptValue gen = threads->CallMethod(cls, "getDevilHomePointGen", 0);
+    ScriptValue name = threads->CallMethod(cls, "getDevilHomePointName", 0);
+    SetHome(zone.ToInt(), gen.ToInt(), ScriptValueString(&name, *(void**)cls), 0);
+}
+
+// Frees the jump slots between this player and every other living one;
+// how many of this player's were freed.
+int SAccountPlayer::FreeAllSlots() {
+    SAccountPlayer* p;
+    int n = 0;
+    PoolIter it = PoolIter(&gNetObjects, 0, PLAYER_MAX, 0x8011);
+    for (; it.mIndex < it.mEnd; it.Next()) {
+        p = (SAccountPlayer*)it.Get();
+        if (!IsUndead__9CCreatureFv(p)) {
+            if (FreeSlotOf(p, 0)) {
+                n++;
+            }
+            p->FreeSlotOf(this, 0);
+        }
+    }
+    return n;
+}
+
+#ifdef MODULE_SERVER
+extern "C" {
+void MpsDisconnectClient(void* net, u16 id);            // drops a connection (StateClientNone.cpp's NetDisconnect)
+void FormatFullWidthLetters(char** out, long value);      // formats a number (main.dol)
+}
+extern void* gClientsActive;                   // the network connection set
+extern const char* const gMsgKicked[]; // "%s (%s) was kicked" (GodTexts.cpp)
+
+void Host13540(int id); // (placeholder, Host0A00F8.cpp)
+static inline u16 ClientId(const SPlayer* c) { return *(const u16*)c->mClient; }
+// Kicks off the server (MenuGodGame; placeholder name).
+extern "C" u8 KickAccountPlayer(SAccountPlayer* p) {
+    char buf[0x100];
+    char id[0x100];
+    if (!p->mClient) {
+        return 0;
+    }
+    Host13540(p->mAccountId);
+    MpsDisconnectClient(gClientsActive, ClientId(p));
+    char* out = id;
+    FormatFullWidthLetters(&out, p->mAccountId);
+    sprintf(buf, gMsgKicked[0], p->GetName(), id);
+    HostLogLine(buf, 0, 0, 1);
+    return 1;
+}
+#endif
+
+// Message 0x116: the player steps on a route node (a warp, or an event).
+struct MsgRoute {
+    u8 unk0[2];
+    /* 0x02 */ u16 mNode;
+    /* 0x04 */ f32 mGatePos;
+    /* 0x08 */ s8 mUsed;
+    /* 0x0C */ f32 mX;
+    /* 0x10 */ f32 mY;
+    /* 0x14 */ f32 mAngle;
+};
+// Where a route node is and where it leads (placeholder names).
+struct RouteDest {
+    int mKind;
+    u16 mIndex;
+    s8 mUsed;
+    s8 mLinked;
+    s16 mMap;
+    u16 mPoint;
+};
+// A spot a player is put on (SPlayer.cpp; placeholder).
+struct PlayerSpot {
+    s16 mMap;
+    Vec2 mPos;
+    f32 mAngle;
+};
+int RouteNodeKind(const CameraField* f, u16 id, u16* index); // SerLoader.cpp
+u8 RouteLink(CameraField* f, u16 node, u16* to, u16* how); // SerLoader.cpp
+#ifdef MODULE_SERVER
+#define PlayerPutAt Recv138
+#else
+#define PlayerPutAt Recv138
+#endif
+extern "C" void PlayerPutAt(SPlayer* p, PlayerSpot* spot); // (SPlayer.cpp; placeholder)
+
+static inline bool NodeUsed(CameraField* f, u16 node) { return f->mRoute.mNodes[node].mKind != 0; }
+
+void SAccountPlayer::Recv116(const MsgRoute* msg) {
+    RouteDest d;
+    PlayerSpot spot;
+    int reason = -1;
+    SZone* zone;
+    u8 failed = 0;
+    if (mAbsentFlags) {
+        return;
+    }
+    zone = mZone;
+    if (!zone) {
+        HANG();
+    }
+    CameraField* field = ((Camera*)zone)->GetField();
+    d.mKind = RouteNodeKind(field, msg->mNode, &d.mIndex);
+    d.mUsed = NodeUsed(field, msg->mNode);
+    d.mLinked = RouteLink(field, msg->mNode, (u16*)&d.mMap, &d.mPoint);
+    if (mHp > 0 && ActionId(this) != 2 && !V74()) {
+        if (d.mLinked) {
+            if (CanMoveParty(&reason)) {
+                WarpHere(d.mMap, 0, 0, d.mPoint, msg->mGatePos);
+                return;
+            }
+            failed = 1;
+        } else {
+            if (msg->mUsed != d.mUsed) {
+                HostSendEscaped(this);
+                SendNodeUsed(Base()->GetId(), d.mUsed);
+            }
+            if (d.mUsed) {
+                spot.mPos.x = msg->mX;
+                spot.mPos.y = msg->mY;
+                spot.mAngle = msg->mAngle;
+                PlayerPutAt(this, &spot);
+            }
+            zone->GenEvent(this, msg->mNode, d.mUsed != 0);
+            return;
+        }
+    }
+    HostSendEscaped(this);
+    SendRouteDone(Base()->GetId());
+    if (failed) {
+        SendNotice(reason);
+    }
+}
+
+// Message 0x10D: sorts the player's bag.
+void SAccountPlayer::Recv10D(const void* msg) {
+    SortItems((ItemList*)((u8*)GetBag() + 0x4C));
+    HostSendEscaped(this);
+    SendBagSorted(Base()->GetId());
+}
+
+// Message 0x10E: shows an item to a creature (gift; placeholder layout).
+struct MsgGift {
+    u8 unk0[2];
+    /* 0x2 */ u16 mItem;
+    /* 0x4 */ int mArg;
+    /* 0x8 */ u16 mTo; // 0xFFFF: nobody
+};
+int CreatureEventId(SCreature* creature); // SCreature.cpp
+extern s8* const gTextAskBusy;  // alone 0x5EE08 (GiftTexts.cpp; placeholder)
+extern s8* const gTextAskBusy2; // alone 0x5EE0C (placeholder)
+
+void SAccountPlayer::Recv10E(const MsgGift* msg) {
+    if (msg->mItem == 0xFFFF) {
+        HANG();
+    }
+    if (mHp > 0 && !CanGuard() && ActionId(this) != 2) {
+        u16 itemId = msg->mItem;
+        u16 to = msg->mTo;
+        void* item = ObjArrayFindById(gIdObjects, itemId);
+        SCreature* c = mZone->Find(to);
+        if (item) {
+            if (to != 0xFFFF && !c) {
+                goto refused;
+            }
+            if (c && !c->V150()) {
+                if (CreatureEventId(c) < 10 && !c->CanGuard() && c->mHp > 0 && c->mNoWarp <= 0 && !c->V4C()->IsActionBlocked()) {
+                    if (c->mParams.mSlots[2] == 4) {
+                        c->Run2(gTextAskBusy);
+                        goto refused;
+                    }
+                    if (c->mParams.mSlots[6] == 10) {
+                        c->Run2(gTextAskBusy2);
+                        goto refused;
+                    }
+                    ScriptArgs3 args;
+                    args.V()[0] = ScriptValue::Make((itemId << 2) | 1);
+                    args.V()[1] = ScriptValue::Make((msg->mArg << 2) | 1);
+                    args.V()[2] = ScriptValue::Make(ScriptRawOf(ScriptSelf()));
+                    void* thread;
+                    if (mParams.mSlots[3] == 5) {
+                        thread = c->StartOwnScript("onGiftShownNetIDInvisible", 3, args.V());
+                    } else {
+                        thread = c->StartOwnScript("onGiftShownNetID", 3, args.V());
+                    }
+                    if (thread) {
+                        c->BindGiftEvent(thread, this, itemId, msg->mArg);
+                        return;
+                    }
+                    goto refused;
+                }
+                SetAction(new (this) StateSCreatureShowGift(1));
+                return;
+            }
+            SetAction(new (this) StateSCreatureShowGift(itemId, msg->mArg, to, 0));
+            return;
+        }
+    refused:
+        HostSendEscaped(this);
+        SendGiftRefused(Base()->GetId());
+    }
+}
+
+u8 ListHas(void* list, void* p);      // alone 0x20C0 (placeholder)
+void BagTake(SBag* bag, SItem* item); // alone 0x110894 (placeholder)
+extern s8* const gTextGiftTimeout;    // (GiftTexts.cpp; placeholder)
+extern s8* const gTextGiftRefused;
+extern s8* const gTextGiftBagFull;
+
+// Puts the item with an ID into a creature's bag.
+static inline void GiveItem(SCreature* to, u16 id) {
+    SItem* item = (SItem*)ObjArrayFindById(gIdObjects, id);
+    BagAdd(to->GetBag(), item, 1);
+}
+
+// Message 0x10F: trades an item (or money) for what another player shows.
+// A net item by its ID, and an item's kind.
+static inline SItem* FindSItem(u16 id) {
+    return (SItem*)ObjArrayFindById(gIdObjects, id);
+}
+static inline int KindOf(const SItem* item) {
+    return item->mId;
+}
+
+// (myKind is declared where it is set: at the top, the server's registers differ.)
+void SAccountPlayer::Recv10F(const MsgGift* msg) {
+    if (msg->mItem == 0xFFFF) {
+        HANG();
+    }
+    if (mHp > 0 && !CanGuard() && ActionId(this) != 2) {
+        SItem* mine;
+        u16 kind;
+        u16 obj;
+        int amount;
+        SAccountPlayer* other;
+        SItem* theirs;
+        u16 to = msg->mTo;
+        u16 itemId = msg->mItem;
+        mine = FindSItem(itemId);
+        SCreature* c = mZone->Find(to);
+        if (!mine) {
+            return;
+        }
+        if (!ListHas((u8*)GetBag() + 0x4C, mine)) {
+            return;
+        }
+        if (to != 0xFFFF && !c) {
+            return;
+        }
+        if (ActionId(c) != 3) {
+            return;
+        }
+        other = ToAccountPlayer(c);
+        StateSCreatureShowGift* st = (StateSCreatureShowGift*)other->mActionStates.Cur();
+        kind = st->mKind;
+        obj = st->mObj;
+        u16 myKind = KindOf(mine);
+        u16 target = st->mTarget;
+        amount = st->mAmount;
+        theirs = 0;
+        if (obj != 0xFFFF) {
+            SItem* t = FindSItem(obj);
+            theirs = t;
+            if (!t) {
+                return;
+            }
+        }
+        if (target != 0xFFFF && target != mId) {
+            Run2(gTextGiftRefused);
+            other->Run2(gTextGiftTimeout);
+            return;
+        }
+        if (other->mHp <= 0 || other->mParams.IsActionBlocked()) {
+            return;
+        }
+        u8 gave = 0;
+        u8 got = 0;
+        if (kind != 0x77 && (int)mine->mId == 0x77) {
+            SBag* bag = GetBag();
+            if (bag->mFree == bag->mCount) {
+                Run2(gTextGiftBagFull);
+                other->Run2(gTextGiftTimeout);
+                return;
+            }
+        }
+        if (kind == 0x77 && (int)mine->mId != 0x77) {
+            SBag* bag = other->GetBag();
+            if (bag->mFree == bag->mCount) {
+                Run2(gTextGiftTimeout);
+                other->Run2(gTextGiftBagFull);
+                return;
+            }
+        }
+        if (kind == 0x77) {
+            int left = AddMoney(amount, 1);
+            if (amount == left) {
+                Run2(gTextGiftBagFull);
+                other->Run2(gTextGiftTimeout);
+                return;
+            }
+            other->AddMoney(left - amount, 1);
+            gave = 1;
+        }
+        if ((int)mine->mId == 0x77) {
+            int left = other->AddMoney(msg->mArg, 1);
+            if (msg->mArg == left) {
+                Run2(gTextGiftTimeout);
+                other->Run2(gTextGiftBagFull);
+                return;
+            }
+            AddMoney(left - msg->mArg, 1);
+            got = 1;
+        }
+        if (!gave) {
+            if (theirs->mState & 1) {
+                other->Unequip(theirs, 1);
+            }
+            BagTake(other->GetBag(), theirs);
+        }
+        if (!got) {
+            if (mine->mState & 1) {
+                Unequip(mine, 1);
+            }
+            BagTake(GetBag(), mine);
+        }
+        if (!gave) {
+            GiveItem(this, obj);
+        }
+        if (!got) {
+            GiveItem(other, itemId);
+        }
+        HostAddressZone(this);
+        SendGiven(Base()->GetId(), kind);
+        SendGiven(other->Base()->GetId(), myKind);
+        other->Escape();
+    }
+}
+
+void SAccountPlayer::Flee() {
+    EscapeIfFleeing();
+}
+
+// Message 0x115: equips or unequips an item.
+#include "game/ManualMsgSender.h"
+// The host's ManualMsgSender (HostMsg0A3084.cpp).
+class SManualMsgSender : public ManualMsgSender {
+public:
+    ~SManualMsgSender();
+    SManualMsgSender();
+    virtual u8 BeginMsg(u16 id);
+    virtual void EndMsg();
+    virtual void WriteU16(u16 value);
+    virtual void WriteU32(u32 value);
+    virtual void WriteData(void* data, u32 size);
+};
+extern SManualMsgSender gSManualMsgSender;
+
+// Message 0x111: gives a gift to a creature.
+void SAccountPlayer::Recv111(const MsgU16* msg) {
+    if (ActionId(this) != 2 && mHp > 0 && !CanGuard()) {
+        SCreature* c = mZone->Find(msg->mValue);
+        if (c && ActionId(c) != 2) {
+            c->GiveGiftTo(this);
+        }
+    }
+    if (ActionId(this) != 2) {
+        HostSendEscaped(this);
+        SendTurn(Base()->GetId());
+    }
+}
+
+// Message 0x112: throws away an item from the bag.
+void SAccountPlayer::Recv112(const MsgU16* msg) {
+    SItem* item = GetBag()->Find(msg->mValue);
+    if (item) {
+        if (mAbsentFlags) {
+            HostSendEscaped(this);
+            SendDiscarded(Base()->GetId(), msg->mValue, 0);
+        } else {
+            if (item->mState & 1) {
+                Unequip(item, 1);
+            }
+            GetBag()->Discard(msg->mValue);
+            HostSendEscaped(this);
+            SendMotion(Base()->GetId(), 10);
+        }
+    }
+}
+
+// Message 0x113: shows the gift in the bag.
+void SAccountPlayer::Recv113(const void* msg) {
+    if (mHp > 0 && !CanGuard() && ActionId(this) != 2) {
+        u8 busy = 0;
+        if (V74() || V78()) {
+            busy = 1;
+        }
+        if (!busy) {
+            SItem* gift = (SItem*)BagHasRoom(GetBag());
+            if (gift && mClient && ActionId(this) != 3) {
+                SetAction(new (this) StateSCreatureShowGift(NetIdOf(gift), 0, 0xFFFF, 1));
+            }
+        }
+    }
+}
+
+void SAccountPlayer::Recv115(const MsgEquip* msg) {
+    if (ActionId(this) != 2 && mHp > 0) {
+        SetAction(new (this) StateSAccountPlayerEquip(this, msg->mSlot, msg->mEquip != 0));
+    }
+}
+
+// Message 0x11C: a tele-transport to another player.
+// The party's IDs, then its names.
+static inline void WriteParty(mpsStream* s, PlayerParty& party) {
+    PlayerParty* pp = &party;
+    for (PartyIter i(pp); i.Valid(); i.Next()) {
+        s->WriteS16((*i.mCur)->mId);
+    }
+    for (PartyIter i(pp); i.Valid(); i.Next()) {
+        s->WriteData((void*)(*i.mCur)->GetName(), 0xD);
+    }
+}
+
+// Message 0x11B: lists the other players in the world.
+void SAccountPlayer::Recv11B(const void* msg) {
+    HostSendEscaped(this);
+    mpsStream* s = (mpsStream*)gSManualMsgSender.Begin(0x244);
+    s->WriteS16(mId);
+    if (ActionId(this) == 2) {
+        s->WriteU32(0);
+    } else {
+        PlayerParty party;
+        PoolIter it = PoolIter(&gNetObjects, 0, PLAYER_MAX, 0x8011);
+        for (; it.mIndex < it.mEnd; it.Next()) {
+            if (this != (SCreature*)it.Get()) {
+                party.Add((SCreature*)it.Get());
+            }
+        }
+        s->WriteU32(party.Count());
+        WriteParty(s, party);
+    }
+    gSManualMsgSender.Send();
+}
+
+void SAccountPlayer::Recv11C(const MsgTele* msg) {
+    if (ActionId(this) != 2) {
+        UseTechniqueAs(0x20, 2, mId, 0);
+        void* item;
+        SAccountPlayer* to = FindPlayer(msg->mTo);
+        item = ObjArrayFindById(gIdObjects, msg->mItem);
+        if (ActionId(this) == 8) {
+            ((STechniqueFeatTeleTransport*)((u8*)mActionStates.Cur() + 0x1C))->SetArgs((int)item, msg->mMoney, to);
+        }
+    }
+}
+
+void SAccountPlayer::Recv11F(const MsgInt* msg) {
+    ReplyInt149110(&mRequest, msg->mValue);
+}
+
+void SAccountPlayer::Recv120(const MsgText* msg) {
+    ReplyText(&mRequest, msg->mId, msg->mText);
+}
+
+#ifdef MODULE_SERVER
+extern "C" {
+void FadeOutAllTunes(int a);                // (main.dol; placeholder)
+void PlayTune(int a, int b, int c);  // (main.dol; placeholder)
+}
+#else
+extern "C" void PlayEventTune(int a, int b, int c); // a jingle (placeholder)
+#endif
+
+void ReturnHomeDone(void* obj, SAccountPlayer* p);
+
+// Message 0x114: the player gives up and returns home (a devil retreats).
+void SAccountPlayer::Recv114(const void* msg) {
+    s16 map;
+    if (mAbsentFlags) {
+        return;
+    }
+    if (ActionId(this) == 2) {
+        return;
+    }
+    if (IsUndead__9CCreatureFv(this)) {
+        SZone* zone = mZone;
+        if (!zone) {
+            HANG();
+        }
+        ScriptClass* cls = (ScriptClass*)FindScriptClass(&gScriptClasses, "ScenarioDevil");
+        ScriptValue arg = ScriptValue::Make(ScriptRawOf(ScriptSelf()));
+        zone->mThreads.CallMethod(cls, "onDevilRetreat", 1, &arg);
+    }
+    map = mHome.mMap;
+    if (!CanStartList(map, -1)) {
+        HostSendEscaped(this);
+        SendNotice(1);
+        SendReturnHome(Base()->GetId(), 0);
+        mPendingMap = map;
+        mJumpRefused = 0;
+        return;
+    }
+    if (gNotFirstPlay == 0) {
+        if (mZone) {
+            mZone->SetFlag538();
+        }
+        ScriptValue arg = ScriptValue::Make(ScriptRawOf(ScriptSelf()));
+        mZone->CallScript("onFirstPlayReturnHomeByDead", 1, &arg, 1)->AddWait((void*)ReturnHomeDone, this);
+#ifdef MODULE_SERVER
+        FadeOutAllTunes(4);
+        PlayTune(0x3F, 100, 1);
+#else
+        PlayEventTune(0x3F, 100, 0);
+#endif
+        return;
+    }
+    ReturnHomeDone(0, this);
+}
+
+// The return-home event ended: tells the client and sends the player home.
+void ReturnHomeDone(void* obj, SAccountPlayer* p) {
+    HostSendEscaped(p);
+    SendReturnHome(p->Base()->GetId(), 1);
+    p->ReturnHome(2, 1);
+}
+
+// Message 0x121: lists the players holding this player's jump slots.
+void SAccountPlayer::Recv121(const void* msg) {
+    HostSendEscaped(this);
+    mpsStream* s = (mpsStream*)gSManualMsgSender.Begin(0x23D);
+    s->WriteS16(mId);
+    for (u32 i = 0; i < ACCOUNT_SLOTS; i++) {
+        if (mSlots[i] != 0xFFFF) {
+            SAccountPlayer* p = FindPlayer(mSlots[i]);
+            if (p) {
+                s->WriteS16(p->mId);
+                s->WriteData((void*)p->GetName(), 0xD);
+                s->WriteS8(p->mClient != 0);
+            }
+        }
+    }
+    s->WriteS16(-1);
+    gSManualMsgSender.Send();
+}
+
+// Message 0x122: frees the jump slots between this player and another.
+void SAccountPlayer::Recv122(const MsgInt16* msg) {
+    FreeSlot(msg->mId, 1);
+    SAccountPlayer* p = FindPlayer(msg->mId);
+    if (p) {
+        p->FreeSlotOf(this, 1);
+    }
+}
+
+// Message 0x123: a chat line (0: to a player, 1: to the jump-slot holders,
+// 2: to everyone).
+struct MsgSay {
+    u8 unk0[2];
+    /* 0x2 */ s16 mKind;
+    /* 0x4 */ u16 mItem;
+    /* 0x6 */ u16 mTo;
+    /* 0x8 */ int mLen;
+    /* 0xC */ char mText[1];
+};
+#ifdef MODULE_SERVER
+extern "C" {
+extern const char* const gMsgBondBookMessageReceived[]; // (placeholder)
+extern const char* const gMsgBondBookMessageSent[]; // (placeholder)
+extern const char* const gMsgMessageNotDelivered[]; // (placeholder)
+void QueueSound(int a, int b, int c, int d, int e, int f); // a sound (main.dol; placeholder)
+}
+static inline const char* Label263D0() { return gMsgBondBookMessageReceived[0]; }
+static inline const char* Label263D4() { return gMsgBondBookMessageSent[0]; }
+static inline const char* Label263E0() { return gMsgMessageNotDelivered[0]; }
+#endif
+
+void SAccountPlayer::Recv123(const MsgSay* msg) {
+#ifdef MODULE_SERVER
+    u8* item = (u8*)ObjArrayFindById(gIdObjects, msg->mItem);
+#else
+    ObjArrayFindById(gIdObjects, msg->mItem);
+#endif
+    const char* text = ((Condition*)GetStatus())->SealText(msg->mText);
+    switch (msg->mKind) {
+#ifdef MODULE_SERVER
+    case 0: {
+        if (item[4] != 3) {
+            break;
+        }
+        SAccountPlayer* to = FindPlayer(msg->mTo);
+        if (!to) {
+            SayTo(this, Label263E0(), 0, 0);
+            break;
+        }
+        if (!to->mClient) {
+            SayTo(this, Label263E0(), 0, 0);
+            break;
+        }
+        SayTo(to, Label263D0(), 0, 1);
+        SayTo(to, text, 0, 0);
+        SayTo(this, Label263D4(), 0, 0);
+        SayTo(this, text, 0, 0);
+        break;
+    }
+    case 1:
+        SayTo(this, Label263D4(), 0, 0);
+        SayTo(this, text, 0, 0);
+        for (u32 i = 0; i < PLAYER_MAX; i++) {
+            SAccountPlayer* p = FindPlayer(mSlots[i]);
+            if (p && p->mClient) {
+                SayTo(p, Label263D0(), 0, 1);
+                SayTo(p, text, 0, 0);
+            }
+        }
+        break;
+#else
+    case 0:
+    case 1:
+        break;
+#endif
+    case 2:
+        HostSay(text, 0, 0);
+#ifdef MODULE_SERVER
+        QueueSound(0x13, 0x64, 0x40, 0, 0, 0);
+#endif
+        break;
+    }
+}
+
+void SAccountPlayer::Recv124(const MsgList* msg) {
+    ReplyList(&mRequest, msg->mCount, (u16*)msg->mIds, msg->mResult);
+}
+
+void SAccountPlayer::Recv125(const MsgList* msg) {
+    ReplyObjects(&mRequest, msg->mCount, (u16*)msg->mIds, msg->mResult);
+}
+
+void SAccountPlayer::Recv126(const MsgByte* msg) {
+    ReplyU814937C(&mRequest, msg->mValue);
+}
+
+void SAccountPlayer::Recv127(const MsgByte* msg) {
+    ReplyU81493C8(&mRequest, msg->mValue);
+}
+
+void SAccountPlayer::Recv128(const MsgInt* msg) {
+    ReplyInt149414(&mRequest, msg->mValue);
+}
+
+// Message 0x129: gives up a valuable (by its position); replies its ID.
+void SAccountPlayer::Recv129(const MsgInt* msg) {
+    int id = 0;
+    if (msg->mValue >= 0) {
+        SItem* item = ValuableAt((ItemList*)((u8*)mBag + 0x4C), msg->mValue);
+        if (!item) {
+            HANG();
+        }
+        id = item->mId;
+        BagRemove((SBag*)mBag, item);
+    }
+    ReplyU16149460(&mRequest, id);
+}
+
+// Message 0x12A: makes an item (by kind) in the bag; replies the kind.
+void SAccountPlayer::Recv12A(const MsgU16* msg) {
+    if (msg->mValue) {
+        SItem* item = MakeItem(msg->mValue);
+        if (item) {
+            if (!BagAdd((SBag*)mBag, item, 1)) {
+                delete item;
+            }
+        }
+    }
+    ReplyU161494AC(&mRequest, msg->mValue);
+}
+
+// Message 0x12B: throws an item away; replies its kind (or the error).
+void SAccountPlayer::Recv12B(const MsgDrop* msg) {
+    int result = -2;
+    int value = msg->mValue;
+    if (value >= 0) {
+        SItem* item = (SItem*)ObjArrayFindById(gIdObjects, msg->mItem);
+        if (item) {
+            result = item->mId;
+            if (item->mState & 1) {
+                Unequip(item, 1);
+            }
+            GetBag()->Discard(msg->mItem);
+        }
+    } else {
+        result = value;
+    }
+    ReplyInt1495C4(&mRequest, result);
+}
+
+void SAccountPlayer::Recv12C(const void* msg) {
+    ReplyInt149610(&mRequest, 0);
+}
+
+void SAccountPlayer::Recv12D(const MsgU16* msg) {
+    ReplyObject(&mRequest, msg->mValue);
+}
+
+void SAccountPlayer::Recv12E(const void* msg) {
+    ReplyOne__FP7Request(&mRequest, mId);
+}
+
+void SAccountPlayer::Recv12F(const void* msg) {
+    SetLeft();
+}
+
+#ifdef MODULE_SERVER
+extern "C" {
+void GodShowMessage(TState<GodSystem>* state, const char* text); // a message on the screen (placeholder)
+extern const char* const gMsgCantKickNow[];
+}
+static inline const char* Label263B0() { return gMsgCantKickNow[0]; }
+#endif
+
+// Message 0x130: the server shows a message on the god screen.
+void SAccountPlayer::Recv130(const void* msg) {
+#ifdef MODULE_SERVER
+    GodShowMessage(gActingList.mHandler.mState, Label263B0());
+#endif
+}
+
+void SAccountPlayer::Recv131(const MsgInt* msg) {
+    SetMoney(msg->mValue, 1);
+}
+
+// Message 0x132: sets the player's experience.
+void SAccountPlayer::Recv132(const MsgInt* msg) {
+    PhenomenonAddExp exp(msg->mValue - mExp);
+    PhenomenonResult res;
+    res.mFlags = 0;
+    res.mDamageResult = 0;
+    Receive(&exp, &res, 0);
+    TechniqueMsg tm;
+    tm.Add(&res);
+    mZone->Touch();
+    SendExp(Base()->GetId(), 6, 0, tm.mWriter.Size(), tm.mWriter.Begin());
+}
+
+// Message 0x133: duplicates an item in the bag.
+void SAccountPlayer::Recv133(const MsgDup* msg) {
+    u32 n = msg->mCount;
+    for (u32 i = 0; i < n; i++) {
+        BagDuplicate(GetBag(), msg->mItem);
+    }
+    if (ActionId(this) == 1) {
+        ShowGift();
+    }
+}
+
+void SAccountPlayer::Recv134(const void* msg) {
+}
+
+void SAccountPlayer::Recv135(const MsgByte* msg) {
+    SetLookPart(msg->mValue, 1);
+}
+
+// Message 0x117: a word said to a creature.
+void SAccountPlayer::Recv117(const MsgWord* msg) {
+    SCreature* c = mZone->Find(msg->mId);
+    if (c && ((c->mType & 0x40) || (c->mType & 0x80))) {
+        c->ListenWord(this, (int)msg->mWord);
+    }
+}
+
+void SAccountPlayer::Recv118(const MsgTarget* msg) {
+    Target(msg->mId, msg->mData);
+}
+
+// Message 0x119: talks to a creature.
+void SAccountPlayer::Recv119(const MsgU16* msg) {
+    if (mHp > 0 && ActionId(this) != 3) {
+        if (mZone) {
+            SCreature* c = mZone->Find(msg->mValue);
+            if (c) {
+                c->OnAsk(this);
+            }
+        }
+        if (ActionId(this) != 2) {
+            HostSendEscaped(this);
+            SendTurn(Base()->GetId());
+        }
+    }
+}
+
+// Message 0x11A: searches a field point.
+void SAccountPlayer::Recv11A(const MsgU16* msg) {
+    if (ActionId(this) != 2 && mHp > 0) {
+        if (mZone) {
+            mZone->Search(this, msg->mValue);
+        }
+        if (ActionId(this) != 2) {
+            HostSendEscaped(this);
+            SendTurn(Base()->GetId());
+        }
+    }
+}
+
+void SAccountPlayer::Recv11D(const void* msg) {
+    if (mZone == 0) {
+        return;
+    }
+}
+
+void SAccountPlayer::Recv11E(const void* msg) {
+    if (mZone == 0) {
+        return;
+    }
+}
+
+void SAccountPlayer::Recv136(const void* msg) {
+    if (mMeditating) {
+        EndActing(1);
+    }
+}
+
+void SAccountPlayer::Recv137(const void* msg) {
+    SetLeft();
+}
+
+SAccountPlayer* ToAccountPlayer(SCreature* creature) {
+    if (creature->mType != 0x8011) {
+        HANG();
+    }
+    return (SAccountPlayer*)creature;
+}
+
+FlagAndValue* SAccountPlayer::V88() const {
+    return (FlagAndValue*)mDevilCurse;
+}
+
+bool SAccountPlayer::V150() {
+    return mClient != 0;
+}
+
+#ifdef MODULE_SERVER
+ItemArrayIter::ItemArrayIter(SItem** items, int count, int reverse) {
+    mBegin = items;
+    mEnd = items + count;
+    mCount = count;
+    mReverse = reverse;
+    Reset();
+}
+
+void ItemArrayIter::Reset() {
+    mCur = mReverse == 0 ? mBegin : mEnd - 1;
+}
+
+u8 ItemArrayIter::IsEnd() {
+    u8 end = 0;
+    SItem** cur = mCur;
+    if (cur >= mEnd || cur < mBegin) {
+        end = 1;
+    }
+    return end;
+}
+
+void ItemArrayIter::Next() {
+    if (IsEnd()) {
+        while (true) {
+        }
+    }
+    if (mReverse == 0) {
+        mCur++;
+    } else {
+        mCur--;
+    }
+}
+#endif

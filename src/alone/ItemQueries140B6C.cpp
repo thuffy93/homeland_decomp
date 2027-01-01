@@ -1,2 +1,2 @@
-// See src/shared/ItemQueries140B6C.cpp.
-#include "shared/ItemQueries140B6C.cpp"
+// See src/shared/script/ItemQueries140B6C.cpp.
+#include "shared/script/ItemQueries140B6C.cpp"

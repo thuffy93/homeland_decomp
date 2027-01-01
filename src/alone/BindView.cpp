@@ -1,2 +1,2 @@
-// alone/BindView is src/shared/BindView.cpp (named after its own file).
-#include "shared/BindView.cpp"
+// alone/BindView is src/shared/creature/BindView.cpp (named after its own file).
+#include "shared/creature/BindView.cpp"

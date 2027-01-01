@@ -1,2 +1,2 @@
-// See src/shared/TechniqueQueries14558C.cpp.
-#include "shared/TechniqueQueries14558C.cpp"
+// See src/shared/script/TechniqueQueries14558C.cpp.
+#include "shared/script/TechniqueQueries14558C.cpp"

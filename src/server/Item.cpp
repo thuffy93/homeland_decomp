@@ -1,2 +1,2 @@
-// See src/shared/Item.cpp.
-#include "shared/Item.cpp"
+// See src/shared/item/Item.cpp.
+#include "shared/item/Item.cpp"

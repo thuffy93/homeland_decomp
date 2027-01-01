@@ -14,7 +14,7 @@ An area has seven groups of files (gZoneFileRanges in main.dol, 7 per area):
        and the two pictures of the map
     6  more pictures; many areas have none
 
-The readers are in src/shared/SerLoader.cpp (CameraField::LoadFile3 to LoadFile6):
+The readers are in src/shared/zone/SerLoader.cpp (CameraField::LoadFile3 to LoadFile6):
 
     layout  the pieces of scenery: model, animation, its start, place, turn, size, layer, flags
     ground  corners (x, y, z), the outer edges, and cells with bounds, triangles and a kind each

@@ -1,2 +1,2 @@
-// See src/shared/ZoneApi132450.cpp.
-#include "shared/ZoneApi132450.cpp"
+// See src/shared/script/ZoneApi132450.cpp.
+#include "shared/script/ZoneApi132450.cpp"

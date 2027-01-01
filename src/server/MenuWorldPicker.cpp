@@ -1,2 +1,2 @@
-// See src/shared/MenuWorldPicker.cpp.
-#include "shared/MenuWorldPicker.cpp"
+// See src/shared/menu/MenuWorldPicker.cpp.
+#include "shared/menu/MenuWorldPicker.cpp"

@@ -1,2 +1,2 @@
-// See src/shared/Balloon.cpp.
-#include "shared/Balloon.cpp"
+// See src/shared/creature/Balloon.cpp.
+#include "shared/creature/Balloon.cpp"

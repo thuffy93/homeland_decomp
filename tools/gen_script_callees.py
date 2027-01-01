@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write include/game/ScriptBuiltinCallees.h for the script builtin table.
 
-The builtins (src/shared/ScriptBuiltins120990.cpp) call about 870 functions
+The builtins (src/shared/script/ScriptBuiltins120990.cpp) call about 870 functions
 across every module lane. Instead of naming them, the source calls
 SBC_<alone address>(...), and this header maps each to whatever name the
 function has in config/GHEE91/{alone,server}/symbols.txt right now, declared

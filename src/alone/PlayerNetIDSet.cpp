@@ -1,2 +1,2 @@
-// See src/shared/PlayerNetIDSet.cpp.
-#include "shared/PlayerNetIDSet.cpp"
+// See src/shared/net/PlayerNetIDSet.cpp.
+#include "shared/net/PlayerNetIDSet.cpp"

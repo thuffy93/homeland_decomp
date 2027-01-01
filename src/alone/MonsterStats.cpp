@@ -1,1 +1,1 @@
-#include "shared/MonsterStats.inc"
+#include "shared/creature/MonsterStats.inc"

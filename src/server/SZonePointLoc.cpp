@@ -1,2 +1,2 @@
-// See src/shared/SZonePointLoc.cpp.
-#include "shared/SZonePointLoc.cpp"
+// See src/shared/zone/SZonePointLoc.cpp.
+#include "shared/zone/SZonePointLoc.cpp"

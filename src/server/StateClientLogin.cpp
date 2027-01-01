@@ -1,2 +1,2 @@
 // A client logging in (shared with alone StateClientLogin).
-#include "shared/StateClientLogin.cpp"
+#include "shared/net/StateClientLogin.cpp"

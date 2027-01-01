@@ -1,2 +1,2 @@
-// server/SZoneManager is src/shared/SZoneManager.cpp.
-#include "shared/SZoneManager.cpp"
+// server/SZoneManager is src/shared/zone/SZoneManager.cpp.
+#include "shared/zone/SZoneManager.cpp"

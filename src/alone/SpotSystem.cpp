@@ -1,2 +1,2 @@
-// alone/SpotSystem is src/shared/SpotSystem.cpp (named after its own file).
-#include "shared/SpotSystem.cpp"
+// alone/SpotSystem is src/shared/zone/SpotSystem.cpp (named after its own file).
+#include "shared/zone/SpotSystem.cpp"

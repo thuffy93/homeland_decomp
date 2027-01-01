@@ -5,4 +5,4 @@
 #define MS_SHOW_REWARDS ShowRewardDialog
 #define MS_ANNOUNCE_TITLE lbl_4_rodata_98E8
 
-#include "shared/MsConnect.inc"
+#include "shared/net/MsConnect.inc"

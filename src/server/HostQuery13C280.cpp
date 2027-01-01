@@ -1,2 +1,2 @@
-// See src/shared/HostQuery13C280.cpp.
-#include "shared/HostQuery13C280.cpp"
+// See src/shared/script/HostQuery13C280.cpp.
+#include "shared/script/HostQuery13C280.cpp"

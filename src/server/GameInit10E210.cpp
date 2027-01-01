@@ -1,2 +1,2 @@
-// See src/shared/GameInit10E210.cpp.
-#include "shared/GameInit10E210.cpp"
+// See src/shared/system/GameInit10E210.cpp.
+#include "shared/system/GameInit10E210.cpp"

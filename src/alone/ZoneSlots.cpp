@@ -1,2 +1,2 @@
-// alone/ZoneSlots is src/shared/ZoneSlots.cpp (named after its own file).
-#include "shared/ZoneSlots.cpp"
+// alone/ZoneSlots is src/shared/zone/ZoneSlots.cpp (named after its own file).
+#include "shared/zone/ZoneSlots.cpp"

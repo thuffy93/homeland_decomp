@@ -1,2 +1,2 @@
-// See src/shared/HostMsg0A3084.cpp.
-#include "shared/HostMsg0A3084.cpp"
+// See src/shared/net/HostMsg0A3084.cpp.
+#include "shared/net/HostMsg0A3084.cpp"

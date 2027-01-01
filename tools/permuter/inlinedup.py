@@ -87,7 +87,7 @@ def main():
             s = f.get('fuzzy_match_percent') or 0
             if s < 100:
                 nonexact.add(f['name'])
-    files = sys.argv[1:] or sorted(glob.glob('src/shared/*.cpp') + glob.glob('src/server/*.cpp') +
+    files = sys.argv[1:] or sorted(glob.glob('src/shared/**/*.cpp', recursive=True) + glob.glob('src/server/*.cpp') +
                                    glob.glob('src/client/*.cpp') + glob.glob('src/alone/*.cpp') +
                                    glob.glob('src/game/*.cpp'))
     for path in files:

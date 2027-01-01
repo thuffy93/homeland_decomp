@@ -8,7 +8,7 @@
 #define PS_SYSTEM_TEXTS gPsSystemTexts
 #define PS_WAIT_FRAME_TIME lbl_2_rodata_3AA24
 
-#include "shared/CSocketPS_pre.inc"
+#include "shared/net/CSocketPS_pre.inc"
 
 void PsReadKind00(u8* p) {
 
@@ -2867,4 +2867,4 @@ PsMessageEntry sPsMessages[384] = {
     {15, 0, 0}, // 0x2ea
 };
 
-#include "shared/CSocketPS.inc"
+#include "shared/net/CSocketPS.inc"

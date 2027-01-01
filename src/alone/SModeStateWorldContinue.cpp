@@ -1,2 +1,2 @@
-// alone/SModeStateWorldContinue is src/shared/SModeStateWorldContinue.cpp (named after its own file).
-#include "shared/SModeStateWorldContinue.cpp"
+// alone/SModeStateWorldContinue is src/shared/system/SModeStateWorldContinue.cpp (named after its own file).
+#include "shared/system/SModeStateWorldContinue.cpp"

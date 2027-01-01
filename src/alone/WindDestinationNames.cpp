@@ -1,2 +1,2 @@
-// See src/shared/WindDestinationNames.cpp.
-#include "shared/WindDestinationNames.cpp"
+// See src/shared/menu/WindDestinationNames.cpp.
+#include "shared/menu/WindDestinationNames.cpp"

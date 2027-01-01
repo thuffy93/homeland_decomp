@@ -1,2 +1,2 @@
-// See src/shared/ZoneCollect10CF60.cpp.
-#include "shared/ZoneCollect10CF60.cpp"
+// See src/shared/zone/ZoneCollect10CF60.cpp.
+#include "shared/zone/ZoneCollect10CF60.cpp"

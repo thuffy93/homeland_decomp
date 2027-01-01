@@ -1,2 +1,2 @@
-// See src/shared/WorldGroups.cpp.
-#include "shared/WorldGroups.cpp"
+// See src/shared/zone/WorldGroups.cpp.
+#include "shared/zone/WorldGroups.cpp"

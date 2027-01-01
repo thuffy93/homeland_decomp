@@ -56,7 +56,7 @@ its unit; the server's copy sits at another address, which the header comment gi
    `start/StartMainLoop.cpp`.
 4. Every frame runs two task lists: update (`TaskProcessManager.inc`) and draw
    (`TaskDrawManager.inc`). Short-lived objects such as effects live in the task object list
-   (`shared/TaskObjectList.cpp`).
+   (`shared/system/TaskObjectList.cpp`).
 
 ## Systems
 
@@ -87,7 +87,7 @@ its unit; the server's copy sits at another address, which the header comment gi
 | Creature list | `ZoneManager1088DC.cpp`, `CreatureFactory.inc` | `CMyPlayer.cpp` (in spite of its name, this is the client's creature manager) |
 | Monsters and others | `SMonster.cpp`, `SAbio*.cpp` (boxes, objects), `SCitizen.cpp` (townspeople) | `CMonster.cpp`, `CAbio_3.cpp`, `CCitizen.cpp`, `AppearanceCNpc.cpp` |
 | Behaviour | `StateSCreature*.cpp`, `StateSPlayer*.cpp` (what a creature is doing), `MoveAlgorithm*.cpp` (how it moves: wander, follow) | `StateCCP*.cpp` (the local player's states), `StateCMonster*.cpp` |
-| Animation | | `MotionStateCC*.cpp` (about 100 motions: one per feat, spell or action), `shared/PlayerMotionTable.cpp` (the player motion table) |
+| Animation | | `MotionStateCC*.cpp` (about 100 motions: one per feat, spell or action), `shared/motion/PlayerMotionTable.cpp` (the player motion table) |
 | Looks | | `Appearance*.cpp` (models, equipment models, tint), `Balloon.cpp` (the name and speech balloon) |
 | Conditions | `SCondition.cpp` | `CCondition.cpp` |
 | Binding (monsters holding players) | `TargetFilterBind.cpp`, `STechniqueFeatUnbindize.cpp` | `BindCCrIteratorPl.cpp`, `StateCMonsterBind*.cpp`, `StateCCPBind*.cpp` |
@@ -96,7 +96,7 @@ its unit; the server's copy sits at another address, which the header comment gi
 
 - **Techniques:** a technique is a feat or a spell. `STechnique.cpp` is the base and
   `STechniqueFactory.inc` builds one by ID. There are about 90 `STechnique*.cpp` subclasses.
-  `TargetFilter*.cpp` decides who a technique can target, and `shared/TechniqueTargeting.cpp` picks the
+  `TargetFilter*.cpp` decides who a technique can target, and `shared/technique/TechniqueTargeting.cpp` picks the
   targets on the client.
 - **Phenomena:** a phenomenon is what a hit does: damage, healing, a condition, a push.
   `Phenomenon.cpp` is the base, with about 60 `Phenomenon*.cpp` subclasses.

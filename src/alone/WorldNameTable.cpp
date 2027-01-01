@@ -1,6 +1,6 @@
 // The worlds' names (Shift-JIS) and the 49 world groups {name, count}
 // (alone). A data-only unit, generated from the original's bytes
-// (tools/codegen/data2c.py); src/shared/WorldGroups.cpp reads it.
+// (tools/codegen/data2c.py); src/shared/zone/WorldGroups.cpp reads it.
 typedef unsigned long u32; // (no headers: they bring static objects)
 
 extern const u32 gWorldName_0000[4];

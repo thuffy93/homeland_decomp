@@ -602,7 +602,7 @@ struct EventText {
     /* 0x68 */ const char* mEnd; // its end
 };
 
-// The creature's event link (SCreature+0x1C0; src/shared/SEventLink.cpp;
+// The creature's event link (SCreature+0x1C0; src/shared/script/SEventLink.cpp;
 // placeholder names).
 struct SEventLink {
     SEventLink(SCreature* owner); // fn_2_CA990
@@ -1219,7 +1219,7 @@ public:
 };
 
 // Slots 0x5C/0x60, built at optimization level 0 as CCreature's are
-// (src/shared/CreatureFlags.inc).
+// (src/shared/creature/CreatureFlags.inc).
 #pragma push
 #pragma optimization_level 0
 #pragma scheduling off

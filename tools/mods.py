@@ -50,7 +50,7 @@ import tfh_mesh  # noqa: E402
 from comp import compress, decompress  # noqa: E402
 
 MODS = os.path.join(HERE, "..", "mods")
-ANIMATION_STORE = 0x24C000  # ArenaB in src/shared/AppearanceCCreature.cpp
+ANIMATION_STORE = 0x24C000  # ArenaB in src/shared/creature/AppearanceCCreature.cpp
 
 
 def join(members):

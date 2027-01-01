@@ -1833,7 +1833,7 @@ void RenderShadowTexture() {
 }
 // The three work buffers' word counts (polygons per pass).
 extern "C" u32 sPassCapacities[3] = {4000, 3000, 100};
-// The shadow light's position (src/shared/CameraFollow.cpp writes it).
+// The shadow light's position (src/shared/zone/CameraFollow.cpp writes it).
 extern "C" Vec gShadowCenter = {0.0f, 0.0f, 0.0f};
 // The blob shadow's quad: GX_QUADS, format 0, four vertices of an s8
 // position and an s8 texture coordinate.

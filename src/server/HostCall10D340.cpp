@@ -1,2 +1,2 @@
-// See src/shared/HostCall10D340.cpp.
-#include "shared/HostCall10D340.cpp"
+// See src/shared/zone/HostCall10D340.cpp.
+#include "shared/zone/HostCall10D340.cpp"

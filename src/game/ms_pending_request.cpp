@@ -1,5 +1,5 @@
 // main.dol 0x80007390-0x80007520: a pending master-server request (id plus a
-// 16-bit value; src/shared/MsConnect.inc calls it Pending2007), with set,
+// 16-bit value; src/shared/net/MsConnect.inc calls it Pending2007), with set,
 // clear, write and read. The REL sources call these by their address names.
 #include "game/main/mpsStream.h"
 

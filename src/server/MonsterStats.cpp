@@ -1,2 +1,2 @@
 // The monster stats (shared with alone MonsterStats).
-#include "shared/MonsterStats.inc"
+#include "shared/creature/MonsterStats.inc"

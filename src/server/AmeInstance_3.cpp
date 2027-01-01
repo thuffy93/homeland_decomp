@@ -1,2 +1,2 @@
-// server/AmeInstance_3 is src/shared/AmeInstanceArray.cpp (RTTI AmeInstanceArray).
-#include "shared/AmeInstanceArray.cpp"
+// server/AmeInstance_3 is src/shared/script/AmeInstanceArray.cpp (RTTI AmeInstanceArray).
+#include "shared/script/AmeInstanceArray.cpp"

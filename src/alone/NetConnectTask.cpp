@@ -1,4 +1,4 @@
-// The network connect sequence (alone; see src/shared/NetConnectTask.cpp
+// The network connect sequence (alone; see src/shared/net/NetConnectTask.cpp
 // for client and server): only the look-up, through the local link or the
 // other alone connection, then the caller's callback. Names are
 // placeholders.
@@ -9,7 +9,7 @@
 
 #define HANG() while (true) {}
 
-// (As in src/shared/NetConnectTask.cpp; unused in alone, but its
+// (As in src/shared/net/NetConnectTask.cpp; unused in alone, but its
 // question text and position are still built.)
 struct MenuPoint {
     MenuPoint(u16 ax, u16 ay) {

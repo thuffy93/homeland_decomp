@@ -1,2 +1,2 @@
 // The client manager (shared with alone ClientManager).
-#include "shared/ClientManager.cpp"
+#include "shared/net/ClientManager.cpp"

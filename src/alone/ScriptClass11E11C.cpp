@@ -1,2 +1,2 @@
-// See src/shared/ScriptClass11E11C.cpp.
-#include "shared/ScriptClass11E11C.cpp"
+// See src/shared/script/ScriptClass11E11C.cpp.
+#include "shared/script/ScriptClass11E11C.cpp"

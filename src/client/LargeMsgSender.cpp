@@ -1,2 +1,2 @@
-// See src/shared/ManualMsgSender.cpp.
-#include "shared/ManualMsgSender.cpp"
+// See src/shared/net/ManualMsgSender.cpp.
+#include "shared/net/ManualMsgSender.cpp"

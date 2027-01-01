@@ -8,7 +8,7 @@
 
 // Runs the network connect sequence and reports the outcome through a callback
 // (no RTTI, so the name is a placeholder; in alone it has its own TU, in
-// client and server it sits in ManualMsgSender.cpp: src/shared/NetConnectTask.cpp).
+// client and server it sits in ManualMsgSender.cpp: src/shared/net/NetConnectTask.cpp).
 class NetConnectTask {
 public:
     typedef void (*Callback)(void* ctx, bool ok);

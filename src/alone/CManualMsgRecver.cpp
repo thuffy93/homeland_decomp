@@ -1,1 +1,1 @@
-#include "shared/CManualMsgRecver.inc"
+#include "shared/net/CManualMsgRecver.inc"

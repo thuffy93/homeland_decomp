@@ -1,2 +1,2 @@
-// server/EventSPlayerLukiTransform is src/shared/EventSPlayerLukiTransform.cpp (named after its own file).
-#include "shared/EventSPlayerLukiTransform.cpp"
+// server/EventSPlayerLukiTransform is src/shared/creature/EventSPlayerLukiTransform.cpp (named after its own file).
+#include "shared/creature/EventSPlayerLukiTransform.cpp"

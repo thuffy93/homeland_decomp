@@ -1,2 +1,2 @@
-// See src/shared/FrameDialog.cpp.
-#include "shared/FrameDialog.cpp"
+// See src/shared/menu/FrameDialog.cpp.
+#include "shared/menu/FrameDialog.cpp"

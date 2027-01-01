@@ -1,2 +1,2 @@
-// See src/shared/PlayerMotionPoses.cpp.
-#include "shared/PlayerMotionPoses.cpp"
+// See src/shared/motion/PlayerMotionPoses.cpp.
+#include "shared/motion/PlayerMotionPoses.cpp"

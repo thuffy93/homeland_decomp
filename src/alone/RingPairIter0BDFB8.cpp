@@ -1,2 +1,2 @@
-// See src/shared/RingPairIter0BDFB8.cpp.
-#include "shared/RingPairIter0BDFB8.cpp"
+// See src/shared/creature/RingPairIter0BDFB8.cpp.
+#include "shared/creature/RingPairIter0BDFB8.cpp"

@@ -1,2 +1,2 @@
-// See src/shared/WorldName13FAD8.cpp.
-#include "shared/WorldName13FAD8.cpp"
+// See src/shared/script/WorldName13FAD8.cpp.
+#include "shared/script/WorldName13FAD8.cpp"

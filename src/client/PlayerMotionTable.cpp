@@ -1,2 +1,2 @@
-// See src/shared/PlayerMotionTable.cpp.
-#include "shared/PlayerMotionTable.cpp"
+// See src/shared/motion/PlayerMotionTable.cpp.
+#include "shared/motion/PlayerMotionTable.cpp"

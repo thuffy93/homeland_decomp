@@ -1,2 +1,2 @@
-// See src/shared/HostSay.cpp.
-#include "shared/HostSay.cpp"
+// See src/shared/net/HostSay.cpp.
+#include "shared/net/HostSay.cpp"

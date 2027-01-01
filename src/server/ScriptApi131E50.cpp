@@ -1,2 +1,2 @@
-// See src/shared/ScriptApi131E50.cpp.
-#include "shared/ScriptApi131E50.cpp"
+// See src/shared/script/ScriptApi131E50.cpp.
+#include "shared/script/ScriptApi131E50.cpp"

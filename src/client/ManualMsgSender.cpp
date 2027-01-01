@@ -1,2 +1,2 @@
-// See src/shared/NetConnectTask.cpp.
-#include "shared/NetConnectTask.cpp"
+// See src/shared/net/NetConnectTask.cpp.
+#include "shared/net/NetConnectTask.cpp"

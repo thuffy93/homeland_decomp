@@ -4,5 +4,5 @@
 #include "types.h"
 #include "game/common.h"
 
-// The order SZone's qsort compares by (set in src/shared/SZone.cpp).
+// The order SZone's qsort compares by (set in src/shared/zone/SZone.cpp).
 void* gZoneCreatureOrder;

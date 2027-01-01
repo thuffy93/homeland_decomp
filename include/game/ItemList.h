@@ -2,7 +2,7 @@
 #define GAME_ITEMLIST_H
 
 // A list of items over a slot block (client ItemList, alone ItemList,
-// server ItemList; src/shared/ItemList.cpp). Placeholder names; the
+// server ItemList; src/shared/item/ItemList.cpp). Placeholder names; the
 // void* ones are the host lane's.
 
 #include "types.h"

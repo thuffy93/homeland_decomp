@@ -19,7 +19,7 @@ struct CodeMap {
 };
 
 // Master-server result code -> network error (shown as 20000 + error). The
-// meanings are from the error texts (src/shared/ErrorTexts.inc):
+// meanings are from the error texts (src/shared/system/ErrorTexts.inc):
 //   0x01 request failed (21049)          0x0B can't become a god: check the
 //   0x02 server maintenance (21052)           router/firewall (21042)
 //   0x03 no such account (21034)         0x0C this Homeland is stopped (21040)

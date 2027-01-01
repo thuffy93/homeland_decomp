@@ -1,2 +1,2 @@
-// See src/shared/PasswordEntry.cpp.
-#include "shared/PasswordEntry.cpp"
+// See src/shared/menu/PasswordEntry.cpp.
+#include "shared/menu/PasswordEntry.cpp"

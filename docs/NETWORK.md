@@ -31,7 +31,7 @@ marked as such. Names in *italics* are placeholders (no RTTI).
    NUL-terminated. The session API takes 1-based session handles:
    `mpsBeginSend(session)` returns the outgoing message, and
    `mpsEndSend(session)` queues it.
-3. **`SocketBase`** (`src/shared/SocketBase.inc`, all three modules). Base of
+3. **`SocketBase`** (`src/shared/net/SocketBase.inc`, all three modules). Base of
    the sockets. It formats IPv4 addresses as dotted strings before calling the
    transport's `Connect`. It shows the error dialog (`NetErrorFrame`) after an
    optional delay (`gSocketErrorDelay` = 60 frames; `gSocketRetryWait` = 30
@@ -40,7 +40,7 @@ marked as such. Names in *italics* are placeholders (no RTTI).
 4. **Client socket `CSocketPS`** and **server sockets `SSocketMS*`.** *Not
    decompiled yet*; `CSocketPS.cpp` is about 32 KB and is expected to hold the
    per-message handlers.
-5. **Outgoing message API, *`NetMsg`*** (`src/shared/NetMsg.inc`, alone and
+5. **Outgoing message API, *`NetMsg`*** (`src/shared/net/NetMsg.inc`, alone and
    client):
 
    ```c
@@ -53,7 +53,7 @@ marked as such. Names in *italics* are placeholders (no RTTI).
    `NetMsgBegin` writes the 16-bit message ID as the first field. Raw data
    lengths are 16-bit (`NetMsgWriteData` truncates the size to `u16`).
 6. **Large messages, `ManualMsgSender`** (`src/alone/ManualMsgSender.cpp`,
-   draft; `src/shared/CManualMsgSender.inc`; `src/{alone,server}/SManualMsgSender.cpp`).
+   draft; `src/shared/net/CManualMsgSender.inc`; `src/{alone,server}/SManualMsgSender.cpp`).
    A message is built in a 4 KiB buffer and then sent:
    - if `size + 4 <= 0x1EC`: one message with the real ID, holding `u32 size` then the data;
    - otherwise: a **head** message containing `u16 realId`, then **chunk**
@@ -66,7 +66,7 @@ marked as such. Names in *italics* are placeholders (no RTTI).
    | `SManualMsgSender` (server) | 0x16B | 0x16C | 0x16D |
 
    The client's global instance is `gManualMsgSender` (in `NetMsg.cpp`).
-7. **Reading large messages, `ManualMsgRecver`** (`src/shared/CManualMsgRecver.inc`,
+7. **Reading large messages, `ManualMsgRecver`** (`src/shared/net/CManualMsgRecver.inc`,
    `src/{alone,server}/SManualMsgRecver.cpp`): `ReadU16(&out)`,
    `ReadU32(&out)` and `ReadData(out, size)` read fields of the current
    incoming message, from the client's message buffer or the server's stream
@@ -430,7 +430,7 @@ where noted below.
 
 Result codes (the s8 that starts most replies). main.dol `MasterResultToNetError`
 (`src/game/net_constants.cpp`) maps each to a network error, and the error
-texts (`src/shared/ErrorTexts.inc`) give the game's own meaning. The player
+texts (`src/shared/system/ErrorTexts.inc`) give the game's own meaning. The player
 sees 20000 + the error. HomeLandServer's code list matches this table.
 
 | Code | Error shown | The game's text (summarised) |

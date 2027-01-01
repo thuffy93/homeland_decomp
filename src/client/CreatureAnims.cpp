@@ -1,2 +1,2 @@
-// See src/shared/CreatureAnims.cpp.
-#include "shared/CreatureAnims.cpp"
+// See src/shared/creature/CreatureAnims.cpp.
+#include "shared/creature/CreatureAnims.cpp"

@@ -1,2 +1,2 @@
-// See src/shared/ScriptThreads11DA24.cpp.
-#include "shared/ScriptThreads11DA24.cpp"
+// See src/shared/script/ScriptThreads11DA24.cpp.
+#include "shared/script/ScriptThreads11DA24.cpp"

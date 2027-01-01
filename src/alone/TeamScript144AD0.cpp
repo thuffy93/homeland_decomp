@@ -1,2 +1,2 @@
-// See src/shared/TeamScript144AD0.cpp.
-#include "shared/TeamScript144AD0.cpp"
+// See src/shared/script/TeamScript144AD0.cpp.
+#include "shared/script/TeamScript144AD0.cpp"

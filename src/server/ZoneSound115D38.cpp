@@ -1,2 +1,2 @@
-// See src/shared/ZoneSound115D38.cpp.
-#include "shared/ZoneSound115D38.cpp"
+// See src/shared/zone/ZoneSound115D38.cpp.
+#include "shared/zone/ZoneSound115D38.cpp"

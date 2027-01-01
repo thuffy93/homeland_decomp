@@ -1,2 +1,2 @@
-// See src/shared/BrainScript1402A8.cpp.
-#include "shared/BrainScript1402A8.cpp"
+// See src/shared/script/BrainScript1402A8.cpp.
+#include "shared/script/BrainScript1402A8.cpp"

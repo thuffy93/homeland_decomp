@@ -109,12 +109,12 @@ def builders():
     # A shared file included by another shared file inherits its builders.
     cfg_inc = {}
     sd = os.path.join(ROOT, "src", "shared")
-    for f in os.listdir(sd):
-        try:
-            text = open(os.path.join(sd, f), errors="replace").read()
-        except OSError:
-            continue
-        cfg_inc["shared/" + f] = re.findall(r'^\s*#include\s+"(?:\.\./shared/|shared/)?([^"/]+\.(?:inc|cpp))"', text, re.M)
+    for r, _, fs in os.walk(sd):
+        for f in fs:
+            p = os.path.join(r, f)
+            text = open(p, errors="replace").read()
+            rel = os.path.relpath(p, sd).replace(os.sep, "/")
+            cfg_inc["shared/" + rel] = re.findall(r'^\s*#include\s+"shared/([^"]+\.(?:inc|cpp))"', text, re.M)
     for _ in range(3):
         for parent, kids in cfg_inc.items():
             for k in kids:

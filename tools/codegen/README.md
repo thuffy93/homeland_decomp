@@ -1,7 +1,7 @@
 # Code generation for wrapper-style units
 
 Tools that turn simple wrapper functions into C++ straight from the
-assembly. They were used for the host script APIs (`src/shared/WorldApi13689C.cpp`,
+assembly. They were used for the host script APIs (`src/shared/script/WorldApi13689C.cpp`,
 `HostApi13CB64.cpp`, `ZoneApi132450.cpp`, `ScriptApi131E50.cpp`).
 
 - `show.sh <mod>/<unit>` prints a unit's asm without frame boilerplate.

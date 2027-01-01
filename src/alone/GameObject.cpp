@@ -1,6 +1,6 @@
 // alone.rel's copy of the host's game socket (alone GameObject.cpp; see
 // server/GameObject.cpp). In local play the messages come through the local
-// connection's mpsStream: the same readers (src/shared/PsReaders.inc, minus
+// connection's mpsStream: the same readers (src/shared/net/PsReaders.inc, minus
 // kind 8 and messages 0x168-0x169) and the same dispatch, without the mps
 // session's virtuals. Names are placeholders.
 #include "types.h"
@@ -203,7 +203,7 @@ PsStream* sCurMsg; // the message being dispatched
 ClientRecord* gCurClient;  // its sender (read by the handlers)
 static SManualMsgRecver sRecver;
 
-#include "shared/PsReaders.inc"
+#include "shared/net/PsReaders.inc"
 
 // The kind readers (common headers) and the message table (index = id - 0x100).
 PsReader sHostPsKindReaders[10] = {

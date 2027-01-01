@@ -1,2 +1,2 @@
-// See src/shared/VariantTables.cpp.
-#include "shared/VariantTables.cpp"
+// See src/shared/creature/VariantTables.cpp.
+#include "shared/creature/VariantTables.cpp"
