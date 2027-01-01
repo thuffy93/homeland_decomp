@@ -1,14 +1,31 @@
 # Homeland decompilation
 
-A work-in-progress matching decompilation of **Homeland** (Chunsoft, 2005) for the Nintendo GameCube,
-built on [decomp-toolkit](https://github.com/encounter/decomp-toolkit) via
-[dtk-template](https://github.com/encounter/dtk-template) (see `docs/dtk/dtk_template.md`).
+A matching decompilation of **Homeland** (Chunsoft, 2005) for the Nintendo GameCube: C and C++ source
+that compiles to the same bytes as the game. Every function matches. The repository also has the
+tools and text for an English translation, and tools for making mods.
+
+It is built on [decomp-toolkit](https://github.com/encounter/decomp-toolkit) via
+[dtk-template](https://github.com/encounter/dtk-template). You need your own copy of the game; there
+is no game data here.
+
+## Where to go
+
+| To | Start with |
+|---|---|
+| build the game's binaries | [Building](#building), below |
+| read the code, or find what does something in the game | [`docs/game/code_map.md`](docs/game/code_map.md) |
+| change, name or clean up code | [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`docs/guides/workflow.md`](docs/guides/workflow.md) |
+| fix or extend the English translation, or build the English disc | [`translation/README.md`](translation/README.md) |
+| make a mod | [Modding and translation tools](#modding-and-translation-tools), below |
+| learn a file format | [`docs/disc_layout.md`](docs/disc_layout.md) |
+| learn the online protocol | [`docs/game/network.md`](docs/game/network.md) |
+| find anything else | [`docs/README.md`](docs/README.md), the index of all pages, and [`tools/README.md`](tools/README.md), the list of tools |
 
 ## Target
 
 | Version | Disc ID | Notes |
 |---------|---------|-------|
-| English fan translation "r3" | `GHEE91` rev 1 | Current target. Patched from Japanese retail (`GHEJ91`); code touched by the translation patch may never match. |
+| English fan translation "r3" | `GHEE91` rev 1 | The target. Patched from Japanese retail (`GHEJ91`). The patch only changes text in the data sections, no code ([details](docs/game/code_scope.md)). |
 
 | File | SHA-1 |
 |------|-------|
@@ -35,8 +52,18 @@ automatically to run the Windows compilers.
 The build splits the original binaries, relinks them, and verifies every output against
 `config/GHEE91/build.sha1`.
 
-To work on the decompilation, start with [`docs/guides/workflow.md`](docs/guides/workflow.md): how units,
-shared sources and the landing gate (`python3 tools/gate.py`) work, and which tools exist.
+### Building entirely from source
+
+The normal build links the original's bytes for the few units that can't match. The full-source build
+links our code for those too:
+
+```sh
+sh tools/linkall/regen.sh            # generate what it needs from your disc, then build
+python3 configure.py && ninja        # go back to the normal build
+```
+
+Its files differ from the originals by design. [`docs/guides/full_source_build.md`](docs/guides/full_source_build.md)
+says how to put them on a disc image and start it in Dolphin.
 
 ## Status
 
@@ -51,17 +78,47 @@ As of 2026-12-25 (`f6f054c5`), counting only byte-exact functions and fully matc
 | `server.rel` | 100.00% | 6,760 / 6,760 | 477 / 477 |
 | **Total** | **100.00%** | **24,576 / 24,576** | **2,029 / 2,036** |
 
-- The matching build reproduces all five binaries byte for byte.
-- **Full-source build:** `python3 configure.py --non-matching --link-all && ninja` links every
-  object from C/C++, including the seven units that aren't Matching. The result boots in Dolphin to the
-  title screen. See `docs/guides/full_source_build.md`.
-- The Dolphin SDK, MSL/runtime and MusyX libraries are matched (see `docs/libraries/sdk.md`,
-  `docs/libraries/runtime.md`, `docs/libraries/musyx.md`), and so is all of the AVE-TCP network stack (`docs/libraries/avetcp.md`).
-- **Not Matching, and staying so:** two units whose bytes the translation patch overwrote
-  (`docs/guides/main_dol_status.md`) and five data blocks without code.
-- Eight functions match only with forms that are probably not the original's text. They are marked
-  `MATCHING FORM` in the source and listed in `docs/guides/workflow.md`.
-- Techniques that closed functions are in `docs/guides/permuter.md`.
+- **The matching build** reproduces all five binaries byte for byte.
+- **Seven units aren't complete, and will stay so:** two whose bytes the translation patch overwrote
+  ([`docs/guides/main_dol_status.md`](docs/guides/main_dol_status.md)) and five data blocks without code.
+- **The full-source build** was last played on 2026-12-24 (`662fe576`): it ran in Dolphin through the
+  opening movie, character creation and the intro story, and wrote a save. Later commits up to
+  `df7c0230` were checked to link, but not started.
+- **The libraries match too:** the Dolphin SDK, the C runtime, MusyX and the AVE-TCP network stack
+  ([index](docs/README.md#the-libraries)).
+- **Matching, but probably not the original's text:** a few functions match only with unnatural forms. They are marked
+  `MATCHING FORM` in the source and listed in [`docs/guides/workflow.md`](docs/guides/workflow.md).
+- **Names:** a naming pass over functions, files, data labels and struct fields finished on 2026-12-25. Most names
+  are descriptive, not the original ones (see below).
+
+After `ninja`, `python3 tools/progress.py` prints these numbers for your build. Recorded snapshots are in
+`progress/history.json`.
+
+## Modding and translation tools
+
+Each tool explains itself at the top of its file. They read a disc image of yours and write a new one
+or a test folder; the original isn't changed. Those that draw or build pictures and models need
+numpy and Pillow, and some need scipy.
+
+- **Translation:** the text is in [`translation/`](translation/README.md), and one command builds the English disc.
+  The name-entry keyboard picture, the movies and the network setup program aren't translated.
+- **Looking inside the disc:** list and extract the files of `all.bin`, unpack COMP files, export and import
+  textures (`tpl.py`), and turn event scripts into text and back (`script.py`).
+- **Models:** export creature and player-character models to glTF for Blender and put new ones in their
+  place (`tfh_gltf.py`, `mods.py`).
+- **Items, monsters and shops:** list them as tables and change them (`gamedata.py`).
+- **New things beside the original ones:** creatures and talking townspeople (`newcreature.py`), areas
+  (`area.py`), and a mascot and accessories (`mascot.py`, `accessories.py`; these two are for play without a
+  network only). `modcode.py` adds compiled C++ to a module for the mods that need it.
+- **Trying a mod:** `playtest.py` starts it in Dolphin without writing a disc; it was made for Dolphin on
+  Windows with the repository in WSL.
+
+These are young tools. [`docs/disc_layout.md`](docs/disc_layout.md) describes what each one does to the game, what was tried
+in the game and what is still open. Mods live in `mods/`, which git ignores, so the repository has no
+example mods. Online, everybody in a world needs the same mods.
+
+`msserver.py` and `psserver.py` are test servers for checking our reading of the protocol, not servers for
+play; for one, see the server described in [`docs/game/network.md`](docs/game/network.md#history-of-online-play).
 
 ## How this decompilation is made
 
@@ -80,30 +137,31 @@ What keeps the output honest:
 - **No fake matches.** Code that exists only to steer the compiler, and does nothing, is not
   accepted (see `docs/guides/workflow.md`). Automated rewrites of non-matching functions are reviewed
   for changes in behaviour before they land.
-- **The full-source build runs.** Linking every unit, including the ones that don't match yet,
-  produces a game that boots in Dolphin. That checks the logic of code the byte comparison
-  can't vouch for yet.
-- **Names are only as good as their evidence.** Many functions and fields still have
-  placeholder names (`fn_`, `unk_`, `lbl_`). Names come from strings in the game, SDK headers,
-  RTTI and other evidence; names an agent inferred from behaviour alone may be wrong, and
-  corrections are welcome.
+- **The full-source build runs.** Linking every unit from source, including the two that can't
+  match, produces a game that boots in Dolphin.
+- **Names are only as good as their evidence.** Some come from strings in the game, SDK headers,
+  RTTI, outside symbol names and other evidence. Most were chosen to describe what the code does, and names
+  an agent inferred from behaviour alone may be wrong; corrections are welcome. Some data labels
+  and fields, and a few functions, still have placeholder names (`lbl_`, `unk`, `fn_`).
 - **No outside code without a licence**, and never any game data.
 
 Rules for agents working in this repository are in [`AGENTS.md`](AGENTS.md). Contributions are
 welcome whether or not you use AI tools; the same gate applies to everyone.
 
-## Progress
-
-After `ninja`, `python3 tools/progress.py` prints matched code, functions and complete units per
-module (`--units` lists the complete units). To log a commit, build it and run
-`python3 tools/progress.py --record`; this updates `progress/history.json`, which is committed.
-`--export DIR` writes `history.csv`, `modules.csv` and `units.csv` for the dashboard.
-
 ## Layout
 
-- `config/GHEE91/` — `config.yml`, plus per-module `symbols.txt` / `splits.txt`
-- `src/`, `include/` — decompiled source (as it's written). [`docs/game/code_map.md`](docs/game/code_map.md) says which files hold which game systems; [`docs/game/code_index.md`](docs/game/code_index.md) lists every file
-- `build/GHEE91/<module>/asm/` — generated disassembly for reference / decomp.me
+| Path | What is there |
+|---|---|
+| `src/`, `include/` | The decompiled source. [`docs/game/code_map.md`](docs/game/code_map.md) says which files hold which game systems; [`docs/game/code_index.md`](docs/game/code_index.md) lists every file |
+| `config/GHEE91/` | `config.yml`, `build.sha1`, and each module's `symbols.txt` and `splits.txt` |
+| `configure.py` | The list of units and compiler flags; writes the ninja build |
+| `docs/` | The documentation ([index](docs/README.md)) |
+| `tools/` | Tools for building, matching, translating and modding ([list](tools/README.md)) |
+| `translation/` | The English text |
+| `progress/` | The history of the matching numbers |
+| `orig/GHEE91/` | Where your disc image goes (ignored by git) |
+| `build/` | Everything generated, such as the original's disassembly in `build/GHEE91/<module>/asm/` (ignored by git) |
+| `mods/` | Your mods (ignored by git) |
 
 ## Credits
 
