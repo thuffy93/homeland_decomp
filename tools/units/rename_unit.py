@@ -10,6 +10,7 @@ For each pair it:
   - renames the file-derived symbols in symbols.txt (__sinit_<old>_cpp);
   - rewrites references in src/, include/, docs/, tools/ and config.yml: "<old>.cpp" and the bare
     "<old>" (whole word, so linkall/<old>_data.c keeps its name).
+It refuses shared sources and units that wrap one of the same name.
 Then run python3 configure.py, rebuild and check that every function scores as before:
 the gate keys functions by unit name and skips renamed units, so compare by address
 (tools/units/rename_unit.py --verify <baseline report> compares build/GHEE91/report.json).
@@ -63,6 +64,10 @@ def rename(old_unit, new_name, dry):
         sys.exit(f"already exists: src/{new_unit}")
     if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", new_base):
         sys.exit(f"bad name: {new_name}")
+    shared = [f for _, _, fs in os.walk(os.path.join(ROOT, "src", "shared")) for f in fs]
+    if f"{old_base}.cpp" in shared:
+        # the bare-name rewrite would also hit the shared source's #include and source= paths
+        sys.exit(f"{old_base}.cpp is a shared source (or wraps one): rename it by hand")
     print(f"src/{old_unit} -> src/{new_unit}")
     if not dry:
         subprocess.run(["git", "mv", src_old, src_new], cwd=ROOT, check=True)

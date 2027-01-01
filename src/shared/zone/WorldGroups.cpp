@@ -25,7 +25,7 @@ extern const char* const gWorldNames[0xB7E]; // the worlds' names
 extern const char gWorldNameNationwide[];          // "nationwide"
 }
 // The "any" world's name (Shift-JIS); the tables are a data-only unit
-// (<module>/<unit>_worlds.cpp).
+// (<module>/WorldNameTable.cpp).
 extern "C" const char gWorldNameNationwide[12] = "\x82\xBA\x82\xF1\x82\xB1\x82\xAD";
 
 #if !defined(MODULE_SERVER) && !defined(MODULE_ALONE)

@@ -19,7 +19,7 @@ if ALONE_HOST:
     # alone.rel's copy of the host's game socket (split as alone/GameObject.cpp):
     # the server's readers, reading through mpsStream (no virtuals)
     ASM = f'{ROOT}/build/GHEE91/alone/asm/alone/GameObject.s'
-    TABLE, KINDS, FIRST = 'lbl_2_data_219F8', 'lbl_2_data_219D0', 0x100
+    TABLE, KINDS, FIRST = 'sHostPsMessages', 'sHostPsKindReaders', 0x100
 elif ALONE:
     # alone.rel's copy of CSocketPS (local play): same tables, its own
     # message structs (and its own NetMessage S8/S16/S32/F32 reads)

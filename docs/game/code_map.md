@@ -140,7 +140,7 @@ The files are in folders by game system:
 - `Host0A00F8.cpp` holds the host's game state: the clock and play time. `Host116BA8.cpp` holds
   the teams, and `Host118864.cpp` the jailbreak-capture mode. `ZoneSound115D38.cpp` tracks each
   zone's music.
-- The worlds' names and the real-world city list are in `*_worlds.cpp`, one per REL.
+- The worlds' names and the real-world city list are in `WorldNameTable.cpp`, one per REL, and `zone/WorldGroups.cpp` reads them.
 
 ### Scripts
 
@@ -178,7 +178,9 @@ The layers, from the bottom up. [network.md](network.md) describes them, and
    brings the network up, `mpsCipherManager.cpp` encrypts, and the `mtStream*` files read and
    write messages.
 4. Game messages: `client/CSocketPS.cpp` is the client's connection to the host, and alone has
-   its own copy. `MsConnect.inc` talks to the master server, which lists the worlds. The
+   its own copy. The connection to the master server, which lists the worlds, is in
+   `client/CSocketMS.cpp` and `server/SSocketMS*.cpp` (the login messages among them), started by
+   `MsConnect.inc`. The
    server's player connections are in `server/mpsPlayerServerSystem*.cpp`.
 5. `StateClientLogin.cpp`: a client logging in to a host.
 

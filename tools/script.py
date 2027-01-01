@@ -407,7 +407,7 @@ def unquote(w):
 
 def builtins():
     """How many arguments each builtin takes; -1 for any number."""
-    with open(os.path.join(HERE, "..", "src", "shared", "ScriptBuiltinTable.inc")) as f:
+    with open(os.path.join(HERE, "..", "src", "shared", "script", "ScriptBuiltinTable.inc")) as f:
         return [int(n) for n in re.findall(r"\{\s*-?\w+\s*,\s*(-?\d+)\s*\}", f.read())]
 
 

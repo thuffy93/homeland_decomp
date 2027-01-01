@@ -53,6 +53,28 @@ pycparser comes from `build/permuter-venv` (or `$M2C_PYTHON`).
 - `addrrename.py <module> <addr>=<name> ...`: renames functions by .text address in one module.
 - `addrow.py "<alone>\t<server>\t<ret>\t<params>" ...`: adds or replaces callee-table rows, keeping the file's CRLF line endings (sed patterns ending in `$` miss them).
 
+## Renaming
+
+These change a name everywhere it is used. Rebuild and run the gate afterwards.
+
+- `rename_fn.py OLD=NEW ... | @PAIRS_FILE`: placeholder functions (`fn_...`) in the sources, headers and `symbols.txt`.
+- `rename_lbl.py map.tsv [--dry-run]`: data labels (`lbl_...`), from "old<TAB>new" lines.
+- `rename_field.py fields.tsv --work DIR [--apply]`: struct members; the compiler finds the uses.
+- `handrename.py <alone unit> <server unit> <addr>=<name> ...`: hand-written functions in both modules.
+- `retype.py`: changes parameter types of drafted functions and follows the symbol renames.
+
+## Data tables
+
+- `data2c.py <module> <Unit>`: prints a table unit's `.rodata` and `.data` as C++; `mktable.py` writes the source file from it.
+- `rodata2c.py`: a unit's `.rodata` as C++ structs, for a pair of units.
+
+## Checking and fitting drafts
+
+- `odiff.py <mod>/<mod>/<unit> <symbol>`: one function's diff, original and ours.
+- `argcount.py`: counts a function's register parameters from its assembly.
+- `declfit.py <unit> <symbol>`: fits the order of a function's declarations.
+- `nearlist.py`: the functions of an `.inc` below 100%; `prune.py` drops them.
+
 ## String literals in data-table units
 
 - `inline_strings.py <source>... | --all`: replaces pointer tables of named string objects

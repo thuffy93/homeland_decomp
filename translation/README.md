@@ -1,6 +1,6 @@
 # Translation data
 
-English text for Homeland. To build the English disc, run `tools/translation/build_english.py OUT.iso`, which applies everything below. The details are in [docs/game/translation.md](../docs/game/translation.md).
+English text for Homeland. To build the English disc, run `tools/translation/build_english.py OUT.iso`, which applies everything below. It reads a plain ISO at `orig/GHEE91/homeland.iso`; pass `--iso` for another path. RVZ and other compressed images don't work here, though the normal build takes them. The details are in [docs/game/translation.md](../docs/game/translation.md).
 
 - `scripts.tsv`: CNDY script text, with columns `script`, `offset`, `text`. Offsets are those in the original GHEE91 (r3) disc; the file only lists strings that differ from it.
   - Apply it with `tools/cndy.py insert translation/scripts.tsv OUT/ --iso ISO`.

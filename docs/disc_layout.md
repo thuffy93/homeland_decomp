@@ -37,7 +37,7 @@ The disc still contains the developers' CVS metadata (`CVS/`, `movie/CVS/`, …)
 `all.bin` has no header, table of contents or file names. Entry 0 starts at byte 0. The index lives in `main.dol` `.rodata`:
 
 - **Offset table:** `lbl_800E52D4` is `u32[0x3C10]` of file offsets. These are 4-byte aligned and increase monotonically. Entry `i` spans `off[i]..off[i+1]`, which gives **15,375 entries (0x3C0F)**. The final value, 0x1FDFDEBC, is the file size minus 4.
-- **Group table:** `gZoneFileRanges` is 2,295 `{u16 first, u16 count}` groups, covering 15,053 files. `PackDiscLoader` (`src/shared/PackDiscLoader.inc`) loads one group per `Update`.
+- **Group table:** `gZoneFileRanges` is 2,295 `{u16 first, u16 count}` groups, covering 15,053 files. `PackDiscLoader` (`src/shared/system/PackDiscLoader.inc`) loads one group per `Update`.
 - **Lookup:** `StartDiscFileRead` / `StartDiscPartRead` open ids below 0x3C0F as `all.bin` at `off[id]`. Higher ids are opened by name through a pointer table that is filled at runtime. **Unconfirmed:** these are probably the loose BGM `.dsp` files.
 
 `tools/allbin.py` lists and extracts entries straight from the ISO (`info`, `list [--csv]`, `extract OUTDIR [--raw | --split] [--ids …]`). Concatenating the raw entries reproduces `all.bin` byte for byte, apart from 4 trailing zero bytes after the last entry.
@@ -202,7 +202,7 @@ Text uses two control codes outside Shift-JIS, each followed by one argument byt
 
 `tools/newcreature.py` puts a new creature beside the original ones. It was tried in the game with a monster in Clotz Plains and a talking townsperson in Clotz Village, in a mode other than the solo story.
 
-**How areas place monsters.** The zone's script fills up to 16 spawn lists (`ZoneEvent`, `src/shared/Host10DBD4.cpp`), each with at most five kinds of creature:
+**How areas place monsters.** The zone's script fills up to 16 spawn lists (`ZoneEvent`, `src/shared/zone/Host10DBD4.cpp`), each with at most five kinds of creature:
 
 - `setSpawn(event, seconds, most)`
 - `addSpawn(event, script class, creature id, weight)`

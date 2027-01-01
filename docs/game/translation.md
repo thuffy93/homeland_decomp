@@ -68,7 +68,7 @@ No TPL appears inside COMP archives, so edited textures can be stored raw at the
 
 ## Status
 
-Everything a player normally reads is in English. The data is in `translation/` (see its README) and the tools are in `tools/`.
+Everything a player normally reads is in English. The data is in `translation/` (see its README) and the tools are in `tools/translation/`, with `cndy.py`, `banner.py` and `allbin.py` in `tools/`.
 
 **Building the English disc** takes one command, about 2½ minutes:
 

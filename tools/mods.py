@@ -88,7 +88,7 @@ def make(disc, folder):
 
 def animations_by_use(module):
     """A creature's animation ids by what the game uses them for."""
-    table = open(os.path.join(HERE, "..", "src", "shared", "CreatureAnims.cpp")).read()
+    table = open(os.path.join(HERE, "..", "src", "shared", "creature", "CreatureAnims.cpp")).read()
     row = re.search(r"\{0x%X, \{([^}]*)\}\}" % module, table)
     if not row:
         raise SystemExit(f"{module:#x} is not in CreatureAnims.cpp")

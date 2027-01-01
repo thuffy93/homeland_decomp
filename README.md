@@ -1,7 +1,9 @@
 # Homeland decompilation
 
 A matching decompilation of **Homeland** (Chunsoft, 2005) for the Nintendo GameCube: C and C++ source
-that compiles to the same bytes as the game. Every function matches. The repository also has the
+that compiles to the same bytes as the game. **Every function matches**, and the game built entirely from this
+source boots and plays in Dolphin. What is left is making the code easier to read: some names are still
+placeholders, and some code still uses raw offsets. The repository also has the
 tools and text for an English translation, and tools for making mods.
 
 It is built on [decomp-toolkit](https://github.com/encounter/decomp-toolkit) via
@@ -44,7 +46,8 @@ Each REL links only against the DOL.
 Requirements: Python 3.8+, [ninja](https://ninja-build.org/). On Linux/macOS, `wibo` is fetched
 automatically to run the Windows compilers.
 
-1. Place your disc image in `orig/GHEE91/` (any of ISO / GCM / RVZ / NKit).
+1. Place your disc image in `orig/GHEE91/` (any of ISO / GCM / RVZ / NKit; the translation and modding tools
+   need a plain ISO, `orig/GHEE91/homeland.iso`).
    **Never commit game files** — `orig/` is gitignored.
 2. `python3 configure.py`
 3. `ninja`
@@ -67,7 +70,7 @@ says how to put them on a disc image and start it in Dolphin.
 
 ## Status
 
-As of 2026-12-25 (`f6f054c5`), counting only byte-exact functions and fully matching units (data: 98.3% matched):
+As of 2027-01-01 (`a4ead50b`), counting only byte-exact functions and fully matching units (data: 98.3% matched):
 
 | Module | Code matched | Functions | Units complete |
 |--------|-------------:|----------:|---------------:|
@@ -81,9 +84,8 @@ As of 2026-12-25 (`f6f054c5`), counting only byte-exact functions and fully matc
 - **The matching build** reproduces all five binaries byte for byte.
 - **Seven units aren't complete, and will stay so:** two whose bytes the translation patch overwrote
   ([`docs/guides/main_dol_status.md`](docs/guides/main_dol_status.md)) and five data blocks without code.
-- **The full-source build** was last played on 2026-12-24 (`662fe576`): it ran in Dolphin through the
-  opening movie, character creation and the intro story, and wrote a save. Later commits up to
-  `df7c0230` were checked to link, but not started.
+- **The full-source build** was checked on 2027-01-01 from a fresh checkout: it boots in Dolphin, loads a save
+  and plays (talking, menus, walking between areas). Fights, saving and online play weren't tried that day.
 - **The libraries match too:** the Dolphin SDK, the C runtime, MusyX and the AVE-TCP network stack
   ([index](docs/README.md#the-libraries)).
 - **Matching, but probably not the original's text:** a few functions match only with unnatural forms. They are marked
@@ -113,9 +115,12 @@ numpy and Pillow, and some need scipy.
 - **Trying a mod:** `playtest.py` starts it in Dolphin without writing a disc; it was made for Dolphin on
   Windows with the repository in WSL.
 
-These are young tools. [`docs/disc_layout.md`](docs/disc_layout.md) describes what each one does to the game, what was tried
-in the game and what is still open. Mods live in `mods/`, which git ignores, so the repository has no
-example mods. Online, everybody in a world needs the same mods.
+A mod is a folder with a `mod.json`; each tool's description has its part of that file. Mods live in `mods/`,
+which git ignores, so the repository has no example mods. [`docs/disc_layout.md`](docs/disc_layout.md) describes
+what each tool does to the game, what was tried in the game and what is still open.
+
+Online, everybody in a world needs the same build, and the host turns others away. This was tried with one
+host and one player on one PC.
 
 `msserver.py` and `psserver.py` are test servers for checking our reading of the protocol, not servers for
 play; for one, see the server described in [`docs/game/network.md`](docs/game/network.md#history-of-online-play).
@@ -138,7 +143,7 @@ What keeps the output honest:
   accepted (see `docs/guides/workflow.md`). Automated rewrites of non-matching functions are reviewed
   for changes in behaviour before they land.
 - **The full-source build runs.** Linking every unit from source, including the two that can't
-  match, produces a game that boots in Dolphin.
+  match, produces a game that boots and plays in Dolphin.
 - **Names are only as good as their evidence.** Some come from strings in the game, SDK headers,
   RTTI, outside symbol names and other evidence. Most were chosen to describe what the code does, and names
   an agent inferred from behaviour alone may be wrong; corrections are welcome. Some data labels

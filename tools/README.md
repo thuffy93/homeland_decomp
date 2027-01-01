@@ -10,7 +10,7 @@ file, and most also take `--help`.
 |---|---|
 | Build, and check that nothing got worse | `python3 configure.py`, `ninja`, then `python3 tools/gate.py` (see [docs/guides/workflow.md](../docs/guides/workflow.md)) |
 | Match a function | `tools/permuter/fs.py <module> <Unit> [function]` shows the diff, `tools/permuter/regdiag.py` says what kind of miss it is, `tools/permuter/ptry.py` scores an edit ([docs/guides/permuter.md](../docs/guides/permuter.md)) |
-| Build the English disc | `tools/translation/build_english.py OUT.iso` ([translation/README.md](../translation/README.md)) |
+| Build the English disc | `tools/translation/build_english.py OUT.iso`, from a plain ISO at `orig/GHEE91/homeland.iso` or `--iso` ([translation/README.md](../translation/README.md)) |
 | Make a mod | `tools/playtest.py MOD.json` builds it and starts it in Dolphin, `tools/newcreature.py build MOD.json... OUT.iso` writes a disc ([docs/disc_layout.md](../docs/disc_layout.md)) |
 | Run a test server | `tools/net/msserver.py --dns --local-world Test` and `tools/net/psserver.py` ([docs/game/network.md](../docs/game/network.md)) |
 
@@ -79,6 +79,7 @@ From [dtk-template](https://github.com/encounter/dtk-template), used by the buil
 | `newcreature.py` | Adds creatures beside the original ones, and builds a disc from `mod.json` files of every kind |
 | `mascot.py` | Adds a mascot to the shelf in the bedroom |
 | `accessories.py` | Gives accessories a model, and adds more to the dresser |
+| `marks.py` | Library: marks that each player has for themselves, such as having beaten an area's boss |
 | `area.py` | Reads and writes the files of an area, and shows what is in it |
 | `gamedata.py` | Lists items, monsters and shops, and changes them through a mod |
 | `script.py` | Turns event scripts into text and back, and checks them for mistakes |
@@ -90,7 +91,7 @@ From [dtk-template](https://github.com/encounter/dtk-template), used by the buil
 
 | Script | Does |
 |---|---|
-| `rename_unit.py` | Renames a unit's source file in the config, the sources and the docs |
+| `rename_unit.py` | Renames a unit's source file in the config, the sources and the docs; not for shared sources or units that wrap one. The gate skips renamed units, so check with `--verify` |
 | `share_unit.py` | Builds one source into several modules and names the symbols after it |
 | `share_client_unit.py` | Points the alone and client units at a source already in `src/shared/` |
 | `alone_pairs.py` | Library: pairs a unit's functions between modules, by position or by size |
@@ -127,7 +128,7 @@ The `fix_*` scripts only report unless given `--apply`.
 
 | Script | Does |
 |---|---|
-| `build_english.py` | Builds the English disc: runs everything below plus `cndy.py`, `banner.py` and `allbin.py` |
+| `build_english.py` | Builds the English disc: runs the insert tools below plus `cndy.py`, `banner.py` and `allbin.py` |
 | `relstr.py` | Dumps and reinserts the text in `main.dol` and the `.rel` modules |
 | `dol.py` | Library: reads and patches `main.dol`, including the font and keyboard patches |
 | `romaji.py` | Romanizes the place names of the world-location picker |

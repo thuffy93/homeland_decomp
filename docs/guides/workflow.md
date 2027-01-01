@@ -58,6 +58,15 @@ keep every function exact. Two units stay NonMatching for good ([main_dol_status
 
 ## Landing (the gate)
 
+On a fresh checkout, build once and save a baseline before your first change. Without one, the gate
+warns and skips the check that no function got worse:
+
+```sh
+python3 configure.py && ninja && python3 tools/gate.py --save-baseline
+```
+
+Then, for each change:
+
 ```sh
 python3 tools/gate.py               # rebuild, 5/5 sha1, no function worse than the baseline
 git commit ...                      # only if the gate passed
@@ -94,7 +103,7 @@ shared headers before editing someone else's. Rebase onto `main` before landing.
 
 ## Tools
 
-The main ones. [`tools/README.md`](../../tools/README.md) lists every script.
+The main ones. [`tools/README.md`](../../tools/README.md) lists the scripts by folder.
 
 | Tool | Does |
 |---|---|

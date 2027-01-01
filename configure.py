@@ -1998,7 +1998,7 @@ config.libs += [
             Object(Matching, "client/ObjectIters00B71C.cpp"),
             Object(Matching, "client/FlagAndValue.cpp"),
             Object(Matching, "client/TeamNames.cpp"),
-            Object(Matching, "client/CAbio.cpp", source="shared/creature/CAbio.cpp"),
+            Object(Matching, "client/CAbio.cpp", source="shared/technique/CAbio.cpp"),
             Object(Matching, "client/TechniqueLearnTable.cpp", source="shared/technique/TechniqueLearnTable.cpp"),
             Object(Matching, "client/TechniqueNameTable.cpp", source="shared/technique/TechniqueNameTable.cpp"),
             Object(Matching, "client/TechniqueInfoTable.cpp", source="shared/technique/TechniqueInfoTable.cpp"),

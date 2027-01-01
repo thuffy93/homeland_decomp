@@ -5,7 +5,8 @@ Contributions are welcome, with or without AI tools. The same rules apply to eve
 - **Code:** [`docs/guides/workflow.md`](docs/guides/workflow.md) explains how the repository works and how to land a
   change. Every function matches, and a change has to keep it that way.
 - **The gate:** run `python3 tools/gate.py` before every commit. It rebuilds the game and passes only if
-  all five binaries have the right SHA-1 and no function got worse.
+  all five binaries have the right SHA-1 and no function got worse. The second check needs a baseline: after
+  your first build, before you change anything, run `python3 tools/gate.py --save-baseline`.
 - **The rules** for source, names and outside material are in [`AGENTS.md`](AGENTS.md). They are written for
   agents, but hold for people too. In short: no fake matches, names need evidence, no game data, and no
   outside code without a licence that allows it.
@@ -13,5 +14,6 @@ Contributions are welcome, with or without AI tools. The same rules apply to eve
   [glossary](translation/GLOSSARY.md).
 - **Documentation:** add new pages to the index in [`docs/README.md`](docs/README.md).
 
-Useful things to do: replace a guessed name with a better one and say what it is based on, find a
+Useful things to do: replace a guessed name with a better one and say what it is based on
+(the [rename tools](tools/codegen/README.md#renaming) change it everywhere), find a
 plainer form for a function marked `MATCHING FORM`, or correct a page that is wrong.

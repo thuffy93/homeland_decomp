@@ -13,7 +13,7 @@ registered game IDs unencrypted).
 (`sPsMessages` in `client/CSocketPS.cpp`, index = id - 0x16B, 12 bytes per entry):
 `{u8 kind, reader, handler}`. For one message it
 
-1. runs the **kind's header reader** (`lbl_3_data_19BF8[kind]`; kinds 2-10
+1. runs the **kind's header reader** (`sPsKindReaders[kind]`; kinds 2-10
    read a leading `u16`, the target object's ID),
 2. runs the **message reader**, which copies the fields from the current
    message (`gCurrentMsg`) into a struct at `CSocketPS`+0x150, so its
