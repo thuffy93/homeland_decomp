@@ -1,5 +1,6 @@
 // The play-data info window (start.rel): the play time of the chosen play
 // data. Names are placeholders.
+#include "game/R3Text.h"
 #include "game/RelFrame.h"
 
 extern "C" {
@@ -7,10 +8,14 @@ int sprintf(char* s, const char* format, ...);
 extern TextColor gTextColorBlack; // normal text colour (main.dol)
 }
 
-static const char* sLabel = "  Play Time:";
-// This disc's translation patch filled the whole 20-byte slot, leaving no NUL
-// (the 0.0f after it ends the string); see docs/game/code_scope.md.
+static const char* sLabel = R3_TEXT("プレイじかん：", "  Play Time:");
+#ifdef VERSION_GHEE91
+// r3 filled the whole 20-byte slot, leaving no NUL (the 0.0f after it ends
+// the string); see docs/game/code_scope.md.
 static const char sTimeFormat[20] = {'%', '0', '3', 'd', ' ', 'h', 'o', 'u', 'r', 's', ' ', '%', '0', '2', 'd', ' ', 'm', 'i', 'n', 's'};
+#else
+static const char sTimeFormat[] = "%03dじかん %02dふん";
+#endif
 
 class FramePlayDataInfo : public Frame {
 public:

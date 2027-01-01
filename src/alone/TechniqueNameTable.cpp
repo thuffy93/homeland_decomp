@@ -2,6 +2,7 @@
 // .rodata/.data, plus the common header's statics.
 #include "types.h"
 #include "game/common.h"
+#include "game/R3Text.h"
 
 extern const char* const gTechniqueNames[251];
 extern const char* const gTechniqueMasks[251];
@@ -275,8 +276,8 @@ extern const char* const gTechniqueMasks[251] = {
     "むこうなわざ",
     "いせかいをはなれる",
     "つちにかえる",
-    "Call Somone\0",
-    "Heal",
+    R3_TEXT("みんなにさけぶ", "Call Somone\0"),
+    R3_TEXT("いやし", "Heal"),
     "かいふく",
     "ぜんかいふく",
     "いやしのひかり",
@@ -296,7 +297,7 @@ extern const char* const gTechniqueMasks[251] = {
     "ねむたいまもり",
     "くちどめのまもり",
     "ぶったたき",
-    "Guts",
+    R3_TEXT("ガッツ", "Guts"),
     "ドこんじょう",
     "とっぷう",
     "だいとっぷう",
@@ -439,7 +440,7 @@ extern const char* const gTechniqueMasks[251] = {
     "きえる",
     "すがたをみせる",
     "アイテムフュージョン",
-    "Guts",
+    R3_TEXT("ガッツ", "Guts"),
     "ドこんじょう",
     "はどうけん",
     "おおきくふく",
@@ -528,8 +529,8 @@ extern const char* const gTechniqueDescriptions[251] = {
     "かいはつよう",
     "(せつめい)",
     "つちにかえって いなくなる",
-    "Loud voice reaches around the world",
-    "Recover Life\0\0\0\0",
+    R3_TEXT("せかいじゅうに とどく おおきなこえ", "Loud voice reaches around the world"),
+    R3_TEXT("ライフをかいふく", "Recover Life\0\0\0\0"),
     "ライフをすごくかいふく",
     "ライフをかんぜんかいふく",
     "あたりのライフをかいふく",
@@ -549,7 +550,7 @@ extern const char* const gTechniqueDescriptions[251] = {
     "こうげきしたあいてを ねむらせる",
     "こうげきしたあいての くちをふうじる",
     "ぼうぎょすら つらぬくこうげき",
-    "Increase force",
+    R3_TEXT("ちからをあげる", "Increase force"),
     "おおきくちからをあげる",
     "ふきとばす",
     "おおきく ふきとばす",
@@ -692,7 +693,7 @@ extern const char* const gTechniqueDescriptions[251] = {
     "じぶんのすがたをけす",
     "とうめいやめて すがたをみせる",
     "もちものをとかして やくだてる",
-    "Increase force",
+    R3_TEXT("ちからをあげる", "Increase force"),
     "おおきくちからをあげる",
     "はどうで とおくにこうげき (けんがひつよう)",
     "おおきないわも ふきとばす",

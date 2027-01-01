@@ -5,37 +5,21 @@
 #include "alone/ItemNameTable.h"
 #endif
 #include "game/common.h"
-
-extern "C" {
-extern const u8 Antidote[];
-extern const u8 Bamboo[];
-extern const u8 Fan[];
-extern const u8 Herb[];
-extern const u8 Money[];
-extern const u8 Oak[];
-extern const u8 Restorative[];
-extern const u8 Rock[];
-extern const u8 Rod[];
-extern const u8 Scrap[];
-extern const u8 Shield[];
-extern const u8 Steel[];
-extern const u8 Stick[];
-extern const u8 Twig[];
-extern const u8 Wood[];
-}
+#include "game/R3Text.h"
 
 extern "C" {
 extern const u32 gItemName_000[3] = {0x90B391CC, 0x957396BE, 0x00000000};
 extern const u32 gItemName_001[4] = {0x83658358, 0x83679770, 0x83698343, 0x83740000};
 extern const u32 gItemName_002[5] = {0x83658358, 0x83679770, 0x8DC58BAD, 0x83698343, 0x83740000};
 extern const u32 gItemName_003[5] = {0x83658358, 0x83679770, 0x8DC58EE3, 0x83698343, 0x83740000};
-extern const char gItemName_004[12] = "Twig";
-extern const char gItemName_005[16] = "Oak Stick";
-extern const char gItemName_006[11] = "Bamboo Rod";
+extern const char gItemName_004[12] = R3_TEXT("きのえだ", "Twig");
+extern const char gItemName_005[16] = R3_TEXT("カシノキのぼう", "Oak Stick");
+extern const char gItemName_006[11] = R3_TEXT("さおだけ", "Bamboo Rod");
 extern const u32 gItemName_007[3] = {0x82B182F1, 0x82DA82A4, 0x00000000};
 extern const u32 gItemName_008[5] = {0x82C982E3, 0x82A482E0, 0x82F18358, 0x83658362, 0x834C0000};
-extern const char gItemName_009[8] = "Fan";
-extern const u32 gItemName_00A[5] = {0x00DC82D9, 0x82A482CC, 0x82AB82CC, 0x82A682BE, 0x00000000};
+extern const char gItemName_009[8] = R3_TEXT("おうぎ", "Fan");
+// (r3's "Fan" ran over the first byte of this one)
+extern const char gItemName_00A[17] = R3_TEXT("まほうのきのえだ", "\0\xDC" "ほうのきのえだ");
 extern const u32 gItemName_00B[2] = {0x82AB82C3, 0x82BF0000};
 extern const u32 gItemName_00C[2] = {0x82AF82F1, 0x00000000};
 extern const u32 gItemName_00D[3] = {0x82A282B5, 0x8349836D, 0x00000000};
@@ -82,10 +66,10 @@ extern const u32 gItemName_035[4] = {0x82BD82AD, 0x82DD82CC, 0x82D082AF, 0x82F10
 extern const u32 gItemName_036[4] = {0x83658358, 0x836782AB, 0x82CC82BD, 0x82C40000};
 extern const u32 gItemName_037[6] = {0x83658358, 0x836782C2, 0x82E682A2, 0x82AB82CC, 0x82BD82C4, 0x00000000};
 extern const u32 gItemName_038[6] = {0x83658358, 0x836782E6, 0x82ED82A2, 0x82AB82CC, 0x82BD82C4, 0x00000000};
-extern const char gItemName_039[12] = "Wood Shield";
-extern const char gItemName_03A[13] = "Scrap Shield";
-extern const char gItemName_03B[12] = "Rock Shield";
-extern const char gItemName_03C[13] = "Steel Shield";
+extern const char gItemName_039[12] = R3_TEXT("かわのたて", "Wood Shield");
+extern const char gItemName_03A[15] = R3_TEXT("てつくずのたて", "Scrap Shield");
+extern const char gItemName_03B[12] = R3_TEXT("いしのたて", "Rock Shield");
+extern const char gItemName_03C[13] = R3_TEXT("はがねのたて", "Steel Shield");
 extern const u32 gItemName_03D[5] = {0x838F8362, 0x834E8358, 0x8356815B, 0x838B8368, 0x00000000};
 extern const u32 gItemName_03E[3] = {0x82C782E7, 0x82CC82BD, 0x82C40000};
 extern const u32 gItemName_03F[4] = {0x82DC82D9, 0x82A482CC, 0x82BD82C4, 0x00000000};
@@ -144,11 +128,11 @@ extern const u32 gItemName_073[4] = {0x83718358, 0x834382CC, 0x8381835F, 0x838B0
 extern const u32 gItemName_074[4] = {0x834C836F, 0x82CC8381, 0x835F838B, 0x00000000};
 extern const u32 gItemName_075[4] = {0x82CD82E2, 0x82C482CC, 0x8381835F, 0x838B0000};
 extern const u32 gItemName_076[4] = {0x836F8362, 0x834E8370, 0x8362834E, 0x00000000};
-extern const char gItemName_077[6] = "Money";
+extern const char gItemName_077[7] = R3_TEXT("おかね", "Money");
 extern const u32 gItemName_078[5] = {0x82D382C1, 0x82A982C2, 0x82CC82A2, 0x82B58263, 0x00000000};
 extern const u32 gItemName_079[4] = {0x82D382C1, 0x82A982C2, 0x82CC82A2, 0x82B50000};
-extern const char gItemName_07A[12] = "Herb";
-extern const char gItemName_07B[16] = "Restorative";
+extern const char gItemName_07A[12] = R3_TEXT("やくそう", "Herb");
+extern const char gItemName_07B[16] = R3_TEXT("かいふくやく", "Restorative");
 extern const u32 gItemName_07C[4] = {0x82A982A2, 0x82D382AD, 0x82E282AD, 0x82720000};
 extern const u32 gItemName_07D[4] = {0x82A282CC, 0x82BF82CC, 0x82DD82B8, 0x00000000};
 extern const u32 gItemName_07E[4] = {0x82A282E2, 0x82B58356, 0x8383838F, 0x815B0000};
@@ -164,7 +148,7 @@ extern const u32 gItemName_087[4] = {0x83418343, 0x83588353, 0x82BE82DC, 0x00000
 extern const u32 gItemName_088[4] = {0x8347838C, 0x834C8353, 0x82BE82DC, 0x00000000};
 extern const u32 gItemName_089[3] = {0x83898375, 0x835382BE, 0x82DC0000};
 extern const u32 gItemName_08A[4] = {0x8347815B, 0x835882CC, 0x82E082C6, 0x00000000};
-extern const char gItemName_08B[14] = "Antidote Herb";
+extern const char gItemName_08B[15] = R3_TEXT("どくけしハーブ", "Antidote Herb");
 extern const u32 gItemName_08C[4] = {0x82CE82F1, 0x82CC82A4, 0x82E282AD, 0x00000000};
 extern const u32 gItemName_08D[5] = {0x82A982BA, 0x82ED82BD, 0x82E882CC, 0x82CD82CB, 0x00000000};
 extern const u32 gItemName_08E[4] = {0x83678372, 0x83628367, 0x82BB82A4, 0x00000000};

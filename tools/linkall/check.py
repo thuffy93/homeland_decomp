@@ -27,13 +27,13 @@
 #      Read-only data (.rodata, .sdata2) is left out: a copy of it is harmless.
 #
 # usage: python3 tools/linkall/check.py   (after tools/linkall/regen.sh)
-import re
+import os, re
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-BUILD = ROOT / "build" / "GHEJ91"
+BUILD = ROOT / "build" / os.environ.get('HOMELAND_VERSION', 'GHEJ91')
 NM = str(BUILD.parent / "binutils" / "powerpc-eabi-nm")
 
 

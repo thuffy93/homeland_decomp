@@ -17,13 +17,13 @@
 # usage: python3 tools/linkall/gen_missing.py [module ...]
 #   Run after a --link-all build (it reads the .preplf files and main.elf);
 #   rebuild and run again until the lists stop changing.
-import re
+import os, re
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-B = ROOT / 'build/GHEJ91'
+B = ROOT / 'build' / os.environ.get('HOMELAND_VERSION', 'GHEJ91')
 NM = str(ROOT / 'build/binutils/powerpc-eabi-nm')
 MODS = sys.argv[1:] or ['alone', 'client', 'server']
 SYM = re.compile(r'(?<![\w.$@])([A-Za-z_][\w$@<>,.:]*)')

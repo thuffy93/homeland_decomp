@@ -2,6 +2,7 @@
 // the player's stats and level, and their conditions, switched with the
 // shoulder buttons and slid in and out. Placeholder names.
 #include "game/RelMenu.h"
+#include "game/R3Text.h"
 #include "game/CCreature.h"
 #include "game/main/Pad.h"
 #include "game/common.h"
@@ -218,26 +219,26 @@ static const RawPoint sSize = {gWindowBorderSize.x * 2 + 0x122, gWindowBorderSiz
 
 // The conditions the status page lists, by slot.
 static StatusCondition sConditions[20] = {
-    {&ConditionState::IsShaky, "\x82\xC4\x82\xD4\x82\xEA"},
+    {&ConditionState::IsShaky, "てぶれ"},
     {0, 0},
-    {&ConditionState::IsConfused, "\x82\xB1\x82\xF1\x82\xE7\x82\xF1"},
+    {&ConditionState::IsConfused, "こんらん"},
     {0, 0},
-    {&ConditionState::IsSlow, "\x82\xC7\x82\xF1\x82\xBB\x82\xAD"},
-    {&ConditionState::IsBound, "\x82\xA9\x82\xC8\x82\xB5\x82\xCE\x82\xE8"},
-    {&ConditionState::IsAsleep, "\x82\xB7\x82\xA2\x82\xDD\x82\xF1"},
+    {&ConditionState::IsSlow, "どんそく"},
+    {&ConditionState::IsBound, "かなしばり"},
+    {&ConditionState::IsAsleep, "すいみん"},
     {0, 0},
-    {&ConditionState::IsInvisible, "\x82\xC6\x82\xA4\x82\xDF\x82\xA2"},
+    {&ConditionState::IsInvisible, "とうめい"},
     {0, 0},
-    {&ConditionState::IsBlind, "\x82\xE0\x82\xA4\x82\xE0\x82\xAD"},
+    {&ConditionState::IsBlind, "もうもく"},
     {0, 0},
-    {&ConditionState::IsDeaf, "\x82\xC8\x82\xF1\x82\xBF\x82\xE5\x82\xA4"},
-    {&ConditionState::IsHellEared, "\x82\xB6\x82\xB2\x82\xAD\x82\xDD\x82\xDD"},
+    {&ConditionState::IsDeaf, "なんちょう"},
+    {&ConditionState::IsHellEared, "じごくみみ"},
     {0, 0},
-    {&ConditionState::IsMouthSealed, "\x82\xAD\x82\xBF\x82\xD3\x82\xA4\x82\xB6"},
-    {&ConditionState::IsLetterSealed, "\x82\xE0\x82\xB6\x82\xD3\x82\xA4\x82\xB6"},
+    {&ConditionState::IsMouthSealed, "くちふうじ"},
+    {&ConditionState::IsLetterSealed, "もじふうじ"},
     {0, 0},
-    {&ConditionState::IsPoisoned, "\x82\xC7\x82\xAD"},
-    {&ConditionState::IsBadlyPoisoned, "\x82\xE0\x82\xA4\x82\xC7\x82\xAD"},
+    {&ConditionState::IsPoisoned, "どく"},
+    {&ConditionState::IsBadlyPoisoned, "もうどく"},
 };
 
 MenuStatusMy::MenuStatusMy(CCreature* player, MenuStack* stack) : Menu(stack), mStrategy(player) {
@@ -333,27 +334,16 @@ static s16 sCurves[5][11] = {
 };
 
 
-// The labels. The target is the English r3 translation, which rewrote the
-// alone module's copies in place (a leading NUL blanks a label); the
-// client's stay Japanese, one of them blanked.
+// r3 translated some labels in alone only, and not the same one in "ライフ:": its client has
+// " Power:" there, which ran over the first byte of "　パウ:" and so blanked that label.
 #ifdef MODULE_ALONE
-#define STR_CLEAR_POINTS "Clear Points"
-#define STR_POINTS " points"
-#define STR_POWER1 "  Life:"
-#define STR_POWER2 " Power:"
-#define STR_OF "\0 "
-#define STR_NEXT_LEVEL "Until Next Level:"
-#define STR_COMPLETION "Current Completion:"
-#define STR_EXP "     Exp:"
+#define R3_ALONE_TEXT(japanese, english) R3_TEXT(japanese, english)
+#define STR_LIFE R3_TEXT("ライフ:", "  Life:")
+#define STR_POWER R3_TEXT("　パウ:", " Power:")
 #else
-#define STR_CLEAR_POINTS "\x83\x4E\x83\x8A\x83\x41\x83\x7C\x83\x43\x83\x93\x83\x67"
-#define STR_POINTS "\x82\xC4\x82\xF1"
-#define STR_POWER1 " Power:"
-#define STR_POWER2 "\0@\x83\x70\x83\x45:" // a leading NUL: the line draws empty
-#define STR_OF "/ "
-#define STR_NEXT_LEVEL "\x82\xC2\x82\xAC\x82\xCC\x83\x8C\x83\x78\x83\x8B\x82\xDC\x82\xC5:"
-#define STR_COMPLETION "\x82\xB1\x82\xF1\x82\xA9\x82\xA2\x82\xCC\x82\xB0\x82\xF1\x82\xC4\x82\xF1:"
-#define STR_EXP "\x82\xAF\x82\xA2\x82\xAF\x82\xF1:"
+#define R3_ALONE_TEXT(japanese, english) japanese
+#define STR_LIFE R3_TEXT("ライフ:", " Power:")
+#define STR_POWER R3_TEXT("　パウ:", "\0@パウ:")
 #endif
 
 // Scales a colour by t (each channel times t's over 255).
@@ -382,7 +372,7 @@ void MenuStrategyStatusMy::DrawItem(int index, const MenuPoint& pos, MenuFrame* 
         gFontLineSpacing = 2;
         ((MenuStrategyStatus*)this)->SetColor(gTextColorBlack);
         char text[0x20];
-        strcpy(text, STR_CLEAR_POINTS);
+        strcpy(text, R3_ALONE_TEXT("クリアポイント", "Clear Points"));
         int x = PrintfFontText(pos.x + 0x12, pos.y + 0x46, 0, text);
         FormatFullWidthNumberRight(gClearPoints, text, 12);
         x += PrintfFontText(pos.x + 0x12 + x, pos.y + 0x46, 0, text);
@@ -390,7 +380,7 @@ void MenuStrategyStatusMy::DrawItem(int index, const MenuPoint& pos, MenuFrame* 
             while (true) {
             }
         }
-        PrintfFontText(pos.x + 0x12 + x, pos.y + 0x46, 0, STR_POINTS);
+        PrintfFontText(pos.x + 0x12 + x, pos.y + 0x46, 0, R3_ALONE_TEXT("てん", " points"));
         return;
     }
     StatusMyDrawHeader(this, pos);
@@ -738,44 +728,44 @@ extern "C" void StatusMyDrawStatsPage(const MenuStrategyStatusMy* s, const MenuP
     int v = s->mPlayer->GetForce();
     FormatStat(v, text);
     base->SetCompareColor(v & 0xFF, s->mPlayer->GetBaseForce());
-    PrintfFontText(pos.x + 10 + TextPixelWidth("   Force:"), pos.y + 0x50, 0, text);
+    PrintfFontText(pos.x + 10 + TextPixelWidth(R3_TEXT("　ちから:", "   Force:")), pos.y + 0x50, 0, text);
     CheckText(text);
     v = s->mPlayer->GetAgility();
     FormatStat(v, text);
     base->SetCompareColor(v & 0xFF, s->mPlayer->GetBaseAgility());
-    PrintfFontText(pos.x + 10 + TextPixelWidth(" Agility:"), pos.y + 0x64, 0, text);
+    PrintfFontText(pos.x + 10 + TextPixelWidth(R3_TEXT("すばやさ:", " Agility:")), pos.y + 0x64, 0, text);
     CheckText(text);
     v = s->mPlayer->GetMind();
     FormatStat(v, text);
     base->SetCompareColor(v & 0xFF, s->mPlayer->GetBaseMind());
-    PrintfFontText(pos.x + 10 + TextPixelWidth("    Mind:"), pos.y + 0x78, 0, text);
+    PrintfFontText(pos.x + 10 + TextPixelWidth(R3_TEXT("かしこさ:", "    Mind:")), pos.y + 0x78, 0, text);
     CheckText(text);
     base->SetColor(gTextColorBlack);
-    PrintfFontText(pos.x + 10, pos.y + 0x50, 0, "   Force:");
-    PrintfFontText(pos.x + 10, pos.y + 0x64, 0, " Agility:");
-    PrintfFontText(pos.x + 10, pos.y + 0x78, 0, "    Mind:");
-    strcpy(text, "  Attack:");
+    PrintfFontText(pos.x + 10, pos.y + 0x50, 0, R3_TEXT("　ちから:", "   Force:"));
+    PrintfFontText(pos.x + 10, pos.y + 0x64, 0, R3_TEXT("すばやさ:", " Agility:"));
+    PrintfFontText(pos.x + 10, pos.y + 0x78, 0, R3_TEXT("かしこさ:", "    Mind:"));
+    strcpy(text, R3_TEXT("こうげき:", "  Attack:"));
     PrintfFontText(pos.x + 0xA0, pos.y + 0x50, 0, text);
     int before = s->mPlayer->GetAttack(1);
     base->SetCompareColor((s16)s->mPlayer->GetAttack(0), before);
     FormatNumberRight((s16)s->mPlayer->GetAttack(0), text, 3);
-    PrintfFontText(pos.x + 0xA0 + TextPixelWidth("  Attack:"), pos.y + 0x50, 0, text);
+    PrintfFontText(pos.x + 0xA0 + TextPixelWidth(R3_TEXT("こうげき:", "  Attack:")), pos.y + 0x50, 0, text);
     base->SetColor(gTextColorBlack);
     CheckText(text);
-    strcpy(text, " Defense:");
+    strcpy(text, R3_TEXT("ぼうぎょ:", " Defense:"));
     FormatNumberRight((s16)s->mPlayer->GetDefense(), text + 9, 3);
     PrintfFontText(pos.x + 0xA0, pos.y + 0x64, 0, text);
     CheckText(text);
-    strcpy(text, STR_POWER1);
+    strcpy(text, STR_LIFE);
     char* number = text + 7;
     FormatNumberRight(PF(s->mPlayer, s16, 0x334), number, 3);
     PrintfFontText(pos.x + 0x1B, pos.y + 0x1E, 0, text);
     CheckText(text);
-    strcpy(text, STR_POWER2);
+    strcpy(text, STR_POWER);
     FormatNumberRight(PF(s->mPlayer, s16, 0x338), number, 3);
     PrintfFontText(pos.x + 0x1B, pos.y + 0x32, 0, text);
     CheckText(text);
-    strcpy(text, STR_OF);
+    strcpy(text, R3_ALONE_TEXT("/ ", "\0 "));
     int w = PrintfFontText(pos.x + 0x8E, pos.y + 0x1E, 0, text);
     before = PF(s->mPlayer, s16, 0xC);
     base->SetCompareColor(PF(s->mPlayer, s16, 0x336), before);
@@ -783,7 +773,7 @@ extern "C" void StatusMyDrawStatsPage(const MenuStrategyStatusMy* s, const MenuP
     PrintfFontText(pos.x + 0x8E + w, pos.y + 0x1E, 0, text);
     CheckText(text);
     base->SetColor(gTextColorBlack);
-    strcpy(text, STR_OF);
+    strcpy(text, R3_ALONE_TEXT("/ ", "\0 "));
     w = PrintfFontText(pos.x + 0x8E, pos.y + 0x32, 0, text);
     before = PF(s->mPlayer, s16, 0x18);
     base->SetCompareColor(PF(s->mPlayer, s16, 0x33A), before);
@@ -824,7 +814,7 @@ extern "C" void StatusMyDrawLevelPage(const MenuStrategyStatusMy* s, const MenuP
     gFontGlyphSize = 0x140;
     gFontLineSpacing = 2;
     char text[0x20];
-    strcpy(text, STR_NEXT_LEVEL);
+    strcpy(text, R3_ALONE_TEXT("つぎのレベルまで:", "Until Next Level:"));
     PrintfFontText(pos.x + 0x24, pos.y + 0x1E, 0, text);
     CCreature* p = s->mPlayer;
     int left = 0;
@@ -835,10 +825,10 @@ extern "C" void StatusMyDrawLevelPage(const MenuStrategyStatusMy* s, const MenuP
     FormatNumberRight(left, text, 8);
     PrintfFontText(pos.x + 0x118 - TextPixelWidth(text), pos.y + 0x1E, 0, text);
     CheckText(text);
-    strcpy(text, STR_COMPLETION);
+    strcpy(text, R3_ALONE_TEXT("こんかいのげんてん:", "Current Completion:"));
     PrintfFontText(pos.x + 0x12, pos.y + 0x32, 0, text);
     FormatFullWidthNumberRight(PF(s->mPlayer, s16, 0x780), text, 6);
-    strcpy(text + 6, "\x81\x93");
+    strcpy(text + 6, "％");
     PrintfFontText(pos.x + 0x118 - TextPixelWidth(text), pos.y + 0x32, 0, text);
     CheckText(text);
     StatusMyDrawConditions(s, MenuPoint(pos.x, pos.y + 0x50));
@@ -932,7 +922,7 @@ extern "C" void StatusMyDrawHeader(const MenuStrategyStatusMy* s, const MenuPoin
     gFontLineSpacing = 2;
     ((MenuStrategyStatus*)s)->SetColor(gTextColorBlack);
     char text[0x20];
-    strcpy(text, " Level");
+    strcpy(text, R3_TEXT("レベル", " Level"));
     FormatFullWidthNumber(PF(s->mPlayer, u8, 0x346), text + 6);
     PrintfFontText(pos.x + 10, pos.y, 0, text);
     CheckText(text);
@@ -942,7 +932,7 @@ extern "C" void StatusMyDrawHeader(const MenuStrategyStatusMy* s, const MenuPoin
     if (length < 3) {
         length = 3;
     }
-    PrintfFontText(pos.x + 0x118 - FullWidthCharsWidth(length + 9) / 2, pos.y, 0, STR_EXP);
+    PrintfFontText(pos.x + 0x118 - FullWidthCharsWidth(length + 9) / 2, pos.y, 0, R3_ALONE_TEXT("けいけん:", "     Exp:"));
 }
 
 // A party member's row: the name (dark red when badly hurt), the level

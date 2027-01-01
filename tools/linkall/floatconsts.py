@@ -11,11 +11,11 @@
 #
 # usage: python3 tools/linkall/floatconsts.py [module ...]   (after ninja;
 #        default alone client server)
-import re, struct, subprocess, sys
+import os, re, struct, subprocess, sys
 from collections import Counter
 from pathlib import Path
 
-B = Path('build/GHEJ91'); BIN = 'build/binutils/powerpc-eabi-'
+B = Path('build') / os.environ.get('HOMELAND_VERSION', 'GHEJ91'); BIN = 'build/binutils/powerpc-eabi-'
 LOAD = re.compile(r'^(lfs|lfd|lfsu|lfdu|lfsx|lfdx|psq_l)\b')
 
 

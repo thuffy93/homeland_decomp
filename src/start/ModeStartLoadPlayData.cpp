@@ -1,9 +1,8 @@
 // Loading the save file (start.rel, mode 4): load it, offer to erase a
 // damaged or foreign one, then go on to the game (main.dol scene 11) or back
 // to the play-data select mode. Names are placeholders.
-// The strings are the r3 translation patch's, padded with NULs to the
-// original (Japanese) strings' sizes.
 #include "game/ModeStartPlayData.h"
+#include "game/R3Text.h"
 #include "game/TaskManager.h"
 #include "game/RelMenu.h"
 
@@ -19,8 +18,9 @@ extern const char* gMsgSaveDamaged; // the data is damaged; erase it?
 static MenuPoint sPos = MenuPoint(80, 120);
 static ModeStartLoadPlayData* sCurrent;
 static const char* sAskErase[2] = {
-    "Is it OK to erase this data?\0\0\0\0\0\0",
-    "Are you sure about erasing this data?\0\0\0\0\0",
+    R3_TEXT("データをけしてもよろしいですか？", "Is it OK to erase this data?\0\0\0\0\0\0"),
+    R3_TEXT("ほんとうにデータをけしてもよろしいですか？",
+            "Are you sure about erasing this data?\0\0\0\0\0"),
 };
 
 ModeStartLoadPlayData::ModeStartLoadPlayData() : Mode(4) {
@@ -93,7 +93,10 @@ void ModeStartLoadPlayData::OnLoad(int result) {
         sCurrent->mStep = 4;
         break;
     default:
-        ShowSystemMessage(gSystemMessageFrame, "Failed to load this memory card\0\0\0\0\0\0\0", 1);
+        ShowSystemMessage(gSystemMessageFrame,
+                          R3_TEXT("メモリーカードの読み込みに失敗しました",
+                                  "Failed to load this memory card\0\0\0\0\0\0\0"),
+                          1);
         sCurrent->mStep = 9;
         break;
     }

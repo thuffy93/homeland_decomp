@@ -2,15 +2,16 @@
 // .rodata/.data, plus the common header's statics.
 #include "types.h"
 #include "game/common.h"
+#include "game/R3Text.h"
 
-// Strings are sized to their original (Japanese) slots. The translation patch wrote its text
-// over them in place, so leftover bytes follow some, and a few that fill their slot
-// completely (their NUL landed on the next string) are byte arrays.
+// r3 wrote its texts over the Japanese ones in place. Some of its texts ran past their slot and
+// clobbered the start of the next one, and a few fill their slot completely (their NUL landed on
+// the next string): those are byte arrays, in the r3 build only.
 extern "C" {
 extern const char* const gMsgMonsterEscaped[1];
 extern const char* const gMsgCouldNotEscape[1];
 extern const char* const gMsgDamageNumber[1];
-extern const char* const gMsgBoomerangMissed[1];
+extern const char* const gMsgSolidHit[1];
 extern const char* const gMsgVitalSpotHit[1];
 extern const char* const gMsgAttackHasNoEffect[1];
 extern const char* const gMsgDodged[1];
@@ -384,9 +385,9 @@ extern const char* const gMsgLetGoLabel[1];
 extern const char* const gMsgReverseLabel[1];
 extern const char* const gMsgShopBuy[1];
 extern const char* const gMsgShopSell[1];
-extern const char* const gMsgShopMore[1];
-extern const char* const gMsgShopEnd[1];
-extern const char* const gMsgShopSellEnd[1];
+extern const char* const gMsgShopExplain[1];
+extern const char* const gMsgShopBuyBulk[1];
+extern const char* const gMsgShopSellBulk[1];
 extern const char* const gMsgShopConfirm[1];
 extern const char* const gMsgShopFull[1];
 extern const char* const gMsgMake[1];
@@ -428,20 +429,24 @@ extern const char* const gMsgExpGained[1];
 // Copied when the unit starts (before the table is defined, so not folded).
 extern const char* const gMsgAddExp = gMsgExpGained[0];
 
-extern const char* const gMsgMonsterEscaped[1] = {"Ｒａｎ　Ａｗａｙ！"};
-extern const char* const gMsgCouldNotEscape[1] = {"\0\311げられなかった"};
+extern const char* const gMsgMonsterEscaped[1] = {R3_TEXT("うまく にげられた！", "Ｒａｎ　Ａｗａｙ！")};
+extern const char* const gMsgCouldNotEscape[1] = {R3_TEXT("にげられなかった", "\0\311げられなかった")};
+#ifdef VERSION_GHEE91
 // %s　Ｄａｍａｇｅ
 extern u8 lbl_2_data_18410[16] = {0x25, 0x73, 0x81, 0x40, 0x82, 0x63, 0x82, 0x81, 0x82, 0x8D, 0x82, 0x81, 0x82, 0x87, 0x82, 0x85};
-extern const char* const gMsgDamageNumber[1] = {(const char*)lbl_2_data_18410};
-extern const char* const gMsgBoomerangMissed[1] = {"\0\275しかな てごたえ！"};
+#endif
+extern const char* const gMsgDamageNumber[1] = {R3_TEXT("%sのダメージ", (const char*)lbl_2_data_18410)};
+extern const char* const gMsgSolidHit[1] = {R3_TEXT("たしかな てごたえ！", "\0\275しかな てごたえ！")};
 extern const char* const gMsgVitalSpotHit[1] = {"きゅうしょをつかれた！"};
 extern const char* const gMsgAttackHasNoEffect[1] = {"こうげきを うけつけない！"};
-extern const char* const gMsgDodged[1] = {"Ｄｏｄｇｅｄ！"};
-extern const char* const gMsgNoEffect[1] = {"\0\261うかが なかった"};
+extern const char* const gMsgDodged[1] = {R3_TEXT("さっと かわした", "Ｄｏｄｇｅｄ！")};
+extern const char* const gMsgNoEffect[1] = {R3_TEXT("こうかが なかった", "\0\261うかが なかった")};
+#ifdef VERSION_GHEE91
 // Ｂｌｏｃｋｉｎｇ
 extern u8 lbl_2_data_1848C[16] = {0x82, 0x61, 0x82, 0x8C, 0x82, 0x8F, 0x82, 0x83, 0x82, 0x8B, 0x82, 0x89, 0x82, 0x8E, 0x82, 0x87};
-extern const char* const gMsgGuardStart[1] = {(const char*)lbl_2_data_1848C};
-extern const char* const gMsgCastNotEnoughPow[1] = {"\0pウがたりない！"};
+#endif
+extern const char* const gMsgGuardStart[1] = {R3_TEXT("みがまえている", (const char*)lbl_2_data_1848C)};
+extern const char* const gMsgCastNotEnoughPow[1] = {R3_TEXT("パウがたりない！", "\0pウがたりない！")};
 extern const char* const gMsgBodyWillNotMove[1] = {"からだがうごかない！"};
 extern const char* const gMsgDeepAsleep[1] = {"ふかく ねむっている…"};
 extern const char* const gMsgPoisonDamage[1] = {"どくで%sダメージ"};
@@ -478,7 +483,7 @@ extern const char* const gMsgFieldReflect15[1] = {"じゅもんを ひろげた�
 extern const char* const gMsgFieldReflect16[1] = {"じゅもんを おおきくひろげた！"};
 extern const char* const gMsgBecameDevil[1] = {"じゃあくなベールを まとった"};
 extern const char* const gMsgBecameHuman[1] = {"じゃあくなベールが きえた"};
-extern const char* const gMsgHeldOutHand[1] = {"Ｊｏｉｎｉｎｇ"};
+extern const char* const gMsgHeldOutHand[1] = {R3_TEXT("てをさしだした", "Ｊｏｉｎｉｎｇ")};
 extern const char* const gMsgCouldNotJoinHands[1] = {"うまく つなげなかった"};
 extern const char* const gMsgHandCannotReach[1] = {"うまく とどかない"};
 extern const char* const gMsgCannotJoinHandsWell[1] = {"うまく つなげない"};
@@ -499,8 +504,8 @@ extern const char* const gMsgLetGoOfHand[1] = {"てをはなした"};
 extern const char* const gMsgCannotReverse[1] = {"はんてんできない"};
 // Two messages nothing uses: only their strings are left in the original, which
 // the battle menu's Attack and Block share. The names are placeholders.
-static const char* const sMsgUnusedAttack = "Attack\0\0";
-static const char* const sMsgUnusedBlock = "Block\0\0\0";
+static const char* const sMsgUnusedAttack = R3_TEXT("こうげき", "Attack\0\0");
+static const char* const sMsgUnusedBlock = R3_TEXT("ぼうぎょ", "Block\0\0\0");
 extern const char* const gMsgImbibeItem[1] = {"%Iをとかした"};
 extern const char* const gMsgNoSwordEquipped[1] = {"けんを そうびしていません"};
 extern const char* const gMsgOnlyWhenNearDeath[1] = {"ひんしでないと つかえない"};
@@ -582,10 +587,12 @@ extern const char* const gMsgDivideFailed[1] = {"うまくいかなかった"};
 extern const char* const gMsgMultipliedItem[1] = {"%sをふやした"};
 extern const char* const gMsgCouldNotMultiplyItem[1] = {"もちものを ふやせなかった"};
 extern const char* const gMsgAskDuplicateCost[1] = {"%sボルかかります。よろしいですか？"};
+#ifdef VERSION_GHEE91
 // Ｃａｎ’ｔ　Ｇｏ
 extern u8 lbl_2_data_19108[16] = {0x82, 0x62, 0x82, 0x81, 0x82, 0x8E, 0x81, 0x66, 0x82, 0x94, 0x81, 0x40, 0x82, 0x66, 0x82, 0x8F};
-extern const char* const gMsgCannotGo[1] = {(const char*)lbl_2_data_19108};
-extern const char* const gMsgSubPlayerMenuBalloon[1] = {"\0\0ホ！"};
+#endif
+extern const char* const gMsgCannotGo[1] = {R3_TEXT("おせなかった", (const char*)lbl_2_data_19108)};
+extern const char* const gMsgSubPlayerMenuBalloon[1] = {R3_TEXT("ウホ！", "\0\0ホ！")};
 extern const char* const gMsgNoPadInPort2[1] = {"ポート２にコントローラがつながっていません"};
 extern const char* const gMsgCannotUseNow[1] = {"いまはつかえない"};
 extern const char* const gMsgCannotUseHere0[1] = {"ここではつかえない"};
@@ -637,14 +644,14 @@ extern const char* const gMsgCouldNotDiscard[4] = {"もちものを すてられ
 extern const char* const gMsgGotItem[1] = {"%sをつかった"};
 extern const char* const gMsgCannotUseNearMonsters[1] = {"まもののちかくでは つかえない"};
 extern const char* const gMsgReceivedItem[1] = {"%sをうけとった"};
-extern const char* const gMsgEquippedShort[1] = {"Ｅｑｕｉｐ\0\0"};
+extern const char* const gMsgEquippedShort[1] = {R3_TEXT("%sをそうびした", "Ｅｑｕｉｐ\0\0")};
 extern const char* const gMsgEquippedLong[1] = {"%sをつけた"};
-extern const char* const gMsgUnequipped[1] = {"Ｕｎｅｑｕｉｐ"};
+extern const char* const gMsgUnequipped[1] = {R3_TEXT("%sをはずした", "Ｕｎｅｑｕｉｐ")};
 extern const char* const gMsgDiscardedItem[1] = {"%sをすてた"};
 extern const char* const gMsgGiftWait[1] = {"Ｂボタンをおしてください"};
-extern const char* const gMsgBackpackButtons[1] = {"    Sort Items"};
-extern const char* const gMsgAbioItemTaken[1] = {"Ｇｏｔ\0\0\0\0\0\0"};
-extern const char* const gMsgAbioItemNoSpace[1] = {"Ｎｏ　Ｓｐａｃｅ\0\0\0\0"};
+extern const char* const gMsgBackpackButtons[1] = {R3_TEXT("    で せいとん", "    Sort Items")};
+extern const char* const gMsgAbioItemTaken[1] = {R3_TEXT("%sをみつけた！", "Ｇｏｔ\0\0\0\0\0\0")};
+extern const char* const gMsgAbioItemNoSpace[1] = {R3_TEXT("もちものがいっぱいだ", "Ｎｏ　Ｓｐａｃｅ\0\0\0\0")};
 extern const char* const gMsgMonsterJumpedOut[1] = {"まものが とびだした！"};
 extern const char* const gMsgTrapWasSet[1] = {"わながしかけられていた！"};
 extern const char* const gMsgAbioRecoverLife[1] = {"ライフを かいふく"};
@@ -685,20 +692,22 @@ extern const char* const gMsgExpLostBySword[1] = {"けいけんち%Dをなくし
 extern const char* const gMsgLevelUp[1] = {"レベルが%Dにあがった！"};
 extern const char* const gMsgLevelDown[1] = {"レベルが%Dにさがった！"};
 extern const char* const gMsgRevive[1] = {"いきかえった！"};
-extern const char* const gMsgAddMoney[1] = {"%D　ＢＯＲＵ"};
+extern const char* const gMsgAddMoney[1] = {R3_TEXT("%Dボルをえた", "%D　ＢＯＲＵ")};
+#ifdef VERSION_GHEE91
 // %D　ＢＯＲＵ　：　%D　ＥＸＰ
 extern u8 lbl_2_data_19B7C[28] = {0x25, 0x44, 0x81, 0x40, 0x82, 0x61, 0x82, 0x6E, 0x82, 0x71, 0x82, 0x74, 0x81, 0x40, 0x81, 0x46, 0x81, 0x40, 0x25, 0x44, 0x81, 0x40, 0x82, 0x64, 0x82, 0x77, 0x82, 0x6F};
-extern const char* const gMsgAddExpMoney[1] = {(const char*)lbl_2_data_19B7C};
-extern const char* const gMsgAddExpMoneyWide[1] = {"\0Dボルとけいけん%D"};
+#endif
+extern const char* const gMsgAddExpMoney[1] = {R3_TEXT("%Dボルとけいけん%Dをえた", (const char*)lbl_2_data_19B7C)};
+extern const char* const gMsgAddExpMoneyWide[1] = {R3_TEXT("%Dボルとけいけん%D", "\0Dボルとけいけん%D")};
 extern const char* const gMsgDevilCursed[1] = {"%Dのろわれた"};
 extern const char* const gMsgHandCurseStart[1] = {"てつなぎのろいにかかった"};
 extern const char* const gMsgHandCurseEnd[1] = {"てつなぎのろいがとけた"};
 extern const char* const gMsgWaitingForTurn[1] = {"じゅんばんまち…"};
-extern const char* const gMsgThinking[1] = {"Ｔｈｉｎｋｉｎｇ…"};
+extern const char* const gMsgThinking[1] = {R3_TEXT("かんがえちゅう…", "Ｔｈｉｎｋｉｎｇ…")};
 extern const char* const gMsgSomeoneLevelUp[1] = {"%sの レベルが %Dにあがった！"};
 extern const char* const gMsgLevelUpLife[1] = {"ライフが%Dあがった"};
 extern const char* const gMsgLevelUpPow[1] = {"パウが%Dあがった"};
-extern const char* const gMsgLevelUpForce[1] = {"ＦｏｒｃｅＵｐ＋%D"};
+extern const char* const gMsgLevelUpForce[1] = {R3_TEXT("ちからが%Dあがった", "ＦｏｒｃｅＵｐ＋%D")};
 extern const char* const gMsgLevelUpAgility[1] = {"すばやさが%Dあがった"};
 extern const char* const gMsgLevelUpMind[1] = {"かしこさが%Dあがった"};
 extern const char* const gMsgSomeoneLearnedTechnique[1] = {"%sは %sを おぼえた！"};
@@ -718,7 +727,7 @@ extern const char* const gMsgDeadlyPoisonStart[1] = {"もうどくをうけた"}
 extern const char* const gMsgTransformStart16[1] = {"へんしんした"};
 extern const char* const gMsgTransformStart17[1] = {"へんしんした"};
 extern const char* const gMsgTransformStart18[1] = {"へんしんした"};
-extern const char* const gMsgStrengthUp[1] = {"ＦｏｒｃｅＵｐ＋%D"};
+extern const char* const gMsgStrengthUp[1] = {R3_TEXT("ちからが%Dあがった", "ＦｏｒｃｅＵｐ＋%D")};
 extern const char* const gMsgAgilityUp[1] = {"すばやさが%Dあがった"};
 extern const char* const gMsgIntelligenceUp[1] = {"かしこさが%Dあがった"};
 extern const char* const gMsgStrengthDown[1] = {"ちからが%Dさがった"};
@@ -741,7 +750,7 @@ extern const char* const gMsgDeadlyPoisonEnd[1] = {"もうどくからかいふ�
 extern const char* const gMsgTransformEnd16[1] = {"へんしんした"};
 extern const char* const gMsgTransformEnd17[1] = {"へんしんした"};
 extern const char* const gMsgTransformEnd18[1] = {"へんしんした"};
-extern const char* const gMsgStrengthNormal[1] = {"ＦｏｒｃｅＮｏｒｍａｌ"};
+extern const char* const gMsgStrengthNormal[1] = {R3_TEXT("ちからがもとにもどった", "ＦｏｒｃｅＮｏｒｍａｌ")};
 extern const char* const gMsgAgilityNormal[1] = {"すばやさがもとにもどった"};
 extern const char* const gMsgIntelligenceNormal[1] = {"かしこさがもとにもどった"};
 extern const char* const gMsgTremorResisted[1] = {"おびえなかった"};
@@ -749,11 +758,11 @@ extern const char* const gMsgConfusionResisted[1] = {"こんらんしなかっ�
 extern const char* const gMsgSlowResisted[1] = {"おそくならなかった"};
 extern const char* const gMsgBindResisted[1] = {"おびえなかった"};
 extern const char* const gMsgSleepResisted[1] = {"ねむらなかった"};
-extern const char* const gMsgInvisibleNoEffect[1] = {"\0\261うかが なかった"};
-extern const char* const gMsgSeeInvisibleNoEffect[1] = {"\0\261うかが なかった"};
+extern const char* const gMsgInvisibleNoEffect[1] = {R3_TEXT("こうかが なかった", "\0\261うかが なかった")};
+extern const char* const gMsgSeeInvisibleNoEffect[1] = {R3_TEXT("こうかが なかった", "\0\261うかが なかった")};
 extern const char* const gMsgBlindResisted[1] = {"もうもくに ならなかった"};
 extern const char* const gMsgHardOfHearingResisted[1] = {"きこえにくく ならなかった"};
-extern const char* const gMsgSharpHearingNoEffect[1] = {"\0\261うかが なかった"};
+extern const char* const gMsgSharpHearingNoEffect[1] = {R3_TEXT("こうかが なかった", "\0\261うかが なかった")};
 extern const char* const gMsgMouthSealResisted[1] = {"くちは ふうじられなかった"};
 extern const char* const gMsgLetterSealResisted[1] = {"もじふうじに ならなかった"};
 extern const char* const gMsgPoisonResisted[1] = {"どくを うけなかった"};
@@ -775,32 +784,32 @@ extern const char* const gMsgCanMoveFreely[1] = {"うまく うごけるよう�
 extern const char* const gMsgPoisonGone[1] = {"どくが きえた"};
 extern const char* const gMsgBarrierDispelled[1] = {"バリアをといた"};
 extern const char* const gMsgAllConditionsCured[1] = {"すべてのじょうたいがもどった"};
-extern const char* const gMsgCureNoEffect[1] = {"\0\261うかが なかった"};
+extern const char* const gMsgCureNoEffect[1] = {R3_TEXT("こうかが なかった", "\0\261うかが なかった")};
 extern const char* const gMsgBecameVisible[1] = {"みえるようになった"};
-extern const char* const gMsgStatusLabel[1] = {"Status"};
-extern const char* const gMsgPointsLabel[1] = {"Points\0\0"};
-extern const char* const gMsgItemsLabel[1] = {"Items\0\0\0"};
-extern const char* const gMsgTechniquesLabel[1] = {"Skill"};
-extern const char* const gMsgAskLabel[1] = {"Ask\0\0\0\0\0"};
-extern const char* const gMsgOpenLabel[1] = {"Open"};
-extern const char* const gMsgExamineLabel[1] = {"Examine\0"};
+extern const char* const gMsgStatusLabel[1] = {R3_TEXT("つよさ", "Status")};
+extern const char* const gMsgPointsLabel[1] = {R3_TEXT("ポイント", "Points\0\0")};
+extern const char* const gMsgItemsLabel[1] = {R3_TEXT("もちもの", "Items\0\0\0")};
+extern const char* const gMsgTechniquesLabel[1] = {R3_TEXT("わざ", "Skill")};
+extern const char* const gMsgAskLabel[1] = {R3_TEXT("たずねる", "Ask\0\0\0\0\0")};
+extern const char* const gMsgOpenLabel[1] = {R3_TEXT("あける", "Open")};
+extern const char* const gMsgExamineLabel[1] = {R3_TEXT("しらべる", "Examine\0")};
 extern const char* const gMsgReceiveLabel[1] = {"もらう"};
-extern const char* const gMsgTalkLabel[1] = {"Talk"};
-extern const char* const gMsgHoldHandsLabel[1] = {"Team Up\0"};
-extern const char* const gMsgRetreatLabel[1] = {"Respawn\0"};
-extern const char* const gMsgAskRespawnSafe[1] = {"Respawn and return to a safe place?\0\0\0\0\0"};
+extern const char* const gMsgTalkLabel[1] = {R3_TEXT("いう", "Talk")};
+extern const char* const gMsgHoldHandsLabel[1] = {R3_TEXT("てつなぎ", "Team Up\0")};
+extern const char* const gMsgRetreatLabel[1] = {R3_TEXT("やりなおす", "Respawn\0")};
+extern const char* const gMsgAskRespawnSafe[1] = {R3_TEXT("あきらめて あんぜんなところへ ひきあげます", "Respawn and return to a safe place?\0\0\0\0\0")};
 extern const char* const gMsgAskGiveUpToTitle[1] = {"あきらめて やりなおします（タイトルにもどります）"};
 extern const char* const gMsgAskRetreatLoseMoney[1] = {"ちからつきて やりなおしたことに なりますが\nひきあげますか？ (おかねは へります)"};
-extern const char* const gMsgAttackLabel[1] = {"Attack\0\0"};
-extern const char* const gMsgDefendLabel[1] = {"Block\0\0\0"};
-extern const char* const gMsgEscapeLabel[1] = {"Run\0"};
-extern const char* const gMsgWaitItOutLabel[1] = {"Wait\0\0\0\0"};
-extern const char* const gMsgBackpackEmpty[1] = {"I do not have any items\0"};
-extern const char* const gMsgItemUseLabel[1] = {"Use\0"};
-extern const char* const gMsgItemEquipLabel[1] = {"Equip"};
-extern const char* const gMsgItemUnequipLabel[1] = {"Unequip"};
-extern const char* const gMsgItemDiscardLabel[1] = {"Drop"};
-extern const char* const gMsgItemGiveLabel[1] = {"Give\0\0\0\0"};
+extern const char* const gMsgAttackLabel[1] = {R3_TEXT("こうげき", "Attack\0\0")};
+extern const char* const gMsgDefendLabel[1] = {R3_TEXT("ぼうぎょ", "Block\0\0\0")};
+extern const char* const gMsgEscapeLabel[1] = {R3_TEXT("にげる", "Run\0")};
+extern const char* const gMsgWaitItOutLabel[1] = {R3_TEXT("やりすごす", "Wait\0\0\0\0")};
+extern const char* const gMsgBackpackEmpty[1] = {R3_TEXT("もちものをもっていません", "I do not have any items\0")};
+extern const char* const gMsgItemUseLabel[1] = {R3_TEXT("つかう", "Use\0")};
+extern const char* const gMsgItemEquipLabel[1] = {R3_TEXT("そうび", "Equip")};
+extern const char* const gMsgItemUnequipLabel[1] = {R3_TEXT("はずす", "Unequip")};
+extern const char* const gMsgItemDiscardLabel[1] = {R3_TEXT("すてる", "Drop")};
+extern const char* const gMsgItemGiveLabel[1] = {R3_TEXT("さしだす", "Give\0\0\0\0")};
 extern const char* const gMsgItemExchangeLabel[1] = {"こうかん"};
 extern const char* const gMsgBondNone[1] = {"きずなを むすんでいません"};
 extern const char* const gMsgBondLoading[1] = {"しらべています"};
@@ -813,18 +822,18 @@ extern const char* const gMsgBondSubDesc0[1] = {"そのあいてだけに こと
 extern const char* const gMsgBondSubDesc1[1] = {"あいての となりにいどうする ：４０パウ"};
 extern const char* const gMsgBondSubDesc2[1] = {"あいてとの きずなをたちきって てちょうからけす"};
 extern const char* const lbl_2_rodata_3A9BC[1] = {"なにもおぼえていません"};
-extern const char* const gMsgJoinHandsLabel[1] = {"Join Team"};
-extern const char* const gMsgLetGoLabel[1] = {"Leave Team"};
+extern const char* const gMsgJoinHandsLabel[1] = {R3_TEXT("てをつなぐ", "Join Team")};
+extern const char* const gMsgLetGoLabel[1] = {R3_TEXT("てをはなす", "Leave Team")};
 extern const char* const gMsgReverseLabel[1] = {"はんてん"};
-extern const char* const gMsgShopBuy[1] = {"Buy\0"};
-extern const char* const gMsgShopSell[1] = {"Sell"};
-extern const char* const gMsgShopMore[1] = {"せつめい"};
-extern const char* const gMsgShopEnd[1] = {"Buy In Bulk\0"};
-extern const char* const gMsgShopSellEnd[1] = {"Bulk Sell\0\0\0"};
-extern const char* const gMsgShopConfirm[1] = {"Are you sure?\0\0\0\0\0\0\0"};
-extern const char* const gMsgShopFull[1] = {"You have no space left."};
-extern const char* const gMsgMake[1] = {"\0\302くる"};
-extern const char* const gMsgStatusNormal[1] = {"Normal\0\0"};
+extern const char* const gMsgShopBuy[1] = {R3_TEXT("かう", "Buy\0")};
+extern const char* const gMsgShopSell[1] = {R3_TEXT("うる", "Sell")};
+extern const char* const gMsgShopExplain[1] = {"せつめい"};
+extern const char* const gMsgShopBuyBulk[1] = {R3_TEXT("まとめてかう", "Buy In Bulk\0")};
+extern const char* const gMsgShopSellBulk[1] = {R3_TEXT("まとめてうる", "Bulk Sell\0\0\0")};
+extern const char* const gMsgShopConfirm[1] = {R3_TEXT("これでよろしいですか？", "Are you sure?\0\0\0\0\0\0\0")};
+extern const char* const gMsgShopFull[1] = {R3_TEXT("もちものが いっぱいです", "You have no space left.")};
+extern const char* const gMsgMake[1] = {R3_TEXT("つくる", "\0\302くる")};
+extern const char* const gMsgStatusNormal[1] = {R3_TEXT("せいじょう", "Normal\0\0")};
 extern const char* const gMsgStatusFainted[1] = {"きぜつ"};
 extern const char* const gMsgStatusResistFire[1] = {"ほのお につよい"};
 extern const char* const gMsgStatusResistCold[1] = {"れいき につよい"};
@@ -834,27 +843,45 @@ extern const char* const gMsgStatusNoSleep[1] = {"ねむらない"};
 extern const char* const gMsgStatusNoPoison[1] = {"どくにならない"};
 extern const char* const gMsgNoTargetFound[1] = {"たいしょうが　みつかりません"};
 extern const char* const gMsgNoMasterTechniques[1] = {"もっていない"};
-extern const char* const gMsgConfigBattleZoom[1] = {"Battling Zoom"};
-extern const char* const gMsgConfigTechniqueCursor[1] = {"Skill Pointer"};
-extern const char* const gMsgConfigBgmVolume[1] = {"BGM Volume\0\0\0\0\0\0"};
-extern const char* const gMsgConfigSeVolume[1] = {" SE Volume\0\0"};
+extern const char* const gMsgConfigBattleZoom[1] = {R3_TEXT("せんとうズーム", "Battling Zoom")};
+extern const char* const gMsgConfigTechniqueCursor[1] = {R3_TEXT("わざカーソル", "Skill Pointer")};
+extern const char* const gMsgConfigBgmVolume[1] = {R3_TEXT("ＢＧＭボリューム", "BGM Volume\0\0\0\0\0\0")};
+extern const char* const gMsgConfigSeVolume[1] = {R3_TEXT("ＳＥボリューム", " SE Volume\0\0")};
 extern const char* const lbl_2_rodata_3AA24[1] = {"げんざい イベントがおこなわれていて\nログインできません。\nおわるまで しばらく おまちください。"};
-extern const char* const gMsgMascotBlock[1] = {"[Block Mascot]\n The Block is part of a tribe of toys who live in a town.\n Weak in power, exert your personality to grow stronger.\0\0\0\0\0\0\0"};
+extern const char* const gMsgMascotBlock[1] = {R3_TEXT(
+             "［ブロックのマスコット］\n"
+             "　ブロックのまちアプリカントにすむ おもちゃのしゅぞく。\n"
+             "　ちからはよわいが せいちょうすると こせいをはっきする。",
+             "[Block Mascot]\n"
+             " The Block is part of a tribe of toys who live in a town.\n"
+             " Weak in power, exert your personality to grow stronger.\0\0\0\0\0\0\0")};
 extern const char* const gMsgMascotFrey[1] = {"［フレイのマスコット］\n　キロのまちにすむ ほのおのしゅぞく。ほのおにも つよいが\n　ひとに ちからをわけあたえる のうりょくを もっている。"};
 extern const char* const gMsgMascotKirara[1] = {"［キララのマスコット］\n　キロのまちにすむ キラキラひかる ほうせきしゅぞく。\n　じゅもんにつよい バリアをはる のうりょくをもっている。"};
 extern const char* const gMsgMascotPolka[1] = {"［ポルカのマスコット］\n　ポルカのむらにすむ みどりのしゅぞく。\n　どんなところでも よみがえる のうりょくをもっている。"};
-extern const char* const gMsgMascotPinnock[1] = {"[Pinnock Mascot]\n A tribe of friendly dolls living in a village.\n Can injure monsters, also has cure as an ability.\0\0\0\0\0\0\0\0\0\0\0\0\0"};
+extern const char* const gMsgMascotPinnock[1] = {R3_TEXT(
+             "［ピノックのマスコット］\n"
+             "　クローツむらにすむ やさしい にんぎょうのしゅぞく。\n"
+             "　まもののケガさえも なおす のうりょくをもっている。",
+             "[Pinnock Mascot]\n"
+             " A tribe of friendly dolls living in a village.\n"
+             " Can injure monsters, also has cure as an ability.\0\0\0\0\0\0\0\0\0\0\0\0\0")};
 extern const char* const gMsgMascotCocotte[1] = {"［ココットのマスコット］\n　ココットむらにすむ ちいさなタマゴのしゅぞく。\n　カラにとじこもると いろんなこうかを はっきする。"};
 extern const char* const gMsgMascotCron[1] = {"［クロンのマスコット］\n　イルミナにすむ たいふうのしゅぞく。\n　ふいたり すったり かぜをあやつる ちからをもっている。"};
 extern const char* const gMsgMascotNendoo[1] = {"［ネンドゥーのマスコット］\n　カネルのまちにすむ ネンドのしゅぞく。\n　まものや まわりのものにばける のうりょくをもっている。"};
 extern const char* const gMsgMascotMysteka[1] = {"［ミステカのマスコット］\n　ウルいせきにすむ ふくをきている とうめいしゅぞく。\n　ふくをぬいで みえなくなる のうりょく(？)をもっている。"};
 extern const char* const gMsgMascotRobo[1] = {"［ロボのマスコット］\n　おおむかしにエルザをつくった ロボットしゅぞく。\n　きようなてさきで どうぐをぬすんで べんりにつかえる。"};
-extern const char* const gMsgMascotGanto[1] = {"[Ganto Mascot]\n A tribe of large builders, protecting the fort of Parumara.\n It has outstanding offensive & destructive power.\0\0\0\0\0\0"};
+extern const char* const gMsgMascotGanto[1] = {R3_TEXT(
+             "［ガントのマスコット］\n"
+             "　パルマーラのとりでをまもる おおきな たてものしゅぞく。\n"
+             "　はかいりょくばつぐんの こうげきりょくを もっている。",
+             "[Ganto Mascot]\n"
+             " A tribe of large builders, protecting the fort of Parumara.\n"
+             " It has outstanding offensive & destructive power.\0\0\0\0\0\0")};
 extern const char* const gMsgMascotUnicorn[1] = {"［ユニコーンのマスコット］\n　バルクのまちにすむ けだかい きしのしゅぞく。\n　すばやいうごきで てきをけちらす けんのつかいて。"};
 extern const char* const gMsgMascotComcom[1] = {"［コムコムのマスコット］\n　にじのいせきにつどう アンテナむしのしゅぞく。\n　でんぱをとばして おたからをさがす ちからをもっている。"};
 extern const char* const gMsgMascotParadica[1] = {"［パラダイカのマスコット］\n　ナゾにつつまれた ふしぎな めをもつ イカがたしゅぞく。\n　おおきなずのうで じゅもんこうげきを つかいこなす。"};
 extern const char* const gMsgMascotGod[1] = {"［かみさまのマスコット］\n　てんくうから せかいをみおろす しこうのそんざい。\n　げかいを たすけたり じゃましたりする わざをあやつる。"};
-extern const char* const gMsgNoMascotHere[1] = {"There is no Mascot here yet.\0\0\0\0"};
-extern const char* const gMsgMascotOnAdventure[1] = {"I'm already on an adventure"};
+extern const char* const gMsgNoMascotHere[1] = {R3_TEXT("ここのマスコットは まだありません。", "There is no Mascot here yet.\0\0\0\0")};
+extern const char* const gMsgMascotOnAdventure[1] = {R3_TEXT("ぼうけんに でかけています。", "I'm already on an adventure")};
 extern const char* const gMsgMascotInGodPlay[1] = {"かみさまプレイに でかけています。"};
 }

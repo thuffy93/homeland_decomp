@@ -10,7 +10,7 @@ const char* gPsSystemTexts[12] = {
     "イベントが おこなわれていて はいれません。\nおわりしだい おつたえします。",
     "イベントが おわったようです。",
     "なかまを おいては いけません。",
-#ifdef MODULE_ALONE // (the translation patch wrote over half of it, padding the slot)
+#if defined(VERSION_GHEE91) && defined(MODULE_ALONE) // r3 wrote over the second half, in alone only
     "こみあっているようです。Please wait a moment.\0\0\0\0",
 #else
     "こみあっているようです。しばらくおまちください。",

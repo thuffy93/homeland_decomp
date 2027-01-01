@@ -1,28 +1,37 @@
 # Code scope
 
-What makes up the code in `main.dol` and the RELs, and how the English patch affects matching. This was surveyed on 2026-11-16. Byte counts come from `splits.txt` and `symbols.txt`. Library boundaries and dedup figures are **estimates**.
+What makes up the code in `main.dol` and the RELs, and how the two versions of the game differ. The sizes were surveyed on 2026-11-16. Byte counts come from `splits.txt` and `symbols.txt`. Library boundaries and dedup figures are **estimates**.
 
 The decompilation has been finished since then: every function matches, every region below has source, and nearly every function has a name. The tables of names, difficulty and order are kept as the plan the work started from.
 
-## The translation patch only changes data
+## The two versions
 
-The target is the English fan translation, r3 ([DOL-Translations/homeland](https://github.com/DOL-Translations/homeland/releases/tag/r3), originally by krom). It is applied by a `bass` script that overwrites bytes at fixed ISO offsets in the Japanese **Rev 1** image:
+| | `GHEJ91` (default) | `GHEE91` |
+|---|---|---|
+| Disc | Japanese retail, **Rev 1**: [Redump 40960](http://redump.org/disc/40960/), SHA-1 `5e74644701364263bdd016d2d54d25dee1436345` | English fan translation r3 ([DOL-Translations/homeland](https://github.com/DOL-Translations/homeland/releases/tag/r3), originally by krom), made from that disc |
+| Build | `python3 configure.py && ninja` | `python3 configure.py -v GHEE91 && ninja` |
+| Own files | `config/GHEJ91/`: `config.yml`, `build.sha1`, and the symbols and splits for both | `config/GHEE91/`: `config.yml` and `build.sha1` |
+| Units complete | 2,031 of 2,036 | 2,029 of 2,036 |
 
-- It only rewrites text in place, writing strings and padding the rest with zeros. There are no code hooks, branches, appended code or relocation edits.
-- It writes one extra byte, the `E` of `GHEE91`, at disc offset 3.
-- None of the 637 patch writes touch `.text`, so **every function can match**, and since 2026-12-25 every one does.
+Rev 0 ([Redump 2285](http://redump.org/disc/2285/)) has different binaries and isn't supported.
 
-The units below contain patched strings. Their code matches, but their data sections differ from retail. The original Japanese bytes were zero-filled, so they can't be recovered from this disc. Counts are patch writes per unit.
+**What r3 changed.** A `bass` script overwrites bytes at fixed offsets of the Japanese image, 637 writes in all. It rewrites texts in place and fills the rest of each slot with zeros: no hooks, added code or relocation edits, and nothing in `.text`. So every function and every address is the same in both versions. On the disc it also changes the ID from `GHEJ91` to `GHEE91`.
 
-| Module | Units (writes) |
+**In the source**, a text that differs has both forms, `R3_TEXT("日本語", "English")` (`include/game/R3Text.h`), and the compiler flag `-DVERSION_GHEE91` picks the English one. Where r3's text runs over into the next object, an `#ifdef VERSION_GHEE91` holds the whole stretch instead. Anything with neither is the same in both.
+
+**Two units can't match in `GHEE91`.** r3 wrote over the type names in the RTTI of `ktie_editor_digits.cpp` (and the last row of its key table), and over one byte of a pointer in that of `MenuRingYesNo.cpp`. The compiler makes those bytes, so no source gives r3's. `configure.py` marks the two `RetailMatching`.
+
+Comparing the five files of both versions byte by byte (2027-01-01) finds 4,111 bytes that differ, in these 40 units:
+
+| Module | Units (bytes that differ) |
 |---|---|
-| main | `game/memory_card_driver.cpp` (19), `game/KtieEditor.cpp` (14), `game/disc_system.cpp` (5), `game/unk_80016D5C` (3), `game/MenuYesNo.cpp` (2), `game/ktie_editor_digits.cpp` (2), `game/memory_card.cpp` (1) |
-| start | `MoviePlayer` (6), `TitleMenuTexts` (5), `ModeStartSelectPlayData` (5), `ModeStartCreatePlayData` (5), `ModeStartLoadPlayData` (3), `FramePlayDataInfo_2` (2) |
-| alone | `SerLoader_2` (56), `MenuStrategyStatusMy` (15), `ItemNameTable` (12), `CAbio` (7), `MenuStatusSub_Strategy` (5), `Item` (3), `MenuLevelUp_Strategy` (3), `TakeBackBalloon` (3), `FigureNameTable` (3), `FrameEquipStatChange` (2), `FrameMenuShopMoney` (2), `CMoneyItem`, `CMyPlayer_2`, `MapTexts`, `CModeGameFigure` (1 each) |
-| client | `FrameEquipStatChange` (28), `ItemNameTable` (12), `MenuStrategyStatusMy` (7), `MenuStatusSub_Strategy` (5), `CAbio_2` (4), `Creature` (3), `MenuLevelUp_Strategy` (3), `FrameMenuShopMoney` (2), `Item` (2), `CMoneyItem` (1) |
-| server | `ItemNameTable` (12), `MenuGodTechChaseStrategy` (4), `PhenomenonResultTables` (2), `TState_GodSystem` (1) |
+| main | `disc_system` (670), `KtieEditor` (137), `ktie_editor_digits` (66), `memory_card` (12), `MenuRingYesNo` (11), `MenuYesNo` (10) |
+| start | `ModeStartCreatePlayData` (230), `TitleMenuTexts` (160), `ModeStartSelectPlayData` (157), `ModeStartLoadPlayData` (112), `FramePlayDataInfo_2` (25) |
+| alone | `ClientTexts` (1,022), `ItemNameTable` (187), `MenuStrategyStatusMy` (122), `TechniqueNameTable` (91), `MenuStatusSub_Strategy` (48), `CModeGameFigure` (26), `PsSystemTexts` (24), `FigureNameTable` (22), `TakeBackBalloon` (18), `FrameEquipStatChange` (16), `MapTexts` (15), `MenuLevelUp_Strategy` (15), `FrameMenuShopMoney` (11), `CMoneyItem` (7), `CMyPlayer_2` (4) |
+| client | `ClientTexts` (301), `ItemNameTable` (173), `TechniqueNameTable` (71), `MenuStrategyStatusMy` (53), `MenuStatusSub_Strategy` (48), `CitizenNames` (18), `FrameEquipStatChange` (16), `MenuLevelUp_Strategy` (15), `FrameMenuShopMoney` (11), `CMoneyItem` (7) |
+| server | `ItemNameTable` (127), `PhenomenonResultTables` (20), `MenuGodTechChaseStrategy` (18), `GiftTexts` (15) |
 
-**Retargeting to retail is feasible.** You need GHEJ91 **Rev 1**: [Redump 40960](http://redump.org/disc/40960/), SHA-1 `5e74644701364263bdd016d2d54d25dee1436345`. Rev 0 ([Redump 2285](http://redump.org/disc/2285/)) may differ. Every byte outside the patched ranges is already retail, so the splits and symbols should carry over unchanged. Nobody publishes per-file hashes for the DOL or RELs.
+**History.** The decompilation was made against r3 until 2027-01-01, when the Japanese disc became the default. The maintainer has no Japanese disc. The five `GHEJ91` files were rebuilt that day from the r3 files and the source of [mvit/homeland](https://github.com/mvit/homeland) (CC0), a decompilation of the Japanese disc, and have the SHA-1s that project lists. Those are the ones in `config/GHEJ91/build.sha1`.
 
 Later translation builds (r19+, Discord only) rely on Gecko codes at runtime. They don't change what is on disc.
 
@@ -38,7 +47,7 @@ Later translation builds (r19+, Discord only) rely on Gecko codes at runtime. Th
 | Runtime / MSL_C / OdemuExi2 | 63 KB | Identified; matching sources exist (pikmin2, mkgp2). See [runtime.md](../libraries/runtime.md). |
 | MetroTRK | 23 KB | Identified; see [runtime.md](../libraries/runtime.md). |
 
-**Library names applied (2026-11-17):** 1,088 library functions in `config/GHEE91/symbols.txt` were renamed from `sdk_map.tsv`, `runtime_map.tsv` and `musyx_map.tsv`. Guesses, ambiguous rows and duplicate static names (e.g. `AlarmHandler`) were left as `fn_`. The build still matches.
+**Library names applied (2026-11-17):** 1,088 library functions in `config/GHEJ91/symbols.txt` were renamed from `sdk_map.tsv`, `runtime_map.tsv` and `musyx_map.tsv`. Guesses, ambiguous rows and duplicate static names (e.g. `AlarmHandler`) were left as `fn_`. The build still matches.
 
 **Reuse outlook (2026-11-16):**
 - MSL, Runtime and TRK should come from existing dtk projects.

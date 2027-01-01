@@ -1,6 +1,6 @@
 # Translation map
 
-This page lists where Homeland's player-facing Japanese text lives, how much there is, and what is needed to change each kind. It is based on surveys of the GHEE91 (r3) disc made on 2026-11-16. The work it planned is done: see [Status](#status) for what was translated and how to build the English disc. Disc formats are described in [disc_layout.md](../disc_layout.md).
+This page lists where Homeland's player-facing Japanese text lives, how much there is, and what is needed to change each kind. It is based on surveys of the GHEE91 (r3) disc made on 2026-11-16. The work it planned is done: see [Status](#status) for what was translated and how to build the English disc. The translation is still made from the r3 disc, not from the Japanese one that the decompilation builds by default. Disc formats are described in [disc_layout.md](../disc_layout.md).
 
 ## Summary
 
@@ -39,7 +39,7 @@ The full per-string listing came from a survey run with these columns: module, a
 
 ### Damage left by r3
 
-r3 overwrote strings in place. About 14 of its English strings ran past their slot and clobbered the start of the next string, so the following string now displays as garbage. One example is client `0x11AFA` `"　Ｄａｍａｇｅ"` running into 「たしかな てごたえ！」. Others are in `SerLoader_2` and `ItemNameTable`. The Japanese originals of r3's ~255 strings are gone from this disc. Recovering them needs retail GHEJ91 Rev 1, see [code_scope.md](code_scope.md).
+r3 overwrote strings in place. About 14 of its English strings ran past their slot and clobbered the start of the next string, so the following string now displays as garbage. One example is client `0x11AFA` `"　Ｄａｍａｇｅ"` running into 「たしかな てごたえ！」. Others are in `SerLoader_2` and `ItemNameTable`. The Japanese originals of r3's ~255 strings are gone from this disc, but the source has them: they are the first text of each `R3_TEXT(...)`, or the `#else` side of an `#ifdef VERSION_GHEE91`; see [code_scope.md](code_scope.md#the-two-versions).
 
 ### Text input
 

@@ -1,5 +1,6 @@
 // Money (alone and client).
 #include "game/Item.h"
+#include "game/R3Text.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" void FormatFullWidthNumber(int value, char* out); // number with separators (main.dol), placeholder
@@ -45,6 +46,6 @@ void CMoneyItem::Tick() {
 const char* CMoneyItem::GetName() {
     char number[32];
     FormatFullWidthNumber(mShown, number);
-    sprintf(sName, "%s: %s boru", gItemNames[mId], number);
+    sprintf(sName, R3_TEXT("%s：%sボル", "%s: %s boru"), gItemNames[mId], number);
     return sName;
 }

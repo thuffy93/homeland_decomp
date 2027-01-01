@@ -4,19 +4,25 @@
 // The name is checked against each save file on the card, confirmed, and
 // the new save file is written before the game starts (main.dol scene 11).
 // Names are placeholders.
-// The strings are the r3 translation patch's, padded with NULs to the
-// original (Japanese) strings' sizes.
 #include "types.h"
+#include "game/R3Text.h"
 
 static const u32 sGodUnk[8] = {0x6000, 0x6000, 0xC000, 0x4000, 0x10000, 0x4000, 0x14000, 0xC000};
 // The window style.
 static const u32 sWindowStyle[2] = {0xEBEBEBE6, 0x10101010};
 static const f32 sCamTarget[3] = {0.0f, 2.7f, 0.0f};
-static const char sAskGender[0x30] = "Are you a boy or a girl?";
-static const char sAskName[0x1C] = "Please name your character.";
-static const char sNameUsed[0x40] = "You cannot use the same name which exists on this memory card.";
-static const char sConfirmName[0x28] = "Adventure will start with this name.";
-static const char sStored[0x3C] = "New adventure data has been stored on this memory card.";
+static const char sAskGender[] =
+    R3_TEXT("おとこのこと おんなのこ。どちらではじめますか？",
+            "Are you a boy or a girl?\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0");
+static const char sAskName[] = R3_TEXT("なまえを つけてください。", "Please name your character.");
+static const char sNameUsed[] =
+    R3_TEXT("メモリーカードに すでにある おなじなまえは つけられません。 ",
+            "You cannot use the same name which exists on this memory card.");
+static const char sConfirmName[] =
+    R3_TEXT("このなまえで ぼうけんを はじめます。", "Adventure will start with this name.");
+static const char sStored[] =
+    R3_TEXT("メモリーカードに あたらしい ぼうけんのきろくを つくります。",
+            "New adventure data has been stored on this memory card.\0\0\0\0");
 
 #include "game/common.h"
 #include "game/ModeStartPlayData.h"
@@ -210,9 +216,9 @@ u8 IsMemoryCardReady(s32 chan);
 extern int gScreenLayers;         // the fade state
 extern s8 gMemoryCardEnabled;          // a card is in use
 extern s32 gMemoryCardChannel;         // the card channel
-extern const char gSaveFilePrefix[0x10]; // "HomeLand"
+extern const char gSaveFilePrefix[0x10]; // "ホームランド" (r3: "HomeLand")
 extern u16 gSavedPlayerKind;
-extern const char* gMsgMemoryCardProblem;
+extern const char* gMsgNameNotSavedNoCard;
 extern char gSavedPlayerName[];      // the player's name in the system save
 extern SerMemSegment lbl_8016EF28[];
 extern s16 gKtieWindowX;         // text entry window position
@@ -502,7 +508,7 @@ void ModeStartCreatePlayData::Step() {
             if (mResult == 0) {
                 Leave(0);
             } else {
-                ShowConfirmMessageBox(gMsgMemoryCardProblem, 2, this, OnErrorClosed);
+                ShowConfirmMessageBox(gMsgNameNotSavedNoCard, 2, this, OnErrorClosed);
                 mStep = 12;
             }
         }

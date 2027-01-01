@@ -23,7 +23,7 @@ extern const char gTxtPleaseWait[];
 extern const char gTxtNoMemoryCard[];
 extern const char gTxtNoMemoryCardWarning[];
 extern const char gTxtMemoryCardFull[];
-extern const char gTxtMemoryCardProblem[];
+extern const char gTxtNameNotSavedNoCard[];
 extern const char gTxtAskFormatCard[];
 extern const char gTxtMemoryCardNeedsFormat[];
 extern const char gTxtConfirmFormatCard[];
@@ -109,7 +109,7 @@ extern const char* const gMsgPleaseWait = gTxtPleaseWait;  // "Please wait..."
 extern const char* const gMsgNoMemoryCard = gTxtNoMemoryCard;
 extern const char* const gMsgNoMemoryCardWarning = gTxtNoMemoryCardWarning;
 extern const char* const gMsgMemoryCardFull = gTxtMemoryCardFull;
-extern const char* const gMsgMemoryCardProblem = gTxtMemoryCardProblem;
+extern const char* const gMsgNameNotSavedNoCard = gTxtNameNotSavedNoCard;
 extern const char* const gMsgAskFormatCard = gTxtAskFormatCard;
 extern const char* const gMsgMemoryCardNeedsFormat = gTxtMemoryCardNeedsFormat;
 extern const char* const gMsgConfirmFormatCard = gTxtConfirmFormatCard;

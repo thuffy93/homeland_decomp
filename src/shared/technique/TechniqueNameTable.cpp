@@ -2,6 +2,7 @@
 // .rodata/.data, plus the common header's statics.
 #include "types.h"
 #include "game/common.h"
+#include "game/R3Text.h"
 
 extern const char* const gTechniqueNames[251];
 extern const char* const gTechniqueDescriptions[251];
@@ -21,8 +22,8 @@ extern const char* const gTechniqueNames[251] = {
     "むこうなわざ",
     "いせかいをはなれる",
     "つちにかえる",
-    "Call Somone\0",
-    "Heal",
+    R3_TEXT("みんなにさけぶ", "Call Somone\0"),
+    R3_TEXT("いやし", "Heal"),
     "かいふく",
     "ぜんかいふく",
     "いやしのひかり",
@@ -274,8 +275,8 @@ extern const char* const gTechniqueDescriptions[251] = {
     "かいはつよう",
     "(せつめい)",
     "つちにかえって いなくなる",
-    "Loud voice reaches around the world",
-    "Recover Life\0\0\0\0",
+    R3_TEXT("せかいじゅうに とどく おおきなこえ", "Loud voice reaches around the world"),
+    R3_TEXT("ライフをかいふく", "Recover Life\0\0\0\0"),
     "ライフをすごくかいふく",
     "ライフをかんぜんかいふく",
     "あたりのライフをかいふく",

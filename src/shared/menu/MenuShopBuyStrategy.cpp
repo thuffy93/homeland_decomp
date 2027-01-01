@@ -40,9 +40,9 @@ public:
     int GetMoney();
 };
 
-extern const char* const gMsgShopEnd;
+extern const char* const gMsgShopBuyBulk;
 extern const char* const gMsgShopBuy;
-extern const char* const gMsgShopMore;
+extern const char* const gMsgShopExplain;
 extern const char* const gMsgShopFull;
 
 static inline MenuStack* StackOf(Menu* menu) {
@@ -146,7 +146,7 @@ void MenuShopBuyStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* f
         } else {
             SetColor(gItemTextColorDim);
         }
-        PrintfFontText(pos.x, pos.y, 0, gMsgShopEnd);
+        PrintfFontText(pos.x, pos.y, 0, gMsgShopBuyBulk);
         return;
     }
     TextColor color;
@@ -304,7 +304,7 @@ void MenuShopBuyStrategy::Commit() {
 }
 
 const char* MenuShopBuyStrategy::ConfirmLabel(int index) {
-    static const char* sLabels[3] = {gMsgShopBuy, gMsgShopEnd, gMsgShopMore};
+    static const char* sLabels[3] = {gMsgShopBuy, gMsgShopBuyBulk, gMsgShopExplain};
     return sLabels[index];
 }
 

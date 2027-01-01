@@ -3,10 +3,9 @@
 // list them; then load the chosen one (ModeStartLoadPlayData), create a new
 // one (ModeStartCreatePlayData), or open the card and network menus. Names
 // are placeholders.
-// The strings are the r3 translation patch's, padded with NULs to the
-// original (Japanese) strings' sizes.
 #include "game/ModeStartPlayData.h"
 #include "game/ModeReset.h"
+#include "game/R3Text.h"
 #include "game/TaskManager.h"
 #include "game/RelMenu.h"
 #include "game/main/MemoryCard.h"
@@ -36,7 +35,7 @@ void StartLayerFadeBlack(int a, int b, int frames); // starts a fade
 extern int gScreenLayers;             // the fade state
 extern s8 gMemoryCardEnabled;              // a card is in use
 extern s32 gMemoryCardChannel;             // the card channel
-extern const char gSaveFilePrefix[0x10]; // "HomeLand"
+extern const char gSaveFilePrefix[0x10]; // "ホームランド" (r3: "HomeLand")
 extern s8 gCardReportSaved;              // a successful save shows "Adventure has been saved"
 extern volatile int gNotFirstPlay;
 extern u16 gSavedPlayerKind;
@@ -49,7 +48,7 @@ extern const char* gMsgPlayingWithoutSave;
 extern const char* gMsgSaveVersionDiffers;     // the data is from another ROM version; erase it?
 extern const char* gMsgSaveDamaged;     // the data is damaged; erase it?
 // The title menu's texts (TitleMenuTexts.cpp).
-extern const char* const gMsgTitleNewGame[1]; // "New Game"
+extern const char* const gMsgTitleNewGame[1]; // "はじめから あそぶ" (r3: "New Game")
 extern const char* const gMsgTitleNetwork[1];
 extern const char* const gMsgTitleNetworkSetup[1];
 extern const char* const gMsgTitleConnectionTest[1];
@@ -134,9 +133,11 @@ static TMenuFixDesc<void, MenuSelectPlayData> sDesc = {{0, 20, 56, 16, 0, 0}, sI
                                                       ModeStartSelectPlayData::OnCancel};
 
 static const TMenuFixItem<void, MenuFix> sCardItems[3] = {
-    {"Check memory card SlotA", ModeStartSelectPlayData::OnCardMenu},
-    {"Edit this memory card\0\0\0\0\0\0\0\0\0", ModeStartSelectPlayData::OnCardMenu},
-    {"Start without saving data\0\0\0\0\0", ModeStartSelectPlayData::OnCardMenu},
+    {R3_TEXT("スロットＡをしらべる", "Check memory card SlotA"), ModeStartSelectPlayData::OnCardMenu},
+    {R3_TEXT("メモリーカードをへんしゅうする", "Edit this memory card\0\0\0\0\0\0\0\0\0"),
+     ModeStartSelectPlayData::OnCardMenu},
+    {R3_TEXT("メモリーカードなしで　はじめる", "Start without saving data\0\0\0\0\0"),
+     ModeStartSelectPlayData::OnCardMenu},
 };
 static const TMenuFixDesc<void, MenuFix> sCardDesc = {{3, 20, 476, 85, 3, 1}, sCardItems,
                                                       ModeStartSelectPlayData::OnCardMenuCancel};
@@ -160,8 +161,9 @@ inline void ModeStartSelectPlayData::CloseInfo() {
 static MenuPoint sConfirmPos = MenuPoint(280, 280);
 static MenuPoint sAskPos = MenuPoint(80, 120);
 static const char* sAskErase[2] = {
-    "Is it OK to erase this data?\0\0\0\0\0\0",
-    "Are you sure about erasing this data?\0\0\0\0\0",
+    R3_TEXT("データをけしてもよろしいですか？", "Is it OK to erase this data?\0\0\0\0\0\0"),
+    R3_TEXT("ほんとうにデータをけしてもよろしいですか？",
+            "Are you sure about erasing this data?\0\0\0\0\0"),
 };
 
 static MemoryCardFile sFiles[10];

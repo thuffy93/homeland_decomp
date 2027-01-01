@@ -12,7 +12,7 @@
 #
 # usage: python3 tools/linkall/map_nowhere.py [module ...]
 #   Run after gen_missing.py (it reads build/GHEJ91/linkall_<m>_nowhere.txt).
-import difflib
+import os, difflib
 import re
 import subprocess
 import sys
@@ -20,7 +20,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-B = ROOT / 'build/GHEJ91'
+B = ROOT / 'build' / os.environ.get('HOMELAND_VERSION', 'GHEJ91')
 OBJDUMP = str(ROOT / 'build/binutils/powerpc-eabi-objdump')
 NM = str(ROOT / 'build/binutils/powerpc-eabi-nm')
 MODS = sys.argv[1:] or ['alone', 'client', 'server']

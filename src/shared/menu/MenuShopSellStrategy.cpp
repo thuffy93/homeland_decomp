@@ -45,8 +45,8 @@ extern const ItemPrice gItemKind[];
 
 extern const char* const gMsgBackpackEmpty;
 extern const char* const gMsgShopSell;
-extern const char* const gMsgShopSellEnd;
-extern const char* const gMsgShopMore;
+extern const char* const gMsgShopSellBulk;
+extern const char* const gMsgShopExplain;
 
 static inline void SetColor(const TextColor& color) {
     GXSetChanMatColor(4, color);
@@ -174,7 +174,7 @@ void MenuShopSellStrategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* 
         } else {
             SetColor(gItemTextColorDim);
         }
-        PrintfFontText(pos.x, pos.y, 0, gMsgShopSellEnd);
+        PrintfFontText(pos.x, pos.y, 0, gMsgShopSellBulk);
         return;
     }
     Item* item = ItemAt(&mBackpack->mList, index);
@@ -322,7 +322,7 @@ bool MenuShopSellStrategy::CanPick(int index) {
 }
 
 const char* MenuShopSellStrategy::ConfirmLabel(int index) {
-    static const char* sLabels[3] = {gMsgShopSell, gMsgShopSellEnd, gMsgShopMore};
+    static const char* sLabels[3] = {gMsgShopSell, gMsgShopSellBulk, gMsgShopExplain};
     return sLabels[index];
 }
 

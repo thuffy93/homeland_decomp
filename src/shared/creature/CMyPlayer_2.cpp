@@ -4025,13 +4025,13 @@ inline const char* TmiSpiral::GetHelp(void* user) {
     if (IsTechniqueFlagged(id) && (s16)ExtraCost(p) > 0 && p->mPower >= (s16)(cost + (s16)ExtraCost(p))) {
         FormatFullWidthNumber((s16)cost, sCost);
         FormatFullWidthNumber((s16)ExtraCost(p), sExtra);
-        sprintf(sHelp, "%s \x81\x46%s\x81\x7B%s\x83\x70\x83\x45", gTechniqueDescriptions[id], sCost, sExtra);
+        sprintf(sHelp, "%s ：%s＋%sパウ", gTechniqueDescriptions[id], sCost, sExtra);
     } else {
         FormatFullWidthNumber((s16)cost, sCost);
-#ifdef MODULE_ALONE
-        sprintf(sHelp, "%s \x81\x46%s Pow", gTechniqueDescriptions[id], sCost); // the r3 translation's
+#if defined(VERSION_GHEE91) && defined(MODULE_ALONE) // r3 translated alone's copy only
+        sprintf(sHelp, "%s ：%s Pow", gTechniqueDescriptions[id], sCost);
 #else
-        sprintf(sHelp, "%s \x81\x46%s\x83\x70\x83\x45", gTechniqueDescriptions[id], sCost);
+        sprintf(sHelp, "%s ：%sパウ", gTechniqueDescriptions[id], sCost);
 #endif
     }
     return sHelp;

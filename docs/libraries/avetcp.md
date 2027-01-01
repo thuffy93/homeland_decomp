@@ -53,7 +53,7 @@ from data use instead:
 4. Start a unit at each merged range's start. Ranges under 0x300 bytes join the previous unit, to keep the split coarse.
 5. Add one boundary by hand at `route4_add` (0x8009D1D0), where the socket API functions start.
 
-That gives 33 `.text`-only units, `avetcp/*.c` in `config/GHEE91/splits.txt`.
+That gives 33 `.text`-only units, `avetcp/*.c` in `config/GHEJ91/splits.txt`.
 They're named after the API they contain (`ppp`, `dix`, `dns`, `avetcp_init`,
 `api`, `dhcp`, `ether`) or `unk_<address>`. Their data stays in the auto data
 blocks; give a unit its data ranges once its statics are known.
@@ -145,10 +145,10 @@ Splitting a unit further, or moving a boundary, costs nothing while the unit is 
 
 
 1. Pick the next unit by size or by API interest. Small ones: unk_8009A4D0 (a TCP receive path, 0x478), unk_800A16D8, unk_8007EA24, unk_80081418 and unk_800A3F0C.
-2. Draft with m2c from `build/GHEE91/asm/avetcp/<unit>.s`, as C. Then fix types against the original's register use and `extsh`/`extsb` patterns.
+2. Draft with m2c from `build/GHEJ91/asm/avetcp/<unit>.s`, as C. Then fix types against the original's register use and `extsh`/`extsb` patterns.
 3. Shared structures will emerge: the socket table, the pool area at `lbl_80488848`, and the lock/thread wrappers fn_800741A8 (lock), fn_80074188 (unlock), fn_80074528 and fn_800745A8 (thread resume/start). Put them in an `include/avetcp/` header as they become clear.
 4. **Name functions** where the API name is known. The 53 already-named APIs keep their names; game code calls them.
-5. **Flag a unit Matching** only after `rm -f build/GHEE91/ok` and a clean "5 files OK". Then give the unit its data ranges in splits.txt if it has statics.
+5. **Flag a unit Matching** only after `rm -f build/GHEJ91/ok` and a clean "5 files OK". Then give the unit its data ranges in splits.txt if it has statics.
 
 ### Patterns learned (batch 4)
 

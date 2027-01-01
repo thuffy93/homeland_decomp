@@ -8,6 +8,7 @@
 // disc_system_data.inc. Names are placeholders.
 #include "types.h"
 #include "game/common.h"
+#include "game/R3Text.h"
 #include "game/main/DiscLoad.h"
 
 #define HANG() while (true) {}

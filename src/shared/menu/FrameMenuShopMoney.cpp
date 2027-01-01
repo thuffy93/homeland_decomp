@@ -2,6 +2,7 @@
 // and, while a purchase or sale is being chosen, the change (red minus or
 // green plus) and the amount after it.
 #include "game/RelFrame.h"
+#include "game/R3Text.h"
 
 extern "C" {
 char* strcpy(char* dst, const char* src);
@@ -28,23 +29,23 @@ void FrameMenuShopMoney::Draw() {
     BeginDraw();
     char text[36];
     long zero = 0; // the sign tests compare against a variable (found by decomp-permuter)
-    strcpy(text, " Money:");
+    strcpy(text, R3_TEXT("おかね:", " Money:"));
     DrawText(8, 0xC, text, gTextColorBlack, 0x14);
     DrawFullWidthNumber(0x134, mY + 0xC, mMoney);
     if (mMoney == mAfter) {
-        strcpy(text, " boru");
+        strcpy(text, R3_TEXT("ボル", " boru"));
         PrintfFontText(0x134, mY + 0xC, 0, text);
     }
     if (mMoney > mAfter) {
-        PrintfFontText(0x14A, mY + 0xC, 0, "\x81\x7C");
+        PrintfFontText(0x14A, mY + 0xC, 0, "－");
     }
     if (mMoney < mAfter) {
-        PrintfFontText(0x14A, mY + 0xC, 0, "\x81\x7B");
+        PrintfFontText(0x14A, mY + 0xC, 0, "＋");
     }
     if (mMoney != mAfter) {
         GXSetChanMatColor(4, mAfter < zero ? gTextColorRed : gTextColorBlack);
         DrawFullWidthNumber(0x1B0, mY + 0xC, mMoney - mAfter > zero ? mMoney - mAfter : -(mMoney - mAfter));
-        strcpy(text, " boru");
+        strcpy(text, R3_TEXT("ボル", " boru"));
         GXSetChanMatColor(4, gTextColorBlack);
         PrintfFontText(0x1B0, mY + 0xC, 0, text);
     }

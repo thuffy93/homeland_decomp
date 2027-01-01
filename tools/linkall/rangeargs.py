@@ -7,9 +7,9 @@
 #
 # usage: python3 tools/linkall/rangeargs.py [module ...]   (after ninja;
 #        default alone client)
-import re,subprocess,sys
+import os, re,subprocess,sys
 from pathlib import Path
-B=Path('build/GHEJ91'); OD='build/binutils/powerpc-eabi-objdump'
+B=Path('build') / os.environ.get('HOMELAND_VERSION', 'GHEJ91'); OD='build/binutils/powerpc-eabi-objdump'
 CT=re.compile(r'__ct__(9KindRange|11ObjectRange)Fv?P')
 def collect(seq):
     out=[]; li={}

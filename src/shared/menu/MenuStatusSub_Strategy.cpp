@@ -2,6 +2,7 @@
 // power, its force, agility and mind (coloured by whether they are above or
 // below their base values), and its attack and defence.
 #include "game/RelMenu.h"
+#include "game/R3Text.h"
 #include "game/CCreature.h"
 #include "game/main/Pad.h"
 
@@ -90,9 +91,9 @@ void MenuStatusSub::Strategy::DrawItem(int index, const MenuPoint& pos, MenuFram
     SetupScreenFont();
     GXSetChanMatColor(4, gTextColorBlack);
 
-    sprintf(buf, "\x83\x89\x83\x43\x83\x74:%3d/%3d", HpOf(mCreature), (s16)mCreature->GetMaxHp());
+    sprintf(buf, "ライフ:%3d/%3d", HpOf(mCreature), (s16)mCreature->GetMaxHp());
     PrintfFontText(pos.x, pos.y, 0, buf);
-    sprintf(buf, "  \x83\x70\x83\x45:%3d/%3d", PowerOf(mCreature), (s16)mCreature->GetMaxPower());
+    sprintf(buf, "  パウ:%3d/%3d", PowerOf(mCreature), (s16)mCreature->GetMaxPower());
     PrintfFontText(pos.x, pos.y + 0x14, 0, buf);
 
     u32 v = mCreature->GetForce();
@@ -108,12 +109,12 @@ void MenuStatusSub::Strategy::DrawItem(int index, const MenuPoint& pos, MenuFram
     ((Strategy*)this)->CompareStat(v, mCreature->GetBaseMind());
     PrintfFontText(pos.x, pos.y + 0x5A, 0, buf);
 
-    PrintfFontText(pos.x, pos.y + 0x32, 0, "   Force:");
-    PrintfFontText(pos.x, pos.y + 0x46, 0, " Agility:");
-    PrintfFontText(pos.x, pos.y + 0x5A, 0, "    Mind:");
+    PrintfFontText(pos.x, pos.y + 0x32, 0, R3_TEXT("    ちから:", "   Force:"));
+    PrintfFontText(pos.x, pos.y + 0x46, 0, R3_TEXT("  すばやさ:", " Agility:"));
+    PrintfFontText(pos.x, pos.y + 0x5A, 0, R3_TEXT("  かしこさ:", "    Mind:"));
 
-    sprintf(buf, "  Attack:\0\0\0" "3d", (s16)mCreature->GetAttack(1));
+    sprintf(buf, R3_TEXT("  こうげき:%3d", "  Attack:\0\0\0" "3d"), (s16)mCreature->GetAttack(1));
     PrintfFontText(pos.x, pos.y + 0x6E, 0, buf);
-    sprintf(buf, "   Defense:\0\0\0", (s16)mCreature->GetDefense());
+    sprintf(buf, R3_TEXT("  ぼうぎょ:%3d", "   Defense:\0\0\0"), (s16)mCreature->GetDefense());
     PrintfFontText(pos.x, pos.y + 0x82, 0, buf);
 }

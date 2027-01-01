@@ -4,6 +4,7 @@
 // Generated from the original's bytes (tools/codegen/data2c.py).
 #include "types.h"
 #include "game/common.h"
+#include "game/R3Text.h"
 
 extern u32 gProvideExpAmount[6];
 extern char gTechniqueName_000[18];
@@ -262,7 +263,7 @@ extern u32 gTechniqueMask_001[4];
 extern u32 gTechniqueMask_002[5];
 extern u32 gTechniqueMask_003[4];
 extern char gTechniqueMask_004[16];
-extern char gTechniqueMask_005[5];
+extern char gTechniqueMask_005[8];
 extern u32 gTechniqueMask_006[3];
 extern u32 gTechniqueMask_007[4];
 extern u32 gTechniqueMask_008[4];
@@ -737,8 +738,8 @@ extern u32 gTechniqueMask_000[2] = {0x836F834F, 0x8B5A0000};
 extern u32 gTechniqueMask_001[4] = {0x82DE82B1, 0x82A482C8, 0x82ED82B4, 0x00000000};
 extern u32 gTechniqueMask_002[5] = {0x82A282B9, 0x82A982A2, 0x82F082CD, 0x82C882EA, 0x82E90000};
 extern u32 gTechniqueMask_003[4] = {0x82C282BF, 0x82C982A9, 0x82A682E9, 0x00000000};
-extern char gTechniqueMask_004[16] = "Call Somone";
-extern char gTechniqueMask_005[5] = "Heal";
+extern char gTechniqueMask_004[16] = R3_TEXT("みんなにさけぶ", "Call Somone");
+extern char gTechniqueMask_005[8] = R3_TEXT("いやし", "Heal");
 extern u32 gTechniqueMask_006[3] = {0x82A982A2, 0x82D382AD, 0x00000000};
 extern u32 gTechniqueMask_007[4] = {0x82BA82F1, 0x82A982A2, 0x82D382AD, 0x00000000};
 extern u32 gTechniqueMask_008[4] = {0x82A282E2, 0x82B582CC, 0x82D082A9, 0x82E80000};

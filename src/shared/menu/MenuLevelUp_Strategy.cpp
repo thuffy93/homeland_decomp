@@ -3,6 +3,7 @@
 // own frame) the techniques learned. It closes by itself after 90 frames
 // or on cancel.
 #include "game/RelMenu.h"
+#include "game/R3Text.h"
 #include "game/CCreature.h"
 #include "game/StateCCP.h"
 #include "game/main/Pad.h"
@@ -160,9 +161,9 @@ int MenuLevelUp::Strategy::Input(int sel, PlayerPad* pad) {
 }
 
 static const StatRows kStatRows = {{
-    {"\x81\x40\x82\xBF\x82\xA9\x82\xE7", 0, 10, 0x50},
-    {"\x82\xB7\x82\xCE\x82\xE2\x82\xB3", 0, 10, 0x64},
-    {"\x82\xA9\x82\xB5\x82\xB1\x82\xB3", 0, 10, 0x78},
+    {"　ちから", 0, 10, 0x50},
+    {"すばやさ", 0, 10, 0x64},
+    {"かしこさ", 0, 10, 0x78},
 }};
 
 void MenuLevelUp::Strategy::DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const {
@@ -180,16 +181,16 @@ void MenuLevelUp::Strategy::DrawItem(int index, const MenuPoint& pos, MenuFrame*
     SetupScreenFont();
 
     GXSetChanMatColor(4, gTextColorBlack);
-    strcpy(buf, " Level");
+    strcpy(buf, R3_TEXT("レベル", " Level"));
     FormatFullWidthNumber(mMenu->mTo, buf + 6);
     PrintfFontText(pos.x + 10, pos.y, 0, buf);
     CheckLength(buf);
 
     GXSetChanMatColor(4, gTextColorBlack);
-    strcpy(buf, "Life\0t");
+    strcpy(buf, R3_TEXT("ライフ", "Life\0t"));
     PrintfFontText(pos.x + 0x1B, pos.y + 0x1E, 0, buf);
     CheckLength(buf);
-    strcpy(buf, "  \x82\xB3\x82\xA2\x82\xBE\x82\xA2");
+    strcpy(buf, "  さいだい");
     PrintfFontText(pos.x + 0x8E, pos.y + 0x1E, 0, buf);
     CheckLength(buf);
     GXSetChanMatColor(4, gTextColorBlue);
@@ -201,10 +202,10 @@ void MenuLevelUp::Strategy::DrawItem(int index, const MenuPoint& pos, MenuFrame*
     CheckLength(buf);
 
     GXSetChanMatColor(4, gTextColorBlack);
-    strcpy(buf, " Pow");
+    strcpy(buf, R3_TEXT("パウ", " Pow"));
     PrintfFontText(pos.x + 0x1B, pos.y + 0x32, 0, buf);
     CheckLength(buf);
-    strcpy(buf, "  \x82\xB3\x82\xA2\x82\xBE\x82\xA2");
+    strcpy(buf, "  さいだい");
     PrintfFontText(pos.x + 0x8E, pos.y + 0x32, 0, buf);
     CheckLength(buf);
     GXSetChanMatColor(4, gTextColorBlue);

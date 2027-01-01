@@ -12,7 +12,7 @@ assembly. They were used for the host script APIs (`src/shared/script/WorldApi13
   functions are skipped.
 - `wrapdrive.py <alone unit> <server unit> <prefix> <source> <comment>` runs
   it on both modules. It pairs callees and data labels with the server twin,
-  adds rows to `config/GHEE91/script_callees.tsv` (functions and `DATA`),
+  adds rows to `config/GHEJ91/script_callees.tsv` (functions and `DATA`),
   writes `src/shared/<source>.cpp` (server bodies under `#ifdef
   MODULE_SERVER` where they differ), and renames the generated functions in
   both symbols.txt files by alone address (`<prefix><address>`).

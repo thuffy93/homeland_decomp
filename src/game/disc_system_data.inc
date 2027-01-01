@@ -18,26 +18,50 @@ extern u32 gTxtOptionReset[4];
 extern u32 gTxtDiscCoverOpen[23];
 extern u32 gTxtInsertGameDisc[12];
 extern u32 gTxtDiscReadError[22];
-extern u32 gTxtDiscFatalError[35];
+extern char gTxtDiscFatalError[140];
 extern char gTxtPleaseWait[24];
 extern u32 gTxtNoMemoryCard[12];
 extern u32 gTxtNoMemoryCardWarning[29];
 extern u32 gTxtMemoryCardFull[30];
-extern u32 gTxtMemoryCardProblem[35];
-extern u32 gTxtAskFormatCard[39];
+#ifdef VERSION_GHEE91
+extern u32 gTxtNameNotSavedNoCard[35];
+#else
+extern char gTxtNameNotSavedNoCard[140];
+#endif
+extern char gTxtAskFormatCard[156];
+#ifdef VERSION_GHEE91
 extern u32 gTxtMemoryCardNeedsFormat[20];
-extern u32 gTxtConfirmFormatCard[11];
+#else
+extern char gTxtMemoryCardNeedsFormat[80];
+#endif
+extern char gTxtConfirmFormatCard[44];
+#ifdef VERSION_GHEE91
 extern u32 gTxtFormatFailed[22];
-extern u32 gTxtFormatDone[6];
+#else
+extern char gTxtFormatFailed[88];
+#endif
+extern char gTxtFormatDone[24];
 extern u32 gTxtMemoryCardBroken[15];
 extern u32 gTxtPlayingWithoutSave[15];
 extern u32 gTxtSaveDataMissingCantSave[28];
 extern u32 gTxtSaveDataMissingCantLoad[27];
+#ifdef VERSION_GHEE91
 extern u32 gTxtNotAMemoryCard[15];
+#else
+extern char gTxtNotAMemoryCard[60];
+#endif
+#ifdef VERSION_GHEE91
 extern u32 gTxtMemoryCardSaveFailed[14];
+#else
+extern char gTxtMemoryCardSaveFailed[56];
+#endif
+#ifdef VERSION_GHEE91
 extern u32 gTxtMemoryCardLoadFailed[14];
-extern u32 gTxtSaving[29];
-extern char gTxtAdventureSaved[26];
+#else
+extern char gTxtMemoryCardLoadFailed[56];
+#endif
+extern char gTxtSaving[116];
+extern char gTxtAdventureSaved[28];
 extern u32 gTxtSaveVersionDiffers[13];
 extern u32 gTxtSaveDamaged[10];
 extern u32 gTxtRepairingSaveRecord[19];
@@ -71,15 +95,15 @@ extern u32 gTxtRewardMascotRecipe[10];
 extern u32 gTxtRewardAccessory[7];
 extern u32 gTxtNoHistory[7];
 extern u32 gTxtShutdownCancelled[16];
-extern u32 gTxtMenuSave[3];
+extern char gTxtMenuSave[12];
 extern char gTxtMenuQuit[12];
 extern u32 gTxtMenuFinish[4];
 extern u32 gTxtMenuStart[3];
 extern u32 gTxtMenuLogOut[3];
-extern char gTxtMenuSettings[9];
+extern char gTxtMenuSettings[12];
 extern u32 gTxtMenuKick[3];
-extern char gTxtAskSave[31];
-extern u32 gTxtAskSaveTwoPlayers[28];
+extern char gTxtAskSave[32];
+extern char gTxtAskSaveTwoPlayers[112];
 extern char gTxtAskSaveAndExit[32];
 extern u32 gTxtAskQuitUnsaved[13];
 extern u32 gTxtCannotQuitHere[12];
@@ -117,26 +141,58 @@ extern u32 gTxtOptionReset[4] = {0x8140838A, 0x835A8362, 0x836781E8, 0x00000000}
 extern u32 gTxtDiscCoverOpen[23] = {0x83668342, 0x8358834E, 0x834A836F, 0x815B82AA, 0x2082D082, 0xE782A282, 0xC482A282, 0xDC82B781, 0x420A8351, 0x815B8380, 0x82F082C2, 0x82C382AF, 0x82E982C9, 0x82CD8141, 0x83668342, 0x8358834E, 0x834A836F, 0x815B82F0, 0x82C682B6, 0x82C482AD, 0x82BE82B3, 0x82A28142, 0x00000000};
 extern u32 gTxtInsertGameDisc[12] = {0x837A815B, 0x83808389, 0x83938368, 0x82CC8366, 0x83428358, 0x834E82F0, 0x20835A83, 0x62836782, 0xB582C482, 0xAD82BE82, 0xB382A281, 0x42000000};
 extern u32 gTxtDiscReadError[22] = {0x83668342, 0x8358834E, 0x82F02082, 0xA482DC82, 0xAD82E682, 0xDF82DC82, 0xB982F182, 0xC582B582, 0xBD81420A, 0x8351815B, 0x8380834C, 0x8385815B, 0x8375967B, 0x91CC82CC, 0x8EE688B5, 0x90E096BE, 0x8F9182F0, 0x2082A882, 0xE682DD82, 0xAD82BE82, 0xB382A281, 0x42000000};
-extern u32 gTxtDiscFatalError[35] = {0x416E2065, 0x72726F72, 0x20686173, 0x206F6363, 0x75726564, 0x2E000000, 0x00000000, 0x82D982F1, 0x82BD82A2, 0x82CC8370, 0x838F815B, 0x837B835E, 0x839382F0, 0x82A882B5, 0x82C42082, 0xC582F182, 0xB082F182, 0xF0834983, 0x7482C982, 0xB50A8351, 0x815B8380, 0x834C8385, 0x815B8375, 0x967B91CC, 0x82CC8EE6, 0x88B590E0, 0x96BE8F91, 0x82CC82B5, 0x82B682C9, 0x2082B582, 0xBD82AA82, 0xC182C482, 0xAD82BE82, 0xB382A281, 0x42000000};
-extern char gTxtPleaseWait[24] = "Please wait...";
+extern char gTxtDiscFatalError[140] =
+    R3_TEXT("エラーが はっせいしました。\nほんたいのパワーボタンをおして でんげんをオフにし\nゲームキューブ本体の取扱説明書のしじに したがってください。",
+            "An error has occured.\0\0\0\0\0\0\0ほんたいのパワーボタンをおして でんげんをオフにし\nゲームキューブ本体の取扱説明書のしじに したがってください。");
+extern char gTxtPleaseWait[24] = R3_TEXT("しばらくおまちください", "Please wait...");
 extern u32 gTxtNoMemoryCard[12] = {0x8358838D, 0x83628367, 0x826082C9, 0x83818382, 0x838A815B, 0x834A815B, 0x836882AA, 0x82B382B3, 0x82C182C4, 0x82A282DC, 0x82B982F1, 0x81420000};
 extern u32 gTxtNoMemoryCardWarning[29] = {0x8358838D, 0x83628367, 0x826082C9, 0x83818382, 0x838A815B, 0x834A815B, 0x836882AA, 0x82B382B3, 0x82C182C4, 0x82DC82B9, 0x82F10A82, 0xB182CC82, 0xDC82DC20, 0x82DA82A4, 0x82AF82F1, 0x82F02082, 0xCD82B682, 0xDF82E982, 0xC60A82DA, 0x82A482AF, 0x82F182F0, 0x2082AB82, 0xEB82AD82, 0xB782E982, 0xB182C682, 0xAA2082C5, 0x82AB82DC, 0x82B982F1, 0x81420000};
 extern u32 gTxtMemoryCardFull[30] = {0x8358838D, 0x83628367, 0x826082CC, 0x83818382, 0x838A815B, 0x834A815B, 0x836882C9, 0x2082A082, 0xAB82AA82, 0xA082E882, 0xDC82B982, 0xF181420A, 0x82DA82A4, 0x82AF82F1, 0x82F02082, 0xAB82EB82, 0xAD82B782, 0xE982C982, 0xCD0A8374, 0x83408343, 0x838B8250, 0x82C282C6, 0x25648375, 0x838D8362, 0x834E82CC, 0x2082A082, 0xAB82AA82, 0xA282E882, 0xDC82B781, 0x42000000};
-extern u32 gTxtMemoryCardProblem[35] = {0x8358838D, 0x54686572, 0x65206973, 0x20612070, 0x726F626C, 0x656D2077, 0x69746820, 0x74686520, 0x6D656D6F, 0x72792063, 0x61726420, 0x696E2053, 0x6C6F7441, 0x2E0A4974, 0x206D6967, 0x68742067, 0x65742066, 0x69786564, 0x20627920, 0x696E6974, 0x69616C69, 0x7A696E67, 0x2069742C, 0x20202020, 0x200A6275, 0x7420616C, 0x6C207468, 0x65206461, 0x74612077, 0x696C6C20, 0x6265206C, 0x6F73742E, 0x20200A44, 0x6F20796F, 0x75207761};
-extern u32 gTxtAskFormatCard[39] = {0x6E742074, 0x6F20696E, 0x69746961, 0x6C697A65, 0x3F000000, 0x834A815B, 0x836882C9, 0x2082E082, 0xF182BE82, 0xA282AA82, 0xA082E882, 0xDC82B781, 0x420A82B5, 0x82E582AB, 0x82A982F0, 0x82B782E9, 0x82B182C6, 0x82C52082, 0xC882A882, 0xE982A982, 0xE082B582, 0xEA82DC82, 0xB982F182, 0xAA0A8366, 0x815B835E, 0x496E6974, 0x69616C69, 0x7A696E67, 0x206D656D, 0x6F727920, 0x63617264, 0x2E204973, 0x20746869, 0x73204F4B, 0x3F000000, 0x00000000, 0x82A282DC, 0x82B782A9, 0x81480000};
-extern u32 gTxtMemoryCardNeedsFormat[20] = {0x8358838D, 0x83628367, 0x826082CC, 0x83818382, 0x838A815B, 0x834A815B, 0x836882CD, 0x0A836681, 0x5B835E82, 0xAA82B182, 0xED82EA82, 0xC482A282, 0xE982CC82, 0xC52082B5, 0x82E582AB, 0x82A982AA, 0x2082D082, 0xC282E682, 0xA482C582, 0x49742069};
-extern u32 gTxtConfirmFormatCard[11] = {0x73206E6F, 0x7720696E, 0x69746961, 0x6C697A65, 0x642E0000, 0xDC82B781, 0x422082E6, 0x82EB82B5, 0x82A282C5, 0x82B782A9, 0x81480000};
-extern u32 gTxtFormatFailed[22] = {0x82B582E5, 0x82AB82A9, 0x82C582AB, 0x82DC82B9, 0x82F182C5, 0x82B582BD, 0x81420A83, 0x58838D83, 0x62836782, 0x49742077, 0x696C6C20, 0x6E6F7420, 0x62652061, 0x626C6520, 0x746F2073, 0x61766520, 0x796F7572, 0x2070726F, 0x67726573, 0x7320696E, 0x20746865, 0x2067616D};
-extern u32 gTxtFormatDone[6] = {0x652E0000, 0x00000000, 0x82B382EA, 0x82DC82B5, 0x82BD8142, 0x00000000};
+#ifdef VERSION_GHEE91
+extern u32 gTxtNameNotSavedNoCard[35] = {0x8358838D, 0x54686572, 0x65206973, 0x20612070, 0x726F626C, 0x656D2077, 0x69746820, 0x74686520, 0x6D656D6F, 0x72792063, 0x61726420, 0x696E2053, 0x6C6F7441, 0x2E0A4974, 0x206D6967, 0x68742067, 0x65742066, 0x69786564, 0x20627920, 0x696E6974, 0x69616C69, 0x7A696E67, 0x2069742C, 0x20202020, 0x200A6275, 0x7420616C, 0x6C207468, 0x65206461, 0x74612077, 0x696C6C20, 0x6265206C, 0x6F73742E, 0x20200A44, 0x6F20796F, 0x75207761}; /* r3's text runs on into the next slot */
+#else
+extern char gTxtNameNotSavedNoCard[140] = "スロットＡに正常なメモリーカードが ささっていないため\nなまえを きろくできませんでした。\nなまえの にゅうりょくから やりなおしてください。";
+#endif
+extern char gTxtAskFormatCard[156] =
+    R3_TEXT("スロットＡのメモリーカードに もんだいがあります。\nしょきかをすることで なおるかもしれませんが\nデータもすべてきえてしまいます。\nしょきかを おこないますか？",
+            "nt to initialize?\0\0\0カードに もんだいがあります。\nしょきかをすることで なおるかもしれませんが\nデータInitializing memory card. Is this OK?\0\0\0\0\0\0\0いますか？");
+#ifdef VERSION_GHEE91
+extern u32 gTxtMemoryCardNeedsFormat[20] = {0x8358838D, 0x83628367, 0x826082CC, 0x83818382, 0x838A815B, 0x834A815B, 0x836882CD, 0x0A836681, 0x5B835E82, 0xAA82B182, 0xED82EA82, 0xC482A282, 0xE982CC82, 0xC52082B5, 0x82E582AB, 0x82A982AA, 0x2082D082, 0xC282E682, 0xA482C582, 0x49742069}; /* r3's text runs on into the next slot */
+#else
+extern char gTxtMemoryCardNeedsFormat[80] = "スロットＡのメモリーカードは\nデータがこわれているので しょきかが ひつようです。";
+#endif
+extern char gTxtConfirmFormatCard[44] =
+    R3_TEXT("しょきかを おこないます。 よろしいですか？",
+            "s now initialized.\0\0\334す。 よろしいですか？");
+#ifdef VERSION_GHEE91
+extern u32 gTxtFormatFailed[22] = {0x82B582E5, 0x82AB82A9, 0x82C582AB, 0x82DC82B9, 0x82F182C5, 0x82B582BD, 0x81420A83, 0x58838D83, 0x62836782, 0x49742077, 0x696C6C20, 0x6E6F7420, 0x62652061, 0x626C6520, 0x746F2073, 0x61766520, 0x796F7572, 0x2070726F, 0x67726573, 0x7320696E, 0x20746865, 0x2067616D}; /* r3's text runs on into the next slot */
+#else
+extern char gTxtFormatFailed[88] = "しょきかできませんでした。\nスロットＡのメモリーカードは こわれてつかえないようです。";
+#endif
+extern char gTxtFormatDone[24] = R3_TEXT("しょきかされました。", "e.\0\0\0\0\0\0されました。");
 extern u32 gTxtMemoryCardBroken[15] = {0x8358838D, 0x83628367, 0x826082CC, 0x83818382, 0x838A815B, 0x834A815B, 0x836882CD, 0x2082B182, 0xED82EA82, 0xC482C282, 0xA982A682, 0xC882A282, 0xE682A482, 0xC582B781, 0x42000000};
 extern u32 gTxtPlayingWithoutSave[15] = {0x82B182CC, 0x82DC82DC, 0x8351815B, 0x838082F0, 0x82CD82B6, 0x82DF82E9, 0x82C68140, 0x835A815B, 0x837582B7, 0x82E982B1, 0x82C682AA, 0x82C582AB, 0x82DC82B9, 0x82F18142, 0x00000000};
 extern u32 gTxtSaveDataMissingCantSave[28] = {0x8358838D, 0x83628367, 0x826082CC, 0x83818382, 0x838A815B, 0x834A815B, 0x836882C9, 0x0A835181, 0x5B838082, 0xF02082CD, 0x82B682DF, 0x82BD82C6, 0x82AB82CC, 0x8366815B, 0x835E82AA, 0x82C882A2, 0x82CC82C5, 0x0A82DA82, 0xA482AF82, 0xF182F020, 0x82AB82EB, 0x82AD82B7, 0x82E982B1, 0x82C682AA, 0x2082C582, 0xAB82DC82, 0xB982F181, 0x42000000};
 extern u32 gTxtSaveDataMissingCantLoad[27] = {0x8358838D, 0x83628367, 0x826082CC, 0x83818382, 0x838A815B, 0x834A815B, 0x836882C9, 0x0A835181, 0x5B838082, 0xF02082CD, 0x82B682DF, 0x82BD82C6, 0x82AB82CC, 0x8366815B, 0x835E82AA, 0x82C882A2, 0x82CC82C5, 0x0A82DA82, 0xA482AF82, 0xF182F020, 0x82E682DD, 0x82B182DE, 0x82B182C6, 0x82AA2082, 0xC582AB82, 0xDC82B982, 0xF1814200};
-extern u32 gTxtNotAMemoryCard[15] = {0x8358838D, 0x83628367, 0x826082C9, 0x83818382, 0x838A815B, 0x834A815B, 0x836882A2, 0x82AA82A2, 0x82CC82E0, 0x54686520, 0x6D656D6F, 0x72792063, 0x61726420, 0x696E2053, 0x6C6F7420};
-extern u32 gTxtMemoryCardSaveFailed[14] = {0x41206973, 0x20757365, 0x6420746F, 0x20726563, 0x6F726420, 0x74686520, 0x61647665, 0x6E747572, 0x652E0A50, 0x6C656173, 0x6520646F, 0x206E6F74, 0x20747572, 0x6E206F66};
-extern u32 gTxtMemoryCardLoadFailed[14] = {0x66207468, 0x6520706F, 0x77657220, 0x6F722072, 0x656D6F76, 0x65207468, 0x65206361, 0x72642E00, 0x00000000, 0x20202020, 0x20202020, 0x20202020, 0x20202020, 0x20202020};
-extern u32 gTxtSaving[29] = {0x53617669, 0x6E670067, 0x826082CC, 0x83818382, 0x838A815B, 0x834A815B, 0x836882C9, 0x2082DA82, 0xA482AF82, 0xF182F020, 0x82AB82EB, 0x82AD82B5, 0x82C482A2, 0x82DC82B7, 0x81420A83, 0x4A815B83, 0x6882F082, 0xCA82A282, 0xBD82E820, 0x82C582F1, 0x82B082F1, 0x82F082AB, 0x82C182BD, 0x82E882B5, 0x82C882A2, 0x82C582AD, 0x82BE82B3, 0x82A28142, 0x00000000};
-extern char gTxtAdventureSaved[26] = "Adventure has been saved.";
+#ifdef VERSION_GHEE91
+extern u32 gTxtNotAMemoryCard[15] = {0x8358838D, 0x83628367, 0x826082C9, 0x83818382, 0x838A815B, 0x834A815B, 0x836882A2, 0x82AA82A2, 0x82CC82E0, 0x54686520, 0x6D656D6F, 0x72792063, 0x61726420, 0x696E2053, 0x6C6F7420}; /* r3's text runs on into the next slot */
+#else
+extern char gTxtNotAMemoryCard[60] = "スロットＡにメモリーカードいがいのものが ささっています。";
+#endif
+#ifdef VERSION_GHEE91
+extern u32 gTxtMemoryCardSaveFailed[14] = {0x41206973, 0x20757365, 0x6420746F, 0x20726563, 0x6F726420, 0x74686520, 0x61647665, 0x6E747572, 0x652E0A50, 0x6C656173, 0x6520646F, 0x206E6F74, 0x20747572, 0x6E206F66}; /* r3's text runs on into the next slot */
+#else
+extern char gTxtMemoryCardSaveFailed[56] = "スロットＡのメモリーカードに きろくできませんでした。";
+#endif
+#ifdef VERSION_GHEE91
+extern u32 gTxtMemoryCardLoadFailed[14] = {0x66207468, 0x6520706F, 0x77657220, 0x6F722072, 0x656D6F76, 0x65207468, 0x65206361, 0x72642E00, 0x00000000, 0x20202020, 0x20202020, 0x20202020, 0x20202020, 0x20202020}; /* r3's text runs on into the next slot */
+#else
+extern char gTxtMemoryCardLoadFailed[56] = "スロットＡのメモリーカードから よみこめませんでした。";
+#endif
+extern char gTxtSaving[116] =
+    R3_TEXT("スロットＡのメモリーカードに ぼうけんを きろくしています。\nカードをぬいたり でんげんをきったりしないでください。",
+            "Saving\0gＡのメモリーカードに ぼうけんを きろくしています。\nカードをぬいたり でんげんをきったりしないでください。");
+extern char gTxtAdventureSaved[28] = R3_TEXT("ぼうけんを きろくしました。", "Adventure has been saved.");
 extern u32 gTxtSaveVersionDiffers[13] = {0x8271826E, 0x826C836F, 0x815B8357, 0x83878393, 0x82AA82B1, 0x82C682C8, 0x82E98366, 0x815B835E, 0x82C582B7, 0x814282AF, 0x82B582DC, 0x82B782A9, 0x81480000};
 extern u32 gTxtSaveDamaged[10] = {0x8366815B, 0x835E82AA, 0x82B182ED, 0x82EA82C4, 0x82A282DC, 0x82B78142, 0x2082AF82, 0xB582DC82, 0xB782A981, 0x48000000};
 extern u32 gTxtRepairingSaveRecord[19] = {0x83818382, 0x838A815B, 0x834A815B, 0x836893E0, 0x82C92088, 0xD98FED82, 0xC8837A81, 0x5B838083, 0x89839383, 0x6882CC8B, 0x4C985E82, 0xF00A8C9F, 0x8F6F82B5, 0x82BD82BD, 0x82DF208F, 0x43959C82, 0xF08E8E82, 0xDD82DC82, 0xB7814200};
@@ -170,19 +226,25 @@ extern u32 gTxtRewardMascotRecipe[10] = {0x257382CC, 0x837D8358, 0x83528362, 0x8
 extern u32 gTxtRewardAccessory[7] = {0x8341834E, 0x835A8354, 0x838A2025, 0x7382F020, 0x82E082E7, 0x82C182BD, 0x81420000};
 extern u32 gTxtNoHistory[7] = {0x82E882EA, 0x82AB82CD, 0x2082DC82, 0xBE82A082, 0xE882DC82, 0xB982F181, 0x42000000};
 extern u32 gTxtShutdownCancelled[16] = {0x83438378, 0x83938367, 0x82AA82CD, 0x82B682DC, 0x82C182BD, 0x82BD82DF, 0x83568383, 0x83628367, 0x835F8345, 0x839382CD, 0x834C8383, 0x8393835A, 0x838B82B3, 0x82EA82DC, 0x82B582BD, 0x81420000};
-extern u32 gTxtMenuSave[3] = {0x53617665, 0x00000000, 0x00E90000};
-extern char gTxtMenuQuit[12] = "Quit";
+extern char gTxtMenuSave[12] = R3_TEXT("きろくする", "Save\0\0\0\0\0\351");
+extern char gTxtMenuQuit[12] = R3_TEXT("ちゅうだん", "Quit");
 extern u32 gTxtMenuFinish[4] = {0x82B582E3, 0x82A482E8, 0x82E582A4, 0x00000000};
 extern u32 gTxtMenuStart[3] = {0x82CD82B6, 0x82DF82E9, 0x00000000};
 extern u32 gTxtMenuLogOut[3] = {0x838D834F, 0x83418345, 0x83670000};
-extern char gTxtMenuSettings[9] = "Settings";
+extern char gTxtMenuSettings[12] = R3_TEXT("せってい", "Settings");
 extern u32 gTxtMenuKick[3] = {0x82A882A2, 0x82BE82B7, 0x00000000};
-extern char gTxtAskSave[31] = "Save adventure to memory card?";
-extern u32 gTxtAskSaveTwoPlayers[28] = {0x53617665, 0x20616476, 0x656E7475, 0x72652074, 0x6F206D65, 0x6D6F7279, 0x20636172, 0x643F0000, 0x81A68251, 0x826F8353, 0x815B838C, 0x838082CD, 0x2082AB82, 0xEB82AD82, 0xB382EA82, 0xDC82B982, 0xF182CC82, 0xC50A8140, 0xBB82BF82, 0xE382A482, 0xBE82F1B0, 0x82B782E9, 0x82C62082, 0xAB82A682, 0xC482B582, 0xDC82A282, 0xDC82B781, 0x42000000};
-extern char gTxtAskSaveAndExit[32] = "Save and exit to the Main Menu?";
+extern char gTxtAskSave[32] = R3_TEXT("メモリーカードに きろくします。", "Save adventure to memory card?");
+extern char gTxtAskSaveTwoPlayers[112] =
+    R3_TEXT("メモリーカードに きろくします。\n※２Ｐゴーレムは きろくされませんので\n　\273ちゅうだん\260すると きえてしまいます。",
+            "Save adventure to memory card?\0\0※２Ｐゴーレムは きろくされませんので\n　\273ちゅうだん\260すると きえてしまいます。");
+extern char gTxtAskSaveAndExit[32] =
+    R3_TEXT("ぼうけんを ちゅうだんしますか？",
+            "Save and exit to the Main Menu?");
 extern u32 gTxtAskQuitUnsaved[13] = {0x82AB82EB, 0x82AD82C5, 0x82AB82DC, 0x82B982F1, 0x82AA2082, 0xDA82A482, 0xAF82F182, 0xF02082BF, 0x82E382A4, 0x82BE82F1, 0x82B582DC, 0x82B782A9, 0x81480000};
 extern u32 gTxtCannotQuitHere[12] = {0x82BB82CC, 0x82E682A4, 0x82C82082, 0xCE82B582, 0xE582C582, 0xCD2082BF, 0x82E382A4, 0x82BE82F1, 0x82E02082, 0xC582AB82, 0xDC82B982, 0xF1814200};
-extern char gTxtAskSaveAndGoHome[44] = "Would you like to save and return home?";
+extern char gTxtAskSaveAndGoHome[44] =
+    R3_TEXT("ぼうけんを きろくして へやに もどりますか？",
+            "Would you like to save and return home?");
 extern u32 gTxtAskSaveAndGoHomeTwoPlayers[31] = {0x82DA82A4, 0x82AF82F1, 0x82F02082, 0xAB82EB82, 0xAD82B582, 0xC42082D6, 0x82E282C9, 0x2082E082, 0xC782E882, 0xDC82B782, 0xA981480A, 0x81A68251, 0x826F8353, 0x815B838C, 0x838082CD, 0x2082AB82, 0xEB82AD82, 0xB382EA82, 0xDC82B982, 0xF182CC82, 0xC50A8140, 0xBB82BF82, 0xE382A482, 0xBE82F1B0, 0x82B782E9, 0x82C62082, 0xAB82A682, 0xC482B582, 0xDC82A282, 0xDC82B781, 0x42000000};
 extern u32 gTxtAskReturnToRoom[13] = {0x82D682E2, 0x82C92082, 0xE082C782, 0xE882DC82, 0xB782A981, 0x48202882, 0xC282A482, 0xB582F182, 0xCD2082B9, 0x82C282BE, 0x82F182B3, 0x82EA82DC, 0x82B72900};
 extern u32 gTxtNoSaveNearMonsters[12] = {0x82BF82A9, 0x82AD82C9, 0x2082DC82, 0xE082CC82, 0xAA82A282, 0xE982C682, 0xAB82CD20, 0x82AB82EB, 0x82AD82C5, 0x82AB82DC, 0x82B982F1, 0x81420000};
@@ -208,5 +270,5 @@ extern u32 gTxtNoArrow[1] = {0x81400000};
 extern u32 gTxtLeftArrow[1] = {0x81E70000};
 extern u32 gTxtRightArrow[1] = {0x81E80000};
 extern u32 gTxtArrowGap[1] = {0x81CE0000};
-extern char gTxtMenuHistory[8] = "History";
+extern char gTxtMenuHistory[8] = R3_TEXT("りれき", "History");
 extern char lbl_804D5BC0[8] = "all.bin";

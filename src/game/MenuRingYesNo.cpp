@@ -1,17 +1,16 @@
 // main.dol 0x80016B04-0x80016DDC: MenuRingYesNo, a yes/no menu on a ring,
 // with its two ring items. The menu's destructor is inline (emitted after
 // Close), which puts MenuRing's RTTI before MenuRingYesNo's in .data.
-// NONMATCHING: code and data match, but the translation patch overwrote one
-// byte of MIRingYesNo_No's RTTI (0x804D567F, the low byte of its base-list
-// pointer, 0xE0 -> 0x4E 'N') when it wrote "No" over the Japanese label.
+// GHEE91 can't match: r3 overwrote one byte of MIRingYesNo_No's RTTI
+// (0x804D567F, the low byte of its base-list pointer, 0xE0 -> 0x4E 'N') when
+// it wrote "No" over the Japanese label.
+#include "game/R3Text.h"
 #include "game/main/Menu.h"
 
 // The "yes" item.
 class MIRingYesNo_Yes : public MenuItemRing {
 public:
-    // The translation patch NUL-padded the English label to the Japanese
-    // one's length.
-    virtual const char* GetLabel(void* user) const { return "Yes\0"; }
+    virtual const char* GetLabel(void* user) const { return R3_TEXT("はい", "Yes\0"); }
     virtual bool IsEnabled(void* user) { return 1; }
     virtual int Run(void* user, Menu* menu) const {
         MenuRingYesNo* m = static_cast<MenuRingYesNo*>(menu);
@@ -22,7 +21,7 @@ public:
 // The "no" item.
 class MIRingYesNo_No : public MenuItemRing {
 public:
-    virtual const char* GetLabel(void* user) const { return "No\0\0\0\0"; }
+    virtual const char* GetLabel(void* user) const { return R3_TEXT("いいえ", "No\0\0\0\0"); }
     virtual bool IsEnabled(void* user) { return 1; }
     virtual int Run(void* user, Menu* menu) const {
         MenuRingYesNo* m = static_cast<MenuRingYesNo*>(menu);

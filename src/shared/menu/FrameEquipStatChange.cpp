@@ -7,6 +7,7 @@
 #endif
 #include "game/FrameEquipStatChange.h"
 #include "game/RelMenu.h"
+#include "game/R3Text.h"
 #include "game/StateCCP.h"
 #include "game/Item.h"
 #include "game/common.h"
@@ -20,14 +21,14 @@ extern TextColor gTextColorRed; // a loss
 extern TextColor gTextColorBlue; // a gain
 }
 
-// The labels are fixed-size arrays (the original pads them to 0xC / 8 bytes).
-static char sLabelAttack[0xC] = "Attack";
-static char sLabelBlock[0xC] = "Block";
-static char sLabelForce[8] = "\x82\xbf\x82\xa9\x82\xe7";
-static char sLabelAgility[0xC] = "\x82\xb7\x82\xce\x82\xe2\x82\xb3";
-static char sLabelMind[0xC] = "\x82\xa9\x82\xb5\x82\xb1\x82\xb3";
+// The labels.
+static char sLabelAttack[] = R3_TEXT("こうげき", "Attack\0\0");
+static char sLabelBlock[] = R3_TEXT("ぼうぎょ", "Block\0\0\0");
+static char sLabelForce[] = "ちから";
+static char sLabelAgility[] = "すばやさ";
+static char sLabelMind[] = "かしこさ";
 static const char* sLabels[5] = {sLabelAttack, sLabelBlock, sLabelForce, sLabelAgility, sLabelMind};
-static char sNoChange[] = "\x82\xc2\x82\xe6\x82\xb3\x82\xcd \x82\xa9\x82\xed\x82\xe7\x82\xc8\x82\xa2";
+static char sNoChange[] = "つよさは かわらない";
 
 FrameEquipStatChange::FrameEquipStatChange(s16 x, s16 y, CMyPlayer* p, CItem* item, Menu* menu) {
     mPlayer = p;
@@ -77,7 +78,7 @@ void FrameEquipStatChange::DrawRow(int y, const char* label, int before, int aft
     TextColor colors[2] = {gTextColorRed, gTextColorBlue};
     DrawText(0x10, y, label, gTextColorBlack, 0x14);
     char text[0x10];
-    sprintf(text, "%3d \x81\xa8", before);
+    sprintf(text, "%3d →", before);
     DrawText(0x60, y, text, gTextColorBlack, 0x14);
     sprintf(text, "%3d", after);
     DrawText(0x9C, y, text, colors[after - before > 0], 0x14);

@@ -111,7 +111,7 @@ void ApplyKind3D(ActionTarget* t, CCreature* actor, s16 frame, const ActionParam
 void ApplyKind3E(ActionTarget* t, CCreature* actor, s16 frame, const ActionParam* param);
 void ApplyKind3F(ActionTarget* t, CCreature* actor, s16 frame, const ActionParam* param);
 }
-extern const char* const gMsgBoomerangMissed;
+extern const char* const gMsgSolidHit;
 extern const int gMsgNoEffect; // (placeholder)
 void PlaySoundAt(int sound, const Vec3& pos, u8 volume, s16 a);
 
@@ -339,7 +339,7 @@ u8 ActionTarget::IsHit() {
 void ActionTarget::Trigger(CCreature* actor) const {
     if (unkA.mDamageFlags & 4) {
         FloatText* ft = &actor->mFloatText;
-        ft->ShowDefault(gMsgBoomerangMissed);
+        ft->ShowDefault(gMsgSolidHit);
         PlaySoundAt(0x66, actor->GetPosition(), 100, 0);
     }
 }

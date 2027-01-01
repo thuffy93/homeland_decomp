@@ -7,7 +7,7 @@
 s16 MotionLength(int motion, int kind); // fn_3_5B094 (placeholder)
 extern "C" int ItemFormat(char* buf, int size, const char* fmt, ...); // Item.cpp
 extern "C" const char* const gMsgAbsorbLife;
-extern "C" const char* const gMsgBoomerangMissed; // placeholder name
+extern "C" const char* const gMsgSolidHit; // placeholder name
 
 // Unreferenced in this unit; kept as in the original.
 static const u32 sBoomerangUnk[2] = {0, 0};
@@ -64,7 +64,7 @@ void MotionStateCCUseToolBoomerang::Enter(CCreature* owner) {
         }
     } else if (mTargets[0].mRaw[0xD] & 4) {
         FloatText* text = &owner->mFloatText;
-        text->ShowColored(gMsgBoomerangMissed, gFloatTextColor);
+        text->ShowColored(gMsgSolidHit, gFloatTextColor);
     }
     EffectSpec spec = sBoomerangSpec;
     spec.mStart = start;

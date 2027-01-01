@@ -37,7 +37,7 @@ Link order is Runtime, MSL_C, OdemuExi2, TRK.
 - **`.init`:** `__start.c` 80003100–80003458, `__mem.c` to 80003590, `mem_TRK.c` to 800035E4, `exception.s` to 80005518, `dolphin_trk.c` (`__TRK_reset`) to 80005544.
 - **`extab` / `extabindex`:** 80005600–80005628 and 80005640–80005664 all belong to `NMWException.cp` (`__destroy_arr`, `__construct_array` and the partial-array destructor).
 
-The data, rodata and bss ranges of every unit are in `config/GHEE91/splits.txt`. They were found by following references in the asm.
+The data, rodata and bss ranges of every unit are in `config/GHEJ91/splits.txt`. They were found by following references in the asm.
 
 ## Version notes
 

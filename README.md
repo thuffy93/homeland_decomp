@@ -25,17 +25,20 @@ is no game data here.
 
 ## Target
 
-| Version | Disc ID | Notes |
-|---------|---------|-------|
-| English fan translation "r3" | `GHEE91` rev 1 | The target. Patched from Japanese retail (`GHEJ91`). The patch only changes text in the data sections, no code ([details](docs/game/code_scope.md)). |
+| Version | Disc | Notes |
+|---------|------|-------|
+| `GHEJ91`, the default | Japanese retail, **Rev 1** ([Redump 40960](http://redump.org/disc/40960/)), SHA-1 `5e74644701364263bdd016d2d54d25dee1436345` | Rev 0 has different binaries and isn't supported. |
+| `GHEE91` | English fan translation "r3", made from that disc | The same code at the same addresses; only texts differ ([details](docs/game/code_scope.md#the-two-versions)). The English translation and the mods are made for this disc. |
 
-| File | SHA-1 |
-|------|-------|
-| `sys/main.dol` | `09172009944c6dd4e3678dc87cbc5a7c366347fd` |
-| `files/start.rel` | `8e169672fb16cc44a208f8b6cfda5cf4bad977ff` |
-| `files/alone.rel` | `f1515edd344f14d37d23e8dfbce4cd447db22de2` |
-| `files/client.rel` | `facfb1527bb84c9eb4e8fa342387f24312b14355` |
-| `files/server.rel` | `7858f9b3ec59e6511ab37ed5eb2acb36fffd19dd` |
+SHA-1 of the five binaries:
+
+| File | `GHEJ91` | `GHEE91` |
+|------|----------|----------|
+| `sys/main.dol` | `4a3f257d341ad579e3f0a182617adf322d4150a2` | `09172009944c6dd4e3678dc87cbc5a7c366347fd` |
+| `files/start.rel` | `4ab2f62bb015510bd2b5e61b323b6e8618722c6d` | `8e169672fb16cc44a208f8b6cfda5cf4bad977ff` |
+| `files/alone.rel` | `49c30e0715424d01b4796a51167fbd1df5a25f71` | `f1515edd344f14d37d23e8dfbce4cd447db22de2` |
+| `files/client.rel` | `7622f673850bc896867966b73960fbf0599f5b18` | `facfb1527bb84c9eb4e8fa342387f24312b14355` |
+| `files/server.rel` | `6363380dcec5d35f36d292fd920fc8902eb9d15d` | `7858f9b3ec59e6511ab37ed5eb2acb36fffd19dd` |
 
 Code layout: `main.dol` holds the Dolphin SDK, MSL/runtime and network stack; game code lives in
 four RELs — `start` (boot), `alone` (single player), `client` and `server` (online play).
@@ -46,22 +49,33 @@ Each REL links only against the DOL.
 Requirements: Python 3.8+, [ninja](https://ninja-build.org/). On Linux/macOS, `wibo` is fetched
 automatically to run the Windows compilers.
 
-1. Place your disc image in `orig/GHEE91/` (any of ISO / GCM / RVZ / NKit; the translation and modding tools
-   need a plain ISO, `orig/GHEE91/homeland.iso`).
+1. Place your disc image in `orig/GHEJ91/` (any of ISO / GCM / RVZ / NKit; create the folder if it isn't there).
    **Never commit game files** — `orig/` is gitignored.
 2. `python3 configure.py`
 3. `ninja`
 
 The build splits the original binaries, relinks them, and verifies every output against
-`config/GHEE91/build.sha1`.
+`config/GHEJ91/build.sha1`.
+
+### The English r3 version
+
+With the r3 disc in `orig/GHEE91/`:
+
+```sh
+python3 configure.py -v GHEE91 && ninja    # builds into build/GHEE91
+python3 configure.py                       # go back to the default version
+```
+
+The translation and modding tools read this disc too, and need it as a plain ISO, `orig/GHEE91/homeland.iso`.
 
 ### Building entirely from source
 
-The normal build links the original's bytes for the few units that can't match. The full-source build
-links our code for those too:
+The normal build takes what has no matching source from the original: five blocks of data and, in the r3
+version, two units. The full-source build links our code for those two units as well, and is a test that the source
+makes a whole, working game:
 
 ```sh
-sh tools/linkall/regen.sh            # generate what it needs from your disc, then build
+sh tools/linkall/regen.sh            # generate what it needs from your disc, then build (GHEE91 as argument: r3)
 python3 configure.py && ninja        # go back to the normal build
 ```
 
@@ -70,21 +84,21 @@ says how to put them on a disc image and start it in Dolphin.
 
 ## Status
 
-As of 2027-01-01 (`a4ead50b`), counting only byte-exact functions and fully matching units (data: 98.3% matched):
+As of 2027-01-01, for `GHEJ91`, counting only byte-exact functions and fully matching units (data: 98.3% matched):
 
 | Module | Code matched | Functions | Units complete |
 |--------|-------------:|----------:|---------------:|
-| `main.dol` | 100.00% | 3,976 / 3,976 | 460 / 467 |
+| `main.dol` | 100.00% | 3,976 / 3,976 | 462 / 467 |
 | `start.rel` | 100.00% | 280 / 280 | 33 / 33 |
 | `alone.rel` | 100.00% | 9,199 / 9,199 | 679 / 679 |
 | `client.rel` | 100.00% | 4,361 / 4,361 | 380 / 380 |
 | `server.rel` | 100.00% | 6,760 / 6,760 | 477 / 477 |
-| **Total** | **100.00%** | **24,576 / 24,576** | **2,029 / 2,036** |
+| **Total** | **100.00%** | **24,576 / 24,576** | **2,031 / 2,036** |
 
-- **The matching build** reproduces all five binaries byte for byte.
-- **Seven units aren't complete, and will stay so:** two whose bytes the translation patch overwrote
-  ([`docs/guides/main_dol_status.md`](docs/guides/main_dol_status.md)) and five data blocks without code.
-- **The full-source build** was checked on 2027-01-01 from a fresh checkout: it boots in Dolphin, loads a save
+- **The matching build** reproduces all five binaries byte for byte, for both versions.
+- **Five units aren't complete:** blocks of data without code. `GHEE91` has two more, because the translation
+  overwrote bytes that the compiler makes ([`docs/guides/main_dol_status.md`](docs/guides/main_dol_status.md)).
+- **The full-source build** of `GHEE91` was checked on 2027-01-01 from a fresh checkout: it boots in Dolphin, loads a save
   and plays (talking, menus, walking between areas). Fights, saving and online play weren't tried that day.
 - **The libraries match too:** the Dolphin SDK, the C runtime, MusyX and the AVE-TCP network stack
   ([index](docs/README.md#the-libraries)).
@@ -98,8 +112,8 @@ After `ninja`, `python3 tools/progress.py` prints these numbers for your build. 
 
 ## Modding and translation tools
 
-Each tool explains itself at the top of its file. They read a disc image of yours and write a new one
-or a test folder; the original isn't changed. Those that draw or build pictures and models need
+Each tool explains itself at the top of its file. They read your disc image of the English r3
+version and write a new one or a test folder; the original isn't changed. Those that draw or build pictures and models need
 numpy and Pillow, and some need scipy.
 
 - **Translation:** the text is in [`translation/`](translation/README.md), and one command builds the English disc.
@@ -142,8 +156,8 @@ What keeps the output honest:
 - **No fake matches.** Code that exists only to steer the compiler, and does nothing, is not
   accepted (see `docs/guides/workflow.md`). Automated rewrites of non-matching functions are reviewed
   for changes in behaviour before they land.
-- **The full-source build runs.** Linking every unit from source, including the two that can't
-  match, produces a game that boots and plays in Dolphin.
+- **The full-source build runs.** Linking every unit that has source from it, tried with the r3 version,
+  produces a game that boots and plays in Dolphin.
 - **Names are only as good as their evidence.** Some come from strings in the game, SDK headers,
   RTTI, outside symbol names and other evidence. Most were chosen to describe what the code does, and names
   an agent inferred from behaviour alone may be wrong; corrections are welcome. Some data labels
@@ -158,20 +172,21 @@ welcome whether or not you use AI tools; the same gate applies to everyone.
 | Path | What is there |
 |---|---|
 | `src/`, `include/` | The decompiled source. [`docs/game/code_map.md`](docs/game/code_map.md) says which files hold which game systems; [`docs/game/code_index.md`](docs/game/code_index.md) lists every file |
-| `config/GHEE91/` | `config.yml`, `build.sha1`, and each module's `symbols.txt` and `splits.txt` |
+| `config/GHEJ91/` | `config.yml`, `build.sha1`, and each module's `symbols.txt` and `splits.txt`, which serve both versions |
+| `config/GHEE91/` | `config.yml` and `build.sha1` of the r3 version |
 | `configure.py` | The list of units and compiler flags; writes the ninja build |
 | `docs/` | The documentation ([index](docs/README.md)) |
 | `tools/` | Tools for building, matching, translating and modding ([list](tools/README.md)) |
 | `translation/` | The English text |
 | `progress/` | The history of the matching numbers |
-| `orig/GHEE91/` | Where your disc image goes (ignored by git) |
-| `build/` | Everything generated, such as the original's disassembly in `build/GHEE91/<module>/asm/` (ignored by git) |
+| `orig/GHEJ91/`, `orig/GHEE91/` | Where your disc images go (ignored by git) |
+| `build/` | Everything generated, such as the original's disassembly in `build/GHEJ91/<module>/asm/` (ignored by git) |
 | `mods/` | Your mods (ignored by git) |
 
 ## Credits
 
-- [mvit/homeland](https://github.com/mvit/homeland) (CC0): a decompilation of the Japanese version
-  (GHEJ91). Commits that port work from it say which functions.
+- [mvit/homeland](https://github.com/mvit/homeland) (CC0): another decompilation of the Japanese version.
+  The SHA-1s of the `GHEJ91` binaries come from it, and commits that port work from it say which functions.
 - [zeroz41/pso-decomp](https://github.com/zeroz41/pso-decomp) (MIT, copyright (c) 2026 zeroz41 and
   all pso-decomp contributors): Phantasy Star Online uses the same network library. Some functions in
   `src/avetcp` are based on its `middleware/avetcp`, partly by way of mvit/homeland; the licence is in

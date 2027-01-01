@@ -1,7 +1,7 @@
 // main.dol 0x80020B38-0x80020D54: the digit and symbol mode of the keypad
-// editor (a KtieEditorReelWord). Its RTTI name and the last row of its reel
-// table were overwritten by the fan translation's text, so the class name is
-// a placeholder and the unit's .data can't match.
+// editor (a KtieEditorReelWord). The class name is from its RTTI. GHEE91 can't
+// match: r3 overwrote the RTTI names and the last row of the reel table with
+// its own text.
 #include "game/main/KtieEditor.h"
 
 class KtieEditorNumber : public KtieEditorReelWord {

@@ -2,6 +2,7 @@
 // Generated from the original's bytes (tools/codegen/data2c.py).
 #include "types.h"
 #include "game/common.h"
+#include "game/R3Text.h"
 #include "game/SCreature.h"
 
 extern const char* const gMsgMessageNotDelivered[1];
@@ -57,7 +58,7 @@ extern const char* const gHostText9[1] = {
     "%sが おババにとどけられた。",
 };
 extern const char* const gHostText10[1] = {
-    " found %s\0\0\0",
+    R3_TEXT("%sを てにいれた", " found %s\0\0\0"),
 };
 extern const char* const gHostText11[1] = {
     "だが すなになってきえてしまった。",

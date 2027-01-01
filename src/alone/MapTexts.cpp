@@ -5,6 +5,7 @@
 // Generated from the original's bytes (tools/codegen/data2c.py).
 #include "types.h"
 #include "game/common.h"
+#include "game/R3Text.h"
 #include "game/SCreature.h"
 
 extern void* const lbl_2_rodata_5EF30[36];
@@ -49,7 +50,7 @@ extern u32 lbl_2_data_2C74C[10] = {0x82B782D7, 0x82C482CC, 0x834E8347, 0x8358835
 extern u32 lbl_2_data_2C774[10] = {0x257382B3, 0x82F182C6, 0x82CC2082, 0xAB82B882, 0xC882AA20, 0x82DE82B7, 0x82CE82EA, 0x82DC82B5, 0x82BD8142, 0x00000000};
 extern u32 lbl_2_data_2C79C[11] = {0x82C482C2, 0x82C882AC, 0x82BF82E5, 0x82A482A9, 0x82E72025, 0x7382B382, 0xF182AA20, 0x82AB82A6, 0x82DC82B5, 0x82BD8142, 0x00000000};
 extern u32 lbl_2_data_2C7C8[7] = {0x257382AA, 0x2082A883, 0x6F836F82, 0xC982C682, 0xC782AF82, 0xE782EA82, 0xBD814200};
-extern char lbl_2_data_2C7E4[16] = " found %s";
+extern char lbl_2_data_2C7E4[16] = R3_TEXT("%sを てにいれた", " found %s");
 extern u32 lbl_2_data_2C7F4[9] = {0x82BE82AA, 0x2082B782, 0xC882C982, 0xC882C182, 0xC482AB82, 0xA682C482, 0xB582DC82, 0xC182BD81, 0x42000000};
 extern u32 lbl_2_data_2C818[10] = {0x257382CD, 0x2082B782, 0xC882C982, 0xC882C182, 0xC482AB82, 0xA682C482, 0xB582DC82, 0xC182BD81, 0x42000000, 0x00000000};
 extern char lbl_2_data_2C840[15] = "Fellow_Partner";

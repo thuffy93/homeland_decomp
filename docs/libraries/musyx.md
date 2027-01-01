@@ -111,7 +111,7 @@ Notes on the layout:
 
 ## Import plan (original, done)
 
-1. Rename the 348 functions in `config/GHEE91/symbols.txt` from `musyx_map.tsv`, after resolving the seven ambiguous rows. Name `dspSlave` (0x80179C80) and find `dspSlaveLength`.
+1. Rename the 348 functions in `config/GHEJ91/symbols.txt` from `musyx_map.tsv`, after resolving the seven ambiguous rows. Name `dspSlave` (0x80179C80) and find `dspSlaveLength`.
 2. Add splits `musyx/runtime/<unit>.c` with the ranges above, plus `dsp_import.c` (the ucode in `.data`) and `synth_dbtab.c` (data only). Work out each unit's data ranges.
 3. Vendor the sources (CC0) into e.g. `src/musyx/`. Add a "musyx" lib to `configure.py` with the XD compiler and flags. The library probably needs a GC/1.3.2-era compiler rather than the game's GC/2.6; this is unconfirmed.
 4. Iterate unit by unit with objdiff, starting with the units that match in XD and mkgp2. Check the 7 TTYD-only functions against TTYD's source.

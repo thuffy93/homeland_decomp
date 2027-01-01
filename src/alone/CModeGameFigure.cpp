@@ -9,6 +9,7 @@
 //   does in Take and Setup.
 // - Rect's constructor converts y before x, both ahead of its stores.
 #include "types.h"
+#include "game/R3Text.h"
 
 static const u32 sGodUnk[8] = {0x6000, 0x6000, 0xC000, 0x4000, 0x10000, 0x4000, 0x14000, 0xC000};
 // The label windows' style.
@@ -16,7 +17,7 @@ static const u32 sWindowStyle[2] = {0xEBEBEBE6, 0x10101010};
 // The name and comment windows' centres.
 static const f32 sNameCenter[2] = {320.0f, 80.0f};
 static const f32 sCommentCenter[2] = {320.0f, 400.0f};
-static const char sHelpText[] = "\xBB\x42 Button\xB0: Quit & Return";
+static const char sHelpText[] = R3_TEXT("\xBBＢボタン\xB0：へんしんをやめる", "\xBB\x42 Button\xB0: Quit & Return");
 // The camera's target (8-aligned in the original's .rodata).
 static const f32 sCamTarget[3] __attribute__((aligned(8))) = {0.0f, 3.5f, -10.0f};
 

@@ -1,11 +1,13 @@
 # main.dol game code: status and lessons
 
-This page covers main.dol's game code (0x800056A0–0x8004B0CC): which units don't match, and why, with the lessons from matching the rest. The status is as of 2026-12-25, when the last function became exact. The AVE-TCP network stack is covered in [avetcp.md](../libraries/avetcp.md), and the off-the-shelf libraries are imported and all match; see [sdk.md](../libraries/sdk.md), [musyx.md](../libraries/musyx.md), [runtime.md](../libraries/runtime.md) and [code_scope.md](../game/code_scope.md). Each unit's `NONMATCHING` comment has the latest notes on what was tried; where it and this page differ, trust the comment.
+This page covers main.dol's game code (0x800056A0–0x8004B0CC): which units can't match in the English r3 version, and why, with the lessons from matching the rest. The status is as of 2026-12-25, when the last function became exact. The AVE-TCP network stack is covered in [avetcp.md](../libraries/avetcp.md), and the off-the-shelf libraries are imported and all match; see [sdk.md](../libraries/sdk.md), [musyx.md](../libraries/musyx.md), [runtime.md](../libraries/runtime.md) and [code_scope.md](../game/code_scope.md). Each unit's `NONMATCHING` comment has the latest notes on what was tried; where it and this page differ, trust the comment.
 
-## Units still NonMatching (2026-12-25)
+## Units still NonMatching
 
-### Can never match on this disc
-- `MenuRingYesNo.cpp` (MenuRingYesNo) and `ktie_editor_digits.cpp`: the r3 translation patch overwrote bytes inside their compiler-generated RTTI. MenuRingYesNo is already 100% in code and data. Both would match against a retail GHEJ91 disc.
+In the default version, the Japanese `GHEJ91`, none: both units below are Matching there since 2027-01-01. What is left are five blocks of data without code (`auto_*` in the report).
+
+### Can never match in GHEE91
+- `MenuRingYesNo.cpp` and `ktie_editor_digits.cpp`: the r3 translation overwrote bytes inside their compiler-generated RTTI, which no source can reproduce. Their functions match in both versions. `configure.py` marks them `RetailMatching`.
 
 ### Near-misses
 None. `NetSettingsConstants`, which holds only constants, is Matching too, and since 2026-12-25 every game-code function in main.dol is exact. The last two were PrepareFrameDraw and FrameSystemMessage::AddLine, both ported from mvit/homeland (CC0). The last two in AVE-TCP (PP_fsm_send and AT_IP6_Recv, see [avetcp.md](../libraries/avetcp.md)) followed the same day, so every function in main.dol is exact.
@@ -66,7 +68,7 @@ See `include/game/main/MenuList.h` and `PoolList.inc`.
 ### Splits
 - A unit's `.data` runs from the end of the previous unit's vtable to the end of its own.
 - A constructor that a `__sinit` calls out of line, sitting right after that `__sinit`, is the first function of the NEXT unit, not an inline copy (GameSettings, StatLog, DiscQueue). Define it non-inline there; MWCC always inlines a same-TU inline ctor into the `__sinit`. disc_system.cpp matched this way (2026-11-28), with its unreferenced image block `lbl_800FFF00` in `force_active:`.
-- `__sinit`-only units go in FORCEFILES (`config/GHEE91/ldscript.lcf`).
+- `__sinit`-only units go in FORCEFILES (`config/GHEJ91/ldscript.lcf`).
 - Unreferenced functions that must survive go in `force_active:` in `config.yml`, because dtk strips the flag from `symbols.txt`.
 
 ### Don't trust objdiff alone

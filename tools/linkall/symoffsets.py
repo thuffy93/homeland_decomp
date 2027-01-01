@@ -10,10 +10,10 @@
 #
 # usage: python3 tools/linkall/symoffsets.py [symbol] [module]   (after ninja;
 #        default gCamera alone)
-import re, subprocess, sys
+import os, re, subprocess, sys
 from collections import Counter
 from pathlib import Path
-B=Path('build/GHEJ91'); OD='build/binutils/powerpc-eabi-objdump'
+B=Path('build') / os.environ.get('HOMELAND_VERSION', 'GHEJ91'); OD='build/binutils/powerpc-eabi-objdump'
 SYM=sys.argv[1] if len(sys.argv)>1 else 'gCamera'
 def scan(lines):
     # lines: (mnemonic, operands) per instruction, with marker for 'base loaded' via @l reloc

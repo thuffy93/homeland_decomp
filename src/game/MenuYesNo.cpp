@@ -1,10 +1,9 @@
 // main.dol 0x800161CC-0x800168CC: MenuYesNo, a two-item yes/no menu with an
 // optional series of text pages shown above it.
+#include "game/R3Text.h"
 #include "game/main/Menu.h"
 
-// The translation patch wrote the English labels over the original Japanese
-// ones, NUL-padding them to the original lengths.
-static const char* const sLabels[] = {"Yes\0\0\0\0", "No\0\0\0\0\0"};
+static const char* const sLabels[] = {R3_TEXT("はい", "Yes\0\0\0\0"), R3_TEXT("いいえ", "No\0\0\0\0\0")};
 
 MenuYesNo::MenuYesNo(const MenuPoint& pos, void* user, MenuStack* stack,
                      MenuYesNoCallback callback, u8 cancelable, u8 defaultYes)

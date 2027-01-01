@@ -4,7 +4,7 @@ Find what you want to do, then the page. Tools are listed in [tools/README.md](.
 
 ## Build the game
 
-- [README](../README.md#building): what you need, and the normal build.
+- [README](../README.md#building): what you need, and the normal build of either version.
 - [guides/full_source_build.md](guides/full_source_build.md): link everything from source, and start the result in Dolphin.
 - [dtk/dependencies.md](dtk/dependencies.md): installing Python and ninja on Windows, macOS and Linux.
 
@@ -12,16 +12,16 @@ Find what you want to do, then the page. Tools are listed in [tools/README.md](.
 
 - [game/code_map.md](game/code_map.md): which files hold which part of the game. Start here.
 - [game/code_index.md](game/code_index.md): every source file, one line each (generated).
-- [game/code_scope.md](game/code_scope.md): how big each part of the binaries is, what the translation patch changed, and where library code came from.
+- [game/code_scope.md](game/code_scope.md): the two versions and how they differ, how big each part of the binaries is, and where library code came from.
 - [game/combat_feel.md](game/combat_feel.md): how combat is timed, in frames and milliseconds.
 
 ## Change the code
 
-- [CONTRIBUTING](../CONTRIBUTING.md): the short version.
+- [CONTRIBUTING](../CONTRIBUTING.md): the short version. [AGENTS](../AGENTS.md): the rules, commands and traps, written for AI agents.
 - [guides/workflow.md](guides/workflow.md): units, shared sources, matching, and landing a change.
 - [guides/permuter.md](guides/permuter.md): how the compiler allocates registers and stack slots, and the tricks and tools for matching a function.
 - [guides/weak_vtables.md](guides/weak_vtables.md): when every function matches but the checksum doesn't.
-- [guides/main_dol_status.md](guides/main_dol_status.md): the two units that can't match, and lessons from `main.dol`.
+- [guides/main_dol_status.md](guides/main_dol_status.md): the two units that can't match in the r3 version, and lessons from `main.dol`.
 - [dtk/symbols.md](dtk/symbols.md) and [dtk/splits.md](dtk/splits.md): the format of `symbols.txt` and `splits.txt`.
 
 ## Translate

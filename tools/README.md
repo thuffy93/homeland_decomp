@@ -8,9 +8,9 @@ file, and most also take `--help`.
 
 | You want to | Use |
 |---|---|
-| Build, and check that nothing got worse | `python3 configure.py`, `ninja`, then `python3 tools/gate.py` (see [docs/guides/workflow.md](../docs/guides/workflow.md)) |
+| Build, and check that nothing got worse | `python3 configure.py`, `ninja`, then `python3 tools/gate.py`; `-v GHEE91` and `--version GHEE91` for the English r3 version (see [docs/guides/workflow.md](../docs/guides/workflow.md)) |
 | Match a function | `tools/permuter/fs.py <module> <Unit> [function]` shows the diff, `tools/permuter/regdiag.py` says what kind of miss it is, `tools/permuter/ptry.py` scores an edit ([docs/guides/permuter.md](../docs/guides/permuter.md)) |
-| Build the English disc | `tools/translation/build_english.py OUT.iso`, from a plain ISO at `orig/GHEE91/homeland.iso` or `--iso` ([translation/README.md](../translation/README.md)) |
+| Build the English disc | `tools/translation/build_english.py OUT.iso`, from a plain ISO of the English r3 disc at `orig/GHEE91/homeland.iso` or `--iso` ([translation/README.md](../translation/README.md)) |
 | Make a mod | `tools/playtest.py MOD.json` builds it and starts it in Dolphin, `tools/newcreature.py build MOD.json... OUT.iso` writes a disc ([docs/disc_layout.md](../docs/disc_layout.md)) |
 | Run a test server | `tools/net/msserver.py --dns --local-world Test` and `tools/net/psserver.py` ([docs/game/network.md](../docs/game/network.md)) |
 
@@ -28,7 +28,8 @@ file, and most also take `--help`.
 | `modcode/` | C++ that the mod tools compile into the game's modules (`modcode.py`) |
 
 The mod tools and the disc file formats they share with the translation are in `tools/` itself,
-because they import each other from there.
+because they import each other from there. They work on the English r3 disc (`orig/GHEE91/homeland.iso`); the matching
+tools read the build of the Japanese version (`build/GHEJ91`).
 
 ## In this folder
 

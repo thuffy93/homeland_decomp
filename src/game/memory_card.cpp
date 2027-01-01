@@ -5,6 +5,7 @@
 // other units call these by address; names are guesses.
 #include "game/main/MemoryCard.h"
 #include "game/ManualMsgSender.h"
+#include "game/R3Text.h"
 
 extern "C" {
 typedef s64 OSTime;
@@ -33,8 +34,8 @@ enum {
 // The save file's identification (padded to 16 bytes, which gives the
 // original's 8-byte alignment), and where each slot lives in it.
 extern const char kSaveVersion[0x10] = "VER0.65.OO";
-extern const char gSaveFilePrefix[0x10] = "HomeLand";
-extern const char gSaveFileTitle[0x20] = "\x83\x7A\x81\x5B\x83\x80\x83\x89\x83\x93\x83\x68"; // ホームランド
+extern const char gSaveFilePrefix[0x10] = R3_TEXT("ホームランド", "HomeLand");
+extern const char gSaveFileTitle[0x20] = "ホームランド";
 struct SlotArea {
     u32 mOffset;
     u32 mSize;

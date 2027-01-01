@@ -92,6 +92,9 @@ def sha1():
 
 def main():
     args = sys.argv[1:]
+    if '--help' in args or '-h' in args:
+        print(__doc__.strip())
+        return 0
     if '--save-baseline' in args:
         os.makedirs(os.path.dirname(BASELINE), exist_ok=True)
         shutil.copy(REPORT, BASELINE)

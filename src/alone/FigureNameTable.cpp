@@ -2,6 +2,7 @@
 // .rodata/.data, plus the common header's statics.
 #include "types.h"
 #include "game/common.h"
+#include "game/R3Text.h"
 
 extern "C" {
 extern const u8 Block[];
@@ -20,7 +21,7 @@ extern const u32 gFigureName_6[2];
 extern const u32 gFigureName_7[3];
 extern const u32 gFigureName_8[3];
 extern const u32 gFigureName_9[2];
-extern const char gFigureName_10[6];
+extern const char gFigureName_10[8];
 extern const u32 gFigureName_11[3];
 extern const u32 gFigureName_12[3];
 extern const u32 gFigureName_13[3];
@@ -42,17 +43,17 @@ extern const u32 gFigureDescription_13[11];
 extern const u32 gFigureDescription_14[12];
 extern void* const gFigureInfo[45];
 
-extern const char gFigureName_0[12] = "Block";
+extern const char gFigureName_0[12] = R3_TEXT("ブロック", "Block");
 extern const u32 gFigureName_1[2] = {0x8374838C, 0x83430000};
 extern const u32 gFigureName_2[2] = {0x834C8389, 0x83890000};
 extern const u32 gFigureName_3[2] = {0x837C838B, 0x834A0000};
-extern const char gFigureName_4[12] = "Pinnock";
+extern const char gFigureName_4[12] = R3_TEXT("ピノック", "Pinnock");
 extern const u32 gFigureName_5[3] = {0x83528352, 0x83628367, 0x00000000};
 extern const u32 gFigureName_6[2] = {0x834E838D, 0x83930000};
 extern const u32 gFigureName_7[3] = {0x836C8393, 0x83688344, 0x815B0000};
 extern const u32 gFigureName_8[3] = {0x837E8358, 0x8365834A, 0x00000000};
 extern const u32 gFigureName_9[2] = {0x838D837B, 0x00000000};
-extern const char gFigureName_10[6] = "Ganto";
+extern const char gFigureName_10[8] = R3_TEXT("ガント", "Ganto");
 extern const u32 gFigureName_11[3] = {0x8386836A, 0x8352815B, 0x83930000};
 extern const u32 gFigureName_12[3] = {0x83528380, 0x83528380, 0x00000000};
 extern const u32 gFigureName_13[3] = {0x83708389, 0x835F8343, 0x834A0000};

@@ -6,15 +6,23 @@ function match, how to land it, and which tools exist. Details live in the linke
 
 **Every function has matched since 2026-12-25** (`f6f054c5`). The matching steps below still apply
 when you clean up a source file, replace a `MATCHING FORM` or rename something: the result has to
-keep every function exact. Two units stay NonMatching for good ([main_dol_status.md](main_dol_status.md)).
+keep every function exact. Two units stay NonMatching in the English r3 version only
+([main_dol_status.md](main_dol_status.md)).
 
 ## The pieces
 
+- **Two versions:** `GHEJ91`, the Japanese retail disc (Rev 1), is the default. `GHEE91`, the English fan
+  translation r3, is the same but for some texts; build it with `python3 configure.py -v GHEE91 && ninja`. The
+  source writes such a text as `R3_TEXT("日本語", "English")` (`include/game/R3Text.h`); r3 filled the rest of the
+  slot with zeros, so the English often ends in `\0`s that keep the size.
+  Where r3's text runs over into the next object, the source uses `#ifdef VERSION_GHEE91` instead. `build.ninja` is for the version configured
+  last, and the matching tools read `build/GHEJ91`: go back with `python3 configure.py` when you are done.
+  See [code_scope.md](../game/code_scope.md#the-two-versions).
 - **Five binaries:** `main.dol` (game core, SDK, runtime, MusyX, network stack), `start.rel`
   (boot and title), and three game modules that share most of their code:
   `alone.rel` (offline), `client.rel` (online client) and `server.rel` (the built-in host).
-- **Units:** `config/GHEE91/<module>/splits.txt` cuts each binary into translation units;
-  `symbols.txt` names every symbol. `configure.py` lists each unit as
+- **Units:** `config/GHEJ91/<module>/splits.txt` cuts each binary into translation units;
+  `symbols.txt` names every symbol. They serve both versions. `configure.py` lists each unit as
   `Object(Matching | NonMatching, "<module>/<Unit>.cpp", ...)`. A **Matching** unit is linked
   from our compiled object; a NonMatching one is linked from the original's split asm, so
   the build always reproduces the original binaries byte for byte.
@@ -29,7 +37,7 @@ keep every function exact. Two units stay NonMatching for good ([main_dol_status
   matches without it. REL units that lack the extra static use `cflags_rel_bare`.
 - **Compiler:** MWCC GC/2.6, `-O4,s -inline on -fp_contract off -RTTI on`. Some units carry
   their own pragmas or flags; follow what the surrounding code does.
-- **Progress:** `build/GHEE91/report.json` (objdiff) scores every function. A function counts
+- **Progress:** `build/GHEJ91/report.json` (objdiff) scores every function. A function counts
   only at 100%; a unit counts as complete only when it is Matching and every section matches.
 
 ## Making a function match
@@ -71,6 +79,14 @@ Then, for each change:
 python3 tools/gate.py               # rebuild, 5/5 sha1, no function worse than the baseline
 git commit ...                      # only if the gate passed
 python3 tools/gate.py --save-baseline   # after landing: new baseline (build/scratch/rb.json)
+```
+
+The gate checks `GHEJ91`. If you have the r3 disc, check `GHEE91` as well when a change touches a text, a shared
+header or `configure.py` (it has its own baseline, saved with `--version GHEE91 --save-baseline`):
+
+```sh
+python3 configure.py -v GHEE91 && python3 tools/gate.py --version GHEE91
+python3 configure.py                # back to the default
 ```
 
 Rules the history has settled on:
@@ -124,6 +140,6 @@ The main ones. [`tools/README.md`](../../tools/README.md) lists the scripts by f
   `tools/codemap.py`): every source file in one line.
 - `docs/guides/permuter.md`: register allocation, stack slots, tricks, decomp-permuter.
 - `docs/guides/weak_vtables.md`: link-level mismatches when every function is at 100%.
-- `docs/guides/main_dol_status.md`: the two units that can't match, and lessons from main.dol.
+- `docs/guides/main_dol_status.md`: the two units that can't match in r3, and lessons from main.dol.
 - `docs/dtk/splits.md`, `docs/dtk/symbols.md`: the config files.
 - `docs/game/network.md`, `docs/game/protocol_ps.md`: the online protocol.
