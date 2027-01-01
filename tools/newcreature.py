@@ -61,6 +61,7 @@ import allbin  # noqa: E402
 import area  # noqa: E402
 import cndy  # noqa: E402
 import gamedata  # noqa: E402
+import godview  # noqa: E402
 import marks  # noqa: E402
 import mascot  # noqa: E402
 import mods  # noqa: E402
@@ -528,6 +529,7 @@ def make(disc, mod_files):
             looks.update(new)
     worlds = script.worlds(disc)
     extra = area.patch(disc, worlds, [mod for mod in mod_files if "area" in read(mod)], entries, raw)
+    maps = godview.add_maps(disc, mod_files, entries, raw)
 
     used = [i for job in jobs for i in job["ids"].values()]
     if len({job["new"] for job in jobs}) != len(jobs) or len(set(used)) != len(used):
@@ -595,6 +597,8 @@ def make(disc, mod_files):
             names = names or gamedata.Names(m)
             gamedata.patch_tables(m, data, names)
         patch_tables(m, jobs)
+        if name == "server":
+            godview.patch(disc, m, mod_files, maps)
         if name in accessories.MODULES and any("accessories" in spec for spec in data):
             accessories.patch(disc, m, name, mod_files, entries, names, mascot.worn_body(mascot.read(mod_files)))
         if name in accessories.MODULES and any("dresser" in spec for spec in data):

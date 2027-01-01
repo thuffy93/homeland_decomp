@@ -82,6 +82,7 @@ From [dtk-template](https://github.com/encounter/dtk-template), used by the buil
 | `accessories.py` | Gives accessories a model, and adds more to the dresser |
 | `marks.py` | Library: marks that each player has for themselves, such as having beaten an area's boss |
 | `area.py` | Reads and writes the files of an area, and shows what is in it |
+| `godview.py` | Library: shows new areas and creatures on the maps of the host, who plays as the god |
 | `gamedata.py` | Lists items, monsters and shops, and changes them through a mod |
 | `script.py` | Turns event scripts into text and back, and checks them for mistakes |
 | `rig.py` | Library: builds a creature's skeleton, model module and animations from nothing |

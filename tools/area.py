@@ -34,6 +34,8 @@ our own in the place of one the game has no way into:
     module   an unused module id for the model; the next one is for the ground
     music    the name of a tune in the game's scripts (class BgmManager)
     map      a picture of 320 by 200 for the map, put on the wooden board that the area has as its map
+    god      {"at": [x, y], "kind": 0 or 1}, its mark on the map of the world of the host, who plays as
+             the god (tools/godview.py); without it the host can't look at the area
     signs    [{"at": [x, z], "map": [x, y]}]  where one can read the map, and the place on it that is marked
     monsters [{"region": [[x, z], ..], "kinds": {creature id: weight}, "first": how many there are
                at first, "most": how many there can be}]  the region is convex; the ids are those of
@@ -383,16 +385,21 @@ def banner_file(name):
     return head.ljust(64, b"\0") + data
 
 
-def add_files(areas, zone, group, files, used, entries, groups):
-    """Gives an area files for one of its groups, in the places of an unused area's."""
+def spare(areas, files, used, entries):
+    """Puts files in the places of an unused area's, and returns their numbers."""
     of = lambda e: [i for i, (a, n) in enumerate(areas.groups) if a != 0xFFFF and a <= e < a + n]  # noqa: E731
     for z in reversed(UNUSED):
         room = areas.entries(z, 3)[:len(files)]
         if z not in used and len(room) == len(files) and all(of(e) == [GROUPS * z + 3] and e not in entries for e in room):
             entries.update(zip(room, files))
-            struct.pack_into(">HH", groups, 4 * (GROUPS * zone + group), room.start, len(files))
-            return
+            return room
     raise SystemExit("no unused area has files left")
+
+
+def add_files(areas, zone, group, files, used, entries, groups):
+    """Gives an area files for one of its groups, in the places of an unused area's."""
+    room = spare(areas, files, used, entries)
+    struct.pack_into(">HH", groups, 4 * (GROUPS * zone + group), room.start, len(files))
 
 
 def map_file(data, path):
