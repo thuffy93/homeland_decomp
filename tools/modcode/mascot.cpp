@@ -66,6 +66,10 @@ struct ShelfCamera {
     f32 mTarget[3];
 };
 
+struct SavedPlayer { // SaveEntry of SaveLoad14A8CC.cpp
+    u16* mPlayer; // its id, its kind, ..
+};
+
 // Bytes of one of the game's tables that are exchanged with the mascot's.
 struct Exchange {
     u8* mTable;
@@ -110,6 +114,9 @@ void Enter__18CModeGameAccessoryFv(void* self);
 void Exit__18CModeGameAccessoryFv(void* self);
 void CreatePlayers__26SModeStateAloneWorldCreateFv(void* self);
 void* CreateAccountPlayerAt(int a, int kind, const u8* looks, int b, const char* name);
+void* CreateAccountPlayerWithId(u16 id, u16 kind, const u8* looks);
+u8 ReadAccountPlayer__FP9SaveEntryP9mpsStream(SavedPlayer* entry, void* stream);
+void VA0__7SPlayerFv(void* player);
 void PsOn_017C(const u8* msg);
 void SetDisguise(CCreature* c, int kind);
 int ModeSlot__Fv();
@@ -443,11 +450,36 @@ extern "C" void MascotCreatePlayers(void* self) {
     gPickedFigure = NEW_FIGURE;
 }
 
+// A player learns its first skills when it is made, which is before the models are loaded, so
+// the tables are needed already. In the story no player is of the mascot's kind.
+static void MascotLearns(int kind) {
+    if (kind == gMascotKind && !sExchanged) {
+        ExchangeRows();
+    }
+}
+
 extern "C" void* MascotCreatePlayer(int a, int kind, const u8* looks, int b, const char* name) {
     if (sLent && kind == gMascotLike + 1) {
         kind = gMascotKind;
     }
+    MascotLearns(kind);
     return CreateAccountPlayerAt(a, kind, looks, b, name);
+}
+
+// The player of a saved adventure.
+extern "C" void* MascotRestorePlayer(u16 id, u16 kind, const u8* looks) {
+    MascotLearns(kind);
+    return CreateAccountPlayerWithId(id, kind, looks);
+}
+
+// Its stats are saved, and the world only works them out again at the next level. Doing it now
+// lets a save follow a change of the mascot's levels and skills.
+extern "C" u8 MascotRead(SavedPlayer* entry, void* stream) {
+    u8 ok = ReadAccountPlayer__FP9SaveEntryP9mpsStream(entry, stream);
+    if (ok && entry->mPlayer[1] == gMascotKind) {
+        VA0__7SPlayerFv(entry->mPlayer);
+    }
+    return ok;
 }
 
 // The place of an accessory, in the world and on the dresser's screen (tools/modcode/dresser.cpp

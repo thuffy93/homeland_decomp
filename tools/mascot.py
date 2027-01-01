@@ -19,6 +19,11 @@ tools/playtest.py and tools/newcreature.py take its mod.json like any other mod:
              STAND_HEIGHT above
     module   the first of the module ids for its models; it uses 0x40
     comment  up to three lines for the shelf
+    levels   its own growth: {level: [life, pow, power, speed, wisdom]} for level 1, 50 and
+             some between; the others follow a smooth line through them. Without weapons
+    learns   its own skills: {level: [name or number, ..]}, with the names the game shows,
+             or the internal ones (feat_heal) where two are shown alike. It should have
+             Call Somone, which all have, at 1
 
 A body's file, which a script of the mod makes with tools/rig.py:
 
@@ -75,6 +80,7 @@ SPOT = ">2I3f3f2f2fI"  # FigureSpot of CModeGameFigure.cpp
 # The shelf's camera is further away for it and more to the right; the original's labels follow.
 CLOSER, RIGHT = 180 / 200, 3.2 * 17.1 * 180 / 200
 ACTIONS = 0xE0
+SKILLS = 251
 # The store for the models that stay loaded takes 16, which the original has, but its array of keys
 # has 22 places. LoadIntoHeap compares with the number: (function, offset, instruction, instead).
 MORE_MODELS = "LoadIntoHeap__FUlP9SerLoaderi", 0x6C, 0x28060010, 0x28060016
@@ -91,6 +97,8 @@ CALLS = [
     (f"UpdateMarker__{FIGURE}Uc", "IsFigureOwned", "MascotOwned"),
     ("Update__26SModeStateAloneWorldCreateFv", "CreatePlayers__26SModeStateAloneWorldCreateFv", "MascotCreatePlayers"),
     ("CreatePlayers__26SModeStateAloneWorldCreateFv", "CreateAccountPlayerAt", "MascotCreatePlayer"),
+    ("ReadAccountPlayer__FP9SaveEntryP9mpsStream", "CreateAccountPlayerWithId", "MascotRestorePlayer"),
+    ("ReadSave__FP9mpsStream", "ReadAccountPlayer__FP9SaveEntryP9mpsStream", "MascotRead"),
     ("PsOn_017C", "SetDisguise", "MascotDisguise"),
     ("StartAnim__19AppearanceCCreatureFiii", "PoseOffset__19AppearanceCCreatureCFv", "MascotPoseOffset"),
     ("Builtin130ED0__FiP11ScriptValue", "ModeSlot__Fv", "MascotModeSlot"),
@@ -143,6 +151,53 @@ def own_body(found):
     if any(k is not None and not 0 <= k < len(pack) - 1 for k in own["slots"]) or None in own["slots"][:2]:
         raise SystemExit(f"{path}: the pack doesn't have an animation of the slots")
     return own, pack
+
+
+def growth(levels):
+    """The rows of sLevelStats for 50 levels, from those of some of them."""
+    known = {int(k): v for k, v in levels.items()}
+    at = sorted(known)
+    if at[0] != 1 or at[-1] != 50 or any(len(v) != 5 for v in known.values()):
+        raise SystemExit("a mascot's levels need 1 and 50, with 5 numbers each")
+    columns = []
+    for most, y in zip((999, 999, 255, 255, 255), zip(*(known[k] for k in at))):
+        if any(b < a for a, b in zip(y, y[1:])) or y[0] < 1 or y[-1] > most:
+            raise SystemExit("a mascot's numbers must not fall from level to level, or be too large")
+        # A cubic between each two, with slopes that never make it fall (Fritsch and Carlson).
+        d = [(b - a) / (q - p) for a, b, p, q in zip(y, y[1:], at, at[1:])]
+        m = [d[0], *(2 * a * b / (a + b) if a * b else 0 for a, b in zip(d, d[1:])), d[-1]]
+        column = [y[0]]
+        for k, (p, q) in enumerate(zip(at, at[1:])):
+            for level in range(p + 1, q + 1):
+                h, t = q - p, (level - p) / (q - p)
+                column.append(round(y[k] * (1 + 2 * t) * (1 - t) ** 2 + h * m[k] * t * (1 - t) ** 2
+                                    + y[k + 1] * t * t * (3 - 2 * t) - h * m[k + 1] * t * t * (1 - t)))
+        columns.append(column)
+    return b"".join(struct.pack(">2h4B", *row, 0) for row in zip(*columns))
+
+
+def skills(m, learns):
+    """The list of (level, skill) for gTechniqueLearnTable."""
+    names = {}
+    for table in "gTechniqueNames", "gTechniqueMasks":  # what the code calls them, and what is shown
+        for i in range(1, SKILLS):
+            # Those called feat_ct_ are shown like the ones they are variants of.
+            if table == "gTechniqueNames" or not m.name(i, "gTechniqueNames").startswith("feat_ct_"):
+                names.setdefault(m.name(i, table).lower(), []).append(i)
+    out = []
+    for level, wanted in sorted((int(k), v) for k, v in learns.items()):
+        if not 1 <= level <= 50:
+            raise SystemExit(f"there is no level {level}")
+        for name in wanted:
+            found = [name] if isinstance(name, int) else names.get(name.lower(), [])
+            if len(found) != 1 or not 0 < found[0] < SKILLS:
+                raise SystemExit(f"{len(found)} skills are called {name!r}" + "".join(
+                    f"; {i} is {m.name(i, 'gTechniqueNames')}" for i in found))
+            out.append((level, found[0]))
+    if len({i for _, i in out}) != len(out) or not 0 < len(out) <= 0x2E:
+        raise SystemExit("a mascot learns 1 to 46 skills, each once")
+    data = b"".join(bytes(x) for x in out) + bytes(2)
+    return data + bytes(-len(data) % 4)
 
 
 def dresser_kinds(found):
@@ -242,6 +297,8 @@ def patch(disc, m, mod_files, entries):
         delays = [struct.unpack(">i2h", m.get("sSwingDelays", 8, k)) for k in range(27)]
         at = next(k for k, x in enumerate(delays) if x[0] == STORY_BODY)
         rows.append(("sSwingDelays", 8, at, struct.pack(">i2h", STORY_BODY, *(x - 4 for x in own["hits"]))))
+    if "levels" in spec:
+        rows = [(*x[:3], growth(spec["levels"]) if x[0] == "sLevelStats" else x[3]) for x in rows]
     if m.get("gCreatureKindTable", 1, STORY_KIND)[0] != STORY_BODY:
         raise SystemExit("the companion has another body")
     relocs = rel.Rel(bytes(m.data)).relocs
@@ -258,7 +315,9 @@ def patch(disc, m, mod_files, entries):
     # Two tables have pointers.
     learned = next(x for x in relocs if (x.src_sec, x.src_off) == (
         m.symbols["gTechniqueLearnTable"][0], m.symbols["gTechniqueLearnTable"][1] + 4 * (kind - 1)))
-    for name, to, value in (("gTechniqueLearnTable", STORY_KIND - 1, (learned.target_sec, learned.addend)),
+    own_skills = {"gMascotLearns": skills(m, spec["learns"])} if "learns" in spec else {}
+    learned = "gMascotLearns" if own_skills else (learned.target_sec, learned.addend)
+    for name, to, value in (("gTechniqueLearnTable", STORY_KIND - 1, learned),
                             ("gCitizenNames", STORY_KIND, "gMascotName")):
         section, at, _ = m.symbols[name]
         pointers["gMascotRows", len(table)] = section, at + 4 * to
@@ -288,7 +347,7 @@ def patch(disc, m, mod_files, entries):
         "gMascotRows": bytes(table), "gMascotRowCount": struct.pack(">i", len(table) // 12), "gMascotMine": bytes(mine),
         "gMascotTails": b"".join(struct.pack(">3I", *t) for t in tails), "gMascotSpot": spot,
         "gMascotStand": struct.pack(">I", first + 0x22), "gMascotScreen": struct.pack(">2If", first + 0x20, first + 0x21, scale),
-        "gMascotName": text(spec["name"]), "gMascotComment": text("\n ".join(spec["comment"])),
+        **own_skills, "gMascotName": text(spec["name"]), "gMascotComment": text("\n ".join(spec["comment"])),
         "gMascotWears": struct.pack(">i", bool(own)),
         "gMascotWear": b"".join(struct.pack(">7f", *pose) for pose in (own["wear"] if own else [[0] * 7])),
         "gMascotAway": text("I'm already on an adventure")}, local, pointers)
