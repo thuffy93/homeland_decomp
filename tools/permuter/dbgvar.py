@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # dbgvar.py <variants.py> <variant-name|-> <mangled-fn> [N]: apply one vrun.py variant
-# ('-' = the file as is), run tools/mwcc_debug.sh on it and print the GPR
+# ('-' = the file as is), run tools/permuter/mwcc_debug.sh on it and print the GPR
 # allocation order compactly (vreg -> reg, neighbour count, and the first
 # PCode line defining the vreg). Restores the file. Env FPR=1 for floats.
 import sys, subprocess, runpy, re, os
@@ -21,7 +21,7 @@ try:
         text = dict(v['VARIANTS'])[name]
         open(path, 'wb').write(W(s[:i] + text + s[j:]).encode('latin-1'))
     unit = v.get('DBGUNIT', '%s/%s' % (v['MOD'], v['UNIT']))
-    r = subprocess.run(['tools/mwcc_debug.sh', unit, fn, out], capture_output=True, text=True)
+    r = subprocess.run(['tools/permuter/mwcc_debug.sh', unit, fn, out], capture_output=True, text=True)
     if r.returncode:
         print(r.stdout[-2000:], r.stderr[-2000:])
 finally:

@@ -17,10 +17,10 @@
 # destructors for several unrelated classes is a safe case.
 #
 # Run after `ninja` has generated build/<version>/ asm.
-# usage: python3 tools/fix_sinit_dtor_splits.py [--apply] alone client server start main
+# usage: python3 tools/units/fix_sinit_dtor_splits.py [--apply] alone client server start main
 import os, re, sys, glob
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 VERSION = 'GHEE91'
 apply = '--apply' in sys.argv
 mods = [a for a in sys.argv[1:] if not a.startswith('--')]

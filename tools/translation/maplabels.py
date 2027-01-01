@@ -9,10 +9,10 @@ bubble, black text, one or two lines), widening it around its centre if
 needed, and re-encodes the tiles.
 
 Usage:
-  tools/maplabels.py find ENTRY [ENTRY...] OUTDIR [--iso ISO]
+  tools/translation/maplabels.py find ENTRY [ENTRY...] OUTDIR [--iso ISO]
       Writes OUTDIR/labels.tsv (entry, label, x, y, w, h, japanese, english)
       and OUTDIR/crops/<entry>_<label>.png (4x scaled).
-  tools/maplabels.py apply LABELS.tsv OUTDIR [--iso ISO]
+  tools/translation/maplabels.py apply LABELS.tsv OUTDIR [--iso ISO]
       Writes OUTDIR/<entry>.tpl for every entry with translated labels.
 """
 
@@ -25,7 +25,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # tools/
 
 FONT = os.environ.get("LABEL_FONT", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf")
 

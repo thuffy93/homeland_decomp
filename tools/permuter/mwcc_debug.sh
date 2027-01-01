@@ -3,8 +3,8 @@
 # (github.com/cadmic/mwcc-debugger, run under the gdb-stub branch of
 # github.com/encounter/retrowin32; both cloned and built into build/).
 #
-# usage: tools/mwcc_debug.sh <module>/<Unit> <mangled function> [outdir]
-#   tools/mwcc_debug.sh client/MotionStateCCFeatSentinelBeam \
+# usage: tools/permuter/mwcc_debug.sh <module>/<Unit> <mangled function> [outdir]
+#   tools/permuter/mwcc_debug.sh client/MotionStateCCFeatSentinelBeam \
 #       Update__29MotionStateCCFeatSentinelBeamFP9CCreature
 # Output (default build/mwcc-debug/<function>/):
 #   regalloc-{gpr,fpr}-pass-N-assigned.txt  allocation order (highest priority
@@ -14,7 +14,7 @@
 #   frontend-*.txt / backend-*.txt          the other passes
 # Needs gdb (with Python).
 set -e
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 unit="$1"; fn="$2"
 out="${3:-build/mwcc-debug/$fn}"
 [ -n "$unit" ] && [ -n "$fn" ] || { sed -n 2,16p "$0"; exit 1; }

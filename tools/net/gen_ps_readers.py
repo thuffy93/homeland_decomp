@@ -8,7 +8,7 @@
 # into the original's count-down loops). Prints the functions in address
 # order; anything it cannot express is emitted as a TODO comment.
 #
-# usage: python3 tools/gen_ps_readers.py > out.inc
+# usage: python3 tools/net/gen_ps_readers.py > out.inc
 import re, sys
 
 ROOT = __file__.rsplit('/tools/', 1)[0]

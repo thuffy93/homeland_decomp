@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # Name a shared unit's alone functions after the client ones.
 #
-# Pairs the unit's functions (tools/alone_pairs.py: by position, or by
+# Pairs the unit's functions (tools/units/alone_pairs.py: by position, or by
 # aligned sizes with --align) and renames each alone function to the client
-# name, except address names (fn_3_*, which tools/alone_aliases.py maps
+# name, except address names (fn_3_*, which tools/units/alone_aliases.py maps
 # instead) and the static initializer (named __sinit_<Unit>_cpp, local).
 # Warns where a pair's sizes differ.
 #
-# usage: tools/alone_pair_names.py CControllablePlayer [--align] [--prefix]
+# usage: tools/units/alone_pair_names.py CControllablePlayer [--align] [--prefix]
 #            [--skip-client N] [--extra alone_name=client_name ...]
 #            [--client-unit U --alone-unit V]  (units named differently)
 import argparse, re

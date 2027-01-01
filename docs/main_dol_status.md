@@ -18,7 +18,7 @@ None: since 2026-12-25 every game-code function in main.dol is exact. The last t
 The details are in the commit messages (`git log -- src/game include/game/main`).
 
 ### How mwcc allocates registers
-Found with `tools/mwcc_debug.sh`:
+Found with `tools/permuter/mwcc_debug.sh`:
 - **Coloring order:** named variables first, then temporaries from the highest virtual register down. Values the front end's CSE reused are colored last.
 - **CSE'd values:** a swap involving a CSE'd value needs a source change that stops the CSE. Reordering declarations won't fix it.
 - **Leaf functions:** the first-declared local gets the lowest volatile register.

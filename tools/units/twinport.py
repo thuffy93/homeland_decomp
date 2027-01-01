@@ -4,7 +4,6 @@
 # source uses, paired operand by operand), and renames the target's symbols
 # to the client's names by position (C++ names; address names stay).
 import re, sys
-sys.path.insert(0, 'tools')
 from alone_pairs import functions
 args = [a for a in sys.argv[1:] if not a.startswith('--from=')]
 srcmod = next((a[7:] for a in sys.argv[1:] if a.startswith('--from=')), 'client')
@@ -33,7 +32,7 @@ for (cn, _, ci), (tn, _, ti) in pairs:
 src = open('src/shared/%s.cpp' % base).read()
 used = sorted(set(re.findall(r'\b((?:fn|lbl)_%s_[0-9A-F_]+)\b' % sd, src)))
 out = ['// The %s names of the %s names src/shared/%s.cpp uses' % (mod, srcmod, base),
-       '// (tools/twinport.py). Include under MODULE_%s.' % mod.upper()]
+       '// (tools/units/twinport.py). Include under MODULE_%s.' % mod.upper()]
 for u in used:
     out.append('#define %s %s' % (u, m[u]) if u in m else '// unmapped: %s' % u)
 open('include/%s/%s.h' % (mod, base), 'w').write('\n'.join(out) + '\n')

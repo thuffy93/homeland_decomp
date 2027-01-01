@@ -8,7 +8,7 @@
 # in full, so each run shows what the client expects next.
 #
 # Transport (seen with the real client, 2026-11-17): the same mps framing and
-# Blowfish handshake as the master server (tools/msserver.py, reused here).
+# Blowfish handshake as the master server (tools/net/msserver.py, reused here).
 # Client -> host frames carry no header: registered game IDs arrive as the bare
 # u16 id + fields, others (0x103, 0x105: they hold the password) in 0x30
 # packets whose payload is u16 id + fields. Host -> client frames start with a
@@ -18,8 +18,8 @@
 #
 # Run with msserver.py --local-world so the master server offers a world
 # that points at this machine:
-#   python3 tools/msserver.py --dns --local-world Test
-#   python3 tools/psserver.py
+#   python3 tools/net/msserver.py --dns --local-world Test
+#   python3 tools/net/psserver.py
 import argparse, asyncio, importlib.util, os, struct, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))

@@ -181,7 +181,7 @@ The layers, from the bottom up. [NETWORK.md](NETWORK.md) describes them, and
 - **File names in `src/game/`:** a file named after a class (`MenuRing.cpp`, `TFHNode...`) holds
   that class, and the class name is in the original binary as an RTTI or pool-name string. The
   file names themselves are ours, except `Font.cpp`, which the binary names. Renames go through
-  `tools/rename_unit.py`.
+  `tools/units/rename_unit.py`.
 - **`SBC_...` names** (`include/game/ScriptBuiltinCallees.h`) map the script builtins' callees
   to their real symbols, separately for each module.
 - **Offset macros:** `TD(p, T, 0x1C)`, `FIELD(...)` and `PF(...)` read a field by its byte

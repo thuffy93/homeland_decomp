@@ -26,8 +26,8 @@
 # hex so the remaining fields can be filled in from real traffic.
 #
 # usage:
-#   python3 tools/msserver.py [--host 0.0.0.0] [--port 12417] [--worlds worlds.json]
-#   python3 tools/msserver.py --selftest
+#   python3 tools/net/msserver.py [--host 0.0.0.0] [--port 12417] [--worlds worlds.json]
+#   python3 tools/net/msserver.py --selftest
 import argparse, asyncio, json, os, random, socket, struct, sys, time
 
 HANDSHAKE_KEY = b'abcdefgh'
@@ -569,7 +569,7 @@ def main():
                     help='address for the DNS server to listen on (default: the --dns answer '
                          'address; binding 0.0.0.0 clashes with systemd-resolved on port 53)')
     ap.add_argument('--local-world', metavar='NAME',
-                    help='advertise a world hosted on this machine (run tools/psserver.py '
+                    help='advertise a world hosted on this machine (run tools/net/psserver.py '
                          'for its port 9003)')
     ap.add_argument('--selftest', action='store_true')
     ap.add_argument('--no-reload', action='store_true',
@@ -581,7 +581,7 @@ def main():
     lobby = Lobby(args.worlds)
     if args.local_world:
         ip = lan_ip()
-        w = lobby.add({'ip': ip, 'name': args.local_world, 'comment': 'tools/psserver.py',
+        w = lobby.add({'ip': ip, 'name': args.local_world, 'comment': 'tools/net/psserver.py',
                        'connected': 1, 'registered': 1})
         print(f'local world {w["id"]} "{args.local_world}" at {ip}:{WORLD_PORT}', flush=True)
 

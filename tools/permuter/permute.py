@@ -7,13 +7,13 @@
 # Hill-climbs from the current source; the best variant is written to
 # <source>.best and reported. The source file itself is restored afterwards.
 #
-# usage: python3 tools/permute.py <module> <unit> <orig_fn> <our_fn> <source>
+# usage: python3 tools/permuter/permute.py <module> <unit> <orig_fn> <our_fn> <source>
 #            [--iters N] [--seed S]
-#   e.g. python3 tools/permute.py client CNetStartupTask fn_3_74380 NetSetup__Fv \
+#   e.g. python3 tools/permuter/permute.py client CNetStartupTask fn_3_74380 NetSetup__Fv \
 #            src/client/CNetStartupTask.cpp --iters 300
 import argparse, difflib, os, random, re, subprocess, sys, tempfile
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 VERSION = 'GHEE91'
 
 

@@ -11,10 +11,10 @@
 # splitting), and is reported.
 #
 # Run after `ninja` has generated build/<version>/ asm.
-# usage: python3 tools/fix_rodata_splits.py [--apply] start alone client server
+# usage: python3 tools/units/fix_rodata_splits.py [--apply] start alone client server
 import os, re, sys, glob
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 VERSION = 'GHEE91'
 apply = '--apply' in sys.argv
 mods = [a for a in sys.argv[1:] if not a.startswith('--')]

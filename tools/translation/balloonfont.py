@@ -11,7 +11,7 @@ left half of the cell, in the font's style (white fill, 1 px black outline),
 so each character fills exactly its half-width slot.
 
 Usage:
-  tools/balloonfont.py OUTDIR [--iso ISO] [--base TPL] [--preview PNG]
+  tools/translation/balloonfont.py OUTDIR [--iso ISO] [--base TPL] [--preview PNG]
       Writes OUTDIR/15175.tpl. --base starts from an already-edited
       15175.tpl (e.g. uitext.py's output with the EQUIP tag) instead of the
       disc's copy.
@@ -26,7 +26,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # tools/
 
 ENTRY, IMAGE = 15175, 12
 FONT = os.environ.get("BALLOON_FONT", "/usr/share/fonts/truetype/ubuntu/UbuntuSans[wdth,wght].ttf")

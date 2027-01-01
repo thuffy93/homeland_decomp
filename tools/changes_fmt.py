@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+"""Format objdiff-cli's report of changed scores as text, or as Markdown with -o."""
 
 from argparse import ArgumentParser
 import os

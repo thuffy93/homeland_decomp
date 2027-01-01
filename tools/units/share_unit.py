@@ -16,14 +16,14 @@
 # Review the pairing it prints: pairing by order is only right when the
 # function counts and order agree.
 #
-# usage: tools/share_unit.py StateCCPEscaped [--modules alone client]
+# usage: tools/units/share_unit.py StateCCPEscaped [--modules alone client]
 #                            [--status Matching|NonMatching] [--no-rename]
-#        tools/share_unit.py DropFrames --local [--modules client]
+#        tools/units/share_unit.py DropFrames --local [--modules client]
 #   (--local: a one-module unit whose source is src/<module>/<unit>.cpp)
 import argparse, json, re, subprocess, sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 B = ROOT / 'build/GHEE91'
 
 

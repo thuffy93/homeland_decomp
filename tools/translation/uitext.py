@@ -8,7 +8,7 @@ their own column (keeping vertical shading), and the English label is drawn
 centred in the original text colour.
 
 Usage:
-  tools/uitext.py apply LABELS.tsv OUTDIR [--iso ISO] [--preview DIR]
+  tools/translation/uitext.py apply LABELS.tsv OUTDIR [--iso ISO] [--preview DIR]
       LABELS.tsv columns: entry, img, x, y, w, h, english, and optional
       size (font px) and colour (hex RRGGBB) to override the automatic choice.
       Writes OUTDIR/<entry>.tpl; --preview also saves edited images as PNG.
@@ -22,7 +22,7 @@ import sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # tools/
 
 FONT = os.environ.get("UI_FONT", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf")
 

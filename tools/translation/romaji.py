@@ -15,10 +15,10 @@ Tōkyō -> Tokyo), plus an English suffix.
     いちのみやちょう(つなぐん) -> Ichinomiya (Tsuna)  (district disambiguation)
 
 Usage:
-  tools/romaji.py cities DUMP.tsv OUT.tsv
-      DUMP.tsv is tools/relstr.py dump output. OUT.tsv gets the place-name
+  tools/translation/romaji.py cities DUMP.tsv OUT.tsv
+      DUMP.tsv is tools/translation/relstr.py dump output. OUT.tsv gets the place-name
       rows with their translation filled in, ready for relstr.py insert.
-  tools/romaji.py romanize かな ...
+  tools/translation/romaji.py romanize かな ...
 """
 
 import csv

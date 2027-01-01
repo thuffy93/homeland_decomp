@@ -2,15 +2,15 @@
 # Point a unit already moved to src/shared/<Unit>.cpp at both modules.
 #
 # Adds `#include "alone/<Unit>.h"` under MODULE_ALONE before the source's
-# first #include (the alias header from tools/alone_aliases.py), and sets
+# first #include (the alias header from tools/units/alone_aliases.py), and sets
 # source="shared/<Unit>.cpp" on the alone and client Object() lines of
 # configure.py.
 #
-# usage: tools/share_client_unit.py CMyPlayer
+# usage: tools/units/share_client_unit.py CMyPlayer
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 unit = sys.argv[1]
 src = ROOT / f'src/shared/{unit}.cpp'
 s = src.read_text().replace('\r\n', '\n')

@@ -24,7 +24,7 @@ encoded translation must be shorter than N bytes. N is the string plus the
 zero padding up to the next string.
 
 main.dol has no relocations. Its references are found by scanning (see
-tools/dol.py): pointer words in data sections and lis/addi pairs in code.
+tools/translation/dol.py): pointer words in data sections and lis/addi pairs in code.
 Translations go into a new DOL data section placed at the old __ArenaLo, and
 OSInit's __ArenaLo constant is raised past it so the heap starts after the
 strings. Strings that code reaches through r13/r2 small-data addressing can't
@@ -38,9 +38,9 @@ Text uses the same encoding as tools/cndy.py: Shift-JIS decoded to Unicode,
 TSV.
 
 Usage:
-  tools/relstr.py dump OUT.tsv [--iso ISO | --rel-dir DIR --dol DOL]
+  tools/translation/relstr.py dump OUT.tsv [--iso ISO | --rel-dir DIR --dol DOL]
       One row per distinct string: text, translation (empty), where.
-  tools/relstr.py insert TSV OUTDIR [--add TSV ...] [--iso ISO | --rel-dir DIR --dol DOL]
+  tools/translation/relstr.py insert TSV OUTDIR [--add TSV ...] [--iso ISO | --rel-dir DIR --dol DOL]
       Writes OUTDIR/<module>.rel (and OUTDIR/main.dol) for every module with
       a translated string, and prints the build-iso --file arguments.
 """
@@ -53,7 +53,7 @@ import os
 import struct
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # tools/
 from cndy import decode, encode, tsv_escape, tsv_unescape  # noqa: E402
 from dol import ARENA_LO, Dol, ascii_font_patch, keyboard_patch, patch_pair  # noqa: E402
 from rel import DATA_RELOCS, Rel  # noqa: E402

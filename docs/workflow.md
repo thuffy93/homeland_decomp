@@ -91,6 +91,8 @@ shared headers before editing someone else's. Rebase onto `main` before landing.
 
 ## Tools
 
+The main ones. [`tools/README.md`](../tools/README.md) lists every script.
+
 | Tool | Does |
 |---|---|
 | `tools/gate.py` | The landing gate (above). |
@@ -99,8 +101,8 @@ shared headers before editing someone else's. Rebase onto `main` before landing.
 | `tools/codemap.py` | Regenerates `docs/code_index.md` (`--check` reports if it is stale). |
 | `tools/nmlint.py` | Lists `NONMATCHING` comments in sources whose units are all Matching. |
 | `tools/permuter/` | Matching tools: `fs.py`, `ptry.py`, `tricks.py`, `pscore.py`, `autowrap.py`, `dbgvar.py` and more. See `docs/permuter.md`. |
-| `tools/share_unit.py`, `tools/share_client_unit.py` | Turn a matched unit into a shared source for another module. |
-| `tools/fix_rtti_splits.py`, `fix_rodata_splits.py`, `fix_sinit_dtor_splits.py` | Repair common splitter mistakes. |
+| `tools/units/share_unit.py`, `tools/units/share_client_unit.py` | Turn a matched unit into a shared source for another module. |
+| `tools/units/fix_rtti_splits.py`, `fix_rodata_splits.py`, `fix_sinit_dtor_splits.py` | Repair common splitter mistakes. |
 | `configure.py --non-matching --link-all` | The full-source build: links every object from C/C++ (`docs/full_source_build.md`). |
 
 ## Further reading

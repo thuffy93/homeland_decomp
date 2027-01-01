@@ -8,7 +8,7 @@
 # the wire layout. This prints one line per ID with a real reader or
 # handler: field types (with struct offsets) and the handler symbol.
 #
-# usage: python3 tools/ps_messages.py [--md]   (needs `ninja` asm output)
+# usage: python3 tools/net/ps_messages.py [--md]   (needs `ninja` asm output)
 import re, sys
 
 ROOT = __file__.rsplit('/tools/', 1)[0]
@@ -406,7 +406,7 @@ def main():
     # client -> host: the host's own reader table (server GameObject.cpp)
     sys.argv.append('--server')
     import importlib.util
-    spec = importlib.util.spec_from_file_location('g', f'{ROOT}/tools/gen_ps_readers.py')
+    spec = importlib.util.spec_from_file_location('g', f'{ROOT}/tools/net/gen_ps_readers.py')
     g = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(g)
     stext = open(g.ASM).read()
@@ -421,7 +421,7 @@ def main():
         print('## Client -> host')
         print()
         print('From the host\'s reader table (`sPsMessages` in server GameObject.cpp, index = id - 0x100, same')
-        print('`{kind, reader, handler}` layout; `tools/gen_ps_readers.py --server`).')
+        print('`{kind, reader, handler}` layout; `tools/net/gen_ps_readers.py --server`).')
         print('"sent from" lists the client units that send the ID with a constant.')
         print()
         print('"waits" marks requests after which the client blocks in')

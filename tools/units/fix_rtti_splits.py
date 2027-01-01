@@ -12,10 +12,10 @@
 # --apply (rebuilding config.json in between) until no moves remain, since
 # fixing one block can expose the next one in a run of classes.
 #
-# usage: python3 tools/fix_rtti_splits.py [--apply] start alone client server [main]
+# usage: python3 tools/units/fix_rtti_splits.py [--apply] start alone client server [main]
 import re, sys, glob, os
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 VERSION = 'GHEE91'
 apply = '--apply' in sys.argv
 mods = [a for a in sys.argv[1:] if not a.startswith('--')]

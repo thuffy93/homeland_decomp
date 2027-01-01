@@ -13,12 +13,12 @@ MWCC's virtual registers got the wrong physical register and why.
        sched     the same instructions in another order (scheduling, not allocation)
        other     anything else (different instructions or count): look at fs.py
   2. For reg misses, derives the register permutation (ours -> original).
-  3. Runs tools/mwcc_debug.sh on the unit as it is in the tree, and maps each wrong register
+  3. Runs tools/permuter/mwcc_debug.sh on the unit as it is in the tree, and maps each wrong register
      back to its virtual register(s): variable name, defining source line and PCode, the
      colouring pass and position, and the neighbour count. Then prints hints from the
      allocation rules in docs/permuter.md.
 
-Needs the mwcc-debugger setup (see tools/mwcc_debug.sh); --no-debug skips step 3.
+Needs the mwcc-debugger setup (see tools/permuter/mwcc_debug.sh); --no-debug skips step 3.
 """
 import os, re, subprocess, sys
 from collections import Counter, defaultdict
@@ -246,7 +246,7 @@ def main():
     if '--no-debug' in sys.argv or not pairs:
         return
     out = os.path.join(ROOT, 'build', 'permuter', 'regdiag_' + fn[:40])
-    r = subprocess.run([os.path.join(ROOT, 'tools/mwcc_debug.sh'), dbgunit, fn, out],
+    r = subprocess.run([os.path.join(ROOT, 'tools/permuter/mwcc_debug.sh'), dbgunit, fn, out],
                        capture_output=True, text=True, cwd=ROOT)
     kname = 'fpr' if kind == 'f' else 'gpr'
     files = sorted((f for f in os.listdir(out) if re.match(r'regalloc-%s-pass-\d+-assigned\.txt$' % kname, f)),

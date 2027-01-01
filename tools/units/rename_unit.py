@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Rename a translation unit's source file everywhere the build and the docs name it.
 
-    python3 tools/rename_unit.py game/unk_800168CC.cpp MenuRing.cpp [more pairs...]
-    python3 tools/rename_unit.py --dry-run ...
+    python3 tools/units/rename_unit.py game/unk_800168CC.cpp MenuRing.cpp [more pairs...]
+    python3 tools/units/rename_unit.py --dry-run ...
 
 For each pair it:
   - git-mvs src/<old> to src/<dir>/<new>;
@@ -12,7 +12,7 @@ For each pair it:
     "<old>" (whole word, so linkall/<old>_data.c keeps its name).
 Then run python3 configure.py, rebuild and check that every function scores as before:
 the gate keys functions by unit name and skips renamed units, so compare by address
-(tools/rename_unit.py --verify <baseline report> compares build/GHEE91/report.json).
+(tools/units/rename_unit.py --verify <baseline report> compares build/GHEE91/report.json).
 """
 import argparse
 import json
@@ -21,7 +21,7 @@ import re
 import subprocess
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CFG = os.path.join(ROOT, "config", "GHEE91")
 MODULE_DIRS = {"alone": "alone", "client": "client", "server": "server", "start": "start"}
 TEXT_DIRS = ["src", "include", "docs", "tools"]

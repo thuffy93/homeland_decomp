@@ -3,18 +3,18 @@
 
 Runs the whole translation pipeline with the data in translation/:
 
-  1. scripts      tools/cndy.py insert       translation/scripts.tsv
-  2. code text    tools/relstr.py insert     code/cities/game/chat.tsv
+  1. scripts      tools/cndy.py insert                   translation/scripts.tsv
+  2. code text    tools/translation/relstr.py insert     code/cities/game/chat.tsv
                   (main.dol + RELs, incl. the balloon-font ASCII and
                   lower-case keyboard patches)
-  3. banners      tools/banner.py batch      translation/banners.tsv
-  4. map labels   tools/maplabels.py apply   translation/maplabels.tsv
-  5. UI labels    tools/uitext.py apply      translation/uilabels.tsv
-  6. font         tools/balloonfont.py       (on top of step 5's 15175.tpl)
+  3. banners      tools/banner.py batch                  translation/banners.tsv
+  4. map labels   tools/translation/maplabels.py apply   translation/maplabels.tsv
+  5. UI labels    tools/translation/uitext.py apply      translation/uilabels.tsv
+  6. font         tools/translation/balloonfont.py       (on top of step 5's 15175.tpl)
   7. disc         tools/allbin.py build-iso
 
 Usage:
-  tools/build_english.py OUT.iso [--iso ISO] [--work DIR] [--keep]
+  tools/translation/build_english.py OUT.iso [--iso ISO] [--work DIR] [--keep]
 
 Needs Python with numpy, Pillow and scipy (for the texture steps). Takes a
 few minutes; most of it is re-encoding the map tiles and writing the disc.
@@ -28,7 +28,7 @@ import sys
 import tempfile
 import time
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TOOLS = os.path.join(ROOT, "tools")
 TR = os.path.join(ROOT, "translation")
 DEFAULT_ISO = os.path.join(ROOT, "orig", "GHEE91", "homeland.iso")
@@ -65,15 +65,15 @@ def main():
     try:
         tool = lambda name: os.path.join(TOOLS, name)  # noqa: E731
         run("scripts", tool("cndy.py"), "insert", os.path.join(TR, "scripts.tsv"), repl, "--iso", iso)
-        run("code text", tool("relstr.py"), "insert", os.path.join(TR, "code.tsv"), mods,
+        run("code text", tool("translation/relstr.py"), "insert", os.path.join(TR, "code.tsv"), mods,
             "--add", os.path.join(TR, "cities.tsv"), "--add", os.path.join(TR, "game.tsv"),
             "--add", os.path.join(TR, "chat.tsv"), "--iso", iso)
         run("banners", tool("banner.py"), "batch", os.path.join(TR, "banners.tsv"), repl, "--iso", iso)
-        run("map labels", tool("maplabels.py"), "apply", os.path.join(TR, "maplabels.tsv"), repl, "--iso", iso)
-        run("UI labels", tool("uitext.py"), "apply", os.path.join(TR, "uilabels.tsv"), ui, "--iso", iso)
+        run("map labels", tool("translation/maplabels.py"), "apply", os.path.join(TR, "maplabels.tsv"), repl, "--iso", iso)
+        run("UI labels", tool("translation/uitext.py"), "apply", os.path.join(TR, "uilabels.tsv"), ui, "--iso", iso)
         for f in os.listdir(ui):
             shutil.copy(os.path.join(ui, f), repl)
-        run("font", tool("balloonfont.py"), repl, "--base", os.path.join(ui, "15175.tpl"), "--iso", iso)
+        run("font", tool("translation/balloonfont.py"), repl, "--base", os.path.join(ui, "15175.tpl"), "--iso", iso)
         files = []
         for m in MODULES:
             path = os.path.join(mods, m)

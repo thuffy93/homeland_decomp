@@ -147,7 +147,7 @@ the fields.
 ## Framing
 
 Established from the mps library (client `mtStreamOutputBuffer.cpp` and
-`mpsClientCipherManager.cpp`); implemented by `tools/msserver.py`.
+`mpsClientCipherManager.cpp`); implemented by `tools/net/msserver.py`.
 
 - **Transport:** TCP. `fn_3_A7244` sends from the session's send ring and
   `fn_3_A6EFC` receives into its receive ring, at most 0x2000 bytes per call.
@@ -169,7 +169,7 @@ Established from the mps library (client `mtStreamOutputBuffer.cpp` and
   The 0x35 reply's checksum covers `n1, key1, n2, key2, seq`. The client
   checks the echoed key, installs the session key, sets its last accepted
   sequence to `seq - 1`, and answers with 0x36.
-- **World-host session, observed (2026-11-17, `tools/psserver.py`):** the
+- **World-host session, observed (2026-11-17, `tools/net/psserver.py`):** the
   handshake frames carry no header in either direction. Client -> host game
   messages carry none either: a registered ID arrives as a bare `u16 id` +
   fields (the keepalive is the 2-byte frame `01 08`), others (0x103, 0x105:
@@ -187,7 +187,7 @@ Established from the mps library (client `mtStreamOutputBuffer.cpp` and
   (`u16 2`, `fn_3_A6DE4` via `fn_3_ABAB4`) on a timer, outside the cipher.
 - **Tables:** the decoded Blowfish tables equal the standard pi-derived
   constants with every byte +1 (mod 256), checked against the client's data;
-  `tools/msserver.py` computes them, so it needs no game files.
+  `tools/net/msserver.py` computes them, so it needs no game files.
 
 Master-server reply layouts the stub relies on:
 
@@ -555,7 +555,7 @@ port-9003 session).
 
 ## Tested against the real client (2026-11-16)
 
-`tools/msserver.py` in WSL, with the English r3 ISO in Dolphin (built-in
+`tools/net/msserver.py` in WSL, with the English r3 ISO in Dolphin (built-in
 broadband adapter). The master-server host name was replaced in memory with
 the server's IP (a Dolphin patch writing "172.25.235.176" over main.dol
 `0x800E2D10`; the resolver `fn_3_A9C38` accepts dotted IPs without DNS).
@@ -644,7 +644,7 @@ From the official site and player sources:
   (DOL-Translations/homeland, `tools/patch_server.py`) writes the server's
   host name over the original at file offset 0x100010 of the disc image.
   No public host name is in either repo. Its message names and result codes
-  are in "HomeLandServer's message names" below. `tools/msserver.py` is a
+  are in "HomeLandServer's message names" below. `tools/net/msserver.py` is a
   test stub for checking the decomp's reading of the protocol, not a server
   for play.
 
