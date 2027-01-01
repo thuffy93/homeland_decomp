@@ -44,6 +44,23 @@ copies differ. The index's "Built as" column lists the units built from each sha
 file named after an address, such as `ScriptBuiltins120990.cpp`, carries the alone address of
 its unit; the server's copy sits at another address, which the header comment gives.
 
+The files are in folders by game system:
+
+| Folder in `src/shared/` | Holds |
+|---|---|
+| `creature/` | creatures, players, monsters, boxes, townspeople; their looks, balloons, conditions and tables |
+| `state/` | what a creature is doing (`StateSCreature*`, `StateCCP*`, `StateCMonster*`) and how it moves (`MoveAlgorithm*`) |
+| `motion/` | the client's animations (`MotionStateCC*`), motion tables and poses |
+| `technique/` | feats and spells (`STechnique*`), targeting (`TargetFilter*`), technique tables |
+| `phenomenon/` | what a hit does (`Phenomenon*`) |
+| `effect/` | visual effects (`EffectCCr*`), particles |
+| `item/` | items, equipment, tools, money, backpacks and their tables |
+| `zone/` | zones, map loading, geometry, teams, the host's game state, the camera, music |
+| `script/` | the script machine, its built-in functions and objects (`Ame*`) |
+| `menu/` | menus, windows, the command ring, the HUD |
+| `net/` | sockets, messages, logins and the network library (`mps*`, `mt*`) |
+| `system/` | modes, tasks, REL entry, loaders, save and load, small helpers |
+
 ## A frame, start to finish
 
 1. `src/game/main.cpp`: the entry point. It sets up the heaps (`heaps.cpp`) and the
@@ -78,7 +95,7 @@ its unit; the server's copy sits at another address, which the header comment gi
 | Maths | `angle.cpp`, `vec2.cpp` and `vec_helpers.cpp` (vectors), `catmull_rom.cpp` (splines), `random.cpp` (random numbers), `color.cpp` (colours) | |
 | Network settings | `net_settings.cpp`, `net_constants.cpp`, `src/dolphin/netcfg/` | The stack itself is under Network, below. |
 
-### Creatures (`src/shared/`)
+### Creatures (`src/shared/creature/`, `state/`, `motion/`)
 
 | Area | Host (`S`) | Client (`C`) |
 |---|---|---|
@@ -141,7 +158,7 @@ Zones and events run scripts compiled to bytecode: the CNDY event scripts in `al
 
 ### Menus and the HUD (RELs)
 
-- `Menu*.cpp` and `MenuFrame*.cpp` in `src/shared/` are the game's own menus: status, items,
+- `Menu*.cpp` and `MenuFrame*.cpp` in `src/shared/menu/` are the game's own menus: status, items,
   techniques, shop, money and the spiral menu. They build on the engine's menu classes.
 - `AmiRingSingleCS.cpp` is the command ring. `alone/MenuGame.cpp` is the offline game menu.
 - `CameraFollow.cpp` is the camera that follows the player, and `EventCommands.cpp` holds the event
@@ -157,7 +174,7 @@ The layers, from the bottom up. [network.md](network.md) describes them, and
 
 1. Drivers: `src/dolphin/eth/` (broadband adapter) and `src/dolphin/mdm/` (modem).
 2. `src/avetcp/`: the TCP/IP stack, including PPP, DHCP and DNS ([avetcp.md](../libraries/avetcp.md)).
-3. `mps*.cpp` and `mt*.cpp` in `src/shared/`: the game's network library. `mpsNetwork.cpp`
+3. `mps*.cpp` and `mt*.cpp` in `src/shared/net/`: the game's network library. `mpsNetwork.cpp`
    brings the network up, `mpsCipherManager.cpp` encrypts, and the `mtStream*` files read and
    write messages.
 4. Game messages: `client/CSocketPS.cpp` is the client's connection to the host, and alone has

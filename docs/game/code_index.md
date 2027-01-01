@@ -853,7 +853,7 @@ main.dol's game code: the engine the RELs run on.
 | `model_group.cpp` | 326 | an animated model group: one TFH animation (the TFHNodeAnimation of its data) and the models it animates, loaded from the ids the animation leaves unbound. |
 | `ms_pending_request.cpp` | 40 | a pending master-server request (id plus a 16-bit value; src/shared/net/MsConnect.inc calls it Pending2007), with set, clear, write and read. |
 | `msg_writer.cpp` | 74 | MsgWriter, a write cursor over a caller-supplied buffer, and mpsStream's big-endian writers. |
-| `net_constants.cpp` | 59 | network constants and two small lookups. The RELs read the host name and the two cipher keys (see docs/game/network.md); src/client/CNetStartupTask.cpp refers to the keys... |
+| `net_constants.cpp` | 59 | network constants and two small lookups. The RELs read the host name and the two cipher keys (see docs/game/network.md); src/client/CNetStartupTask.cpp refers to the... |
 | `net_settings.cpp` | 138 | the network settings read from the system's network configuration (NETCFG, src/dolphin/netcfg): connection type, DHCP host name, PPPoE user and password, or a static... |
 | `pad.cpp` | 585 | the controllers. Each frame the pads are read into a two-entry history (with the sticks scaled and the triggers given a dead zone), then turned into button words: the... |
 | `play_time.cpp` | 81 | the play time clock: accumulated OS ticks, saved as 8 bytes and shown as "hhh:mm". |
@@ -1163,7 +1163,7 @@ The AVE-TCP network stack in main.dol (C). See docs/libraries/avetcp.md.
 | `ppp_pap.c` | 544 | AVE-TCP: ppp_pap, PAP (RFC 1334; see docs/libraries/avetcp.md). |
 | `ppp_pkd.c` | 363 |  |
 | `ppp_rtos.c` | 107 |  |
-| `ppp_sci.c` | 574 | AVE-TCP: ppp_sci (see docs/libraries/avetcp.md). Matching; parts are still in m2c form. |
+| `ppp_sci.c` | 574 | AVE-TCP: ppp_sci (see docs/libraries/avetcp.md). |
 | `ppp_slhc.c` | 158 |  |
 | `ppp_slhc_2.c` | 187 |  |
 | `ppp_slhc_3.c` | 323 |  |

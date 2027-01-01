@@ -19,9 +19,9 @@ keep every function exact. Two units stay NonMatching for good ([main_dol_status
   from our compiled object; a NonMatching one is linked from the original's split asm, so
   the build always reproduces the original binaries byte for byte.
 - **Shared sources:** the same class usually appears in two or three modules.
-  `Object(..., source="shared/X.cpp")` compiles one source for each module, with
+  `Object(..., source="shared/<folder>/X.cpp")` compiles one source for each module, with
   `-DMODULE_ALONE`, `-DMODULE_CLIENT` or `-DMODULE_SERVER`. Some units are thin wrappers
-  (`src/alone/unk_X.cpp` containing `#include "../shared/Y.cpp"`). A change to a shared
+  (`src/alone/unk_X.cpp` containing `#include "shared/<folder>/Y.cpp"`). A change to a shared
   source affects every module that builds it: check all of them.
 - **Prefix headers:** game code is compiled with a precompiled prefix
   (`include/prefix.pch++`, and `prefix_rel.pch++` for RELs). It reproduces the per-unit
@@ -94,7 +94,7 @@ shared headers before editing someone else's. Rebase onto `main` before landing.
 
 ## Tools
 
-The main ones. [`tools/README.md`](../tools/README.md) lists every script.
+The main ones. [`tools/README.md`](../../tools/README.md) lists every script.
 
 | Tool | Does |
 |---|---|

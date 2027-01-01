@@ -8,11 +8,11 @@ file, and most also take `--help`.
 
 | You want to | Use |
 |---|---|
-| Build, and check that nothing got worse | `python3 configure.py`, `ninja`, then `python3 tools/gate.py` (see [docs/workflow.md](../docs/workflow.md)) |
-| Match a function | `tools/permuter/fs.py <module> <Unit> [function]` shows the diff, `tools/permuter/regdiag.py` says what kind of miss it is, `tools/permuter/ptry.py` scores an edit ([docs/permuter.md](../docs/permuter.md)) |
+| Build, and check that nothing got worse | `python3 configure.py`, `ninja`, then `python3 tools/gate.py` (see [docs/guides/workflow.md](../docs/guides/workflow.md)) |
+| Match a function | `tools/permuter/fs.py <module> <Unit> [function]` shows the diff, `tools/permuter/regdiag.py` says what kind of miss it is, `tools/permuter/ptry.py` scores an edit ([docs/guides/permuter.md](../docs/guides/permuter.md)) |
 | Build the English disc | `tools/translation/build_english.py OUT.iso` ([translation/README.md](../translation/README.md)) |
 | Make a mod | `tools/playtest.py MOD.json` builds it and starts it in Dolphin, `tools/newcreature.py build MOD.json... OUT.iso` writes a disc ([docs/disc_layout.md](../docs/disc_layout.md)) |
-| Run a test server | `tools/net/msserver.py --dns --local-world Test` and `tools/net/psserver.py` ([docs/NETWORK.md](../docs/NETWORK.md)) |
+| Run a test server | `tools/net/msserver.py --dns --local-world Test` and `tools/net/psserver.py` ([docs/game/network.md](../docs/game/network.md)) |
 
 ## Folders
 
@@ -21,8 +21,8 @@ file, and most also take `--help`.
 | [`units/`](#units) | Bookkeeping for translation units: renaming, sharing between modules, split boundaries |
 | [`permuter/`](#permuter) | Matching: scoring, diagnosing and searching source variants |
 | `codegen/` | Generating C++ from the assembly (wrappers, data tables, m2c drafts) and renaming symbols and fields; see [its README](codegen/README.md) |
-| `avetcp/` | Drafting and fitting the C of the AVE-TCP library; method in [docs/avetcp.md](../docs/avetcp.md) |
-| `linkall/` | The full-source build (`configure.py --link-all`): generates what it lacks and checks it; see [docs/full_source_build.md](../docs/full_source_build.md) |
+| `avetcp/` | Drafting and fitting the C of the AVE-TCP library; method in [docs/libraries/avetcp.md](../docs/libraries/avetcp.md) |
+| `linkall/` | The full-source build (`configure.py --link-all`): generates what it lacks and checks it; see [docs/guides/full_source_build.md](../docs/guides/full_source_build.md) |
 | [`translation/`](#translation) | The English translation |
 | [`net/`](#net) | Test servers and the network message tables |
 | `modcode/` | C++ that the mod tools compile into the game's modules (`modcode.py`) |
@@ -38,7 +38,7 @@ because they import each other from there.
 |---|---|
 | `gate.py` | The landing gate: rebuilds, checks every binary's SHA-1 and that no function scores lower than the baseline |
 | `progress.py` | Prints progress per module; `--record` adds a snapshot to `progress/history.json` |
-| `codemap.py` | Writes `docs/code_index.md`, one line per source file; `--check` says if it is out of date |
+| `codemap.py` | Writes `docs/game/code_index.md`, one line per source file; `--check` says if it is out of date |
 | `nmlint.py` | Lists `NONMATCHING` comments in sources whose units are all Matching |
 | `datasync.py` | Brings the data symbols in `symbols.txt` in line with our objects for Matching units |
 | `gen_script_callees.py` | Writes `include/game/ScriptBuiltinCallees.h`; `configure.py` runs it |
@@ -107,7 +107,7 @@ The `fix_*` scripts only report unless given `--apply`.
 
 ## permuter
 
-[docs/permuter.md](../docs/permuter.md) describes most of these scripts in detail. The ones missing from its table:
+[docs/guides/permuter.md](../docs/guides/permuter.md) describes most of these scripts in detail. The ones missing from its table:
 
 | Script | Does |
 |---|---|
@@ -142,5 +142,5 @@ The `fix_*` scripts only report unless given `--apply`.
 | `msserver.py` | A minimal master server, for testing our reading of the protocol; `--selftest` needs no game |
 | `msserver_worlds.example.json` | An example for its `--worlds` |
 | `psserver.py` | An experimental world host (port 9003), to see what the client expects next |
-| `ps_messages.py` | Prints the message tables of `docs/PROTOCOL_PS.md` from the built assembly |
+| `ps_messages.py` | Prints the message tables of `docs/game/protocol_ps.md` from the built assembly |
 | `gen_ps_readers.py` | Generates the C++ of the message readers from the assembly |
