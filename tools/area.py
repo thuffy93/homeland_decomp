@@ -39,8 +39,9 @@ our own in the place of one the game has no way into:
                at first, "most": how many there can be}]  the region is convex; the ids are those of
              the slimes of area 16 or of creatures like them, whose class they get
     boss     {"class": a name, "kind": creature id, "at": [x, z], "facing": radians, "techs": [number,
-             ..], "says": {"finds", "loses", "acts": a page}, "flag": N}  one that is there until it
-             is beaten, which saved flag N remembers (the original's scripts use 0 to 330 of 440)
+             ..], "says": {"finds", "loses", "acts": a page}, "mark": N}  one that is there whenever
+             somebody comes who hasn't beaten it: mark N (5 to 31, tools/marks.py) is given to
+             all the players in the area when it falls
     shop     {"name": "Shopkeep", "kind": creature id, "at": [x, z], "facing": radians,
               "greeting": page, "goods": {item number: price}}  at most 15 goods
     packs    [entry, ..]  original packs of the creatures that are there, such as the shopkeeper's
@@ -75,6 +76,7 @@ import allbin  # noqa: E402
 import banner  # noqa: E402
 import cndy  # noqa: E402
 import mods  # noqa: E402
+import marks  # noqa: E402
 import script  # noqa: E402
 import tfh  # noqa: E402
 import tfh_gltf as G  # noqa: E402
@@ -484,9 +486,29 @@ def boss_class(boss):
         f"    push {float(boss.get('facing', 0))}f", *(f"    push {float(v)}f" for v in boss["at"]), "    arg 0",
         "    callobj createMonsterXZ 5", "    return", "    return_empty",
         "L1:", "    reserve 0", "    call setNotLiedownHPZero 0", "    drop", "    call setOnRetire 0", "    drop", "    return_empty",
-        "L2:", "    reserve 0", "    push1", f"    setvar 1 {boss['flag']}", "    call performRetire 0", "    drop", "    return_empty",
+        "L2:", "    reserve 1", "    callstatic CreatureArray create 0", "    setlocal 0",  # also who has fainted
+        "    local 0", "    call getZone 0", "    callobj getPlayers 1", "    drop",
+        '    push "isPlayer"', "    local 0", "    callobj siftByEachMethod 1", "    drop",  # no companions
+        '    push "participate"', f"    push8 {marks.number(boss['mark'])}", "    local 0", "    callobj apply 2", "    drop",
+        "    local 0", "    callstatic CreatureArray destroy 1", "    drop",
+        "    call getZone 0", "    callobj bossFell 0", "    drop", "    call performRetire 0", "    drop", "    return_empty",
         "L3:", "    reserve 0", "    filllocal 0 " + " ".join(str(int(t)) for t in boss["techs"]), "    return_empty",
         "L4:", *say(says["finds"], "sayFast"), "L5:", *say(says["loses"], "sayAction"), "L6:", *say(says["acts"], "sayAction")])
+
+
+def boss_methods(boss, slot):
+    """MyZone's methods that bring the boss when a player comes who hasn't beaten it. Returns (heads, code)."""
+    return ["onPlacePlayers/1 bossFor", "bossFell/0 bossFell"], [
+        # onPlacePlayers hears of all who come; onEnterPlayers only if a story's scene waits for them.
+        # Companions come in the same list, but only players have isParticipate.
+        "bossFor:", "    reserve 1", "    push0", "    setlocal 0", f"    slot {slot}", "    push nil", "    eq", "    jumpf bossNo",  # nil alone can't be tested
+        "bossNext:", "    local 0", "    arg 0", "    callobj size 0", "    lt", "    jumpf bossNo",
+        "    local 0", "    arg 0", "    elem", "    callobj isPlayer 0", "    jumpf bossSkip",
+        f"    push8 {marks.number(boss['mark'])}", "    local 0", "    arg 0", "    elem", "    callobj isParticipate 1", "    jumpf bossCome",
+        "bossSkip:", "    local 0", "    push1", "    add", "    setlocal 0", "    jump bossNext",
+        "bossCome:", "    self", f"    callstatic {boss['class']} arrange 1", f"    setslot {slot}",
+        "bossNo:", "    return_empty",
+        "bossFell:", "    reserve 0", "    push nil", f"    setslot {slot}", "    return_empty"]
 
 
 def people_script(disc, worlds, areas, text, spec, k, regions):
@@ -515,9 +537,7 @@ def people_script(disc, worlds, areas, text, spec, k, regions):
     if "boss" in spec:
         boss = spec["boss"]
         blocks.append(boss_class(boss).replace("{number}", str(len(world.classes) + len(blocks))))
-        names |= {boss["class"], "arrange"}
-        start += [f"    var 1 {boss['flag']}", "    jumpt beaten", "    self", f"    callstatic {boss['class']} arrange 1", "    drop",
-                  "beaten:"]
+        names |= {boss["class"], "arrange", "onPlacePlayers", "bossFell", '"@ownBoss"'}
     if not blocks:
         return text
     lines = text.rstrip().split("\n")
@@ -525,6 +545,14 @@ def people_script(disc, worlds, areas, text, spec, k, regions):
     at = lines.index(f"{first}:") + 2
     text = "\n".join(lines[:at] + start + lines[at:]) + "\n"
     zone = text.index("class MyZone : ")
+    if "boss" in spec:
+        if "onPlacePlayers" in text[zone:]:
+            raise SystemExit(f"area {spec['area']}'s script already does something when players come")
+        end = re.compile(r"(?:^  slot .*\n)*", re.M).match(text, text.index("\n", zone) + 1).end()
+        slot = text[zone:end].count("\n  slot ")
+        heads, code = boss_methods(spec["boss"], slot)
+        text = (text[:end] + '  slot "@ownBoss"\n' + "".join(f"  method {h}\n" for h in heads) + text[end:].rstrip() + "\n"
+                + "\n".join(code) + "\n")
     if spec.get("monsters"):  # asked before each one appears; without it the game stops
         names.add("checkSpawn")
         m = re.compile(r"^  method onInitPlaceCreatures/0 .*\n", re.M).search(text, zone)

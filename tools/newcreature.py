@@ -28,6 +28,8 @@ Each mod.json has:
              {"money": amount}, {"heal": true}
              {"if": flag, "then": [..], "else": [..]}       a saved flag, such as a boss's
              {"set": flag}                                  to remember something (331 to 439 are free)
+             {"marked": mark, "then": [..], "else": [..]}   the same for only this player (tools/marks.py),
+             {"mark": mark}                                 where a flag is the whole world's (5 to 31)
              whose lists have the same form; nothing can follow one that has any
 
 A .json with "area" makes an area of our own (tools/area.py).
@@ -59,6 +61,7 @@ import allbin  # noqa: E402
 import area  # noqa: E402
 import cndy  # noqa: E402
 import gamedata  # noqa: E402
+import marks  # noqa: E402
 import mascot  # noqa: E402
 import mods  # noqa: E402
 import packcheck  # noqa: E402
@@ -81,7 +84,8 @@ GLOBALS = script.GLOBALS
 CITIZEN = "6 642"  # the inherited slots and first method number of every class of townspeople
 LINE = 30  # letters; a balloon breaks longer lines
 # The steps of a conversation, and the ways it can go on after them.
-STEPS = {"ask": ("yes", "no"), "pay": ("then", "else"), "item": ("then", "full"), "heal": (), "if": ("then", "else"), "money": (), "set": ()}
+STEPS = {"ask": ("yes", "no"), "pay": ("then", "else"), "item": ("then", "full"), "heal": (), "if": ("then", "else"), "money": (), "set": (),
+         "marked": ("then", "else"), "mark": ()}
 STATS = {"exp": (4, "i"), "money": (8, "i"), "hp": (12, "h"), "mp": (14, "h"), "level": (16, "B"),
          "force": (17, "B"), "agility": (18, "B"), "mind": (19, "B")}
 
@@ -386,7 +390,7 @@ def talk_code(talk):
             kind, ways = kind[0], [step.get(key, []) for key in STEPS[kind[0]]]
             if ways and k != len(talk) - 1:
                 raise SystemExit(f"nothing can follow {kind!r}; put it into its {' and '.join(STEPS[kind])}")
-            if kind not in ("item", "if") and any(not w or not (isinstance(w[0], str) or "pay" in w[0]) for w in ways):
+            if kind not in ("item", "if", "marked") and any(not w or not (isinstance(w[0], str) or "pay" in w[0]) for w in ways):
                 raise SystemExit(f"{' and '.join(STEPS[kind])} of {kind!r} must begin with something to say")
             if kind in ("pay", "money", "item") and not (isinstance(step[kind], int) and 0 < step[kind] < 1 << 20):
                 raise SystemExit(f"{kind!r} needs a number")
@@ -400,6 +404,9 @@ def talk_code(talk):
                 out.append(f"var 1 {int(step[kind])}")
             elif kind == "set":
                 out.extend(["push1", f"setvar 1 {int(step[kind])}"])
+            elif kind in ("mark", "marked"):
+                out.extend([f"push8 {marks.number(step[kind])}", "arg 0"])
+                out.extend(["callobj participate 1", "drop"] if kind == "mark" else ["callobj isParticipate 1"])
             elif kind == "heal":  # like a night at an inn, with its sound
                 out.extend(["push1", "arg 0", "callobj recoverByYadoya 1", "drop"])
             elif kind == "money":
@@ -596,6 +603,8 @@ def make(disc, mod_files):
         if name == mascot.MODULE:  # last, as it adds to files whose models the dresser looks at
             mascot.patch(disc, m, mod_files, entries)
         files[m.path] = bytes(m.data)
+        if name in marks.MODULES and any(marks.used(read(mod)) for mod in mod_files):
+            files[m.path] = bytes(marks.patch(files[m.path], name))
     if data:
         count = gamedata.patch_scripts(disc, worlds, entries, data, names)
         print(f"data: {', '.join(spec.get('name', 'unnamed') for spec in data)}; shops changed in {count} scripts")
