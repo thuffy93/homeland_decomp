@@ -27,10 +27,10 @@ def _objdiff_units():
 
 
 def report():
-    """{unit: {symbol: fuzzy percent}} from build/GHEE91/report.json."""
+    """{unit: {symbol: fuzzy percent}} from build/GHEJ91/report.json."""
     global _rep
     if _rep is None:
-        r = json.load(open(os.path.join(ROOT, 'build/GHEE91/report.json')))
+        r = json.load(open(os.path.join(ROOT, 'build/GHEJ91/report.json')))
         _rep = {u['name']: {f['name']: (f.get('fuzzy_match_percent') or 0) for f in u.get('functions', [])}
                 for u in r['units']}
     return _rep

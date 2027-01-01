@@ -417,7 +417,7 @@ def main():
             r3 = Dol(open(os.path.join(a.r3, '..', 'sys', 'main.dol'), 'rb').read())
             tr = Dol(open(os.path.join(a.translated, 'main.dol'), 'rb').read())
             ours = Dol(open(os.path.join(a.ours, 'main.dol'), 'rb').read())
-            syms = r3_symbols(os.path.join(root, 'config/GHEE91/symbols.txt'))
+            syms = r3_symbols(os.path.join(root, 'config/GHEJ91/symbols.txt'))
             mine = elf_symbols(os.path.join(a.ours, 'main.elf'), os.path.join(root, 'build/binutils/powerpc-eabi-nm'))
             out = transplant_main(r3, tr, ours, syms, mine, print)
             open(os.path.join(a.out, 'main.dol'), 'wb').write(out)
@@ -427,7 +427,7 @@ def main():
         ours = Rel(open(os.path.join(a.ours, m, m + '.rel'), 'rb').read())
         if [s[1] for s in r3.secs[:5]] != [s[1] for s in tr.secs[:5]]:
             sys.exit(f'{m}: the translation changes more than .data size; not supported')
-        objs = load_objects(os.path.join(root, 'config/GHEE91', m, 'symbols.txt'))
+        objs = load_objects(os.path.join(root, 'config/GHEJ91', m, 'symbols.txt'))
         out = transplant(r3, tr, ours, objs, print)
         open(os.path.join(a.out, m + '.rel'), 'wb').write(out)
 

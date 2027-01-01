@@ -15,7 +15,7 @@ import re, struct, subprocess, sys
 from collections import Counter
 from pathlib import Path
 
-B = Path('build/GHEE91'); BIN = 'build/binutils/powerpc-eabi-'
+B = Path('build/GHEJ91'); BIN = 'build/binutils/powerpc-eabi-'
 LOAD = re.compile(r'^(lfs|lfd|lfsu|lfdu|lfsx|lfdx|psq_l)\b')
 
 

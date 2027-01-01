@@ -6,14 +6,14 @@ from pathlib import Path
 cu, base, mod, tu = sys.argv[1:5]
 d = {'alone': '2', 'server': '4'}[mod]
 def ranges(m, unit):
-    t = open('config/GHEE91/%s/splits.txt' % m).read()
+    t = open('config/GHEJ91/%s/splits.txt' % m).read()
     blk = re.search(r'^%s/%s\.cpp:\n((?:\t.*\n)+)' % (m, unit), t, re.M).group(1)
     return {mm.group(1): (int(mm.group(2), 16), int(mm.group(3), 16))
             for mm in re.finditer(r'\t(\.\w+)\s+start:0x([0-9A-F]+) end:0x([0-9A-F]+)', blk)}
 cr, tr = ranges('client', cu), ranges(mod, tu)
 def syms(m):
     out = {}
-    for l in open('config/GHEE91/%s/symbols.txt' % m):
+    for l in open('config/GHEJ91/%s/symbols.txt' % m):
         mm = re.match(r'^(\S+) = (\.\w+):0x([0-9A-F]+);', l)
         if mm: out.setdefault(mm.group(2), {})[int(mm.group(3), 16)] = mm.group(1)
     return out

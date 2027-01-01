@@ -50,7 +50,7 @@ for (fa, ca), (fs, cs) in zip(a, s):
 
 def syms(mod):
     m = {}
-    for l in open(f'{W}/config/GHEE91/{mod}/symbols.txt'):
+    for l in open(f'{W}/config/GHEJ91/{mod}/symbols.txt'):
         x = re.match(r'(\S+) = \.text:0x([0-9A-F]+);', l)
         if x:
             m[x.group(1)] = int(x.group(2), 16)
@@ -59,12 +59,12 @@ def syms(mod):
 
 A = syms('alone')
 Sv = syms('server')
-for l in open(f'{W}/config/GHEE91/symbols.txt'):
+for l in open(f'{W}/config/GHEJ91/symbols.txt'):
     x = re.match(r'(\S+) = \.text:0x([0-9A-F]+);', l)
     if x:
         A.setdefault(x.group(1), int(x.group(2), 16))
         Sv.setdefault(x.group(1), int(x.group(2), 16))
-tp = f'{W}/config/GHEE91/script_callees.tsv'
+tp = f'{W}/config/GHEJ91/script_callees.tsv'
 lines = open(tp).read().splitlines(True)
 have = {l.split('\t')[0]: l for l in lines if not l.startswith('#')}
 add = []
@@ -125,7 +125,7 @@ for (fa, ca), (fs, cs) in zip(parse(f'{S}/wa.s', r'(\w+)@ha'), parse(f'{S}/ws.s'
 AD = {}
 SD = {}
 for mod, dd in (('alone', AD), ('server', SD)):
-    for l in open(f'{W}/config/GHEE91/{mod}/symbols.txt'):
+    for l in open(f'{W}/config/GHEJ91/{mod}/symbols.txt'):
         x = re.match(r'(\S+) = \.(data|bss|rodata):0x([0-9A-F]+);', l)
         if x:
             dd[x.group(1)] = int(x.group(3), 16)
@@ -233,7 +233,7 @@ open(f'{W}/src/shared/{srcname}.cpp', 'w').write('\n'.join(out))
 for mod, src in (('alone', au), ('server', su)):
     open(f'{W}/src/{mod}/{src}.cpp', 'w').write(f'// See src/shared/{srcname}.cpp.\n#include "shared/{srcname}.cpp"\n')
 for mod in ('alone', 'server'):
-    p = f'{W}/config/GHEE91/{mod}/symbols.txt'
+    p = f'{W}/config/GHEJ91/{mod}/symbols.txt'
     t = open(p).read()
     n = 0
     for an, new in ren.items():

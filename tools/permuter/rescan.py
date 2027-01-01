@@ -57,9 +57,9 @@ for p, pos in cands:
         print('MISS', p, pos, flush=True)
         continue
     open(p, 'w', encoding='latin-1', newline='').write(s[:m.start()] + spec['REPL'](m) + s[m.end():])
-    subprocess.run('rm -f build/GHEE91/ok', shell=True)
+    subprocess.run('rm -f build/GHEJ91/ok', shell=True)
     rc = subprocess.run('ninja >/dev/null 2>&1', shell=True).returncode
-    out = subprocess.run(['python3', 'tools/permuter/repdiff.py', base, 'build/GHEE91/report.json'], capture_output=True, text=True).stdout
+    out = subprocess.run(['python3', 'tools/permuter/repdiff.py', base, 'build/GHEJ91/report.json'], capture_output=True, text=True).stdout
     ups = [l for l in out.split('\n') if l.startswith('UP') and '[.text]' not in l]
     downs = [l for l in out.split('\n') if l.startswith('DOWN')]
     keep = rc == 0 and ups and not downs
@@ -68,7 +68,7 @@ for p, pos in cands:
         print('   ', l, flush=True)
     if keep:
         kept += 1
-        shutil.copy('build/GHEE91/report.json', base)
+        shutil.copy('build/GHEJ91/report.json', base)
     else:
         open(p, 'w', encoding='latin-1', newline='').write(s)
 subprocess.run('ninja >/dev/null 2>&1', shell=True)

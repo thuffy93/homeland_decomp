@@ -31,8 +31,8 @@ TMP = Path(os.environ.get('CODEGEN_TMP', ROOT / 'build' / 'codegen'))
 TMP.mkdir(parents=True, exist_ok=True)
 
 au, su, prefix, srcname = sys.argv[1:5]
-ASM = {'alone': f'{W}/build/GHEE91/alone/asm/alone/{au}.s', 'server': f'{W}/build/GHEE91/server/asm/server/{su}.s'}
-TSV = f'{W}/config/GHEE91/script_callees.tsv'
+ASM = {'alone': f'{W}/build/GHEJ91/alone/asm/alone/{au}.s', 'server': f'{W}/build/GHEJ91/server/asm/server/{su}.s'}
+TSV = f'{W}/config/GHEJ91/script_callees.tsv'
 INC = Path(f'{W}/src/shared/{srcname}.m2c.inc')
 SRC = Path(f'{W}/src/shared/{srcname}.cpp')
 HAND = Path(f'{W}/src/shared/{srcname}.hand.inc')
@@ -81,14 +81,14 @@ def asm_fns(path):
     return out
 
 
-MAIN = syms(f'{W}/config/GHEE91/symbols.txt')
-A = syms(f'{W}/config/GHEE91/alone/symbols.txt')
-Sv = syms(f'{W}/config/GHEE91/server/symbols.txt')
+MAIN = syms(f'{W}/config/GHEJ91/symbols.txt')
+A = syms(f'{W}/config/GHEJ91/alone/symbols.txt')
+Sv = syms(f'{W}/config/GHEJ91/server/symbols.txt')
 for k, v in MAIN.items():
     A.setdefault(k, v)
     Sv.setdefault(k, v)
-AD = syms(f'{W}/config/GHEE91/alone/symbols.txt', ('data', 'bss', 'rodata', 'sdata', 'sbss'))
-SD = syms(f'{W}/config/GHEE91/server/symbols.txt', ('data', 'bss', 'rodata', 'sdata', 'sbss'))
+AD = syms(f'{W}/config/GHEJ91/alone/symbols.txt', ('data', 'bss', 'rodata', 'sdata', 'sbss'))
+SD = syms(f'{W}/config/GHEJ91/server/symbols.txt', ('data', 'bss', 'rodata', 'sdata', 'sbss'))
 
 fa_all, fs_all = asm_fns(ASM['alone']), asm_fns(ASM['server'])
 
@@ -468,7 +468,7 @@ def ensure_include():
 
 
 def compile_errors(mod, unit):
-    r = subprocess.run(['ninja', f'build/GHEE91/src/{mod}/{unit}.o'], cwd=W, capture_output=True, text=True)
+    r = subprocess.run(['ninja', f'build/GHEJ91/src/{mod}/{unit}.o'], cwd=W, capture_output=True, text=True)
     out = r.stdout + r.stderr
     with open(TMP / 'm2c_errors.log', 'a') as lg:
         for m in re.finditer(r'#\s+\d+: ([^\n]*)\n#\s+Error:[^\n]*\n#\s+([^\n]*)', out):
@@ -525,7 +525,7 @@ def main():
     subprocess.run(['python3', f'{W}/tools/gen_script_callees.py'], check=True)
     subprocess.run(['python3', 'configure.py'], cwd=W, capture_output=True)
     subprocess.run(['ninja'], cwd=W, capture_output=True)
-    r = json.load(open(f'{W}/build/GHEE91/report.json'))
+    r = json.load(open(f'{W}/build/GHEJ91/report.json'))
     pct = {}
     for u in r['units']:
         if u['name'] in (f'alone/alone/{au}', f'server/server/{su}'):
@@ -559,7 +559,7 @@ NEWNAME = {}
 
 def rename(drafts):
     want = {f'{prefix}{A[fn]:X}': fn for fn, d in drafts}
-    r = subprocess.run(['build/binutils/powerpc-eabi-nm', f'build/GHEE91/src/alone/{au}.o'], cwd=W, capture_output=True, text=True)
+    r = subprocess.run(['build/binutils/powerpc-eabi-nm', f'build/GHEJ91/src/alone/{au}.o'], cwd=W, capture_output=True, text=True)
     for l in r.stdout.splitlines():
         p = l.split()
         if len(p) == 3 and p[1] in 'Tt':
@@ -571,7 +571,7 @@ def rename(drafts):
                           capture_output=True, text=True).stdout.split()
     own = {f'{Path(srcname).name}.m2c.inc', f'{Path(srcname).name}.cpp', 'ScriptBuiltinCallees.h'}  # the header follows renames
     for mod in ('alone', 'server'):
-        path = f'{W}/config/GHEE91/{mod}/symbols.txt'
+        path = f'{W}/config/GHEJ91/{mod}/symbols.txt'
         t = open(path).read()
         for fn, new in NEWNAME.items():
             old = fn if mod == 'alone' else fnpair[fn]
@@ -586,7 +586,7 @@ def rename(drafts):
 
 def unrename(fns, mods=('alone', 'server')):
     for mod in mods:
-        path = f'{W}/config/GHEE91/{mod}/symbols.txt'
+        path = f'{W}/config/GHEJ91/{mod}/symbols.txt'
         t = open(path).read()
         for fn in fns:
             new = NEWNAME.get(fn)

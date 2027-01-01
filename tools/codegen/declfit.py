@@ -29,7 +29,7 @@ if '--perm' in sys.argv:
 dry = '--dry' in sys.argv
 
 rel = unit.split('/', 1)[1]  # game/unk_X, server/X, avetcp/dns, alone/X
-obj = ROOT / 'build/GHEE91/src' / (rel + '.o')
+obj = ROOT / 'build/GHEJ91/src' / (rel + '.o')
 src = None
 for ext in ('.cpp', '.c'):
     if (ROOT / 'src' / (rel + ext)).exists():

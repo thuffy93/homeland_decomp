@@ -19,7 +19,7 @@ while True:
     else: break
 block=''.join(lines)
 def sc():
-    if subprocess.run(['ninja','build/GHEE91/src/avetcp/%s.o'%u],capture_output=True).returncode: return 0
+    if subprocess.run(['ninja','build/GHEJ91/src/avetcp/%s.o'%u],capture_output=True).returncode: return 0
     o=subprocess.run(['python3','tools/codegen/odiff.py','main/avetcp/'+u,fn],capture_output=True,text=True).stdout
     mm=re.search(r'match ([\d.]+)',o); return float(mm.group(1)) if mm else 0
 b0=sc(); cur=list(lines); curs=b0

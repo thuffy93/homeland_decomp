@@ -33,7 +33,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-BUILD = ROOT / "build" / "GHEE91"
+BUILD = ROOT / "build" / "GHEJ91"
 NM = str(BUILD.parent / "binutils" / "powerpc-eabi-nm")
 
 
@@ -147,7 +147,7 @@ def check_alignment():
     # it only by placement (memory_card_driver.cpp's sWorkArea broke saving).
     print("== 4. main.dol objects that lost 32-byte alignment")
     orig = {}
-    for l in (ROOT / "config" / "GHEE91" / "symbols.txt").read_text().splitlines():
+    for l in (ROOT / "config" / "GHEJ91" / "symbols.txt").read_text().splitlines():
         m = re.match(r"(\S+) = \.(?:bss|data|sbss|sdata|rodata):0x([0-9A-F]+); // type:object size:0x([0-9A-F]+)", l)
         if m:
             orig[m.group(1)] = (int(m.group(2), 16), int(m.group(3), 16))

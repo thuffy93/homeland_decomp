@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # symoffsets.py: compare, per function, the offsets a module's code applies to
-# one data symbol in the original (build/GHEE91/<m>/asm) and in our build
-# (build/GHEE91/src/<m>/*.o). A function that reaches other offsets reads or
+# one data symbol in the original (build/GHEJ91/<m>/asm) and in our build
+# (build/GHEJ91/src/<m>/*.o). A function that reaches other offsets reads or
 # writes other fields, though objdiff may still score it near 100%: shared
 # sources written against the client's layout and built for alone (alone's
 # gCamera is 0x44 shorter past +0x104; see include/game/CameraOfs.h).
@@ -13,7 +13,7 @@
 import re, subprocess, sys
 from collections import Counter
 from pathlib import Path
-B=Path('build/GHEE91'); OD='build/binutils/powerpc-eabi-objdump'
+B=Path('build/GHEJ91'); OD='build/binutils/powerpc-eabi-objdump'
 SYM=sys.argv[1] if len(sys.argv)>1 else 'gCamera'
 def scan(lines):
     # lines: (mnemonic, operands) per instruction, with marker for 'base loaded' via @l reloc

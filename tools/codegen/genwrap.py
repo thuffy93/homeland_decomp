@@ -545,21 +545,21 @@ def render(calls, r, f, ui, uf, symaddr, sigs, fname):
 def main():
     alone_asm, prefix, out, rowsout = sys.argv[1:5]
     symaddr = {}
-    for l in open(f'{W}/config/GHEE91/alone/symbols.txt'):
+    for l in open(f'{W}/config/GHEJ91/alone/symbols.txt'):
         m = re.match(r'(\S+) = \.text:0x([0-9A-F]+);', l)
         if m:
             symaddr[m.group(1)] = int(m.group(2), 16)
-    for l in open(f'{W}/config/GHEE91/script_callees.tsv'):
+    for l in open(f'{W}/config/GHEJ91/script_callees.tsv'):
         if l.startswith('#'):
             continue
         cols = l.rstrip('\n').split('\t')
         if len(cols) == 4 and cols[2] != 'DATA':
             KNOWN[int(cols[0], 16)] = cols[3].split(',')
-    for l in open(f'{W}/config/GHEE91/symbols.txt'):
+    for l in open(f'{W}/config/GHEJ91/symbols.txt'):
         m = re.match(r'(\S+) = \.text:0x([0-9A-F]+);', l)
         if m and m.group(1) not in symaddr:
             symaddr[m.group(1)] = int(m.group(2), 16)
-    for l in open(f'{W}/config/GHEE91/alone/symbols.txt'):
+    for l in open(f'{W}/config/GHEJ91/alone/symbols.txt'):
         m = re.match(r'(\S+) = \.(data|bss|rodata):0x([0-9A-F]+);', l)
         if m:
             DATAADDR[m.group(1)] = int(m.group(3), 16)

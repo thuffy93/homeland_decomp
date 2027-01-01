@@ -6,7 +6,7 @@
 import re,sys,glob
 import os; S=os.environ.get('AVETCP_OUT', 'build/avetcp_m2c')
 u=sys.argv[1]
-src=open('build/GHEE91/asm/avetcp/%s.s'%u).read().splitlines()
+src=open('build/GHEJ91/asm/avetcp/%s.s'%u).read().splitlines()
 # function starts
 fnaddr={}
 cur=None
@@ -19,7 +19,7 @@ for i,l in enumerate(src):
             if mm: fnaddr[cur]=int(mm.group(1),16); break
 jt=[]
 targets=set()
-for f in glob.glob('build/GHEE91/asm/auto_07_*.s'):
+for f in glob.glob('build/GHEJ91/asm/auto_07_*.s'):
     t=open(f).read()
     for m in re.finditer(r'\.obj (jumptable_\w+), \w+\n(.*?)\.endobj',t,re.S):
         ents=re.findall(r'\.4byte (\w+)\+0x([0-9A-F]+)',m.group(2))

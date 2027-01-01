@@ -16,7 +16,7 @@ import tempfile
 import rel
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-CONFIG = os.path.join(ROOT, "config", "GHEE91")
+CONFIG = os.path.join(ROOT, "config", "GHEJ91")
 SECTIONS = {"text": 1, "ctors": 2, "dtors": 3, "rodata": 4, "data": 5, "bss": 6}
 ADDR32, REL24 = 1, 10
 KINDS = {ADDR32, 4, 5, 6, REL24}  # R_PPC_ADDR32, ADDR16_LO, _HI, _HA and REL24: the same numbers in both formats
@@ -28,7 +28,7 @@ def compile_source(source, module):
     """The object file of a C++ source, built like the module's own ones."""
     ninja = open(os.path.join(ROOT, "build.ninja")).read().replace("$\n", " ")
     unit = "GameObject" if module == "server" else "AppearanceCPlayer"  # one with the usual flags
-    like = re.search(rf"^build build/GHEE91/src/{module}/{unit}\.o: mwcc_sjis .*?\n  mw_version = (\S+)\n"
+    like = re.search(rf"^build build/GHE[EJ]91/src/{module}/{unit}\.o: mwcc_sjis .*?\n  mw_version = (\S+)\n"
                      r"  cflags = (.*?)\n", ninja, re.M | re.S)
     if not like:
         raise SystemExit("run configure.py and ninja first")

@@ -8,7 +8,7 @@ def score(fn):
     o = subprocess.run(['python3','tools/codegen/odiff.py','main/avetcp/'+unit,fn],capture_output=True,text=True).stdout
     m = re.search(r'match ([0-9.]+)%', o); return float(m.group(1)) if m else -1
 def build():
-    return subprocess.run(['ninja','build/GHEE91/src/avetcp/'+unit+'.o'],capture_output=True,text=True).returncode==0
+    return subprocess.run(['ninja','build/GHEJ91/src/avetcp/'+unit+'.o'],capture_output=True,text=True).returncode==0
 def fn_at(lines, i):
     for k in range(i,-1,-1):
         m = re.match(r'^[A-Za-z_][\w\s\*]*?\b(\w+)\s*\(', lines[k])

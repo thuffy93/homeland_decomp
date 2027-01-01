@@ -31,10 +31,10 @@ def scores(unit):
 
 def objscores(unit):
     # every function's objdiff score from one objdiff-cli run on the built object
-    r = subprocess.run(['ninja', 'build/GHEE91/src/avetcp/%s.o' % unit], capture_output=True, text=True)
+    r = subprocess.run(['ninja', 'build/GHEJ91/src/avetcp/%s.o' % unit], capture_output=True, text=True)
     if r.returncode:
         return None
-    nm = subprocess.run(['build/binutils/powerpc-eabi-nm', 'build/GHEE91/src/avetcp/%s.o' % unit],
+    nm = subprocess.run(['build/binutils/powerpc-eabi-nm', 'build/GHEJ91/src/avetcp/%s.o' % unit],
                         capture_output=True, text=True).stdout
     first = next(l.split()[2] for l in nm.splitlines() if len(l.split()) == 3 and l.split()[1] in 'Tt')
     out = Path('build/codegen/protofit.json')

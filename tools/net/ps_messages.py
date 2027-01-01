@@ -12,7 +12,7 @@
 import re, sys
 
 ROOT = __file__.rsplit('/tools/', 1)[0]
-ASM = f'{ROOT}/build/GHEE91/client/asm/client/CSocketPS.s'
+ASM = f'{ROOT}/build/GHEJ91/client/asm/client/CSocketPS.s'
 READS = {
     'ReadS32__10NetMessageFPl': 's32', 'ReadU32__10NetMessageFPUl': 'u32',
     'ReadS16__10NetMessageFPs': 's16', 'ReadU16__10NetMessageFPUs': 'u16',
@@ -88,7 +88,7 @@ def sends():
     with a constant id, from every client unit. Returns {id: {(fields, unit)}}."""
     import glob
     out = {}
-    for f in sorted(glob.glob(f'{ROOT}/build/GHEE91/client/asm/client/*.s')):
+    for f in sorted(glob.glob(f'{ROOT}/build/GHEJ91/client/asm/client/*.s')):
         unit = f.rsplit('/', 1)[1][:-2]
         for fname, (_, body) in functions(open(f).read()).items():
             li, cur = {}, None
@@ -119,7 +119,7 @@ def client_context(senders):
     import glob
     calls, waits = {}, set()
     wait_vt = None
-    texts = [open(f).read() for f in glob.glob(f'{ROOT}/build/GHEE91/client/asm/client/*.s')]
+    texts = [open(f).read() for f in glob.glob(f'{ROOT}/build/GHEJ91/client/asm/client/*.s')]
     for t in texts:
         m = re.search(r'\.obj (\S+), \w+\n\t\.string "StateCCPWaitMessage"', t)
         if m:
@@ -131,7 +131,7 @@ def client_context(senders):
                         v = re.search(r'\.obj (\S+), \w+\n\t\.4byte ' + re.escape(r.group(1)) + r'\n', t3)
                         if v:
                             wait_vt = v.group(1)
-    for f in glob.glob(f'{ROOT}/build/GHEE91/client/asm/client/*.s'):
+    for f in glob.glob(f'{ROOT}/build/GHEJ91/client/asm/client/*.s'):
         unit = f.rsplit('/', 1)[1][:-2]
         for fname, (_, body) in functions(open(f).read()).items():
             for l in body:
@@ -153,7 +153,7 @@ def host_sends():
     (BeginHostMessage). Returns {id: {unit}}."""
     import glob
     out = {}
-    for f in glob.glob(f'{ROOT}/build/GHEE91/server/asm/server/*.s'):
+    for f in glob.glob(f'{ROOT}/build/GHEJ91/server/asm/server/*.s'):
         unit = f.rsplit('/', 1)[1][:-2]
         L = [re.sub(r'^/\*.*?\*/\s*', '', l).strip() for l in open(f)]
         for i, l in enumerate(L):
@@ -175,7 +175,7 @@ def host_replies(handlers, depth=3):
     direct calls (virtual calls are not followed). {handler: set(ids)}"""
     import glob
     fb = {}
-    for f in glob.glob(f'{ROOT}/build/GHEE91/server/asm/server/*.s'):
+    for f in glob.glob(f'{ROOT}/build/GHEJ91/server/asm/server/*.s'):
         for name, (_, body) in functions(open(f).read()).items():
             fb[name] = body
     calls = {n: {m.group(1) for m in (re.match(r'bl (\S+)$', l) for l in b) if m} for n, b in fb.items()}
@@ -217,7 +217,7 @@ def host_actions(handlers):
     constructor stores (RTTI). {handler: [class names]}"""
     import glob
     fb, objs = {}, {}
-    for f in glob.glob(f'{ROOT}/build/GHEE91/server/asm/**/*.s', recursive=True):
+    for f in glob.glob(f'{ROOT}/build/GHEJ91/server/asm/**/*.s', recursive=True):
         t = open(f).read()
         for name, (_, body) in functions(t).items():
             fb[name] = body
@@ -248,7 +248,7 @@ def client_texts(handlers):
     message does. {handler: [str]}"""
     import glob
     objs, fb = {}, {}
-    for f in glob.glob(f'{ROOT}/build/GHEE91/client/asm/**/*.s', recursive=True):
+    for f in glob.glob(f'{ROOT}/build/GHEJ91/client/asm/**/*.s', recursive=True):
         t = open(f).read()
         for m in re.finditer(r'\.obj (\S+), \w+\n(.*?)\.endobj', t, re.S):
             objs[m.group(1)] = m.group(2)
@@ -299,7 +299,7 @@ def host_mentions():
     with a computed or earlier-loaded ID). Returns {value: {unit}}."""
     import glob
     out = {}
-    for f in glob.glob(f'{ROOT}/build/GHEE91/server/asm/server/*.s'):
+    for f in glob.glob(f'{ROOT}/build/GHEJ91/server/asm/server/*.s'):
         unit = f.rsplit('/', 1)[1][:-2]
         for m in re.finditer(r'\tli r\d+, (0x[0-9a-f]+)\n', open(f).read()):
             out.setdefault(int(m.group(1), 16), set()).add(unit)
@@ -308,14 +308,14 @@ def host_mentions():
 
 def server_unit_of():
     spans, unit = [], None
-    for l in open(f'{ROOT}/config/GHEE91/server/splits.txt'):
+    for l in open(f'{ROOT}/config/GHEJ91/server/splits.txt'):
         if l and not l[0].isspace() and l.rstrip().endswith(':'):
             unit = l.strip()[:-1]
         m = re.match(r'\s+\.text\s+start:0x([0-9A-F]+) end:0x([0-9A-F]+)', l)
         if m and unit:
             spans.append((int(m.group(1), 16), int(m.group(2), 16), unit.split('/')[-1]))
     addr = {}
-    for l in open(f'{ROOT}/config/GHEE91/server/symbols.txt'):
+    for l in open(f'{ROOT}/config/GHEJ91/server/symbols.txt'):
         m = re.match(r'"?([^"=\s]+)"? = \.text:0x([0-9A-F]+); // type:function size:0x([0-9A-F]+)', l)
         if m:
             addr[m.group(1)] = (int(m.group(2), 16), int(m.group(3), 16))
@@ -331,14 +331,14 @@ def unit_of():
     """address -> (unit name) for client .text, from splits.txt"""
     spans = []
     unit = None
-    for l in open(f'{ROOT}/config/GHEE91/client/splits.txt'):
+    for l in open(f'{ROOT}/config/GHEJ91/client/splits.txt'):
         if l and not l[0].isspace() and l.rstrip().endswith(':'):
             unit = l.strip()[:-1]
         m = re.match(r'\s+\.text\s+start:0x([0-9A-F]+) end:0x([0-9A-F]+)', l)
         if m and unit:
             spans.append((int(m.group(1), 16), int(m.group(2), 16), unit.split('/')[-1]))
     addr = {}
-    for l in open(f'{ROOT}/config/GHEE91/client/symbols.txt'):
+    for l in open(f'{ROOT}/config/GHEJ91/client/symbols.txt'):
         m = re.match(r'"?([^"=\s]+)"? = \.text:0x([0-9A-F]+); // type:function size:0x([0-9A-F]+)', l)
         if m:
             addr[m.group(1)] = (int(m.group(2), 16), int(m.group(3), 16))

@@ -20,8 +20,8 @@ def syms(path):
 for name in units:
     u = next(x for x in od['units'] if x['name'] == name)
     mod = name.split('/')[0]
-    cdir = 'config/GHEE91' if mod == 'main' else 'config/GHEE91/' + mod
-    unit = re.sub(r'^build/GHEE91/(?:\w+/)?obj/', '', u['target_path'])[:-2]
+    cdir = 'config/GHEJ91' if mod == 'main' else 'config/GHEJ91/' + mod
+    unit = re.sub(r'^build/GHEJ91/(?:\w+/)?obj/', '', u['target_path'])[:-2]
     # split start addresses
     sp, cur = {}, None
     for l in open(cdir + '/splits.txt'):

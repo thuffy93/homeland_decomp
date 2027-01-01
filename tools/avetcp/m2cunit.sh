@@ -10,7 +10,7 @@ PY=/home/thuff/homeland_decomp/build/permuter-venv/bin/python
 M=/home/thuff/homeland_decomp/build/m2c/m2c.py
 AVETCP_OUT=$OUT python3 tools/avetcp/prep.py $u
 out=$OUT/$u.m2c.c; : > $out
-for fn in $(grep "^\.fn" build/GHEE91/asm/avetcp/$u.s | sed 's/\.fn \([^,]*\),.*/\1/'); do
+for fn in $(grep "^\.fn" build/GHEJ91/asm/avetcp/$u.s | sed 's/\.fn \([^,]*\),.*/\1/'); do
   echo "// ==== $fn" >> $out
   $PY $M --target ppc-mwcc-c "$@" -f $fn $OUT/$u.prep.s >> $out 2>&1 || echo "// m2c failed" >> $out
 done

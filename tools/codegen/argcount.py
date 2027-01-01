@@ -12,7 +12,7 @@ import re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-ASMDIRS = {'alone': ROOT / 'build/GHEE91/alone/asm', 'main': ROOT / 'build/GHEE91/asm'}
+ASMDIRS = {'alone': ROOT / 'build/GHEJ91/alone/asm', 'main': ROOT / 'build/GHEJ91/asm'}
 
 _index = {}
 
@@ -87,16 +87,16 @@ def count(name, mod='alone'):
 
 if __name__ == '__main__' and '--check' in sys.argv:
     names = {}
-    for l in open(ROOT / 'config/GHEE91/alone/symbols.txt'):
+    for l in open(ROOT / 'config/GHEJ91/alone/symbols.txt'):
         m = re.match(r'(\S+) = \.text:0x([0-9A-F]+);', l)
         if m:
             names[int(m.group(2), 16)] = m.group(1)
-    for l in open(ROOT / 'config/GHEE91/symbols.txt'):
+    for l in open(ROOT / 'config/GHEJ91/symbols.txt'):
         m = re.match(r'(\S+) = \.text:0x([0-9A-F]+);', l)
         if m:
             names.setdefault(int(m.group(2), 16), m.group(1))
     bad = 0
-    for l in open(ROOT / 'config/GHEE91/script_callees.tsv'):
+    for l in open(ROOT / 'config/GHEJ91/script_callees.tsv'):
         if l.startswith('#') or not l.strip():
             continue
         c = l.rstrip('\n').split('\t')

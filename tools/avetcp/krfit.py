@@ -17,7 +17,7 @@ HDR = Path('include/avetcp/avetcp.h')
 
 
 def unit_scores(unit):
-    o = 'build/GHEE91/src/avetcp/%s.o' % unit
+    o = 'build/GHEJ91/src/avetcp/%s.o' % unit
     r = subprocess.run(['ninja', o], capture_output=True, text=True)
     if r.returncode:
         return None
@@ -132,7 +132,7 @@ def trial(fn, label, transform):
         p.write_text(t)
     HDR.write_text(hsaved)
     for u in units:
-        subprocess.run(['ninja', 'build/GHEE91/src/avetcp/%s.o' % u], capture_output=True)
+        subprocess.run(['ninja', 'build/GHEJ91/src/avetcp/%s.o' % u], capture_output=True)
     print('%s %s: no' % (fn, label))
     return False
 

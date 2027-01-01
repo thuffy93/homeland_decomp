@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def functions(mod, unit):
     """[(name, size, [instructions])] from the unit's asm."""
     out, size, cur, name = [], None, None, None
-    for line in (ROOT / f'build/GHEE91/{mod}/asm/{mod}/{unit}.s').read_text().splitlines():
+    for line in (ROOT / f'build/GHEJ91/{mod}/asm/{mod}/{unit}.s').read_text().splitlines():
         m = re.match(r'# \.text:\S+ \| 0x[0-9A-F]+ \| size: (0x[0-9A-F]+)', line)
         if m:
             size = m.group(1)

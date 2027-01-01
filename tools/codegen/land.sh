@@ -1,7 +1,7 @@
 #!/bin/bash
 # land.sh "<commit message>": commit tracked changes (and anything staged),
 # rebase onto main, rebuild from scratch of the hash check, require all five
-# files OK (build/GHEE91/ok), then fast-forward main in the main checkout.
+# files OK (build/GHEJ91/ok), then fast-forward main in the main checkout.
 # Retries the rebase+build if another session lands first.
 cd "$(dirname "$0")/../.."
 MAIN=$(git worktree list --porcelain | awk '/^worktree /{print $2; exit}')
@@ -24,9 +24,9 @@ for try in 1 2 3; do
         done
     fi
     python3 configure.py >>"$LOG" 2>&1
-    rm -f build/GHEE91/ok
+    rm -f build/GHEJ91/ok
     ninja >>"$LOG" 2>&1
-    if [ ! -f build/GHEE91/ok ]; then
+    if [ ! -f build/GHEJ91/ok ]; then
         grep -B2 -A6 "Error\|FAILED\|MISMATCH" "$LOG" | tail -20
         echo "FAIL build (not 5 files OK)"
         exit 1

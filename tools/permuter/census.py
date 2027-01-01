@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """census.py [--min P] [--max P] [--json out.json] [--top N]
 
-Classifies every non-exact function in build/GHEE91/report.json by the kind of miss, so work
+Classifies every non-exact function in build/GHEJ91/report.json by the kind of miss, so work
 can go by cause instead of by score. Needs a built tree (ninja) and build/binutils; no compiles.
 
 A function compiled into several modules from one shared source (src/shared/X.cpp included by
@@ -115,7 +115,7 @@ def main():
     lo, hi = float(opt('--min', 0)), float(opt('--max', 99.9999))
     top = int(opt('--top', 30))
     out = opt('--json', os.path.join(ROOT, 'build/scratch/census.json'))
-    report = json.load(open(os.path.join(ROOT, 'build/GHEE91/report.json')))
+    report = json.load(open(os.path.join(ROOT, 'build/GHEJ91/report.json')))
     srcs = {u['name']: u.get('metadata', {}).get('source_path') for u in json.load(open(os.path.join(ROOT, 'objdiff.json')))['units']}
     groups = defaultdict(list)  # (real source, fn) -> [(mod, unit, size, pct)]
     for u in report['units']:

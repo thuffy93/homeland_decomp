@@ -8,10 +8,10 @@ hash: 09172009944c6dd4e3678dc87cbc5a7c366347fd
 object_base: orig/GHEE91
 extract_objects: true
 
-symbols: config/GHEE91/symbols.txt
-splits: config/GHEE91/splits.txt
+symbols: config/GHEJ91/symbols.txt
+splits: config/GHEJ91/splits.txt
 # Adds FORCEFILES for game TUs that only contain their __sinit.
-ldscript_template: config/GHEE91/ldscript.lcf
+ldscript_template: config/GHEJ91/ldscript.lcf
 # main.dol functions and data in source-built units that nothing references
 # (the linker would strip them). lbl_800FFF00 is disc_system.cpp's 0x6C520-byte
 # image block.
@@ -66,17 +66,17 @@ export_all: true
 modules:
 - object: files/start.rel
   hash: 8e169672fb16cc44a208f8b6cfda5cf4bad977ff
-  symbols: config/GHEE91/start/symbols.txt
-  splits: config/GHEE91/start/splits.txt
+  symbols: config/GHEJ91/start/symbols.txt
+  splits: config/GHEJ91/start/splits.txt
   # TitleMenuTexts.cpp: a text table that nothing references.
   force_active:
   - lbl_1_rodata_3D38
   links: []
 - object: files/alone.rel
   hash: f1515edd344f14d37d23e8dfbce4cd447db22de2
-  symbols: config/GHEE91/alone/symbols.txt
-  splits: config/GHEE91/alone/splits.txt
-  ldscript_template: config/GHEE91/alone/ldscript.lcf
+  symbols: config/GHEJ91/alone/symbols.txt
+  splits: config/GHEJ91/alone/splits.txt
+  ldscript_template: config/GHEJ91/alone/ldscript.lcf
   links: []
   # Loops that branch back to their own function entry; the original
   # linker resolved these in place, so suppress the generated REL14 relocs.
@@ -91,9 +91,9 @@ modules:
   - source: .text:0xBA2C
 - object: files/client.rel
   hash: facfb1527bb84c9eb4e8fa342387f24312b14355
-  symbols: config/GHEE91/client/symbols.txt
-  splits: config/GHEE91/client/splits.txt
-  ldscript_template: config/GHEE91/client/ldscript.lcf
+  symbols: config/GHEJ91/client/symbols.txt
+  splits: config/GHEJ91/client/splits.txt
+  ldscript_template: config/GHEJ91/client/ldscript.lcf
   # mpsPing.cpp functions that nothing references (the linker would strip them,
   # and mpsMessage::WriteTo, which only mpsSendMessage calls).
   force_active:
@@ -111,9 +111,9 @@ modules:
   - source: .text:0xC18C
 - object: files/server.rel
   hash: 7858f9b3ec59e6511ab37ed5eb2acb36fffd19dd
-  symbols: config/GHEE91/server/symbols.txt
-  splits: config/GHEE91/server/splits.txt
-  ldscript_template: config/GHEE91/server/ldscript.lcf
+  symbols: config/GHEJ91/server/symbols.txt
+  splits: config/GHEJ91/server/splits.txt
+  ldscript_template: config/GHEJ91/server/ldscript.lcf
   links: []
   # Loops that branch back to their own function entry; the original
   # linker resolved these in place, so suppress the generated REL14 relocs.

@@ -104,14 +104,14 @@ for u in od:
 
 tot = collections.Counter()
 for mod, units in sorted(bymod.items()):
-    cdir = 'config/GHEE91' if mod == 'main' else 'config/GHEE91/' + mod
+    cdir = 'config/GHEJ91' if mod == 'main' else 'config/GHEJ91/' + mod
     sp = splits(cdir + '/splits.txt')
     lines = open(cdir + '/symbols.txt', newline='').read().split('\n')
     parsed = [SYM.match(l.rstrip('\r')) for l in lines]
     globals_ = collections.Counter(m.group(1) for m in parsed if m and 'scope:local' not in m.group(4))
     replace = {}  # (section, start, end) -> new lines
     for u in units:
-        key = re.sub(r'^build/GHEE91/(?:\w+/)?obj/', '', u['target_path'])[:-2]
+        key = re.sub(r'^build/GHEJ91/(?:\w+/)?obj/', '', u['target_path'])[:-2]
         skey = next((k for k in sp if k.rsplit('.', 1)[0] == key), None)
         if not skey or not os.path.exists(u['base_path']) or not os.path.exists(u['target_path']):
             continue

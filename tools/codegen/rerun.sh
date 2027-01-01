@@ -5,14 +5,14 @@
 # Commit (land) after each unit: the next run resets uncommitted config.
 cd "$(dirname "$0")/../.."
 D=tools/codegen
-git checkout config/GHEE91/alone/symbols.txt config/GHEE91/server/symbols.txt config/GHEE91/script_callees.tsv 2>/dev/null
+git checkout config/GHEJ91/alone/symbols.txt config/GHEJ91/server/symbols.txt config/GHEJ91/script_callees.tsv 2>/dev/null
 rm -f src/alone/$1.cpp src/server/$2.cpp src/shared/$4.cpp
 python3 tools/gen_script_callees.py; python3 configure.py >/dev/null; ninja >/dev/null 2>&1
 python3 $D/wrapdrive.py "$@" | tail -4
 python3 configure.py >/dev/null; ninja 2>&1 | grep -A5 "Error" | head -12
 python3 - "$1" "$2" <<'P'
 import json,sys
-r=json.load(open('build/GHEE91/report.json'))
+r=json.load(open('build/GHEJ91/report.json'))
 for u in r['units']:
     if u['name'] in ('alone/alone/'+sys.argv[1],'server/server/'+sys.argv[2]):
         fs=[f for f in u['functions'] if not f['name'].startswith('fn_')]

@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 au, su, inc = sys.argv[1:4]
 INC = ROOT / inc
 subprocess.run(['ninja'], cwd=ROOT, capture_output=True)
-r = json.load(open(ROOT / 'build/GHEE91/report.json'))
+r = json.load(open(ROOT / 'build/GHEJ91/report.json'))
 best = {}
 for u in r['units']:
     if u['name'] in (f'alone/alone/{au}', f'server/server/{su}'):
@@ -30,8 +30,8 @@ for b in blocks[1:]:
         keep.append(b)
 INC.write_text(''.join(keep))
 for mod in ('alone', 'server'):
-    path = ROOT / f'config/GHEE91/{mod}/symbols.txt'
-    head = subprocess.run(['git', 'show', f'HEAD:config/GHEE91/{mod}/symbols.txt'], cwd=ROOT, capture_output=True, text=True).stdout
+    path = ROOT / f'config/GHEJ91/{mod}/symbols.txt'
+    head = subprocess.run(['git', 'show', f'HEAD:config/GHEJ91/{mod}/symbols.txt'], cwd=ROOT, capture_output=True, text=True).stdout
     byaddr = {}
     for l in head.splitlines():
         m = re.match(r'(\S+) = \.text:0x([0-9A-F]+);', l)

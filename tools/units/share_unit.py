@@ -7,12 +7,12 @@
 #   1. sets source="shared/<folder>/<unit>.cpp" on the unit's Object() in configure.py
 #      for each module (and Matching/NonMatching with --status);
 #   2. builds the unit's objects;
-#   3. renames the original symbols in config/GHEE91/<module>/symbols.txt by
+#   3. renames the original symbols in config/GHEJ91/<module>/symbols.txt by
 #      pairing the original asm's functions with the compiled object's, in
 #      order (skipping compiled functions with no counterpart, e.g. weak
 #      copies), plus the static initializer and the vtables (__vt__*), which
 #      other units reference;
-#   4. prints the per-function result from build/GHEE91/report.json.
+#   4. prints the per-function result from build/GHEJ91/report.json.
 # Review the pairing it prints: pairing by order is only right when the
 # function counts and order agree.
 #
@@ -24,7 +24,7 @@ import argparse, json, re, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-B = ROOT / 'build/GHEE91'
+B = ROOT / 'build/GHEJ91'
 
 
 def run(cmd):
@@ -153,7 +153,7 @@ def rename(mod, unit):
     # Only the module's own symbols: main.dol's symbols.txt is worked on
     # separately (main.dol game code), so REL code names main functions in
     # its own declarations and leaves that file alone.
-    for p in (ROOT / f'config/GHEE91/{mod}/symbols.txt',):
+    for p in (ROOT / f'config/GHEJ91/{mod}/symbols.txt',):
         s = p.read_text()
         for a, b in list(ren.items()) + list(ext.items()):
             if a == b:
@@ -204,7 +204,7 @@ def main():
         sys.exit(f'write src/shared/<folder>/{a.unit}.cpp first')
     set_config(a.unit, a.modules, a.status, a.local)
     run(['python3', 'configure.py'])
-    r = run(['ninja'] + [f'build/GHEE91/src/{m}/{a.unit}.o' for m in a.modules])
+    r = run(['ninja'] + [f'build/GHEJ91/src/{m}/{a.unit}.o' for m in a.modules])
     if r.returncode:
         sys.exit(r.stdout[-3000:])
     # regenerate the split asm (symbol names) before pairing; a link failure
@@ -213,7 +213,7 @@ def main():
     if not a.no_rename:
         for m in a.modules:
             rename(m, a.unit)
-    run(['ninja', 'build/GHEE91/report.json'])
+    run(['ninja', 'build/GHEJ91/report.json'])
     run(['ninja'])
     report(a.unit, a.modules)
 

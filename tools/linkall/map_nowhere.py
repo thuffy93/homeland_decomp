@@ -7,11 +7,11 @@
 #
 # Functions get a branch stub in src/linkall/<m>_alias.s (link-all builds
 # only). Data can't be aliased across objects, so data placeholders are only
-# reported (build/GHEE91/linkall_<m>_datafix.txt): their sources need the
+# reported (build/GHEJ91/linkall_<m>_datafix.txt): their sources need the
 # real name.
 #
 # usage: python3 tools/linkall/map_nowhere.py [module ...]
-#   Run after gen_missing.py (it reads build/GHEE91/linkall_<m>_nowhere.txt).
+#   Run after gen_missing.py (it reads build/GHEJ91/linkall_<m>_nowhere.txt).
 import difflib
 import re
 import subprocess
@@ -20,7 +20,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-B = ROOT / 'build/GHEE91'
+B = ROOT / 'build/GHEJ91'
 OBJDUMP = str(ROOT / 'build/binutils/powerpc-eabi-objdump')
 NM = str(ROOT / 'build/binutils/powerpc-eabi-nm')
 MODS = sys.argv[1:] or ['alone', 'client', 'server']
@@ -102,7 +102,7 @@ def main():
                 mid = {'alone': '2', 'client': '3', 'server': '4'}[mod]
                 if m and m.group(1) == mid:
                     want = '= .text:0x%08X;' % int(m.group(2), 16)
-                    for line in open(ROOT / f'config/GHEE91/{mod}/symbols.txt'):
+                    for line in open(ROOT / f'config/GHEJ91/{mod}/symbols.txt'):
                         if want in line:
                             votes[s][line.split(' = ')[0]] += 1
                             break

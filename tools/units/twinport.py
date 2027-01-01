@@ -40,7 +40,7 @@ for u in used:
 open('include/%s/%s.h' % (mod, base), 'w').write('\n'.join(out) + '\n')
 open('src/%s/%s.cpp' % (mod, tu), 'w').write('// See %s.\n#include "%s"\n' % (path, path[4:]))
 # rename: target symbol -> client name when the client name is not an address name
-p = 'config/GHEE91/%s/symbols.txt' % mod
+p = 'config/GHEJ91/%s/symbols.txt' % mod
 s = open(p).read()
 n = 0
 for (cn, _, _), (tn, _, _) in pairs:

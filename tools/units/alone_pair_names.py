@@ -29,7 +29,7 @@ for (cn, cs, _), (an, as_, _) in pairs(a.client_unit or a.unit, a.alone_unit or 
         print(f'warning: {cn} is {cs} in client but {as_} in alone (check the pairing)')
     ps.append((an, cn))
 ps += [tuple(e.split('=')) for e in a.extra]
-path = ROOT / 'config/GHEE91/alone/symbols.txt'
+path = ROOT / 'config/GHEJ91/alone/symbols.txt'
 text = path.read_text()
 n = 0
 for an, cn in ps:

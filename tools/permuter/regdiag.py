@@ -25,7 +25,7 @@ from collections import Counter, defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OBJDUMP = os.path.join(ROOT, 'build/binutils/powerpc-eabi-objdump')
-VERSION = 'GHEE91'
+VERSION = 'GHEJ91'
 REG = re.compile(r'\b([rf])(\d{1,2})\b')
 
 

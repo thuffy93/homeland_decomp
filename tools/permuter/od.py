@@ -8,7 +8,7 @@ unit, pre = sys.argv[1:3]
 show_all = len(sys.argv) > 3
 os.chdir(subprocess.run(['git', 'rev-parse', '--show-toplevel'], capture_output=True, text=True).stdout.strip())
 mod, objdir, name = unit.split('/', 2)
-r = subprocess.run(['ninja', 'build/GHEE91/src/%s/%s.o' % (objdir, name)], capture_output=True, text=True)
+r = subprocess.run(['ninja', 'build/GHEJ91/src/%s/%s.o' % (objdir, name)], capture_output=True, text=True)
 if r.returncode:
     print(r.stdout[-3000:])
     sys.exit(1)

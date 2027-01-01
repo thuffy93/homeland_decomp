@@ -10,7 +10,7 @@ import os
 objdir = os.environ.get('OBJDIR', mod)
 umod = os.environ.get('UMOD', mod)
 pre = sys.argv[3] if len(sys.argv) > 3 else None
-r = subprocess.run(['ninja', 'build/GHEE91/src/%s/%s.o' % (objdir, unit)], capture_output=True, text=True)
+r = subprocess.run(['ninja', 'build/GHEJ91/src/%s/%s.o' % (objdir, unit)], capture_output=True, text=True)
 if r.returncode:
     print(r.stdout[-3000:]); sys.exit(1)
 out = tempfile.mkstemp(suffix='.json')[1]  # per-run file: parallel runs don't race

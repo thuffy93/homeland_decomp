@@ -5,7 +5,7 @@ Renames C-linkage placeholder functions (fn_...) everywhere at once:
 - every whole-word use in src/ and include/ (CRLF kept);
 - the alias lines `#define OLD fn_2_...` in include/<module>/*.h are dropped,
   and the alias targets are renamed too;
-- the old name and its alias targets in config/GHEE91/*/symbols.txt, and in
+- the old name and its alias targets in config/GHEJ91/*/symbols.txt, and in
   config/**/*.yml (force_active lists).
 
 It refuses NEW names already used in any symbols.txt or source, and refuses
@@ -53,7 +53,7 @@ def main():
     srcs = {p: p.read_bytes() for p in files()}
     # config.yml's force_active list names functions the linker must keep
     srcs.update({p: p.read_bytes() for p in (ROOT / 'config').rglob('*.yml')})
-    syms = {p: p.read_bytes() for p in [ROOT / 'config/GHEE91/symbols.txt', *(ROOT / 'config/GHEE91').glob('*/symbols.txt')]}
+    syms = {p: p.read_bytes() for p in [ROOT / 'config/GHEJ91/symbols.txt', *(ROOT / 'config/GHEJ91').glob('*/symbols.txt')]}
 
     twice = [n for n, k in collections.Counter(n for _, n in pairs).items() if k > 1]
     if twice:
@@ -87,7 +87,7 @@ def main():
     used = {}
     # With --reuse-from, sources aren't checked (they hold the twin's alias
     # lines, which this rename drops); the build and gate catch real clashes.
-    other = lambda p: a.reuse_from and (p == ROOT / f'config/GHEE91/{a.reuse_from}/symbols.txt'
+    other = lambda p: a.reuse_from and (p == ROOT / f'config/GHEJ91/{a.reuse_from}/symbols.txt'
                                          or p.suffix != '.txt')
     allowed = {n.encode() for n in a.allow.split(',') if n} | adopted
     for p, t in list(srcs.items()) + list(syms.items()):

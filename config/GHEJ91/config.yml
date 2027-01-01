@@ -1,0 +1,127 @@
+# Homeland — Japanese retail, Rev 1 (disc ID GHEJ91). The default target.
+# config/GHEE91 (the English fan translation r3) uses the same symbols and splits:
+# the translation only rewrote text in data sections, so every address is the same.
+name: main
+object: sys/main.dol
+hash: 4a3f257d341ad579e3f0a182617adf322d4150a2
+object_base: orig/GHEJ91
+extract_objects: true
+
+symbols: config/GHEJ91/symbols.txt
+splits: config/GHEJ91/splits.txt
+# Adds FORCEFILES for game TUs that only contain their __sinit.
+ldscript_template: config/GHEJ91/ldscript.lcf
+# main.dol functions and data in source-built units that nothing references
+# (the linker would strip them). lbl_800FFF00 is disc_system.cpp's 0x6C520-byte
+# image block.
+force_active:
+- SetFrameSizeAroundOrigin
+- DrawFrameTextCentered
+- lbl_800FFF00
+# 0x804D204F at .data 0x800F8680 is text (in game data lbl_800F8650), not a
+# pointer into MusyX hw_dolphin.c's .bss.
+block_relocations:
+- source: .data:0x800F8680
+# 0x80004000 and 0x80005000 in game .data (lbl_800FFF00) are flag constants,
+# not pointers into the TRK exception vectors (__exception.s) in .init.
+- target: .init:0x80004000
+- target: .init:0x80005000
+# 0x803380FF in gFontColors (unk_8002D31C) is a colour, not a pointer into
+# the save data buffer gSaveBuffer.
+- target: .bss:0x803380FF
+# addi r0, r29, 0x5C00 in ETHInit (EXI code) is a constant offset, not a
+# pointer near unk_80005794's __sinit.
+- source: .text:0x800ABA18
+# So are lis r29, 0x8000 and addi r0, r29, 0x5B00 there (0xC0005B00).
+- source: .text:0x800AB790
+- source: .text:0x800AB90C
+# lbl_800FFF00 (disc_system.cpp, 0x6C520 bytes) is image data: its words that
+# look like code addresses (0x80008000 etc.) are not pointers.
+- source: .data:0x800FFF00
+  end: .data:0x8016C420
+# Words like 0x801C000E in disc_system.cpp's tables are data, not pointers into
+# video.cpp's GX FIFO and frame buffers.
+- target: .bss:0x801C000E
+- target: .bss:0x801C100E
+- target: .bss:0x801C200E
+- target: .bss:0x801C300E
+- target: .bss:0x801C400E
+- target: .bss:0x801C500E
+- target: .bss:0x801C600E
+- target: .bss:0x801C801C
+- target: .bss:0x802891A1
+- target: .bss:0x802D2FA6
+
+# TODO: confirm compiler version (SDK libs date to 2004 -> likely GC/2.6-2.7)
+mw_comment_version: 10
+
+detect_objects: true
+detect_strings: true
+write_asm: true
+symbols_known: false
+fill_gaps: true
+export_all: true
+
+modules:
+- object: files/start.rel
+  hash: 4ab2f62bb015510bd2b5e61b323b6e8618722c6d
+  symbols: config/GHEJ91/start/symbols.txt
+  splits: config/GHEJ91/start/splits.txt
+  # TitleMenuTexts.cpp: a text table that nothing references.
+  force_active:
+  - lbl_1_rodata_3D38
+  links: []
+- object: files/alone.rel
+  hash: 49c30e0715424d01b4796a51167fbd1df5a25f71
+  symbols: config/GHEJ91/alone/symbols.txt
+  splits: config/GHEJ91/alone/splits.txt
+  ldscript_template: config/GHEJ91/alone/ldscript.lcf
+  links: []
+  # Loops that branch back to their own function entry; the original
+  # linker resolved these in place, so suppress the generated REL14 relocs.
+  block_relocations:
+  - source: .text:0xB7CC
+  - source: .text:0xB7D8
+  - source: .text:0xB87C
+  - source: .text:0xB88C
+  - source: .text:0xB898
+  - source: .text:0xB978
+  - source: .text:0xBA1C
+  - source: .text:0xBA2C
+- object: files/client.rel
+  hash: 7622f673850bc896867966b73960fbf0599f5b18
+  symbols: config/GHEJ91/client/symbols.txt
+  splits: config/GHEJ91/client/splits.txt
+  ldscript_template: config/GHEJ91/client/ldscript.lcf
+  # mpsPing.cpp functions that nothing references (the linker would strip them,
+  # and mpsMessage::WriteTo, which only mpsSendMessage calls).
+  force_active:
+  - Poll__14mpsPingManagerFv
+  - Reset__14mpsPingManagerFv
+  - mpsSendMessage__FP13mpsSessionRefP10mpsMessage
+  links: []
+  # Loops that branch back to their own function entry; the original
+  # linker resolved these in place, so suppress the generated REL14 relocs.
+  block_relocations:
+  - source: .text:0xBFEC
+  - source: .text:0xBFF8
+  - source: .text:0xC0D8
+  - source: .text:0xC17C
+  - source: .text:0xC18C
+- object: files/server.rel
+  hash: 6363380dcec5d35f36d292fd920fc8902eb9d15d
+  symbols: config/GHEJ91/server/symbols.txt
+  splits: config/GHEJ91/server/splits.txt
+  ldscript_template: config/GHEJ91/server/ldscript.lcf
+  links: []
+  # Loops that branch back to their own function entry; the original
+  # linker resolved these in place, so suppress the generated REL14 relocs.
+  block_relocations:
+  - source: .text:0xA394
+  - source: .text:0xA3A0
+  - source: .text:0xA444
+  - source: .text:0xA454
+  - source: .text:0xA460
+  - source: .text:0xA540
+  - source: .text:0xA5E4
+  - source: .text:0xA5F4

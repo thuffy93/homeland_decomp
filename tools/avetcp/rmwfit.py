@@ -22,7 +22,7 @@ def score(unit, fn):
 
 
 def build(unit):
-    r = subprocess.run(['ninja', 'build/GHEE91/src/avetcp/%s.o' % unit], capture_output=True, text=True)
+    r = subprocess.run(['ninja', 'build/GHEJ91/src/avetcp/%s.o' % unit], capture_output=True, text=True)
     return r.returncode == 0
 
 

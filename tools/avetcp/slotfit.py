@@ -16,7 +16,7 @@ from pathlib import Path
 
 unit, fns = sys.argv[1], sys.argv[2:]
 path = Path('src/avetcp/%s.c' % unit)
-obj = 'build/GHEE91/src/avetcp/%s.o' % unit
+obj = 'build/GHEJ91/src/avetcp/%s.o' % unit
 
 
 def score(fn):

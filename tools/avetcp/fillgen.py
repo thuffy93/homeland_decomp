@@ -3,7 +3,7 @@
 # original order. Globals by their labels. Prints to stdout.
 import re, sys
 unit = sys.argv[1]
-src = open('build/GHEE91/asm/avetcp/%s.s' % unit).read()
+src = open('build/GHEJ91/asm/avetcp/%s.s' % unit).read()
 W = {'stw': 'u32', 'sth': 'u16', 'stb': 'u8', 'lwz': 'u32', 'lhz': 'u16', 'lha': 's16', 'lbz': 'u8'}
 for fn in sys.argv[2:]:
     m = re.search(r'\.fn %s,.*?\n(.*?)\.endfn' % fn, src, re.S)

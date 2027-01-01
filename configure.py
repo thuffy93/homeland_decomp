@@ -38,7 +38,8 @@ from tools.project import (
 # Game versions
 DEFAULT_VERSION = 0
 VERSIONS = [
-    "GHEE91",  # 0
+    "GHEJ91",  # 0: Japanese retail, Rev 1
+    "GHEE91",  # 1: English fan translation r3 (the same but for its texts)
 ]
 
 parser = argparse.ArgumentParser()
@@ -391,6 +392,9 @@ class _LinkAllNonMatching:
 
 NonMatching = _LinkAllNonMatching() if args.link_all else False  # Object does not match; linked only with --link-all
 Equivalent = config.non_matching  # Object should be linked when configured with --non-matching
+
+# Matches the Japanese disc only: the r3 translation overwrote bytes of the compiler-made data
+RetailMatching = True if config.version == "GHEJ91" else NonMatching
 
 
 # Object is only matching for specific versions
@@ -1101,7 +1105,7 @@ config.libs += [
             Object(Matching, "game/MenuShortcut.cpp"),
             Object(Matching, "game/MenuYesNo.cpp"),
             Object(Matching, "game/MenuRing.cpp"),
-            Object(NonMatching, "game/MenuRingYesNo.cpp"),
+            Object(RetailMatching, "game/MenuRingYesNo.cpp"),
             Object(Matching, "game/ChargeSheet.cpp"),
             Object(Matching, "game/SysMsgSheet.cpp"),
             Object(Matching, "game/OSAlloc.cpp"),
@@ -1126,7 +1130,7 @@ config.libs += [
             Object(Matching, "game/KtieEditorHiragana.cpp"),
             Object(Matching, "game/KtieEditorKatakana.cpp"),
             Object(Matching, "game/KtieEditorAlphabetL.cpp"),
-            Object(NonMatching, "game/ktie_editor_digits.cpp"),
+            Object(RetailMatching, "game/ktie_editor_digits.cpp"),
             Object(Matching, "game/text_entry_window.cpp"),
             Object(Matching, "game/NetSettingsConstants.cpp"),
             Object(Matching, "game/net_settings.cpp"),

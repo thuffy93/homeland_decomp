@@ -18,7 +18,7 @@ cd "$(dirname "$0")/../.."
 unit="$1"; fn="$2"
 out="${3:-build/mwcc-debug/$fn}"
 [ -n "$unit" ] && [ -n "$fn" ] || { sed -n 2,16p "$0"; exit 1; }
-obj="build/GHEE91/src/$unit.o"
+obj="build/GHEJ91/src/$unit.o"
 cmd=$(ninja -t commands "$obj" | tail -1 \
     | grep -o 'build/compilers/GC/[^ ]*/mwcceppc.exe.*' \
     | sed -e 's/ && .*//' -e 's/ -MMD//' -e 's/ -o [^ ]*//')

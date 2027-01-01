@@ -3,12 +3,12 @@
 # symbols with copies of their original definitions (docs/guides/full_source_build.md).
 #
 # For each REL module, the symbols left undefined after its partial link
-# (build/GHEE91/<m>/<m>.preplf) and not defined by main.elf are the ones some
+# (build/GHEJ91/<m>/<m>.preplf) and not defined by main.elf are the ones some
 # linked object references but no linked object defines: data a NonMatching
 # source declares extern instead of defining, functions callers name by
 # address while the replacing source names them otherwise, and the like.
 # This copies their definitions (the .obj/.fn blocks, verbatim) out of the
-# module's original asm (build/GHEE91/<m>/asm) into
+# module's original asm (build/GHEJ91/<m>/asm) into
 # src/linkall/<m>_auto.s, made global, and repeats with what those blocks
 # reference, until nothing more can be found. Behaviour is the original's.
 # Symbols defined nowhere (placeholder names in sources) are listed for hand
@@ -23,7 +23,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-B = ROOT / 'build/GHEE91'
+B = ROOT / 'build/GHEJ91'
 NM = str(ROOT / 'build/binutils/powerpc-eabi-nm')
 MODS = sys.argv[1:] or ['alone', 'client', 'server']
 SYM = re.compile(r'(?<![\w.$@])([A-Za-z_][\w$@<>,.:]*)')
@@ -66,7 +66,7 @@ def parse_asm(mod):
 
 
 def align_of(mod, name, sect):
-    for line in open(ROOT / f'config/GHEE91/{mod}/symbols.txt'):
+    for line in open(ROOT / f'config/GHEJ91/{mod}/symbols.txt'):
         if line.startswith(name + ' = '):
             m = re.search(r'align:(\d+)', line)
             if m:

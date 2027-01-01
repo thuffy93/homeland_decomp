@@ -10,11 +10,11 @@ S = _os.environ.get('CODEGEN_TMP', str(_ROOT / 'build' / 'codegen'))
 _os.makedirs(S, exist_ok=True)
 
 unit, mod, orig = sys.argv[1:4]
-o = f'{W}/build/GHEE91/src/{mod}/{unit}.o'
+o = f'{W}/build/GHEJ91/src/{mod}/{unit}.o'
 out = subprocess.run([f'{W}/build/tools/dtk', 'elf', 'disasm', o, '/dev/stdout'], capture_output=True, text=True).stdout
 mine = [m for m in re.findall(r'^\.fn (\S+), ', out, re.M) if not m.startswith('__sinit') and m != '__ct__11ScriptValueFv']
 theirs = re.findall(r'^\.fn (\S+), ', open(orig).read(), re.M)
-p = f'{W}/config/GHEE91/{mod}/symbols.txt'
+p = f'{W}/config/GHEJ91/{mod}/symbols.txt'
 t = open(p).read()
 n = 0
 for a, b in zip(theirs, mine):

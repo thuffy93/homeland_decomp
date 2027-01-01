@@ -7,7 +7,7 @@ Usage:
     python tools/progress.py --units    # also list every complete unit
     python tools/progress.py --export DIR  # write history/modules/units CSVs from history.json
 
-Run `ninja` (or `ninja build/GHEE91/report.json`) first so the report is current.
+Run `ninja` (or `ninja build/GHEJ91/report.json`) first so the report is current.
 A snapshot is keyed by commit; recording again on the same commit replaces it.
 Snapshots taken with uncommitted changes in src/ are flagged "dirty".
 """
@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-REPORT = ROOT / "build" / "GHEE91" / "report.json"
+REPORT = ROOT / "build" / "GHEJ91" / "report.json"
 HISTORY = ROOT / "progress" / "history.json"
 MODULES = ["main", "start", "alone", "client", "server"]
 

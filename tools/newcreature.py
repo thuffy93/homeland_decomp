@@ -71,7 +71,7 @@ import tfh  # noqa: E402
 import tfh_mesh  # noqa: E402
 from comp import compress, decompress  # noqa: E402
 
-CONFIG = os.path.join(HERE, "..", "config", "GHEE91")
+CONFIG = os.path.join(HERE, "..", "config", "GHEJ91")
 SECTION = {"rodata": 4, "data": 5}
 # Pairs of zones whose 12 creature packs are the same; the second's become free.
 SPARES = (12, 221), (242, 243), (124, 125), (111, 115)

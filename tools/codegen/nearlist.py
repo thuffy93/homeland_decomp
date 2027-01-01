@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 au, su, inc = sys.argv[1:4]
 names = set(re.findall(r'^\S[^\n]* (\w+)\(', (ROOT / inc).read_text(), re.M))
-r = json.load(open(ROOT / 'build/GHEE91/report.json'))
+r = json.load(open(ROOT / 'build/GHEJ91/report.json'))
 res = {}
 for u in r['units']:
     if u['name'] in (f'alone/alone/{au}', f'server/server/{su}'):

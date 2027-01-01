@@ -32,7 +32,7 @@ def objects(mod, unit):
     objs = []
     cur = None
     section = None
-    for l in open(ROOT / f'build/GHEE91/{mod}/asm/{mod}/{unit}.s'):
+    for l in open(ROOT / f'build/GHEJ91/{mod}/asm/{mod}/{unit}.s'):
         l = l.rstrip('\n')
         m = re.match(r'\.section (\S+?),', l) or re.match(r'^(\.rodata|\.data|\.bss|\.text)$', l)
         if m:
@@ -62,7 +62,7 @@ if len(A) != len(S):
 
 
 def addr_of(mod, name):
-    for l in open(ROOT / f'config/GHEE91/{mod}/symbols.txt'):
+    for l in open(ROOT / f'config/GHEJ91/{mod}/symbols.txt'):
         m = re.match(r'(\S+) = \.rodata:0x([0-9A-F]+);', l)
         if m and m.group(1) == name:
             return int(m.group(2), 16)
@@ -136,7 +136,7 @@ print('objects', len(A))
 
 if rename:
     for mod, objs in (('alone', A), ('server', S)):
-        p = ROOT / f'config/GHEE91/{mod}/symbols.txt'
+        p = ROOT / f'config/GHEJ91/{mod}/symbols.txt'
         t = p.read_text()
         for (orig, _), (an, _) in zip(objs, A):
             new = names[an]

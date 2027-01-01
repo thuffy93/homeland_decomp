@@ -251,7 +251,7 @@ def main():
     calib = '--calibrate' in argv
     where = opt('--where')  # a function name: show the instructions behind its differing tokens  # run over exact functions too, to see the tool's own noise
 
-    rep = json.load(open(os.path.join(ROOT, 'build/GHEE91/report.json')))
+    rep = json.load(open(os.path.join(ROOT, 'build/GHEJ91/report.json')))
     units = {u['name']: u for u in json.load(open(os.path.join(ROOT, 'objdiff.json')))['units']}
     rows, noise, checked = [], 0, 0
     for u in rep['units']:

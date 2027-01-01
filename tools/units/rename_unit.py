@@ -13,7 +13,7 @@ For each pair it:
 It refuses shared sources and units that wrap one of the same name.
 Then run python3 configure.py, rebuild and check that every function scores as before:
 the gate keys functions by unit name and skips renamed units, so compare by address
-(tools/units/rename_unit.py --verify <baseline report> compares build/GHEE91/report.json).
+(tools/units/rename_unit.py --verify <baseline report> compares build/GHEJ91/report.json).
 """
 import argparse
 import json
@@ -23,7 +23,7 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-CFG = os.path.join(ROOT, "config", "GHEE91")
+CFG = os.path.join(ROOT, "config", "GHEJ91")
 MODULE_DIRS = {"alone": "alone", "client": "client", "server": "server", "start": "start"}
 TEXT_DIRS = ["src", "include", "docs", "tools"]
 TEXT_EXT = (".c", ".cpp", ".h", ".inc", ".md", ".py", ".s", ".txt", ".tsv", ".sh")
@@ -101,7 +101,7 @@ def verify(base_path):
                 out[key] = f.get("fuzzy_match_percent") or 0
         return out
     a = load(base_path)
-    b = load(os.path.join(ROOT, "build", "GHEE91", "report.json"))
+    b = load(os.path.join(ROOT, "build", "GHEJ91", "report.json"))
     bad = 0
     for k, s in a.items():
         s2 = b.get(k)

@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 unit = sys.argv[1]
 src = ROOT / 'src/avetcp' / (unit + '.c')
-obj = 'build/GHEE91/src/avetcp/%s.o' % unit
+obj = 'build/GHEJ91/src/avetcp/%s.o' % unit
 
 def score(fn):
     if subprocess.run(['ninja', obj], cwd=ROOT, capture_output=True).returncode:

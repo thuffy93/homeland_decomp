@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # sdafit.py <unit> [<unit> ...]: gives unsized small-data externs
 #   extern u8 lbl_804DXXXX[];
-# their size from config/GHEE91/symbols.txt (as a u8/s32 array), one at a
+# their size from config/GHEJ91/symbols.txt (as a u8/s32 array), one at a
 # time, keeping each only if no function in the unit scores lower and one
 # rises. An unsized extern array is addressed with lis/addi; a sized one in
 # .sdata/.sbss gets r13-relative (sda21) addressing like the original, which
@@ -10,17 +10,17 @@ import json, re, subprocess, sys
 from pathlib import Path
 
 sizes = {}
-for l in open('config/GHEE91/symbols.txt'):
+for l in open('config/GHEJ91/symbols.txt'):
     m = re.match(r'^(lbl_804D[0-9A-F]{4}) = \.(sdata|sbss|sdata2|sbss2):0x[0-9A-F]+; // type:object size:0x([0-9A-F]+)', l)
     if m:
         sizes[m.group(1)] = int(m.group(3), 16)
 
 
 def objscores(unit):
-    r = subprocess.run(['ninja', 'build/GHEE91/src/avetcp/%s.o' % unit], capture_output=True, text=True)
+    r = subprocess.run(['ninja', 'build/GHEJ91/src/avetcp/%s.o' % unit], capture_output=True, text=True)
     if r.returncode:
         return None
-    nm = subprocess.run(['build/binutils/powerpc-eabi-nm', 'build/GHEE91/src/avetcp/%s.o' % unit],
+    nm = subprocess.run(['build/binutils/powerpc-eabi-nm', 'build/GHEJ91/src/avetcp/%s.o' % unit],
                         capture_output=True, text=True).stdout
     first = next(l.split()[2] for l in nm.splitlines() if len(l.split()) == 3 and l.split()[1] in 'Tt')
     out = Path('build/codegen/sdafit.json')

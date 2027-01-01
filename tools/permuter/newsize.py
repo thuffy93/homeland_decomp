@@ -15,7 +15,7 @@ os.chdir(ROOT)
 OUT = 'build/newsize'
 os.makedirs(OUT, exist_ok=True)
 filters = sys.argv[1:]
-report = json.load(open('build/GHEE91/report.json'))
+report = json.load(open('build/GHEJ91/report.json'))
 units = [u['name'] for u in report['units']
          if any(f.get('fuzzy_match_percent', 100) < 100 for f in u.get('functions', []))
          and (not filters or any(f in u['name'] for f in filters))]

@@ -6,7 +6,7 @@
 # skipped and must be zero.
 import re, sys, struct
 mod, unit = sys.argv[1], sys.argv[2]
-src = open('build/GHEE91/asm/%s.s' % unit if mod == 'main' else 'build/GHEE91/%s/asm/%s/%s.s' % (mod, mod, unit)).read()
+src = open('build/GHEJ91/asm/%s.s' % unit if mod == 'main' else 'build/GHEJ91/%s/asm/%s/%s.s' % (mod, mod, unit)).read()
 lines = [re.sub(r'^/\* [0-9A-F ]+ \*/\s*', '', l).strip() for l in src.splitlines()]
 # object addresses: '# .data:0x188 | 0x10B30 | size: 0x24' comments before each .obj
 addr = {}

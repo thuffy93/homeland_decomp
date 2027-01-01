@@ -5,7 +5,7 @@
 # scores highest via fs.py, greedily. Prints WIN lines; with "apply" writes the
 # winners into the source. Check the whole report afterwards: shared sources
 # can lose an exact match in another module.
-# Candidates, e.g.: units/functions at 97-100% from build/GHEE91/report.json.
+# Candidates, e.g.: units/functions at 97-100% from build/GHEJ91/report.json.
 # autoswap.py <regscan.txt> [minpct]: for each register-only near-miss, try swapping
 # adjacent local declarations; report variants that raise the score.
 import re,sys,subprocess,os

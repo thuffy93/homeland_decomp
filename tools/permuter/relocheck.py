@@ -40,7 +40,7 @@ MODS = {1: 'start', 2: 'alone', 3: 'client', 4: 'server'}
 
 def load_symbols(mod):
     """name -> set of (module, section, address) from one symbols.txt."""
-    path = os.path.join(ROOT, 'config/GHEE91', '' if mod == 'main' else mod, 'symbols.txt')
+    path = os.path.join(ROOT, 'config/GHEJ91', '' if mod == 'main' else mod, 'symbols.txt')
     out = {}
     for l in open(path, encoding='utf-8', errors='replace'):
         m = re.match(r'^(\S+) = (\S+):0x([0-9A-Fa-f]+);', l)
@@ -113,7 +113,7 @@ def main():
     mods = set(mods.split(',')) if mods else None
     srcre = re.compile(opt('--src', '.'))
     allfns = '--all' in argv
-    rep = json.load(open(os.path.join(ROOT, 'build/GHEE91/report.json')))
+    rep = json.load(open(os.path.join(ROOT, 'build/GHEJ91/report.json')))
     units = {u['name']: u for u in json.load(open(os.path.join(ROOT, 'objdiff.json')))['units']}
     only_wrong = '--wrong' in argv
     tables = {}

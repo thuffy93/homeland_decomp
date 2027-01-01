@@ -18,20 +18,20 @@ ALONE_HOST = '--alone-host' in sys.argv
 if ALONE_HOST:
     # alone.rel's copy of the host's game socket (split as alone/GameObject.cpp):
     # the server's readers, reading through mpsStream (no virtuals)
-    ASM = f'{ROOT}/build/GHEE91/alone/asm/alone/GameObject.s'
+    ASM = f'{ROOT}/build/GHEJ91/alone/asm/alone/GameObject.s'
     TABLE, KINDS, FIRST = 'sHostPsMessages', 'sHostPsKindReaders', 0x100
 elif ALONE:
     # alone.rel's copy of CSocketPS (local play): same tables, its own
     # message structs (and its own NetMessage S8/S16/S32/F32 reads)
-    ASM = f'{ROOT}/build/GHEE91/alone/asm/alone/CSocketPS.s'
+    ASM = f'{ROOT}/build/GHEJ91/alone/asm/alone/CSocketPS.s'
     TABLE, KINDS, FIRST = 'sPsMessages', 'sPsKindReaders', 0x16B
 elif SERVER:
     # the host's game socket (split as server/GameObject.cpp): same table
     # layout, reads through mtNetStreamInputBuffer's virtuals
-    ASM = f'{ROOT}/build/GHEE91/server/asm/server/GameObject.s'
+    ASM = f'{ROOT}/build/GHEJ91/server/asm/server/GameObject.s'
     TABLE, KINDS, FIRST = 'sPsMessages', 'sPsKindReaders', 0x100
 else:
-    ASM = f'{ROOT}/build/GHEE91/client/asm/client/CSocketPS.s'
+    ASM = f'{ROOT}/build/GHEJ91/client/asm/client/CSocketPS.s'
     TABLE, KINDS, FIRST = 'sPsMessages', 'sPsKindReaders', 0x16B
 # mtNetStreamInputBuffer vtable slots
 SLOTS = {0x0C: ('ReadU8', 'u8', 1), 0x10: ('ReadU16', 'u16', 2), 0x14: ('ReadU32', 'u32', 4),

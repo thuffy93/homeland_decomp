@@ -17,12 +17,12 @@ au, su, src = sys.argv[1:4]
 subst = dict(x.split('=') for x in sys.argv[4].split(','))
 names = sys.argv[5:]
 SRC = ROOT / src
-SYMS = [ROOT / f'config/GHEE91/{m}/symbols.txt' for m in ('alone', 'server')]
+SYMS = [ROOT / f'config/GHEJ91/{m}/symbols.txt' for m in ('alone', 'server')]
 
 
 def report():
     subprocess.run(['ninja'], cwd=ROOT, capture_output=True)
-    r = json.load(open(ROOT / 'build/GHEE91/report.json'))
+    r = json.load(open(ROOT / 'build/GHEJ91/report.json'))
     out = {}
     for u in r['units']:
         if u['name'] in (f'alone/alone/{au}', f'server/server/{su}'):
@@ -32,7 +32,7 @@ def report():
 
 
 def mangled():
-    r = subprocess.run([str(ROOT / 'build/binutils/powerpc-eabi-nm'), str(ROOT / f'build/GHEE91/src/alone/{au}.o')],
+    r = subprocess.run([str(ROOT / 'build/binutils/powerpc-eabi-nm'), str(ROOT / f'build/GHEJ91/src/alone/{au}.o')],
                        capture_output=True, text=True)
     return {l.split()[2].split('__F')[0]: l.split()[2] for l in r.stdout.splitlines() if len(l.split()) == 3}
 
@@ -49,7 +49,7 @@ for n in names:
     ps = ', '.join(' '.join(subst.get(w, w) for w in p.split(' ')) for p in m.group(2).split(', ')) if m.group(2) else ''
     text = text[:m.start(2)] + ps + text[m.end(2):]
 SRC.write_text(text)
-subprocess.run(['ninja', f'build/GHEE91/src/alone/{au}.o'], cwd=ROOT, capture_output=True)
+subprocess.run(['ninja', f'build/GHEJ91/src/alone/{au}.o'], cwd=ROOT, capture_output=True)
 new = mangled()
 for p, s0 in zip(SYMS, syms0):
     s = s0

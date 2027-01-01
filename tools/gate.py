@@ -2,13 +2,14 @@
 """The landing gate: rebuild, verify every binary, and check that no function got worse.
 
     python3 tools/gate.py                  # rebuild + sha1 + drop check against the baseline
-    python3 tools/gate.py --no-build       # only compare build/GHEE91/report.json with the baseline
+    python3 tools/gate.py --no-build       # only compare build/GHEJ91/report.json with the baseline
     python3 tools/gate.py --save-baseline  # after landing: the current report becomes the baseline
+    python3 tools/gate.py --version GHEE91 # the same for the English version, after `configure.py -v GHEE91`
 
 Steps:
   1. delete the linked outputs (main.dol, every .rel) so a failed link can't leave old,
      still-matching binaries behind, then run ninja and require it to succeed;
-  2. `sha1sum -c config/GHEE91/build.sha1` must report every file OK;
+  2. `sha1sum -c config/GHEJ91/build.sha1` must report every file OK;
   3. every function in the baseline report must score at least as well now (by unit and
      address). Newly exact functions are listed.
 
@@ -19,9 +20,11 @@ Exit status 0 only if every step passed.
 import json, os, shutil, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSION = 'GHEE91'
+VERSION = 'GHEJ91'  # the default target; --version picks the other one
+if '--version' in sys.argv[1:-1]:
+    VERSION = sys.argv[sys.argv.index('--version') + 1]
 REPORT = os.path.join(ROOT, 'build', VERSION, 'report.json')
-BASELINE = os.path.join(ROOT, 'build', 'scratch', 'rb.json')
+BASELINE = os.path.join(ROOT, 'build', 'scratch', 'rb.json' if VERSION == 'GHEJ91' else 'rb_%s.json' % VERSION)
 SHA1 = os.path.join(ROOT, 'config', VERSION, 'build.sha1')
 TOL = 0.05
 

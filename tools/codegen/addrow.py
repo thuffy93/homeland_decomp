@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """addrow.py "<alone>\t<server>\t<ret>\t<params>" ...: adds or replaces callee
-rows in config/GHEE91/script_callees.tsv, keeping its line endings (the
+rows in config/GHEJ91/script_callees.tsv, keeping its line endings (the
 file is CRLF now, so sed edits miss)."""
 import sys
 from pathlib import Path
-t=Path('config/GHEE91/script_callees.tsv'); b=t.read_bytes()
+t=Path('config/GHEJ91/script_callees.tsv'); b=t.read_bytes()
 nl=b'\r\n' if b'\r\n' in b else b'\n'
 lines=[l for l in b.split(nl) if l]
 for r in sys.argv[1:]:

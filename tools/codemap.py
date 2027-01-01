@@ -8,7 +8,7 @@ that #include them).
     python3 tools/codemap.py --check   # exit 1 if the index is out of date
 
 The hand-written overview is docs/game/code_map.md. Matching status is left out on
-purpose (it changes with every flipped unit; see build/GHEE91/report.json).
+purpose (it changes with every flipped unit; see build/GHEJ91/report.json).
 """
 import argparse
 import collections

@@ -11,7 +11,7 @@ helper's calls all present, difflib ratio >= 0.86, or MIN=). One line per hit:
 
 Each hit is a lead, not a fix: try the call with ptry.py (move the helper above
 its first user if it is defined later). ALL=1 also scans exact functions.
-Run from the repo root; it reads build/GHEE91/report.json. Slow (about 15 min
+Run from the repo root; it reads build/GHEJ91/report.json. Slow (about 15 min
 for the tree on 12 cores with `xargs -P 12 -n 8`).
 """
 import os, re, sys, json, difflib, glob
@@ -81,7 +81,7 @@ def includes(path, text, seen):
 
 def main():
     nonexact = set()
-    rep = json.load(open('build/GHEE91/report.json'))
+    rep = json.load(open('build/GHEJ91/report.json'))
     for u in rep['units']:
         for f in u.get('functions', []):
             s = f.get('fuzzy_match_percent') or 0
