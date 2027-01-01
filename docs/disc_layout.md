@@ -260,6 +260,10 @@ Drawing on a 2D screen: text sets the font's vertex format, and windows (`DrawWi
 
 **Testing without a disc.** `tools/playtest.py` has Dolphin lay the changed files over the base disc as Riivolution patches. `main.dol` has to be named without a slash there; as `/main.dol` it is silently left out. An entry's size on the disc is the distance to the next one, so the changed entries get some zeros behind them to grow into.
 
+**Mods in online play.** The host runs the scripts, monsters, shops and flags (`server.rel`), and a player's game draws them from its own disc (`client.rel`). The network carries only numbers, so everybody in a world needs the same mods. `tools/packcheck.py`, which runs in every build, sees to that: the first byte of the messages that join a world (0x103) or return to it (0x105) is 0 or 1 in the original, and a build puts its own number in the other seven bits. The original's check of that byte refuses the rest with error 1009, shown as 21009. A build that only replaces models gets no number, as it can play with everybody.
+
+Tried on one PC with two copies of Dolphin and a direct connection (2026-12-31): the harbor of area 320, its shop, Doctor Quill and a Gloop work online, and so do logging out and back in. The four cases of the check work too: the same build gets in, another one doesn't, and neither do the original's players with a modded host or the reverse. Not tried: Old Knell, more than one player, two PCs. The host's map of the world has no marker for players in area 320. A script's variables and flags are the host's, so a boss beaten once is beaten for the whole world. The mascot and the accessories are only in `alone.rel`, so nobody sees them online yet.
+
 A creature is drawn at its id's `gModelInfo` scale (`mScale`); a new one gets its model's unless the mod sets `scale`. Materials keep the shadow color (`ambient`) of the model they came from, which can tint new textures.
 
 ### Areas
@@ -338,5 +342,6 @@ No public HVQM4 encoder exists, so re-subtitling the movies is hard.
 | C++ added to a .rel | `tools/modcode.py` (used by the other tools) |
 | A mascot beside the original 14 | `tools/mascot.py` (its description has the mod.json) |
 | New creatures beside an area's own, as a picture | `tools/precheck.py MOD.json...` |
+| Only players with the same mods can join online | `tools/packcheck.py` (used by the builds) |
 | Mods in Dolphin without a new disc | `tools/playtest.py MOD.json...` |
 | TPL, DSP-ADPCM, HVQM4 decode | Existing third-party tools |

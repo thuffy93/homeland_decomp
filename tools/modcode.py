@@ -27,7 +27,8 @@ SHF_ALLOC, SHT_NOBITS, SHN_COMMON, SHN_ABS = 2, 8, 0xFFF2, 0xFFF1
 def compile_source(source, module):
     """The object file of a C++ source, built like the module's own ones."""
     ninja = open(os.path.join(ROOT, "build.ninja")).read().replace("$\n", " ")
-    like = re.search(rf"^build build/GHEE91/src/{module}/AppearanceCPlayer\.o: mwcc_sjis .*?\n  mw_version = (\S+)\n"
+    unit = "GameObject" if module == "server" else "AppearanceCPlayer"  # one with the usual flags
+    like = re.search(rf"^build build/GHEE91/src/{module}/{unit}\.o: mwcc_sjis .*?\n  mw_version = (\S+)\n"
                      r"  cflags = (.*?)\n", ninja, re.M | re.S)
     if not like:
         raise SystemExit("run configure.py and ninja first")

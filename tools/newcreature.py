@@ -61,6 +61,7 @@ import cndy  # noqa: E402
 import gamedata  # noqa: E402
 import mascot  # noqa: E402
 import mods  # noqa: E402
+import packcheck  # noqa: E402
 import rel  # noqa: E402
 import script  # noqa: E402
 import tfh  # noqa: E402
@@ -214,7 +215,8 @@ def patch_tables(m, jobs):
     if BODIES in kinds:
         raise SystemExit("this disc already has an added body")
     body = {BODIES + k: kinds[job["like"]] for k, job in enumerate(jobs)}
-    if "gCreatureAnims" in t:
+    # Without new creatures client.rel stays as it is (tools/packcheck.py); mascots need alone.rel's tables moved.
+    if "gCreatureAnims" in t and (jobs or m.path.endswith("alone.rel")):
         anims, infos = m.get("gCreatureAnims", 68 * BODIES, 0), m.get("gCreatureKindInfo", 0xD0 * BODIES, 0)
         for job, old in zip(jobs, body.values()):
             row = struct.unpack(">17i", m.get("gCreatureAnims", 68, old))
@@ -509,13 +511,14 @@ def make(disc, mod_files):
     raw = bytearray(disc.src.dol_bytes(allbin.GROUP_TABLE, 4 * allbin.GROUP_COUNT))
     original = bytes(raw)
     group = lambda g: struct.unpack_from(">HH", original, 4 * g)  # noqa: E731
-    entries, files = {}, {}
+    entries, files, looks = {}, {}, {}
     for mod in mod_files:
         if "replaces" in read(mod):
             new = mods.replacements(disc, os.path.dirname(os.path.abspath(mod)))
             if set(new) & set(entries):
                 raise SystemExit(f"{mod} replaces the same model as another mod")
             entries.update(new)
+            looks.update(new)
     worlds = script.worlds(disc)
     extra = area.patch(disc, worlds, [mod for mod in mod_files if "area" in read(mod)], entries, raw)
 
@@ -600,6 +603,7 @@ def make(disc, mod_files):
     at = disc.src.dol_offset(allbin.GROUP_TABLE, len(raw))
     dol[at:at + len(raw)] = raw
     files["main.dol"] = bytes(dol)
+    packcheck.patch(disc, entries, files, looks)
     return entries, files
 
 
