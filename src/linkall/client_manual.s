@@ -1,5 +1,5 @@
 .include "macros.inc"
-# Hand-written link-all definitions (docs/full_source_build.md). Link-all builds only.
+# Hand-written link-all definitions (docs/guides/full_source_build.md). Link-all builds only.
 .text
 
 # CCreature::CenterHeight is the placeholder name of client fn_3_21258

@@ -1,5 +1,5 @@
 // Client connection to the master server (njzbnpup.chunsoft.co.jp:12417).
-// Protocol notes: docs/NETWORK.md.
+// Protocol notes: docs/game/network.md.
 //
 // Message meanings (IDs from 0x2000). The handlers keep ID-based names. The
 // meanings come from the game's error texts where those apply, otherwise

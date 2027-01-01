@@ -10,7 +10,7 @@ import struct
 TEXT_SLOTS = range(0, 7)
 DATA_SLOTS = range(7, 18)
 
-# Homeland GHEE91 specifics (see docs/translation.md).
+# Homeland GHEE91 specifics (see docs/game/translation.md).
 SDA_BASE = 0x804DD320    # r13
 SDA2_BASE = 0x804E1020   # r2
 ARENA_LO = 0x804EC780    # __ArenaLo

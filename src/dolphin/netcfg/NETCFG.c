@@ -4,7 +4,7 @@
  * itself and hands it to NETCFGSetConfigData, which picks the newer of the file's two
  * copies whose MD5 digest checks out. The getters are in NETCFGBba.c, the
  * digest, descrambling and file check in NETCFGEtc.c. No public header; the
- * names came with PR #1 (NewGBAXL), source not recorded yet (docs/sdk.md). */
+ * names came with PR #1 (NewGBAXL), source not recorded yet (docs/libraries/sdk.md). */
 #include <string.h>
 
 #include <dolphin/os.h>

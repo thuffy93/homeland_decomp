@@ -29,12 +29,12 @@ Later translation builds (r19+, Discord only) rely on Gecko codes at runtime. Th
 | Region | Bytes | Notes |
 |---|---|---|
 | Homeland game/engine code, 0x800056A0–0x8004B0CC | 285 KB | The only split part (183 units, nearly all `unk_`). Contains Color, Angle, Frame, mpsCipher, MsgWriter and the Menu/Frame UI framework. |
-| Dolphin SDK, 0x8004B0CC–0x80071F20 | 159 KB | The "4-20-2004" SDK (doldecomp/dolsdk2004, matching in TTYD), with OS/GX rebuilt Nov 2004. 96% named; see [sdk.md](sdk.md). |
+| Dolphin SDK, 0x8004B0CC–0x80071F20 | 159 KB | The "4-20-2004" SDK (doldecomp/dolsdk2004, matching in TTYD), with OS/GX rebuilt Nov 2004. 96% named; see [sdk.md](../libraries/sdk.md). |
 | ACCESS AVE-TCP 1.27 (May 18 2004), 0x80071F20–0x800A5970 | 214 KB | TCP/IP stack with PPP, IPv6, DNS and modem dial scripts. No public source; 39 API functions named from Nintendont signatures. |
 | SDK MDM (modem) + ETH (broadband adapter), 0x800A5970–0x800AC970 | 44 KB | ETH matches (ported from mkdd's `eth.c`). MDM is written from asm, at 99.8%. |
-| MusyX 2.0.3 (Factor 5 sound library), 0x800AC970–0x800CD370 | 130 KB | 348 functions in 23 units. Matching sources exist (Pokémon XD / AxioDL musyx); see [musyx.md](musyx.md). |
-| Runtime / MSL_C / OdemuExi2 | 63 KB | Identified; matching sources exist (pikmin2, mkgp2). See [runtime.md](runtime.md). |
-| MetroTRK | 23 KB | Identified; see [runtime.md](runtime.md). |
+| MusyX 2.0.3 (Factor 5 sound library), 0x800AC970–0x800CD370 | 130 KB | 348 functions in 23 units. Matching sources exist (Pokémon XD / AxioDL musyx); see [musyx.md](../libraries/musyx.md). |
+| Runtime / MSL_C / OdemuExi2 | 63 KB | Identified; matching sources exist (pikmin2, mkgp2). See [runtime.md](../libraries/runtime.md). |
+| MetroTRK | 23 KB | Identified; see [runtime.md](../libraries/runtime.md). |
 
 **Library names applied (2026-11-17):** 1,088 library functions in `config/GHEE91/symbols.txt` were renamed from `sdk_map.tsv`, `runtime_map.tsv` and `musyx_map.tsv`. Guesses, ambiguous rows and duplicate static names (e.g. `AlarmHandler`) were left as `fn_`. The build still matches.
 
@@ -45,7 +45,7 @@ Later translation builds (r19+, Discord only) rely on Gecko codes at runtime. Th
 
 ## Library code inside the game ranges
 
-A scan on 2026-11-17 compared these ranges against 18 reference symbol maps. It also compiled all of dolsdk2004 with both the game's flags and the SDK's flags and compared masked opcodes. The results are in [`library_scan.tsv`](library_scan.tsv), with guesses marked `GUESS`.
+A scan on 2026-11-17 compared these ranges against 18 reference symbol maps. It also compiled all of dolsdk2004 with both the game's flags and the SDK's flags and compared masked opcodes. The results are in [`library_scan.tsv`](../libraries/library_scan.tsv), with guesses marked `GUESS`.
 
 - **`OSAlloc` in main: `game/OSAlloc.cpp`, 0x80017894–0x80017D84. Matching, 12/12 functions (0x4F0 bytes).**
   - It is one game TU, not a library object: it has the per-TU header statics and `__sinit` (0x80017CB8) like every other game unit, so the old `unk_80017894` became this unit whole. It also owns `__OSCurrHeap` (.sdata 0x804D56B8).
@@ -107,11 +107,11 @@ These counts are as of 2026-11-16.
 
 ## Suggested order
 
-1. Import MSL, Runtime and TRK, then the SDK, from existing decomps. Import MusyX following [musyx.md](musyx.md).
+1. Import MSL, Runtime and TRK, then the SDK, from existing decomps. Import MusyX following [musyx.md](../libraries/musyx.md).
 2. The main game framework, starting with its small units.
 3. The small REL class families as shared `.inc` files, matched in alone, client and server together: MotionState, Phenomenon, State, MoveAlgorithm, TargetFilter, Effect, Menu.
 4. Mid-size units: Ser loaders, mt streams, Appearance, God*.
 5. The big `S*` / `C*` classes, CSocketPS and the 70 KB monolith.
 6. Last, or left as asm: AVE-TCP, MDM, ETH and HVQM4PlayerEx.
 
-See also [disc_layout.md](disc_layout.md) for the non-code contents of the disc.
+See also [disc_layout.md](../disc_layout.md) for the non-code contents of the disc.

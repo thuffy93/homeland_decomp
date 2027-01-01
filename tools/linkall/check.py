@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # check.py: a smoke check for the full-source (--link-all) build, to run
-# before booting it (docs/full_source_build.md).
+# before booting it (docs/guides/full_source_build.md).
 #
 # Reports:
 #   1. link-all traps (src/linkall/*_manual.s, "link-all trap NN"): which

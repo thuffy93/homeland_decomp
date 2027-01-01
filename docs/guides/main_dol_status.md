@@ -1,6 +1,6 @@
 # main.dol game code: status and open problems
 
-This page covers main.dol's game code (0x800056A0–0x8004B0CC): which units don't match yet, and why. The units below are as of 2026-12-25. The AVE-TCP network stack is covered in [avetcp.md](avetcp.md), and the off-the-shelf libraries are imported and nearly all matching; see [sdk.md](sdk.md), [musyx.md](musyx.md), [runtime.md](runtime.md) and [code_scope.md](code_scope.md). Each unit's `NONMATCHING` comment has the latest notes on what was tried; where it and this page differ, trust the comment.
+This page covers main.dol's game code (0x800056A0–0x8004B0CC): which units don't match yet, and why. The units below are as of 2026-12-25. The AVE-TCP network stack is covered in [avetcp.md](../libraries/avetcp.md), and the off-the-shelf libraries are imported and nearly all matching; see [sdk.md](../libraries/sdk.md), [musyx.md](../libraries/musyx.md), [runtime.md](../libraries/runtime.md) and [code_scope.md](../game/code_scope.md). Each unit's `NONMATCHING` comment has the latest notes on what was tried; where it and this page differ, trust the comment.
 
 ## Units still NonMatching (2026-12-25)
 
@@ -11,7 +11,7 @@ This page covers main.dol's game code (0x800056A0–0x8004B0CC): which units don
 - `NetSettingsConstants`: it holds only orphan `.sdata2` constants.
 
 ### Near-misses
-None: since 2026-12-25 every game-code function in main.dol is exact. The last two were PrepareFrameDraw and FrameSystemMessage::AddLine, both ported from mvit/homeland (CC0). The last two in AVE-TCP (PP_fsm_send and AT_IP6_Recv, see [avetcp.md](avetcp.md)) followed the same day, so every function in main.dol is exact.
+None: since 2026-12-25 every game-code function in main.dol is exact. The last two were PrepareFrameDraw and FrameSystemMessage::AddLine, both ported from mvit/homeland (CC0). The last two in AVE-TCP (PP_fsm_send and AT_IP6_Recv, see [avetcp.md](../libraries/avetcp.md)) followed the same day, so every function in main.dol is exact.
 
 ## Lessons
 

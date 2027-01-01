@@ -2,7 +2,7 @@
 # diffkind.py <tsv>: classify each listed function's diff. The TSV has unit, symbol, percent, size
 # per line (as build/scratch/lanefns.py prints). Prints unit, symbol, percent, number of differing
 # instructions and the kinds: 'slot' (only r1 offsets differ), 'reg' (only registers), 'other'.
-# Pure 'slot' functions are stack-layout misses (see docs/permuter.md); pure 'reg' ones suit the permuter.
+# Pure 'slot' functions are stack-layout misses (see docs/guides/permuter.md); pure 'reg' ones suit the permuter.
 import json, subprocess, sys, tempfile, re, os, collections
 rows_path = os.path.abspath(sys.argv[1])
 os.chdir(os.environ.get('HOMELAND_ROOT') or subprocess.run(['git', 'rev-parse', '--show-toplevel'], capture_output=True, text=True).stdout.strip())

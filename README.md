@@ -1,17 +1,14 @@
 # Homeland decompilation
 
-A matching decompilation of **Homeland** (Chunsoft, 2005) for the Nintendo GameCube,
+A work-in-progress matching decompilation of **Homeland** (Chunsoft, 2005) for the Nintendo GameCube,
 built on [decomp-toolkit](https://github.com/encounter/decomp-toolkit) via
-[dtk-template](https://github.com/encounter/dtk-template) (see `docs/dtk-template.md`).
-
-**Every function matches**, and the game built entirely from this source boots and plays in Dolphin. What is
-left is making the code easier to read: many names are still placeholders, and some code still uses raw offsets.
+[dtk-template](https://github.com/encounter/dtk-template) (see `docs/dtk/dtk_template.md`).
 
 ## Target
 
 | Version | Disc ID | Notes |
 |---------|---------|-------|
-| English fan translation "r3" | `GHEE91` rev 1 | Current target. Patched from Japanese retail (`GHEJ91`); two units can't match, because the translation patch overwrote bytes in them (`docs/main_dol_status.md`). |
+| English fan translation "r3" | `GHEE91` rev 1 | Current target. Patched from Japanese retail (`GHEJ91`); code touched by the translation patch may never match. |
 
 | File | SHA-1 |
 |------|-------|
@@ -38,12 +35,12 @@ automatically to run the Windows compilers.
 The build splits the original binaries, relinks them, and verifies every output against
 `config/GHEE91/build.sha1`.
 
-To work on the decompilation, start with [`docs/workflow.md`](docs/workflow.md): how units,
+To work on the decompilation, start with [`docs/guides/workflow.md`](docs/guides/workflow.md): how units,
 shared sources and the landing gate (`python3 tools/gate.py`) work, and which tools exist.
 
 ## Status
 
-As of 2027-01-01 (`a4ead50b`), counting only byte-exact functions and fully matching units (data: 98.3% matched):
+As of 2026-12-25 (`f6f054c5`), counting only byte-exact functions and fully matching units (data: 98.3% matched):
 
 | Module | Code matched | Functions | Units complete |
 |--------|-------------:|----------:|---------------:|
@@ -55,18 +52,16 @@ As of 2027-01-01 (`a4ead50b`), counting only byte-exact functions and fully matc
 | **Total** | **100.00%** | **24,576 / 24,576** | **2,029 / 2,036** |
 
 - The matching build reproduces all five binaries byte for byte.
-- **Full-source build:** `tools/linkall/regen.sh` links every object from source, including the seven units
-  that aren't Matching (data the sources don't define is copied from your disc). Checked on 2027-01-01 from a
-  fresh checkout: the result boots in Dolphin, loads a save and plays (talking, menus, walking between areas);
-  fights, saving and online play weren't tried that day. `python3 configure.py && ninja` goes back to the
-  matching build. See `docs/full_source_build.md`.
-- The Dolphin SDK, MSL/runtime and MusyX libraries are matched (see `docs/sdk.md`,
-  `docs/runtime.md`, `docs/musyx.md`), and so is all of the AVE-TCP network stack (`docs/avetcp.md`).
+- **Full-source build:** `python3 configure.py --non-matching --link-all && ninja` links every
+  object from C/C++, including the seven units that aren't Matching. The result boots in Dolphin to the
+  title screen. See `docs/guides/full_source_build.md`.
+- The Dolphin SDK, MSL/runtime and MusyX libraries are matched (see `docs/libraries/sdk.md`,
+  `docs/libraries/runtime.md`, `docs/libraries/musyx.md`), and so is all of the AVE-TCP network stack (`docs/libraries/avetcp.md`).
 - **Not Matching, and staying so:** two units whose bytes the translation patch overwrote
-  (`docs/main_dol_status.md`) and five data blocks without code.
+  (`docs/guides/main_dol_status.md`) and five data blocks without code.
 - Eight functions match only with forms that are probably not the original's text. They are marked
-  `MATCHING FORM` in the source and listed in `docs/workflow.md`.
-- Techniques that closed functions are in `docs/permuter.md`.
+  `MATCHING FORM` in the source and listed in `docs/guides/workflow.md`.
+- Techniques that closed functions are in `docs/guides/permuter.md`.
 
 ## How this decompilation is made
 
@@ -83,10 +78,11 @@ What keeps the output honest:
 - **Every landing passes the gate.** `tools/gate.py` rebuilds, requires all five binaries to
   match their SHA-1 byte for byte, and rejects any change that makes a function worse.
 - **No fake matches.** Code that exists only to steer the compiler, and does nothing, is not
-  accepted (see `docs/workflow.md`). Automated rewrites of non-matching functions are reviewed
+  accepted (see `docs/guides/workflow.md`). Automated rewrites of non-matching functions are reviewed
   for changes in behaviour before they land.
-- **The full-source build runs.** Linking every unit from source, including the few that can't
-  match, produces a game that boots and plays in Dolphin.
+- **The full-source build runs.** Linking every unit, including the ones that don't match yet,
+  produces a game that boots in Dolphin. That checks the logic of code the byte comparison
+  can't vouch for yet.
 - **Names are only as good as their evidence.** Many functions and fields still have
   placeholder names (`fn_`, `unk_`, `lbl_`). Names come from strings in the game, SDK headers,
   RTTI and other evidence; names an agent inferred from behaviour alone may be wrong, and
@@ -95,17 +91,6 @@ What keeps the output honest:
 
 Rules for agents working in this repository are in [`AGENTS.md`](AGENTS.md). Contributions are
 welcome whether or not you use AI tools; the same gate applies to everyone.
-
-## Modding
-
-`tools/` can also change the game: replace models, and add creatures, people to talk to, shops, bosses, areas,
-accessories, a mascot, and C++ code. A mod is a folder with a `mod.json`; `tools/playtest.py MOD.json...` runs
-mods in Dolphin without making a new disc. You need your own disc image, and no mods or game files are
-included. [`docs/disc_layout.md`](docs/disc_layout.md) has the file formats, the list of tools and what was
-tried in the game; each tool's description has its part of `mod.json`.
-
-Online, everybody in a world needs the same build, and the host turns others away. This was tried with one host
-and one player on one PC. The added mascot and accessories only work in solo play so far.
 
 ## Progress
 
@@ -117,7 +102,7 @@ module (`--units` lists the complete units). To log a commit, build it and run
 ## Layout
 
 - `config/GHEE91/` — `config.yml`, plus per-module `symbols.txt` / `splits.txt`
-- `src/`, `include/` — decompiled source (as it's written). [`docs/code_map.md`](docs/code_map.md) says which files hold which game systems; [`docs/code_index.md`](docs/code_index.md) lists every file
+- `src/`, `include/` — decompiled source (as it's written). [`docs/game/code_map.md`](docs/game/code_map.md) says which files hold which game systems; [`docs/game/code_index.md`](docs/game/code_index.md) lists every file
 - `build/GHEE91/<module>/asm/` — generated disassembly for reference / decomp.me
 
 ## Credits

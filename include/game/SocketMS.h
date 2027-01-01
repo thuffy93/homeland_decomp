@@ -3,7 +3,7 @@
 
 #include "types.h"
 
-// Master-server requests (docs/NETWORK.md). Each stores its reply callback,
+// Master-server requests (docs/game/network.md). Each stores its reply callback,
 // sends the message and marks it pending until the reply arrives.
 typedef void (*MsResultCallback)(void* ctx, int result);
 typedef void (*MsReplyCallback)(void* ctx, void* reply);

@@ -1,4 +1,4 @@
-/* AVE-TCP: ppp_slhc (m2c draft; see docs/avetcp.md).
+/* AVE-TCP: ppp_slhc (m2c draft; see docs/libraries/avetcp.md).
  */
 #include "avetcp/avetcp.h"
 

@@ -1,4 +1,4 @@
-/* AVE-TCP: ppp_sci (see docs/avetcp.md). Matching; parts are still in m2c form. */
+/* AVE-TCP: ppp_sci (see docs/libraries/avetcp.md). Matching; parts are still in m2c form. */
 #include "avetcp/avetcp.h"
 #include "ppp_task.h"
 

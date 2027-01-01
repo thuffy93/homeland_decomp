@@ -38,7 +38,7 @@ The contents of this section follow a very simple format:
 
 `[0xB size: 0x1]` Version: `XX`
 
-`mwld` checks it: for example, it only reads symbol entries for version 6 and later. It's configurable for completeness sake. (See `mw_comment_version` in [`config.example.yml`](/config/GAMEID/config.example.yml).)
+`mwld` checks it: for example, it only reads symbol entries for version 6 and later. It's configurable for completeness sake. (See `mw_comment_version` in [`config.example.yml`](https://github.com/encounter/dtk-template/blob/main/config/GAMEID/config.example.yml).)
 
 Known values:
 

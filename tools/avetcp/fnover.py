@@ -5,7 +5,7 @@
 # members mXX at their offsets, unkXX padding), and rewrite those accesses
 # as ((Ov *)(base))->mXX. Real struct members address as base+displacement,
 # where FIELD's pointer arithmetic makes the compiler hoist each field's
-# address into its own saved register (docs/avetcp.md, polish pass 3).
+# address into its own saved register (docs/libraries/avetcp.md, polish pass 3).
 # Offsets whose field would overlap another stay FIELD().
 import re, sys
 from collections import Counter, defaultdict

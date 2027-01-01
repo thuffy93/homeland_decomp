@@ -1,5 +1,5 @@
 /* AVE-TCP: ppp_dl, PPP as a data link for the TCP/IP stack (see
- * docs/avetcp.md). */
+ * docs/libraries/avetcp.md). */
 #include "avetcp/avetcp.h"
 #include "ppp_api.h"
 #include "ppp_dl.h"

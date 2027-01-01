@@ -3,9 +3,9 @@
 #
 # A test tool for the decomp's reading of the protocol. For a full server
 # (accounts, a world database, the firewall check) see DOL-Translations/
-# HomeLandServer (GPL-3.0; docs/NETWORK.md lists the facts taken from it).
+# HomeLandServer (GPL-3.0; docs/game/network.md lists the facts taken from it).
 #
-# Implements the wire protocol documented in docs/NETWORK.md:
+# Implements the wire protocol documented in docs/game/network.md:
 #   TCP stream of frames: u16 length (big-endian) + body
 #   body: u16 outer id + data
 #     0x34  C->S  hello,   Blowfish(handshake key)
@@ -22,7 +22,7 @@
 # computed here, so no game data is needed.
 #
 # Message handling is a best guess from the client and host code (field
-# meanings in docs/NETWORK.md); everything received is logged decoded and in
+# meanings in docs/game/network.md); everything received is logged decoded and in
 # hex so the remaining fields can be filled in from real traffic.
 #
 # usage:

@@ -1,4 +1,4 @@
-/* AVE-TCP: ppp_mbuf, the PPP code's buffers (see docs/avetcp.md). */
+/* AVE-TCP: ppp_mbuf, the PPP code's buffers (see docs/libraries/avetcp.md). */
 #include "avetcp/avetcp.h"
 #include "ppp_mbuf.h"
 

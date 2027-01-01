@@ -1,5 +1,5 @@
 /* AVE-TCP: ppp_lcp, LCP's state machine and its options (RFC 1661; see
- * docs/avetcp.md). */
+ * docs/libraries/avetcp.md). */
 #include "avetcp/avetcp.h"
 #include "ppp_api.h"
 #include "ppp_lcp.h"

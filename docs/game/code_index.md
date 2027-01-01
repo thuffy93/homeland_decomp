@@ -853,7 +853,7 @@ main.dol's game code: the engine the RELs run on.
 | `model_group.cpp` | 326 | an animated model group: one TFH animation (the TFHNodeAnimation of its data) and the models it animates, loaded from the ids the animation leaves unbound. |
 | `ms_pending_request.cpp` | 40 | a pending master-server request (id plus a 16-bit value; src/shared/net/MsConnect.inc calls it Pending2007), with set, clear, write and read. |
 | `msg_writer.cpp` | 74 | MsgWriter, a write cursor over a caller-supplied buffer, and mpsStream's big-endian writers. |
-| `net_constants.cpp` | 59 | network constants and two small lookups. The RELs read the host name and the two cipher keys (see docs/NETWORK.md); src/client/CNetStartupTask.cpp refers to the keys... |
+| `net_constants.cpp` | 59 | network constants and two small lookups. The RELs read the host name and the two cipher keys (see docs/game/network.md); src/client/CNetStartupTask.cpp refers to the keys... |
 | `net_settings.cpp` | 138 | the network settings read from the system's network configuration (NETCFG, src/dolphin/netcfg): connection type, DHCP host name, PPPoE user and password, or a static... |
 | `pad.cpp` | 585 | the controllers. Each frame the pads are read into a two-entry history (with the sticks scaled and the triggers given a dead zone), then turned into button words: the... |
 | `play_time.cpp` | 81 | the play time clock: accumulated OS ticks, saved as 8 bytes and shown as "hhh:mm". |
@@ -1116,7 +1116,7 @@ start.rel: boot, title and the save-file screens.
 
 ## src/avetcp (64 files)
 
-The AVE-TCP network stack in main.dol (C). See docs/avetcp.md.
+The AVE-TCP network stack in main.dol (C). See docs/libraries/avetcp.md.
 
 | File | Lines | What it is |
 |---|---|---|
@@ -1124,53 +1124,53 @@ The AVE-TCP network stack in main.dol (C). See docs/avetcp.md.
 | `api_2.c` | 1256 |  |
 | `arp.c` | 1175 |  |
 | `at_cfg.c` | 478 |  |
-| `at_debug.c` | 159 | AVE-TCP: at_debug (m2c draft; see docs/avetcp.md). |
+| `at_debug.c` | 159 | AVE-TCP: at_debug (m2c draft; see docs/libraries/avetcp.md). |
 | `at_rtos.c` | 660 |  |
 | `at_stdlib.c` | 279 |  |
 | `buffer.c` | 283 |  |
 | `dhcp.c` | 1209 |  |
-| `dix.c` | 795 | AVE-TCP: dix, the Ethernet II layer (m2c draft; see docs/avetcp.md). |
+| `dix.c` | 795 | AVE-TCP: dix, the Ethernet II layer (m2c draft; see docs/libraries/avetcp.md). |
 | `dl.c` | 386 |  |
 | `dns.c` | 1644 |  |
 | `ethif.c` | 744 |  |
 | `icmp4.c` | 244 | AVE-TCP: ICMP: received messages, and sending errors and replies. |
 | `icmp6.c` | 255 | AVE-TCP: ICMPv6: received messages, and sending errors and replies. |
 | `ip.c` | 265 |  |
-| `ip4.c` | 785 | AVE-TCP: IPv4 input, forwarding, output and raw sockets (see docs/avetcp.md). |
-| `ip4route.c` | 789 | AVE-TCP: IPv4 interfaces and routes (see docs/avetcp.md). |
+| `ip4.c` | 785 | AVE-TCP: IPv4 input, forwarding, output and raw sockets (see docs/libraries/avetcp.md). |
+| `ip4route.c` | 789 | AVE-TCP: IPv4 interfaces and routes (see docs/libraries/avetcp.md). |
 | `ip6.c` | 931 |  |
 | `ip6route.c` | 2484 |  |
-| `mempool.c` | 665 | AVE-TCP: mempool (see docs/avetcp.md). |
+| `mempool.c` | 665 | AVE-TCP: mempool (see docs/libraries/avetcp.md). |
 | `ndp.c` | 1952 |  |
 | `ppp.c` | 730 |  |
-| `ppp_api.c` | 889 | AVE-TCP: starting, stopping and the status of PPP (see docs/avetcp.md). |
+| `ppp_api.c` | 889 | AVE-TCP: starting, stopping and the status of PPP (see docs/libraries/avetcp.md). |
 | `ppp_auth.c` | 36 |  |
 | `ppp_cfg.c` | 311 |  |
-| `ppp_chap.c` | 831 | AVE-TCP: ppp_chap, CHAP with MD5 (RFC 1994; see docs/avetcp.md). |
+| `ppp_chap.c` | 831 | AVE-TCP: ppp_chap, CHAP with MD5 (RFC 1994; see docs/libraries/avetcp.md). |
 | `ppp_cmd.c` | 278 |  |
 | `ppp_crc.c` | 38 | AVE-TCP: the PPP frame check sequence (FCS-16) lookup table. |
 | `ppp_dial.c` | 683 |  |
 | `ppp_dl.c` | 532 |  |
 | `ppp_fsm.c` | 871 |  |
-| `ppp_ip.c` | 484 | AVE-TCP: ppp_ip, IP headers and checksums for PPP (see docs/avetcp.md). |
-| `ppp_ipcp.c` | 573 | AVE-TCP: ppp (m2c draft; see docs/avetcp.md). |
+| `ppp_ip.c` | 484 | AVE-TCP: ppp_ip, IP headers and checksums for PPP (see docs/libraries/avetcp.md). |
+| `ppp_ipcp.c` | 573 | AVE-TCP: ppp (m2c draft; see docs/libraries/avetcp.md). |
 | `ppp_ipcp_2.c` | 585 |  |
 | `ppp_lcp.c` | 522 |  |
 | `ppp_lcp_2.c` | 482 |  |
-| `ppp_mbuf.c` | 179 | AVE-TCP: ppp_mbuf, the PPP code's buffers (see docs/avetcp.md). |
+| `ppp_mbuf.c` | 179 | AVE-TCP: ppp_mbuf, the PPP code's buffers (see docs/libraries/avetcp.md). |
 | `ppp_md5.c` | 233 |  |
 | `ppp_misc.c` | 100 |  |
-| `ppp_pap.c` | 544 | AVE-TCP: ppp_pap, PAP (RFC 1334; see docs/avetcp.md). |
+| `ppp_pap.c` | 544 | AVE-TCP: ppp_pap, PAP (RFC 1334; see docs/libraries/avetcp.md). |
 | `ppp_pkd.c` | 363 |  |
 | `ppp_rtos.c` | 107 |  |
-| `ppp_sci.c` | 574 | AVE-TCP: ppp_sci (see docs/avetcp.md). Matching; parts are still in m2c form. |
+| `ppp_sci.c` | 574 | AVE-TCP: ppp_sci (see docs/libraries/avetcp.md). Matching; parts are still in m2c form. |
 | `ppp_slhc.c` | 158 |  |
 | `ppp_slhc_2.c` | 187 |  |
 | `ppp_slhc_3.c` | 323 |  |
-| `ppp_task.c` | 217 | AVE-TCP: ppp_task, PPP's task and its timers (see docs/avetcp.md). |
+| `ppp_task.c` | 217 | AVE-TCP: ppp_task, PPP's task and its timers (see docs/libraries/avetcp.md). |
 | `ppp_tcp.c` | 260 |  |
-| `ppp_v6cp.c` | 371 | AVE-TCP: ppp_v6cp (m2c draft; see docs/avetcp.md). |
-| `ppp_v6cp_2.c` | 373 | AVE-TCP: ppp_v6cp_2, IPV6CP's options (RFC 2472; see docs/avetcp.md). |
+| `ppp_v6cp.c` | 371 | AVE-TCP: ppp_v6cp (m2c draft; see docs/libraries/avetcp.md). |
+| `ppp_v6cp_2.c` | 373 | AVE-TCP: ppp_v6cp_2, IPV6CP's options (RFC 2472; see docs/libraries/avetcp.md). |
 | `pppoe.c` | 1069 |  |
 | `reasm.c` | 738 |  |
 | `sum.c` | 317 |  |
@@ -1181,7 +1181,7 @@ The AVE-TCP network stack in main.dol (C). See docs/avetcp.md.
 | `tcpsock.c` | 1240 |  |
 | `tcpwin.c` | 611 |  |
 | `tcpwin_2.c` | 126 |  |
-| `tcpwin_3.c` | 874 | AVE-TCP: tcpwin_3 (see docs/avetcp.md). |
+| `tcpwin_3.c` | 874 | AVE-TCP: tcpwin_3 (see docs/libraries/avetcp.md). |
 | `udp.c` | 375 |  |
 | `vptr.c` | 372 |  |
 

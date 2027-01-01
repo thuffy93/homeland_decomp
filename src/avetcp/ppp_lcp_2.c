@@ -1,5 +1,5 @@
 /* AVE-TCP: ppp_lcp_2, LCP's options: building, reading and answering them
- * (RFC 1661; see docs/avetcp.md). */
+ * (RFC 1661; see docs/libraries/avetcp.md). */
 #include "avetcp/avetcp.h"
 #include "ppp_api.h"
 #include "ppp_lcp.h"

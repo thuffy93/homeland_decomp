@@ -18,7 +18,7 @@ symbol name through our main.elf.
 
 The font hook branches back into fn_8002E5A0 at fixed offsets, so build with
 the original code for that unit: LINK_ALL_ORIG=<file containing
-"game/Font.cpp"> sh tools/linkall/regen.sh. Steps: docs/full_source_build.md.
+"game/Font.cpp"> sh tools/linkall/regen.sh. Steps: docs/guides/full_source_build.md.
 
 It reads the translated files from your own disc image and writes patched
 copies of your own build output. Nothing from the translation goes into the

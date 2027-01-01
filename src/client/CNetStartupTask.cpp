@@ -49,7 +49,7 @@ struct MpsBufferConfig {
     /* 0x8 */ u16 mMaxMessage;
 };
 
-// A session's cipher setup (see docs/NETWORK.md): handshake key, key and buffer sizes,
+// A session's cipher setup (see docs/game/network.md): handshake key, key and buffer sizes,
 // and the table of message IDs sent unencrypted (mpsClientCipherManager.h has the same).
 struct MpsCipherConfig {
     /* 0x00 */ u8 mOn;

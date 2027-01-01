@@ -1,4 +1,4 @@
-/* AVE-TCP: dix, the Ethernet II layer (m2c draft; see docs/avetcp.md). */
+/* AVE-TCP: dix, the Ethernet II layer (m2c draft; see docs/libraries/avetcp.md). */
 #include "avetcp/avetcp.h"
 
 /* still largely m2c output: fields are reached by offset */

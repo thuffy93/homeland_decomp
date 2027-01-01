@@ -9,7 +9,7 @@ extern TextColor gTextColorBlack; // normal text colour (main.dol)
 
 static const char* sLabel = "  Play Time:";
 // This disc's translation patch filled the whole 20-byte slot, leaving no NUL
-// (the 0.0f after it ends the string); see docs/code_scope.md.
+// (the 0.0f after it ends the string); see docs/game/code_scope.md.
 static const char sTimeFormat[20] = {'%', '0', '3', 'd', ' ', 'h', 'o', 'u', 'r', 's', ' ', '%', '0', '2', 'd', ' ', 'm', 'i', 'n', 's'};
 
 class FramePlayDataInfo : public Frame {

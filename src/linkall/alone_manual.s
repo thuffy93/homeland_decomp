@@ -1,5 +1,5 @@
 .include "macros.inc"
-# Hand-written link-all definitions (docs/full_source_build.md): names the
+# Hand-written link-all definitions (docs/guides/full_source_build.md): names the
 # sources use that the original alone module doesn't have. Link-all builds only.
 .text
 

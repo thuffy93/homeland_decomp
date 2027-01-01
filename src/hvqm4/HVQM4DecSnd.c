@@ -2,7 +2,7 @@
  * HVQM4 1.5 sound decoder (frame dispatch), as linked into start.rel.
  * Based on ShulkMaster/mk-da (CC0-1.0), commit 3d6f17751309eb5e7cb5b6162c21360cbb5a35bf,
  * src/hvqm4/, which in turn builds on the projectPiki/pikmin decomp (CC0-1.0) via
- * SomeJakeGuy/lm-decomp libs/hvqm4. See docs/code_scope.md.
+ * SomeJakeGuy/lm-decomp libs/hvqm4. See docs/game/code_scope.md.
  */
 #include "hvqm4snd.h"
 

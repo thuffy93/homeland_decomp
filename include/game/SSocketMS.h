@@ -139,7 +139,7 @@ struct MsWorldRecord {
     /* 0x7C */ u8 repeat;
 };
 
-// Connection to the master server from a host (server.rel). Docs: NETWORK.md.
+// Connection to the master server from a host (server.rel). Docs: docs/game/network.md.
 class SSocketMS : public SocketBase, public ISocketMS {
 public:
     SSocketMS();

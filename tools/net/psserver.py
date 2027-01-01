@@ -2,7 +2,7 @@
 # Experimental Homeland world host ("PS", port 9003): the game server a
 # client connects to after joining a world through the master server.
 #
-# A skeleton of the session layer described in docs/PROTOCOL_PS.md, for
+# A skeleton of the session layer described in docs/game/protocol_ps.md, for
 # probing the real client: it completes the transport handshake, answers the
 # session messages it knows (enter/login/keepalive) and logs everything else
 # in full, so each run shows what the client expects next.
@@ -30,7 +30,7 @@ _spec.loader.exec_module(ms)
 PORT = ms.WORLD_PORT
 HANDSHAKE_IDS = (0x30, 0x31, 0x34, 0x35, 0x36)
 
-# Session message IDs (docs/PROTOCOL_PS.md, "Session sequence (host side)")
+# Session message IDs (docs/game/protocol_ps.md, "Session sequence (host side)")
 NAMES = {
     0x103: 'create character (enter world)', 0x104: 'create finished',
     0x105: 'login (existing character)', 0x106: 'logout', 0x107: 'large message',
@@ -45,7 +45,7 @@ class Out(ms.Writer):
     """A game message payload: u16 id, fields."""
 
 
-# IDs the world session sends unencrypted (client .rodata 0x4A7A0, NETWORK.md);
+# IDs the world session sends unencrypted (client .rodata 0x4A7A0, network.md);
 # all others go in 0x30 packets.
 REGISTERED = (set(range(0x100, 0x103)) | {0x104} | set(range(0x106, 0x16F))
               | set(range(0x171, 0x17A)) | set(range(0x17B, 0x2EB)))

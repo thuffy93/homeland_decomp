@@ -1,4 +1,4 @@
-/* AVE-TCP: ppp_md5 (see docs/avetcp.md). MD5 in the shape of the RFC 1321
+/* AVE-TCP: ppp_md5 (see docs/libraries/avetcp.md). MD5 in the shape of the RFC 1321
  * reference code, Encode and Decode as inline loops.
  *
  * The original library ships the MD5 reference implementation, so this file is

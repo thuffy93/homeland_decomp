@@ -1,5 +1,5 @@
 /* AVE-TCP: Van Jacobson TCP/IP header compression (RFC 1144; see
- * docs/avetcp.md). */
+ * docs/libraries/avetcp.md). */
 #include "avetcp/avetcp.h"
 
 /* still largely m2c output: fields are reached by offset */

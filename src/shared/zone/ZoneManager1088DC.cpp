@@ -1243,7 +1243,7 @@ void MarkArrived(SCreature* c) {
 // State 4: once every player's script is far enough, the objects enter
 // the zone (the ones that are not followers first), and the players are
 // told (0x2C7).
-// Identity inline: passing a value through it changes MWCC's register allocation (docs/permuter.md).
+// Identity inline: passing a value through it changes MWCC's register allocation (docs/guides/permuter.md).
 template <class T> static inline T ReadRef(T& v) { return v; }
 void ListState4(List10C* list) {
     SZone* zone = (SZone*)list->UseB();

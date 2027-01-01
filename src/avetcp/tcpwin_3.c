@@ -1,4 +1,4 @@
-/* AVE-TCP: tcpwin_3 (see docs/avetcp.md). */
+/* AVE-TCP: tcpwin_3 (see docs/libraries/avetcp.md). */
 #include "avetcp/avetcp.h"
 
 s32 AT_VP_SetVptrLocal();

@@ -1,5 +1,5 @@
 // WorldPublisher (placeholder name): registers the host's world with the
-// master server. Protocol notes: docs/NETWORK.md.
+// master server. Protocol notes: docs/game/network.md.
 #include "types.h"
 #include "game/SSocketMS.h"
 

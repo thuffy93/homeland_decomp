@@ -1,5 +1,5 @@
 /* AVE-TCP: ppp_pkd, opening each of PPP's protocols in turn (see
- * docs/avetcp.md). */
+ * docs/libraries/avetcp.md). */
 #include "avetcp/avetcp.h"
 #include "ppp_api.h"
 

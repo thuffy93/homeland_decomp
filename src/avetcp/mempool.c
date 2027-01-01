@@ -1,4 +1,4 @@
-/* AVE-TCP: mempool (see docs/avetcp.md). */
+/* AVE-TCP: mempool (see docs/libraries/avetcp.md). */
 #include "avetcp/avetcp.h"
 #include "ip6route.h"
 

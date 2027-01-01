@@ -1,4 +1,4 @@
-/* AVE-TCP: ppp_pap, PAP (RFC 1334; see docs/avetcp.md). */
+/* AVE-TCP: ppp_pap, PAP (RFC 1334; see docs/libraries/avetcp.md). */
 #include "avetcp/avetcp.h"
 #include "ppp_api.h"
 #include "ppp_task.h"

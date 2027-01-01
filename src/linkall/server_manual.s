@@ -1,5 +1,5 @@
 .include "macros.inc"
-# Hand-written link-all definitions (docs/full_source_build.md): names the
+# Hand-written link-all definitions (docs/guides/full_source_build.md): names the
 # shared sources use that the original server module doesn't have (it inlines
 # or compiles out that code). Link-all builds only.
 .text

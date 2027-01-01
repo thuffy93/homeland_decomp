@@ -1,5 +1,5 @@
 /* AVE-TCP: ppp_ipcp_2, IPCP's options (RFC 1332, RFC 1877; see
- * docs/avetcp.md). */
+ * docs/libraries/avetcp.md). */
 #include "avetcp/avetcp.h"
 #include "ppp_ipcp.h"
 

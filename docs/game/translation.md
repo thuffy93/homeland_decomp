@@ -1,6 +1,6 @@
 # Translation map
 
-This page lists where Homeland's player-facing Japanese text lives, how much there is, and what is needed to change each kind. It is based on surveys of the GHEE91 (r3) disc made on 2026-11-16. The work it planned is done: see [Status](#status) for what was translated and how to build the English disc. Disc formats are described in [disc_layout.md](disc_layout.md).
+This page lists where Homeland's player-facing Japanese text lives, how much there is, and what is needed to change each kind. It is based on surveys of the GHEE91 (r3) disc made on 2026-11-16. The work it planned is done: see [Status](#status) for what was translated and how to build the English disc. Disc formats are described in [disc_layout.md](../disc_layout.md).
 
 ## Summary
 

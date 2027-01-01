@@ -1,4 +1,4 @@
-/* AVE-TCP: ppp_ip, IP headers and checksums for PPP (see docs/avetcp.md). */
+/* AVE-TCP: ppp_ip, IP headers and checksums for PPP (see docs/libraries/avetcp.md). */
 #include "avetcp/avetcp.h"
 
 /* still largely m2c output: fields are reached by offset */

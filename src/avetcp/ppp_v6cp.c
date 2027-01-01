@@ -1,4 +1,4 @@
-/* AVE-TCP: ppp_v6cp (m2c draft; see docs/avetcp.md). */
+/* AVE-TCP: ppp_v6cp (m2c draft; see docs/libraries/avetcp.md). */
 #include "avetcp/avetcp.h"
 #include "ppp_v6cp.h"
 

@@ -1,5 +1,5 @@
 /* AVE-TCP: ppp_tcp, TCP headers for the VJ compression (see
- * docs/avetcp.md). */
+ * docs/libraries/avetcp.md). */
 #include "avetcp/avetcp.h"
 
 /* The saved TCP/IP headers (0x84 bytes), copied as one struct. */

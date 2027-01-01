@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # gen_missing.py: fill the full-source (--link-all) build's unresolved REL
-# symbols with copies of their original definitions (docs/full_source_build.md).
+# symbols with copies of their original definitions (docs/guides/full_source_build.md).
 #
 # For each REL module, the symbols left undefined after its partial link
 # (build/GHEE91/<m>/<m>.preplf) and not defined by main.elf are the ones some

@@ -4,7 +4,7 @@
 // The game built this file itself as a C++ game TU (it has the per-TU header
 // statics and __sinit like every other game TU), with the game's flags, so it
 // is separate from the SDK's os library. The unchanged functions come from
-// doldecomp/dolsdk2004 src/os/OSAlloc.c (MIT; see docs/code_scope.md), reduced
+// doldecomp/dolsdk2004 src/os/OSAlloc.c (MIT; see docs/game/code_scope.md), reduced
 // to their release (NDEBUG) bodies. OSDestroyHeap is the older SDK version
 // that only marks the heap as unused. OSReferentCellSize and
 // OSAllocFromHeapTail are game additions, used only by heaps.cpp; their

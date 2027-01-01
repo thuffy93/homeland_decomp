@@ -1,7 +1,7 @@
 # Notes for AI agents
 
 This repository is a matching decompilation, worked on mostly by AI agents under one
-maintainer. Read [`docs/workflow.md`](docs/workflow.md) first: it explains units, shared
+maintainer. Read [`docs/guides/workflow.md`](docs/guides/workflow.md) first: it explains units, shared
 sources, the tools, and how to land work. This file lists the rules that matter most.
 
 ## What counts as done

@@ -41,12 +41,12 @@ function match, how to land it, and which tools exist. Details live in the linke
 4. Try known source tricks. `tools/permuter/ptry.py <source> 'old' 'new'` scores an edit in
    every module without touching the tree (`|||` separates alternatives).
    `tools/permuter/tricks.py <source-regex>` tries the whole trick library on every
-   non-exact function in parallel. `docs/permuter.md` lists the tricks, explains how MWCC
+   non-exact function in parallel. `docs/guides/permuter.md` lists the tricks, explains how MWCC
    allocates registers and stack slots, and gives the decomp-permuter recipe for the rest.
 5. When every function of a unit is at 100%, flip it: change `NonMatching` to `Matching` in
    `configure.py`, run `python3 configure.py`, and delete the unit's `NONMATCHING` comment.
    objdiff ignores relocations and data order, so 100% everywhere can still fail the
-   checksum. `docs/weak_vtables.md` covers the usual causes: weak copies, RTTI order, and
+   checksum. `docs/guides/weak_vtables.md` covers the usual causes: weak copies, RTTI order, and
    data owned by the wrong unit.
    The same gap hides behaviour bugs in units that are still NonMatching: a function at
    100% there can name the wrong string, global or callee. PlayerLevelUpLine scored 100%
@@ -98,19 +98,19 @@ The main ones. [`tools/README.md`](../tools/README.md) lists every script.
 | `tools/gate.py` | The landing gate (above). |
 | `tools/progress.py` | Progress per module; `--record` logs history, `--export` writes dashboard CSVs. Warns when the report is older than the sources. |
 | `tools/datasync.py` | Rewrites data symbols in `symbols.txt` from our objects for complete units whose bytes already match (bookkeeping: lets objdiff pair data). |
-| `tools/codemap.py` | Regenerates `docs/code_index.md` (`--check` reports if it is stale). |
+| `tools/codemap.py` | Regenerates `docs/game/code_index.md` (`--check` reports if it is stale). |
 | `tools/nmlint.py` | Lists `NONMATCHING` comments in sources whose units are all Matching. |
-| `tools/permuter/` | Matching tools: `fs.py`, `ptry.py`, `tricks.py`, `pscore.py`, `autowrap.py`, `dbgvar.py` and more. See `docs/permuter.md`. |
+| `tools/permuter/` | Matching tools: `fs.py`, `ptry.py`, `tricks.py`, `pscore.py`, `autowrap.py`, `dbgvar.py` and more. See `docs/guides/permuter.md`. |
 | `tools/units/share_unit.py`, `tools/units/share_client_unit.py` | Turn a matched unit into a shared source for another module. |
 | `tools/units/fix_rtti_splits.py`, `fix_rodata_splits.py`, `fix_sinit_dtor_splits.py` | Repair common splitter mistakes. |
-| `configure.py --non-matching --link-all` | The full-source build: links every object from C/C++ (`docs/full_source_build.md`). |
+| `configure.py --non-matching --link-all` | The full-source build: links every object from C/C++ (`docs/guides/full_source_build.md`). |
 
 ## Further reading
 
-- `docs/code_map.md`: where each game system lives; `docs/code_index.md` (from
+- `docs/game/code_map.md`: where each game system lives; `docs/game/code_index.md` (from
   `tools/codemap.py`): every source file in one line.
-- `docs/permuter.md`: register allocation, stack slots, tricks, decomp-permuter.
-- `docs/weak_vtables.md`: link-level mismatches when every function is at 100%.
-- `docs/main_dol_status.md`: open main.dol near-misses.
-- `docs/splits.md`, `docs/symbols.md`: the config files.
-- `docs/NETWORK.md`, `docs/PROTOCOL_PS.md`: the online protocol.
+- `docs/guides/permuter.md`: register allocation, stack slots, tricks, decomp-permuter.
+- `docs/guides/weak_vtables.md`: link-level mismatches when every function is at 100%.
+- `docs/guides/main_dol_status.md`: open main.dol near-misses.
+- `docs/dtk/splits.md`, `docs/dtk/symbols.md`: the config files.
+- `docs/game/network.md`, `docs/game/protocol_ps.md`: the online protocol.

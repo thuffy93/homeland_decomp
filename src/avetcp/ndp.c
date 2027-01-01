@@ -1,4 +1,4 @@
-/* AVE-TCP: ndp (m2c draft; see docs/avetcp.md).
+/* AVE-TCP: ndp (m2c draft; see docs/libraries/avetcp.md).
  * The callees need their real prototypes, and the
  * interface numbers are s16 all the way down: an unprototyped call or an s32
  * parameter adds sign extensions and changes the registers. */

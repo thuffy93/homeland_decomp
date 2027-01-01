@@ -16,7 +16,7 @@ MWCC's virtual registers got the wrong physical register and why.
   3. Runs tools/permuter/mwcc_debug.sh on the unit as it is in the tree, and maps each wrong register
      back to its virtual register(s): variable name, defining source line and PCode, the
      colouring pass and position, and the neighbour count. Then prints hints from the
-     allocation rules in docs/permuter.md.
+     allocation rules in docs/guides/permuter.md.
 
 Needs the mwcc-debugger setup (see tools/permuter/mwcc_debug.sh); --no-debug skips step 3.
 """
@@ -101,7 +101,7 @@ def reg_map(tgt, our, kind):
 
 
 # (target opcodes, our opcodes) of a small hunk -> what it usually means (codegen tells
-# collected in docs/permuter.md and the session notes). '' = nothing on that side.
+# collected in docs/guides/permuter.md and the session notes). '' = nothing on that side.
 TELLS = [
     (('mr',), (), 'the original copies a value ours uses in place: a named local for a call result that is\n'
                   '      passed on, a hidden extra argument (mr before a call), or a value kept across a call'),
@@ -205,7 +205,7 @@ def main():
         print('\nScheduling only: allocation is right, the order differs. Try statement order, a named\n'
               'local for a value used later, const locals/params, or reading a value through an inline.')
     elif cls == 'slot':
-        print('\nStack slots only: see "Stack slots" in docs/permuter.md (declaration order, inline\n'
+        print('\nStack slots only: see "Stack slots" in docs/guides/permuter.md (declaration order, inline\n'
               'locals and by-value argument copies go below function-scope locals).')
     elif cls == 'other':
         hs = hunks(tgt, our)

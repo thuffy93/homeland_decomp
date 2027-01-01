@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # tricks.py [-j N] [--apply] [--rounds N] [--only t1,t2] [--keep-gains] [--min PCT] <source-or-unit-regex> ...
 #
-# Applies a library of known source rewrites (the "tricks" from docs/permuter.md and the
+# Applies a library of known source rewrites (the "tricks" from docs/guides/permuter.md and the
 # decomp notes) at every site inside every non-exact function of the selected sources, scores
 # each variant in parallel with pscore.py (all modules sharing the source, tree untouched), and
 # keeps a variant only if it makes some function exact and lowers nothing in any module.

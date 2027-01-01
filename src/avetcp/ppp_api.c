@@ -1,4 +1,4 @@
-/* AVE-TCP: starting, stopping and the status of PPP (see docs/avetcp.md). */
+/* AVE-TCP: starting, stopping and the status of PPP (see docs/libraries/avetcp.md). */
 #include "avetcp/avetcp.h"
 #include "ppp_dial.h"
 #include "ppp_dl.h"

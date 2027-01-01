@@ -1,5 +1,5 @@
 // A host's connection to the master server (server.rel). Protocol notes:
-// docs/NETWORK.md. Unlike the client's CSocketMS, this drives the server-side
+// docs/game/network.md. Unlike the client's CSocketMS, this drives the server-side
 // mps library directly: messages come from the system's pool and are written
 // through mtNetStream readers/writers.
 //

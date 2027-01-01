@@ -1,6 +1,6 @@
 // The master-server session sequence (MsConnect, placeholder name): connect
 // to the master server, follow the 0x2009 redirect, log in, then run the
-// requests the game has queued. Protocol notes: docs/NETWORK.md.
+// requests the game has queued. Protocol notes: docs/game/network.md.
 // The code is in src/shared/net/MsConnect.inc, shared with the server's
 // MsConnect.cpp.
 #define MS_SHOW_MESSAGE OpenMessageDialog

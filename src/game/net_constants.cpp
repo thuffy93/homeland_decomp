@@ -1,5 +1,5 @@
 // main.dol 0x800214A8-0x800215D0: network constants and two small lookups.
-// The RELs read the host name and the two cipher keys (see docs/NETWORK.md);
+// The RELs read the host name and the two cipher keys (see docs/game/network.md);
 // src/client/CNetStartupTask.cpp refers to the keys by these lbl_ names.
 
 extern "C" {

@@ -1,4 +1,4 @@
-/* AVE-TCP: the PPP state machine (RFC 1661; see docs/avetcp.md).
+/* AVE-TCP: the PPP state machine (RFC 1661; see docs/libraries/avetcp.md).
  * PP_fsm_send: see the note at its empty mbuf. */
 #include "avetcp/avetcp.h"
 #include "ppp_api.h"

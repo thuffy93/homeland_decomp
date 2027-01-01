@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # m2cconv.py <unit> [--input FILE] [--force]: turn m2c's --valid-syntax
 # drafts of a whole AVE-TCP unit into a compilable first source,
-# src/avetcp/<unit>.c (batch 7's method, see docs/avetcp.md).
+# src/avetcp/<unit>.c (batch 7's method, see docs/libraries/avetcp.md).
 #
 # Input: build/avetcp_m2c/<unit>.vs.m2c.c; when missing it is generated
 # with `tools/avetcp/m2cunit.sh <unit> --valid-syntax`.
@@ -106,7 +106,7 @@ def ptr_params(head):
 
 fns = [(n, d, ptr_params(fixt(b.split('\n')[0].rstrip(' {'))) + ' {\n' + '\n'.join(b.split('\n')[1:])) for n, d, b in fns]
 sigs = [body.split('\n')[0].rstrip(' {') + ';' for n, _, body in fns]
-o = ['/* AVE-TCP: %s (m2c draft; see docs/avetcp.md). Names are placeholders.' % unit,
+o = ['/* AVE-TCP: %s (m2c draft; see docs/libraries/avetcp.md). Names are placeholders.' % unit,
      ' * NONMATCHING: m2c draft. */',
      '#include "avetcp/avetcp.h"', '',
      '/* still largely m2c output: fields are reached by offset */',

@@ -1,4 +1,4 @@
-/* AVE-TCP: IPv4 input, forwarding, output and raw sockets (see docs/avetcp.md). */
+/* AVE-TCP: IPv4 input, forwarding, output and raw sockets (see docs/libraries/avetcp.md). */
 #include "avetcp/avetcp.h"
 
 /* still largely m2c output: fields are reached by offset */

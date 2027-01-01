@@ -138,7 +138,7 @@ public:
 };
 
 // Does nothing. Its virtuals are inline: a weak copy emitted in
-// PhenomenonGeneric.cpp sets that file's type info order (docs/weak_vtables.md);
+// PhenomenonGeneric.cpp sets that file's type info order (docs/guides/weak_vtables.md);
 // the link keeps PhenomenonDummy.cpp's. Placeholder names.
 class PhenomenonDummy : public Phenomenon {
 public:

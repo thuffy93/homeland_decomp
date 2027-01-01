@@ -1,4 +1,4 @@
-/* AVE-TCP: IPv6 input, forwarding and output (see docs/avetcp.md).
+/* AVE-TCP: IPv6 input, forwarding and output (see docs/libraries/avetcp.md).
  * AT_IP6_Recv: see its comment. */
 #include "avetcp/avetcp.h"
 #include "ip6.h"

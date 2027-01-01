@@ -86,7 +86,7 @@ void StateClientCreateAccount::Update(Client* client) {
     }
 }
 
-// Identity inline: passing a value through it changes MWCC's register allocation (docs/permuter.md).
+// Identity inline: passing a value through it changes MWCC's register allocation (docs/guides/permuter.md).
 template <class T> static inline const T PassConst(const T v) { return v; }
 void StateClientCreateAccount::Start() {
     if (!gHostReady) {

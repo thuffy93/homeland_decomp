@@ -3,7 +3,7 @@
 # (src/linkall/<m>_auto.s and <m>_alias.s, git-ignored: they hold copies of the
 # original's code and data, built locally from your disc like build/'s asm),
 # then leave the tree configured for --link-all. Always starts from scratch,
-# since other sessions keep defining data in source. See docs/full_source_build.md.
+# since other sessions keep defining data in source. See docs/guides/full_source_build.md.
 # Run from the repo root. Afterwards `python3 configure.py && ninja` goes back
 # to the normal build.
 set -e

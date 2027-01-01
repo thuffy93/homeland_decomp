@@ -1,4 +1,4 @@
-/* AVE-TCP: at_rtos (see docs/avetcp.md). Three pools: sleeping threads'
+/* AVE-TCP: at_rtos (see docs/libraries/avetcp.md). Three pools: sleeping threads'
  * alarms, semaphores and mailboxes. They keep their real types and are named
  * directly: MWCC reaches all of them from the .bss start (AlarmInfo) in a
  * function that names them three times or more, and by their own

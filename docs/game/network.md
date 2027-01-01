@@ -664,5 +664,5 @@ From the official site and player sources:
   0x2006 reply.
 - Whether the comm-level keepalive (`u16 2`) must be answered.
 - The world-host session (port 9003): the 2-byte per-frame header. The
-  message tables (formats and handler classes) are in `PROTOCOL_PS.md`;
+  message tables (formats and handler classes) are in `protocol_ps.md`;
   their meanings are mostly open.

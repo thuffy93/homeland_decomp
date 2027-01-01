@@ -1,5 +1,5 @@
 /* AVE-TCP: ppp, the PPP frame layer: receiving, protocol dispatch and
- * sending (see docs/avetcp.md). */
+ * sending (see docs/libraries/avetcp.md). */
 #include "avetcp/avetcp.h"
 #include "ppp_api.h"
 #include "ppp_crc.h"

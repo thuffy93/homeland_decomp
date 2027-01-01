@@ -741,7 +741,7 @@ static inline u8 SentPosDiffers(const CCreature* c) {
 
 // Sends the creature's control (and the chain it leads) when it changed.
 // The facing is sent from a word copy of the sent facing.
-// Identity inline: passing a value through it changes MWCC's register allocation (docs/permuter.md).
+// Identity inline: passing a value through it changes MWCC's register allocation (docs/guides/permuter.md).
 template <class T> static inline T ReadRef(T& v) { return v; }
 u8 CCreature::SetControl(int control, int b, int c, int d) {
     u8 changed = 0;

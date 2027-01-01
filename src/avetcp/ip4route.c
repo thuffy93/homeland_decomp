@@ -1,4 +1,4 @@
-/* AVE-TCP: IPv4 interfaces and routes (see docs/avetcp.md). */
+/* AVE-TCP: IPv4 interfaces and routes (see docs/libraries/avetcp.md). */
 #include "avetcp/avetcp.h"
 
 /* still largely m2c output: fields are reached by offset */

@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Write docs/code_index.md: every source file with its size and the first
+"""Write docs/game/code_index.md: every source file with its size and the first
 sentence of its header comment, by directory. Shared sources also list the
 module units that build them (configure.py's source= and the thin wrapper files
 that #include them).
 
-    python3 tools/codemap.py           # rewrite docs/code_index.md
+    python3 tools/codemap.py           # rewrite docs/game/code_index.md
     python3 tools/codemap.py --check   # exit 1 if the index is out of date
 
-The hand-written overview is docs/code_map.md. Matching status is left out on
+The hand-written overview is docs/game/code_map.md. Matching status is left out on
 purpose (it changes with every flipped unit; see build/GHEE91/report.json).
 """
 import argparse
@@ -17,7 +17,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "docs", "code_index.md")
+OUT = os.path.join(ROOT, "docs", "game", "code_index.md")
 EXTS = (".c", ".cpp", ".inc")
 # Directories that are imported libraries: listed by count only.
 LIBS = {"MSL_C", "Runtime.PPCEABI.H", "TRK_MINNOW_DOLPHIN", "dolphin", "musyx", "linkall"}
@@ -29,7 +29,7 @@ DIR_NOTE = {
     "client": "client.rel only (online play against a host).",
     "server": "server.rel only (the built-in host and the god view).",
     "start": "start.rel: boot, title and the save-file screens.",
-    "avetcp": "The AVE-TCP network stack in main.dol (C). See docs/avetcp.md.",
+    "avetcp": "The AVE-TCP network stack in main.dol (C). See docs/libraries/avetcp.md.",
     "hvqm4": "The HVQM4 movie player (start.rel).",
 }
 
@@ -181,15 +181,15 @@ def build():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--check", action="store_true", help="fail if docs/code_index.md is stale")
+    ap.add_argument("--check", action="store_true", help="fail if docs/game/code_index.md is stale")
     a = ap.parse_args()
     text = build()
     if a.check:
         old = open(OUT).read() if os.path.exists(OUT) else ""
         if old != text:
-            print("docs/code_index.md is out of date: run python3 tools/codemap.py")
+            print("docs/game/code_index.md is out of date: run python3 tools/codemap.py")
             sys.exit(1)
-        print("docs/code_index.md is up to date")
+        print("docs/game/code_index.md is up to date")
         return
     open(OUT, "w").write(text)
     print(f"wrote {os.path.relpath(OUT, ROOT)} ({text.count(chr(10)) + 1} lines)")

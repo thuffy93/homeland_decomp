@@ -1,4 +1,4 @@
-/* AVE-TCP: ppp_v6cp_2, IPV6CP's options (RFC 2472; see docs/avetcp.md). */
+/* AVE-TCP: ppp_v6cp_2, IPV6CP's options (RFC 2472; see docs/libraries/avetcp.md). */
 #include "avetcp/avetcp.h"
 #include "ppp_v6cp.h"
 

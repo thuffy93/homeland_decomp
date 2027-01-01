@@ -1,4 +1,4 @@
-/* AVE-TCP: ip6route (m2c draft; see docs/avetcp.md).
+/* AVE-TCP: ip6route (m2c draft; see docs/libraries/avetcp.md).
  * Every function matches. The callees need their real prototypes: a call
  * through `T f();` promotes each s16 argument, which changes the caller's
  * registers. */

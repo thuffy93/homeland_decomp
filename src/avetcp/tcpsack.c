@@ -1,4 +1,4 @@
-/* AVE-TCP: the IP and TCP core (tcpsack; see docs/avetcp.md). IP
+/* AVE-TCP: the IP and TCP core (tcpsack; see docs/libraries/avetcp.md). IP
  * fragment reassembly (entries tagged "FPK", pieces "FRG"), the IP input
  * thread and its message handlers, the checksum, the timer tasks, then the
  * TCP connection machinery: input (AT_TCP_Recv), output and

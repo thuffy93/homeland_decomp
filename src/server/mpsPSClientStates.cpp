@@ -16,7 +16,7 @@ static inline void RunModule(mpsCommunicationModule* m) {
 }
 
 // Connected without ciphers.
-// Identity inline: passing a value through it changes MWCC's register allocation (docs/permuter.md).
+// Identity inline: passing a value through it changes MWCC's register allocation (docs/guides/permuter.md).
 template <class T> static inline T ReadRef(T& v) { return v; }
 
 // Just accepted: once the connection is up, start the handshake (or run).

@@ -8,16 +8,16 @@ See [decomp-toolkit](https://github.com/encounter/decomp-toolkit) for background
 Documentation
 -------------
 
-- [Dependencies](docs/dependencies.md)
-- [Getting Started](docs/getting_started.md)
-- [`symbols.txt`](docs/symbols.md)
-- [`splits.txt`](docs/splits.md)
-- [GitHub Actions](docs/github_actions.md)
+- [Dependencies](dependencies.md)
+- [Getting Started](getting_started.md)
+- [`symbols.txt`](symbols.md)
+- [`splits.txt`](splits.md)
+- [GitHub Actions](github_actions.md)
 
 General:
 
-- [Common BSS](docs/common_bss.md)
-- [`.comment` section](docs/comment_section.md)
+- [Common BSS](common_bss.md)
+- [`.comment` section](comment_section.md)
 
 References
 --------
@@ -35,7 +35,7 @@ for reference. A list of active GC/Wii projects can be found on [decomp.dev](htt
 Features
 --------
 
-- Few external dependencies: Just `python` for the generator and `ninja` for the build system. See [Dependencies](docs/dependencies.md).
+- Few external dependencies: Just `python` for the generator and `ninja` for the build system. See [Dependencies](dependencies.md).
 - Simple configuration: Everything lives in `config.yml`, `symbols.txt`, and `splits.txt`.
 - Multi-version support: Separate configurations for each game version, and a `configure.py --version` flag to switch between them.
 - Feature-rich analyzer: Many time-consuming tasks are automated, allowing you to focus on the decompilation itself. See [Analyzer features](https://github.com/encounter/decomp-toolkit#analyzer-features).
@@ -62,5 +62,5 @@ Temporary, delete when done:
 
 - `config/GAMEID/config.example.yml` - Example configuration file and documentation.
 - `docs/` - Documentation for decomp-toolkit configuration.
-- `README.md` - This file, replace with your own. For a template, see [`README.example.md`](README.example.md).
+- `README.md` - This file, replace with your own. For a template, see [`README.example.md`](https://github.com/encounter/dtk-template/blob/main/README.example.md).
 - `LICENSE` - This repository is licensed under the CC0 license. Replace with your own if desired.
