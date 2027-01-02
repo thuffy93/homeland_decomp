@@ -145,6 +145,9 @@ Export and import cover all 208 skinned creature models; `tools/mods.py selftest
 - Townspeople of the same kind have the same model, in the areas' packs, and change with it.
 - Weapons and shields are placed relative to the hands (`gItemPoses`), so a new model's hands have to be where the original's are.
 - A skeleton can be made from nothing, with `tools/rig.py`: only the first twelve nodes have fixed roles (listed there), and a body made that way walks, fights, holds weapons and wears things like an original one.
+- A model with a skeleton and animations of its own can be brought in with `tools/rigimport.py`: a `.glb`, or a `.dae` whose joints have matrices. `show` lists its joints and clips, `sheet` draws the clips, and `make` writes the pack for `tools/newcreature.py`. A townsperson and a monster from a model of another game, with 24 joints and 75 clips, walked, talked, fought and fell online. An original creature that went through Blender and back came out within 2% of its height of the game's own poses.
+- In the three original monsters looked at, guard, hit, faint and cast are poses with one key, and the game goes from one movement to another by itself. Their strike takes 34 frames.
+- What a monster cries in a fight isn't in its model or body: one made from the slime says "Pip!" whatever it looks like.
 - The basic attack has two animations. Slot 9 is for bare hands, claws and boxing gloves (weapon kinds 5 and 16), slot 3 for every other weapon (`CCreature::UseAltSwing`). Both have to be led by the right hand, or an equipped weapon hangs beside the attack. The frame of the hit is in `gMotionDefs`, by body, for actions 0 and 1.
 - The camera looks down from behind: the back and the top of the head are what one sees most.
 - `"shadow": "d2bcb8"` in the `mod.json` sets the light on the side away from the sun. The original's can be too dark for new colors.
@@ -228,7 +231,7 @@ An area holds at most 12 creature models (`LoadIntoHeap`), and Clotz Plains has 
 - `onInitialize`, which calls `setName`.
 - `onAsk(player)`, which answers when talked to: `say`, then `say_continue` for further pages.
 
-The tool writes such a class after the script's last one, so the others keep their numbers. People have no rows in the timing and stats tables. Creature id 0x199 is a test entry that no script names. Four pairs of zones have equal lists of 12 creature packs (`SPARES`), so four different lists can be added.
+The tool writes such a class after the script's last one, so the others keep their numbers. People have no rows in the timing and stats tables. Creature ids 0x199 and 0x19A are test entries that no script places; only the lists of all townspeople in zone 306 name them. Four pairs of zones have equal lists of 12 creature packs (`SPARES`), so four different lists can be added.
 
 **Conversations.** A mod's `says` can ask, heal, take or give money and give an item; `tools/newcreature.py` lists the steps. They are written the way the original's scripts do it: a question's page ends in `{FE:07}★` and is followed by `player.menuCommonYesNoBool(1)`, a balloon is closed with a `■` page before anything else happens, and healing is the inns' `recoverByYadoya(1)`.
 

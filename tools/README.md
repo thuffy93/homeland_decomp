@@ -86,6 +86,7 @@ From [dtk-template](https://github.com/encounter/dtk-template), used by the buil
 | `gamedata.py` | Lists items, monsters and shops, and changes them through a mod |
 | `script.py` | Turns event scripts into text and back, and checks them for mistakes |
 | `rig.py` | Library: builds a creature's skeleton, model module and animations from nothing |
+| `rigimport.py` | Makes a creature's pack from a `.glb` or `.dae` with a skeleton and animations of its own |
 | `modcode.py` | Library: compiles C++ and links it into a `.rel` |
 | `modpatch.py` | Makes one file of mods for others, with an installer and without any of the game's data |
 | `modinstall.py` | Library: that installer, which puts the modpack together from a player's own disc |

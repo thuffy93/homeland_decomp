@@ -112,19 +112,21 @@ def model(module, joints, points, materials, shadow, radius):
         if i is None:
             i, k = k, k + 1
         slots.append((i, images))
+    shown = [i for i, _ in slots]
     slots.append((11, 1))
+    slots += [(i, 2) for i in (9, 10) if i not in shown]  # the game blinks these, so they are always there
     for i, images in slots:
         nodes[i] = material(i, k, shadow if i != 11 else (0, 0, 0), 1 if i < 12 else 2)
         nodes[k] = texture(k, images, 1 if i == 11 else 2)
         k += 1
-    nodes[mesh] = polygon(mesh, [i for i, _ in slots[:-1]], at.values(), radius=radius)
+    nodes[mesh] = polygon(mesh, shown, at.values(), radius=radius)
     dot = ((0.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0), ((0, 1.0),))
     tfh_mesh.fill(nodes[mesh], [(0, (dot,) * 3)])
     nodes[flat] = polygon(flat, [11], radius=1.0)
     square = [((x, 0.0, z), (0.0, 1.0, 0.0), (0.5 + x / 2, 0.5 + z / 2), ()) for x, z in ((-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0))]
     tfh_mesh.fill(nodes[flat], [(0, tuple(square[j] for j in t)) for t in ((0, 1, 2), (0, 2, 3))], rigid=True)
     out = {"id": module, "count": len(nodes), "tail": b"", "nodes": [nodes[j] for j in range(len(nodes))]}
-    return out, {**at, "mover": mover, **{f"material {j}": i for j, (i, _) in enumerate(slots[:-1])}}
+    return out, {**at, "mover": mover, **{f"material {j}": i for j, i in enumerate(shown)}}
 
 
 def curve(kind, module, node, values, how=LINEAR, step=FRAMES):
