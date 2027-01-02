@@ -336,7 +336,11 @@ Monsters follow the player well out of their region: one came some 15 units off 
 
 No public HVQM4 encoder exists, so re-subtitling the movies is hard.
 
-**sound/BGM/:** 242 standard DSP-ADPCM files, stored as 121 `_L` / `_R` mono pairs. Sample rates are 32, 44.1 and 48 kHz, and some files loop. vgmstream and DSPADPCM handle them.
+**sound/BGM/:** 242 standard DSP-ADPCM files, stored as 121 `_L` / `_R` mono pairs. Sample rates are 32, 44.1 and 48 kHz, and some files loop. vgmstream and DSPADPCM handle them, and `tools/dsp.py` turns them into .wav files and back.
+
+- **A tune is a number** from 0 to 119. `sBgmNames` in `src/game/sound.cpp` has each one's file name and `sBgmVolumes` its loudness in percent; the files are opened by that name.
+- **An area's tune** is set by its script: a method of `BgmManager` calls `Sound.setFieldBgm(number, volume, fade)`. In `tools/area.py`, `"music"` can also be a .wav of one's own, which takes the files of tune 99, `j01_quest`. No script and none of the code plays that one.
+- **Loop points** must lie on multiples of 32 bytes (56 samples). The game counts them from the start of the file, not of the sound (`BgmStreamRefillLooping`), so the original tunes loop 168 samples early at both ends, which isn't heard. A loop from the very start would play the header as sound; `tools/dsp.py` adds the 0x60 bytes.
 
 ## Tooling status
 

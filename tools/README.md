@@ -77,6 +77,7 @@ From [dtk-template](https://github.com/encounter/dtk-template), used by the buil
 | `precheck.py` | Pictures a mod's new creatures beside those of their area, with remarks on what doesn't fit |
 | `place.py` | Puts a mod's person where the player stands in the running game |
 | `mods.py` | Replaces creature models: checks, previews and builds the mods in `mods/` |
+| `dsp.py` | The game's music files: a `.wav` into a pair of `.dsp` files, and back |
 | `newcreature.py` | Adds creatures beside the original ones, and builds a disc from `mod.json` files of every kind |
 | `mascot.py` | Adds a mascot to the shelf in the bedroom |
 | `accessories.py` | Gives accessories a model, and adds more to the dresser |

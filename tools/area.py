@@ -32,7 +32,9 @@ our own in the place of one the game has no way into:
              walk on, meshes named wall... what is in the way there
              Characters' shadows fall on meshes named ground..., which become a model of their own
     module   an unused module id for the model; the next one is for the ground
-    music    the name of a tune in the game's scripts (class BgmManager)
+    music    the name of a tune in the game's scripts (class BgmManager), or a tune of our own:
+             {"file": a .wav, "loop": [start, end] in seconds, "volume": 90 if left out}.
+             It takes the number of a tune that nothing plays (TUNE), so there can be one
     map      a picture of 320 by 200 for the map, put on the wooden board that the area has as its map
     god      {"at": [x, y], "kind": 0 or 1}, its mark on the map of the world of the host, who plays as
              the god (tools/godview.py); without it the host can't look at the area
@@ -77,6 +79,7 @@ import accessories  # noqa: E402
 import allbin  # noqa: E402
 import banner  # noqa: E402
 import cndy  # noqa: E402
+import dsp  # noqa: E402
 import mods  # noqa: E402
 import marks  # noqa: E402
 import script  # noqa: E402
@@ -577,6 +580,33 @@ maySpawn:
     return text[:at] + "".join(f"name {n}\n" for n in used) + text[at:]
 
 
+TUNE = 99, "j01_quest"  # no script and none of the code plays it
+
+
+def music_script(text, music):
+    """An area's script with its tune, in place of the empty one's."""
+    line = "callstatic BgmManager default 0"
+    if line not in text:
+        raise SystemExit("the empty area's script doesn't start a tune")
+    if isinstance(music, str):
+        return text.replace(line, f"callstatic BgmManager {music} 0")
+    volume = music.get("volume", 90)
+    if not 0 <= volume <= 127:
+        raise SystemExit("a tune's volume is 0 to 127")
+    # As the towns do it, which also sets the usual battle tune.
+    return re.sub(rf"^( *){line}$", rf"\1push8 {TUNE[0]}\n\1push8 {volume}\n\1callstatic BgmManager _set_dungeon_town_bgm_early 2",
+                  text, flags=re.M)
+
+
+def tunes(mods):
+    """The disc's files that the areas' own music replaces: {path: contents}."""
+    own = [(mod, spec["music"]) for mod in mods for spec in [json.load(open(mod))] if isinstance(spec.get("music"), dict)]
+    if len(own) > 1:
+        raise SystemExit("only one area can have a tune of its own")
+    return {f"sound/BGM/{TUNE[1]}_{side}.dsp": data for mod, music in own
+            for side, data in zip("LR", dsp.make(os.path.join(os.path.dirname(mod), music["file"]), music.get("loop")))}
+
+
 def patch(disc, worlds, mod_files, entries, groups=None):
     """groups: the table of the areas' groups of files, to be changed. Returns {area: (creature packs, monsters' ids)}."""
     areas = Areas(disc)
@@ -621,7 +651,7 @@ def patch(disc, worlds, mod_files, entries, groups=None):
             entries[entry] = models[0]
         for k, (e, empty) in enumerate(zip(areas.entries(z, 0)[1:3], EMPTY_SCRIPTS), 1):
             text = script.to_text(cndy.Cndy(disc.entry(empty)), worlds)
-            text = text.replace("BgmManager default", f"BgmManager {spec.get('music', 'default')}")
+            text = music_script(text, spec.get("music", "default"))
             # The nodes of the regions come after the points and the gates.
             regions = range(len(signs) + len(spec["exits"]), 256)
             text = people_script(disc, worlds, areas, text, spec, k, regions)

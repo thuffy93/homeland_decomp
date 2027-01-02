@@ -530,6 +530,7 @@ def make(disc, mod_files):
             looks.update(new)
     worlds = script.worlds(disc)
     extra = area.patch(disc, worlds, [mod for mod in mod_files if "area" in read(mod)], entries, raw)
+    files.update(area.tunes([mod for mod in mod_files if "area" in read(mod)]))
     maps = godview.add_maps(disc, mod_files, entries, raw)
 
     used = [i for job in jobs for i in job["ids"].values()]
