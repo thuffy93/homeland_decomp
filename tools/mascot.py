@@ -24,6 +24,7 @@ tools/playtest.py and tools/newcreature.py take its mod.json like any other mod:
     learns   its own skills: {level: [name or number, ..]}, with the names the game shows,
              or the internal ones (feat_heal) where two are shown alike. It should have
              Call Somone, which all have, at 1
+    spell    a skill of its own that isn't the original's (tools/spell.py)
 
 A body's file, which a script of the mod makes with tools/rig.py:
 
@@ -67,6 +68,7 @@ import mods
 import modcode
 import newcreature
 import rel
+import spell
 import tfh
 
 MODULE = "alone"
@@ -188,9 +190,9 @@ def growth(levels):
     return b"".join(struct.pack(">2h4B", *row, 0) for row in zip(*columns))
 
 
-def skills(m, learns):
+def skills(m, learns, own=None):
     """The list of (level, skill) for gTechniqueLearnTable."""
-    names = {}
+    names = {own.lower(): [spell.NUMBER]} if own else {}
     for table in "gTechniqueNames", "gTechniqueMasks":  # what the code calls them, and what is shown
         for i in range(1, SKILLS):
             # Those called feat_ct_ are shown like the ones they are variants of.
@@ -335,12 +337,14 @@ def patch(disc, m, mod_files, entries):
         if struct.unpack(">I", pack[0][:4])[0] != struct.unpack(">I", disc.members(accessories.CHARACTERS[spec["like"]][1])[0][:4])[0]:
             raise SystemExit(f"{spec['model']} is not a model for {spec['like']}")
         row = struct.unpack(">17i", m.get("gCreatureAnims", 68, body))
-    world, ids = newcreature.renumber(pack, first)
+    magic = spell.read(spec, folder)
+    world, ids = newcreature.renumber(pack + (magic[1] if magic else []), first)
+    world, effects = world[:len(pack)], world[len(pack):]
     still = next(x for x in pack if struct.unpack(">I", x[:4])[0] == row[1])
     figure, _ = newcreature.renumber([pack[0], still], first + 0x20)
     stand = tfh.build(area.make_model(disc, os.path.join(folder, spec["stand"]), first + 0x22))
     stand += bytes(-len(stand) % 4)
-    if len(world) > 0x20:
+    if len(world) + len(effects) > 0x20:
         raise SystemExit("too many modules")
     names = [first + k for k in range(MODULES)]
     if any(tfh.is_module(d) and struct.unpack(">I", d[:4])[0] in names for d in entries.values()):
@@ -350,10 +354,12 @@ def patch(disc, m, mod_files, entries):
                            (accessories.FIRST_FIGURE + 2 * body, figure)):
         data = mods.join(modules)
         tails.append((entry, add_tail(disc, entries, entry, data), len(data)))
+    extra = mods.join(effects) if magic else b""
+    extra = tails[0][0], add_tail(disc, entries, tails[0][0], extra), len(extra)
 
     # What is exchanged.
     if "learns" in spec:
-        spec["learns"] = skills(m, spec["learns"])
+        spec["learns"] = skills(m, spec["learns"], magic and magic[0]["name"])
     row = struct.pack(">17i", *(ids[a] if a != -1 else -1 for a in row))
     rows = rows_of(m, spec, own, row, body)
     if m.get("gCreatureKindTable", 1, STORY_KIND)[0] != STORY_BODY:
@@ -400,6 +406,7 @@ def patch(disc, m, mod_files, entries):
         "gMascotKind": struct.pack(">i", STORY_KIND), "gMascotLike": struct.pack(">i", body),
         "gMascotRows": bytes(table), "gMascotRowCount": struct.pack(">i", len(table) // 12), "gMascotMine": bytes(mine),
         "gMascotTails": b"".join(struct.pack(">3I", *t) for t in tails), "gMascotSpot": spot,
+        "gMascotEffects": struct.pack(">3I", *extra),
         "gMascotStand": struct.pack(">I", first + 0x22), "gMascotScreen": struct.pack(">2If", first + 0x20, first + 0x21, scale),
         **own_skills, "gMascotName": text(spec["name"]), "gMascotComment": text("\n ".join(spec["comment"])),
         "gMascotWears": struct.pack(">i", bool(own)),
@@ -413,6 +420,8 @@ def patch(disc, m, mod_files, entries):
     for name, to in TABLED:
         modcode.repoint(data, MODULE, name, new[to])
     more_models(data, m, MODULE)
+    if magic:
+        data = spell.patch(data, m, magic[0], *(ids[struct.unpack(">I", magic[1][k][:4])[0]] for k in (1, 3)))
     packs = m.symbols["sParams"][:2]
     modcode.redirect(data, packs, 0, new["MascotStoryPack"])
     modcode.redirect(data, packs, 8, new["MascotPack"])
@@ -435,6 +444,10 @@ def patch_online(m, module, mod_files, made):
         if any(x.src_sec == section and at <= x.src_off < at + size for x in relocs):
             raise SystemExit(f"{name}: a row can't be written over")
         m.put(name, size, to, data)
+    if "learns" in spec:  # its own one is only in alone.rel
+        pairs = [spec["learns"][k:k + 2] for k in range(0, len(spec["learns"]), 2)]
+        learns = b"".join(x for x in pairs if x[1] and x[1] != spell.NUMBER) + bytes(2)
+        spec = {**spec, "learns": learns + bytes(-len(learns) % 4)}
     learned, blobs = skills_row(m, spec, kind)
     blobs.update({"gMascotKind": struct.pack(">i", STORY_KIND), "gMascotLike": struct.pack(">i", body),
                   "gMascotName": spec["name"].encode() + b"\0"})

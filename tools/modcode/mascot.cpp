@@ -19,6 +19,7 @@
 
 #define NEW_FIGURE 15
 #define NONE 0xFF
+#define STAY_HEAP 2 // where the models are that stay loaded
 #define STAND_IN 0x975 // what stands in the place of a figure that is away
 
 struct Spot { // FigureSpot of CModeGameFigure.cpp
@@ -91,6 +92,7 @@ extern const int gMascotLike;
 extern const Exchange gMascotRows[];
 extern const int gMascotRowCount;
 extern const Tail gMascotTails[]; // the pack that stays loaded, then the shelf's and the dresser's
+extern const Tail gMascotEffects; // behind the first of them: what its own skill shows; no size without one
 extern Spot gMascotSpot;
 extern const u32 gMascotStand;
 extern ScreenFigure gMascotScreen;
@@ -181,6 +183,21 @@ extern "C" void MascotStoryPack(int file, int b, void* data) {
     LoadStaticModelPack(file, b, data);
 }
 
+// Loads all modules of a pack. (Of a creature's pack only the first is loaded, and the others,
+// its animations, each time they are played.)
+static void LoadModules(u32* pack, int heap) {
+    for (u32 k = 0; k < pack[0]; k++) {
+        u8* module = (u8*)pack + pack[1 + k];
+        SerMemSegment segments[2];
+        segments[0].mStart = module;
+        segments[0].mSize = pack[2 + k] - pack[1 + k];
+        segments[1].mStart = 0;
+        segments[1].mSize = 0;
+        SerLoaderMem loader(segments);
+        LoadModule(*(u32*)module, &loader, 0, 0, heap, 1);
+    }
+}
+
 // A pack of the other modes' models.
 extern "C" void MascotPack(int file, int b, void* data) {
     if (!sExchanged) {
@@ -188,6 +205,9 @@ extern "C" void MascotPack(int file, int b, void* data) {
     }
     if (file == gMascotTails[0].mFile) {
         LoadModelPack__FPvUli((u8*)data + gMascotTails[0].mOffset, gMascotTails[0].mSize, 0);
+        if (gMascotEffects.mSize) {
+            LoadModules((u32*)((u8*)data + gMascotEffects.mOffset), STAY_HEAP);
+        }
     }
     LoadStaticModelPack(file, b, data);
 }
@@ -196,17 +216,7 @@ extern "C" void MascotPack(int file, int b, void* data) {
 extern "C" void MascotScreenFile(int file, int b, void* data) {
     for (int i = 1; i < 3; i++) {
         if (file == gMascotTails[i].mFile) {
-            u32* tail = (u32*)((u8*)data + gMascotTails[i].mOffset);
-            for (u32 k = 0; k < tail[0]; k++) {
-                u8* module = (u8*)tail + tail[1 + k];
-                SerMemSegment segments[2];
-                segments[0].mStart = module;
-                segments[0].mSize = tail[2 + k] - tail[1 + k];
-                segments[1].mStart = 0;
-                segments[1].mSize = 0;
-                SerLoaderMem loader(segments);
-                LoadModule(*(u32*)module, &loader, 0, 0, 5, 1);
-            }
+            LoadModules((u32*)((u8*)data + gMascotTails[i].mOffset), 5);
         }
     }
     LoadModuleFile(file, b, data, 5, 1);

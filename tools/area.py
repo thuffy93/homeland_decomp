@@ -30,6 +30,8 @@ our own in the place of one the game has no way into:
     name     what it is called: the banner shown to those who arrive (at most 40 or so letters)
     model    a .glb: what is seen, and what isn't: meshes named walk... are the ground one can
              walk on, meshes named wall... what is in the way there
+             What a skill does can depend on the ground: walk-earth..., walk-sand..., walk-stone...
+             (also floors of wood) or walk-water...; any other walk... is grass
              Characters' shadows fall on meshes named ground..., which become a model of their own
     module   an unused module id for the model; the next one is for the ground
     music    the name of a tune in the game's scripts (class BgmManager), or a tune of our own:
@@ -81,6 +83,7 @@ import banner  # noqa: E402
 import cndy  # noqa: E402
 import dsp  # noqa: E402
 import mods  # noqa: E402
+import rig  # noqa: E402
 import marks  # noqa: E402
 import script  # noqa: E402
 import tfh  # noqa: E402
@@ -242,12 +245,22 @@ def flat(t):
     return (t[1][0] - t[0][0]) * (t[2][2] - t[0][2]) - (t[1][2] - t[0][2]) * (t[2][0] - t[0][0])
 
 
+# The kinds of ground, as the game's own areas have them: bare earth 2, a beach 3, floors 4, shallow water 6.
+KINDS = {"walk-earth": 2, "walk-sand": 3, "walk-stone": 4, "walk-water": 6}
+
+
+def kind_of(name):
+    return next((k for n, k in KINDS.items() if name.startswith(n)), 0)
+
+
 def make_ground(tris, cell=40.0):
-    corners, faces = {}, []
-    for t in tris:
+    """tris: (corners, kind) of each triangle."""
+    corners, faces, kinds = {}, [], {}
+    for t, kind in tris:
         t = [tuple(round(float(v), 4) for v in c) for c in t]
         if abs(flat(t)) > 1e-3:
             faces.append(tuple(corners.setdefault(c, len(corners)) for c in (t if flat(t) > 0 else t[::-1])))
+            kinds[faces[-1]] = kind
     if not faces:
         raise SystemExit("the model has no ground: a mesh whose name starts with walk")
     count = {}
@@ -267,7 +280,7 @@ def make_ground(tris, cell=40.0):
         for i in range(n[0]):
             a, b = low + step * (i, j), low + step * (i + 1, j + 1)
             inside = [f for f, (c, d) in zip(faces, boxes) if (c <= b).all() and (d >= a).all()]
-            cells.append({"bounds": (*a, *b), "tris": inside, "kinds": [0] * len(inside)})
+            cells.append({"bounds": (*a, *b), "tris": inside, "kinds": [kinds[f] for f in inside]})
     return {"corners": pos, "edges": [e[0] for e in count.values() if len(e) == 1], "cells": cells}
 
 
@@ -354,6 +367,37 @@ def make_model(disc, path, module, ground=False):
     mesh.update(id=1, cull=0, nMaterials=len(chosen), nJoints=0, joints=[], radius=far,
                 materials=[{"ref": (tfh.LOCAL, 2 + 2 * k)} for k in range(len(chosen))])
     tfh_mesh.fill(mesh, tris, colors=True, rigid=True)
+    return {"id": module, "count": len(out), "nodes": out, "tail": b""}
+
+
+def make_parts(disc, module, pictures, parts):
+    """A module of several parts that an animation can move one by one: part k is node 1 + k.
+
+    pictures: [(RGBA array, its glTF alpha mode)]; parts: [[(picture, three corners as tfh_mesh.fill takes them)]]
+    """
+    old = tfh.parse(disc.members(PLAIN_MODEL)[0])["nodes"]
+    mesh, material, texture = (next(n for n in old if n["type"] == t) for t in (10, 11, 13))
+    n = len(parts)
+    look = 1 + 2 * n
+    root = rig.transform(0)
+    root.update(nChildren=n, children=[rig.ref(1 + k) for k in range(n)])
+    out, meshes = [root], []
+    for k, tris in enumerate(parts):
+        out.append(rig.transform(1 + k, shows=1 + n + k))
+        x = copy.deepcopy(mesh)
+        x.update(id=1 + n + k, cull=0, nMaterials=len(pictures), nJoints=0, joints=[],
+                 radius=max(math.dist(c[0], (0, 0, 0)) for _, t in tris for c in t),
+                 materials=[rig.ref(look + 2 * i) for i in range(len(pictures))])
+        tfh_mesh.fill(x, tris, colors=True, rigid=True)
+        meshes.append(x)
+    out += meshes
+    for i, (picture, alpha) in enumerate(pictures):
+        x, t = copy.deepcopy(material), copy.deepcopy(texture)
+        x.update(id=look + 2 * i, vertexColor=1, ambient=b"\xff" * 4, blend={"OPAQUE": 0, "MASK": 4, "BLEND": 1}[alpha])
+        t.update(id=look + 2 * i + 1, wrapS=0, wrapT=0)
+        x["slots"][0].update(ref=(tfh.LOCAL, t["id"]), image=0, xform=(1.0, 1.0, 0.0, 0.0, 0.0))
+        tfh_mesh.set_texture(t, [picture])
+        out += [x, t]
     return {"id": module, "count": len(out), "nodes": out, "tail": b""}
 
 
@@ -637,7 +681,7 @@ def patch(disc, worlds, mod_files, entries, groups=None):
         # What has the flag 2 is what shadows fall on.
         changed[z] = {"layout": [piece({"model": module + i, "at": (0, 0, 0), "flags": 2 * i})
                                  for i in reversed(range(1 + ground))],
-                      "ground": make_ground([t for _, m in corners_of(g, "walk") for t in m]),
+                      "ground": make_ground([(t, kind_of(n)) for n, m in corners_of(g, "walk") for t in m]),
                       "walls": [make_wall(0, m) for _, m in corners_of(g, "wall")],
                       "route": {**{k: [[], [], []] for k in ("points", "gates", "regions", "spots", "links")}}}
         taken[z] = module

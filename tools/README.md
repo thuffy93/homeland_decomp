@@ -80,6 +80,7 @@ From [dtk-template](https://github.com/encounter/dtk-template), used by the buil
 | `dsp.py` | The game's music files: a `.wav` into a pair of `.dsp` files, and back |
 | `newcreature.py` | Adds creatures beside the original ones, and builds a disc from `mod.json` files of every kind |
 | `mascot.py` | Adds a mascot to the shelf in the bedroom |
+| `spell.py` | Library: a skill of a mascot's own, for `mascot.py` |
 | `accessories.py` | Gives accessories a model, and adds more to the dresser |
 | `marks.py` | Library: marks that each player has for themselves, such as having beaten an area's boss |
 | `area.py` | Reads and writes the files of an area, and shows what is in it |
