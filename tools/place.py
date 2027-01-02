@@ -28,7 +28,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import allbin  # noqa: E402
 import newcreature  # noqa: E402
-import playtest  # noqa: E402
+import packfolder  # noqa: E402
 import precheck  # noqa: E402
 import script  # noqa: E402
 import tfh  # noqa: E402
@@ -110,7 +110,7 @@ class Place:
 def look(folder):
     """The Place in the one Dolphin that runs the game."""
     with tempfile.TemporaryDirectory(dir=folder) as tmp:
-        code = READER.replace("OUT", playtest.windows(os.path.join(tmp, "memory")))
+        code = READER.replace("OUT", packfolder.windows(os.path.join(tmp, "memory")))
         out = subprocess.run(["powershell.exe", "-NoProfile", "-EncodedCommand",
                               base64.b64encode(code.encode("utf-16le")).decode()], capture_output=True, text=True, errors="replace")
         count = re.search(r"games (\d+)", out.stdout)

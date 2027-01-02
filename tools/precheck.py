@@ -282,7 +282,7 @@ def main():
     disc = tfh.Disc(args.iso)
     said = io.StringIO()
     with contextlib.redirect_stdout(said):
-        entries, _ = newcreature.make(disc, args.mods)
+        entries, _, _ = newcreature.make(disc, args.mods)
     limits = [x for x in said.getvalue().split("\n") if " models, " in x]
     jobs = [newcreature.load(disc, m) for m in args.mods if "pack" in newcreature.read(m)]
     worlds = script.worlds(disc)

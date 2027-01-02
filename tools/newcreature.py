@@ -514,6 +514,7 @@ def load(disc, mod):
 
 
 def make(disc, mod_files):
+    """What the mods change: entries of all.bin {number: contents}, files {path: contents}, and the build's number or None."""
     data = [spec for spec in map(read, mod_files) if gamedata.is_data(spec)]
     jobs = [load(disc, mod) for mod in mod_files if "pack" in read(mod)]
     raw = bytearray(disc.src.dol_bytes(allbin.GROUP_TABLE, 4 * allbin.GROUP_COUNT))
@@ -618,14 +619,13 @@ def make(disc, mod_files):
     at = disc.src.dol_offset(allbin.GROUP_TABLE, len(raw))
     dol[at:at + len(raw)] = raw
     files["main.dol"] = bytes(dol)
-    packcheck.patch(disc, entries, files, looks)
-    return entries, files
+    return entries, files, packcheck.patch(disc, entries, files, looks)
 
 
 def cmd_build(args):
     if os.path.exists(args.disc) and os.path.samefile(args.disc, args.iso):
         raise SystemExit("the new disc can't replace the one it is made from")
-    entries, files = make(tfh.Disc(args.iso), args.mods)
+    entries, files, _ = make(tfh.Disc(args.iso), args.mods)
     with tempfile.TemporaryDirectory() as tmp:
         repl = os.path.join(tmp, "entries")
         os.mkdir(repl)
@@ -644,7 +644,7 @@ def cmd_build(args):
 def cmd_verify(args):
     """Every entry and file of the new disc is either as before or as intended."""
     a, b = tfh.Disc(args.iso), tfh.Disc(args.disc)
-    entries, files = make(a, args.mods)
+    entries, files, _ = make(a, args.mods)
     wrong = [e for e in range(allbin.ENTRY_COUNT)
              if b.entry(e) != (lambda d: d + bytes(-len(d) % 4))(entries.get(e, a.entry(e)))]
     fa, fb = a.src.fst_files(), b.src.fst_files()

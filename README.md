@@ -125,6 +125,8 @@ numpy and Pillow, and some need scipy.
 - **Items, monsters and shops:** list them as tables and change them (`gamedata.py`).
 - **New things beside the original ones:** creatures and talking townspeople (`newcreature.py`), areas
   (`area.py`), and a mascot and accessories (`mascot.py`, `accessories.py`). `modcode.py` adds compiled C++ to a module for the mods that need it.
+- **Giving mods to others:** `modpatch.py` makes one file without any of the game's data, which puts the modpack
+  together from the player's own disc.
 - **Trying a mod:** `playtest.py` starts it in Dolphin without writing a disc; it was made for Dolphin on
   Windows with the repository in WSL.
 

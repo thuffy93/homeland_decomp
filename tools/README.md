@@ -87,6 +87,9 @@ From [dtk-template](https://github.com/encounter/dtk-template), used by the buil
 | `script.py` | Turns event scripts into text and back, and checks them for mistakes |
 | `rig.py` | Library: builds a creature's skeleton, model module and animations from nothing |
 | `modcode.py` | Library: compiles C++ and links it into a `.rel` |
+| `modpatch.py` | Makes one file of mods for others, with an installer and without any of the game's data |
+| `modinstall.py` | Library: that installer, which puts the modpack together from a player's own disc |
+| `packfolder.py` | Library: writes the folder that Dolphin lays over the disc |
 | `packcheck.py` | Library: has a host turn away players whose mods differ from its own |
 
 ## units
